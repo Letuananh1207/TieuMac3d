@@ -10,7 +10,7 @@ export interface FarmSpec {
   enabled: boolean;
   /** sân gà rào tre thấp: tâm, rộng (x), sâu (z); chuồng tre mái ngói ở góc tây bắc sân */
   coop: CoopSpec;
-  /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd`. Hình (V-117): `aoCa.ts`. */
+  /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd` — hoặc (V-123) dãy đệm ngồi câu + biển gỗ. Hình (V-117): `aoCa.ts`. */
   pond: PondSpec;
   /** chuồng bò con: tâm, rộng, sâu của rào; mái che nửa đông; `rotY` (độ, bội của 90, mặc định 0): 90 = máng cỏ / lối vào quay về nam, 180 = đông, 270 = bắc */
   cowPen: { x: number; z: number; w: number; d: number; rotY?: number };
@@ -30,6 +30,9 @@ export interface FarmSpec {
     waterEdge: string;
     /** ván bến câu */
     plank: string;
+    /** mặt đệm ngồi câu (V-123) / viền đậm quanh đệm */
+    cushion: string;
+    cushionRim: string;
     lotus: string;
     /** bông cỏ nến */
     cattail: string;
@@ -46,9 +49,24 @@ export interface PondSpec {
   x: number;
   z: number;
   r: number;
+  /** có bến gỗ code (mặc định true — cảnh cũ); false = không bến, câu ở các đệm `seats` (V-123, kiểu Mole bản web) */
+  pier: boolean;
   pierFrom: XZ;
   pierEnd: XZ;
   pierWidth: number;
+  /**
+   * Chỗ ngồi câu dọc bờ (V-123): mỗi chỗ = đệm tròn đỏ trên bờ sát vòng đá + cần tre cắm sẵn chĩa ra nước, dây thõng, phao nhỏ.
+   * `angle` (độ) = hướng từ tâm ao tới đệm, đo như `atan2(dz, dx)` (180 = bờ tây, 90 = nam). Rỗng (mặc định) = không có.
+   */
+  seats: { angle: number }[];
+  /** tâm đệm cách tâm ao (m) — ngoài mép nước (> r) */
+  seatDist: number;
+  /** phao nằm cách đệm (m) về phía tâm ao */
+  seatCast: number;
+  /** bán kính đệm (m) */
+  seatSize: number;
+  /** biển gỗ hai cọc cắm ở bờ (V-123): hướng `angle` (độ, như `seats`), cách tâm `dist` (m), chữ tiếng Việt (R-HUD-4); null = không có */
+  sign: { angle: number; dist: number; text: string } | null;
   /** mặt ván bến cao hơn nền (m) — cũng là độ cao đứng câu */
   deckY: number;
   /** bán kính ngang trung bình một hòn đá cuội bờ (m) */
@@ -109,9 +127,15 @@ export const DEFAULT_FARM: FarmSpec = {
     x: 18,
     z: 0,
     r: 3.5,
+    pier: true,
     pierFrom: [13.6, 0],
     pierEnd: [16.6, 0],
     pierWidth: 1.4,
+    seats: [],
+    seatDist: 4.4,
+    seatCast: 2.2,
+    seatSize: 0.36,
+    sign: null,
     deckY: 0.25,
     stone: 0.36,
     fish: 5,
@@ -145,6 +169,8 @@ export const DEFAULT_FARM: FarmSpec = {
     water: '#6fa9a0',
     waterEdge: '#8cc4b8',
     plank: '#c49a6a',
+    cushion: '#b8372d',
+    cushionRim: '#76211c',
     lotus: '#f3a6c4',
     cattail: '#7a5232',
     leaf: '#6f9a4e',
@@ -161,6 +187,33 @@ const box = (x: number, z: number, w: number, d: number): { from: XZ; to: XZ } =
 /** Chuồng bò xoay 90 / 270 độ → rộng và sâu đổi chỗ trên bản đồ. */
 export const penSwap = (p: { rotY?: number }): boolean => Math.round(((p.rotY ?? 0) % 180) / 90) % 2 !== 0 && Math.abs((p.rotY ?? 0) % 90) === 0;
 
+/** Điểm theo hướng `angle` (độ, `atan2(dz, dx)`) cách tâm ao `d` m. */
+export function pondAt(p: Pick<PondSpec, 'x' | 'z'>, angle: number, d: number): XZ {
+  const a = (angle * Math.PI) / 180;
+  return [p.x + Math.cos(a) * d, p.z + Math.sin(a) * d];
+}
+
+/** Chỗ ngồi câu (V-123): tâm đệm [x, z], phao [fx, fz] (cách đệm `seatCast` về phía tâm ao). */
+export function pondSeats(p: PondSpec): { x: number; z: number; fx: number; fz: number }[] {
+  return p.seats.map(({ angle }) => {
+    const [x, z] = pondAt(p, angle, p.seatDist);
+    const [fx, fz] = pondAt(p, angle, p.seatDist - p.seatCast);
+    return { x, z, fx, fz };
+  });
+}
+
+/** Khung bao ao + bến / đệm / biển, nới 0,5 m (vùng cấm đặt đồ — R-NHA-7). */
+function pondBox(p: PondSpec): { from: XZ; to: XZ } {
+  const pts: [number, number, number][] = [[p.x, p.z, p.r]];
+  if (p.pier) pts.push([p.pierFrom[0], p.pierFrom[1], 0]);
+  for (const s of pondSeats(p)) pts.push([s.x, s.z, p.seatSize]);
+  if (p.sign) pts.push([...pondAt(p, p.sign.angle, p.sign.dist), 0.6]);
+  return {
+    from: [Math.min(...pts.map(([x, , r]) => x - r)) - 0.5, Math.min(...pts.map(([, z, r]) => z - r)) - 0.5],
+    to: [Math.max(...pts.map(([x, , r]) => x + r)) + 0.5, Math.max(...pts.map(([, z, r]) => z + r)) + 0.5],
+  };
+}
+
 /** Vùng cấm đặt đồ trang trí của từng công trình (R-NHA-7, nới 0,5 m) — `scene:check` so với `decorArea.keepOut`. */
 export function farmKeepOut(f: FarmSpec): { label: string; from: XZ; to: XZ }[] {
   if (!f.enabled) return [];
@@ -168,7 +221,7 @@ export function farmKeepOut(f: FarmSpec): { label: string; from: XZ; to: XZ }[] 
   const t = f.trellis;
   return [
     { label: 'Chuồng gà', ...box(f.coop.x, f.coop.z, f.coop.w + 1, f.coop.d + 1) },
-    { label: 'Ao cá', from: [Math.min(p.x - p.r, p.pierFrom[0]) - 0.5, p.z - p.r - 0.5], to: [p.x + p.r + 0.5, p.z + p.r + 0.5] },
+    { label: 'Ao cá', ...pondBox(p) },
     { label: 'Chuồng bò', ...(penSwap(f.cowPen) ? box(f.cowPen.x, f.cowPen.z, f.cowPen.d + 1, f.cowPen.w + 1) : box(f.cowPen.x, f.cowPen.z, f.cowPen.w + 1, f.cowPen.d + 1)) },
     { label: 'Giàn bầu bí', from: [t.x - t.half - 0.8, t.z0 - 0.5], to: [t.x + t.half + 0.8, t.z1 + 0.5] },
   ];
@@ -196,9 +249,28 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
   if (!pos(f.pond.model.sy) || f.pond.model.sy > 2) out.push('farm.pond.model.sy: 0–2');
   const inPond = (d: [number, number, ...number[]]): boolean => Math.hypot(d[0], d[1]) < f.pond.r - 0.3;
   if (![...f.pond.lilies, ...f.pond.lotus].every(inPond)) out.push('farm.pond.lilies / lotus: phải nằm trên mặt ao');
-  const end = f.pond.pierEnd;
-  if (Math.hypot(end[0] - f.pond.x, end[1] - f.pond.z) >= f.pond.r) out.push('farm.pond.pierEnd: đầu bến phải nằm trên mặt ao');
-  if (Math.hypot(f.pond.pierFrom[0] - f.pond.x, f.pond.pierFrom[1] - f.pond.z) <= f.pond.r) out.push('farm.pond.pierFrom: chân bến phải ở trên bờ');
+  const p = f.pond;
+  if (p.pier) {
+    const end = p.pierEnd;
+    if (Math.hypot(end[0] - p.x, end[1] - p.z) >= p.r) out.push('farm.pond.pierEnd: đầu bến phải nằm trên mặt ao');
+    if (Math.hypot(p.pierFrom[0] - p.x, p.pierFrom[1] - p.z) <= p.r) out.push('farm.pond.pierFrom: chân bến phải ở trên bờ');
+  } else if (!p.seats.length) out.push('farm.pond: không bến thì cần ít nhất một chỗ ngồi câu (seats)');
+  if (p.seats.length > 6) out.push('farm.pond.seats: tối đa 6 chỗ');
+  if (p.seats.length) {
+    if (!pos(p.seatSize) || p.seatSize > 0.6) out.push('farm.pond.seatSize: 0–0,6 m');
+    // vòng chặn mép nước (aoCa.ts) với tới r + 0,35; người bán kính 0,5 → đứng / ngồi giữa đệm được khi seatDist ≥ r + 0,85
+    if (p.seatDist - p.seatSize <= p.r || p.seatDist < p.r + 0.85) out.push('farm.pond.seatDist: đệm phải nằm trên bờ, ngoài vòng chặn mép nước (seatDist ≥ r + 0,85)');
+    if (p.seatDist - p.seatCast > p.r - 0.6 || p.seatDist - p.seatCast < 0) out.push('farm.pond.seatCast: phao phải nằm trên mặt ao, cách mép ≥ 0,6 m');
+    const s = pondSeats(p);
+    for (let i = 1; i < s.length; i++)
+      for (let j = 0; j < i; j++) if (Math.hypot(s[i].x - s[j].x, s[i].z - s[j].z) < 1.6) out.push(`farm.pond.seats[${i}]: cách đệm ${j} < 1,6 m`);
+    for (const [i, q] of s.entries())
+      if (p.lilies.some(([dx, dz, r]) => Math.hypot(q.fx - p.x - dx, q.fz - p.z - dz) < r + 0.15)) out.push(`farm.pond.seats[${i}]: phao rơi trên lá súng`);
+  }
+  if (p.sign) {
+    if (!p.sign.text.trim()) out.push('farm.pond.sign.text: cần chữ');
+    if (p.sign.dist <= p.r + 0.3) out.push('farm.pond.sign.dist: biển phải cắm trên bờ');
+  }
   if (!pos(f.cowPen.w) || !pos(f.cowPen.d) || f.cowPen.w < 3 || f.cowPen.d < 3) out.push('farm.cowPen: ≥ 3 × 3 m');
   if ((f.cowPen.rotY ?? 0) % 90 !== 0) out.push('farm.cowPen.rotY: bội của 90 độ');
   if (f.trellis.height < 2.6) out.push('farm.trellis.height: ≥ 2,6 m (người đi qua dưới giàn)');

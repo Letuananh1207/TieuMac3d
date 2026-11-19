@@ -1,7 +1,9 @@
 /**
- * Ao cá + bến câu Nhà của ta (R-NONG-1, R-NONG-3 — hình theo ảnh đích V-117 `design/concept/nong-trai-nha/ao-ca-dich.png`):
- * vòng đá cuội tròn to đều (xám ấm, đỉnh sáng), bến 4 ván dọc + cọc + giỏ tre, mặt nước shader (`aoCaNuoc.ts` — bóng cá, gợn,
- * vân sáng), lá súng có khía, sen hồng nhiều cánh, 2 cụm cỏ nến lay gió (`SwayBuilder`), đồ câu (`aoCaCau.ts`).
+ * Ao cá + chỗ câu Nhà của ta (R-NONG-1, R-NONG-3 — hình theo ảnh đích V-117 `design/concept/nong-trai-nha/ao-ca-dich.png`):
+ * vòng đá cuội tròn to đều (xám ấm, đỉnh sáng), mặt nước shader (`aoCaNuoc.ts` — bóng cá, gợn, vân sáng), lá súng có khía,
+ * sen hồng nhiều cánh, 2 cụm cỏ nến lay gió (`SwayBuilder`), đồ câu (`aoCaCau.ts`). Chỗ câu: bến 4 ván dọc + cọc + giỏ tre
+ * (`pond.pier`), hoặc (V-123 — kiểu Mole bản web) dãy đệm tròn đỏ dọc bờ, mỗi đệm một cần tre cắm sẵn có dây + phao, cùng
+ * biển gỗ hai cọc "Ao cá" (chữ trong ảnh biển chung `signAtlas`).
  * Có `design/models/ao-ca.glb` (Tripo — vòng đá + lòng ao; bến của model đã cắt bỏ V-122, `scripts/ao-ca-bo-ben.mjs`) → nạp thay
  * đá code (căn tâm ao, co theo `pond.model`); `model.rimOnly` → bến code giữ lại, không thì model thay cả đá + bến.
  * Gộp: đá + bến 1 lưới · lá + sen + giỏ 1 lưới · cỏ nến 1 lưới · nước 1 → 4 draw call. Va chạm như V-114.
@@ -10,13 +12,16 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
-import { Bobber } from './aoCaCau';
+import { Bobber, handRod, rodGeometry, type Rig } from './aoCaCau';
 import { FishSchool, pondWaterMaterial } from './aoCaNuoc';
 import { markDynamic } from './merge';
 import { softMaterial } from './materials';
 import type { FarmSpec } from './nongSpec';
 import type { Rect } from './nongVat';
+import { pondAt, pondSeats } from './nongSpec';
+import { signMesh } from './signAtlas';
 import { loadStaticModel, staticModelUrl } from './staticModel';
+import { drawStoneSign } from './textures';
 import { SwayBuilder } from './swayGeo';
 
 const ROCK = new THREE.IcosahedronGeometry(1, 1);
@@ -74,14 +79,14 @@ function cobble(x: number, y: number, z: number, s: number, seed: number, base: 
   return out;
 }
 
-/** Vòng đá cuội quanh mép (chừa khe bến). */
+/** Vòng đá cuội quanh mép (chừa khe bến khi có bến). */
 function rimStones(f: FarmSpec, y: number, pierAng: number): THREE.BufferGeometry {
   const p = f.pond;
   const c = f.colors;
   const parts: THREE.BufferGeometry[] = [];
   const R = p.r + 0.12;
   const n = Math.max(8, Math.floor((2 * Math.PI * R) / (p.stone * 1.85)));
-  const gap = (p.pierWidth / 2 + p.stone * 0.5) / R;
+  const gap = p.pier ? (p.pierWidth / 2 + p.stone * 0.5) / R : -1;
   const base = new THREE.Color(c.stone);
   const top = new THREE.Color(c.stoneTop);
   for (let i = 0; i < n; i++) {
@@ -130,8 +135,8 @@ function pierPlanks(f: FarmSpec, y: number): THREE.BufferGeometry {
   return join(parts);
 }
 
-/** Lá súng (tròn, khía hình nêm) + sen hồng nhiều cánh + giỏ tre trên bến. */
-function lilyLotusBasket(f: FarmSpec, wy: number, deck: number, basketAt: [number, number]): THREE.BufferGeometry {
+/** Lá súng (tròn, khía hình nêm) + sen hồng nhiều cánh + giỏ tre trên bến (có bến). */
+function lilyLotusBasket(f: FarmSpec, wy: number, deck: number, basketAt: [number, number] | null): THREE.BufferGeometry {
   const p = f.pond;
   const c = f.colors;
   const parts: THREE.BufferGeometry[] = [];
@@ -167,6 +172,7 @@ function lilyLotusBasket(f: FarmSpec, wy: number, deck: number, basketAt: [numbe
     }
     parts.push(piece(CYL, mat(bx, by + 0.05 * size, bz, 0.055 * size, 0.06 * size, 0.055 * size), flatColor('#f2c53d')));
   }
+  if (!basketAt) return join(parts);
   // giỏ tre đan (thân loe, sọc đan theo độ cao, vành)
   const [kx, kz] = basketAt;
   const body = new THREE.LatheGeometry([[0.12, 0], [0.19, 0.07], [0.215, 0.15], [0.2, 0.23], [0.16, 0.29], [0.15, 0.31]].map(([r, h]) => new THREE.Vector2(r, h - 0.16)), 12);
@@ -211,16 +217,106 @@ function cattails(b: SwayBuilder, f: FarmSpec, y: number): void {
   });
 }
 
-export interface Pond3D {
+/** Đệm, cần cắm, cọc + mặt sau biển: hình đã đặt (giữ màu đỉnh sẵn có của [geo]). */
+function placed(geo: THREE.BufferGeometry, m: THREE.Matrix4): THREE.BufferGeometry {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  if (g.getAttribute('uv')) g.deleteAttribute('uv');
+  return g.applyMatrix4(m);
+}
+
+/** Cao mặt đệm ngồi câu so với nền (m) — tấm đứng / ngồi (`Pad`). */
+const CUSHION_TOP = 0.12;
+
+/**
+ * Dãy chỗ ngồi câu (V-123): đệm tròn dẹt đỏ (mặt phồng nhẹ, viền đậm) trên bờ sát vòng đá; cần tre cắm cạnh đệm chĩa ra
+ * nước, ngọn cao ≈ 1,5 m (dây + phao: `Bobber`), hòn đá nhỏ giữ chân cần. Biển gỗ hai cọc (mặt chữ là tấm riêng).
+ */
+function seatGear(f: FarmSpec, y: number, wy: number): { geo: THREE.BufferGeometry | null; rigs: Rig[]; seats: THREE.Vector3[] } {
+  const p = f.pond;
+  const c = f.colors;
+  const parts: THREE.BufferGeometry[] = [];
+  const rigs: Rig[] = [];
+  const seats: THREE.Vector3[] = [];
+  const k = p.seatSize;
+  // đệm: tiện tròn 18 cạnh — đáy, hông phồng, mép bo, mặt hơi vồng; viền đậm ở hông + một đường chỉ nổi quanh mặt
+  const cushion = new THREE.LatheGeometry(
+    [[0, 0], [0.86, 0], [0.97, 0.12], [1, 0.4], [0.97, 0.68], [0.88, 0.86], [0.6, 0.97], [0, 1]].map(([r, h]) => new THREE.Vector2(r, h)),
+    18,
+  );
+  const top = new THREE.Color(c.cushion);
+  const rim = new THREE.Color(c.cushionRim);
+  const mid = new THREE.Color(c.cushion).lerp(new THREE.Color('#ffffff'), 0.12);
+  const piping = new THREE.TorusGeometry(0.9, 0.05, 4, 18).rotateX(Math.PI / 2);
+  const stoneBase = new THREE.Color(f.colors.stone);
+  const stoneTop = new THREE.Color(f.colors.stoneTop);
+  for (const [i, q] of pondSeats(p).entries()) {
+    const out = new THREE.Vector3(q.x - p.x, 0, q.z - p.z).normalize(); // từ tâm ao ra đệm
+    const inw = out.clone().negate();
+    const side = new THREE.Vector3(-inw.z, 0, inw.x); // bên phải người ngồi quay mặt ra ao
+    const cc = new THREE.Color();
+    parts.push(
+      piece(cushion, mat(q.x, y, q.z, k, CUSHION_TOP, k, yaw(i)), (l) =>
+        Math.hypot(l.x, l.z) > 0.9 && l.y < 0.8 ? rim : cc.copy(top).lerp(mid, 1 - Math.min(1, Math.hypot(l.x, l.z) / 0.8))),
+    );
+    parts.push(piece(piping, mat(q.x, y + CUSHION_TOP * 0.84, q.z, k, k * 0.9, k), flatColor(c.cushionRim)));
+    // cần cắm: chân xiên trong đất cạnh đệm (bên phải, nhích ra phía ao) → ngọn trên mặt nước
+    const foot = new THREE.Vector3(q.x, y - 0.06, q.z).addScaledVector(side, k + 0.16).addScaledVector(inw, 0.12);
+    const reach = Math.min(2.1, p.seatCast - 0.7);
+    const tip = new THREE.Vector3(q.x, y + 1.5, q.z).addScaledVector(inw, reach).addScaledVector(side, 0.25);
+    const len = foot.distanceTo(tip);
+    const rod = rodGeometry(len, 0.026);
+    const rq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tip.clone().sub(foot).normalize());
+    parts.push(placed(rod, new THREE.Matrix4().compose(foot, rq, new THREE.Vector3(1, 1, 1))));
+    rod.dispose();
+    parts.push(cobble(foot.x + out.x * 0.05, y + 0.02, foot.z + out.z * 0.05, 0.09, i * 2.1 + 0.3, stoneBase, stoneTop));
+    rigs.push({ tip, at: new THREE.Vector3(q.fx, wy + 0.01, q.fz) });
+    seats.push(new THREE.Vector3(q.x, y + CUSHION_TOP, q.z));
+  }
+  cushion.dispose();
+  piping.dispose();
+  // biển gỗ: hai cọc tròn + tấm ván (mặt chữ quay ra ngoài ao, phía người đi tới)
+  if (p.sign) {
+    const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist);
+    const a = (p.sign.angle * Math.PI) / 180;
+    const rot = yaw(-Math.atan2(Math.sin(a), Math.cos(a)) + Math.PI / 2); // trục x của hộp = dọc mặt biển
+    const t = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
+    const post = flatColor(c.wood);
+    for (const s of [-1, 1]) parts.push(piece(CYL, mat(sx + t.x * s * 0.5, y + 0.55, sz + t.z * s * 0.5, 0.055, 1.1, 0.055), post));
+    const board = new THREE.Color(c.plank);
+    parts.push(piece(BOX, mat(sx, y + 0.8, sz, 1.22, 0.5, 0.06, rot), (l) => (Math.abs(l.x) > 0.47 || Math.abs(l.y) > 0.42 ? board.clone().multiplyScalar(0.78) : board)));
+  }
+  return { geo: parts.length ? join(parts) : null, rigs, seats };
+}
+
+/** Mặt chữ biển gỗ (ảnh biển chung — `mergeStatic` gộp chung 1 draw call với mọi biển của cảnh). */
+function signFace(f: FarmSpec, y: number): THREE.Mesh | null {
+  const p = f.pond;
+  if (!p.sign) return null;
+  const text = p.sign.text;
+  const face = signMesh(1.1, 0.4, 330, 120, (g, w, h) => drawStoneSign(g, w, h, text, f.colors.plank));
+  const a = (p.sign.angle * Math.PI) / 180;
+  const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist + 0.032);
+  face.position.set(sx, y + 0.8, sz);
+  face.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); // pháp tuyến +z của tấm → hướng ra ngoài ao
+  return face;
+}
+
+/** Một chỗ câu: chỗ đứng / ngồi, phao, vùng hiện nút "Câu cá"; `sit` = ngồi đệm (V-123), không thì đứng đầu bến. */
+export interface FishSpot {
   stand: THREE.Vector3;
   float: THREE.Vector3;
   rect: Rect;
-  pad: Pad;
+  sit: boolean;
+}
+
+export interface Pond3D {
+  spots: FishSpot[];
+  pads: Pad[];
   bobber: Bobber;
   update(dt: number): void;
 }
 
-/** Ao cá + bến (R-NONG-1, R-NONG-3). [rich] = mức đồ hoạ đủ (vân sáng nước). */
+/** Ao cá + bến hoặc dãy đệm ngồi câu (R-NONG-1, R-NONG-3). [rich] = mức đồ hoạ đủ (vân sáng nước). */
 export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, rich: boolean): Pond3D {
   const p = f.pond;
   const pierAng = Math.atan2(p.pierFrom[1] - p.z, p.pierFrom[0] - p.x);
@@ -235,20 +331,24 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
   const water = new THREE.Mesh(new THREE.CircleGeometry(p.r + 0.05, 48).rotateX(-Math.PI / 2), waterMat);
   water.position.set(p.x, wy, p.z);
   add(water);
-  // model chỉ thay vòng đá (`rimOnly`) → bến code là lưới riêng (+1 draw call); không thì đá + bến 1 lưới, model thay cả hai
+  // model chỉ thay vòng đá (`rimOnly`) → bến / đệm code là lưới riêng (+1 draw call); không thì đá + bến 1 lưới, model thay cả hai
   const url = staticModelUrl('ao-ca');
   const rimMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const stones = rimStones(f, y, pierAng);
-  const pierGeo = pierPlanks(f, y);
+  const pierGeo = p.pier ? pierPlanks(f, y) : null;
+  const gear = seatGear(f, y, wy);
   const split = url !== null && p.model.rimOnly;
-  const rim = new THREE.Mesh(split ? stones : join([stones, pierGeo]), rimMat);
+  const rim = new THREE.Mesh(split || !pierGeo ? stones : join([stones, pierGeo]), rimMat);
   add(rim);
-  if (split) add(new THREE.Mesh(pierGeo, rimMat));
+  if (split && pierGeo) add(new THREE.Mesh(pierGeo, rimMat));
+  if (gear.geo) add(new THREE.Mesh(gear.geo, rimMat)); // đệm + cần + biển: model không thay
+  const face = signFace(f, y);
+  if (face) scene.add(face); // mặt chữ: ảnh biển chung, để `mergeStatic` gộp
   const [ax, az] = p.pierFrom;
   const [bx, bz] = p.pierEnd;
   const plen = Math.hypot(bx - ax, bz - az);
   const side = Math.min(0.42, p.pierWidth / 2 - 0.2); // giỏ trên mép bến, không lòi ra ngoài
-  const basket: [number, number] = [ax + (bx - ax) * 0.3 - ((bz - az) / plen) * side, az + (bz - az) * 0.3 + ((bx - ax) / plen) * side];
+  const basket: [number, number] | null = p.pier ? [ax + (bx - ax) * 0.3 - ((bz - az) / plen) * side, az + (bz - az) * 0.3 + ((bx - ax) / plen) * side] : null;
   add(new THREE.Mesh(lilyLotusBasket(f, wy, deckY, basket), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
   const sway = new SwayBuilder();
   cattails(sway, f, wy - 0.02);
@@ -269,44 +369,68 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
       .catch((e: unknown) => {
         console.warn('ao-ca.glb nạp lỗi — giữ đá code', e);
       });
-  // va chạm: lõi ao + vòng tròn quanh mép, chừa khe phía bến (đứng trên bến tới đầu lõi)
   const core = p.r * 0.63;
   colliders.addCircle(p.x, p.z, core);
-  const ring = p.r - 0.5;
-  for (let k = 0; k < 8; k++) {
-    const a = pierAng + Math.PI / 4 + (k * Math.PI) / 4;
-    if (k === 7) continue; // khe bến
-    colliders.addCircle(p.x + Math.cos(a) * ring, p.z + Math.sin(a) * ring, 1.25);
-  }
-  // hai bên phần bến trên mặt nước: hàng vòng chặn sát mép ván (không bước từ bến xuống nước)
-  for (let d = 0.35; d <= plen; d += 0.7) {
-    const ux = (bx - ax) / plen;
-    const uz = (bz - az) / plen;
-    const qx = ax + ux * d;
-    const qz = az + uz * d;
-    if (Math.hypot(qx - p.x, qz - p.z) > p.r - 0.3) continue;
-    for (const s of [-1, 1]) colliders.addCircle(qx - uz * s * (p.pierWidth / 2 + 0.45), qz + ux * s * (p.pierWidth / 2 + 0.45), 0.4);
-  }
-  const dir = new THREE.Vector3(Math.cos(pierAng), 0, Math.sin(pierAng)); // từ tâm ra chân bến
-  const stand = new THREE.Vector3(p.x + dir.x * (core + 0.6), deckY, p.z + dir.z * (core + 0.6));
-  const float = new THREE.Vector3(p.x - dir.x * 0.4 + dir.z * 0.5, wy + 0.01, p.z - dir.z * 0.4 + dir.x * 0.5);
-  const half = p.pierWidth / 2;
-  const along = bx !== ax;
-  const rect: Rect = { x0: Math.min(ax, bx) - (along ? 0 : half), x1: Math.max(ax, bx) + (along ? 0 : half), z0: Math.min(az, bz) - (along ? half : 0), z1: Math.max(az, bz) + (along ? half : 0) };
-  const pad: Pad = { minX: rect.x0, maxX: rect.x1, minZ: rect.z0, maxZ: rect.z1, y: deckY };
+  const spots: FishSpot[] = [];
+  const pads: Pad[] = [];
   const rip = waterMat.uniforms.uRip.value as THREE.Vector4[];
+  let bobber: Bobber;
+  if (p.pier) {
+    // va chạm: lõi ao + vòng tròn quanh mép, chừa khe phía bến (đứng trên bến tới đầu lõi)
+    const ring = p.r - 0.5;
+    for (let k = 0; k < 8; k++) {
+      const a = pierAng + Math.PI / 4 + (k * Math.PI) / 4;
+      if (k === 7) continue; // khe bến
+      colliders.addCircle(p.x + Math.cos(a) * ring, p.z + Math.sin(a) * ring, 1.25);
+    }
+    // hai bên phần bến trên mặt nước: hàng vòng chặn sát mép ván (không bước từ bến xuống nước)
+    for (let d = 0.35; d <= plen; d += 0.7) {
+      const ux = (bx - ax) / plen;
+      const uz = (bz - az) / plen;
+      const qx = ax + ux * d;
+      const qz = az + uz * d;
+      if (Math.hypot(qx - p.x, qz - p.z) > p.r - 0.3) continue;
+      for (const s of [-1, 1]) colliders.addCircle(qx - uz * s * (p.pierWidth / 2 + 0.45), qz + ux * s * (p.pierWidth / 2 + 0.45), 0.4);
+    }
+    const dir = new THREE.Vector3(Math.cos(pierAng), 0, Math.sin(pierAng)); // từ tâm ra chân bến
+    const stand = new THREE.Vector3(p.x + dir.x * (core + 0.6), deckY, p.z + dir.z * (core + 0.6));
+    const float = new THREE.Vector3(p.x - dir.x * 0.4 + dir.z * 0.5, wy + 0.01, p.z - dir.z * 0.4 + dir.x * 0.5);
+    const half = p.pierWidth / 2;
+    const along = bx !== ax;
+    const rect: Rect = { x0: Math.min(ax, bx) - (along ? 0 : half), x1: Math.max(ax, bx) + (along ? 0 : half), z0: Math.min(az, bz) - (along ? half : 0), z1: Math.max(az, bz) + (along ? half : 0) };
+    pads.push({ minX: rect.x0, maxX: rect.x1, minZ: rect.z0, maxZ: rect.z1, y: deckY });
+    spots.push({ stand, float, rect, sit: false });
+    const hand = handRod(stand, float);
+    bobber = new Bobber(scene, [{ tip: hand.tip, at: float }], rip[0], { idle: false, hand: hand.mesh });
+  } else {
+    // va chạm (V-123): lõi + vòng tròn nhỏ dày sát mép nước, khép kín (không bến) — đệm ngồi câu ở ngoài vòng chặn
+    const ring = p.r - 0.35;
+    const n = Math.ceil((2 * Math.PI * ring) / 1.2);
+    for (let k = 0; k < n; k++) colliders.addCircle(p.x + Math.cos((k / n) * Math.PI * 2) * ring, p.z + Math.sin((k / n) * Math.PI * 2) * ring, 0.7);
+    gear.seats.forEach((stand, i) => {
+      const r = p.seatSize;
+      pads.push({ minX: stand.x - r, maxX: stand.x + r, minZ: stand.z - r, maxZ: stand.z + r, y: stand.y, round: true });
+      const reach = r + 0.25; // vùng nút: quanh đệm (≤ 0,3 m ngoài khung — như bến)
+      spots.push({ stand, float: gear.rigs[i].at, rect: { x0: stand.x - reach, x1: stand.x + reach, z0: stand.z - reach, z1: stand.z + reach }, sit: true });
+    });
+    bobber = new Bobber(scene, gear.rigs, rip[0], { idle: true, scale: 0.8 });
+  }
+  // biển gỗ: hai cọc chặn (người không đi xuyên biển)
+  if (p.sign) {
+    const a = (p.sign.angle * Math.PI) / 180;
+    const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist);
+    for (const s of [-1, 1]) colliders.addCircle(sx - Math.sin(a) * s * 0.5, sz + Math.cos(a) * s * 0.5, 0.15);
+    colliders.addCircle(sx, sz, 0.15);
+  }
   const lily = p.lilies[p.lilies.length - 1];
   if (lily) rip[1].set(p.x + lily[0], p.z + lily[1], 0.35, 2.2); // gợn nhẹ quanh một lá súng
-  const bobber = new Bobber(scene, float, stand, rip[0]);
   const fish = new FishSchool(p.fish, p.x, p.z, p.r - 0.75, waterMat.uniforms.uFish.value as THREE.Vector4[]);
   return {
-    stand,
-    float,
-    rect,
-    pad,
+    spots,
+    pads,
     bobber,
     update(dt) {
-      fish.attract = bobber.active ? float : null;
+      fish.attract = bobber.active ? bobber.at : null;
       fish.update(dt);
       bobber.update(dt);
     },

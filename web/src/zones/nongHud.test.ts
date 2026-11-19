@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { freshNong, type NongState } from './nong';
-import { BITE_S, castPhase, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishTick, refuseToast, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
+import { BITE_S, castPhase, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, refuseToast, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
 
 const rect = (x0: number, x1: number, z0: number, z1: number) => ({ x0, x1, z0, z1 });
-const AREA = { coop: rect(-16.5, -9.5, -12.5, -7.5), pen: rect(9.5, 14.5, 6, 10), pier: rect(13.6, 16.6, -0.7, 0.7), trellis: rect(-2.6, 2.6, 7.6, 11.4), trellisX: 0 };
+const AREA = { coop: rect(-16.5, -9.5, -12.5, -7.5), pen: rect(9.5, 14.5, 6, 10), fish: [rect(13.6, 16.6, -0.7, 0.7)], trellis: rect(-2.6, 2.6, 7.6, 11.4), trellisX: 0 };
 const idle = { kind: 'idle' } as const;
 const D = 20775;
 
@@ -16,6 +16,17 @@ describe('chỗ đứng + nút (R-NONG-1…6)', () => {
     expect(farmSpotAt({ x: 8, z: 8 }, AREA)).toBe('bo');
     expect(farmSpotAt({ x: -7, z: -9 }, AREA)).toBeNull();
     expect(farmSpotAt({ x: 0, z: 5 }, AREA)).toBeNull();
+  });
+
+  it('R-NONG-1: nhiều chỗ ngồi câu (V-123) — đứng trên / sát đệm nào (≤ 0,3 m ngoài vùng) → ben, chỉ số đệm gần nhất', () => {
+    const seats = [rect(10, 11, 4, 5), rect(10, 11, 6.5, 7.5), rect(10, 11, 9, 10)];
+    const area = { ...AREA, pen: rect(30, 31, 30, 31), fish: seats };
+    expect(farmSpotAt({ x: 10.5, z: 7 }, area)).toBe('ben');
+    expect(fishSpotAt({ x: 10.5, z: 7 }, seats)).toBe(1);
+    expect(fishSpotAt({ x: 9.8, z: 4.5 }, seats)).toBe(0);
+    expect(fishSpotAt({ x: 10.5, z: 10.25 }, seats)).toBe(2);
+    expect(fishSpotAt({ x: 10.5, z: 5.75 }, seats)).toBe(-1); // giữa hai đệm, ngoài tầm cả hai
+    expect(farmSpotAt({ x: 10.5, z: 5.75 }, area)).toBeNull();
   });
 
   it('R-NONG-2: chuồng gà — Rắc thóc → (đã cho) nhãn chờ → hôm sau Nhặt trứng', () => {

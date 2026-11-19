@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkFarm, DEFAULT_FARM, farmKeepOut } from './nongSpec';
+import { checkFarm, DEFAULT_FARM, farmKeepOut, pondSeats } from './nongSpec';
 import { resolveSceneSpec } from './specCheck';
 
 const nhaTa = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
@@ -16,13 +16,32 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(f.trellis.height).toBeGreaterThanOrEqual(2.6);
   });
 
-  it('R-NONG-1: bến câu nhỏ (V-122) — dài ≈ 2,4 m, rộng ≈ 1,2 m, mặt ván ngang gối; model chỉ thay vòng đá', () => {
+  it('R-NONG-1: ao không bến, 3–4 chỗ ngồi câu dọc bờ tây (V-123) — đệm trên bờ, phao trên mặt nước; model chỉ thay vòng đá', () => {
     const p = nhaTa.spec.farm.pond;
-    expect(Math.hypot(p.pierEnd[0] - p.pierFrom[0], p.pierEnd[1] - p.pierFrom[1])).toBeCloseTo(2.4, 6);
-    expect(p.pierWidth).toBe(1.2);
-    expect(p.deckY).toBe(0.46);
+    expect(p.pier).toBe(false);
     expect(p.model.rimOnly).toBe(true);
-    expect(DEFAULT_FARM.pond.model.rimOnly).toBe(false); // cảnh cũ: model thay cả đá + bến
+    const seats = pondSeats(p);
+    expect(seats.length).toBeGreaterThanOrEqual(3);
+    expect(seats.length).toBeLessThanOrEqual(4);
+    for (const s of seats) {
+      expect(s.x).toBeLessThan(p.x - 3); // bờ tây — phía người chơi đi tới từ lối trục
+      expect(Math.hypot(s.x - p.x, s.z - p.z) - p.seatSize).toBeGreaterThan(p.r); // đệm trên bờ
+      expect(Math.hypot(s.fx - p.x, s.fz - p.z)).toBeLessThan(p.r - 0.6); // phao trên mặt nước
+    }
+    expect(p.sign?.text).toBe('Ao cá'); // biển gỗ tiếng Việt (R-HUD-4)
+    // cảnh cũ: có bến, không đệm, không biển; model thay cả đá + bến
+    expect([DEFAULT_FARM.pond.pier, DEFAULT_FARM.pond.seats.length, DEFAULT_FARM.pond.sign, DEFAULT_FARM.pond.model.rimOnly]).toEqual([true, 0, null, false]);
+  });
+
+  it('R-NONG-1: kiểm đặc tả chỗ ngồi câu — không bến mà không đệm, đệm dưới nước, phao trên bờ, biển không chữ → báo lỗi', () => {
+    const on = { ...DEFAULT_FARM, enabled: true };
+    const noPier = { ...on.pond, pier: false };
+    expect(checkFarm({ ...on, pond: noPier }).join()).toContain('chỗ ngồi câu');
+    const seated = { ...noPier, seats: [{ angle: 180 }], seatDist: 4.4, seatCast: 2.2 };
+    expect(checkFarm({ ...on, pond: seated })).toEqual([]);
+    expect(checkFarm({ ...on, pond: { ...seated, seatDist: 3.6 } }).join()).toContain('seatDist');
+    expect(checkFarm({ ...on, pond: { ...seated, seatCast: 0.5 } }).join()).toContain('seatCast');
+    expect(checkFarm({ ...on, pond: { ...seated, sign: { angle: 150, dist: 4.6, text: ' ' } } }).join()).toContain('sign.text');
   });
 
   it('R-NHA-7: vùng cấm đặt đồ của Nhà của ta phủ cả 4 công trình (nhãn đúng lý do)', () => {

@@ -1,7 +1,7 @@
 /**
  * Ghép nông trại Nhà của ta (R-NONG-1…8 — thiết kế 2026-11-18.11, concept `design/concept/nong-trai-nha/`): nạp nông trại
  * (`getNong`; không Flutter → ví thử, R-TIEN-7), bật / tắt vật trong cảnh theo trạng thái (thóc, trứng, cỏ, sữa, dây giàn),
- * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (phao nhấp → chìm → "Giật cần!"), thao tác `nongAct`
+ * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (đi tới đệm, ngồi — V-123 — phao nhấp → chìm → "Giật cần!"), thao tác `nongAct`
  * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
  * `haiMang.ts` — `main.ts` chỉ tạo khi cảnh có `farm`. Thử trên Console: `__hocXaNong.state()`, `.bam()`.
  */
@@ -14,7 +14,7 @@ import type { Farm3D } from './scene/nongTrai';
 import { NongHud } from './ui/nongHud';
 import { maNgayVN } from './zones/gioVN';
 import { addHay, freshNong, penFedToday, penReady, vineStage, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
-import { castPhase, doneFloat, farmButton, farmSpotAt, farmStoreRows, fishTick, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
+import { castPhase, doneFloat, farmButton, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
 import { sellLabel } from './zones/vuonHud';
 import { nongTrialAct } from './zones/walletRules';
 
@@ -30,6 +30,8 @@ export interface NongTraiDeps {
 }
 
 const ANCHOR_Y = 1.6;
+/** dáng ngồi khi câu ở đệm (V-123): Ngồi nghỉ xếp bằng có sẵn (R-BIEU-2) — đi / kéo joystick là đứng dậy */
+const SIT_EMOTE = 'ngoi-nghi';
 
 export class NongTrai {
   private s: NongState = freshNong();
@@ -37,6 +39,10 @@ export class NongTrai {
   private busy = false;
   private fish: FishPhase = { kind: 'idle' };
   private spot: FarmSpot | null = null;
+  /** chỗ câu đang đứng gần (chỉ số `farm.fishing`, −1 = không) / chỗ đang thả phao / có đang ngồi đệm câu */
+  private near = -1;
+  private fishAt = 0;
+  private fishSit = false;
   private readonly hud: NongHud;
   private readonly anchor = new THREE.Vector3();
 
@@ -55,7 +61,7 @@ export class NongTrai {
     const to: Record<FarmSpot, [number, number]> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
-      ben: [f.pier.stand.x, f.pier.stand.z],
+      ben: [f.fishing[0].stand.x, f.fishing[0].stand.z],
       bau: [f.trellis.roots.bau.x + 0.9, f.trellis.roots.bau.z],
       'dua-leo': [f.trellis.roots['dua-leo'].x - 0.9, f.trellis.roots['dua-leo'].z],
     };
@@ -109,9 +115,11 @@ export class NongTrai {
   /** Mỗi khung: công trình gần, nút nổi, câu cá. [hidden] = HUD vườn đang ẩn (trang trí, bản đồ, thoại, ngồi, màn phủ, bảng vườn). */
   update(dt: number, pos: { x: number; z: number }, camera: THREE.Camera, hidden: boolean): void {
     const f = this.d.farm;
-    this.spot = hidden ? null : farmSpotAt(pos, { coop: f.coop.rect, pen: f.pen.rect, pier: f.pier.rect, trellis: f.trellis.rect, trellisX: (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 });
-    // rời bến / bị che giữa lúc câu → thu cần, không tính (R-NONG-3)
-    if (this.fish.kind !== 'idle' && this.spot !== 'ben') this.setFish({ kind: 'idle' });
+    const fish = f.fishing.map((s) => s.rect);
+    this.spot = hidden ? null : farmSpotAt(pos, { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis.rect, trellisX: (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 });
+    this.near = this.spot === 'ben' ? fishSpotAt(pos, fish) : -1;
+    // rời chỗ câu / đứng dậy khỏi đệm (joystick) / bị che giữa lúc câu → thu cần, không tính (R-NONG-3)
+    if (this.fish.kind !== 'idle' && (this.near !== this.fishAt || (this.fishSit && !this.d.player.emoting))) this.setFish({ kind: 'idle' });
     if (this.fish.kind !== 'idle') {
       const r = fishTick(this.fish, dt);
       if (r.missed) this.d.garden.floatAt({ text: 'Cá đã chạy', sub: null }, this.float());
@@ -126,18 +134,22 @@ export class NongTrai {
 
   private setFish(p: FishPhase): void {
     this.fish = p;
-    this.d.farm.bobber.set(p.kind === 'idle' ? 'off' : p.kind === 'bite' ? 'bite' : 'float');
+    this.d.farm.bobber.set(p.kind === 'idle' ? 'off' : p.kind === 'bite' ? 'bite' : 'float', this.fishAt);
   }
 
   private float(): THREE.Vector3 {
-    return this.anchor.copy(this.d.farm.pier.float).setY(this.d.farm.pier.float.y + 0.4);
+    const at = this.d.farm.fishing[this.fishAt].float;
+    return this.anchor.copy(at).setY(at.y + 0.4);
   }
 
   private anchorOf(s: FarmSpot): THREE.Vector3 {
     const f = this.d.farm;
     if (s === 'ga') return this.anchor.copy(f.coop.nest).setY(f.coop.nest.y + 1.2);
     if (s === 'bo') return this.anchor.copy(f.pen.trough).setY(f.pen.trough.y + ANCHOR_Y);
-    if (s === 'ben') return this.anchor.copy(f.pier.stand).setY(f.pier.stand.y + 2.1);
+    if (s === 'ben') {
+      const st = f.fishing[Math.max(0, this.near)].stand;
+      return this.anchor.copy(st).setY(st.y + 2.1);
+    }
     const r = f.trellis.roots[s];
     return this.anchor.copy(r).setY(r.y + ANCHOR_Y);
   }
@@ -157,9 +169,17 @@ export class NongTrai {
     if (!b.act) return;
     const f = this.d.farm;
     if (b.act === 'cast') {
-      // đứng ở đầu bến quay mặt ra phao rồi quăng
-      const go = (): void => this.setFish(castPhase(Math.random()));
-      if (!this.d.player.walkTo(f.pier.stand.x, f.pier.stand.z, f.pier.float.x, f.pier.float.z, go)) go();
+      // đi tới chỗ câu (đầu bến / đệm), quay mặt ra phao; đệm → ngồi xếp bằng (V-123); rồi quăng (cần cắm sẵn của đệm)
+      const i = Math.max(0, this.near);
+      const s = f.fishing[i];
+      const p = this.d.player;
+      const go = (): void => {
+        this.fishAt = i;
+        this.fishSit = s.sit && (p.emoting || p.emote(SIT_EMOTE, Infinity, true));
+        this.setFish(castPhase(Math.random()));
+      };
+      const seated = s.sit && p.emoting && Math.hypot(p.position.x - s.stand.x, p.position.z - s.stand.z) < 0.25;
+      if (seated || !p.walkTo(s.stand.x, s.stand.z, s.float.x, s.float.z, go)) go();
       return;
     }
     if (b.act === 'early') {

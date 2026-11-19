@@ -49,12 +49,29 @@ export function rectDist(r: Rect, x: number, z: number): number {
 
 export type FarmSpot = 'ga' | 'bo' | 'ben' | Vine;
 
-/** Công trình đang đứng gần (R-NONG-1): trên bến → `ben`; dưới giàn → gốc bên mình; cạnh rào ≤ 1,8 m → chuồng gần hơn. */
+/** Tầm hiện nút "Câu cá" quanh vùng một chỗ câu (bến / đệm ngồi câu) (m — R-NONG-1). */
+export const FISH_RANGE = 0.3;
+
+/** Chỗ câu đang đứng (R-NONG-1, R-NONG-3): chỉ số vùng gần nhất trong tầm [FISH_RANGE]; không chỗ nào → −1. */
+export function fishSpotAt(p: { x: number; z: number }, fish: readonly Rect[]): number {
+  let best = -1;
+  let bd = Infinity;
+  fish.forEach((r, i) => {
+    const d = rectDist(r, p.x, p.z) + 1e-3 * Math.hypot(p.x - (r.x0 + r.x1) / 2, p.z - (r.z0 + r.z1) / 2);
+    if (rectDist(r, p.x, p.z) <= FISH_RANGE && d < bd) [best, bd] = [i, d];
+  });
+  return best;
+}
+
+/**
+ * Công trình đang đứng gần (R-NONG-1): trên / sát một chỗ câu (bến hoặc đệm ngồi câu — `fish`) → `ben`; dưới giàn → gốc bên
+ * mình; cạnh rào ≤ 1,8 m → chuồng gần hơn.
+ */
 export function farmSpotAt(
   p: { x: number; z: number },
-  a: { coop: Rect; pen: Rect; pier: Rect; trellis: Rect; trellisX: number },
+  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis: Rect; trellisX: number },
 ): FarmSpot | null {
-  if (rectDist(a.pier, p.x, p.z) <= 0.3) return 'ben';
+  if (fishSpotAt(p, a.fish) >= 0) return 'ben';
   if (rectDist(a.trellis, p.x, p.z) === 0) return p.x < a.trellisX ? 'bau' : 'dua-leo';
   const dc = rectDist(a.coop, p.x, p.z);
   const dp = rectDist(a.pen, p.x, p.z);

@@ -267,13 +267,22 @@ async function boot(): Promise<void> {
   const dan = params.get('dang') === 'dan-tranh' ? await DanTranh.create(scene, spec, (x, z) => world.surface.heightAt(x, z), { url: playerModelUrl(params.get('nhan-vat')), block: () => createDiscipleCharacter() }) : null;
   // ?dang=lam-vuon[&viec=…][&t=…] — nhân vật diễn 6 việc làm vườn + hạt / nước / sâu / cỏ / quả bay (vuonPreview.ts, R-VUON-13)
   const vuon = addGardenPreview(scene, spec, world.garden, params, (x, z) => world.surface.heightAt(x, z), character);
+  let fishSit = false; // &nong-ngoi: ngồi xếp bằng câu ở đệm (dáng Ngồi nghỉ)
   // ?nong=day — nông trại có đủ sản phẩm (thóc, trứng, cỏ, sữa, giàn chín, phao chìm) để chụp so concept (V-114); ?nong=float phao nổi
   if (world.farm && params.has('nong')) {
     const full = params.get('nong') === 'day';
     world.farm.setCoop(full, full);
     world.farm.setPen(full, full);
     for (const v of ['bau', 'dua-leo'] as const) world.farm.setVine(v, full ? 'chin' : 'phu');
-    world.farm.bobber.set(full ? 'bite' : 'float');
+    // &nong-ngoi=<i> — nhân vật ngồi câu ở chỗ câu i (đệm ngồi câu V-123 / đầu bến), quay mặt ra phao đang thả
+    const ngoi = Number(params.get('nong-ngoi'));
+    const spot = params.has('nong-ngoi') && Number.isInteger(ngoi) ? world.farm.fishing[ngoi] : undefined;
+    world.farm.bobber.set(full ? 'bite' : 'float', spot ? ngoi : 0);
+    if (spot) {
+      character.root.position.copy(spot.stand);
+      character.facing.rotation.y = Math.atan2(spot.float.x - spot.stand.x, spot.float.z - spot.stand.z);
+      fishSit = spot.sit;
+    }
     // &nong-t=<giây> — chạy trước cá bơi / phao (chụp headless ít khung): cá đã tụ về phao (V-117)
     for (let i = 0; i < Math.min(600, Number(params.get('nong-t')) * 30 || 0); i++) world.farm.update(1 / 30);
   }
@@ -370,6 +379,7 @@ async function boot(): Promise<void> {
   // ?dang=chay|nhay|ngoi|chao|vuon|nhin — dựng sẵn một dáng để chụp (R-DIEU-5…8)
   const pose = params.get('dang');
   const poseState: CharacterState = { mps: 0, air: false, vy: 0, sit: 0, bow: 0, idle: 0 };
+  if (fishSit) poseState.sit = 1;
   if (pose === 'chay') poseState.mps = RUN_SPEED;
   else if (pose === 'nhay') poseState.air = true;
   else if (pose === 'ngoi' || pose === 'ngoi-mat' || pose === 'tieu-nhi' || pose === 'hac') poseState.sit = 1;
@@ -378,7 +388,7 @@ async function boot(): Promise<void> {
   else if (pose === 'vuon') poseState.idle = 7.25;
   else if (pose === 'nhin') poseState.idle = 14.6;
   /** trạng thái mỗi khung: dáng chọn sẵn, hoặc đi bộ tại chỗ (?di / ô Đi tại chỗ — tốc độ 1 = đi bộ hết tốc) */
-  const stateNow = (): CharacterState => (pose ? poseState : { ...poseState, mps: walkSpeed * WALK_SPEED });
+  const stateNow = (): CharacterState => (pose || fishSit ? poseState : { ...poseState, mps: walkSpeed * WALK_SPEED });
   // ?dang=ngoi: cuộn sách Ngồi ôn mở hết như app (R-ON-8) — xem tay cầm cuộn
   const cuon = pose === 'ngoi' ? new CuonSach(scene) : null;
   // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co|dau] — nhìn từ mắt khi ngồi như app (R-DIEU-7, ngoiMat.ts): Ngồi ôn tại chỗ
@@ -393,7 +403,7 @@ async function boot(): Promise<void> {
   const mat = pose === 'ngoi-mat' || (tn && !params.has('ngoai')) ? ngoiMatPreview(params.get('cho') ?? 'on') : null;
   // ?dang=bieu-cam[&bc=<mã>][&t=<giây>] — dáng 8 biểu cảm (R-BIEU-2, bieuCamPreview.ts); tên biểu cảm hiện ở ô toạ độ
   const bieuCam = emotePreview(params);
-  if (pose) character.animate(1, poseState.mps / RUN_SPEED, poseState);
+  if (pose || fishSit) character.animate(1, poseState.mps / RUN_SPEED, poseState);
   // ?pha=<n> — dựng sẵn một khung đi bộ (một bước dt = n/10 s; &dang=chay → chạy); &dung — giữ nguyên khung đó (chụp so dáng đi, L-18)
   const walkMps = poseState.mps || WALK_SPEED;
   if (Number.isFinite(phase) && phase > 0) character.animate(phase / 10, walkMps / RUN_SPEED, { ...poseState, mps: walkMps });

@@ -1,9 +1,9 @@
 /**
  * Nông trại Nhà của ta (V-114 — R-NONG-1, concept `design/concept/nong-trai-nha/`): dựng 4 công trình đặt sẵn theo
  * `spec.farm` (`nongSpec.ts`): **chuồng gà** (sân rào tre + chuồng sàn mái ngói, máng, ổ rơm), **ao cá** (`aoCa.ts` — V-117,
- * nước shader, bờ đá cuội, sen, cỏ nến, bến gỗ đi lên được), **chuồng bò con** (rào gỗ, mái ngói nửa đông, máng cỏ, đống rơm), **giàn
+ * nước shader, bờ đá cuội, sen, cỏ nến, bến gỗ đi lên được hoặc dãy đệm ngồi câu + biển gỗ — V-123), **chuồng bò con** (rào gỗ, mái ngói nửa đông, máng cỏ, đống rơm), **giàn
  * bầu bí** (3 vòm tre qua lối trục, đi qua dưới được). Khối đứng yên Lambert → `mergeStatic` / `mergeSoft` gộp; vật động
- * (`nongVat.ts`) đánh dấu `markDynamic`. Va chạm: rào sân gà, chuồng bò, ao (chừa bến) chặn; cột giàn chặn, lòng giàn không.
+ * (`nongVat.ts`) đánh dấu `markDynamic`. Va chạm: rào sân gà, chuồng bò, ao (chừa bến) chặn, đệm ngồi câu đứng lên được; cột giàn chặn, lòng giàn không.
  */
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
@@ -13,12 +13,12 @@ import { penSwap, type CoopModel, type FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
 import { addCow, addStatic, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
-import { addPond } from './aoCa';
+import { addPond, type FishSpot } from './aoCa';
 import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { markDynamic } from './merge';
 import type { Bobber } from './aoCaCau';
 
-export type { Rect, VineLook };
+export type { FishSpot, Rect, VineLook };
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 6);
@@ -27,8 +27,8 @@ const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 export interface Farm3D {
   coop: { rect: Rect; nest: THREE.Vector3 };
   pen: { rect: Rect; trough: THREE.Vector3; /** hướng ra phía máng cỏ */ out: { x: number; z: number } };
-  /** chỗ đứng câu (đầu bến, phía bờ) + vùng bến */
-  pier: { stand: THREE.Vector3; rect: Rect; float: THREE.Vector3 };
+  /** chỗ câu: đầu bến (đứng) hoặc từng đệm ngồi câu (V-123) — chỗ đứng / ngồi, phao, vùng hiện nút */
+  fishing: FishSpot[];
   trellis: { rect: Rect; roots: Record<'bau' | 'dua-leo', THREE.Vector3> };
   pads: Pad[];
   setCoop(grain: boolean, eggs: boolean): void;
@@ -265,9 +265,9 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
   return {
     coop: { rect: coop.rect, nest: coop.nest },
     pen: { rect: pen.rect, trough: pen.trough, out: pen.out },
-    pier: { stand: pond.stand, rect: pond.rect, float: pond.float },
+    fishing: pond.spots,
     trellis: { rect: tr.rect, roots: tr.roots },
-    pads: [pond.pad],
+    pads: pond.pads,
     bobber: pond.bobber,
     setCoop(grain, eggs) {
       coop.grain.visible = grain;
