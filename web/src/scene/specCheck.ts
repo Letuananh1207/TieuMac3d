@@ -35,12 +35,6 @@ import {
 import { checkDecorArea, parseDecorArea } from './decorArea';
 import { paveProblem, treesOnPaving } from './cayTrenNen';
 import { checkGarden, gardenFootprints } from './vuonLayout';
-import { CAP_SHAPES, checkMushroomForest } from './rungNamSpec';
-import { checkFluteTower } from './thapSaoSpec';
-import { checkSandCity } from './thanhCatSpec';
-import { checkSeaFloor } from './cungNgocSpec';
-import { checkPillarValley } from './dinhHacSpec';
-import { checkFarm } from './nongSpec';
 import { landingPad, START_HEADING } from './hacDuong';
 import { checkPortals } from './portals';
 import { checkLook } from './look';
@@ -49,6 +43,8 @@ import { checkTea } from './luongCheLayout';
 import { checkMiniGames, parseMiniGame } from './miniGameCheck';
 import { daisLayout, ringTrigger } from './teleportLayout';
 import { stairEnds, terrainHeightFn } from './terrainHeight';
+import { SCENE_PARTS } from './parts';
+import type { CheckTools, ListTools } from './sceneParts';
 
 export interface ResolvedScene {
   spec: SceneSpec;
@@ -425,11 +421,6 @@ const LISTS: Record<string, ItemParser> = {
   boats: withPoints('path', item({}, { speed: 0, canopy: '#000000', sunk: 0, moored: true, cargo: true }, positive('speed'))),
   mirages: item({ x: 0, y: 0, z: 0, width: 0 }, { rotY: 0, period: 0 }, positive('width', 'period')),
   ramparts: withRamps(item({ from: XZ0, to: XZ0, height: 0, outSide: 0 }, { width: 0 }, all(axisAligned, positive('height', 'width')))),
-  // Thành Cát Ngủ Quên (V-112) — kiểm chung ở thanhCatSpec.ts `checkSandCity`
-  'sandCity.walls': item({ from: XZ0, to: XZ0, h: 0 }, { thick: 0 }, positive('h', 'thick')),
-  'sandCity.mounds': item({ x: 0, z: 0 }, {}),
-  'sandCity.flags': item({ x: 0, z: 0 }, {}),
-  'sandCity.tents': item({ x: 0, z: 0 }, { rotY: 0, len: 0 }, all(rot, positive('len'))),
   caravans: withPoints('path', item({}, { count: 0, spacing: 0, speed: 0 }, positive('count', 'spacing', 'speed'))),
   galleries: item({ from: XZ0, to: XZ0, waterSide: 0 }, { width: 0 }, all(axisAligned, positive('width'))),
   npcs: withRoute(item({ id: '', x: 0, z: 0 }, { rotY: 0, pose: '', scale: 0, speed: 0 }, all(oneOf('id', NPC_IDS), oneOf('pose', NPC_POSES), positive('scale', 'speed')))),
@@ -441,18 +432,6 @@ const LISTS: Record<string, ItemParser> = {
   // trò nhỏ Trúc Lâm (V-66 B4) — mỗi loại một dạng: miniGameCheck.ts
   miniGames: parseMiniGame,
   teaRows: item({ from: XZ0, to: XZ0 }, { width: 0, height: 0 }, all(axisAligned, positive('width', 'height'))),
-  // Chợ Đêm Đèn Hoa (V-108)
-  lanternTrees: item(
-    { x: 0, z: 0, height: 0, tiers: 0, bottomRadius: 0, topRadius: 0, baseRadius: 0 },
-    { spacing: 0 },
-    all(positive('height', 'bottomRadius', 'topRadius', 'baseRadius', 'spacing'), range('tiers', 1, 12), (o, p) =>
-      (o.topRadius as number) > (o.bottomRadius as number) || (o.bottomRadius as number) >= (o.baseRadius as number)
-        ? [`${p}: cần topRadius ≤ bottomRadius < baseRadius`]
-        : [],
-    ),
-  ),
-  stalls: item({ x: 0, z: 0 }, { rotY: 0, color: 0 }, all(rot, oneOf('color', [0, 1, 2]))),
-  piers: item({ x: 0, z: 0, length: 0, width: 0 }, { rotY: 0, sunk: 0 }, all(rot, positive('length', 'width'))),
   gameTables: item(
     { id: '', kind: '', x: 0, z: 0, npc: '' },
     { rotY: 0, boards: 0, npcStand: true, sign: { x: 0, z: 0, rotY: 0, han: '', name: '' } },
@@ -479,28 +458,7 @@ const LISTS: Record<string, ItemParser> = {
   'terrain.stairs': item({ from: XZ0, to: XZ0, width: 0 }, { cut: true }, positive('width')),
   'terrain.waterfalls': item({ x: 0, z: 0, top: 0, bottom: 0, width: 0 }, { rotY: 0 }, positive('width')),
   'terrain.streams': streamItem,
-  'fluteTower.chimes': item({ x: 0, z: 0 }, { rotY: 0 }), // Tháp Sáo Trúc (V-113) — kiểm ở thapSaoSpec.ts
   'terrain.floors': item({ from: XZ0, to: XZ0, color: '#000000' }, { y: 0, pattern: '' }, oneOf('pattern', PAVE_PATTERNS)),
-  // Rừng Nấm Tiên (V-109) — kiểm chung ở rungNamSpec.ts `checkMushroomForest`
-  'mushroomForest.giants': item({ x: 0, z: 0, h: 0, cap: 0, color: '#000000' }, { shape: '', spots: true }, all(oneOf('shape', CAP_SHAPES), positive('h', 'cap'))),
-  'mushroomForest.houses': item({ x: 0, z: 0, h: 0, color: '#000000' }, { rotY: 0 }, range('h', 4, 8)),
-  'mushroomForest.herbBeds': item({ x: 0, z: 0, r: 0 }, {}, positive('r')),
-  'mushroomForest.clusters': item({ x: 0, z: 0, r: 0, count: 0 }, {}, positive('r', 'count')),
-  // Cung Ngọc Đáy Biển (V-110) — kiểm chung ở cungNgocSpec.ts `checkSeaFloor`
-  'seaFloor.sand': item({ x: 0, z: 0, r: 0 }, {}, positive('r')),
-  'seaFloor.caves': item({ x: 0, z: 0, r: 0 }, { rotY: 0 }, range('r', 1, 8)),
-  'seaFloor.clams': item({ x: 0, z: 0 }, { rotY: 0, s: 0 }, range('s', 0.4, 3)),
-  'seaFloor.pillars': item({ x: 0, z: 0, h: 0 }, {}, range('h', 1, 8)),
-  'seaFloor.corals': item({ x: 0, z: 0, r: 0, count: 0 }, {}, positive('r', 'count')),
-  'seaFloor.kelp': item({ x: 0, z: 0, r: 0, count: 0 }, {}, positive('r', 'count')),
-  'seaFloor.beams': item({ x: 0, z: 0, w: 0 }, { tilt: 0 }, all(positive('w'), range('tilt', -45, 45))),
-  'seaFloor.bubbles': item({ x: 0, z: 0, count: 0 }, { spread: 0 }, positive('count')),
-  'seaFloor.fish': item({ x: 0, y: 0, z: 0, r: 0, count: 0, speed: 0 }, {}, positive('r', 'count')),
-  // Đỉnh Hạc Bay (V-111) — kiểm chung ở dinhHacSpec.ts `checkPillarValley`
-  'pillarValley.pillars': item({ x: 0, z: 0, h: 0, r: 0 }, { ledge: 0, pines: 0, maple: true }, positive('h', 'r')),
-  'pillarValley.bridges': item({ from: XZ0, to: XZ0, y: 0 }, {}),
-  'pillarValley.firs': item({ x: 0, z: 0, w: 0, d: 0, count: 0 }, { scale: 0 }, positive('w', 'd', 'count', 'scale')),
-  'pillarValley.maples': item({ x: 0, z: 0, scale: 0 }, {}, positive('scale')),
   'farMountains.layers': item(
     { radius: 0, height: 0, color: '#000000', peaks: 0 },
     { width: 1, spurs: 0 },
@@ -509,6 +467,9 @@ const LISTS: Record<string, ItemParser> = {
     ),
   ),
 };
+// danh sách của các phần cảnh (`parts/` — mỗi phần khai `lists`)
+const LIST_TOOLS: ListTools = { item, all, positive, range, oneOf, rot, XZ0 };
+for (const p of SCENE_PARTS) Object.assign(LISTS, p.lists?.(LIST_TOOLS));
 
 /** Kiểm + ghép nội dung file đặc tả lên `DEFAULT_SCENE`. `raw === undefined` = chưa có file. */
 export function resolveSceneSpec(raw: unknown): ResolvedScene {
@@ -588,12 +549,10 @@ function checkConsistency(s: SceneSpec): string[] {
   out.push(...hanOnDisplay(s).map((h) => `${h.path}: biển / tên trong game chỉ tiếng Việt, không chữ Hán (R-HUD-4) — đang là "${h.text}"`));
   if (s.cloudSea.radius < 0) out.push('cloudSea.radius: phải ≥ 0');
   out.push(...checkCrane(s));
-  out.push(...checkFluteTower(s.fluteTower));
-  out.push(...checkMushroomForest(s.mushroomForest));
-  out.push(...checkSandCity(s.sandCity));
-  out.push(...checkSeaFloor(s.seaFloor));
-  out.push(...checkPillarValley(s.pillarValley, terrainHeightFn(s.terrain, s.paths)));
-  out.push(...checkFarm(s.farm)); // nông trại Nhà của ta (V-114)
+  // phần cảnh (`parts/`): kiểm riêng từng phần theo thứ tự đăng ký
+  let height: ((x: number, z: number) => number) | undefined;
+  const tools: CheckTools = { heightAt: () => (height ??= terrainHeightFn(s.terrain, s.paths)) };
+  for (const p of SCENE_PARTS) if (p.check) out.push(...p.check(s, tools));
   out.push(...checkBounds(s));
   if (!(s.light.lampGlow >= 0 && s.light.lampGlow <= 1)) out.push(`light.lampGlow: 0…1 (đang ${s.light.lampGlow})`);
   if (t.enabled && t.size > 0 && t.cell > 0) out.push(...checkOnFlatGround(s));

@@ -2,10 +2,6 @@ import { addBridges } from './bridges';
 import { addChannels, type ChannelSet } from './channels';
 import { addGalleries } from './vat_giang_nam';
 import { addMirages } from './vat_bong_lai';
-import { addMushroomForest } from './vat_rung_nam';
-import { addMotherMushroom } from './namMe';
-import { addFluteTower } from './thapSao';
-import { addDinhHac } from './dinhHac';
 import { addRamparts } from './thanh_luy';
 import { addPlateauRails } from './cung_dien';
 import { addFauna } from './fauna';
@@ -52,15 +48,16 @@ import { addWaterways } from './waterways';
 import { addWalls } from './walls';
 import { addWater } from './water';
 import { addWell } from './well';
-import { addChoDem } from './vat_cho_dem';
-import { addSandCity } from './vat_thanh_cat';
-import { addSeaFloor } from './vat_cung_ngoc';
-import { addFarm, type Farm3D } from './nongTrai';
+// phần cảnh (Chợ Đêm, Rừng Nấm, nông trại… — `parts/`): dựng theo `stage`, thêm phần mới không sửa file này
+import { SCENE_PARTS } from './parts';
+import { PART_APIS, PART_BUILDS } from './parts/dung';
+import type { PartApis, PartBuilder, PartBuilt, PartCtx, PartStage } from './partBuild';
 
 /** Bán kính quầng đèn tối đa ban đêm (m) — quầng cộng màu tốn điểm ảnh trên máy yếu (kế hoạch 2026-11-14-ngay-dem). */
 const NIGHT_GLOW_MAX = 1.1;
 
-export interface World {
+/** Cảnh đã dựng; trường của `PartApis` (vd. `farm`) đến từ phần cảnh (`partBuild.ts`). */
+export interface World extends PartApis {
   /** mặt đất: đích của tia dò khi chạm để đi (sân phẳng hoặc lưới địa hình) */
   ground: THREE.Object3D;
   /** mặt đất cho nhân vật / camera: địa hình (hoặc phẳng y = 0) + nền nhà vào được */
@@ -79,8 +76,6 @@ export interface World {
   teleport: TeleportRing | null;
   /** vườn rau Nhà của ta (`garden.enabled`, R-VUON-1): đất + rào + thùng + lớp cây — `homeGarden.ts` đổi dáng cây; tắt = `null` */
   garden: Garden3D | null;
-  /** nông trại Nhà của ta (`farm.enabled`, R-NONG-1): chuồng gà, ao cá, chuồng bò, giàn — `nongTrai.ts` (gốc) bật / tắt vật theo trạng thái; tắt = `null` */
-  farm: Farm3D | null;
   /** mương khúc thuỷ: đường + chén lệnh (Lưu Thương — R-LUU-2) */
   channels: ChannelSet;
   /** ngày đêm (`dayNight.enabled`): áp giờ lên cảnh — `web/src/ngayDem.ts` gọi; tắt = `null` (luôn ban ngày) */
@@ -173,6 +168,13 @@ function* worldSteps(
       }
     : undefined;
   const ground = hf ? addTerrain(scene, spec, hf) : addFlatGround(scene, spec.ground);
+  // phần cảnh (`parts/`): dựng từng nhóm đúng chỗ cũ (`stage`), giữ thứ tự đăng ký
+  const partCtx: PartCtx = { scene, colliders, spec, groundY, ground: groundY ?? (() => 0), detail };
+  const parts: { def: PartBuilder; out: PartBuilt }[] = SCENE_PARTS.map((p) => ({ def: PART_BUILDS[p.key], out: {} }));
+  const buildParts = (stage: PartStage): void => {
+    for (const p of parts) if (p.def.stage === stage) p.out = p.def.build(partCtx);
+  };
+  const partPads = (first: boolean): Pad[] => parts.flatMap((p) => (!!p.def.padsFirst === first ? (p.out.pads ?? []) : []));
   yield 'dia-hinh';
   let waterways: (dt: number) => void = () => {};
   if (hf && groundY) {
@@ -185,7 +187,7 @@ function* worldSteps(
     const rects = [
       ...spec.terraces.map(terraceRect),
       ...spec.buildings.filter((b) => b.kind === 'dinh' || b.kind === 'nha-tranh').map((b) => terraceRect({ ...b, h: 0 })),
-      ...(spec.fluteTower.enabled ? [terraceRect({ x: spec.fluteTower.x, z: spec.fluteTower.z, w: spec.fluteTower.base * 2, d: spec.fluteTower.base * 2, h: 0 })] : []), // đế Tháp Sáo Trúc (V-113)
+      ...parts.flatMap((p) => p.def.grassFree?.(spec) ?? []).map((r) => terraceRect({ ...r, h: 0 })), // đế phần cảnh (Tháp Sáo Trúc — V-113)
     ];
     const inTea =
       teaAt || rects.length
@@ -269,29 +271,23 @@ function* worldSteps(
   if (spec.terrain.enabled) addPlateauRails(scene, colliders, spec.terrain);
   yield 'nuoc-cau';
   const props = addProps(scene, colliders, spec.props, style, spec.trees, onTop);
-  const flute = addFluteTower(scene, colliders, spec.fluteTower, groundY ?? (() => 0)); // Tháp Sáo Trúc (V-113)
+  buildParts('do-vat'); // Tháp Sáo Trúc (V-113)
   const outdoorSeats = addOutdoorSeats(scene, spec.seats, style.stone, onTop);
   yield 'do-vat';
   const trees = addTrees(scene, colliders, spec.trees, groundY, spec.look);
   const tea = addTeaGarden(scene, colliders, spec, groundY, detail); // Đồi Chè: luống + bướm + sương (V-46)
   const garden = spec.garden.enabled ? addGarden(scene, colliders, spec.garden, spec.look, groundY, spec.trees.crown === 'chum') : null; // Vườn rau (V-52)
-  const farm = addFarm(scene, colliders, spec.farm, groundY ?? (() => 0), detail >= 1); // nông trại (V-114)
-  // Rừng Nấm Tiên (V-109): nấm khổng lồ, nhà nấm, luống thuốc; Nấm Mẹ + Lò Thuốc Tiên (thang + mũ đi được)
-  addMushroomForest(scene, colliders, spec.mushroomForest, spec.look, groundY ?? (() => 0), spec.paths);
-  const mm = spec.mushroomForest.mother;
-  const mother = mm.enabled ? addMotherMushroom(scene, colliders, spec.mushroomForest, base(mm.x, mm.z)) : null;
-  const dinhHacPads = addDinhHac(scene, colliders, spec, groundY ?? (() => 0)); // Đỉnh Hạc Bay (V-111): cột đá, cầu treo, đình
+  buildParts('vuon'); // nông trại (V-114)
+  buildParts('cay'); // Rừng Nấm Tiên (V-109), Đỉnh Hạc Bay (V-111)
   yield 'cay';
   const lanternSpots = addLanternStrings(scene, colliders, spec, groundY);
-  const choDem = addChoDem(scene, colliders, spec, groundY); // Chợ Đêm Đèn Hoa (V-108): cây đèn, sạp, bến gỗ
-  const sandPads = addSandCity(scene, colliders, spec.sandCity, groundY ?? (() => 0)); // Thành Cát Ngủ Quên (V-112)
-  const sea = addSeaFloor(scene, colliders, spec, groundY ?? (() => 0)); // Cung Ngọc Đáy Biển (V-110): Cung Vỏ Sò, san hô, bong bóng, cá
+  buildParts('den'); // Chợ Đêm Đèn Hoa (V-108), Thành Cát Ngủ Quên (V-112), Cung Ngọc Đáy Biển (V-110)
   let glow: THREE.InstancedMesh | null = null;
   // ngày đêm: quầng dựng sẵn, mờ theo giờ; mức Thấp bỏ quầng (R-NGAY-3)
   if (isSoft(spec.look) && (dn ? detail >= 1 : spec.light.lampGlow > 0)) {
     // quầng sáng giả: đèn lồng trên dây + hộp đèn đèn đá (quangDen.ts) — chỉ khi đèn đang sáng (`light.lampGlow`)
     const stone = spec.props.filter((p) => p.kind === 'den-da').map((p) => new THREE.Vector3(p.x, (p.y ?? base(p.x, p.z)) + DEN_DA_LIGHT_Y * (p.scale ?? 1), p.z));
-    glow = addLanternGlow(scene, [...lanternSpots, ...stone, ...choDem.glow], spec.look, dn ? 1 : spec.light.lampGlow, dn ? NIGHT_GLOW_MAX : Infinity);
+    glow = addLanternGlow(scene, [...lanternSpots, ...stone, ...parts.flatMap((p) => p.out.glow ?? [])], spec.look, dn ? 1 : spec.light.lampGlow, dn ? NIGHT_GLOW_MAX : Infinity);
   }
   addFences(scene, colliders, spec, groundY);
   if (spec.well.enabled) addWell(scene, colliders, spec.well, base(spec.well.x, spec.well.z));
@@ -326,9 +322,9 @@ function* worldSteps(
     ready: Promise.all(houses),
     closedHouses,
     garden,
-    farm,
+    ...(Object.assign({ ...PART_APIS }, ...parts.map((p) => p.out.api)) as PartApis),
     ground,
-    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...choDem.pads, ...sea.pads, ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...(mother?.pads ?? []), ...flute.pads, ...sandPads, ...dinhHacPads, ...(farm?.pads ?? [])]),
+    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
     rooms,
     seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats],
     studySign: rooms.find((r) => r.studySign)?.studySign ?? null,
@@ -346,9 +342,7 @@ function* worldSteps(
       tea?.update(dt);
       channels.update(dt);
       mirages(dt);
-      mother?.update(dt);
-      sea.update(dt);
-      farm?.update(dt, eye);
+      for (const p of parts) p.out.update?.(dt, player, eye); // phần cảnh, thứ tự đăng ký
       teleport?.update(dt);
       portalMarks(dt, player);
       for (const r of rooms) r.update(dt, !!player && inRect(r.floor, player.x, player.z), player?.y, eye);

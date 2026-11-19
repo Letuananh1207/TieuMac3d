@@ -6,14 +6,9 @@
  */
 
 import { DEFAULT_LOOK, type LookSpec } from './look';
-import { DEFAULT_CHO_DEM_STYLE, type ChoDemStyle, type LanternTreeSpec, type PierSpec, type StallSpec } from './choDemSpec';
 import { DEFAULT_DAY_NIGHT, type DayNightSpec } from './ngayDem';
-import { DEFAULT_MUSHROOM_FOREST, type MushroomForestSpec } from './rungNamSpec';
-import { DEFAULT_FLUTE_TOWER, type FluteTowerSpec } from './thapSaoSpec';
-import { DEFAULT_SAND_CITY, type SandCitySpec } from './thanhCatSpec';
-import { DEFAULT_SEA_FLOOR, type SeaFloorSpec } from './cungNgocSpec';
-import { DEFAULT_PILLAR_VALLEY, type PillarValleySpec } from './dinhHacSpec';
-import { DEFAULT_FARM, type FarmSpec } from './nongSpec';
+// phần cảnh (Chợ Đêm, Rừng Nấm, nông trại…) khai ở `parts/` — thêm phần mới không sửa file này (`sceneParts.ts`)
+import { PART_DEFAULTS, type PartSpecs } from './parts';
 
 export type XZ = [number, number];
 
@@ -956,7 +951,8 @@ export interface DaisSpec {
   colors: { stone: string; rail: string; pillar: string };
 }
 
-export interface SceneSpec {
+/** Đặc tả cảnh. Trường của các phần cảnh (`lanternTrees`, `mushroomForest`, `farm`…) đến từ `parts/index.ts` (`PartSpecs`). */
+export interface SceneSpec extends PartSpecs {
   /** tên nơi + các khu (màn tải; thẻ tên khu đã bỏ — R-HUD-3); khu khai báo trước thắng khi chồng nhau */
   /** `han`: chữ Hán tên nơi trên màn tải (R-MAN-2), rỗng = chỉ tên Việt */
   /** `loadName`: tên trên màn tải khi khác tên nơi (gian trong Nhà của ta: "Trong nhà" — V-68), rỗng = `name` */
@@ -1098,8 +1094,6 @@ export interface SceneSpec {
   ramparts: RampartSpec[];
   /** đoàn lạc đà (Con đường tơ lụa) */
   caravans: CaravanSpec[];
-  /** Thành Cát Ngủ Quên (V-112 — `thanhCatSpec.ts`): cổng thành vùi cát, lạc đà đá, tường đổ, ụ đào, ốc đảo — tắt / rỗng = như cũ */
-  sandCity: SandCitySpec;
   props: PropSpec[];
   trees: {
     trunk: string;
@@ -1219,21 +1213,6 @@ export interface SceneSpec {
   garden: GardenSpec;
   /** trò nhỏ Trúc Lâm (Lưu Thương, hái măng, đàn cầm — V-66 B4) — rỗng = không có (như cũ) */
   miniGames: MiniGameSpec[];
-  /** Tháp Sáo Trúc (V-113, Thung Trúc Gió Hát — `thapSaoSpec.ts`): bó ống trúc trên đế đá, lụa đỉnh, cọc nơ, chuông gió — tắt = như cũ */
-  fluteTower: FluteTowerSpec;
-  /** Chợ Đêm Đèn Hoa (V-108 — `choDemSpec.ts`): Cây Đèn Trăm Tầng, sạp mái vải, bến gỗ có đèn — rỗng = không có (như cũ) */
-  lanternTrees: LanternTreeSpec[];
-  stalls: StallSpec[];
-  piers: PierSpec[];
-  choDemStyle: ChoDemStyle;
-  /** Rừng Nấm Tiên (V-109): nấm khổng lồ, nhà nấm, luống thảo dược, Nấm Mẹ + Lò Thuốc Tiên — rỗng / tắt = như cũ (`rungNamSpec.ts`) */
-  mushroomForest: MushroomForestSpec;
-  /** Cung Ngọc Đáy Biển (V-110): Cung Vỏ Sò, bãi cát, hang đá, trai ngọc, san hô, rong, vệt nắng, bong bóng, cá — rỗng / tắt = như cũ (`cungNgocSpec.ts`) */
-  seaFloor: SeaFloorSpec;
-  /** Đỉnh Hạc Bay (V-111): cột đá, cầu treo, cột chính có bậc xoắn + đình + tùng cổ + hạc — rỗng / tắt = như cũ (`dinhHacSpec.ts`) */
-  pillarValley: PillarValleySpec;
-  /** nông trại Nhà của ta (V-114 — `nongSpec.ts`): chuồng gà, ao cá, chuồng bò, giàn bầu bí — tắt = không có (như cũ) */
-  farm: FarmSpec;
   /** `seated`: khi ngồi vào án thư / bàn trà (R-NGOI-1) — camera lùi ra, chúc xuống thấy cả bàn ·
    *  `study`: khi Ngồi ôn (R-DIEU-7) — lùi ra, nâng cao, lệch `side` rad ra sau vai phải để thấy cuộn sách trên tay */
   camera: {
@@ -1252,6 +1231,7 @@ export interface SceneSpec {
 }
 
 export const DEFAULT_SCENE: SceneSpec = {
+  ...PART_DEFAULTS, // phần cảnh (`parts/`): tắt / rỗng — cảnh cũ không đổi
   // chưa đặt khu nào
   site: { name: 'Học xá · Sân chính', han: '', areas: [], loadName: '' },
   sky: { top: '#0f1730', middle: '#33476e', horizon: '#8a7a86' },
@@ -1349,7 +1329,6 @@ export const DEFAULT_SCENE: SceneSpec = {
   mirages: [],
   ramparts: [],
   caravans: [],
-  sandCity: DEFAULT_SAND_CITY, // không có thành cát — cảnh cũ không đổi
   props: [],
   trees: {
     trunk: '#4a3222',
@@ -1410,9 +1389,6 @@ export const DEFAULT_SCENE: SceneSpec = {
   decorArea: null, // cảnh cũ không trang trí được
   portals: [], // cảnh cũ không có cổng đi bộ
   look: DEFAULT_LOOK, // kiểu cũ — cảnh không đổi
-  mushroomForest: DEFAULT_MUSHROOM_FOREST, // không có rừng nấm — cảnh cũ không đổi
-  seaFloor: DEFAULT_SEA_FLOOR, // không có đáy biển — cảnh cũ không đổi
-  pillarValley: DEFAULT_PILLAR_VALLEY, // không có rừng cột đá — cảnh cũ không đổi
   dayNight: DEFAULT_DAY_NIGHT, // tắt — cảnh luôn ban ngày như cũ
   lanternStrings: [],
   lanternStyle: {
@@ -1431,12 +1407,6 @@ export const DEFAULT_SCENE: SceneSpec = {
   terraces: [], // cảnh cũ không có đài đá
   seats: [], // cảnh cũ không có chỗ ngồi ngoài trời
   miniGames: [], // cảnh cũ không có trò nhỏ (V-66 B4)
-  fluteTower: DEFAULT_FLUTE_TOWER, // không có Tháp Sáo Trúc — cảnh cũ không đổi
-  lanternTrees: [], // cảnh cũ không có cây đèn / sạp / bến gỗ (V-108)
-  stalls: [],
-  piers: [],
-  choDemStyle: DEFAULT_CHO_DEM_STYLE,
-  farm: DEFAULT_FARM, // cảnh cũ không có nông trại (V-114)
   fenceStyle: { kind: 'go', height: 1.0, postEvery: 1.6, color: '#9e2a20', cap: '#e0ae4c' },
   teaRows: [], // cảnh cũ không có luống chè
   garden: {
