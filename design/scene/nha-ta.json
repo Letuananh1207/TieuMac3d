@@ -138,7 +138,7 @@
   "farm": {
     "enabled": true,
     "coop": { "x": -13, "z": -10, "w": 7, "d": 5, "chickens": 4 },
-    "pond": { "x": 18, "z": 0, "r": 3.5, "pierFrom": [13.6, 0], "pierEnd": [16.6, 0], "pierWidth": 1.4 },
+    "pond": { "x": 18, "z": 0, "r": 3.5, "pierFrom": [13.6, 0], "pierEnd": [16.6, 0], "pierWidth": 1.4, "deckY": 0.43, "model": { "fit": 9.4, "rotY": 14, "y": -0.586, "sy": 0.685 } },
     "cowPen": { "x": 12, "z": 8, "w": 5, "d": 4 },
     "trellis": { "x": 0, "z0": 8, "z1": 11, "half": 1.8, "height": 2.9 },
     "colors": {

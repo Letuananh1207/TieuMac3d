@@ -242,7 +242,8 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
     loadStaticModel(url)
       .then((m) => {
         const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
-        m.scale.setScalar(p.model.fit / (Math.max(size.x, size.z) || 1));
+        const k = p.model.fit / (Math.max(size.x, size.z) || 1);
+        m.scale.set(k, k * p.model.sy, k);
         m.rotation.y = THREE.MathUtils.degToRad(p.model.rotY);
         m.position.set(p.x, y + p.model.y, p.z);
         add(m);

@@ -61,8 +61,11 @@ export interface PondSpec {
   lotus: [number, number, number][];
   /** cụm cỏ nến [dx, dz] (bờ đông bắc) */
   cattails: XZ[];
-  /** `design/models/ao-ca.glb` (có thì thay vòng đá + bến code): bề ngang sau co (m), xoay quanh y (độ — bến về bờ tây), nâng (m) */
-  model: { fit: number; rotY: number; y: number };
+  /**
+   * `design/models/ao-ca.glb` (có thì thay vòng đá + bến code): bề ngang sau co (m), xoay quanh y (độ — bến về bờ tây), nâng
+   * (m; âm = viền cỏ của model chìm dưới nền), `sy` = hệ số dẹt chiều cao (1 = giữ tỉ lệ; < 1 hạ mặt bến / đá cho khớp `deckY`)
+   */
+  model: { fit: number; rotY: number; y: number; sy: number };
 }
 
 /** Kích thước cố định (R-NONG-1) — Nhà của ta `farm.enabled: true` dùng đúng các số này. */
@@ -94,7 +97,7 @@ export const DEFAULT_FARM: FarmSpec = {
       [1.45, -2.75],
       [2.75, -1.55],
     ],
-    model: { fit: 8.2, rotY: 0, y: 0 },
+    model: { fit: 8.2, rotY: 0, y: 0, sy: 1 },
   },
   cowPen: { x: 12, z: 8, w: 5, d: 4 },
   trellis: { x: 0, z0: 8, z1: 11, half: 1.8, height: 2.9 },
@@ -146,6 +149,7 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
   if (f.pond.fish < 0 || f.pond.fish > 6) out.push('farm.pond.fish: 0–6');
   if (!pos(f.pond.stone) || f.pond.stone > 0.8) out.push('farm.pond.stone: 0–0,8 m');
   if (!pos(f.pond.model.fit)) out.push('farm.pond.model.fit: > 0');
+  if (!pos(f.pond.model.sy) || f.pond.model.sy > 2) out.push('farm.pond.model.sy: 0–2');
   const inPond = (d: [number, number, ...number[]]): boolean => Math.hypot(d[0], d[1]) < f.pond.r - 0.3;
   if (![...f.pond.lilies, ...f.pond.lotus].every(inPond)) out.push('farm.pond.lilies / lotus: phải nằm trên mặt ao');
   const end = f.pond.pierEnd;

@@ -3,6 +3,24 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-19.1 — Ao cá: model Tripo bờ đá + bến (V-117)
+
+- Loại: dữ liệu (model 3D) · cảnh · Phiếu: `docs/phieu_thiet_ke/2026-11-19-anh-ao-ca.md` · ảnh đích
+  `design/concept/nong-trai-nha/ao-ca-dich.png`.
+- `design/models/ao-ca.glb` — Tripo (gói Professional) từ bộ ảnh 4 góc `design/models/anh/ao-ca-*.png`, làm sạch
+  `tripo.sh --loai cong-trinh`: 17 190 tam giác, 227 KB, ảnh màu 1024, không-sáng. Có file → thay vòng đá + bến code; mặt
+  nước shader, cá, lá súng, sen, cỏ nến, giỏ, phao vẫn là code.
+- Đặt (`design/scene/nha-ta.json` `farm.pond`): `model { fit 9,4 · rotY 14 · y −0,586 · sy 0,685 }`, `deckY` 0,25 → **0,43**.
+  `sy` (trường mới, mặc định 1) = dẹt chiều cao: model Tripo có mặt bến cao gấp ~1,6 lần đá (so với viền cỏ) nên dẹt để mặt
+  bến ≈ đầu gối nhân vật. Viền cỏ + lòng ao của model chìm dưới nền ≈ 0,12 m (không nổi, không trùng mặt nền). Vòng đá
+  3,2 … 4,2 m từ tâm ôm mép nước code (∅ 7,1 m) — nước không tràn, không hở. Bến bờ tây, mặt ván ngang `deckY`.
+- Tỉ lệ so nhân vật (cao 2,1 m): đá nhô ≈ 0,24 m (0,11 × nhân vật — ảnh đích ≈ 1/3), mặt bến 0,43 m (≈ đầu gối), bến rộng
+  ≈ 2,4 m. Đá thấp hơn ảnh đích do chính model (đá thấp hơn mặt bến); muốn đá cao hơn thì phải nâng bến theo.
+- Va chạm giữ nguyên (lõi ao + 7 vòng quanh mép, tấm bến 13,6 … 16,6 × ±0,7).
+- Hiệu năng (Canvas 3D, cùng góc nhìn ao): 23 → 23 draw call, 21 105 → 35 483 tam giác (+14 378).
+- Ảnh: `design/screens/Model-ao-ca-trong-game.png`, `Canh-ao-ca-tripo-dang-cau.png` (góc như ảnh đích),
+  `Canh-ao-ca-tripo-ti-le.png` (nhân vật đứng cạnh bờ đá). Bản code cũ: `Canh-ao-ca-dep*.png`.
+
 ## 2026-11-18.13 — Túi đồ kiểu 摩尔: mẫu "Giấy + son" (V-116)
 
 - Loại: giao diện · Phiếu: `docs/phieu_thiet_ke/2026-11-18-anh-tui-do-kieu-moly.md`.
