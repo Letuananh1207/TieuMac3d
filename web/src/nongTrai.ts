@@ -56,7 +56,7 @@ export class NongTrai {
     const to: Record<FarmSpot | 'thung', [number, number]> = {
       thung: [bin.x - 1.4, bin.z + 0.6],
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
-      bo: [f.pen.rect.x0 - 1, (f.pen.rect.z0 + f.pen.rect.z1) / 2],
+      bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
       ben: [f.pier.stand.x, f.pier.stand.z],
       bau: [f.trellis.roots.bau.x + 0.9, f.trellis.roots.bau.z],
       'dua-leo': [f.trellis.roots['dua-leo'].x - 0.9, f.trellis.roots['dua-leo'].z],

@@ -125,7 +125,7 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
   it('R-NHA-7: Mai trên lối trục giữa hai bên luống → "Lối đi"; Chậu lan trên nền đất vườn ngoài cột luống tây (cách ≥ 0,3 m) → được; Bàn trà ở cánh cỏ đông → được', () => {
     expect(checkSpot(area, [], shapeOf, 'mai', at(0, 1))).toMatchObject({ ok: false, label: 'Lối đi' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7.5, 0)).ok).toBe(true);
-    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12, 8)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12, -3)).ok).toBe(true);
   });
 
   it('R-NHA-7: Mai ngoài đảo / trên Bến mây → không đặt được', () => {

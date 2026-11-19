@@ -30,7 +30,7 @@
     "plateaus": [
       { "from": [-23, -18], "to": [17, 13], "y": 0, "pave": false, "blend": 4 },
       { "from": [-3, 13], "to": [3, 23], "y": 0, "pave": true, "blend": 1 },
-      { "from": [13.5, -6], "to": [23, 6], "y": 0, "pave": false, "blend": 2.5 }
+      { "from": [13.5, -6], "to": [23, 13], "y": 0, "pave": false, "blend": 2.5 }
     ],
     "peaks": [
       { "x": -6, "z": -25, "r": 11, "h": 8 },
@@ -123,8 +123,8 @@
       { "from": [-1.6, -6], "to": [1.6, 12.5], "label": "Lối đi" },
       { "from": [-3, 12.5], "to": [3, 23], "label": "Lối đi" },
       { "from": [-17, -13], "to": [-9, -7], "label": "Chuồng gà" },
-      { "from": [9.4, -6.4], "to": [24.4, 6.4], "label": "Ao cá" },
-      { "from": [9.5, -13], "to": [15.5, -8], "label": "Chuồng bò" },
+      { "from": [9.4, 0.6], "to": [24.4, 13.4], "label": "Ao cá" },
+      { "from": [9.5, -13.5], "to": [15.5, -7.5], "label": "Chuồng bò" },
       { "from": [-2.6, 7.5], "to": [2.6, 11.5], "label": "Giàn bầu bí" }
     ],
     "maxItems": 40,
@@ -138,12 +138,12 @@
   "farm": {
     "enabled": true,
     "coop": { "x": -13, "z": -10, "w": 7, "d": 5, "chickens": 4 },
-    "pond": { "x": 17, "z": 0, "r": 5.35, "pierFrom": [10.27, 0], "pierEnd": [14.86, 0], "pierWidth": 2.1, "deckY": 0.46, "stone": 0.55, "fish": 6,
+    "pond": { "x": 17, "z": 7, "r": 5.35, "pierFrom": [10.27, 7], "pierEnd": [14.86, 7], "pierWidth": 2.1, "deckY": 0.46, "stone": 0.55, "fish": 6,
       "lilies": [[0.08, -3.36, 0.6], [1.3, -2.2, 0.52], [2.68, -2.37, 0.9], [3.75, -0.76, 0.58], [-3.13, 1.99, 0.7]],
       "lotus": [[2.68, -2.37, 2.2], [-3.13, 1.99, 1.4]],
       "cattails": [[2.2, -4.2], [4.2, -2.37]],
       "model": { "fit": 14.37, "rotY": 14, "y": -0.61, "sy": 0.47 } },
-    "cowPen": { "x": 12.5, "z": -10.5, "w": 5, "d": 4 },
+    "cowPen": { "x": 12.5, "z": -10.5, "w": 5, "d": 4, "rotY": 90 },
     "trellis": { "x": 0, "z0": 8, "z1": 11, "half": 1.8, "height": 2.9 },
     "colors": {
       "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#5a564f",

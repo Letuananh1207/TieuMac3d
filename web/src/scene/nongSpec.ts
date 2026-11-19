@@ -12,8 +12,8 @@ export interface FarmSpec {
   coop: { x: number; z: number; w: number; d: number; chickens: number };
   /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd`. Hình (V-117): `aoCa.ts`. */
   pond: PondSpec;
-  /** chuồng bò con: tâm, rộng, sâu của rào; mái che nửa đông */
-  cowPen: { x: number; z: number; w: number; d: number };
+  /** chuồng bò con: tâm, rộng, sâu của rào; mái che nửa đông; `rotY` (độ, bội của 90, mặc định 0): 90 = máng cỏ / lối vào quay về nam, 180 = đông, 270 = bắc */
+  cowPen: { x: number; z: number; w: number; d: number; rotY?: number };
   /** giàn bầu bí vòm tre qua lối trục dọc z: cột ở x ± `half`, từ `z0` tới `z1`, đỉnh vòm cao `height` */
   trellis: { x: number; z0: number; z1: number; half: number; height: number };
   colors: {
@@ -99,7 +99,7 @@ export const DEFAULT_FARM: FarmSpec = {
     ],
     model: { fit: 8.2, rotY: 0, y: 0, sy: 1 },
   },
-  cowPen: { x: 12, z: 8, w: 5, d: 4 },
+  cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0 },
   trellis: { x: 0, z0: 8, z1: 11, half: 1.8, height: 2.9 },
   colors: {
     bamboo: '#c9a86a',
@@ -125,6 +125,9 @@ export const DEFAULT_FARM: FarmSpec = {
 /** Ô chữ nhật (tâm, rộng, sâu) → `{from, to}`. */
 const box = (x: number, z: number, w: number, d: number): { from: XZ; to: XZ } => ({ from: [x - w / 2, z - d / 2], to: [x + w / 2, z + d / 2] });
 
+/** Chuồng bò xoay 90 / 270 độ → rộng và sâu đổi chỗ trên bản đồ. */
+export const penSwap = (p: { rotY?: number }): boolean => Math.round(((p.rotY ?? 0) % 180) / 90) % 2 !== 0 && Math.abs((p.rotY ?? 0) % 90) === 0;
+
 /** Vùng cấm đặt đồ trang trí của từng công trình (R-NHA-7, nới 0,5 m) — `scene:check` so với `decorArea.keepOut`. */
 export function farmKeepOut(f: FarmSpec): { label: string; from: XZ; to: XZ }[] {
   if (!f.enabled) return [];
@@ -133,7 +136,7 @@ export function farmKeepOut(f: FarmSpec): { label: string; from: XZ; to: XZ }[] 
   return [
     { label: 'Chuồng gà', ...box(f.coop.x, f.coop.z, f.coop.w + 1, f.coop.d + 1) },
     { label: 'Ao cá', from: [Math.min(p.x - p.r, p.pierFrom[0]) - 0.5, p.z - p.r - 0.5], to: [p.x + p.r + 0.5, p.z + p.r + 0.5] },
-    { label: 'Chuồng bò', ...box(f.cowPen.x, f.cowPen.z, f.cowPen.w + 1, f.cowPen.d + 1) },
+    { label: 'Chuồng bò', ...(penSwap(f.cowPen) ? box(f.cowPen.x, f.cowPen.z, f.cowPen.d + 1, f.cowPen.w + 1) : box(f.cowPen.x, f.cowPen.z, f.cowPen.w + 1, f.cowPen.d + 1)) },
     { label: 'Giàn bầu bí', from: [t.x - t.half - 0.8, t.z0 - 0.5], to: [t.x + t.half + 0.8, t.z1 + 0.5] },
   ];
 }
@@ -156,6 +159,7 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
   if (Math.hypot(end[0] - f.pond.x, end[1] - f.pond.z) >= f.pond.r) out.push('farm.pond.pierEnd: đầu bến phải nằm trên mặt ao');
   if (Math.hypot(f.pond.pierFrom[0] - f.pond.x, f.pond.pierFrom[1] - f.pond.z) <= f.pond.r) out.push('farm.pond.pierFrom: chân bến phải ở trên bờ');
   if (!pos(f.cowPen.w) || !pos(f.cowPen.d) || f.cowPen.w < 3 || f.cowPen.d < 3) out.push('farm.cowPen: ≥ 3 × 3 m');
+  if ((f.cowPen.rotY ?? 0) % 90 !== 0) out.push('farm.cowPen.rotY: bội của 90 độ');
   if (f.trellis.height < 2.6) out.push('farm.trellis.height: ≥ 2,6 m (người đi qua dưới giàn)');
   if (f.trellis.half <= pathHalf + 0.3) out.push(`farm.trellis.half: cột phải ngoài lối (> ${pathHalf + 0.3} m)`);
   if (f.trellis.z1 <= f.trellis.z0) out.push('farm.trellis: z1 phải > z0');

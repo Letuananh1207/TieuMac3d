@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { lambert } from './materials';
-import type { FarmSpec } from './nongSpec';
+import { penSwap, type FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
 import { addCow, addStatic, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
@@ -24,7 +24,7 @@ const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 
 export interface Farm3D {
   coop: { rect: Rect; nest: THREE.Vector3 };
-  pen: { rect: Rect; trough: THREE.Vector3 };
+  pen: { rect: Rect; trough: THREE.Vector3; /** hướng ra phía máng cỏ */ out: { x: number; z: number } };
   /** chỗ đứng câu (đầu bến, phía bờ) + vùng bến */
   pier: { stand: THREE.Vector3; rect: Rect; float: THREE.Vector3 };
   trellis: { rect: Rect; roots: Record<'bau' | 'dua-leo', THREE.Vector3> };
@@ -147,13 +147,22 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   const g = new THREE.Group();
   const c = f.colors;
   const { x, z, w, d } = f.cowPen;
-  const r = rectOf(x, z, w, d);
-  fence(g, r, y, 0.95, c.wood, 1.25, [0.45, 0.85], false);
-  colliders.add(x, z, w, d);
+  // xoay cả chuồng quanh tâm (rotY: bội của 90 độ; 0 = máng cỏ ở rào tây) — dựng theo toạ độ gốc, nhóm xoay, điểm tương tác qua `P`
+  const th = ((f.cowPen.rotY ?? 0) * Math.PI) / 180;
+  const cs = Math.round(Math.cos(th));
+  const sn = Math.round(Math.sin(th));
+  const P = (lx: number, lz: number): { x: number; z: number } => ({ x: x + (lx - x) * cs + (lz - z) * sn, z: z - (lx - x) * sn + (lz - z) * cs });
+  g.rotation.y = th;
+  g.position.set(x - (x * cs + z * sn), 0, z - (-x * sn + z * cs));
+  const swap = penSwap(f.cowPen);
+  const r = swap ? rectOf(x, z, d, w) : rectOf(x, z, w, d);
+  const lr = rectOf(x, z, w, d); // khung trước khi xoay
+  fence(g, lr, y, 0.95, c.wood, 1.25, [0.45, 0.85], false);
+  colliders.add(x, z, swap ? d : w, swap ? w : d);
   // mái ngói che nửa đông: 4 cột + mái hai dốc (nóc dọc x)
   const sx0 = x + 0.1;
-  const sx1 = r.x1 - 0.2;
-  for (const px of [sx0, sx1]) for (const pz of [r.z0 + 0.25, r.z1 - 0.25]) post(g, c.darkWood, px, y, pz, 0.08, 2.0);
+  const sx1 = lr.x1 - 0.2;
+  for (const px of [sx0, sx1]) for (const pz of [lr.z0 + 0.25, lr.z1 - 0.25]) post(g, c.darkWood, px, y, pz, 0.08, 2.0);
   gableRoof(g, c.tile, c.darkWood, (sx0 + sx1) / 2, y + 2.0, z, sx1 - sx0 + 0.4, d - 0.1, 0.8);
   // đống rơm dưới mái, máng cỏ sát rào tây (đứng ngoài rào cho ăn)
   for (const [dx, dz, s] of [[0.9, -0.9, 0.55], [1.4, 0.6, 0.45], [0.5, 0.9, 0.4]]) {
@@ -162,24 +171,32 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
     hay.scale.set(s, s * 0.6, s * 0.9);
     g.add(hay);
   }
-  const trough = new THREE.Vector3(r.x0 + 0.45, y, z);
-  block(g, c.wood, trough.x, y + 0.25, trough.z, 0.45, 0.3, 1.6);
-  block(g, '#3a2c22', trough.x, y + 0.38, trough.z, 0.33, 0.06, 1.45);
+  const lt = new THREE.Vector3(lr.x0 + 0.45, y, z); // máng cỏ (toạ độ trước xoay)
+  block(g, c.wood, lt.x, y + 0.25, lt.z, 0.45, 0.3, 1.6);
+  block(g, '#3a2c22', lt.x, y + 0.38, lt.z, 0.33, 0.06, 1.45);
+  const trough = new THREE.Vector3(P(lt.x, lt.z).x, y, P(lt.x, lt.z).z);
   // ghế đẩu + bình sữa ngoài góc đông nam
-  const jx = r.x1 + 0.55;
-  const jz = r.z1 - 0.4;
+  const jx = lr.x1 + 0.55;
+  const jz = lr.z1 - 0.4;
   block(g, c.wood, jx, y + 0.3, jz, 0.42, 0.06, 0.42);
   for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) post(g, c.wood, jx + a * 0.15, y, jz + b * 0.15, 0.025, 0.3);
   const jug = new THREE.Mesh(SPHERE, lambert('#b07a52'));
   jug.position.set(jx, y + 0.55, jz);
   jug.scale.set(0.16, 0.22, 0.16);
   g.add(jug);
-  colliders.add(jx, jz, 0.5, 0.5);
+  const jw = P(jx, jz);
+  colliders.add(jw.x, jw.z, 0.5, 0.5);
   addStatic(scene, g);
-  const hayIn = toggleMesh(scene, [part(BOX, c.straw, [trough.x, y + 0.44, trough.z], [0.32, 0.1, 1.4]), part(SPHERE, c.straw, [trough.x, y + 0.5, trough.z], [0.18, 0.08, 0.6])]);
-  const milk = toggleMesh(scene, [part(CYL, '#9aa0a0', [jx - 0.55, y + 0.17, jz], [0.15, 0.34, 0.15]), part(CYL, '#fbfaf4', [jx - 0.55, y + 0.35, jz], [0.13, 0.02, 0.13])]);
-  const cow = addCow(scene, x - 0.2, y, z, -Math.PI / 2, c.cow);
-  return { rect: r, trough, hayIn, milk, cow };
+  // phần động (cỏ trong máng, bình sữa): thân dài theo trục máng → xoay cùng chuồng bằng hoán đổi kích thước khi quay 90 / 270
+  const hs = swap ? ([1.4, 0.32] as const) : ([0.32, 1.4] as const);
+  const hs2 = swap ? ([0.6, 0.18] as const) : ([0.18, 0.6] as const);
+  const hayIn = toggleMesh(scene, [part(BOX, c.straw, [trough.x, y + 0.44, trough.z], [hs[0], 0.1, hs[1]]), part(SPHERE, c.straw, [trough.x, y + 0.5, trough.z], [hs2[0], 0.08, hs2[1]])]);
+  const jm = P(jx - 0.55, jz);
+  const milk = toggleMesh(scene, [part(CYL, '#9aa0a0', [jm.x, y + 0.17, jm.z], [0.15, 0.34, 0.15]), part(CYL, '#fbfaf4', [jm.x, y + 0.35, jm.z], [0.13, 0.02, 0.13])]);
+  const cp = P(x - 0.2, z);
+  const cow = addCow(scene, cp.x, y, cp.z, -Math.PI / 2 + th, c.cow);
+  const out = { x: -cs, z: sn }; // hướng từ trong chuồng ra phía máng cỏ / lối vào
+  return { rect: r, trough, hayIn, milk, cow, out };
 }
 
 /**
@@ -194,7 +211,7 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
   const tr = addTrellis(scene, colliders, f, groundY);
   return {
     coop: { rect: coop.rect, nest: coop.nest },
-    pen: { rect: pen.rect, trough: pen.trough },
+    pen: { rect: pen.rect, trough: pen.trough, out: pen.out },
     pier: { stand: pond.stand, rect: pond.rect, float: pond.float },
     trellis: { rect: tr.rect, roots: tr.roots },
     pads: [pond.pad],
