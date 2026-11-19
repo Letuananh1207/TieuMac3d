@@ -1,6 +1,6 @@
 # Sổ đăng ký phần cảnh (tái cấu trúc, không đổi hình)
 
-Ngày: 2026-11-19 · Nhánh `viec/dang-ky-canh` · Trạng thái: làm
+Ngày: 2026-11-19 · Nhánh `viec/dang-ky-canh` · Trạng thái: xong (chờ gộp)
 
 ## Vì sao
 
@@ -24,3 +24,9 @@ song xung đột gộp liên tục. Sau việc này: thêm một phần cảnh *
 
 Vân tay tạm (vitest, không commit) mọi cảnh: số draw call, tam giác, băm hình học + nền đi được + vật cản + đặc tả đã ghép;
 `scene:check` so chữ; `npm test` đủ; `tsc`; `npm run build`; ZFIGHT (trong `npm test`).
+
+## Kết quả
+
+Vân tay 9 cảnh trước = sau (chỉ thứ tự khoá `DEFAULT_SCENE` đổi — trường phần cảnh trải đầu); `scene:check` y hệt; `npm test`
+đạt hết (1440 test); `tsc`, `npm run build`, `check.dart --changed` (chỉ W-DAI cũ). Còn để nguyên: nhà, cổng, nước, cầu, cây,
+vườn rau, chè, vòng trận, dây đèn lồng, mương, thành luỹ, ảo ảnh (logic gắn nhiều chỗ — chuyển dần khi đụng tới).

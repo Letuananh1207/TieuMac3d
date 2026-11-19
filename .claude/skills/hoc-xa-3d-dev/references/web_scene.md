@@ -105,6 +105,16 @@ Hằng số có tên ở đầu file; đổi hằng là đổi quy tắc `R-DIEU
   khi `?debug` hoặc Flutter gửi `debug` (bản debug của app). Vòng lặp dừng khi app xuống nền (`lifecycle`) / tab ẩn.
 - Mọi phần tử bám mép dùng `env(safe-area-inset-*)` (viewport có `viewport-fit=cover`).
 
+## Mẫu: thêm một phần cảnh (map / khu mới) — sổ đăng ký
+
+Không sửa `spec.ts`, `specCheck.ts`, `world.ts` (tránh xung đột gộp giữa các việc song song):
+1. Dữ liệu + dựng như cũ ở file riêng (`<tên>Spec.ts` thuần: kiểu, `DEFAULT_…`, `check…`; `vat_<tên>.ts`: `add…`).
+2. `scene/parts/<tên>.ts`: `definePart({ key, defaults: { <trường gốc>: DEFAULT_… }, lists?: (t) => ({ '<trường>.<mảng>': t.item(…) }), check?: (s): string[] => … })`
+   — thuần (không three); `check` ghi rõ `: string[]` (tránh vòng kiểu). Thêm 1 dòng vào CUỐI `SCENE_PARTS` ở `parts/index.ts` → `SceneSpec` tự có trường.
+3. `scene/parts/<tên>.dung.ts`: `PartBuilder { stage: 'do-vat' | 'vuon' | 'cay' | 'den', padsFirst?, grassFree?, build(ctx) → { pads, glow, update, api } }`
+   (`scene/partBuild.ts`); 1 dòng ở `PART_BUILDS` (`parts/dung.ts`) — thiếu thì tsc báo. API cho lớp khác (như `World.farm`): thêm trường `PartApis` + `PART_APIS`.
+4. Khối cũ chưa chuyển (nhà, cổng, nước, cây, vườn, chè, vòng trận…) vẫn nằm thẳng trong ba file trên.
+
 ## Thêm gói npm
 
 `npm install --save-exact <gói>@<phiên bản>`; addon của three import từ `three/examples/jsm/...` (cùng phiên bản).

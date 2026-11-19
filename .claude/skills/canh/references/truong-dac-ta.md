@@ -1,6 +1,6 @@
 # Trường đặc tả cảnh (`design/scene/scene.json`)
 
-Kiểu + chú thích đầy đủ: `web/src/scene/spec.ts`; khuôn mặc định: `web/dist-design/scene.default.json`. Mọi trường mới
+Kiểu + chú thích đầy đủ: `web/src/scene/spec.ts` (trường phần cảnh — `lanternTrees`, `mushroomForest`, `farm`… — khai ở `web/src/scene/parts/`, thêm khu mới theo `hoc-xa-3d-dev` `web_scene.md` "thêm một phần cảnh"); khuôn mặc định: `web/dist-design/scene.default.json`. Mọi trường mới
 mặc định giữ cảnh cũ. Vật có va chạm chỉ quay 0 · 90 · 180 · 270; lối đá, mây, đảo, thác, suối: không va chạm.
 **Chữ trên cảnh chỉ tiếng Việt** (R-HUD-4, người dùng 2026-11-14): biển, cờ, cổng, đá khắc, bảng, vòng trận, tên nơi / khu
 không có chữ Hán — `scene:check` báo lỗi. Chữ Hán chỉ ở nội dung học (thẻ, ôn, Đấu chữ, sách).
