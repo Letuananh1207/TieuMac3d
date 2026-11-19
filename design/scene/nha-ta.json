@@ -142,8 +142,8 @@
     "cowPen": { "x": 12, "z": 8, "w": 5, "d": 4 },
     "trellis": { "x": 0, "z0": 8, "z1": 11, "half": 1.8, "height": 2.9 },
     "colors": {
-      "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#a39e94",
-      "water": "#5e9aa0", "leaf": "#55803a", "lily": "#7fae5a", "chicken": "#f6f1e6", "hen": "#c88a52", "cow": "#e2b04a"
+      "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#5a564f",
+      "water": "#6fa9a0", "leaf": "#55803a", "lily": "#5a8a48", "chicken": "#f6f1e6", "hen": "#c88a52", "cow": "#e2b04a"
     }
   },
   "garden": {

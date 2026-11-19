@@ -10,8 +10,8 @@ export interface FarmSpec {
   enabled: boolean;
   /** sân gà rào tre thấp: tâm, rộng (x), sâu (z); chuồng tre mái ngói ở góc tây bắc sân */
   coop: { x: number; z: number; w: number; d: number; chickens: number };
-  /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd` */
-  pond: { x: number; z: number; r: number; pierFrom: XZ; pierEnd: XZ; pierWidth: number };
+  /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd`. Hình (V-117): `aoCa.ts`. */
+  pond: PondSpec;
   /** chuồng bò con: tâm, rộng, sâu của rào; mái che nửa đông */
   cowPen: { x: number; z: number; w: number; d: number };
   /** giàn bầu bí vòm tre qua lối trục dọc z: cột ở x ± `half`, từ `z0` tới `z1`, đỉnh vòm cao `height` */
@@ -23,7 +23,16 @@ export interface FarmSpec {
     tile: string;
     straw: string;
     stone: string;
+    /** đỉnh sáng của đá cuội bờ ao (đá chịu sáng: mã hex tối hơn màu thấy ≈ 25 %) */
+    stoneTop: string;
+    /** nước giữa ao (sâu) → `waterEdge` sát bờ — màu thấy đúng mã hex (nước không chịu sáng) */
     water: string;
+    waterEdge: string;
+    /** ván bến câu */
+    plank: string;
+    lotus: string;
+    /** bông cỏ nến */
+    cattail: string;
     leaf: string;
     lily: string;
     chicken: string;
@@ -32,11 +41,61 @@ export interface FarmSpec {
   };
 }
 
+/** Ao cá (R-NONG-1, hình V-117 — ảnh đích `design/concept/nong-trai-nha/ao-ca-dich.png`). Toạ độ lá / sen / cỏ nến: lệch so với tâm ao. */
+export interface PondSpec {
+  x: number;
+  z: number;
+  r: number;
+  pierFrom: XZ;
+  pierEnd: XZ;
+  pierWidth: number;
+  /** mặt ván bến cao hơn nền (m) — cũng là độ cao đứng câu */
+  deckY: number;
+  /** bán kính ngang trung bình một hòn đá cuội bờ (m) */
+  stone: number;
+  /** số bóng cá bơi dưới nước (0–6) */
+  fish: number;
+  /** lá súng [dx, dz, bán kính]; lá cuối có gợn tròn nhẹ */
+  lilies: [number, number, number][];
+  /** sen hồng [dx, dz, cỡ] (cỡ 1 ≈ hoa ∅ 0,5 m) */
+  lotus: [number, number, number][];
+  /** cụm cỏ nến [dx, dz] (bờ đông bắc) */
+  cattails: XZ[];
+  /** `design/models/ao-ca.glb` (có thì thay vòng đá + bến code): bề ngang sau co (m), xoay quanh y (độ — bến về bờ tây), nâng (m) */
+  model: { fit: number; rotY: number; y: number };
+}
+
 /** Kích thước cố định (R-NONG-1) — Nhà của ta `farm.enabled: true` dùng đúng các số này. */
 export const DEFAULT_FARM: FarmSpec = {
   enabled: false, // cảnh cũ không có nông trại
   coop: { x: -13, z: -10, w: 7, d: 5, chickens: 4 },
-  pond: { x: 18, z: 0, r: 3.5, pierFrom: [13.6, 0], pierEnd: [16.6, 0], pierWidth: 1.4 },
+  pond: {
+    x: 18,
+    z: 0,
+    r: 3.5,
+    pierFrom: [13.6, 0],
+    pierEnd: [16.6, 0],
+    pierWidth: 1.4,
+    deckY: 0.25,
+    stone: 0.36,
+    fish: 5,
+    lilies: [
+      [0.05, -2.2, 0.42],
+      [0.85, -1.45, 0.36],
+      [1.75, -1.55, 0.62],
+      [2.45, -0.5, 0.4],
+      [-2.05, 1.3, 0.48],
+    ],
+    lotus: [
+      [1.75, -1.55, 1.75],
+      [-2.05, 1.3, 1.05],
+    ],
+    cattails: [
+      [1.45, -2.75],
+      [2.75, -1.55],
+    ],
+    model: { fit: 8.2, rotY: 0, y: 0 },
+  },
   cowPen: { x: 12, z: 8, w: 5, d: 4 },
   trellis: { x: 0, z0: 8, z1: 11, half: 1.8, height: 2.9 },
   colors: {
@@ -45,8 +104,13 @@ export const DEFAULT_FARM: FarmSpec = {
     darkWood: '#5a4636',
     tile: '#4a5050',
     straw: '#e0bf6a',
-    stone: '#a39e94',
-    water: '#5e9aa0',
+    stone: '#5a564f',
+    stoneTop: '#706b63',
+    water: '#6fa9a0',
+    waterEdge: '#8cc4b8',
+    plank: '#c49a6a',
+    lotus: '#f3a6c4',
+    cattail: '#7a5232',
     leaf: '#6f9a4e',
     lily: '#7fae5a',
     chicken: '#f6f1e6',
@@ -79,6 +143,11 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
   if (!pos(f.coop.w) || !pos(f.coop.d) || f.coop.w < 4 || f.coop.d < 3) out.push('farm.coop: sân gà ≥ 4 × 3 m');
   if (f.coop.chickens < 0 || f.coop.chickens > 8) out.push('farm.coop.chickens: 0–8');
   if (!pos(f.pond.r) || f.pond.r < 2) out.push('farm.pond.r: ≥ 2 m');
+  if (f.pond.fish < 0 || f.pond.fish > 6) out.push('farm.pond.fish: 0–6');
+  if (!pos(f.pond.stone) || f.pond.stone > 0.8) out.push('farm.pond.stone: 0–0,8 m');
+  if (!pos(f.pond.model.fit)) out.push('farm.pond.model.fit: > 0');
+  const inPond = (d: [number, number, ...number[]]): boolean => Math.hypot(d[0], d[1]) < f.pond.r - 0.3;
+  if (![...f.pond.lilies, ...f.pond.lotus].every(inPond)) out.push('farm.pond.lilies / lotus: phải nằm trên mặt ao');
   const end = f.pond.pierEnd;
   if (Math.hypot(end[0] - f.pond.x, end[1] - f.pond.z) >= f.pond.r) out.push('farm.pond.pierEnd: đầu bến phải nằm trên mặt ao');
   if (Math.hypot(f.pond.pierFrom[0] - f.pond.x, f.pond.pierFrom[1] - f.pond.z) <= f.pond.r) out.push('farm.pond.pierFrom: chân bến phải ở trên bờ');

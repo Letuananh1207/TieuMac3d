@@ -1,6 +1,6 @@
 /**
  * Vật động của nông trại (V-114 — R-NONG-1…6): gà đi lại (một InstancedMesh), bò con (một khối màu đỉnh, có `bo-con.glb`
- * thì thay bằng model), thóc rải, trứng trong ổ, cỏ trong máng, xô sữa, phao + dây câu, lá / quả giàn. Mỗi thứ một lưới tô
+ * thì thay bằng model), thóc rải, trứng trong ổ, cỏ trong máng, xô sữa, lá / quả giàn (đồ câu: `aoCaCau.ts`). Mỗi thứ một lưới tô
  * màu theo đỉnh → ít draw call. Không biết luật — `nongTrai.ts` (ghép ở gốc) bật / tắt theo trạng thái.
  */
 import * as THREE from 'three';
@@ -205,67 +205,6 @@ export function toggleMesh(scene: THREE.Scene, parts: THREE.BufferGeometry[]): T
   markDynamic(mesh);
   scene.add(mesh);
   return mesh;
-}
-
-/** Phao câu + dây + cần (R-NONG-3): `off` ẩn · `float` nhấp nhẹ · `bite` chìm + gợn. */
-export class Bobber {
-  private readonly float: THREE.Mesh;
-  private readonly ring: THREE.Mesh;
-  private readonly line: THREE.Line;
-  private readonly rod: THREE.Mesh;
-  private state: 'off' | 'float' | 'bite' = 'off';
-  private t = 0;
-  private readonly tip = new THREE.Vector3();
-
-  constructor(
-    scene: THREE.Scene,
-    private readonly at: THREE.Vector3,
-    stand: THREE.Vector3,
-  ) {
-    this.float = new THREE.Mesh(
-      joinParts([part(SPHERE, '#f4f1ea', [0, 0.06, 0], [0.09, 0.07, 0.09]), part(SPHERE, '#d8443a', [0, 0, 0], [0.09, 0.07, 0.09]), part(CYL, '#d8443a', [0, 0.14, 0], [0.012, 0.12, 0.012])]),
-      vertexLambert(),
-    );
-    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.2, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#e8f2f0', transparent: true, opacity: 0.8, depthWrite: false }));
-    // cần tre từ tay người đứng ở [stand] chĩa ra ao
-    const dir = new THREE.Vector3().subVectors(at, stand).setY(0).normalize();
-    const hand = stand.clone().add(dir.clone().multiplyScalar(0.35)).setY(stand.y + 0.9);
-    this.tip.copy(hand).add(dir.clone().multiplyScalar(1.7)).setY(stand.y + 1.9);
-    const len = hand.distanceTo(this.tip);
-    this.rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.025, len, 5), new THREE.MeshLambertMaterial({ color: '#b8964e' }));
-    this.rod.position.copy(hand).lerp(this.tip, 0.5);
-    this.rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), this.tip.clone().sub(hand).normalize());
-    this.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([this.tip, at]), new THREE.LineBasicMaterial({ color: '#f4f1ea' }));
-    for (const o of [this.float, this.ring, this.line, this.rod]) {
-      o.visible = false;
-      markDynamic(o);
-      scene.add(o);
-    }
-  }
-
-  set(state: 'off' | 'float' | 'bite'): void {
-    if (state === this.state) return;
-    this.state = state;
-    this.t = 0;
-    const on = state !== 'off';
-    this.float.visible = this.line.visible = this.rod.visible = on;
-    this.ring.visible = state === 'bite';
-  }
-
-  update(dt: number): void {
-    if (this.state === 'off') return;
-    this.t += dt;
-    const sink = this.state === 'bite' ? Math.min(1, this.t * 6) * 0.13 : 0;
-    const y = this.at.y + Math.sin(this.t * (this.state === 'bite' ? 14 : 3)) * (this.state === 'bite' ? 0.03 : 0.015) - sink;
-    this.float.position.set(this.at.x, y, this.at.z);
-    this.ring.position.set(this.at.x, this.at.y + 0.01, this.at.z);
-    const k = 1 + ((this.t * 1.5) % 1) * 1.6;
-    this.ring.scale.set(k, 1, k);
-    (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - ((this.t * 1.5) % 1));
-    const pos = this.line.geometry.getAttribute('position') as THREE.BufferAttribute;
-    pos.setXYZ(1, this.at.x, y + 0.15, this.at.z);
-    pos.needsUpdate = true;
-  }
 }
 
 /** Dáng gốc giàn (chuỗi như `zones/nong.ts` `VineStage`). */

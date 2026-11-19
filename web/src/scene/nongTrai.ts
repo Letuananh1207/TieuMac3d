@@ -1,7 +1,7 @@
 /**
  * Nông trại Nhà của ta (V-114 — R-NONG-1, concept `design/concept/nong-trai-nha/`): dựng 4 công trình đặt sẵn theo
- * `spec.farm` (`nongSpec.ts`): **chuồng gà** (sân rào tre + chuồng sàn mái ngói, máng, ổ rơm), **ao cá** (mặt nước tròn,
- * bờ đá, lá súng, bồn bồn, bến gỗ đi lên được), **chuồng bò con** (rào gỗ, mái ngói nửa đông, máng cỏ, đống rơm), **giàn
+ * `spec.farm` (`nongSpec.ts`): **chuồng gà** (sân rào tre + chuồng sàn mái ngói, máng, ổ rơm), **ao cá** (`aoCa.ts` — V-117,
+ * nước shader, bờ đá cuội, sen, cỏ nến, bến gỗ đi lên được), **chuồng bò con** (rào gỗ, mái ngói nửa đông, máng cỏ, đống rơm), **giàn
  * bầu bí** (3 vòm tre qua lối trục, đi qua dưới được). Khối đứng yên Lambert → `mergeStatic` / `mergeSoft` gộp; vật động
  * (`nongVat.ts`) đánh dấu `markDynamic`. Va chạm: rào sân gà, chuồng bò, ao (chừa bến) chặn; cột giàn chặn, lòng giàn không.
  */
@@ -12,13 +12,14 @@ import { lambert } from './materials';
 import type { FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
-import { addCow, addStatic, Bobber, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
+import { addCow, addStatic, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
+import { addPond } from './aoCa';
+import type { Bobber } from './aoCaCau';
 
 export type { Rect, VineLook };
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 6);
-const ROCK = new THREE.DodecahedronGeometry(1, 0);
 const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 
 export interface Farm3D {
@@ -127,7 +128,7 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
   g.add(straw);
   // máng gỗ + đĩa nước đá
   block(g, c.wood, r.x1 - 1.5, y + 0.12, r.z1 - 0.8, 1.3, 0.22, 0.32);
-  const dish = new THREE.Mesh(CYL, lambert(c.stone));
+  const dish = new THREE.Mesh(CYL, lambert(c.stoneTop));
   dish.position.set(r.x0 + 0.9, y + 0.05, r.z1 - 0.8);
   dish.scale.set(0.35, 0.1, 0.35);
   g.add(dish);
@@ -139,99 +140,6 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
   const grain = toggleMesh(scene, Array.from({ length: 36 }, () => part(BOX, '#e6c25a', [grainAt.x + (rnd() - 0.5) * 1.4, y + 0.02, grainAt.z + (rnd() - 0.5) * 1.0], [0.04, 0.02, 0.04])));
   const flock = new Flock(scene, f.coop.chickens, r, { x0: hx - 1.4, x1: hx + 1.4, z0: hz - 1.0, z1: hz + 1.6 }, y, [c.chicken, c.hen]);
   return { rect: r, nest, eggs, grain, grainAt, flock };
-}
-
-/** Ao cá + bến (R-NONG-1, R-NONG-3). */
-function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number) {
-  const g = new THREE.Group();
-  const c = f.colors;
-  const p = f.pond;
-  const water = new THREE.Mesh(new THREE.CircleGeometry(p.r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c.water }));
-  water.position.set(p.x, y + 0.06, p.z);
-  g.add(water);
-  const bed = new THREE.Mesh(new THREE.CircleGeometry(p.r + 0.3, 32).rotateX(-Math.PI / 2), lambert('#7d7466'));
-  bed.position.set(p.x, y + 0.03, p.z);
-  g.add(bed);
-  // bờ đá: hòn đá quanh mép, chừa chỗ bến (phía chân bến)
-  const pierAng = Math.atan2(p.pierFrom[1] - p.z, p.pierFrom[0] - p.x);
-  const n = Math.round((2 * Math.PI * p.r) / 0.75);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const da = Math.abs(Math.atan2(Math.sin(a - pierAng), Math.cos(a - pierAng)));
-    if (da < 0.2) continue;
-    const s = 0.32 + ((i * 37) % 7) * 0.03;
-    const rock = new THREE.Mesh(ROCK, lambert(c.stone));
-    rock.position.set(p.x + Math.cos(a) * (p.r + 0.15), y + s * 0.35, p.z + Math.sin(a) * (p.r + 0.15));
-    rock.scale.set(s, s * 0.7, s);
-    rock.rotation.set(i, i * 2, 0);
-    g.add(rock);
-  }
-  // lá súng + 2 hoa, bồn bồn góc đông bắc
-  const lily = [
-    [1.2, -1.5, 0.42],
-    [1.9, -0.6, 0.34],
-    [-0.4, 1.8, 0.38],
-    [0.6, 2.2, 0.3],
-    [2.2, 1.2, 0.36],
-    [-1.4, -1.9, 0.32],
-  ];
-  for (const [dx, dz, s] of lily) {
-    const l = new THREE.Mesh(CYL, lambert(c.lily));
-    l.position.set(p.x + dx, y + 0.08, p.z + dz);
-    l.scale.set(s, 0.02, s);
-    g.add(l);
-  }
-  for (const [dx, dz] of [[1.2, -1.5], [-0.4, 1.8]]) {
-    const fl = new THREE.Mesh(SPHERE, lambert('#f2b8c8'));
-    fl.position.set(p.x + dx, y + 0.14, p.z + dz);
-    fl.scale.set(0.12, 0.08, 0.12);
-    g.add(fl);
-  }
-  for (let i = 0; i < 7; i++) {
-    const a = -0.9 + i * 0.12;
-    const rr = p.r - 0.35 + (i % 3) * 0.12;
-    const bx = p.x + Math.cos(a) * rr;
-    const bz = p.z + Math.sin(a) * rr;
-    const h = 1.0 + (i % 3) * 0.2;
-    post(g, '#7a9a4a', bx, y, bz, 0.02, h);
-    const head = new THREE.Mesh(CYL, lambert('#7a5232'));
-    head.position.set(bx, y + h - 0.12, bz);
-    head.scale.set(0.045, 0.22, 0.045);
-    g.add(head);
-  }
-  // bến gỗ: ván + cọc, đi lên được (tấm nền)
-  const [ax, az] = p.pierFrom;
-  const [bx, bz] = p.pierEnd;
-  const len = Math.hypot(bx - ax, bz - az);
-  const deckY = y + 0.25;
-  const along = bx !== ax;
-  const boards = Math.round(len / 0.3);
-  for (let i = 0; i < boards; i++) {
-    const t = (i + 0.5) / boards;
-    const cx = ax + (bx - ax) * t;
-    const cz = az + (bz - az) * t;
-    block(g, i % 2 ? c.wood : '#94704f', cx, deckY - 0.04, cz, along ? 0.28 : p.pierWidth, 0.08, along ? p.pierWidth : 0.28);
-  }
-  const ox = along ? 0 : p.pierWidth / 2 - 0.08;
-  const oz = along ? p.pierWidth / 2 - 0.08 : 0;
-  for (const t of [0.05, 0.5, 0.97]) for (const s of [-1, 1]) post(g, c.darkWood, ax + (bx - ax) * t + s * ox, y - 0.2, az + (bz - az) * t + s * oz, 0.06, deckY - y + 0.32);
-  addStatic(scene, g);
-  // va chạm: lõi ao + vòng tròn quanh mép, chừa khe phía bến (đứng trên bến tới đầu lõi)
-  const core = p.r * 0.63;
-  colliders.addCircle(p.x, p.z, core);
-  const ring = p.r - 0.5;
-  for (let k = 0; k < 8; k++) {
-    const a = pierAng + Math.PI / 4 + (k * Math.PI) / 4;
-    if (k === 7) continue; // khe bến
-    colliders.addCircle(p.x + Math.cos(a) * ring, p.z + Math.sin(a) * ring, 1.25);
-  }
-  const dir = new THREE.Vector3(Math.cos(pierAng), 0, Math.sin(pierAng)); // từ tâm ra chân bến
-  const stand = new THREE.Vector3(p.x + dir.x * (core + 0.6), deckY, p.z + dir.z * (core + 0.6));
-  const float = new THREE.Vector3(p.x - dir.x * 0.4 + dir.z * 0.5, y + 0.07, p.z - dir.z * 0.4 + dir.x * 0.5);
-  const half = p.pierWidth / 2;
-  const rect: Rect = { x0: Math.min(ax, bx) - (along ? 0 : half), x1: Math.max(ax, bx) + (along ? 0 : half), z0: Math.min(az, bz) - (along ? half : 0), z1: Math.max(az, bz) + (along ? half : 0) };
-  const pad: Pad = { minX: rect.x0, maxX: rect.x1, minZ: rect.z0, maxZ: rect.z1, y: deckY };
-  return { stand, float, rect, pad, bobber: new Bobber(scene, float, stand) };
 }
 
 /** Chuồng bò con (R-NONG-1, R-NONG-4). */
@@ -274,11 +182,14 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   return { rect: r, trough, hayIn, milk, cow };
 }
 
-/** Dựng nông trại (`spec.farm.enabled`); tắt → `null`. Nền nhà nằm trên bục phẳng → độ cao lấy ở tâm từng công trình. */
-export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, groundY: GroundY): Farm3D | null {
+/**
+ * Dựng nông trại (`spec.farm.enabled`); tắt → `null`. Nền nhà nằm trên bục phẳng → độ cao lấy ở tâm từng công trình.
+ * [rich] = mức đồ hoạ đủ (nước ao có vân sáng — R-HIEU-1).
+ */
+export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, groundY: GroundY, rich = true): Farm3D | null {
   if (!f.enabled) return null;
   const coop = addCoop(scene, colliders, f, groundY(f.coop.x, f.coop.z));
-  const pond = addPond(scene, colliders, f, groundY(f.pond.x, f.pond.z));
+  const pond = addPond(scene, colliders, f, groundY(f.pond.x, f.pond.z), rich);
   const pen = addCowPen(scene, colliders, f, groundY(f.cowPen.x, f.cowPen.z));
   const tr = addTrellis(scene, colliders, f, groundY);
   return {
@@ -304,7 +215,7 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
       tr.fade(dt, eye);
       coop.flock.update(dt);
       pen.cow.update(dt);
-      pond.bobber.update(dt);
+      pond.update(dt);
     },
   };
 }

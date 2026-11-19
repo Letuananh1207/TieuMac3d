@@ -275,7 +275,7 @@ function* worldSteps(
   const trees = addTrees(scene, colliders, spec.trees, groundY, spec.look);
   const tea = addTeaGarden(scene, colliders, spec, groundY, detail); // Đồi Chè: luống + bướm + sương (V-46)
   const garden = spec.garden.enabled ? addGarden(scene, colliders, spec.garden, spec.look, groundY, spec.trees.crown === 'chum') : null; // Vườn rau (V-52)
-  const farm = addFarm(scene, colliders, spec.farm, groundY ?? (() => 0)); // nông trại (V-114)
+  const farm = addFarm(scene, colliders, spec.farm, groundY ?? (() => 0), detail >= 1); // nông trại (V-114)
   // Rừng Nấm Tiên (V-109): nấm khổng lồ, nhà nấm, luống thuốc; Nấm Mẹ + Lò Thuốc Tiên (thang + mũ đi được)
   addMushroomForest(scene, colliders, spec.mushroomForest, spec.look, groundY ?? (() => 0), spec.paths);
   const mm = spec.mushroomForest.mother;
