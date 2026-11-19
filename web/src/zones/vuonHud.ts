@@ -39,18 +39,14 @@ export function growText(c: Crop): string {
 
 /* ---------- chỗ đứng (R-VUON-2, R-VUON-7) ---------- */
 
-/** Việc ở chỗ đứng khi vòng công cụ đóng: nhãn luống đang lớn, hay nút "Bán" ở thùng (luống làm qua vòng — R-VUON-2). */
-export type GardenSpot =
-  | { kind: 'grow'; plot: string; crop: Crop; /** "còn 1 giờ 20 phút" bỏ chữ "còn" → `gardenGrowing` */ text: string; frac: number; dist: number }
-  | { kind: 'bin'; dist: number };
+/** Việc ở chỗ đứng khi vòng công cụ đóng: nhãn luống đang lớn (luống làm qua vòng — R-VUON-2; V-121 bỏ thùng thu mua). */
+export type GardenSpot = { kind: 'grow'; plot: string; crop: Crop; /** "còn 1 giờ 20 phút" bỏ chữ "còn" → `gardenGrowing` */ text: string; frac: number; dist: number };
 
 /**
- * Chọn việc (R-VUON-2, R-VUON-7): luống gần nhất trong tầm [near] và thùng thu mua cách [binDist] — **vật gần hơn thắng**;
- * thùng chỉ trong tầm dưới 2,5 m. Luống có cây chưa chín → nhãn "{cây} · còn {thời gian}"; luống khác không nút (chạm luống →
- * vòng công cụ). Không gì → `null`.
+ * Chọn việc (R-VUON-2): luống gần nhất trong tầm [near] có cây chưa chín → nhãn "{cây} · còn {thời gian}"; luống khác không nút
+ * (chạm luống → vòng công cụ). Không gì → `null`. Bán ở cửa hàng gia viên (R-VUON-14) — không còn nút "Bán" ở vườn.
  */
-export function pickSpot(g: Garden, near: { id: string; dist: number } | null, binDist: number, now: number, speed = 1): GardenSpot | null {
-  if (binDist < BIN_RANGE && (!near || binDist < near.dist)) return { kind: 'bin', dist: binDist };
+export function pickSpot(g: Garden, near: { id: string; dist: number } | null, now: number, speed = 1): GardenSpot | null {
   if (!near) return null;
   const st = plotState(g, near.id, now, speed);
   const p = plotOf(g, near.id);
@@ -72,9 +68,6 @@ export function remainText(ms: number): string {
 
 /** Nhãn luống đang lớn: "Ngô · còn 1 giờ 20 phút" (`gardenGrowing`). */
 export const growingLabel = (s: { crop: Crop; text: string }): string => `${s.crop.name} · còn ${s.text}`;
-
-/** Chữ nút nổi ở thùng thu mua (`gardenSell`). */
-export const SELL_TEXT = 'Bán';
 
 /**
  * HUD vườn hiện khi đi lại bình thường (đặc tả: ẩn khi trang trí, bản đồ, thoại NPC, ngồi, màn Flutter, màn tải); dấu giọt /
@@ -214,7 +207,7 @@ export const ripeToast = (n: number): GardenToast => ({ kind: 'chin', title: `V�
 export const harvestToast = (c: Crop, n: number): GardenToast => ({
   kind: 'thu',
   title: `+${n} ${c.name} vào kho`,
-  sub: 'Mang tới thùng thu mua ở cổng vườn để bán',
+  sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)',
   crop: c.id,
 });
 export const unlockedToast = (n: number): GardenToast => ({ kind: 'mo-o', title: `Đã mở luống ${n}`, sub: null });
@@ -289,9 +282,8 @@ export const openPlotLabel = (price: number): string => `−${price} · Mở ô 
 export const sellLabel = (amount: number): string => `+${amount} · Bán nông sản`;
 export const seedLabel = (c: Crop, count = 1): string => `−${c.seed * count} · Hạt ${c.name}`;
 
-/** Tầm hiện nút ở luống / thùng thu mua (R-VUON-2, R-VUON-7). */
+/** Tầm hiện nhãn ở luống (R-VUON-2). */
 export const PLOT_RANGE = 1.6;
-export const BIN_RANGE = 2.5;
 
 /** Luống gần nhất trong tầm [PLOT_RANGE] (R-VUON-2); không có → `null`. */
 export function nearestPlot(plots: readonly { id: string; x: number; z: number }[], x: number, z: number): { id: string; dist: number } | null {

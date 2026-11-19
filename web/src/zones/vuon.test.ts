@@ -173,6 +173,14 @@ describe('bán (R-VUON-7)', () => {
     expect(ok(sell(g, 'tra', d15)).amount).toBe(11);
     expect(sell(freshGarden(), null, d15)).toMatchObject({ reason: 'empty' });
   });
+
+  it('R-VUON-7: kho 4 Ngô, đã bán 0 → chạm thẻ Ngô bán 1 cái +5, còn 3; vẫn trong trần', () => {
+    const today = maNgayVN(vn(14, 10));
+    const r = ok(sell({ ...freshGarden(), barn: { ngo: 4 } }, 'ngo', today, 1));
+    expect([r.amount, r.got, r.garden.barn.ngo, r.garden.soldToday]).toEqual([5, 1, 3, 5]);
+    const full: Garden = { ...freshGarden(), barn: { ngo: 4 }, sellDay: today, soldToday: 57 };
+    expect(sell(full, 'ngo', today, 1)).toMatchObject({ reason: 'cap' });
+  });
 });
 
 describe('mở ô (R-VUON-8)', () => {

@@ -22,7 +22,7 @@ class Crop {
   /// giá 1 hạt ở Tạp hoá (R-VUON-9)
   final int seed;
 
-  /// giá bán 1 nông sản ở thùng thu mua (R-VUON-7)
+  /// giá bán 1 nông sản ở cửa hàng gia viên (R-VUON-7)
   final int sell;
 
   int get growMs => minutes * 60000;
@@ -342,7 +342,8 @@ GardenResult harvest(Garden g, String id, int now) {
 
 /// Bán [crop] (`null` = "Bán hết", giá cao trước) trong ngày giờ VN [today] (R-VUON-7): mỗi loại bán số cái vừa phần trần
 /// còn lại (không bán lẻ nửa cái), phần còn lại giữ kho. Kho trống → `empty`; còn hàng mà không bán nổi cái nào → `cap`.
-GardenResult sell(Garden g, String? crop, int today) {
+/// Có [crop] và [count] → bán tối đa [count] cái (chạm thẻ tab Bán cửa hàng gia viên = 1 — V-121).
+GardenResult sell(Garden g, String? crop, int today, {int? count}) {
   if (crop != null && cropOf(crop) == null) return const GardenRefused(GardenError.bad);
   final kinds = crop == null ? ([...crops]..sort((a, b) => b.sell.compareTo(a.sell))) : [cropOf(crop)!];
   final stock = [for (final c in kinds) if ((g.barn[c.id] ?? 0) > 0) c];
@@ -351,7 +352,7 @@ GardenResult sell(Garden g, String? crop, int today) {
   final barn = {...g.barn};
   var amount = 0, got = 0;
   for (final c in stock) {
-    final n = [barn[c.id]!, room > 0 ? room ~/ c.sell : 0].reduce((a, b) => a < b ? a : b);
+    final n = [barn[c.id]!, room > 0 ? room ~/ c.sell : 0, if (crop != null && count != null) (count < 1 ? 1 : count)].reduce((a, b) => a < b ? a : b);
     if (n <= 0) continue;
     barn[c.id] = barn[c.id]! - n;
     amount += n * c.sell;

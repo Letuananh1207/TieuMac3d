@@ -1,12 +1,12 @@
 /**
  * Vùng đặt đồ trang trí tự do của một cảnh (R-NHA-7 — V-69): đọc + kiểm `decorArea` của đặc tả, sinh vùng cấm từ phần còn lại của
- * cảnh (cổng, chỗ tới, chỗ xuất phát, bãi hạc, luống, thùng thu mua, khe cổng vườn) và các đích phải còn đường đi; dựng dữ liệu vùng
+ * cảnh (cổng, chỗ tới, chỗ xuất phát, bãi hạc, luống, khe cổng vườn) và các đích phải còn đường đi; dựng dữ liệu vùng
  * (cùng dạng `PlaceArea` ở `zones/decorPlace.ts` — hai lớp không import nhau, ghép ở lớp gốc). Thuần dữ liệu.
  */
 import type { Box, Circle } from '../collision/colliders';
 import { pointInPolygon, type Rect, type XZ } from '../collision/footprint';
 import { DECOR_WHERES, type DecorAreaSpec, type SceneSpec } from './spec';
-import { BIN_SIZE, fenceBox } from './vuonLayout';
+import { fenceBox } from './vuonLayout';
 
 /** Vùng cấm: chữ nhật / tròn + lý do (chữ `decorReason*`). */
 export interface AreaKeepOut {
@@ -34,7 +34,6 @@ export interface DecorAreaData {
 const PATH = 'Lối đi';
 const DOOR = 'Cửa nhà';
 const BED = 'Luống rau';
-const CRATE = 'Thùng thu mua';
 
 /** Hộp trục từ hai góc (+ nới [pad] m). */
 function boxFrom(a: XZ, b: XZ, pad = 0): Rect {
@@ -55,9 +54,6 @@ export function autoKeepOut(s: SceneSpec): AreaKeepOut[] {
   const g = s.garden;
   if (g.enabled) {
     for (const p of g.plots) out.push({ label: BED, rect: { x: p.x, z: p.z, w: g.size + 0.6, d: g.size + 0.6, rot: 0 } });
-    const turned = Math.abs(g.bin.rotY) % 180 === 90;
-    const [bw, bd] = turned ? [BIN_SIZE.d, BIN_SIZE.w] : [BIN_SIZE.w, BIN_SIZE.d];
-    out.push({ label: CRATE, rect: { x: g.bin.x, z: g.bin.z, w: bw + 2, d: bd + 2, rot: 0 } });
     // khe cổng vườn (cạnh tây): hành lang 2 m trong + 2 m ngoài rào; vườn không rào (V-82): không có cổng
     if (g.layout !== 'mo') {
       const f = fenceBox(g);
@@ -67,14 +63,11 @@ export function autoKeepOut(s: SceneSpec): AreaKeepOut[] {
   return out;
 }
 
-/** Đích phải còn đường đi (R-NHA-7): mọi cổng (vòng sáng Bến mây, ô cửa nhà / thảm cửa), cổng vườn (vườn có rào), thùng thu mua. */
+/** Đích phải còn đường đi (R-NHA-7): mọi cổng (vòng sáng Bến mây, ô cửa nhà / thảm cửa), cổng vườn (vườn có rào). */
 export function pathGoals(s: SceneSpec): { at: XZ; r: number }[] {
   const out: { at: XZ; r: number }[] = s.portals.map((p) => ({ at: [(p.area.from[0] + p.area.to[0]) / 2, (p.area.from[1] + p.area.to[1]) / 2] as XZ, r: 1.2 }));
   const g = s.garden;
-  if (g.enabled) {
-    if (g.layout !== 'mo') out.push({ at: [fenceBox(g).x0 - 1, g.fence.gate], r: 1 }); // cổng vườn (vườn không rào: không có)
-    out.push({ at: [g.bin.x, g.bin.z], r: 1.6 });
-  }
+  if (g.enabled && g.layout !== 'mo') out.push({ at: [fenceBox(g).x0 - 1, g.fence.gate], r: 1 }); // cổng vườn (vườn không rào: không có)
   return out;
 }
 

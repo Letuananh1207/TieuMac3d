@@ -5,7 +5,8 @@ import '../journey/nong.dart';
 
 /// Thao tác `nongAct`: `feed` / `take` (+ `pen`) · `fish` · `sow` / `pick` (+ `vine`) · `sell` (+ `item`, `null` = bán hết).
 /// Sai dạng → `null` (trả `bad`).
-typedef NongActArgs = ({String act, String? pen, String? vine, String? item});
+/// `count` = số cái khi bán một loại (thiếu → `null` = bán hết loại đó; chạm thẻ cửa hàng gia viên gửi 1 — V-121).
+typedef NongActArgs = ({String act, String? pen, String? vine, String? item, int? count});
 
 NongActArgs? nongActArgs(List<dynamic> args) {
   if (args.isEmpty) return null;
@@ -16,7 +17,8 @@ NongActArgs? nongActArgs(List<dynamic> args) {
   final act = p['act'];
   if (act is! String) return null;
   String? s(Object? v) => v is String ? v : null;
-  return (act: act, pen: s(p['pen']), vine: s(p['vine']), item: s(p['item']));
+  final n = p['count'];
+  return (act: act, pen: s(p['pen']), vine: s(p['vine']), item: s(p['item']), count: n is num ? n.toInt() : null);
 }
 
 /// Sự kiện `getNong` (payload rỗng)?

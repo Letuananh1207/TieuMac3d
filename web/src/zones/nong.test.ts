@@ -119,6 +119,11 @@ describe('bán + lưu (R-NONG-7, R-NONG-8)', () => {
     expect(sellNong(s, 'co-kho')).toEqual({ ok: false, reason: 'bad' });
   });
 
+  it('R-NONG-7: kho 3 Trứng gà, chạm thẻ Trứng gà → bán 1 cái +4, còn 2', () => {
+    const r = ok(sellNong({ ...freshNong(), kho: { trung: 3 } }, 'trung', 1));
+    expect([r.amount, r.got, r.nong.kho.trung]).toEqual([4, 1, 2]);
+  });
+
   it('R-NONG-8: đọc bản hỏng → trống; mã lạ bỏ; trả lời cầu nối', () => {
     const s = parseNong({ gaFed: 'x', kho: { trung: 2, vit: 3, sua: -1 }, vines: { bau: 5 } });
     expect(s.gaFed).toBe(-1);

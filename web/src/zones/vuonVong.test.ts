@@ -68,7 +68,7 @@ describe('việc lên luống (R-VUON-5/10/11/12)', () => {
     const b = withPlots(g, { 'o-2': plot('lua', t0, { boost: 1000 }) });
     expect(fits(b, 'o-2', 'phan', vn(14, 9))).toEqual({ ok: false, why: 'Cây này bón rồi' });
     const none = { ...g, fert: 0 };
-    expect(fits(none, 'o-2', 'phan', vn(14, 9))).toEqual({ ok: false, why: 'Hết phân bón — mua ở Tạp hoá trấn' });
+    expect(fits(none, 'o-2', 'phan', vn(14, 9))).toEqual({ ok: false, why: 'Hết phân bón — mua ở cửa hàng gia viên' });
     expect(ringView(none, 'o-2', vn(14, 9)).slots.find((s) => s.id === 'phan')).toMatchObject({ lit: false, count: 0 });
   });
 });
@@ -84,7 +84,7 @@ describe('gieo từ vòng (R-VUON-3)', () => {
     const g = withPlots(freshGarden(), { 'o-1': plot('cai', t0) });
     expect(pickSlot(g, 'o-1', 'hat', t0)).toEqual({ kind: 'no', why: 'Luống đã có cây' });
     const empty: Garden = { ...g, seeds: {} };
-    expect(ringView(empty, 'o-2', t0).slots.find((s) => s.id === 'hat')).toMatchObject({ lit: false, why: 'Túi hạt trống — mua hạt ở Tạp hoá trấn', count: 0 });
+    expect(ringView(empty, 'o-2', t0).slots.find((s) => s.id === 'hat')).toMatchObject({ lit: false, why: 'Túi hạt trống — mua hạt ở cửa hàng gia viên', count: 0 });
     expect(pickSeed(empty, 'o-2', 'cai', t0)).toEqual({ kind: 'no', why: 'Hết hạt Cải ngọt' });
   });
 

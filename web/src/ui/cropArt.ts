@@ -138,8 +138,6 @@ const dot = (cx: number, cy: number): SvgNode => ['circle', { cx: String(cx), cy
 export const ICON_SOW: readonly SvgNode[] = [path('M7 13c0-2 1.5-3 3-3h3l3-3'), path('M5 20l3-6h7l1.5 3'), dot(17, 11), dot(19.5, 14), dot(16.5, 16)];
 /** Túi hạt. */
 export const ICON_BAG: readonly SvgNode[] = [path('M8 6h8l-1 2c3 1.5 5 4.5 5 8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4c0-3.5 2-6.5 5-8z'), path('M8 4l1 2M16 4l-1 2')];
-/** Thùng thu mua (đầu bảng kho; nút nổi "Bán" dùng hình minh hoạ). */
-export const ICON_CRATE: readonly SvgNode[] = [path('M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'), path('M3 9l2-4h14l2 4'), path('M3 14h18M9 9v11M15 9v11')];
 /** Dấu ✓ (tấm báo mở ô). */
 export const ICON_TICK: readonly SvgNode[] = [path('M5 12.5l4.5 4.5L19 7.5')];
 /** Khoá mở (hình hộp mở ô). */

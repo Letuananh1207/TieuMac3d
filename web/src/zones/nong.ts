@@ -6,7 +6,7 @@
  */
 import type { Garden } from './vuon';
 
-/** Giá bán ở thùng thu mua (R-NONG-7) — không tính trần 60 của vườn. */
+/** Giá bán ở cửa hàng gia viên (R-NONG-7) — không tính trần 60 của vườn. */
 export const NONG_PRICES = { trung: 4, 'ca-diec': 3, 'ca-chep': 6, 'ca-vang': 12, sua: 12, bau: 8, 'dua-leo': 6 } as const;
 export type NongProduct = keyof typeof NONG_PRICES;
 export const HAY = 'co-kho';
@@ -158,19 +158,22 @@ export function pickVine(s: NongState, vine: string, now: number, speed = 1): No
 /** +[n] Cỏ khô (nhổ cỏ — R-NONG-5). */
 export const addHay = (s: NongState, n: number): NongState => ({ ...s, kho: add(s.kho, HAY, n) });
 
-/** Bán [item] (`null` = bán hết) — không trần (R-NONG-7). */
-export function sellNong(s: NongState, item: string | null): NongResult {
+/** Bán [item] (`null` = bán hết) — không trần (R-NONG-7); có [item] → tối đa [count] cái (chạm thẻ cửa hàng gia viên = 1 — V-121). */
+export function sellNong(s: NongState, item: string | null, count = Infinity): NongResult {
   if (item !== null && !(item in NONG_PRICES)) return no('bad');
   const kinds = (item === null ? Object.keys(NONG_PRICES) : [item]) as NongProduct[];
+  const max = item === null ? Infinity : Math.max(1, Math.floor(count));
   const kho = { ...s.kho };
   let amount = 0;
   let got = 0;
   for (const k of kinds) {
-    const n = kho[k] ?? 0;
+    const have = kho[k] ?? 0;
+    const n = Math.min(have, max);
     if (n <= 0) continue;
     amount += n * NONG_PRICES[k];
     got += n;
-    delete kho[k];
+    if (have - n > 0) kho[k] = have - n;
+    else delete kho[k];
   }
   return got === 0 ? no('empty') : done({ ...s, kho }, { amount, got });
 }
@@ -183,7 +186,7 @@ export type NongAct =
   | { act: 'feed' | 'take'; pen: Pen }
   | { act: 'fish' }
   | { act: 'sow' | 'pick'; vine: Vine }
-  | { act: 'sell'; item: NongProduct | null };
+  | { act: 'sell'; item: NongProduct | null; /** có [item]: số cái (thiếu = hết) */ count?: number };
 
 /** Chạy một thao tác (chế độ thử — Flutter chạy bản Dart). [today] = ngày VN của [now]. */
 export function applyNongAct(s: NongState, g: Garden, a: NongAct, now: number, today: number, speed = 1): NongResult {
@@ -199,7 +202,7 @@ export function applyNongAct(s: NongState, g: Garden, a: NongAct, now: number, t
     case 'pick':
       return pickVine(s, a.vine, now, speed);
     case 'sell':
-      return sellNong(s, a.item);
+      return sellNong(s, a.item, a.count);
   }
 }
 

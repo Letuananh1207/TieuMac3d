@@ -1,7 +1,7 @@
 /**
  * Vườn rau — phần đất + rào (R-VUON-1): 12 luống đất xới (một `InstancedMesh`, luống hoang tô màu đất hoang), cọc gỗ + búi
- * cỏ trên luống hoang (một `InstancedMesh`, đổi số lượng khi mở ô), rào tre thấp + thùng thu mua gộp một lưới tĩnh. Rào và
- * thùng có va chạm; luống thì không (thấp, đi qua được). Số đo / màu ở đặc tả `garden` (`scene/spec.ts`). Tổng 3 draw call;
+ * cỏ trên luống hoang (một `InstancedMesh`, đổi số lượng khi mở ô), rào tre thấp gộp một lưới tĩnh. Rào và
+ * có va chạm; luống thì không (thấp, đi qua được). Số đo / màu ở đặc tả `garden` (`scene/spec.ts`). Tổng 3 draw call;
  * đất khô / ẩm đổi màu instance (`setSoil` — 0 draw call). Sâu + cỏ: `vuonSauCo.ts`; bể hạt: `vuonHat.ts`.
  * Cây trên luống: `cayTrong.ts`.
  */
@@ -14,7 +14,7 @@ import { markDynamic } from './merge';
 import { seededRandom } from './random';
 import type { GardenSpec } from './spec';
 import type { GroundY } from './terrainHeight';
-import { BIN_SIZE, borderBoxes, fenceBox, fenceSegments, type Box2 } from './vuonLayout';
+import { borderBoxes, fenceBox, fenceSegments, type Box2 } from './vuonLayout';
 import { CropLayer, painted } from './cayTrong';
 import { HatPool } from './vuonHat';
 import { PestLayer } from './vuonSauCo';
@@ -72,7 +72,7 @@ function pebbleRing(b: Box2, color: string, groundY: GroundY): THREE.BufferGeome
   return out;
 }
 
-/** Rào tre (trụ mỗi ~0,6 m + 2 thanh ngang; vườn không rào: không có) + nền đất (+ viền đá cuội) + thùng thu mua gỗ có nắp — một lưới. */
+/** Rào tre (trụ mỗi ~0,6 m + 2 thanh ngang; vườn không rào: không có) + nền đất (+ viền đá cuội) — một lưới. */
 function fenceAndBin(g: GardenSpec, groundY: GroundY): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const H = g.fence.height;
@@ -105,15 +105,6 @@ function fenceAndBin(g: GardenSpec, groundY: GroundY): THREE.BufferGeometry {
     parts.push(painted(new THREE.BoxGeometry(x1 - x0, 0.04, z1 - z0).translate(cx, groundY(cx, cz) + 0.005, cz), g.colors.ground));
     if (g.layout === 'mo') parts.push(...pebbleRing({ x0, x1, z0, z1 }, g.colors.stone, groundY));
   }
-  // thùng thu mua: thân gỗ, đai sẫm, nắp hơi rộng
-  const { w, d, h } = BIN_SIZE;
-  const wood = new THREE.Color(g.colors.bin);
-  const bin = [
-    painted(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), wood, 0.4),
-    painted(new THREE.BoxGeometry(w + 0.04, 0.06, d + 0.04).translate(0, h * 0.35, 0), wood.clone().multiplyScalar(0.7)),
-    painted(new THREE.BoxGeometry(w + 0.1, 0.07, d + 0.1).translate(0, h + 0.035, 0), wood.clone().multiplyScalar(1.15)),
-  ].map((p) => p.rotateY((g.bin.rotY * Math.PI) / 180).translate(g.bin.x, groundY(g.bin.x, g.bin.z), g.bin.z));
-  parts.push(...bin);
   return mergeGeometries(parts) ?? parts[0];
 }
 
@@ -167,14 +158,12 @@ export function addGardenBeds(scene: THREE.Scene, colliders: Colliders, g: Garde
   const fence = new THREE.Mesh(fenceAndBin(g, groundY), mat);
   markDynamic(fence);
   scene.add(fence);
-  // va chạm: mỗi đoạn rào một hộp mỏng; thùng một hộp (thấp — không che camera)
+  // va chạm: mỗi đoạn rào một hộp mỏng
   for (const s of fenceSegments(g)) {
     const [ax, az] = s.from;
     const [bx, bz] = s.to;
     colliders.add((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) + 0.12, Math.abs(bz - az) + 0.12);
   }
-  const turned = Math.abs(g.bin.rotY) % 180 === 90;
-  colliders.add(g.bin.x, g.bin.z, turned ? BIN_SIZE.d : BIN_SIZE.w, turned ? BIN_SIZE.w : BIN_SIZE.d);
 
   const up = new THREE.Vector3(0, 1, 0);
   const spin = g.plots.map(() => rand() * Math.PI * 2);
@@ -212,10 +201,9 @@ export interface Garden3D {
   hats: HatPool;
   /** tâm luống theo thứ tự đặc tả (`o-1` …) */
   plots: readonly { id: string; x: number; z: number }[];
-  bin: { x: number; z: number };
 }
 
-/** Vườn rau đủ phần: đất + rào + thùng + lớp cây (luống trống cả). Gọi từ `world.ts` khi `garden.enabled`. */
+/** Vườn rau đủ phần: đất + rào + lớp cây (luống trống cả). Gọi từ `world.ts` khi `garden.enabled`. */
 export function addGarden(scene: THREE.Scene, colliders: Colliders, g: GardenSpec, look: LookSpec, groundY: GroundY = () => 0, code = false): Garden3D {
   const beds = addGardenBeds(scene, colliders, g, look, groundY);
   // `code` = cây `chum` (V-60): cây dựng bằng code + nảy khi đổi dáng
@@ -223,5 +211,5 @@ export function addGarden(scene: THREE.Scene, colliders: Colliders, g: GardenSpe
   const crops = new CropLayer(scene, spots, look, g.cropScale, code);
   const pests = new PestLayer(scene, spots, g.fx, look);
   const hats = new HatPool(scene, g.fx);
-  return { beds, crops, pests, hats, plots: g.plots, bin: { x: g.bin.x, z: g.bin.z } };
+  return { beds, crops, pests, hats, plots: g.plots };
 }

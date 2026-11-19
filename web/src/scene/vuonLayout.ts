@@ -1,14 +1,11 @@
 /**
- * Bố cục vườn rau (R-VUON-1): đoạn rào tre (chừa khe cổng cạnh tây), chân luống + thùng thu mua (kiểm đất phẳng), kiểm
+ * Bố cục vườn rau (R-VUON-1): đoạn rào tre (chừa khe cổng cạnh tây), chân luống (kiểm đất phẳng), kiểm
  * đặc tả `garden`. Thuần dữ liệu — không three, không DOM (dựng: `vuonLuong.ts`; gọi kiểm từ `specCheck.ts`).
  */
 import type { GardenSpec, SceneSpec, XZ } from './spec';
 
 /** 12 mã luống theo thứ tự mở (luật `zones/vuon.ts`). */
 export const GARDEN_PLOT_IDS: readonly string[] = Array.from({ length: 12 }, (_, i) => `o-${i + 1}`);
-
-/** Chân thùng thu mua (m, trước khi xoay). */
-export const BIN_SIZE = { w: 1.2, d: 0.8, h: 0.75 };
 
 export interface FenceSeg {
   from: XZ;
@@ -75,14 +72,10 @@ export function tapPlan(g: GardenSpec, pos: { x: number; z: number }, plot: { x:
   return 'khong';
 }
 
-/** Chân luống + thùng (kiểm đất phẳng ở `specCheck.ts`); vườn tắt → rỗng. */
+/** Chân luống (kiểm đất phẳng ở `specCheck.ts`); vườn tắt → rỗng. */
 export function gardenFootprints(g: GardenSpec): { what: string; x: number; z: number; w: number; d: number }[] {
   if (!g.enabled) return [];
-  const turned = Math.abs(g.bin.rotY) % 180 === 90;
-  return [
-    ...g.plots.map((p) => ({ what: `garden.plots "${p.id}"`, x: p.x, z: p.z, w: g.size, d: g.size })),
-    { what: 'garden.bin', x: g.bin.x, z: g.bin.z, w: turned ? BIN_SIZE.d : BIN_SIZE.w, d: turned ? BIN_SIZE.w : BIN_SIZE.d },
-  ];
+  return g.plots.map((p) => ({ what: `garden.plots "${p.id}"`, x: p.x, z: p.z, w: g.size, d: g.size }));
 }
 
 /** Lỗi đặc tả vườn (rỗng = đúng). Chỉ báo, không sửa. */
@@ -113,8 +106,6 @@ export function checkGarden(s: SceneSpec): string[] {
       if (Math.abs(p.x - q.x) < g.size + 0.4 && Math.abs(p.z - q.z) < g.size + 0.4) out.push(`garden.plots "${p.id}" và "${q.id}": chồng nhau — chừa lối ≥ 0,4 m`);
     }
   });
-  const b = g.bin;
-  if (b.x > f.x0 - 0.6 && b.x < f.x1 + 0.6 && b.z > f.z0 - 0.6 && b.z < f.z1 + 0.6) out.push('garden.bin: thùng thu mua đặt ngoài rào (cách ≥ 0,6 m)');
   const inFence = (x: number, z: number, m: number): boolean => x > f.x0 - m && x < f.x1 + m && z > f.z0 - m && z < f.z1 + m;
   const [px, pz] = s.player.start;
   if (inFence(px, pz, 0.5)) out.push('garden: điểm xuất phát (player.start) nằm trong rào vườn');
@@ -134,7 +125,7 @@ export function borderBoxes(g: GardenSpec): Box2[] {
   return g.layout === 'mo' ? g.border.map((b) => box2(b.from, b.to)) : [];
 }
 
-/** Kiểm vườn không rào (V-82): luống trong một khung viền (cách viền ≥ 0,3 m), lối giữa luống ≥ 1 m, thùng ngoài viền, không đè nhà / chỗ xuất phát. */
+/** Kiểm vườn không rào (V-82): luống trong một khung viền (cách viền ≥ 0,3 m), lối giữa luống ≥ 1 m, không đè nhà / chỗ xuất phát. */
 function checkOpenGarden(g: GardenSpec, s: SceneSpec): string[] {
   const out: string[] = [];
   if (!(g.reach >= 2 && g.reach <= 40)) out.push(`garden.reach: 2 … 40 m (đang ${g.reach})`);
@@ -152,10 +143,6 @@ function checkOpenGarden(g: GardenSpec, s: SceneSpec): string[] {
       if (overlap(pb, plotBox(q), 1 - 1e-6)) out.push(`garden.plots "${p.id}" và "${q.id}": lối giữa hai luống < 1 m`);
     }
   });
-  const turned = Math.abs(g.bin.rotY) % 180 === 90;
-  const [bw, bd] = turned ? [BIN_SIZE.d, BIN_SIZE.w] : [BIN_SIZE.w, BIN_SIZE.d];
-  const bin: Box2 = { x0: g.bin.x - bw / 2, x1: g.bin.x + bw / 2, z0: g.bin.z - bd / 2, z1: g.bin.z + bd / 2 };
-  if (boxes.some((b) => overlap(bin, b, 0.3))) out.push('garden.bin: thùng thu mua đặt ngoài khung viền vườn (cách ≥ 0,3 m)');
   const [px, pz] = s.player.start;
   if (boxes.some((b) => inBox(b, px, pz))) out.push('garden: điểm xuất phát (player.start) nằm trong khung viền vườn');
   for (const h of s.buildings) {

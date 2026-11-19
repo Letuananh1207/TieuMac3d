@@ -122,6 +122,18 @@ void main() {
       expect(sellNong(s, 'co-kho'), const NongRefused(NongError.bad));
       expect(done(sellNong(s, 'trung')).amount, 12);
     });
+
+    test('R-NONG-7: kho 3 Trứng gà, chạm thẻ Trứng gà (cửa hàng gia viên) → bán 1 cái +4, còn 2', () {
+      final r = done(sellNong(NongState.fresh.copyWith(kho: {'trung': 3}), 'trung', count: 1));
+      expect([r.amount, r.got, r.nong.kho['trung']], [4, 1, 2]);
+      final a = nongActArgs([
+        {'type': 'nongAct', 'payload': {'act': 'sell', 'item': 'trung', 'count': 1}},
+      ])!;
+      expect(a.count, 1);
+      expect(nongActArgs([
+        {'type': 'nongAct', 'payload': {'act': 'sell', 'item': null}},
+      ])!.count, isNull);
+    });
   });
 
   group('lưu + cầu nối (R-NONG-8)', () {
@@ -158,7 +170,7 @@ void main() {
       final a = nongActArgs([
         {'type': 'nongAct', 'payload': {'act': 'feed', 'pen': 'ga'}},
       ]);
-      expect(a, (act: 'feed', pen: 'ga', vine: null, item: null));
+      expect(a, (act: 'feed', pen: 'ga', vine: null, item: null, count: null));
       expect(nongActArgs([{'type': 'gardenAct', 'payload': {}}]), isNull);
       expect(isGetNong([{'type': 'getNong'}]), isTrue);
       final reply = nongActReply(const NongRefused(NongError.fed), 5);

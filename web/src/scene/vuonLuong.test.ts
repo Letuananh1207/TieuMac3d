@@ -32,31 +32,28 @@ describe('vườn rau — bố cục "Trục giữa" (R-VUON-1, V-82)', () => {
     expect(borderBoxes(g)).toHaveLength(2);
   });
 
-  it('R-VUON-1: viền đá cuội + luống không chặn người; thùng thu mua (mép lối bên phải, giữa chỗ xuất hiện và luống) chặn', () => {
+  it('R-VUON-1: viền đá cuội + luống không chặn người; không còn thùng thu mua (V-121) — mép lối bên phải trống', () => {
     const c = new Colliders();
     addGarden(new THREE.Scene(), c, g, NHA.spec.look);
-    expect(c.boxes).toHaveLength(1); // chỉ thùng
+    expect(c.boxes).toHaveLength(0);
+    expect('bin' in g).toBe(false);
     for (const [x, z] of [[2.2, 0], [-3.4, 2.6], [-7.3, 0], [6, -4], [-6, 4.1]]) {
       const q = { x, z };
       c.resolve(q, 0.4);
       expect(q).toEqual({ x, z });
     }
-    expect(g.bin.x).toBeGreaterThan(1.2); // mép lối bên phải
-    expect(g.bin.z).toBeLessThan(NHA.spec.player.start[1]);
-    expect(g.bin.z).toBeGreaterThan(Math.max(...g.plots.map((p) => p.z)));
-    const b = { x: g.bin.x, z: g.bin.z };
+    const b = { x: 2.3, z: 5 }; // chỗ thùng cũ
     c.resolve(b, 0.4);
-    expect(b).not.toEqual({ x: g.bin.x, z: g.bin.z });
+    expect(b).toEqual({ x: 2.3, z: 5 });
   });
 
-  it('R-VUON-1: kiểm đặc tả — thiếu luống, luống ngoài viền, hai luống sát (< 1 m), thùng trong viền → báo lỗi', () => {
+  it('R-VUON-1: kiểm đặc tả — thiếu luống, luống ngoài viền, hai luống sát (< 1 m) → báo lỗi', () => {
     const plots = g.plots.slice(2).concat({ id: 'o-1', x: 30, z: 0 }, { id: 'o-2', x: 3.4, z: 1.6 });
-    const bad = { ...NHA.spec, garden: { ...g, plots: plots.slice(1), bin: { x: 3.4, z: -1.3, rotY: 0 } } };
+    const bad = { ...NHA.spec, garden: { ...g, plots: plots.slice(1) } };
     const out = checkGarden(bad);
     expect(out.some((m) => m.includes('cần đủ 12 luống'))).toBe(true);
     expect(out.some((m) => m.includes('khung viền'))).toBe(true);
     expect(out.some((m) => m.includes('lối giữa hai luống'))).toBe(true);
-    expect(out.some((m) => m.includes('garden.bin'))).toBe(true);
     expect(checkGarden({ ...NHA.spec, garden: { ...g, border: [] } }).some((m) => m.includes('garden.border'))).toBe(true);
   });
 

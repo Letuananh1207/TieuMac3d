@@ -92,7 +92,7 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
   });
 });
 
-/** Vùng đặt thật của sân (vật cản gần đúng: nhà chính, rào vườn, thùng — đủ cho luật chỗ đặt; cây / lan can bỏ). */
+/** Vùng đặt thật của sân (vật cản gần đúng: nhà chính, rào vườn — đủ cho luật chỗ đặt; cây / lan can bỏ). */
 function homeArea(): PlaceArea {
   const house = spec.buildings.find((b) => b.id === 'chinh-phong')!;
   const g = spec.garden;
@@ -100,7 +100,6 @@ function homeArea(): PlaceArea {
   for (const f of fenceSegments(g)) {
     boxes.push({ minX: Math.min(f.from[0], f.to[0]) - 0.1, maxX: Math.max(f.from[0], f.to[0]) + 0.1, minZ: Math.min(f.from[1], f.to[1]) - 0.1, maxZ: Math.max(f.from[1], f.to[1]) + 0.1, h: 0.6 });
   }
-  boxes.push({ minX: g.bin.x - 0.4, maxX: g.bin.x + 0.4, minZ: g.bin.z - 0.6, maxZ: g.bin.z + 0.6, h: 0.75 });
   return buildDecorArea('nha-ta', spec, boxes, [], (x, z) => hf.heightAt(x, z))!;
 }
 const shapeOf = (id: string) => DECOR_SHAPES[id];
@@ -116,10 +115,10 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(3, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' }); // bãi hạc (2,5; 6,5)
   });
 
-  it('R-NHA-7: trước cửa nhà chính → "Cửa nhà"; sát luống → "Luống rau"; cạnh thùng → "Thùng thu mua"', () => {
+  it('R-NHA-7: trước cửa nhà chính → "Cửa nhà"; sát luống → "Luống rau"; chỗ thùng thu mua cũ (V-121 bỏ) → không còn lý do "Thùng thu mua"', () => {
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0, -7))).toMatchObject({ ok: false, label: 'Cửa nhà' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(6, 1.3))).toMatchObject({ ok: false, label: 'Luống rau' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(3.5, 4.5))).toMatchObject({ ok: false, label: 'Thùng thu mua' });
+    expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(3.5, 4.5)))).not.toContain('Thùng');
   });
 
   it('R-NHA-7: Mai trên lối trục giữa hai bên luống → "Lối đi"; Chậu lan trên nền đất vườn ngoài cột luống tây (cách ≥ 0,3 m) → được; Bàn trà ở cánh cỏ đông → được', () => {
@@ -193,13 +192,12 @@ describe('Nhà của ta — bố cục "Trục giữa": nhà cuối lối trục
     expect(fenceSegments(spec.garden)).toEqual([]);
   });
 
-  it('R-NHA-5, R-VUON-1: quãng đi từ chỗ xuất hiện — luống gần ≤ 6 m, luống xa ≤ 14 m, cửa nhà ≤ 16 m đi thẳng không rẽ, thùng ≤ 3 m', () => {
+  it('R-NHA-5, R-VUON-1: quãng đi từ chỗ xuất hiện — luống gần ≤ 6 m, luống xa ≤ 14 m, cửa nhà ≤ 16 m đi thẳng không rẽ', () => {
     const d = spec.garden.plots.map((p) => Math.hypot(p.x - sx, p.z - sz));
     expect(Math.min(...d)).toBeLessThanOrEqual(6);
     expect(Math.max(...d)).toBeLessThanOrEqual(14);
     expect(doorAt.x).toBe(sx); // cùng trục: đi thẳng, 0 rẽ
     expect(sz - doorAt.z).toBeLessThanOrEqual(16);
-    expect(Math.hypot(spec.garden.bin.x - sx, spec.garden.bin.z - sz)).toBeLessThanOrEqual(3);
     // đi thẳng bắc từ chỗ xuất hiện tới vòng cửa — địa hình không chặn, cả lối phẳng
     expect(walk(sx, sz, 0, -1, sz - doorAt.z).z).toBeCloseTo(doorAt.z, 1);
   });

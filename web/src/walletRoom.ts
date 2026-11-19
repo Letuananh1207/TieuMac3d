@@ -14,10 +14,9 @@ import { ShopPanel } from './ui/shopPanel';
 import { WalletHud } from './ui/wallet';
 import { DECOR_ITEMS, placedCount } from './zones/decor';
 import { SHOP_ID, shopButtonShown, shopDoor, type BuildingLike } from './zones/shop';
-import { DECOR_ENTRIES, isFertEntry, SEED_ITEMS, seedCrop } from './zones/shopView';
-import { FERT_ITEM } from './zones/vuonCham';
+import { DECOR_ENTRIES } from './zones/shopView';
 import { gameResultLine, gameRewardLabel, type GameEarning, type GameKind, type GameOutcome } from './zones/wallet';
-import { buyTrial, dayKey, earnTrialGame, gameTodayOn, gardenTrialAct, learnOnce, learnRewardLabel, type BuyResult } from './zones/walletRules';
+import { buyTrial, dayKey, earnTrialGame, gameTodayOn, learnOnce, learnRewardLabel, type BuyResult } from './zones/walletRules';
 
 /** Xu bay ra từ chỗ bàn: ngang ngực nhân vật vừa đứng dậy cạnh bàn (m). */
 const FROM_HEIGHT = 1;
@@ -64,19 +63,10 @@ export class WalletRoom {
     this.shop = d ? new ShopButton({ ...d, y: host.groundAt(d.x, d.z) }, () => this.openShop()) : null;
     const trial = host.trial;
     this.panel = trial
-      ? new ShopPanel([...DECOR_ENTRIES, ...SEED_ITEMS], {
-          bag: () => ({ ...trial.wallet.garden.seeds, [FERT_ITEM]: trial.wallet.garden.fert }),
-          buy: (item, count): BuyResult => {
-            // hạt giống Vườn rau (R-VUON-9): + [count] hạt (× 1 · × 5 · × 10) vào túi ở ví thử
-            // phân bón (R-VUON-12): + [count] bao
-            const c = seedCrop(item);
-            if (c || isFertEntry(item)) {
-              const g = gardenTrialAct(trial.wallet, c ? { act: 'buy', crop: c.id, count } : { act: 'buy', item: FERT_ITEM, count }, Date.now());
-              trial.update(() => g.wallet);
-              return g.result.ok
-                ? { ok: true, balance: g.wallet.coins, owned: g.wallet.owned }
-                : { ok: false, reason: g.result.reason === 'short' ? 'short' : 'invalid', short: g.result.short };
-            }
+      ? new ShopPanel(DECOR_ENTRIES, {
+          bag: () => ({}),
+          // V-121: Tạp hoá chỉ bán đồ trang trí — hạt giống + phân bón ở cửa hàng gia viên (Nhà của ta, R-VUON-14)
+          buy: (item): BuyResult => {
             const r = buyTrial(trial.wallet, item.id);
             trial.update(() => r.wallet);
             return r.result;
@@ -153,7 +143,7 @@ export class WalletRoom {
   gardenCoins(amount: number, label: string, balance: number, from?: () => { x: number; y: number } | null): void {
     const w = this.host.trial?.wallet;
     const center = (): { x: number; y: number } => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-    // bán: xu bay từ thùng thu mua tới ví (2026-11-15.29 `VuonRau-kho-vua-ban-doc`); không có điểm → giữa màn
+    // bán: xu bay từ thẻ / nút bán ở cửa hàng gia viên tới ví (2026-11-15.29 `VuonRau-kho-vua-ban-doc`); không có điểm → giữa màn
     this.wallet.push({ amount, label, ...(amount > 0 ? { from: from ?? center } : {}) }, balance, w ? gameTodayOn(w, dayKey(new Date())) : 0);
   }
 

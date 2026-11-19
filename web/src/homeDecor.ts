@@ -32,7 +32,6 @@ const WHY: Readonly<Record<string, string>> = {
   'Lối đi': 'Lối lát, bến và chỗ xuất phát phải để trống',
   'Cửa nhà': 'Chừa lối trước cửa để ra vào',
   'Luống rau': 'Cách luống rau ít nhất 0,3 m',
-  'Thùng thu mua': 'Chừa chỗ quanh thùng thu mua',
   'Đè vật khác': 'Dời sang chỗ trống hơn',
   'Dốc quá': 'Đặt trên nền phẳng hơn',
   'Ngoài chỗ đặt': 'Chỉ đặt trong sân / trong phòng',

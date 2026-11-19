@@ -1,12 +1,12 @@
 /// Nông trại ở Nhà của ta (R-NONG-1…8): chuồng gà (rắc thóc → trứng), chuồng bò con (cỏ khô → sữa), ao cá (5 cá / ngày),
-/// giàn bầu bí (2 gốc), kho sản phẩm + bán ở thùng thu mua. **Một nguồn luật** — bản TS chép ở `web/src/zones/nong.ts`
+/// giàn bầu bí (2 gốc), kho sản phẩm + bán ở cửa hàng gia viên. **Một nguồn luật** — bản TS chép ở `web/src/zones/nong.ts`
 /// (đổi luật → sửa cả hai, test hai phía cùng ví dụ sổ). Nhịp ngày theo ngày giờ VN (`vnDay`). Thuần Dart, không lưu
 /// (lưu: `progress_store.dart` khoá `nong.state`).
 library;
 
 import 'garden.dart' show Garden;
 
-/// Giá bán ở thùng thu mua (R-NONG-7) — Văn tiền / cái; không tính trần 60 của vườn. Cỏ khô không bán.
+/// Giá bán ở cửa hàng gia viên (R-NONG-7) — Văn tiền / cái; không tính trần 60 của vườn. Cỏ khô không bán.
 const nongPrices = {'trung': 4, 'ca-diec': 3, 'ca-chep': 6, 'ca-vang': 12, 'sua': 12, 'bau': 8, 'dua-leo': 6};
 
 /// Cỏ khô (R-NONG-5) — chỉ cho bò ăn.
@@ -219,19 +219,26 @@ NongResult pickVine(NongState s, String vine, int now, {double speed = 1}) {
 /// +[n] Cỏ khô (nhổ cỏ — R-NONG-5).
 NongState addHay(NongState s, int n) => s.copyWith(kho: _add(s.kho, hayItem, n));
 
-/// Bán [item] (`null` = bán hết) ở thùng thu mua — không trần (R-NONG-7).
-NongResult sellNong(NongState s, String? item) {
+/// Bán [item] (`null` = bán hết) ở cửa hàng gia viên — không trần (R-NONG-7); có [item] và [count] → tối đa [count] cái
+/// (chạm thẻ = 1 — V-121).
+NongResult sellNong(NongState s, String? item, {int? count}) {
   if (item != null && !nongPrices.containsKey(item)) return const NongRefused(NongError.bad);
   final kinds = item == null ? nongPrices.keys : [item];
   final kho = {...s.kho};
   var amount = 0;
   var got = 0;
+  final max = item != null && count != null ? (count < 1 ? 1 : count) : null;
   for (final k in kinds) {
-    final n = kho[k] ?? 0;
+    final have = kho[k] ?? 0;
+    final n = max != null && max < have ? max : have;
     if (n <= 0) continue;
     amount += n * nongPrices[k]!;
     got += n;
-    kho.remove(k);
+    if (have - n > 0) {
+      kho[k] = have - n;
+    } else {
+      kho.remove(k);
+    }
   }
   if (got == 0) return const NongRefused(NongError.empty);
   return NongDone(s.copyWith(kho: kho), amount: amount, got: got);

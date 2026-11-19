@@ -149,6 +149,26 @@ void main() {
       expect(sell(Garden.fresh(), null, d15), const GardenRefused(GardenError.empty));
     });
 
+    test('R-VUON-7: kho 4 Ngô, đã bán 0 → chạm thẻ Ngô (cửa hàng gia viên) bán 1 cái +5, còn 3; đủ trần → cap', () async {
+      final today = vnDay(DateTime.fromMillisecondsSinceEpoch(vn(14, 10), isUtc: true));
+      final r = sell(Garden.fresh().copyWith(barn: {'ngo': 4}), 'ngo', today, count: 1) as GardenDone;
+      expect([r.amount, r.got, r.garden.barn['ngo'], r.garden.soldToday], [5, 1, 3, 5]);
+      final full = Garden.fresh().copyWith(barn: {'ngo': 4}, sellDay: today, soldToday: 57);
+      expect(sell(full, 'ngo', today, count: 1), const GardenRefused(GardenError.cap));
+      // cầu nối: `{act:'sell', crop:'ngo', count:1}` → bán 1; thiếu count → bán hết loại đó (như cũ)
+      final args = gardenActArgs([
+        {'type': 'gardenAct', 'payload': {'act': 'sell', 'crop': 'ngo', 'count': 1}},
+      ])!;
+      expect(args.sellCount, 1);
+      expect(gardenActArgs([
+        {'type': 'gardenAct', 'payload': {'act': 'sell', 'crop': 'ngo'}},
+      ])!.sellCount, isNull);
+      SharedPreferences.setMockInitialValues({'vuon.state': '{"open":6,"barn":{"ngo":4}}', 'tien.so-du': 10});
+      final store = await ProgressStore.open();
+      final s = await store.gardenAct('sell', crop: 'ngo', sellCount: args.sellCount) as GardenDone;
+      expect([s.amount, store.coins, store.garden.barn['ngo']], [5, 15, 3]);
+    });
+
     test('R-VUON-7: bán trên app → cộng ví ngay', () async {
       SharedPreferences.setMockInitialValues({'vuon.state': '{"open":6,"barn":{"cai":2}}', 'tien.so-du': 10});
       final store = await ProgressStore.open();

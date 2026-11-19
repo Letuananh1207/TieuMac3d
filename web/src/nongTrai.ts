@@ -2,7 +2,7 @@
  * Ghép nông trại Nhà của ta (R-NONG-1…8 — thiết kế 2026-11-18.11, concept `design/concept/nong-trai-nha/`): nạp nông trại
  * (`getNong`; không Flutter → ví thử, R-TIEN-7), bật / tắt vật trong cảnh theo trạng thái (thóc, trứng, cỏ, sữa, dây giàn),
  * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (phao nhấp → chìm → "Giật cần!"), thao tác `nongAct`
- * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở thùng thu mua (móc `attachFarm`). File gốc như
+ * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
  * `haiMang.ts` — `main.ts` chỉ tạo khi cảnh có `farm`. Thử trên Console: `__hocXaNong.state()`, `.bam()`.
  */
 import * as THREE from 'three';
@@ -44,7 +44,7 @@ export class NongTrai {
     this.hud = new NongHud(() => void this.press());
     d.garden.attachFarm({
       rows: () => farmStoreRows(this.s),
-      sell: (item) => this.sell(item),
+      sell: (item, count) => this.sell(item, count),
       weeded: () => {
         this.s = addHay(this.s, 1); // Flutter / ví thử đã ghi — trang giữ bản sao (R-NONG-5)
         this.d.garden.toast({ kind: 'thu', title: '+1 Cỏ khô vào kho', sub: 'Mang cho bò con ở chuồng đông nam', item: 'co-kho' });
@@ -52,9 +52,7 @@ export class NongTrai {
     });
     // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'bau' | 'dua-leo')`)
     const f = d.farm;
-    const bin = d.garden.binAt;
-    const to: Record<FarmSpot | 'thung', [number, number]> = {
-      thung: [bin.x - 1.4, bin.z + 0.6],
+    const to: Record<FarmSpot, [number, number]> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
       ben: [f.pier.stand.x, f.pier.stand.z],
@@ -67,7 +65,7 @@ export class NongTrai {
         bam: () => this.press(),
         spot: () => this.spot,
         nut: () => document.querySelector('#farmBtn:not([hidden]) button')?.textContent ?? null,
-        toi: (k: FarmSpot | 'thung') => {
+        toi: (k: FarmSpot) => {
           d.player.position.set(to[k][0], d.player.position.y, to[k][1]);
           d.player.snapToGround();
         },
@@ -192,15 +190,15 @@ export class NongTrai {
     const item = a.act === 'take' ? (a.pen === 'ga' ? 'trung' : 'sua') : a.act === 'pick' ? a.vine : a.act === 'fish' ? r.item : undefined;
     if (item) {
       this.d.garden.flyAt(item, at);
-      this.d.garden.toast({ kind: 'thu', title: doneFloat(a, r.got, r.item) + ' vào kho', sub: 'Bán ở thùng thu mua cạnh lối', item });
+      this.d.garden.toast({ kind: 'thu', title: doneFloat(a, r.got, r.item) + ' vào kho', sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)', item });
     }
   }
 
-  /** Bán (thùng thu mua — R-NONG-7): ví "+n · Bán nông sản", xu bay từ thùng. `true` = bán được. */
-  private async sell(item: NongProduct | null): Promise<boolean> {
-    const r = await this.act({ act: 'sell', item });
+  /** Bán (cửa hàng gia viên — R-NONG-7): [count] cái (`null` item = hết); ví "+n · Bán nông sản", xu bay từ thẻ. `true` = bán được. */
+  private async sell(item: NongProduct | null, count?: number): Promise<boolean> {
+    const r = await this.act(count === undefined ? { act: 'sell', item } : { act: 'sell', item, count });
     if (!r?.ok) return false;
-    this.d.coins(r.amount, sellLabel(r.amount), r.balance, () => this.d.garden.binScreen);
+    this.d.coins(r.amount, sellLabel(r.amount), r.balance, () => this.d.garden.sellScreen);
     return true;
   }
 

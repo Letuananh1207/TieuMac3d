@@ -1,19 +1,18 @@
 /**
- * HUD nổi Vườn rau (thiết kế 2026-11-15.29 `VuonRau-*` + 2026-11-16.4 `VuonMole-*`): nút "Bán" ở thùng thu mua (kiểu nút
- * "Hướng dẫn": viên `jade` 46 + mũi nhọn), nhãn luống đang lớn khi vòng đóng (kính sương + vạch 96 × 3), hàng dấu trên luống
+ * HUD nổi Vườn rau (thiết kế 2026-11-15.29 `VuonRau-*` + 2026-11-16.4 `VuonMole-*`; V-121 bỏ nút "Bán" ở thùng thu mua — bán
+ * ở cửa hàng gia viên `cuaHangPanel.ts`): nhãn luống đang lớn khi vòng đóng (kính sương + vạch 96 × 3), hàng dấu trên luống
  * (≤ 3 đĩa trắng — sâu · cỏ · khô, bón được, chín — thấy ≤ 25 m), tấm báo `slate` cạnh bản đồ nhỏ (3 s, nối nhau, không chặn
  * bấm). Luống làm qua vòng công cụ (`gardenRing.ts`) — không còn nút nổi Gieo / Tưới / Thu / Mở ô. DOM dựng bằng
- * `createElement`; chọn việc ở `zones/vuonHud.ts`, ghép ở `homeGarden.ts`. Bảng kho / mở ô ở `gardenPanel.ts`.
+ * `createElement`; chọn việc ở `zones/vuonHud.ts`, ghép ở `homeGarden.ts`. Hộp mở ô ở `gardenPanel.ts`.
  */
 import * as THREE from 'three';
 import './garden.css';
-import { growingLabel, SELL_TEXT, type GardenSpot, type GardenToast } from '../zones/vuonHud';
+import { growingLabel, type GardenSpot, type GardenToast } from '../zones/vuonHud';
 import type { PlotBadge } from '../zones/vuonVongHud';
 import type { CropId } from '../zones/vuon';
 import { DROP, ICON_TICK, SPARKLE } from './cropArt';
 import { itemPicture } from './nongArt';
 import { STROKE, svgIcon } from './decorIcons';
-import { hinhImg } from './hinh';
 import { BUG, FERT_BAG, MARK_VIEW, WEED } from './vuonIcons';
 
 /** Tấm báo hiện 3 s rồi tấm kế. */
@@ -44,8 +43,6 @@ function badgeArt(b: PlotBadge): SVGElement {
 }
 
 export class GardenHud {
-  private readonly btnWrap = h('div');
-  private readonly btn = h('button');
   private readonly label = h('div');
   private readonly labelText = h('span');
   private readonly labelBar = h('i');
@@ -54,19 +51,10 @@ export class GardenHud {
   private readonly toastEl = h('div');
   private readonly at = new THREE.Vector3();
   private readonly v = new THREE.Vector3();
-  private shown = false;
   private readonly queue: GardenToast[] = [];
   private toastTimer = 0;
 
-  constructor(plotCount: number, onSell: () => void) {
-    this.btnWrap.id = 'gardenBtn';
-    this.btnWrap.hidden = true;
-    this.btn.type = 'button';
-    this.btn.addEventListener('click', () => onSell());
-    const tip = h('div', 'tip');
-    tip.setAttribute('aria-hidden', 'true');
-    this.btnWrap.append(this.btn, tip);
-
+  constructor(plotCount: number) {
     this.label.id = 'gardenLabel';
     this.label.hidden = true;
     this.label.setAttribute('role', 'status');
@@ -87,13 +75,11 @@ export class GardenHud {
     this.toastEl.id = 'gardenToast';
     this.toastEl.setAttribute('role', 'status');
     this.toastEl.hidden = true;
-    document.body.append(this.marksLayer, this.btnWrap, this.label, this.toastEl);
+    document.body.append(this.marksLayer, this.label, this.toastEl);
   }
 
-  /** Việc ở chỗ đứng (`null` = ẩn nút + nhãn) neo ở [anchor] (toạ độ cảnh). */
+  /** Việc ở chỗ đứng (`null` = ẩn nhãn) neo ở [anchor] (toạ độ cảnh). */
   set(spot: GardenSpot | null, anchor: THREE.Vector3 | null): void {
-    const bin = spot?.kind === 'bin';
-    this.btnWrap.hidden = !bin;
     this.label.hidden = spot?.kind !== 'grow';
     if (anchor) this.at.copy(anchor);
     if (spot?.kind === 'grow') {
@@ -104,15 +90,11 @@ export class GardenHud {
       }
       this.labelBar.style.width = `${Math.round(spot.frac * 100)}%`;
     }
-    if (!bin || this.shown) return;
-    this.shown = true;
-    this.btn.replaceChildren(hinhImg('ban', 28), SELL_TEXT); // hình minh hoạ 28 (2026-11-16.3)
-    this.btn.setAttribute('aria-label', 'Bán nông sản');
   }
 
-  /** Mỗi khung: nút / nhãn bám điểm neo; điểm ra sau camera thì giấu. */
+  /** Mỗi khung: nhãn bám điểm neo; điểm ra sau camera thì giấu. */
   follow(camera: THREE.Camera): void {
-    const el = !this.btnWrap.hidden ? this.btnWrap : !this.label.hidden ? this.label : null;
+    const el = !this.label.hidden ? this.label : null;
     if (!el) return;
     const p = this.v.copy(this.at).project(camera);
     el.style.visibility = p.z > 1 ? 'hidden' : 'visible';

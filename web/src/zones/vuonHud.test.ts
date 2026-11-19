@@ -27,29 +27,26 @@ const IDLE = { decorating: false, map: false, talking: false, sitting: false, co
 
 describe('nhãn luống + nút Bán khi vòng đóng (R-VUON-2)', () => {
   it('R-VUON-2: luống trống / hoang cách 1,2 m → không nút nổi (chạm luống → vòng công cụ); không trong tầm → không gì', () => {
-    expect(pickSpot(freshGarden(), { id: 'o-1', dist: 1.2 }, 9, 0)).toBeNull();
-    expect(pickSpot(freshGarden(), null, 9, 0)).toBeNull();
-    expect(pickSpot(freshGarden(), { id: 'o-7', dist: 1 }, 9, 0)).toBeNull();
+    expect(pickSpot(freshGarden(), { id: 'o-1', dist: 1.2 }, 0)).toBeNull();
+    expect(pickSpot(freshGarden(), null, 0)).toBeNull();
+    expect(pickSpot(freshGarden(), { id: 'o-7', dist: 1 }, 0)).toBeNull();
   });
 
   it('R-VUON-2: Cải ngọt gieo 10 phút trước, đã tưới 1 lượt → nhãn "Cải ngọt · còn 20 phút", không nút', () => {
     const t0 = vn(14, 9);
     const g = withPlot(freshGarden(), 'o-2', { crop: 'cai', plantedAt: t0, watered: 1, boost: 0, bug: 0, weed: 0 });
-    const s = pickSpot(g, { id: 'o-2', dist: 1 }, 9, t0 + 10 * MIN);
+    const s = pickSpot(g, { id: 'o-2', dist: 1 }, t0 + 10 * MIN);
     expect(s?.kind).toBe('grow');
     if (s?.kind !== 'grow') return;
     expect(growingLabel(s)).toBe('Cải ngọt · còn 20 phút');
     expect(s.frac).toBeCloseTo(1 / 3);
   });
 
-  it('R-VUON-2: thùng thu mua và luống cùng trong tầm → vật gần hơn thắng; thùng chỉ dưới 2,5 m', () => {
-    const g = freshGarden();
-    expect(pickSpot(g, { id: 'o-1', dist: 1.5 }, 1.2, 0)).toMatchObject({ kind: 'bin' });
+  it('R-VUON-2, R-VUON-7: không còn thùng thu mua (V-121) — chỗ đứng chỉ có nhãn luống đang lớn, không nút "Bán"', () => {
     const t0 = vn(14, 9);
-    const g2 = withPlot(g, 'o-1', { crop: 'cai', plantedAt: t0, watered: 1, boost: 0, bug: 0, weed: 0 });
-    expect(pickSpot(g2, { id: 'o-1', dist: 0.8 }, 1.2, t0 + MIN)).toMatchObject({ kind: 'grow' });
-    expect(pickSpot(g, null, 2.4, 0)).toMatchObject({ kind: 'bin' });
-    expect(pickSpot(g, null, 2.6, 0)).toBeNull();
+    const g2 = withPlot(freshGarden(), 'o-1', { crop: 'cai', plantedAt: t0, watered: 1, boost: 0, bug: 0, weed: 0 });
+    expect(pickSpot(g2, { id: 'o-1', dist: 0.8 }, t0 + MIN)).toMatchObject({ kind: 'grow' });
+    expect(pickSpot(freshGarden(), null, 0)).toBeNull();
   });
 
   it('R-VUON-2: đang trang trí / bản đồ / thoại / ngồi / màn Flutter / màn tải → không HUD vườn', () => {

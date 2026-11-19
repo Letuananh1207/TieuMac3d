@@ -326,7 +326,8 @@ class ProgressStore {
   /// Một thao tác ở vườn (docs/bridge.md `gardenAct`): tính theo `garden.dart`, làm được → ghi ngay vườn + số dư.
   /// [act] = `sow` | `water` | `harvest` | `bug` | `weed` | `fert` | `sell` | `open` | `buy` (hạt: [crop]; phân: [item] `phan`);
   /// lạ / thiếu tham số → `bad`.
-  Future<GardenResult> gardenAct(String act, {String? plot, String? crop, String? item, int count = 1}) async {
+  /// [sellCount] = số cái khi bán một loại (`null` = hết loại đó — V-121).
+  Future<GardenResult> gardenAct(String act, {String? plot, String? crop, String? item, int count = 1, int? sellCount}) async {
     final g = garden;
     final now = _clock().millisecondsSinceEpoch;
     final GardenResult r = switch ((act, plot, crop)) {
@@ -336,7 +337,7 @@ class ProgressStore {
       ('bug', final p?, _) => vuon.catchBug(g, p, now),
       ('weed', final p?, _) => vuon.pullWeed(g, p, now),
       ('fert', final p?, _) => vuon.fertilize(g, p, now),
-      ('sell', _, _) => vuon.sell(g, crop, vnDay(_clock())),
+      ('sell', _, _) => vuon.sell(g, crop, vnDay(_clock()), count: sellCount),
       ('open', _, _) => vuon.openPlot(g, coins),
       ('buy', _, _) when item == vuon.fertItem => vuon.buyFert(g, coins, count: count),
       ('buy', _, final c?) => vuon.buySeed(g, c, coins, count: count),
@@ -365,7 +366,7 @@ class ProgressStore {
 
   /// Một thao tác nông trại (docs/bridge.md `nongAct`): `feed` / `take` ([pen]) · `fish` · `sow` / `pick` ([vine]) · `sell`
   /// ([item], `null` = bán hết). Làm được → ghi ngay nông trại (+ vườn khi rắc thóc) + số dư.
-  Future<NongResult> nongAct(String act, {String? pen, String? vine, String? item}) async {
+  Future<NongResult> nongAct(String act, {String? pen, String? vine, String? item, int? count}) async {
     final s = nong;
     final now = _clock();
     final day = vnDay(now);
@@ -376,7 +377,7 @@ class ProgressStore {
       ('fish', _, _) => catchFish(s, day),
       ('sow', _, final v?) => sowVine(s, v, ms),
       ('pick', _, final v?) => pickVine(s, v, ms),
-      ('sell', _, _) => sellNong(s, item),
+      ('sell', _, _) => sellNong(s, item, count: count),
       _ => const NongRefused(NongError.bad),
     };
     if (r is NongDone) {

@@ -42,7 +42,7 @@ describe('túi đồ (R-TUI-1)', () => {
   it('R-TUI-1: mục trống → dòng chỉ chỗ lấy (chưa có hạt → Tạp hoá)', () => {
     const v = bagView(empty);
     expect(v.seeds.items).toEqual([]);
-    expect(v.seeds.empty).toBe('Chưa có hạt — mua ở Tạp hoá Khởi Nguyên Trấn');
+    expect(v.seeds.empty).toBe('Chưa có hạt — mua ở cửa hàng gia viên (Nhà của ta)');
     expect(v.crops.empty).toBe(BAG_TEXT.bagCropsEmpty);
     expect(v.book.item).toBeNull();
     expect(v.decor.items).toEqual([]);

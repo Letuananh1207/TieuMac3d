@@ -54,8 +54,8 @@ export interface RingView {
   slots: RingSlot[];
 }
 
-export const EMPTY_SEED_BAG = 'Túi hạt trống — mua hạt ở Tạp hoá trấn';
-export const EMPTY_FERT = 'Hết phân bón — mua ở Tạp hoá trấn';
+export const EMPTY_SEED_BAG = 'Túi hạt trống — mua hạt ở cửa hàng gia viên';
+export const EMPTY_FERT = 'Hết phân bón — mua ở cửa hàng gia viên';
 export const outOfSeed = (crop: CropId): string => `Hết hạt ${cropOf(crop)?.name ?? ''}`.trim();
 
 /** Tổng số hạt trong túi. */

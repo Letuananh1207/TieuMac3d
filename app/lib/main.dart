@@ -143,17 +143,14 @@ class HocXaApp extends StatelessWidget {
                         owned: progress!.ownedDecor,
                         placed: placedCounts(progress!.homeItems),
                         onBuy: (i) => progress!.buyDecor(i.id, i.price),
-                        // hạt giống + phân bón Vườn rau (R-VUON-9/12) — bảng cây một nguồn ở garden.dart
-                        seeds: seedShopItems(),
-                        bag: {...progress!.garden.seeds, fertItem: progress!.garden.fert},
-                        onBuySeed: (i, count) => isFertItem(i) ? progress!.buyFert(count: count) : progress!.buySeed(seedCrop(i) ?? '', count: count),
+                        // V-121: hạt giống + phân bón không còn ở Tạp hoá — mua ở cửa hàng gia viên trong trang (gardenAct buy)
                       )),
               // vườn rau: gieo / tưới / thu / bán / mở ô, giữ qua tắt app (R-VUON-1…9)
               onGetGarden: progress == null ? null : () => gardenReply(progress!.garden, progress!.now),
               onGardenAct: progress == null
                   ? null
                   : (a) async {
-                      final r = await progress!.gardenAct(a.act, plot: a.plot, crop: a.crop, item: a.item, count: a.count);
+                      final r = await progress!.gardenAct(a.act, plot: a.plot, crop: a.crop, item: a.item, count: a.count, sellCount: a.sellCount);
                       return gardenActReply(r, progress!.coins);
                     },
               // măng Trúc Lâm: hái / bán cho Măng bà bà, giữ qua tắt app (R-MANG-1…5)
@@ -165,7 +162,7 @@ class HocXaApp extends StatelessWidget {
               onGetNong: progress == null ? null : () => nongReply(progress!.nong, progress!.now),
               onNongAct: progress == null
                   ? null
-                  : (a) async => nongActReply(await progress!.nongAct(a.act, pen: a.pen, vine: a.vine, item: a.item), progress!.coins),
+                  : (a) async => nongActReply(await progress!.nongAct(a.act, pen: a.pen, vine: a.vine, item: a.item, count: a.count), progress!.coins),
               onSetHome: (items) async => await progress?.setHomeItems(items) ?? false,
               // ôn câu đố + bảng nhiệm vụ (R-ON-5, R-NV-3); không có kho tiến độ → trang tự lo (khung thoại / Tiểu Mặc)
               onOpenReview: progress == null

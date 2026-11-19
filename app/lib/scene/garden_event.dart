@@ -8,7 +8,8 @@ export '../journey/garden_care.dart' show fertItem;
 
 /// Thao tác `gardenAct`: `act` + luống / cây (tuỳ thao tác). Sai dạng → `null` (trả `bad`).
 /// `item` = `'phan'` khi mua phân bón (`{act:'buy', item:'phan', count}` — R-VUON-12).
-typedef GardenActArgs = ({String act, String? plot, String? crop, String? item, int count});
+/// `sellCount` = `count` gốc khi bán (thiếu → `null` = bán hết loại đó; chạm thẻ cửa hàng gia viên gửi 1 — V-121).
+typedef GardenActArgs = ({String act, String? plot, String? crop, String? item, int count, int? sellCount});
 
 GardenActArgs? gardenActArgs(List<dynamic> args) {
   if (args.isEmpty) return null;
@@ -25,6 +26,7 @@ GardenActArgs? gardenActArgs(List<dynamic> args) {
     crop: crop is String ? crop : null,
     item: item is String ? item : null,
     count: count is num ? count.toInt() : 1,
+    sellCount: count is num ? count.toInt() : null,
   );
 }
 
