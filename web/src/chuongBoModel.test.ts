@@ -1,0 +1,120 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { MeshoptDecoder } from 'meshoptimizer';
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { GLB_HEIGHT } from './player/glbCharacter';
+import { checkFarm, DEFAULT_FARM } from './scene/nongSpec';
+import { COW_HEIGHT } from './scene/nongVat';
+import { resolveSceneSpec } from './scene/specCheck';
+
+const GLB = new URL('../../design/models/chuong-bo.glb', import.meta.url);
+const COW = new URL('../../design/models/bo-con.glb', import.meta.url);
+const nhaTa = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
+
+/** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
+async function points(file: URL): Promise<THREE.Vector3[]> {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.readBinary(new Uint8Array(readFileSync(file)));
+  const out: THREE.Vector3[] = [];
+  const el = [0, 0, 0];
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    const m = new THREE.Matrix4().fromArray(node.getWorldMatrix());
+    for (const prim of mesh.listPrimitives()) {
+      const pos = prim.getAttribute('POSITION');
+      if (!pos) continue;
+      for (let i = 0; i < pos.getCount(); i++) out.push(new THREE.Vector3().fromArray(pos.getElement(i, el)).applyMatrix4(m));
+    }
+  }
+  return out;
+}
+
+/** Đỉnh sau khi đặt như `placeFarmModel` (nongTrai.ts, `rotY` 0): toạ độ so với tâm chuồng, y so với nền. */
+async function placed(): Promise<THREE.Vector3[]> {
+  const m = nhaTa.spec.farm.cowPen.model!;
+  const pts = await points(GLB);
+  const box = new THREE.Box3().setFromPoints(pts);
+  const size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  const k = m.fit / size.x;
+  const kz = (m.fitZ ?? m.fit) / size.z;
+  const cut = m.cut ?? Infinity;
+  const top = m.syTop ?? m.sy;
+  return pts.map((p) => {
+    const h = (p.y - box.min.y) * k;
+    return new THREE.Vector3((p.x - c.x) * k, (h <= cut ? h * m.sy : cut * m.sy + (h - cut) * top) + m.y, (p.z - c.z) * kz);
+  });
+}
+
+const q = (a: number[], f: number): number => [...a].sort((x, y) => x - y)[Math.floor(f * (a.length - 1))];
+
+describe('model Tripo chuồng bò (V-20261119-118)', () => {
+  it('R-NONG-1: mặc định không có model (cảnh cũ giữ chuồng code); Nhà của ta bật model, máng quay nam như cowPen.rotY 90', () => {
+    expect(DEFAULT_FARM.cowPen.model).toBeNull();
+    const p = nhaTa.spec.farm.cowPen;
+    expect(nhaTa.problems).toEqual([]);
+    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([12.5, -10.5, 5, 4, 90]);
+    const m = p.model!;
+    expect(m.rotY).toBe(0); // máng của model ở +z (nam) sẵn
+    expect(m.trough[2]).toBeGreaterThan(1); // máng phía nam tâm
+    expect(m.trough[2]).toBeGreaterThan(m.cow[1] + 1); // bò đứng sau máng, quay mặt ra máng
+  });
+
+  it('R-NONG-1: cow / trough / milk / jug ngoài ô chuồng → scene:check báo', () => {
+    const f = nhaTa.spec.farm;
+    const bad = { ...f, cowPen: { ...f.cowPen, model: { ...f.cowPen.model!, jug: [4, 0] as [number, number] } } };
+    expect(checkFarm(bad).some((s) => s.startsWith('farm.cowPen.model'))).toBe(true);
+  });
+
+  it.skipIf(!existsSync(GLB))('R-NONG-1: sau co, xà lán ≈ 1,15 × nhân vật, rào ≈ ngực, máng ≈ gối, viền cỏ chìm, nằm trong ô chuồng', async () => {
+    const pts = await placed();
+    const m = nhaTa.spec.farm.cowPen.model!;
+    // xà ngang đầu hai cột trước (giữa hai cột, z ≈ 0,22): đáy xà
+    const beam = Math.min(...pts.filter((p) => Math.abs(p.x + 0.11) < 0.6 && Math.abs(p.z - 0.22) < 0.15 && p.y > 1.2).map((p) => p.y));
+    expect(beam).toBeGreaterThanOrEqual(1.0 * GLB_HEIGHT);
+    expect(beam).toBeLessThanOrEqual(1.3 * GLB_HEIGHT);
+    // rào chữ U trước mặt (z > 2): đỉnh ≈ 0,4–0,6 × nhân vật (chibi: ngực ngay trên thắt lưng)
+    const fence = q(pts.filter((p) => p.z > 2).map((p) => p.y), 0.99);
+    expect(fence).toBeGreaterThanOrEqual(0.4 * GLB_HEIGHT);
+    expect(fence).toBeLessThanOrEqual(0.6 * GLB_HEIGHT);
+    // máng cỏ ≈ gối, cỏ (`trough[1]`) nằm ngay dưới miệng máng
+    const trough = q(pts.filter((p) => Math.abs(p.x - m.trough[0]) < 0.6 && Math.abs(p.z - m.trough[2]) < 0.25).map((p) => p.y), 0.99);
+    expect(trough).toBeGreaterThanOrEqual(0.18 * GLB_HEIGHT);
+    expect(trough).toBeLessThanOrEqual(0.32 * GLB_HEIGHT);
+    expect(Math.abs(trough - m.trough[1])).toBeLessThan(0.15);
+    // viền cỏ (ngoài lán + rào) chìm dưới nền; mọi thứ nhô lên nằm trong ô chuồng 4 × 5 m (+ 0,25)
+    const rim = pts.filter((p) => Math.abs(p.x) > 2.1 || Math.abs(p.z) > 2.45).map((p) => p.y);
+    expect(q(rim, 0.9)).toBeLessThan(0.02);
+    const up = pts.filter((p) => p.y > 0.05);
+    expect(Math.max(...up.map((p) => Math.abs(p.x)))).toBeLessThanOrEqual(2 + 0.25);
+    expect(Math.max(...up.map((p) => Math.abs(p.z)))).toBeLessThanOrEqual(2.5 + 0.25);
+  });
+
+  it.skipIf(!existsSync(COW))('R-NONG-1: bò con `bo-con.glb` cao 1,2 m, lưng ≈ ngực nhân vật, mặt ở −z của file (code quay 180°), đứng giữa 4 cột lán', async () => {
+    const raw = await points(COW);
+    const box = new THREE.Box3().setFromPoints(raw);
+    const size = box.getSize(new THREE.Vector3());
+    const k = COW_HEIGHT / size.y;
+    const c = box.getCenter(new THREE.Vector3());
+    // như `addCow`: tâm ngang về gốc, đáy y 0, co theo chiều cao, xoay 180° (mặt file ở −z → +z)
+    const pts = raw.map((p) => new THREE.Vector3(-(p.x - c.x) * k, (p.y - box.min.y) * k, -(p.z - c.z) * k));
+    expect(COW_HEIGHT).toBeCloseTo(1.2, 5);
+    // đầu (5 % đỉnh cao nhất — sừng, tai) nằm nửa trước (+z sau khi xoay)
+    const head = [...pts].sort((a, b) => b.y - a.y).slice(0, Math.ceil(pts.length * 0.05));
+    expect(head.reduce((t, p) => t + p.z, 0) / head.length).toBeGreaterThan(0.1);
+    // lưng (giữa thân, nửa sau): đỉnh ≈ 0,3–0,5 × nhân vật (ngực chibi)
+    const back = Math.max(...pts.filter((p) => p.z < -0.05 && p.z > -0.35).map((p) => p.y));
+    expect(back).toBeGreaterThanOrEqual(0.3 * GLB_HEIGHT);
+    expect(back).toBeLessThanOrEqual(0.5 * GLB_HEIGHT);
+    // chỗ đứng trong lán: khung bao (quay mặt ra máng) cách 4 cột lán ≥ 0,1 m
+    const m = nhaTa.spec.farm.cowPen.model!;
+    const yaw = Math.atan2(m.trough[0] - m.cow[0], m.trough[2] - m.cow[1]);
+    const placedCow = pts.map((p) => new THREE.Vector2(m.cow[0] + p.x * Math.cos(yaw) + p.z * Math.sin(yaw), m.cow[1] - p.x * Math.sin(yaw) + p.z * Math.cos(yaw)));
+    for (const [px, pz] of [[-1.28, -1.28], [1.06, -1.28], [-1.28, 0.22], [1.06, 0.22]])
+      expect(Math.min(...placedCow.map((v) => Math.hypot(v.x - px, v.y - pz)))).toBeGreaterThan(0.1 + 0.12);
+  });
+});

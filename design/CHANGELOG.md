@@ -3,6 +3,32 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-19.4 — Chuồng bò + bò con: model Tripo (V-118)
+
+- Loại: dữ liệu (model 3D) · cảnh · Ảnh đích `design/concept/nong-trai-nha/chuong-bo-dich.png`, ảnh tỉ lệ
+  `design/models/anh/chuong-bo-so-co.png`. Việc V-20261119-118.
+- `design/models/chuong-bo.glb` — Tripo (gói Professional) từ bộ ảnh 4 góc `design/models/anh/chuong-bo-*.png`, làm sạch
+  `tripo.sh --loai cong-trinh`: 16 659 tam giác, 289 KB, không-sáng. Không có bò trong model. Soát nhân đôi (chụp 4 phía):
+  1 máng, 1 bình sữa + ghế đẩu, 1 cụm đống rơm, rào chữ U như ảnh nguồn — đạt.
+- Có file + `farm.cowPen.model` → thay lán + rào + máng + rơm + bình code; bò con (khối / `bo-con.glb`), cỏ trong máng, xô
+  sữa, nút nổi vẫn là code. Trường mới `cowPen.model` (mặc định `null` = chuồng code như cũ); `placeCoopModel` đổi tên
+  `placeFarmModel` dùng chung cho chuồng gà + chuồng bò.
+- Đặt (`design/scene/nha-ta.json` `farm.cowPen.model`): `fit 4,7 × fitZ 5,45` (ô chuồng 4 × 5 m trên bản đồ tại (12,5; −10,5)),
+  `rotY 0` — máng + rào chữ U của model sẵn ở phía nam, đúng hướng `cowPen.rotY 90`; cao dưới `cut` 0,6 m × `sy` 1,45, trên
+  × `syTop` 1,6; `y` −0,3 (viền cỏ + nền của model chìm dưới nền, nền rơm dưới lán còn lộ). Bò `cow` [−0,15; 0,15] (dưới lán,
+  giữa 4 cột, quay mặt ra máng), cỏ trong máng `trough` [−0,28; 0,36; 1,78], xô sữa `milk` [1,85; 0,6], ghế + bình `jug`
+  [1,89; −0,17] (chặn 0,5 m).
+- Tỉ lệ so nhân vật (cao 2,1 m): xà đầu cột 2,37 m (1,13 ×), rào 0,97–1,0 m (≈ 0,47 × — ngang ngực chibi), máng 0,48 m
+  (≈ gối), nóc 4,2 m. Test `web/src/chuongBoModel.test.ts`.
+- Va chạm giữ nguyên (cả ô chuồng chặn + ghế đẩu).
+- `design/models/bo-con.glb` — Tripo (tĩnh, không xương) từ `design/models/anh/bo-con-*.png`, làm sạch: 17 638 tam giác,
+  199 KB. Code V-114 tự nạp thay bò khối; cao `COW_HEIGHT` 1,2 m (trước 1,1), lưng ≈ ngực nhân vật. File Tripo nhìn **−z**
+  (ảnh soát: mặt hiện ở phía bắc) → `addCow` quay model 180° để mặt ra máng (nam) như bò khối; soát mặt: chỉ một mặt phía
+  trước, sau lưng là đuôi — đạt. Chân chạm nền (đáy model y 0), đứng giữa 4 cột lán cách cột ≥ 0,2 m. Bò khối không có
+  lắc / quay đầu riêng — giữ nhịp thở co giãn y như cũ. Test `web/src/chuongBoModel.test.ts`.
+- Ảnh: `design/screens/Canh-chuong-bo-tripo.png` (góc như ảnh đích, nhân vật cạnh máng), `Canh-chuong-bo-tripo-ti-le.png`
+  (nhân vật đứng ngang hàng rào trước).
+
 ## 2026-11-19.3 — Chuồng gà: model Tripo (V-118)
 
 - Loại: dữ liệu (model 3D) · cảnh · Concept `design/concept/nong-trai-nha/chuong-ga.png`, ảnh tỉ lệ

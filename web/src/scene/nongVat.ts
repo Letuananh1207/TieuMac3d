@@ -169,7 +169,10 @@ export class Flock {
   }
 }
 
-/** Bò con: khối tô màu đỉnh; có `design/models/bo-con.glb` → nạp model cao ≈ 1,1 m thay khối (chờ `/tai-nguyen`). */
+/** Chiều cao model bò con `bo-con.glb` (m) — lưng ≈ ngực nhân vật 2,1 m. */
+export const COW_HEIGHT = 1.2;
+
+/** Bò con: khối tô màu đỉnh; có `design/models/bo-con.glb` (Tripo, V-20261119-118) → nạp model cao `COW_HEIGHT` thay khối. */
 export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY: number, color: string): { root: THREE.Group; update(dt: number): void } {
   const root = new THREE.Group();
   root.position.set(x, y, z);
@@ -183,7 +186,8 @@ export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY
     loadStaticModel(url)
       .then((m) => {
         const h = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).y || 1;
-        m.scale.setScalar(1.1 / h);
+        m.scale.setScalar(COW_HEIGHT / h);
+        m.rotation.y = Math.PI; // file Tripo nhìn −z; bò khối và hướng `rotY` nhìn +z
         root.remove(block);
         root.add(m);
       })

@@ -13,7 +13,7 @@ export interface FarmSpec {
   /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd` — hoặc (V-123) dãy đệm ngồi câu + biển gỗ. Hình (V-117): `aoCa.ts`. */
   pond: PondSpec;
   /** chuồng bò con: tâm, rộng, sâu của rào; mái che nửa đông; `rotY` (độ, bội của 90, mặc định 0): 90 = máng cỏ / lối vào quay về nam, 180 = đông, 270 = bắc */
-  cowPen: { x: number; z: number; w: number; d: number; rotY?: number };
+  cowPen: CowPenSpec;
   /** giàn bầu bí vòm tre qua lối trục dọc z: cột ở x ± `half`, từ `z0` tới `z1`, đỉnh vòm cao `height` */
   trellis: { x: number; z0: number; z1: number; half: number; height: number };
   colors: {
@@ -107,7 +107,8 @@ export interface CoopSpec {
   model: CoopModel | null;
 }
 
-export interface CoopModel {
+/** Cách co / xoay một model Tripo của nông trại (chuồng gà, chuồng bò) — `placeFarmModel` (nongTrai.ts). */
+export interface FarmModelFit {
   fit: number;
   fitZ?: number;
   rotY: number;
@@ -115,8 +116,36 @@ export interface CoopModel {
   sy: number;
   cut?: number;
   syTop?: number;
+}
+
+export interface CoopModel extends FarmModelFit {
   nest: [number, number, number];
   hut: [number, number, number, number];
+}
+
+/** Chuồng bò con: tâm, rộng, sâu của rào (trước khi xoay), `rotY` như `FarmSpec.cowPen`. */
+export interface CowPenSpec {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  rotY?: number;
+  /**
+   * `design/models/chuong-bo.glb` (V-20261119-118 — Tripo: lán 4 cột mái ngói + nền rơm + rào chữ U có máng cỏ + đống rơm +
+   * bình sữa trên ghế đẩu; không có bò). `null` / không có (mặc định) hoặc thiếu file → chuồng code như cũ. Có → model thay
+   * lán + rào + máng + rơm + bình code (bò, cỏ trong máng, xô sữa vẫn code; va chạm ô chuồng giữ nguyên). Co / xoay như
+   * `CoopModel` (`rotY` của model, không cộng `cowPen.rotY` — model đã quay máng về hướng `cowPen.rotY` chỉ định). Toạ độ
+   * dưới đây so với tâm chuồng trên bản đồ (sau xoay): `cow` = chỗ bò đứng [dx, dz] (quay mặt ra máng), `trough` = mặt cỏ trong
+   * máng [dx, dy, dz] (cỏ dọc trục x của model), `milk` = xô sữa [dx, dz] trên nền, `jug` = ghế đẩu + bình [dx, dz] (chặn 0,5 m).
+   */
+  model?: CowPenModel | null;
+}
+
+export interface CowPenModel extends FarmModelFit {
+  cow: [number, number];
+  trough: [number, number, number];
+  milk: [number, number];
+  jug: [number, number];
 }
 
 /** Kích thước cố định (R-NONG-1) — Nhà của ta `farm.enabled: true` dùng đúng các số này. */
@@ -156,7 +185,7 @@ export const DEFAULT_FARM: FarmSpec = {
     ],
     model: { fit: 8.2, rotY: 0, y: 0, sy: 1, rimOnly: false },
   },
-  cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0 },
+  cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0, model: null },
   trellis: { x: 0, z0: 8, z1: 11, half: 1.8, height: 2.9 },
   colors: {
     bamboo: '#c9a86a',
@@ -234,10 +263,13 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
   const pos = (n: number): boolean => Number.isFinite(n) && n > 0;
   if (!pos(f.coop.w) || !pos(f.coop.d) || f.coop.w < 4 || f.coop.d < 3) out.push('farm.coop: sân gà ≥ 4 × 3 m');
   if (f.coop.chickens < 0 || f.coop.chickens > 8) out.push('farm.coop.chickens: 0–8');
+  const fitProblems = (m: FarmModelFit, key: string): void => {
+    if (!pos(m.fit) || (m.fitZ !== undefined && !pos(m.fitZ))) out.push(`${key}.fit / fitZ: > 0`);
+    if (!pos(m.sy) || m.sy > 2 || (m.syTop !== undefined && (!pos(m.syTop) || m.syTop > 2))) out.push(`${key}.sy / syTop: 0–2`);
+  };
   const cm = f.coop.model;
   if (cm) {
-    if (!pos(cm.fit) || (cm.fitZ !== undefined && !pos(cm.fitZ))) out.push('farm.coop.model.fit / fitZ: > 0');
-    if (!pos(cm.sy) || cm.sy > 2 || (cm.syTop !== undefined && (!pos(cm.syTop) || cm.syTop > 2))) out.push('farm.coop.model.sy / syTop: 0–2');
+    fitProblems(cm, 'farm.coop.model');
     const [nx, , nz] = cm.nest;
     const [h0, k0, h1, k1] = cm.hut;
     if (Math.abs(nx) > f.coop.w / 2 || Math.abs(nz) > f.coop.d / 2 || h0 >= h1 || k0 >= k1) out.push('farm.coop.model.nest / hut: phải nằm trong sân, ô chòi x0 < x1, z0 < z1');
@@ -273,6 +305,13 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
   }
   if (!pos(f.cowPen.w) || !pos(f.cowPen.d) || f.cowPen.w < 3 || f.cowPen.d < 3) out.push('farm.cowPen: ≥ 3 × 3 m');
   if ((f.cowPen.rotY ?? 0) % 90 !== 0) out.push('farm.cowPen.rotY: bội của 90 độ');
+  const pm = f.cowPen.model;
+  if (pm) {
+    fitProblems(pm, 'farm.cowPen.model');
+    const [hw, hd] = penSwap(f.cowPen) ? [f.cowPen.d / 2, f.cowPen.w / 2] : [f.cowPen.w / 2, f.cowPen.d / 2];
+    const inside = ([dx, dz]: readonly number[]): boolean => Math.abs(dx) <= hw && Math.abs(dz) <= hd;
+    if (![pm.cow, [pm.trough[0], pm.trough[2]], pm.milk, pm.jug].every(inside)) out.push('farm.cowPen.model.cow / trough / milk / jug: phải nằm trong ô chuồng');
+  }
   if (f.trellis.height < 2.6) out.push('farm.trellis.height: ≥ 2,6 m (người đi qua dưới giàn)');
   if (f.trellis.half <= pathHalf + 0.3) out.push(`farm.trellis.half: cột phải ngoài lối (> ${pathHalf + 0.3} m)`);
   if (f.trellis.z1 <= f.trellis.z0) out.push('farm.trellis: z1 phải > z0');

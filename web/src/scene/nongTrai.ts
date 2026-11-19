@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { lambert } from './materials';
-import { penSwap, type CoopModel, type FarmSpec } from './nongSpec';
+import { penSwap, type FarmModelFit, type FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
 import { addCow, addStatic, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
@@ -104,10 +104,10 @@ function fence(g: THREE.Group, r: Rect, y: number, h: number, c: string, every: 
 const rectOf = (x: number, z: number, w: number, d: number): Rect => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
 
 /**
- * Co model chuồng gà theo `coop.model` (gốc `root` = tâm sân trên nền): ngang `fit` × `fitZ`, cao theo `fit` rồi kéo / dẹt
- * từng khúc quanh `cut` (`sy` dưới, `syTop` trên — liền mạch ở `cut`), xoay `rotY`.
+ * Co model Tripo của nông trại (`coop.model`, `cowPen.model` — gốc `root` = tâm công trình trên nền): ngang `fit` × `fitZ`,
+ * cao theo `fit` rồi kéo / dẹt từng khúc quanh `cut` (`sy` dưới, `syTop` trên — liền mạch ở `cut`), xoay `rotY`.
  */
-export function placeCoopModel(root: THREE.Object3D, cm: CoopModel): void {
+export function placeFarmModel(root: THREE.Object3D, cm: FarmModelFit): void {
   const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
   const k = cm.fit / (size.x || 1);
   root.scale.set(k, k, (cm.fitZ ?? cm.fit) / (size.z || 1));
@@ -171,20 +171,7 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
   if (cm && url) {
     nest.set(x + cm.nest[0], y + cm.nest[1], z + cm.nest[2]);
     avoid = { x0: x + cm.hut[0], z0: z + cm.hut[1], x1: x + cm.hut[2], z1: z + cm.hut[3] };
-    loadStaticModel(url)
-      .then((m) => {
-        placeCoopModel(m, cm);
-        m.position.set(x, y + cm.y, z);
-        markDynamic(m);
-        scene.add(m);
-        g.removeFromParent();
-        g.traverse((o) => {
-          if (o instanceof THREE.Mesh) o.geometry.dispose();
-        });
-      })
-      .catch((e: unknown) => {
-        console.warn('chuong-ga.glb nạp lỗi — giữ chuồng code', e);
-      });
+    swapInModel(scene, g, 'chuong-ga', url, cm, x, y, z);
   }
   const eggs = toggleMesh(scene, [0, 1, 2].map((i) => part(SPHERE, '#f3e7d0', [nest.x - 0.13 + i * 0.13, nest.y + 0.09, nest.z + (i % 2) * 0.05], [0.055, 0.07, 0.055])));
   const grainAt = { x: x + 1, z: r.z1 - 1.5 };
@@ -193,6 +180,24 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
   const grain = toggleMesh(scene, Array.from({ length: 36 }, () => part(BOX, '#e6c25a', [grainAt.x + (rnd() - 0.5) * 1.4, y + 0.02, grainAt.z + (rnd() - 0.5) * 1.0], [0.04, 0.02, 0.04])));
   const flock = new Flock(scene, f.coop.chickens, r, avoid, y, [c.chicken, c.hen]);
   return { rect: r, nest, eggs, grain, grainAt, flock };
+}
+
+/** Thay khối code [g] bằng model `design/models/<id>.glb` đặt theo [fit] ở (x, y, z) khi nạp xong; lỗi → giữ code. */
+function swapInModel(scene: THREE.Scene, g: THREE.Group, id: string, url: string, fit: FarmModelFit, x: number, y: number, z: number): void {
+  loadStaticModel(url)
+    .then((m) => {
+      placeFarmModel(m, fit);
+      m.position.set(x, y + fit.y, z);
+      markDynamic(m);
+      scene.add(m);
+      g.removeFromParent();
+      g.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.geometry.dispose();
+      });
+    })
+    .catch((e: unknown) => {
+      console.warn(`${id}.glb nạp lỗi — giữ bản code`, e);
+    });
 }
 
 /** Chuồng bò con (R-NONG-1, R-NONG-4). */
@@ -237,17 +242,33 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   jug.position.set(jx, y + 0.55, jz);
   jug.scale.set(0.16, 0.22, 0.16);
   g.add(jug);
-  const jw = P(jx, jz);
-  colliders.add(jw.x, jw.z, 0.5, 0.5);
   addStatic(scene, g);
   // phần động (cỏ trong máng, bình sữa): thân dài theo trục máng → xoay cùng chuồng bằng hoán đổi kích thước khi quay 90 / 270
-  const hs = swap ? ([1.4, 0.32] as const) : ([0.32, 1.4] as const);
-  const hs2 = swap ? ([0.6, 0.18] as const) : ([0.18, 0.6] as const);
-  const hayIn = toggleMesh(scene, [part(BOX, c.straw, [trough.x, y + 0.44, trough.z], [hs[0], 0.1, hs[1]]), part(SPHERE, c.straw, [trough.x, y + 0.5, trough.z], [hs2[0], 0.08, hs2[1]])]);
-  const jm = P(jx - 0.55, jz);
+  let alongX = swap;
+  let hayY = y + 0.44;
+  let jw = P(jx, jz);
+  let jm = P(jx - 0.55, jz);
+  let cp = P(x - 0.2, z);
+  // model Tripo (V-20261119-118) thay lán + rào + máng + rơm + bình code: bò, cỏ, xô sữa, ghế theo model; code giữ tới khi nạp xong
+  const pm = f.cowPen.model;
+  const url = pm ? staticModelUrl('chuong-bo') : null;
+  if (pm && url) {
+    trough.set(x + pm.trough[0], y, z + pm.trough[2]);
+    hayY = y + pm.trough[1];
+    alongX = Math.round(pm.rotY / 90) % 2 === 0; // máng của model dọc trục x của model
+    jw = { x: x + pm.jug[0], z: z + pm.jug[1] };
+    jm = { x: x + pm.milk[0], z: z + pm.milk[1] };
+    cp = { x: x + pm.cow[0], z: z + pm.cow[1] };
+    swapInModel(scene, g, 'chuong-bo', url, pm, x, y, z);
+  }
+  colliders.add(jw.x, jw.z, 0.5, 0.5);
+  const hs = alongX ? ([1.4, 0.32] as const) : ([0.32, 1.4] as const);
+  const hs2 = alongX ? ([0.6, 0.18] as const) : ([0.18, 0.6] as const);
+  const hayIn = toggleMesh(scene, [part(BOX, c.straw, [trough.x, hayY, trough.z], [hs[0], 0.1, hs[1]]), part(SPHERE, c.straw, [trough.x, hayY + 0.06, trough.z], [hs2[0], 0.08, hs2[1]])]);
   const milk = toggleMesh(scene, [part(CYL, '#9aa0a0', [jm.x, y + 0.17, jm.z], [0.15, 0.34, 0.15]), part(CYL, '#fbfaf4', [jm.x, y + 0.35, jm.z], [0.13, 0.02, 0.13])]);
-  const cp = P(x - 0.2, z);
-  const cow = addCow(scene, cp.x, y, cp.z, -Math.PI / 2 + th, c.cow);
+  // bò quay mặt ra máng (model: hướng từ chỗ đứng tới máng; code: như cũ)
+  const face = pm && url ? Math.atan2(trough.x - cp.x, trough.z - cp.z) : -Math.PI / 2 + th;
+  const cow = addCow(scene, cp.x, y, cp.z, face, c.cow);
   const out = { x: -cs, z: sn }; // hướng từ trong chuồng ra phía máng cỏ / lối vào
   return { rect: r, trough, hayIn, milk, cow, out };
 }

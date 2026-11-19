@@ -31,7 +31,7 @@ async function points(file: URL): Promise<THREE.Vector3[]> {
   return out;
 }
 
-/** Đỉnh sau khi đặt như `placeCoopModel` (nongTrai.ts): toạ độ so với tâm sân, y so với nền. */
+/** Đỉnh sau khi đặt như `placeFarmModel` (nongTrai.ts): toạ độ so với tâm sân, y so với nền. */
 async function placed(): Promise<THREE.Vector3[]> {
   const m = nhaTa.spec.farm.coop.model!;
   const pts = await points(GLB);
