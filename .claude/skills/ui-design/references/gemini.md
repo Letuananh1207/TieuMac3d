@@ -36,6 +36,10 @@ ghi chiều cao nhân vật người chơi ở đầu phiếu; câu lệnh nêu 
 áo hanfu xanh nhạt đứng cạnh) chỉ để người dùng duyệt tỉ lệ — **không** đưa góc này vào Tripo. Khi đặt model vào game, co theo
 cỡ thật (mét) và soát lại cạnh nhân vật.
 
+**Góc thẳng (người dùng 2026-11-19):** 4 góc cho Tripo phải **thẳng** — trước / sau nhìn thẳng, hai bên **nhìn ngang 90°**
+(một mắt, mặt trước không lộ), không nghiêng 3/4; ảnh bên nghiêng → Tripo đắp mặt / mắt ra sau lưng (bò con). Con vật / vật
+đối xứng: chỉ tạo một góc bên rồi `chot … phai=lat-trai`.
+
 ## Khối câu lệnh trong phiếu (chuẩn từ 2026-11-16)
 
 Mục `## Câu lệnh Gemini` trong phiếu, **ngoài** khối ```` ```text ```` "Dán vào canvas" (khối lồng nhau vỡ). Câu lệnh viết
