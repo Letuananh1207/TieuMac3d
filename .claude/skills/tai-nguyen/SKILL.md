@@ -80,8 +80,10 @@ cho màu sạch, xương Mixamo chuẩn. Quyết định 0003 mục "Cập nhậ
 
 1. **Người dùng** làm trên tripo3d.ai (hướng dẫn từng bước khi cần, đừng tự đoán giá) — **60 coin / nhân vật** (chốt 2026-11-16,
    lần đầu: `nhan-vat`; trước đó HD → Retopo → Rig = 95):
-   - Model → Multiview: Front `<tên>-truoc`, Left `<tên>-trai`, Back `<tên>-sau`, Right `<tên>-phai` (ngược bên → đổi
-     Left / Right), HD Model, AI Model **H3.1 – Best Quality**.
+   - Model → Multiview: Front `<tên>-truoc`, Back `<tên>-sau`, và **Left ← `<tên>-phai`, Right ← `<tên>-trai`** cho vật
+     KHÔNG đối xứng (công trình: ảnh `-trai` = nhìn từ tây, còn Tripo "Left" = bên trái của chính vật = phía đông; đặt sai →
+     Tripo nhân đôi đồ — chuồng bò 2026-11-19 ra 2 máng / 2 bình). Nhân vật vẽ theo quy ước "trái = bên trái nhân vật" thì giữ
+     Left `-trai`. Vẫn nhân đôi → chỉ Front + Back, hoặc một ảnh Front. HD Model, AI Model **H3.1 – Best Quality**.
    - **Geometry & Texture** (đặt trước khi Generate — thay bước Retopo): Ultra Mesh Quality **bật** · Texture **bật**, **2K** ·
      Remove Lighting **tắt** (giữ sáng tối mềm như ảnh thiết kế; app dùng vật liệu không-sáng) · PBR **tắt** · Topology
      **Triangle** · Polycount **16000**. 8K Texture, Generate in Parts **tắt**. Nút Generate phải hiện **40**.
