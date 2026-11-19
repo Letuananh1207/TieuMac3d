@@ -10,7 +10,7 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     const f = nhaTa.spec.farm;
     expect(nhaTa.problems).toEqual([]);
     expect(f.enabled).toBe(true);
-    expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([-13, -10, 18, 0, 12, 8]);
+    expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([-13, -10, 17, 0, 12.5, -10.5]);
     expect([f.trellis.z0, f.trellis.z1, f.trellis.half]).toEqual([8, 11, 1.8]);
     expect(f.trellis.height).toBeGreaterThanOrEqual(2.6);
   });
