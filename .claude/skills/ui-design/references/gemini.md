@@ -28,6 +28,14 @@ Thư viện tự làm mới `__Secure-1PSIDTS` và lưu ở `C:/ai3d/gemini/cach
 cookie mất hiệu lực. **Claude không tự đọc cookie trình duyệt, không in, không chép cookie vào repo / chat**; lỗi cookie
 (mã thoát 3) → chuyển nguyên hướng dẫn script in ra cho người dùng.
 
+## Tỉ lệ so với người (bắt buộc cho ảnh làm model — người dùng 2026-11-19)
+
+Ảnh vật đứng một mình → Gemini đoán cỡ, hay vẽ **to / sai tỉ lệ** so với nhân vật. Mọi phiếu `cong-trinh` cho Tripo:
+ghi chiều cao nhân vật người chơi ở đầu phiếu; câu lệnh nêu cỡ bằng **cả mét lẫn bội số chiều cao một em bé chibi**
+("stones about one third of a small child's height"); thêm góc thứ 5 **`so-co`** (cùng vật, chéo 3/4 từ nam, CÓ em bé chibi
+áo hanfu xanh nhạt đứng cạnh) chỉ để người dùng duyệt tỉ lệ — **không** đưa góc này vào Tripo. Khi đặt model vào game, co theo
+cỡ thật (mét) và soát lại cạnh nhân vật.
+
 ## Khối câu lệnh trong phiếu (chuẩn từ 2026-11-16)
 
 Mục `## Câu lệnh Gemini` trong phiếu, **ngoài** khối ```` ```text ```` "Dán vào canvas" (khối lồng nhau vỡ). Câu lệnh viết
