@@ -63,7 +63,8 @@ Trạng thái: `nhận` → `chờ trả lời` / `chờ duyệt` → `đang là
   > không đổi hành vi nghiệp vụ, còn lại dừng và ghi vào báo cáo. Sửa sổ quy tắc thì để lại danh sách mã (phiên chính
   > đồng bộ — **không tự chép online**). Lỗi mới: mã tạm `L-?1`. Đọc file to bằng Grep / đoạn cần, không đọc cả
   > `design/CHANGELOG.md`, sổ luật, `spec.ts`, `main.ts`. Test: chỉ test liên quan file đã sửa (`npx vitest run <thư mục / file>`,
-  > `flutter test test/<phần>`), không chạy cả bộ (bước gộp chạy). Chụp so concept tối đa 2 vòng. Xong: `tsc` + test
+  > `flutter test test/<phần>`; sửa đặc tả cảnh `<mã>.json` → thêm mọi test có nhắc `<mã>`: `grep -rl "<mã>" web/src --include=*.test.ts`),
+  > không chạy cả bộ (bước gộp chạy). Chụp so concept tối đa 2 vòng. Xong: `tsc` + test
   > liên quan + build nếu đổi web, **commit trên nhánh của mình, không gộp, không push**.
   > Báo cáo ≤ 15 dòng: đã làm gì · mã luật đã sửa (chờ đồng bộ) · chờ thử máy · chỗ cần quyết · commit.
 
