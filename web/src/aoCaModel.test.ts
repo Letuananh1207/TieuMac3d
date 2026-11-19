@@ -10,13 +10,12 @@ import { resolveSceneSpec } from './scene/specCheck';
 const GLB = new URL('../../design/models/ao-ca.glb', import.meta.url);
 const nhaTa = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
 
-/** Khung bao model (toạ độ cảnh của file, đã nhân biến đổi nút). */
-async function bbox(file: URL): Promise<THREE.Box3> {
+/** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
+async function points(file: URL): Promise<THREE.Vector3[]> {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const doc = await io.readBinary(new Uint8Array(readFileSync(file)));
-  const box = new THREE.Box3();
-  const v = new THREE.Vector3();
+  const out: THREE.Vector3[] = [];
   const el = [0, 0, 0];
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();
@@ -25,11 +24,14 @@ async function bbox(file: URL): Promise<THREE.Box3> {
     for (const prim of mesh.listPrimitives()) {
       const pos = prim.getAttribute('POSITION');
       if (!pos) continue;
-      for (let i = 0; i < pos.getCount(); i++) box.expandByPoint(v.fromArray(pos.getElement(i, el)).applyMatrix4(m));
+      for (let i = 0; i < pos.getCount(); i++) out.push(new THREE.Vector3().fromArray(pos.getElement(i, el)).applyMatrix4(m));
     }
   }
-  return box;
+  return out;
 }
+
+/** Khung bao model. */
+const bbox = async (file: URL): Promise<THREE.Box3> => new THREE.Box3().setFromPoints(await points(file));
 
 describe('model Tripo ao cá (V-117)', () => {
   it.skipIf(!existsSync(GLB))('R-NONG-1: sau co theo đặc tả, phần nhô trên nền (đá, cọc bến) ≤ 0,45 × chiều cao nhân vật', async () => {
@@ -41,4 +43,25 @@ describe('model Tripo ao cá (V-117)', () => {
     expect(top).toBeLessThanOrEqual(0.45 * GLB_HEIGHT);
     expect(m.y).toBeLessThan(0); // viền cỏ của model chìm dưới nền
   });
+
+  it.skipIf(!existsSync(GLB))('R-NONG-1: model đã cắt bến cũ (V-122) — lối bến trên mặt nước không còn gì nhô trên mặt nước', async () => {
+    const m = nhaTa.spec.farm.pond.model;
+    const pts = await points(GLB);
+    const box = new THREE.Box3().setFromPoints(pts);
+    const size = box.getSize(new THREE.Vector3());
+    const c = box.getCenter(new THREE.Vector3());
+    const k = m.fit / Math.max(size.x, size.z);
+    const a = THREE.MathUtils.degToRad(m.rotY);
+    let high = 0;
+    for (const p of pts) {
+      const u = (p.x - c.x) * k;
+      const v = (p.z - c.z) * k;
+      const x = Math.cos(a) * u + Math.sin(a) * v; // như aoCa.ts: xoay quanh tâm ao, bến cũ ở bờ tây (x âm)
+      const z = -Math.sin(a) * u + Math.cos(a) * v;
+      const y = (p.y - box.min.y) * k * m.sy + m.y;
+      if (x > -4.8 && x < -1.2 && Math.abs(z) < 1) high = Math.max(high, y);
+    }
+    expect(high).toBeLessThan(0.06); // mặt nước ao ở nền + 0,06
+  });
 });
+

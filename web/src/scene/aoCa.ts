@@ -2,7 +2,8 @@
  * Ao cá + bến câu Nhà của ta (R-NONG-1, R-NONG-3 — hình theo ảnh đích V-117 `design/concept/nong-trai-nha/ao-ca-dich.png`):
  * vòng đá cuội tròn to đều (xám ấm, đỉnh sáng), bến 4 ván dọc + cọc + giỏ tre, mặt nước shader (`aoCaNuoc.ts` — bóng cá, gợn,
  * vân sáng), lá súng có khía, sen hồng nhiều cánh, 2 cụm cỏ nến lay gió (`SwayBuilder`), đồ câu (`aoCaCau.ts`).
- * Có `design/models/ao-ca.glb` (Tripo — vòng đá + bến + lòng ao) → nạp thay đá + bến code (căn tâm ao, co theo `pond.model`).
+ * Có `design/models/ao-ca.glb` (Tripo — vòng đá + lòng ao; bến của model đã cắt bỏ V-122, `scripts/ao-ca-bo-ben.mjs`) → nạp thay
+ * đá code (căn tâm ao, co theo `pond.model`); `model.rimOnly` → bến code giữ lại, không thì model thay cả đá + bến.
  * Gộp: đá + bến 1 lưới · lá + sen + giỏ 1 lưới · cỏ nến 1 lưới · nước 1 → 4 draw call. Va chạm như V-114.
  */
 import * as THREE from 'three';
@@ -73,8 +74,8 @@ function cobble(x: number, y: number, z: number, s: number, seed: number, base: 
   return out;
 }
 
-/** Vòng đá cuội quanh mép (chừa khe bến) + bến 4 ván dọc, đà ngang, cọc. */
-function rimAndPier(f: FarmSpec, y: number, pierAng: number): THREE.BufferGeometry {
+/** Vòng đá cuội quanh mép (chừa khe bến). */
+function rimStones(f: FarmSpec, y: number, pierAng: number): THREE.BufferGeometry {
   const p = f.pond;
   const c = f.colors;
   const parts: THREE.BufferGeometry[] = [];
@@ -89,6 +90,14 @@ function rimAndPier(f: FarmSpec, y: number, pierAng: number): THREE.BufferGeomet
     const s = p.stone * (0.9 + 0.2 * (0.5 + 0.5 * Math.sin(i * 2.3)));
     parts.push(cobble(p.x + Math.cos(a) * R, y + 0.1, p.z + Math.sin(a) * R, s, i * 1.7 + 0.4, base, top));
   }
+  return join(parts);
+}
+
+/** Bến 4 ván dọc, đà ngang, cọc (bến ngắn < 2,8 m: 2 hàng cọc = 4 cọc; dài hơn: thêm hàng giữa). */
+function pierPlanks(f: FarmSpec, y: number): THREE.BufferGeometry {
+  const p = f.pond;
+  const c = f.colors;
+  const parts: THREE.BufferGeometry[] = [];
   // bến: trục dọc `along` từ chân (bờ) tới đầu (trên nước), ngang `side`
   const [ax, az] = p.pierFrom;
   const [bx, bz] = p.pierEnd;
@@ -111,7 +120,7 @@ function rimAndPier(f: FarmSpec, y: number, pierAng: number): THREE.BufferGeomet
     parts.push(piece(BOX, mat(cx, deck - 0.12, cz, 0.12, 0.1, p.pierWidth + 0.1, rot), beam));
   }
   const post = flatColor('#9b7552');
-  for (const t of [0.03, 0.5, 0.97]) {
+  for (const t of len < 2.8 ? [0.03, 0.97] : [0.03, 0.5, 0.97]) {
     for (const s of [-1, 1]) {
       const [cx, cz] = at(t, s * (p.pierWidth / 2 + 0.02));
       const h = t > 0.9 || t < 0.1 ? deck - y + 0.42 : deck - y + 0.2; // cọc đầu / chân bến nhô trên mặt ván
@@ -226,18 +235,25 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
   const water = new THREE.Mesh(new THREE.CircleGeometry(p.r + 0.05, 48).rotateX(-Math.PI / 2), waterMat);
   water.position.set(p.x, wy, p.z);
   add(water);
-  const rim = new THREE.Mesh(rimAndPier(f, y, pierAng), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  // model chỉ thay vòng đá (`rimOnly`) → bến code là lưới riêng (+1 draw call); không thì đá + bến 1 lưới, model thay cả hai
+  const url = staticModelUrl('ao-ca');
+  const rimMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const stones = rimStones(f, y, pierAng);
+  const pierGeo = pierPlanks(f, y);
+  const split = url !== null && p.model.rimOnly;
+  const rim = new THREE.Mesh(split ? stones : join([stones, pierGeo]), rimMat);
   add(rim);
+  if (split) add(new THREE.Mesh(pierGeo, rimMat));
   const [ax, az] = p.pierFrom;
   const [bx, bz] = p.pierEnd;
   const plen = Math.hypot(bx - ax, bz - az);
-  const basket: [number, number] = [ax + (bx - ax) * 0.3 - ((bz - az) / plen) * 0.42, az + (bz - az) * 0.3 + ((bx - ax) / plen) * 0.42];
+  const side = Math.min(0.42, p.pierWidth / 2 - 0.2); // giỏ trên mép bến, không lòi ra ngoài
+  const basket: [number, number] = [ax + (bx - ax) * 0.3 - ((bz - az) / plen) * side, az + (bz - az) * 0.3 + ((bx - ax) / plen) * side];
   add(new THREE.Mesh(lilyLotusBasket(f, wy, deckY, basket), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
   const sway = new SwayBuilder();
   cattails(sway, f, wy - 0.02);
   if (!sway.empty) add(sway.mesh(softMaterial(0.5, THREE.DoubleSide, { amp: 0.1, sway: true })));
-  // model Tripo (vòng đá + bến + lòng ao) thay đá + bến code
-  const url = staticModelUrl('ao-ca');
+  // model Tripo (vòng đá + lòng ao) thay đá code (+ bến code nếu không `rimOnly`)
   if (url)
     loadStaticModel(url)
       .then((m) => {
@@ -250,7 +266,9 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
         rim.removeFromParent();
         rim.geometry.dispose();
       })
-      .catch((e: unknown) => console.warn('ao-ca.glb nạp lỗi — giữ đá + bến code', e));
+      .catch((e: unknown) => {
+        console.warn('ao-ca.glb nạp lỗi — giữ đá code', e);
+      });
   // va chạm: lõi ao + vòng tròn quanh mép, chừa khe phía bến (đứng trên bến tới đầu lõi)
   const core = p.r * 0.63;
   colliders.addCircle(p.x, p.z, core);
@@ -259,6 +277,15 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
     const a = pierAng + Math.PI / 4 + (k * Math.PI) / 4;
     if (k === 7) continue; // khe bến
     colliders.addCircle(p.x + Math.cos(a) * ring, p.z + Math.sin(a) * ring, 1.25);
+  }
+  // hai bên phần bến trên mặt nước: hàng vòng chặn sát mép ván (không bước từ bến xuống nước)
+  for (let d = 0.35; d <= plen; d += 0.7) {
+    const ux = (bx - ax) / plen;
+    const uz = (bz - az) / plen;
+    const qx = ax + ux * d;
+    const qz = az + uz * d;
+    if (Math.hypot(qx - p.x, qz - p.z) > p.r - 0.3) continue;
+    for (const s of [-1, 1]) colliders.addCircle(qx - uz * s * (p.pierWidth / 2 + 0.45), qz + ux * s * (p.pierWidth / 2 + 0.45), 0.4);
   }
   const dir = new THREE.Vector3(Math.cos(pierAng), 0, Math.sin(pierAng)); // từ tâm ra chân bến
   const stand = new THREE.Vector3(p.x + dir.x * (core + 0.6), deckY, p.z + dir.z * (core + 0.6));

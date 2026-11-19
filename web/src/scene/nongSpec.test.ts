@@ -16,6 +16,15 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(f.trellis.height).toBeGreaterThanOrEqual(2.6);
   });
 
+  it('R-NONG-1: bến câu nhỏ (V-122) — dài ≈ 2,4 m, rộng ≈ 1,2 m, mặt ván ngang gối; model chỉ thay vòng đá', () => {
+    const p = nhaTa.spec.farm.pond;
+    expect(Math.hypot(p.pierEnd[0] - p.pierFrom[0], p.pierEnd[1] - p.pierFrom[1])).toBeCloseTo(2.4, 6);
+    expect(p.pierWidth).toBe(1.2);
+    expect(p.deckY).toBe(0.46);
+    expect(p.model.rimOnly).toBe(true);
+    expect(DEFAULT_FARM.pond.model.rimOnly).toBe(false); // cảnh cũ: model thay cả đá + bến
+  });
+
   it('R-NHA-7: vùng cấm đặt đồ của Nhà của ta phủ cả 4 công trình (nhãn đúng lý do)', () => {
     const keep = nhaTa.spec.decorArea!.keepOut;
     for (const k of farmKeepOut(nhaTa.spec.farm)) {
