@@ -130,7 +130,8 @@ code, sửa lỗi lớn) làm trong **worktree riêng**, không sửa thẳng th
   liên quan, "commit trên nhánh của mình, không gộp, không hỏi người dùng — chỗ cần quyết định thì dừng và ghi vào báo
   cáo". Chỉ giao việc **đã rõ** (kế hoạch đã duyệt, lỗi đã ghi đủ, phiếu thiết kế đã chốt); việc cần hỏi / duyệt thì
   phiên chính hỏi trước. Subagent xong → phiên chính lần lượt `viec.dart gop` từng nhánh (trong worktree đó), báo kết
-  quả gộp + việc còn chờ quyết định. Tối đa ~4 việc cùng lúc (máy build / test nặng). Nhiều việc lớn hơn → đề xuất
+  quả gộp + việc còn chờ quyết định. Tối đa ~4 việc cùng lúc (máy build / test nặng); việc cùng sửa file chung tối đa 2.
+  Agent không tự chép luật online — phiên chính chép một lượt sau khi gộp; việc đơn giản dùng model `sonnet` (skill `task`). Nhiều việc lớn hơn → đề xuất
   Workflow, chỉ chạy khi người dùng đồng ý.
 - Tính năng mới ghép vào cảnh qua **file ghép riêng** ở gốc `web/src/` (như `gamePlay.ts`, `chatRoom.ts`), `main.ts` chỉ
   thêm vài dòng gọi — hai việc song song ít đụng cùng đoạn `main.ts`.

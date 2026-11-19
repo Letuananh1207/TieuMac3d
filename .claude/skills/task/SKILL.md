@@ -61,8 +61,19 @@ Trạng thái: `nhận` → `chờ trả lời` / `chờ duyệt` → `đang là
   > (kế hoạch đã duyệt: `<docs/tasks/…>` / mục lỗi `<L-…>`). Theo CLAUDE.md và skill `hoc-xa-3d-dev`. Đầu việc chạy
   > `dart tool/viec.dart chuan-bi`. Không hỏi người dùng: gặp chỗ cần quyết định thì chọn phương án an toàn nhất nếu
   > không đổi hành vi nghiệp vụ, còn lại dừng và ghi vào báo cáo. Sửa sổ quy tắc thì để lại danh sách mã (phiên chính
-  > đồng bộ). Lỗi mới: mã tạm `L-?1`. Xong: chạy kiểm của skill, **commit trên nhánh của mình, không gộp, không push**.
-  > Báo cáo: đã làm gì · file · test · việc còn chờ · tên nhánh + đường dẫn worktree.
+  > đồng bộ — **không tự chép online**). Lỗi mới: mã tạm `L-?1`. Đọc file to bằng Grep / đoạn cần, không đọc cả
+  > `design/CHANGELOG.md`, sổ luật, `spec.ts`, `main.ts`. Test: chỉ test liên quan file đã sửa (`npx vitest run <thư mục / file>`,
+  > `flutter test test/<phần>`), không chạy cả bộ (bước gộp chạy). Chụp so concept tối đa 2 vòng. Xong: `tsc` + test
+  > liên quan + build nếu đổi web, **commit trên nhánh của mình, không gộp, không push**.
+  > Báo cáo ≤ 15 dòng: đã làm gì · mã luật đã sửa (chờ đồng bộ) · chờ thử máy · chỗ cần quyết · commit.
+
+**Tiết kiệm (người dùng chốt 2026-11-19):**
+- **Model**: việc đơn giản → `model: "sonnet"` (chép luật online, gộp / sửa xung đột, soạn phiếu ảnh, nghiên cứu, ghi sổ, cất
+  file); chỉ việc code / dựng cảnh khó mới để model mặc định.
+- **Hỏi phạm vi trước**: yêu cầu mơ hồ ("nên thêm gì", "làm lại …") → hỏi 1 câu khoanh phạm vi rồi mới giao nghiên cứu.
+- **Song song**: việc cùng sửa file chung (nhiều map / cùng `spec.ts`, cùng nhóm luật) tối đa **2** cùng lúc; việc khác hẳn
+  nhau mới lên 4.
+- Lời giao ngắn: trỏ tới file / mục, không chép lại nội dung dài.
 - `Agent` báo "Refusing to use …\.claude\worktrees\agent-… as an isolation worktree" (Windows: phiên mở dự án bằng
   `c:\` thường, git trả `C:/` → công cụ tưởng worktree trỏ ra ngoài) → **dùng lại** worktree nó vừa tạo (sạch, đúng
   `main`; `git worktree list`) hoặc tự tạo `git worktree add .claude/worktrees/<tên> -b viec/<tên> main`; giao `Agent`
@@ -80,7 +91,8 @@ Mỗi subagent báo xong (thông báo tự đến — không thăm dò, không �
 2. Gộp: `cd <worktree> && dart tool/viec.dart gop` → xung đột thì tự sửa (xem CLAUDE.md "Làm song song"), chạy lại.
    Gộp xong, ở thư mục chính: `git worktree remove <đường dẫn worktree>` + `git branch -d <nhánh>` (an toàn — gói npm
    dùng chung nằm ngoài worktree; nhánh chưa gộp thì `-d` từ chối, đúng ý).
-3. Sổ quy tắc đổi → `/dong-bo-quy-tac` ngay. Việc có `chờ thử máy` → ghi các bước thử vào dòng sổ việc.
+3. Sổ quy tắc đổi → sau khi **gộp xong** (không phải trong nhánh): chép online **một lượt** cho mọi mã `--pending`
+   (`/dong-bo-quy-tac`, giao subagent `sonnet` khi nhiều mã). Việc có `chờ thử máy` → ghi các bước thử vào dòng sổ việc.
 4. Hỏng / dừng giữa chừng → giao lại **một** lần với lời giao rõ hơn; vẫn hỏng → `dừng (<lý do>)`, đưa vào báo cáo.
 5. Gộp xong việc A làm mở khoá việc B → giao B.
 
