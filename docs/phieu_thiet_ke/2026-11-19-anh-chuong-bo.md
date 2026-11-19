@@ -1,4 +1,5 @@
 # Phiếu: Chuồng bò — bộ ảnh 4 góc cho Tripo (V-118)
+- Sửa 2026-11-19: người dùng — bản đầu "phức tạp hơn" ảnh mẫu → bám `design/concept/nong-trai-nha/chuong-bo-dich.png` (lán 4 cột mái hai dốc, góc rào ngắn + máng, đống rơm + bình sữa; không nền lớn, không rào bao).
 - Trạng thái: chờ tạo ảnh (`gemini-anh.sh tao`) → chọn bản → người dùng làm Tripo → `tripo.sh chuong-bo --loai cong-trinh`
 - Đợi bởi: V-20261119-118 · Mục lục đợt: `docs/phieu_thiet_ke/2026-11-19-tripo-dot1.md`
 - **Thước: nhân vật cao ≈ 2,1 m** (`GLB_HEIGHT`, `web/src/player/glbCharacter.ts`). Cỡ so với người: cột lán 2,6 m ≈ 1,25 em bé; rào 1 m = ngang ngực (½); máng 0,6 m = đầu gối.
@@ -18,7 +19,7 @@ Right `chuong-bo-phai`; không Rig, Export Skeleton tắt, Texture 1024; Polycou
 ```gemini-cau-hinh
 ten: chuong-bo
 loai: cong-trinh
-tham-chieu: design/concept/nong-trai-nha/chuong-bo.png, design/concept/nong-trai-nha/tong.png
+tham-chieu: design/concept/nong-trai-nha/chuong-bo-dich.png
 mau: truoc
 day: 75
 ngang: 84
@@ -26,23 +27,23 @@ nen: #DDDDDD
 ```
 
 ```gemini chung
-3D game asset concept for a cozy children's mobile game, soft low-poly cartoon style exactly like the attached picture: matte clay-like materials, gentle flat shading, chunky rounded shapes, pastel colours, no harsh shadows. The object: an EMPTY small cow pen, about 5 m wide and 4 m deep, with NO cow and NO animals: (1) over the BACK half (north) an open-sided shed: four square wooden posts (#8A6448, about 2.6 m high) and a single sloping dark grey tile roof (#4A5050) on dark wooden beams (#5A4636), the roof higher at the back; under the roof the ground is covered with a thick soft layer of golden straw (#E0BF6A); (2) the FRONT half is open grass ground (#A6CC66) enclosed by a rustic wooden fence of round posts with TWO horizontal rails (#8A6448, about 1 m high) on the left, front and right sides, with a 1.2 m open gap in the RIGHT part of the front fence; (3) a long empty wooden feeding trough (about 1.6 m long, 0.5 m wide) standing inside against the LEFT fence; (4) outside the shed at the back-right corner, a rounded haystack and two tied straw bundles (#E0BF6A). SCALE against the player character: a small chibi child about 2.1 m tall in game units: the shed posts (2.6 m) are about 1.25 times the child's height; the fence (1 m) reaches the child's chest (about half the child's height); the trough rim (0.6 m) is at the child's knee; the haystack (1.2 m) is a bit over half the child's height. Object alone, centred, on a plain flat light-grey background #DDDDDD, no other objects, no text, no letters, no logo, no watermark, square 1:1 image.
+3D game asset concept for a cozy children's mobile game, soft low-poly cartoon style EXACTLY like the attached picture — copy that picture's design closely and keep it SIMPLE, but with NO cow and NO person. The object, small and simple: (1) a small open wooden shed: only FOUR square brown wooden posts (#8A6448, about 2.4 m high) joined by plain beams at the top, NO walls and NO extra side rails, covered by a steep symmetric GABLE roof sloping to BOTH sides, made of dark grey roof tiles (#5A6066) with a thick dark wooden ridge beam whose ends curve slightly upward; (2) under the shed a soft rounded mound of golden straw bedding (#E0BF6A); (3) at the FRONT-LEFT only two short pieces of rustic wooden fence (two rails each, about 1 m high), forming a small corner, NOT a full enclosure; (4) a long wooden feeding trough filled with a little straw, standing right behind the front fence piece; (5) at the RIGHT side outside the shed a rounded haystack and a small clay milk jar on a little three-legged wooden stool. NO big ground slab or platform: the pieces stand directly on a very thin patch of grass only as big as the shed and fence. Footprint about 4 m wide and 3.5 m deep. SCALE against the player character (a small chibi child about 2.1 m tall in game units): shed posts about 1.15 times the child's height; fence reaches the child's chest; trough rim at the child's knee; haystack about half the child's height. Object alone, centred, on a plain flat light-grey background #DDDDDD, nothing else, no text, no letters, no logo, no watermark, square 1:1 image.
 ```
 
 ```gemini truoc
-FRONT view: seen from the south, camera slightly above (about 25 degrees down); the open fenced half is closest to the camera, the roofed shed with straw is at the BACK; the feeding trough is along the LEFT fence, the fence gap is on the RIGHT of the front fence, the haystack peeks out at the back-right. No people and no animals in this image.
+FRONT view: seen from the south, camera slightly above (about 25 degrees down); the fence corner with the feeding trough is at the front-LEFT, the shed with straw behind it, the haystack and milk jar on the RIGHT. No people and no animals in this image.
 ```
 
 ```gemini trai
-LEFT side view: seen from the west, camera about 25 degrees down; the feeding trough is in FRONT, right behind the fence closest to the camera; the shed is on the LEFT side of the image, the open fenced part on the RIGHT. No people and no animals in this image.
+LEFT side view: seen from the west, camera about 25 degrees down; the fence corner and trough are in FRONT-RIGHT, closest to the camera; the gable end of the roof faces the camera; the haystack and jar are hidden behind at the back. No people and no animals in this image.
 ```
 
 ```gemini sau
-BACK view: seen from the north, camera about 25 degrees down; the shed with its high back roof edge is closest to the camera, the haystack is at the front-LEFT corner of the image; the trough is on the RIGHT, the open fenced part is behind. No people and no animals in this image.
+BACK view: seen from the north, camera about 25 degrees down; the back of the shed is closest to the camera; the haystack and milk jar are at the LEFT; the fence corner and trough are at the far RIGHT behind the shed. No people and no animals in this image.
 ```
 
 ```gemini phai
-RIGHT side view: seen from the east, camera about 25 degrees down; the haystack and straw bundles are in FRONT, closest to the camera; the shed is on the RIGHT side of the image, the open fenced part on the LEFT, the trough along the far fence. No people and no animals in this image.
+RIGHT side view: seen from the east, camera about 25 degrees down; the haystack and milk jar on its stool are in FRONT, closest to the camera; the gable end of the roof faces the camera; the fence corner and trough are at the far side. No people and no animals in this image.
 ```
 
 ```gemini so-co
