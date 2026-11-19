@@ -40,6 +40,8 @@ export interface ScenePart<K extends string = string, D extends object = object>
   defaults: D;
   /** đường dẫn danh sách (vd. `'sandCity.walls'`) → cách đọc một phần tử; danh sách không khai = bộ cố định số phần tử */
   lists?: (t: ListTools) => Record<string, ItemParser>;
+  /** đường dẫn trường khuôn `null` (không có = tắt, vd. `'farm.coop.model'`) → cách đọc khi file có trường đó */
+  nullable?: (t: ListTools) => Record<string, ItemParser>;
   /** kiểm chéo sau khi ghép (chỉ báo, không sửa) */
   check?: (s: SceneSpec, t: CheckTools) => string[];
 }

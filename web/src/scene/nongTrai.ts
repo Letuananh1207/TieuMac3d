@@ -9,11 +9,13 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { lambert } from './materials';
-import { penSwap, type FarmSpec } from './nongSpec';
+import { penSwap, type CoopModel, type FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
 import { addCow, addStatic, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
 import { addPond } from './aoCa';
+import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
+import { markDynamic } from './merge';
 import type { Bobber } from './aoCaCau';
 
 export type { Rect, VineLook };
@@ -101,6 +103,35 @@ function fence(g: THREE.Group, r: Rect, y: number, h: number, c: string, every: 
 
 const rectOf = (x: number, z: number, w: number, d: number): Rect => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
 
+/**
+ * Co model chuồng gà theo `coop.model` (gốc `root` = tâm sân trên nền): ngang `fit` × `fitZ`, cao theo `fit` rồi kéo / dẹt
+ * từng khúc quanh `cut` (`sy` dưới, `syTop` trên — liền mạch ở `cut`), xoay `rotY`.
+ */
+export function placeCoopModel(root: THREE.Object3D, cm: CoopModel): void {
+  const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+  const k = cm.fit / (size.x || 1);
+  root.scale.set(k, k, (cm.fitZ ?? cm.fit) / (size.z || 1));
+  const cut = cm.cut ?? Infinity;
+  const top = cm.syTop ?? cm.sy;
+  const wrap = new THREE.Group();
+  wrap.add(root);
+  for (const mesh of bakeTransforms(wrap)) {
+    const pos = mesh.geometry.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) {
+      const h = pos.getY(i);
+      pos.setY(i, h <= cut ? h * cm.sy : cut * cm.sy + (h - cut) * top);
+    }
+    pos.needsUpdate = true;
+    mesh.geometry.computeVertexNormals();
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+    root.add(mesh); // lưới đã mang toạ độ cảnh co sẵn → `root` về đơn vị
+  }
+  root.scale.set(1, 1, 1);
+  root.rotation.y = THREE.MathUtils.degToRad(cm.rotY);
+  root.removeFromParent();
+}
+
 /** Chuồng gà + sân (R-NONG-1, R-NONG-2). */
 function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number) {
   const g = new THREE.Group();
@@ -133,12 +164,34 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
   dish.scale.set(0.35, 0.1, 0.35);
   g.add(dish);
   addStatic(scene, g);
+  // model Tripo (V-118) thay chòi + rào + máng + bát code: ổ rơm, ô chòi theo model; code giữ tới khi nạp xong (lỗi → giữ code)
+  const cm = f.coop.model;
+  const url = cm ? staticModelUrl('chuong-ga') : null;
+  let avoid: Rect = { x0: hx - 1.4, x1: hx + 1.4, z0: hz - 1.0, z1: hz + 1.6 };
+  if (cm && url) {
+    nest.set(x + cm.nest[0], y + cm.nest[1], z + cm.nest[2]);
+    avoid = { x0: x + cm.hut[0], z0: z + cm.hut[1], x1: x + cm.hut[2], z1: z + cm.hut[3] };
+    loadStaticModel(url)
+      .then((m) => {
+        placeCoopModel(m, cm);
+        m.position.set(x, y + cm.y, z);
+        markDynamic(m);
+        scene.add(m);
+        g.removeFromParent();
+        g.traverse((o) => {
+          if (o instanceof THREE.Mesh) o.geometry.dispose();
+        });
+      })
+      .catch((e: unknown) => {
+        console.warn('chuong-ga.glb nạp lỗi — giữ chuồng code', e);
+      });
+  }
   const eggs = toggleMesh(scene, [0, 1, 2].map((i) => part(SPHERE, '#f3e7d0', [nest.x - 0.13 + i * 0.13, nest.y + 0.09, nest.z + (i % 2) * 0.05], [0.055, 0.07, 0.055])));
   const grainAt = { x: x + 1, z: r.z1 - 1.5 };
   let seed = 3;
   const rnd = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const grain = toggleMesh(scene, Array.from({ length: 36 }, () => part(BOX, '#e6c25a', [grainAt.x + (rnd() - 0.5) * 1.4, y + 0.02, grainAt.z + (rnd() - 0.5) * 1.0], [0.04, 0.02, 0.04])));
-  const flock = new Flock(scene, f.coop.chickens, r, { x0: hx - 1.4, x1: hx + 1.4, z0: hz - 1.0, z1: hz + 1.6 }, y, [c.chicken, c.hen]);
+  const flock = new Flock(scene, f.coop.chickens, r, avoid, y, [c.chicken, c.hen]);
   return { rect: r, nest, eggs, grain, grainAt, flock };
 }
 

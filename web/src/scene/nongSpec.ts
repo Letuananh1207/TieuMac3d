@@ -9,7 +9,7 @@ type XZ = [number, number];
 export interface FarmSpec {
   enabled: boolean;
   /** sân gà rào tre thấp: tâm, rộng (x), sâu (z); chuồng tre mái ngói ở góc tây bắc sân */
-  coop: { x: number; z: number; w: number; d: number; chickens: number };
+  coop: CoopSpec;
   /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd`. Hình (V-117): `aoCa.ts`. */
   pond: PondSpec;
   /** chuồng bò con: tâm, rộng, sâu của rào; mái che nửa đông; `rotY` (độ, bội của 90, mặc định 0): 90 = máng cỏ / lối vào quay về nam, 180 = đông, 270 = bắc */
@@ -70,10 +70,41 @@ export interface PondSpec {
   model: { fit: number; rotY: number; y: number; sy: number; rimOnly: boolean };
 }
 
+/** Sân gà rào tre thấp: tâm, rộng (x), sâu (z); chuồng tre mái ngói ở góc tây bắc sân (bản code). */
+export interface CoopSpec {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  chickens: number;
+  /**
+   * `design/models/chuong-ga.glb` (V-118 — Tripo: chòi tre mái ngói + cầu thang + ổ rơm + sân rào + bát nước + máng). `null` /
+   * không có (mặc định) hoặc thiếu file → chuồng code như cũ. Có → model thay chòi + rào + máng + bát code (gà, trứng, thóc
+   * vẫn code; va chạm giữ nguyên). Model co ngang `fit` m (x) × `fitZ` m (z, mặc định = `fit`); chiều cao co theo `fit`, rồi
+   * kéo / dẹt từng khúc: dưới `cut` m (tính từ đáy model, sau co) × `sy`, phần trên × `syTop` (mặc định = `sy`) — rào ngang
+   * hông nhân vật mà chòi không quá cao. Xoay `rotY` (độ; 0 = lối vào rào nhìn nam), nâng `y` (m; âm = viền cỏ / nền sân của
+   * model chìm dưới nền). `nest` = ổ rơm của model [dx, dy, dz] so với tâm sân + nền (trứng, nút nổi đặt ở đây); `hut` = ô chòi
+   * + cầu thang [dx0, dz0, dx1, dz1] (gà không đi vào).
+   */
+  model: CoopModel | null;
+}
+
+export interface CoopModel {
+  fit: number;
+  fitZ?: number;
+  rotY: number;
+  y: number;
+  sy: number;
+  cut?: number;
+  syTop?: number;
+  nest: [number, number, number];
+  hut: [number, number, number, number];
+}
+
 /** Kích thước cố định (R-NONG-1) — Nhà của ta `farm.enabled: true` dùng đúng các số này. */
 export const DEFAULT_FARM: FarmSpec = {
   enabled: false, // cảnh cũ không có nông trại
-  coop: { x: -13, z: -10, w: 7, d: 5, chickens: 4 },
+  coop: { x: -13, z: -10, w: 7, d: 5, chickens: 4, model: null },
   pond: {
     x: 18,
     z: 0,
@@ -150,6 +181,14 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
   const pos = (n: number): boolean => Number.isFinite(n) && n > 0;
   if (!pos(f.coop.w) || !pos(f.coop.d) || f.coop.w < 4 || f.coop.d < 3) out.push('farm.coop: sân gà ≥ 4 × 3 m');
   if (f.coop.chickens < 0 || f.coop.chickens > 8) out.push('farm.coop.chickens: 0–8');
+  const cm = f.coop.model;
+  if (cm) {
+    if (!pos(cm.fit) || (cm.fitZ !== undefined && !pos(cm.fitZ))) out.push('farm.coop.model.fit / fitZ: > 0');
+    if (!pos(cm.sy) || cm.sy > 2 || (cm.syTop !== undefined && (!pos(cm.syTop) || cm.syTop > 2))) out.push('farm.coop.model.sy / syTop: 0–2');
+    const [nx, , nz] = cm.nest;
+    const [h0, k0, h1, k1] = cm.hut;
+    if (Math.abs(nx) > f.coop.w / 2 || Math.abs(nz) > f.coop.d / 2 || h0 >= h1 || k0 >= k1) out.push('farm.coop.model.nest / hut: phải nằm trong sân, ô chòi x0 < x1, z0 < z1');
+  }
   if (!pos(f.pond.r) || f.pond.r < 2) out.push('farm.pond.r: ≥ 2 m');
   if (f.pond.fish < 0 || f.pond.fish > 6) out.push('farm.pond.fish: 0–6');
   if (!pos(f.pond.stone) || f.pond.stone > 0.8) out.push('farm.pond.stone: 0–0,8 m');

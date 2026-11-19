@@ -3,6 +3,22 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-19.3 — Chuồng gà: model Tripo (V-118)
+
+- Loại: dữ liệu (model 3D) · cảnh · Concept `design/concept/nong-trai-nha/chuong-ga.png`, ảnh tỉ lệ
+  `design/models/anh/chuong-ga-so-co.png`.
+- `design/models/chuong-ga.glb` — Tripo (gói Professional) từ bộ ảnh 4 góc `design/models/anh/chuong-ga-*.png`, làm sạch
+  `tripo.sh --loai cong-trinh`: 17 331 tam giác, 277 KB, không-sáng. Có file + `farm.coop.model` → thay chòi + rào + máng +
+  bát code; gà, trứng, rắc thóc, nút nổi vẫn là code. Trường mới `coop.model` (mặc định `null` = chuồng code như cũ).
+- Đặt (`design/scene/nha-ta.json` `farm.coop.model`): `fit 7 × fitZ 5` (sân 7 × 5 m tại (−13; −10), rotY 0 — lối vào hở ở
+  rào nam), chiều cao kéo / dẹt từng khúc: dưới `cut` 0,9 m × `sy` 1,25, trên × `syTop` 0,85 (model gốc chòi cao gấp ~4 lần
+  rào — co đều thì không thể vừa rào ngang hông vừa chòi thấp), `y` −0,18 (nền sân + viền cỏ của model chìm dưới nền, không
+  z-fight). Ổ rơm `nest` [1,37; 1,2; −1,58] (trứng + nút nổi), ô chòi + cầu thang `hut` [−1,1; −2,5; 1,7; 0,05] (gà tránh).
+- Tỉ lệ so nhân vật (cao 2,1 m): chòi cao 2,73 m (1,3 ×), rào 0,83–0,95 m (0,40–0,45 × — ngang hông). Chòi của model ở
+  giữa phía bắc sân (không còn góc tây bắc như bản code).
+- Va chạm giữ nguyên (cả sân 7 × 5 m chặn — lối vào chỉ là hình).
+- Ảnh: `design/screens/Canh-chuong-ga-tripo.png` (góc như concept), `Canh-chuong-ga-tripo-ti-le.png` (nhân vật cạnh rào).
+
 ## 2026-11-19.2 — Cửa hàng gia viên kiểu 家園商店 摩尔 web: mẫu "Quầy chợ mái ngói" (V-121)
 
 - Loại: giao diện · luồng/luật · Phiếu: `docs/phieu_thiet_ke/2026-11-19-anh-cua-hang-gia-vien.md`.

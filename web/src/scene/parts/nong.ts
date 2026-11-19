@@ -5,5 +5,8 @@ import { definePart } from '../sceneParts';
 export const farmPart = definePart({
   key: 'farm',
   defaults: { farm: DEFAULT_FARM as FarmSpec }, // cảnh cũ không có nông trại (V-114)
+  nullable: (t) => ({
+    'farm.coop.model': t.item({ fit: 0, rotY: 0, y: 0, sy: 0, nest: [0, 0, 0], hut: [0, 0, 0, 0] }, { fitZ: 0, cut: 0, syTop: 0 }),
+  }),
   check: (s): string[] => checkFarm(s.farm),
 });

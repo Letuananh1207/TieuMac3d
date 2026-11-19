@@ -470,6 +470,7 @@ const LISTS: Record<string, ItemParser> = {
 // danh sách của các phần cảnh (`parts/` — mỗi phần khai `lists`)
 const LIST_TOOLS: ListTools = { item, all, positive, range, oneOf, rot, XZ0 };
 for (const p of SCENE_PARTS) Object.assign(LISTS, p.lists?.(LIST_TOOLS));
+for (const p of SCENE_PARTS) Object.assign(NULLABLE, p.nullable?.(LIST_TOOLS));
 
 /** Kiểm + ghép nội dung file đặc tả lên `DEFAULT_SCENE`. `raw === undefined` = chưa có file. */
 export function resolveSceneSpec(raw: unknown): ResolvedScene {
