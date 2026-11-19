@@ -80,7 +80,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(nha.filter((s) => s.kind === 'dat')).toEqual([
       { kind: 'dat', x: -3, z: -2.5, w: 40, d: 31 }, // V-68: nới về tây cho nhà chính sát mép trái
       { kind: 'dat', x: 0, z: 18, w: 6, d: 10 },
-      { kind: 'dat', x: 18.25, z: 0, w: 9.5, d: 12 }, // bục Vườn rau (V-52)
+      { kind: 'dat', x: 18.25, z: 3.5, w: 9.5, d: 19 }, // thềm đông (ao cá V-120: kéo dài tới z 13)
     ]);
     // V-48: nhà là đảo nhỏ trên biển mây — bản đồ vẽ mép đảo (như Bồng Lai)
     expect(nha.find((s) => s.kind === 'mep')).toEqual({ kind: 'mep', x: 0, z: -2, r: 27 });
