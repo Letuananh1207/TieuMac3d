@@ -1,5 +1,5 @@
 # Phiếu: Cửa hàng gia viên (kiểu 家園商店 摩尔 web) — ảnh mẫu Gemini (V-121)
-- Trạng thái: chờ thiết kế (Gemini mẫu → người dùng chọn → code)
+- Trạng thái: đã chốt (2026-11-19.2) — bản 2 quầy chợ mái ngói
 - Đợi bởi: V-20261119-121
 
 Người dùng 2026-11-19: "tôi muốn bỏ hộp bán ở vườn và ngoài ra tôi muốn tạo 1 chỗ mua liên quan đến vườn như ở 摩尔 phiên bản

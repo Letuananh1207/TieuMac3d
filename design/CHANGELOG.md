@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-19.2 — Cửa hàng gia viên kiểu 家園商店 摩尔 web: mẫu "Quầy chợ mái ngói" (V-121)
+
+- Loại: giao diện · luồng/luật · Phiếu: `docs/phieu_thiet_ke/2026-11-19-anh-cua-hang-gia-vien.md`.
+- Người dùng 2026-11-19: bỏ thùng thu mua ở vườn; tạo chỗ mua liên quan vườn như 摩尔 web. Chốt: bán nông sản ở tab **Bán**
+  trong cửa hàng; mở bằng **nút giỏ rau quả mép phải, chỉ hiện ở nhà**; mẫu Gemini **bản 2** —
+  `design/concept/cua-hang-gia-vien/ban-2.png`: khung quầy chợ gỗ có mái ngói đỏ, dải tên giấy trên mái, nút đóng tròn son;
+  hàng 3 tab chính (Hạt giống · Đạo cụ · Bán) + 3 tab phụ (Mau lớn · Thường · Lâu lớn); lưới 4×2 thẻ giấy treo dây: tên,
+  hình hạt, dòng giá (đồng) · thời gian (đồng hồ) · thu hoạch (giỏ); lật trang "‹ 1/2 ›". Chữ tiếng Việt do code viết.
+- Cần code: thay thùng thu mua + chỗ mua hạt cũ ở vườn.
+
 ## 2026-11-19.1 — Ao cá: model Tripo bờ đá + bến (V-117)
 
 - Loại: dữ liệu (model 3D) · cảnh · Phiếu: `docs/phieu_thiet_ke/2026-11-19-anh-ao-ca.md` · ảnh đích
@@ -3312,4 +3322,4 @@ Mục cũ hơn 2026-11-17: `design/CHANGELOG-luu-tru-2026-11.md`.
 - Đích: tới luống gần ≈ 1,6 s, tới cửa nhà ≈ 4,5 s không rẽ (hồ sơ `docs/tham_khao/nha-vuon-bo-cuc.md`, N1–N9).
 - Ảnh: `design/concept/nha-vuon-bo-cuc/a-tren.png`, `a-vao.png` (Gemini, chữ trên biển trong ảnh bỏ qua — biển tiếng Việt).
 - Cần code: đặc tả `nha-ta.json` + luật R-NHA-1/5/7, R-VUON-1/2/7/8 (chạm luống ở đâu cũng tự đi tới).
-
+
