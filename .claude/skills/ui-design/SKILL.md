@@ -82,7 +82,7 @@ Từ nay phiếu ảnh mới (`/tai-nguyen`, `/canh` bước 0, `/ui-apply phieu
 
 ## Chốt
 
-1. Mã mục mới: `<YYYY-MM-DD>.<số>` (số tiếp theo trong ngày, xem `design/CHANGELOG.md`).
+1. Mã mục mới: `<YYYY-MM-DD>.<số>` (số tiếp theo trong ngày, xem `design/CHANGELOG.md`). Mục cũ hơn 2026-11-14 ở `design/CHANGELOG-luu-tru-2026-11.md`.
 2. Xuất canvas: đọc `project/canvas.json` và các artboard đã đổi → ghi vào `design/source/` (cùng tên file).
 3. Ảnh: chụp artboard đã chốt vào `design/screens/<Man>-doc.png`, `-ngang.png` nếu công cụ cho phép (màn Flutter đã
    dựng: golden test nạp font thật); không được thì ghi "chưa có ảnh" trong đặc tả.

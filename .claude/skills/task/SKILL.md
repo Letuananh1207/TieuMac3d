@@ -107,6 +107,7 @@ Mỗi việc `chờ duyệt` phải mang đủ ba thứ (ghi vào cột "Cần n
 4. **Duyệt xong sẽ đổi gì** — ghi thẳng trong câu hỏi mọi thay đổi người dùng thấy được mà bước sau của kế hoạch sẽ làm
    (vd. "duyệt → chibi thay model .glb làm nhân vật mặc định"). Không gói thay đổi lớn vào chữ "làm tiếp các bước sau".
 Duyệt xong → ghi vào kế hoạch / CHANGELOG, đổi trạng thái, chạy tiếp.
+Việc `xong` chuyển sang `docs/viec/so_viec-luu-tru.md`.
 
 ## 6. Báo
 

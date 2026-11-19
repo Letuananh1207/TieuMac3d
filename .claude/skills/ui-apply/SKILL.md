@@ -40,7 +40,7 @@ lúc `/ui-apply` — cần đổi thiết kế thì chuyển sang skill thiết 
 
 ## Quy trình
 
-1. **Lấy bản mới.** `git status` sạch phần code → `git pull`. Mục cần làm = mục trong `design/CHANGELOG.md` mới hơn
+1. **Lấy bản mới.** `git status` sạch phần code → `git pull`. Mục cần làm = mục trong `design/CHANGELOG.md` mới hơn (Mục cũ hơn 2026-11-14 nằm ở `design/CHANGELOG-luu-tru-2026-11.md`.)
    `appliedVersion`. Xem file đổi thật: `git log --oneline -- design/` và `git show --stat <commit>`.
 2. **Chia loại** từng mục: token / chuỗi · giao diện · luồng/luật · dữ liệu · cảnh 3D. Khoanh file bằng
    `dart .claude/skills/lead/scripts/impact.dart <tên màn / thành phần>`.
