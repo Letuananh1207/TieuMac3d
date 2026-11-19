@@ -89,6 +89,8 @@ Trạng thái: `nhận` → `chờ trả lời` / `chờ duyệt` → `đang là
 Mỗi subagent báo xong (thông báo tự đến — không thăm dò, không đoán kết quả):
 1. Đọc báo cáo; kiểm nhanh trong worktree đó (`git log main..HEAD`, test chính của việc).
 2. Gộp: `cd <worktree> && dart tool/viec.dart gop` → xung đột thì tự sửa (xem CLAUDE.md "Làm song song"), chạy lại.
+   Sổ luật đã tách mỗi nhóm một file (`docs/testing/quy_tac/<NHOM>.md`): xung đột sổ chỉ nằm trong file nhóm cả hai việc
+   cùng sửa — sửa tay giữ dòng của cả hai bên (không cần script gộp); nhóm mới → thêm dòng vào mục lục `quy_tac.md`.
    Gộp xong, ở thư mục chính: `git worktree remove <đường dẫn worktree>` + `git branch -d <nhánh>` (an toàn — gói npm
    dùng chung nằm ngoài worktree; nhánh chưa gộp thì `-d` từ chối, đúng ý).
 3. Sổ quy tắc đổi → sau khi **gộp xong** (không phải trong nhánh): chép online **một lượt** cho mọi mã `--pending`

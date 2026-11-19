@@ -55,7 +55,7 @@ lúc `/ui-apply` — cần đổi thiết kế thì chuyển sang skill thiết 
      dựng trong `web/src/scene/`, rồi mới build. Vùng mới cần nội dung bài học → thêm vào `ZONE_CONTENT`.
    - model `.glb` mới trong `design/models/` (từ `/tai-nguyen`): nhân vật `nhan-vat.glb` → `npm run build` là đủ;
      công trình → kế hoạch `/lead` (chưa có code đặt vào cảnh).
-3. **Đối chiếu sổ quy tắc** `docs/testing/quy_tac.md` với mục luồng/luật: khớp → làm; thiết kế đổi luật chưa có
+3. **Đối chiếu sổ quy tắc** `docs/testing/quy_tac/<NHOM>.md` (mục lục `quy_tac.md`) với mục luồng/luật: khớp → làm; thiết kế đổi luật chưa có
    trong sổ → hỏi người dùng, chốt thì sửa sổ trước → skill `/dong-bo-quy-tac` (tự chép lên tài liệu online)
    → test đỏ → code. Thiết kế **trái** luật đã
    chốt → không làm theo thiết kế; ghi vào `docs/testing/gui_thiet_ke_<ngày>.md` (mã luật, thiết kế vẽ gì, luật nói

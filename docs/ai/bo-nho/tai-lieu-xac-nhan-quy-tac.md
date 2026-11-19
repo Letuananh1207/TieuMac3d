@@ -11,4 +11,4 @@ metadata:
 Tài liệu "Xác nhận quy tắc nghiệp vụ Học Xá 3D": https://claude.ai/artifact/UF5NiGq5yVL1imQWFeMgh6
 (doc id dc9dda35-a884-4765-9989-b0cae88b1b81). Mỗi nhóm quy tắc (VUNG, DIEU, VA) một bảng
 Mã · Quy tắc · Ví dụ · Xác nhận; cột Xác nhận là dropdown enum "Xác nhận" id 2f4b566d-0f56 (Chờ/Đúng/Sai).
-Bản trong repo: docs/testing/quy_tac.md; dấu đồng bộ ở docs/testing/quy_tac_online.json.
+Bản trong repo: docs/testing/quy_tac/<NHOM>.md (mục lục docs/testing/quy_tac.md); dấu đồng bộ ở docs/testing/quy_tac_online.json.

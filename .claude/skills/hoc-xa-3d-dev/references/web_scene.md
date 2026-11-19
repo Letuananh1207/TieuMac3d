@@ -83,7 +83,7 @@ call, +144 tam giác mỗi nhân vật. Canvas 3D `?dang=mat`.
 
 `attachPointerInput` phân luồng Pointer Events: ngón ở 45% trái (`JOYSTICK_ZONE`) → `Joystick`; còn lại →
 xoay `OrbitCamera`, hai ngón → `pinch`, chạm ngắn (< 8 px, < 300 ms) → `onTap` → `GroundPicker.pick`.
-Hằng số có tên ở đầu file; đổi hằng là đổi quy tắc `R-DIEU-…` → sửa `docs/testing/quy_tac.md` trước.
+Hằng số có tên ở đầu file; đổi hằng là đổi quy tắc `R-DIEU-…` → sửa `docs/testing/quy_tac/DIEU.md` trước.
 
 ## Vùng và HUD
 

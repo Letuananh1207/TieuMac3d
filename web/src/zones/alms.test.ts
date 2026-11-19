@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALMS_DECLINED, almsGreeting, almsShortChoice, almsState, almsThanks, khatNhiDialog } from './alms';
 import { checkDialog, DialogRunner } from './dialogs';
@@ -68,7 +68,11 @@ describe('Thoại Tiểu Líu Lo (R-NPC-6)', () => {
   });
 
   it('R-NPC-6: mỗi tin đồn ghi mã luật có trong sổ, không chữ Hán (R-HUD-4)', () => {
-    const book = readFileSync(new URL('../../../docs/testing/quy_tac.md', import.meta.url), 'utf8');
+    const dir = new URL('../../../docs/testing/quy_tac/', import.meta.url);
+    const book = readdirSync(dir)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => readFileSync(new URL(f, dir), 'utf8'))
+      .join('\n');
     for (const t of TIN_DON) {
       expect(book.includes(`| ${t.rule} |`), t.rule).toBe(true);
       expect(/\p{Script=Han}/u.test(t.text), t.text).toBe(false);

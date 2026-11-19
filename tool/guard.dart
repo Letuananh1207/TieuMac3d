@@ -128,19 +128,20 @@ String collectErrors() {
   return report.toString();
 }
 
-/// Phiên này có sửa sổ quy tắc không: dò transcript (JSONL) tìm lệnh Edit / Write / shell chạm `quy_tac.md`.
+/// Phiên này có sửa sổ quy tắc không: dò transcript (JSONL) tìm lệnh Edit / Write / shell chạm sổ
+/// (`quy_tac.md` hoặc `quy_tac/<NHOM>.md`).
 /// Không đọc được transcript → coi như có (an toàn). Nhiều phiên chung máy: phiên không sửa sổ thì không bị nhắc.
 bool sessionTouchedRules(String? transcript) {
   if (transcript == null) return true;
   final f = File(transcript);
   if (!f.existsSync()) return true;
-  final re = RegExp(r'"name"\s*:\s*"(Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell)".*quy_tac\.md');
+  final re = RegExp(r'"name"\s*:\s*"(Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell)".*quy_tac([/\\]+[A-Z]+)?\.md');
   return f.readAsLinesSync().any(re.hasMatch);
 }
 
 /// Sổ quy tắc đổi mà chưa chép lên tài liệu xác nhận online → dòng nhắc; không thì ''.
 String unsyncedRules() {
-  final st = run('git', ['status', '--porcelain', '--', 'docs/testing/quy_tac.md']);
+  final st = run('git', ['status', '--porcelain', '--', 'docs/testing/quy_tac.md', 'docs/testing/quy_tac/']);
   if ((st.stdout as String).trim().isEmpty) return '';
   final r = run('dart', ['tool/rule_trace.dart']);
   return const LineSplitter()

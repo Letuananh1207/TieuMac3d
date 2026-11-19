@@ -29,7 +29,7 @@ Người dùng báo lỗi mà không gõ `/loi` → hỏi một câu "ghi rồi 
    - bản build mới chưa: đã `npm run build` sau lần sửa web cuối chưa? (app chạy bản trong `app/assets/scene/`)
    - lỗi điều khiển: một ngón hay hai ngón, nửa trái hay nửa phải màn, màn dọc hay ngang?
 3. **Tự điền**, không hỏi: **Phần** (theo Bản đồ tính năng trong `.claude/skills/lead/SKILL.md`), **Quy tắc** `R-…`
-   liên quan (tra `docs/testing/quy_tac.md`), **Mức độ** + lý do một dòng (nghĩa từng mức ở đầu `docs/loi.md`).
+   liên quan (tra mục lục `docs/testing/quy_tac.md` → file nhóm `docs/testing/quy_tac/<NHOM>.md`), **Mức độ** + lý do một dòng (nghĩa từng mức ở đầu `docs/loi.md`).
 4. Ghi vào **Đang mở** theo mẫu, trạng thái `mới`. Không đọc code sâu, không sửa. Báo: mã, tóm tắt, mức độ.
 
 ## Sửa lỗi (trạng thái `đang sửa`, ghi kết quả từng bước vào mục **Sửa**)
@@ -38,7 +38,7 @@ Người dùng báo lỗi mà không gõ `/loi` → hỏi một câu "ghi rồi 
    ghi bằng lời thường. Nguyên nhân ở `app/assets/scene/` (bản build cũ) → chạy `cd web && npm run build`, không sửa
    tay. Hành vi đúng có sẵn trong prototype → đối chiếu `reference/hoc-xa-3d.html` (đọc đúng đoạn).
 2. **Hành vi đúng** theo quy tắc `R-…`. Quy tắc thiếu / sai, hoặc phải chọn giữa nhiều cách → dừng, trình lựa chọn
-   (đề xuất một), chờ người dùng. Đổi hành vi nghiệp vụ → sửa `docs/testing/quy_tac.md` trước → skill
+   (đề xuất một), chờ người dùng. Đổi hành vi nghiệp vụ → sửa sổ `docs/testing/quy_tac/<NHOM>.md` trước → skill
    `/dong-bo-quy-tac` (tự chép lên tài liệu online, không nhờ người dùng).
 3. **Tái hiện bằng test đỏ**, tầng rẻ nhất mà đúng với lỗi:
 

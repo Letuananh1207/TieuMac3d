@@ -94,7 +94,8 @@ dart tool/rule_trace.dart --pending           # quy tắc chờ đồng bộ onl
 
 ## Quy tắc nghiệp vụ
 
-Sổ: `docs/testing/quy_tac.md` (xác nhận trên tài liệu online — link trong sổ). Đổi hành vi: sửa sổ trước →
+Sổ: `docs/testing/quy_tac/<NHOM>.md` (mục lục `docs/testing/quy_tac.md`) — chỉ đọc file nhóm cần (xác nhận trên tài liệu online — link
+trong mục lục). Đổi hành vi: sửa sổ trước →
 `/dong-bo-quy-tac` (Claude **tự** chép lên tài liệu online — không nhờ người dùng) → test → code.
 
 ## Làm việc

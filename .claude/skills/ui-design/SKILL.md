@@ -63,7 +63,7 @@ Từ nay phiếu ảnh mới (`/tai-nguyen`, `/canh` bước 0, `/ui-apply phieu
    chính `jade`); vàng `gold` chỉ để trang trí — chữ vàng trên nền sáng không đủ tương phản.
 3. `design/docs/components.md` — dùng lại thành phần đang có trước.
 4. `design/docs/screen_specs.md` — mục của màn liên quan (nếu đã có).
-5. `docs/testing/quy_tac.md` — luật `R-…` mà phiếu nêu; thiết kế không được trái luật đã chốt (`đúng`).
+5. `docs/testing/quy_tac/<NHOM>.md` (mục lục `quy_tac.md`) — luật `R-…` mà phiếu nêu, chỉ file nhóm đó; thiết kế không được trái luật đã chốt (`đúng`).
 6. Phong cách cổ trang: hồ sơ trong `docs/tham_khao/` (chưa có mà cần "đúng chất" → gợi ý `/khao-cuu` trước).
 
 ## Vẽ

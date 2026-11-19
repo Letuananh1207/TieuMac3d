@@ -8,13 +8,15 @@
 //   dart tool/rule_trace.dart --pending           quy tắc chờ đồng bộ: MỚI / ĐỔI / XOÁ, nhóm, dòng bảng để chép
 //                                                 (skill /dong-bo-quy-tac đọc đầu ra này rồi tự ghi lên tài liệu)
 //
-// Sổ: docs/testing/quy_tac.md, dòng bảng `| R-… | Quy tắc | Ví dụ | Xác nhận | App |`.
+// Sổ: docs/testing/quy_tac/<NHOM>.md (mỗi nhóm một file; mục lục docs/testing/quy_tac.md quyết định thứ tự đọc,
+// file chưa có trong mục lục đọc sau, theo tên), dòng bảng `| R-… | Quy tắc | Ví dụ | Xác nhận | App |`.
 // Test: mã R-[A-Z]+-\d+ trong app/test, app/integration_test (*_test.dart) và web/ (*.test.ts).
 // Dấu nội dung: FNV-1a 32 bit trên "Quy tắc + Ví dụ" đã gộp khoảng trắng (đổi Xác nhận / App không tính).
 import 'dart:convert';
 import 'dart:io';
 
-const bookPath = 'docs/testing/quy_tac.md';
+const bookPath = 'docs/testing/quy_tac.md'; // mục lục
+const bookDir = 'docs/testing/quy_tac';
 const onlinePath = 'docs/testing/quy_tac_online.json';
 final codeRe = RegExp(r'R-[A-Z]+-\d+');
 
@@ -41,23 +43,43 @@ String fnv1a(String s) {
   return h.toRadixString(16).padLeft(8, '0');
 }
 
-List<Rule> readBook() {
-  final f = File(bookPath);
-  if (!f.existsSync()) {
-    stderr.writeln('Không thấy $bookPath');
+/// File nhóm theo thứ tự mục lục (link `quy_tac/<NHOM>.md`), rồi file còn lại theo tên.
+List<File> bookFiles() {
+  final dir = Directory(bookDir);
+  if (!dir.existsSync()) {
+    stderr.writeln('Không thấy $bookDir/');
     exit(2);
   }
+  final all = {
+    for (final e in dir.listSync())
+      if (e is File && e.path.endsWith('.md')) e.uri.pathSegments.last: e,
+  };
+  final order = <String>[];
+  final toc = File(bookPath);
+  if (toc.existsSync()) {
+    for (final m in RegExp(r'\(quy_tac/([^)]+\.md)\)').allMatches(toc.readAsStringSync())) {
+      final n = m.group(1)!;
+      if (all.containsKey(n) && !order.contains(n)) order.add(n);
+    }
+  }
+  order.addAll(all.keys.where((n) => !order.contains(n)).toList()..sort());
+  return [for (final n in order) all[n]!];
+}
+
+List<Rule> readBook() {
   final rules = <Rule>[];
-  var group = '';
-  for (final line in f.readAsLinesSync()) {
-    final t = line.trim();
-    if (t.startsWith('## ')) group = t.substring(3).trim();
-    if (!t.startsWith('| R-')) continue;
-    final cells = t.substring(1, t.endsWith('|') ? t.length - 1 : t.length).split('|').map((c) => c.trim()).toList();
-    if (cells.length < 3 || !codeRe.hasMatch(cells[0])) continue;
-    final last = cells.last;
-    final status = last.split(RegExp(r'[\s(,·]')).first.toLowerCase();
-    rules.add(Rule(cells[0], cells[1], cells.length > 2 ? cells[2] : '', status, last.contains('miễn test'), group));
+  for (final f in bookFiles()) {
+    var group = '';
+    for (final line in f.readAsLinesSync()) {
+      final t = line.trim();
+      if (t.startsWith('## ')) group = t.substring(3).trim();
+      if (!t.startsWith('| R-')) continue;
+      final cells = t.substring(1, t.endsWith('|') ? t.length - 1 : t.length).split('|').map((c) => c.trim()).toList();
+      if (cells.length < 3 || !codeRe.hasMatch(cells[0])) continue;
+      final last = cells.last;
+      final status = last.split(RegExp(r'[\s(,·]')).first.toLowerCase();
+      rules.add(Rule(cells[0], cells[1], cells.length > 2 ? cells[2] : '', status, last.contains('miễn test'), group));
+    }
   }
   return rules;
 }

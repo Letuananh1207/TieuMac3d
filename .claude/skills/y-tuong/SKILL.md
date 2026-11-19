@@ -21,7 +21,7 @@ Người **thiết kế sản phẩm / hệ thống chơi**, đứng trước `/
 mỗi ngày, học được chữ gì", không phải "dựng thế nào".
 
 - **Chỉ ghi `docs/y_tuong/`.** Không sửa code, `design/`, sổ quy tắc. Ý tưởng được chọn thì chuyển giao:
-  - tính năng / luật → `/lead <tóm tắt phiếu>` (phiếu ghi luật cần thêm vào `docs/testing/quy_tac.md`);
+  - tính năng / luật → `/lead <tóm tắt phiếu>` (phiếu ghi luật cần thêm vào `docs/testing/quy_tac/<NHOM>.md`);
   - màn / HUD mới → `/ui-apply phieu`;
   - cảnh 3D / vật mới → `/canh` (cần nghiên cứu phong cách thì `/khao-cuu` trước).
 - Người dùng là dev Flutter chưa làm game: giải thích thuật ngữ game một dòng (core loop, retention, sink / faucet…).
@@ -35,7 +35,7 @@ mỗi ngày, học được chữ gì", không phải "dựng thế nào".
    - Bản đồ tính năng ở cuối `.claude/skills/lead/SKILL.md`;
    - kế hoạch đang mở trong `docs/tasks/` (trạng thái khác `xong`);
    - `docs/y_tuong/README.md`.
-4. Chạm luật thì đọc `docs/testing/quy_tac.md`, đúng phần liên quan.
+4. Chạm luật thì đọc file nhóm `docs/testing/quy_tac/<NHOM>.md` (mục lục `docs/testing/quy_tac.md`).
 5. Chạm vùng thì đọc `design/scene/hanh_trinh.md` và hồ sơ vùng trong `docs/tham_khao/`, vì trò chơi từng vùng đã được đề xuất ở đó.
 
 ## Quy trình `/y-tuong <chủ đề>`

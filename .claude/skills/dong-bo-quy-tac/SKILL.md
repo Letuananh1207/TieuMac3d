@@ -1,6 +1,6 @@
 ---
 name: dong-bo-quy-tac
-description: Tự đồng bộ sổ quy tắc nghiệp vụ (docs/testing/quy_tac.md) lên tài liệu xác nhận online (Claude Docs) — Claude tự chép bằng connector Claude Docs rồi --mark-synced, KHÔNG nhờ người dùng chép. Dùng ngay sau khi sửa / thêm / xoá quy tắc trong sổ, khi hook Stop báo "Chưa đồng bộ online", hoặc người dùng gõ /dong-bo-quy-tac.
+description: Tự đồng bộ sổ quy tắc nghiệp vụ (docs/testing/quy_tac/<NHOM>.md, mục lục docs/testing/quy_tac.md) lên tài liệu xác nhận online (Claude Docs) — Claude tự chép bằng connector Claude Docs rồi --mark-synced, KHÔNG nhờ người dùng chép. Dùng ngay sau khi sửa / thêm / xoá quy tắc trong sổ, khi hook Stop báo "Chưa đồng bộ online", hoặc người dùng gõ /dong-bo-quy-tac.
 ---
 
 # /dong-bo-quy-tac — sổ quy tắc → tài liệu xác nhận online (tự động)
@@ -14,7 +14,9 @@ dart tool/rule_trace.dart --pending
 ```
 
 In theo nhóm (`## CHAT — …`): mỗi quy tắc `MỚI` / `ĐỔI (đưa ô Xác nhận về Chờ)` kèm dòng bảng `| mã | quy tắc | ví dụ |`,
-và `XOÁ` (mã không còn trong sổ). "Không có quy tắc chờ đồng bộ." → xong.
+và `XOÁ` (mã không còn trong sổ). "Không có quy tắc chờ đồng bộ." → xong. Đầu ra đã đủ dòng để chép; cần xem thêm thì
+chỉ đọc file nhóm `docs/testing/quy_tac/<NHOM>.md` (mỗi nhóm một file, thứ tự nhóm theo mục lục `docs/testing/quy_tac.md`) —
+không đọc cả sổ.
 
 ## 2. Ghi lên tài liệu (connector Claude Docs)
 

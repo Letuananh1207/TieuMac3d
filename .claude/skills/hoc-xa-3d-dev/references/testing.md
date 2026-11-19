@@ -4,7 +4,7 @@
 
 ## Quy tắc ↔ test
 
-- Sổ: `docs/testing/quy_tac.md`. Tên test bắt đầu bằng mã quy tắc: `'R-VUNG-2: …'`; test khoá lỗi thêm mã lỗi:
+- Sổ: `docs/testing/quy_tac/<NHOM>.md` (mục lục `docs/testing/quy_tac.md`) — chỉ đọc file nhóm cần. Tên test bắt đầu bằng mã quy tắc: `'R-VUNG-2: …'`; test khoá lỗi thêm mã lỗi:
   `'R-VUNG-2 (L-3): …'`, chưa có quy tắc thì `'(L-3): …'`.
 - Kiểm truy vết: `dart tool/rule_trace.dart` (`-v` chi tiết). Quy tắc `ok` chưa có test → "THIẾU TEST", thoát 1.
 
