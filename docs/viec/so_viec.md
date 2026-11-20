@@ -127,3 +127,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-125 | Cần câu ở ao cá chỉ hiện khi bắt đầu câu (không cắm sẵn) | canh | đang làm — nhánh `viec/can-cau-an` | R-NONG-1 | thử máy |
 | V-20261120-126 | Bỏ nhãn phím tắt (C, F, Space…) dưới các nút hành động bản máy tính | ui-apply | đang làm — nhánh `viec/bo-nhan-phim` | R-HUD-* | thử máy tính |
 | V-20261120-127 | Di chuyển icon Cửa hàng xuống ngay trên icon Trang trí | ui-apply | đang làm — gộp nhánh `viec/bo-nhan-phim` (cùng cột nút) | R-VUON-14 | xem ảnh |
+| V-20261120-128 | Thu hẹp đảo nhà + đảo nông trại riêng nối cầu bên phải nhà (ao cá, chuồng gà, chuồng bò) | canh + lead | chờ ảnh concept — phiếu `2026-11-20-concept-dao-nong-trai.md` | R-NHA-*, R-NONG-* | chọn concept |
