@@ -6,3 +6,4 @@ Hồ sơ bố cục + cơ chế từng tính năng của 摩尔, khai thác từ
 | Mã | Tính năng | Ngày | Số ảnh |
 |---|---|---|---|
 | man-chinh | Màn chính nông trại + mục lục nút (chỉ chụp, chưa mở nút) | 2026-11-20 | 1 |
+| kham-pha | Vòng khám phá: bản đồ, túi, nhiệm vụ, nhà + cửa hàng + kho, 摩靈, lãnh địa, bạn bè, bản tin | 2026-11-21 | 10 |
