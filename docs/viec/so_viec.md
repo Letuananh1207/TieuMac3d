@@ -125,3 +125,4 @@ ha-ta-lowpoly.glb` |
 | V-20261119-122 | Ao cá: cầu dẫn (bến) ra ao nhỏ hơn bây giờ | canh | đang làm — nhánh `viec/ben-nho` (cắt bến khỏi ao-ca.glb, dùng bến code nhỏ) | R-NONG-1 | xem ảnh |
 | V-20261120-124 | Chuồng bò rộng ngang hơn + bò con linh hoạt (đi lại, gặm cỏ, quay đầu) | canh + lead | đang làm — nhánh `viec/chuong-bo-rong` | R-NONG-1 | xem ảnh / thử máy |
 | V-20261120-125 | Cần câu ở ao cá chỉ hiện khi bắt đầu câu (không cắm sẵn) | canh | đang làm — nhánh `viec/can-cau-an` | R-NONG-1 | thử máy |
+| V-20261120-126 | Bỏ nhãn phím tắt (C, F, Space…) dưới các nút hành động bản máy tính | ui-apply | đang làm — nhánh `viec/bo-nhan-phim` | R-HUD-* | thử máy tính |
