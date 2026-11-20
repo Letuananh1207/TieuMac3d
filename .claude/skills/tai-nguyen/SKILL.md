@@ -94,6 +94,11 @@ cho màu sạch, xương Mixamo chuẩn. Quyết định 0003 mục "Cập nhậ
    - Không cần tạo lại để rig — nút chạy trên model đã có.
 2. **Claude**: `bash .claude/skills/tai-nguyen/scripts/tripo.sh <tên>` → `C:/ai3d/tripo/ra/<tên>-{final.glb,so.png}`; Read
    `-so.png`, soát dáng / màu / phụ kiện; trình người dùng; đồng ý → `--dat` (chép vào `design/models/<tên>.glb`).
+   **Con vật / nhân vật: chạy bước xoá mắt sau lưng** (`tripo.sh <tên> … --xoa-mat-sau [--truoc -z]` — Tripo hay chiếu mặt
+   trước ra lưng thành 2 chấm mắt: bò con, gà), **Read ảnh texture trước/sau soát**: `<tên>-final-tex-truoc.png` /
+   `-tex-sau.png` (khoanh đỏ = chấm đã xoá) và `-4goc.png` (hàng dưới: mắt lưng mất, mắt thật còn). Hướng mặt: con vật Tripo
+   nhìn **−z** (mặc định); nhân vật nhìn khác thì `--truoc +z` (hoặc `tu` — chỉ gợi ý). Công cụ thấy lưng nhiều chấm hơn mặt
+   (nghi `--truoc` sai) → không ghi, báo; chạy lẻ: `cd web && npm run model:xoa-mat-sau -- <file.glb> [--truoc …] [--thu]`.
 3. Ghi như luồng cũ: `LICENSES.md` (Tripo gói Professional), `design/CHANGELOG.md`, ảnh `design/screens/Model-<tên>-so-thiet-ke.png`,
    trạng thái phiếu ảnh, `cd web && npm run build`, commit chỉ đường dẫn của mình.
 4. **Mắt** (nhân vật xương Mixamo — R-MAT-1): `tripo.sh` bước 4 dò mắt cho mí chớp (`npm run model:mat`) — Read ảnh soát

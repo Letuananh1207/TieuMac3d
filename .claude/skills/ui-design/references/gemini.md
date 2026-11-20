@@ -46,6 +46,9 @@ cỡ thật (mét) và soát lại cạnh nhân vật.
 **Góc thẳng (người dùng 2026-11-19):** 4 góc cho Tripo phải **thẳng** — trước / sau nhìn thẳng, hai bên **nhìn ngang 90°**
 (một mắt, mặt trước không lộ), không nghiêng 3/4; ảnh bên nghiêng → Tripo đắp mặt / mắt ra sau lưng (bò con). Con vật / vật
 đối xứng: chỉ tạo một góc bên rồi `chot … phai=lat-trai`.
+Góc **sau** của con vật nhấn mạnh đặc điểm lưng — đuôi to, cánh, lưng tròn, **không có mặt / mắt / mỏ** (câu lệnh ghi rõ "seen
+from directly behind: only the back, tail and wings are visible, no face, no eyes, no beak") — để Tripo bớt chiếu mặt ra sau
+(gà trắng 2026-11-20 vẫn bị 2 mắt sau lưng). Lỡ bị: `tripo.sh … --xoa-mat-sau` (skill `tai-nguyen`).
 
 ## Khối câu lệnh trong phiếu (chuẩn từ 2026-11-16)
 

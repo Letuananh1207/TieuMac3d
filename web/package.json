@@ -20,6 +20,7 @@
     "model:paint": "node scripts/model-paint.mjs",
     "model:mat": "node scripts/mat-do.mjs",
     "model:thuc-vat": "node scripts/model-thuc-vat.mjs",
+    "model:xoa-mat-sau": "node scripts/model-xoa-mat-sau.mjs",
     "bench": "node scripts/bench.mjs"
   },
   "dependencies": {
