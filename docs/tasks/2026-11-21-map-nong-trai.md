@@ -2,7 +2,7 @@
 
 - Yêu cầu (người dùng 2026-11-21): "tôi không muốn bước qua nông trại bằng cầu mà muốn load như map mới qua vòng tròn sáng".
 - Bố cục đảo nông trại giữ như đã duyệt (`design/concept/dao-nong-trai/tren.png` phần đảo phải, V-128) — chỉ dời về quanh gốc.
-- Loại: cảnh mới (`nong-trai`) + đổi bố cục Nhà của ta · Cỡ: vừa · Trạng thái: đang làm
+- Loại: cảnh mới (`nong-trai`) + đổi bố cục Nhà của ta · Cỡ: vừa · Trạng thái: xong (chờ gộp, chờ chép luật online)
 
 ## Phạm vi
 - Đặc tả: `design/scene/nong-trai.json` (mới), `design/scene/nha-ta.json` (bỏ cầu, đảo nông trại, khối `farm`).
