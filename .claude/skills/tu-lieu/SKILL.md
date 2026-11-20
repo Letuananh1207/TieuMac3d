@@ -15,6 +15,7 @@ của mình; chữ trong game mình chỉ tiếng Việt).
 |---|---|
 | `<tính năng…>` | vd. `cửa hàng nông trại`, `kho nông trại`, `ao cá`, `nhà + trang trí` — khai thác từng tính năng (dưới) |
 | `chup <tên>` | chỉ chụp màn đang hiện → `moly-<tên>.png` (người dùng tự mở sẵn màn) |
+| `kham-pha` | đi một vòng các màn chính, lập sổ đường `duong-di.md` (mục 2) |
 | `ds` | liệt kê tư liệu đã có (`docs/tham_khao/moly/README.md`) |
 | *(trống)* | hỏi một câu: muốn khai thác tính năng nào |
 
@@ -41,15 +42,32 @@ hiện ra. **Không** được — dừng và hỏi người dùng:
 - đổi cài đặt tài khoản / game, tải hoặc cài thêm gì, mở link ngoài game.
 Hộp thoại lạ (cảnh báo, quảng cáo nạp) → đóng bằng nút X / Huỷ; không chắc → dừng, hỏi.
 
-## 2. Khai thác một tính năng
+## 2. Tìm đường tới tính năng (Claude không biết sẵn menu của 摩尔)
 
-1. Hỏi / đoán màn bắt đầu; chụp **màn vào** (`moly-<mã>-0-vao.png`): nơi nút mở tính năng nằm trên màn.
+Thứ tự, rẻ → đắt:
+1. **Sổ đường** `docs/tham_khao/moly/duong-di.md` — mỗi tính năng đã tìm ra: màn / map bắt đầu, chuỗi bấm (vd. "map 牧场 → mép phải
+   thùng gỗ 牧場商店 → tab 动物"), ảnh `moly-*-0-vao.png`. Có → đi theo, sai (game đổi) → tìm lại và sửa dòng.
+2. **Mô tả của người dùng**: người dùng nói "như ảnh này" / gửi ảnh chụp → so ảnh với màn đang thấy để biết đích; người dùng chỉ đường
+   ("vào nông trại, bấm thùng gỗ bên phải") → làm đúng vậy.
+3. **Đọc màn hình**: chữ Hán trên nút / biển / tooltip (vd. 商店 cửa hàng, 仓库 kho, 背包 túi, 牧场 nông trại, 家园 / 小屋 nhà, 鱼塘 ao cá,
+   地图 bản đồ, 任务 nhiệm vụ, 好友 bạn bè) + hình biểu tượng; di chuột lên nút để hiện tên; mở **bản đồ** game để thấy tên các khu.
+4. **Thử có kiểm soát**: bấm nút / vật nghi là đúng → chụp → không phải thì đóng (X / Esc) quay lại; mỗi tính năng tối đa ~15 lần thử;
+   không bấm thứ dính luật an toàn (mục 1).
+5. Vẫn không thấy → dừng, gửi người dùng ảnh màn đang đứng + 2–3 chỗ nghi ngờ, hỏi "bấm chỗ nào".
+Tìm được → ghi ngay một dòng vào `duong-di.md` (tính năng · bắt đầu · chuỗi bấm · ảnh) để lần sau đi thẳng.
+
+`/tu-lieu kham-pha` (lần đầu nên chạy): đi một vòng các màn chính (màn đầu, bản đồ, nhà, nông trại, túi, cửa hàng, nhiệm vụ…), chỉ mở
+xem từng nút trên thanh công cụ / mép màn, chụp + ghi `duong-di.md` — thành mục lục để các lần sau biết tính năng nằm đâu.
+
+## 3. Khai thác một tính năng
+
+1. Tới màn bắt đầu theo mục 2; chụp **màn vào** (`moly-<mã>-0-vao.png`): nơi nút mở tính năng nằm trên màn.
 2. Mở từng trạng thái, mỗi trạng thái một ảnh `moly-<mã>-<n>-<trạng thái>.png` (vd. `-1-mo`, `-2-tab-con-non`, `-3-xac-nhan`,
    `-4-rong`, `-5-day`). Tối đa ~12 ảnh / tính năng; đủ thì dừng.
 3. Mỗi ảnh xem lại (Read) và ghi ngay vào hồ sơ — không để cuối mới ghi.
 4. Thao tác lặp lại được (lật, cuộn) thì thử để biết hành vi: số ô / trang, khi rỗng hiện gì, khi đầy báo gì, cách đóng.
 
-## 3. Hồ sơ `docs/tham_khao/moly/<mã>.md` (tham khảo, chưa chốt)
+## 4. Hồ sơ `docs/tham_khao/moly/<mã>.md` (tham khảo, chưa chốt)
 
 ```markdown
 # 摩尔 — <tính năng> (khai thác <ngày>)
@@ -63,7 +81,7 @@ Hộp thoại lạ (cảnh báo, quảng cáo nạp) → đóng bằng nút X / 
 
 Thêm một dòng vào `docs/tham_khao/moly/README.md` (mã · tính năng · ngày · số ảnh). Commit hồ sơ (chỉ `.md`).
 
-## 4. Báo
+## 5. Báo
 
 Bảng ngắn: tính năng · ảnh đã chụp · 3–5 điều đáng học · gợi ý bước sau (`/y-tuong`, phiếu Gemini `/ui-design` dùng ảnh làm
 `tham-chieu`, `/lead`). Không tự mở việc code — người dùng chọn.
