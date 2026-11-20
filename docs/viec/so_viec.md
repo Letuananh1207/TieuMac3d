@@ -137,4 +137,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-135 | Model Tripo con vật bị thêm 2 mắt sau lưng — công cụ tự dò + xoá mắt sau lưng, kiểm tự động sau tripo.sh | tai-nguyen | đang làm — nhánh `viec/xoa-mat-sau` | — | xuất ga-lowpoly |
 | V-20261120-136 | Bảng ao cá lệch mẫu — dùng đồ hoạ cắt từ ảnh mẫu (khung đá, phiến tiêu đề, cuộn giấy, nút, hình cá) | ui-apply | xong — đã gộp (đồ hoạ cắt từ mẫu) | R-NONG-9 | xem ảnh so mẫu |
 | V-20261121-137 | Nông trại thành map riêng: bỏ cầu, vào bằng vòng tròn sáng cạnh phải sân nhà → màn tải (như vào nhà); vòng sáng về nhà | canh + lead | đang làm — nhánh `viec/map-nong-trai` | R-NHA-*, R-NONG-*, R-BANDO-* | thử máy |
-| V-20261121-138 | Hình các loài cá đẹp hơn (tham khảo 摩尔, ảnh Gemini) | ui-design hinh → ui-apply | chờ người dùng — ảnh Gemini tay, phiếu `2026-11-20-hinh-ca.md` | — | 3 ảnh vào `C:/ai3d/gemini/ra/hinh-ca/` |
+| V-20261121-138 | Hình các loài cá đẹp hơn (tham khảo 摩尔, ảnh Gemini) | ui-design hinh → ui-apply | xong — bỏ ảnh Gemini, giữ cá cắt từ mẫu bảng ao (V-136) | — | — |
