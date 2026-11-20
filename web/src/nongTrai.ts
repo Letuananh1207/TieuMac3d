@@ -169,7 +169,7 @@ export class NongTrai {
     if (!b.act) return;
     const f = this.d.farm;
     if (b.act === 'cast') {
-      // đi tới chỗ câu (đầu bến / đệm), quay mặt ra phao; đệm → ngồi xếp bằng (V-123); rồi quăng (cần cắm sẵn của đệm)
+      // đi tới chỗ câu (đầu bến / đệm), quay mặt ra phao; đệm → ngồi xếp bằng (V-123); rồi quăng (cần của đệm hiện ra lúc câu)
       const i = Math.max(0, this.near);
       const s = f.fishing[i];
       const p = this.d.player;

@@ -65,6 +65,8 @@ export interface PondSpec {
   seatCast: number;
   /** bán kính đệm (m) */
   seatSize: number;
+  /** V-125: true = cần + dây + phao chỉ hiện ở đệm đang câu (thu cần → ẩn); false (mặc định — cảnh cũ) = cần cắm sẵn ở mọi đệm */
+  seatGearOnCast: boolean;
   /** biển gỗ hai cọc cắm ở bờ (V-123): hướng `angle` (độ, như `seats`), cách tâm `dist` (m), chữ tiếng Việt (R-HUD-4); null = không có */
   sign: { angle: number; dist: number; text: string } | null;
   /** mặt ván bến cao hơn nền (m) — cũng là độ cao đứng câu */
@@ -164,6 +166,7 @@ export const DEFAULT_FARM: FarmSpec = {
     seatDist: 4.4,
     seatCast: 2.2,
     seatSize: 0.36,
+    seatGearOnCast: false,
     sign: null,
     deckY: 0.25,
     stone: 0.36,

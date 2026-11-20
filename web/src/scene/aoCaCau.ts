@@ -45,6 +45,12 @@ export function handRod(stand: THREE.Vector3, at: THREE.Vector3): { mesh: THREE.
   return { mesh, tip };
 }
 
+/** Cần + dây + phao của chỗ [i] có hiện không (V-125): `onCast` = chỉ chỗ đang câu; không thì theo `idle` (hiện sẵn) hoặc đang câu. */
+export function rigShown(state: 'off' | 'float' | 'bite', seat: number, i: number, idle: boolean, onCast: boolean): boolean {
+  if (onCast) return state !== 'off' && i === seat;
+  return idle || state !== 'off';
+}
+
 export class Bobber {
   private readonly floats: THREE.InstancedMesh;
   private readonly lines: THREE.LineSegments;
@@ -60,13 +66,14 @@ export class Bobber {
 
   /**
    * [ripple] = ô uniform gợn của nước (x, z, mạnh, tốc độ lan) — phao đang câu ghi vào mỗi khung. [idle] = dây + phao hiện cả
-   * lúc không câu (đệm ngồi câu); [hand] = vật chỉ hiện khi đang câu (cần cầm tay ở bến). [scale] = cỡ phao (1 = ∅ 0,22 m).
+   * lúc không câu (đệm ngồi câu); [rods] (V-125) = cần của từng chỗ, chỉ cần của chỗ đang câu hiện, và dây + phao các chỗ khác cũng
+   * ẩn (đi kèm `idle: false`); [hand] = vật chỉ hiện khi đang câu (cần cầm tay ở bến). [scale] = cỡ phao (1 = ∅ 0,22 m).
    */
   constructor(
     scene: THREE.Scene,
     private readonly rigs: Rig[],
     private readonly ripple: THREE.Vector4,
-    private readonly opts: { idle: boolean; hand?: THREE.Object3D; scale?: number } = { idle: false },
+    private readonly opts: { idle: boolean; hand?: THREE.Object3D; scale?: number; rods?: THREE.Object3D[] } = { idle: false },
   ) {
     const k = opts.scale ?? 1;
     this.floats = new THREE.InstancedMesh(
@@ -86,6 +93,7 @@ export class Bobber {
     this.lines.frustumCulled = false; // điểm dây đổi mỗi khung
     const objs: THREE.Object3D[] = [this.floats, this.lines];
     if (opts.hand) objs.push(opts.hand);
+    if (opts.rods) objs.push(...opts.rods);
     for (const o of objs) {
       markDynamic(o);
       scene.add(o);
@@ -98,6 +106,7 @@ export class Bobber {
     const on = this.state !== 'off';
     this.floats.visible = this.lines.visible = on || this.opts.idle;
     if (this.opts.hand) this.opts.hand.visible = on;
+    this.opts.rods?.forEach((r, i) => (r.visible = rigShown(this.state, this.seat, i, false, true)));
   }
 
   /** Đổi trạng thái; [seat] = chỗ câu (chỉ số `rigs`) — phao chỗ đó nhấp / chìm. */
@@ -107,6 +116,7 @@ export class Bobber {
     this.seat = Math.min(Math.max(0, seat), this.rigs.length - 1);
     this.t = 0;
     this.show();
+    if (this.opts.rods && state !== 'off') this.update(0); // ẩn phao / dây các chỗ khác ngay
     if (state === 'off') this.ripple.z = 0;
   }
 
@@ -127,6 +137,13 @@ export class Bobber {
     const pos = this.lines.geometry.getAttribute('position') as THREE.BufferAttribute;
     this.rigs.forEach((rig, i) => {
       const live = this.state !== 'off' && i === this.seat;
+      const base = i * LINE_SEG * 2;
+      if (this.opts.rods && !live) {
+        // chỗ không câu: cần / dây / phao ẩn (phao cỡ 0, dây dồn một điểm)
+        this.floats.setMatrixAt(i, this.m.makeScale(0, 0, 0));
+        for (let v = 0; v < LINE_SEG * 2; v++) pos.setXYZ(base + v, 0, 0, 0);
+        return;
+      }
       const bite = live && this.state === 'bite';
       const sink = bite ? Math.min(1, this.t * 6) * 0.12 : 0;
       // đang câu: nhấp rõ (chìm khi cá cắn); nghỉ: dập dềnh rất khẽ, lệch pha từng chỗ
@@ -141,7 +158,6 @@ export class Bobber {
       const k = this.opts.scale ?? 1;
       const end = this.p.set(rig.at.x, y + 0.2 * k, rig.at.z);
       const sag = rig.tip.distanceTo(end) * (bite ? 0.03 : live ? 0.07 : 0.1);
-      const base = i * LINE_SEG * 2;
       let px = rig.tip.x;
       let py = rig.tip.y;
       let pz = rig.tip.z;

@@ -141,7 +141,7 @@
       "model": { "fit": 7, "fitZ": 5, "rotY": 0, "y": -0.18, "cut": 0.9, "sy": 1.25, "syTop": 0.85,
         "nest": [1.37, 1.2, -1.58], "hut": [-1.1, -2.5, 1.7, 0.05] } },
     "pond": { "x": 17, "z": 7, "r": 5.35, "pier": false, "pierFrom": [11.3, 7], "pierEnd": [13.7, 7], "pierWidth": 1.2, "deckY": 0.46, "stone": 0.55, "fish": 6,
-      "seats": [{ "angle": 163 }, { "angle": 183 }, { "angle": 203 }, { "angle": 223 }], "seatDist": 6.25, "seatCast": 2.9, "seatSize": 0.38,
+      "seats": [{ "angle": 163 }, { "angle": 183 }, { "angle": 203 }, { "angle": 223 }], "seatDist": 6.25, "seatCast": 2.9, "seatSize": 0.38, "seatGearOnCast": true,
       "sign": { "angle": 143, "dist": 6.75, "text": "Ao cá" },
       "lilies": [[0.08, -3.36, 0.6], [1.3, -2.2, 0.52], [2.68, -2.37, 0.9], [3.75, -0.76, 0.58], [-3.13, 1.99, 0.7]],
       "lotus": [[2.68, -2.37, 2.2], [-3.13, 1.99, 1.4]],
