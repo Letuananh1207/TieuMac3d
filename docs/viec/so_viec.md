@@ -128,3 +128,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-126 | Bỏ nhãn phím tắt (C, F, Space…) dưới các nút hành động bản máy tính | ui-apply | đang làm — nhánh `viec/bo-nhan-phim` | R-HUD-* | thử máy tính |
 | V-20261120-127 | Di chuyển icon Cửa hàng xuống ngay trên icon Trang trí | ui-apply | đang làm — gộp nhánh `viec/bo-nhan-phim` (cùng cột nút) | R-VUON-14 | xem ảnh |
 | V-20261120-128 | Thu hẹp đảo nhà + đảo nông trại riêng nối cầu bên phải nhà (ao cá, chuồng gà, chuồng bò) | canh + lead | chờ ảnh concept — phiếu `2026-11-20-concept-dao-nong-trai.md` | R-NHA-*, R-NONG-* | chọn concept |
+| V-20261120-129 | Chân bò không di chuyển khi đi — đánh 4 chân theo bước (tách chân trong code) | canh + lead | đang làm — nhánh `viec/chan-bo` | R-NONG-1 | thử máy |
