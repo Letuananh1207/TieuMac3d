@@ -5,7 +5,7 @@
 Người dùng 2026-11-20 (ảnh 摩尔 牧场): "trong giao diện nông trại tôi muốn có các chức năng như 摩尔 bản web" → chốt: **Cửa hàng
 nông trại** chỉ bán **vật nuôi** (gà trắng, gà nâu, bò con, cá giống; thức ăn cá chuyển từ cửa hàng gia viên sang); **Kho nông trại** = thanh
 ngang dưới màn chỉ hiện vật nuôi đang có trong kho (chưa thả), **chạm con vật trong thanh → thả vào nông trại**. Nút mở ở map Nông trại.
-Ảnh 1 = ảnh 摩尔 người dùng gửi (chỉ học bố cục, lưu tay vào `C:/ai3d/gemini/ref/moly-nong-trai.png`); ảnh 2 = cửa hàng gia viên
+Ảnh 1 = ảnh 摩尔 người dùng gửi (chỉ học bố cục — dùng `C:/ai3d/gemini/ref/moly-shop.png` có sẵn; ảnh 摩尔 牧场 không lưu được); ảnh 2 = cửa hàng gia viên
 đã chốt (khung sạp chợ, giấy kem / gỗ / son — dùng lại); ảnh 3 = cảnh nông trại trong game. Chữ do code viết — ảnh không chữ.
 
 ## Câu lệnh Gemini
@@ -13,7 +13,7 @@ ngang dưới màn chỉ hiện vật nuôi đang có trong kho (chưa thả), *
 ```gemini-cau-hinh
 ten: kho-cua-hang-nong-trai
 loai: concept
-tham-chieu: C:/ai3d/gemini/ref/moly-nong-trai.png, design/concept/cua-hang-gia-vien/ban-2.png, design/screens/Canh-ga-tripo.png
+tham-chieu: C:/ai3d/gemini/ref/moly-shop.png, design/concept/cua-hang-gia-vien/ban-2.png, design/screens/Canh-ga-tripo.png
 mau: khong
 ```
 
