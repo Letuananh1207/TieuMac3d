@@ -156,6 +156,10 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     expect(checkSpot(area, [], shapeOf, 'mai', at(19, -2)).ok).toBe(false); // khoảng mây giữa hai đảo
     expect(checkSpot(area, [], shapeOf, 'mai', at(19, -8)).ok).toBe(false); // trên cầu
     expect(checkSpot(area, [], shapeOf, 'mai', at(46, 1)).ok).toBe(true); // đảo nông trại, chỗ trống phía đông nam
+    expect(checkSpot(area, [], shapeOf, 'mai', at(19, -8))).toMatchObject({ label: 'Lối đi' });
+    expect(checkSpot(area, [], shapeOf, 'mai', at(19, -2))).toMatchObject({ label: 'Ngoài chỗ đặt' });
+    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(32, -10))).toMatchObject({ label: 'Chuồng gà' });
+    expect(checkSpot(area, [], shapeOf, 'mai', at(31, 2))).toMatchObject({ label: 'Ao cá' });
   });
 
   it('R-NHA-3: 12 ô cũ → món đúng chỗ ô; ô nay không hợp lệ tự dời tới chỗ hợp lệ gần nhất (≤ 8 m); không mất cái nào', () => {
