@@ -799,8 +799,9 @@ async function boot(): Promise<void> {
       })
     : null;
   await garden?.load(!isHomeScene(params.get('qua'))); // ra sân từ gian trong: không báo lại luống chín (V-68)
-  // nông trại Nhà của ta (R-NONG-1…8, V-114) — nongTrai.ts; dùng chung HUD vườn (tấm báo, chữ nổi, bảng kho)
-  nong = world.farm && garden
+  // nông trại Nhà của ta (R-NONG-1…8, V-114) — nongTrai.ts; dùng chung HUD vườn (tấm báo, chữ nổi, bảng kho). V-137: công trình ở
+  // cảnh riêng `nong-trai` (vườn rỗng); ở sân nhà không có công trình — vẫn tạo để cửa hàng gia viên bán / mua đồ nông trại
+  nong = garden
     ? new NongTrai({
         farm: world.farm,
         garden,

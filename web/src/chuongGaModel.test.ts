@@ -9,7 +9,7 @@ import { DEFAULT_FARM } from './scene/nongSpec';
 import { resolveSceneSpec } from './scene/specCheck';
 
 const GLB = new URL('../../design/models/chuong-ga.glb', import.meta.url);
-const nhaTa = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
 
 /** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
 async function points(file: URL): Promise<THREE.Vector3[]> {
@@ -33,7 +33,7 @@ async function points(file: URL): Promise<THREE.Vector3[]> {
 
 /** Đỉnh sau khi đặt như `placeFarmModel` (nongTrai.ts): toạ độ so với tâm sân, y so với nền. */
 async function placed(): Promise<THREE.Vector3[]> {
-  const m = nhaTa.spec.farm.coop.model!;
+  const m = nongTrai.spec.farm.coop.model!;
   const pts = await points(GLB);
   const box = new THREE.Box3().setFromPoints(pts);
   const size = box.getSize(new THREE.Vector3());
@@ -51,10 +51,10 @@ async function placed(): Promise<THREE.Vector3[]> {
 const q = (a: number[], f: number): number => [...a].sort((x, y) => x - y)[Math.floor(f * (a.length - 1))];
 
 describe('model Tripo chuồng gà (V-118)', () => {
-  it('R-NONG-1: mặc định không có model (cảnh cũ giữ chuồng code); Nhà của ta bật model, sân giữ 7 × 5 m', () => {
+  it('R-NONG-1: mặc định không có model (cảnh cũ giữ chuồng code); Nông trại bật model, sân giữ 7 × 5 m', () => {
     expect(DEFAULT_FARM.coop.model).toBeNull();
-    const f = nhaTa.spec.farm.coop;
-    expect(nhaTa.problems).toEqual([]);
+    const f = nongTrai.spec.farm.coop;
+    expect(nongTrai.problems).toEqual([]);
     expect([f.w, f.d]).toEqual([7, 5]);
     expect(f.model).not.toBeNull();
     expect([f.model!.fit, f.model!.fitZ]).toEqual([f.w, f.d]);
@@ -62,7 +62,7 @@ describe('model Tripo chuồng gà (V-118)', () => {
 
   it.skipIf(!existsSync(GLB))('R-NONG-1: sau co, chòi cao ≤ 1,3 × nhân vật, rào ≈ 0,4–0,6 × nhân vật, nền sân của model chìm dưới nền', async () => {
     const pts = await placed();
-    const f = nhaTa.spec.farm.coop;
+    const f = nongTrai.spec.farm.coop;
     const topY = Math.max(...pts.map((p) => p.y));
     expect(topY).toBeLessThanOrEqual(1.3 * GLB_HEIGHT + 0.01);
     expect(topY).toBeGreaterThan(GLB_HEIGHT);

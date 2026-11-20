@@ -213,3 +213,12 @@ export function addGarden(scene: THREE.Scene, colliders: Colliders, g: GardenSpe
   const hats = new HatPool(scene, g.fx);
   return { beds, crops, pests, hats, plots: g.plots };
 }
+
+/**
+ * Vườn rỗng (V-137): cảnh nông trại `nong-trai` không có luống nhưng dùng chung HUD vườn (tấm báo, chữ nổi, quả bay, cửa hàng
+ * gia viên) — `main.ts` tạo `HomeGarden` trên vườn này. Không dựng đất / rào, không va chạm; lớp cây / sâu / hạt rỗng.
+ */
+export function emptyGarden(scene: THREE.Scene, g: GardenSpec, look: LookSpec): Garden3D {
+  const beds: GardenBeds = { setOpen: () => {}, setSoil: () => {}, topY: () => 0, meshes: [] };
+  return { beds, crops: new CropLayer(scene, [], look, g.cropScale), pests: new PestLayer(scene, [], g.fx, look), hats: new HatPool(scene, g.fx), plots: [] };
+}

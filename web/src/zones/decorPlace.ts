@@ -309,10 +309,27 @@ export function pathOpen(area: PlaceArea, blockers: readonly Rect[]): boolean {
 /** Món nay không hợp lệ khi vào cảnh (R-NHA-3) dời xa nhất bấy nhiêu mét tìm chỗ trống (đủ ra khỏi chân nhà chính 10,5 × 6 — V-82). */
 export const RELOCATE_RADIUS = 8;
 
+/** Điểm gần (x, z) nhất trên mép đa giác [poly]. */
+function nearestOnEdge(poly: readonly XZ[], x: number, z: number): XZ {
+  let best: XZ = poly[0];
+  let bd = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, az] = poly[i];
+    const [bx, bz] = poly[(i + 1) % poly.length];
+    const [dx, dz] = [bx - ax, bz - az];
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    const q: XZ = [ax + t * dx, az + t * dz];
+    const d = Math.hypot(x - q[0], z - q[1]);
+    if (d < bd) [best, bd] = [q, d];
+  }
+  return best;
+}
+
 /**
  * Xếp lại món của một cảnh khi vào cảnh (R-NHA-3): lần lượt giữ món hợp lệ; món nay không hợp lệ (cảnh đổi bố cục — V-82; ô cũ) → dời
- * tới chỗ hợp lệ gần nhất trong [radius] m (mặc định `RELOCATE_RADIUS`); không có → về túi (bỏ khỏi danh sách). Món cảnh khác giữ
- * nguyên. `changed` = phải lưu lại.
+ * tới chỗ hợp lệ gần nhất trong [radius] m (mặc định `RELOCATE_RADIUS`); món nay **ngoài hẳn vùng đặt** (V-137: đảo nông trại cũ của
+ * sân nhà nay là mây) mà quanh đó không có chỗ → tìm từ điểm gần nhất trên mép vùng đặt (dời về đảo nhà); vẫn không có → về túi (bỏ
+ * khỏi danh sách). Món cảnh khác giữ nguyên. `changed` = phải lưu lại.
  */
 export function settleScene(
   area: PlaceArea,
@@ -329,7 +346,11 @@ export function settleScene(
       continue;
     }
     const spot = { x: snap(p.x), z: snap(p.z), rot: p.rot };
-    const s = checkSpot(area, here, shapeOf, p.item, spot).ok ? spot : nearestValid(area, here, shapeOf, p.item, spot, radius);
+    let s = checkSpot(area, here, shapeOf, p.item, spot).ok ? spot : nearestValid(area, here, shapeOf, p.item, spot, radius);
+    if (!s && area.bounds.length >= 3 && !pointInPolygon(area.bounds, spot.x, spot.z)) {
+      const [ex, ez] = nearestOnEdge(area.bounds, spot.x, spot.z);
+      s = nearestValid(area, here, shapeOf, p.item, { x: snap(ex), z: snap(ez), rot: p.rot }, radius);
+    }
     if (!s) {
       changed = true;
       continue;

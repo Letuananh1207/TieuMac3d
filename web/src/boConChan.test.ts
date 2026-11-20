@@ -9,7 +9,7 @@ import { resolveSceneSpec } from './scene/specCheck';
 import { COW_HEIGHT } from './scene/nongVat';
 
 const COW = new URL('../../design/models/bo-con.glb', import.meta.url);
-const nhaTa = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
 
 /** Đỉnh bò như `addCow` (hệ bò: mét, mặt +z, chân y 0, tâm ngang ở gốc) — x, y, z liền nhau. */
 async function cowPoints(): Promise<Float32Array> {
@@ -98,9 +98,9 @@ describe('chân bò con bước (V-20261120-129 — R-NONG-1)', () => {
     expect(count.reduce((a, b) => a + b, 0)).toBeLessThan(pts.length / 3 / 3); // chân dưới một phần ba số đỉnh (lưới AI dày ở chân)
   });
 
-  it('Nhà của ta bật chân bước (legSwing ≈ 20–25°); cảnh khác / thiếu → 0 = chân đứng im', () => {
-    const ro = nhaTa.spec.farm.cowPen.roam!;
-    expect(nhaTa.problems).toEqual([]);
+  it('Nông trại bật chân bước (legSwing ≈ 20–25°); cảnh khác / thiếu → 0 = chân đứng im', () => {
+    const ro = nongTrai.spec.farm.cowPen.roam!;
+    expect(nongTrai.problems).toEqual([]);
     expect(ro.legSwing! * (180 / Math.PI)).toBeGreaterThanOrEqual(20);
     expect(ro.legSwing! * (180 / Math.PI)).toBeLessThanOrEqual(25);
     const yard = cowYard(ro, 0, 0, { x: 0, z: 2 });
@@ -114,7 +114,7 @@ describe('chân bò con bước (V-20261120-129 — R-NONG-1)', () => {
   });
 
   it('đi → chân vung theo pha bước (đổi dấu, tới ≈ legSwing); dừng → chân về 0 mượt', () => {
-    const ro = nhaTa.spec.farm.cowPen.roam!;
+    const ro = nongTrai.spec.farm.cowPen.roam!;
     const yard = cowYard(ro, 0, 0, { x: 0, z: 2 });
     const s = newCow(yard.x0, yard.z0, Math.PI / 2);
     s.act = 'walk';

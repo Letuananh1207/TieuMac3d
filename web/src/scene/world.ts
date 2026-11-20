@@ -16,7 +16,7 @@ import { addGate, addGateModel } from './gate';
 import { staticModelUrl } from './staticModel';
 import { addGrassAndRocks } from './grass';
 import { addSoftGrassAndFlowers } from './coHoa';
-import { addGarden, type Garden3D } from './vuonLuong';
+import { addGarden, emptyGarden, type Garden3D } from './vuonLuong';
 import { addTeaGarden } from './doiChe';
 import { insideTea } from './luongCheLayout';
 import { mergeSoft, mergeStatic } from './merge';
@@ -74,7 +74,7 @@ export interface World extends PartApis {
   gameTables: GameTable[];
   /** vòng trận truyền tống (`teleport.enabled`) */
   teleport: TeleportRing | null;
-  /** vườn rau Nhà của ta (`garden.enabled`, R-VUON-1): đất + rào + thùng + lớp cây — `homeGarden.ts` đổi dáng cây; tắt = `null` */
+  /** vườn rau Nhà của ta (`garden.enabled`, R-VUON-1): đất + rào + thùng + lớp cây — `homeGarden.ts` đổi dáng cây; cảnh nông trại không vườn → vườn rỗng (V-137); còn lại `null` */
   garden: Garden3D | null;
   /** mương khúc thuỷ: đường + chén lệnh (Lưu Thương — R-LUU-2) */
   channels: ChannelSet;
@@ -276,7 +276,12 @@ function* worldSteps(
   yield 'do-vat';
   const trees = addTrees(scene, colliders, spec.trees, groundY, spec.look);
   const tea = addTeaGarden(scene, colliders, spec, groundY, detail); // Đồi Chè: luống + bướm + sương (V-46)
-  const garden = spec.garden.enabled ? addGarden(scene, colliders, spec.garden, spec.look, groundY, spec.trees.crown === 'chum') : null; // Vườn rau (V-52)
+  // Vườn rau (V-52); cảnh nông trại không luống (V-137) → vườn rỗng để dùng chung HUD vườn (tấm báo, chữ nổi, cửa hàng gia viên)
+  const garden = spec.garden.enabled
+    ? addGarden(scene, colliders, spec.garden, spec.look, groundY, spec.trees.crown === 'chum')
+    : spec.farm.enabled
+      ? emptyGarden(scene, spec.garden, spec.look)
+      : null;
   buildParts('vuon'); // nông trại (V-114)
   buildParts('cay'); // Rừng Nấm Tiên (V-109), Đỉnh Hạc Bay (V-111)
   yield 'cay';

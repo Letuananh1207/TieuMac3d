@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPlaceNames, checkPortalLabels, HOME_INSIDE, isHomeScene, mapPlaceId } from './placeNames';
+import { checkPlaceNames, checkPortalLabels, HOME_FARM, HOME_INSIDE, isHomeScene, mapPlaceId } from './placeNames';
 
 const places = [
   { id: 'van-uyen', ten: 'Khởi Nguyên Trấn' },
@@ -46,8 +46,9 @@ describe('nhãn vòng sáng cổng đi bộ = tên nơi đến (R-HANH-4, V-59)'
   });
 });
 
-describe('Nhà của ta: sân + gian trong là một nơi (V-68)', () => {
-  it('R-HANH-7: sân (nha-ta) và gian trong (nha-ta-trong) đều là "đang ở Nhà của ta"; nơi khác không', () => {
+describe('Nhà của ta: sân + gian trong + nông trại là một nơi (V-68, V-137)', () => {
+  it('R-HANH-7: sân (nha-ta), gian trong (nha-ta-trong), nông trại (nong-trai) đều là "đang ở Nhà của ta"; nơi khác không', () => {
+    expect([HOME_FARM, isHomeScene(HOME_FARM)]).toEqual(['nong-trai', true]);
     expect([isHomeScene('nha-ta'), isHomeScene(HOME_INSIDE), isHomeScene('tong-mon'), isHomeScene(null)]).toEqual([true, true, false, false]);
   });
 

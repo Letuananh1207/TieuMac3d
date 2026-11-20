@@ -4,7 +4,8 @@
  * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (đi tới đệm, ngồi — V-123 — phao nhấp → chìm → "Giật cần!"; con trong ao — V-130),
  * bảng ao (chạm ao / nút "Xem ao" ở biển — R-NONG-9: lưới cá, thanh đói, cho cá ăn), mua cá giống / thức ăn cá (móc cửa hàng), thao tác `nongAct`
  * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
- * `haiMang.ts` — `main.ts` chỉ tạo khi cảnh có `farm`. Thử trên Console: `__hocXaNong.state()`, `.bam()`.
+ * `haiMang.ts` — `main.ts` tạo ở cảnh có vườn / nông trại (V-137: nông trại là cảnh riêng `nong-trai`; ở sân nhà không có công
+ * trình 3D — chỉ móc cửa hàng gia viên + nhổ cỏ → cỏ khô). Thử trên Console: `__hocXaNong.state()`, `.bam()`.
  */
 import * as THREE from 'three';
 import type { TrialStore } from './bridge/browserStore';
@@ -23,7 +24,8 @@ import { sellLabel } from './zones/vuonHud';
 import { nongTrialAct, nongTrialStart } from './zones/walletRules';
 
 export interface NongTraiDeps {
-  farm: Farm3D;
+  /** công trình 3D của cảnh nông trại; `null` = cảnh không có (sân nhà — V-137): không nút nổi / câu / bảng ao */
+  farm: Farm3D | null;
   garden: HomeGarden;
   bridge: FlutterBridge;
   trial: TrialStore | null;
@@ -72,6 +74,7 @@ export class NongTrai {
     });
     // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao' | 'bau' | 'dua-leo')`)
     const f = d.farm;
+    if (!f) return;
     const to: Record<FarmSpot, [number, number]> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
@@ -125,6 +128,7 @@ export class NongTrai {
   private sync(): void {
     const today = maNgayVN(this.now);
     const f = this.d.farm;
+    if (!f) return;
     f.setCoop(penFedToday(this.s, 'ga', today), penReady(this.s, 'ga', today));
     f.setPen(penFedToday(this.s, 'bo', today), penReady(this.s, 'bo', today));
     for (const v of ['bau', 'dua-leo'] as const) f.setVine(v, vineStage(this.s, v, this.now, this.speed));
@@ -133,6 +137,7 @@ export class NongTrai {
   /** Mỗi khung: công trình gần, nút nổi, câu cá. [hidden] = HUD vườn đang ẩn (trang trí, bản đồ, thoại, ngồi, màn phủ, bảng vườn). */
   update(dt: number, pos: { x: number; z: number }, camera: THREE.Camera, hidden: boolean): void {
     const f = this.d.farm;
+    if (!f) return;
     const fish = f.fishing.map((s) => s.rect);
     const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis.rect, trellisX: (f.trellis.rect.x0 + f.trellis.rect.x1) / 2, sign: f.pondSign?.rect };
     this.spot = hidden || this.ao.isOpen ? null : farmSpotAt(pos, area);
@@ -154,16 +159,18 @@ export class NongTrai {
 
   private setFish(p: FishPhase): void {
     this.fish = p;
-    this.d.farm.bobber.set(p.kind === 'idle' ? 'off' : p.kind === 'bite' ? 'bite' : 'float', this.fishAt);
+    this.d.farm?.bobber.set(p.kind === 'idle' ? 'off' : p.kind === 'bite' ? 'bite' : 'float', this.fishAt);
   }
 
   private float(): THREE.Vector3 {
-    const at = this.d.farm.fishing[this.fishAt].float;
+    const at = this.d.farm?.fishing[this.fishAt]?.float;
+    if (!at) return this.anchor;
     return this.anchor.copy(at).setY(at.y + 0.4);
   }
 
   private anchorOf(s: FarmSpot): THREE.Vector3 {
     const f = this.d.farm;
+    if (!f) return this.anchor;
     if (s === 'ga') return this.anchor.copy(f.coop.nest).setY(f.coop.nest.y + 1.2);
     if (s === 'bo') return this.anchor.copy(f.pen.trough).setY(f.pen.trough.y + ANCHOR_Y);
     if (s === 'ao') return this.anchor.copy(f.pondSign?.at ?? f.fishing[0].stand);
@@ -187,8 +194,8 @@ export class NongTrai {
     const spot = this.spot;
     if (!spot || this.busy) return;
     const b = farmButton(spot, this.s, maNgayVN(this.now), this.now, this.fish, this.speed);
-    if (!b.act) return;
     const f = this.d.farm;
+    if (!b.act || !f) return;
     if (b.act === 'view') {
       this.openAo();
       return;
@@ -223,8 +230,8 @@ export class NongTrai {
 
   /** Chạm ao (mặt nước / bờ) → bảng ao (R-NONG-9); [ground] = điểm đất chạm trúng. 	rue = đã nhận chạm. */
   tap(ground: THREE.Vector3 | null): boolean {
-    const p = this.d.farm.pond;
-    if (!ground || this.ao.isOpen || Math.hypot(ground.x - p.x, ground.z - p.z) > p.r + 0.8) return false;
+    const p = this.d.farm?.pond;
+    if (!p || !ground || this.ao.isOpen || Math.hypot(ground.x - p.x, ground.z - p.z) > p.r + 0.8) return false;
     this.openAo();
     return true;
   }

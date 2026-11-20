@@ -8,7 +8,7 @@ import { GLB_HEIGHT } from './player/glbCharacter';
 import { resolveSceneSpec } from './scene/specCheck';
 
 const GLB = new URL('../../design/models/ao-ca.glb', import.meta.url);
-const nhaTa = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
 
 /** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
 async function points(file: URL): Promise<THREE.Vector3[]> {
@@ -35,7 +35,7 @@ const bbox = async (file: URL): Promise<THREE.Box3> => new THREE.Box3().setFromP
 
 describe('model Tripo ao cá (V-117)', () => {
   it.skipIf(!existsSync(GLB))('R-NONG-1: sau co theo đặc tả, phần nhô trên nền (đá, cọc bến) ≤ 0,45 × chiều cao nhân vật', async () => {
-    const m = nhaTa.spec.farm.pond.model;
+    const m = nongTrai.spec.farm.pond.model;
     const size = (await bbox(GLB)).getSize(new THREE.Vector3());
     const k = m.fit / Math.max(size.x, size.z);
     const top = size.y * k * m.sy + m.y; // như aoCa.ts: đáy model ở nền + y
@@ -45,7 +45,7 @@ describe('model Tripo ao cá (V-117)', () => {
   });
 
   it.skipIf(!existsSync(GLB))('R-NONG-1: model đã cắt bến cũ (V-122) — lối bến trên mặt nước không còn gì nhô trên mặt nước', async () => {
-    const m = nhaTa.spec.farm.pond.model;
+    const m = nongTrai.spec.farm.pond.model;
     const pts = await points(GLB);
     const box = new THREE.Box3().setFromPoints(pts);
     const size = box.getSize(new THREE.Vector3());

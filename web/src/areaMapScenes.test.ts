@@ -72,7 +72,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.icons.some((i) => i.kind === 'bang-nhiem-vu')).toBe(true);
   });
 
-  it('R-BANDO-2: đất = các bục cao từ −1 m (trấn; Nhà của ta — hai đảo: đảo nhà + Bến mây, đảo nông trại, mép mỗi đảo tròn)', () => {
+  it('R-BANDO-2: đất = các bục cao từ −1 m (trấn; Nhà của ta — đảo nhà + Bến mây; Nông trại — một đảo, mép tròn)', () => {
     const tran = loadScene(HOME_SCENE).spec;
     const land = mapOf(HOME_SCENE).shapes.filter((s) => s.kind === 'dat');
     expect(land).toHaveLength(tran.terrain.plateaus.filter((p) => p.y >= -1).length);
@@ -80,27 +80,35 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(nha.filter((s) => s.kind === 'dat')).toEqual([
       { kind: 'dat', x: 0, z: -2.25, w: 25, d: 26.5 }, // đảo nhà thu nhỏ (V-128)
       { kind: 'dat', x: 0, z: 18, w: 6, d: 10 }, // Bến mây
-      { kind: 'dat', x: 37, z: -3, w: 22, d: 21 }, // đảo nông trại (V-128)
     ]);
-    // V-48: nhà là đảo nhỏ trên biển mây — bản đồ vẽ mép đảo (như Bồng Lai); V-128: hai đảo, mỗi đảo một mép tròn + cầu nối
-    expect(nha.filter((s) => s.kind === 'mep')).toEqual([
-      { kind: 'mep', x: 0, z: -3.5, r: 16 },
-      { kind: 'mep', x: 37.5, z: -3, r: 15.5 },
-    ]);
-    expect(nha.filter((s) => s.kind === 'cau')).toEqual([{ kind: 'cau', x: 19, z: -8, w: 2.4, d: 13, rot: Math.PI / 2 }]);
+    // V-48: nhà là đảo nhỏ trên biển mây — bản đồ vẽ mép đảo (như Bồng Lai); V-137: bỏ cầu + đảo nông trại (thành cảnh riêng)
+    expect(nha.filter((s) => s.kind === 'mep')).toEqual([{ kind: 'mep', x: 0, z: -3.5, r: 16 }]);
+    expect(nha.filter((s) => s.kind === 'cau')).toEqual([]);
+    const trai = mapOf('nong-trai').shapes;
+    expect(trai.filter((s) => s.kind === 'dat')).toEqual([{ kind: 'dat', x: -0.5, z: 0, w: 25, d: 21 }]);
+    expect(trai.filter((s) => s.kind === 'mep')).toEqual([{ kind: 'mep', x: 0, z: 0, r: 15.5 }]);
     for (const id of IDS) expect(mapOf(id).shapes.filter((s) => s.kind === 'khu')).toHaveLength(loadScene(id).spec.site.areas.length);
   });
 
-  it('R-BANDO-2: Nhà của ta — 7 khu (có Vườn rau — V-52, Nông trại — V-128), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nhà của ta — 6 khu (có Vườn rau — V-52), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (12; −8) cạnh đông sân (V-137), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nha-ta');
-    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Vườn', 'Nông trại']);
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Vườn']);
+    expect(m.icons.find((i) => i.scene === 'nong-trai')).toMatchObject({ kind: 'cong-canh', x: 12, z: -8 });
     expect(m.icons.find((i) => i.scene === HOME_SCENE)).toMatchObject({ kind: 'cong-canh', x: 0, z: 21 });
     const door = m.icons.find((i) => i.scene === 'nha-ta-trong')!;
     expect(door).toMatchObject({ kind: 'cong-canh', x: 0 });
     expect(door.z).toBeCloseTo(-6.9, 6); // tâm vòng sáng trước cửa (V-96; V-82 nhà cuối lối trục)
     // cửa nhà chính sang gian trong (cùng nơi "Nhà của ta") ghi nhãn cửa, không ghi tên nơi
-    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Khởi Nguyên Trấn', 'Vào nhà']);
-    expect(m.icons.map((i) => i.kind)).toEqual(['cong-canh', 'cong-canh']);
+    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Khởi Nguyên Trấn', 'Nông trại', 'Vào nhà']);
+    expect(m.icons.map((i) => i.kind)).toEqual(['cong-canh', 'cong-canh', 'cong-canh']);
+  });
+
+  it('R-BANDO-2: Nông trại (cảnh riêng của Nhà của ta — V-137) — 5 khu, vòng "Về nhà" (−12; −1,5) mép tây, không vòng trận, không có dấu ô trang trí', () => {
+    const m = mapOf('nong-trai');
+    expect(m.name).toBe('Nhà của ta');
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chuồng gà', 'Chuồng bò', 'Ao cá', 'Giàn bầu bí', 'Nông trại']);
+    expect(m.icons).toEqual([expect.objectContaining({ kind: 'cong-canh', x: -12, z: -1.5, scene: 'nha-ta' })]);
+    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text)).toEqual(['Về nhà']);
   });
 
   it('R-BANDO-2: Trong nhà (gian trong Nhà của ta — V-68) — khu "Trong nhà", chân gian phòng, cửa "Ra sân", không vòng trận', () => {
