@@ -138,3 +138,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-136 | Bảng ao cá lệch mẫu — dùng đồ hoạ cắt từ ảnh mẫu (khung đá, phiến tiêu đề, cuộn giấy, nút, hình cá) | ui-apply | xong — đã gộp (đồ hoạ cắt từ mẫu) | R-NONG-9 | xem ảnh so mẫu |
 | V-20261121-137 | Nông trại thành map riêng: bỏ cầu, vào bằng vòng tròn sáng cạnh phải sân nhà → màn tải (như vào nhà); vòng sáng về nhà | canh + lead | chờ thử máy — đã gộp; chờ quyết: giàn bầu ở nông trại hay về nhà | R-NHA-*, R-NONG-*, R-BANDO-* | thử máy |
 | V-20261121-138 | Hình các loài cá đẹp hơn (tham khảo 摩尔, ảnh Gemini) | ui-design hinh → ui-apply | xong — bỏ ảnh Gemini, giữ cá cắt từ mẫu bảng ao (V-136) | — | — |
+| V-20261121-139 | Xoá giàn bầu bí (người dùng: "xóa đi") | lead | đang làm — nhánh `viec/xoa-gian-bau` | R-NONG-1/6/7/8 | — |
