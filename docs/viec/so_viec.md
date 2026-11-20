@@ -123,3 +123,4 @@ ha-ta-lowpoly.glb` |
 | V-20261119-120 | Xoay hướng vào chuồng bò về phía lúc mới về nhà + đẩy ao cá lùi xa hơn về phía dưới (nam) | canh | đang làm — nhánh `viec/nong-chinh` | R-NONG-1 | xem ảnh |
 | V-20261119-121 | Bỏ hộp bán ở vườn + tạo Cửa hàng gia viên kiểu 摩尔 web (mua hạt / đạo cụ, tab Bán nông sản; nút mép phải, chỉ ở nhà) | ui-design + lead | chờ ảnh — phiếu `2026-11-19-anh-cua-hang-gia-vien.md` | R-VUON-7, R-NONG-*, R-TUI-* | chọn mẫu → code |
 | V-20261119-122 | Ao cá: cầu dẫn (bến) ra ao nhỏ hơn bây giờ | canh | đang làm — nhánh `viec/ben-nho` (cắt bến khỏi ao-ca.glb, dùng bến code nhỏ) | R-NONG-1 | xem ảnh |
+| V-20261120-124 | Chuồng bò rộng ngang hơn + bò con linh hoạt (đi lại, gặm cỏ, quay đầu) | canh + lead | đang làm — nhánh `viec/chuong-bo-rong` | R-NONG-1 | xem ảnh / thử máy |
