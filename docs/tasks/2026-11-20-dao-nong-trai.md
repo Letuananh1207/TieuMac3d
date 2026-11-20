@@ -3,7 +3,7 @@
 - Yêu cầu (người dùng 2026-11-20): "thu hẹp vùng đất nhà lại … thêm 1 phần để sang nông trại riêng nằm ở bên phải toà nhà".
 - Thiết kế đã chốt: `design/CHANGELOG.md` 2026-11-20.1, ảnh `design/concept/dao-nong-trai/{tren,vao}.png`, phiếu
   `docs/phieu_thiet_ke/2026-11-20-concept-dao-nong-trai.md`.
-- Loại: đổi bố cục cảnh (cùng cảnh `nha-ta`, không map mới, không màn tải) · Cỡ: vừa · Trạng thái: đang làm
+- Loại: đổi bố cục cảnh (cùng cảnh `nha-ta`, không map mới, không màn tải) · Cỡ: vừa · Trạng thái: xong (chờ gộp, chờ chép luật online)
 
 ## Phạm vi
 - Đặc tả `design/scene/nha-ta.json`; địa hình nhiều đảo (`terrain.edge.islands` — mới, mặc định rỗng = một vòng như cũ).
