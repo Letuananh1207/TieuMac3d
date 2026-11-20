@@ -118,6 +118,11 @@ export interface FarmModelFit {
   sy: number;
   cut?: number;
   syTop?: number;
+  /**
+   * Kéo ngang một dải (V-20261120-124): sau co `fit`, phần model có x trong [x0, x1] (m, so với tâm model) giãn × `k`, hai
+   * bên dời ra giữ nguyên dáng (cột, bình, đống rơm không phình) — rộng thêm (k − 1)(x1 − x0). Không có = co đều như cũ.
+   */
+  stretchX?: [number, number, number];
 }
 
 export interface CoopModel extends FarmModelFit {
@@ -141,6 +146,27 @@ export interface CowPenSpec {
    * máng [dx, dy, dz] (cỏ dọc trục x của model), `milk` = xô sữa [dx, dz] trên nền, `jug` = ghế đẩu + bình [dx, dz] (chặn 0,5 m).
    */
   model?: CowPenModel | null;
+  /** bò con đi lại trong chuồng (V-20261120-124 — `boConDi.ts`); `null` / không có (mặc định) = đứng yên quay ra máng như cũ */
+  roam?: CowRoam | null;
+}
+
+/**
+ * Bò con đi lại (V-20261120-124): toạ độ so với tâm chuồng trên bản đồ (sau xoay). `area` = ô bò được đứng [dx0, dz0, dx1, dz1]
+ * (tâm bò — đã chừa thân khỏi cột / rào / máng), `eat` = chỗ đứng ăn ở máng [dx, dz] (quay mặt ra máng). Giây: `idle` đứng thở,
+ * `graze` cúi gặm, `look` quay nhìn quanh [min, max]; `speed` m/s, `turn` rad/s, `bow` góc cúi đầu (rad); người chơi trong `near` m
+ * → quay nhìn `watch[0]` giây, nghỉ `watch[1]` giây mới nhìn lại.
+ */
+export interface CowRoam {
+  area: [number, number, number, number];
+  eat: [number, number];
+  speed: number;
+  turn: number;
+  bow: number;
+  idle: [number, number];
+  graze: [number, number];
+  look: [number, number];
+  near: number;
+  watch: [number, number];
 }
 
 export interface CowPenModel extends FarmModelFit {
@@ -148,6 +174,8 @@ export interface CowPenModel extends FarmModelFit {
   trough: [number, number, number];
   milk: [number, number];
   jug: [number, number];
+  /** dài lớp cỏ trong máng (m, dọc máng; mặc định 1,4) — máng kéo ngang theo `stretchX` thì dài theo */
+  troughLen?: number;
 }
 
 /** Kích thước cố định (R-NONG-1) — Nhà của ta `farm.enabled: true` dùng đúng các số này. */
@@ -188,7 +216,7 @@ export const DEFAULT_FARM: FarmSpec = {
     ],
     model: { fit: 8.2, rotY: 0, y: 0, sy: 1, rimOnly: false },
   },
-  cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0, model: null },
+  cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0, model: null, roam: null },
   trellis: { x: 0, z0: 8, z1: 11, half: 1.8, height: 2.9 },
   colors: {
     bamboo: '#c9a86a',
@@ -215,6 +243,15 @@ export const DEFAULT_FARM: FarmSpec = {
 
 /** Ô chữ nhật (tâm, rộng, sâu) → `{from, to}`. */
 const box = (x: number, z: number, w: number, d: number): { from: XZ; to: XZ } => ({ from: [x - w / 2, z - d / 2], to: [x + w / 2, z + d / 2] });
+
+/** x sau `FarmModelFit.stretchX` (dải [x0, x1] giãn × k quanh giữa dải, hai bên dời ra); không có → giữ nguyên. */
+export function stretchXAt(x: number, st?: readonly [number, number, number]): number {
+  if (!st) return x;
+  const [a, b, k] = st;
+  const c = (a + b) / 2;
+  const e = ((k - 1) * (b - a)) / 2;
+  return x < a ? x - e : x > b ? x + e : c + (x - c) * k;
+}
 
 /** Chuồng bò xoay 90 / 270 độ → rộng và sâu đổi chỗ trên bản đồ. */
 export const penSwap = (p: { rotY?: number }): boolean => Math.round(((p.rotY ?? 0) % 180) / 90) % 2 !== 0 && Math.abs((p.rotY ?? 0) % 90) === 0;
@@ -314,6 +351,20 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     const [hw, hd] = penSwap(f.cowPen) ? [f.cowPen.d / 2, f.cowPen.w / 2] : [f.cowPen.w / 2, f.cowPen.d / 2];
     const inside = ([dx, dz]: readonly number[]): boolean => Math.abs(dx) <= hw && Math.abs(dz) <= hd;
     if (![pm.cow, [pm.trough[0], pm.trough[2]], pm.milk, pm.jug].every(inside)) out.push('farm.cowPen.model.cow / trough / milk / jug: phải nằm trong ô chuồng');
+  }
+  for (const [key, m] of [['farm.coop.model', f.coop.model], ['farm.cowPen.model', pm]] as const) {
+    const st = m?.stretchX;
+    if (st && (st[0] >= st[1] || !pos(st[2]) || st[2] > 4)) out.push(`${key}.stretchX: x0 < x1, k 0–4`);
+  }
+  const ro = f.cowPen.roam;
+  if (ro) {
+    const [hw, hd] = penSwap(f.cowPen) ? [f.cowPen.d / 2, f.cowPen.w / 2] : [f.cowPen.w / 2, f.cowPen.d / 2];
+    const [a0, b0, a1, b1] = ro.area;
+    if (a0 >= a1 || b0 >= b1 || Math.max(Math.abs(a0), Math.abs(a1)) > hw || Math.max(Math.abs(b0), Math.abs(b1)) > hd) out.push('farm.cowPen.roam.area: x0 < x1, z0 < z1, trong ô chuồng');
+    else if (ro.eat[0] < a0 || ro.eat[0] > a1 || ro.eat[1] < b0 || ro.eat[1] > b1) out.push('farm.cowPen.roam.eat: phải nằm trong area');
+    if (![ro.speed, ro.turn, ro.near].every(pos) || ro.speed > 2) out.push('farm.cowPen.roam.speed / turn / near: > 0 (speed ≤ 2 m/s)');
+    if (ro.bow < 0 || ro.bow > 1) out.push('farm.cowPen.roam.bow: 0–1 rad');
+    if (![ro.idle, ro.graze, ro.look, ro.watch].every(([lo, hi]) => lo > 0 && hi >= lo)) out.push('farm.cowPen.roam.idle / graze / look / watch: 0 < min ≤ max');
   }
   if (f.trellis.height < 2.6) out.push('farm.trellis.height: ≥ 2,6 m (người đi qua dưới giàn)');
   if (f.trellis.half <= pathHalf + 0.3) out.push(`farm.trellis.half: cột phải ngoài lối (> ${pathHalf + 0.3} m)`);

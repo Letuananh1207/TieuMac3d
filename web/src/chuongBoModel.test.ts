@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { GLB_HEIGHT } from './player/glbCharacter';
-import { checkFarm, DEFAULT_FARM } from './scene/nongSpec';
+import { checkFarm, DEFAULT_FARM, stretchXAt } from './scene/nongSpec';
 import { COW_HEIGHT } from './scene/nongVat';
 import { resolveSceneSpec } from './scene/specCheck';
 
@@ -46,9 +46,12 @@ async function placed(): Promise<THREE.Vector3[]> {
   const top = m.syTop ?? m.sy;
   return pts.map((p) => {
     const h = (p.y - box.min.y) * k;
-    return new THREE.Vector3((p.x - c.x) * k, (h <= cut ? h * m.sy : cut * m.sy + (h - cut) * top) + m.y, (p.z - c.z) * kz);
+    return new THREE.Vector3(stretchXAt((p.x - c.x) * k, m.stretchX), (h <= cut ? h * m.sy : cut * m.sy + (h - cut) * top) + m.y, (p.z - c.z) * kz);
   });
 }
+
+/** 4 cột lán (tâm [dx, dz] so với tâm chuồng) sau kéo ngang `stretchX` — cột model gốc ở x −1,28 / 1,06. */
+const POSTS = [[-1.28, -1.28], [1.06, -1.28], [-1.28, 0.22], [1.06, 0.22]].map(([x, z]) => [stretchXAt(x, nhaTa.spec.farm.cowPen.model!.stretchX), z]);
 
 const q = (a: number[], f: number): number => [...a].sort((x, y) => x - y)[Math.floor(f * (a.length - 1))];
 
@@ -57,7 +60,9 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
     expect(DEFAULT_FARM.cowPen.model).toBeNull();
     const p = nhaTa.spec.farm.cowPen;
     expect(nhaTa.problems).toEqual([]);
-    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([12.5, -10.5, 5, 4, 90]);
+    // V-20261120-124: bề ngang nhìn từ chỗ xuất hiện (trục x — `d` khi quay 90°) 6,5 m, sâu 5 m; không lấn sân lát (x ≤ 7)
+    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([12.3, -10.5, 5, 6.5, 90]);
+    expect(p.x - p.d / 2).toBeGreaterThan(7 + 1);
     const m = p.model!;
     expect(m.rotY).toBe(0); // máng của model ở +z (nam) sẵn
     expect(m.trough[2]).toBeGreaterThan(1); // máng phía nam tâm
@@ -86,12 +91,15 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
     expect(trough).toBeGreaterThanOrEqual(0.18 * GLB_HEIGHT);
     expect(trough).toBeLessThanOrEqual(0.32 * GLB_HEIGHT);
     expect(Math.abs(trough - m.trough[1])).toBeLessThan(0.15);
-    // viền cỏ (ngoài lán + rào) chìm dưới nền; mọi thứ nhô lên nằm trong ô chuồng 4 × 5 m (+ 0,25)
-    const rim = pts.filter((p) => Math.abs(p.x) > 2.1 || Math.abs(p.z) > 2.45).map((p) => p.y);
+        // viền cỏ (ngoài lán + rào) chìm dưới nền; mọi thứ nhô lên nằm trong ô chuồng 6,5 × 5 m (+ 0,25), rào hai bên ≈ mép ô
+    const half = nhaTa.spec.farm.cowPen.d / 2;
+    const rim = pts.filter((p) => Math.abs(p.x) > half + 0.1 || Math.abs(p.z) > 2.45).map((p) => p.y);
     expect(q(rim, 0.9)).toBeLessThan(0.02);
     const up = pts.filter((p) => p.y > 0.05);
-    expect(Math.max(...up.map((p) => Math.abs(p.x)))).toBeLessThanOrEqual(2 + 0.25);
+    const xs = up.map((p) => p.x);
+    expect(Math.max(...xs.map(Math.abs))).toBeLessThanOrEqual(half + 0.25);
     expect(Math.max(...up.map((p) => Math.abs(p.z)))).toBeLessThanOrEqual(2.5 + 0.25);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThanOrEqual(6.2);
   });
 
   it.skipIf(!existsSync(COW))('R-NONG-1: bò con `bo-con.glb` cao 1,2 m, lưng ≈ ngực nhân vật, mặt ở −z của file (code quay 180°), đứng giữa 4 cột lán', async () => {
@@ -114,7 +122,40 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
     const m = nhaTa.spec.farm.cowPen.model!;
     const yaw = Math.atan2(m.trough[0] - m.cow[0], m.trough[2] - m.cow[1]);
     const placedCow = pts.map((p) => new THREE.Vector2(m.cow[0] + p.x * Math.cos(yaw) + p.z * Math.sin(yaw), m.cow[1] - p.x * Math.sin(yaw) + p.z * Math.cos(yaw)));
-    for (const [px, pz] of [[-1.28, -1.28], [1.06, -1.28], [-1.28, 0.22], [1.06, 0.22]])
+    for (const [px, pz] of POSTS)
       expect(Math.min(...placedCow.map((v) => Math.hypot(v.x - px, v.y - pz)))).toBeGreaterThan(0.1 + 0.12);
+  });
+  it.skipIf(!existsSync(COW) || !existsSync(GLB))('R-NONG-1 (V-20261120-124): bò đi lại trong `roam.area` quay hướng nào cũng không chạm 4 cột lán, máng, rào; chỗ ăn đưa mõm tới máng', async () => {
+    const f = nhaTa.spec.farm.cowPen;
+    const ro = f.roam!;
+    const m = f.model!;
+    const raw = await points(COW);
+    const box = new THREE.Box3().setFromPoints(raw);
+    const k = COW_HEIGHT / box.getSize(new THREE.Vector3()).y;
+    const c = box.getCenter(new THREE.Vector3());
+    const cow = raw.filter((_, i) => i % 7 === 0).map((p) => new THREE.Vector3(-(p.x - c.x) * k, (p.y - box.min.y) * k, -(p.z - c.z) * k));
+    const pen = await placed();
+    // máng: khối model quanh `trough` (dưới miệng máng); rào trước: z > 2,05
+    const trough = pen.filter((p) => p.z > 1.45 && p.z < 2.05 && p.y > 0.1 && p.y < m.trough[1] + 0.1);
+    const tx0 = Math.min(...trough.map((p) => p.x));
+    const tx1 = Math.max(...trough.map((p) => p.x));
+    const [a0, b0, a1, b1] = ro.area;
+    const at = (x: number, z: number, yaw: number) => cow.map((p) => ({ x: x + p.x * Math.cos(yaw) + p.z * Math.sin(yaw), y: p.y, z: z - p.x * Math.sin(yaw) + p.z * Math.cos(yaw) }));
+    for (const x of [a0, (a0 + a1) / 2, a1])
+      for (const z of [b0, (b0 + b1) / 2, b1])
+        for (let i = 0; i < 12; i++) {
+          const body = at(x, z, (i / 12) * Math.PI * 2);
+          for (const [px, pz] of POSTS) expect(Math.min(...body.map((v) => Math.hypot(v.x - px, v.z - pz))), `cột (${px}; ${pz}) — bò (${x}; ${z})`).toBeGreaterThan(0.1);
+          // thân dưới miệng máng không lọt vào máng; mọi phần trước rào trước
+          expect(body.filter((v) => v.y < m.trough[1] && v.z > 1.5 && v.x > tx0 && v.x < tx1).map((v) => `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}`).slice(0, 3), `máng — bò (${x}; ${z}) yaw ${i}`).toEqual([]);
+          expect(Math.max(...body.map((v) => v.z))).toBeLessThan(2.05);
+        }
+    // chỗ ăn quay ra máng: mõm (đỉnh trước nhất) chạm vùng máng
+    const yaw = Math.atan2(m.trough[0] - ro.eat[0], m.trough[2] - ro.eat[1]);
+    const snout = Math.max(...at(ro.eat[0], ro.eat[1], yaw).map((v) => v.z));
+    expect(snout).toBeGreaterThan(1.4);
+    expect(ro.eat[0]).toBeGreaterThan(tx0 + 0.5);
+    expect(ro.eat[0]).toBeLessThan(tx1 - 0.5);
+    expect(m.troughLen!).toBeLessThanOrEqual(tx1 - tx0);
   });
 });

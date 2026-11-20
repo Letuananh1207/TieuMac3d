@@ -9,13 +9,14 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { lambert } from './materials';
-import { penSwap, type FarmModelFit, type FarmSpec } from './nongSpec';
+import { penSwap, stretchXAt, type FarmModelFit, type FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
 import { addCow, addStatic, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
 import { addPond, type FishSpot } from './aoCa';
 import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { markDynamic } from './merge';
+import { cowYard } from './boConDi';
 import type { Bobber } from './aoCaCau';
 
 export type { FishSpot, Rect, VineLook };
@@ -35,8 +36,8 @@ export interface Farm3D {
   setPen(hay: boolean, milk: boolean): void;
   setVine(vine: 'bau' | 'dua-leo', look: VineLook): void;
   bobber: Bobber;
-  /** [eye] = vị trí camera (giàn mờ khi camera dưới vòm) */
-  update(dt: number, eye?: { x: number; y: number; z: number }): void;
+  /** [eye] = vị trí camera (giàn mờ khi camera dưới vòm); [player] = chỗ người chơi (bò quay nhìn khi lại gần) */
+  update(dt: number, eye?: { x: number; y: number; z: number }, player?: { x: number; z: number }): void;
 }
 
 /** Hộp màu [c] tâm (x, y, z) cỡ (w, h, d), xoay quanh y [ry]. */
@@ -105,7 +106,7 @@ const rectOf = (x: number, z: number, w: number, d: number): Rect => ({ x0: x - 
 
 /**
  * Co model Tripo của nông trại (`coop.model`, `cowPen.model` — gốc `root` = tâm công trình trên nền): ngang `fit` × `fitZ`,
- * cao theo `fit` rồi kéo / dẹt từng khúc quanh `cut` (`sy` dưới, `syTop` trên — liền mạch ở `cut`), xoay `rotY`.
+ * cao theo `fit` rồi kéo / dẹt từng khúc quanh `cut` (`sy` dưới, `syTop` trên — liền mạch ở `cut`), kéo ngang dải `stretchX`, xoay `rotY`.
  */
 export function placeFarmModel(root: THREE.Object3D, cm: FarmModelFit): void {
   const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
@@ -120,6 +121,7 @@ export function placeFarmModel(root: THREE.Object3D, cm: FarmModelFit): void {
     for (let i = 0; i < pos.count; i++) {
       const h = pos.getY(i);
       pos.setY(i, h <= cut ? h * cm.sy : cut * cm.sy + (h - cut) * top);
+      if (cm.stretchX) pos.setX(i, stretchXAt(pos.getX(i), cm.stretchX));
     }
     pos.needsUpdate = true;
     mesh.geometry.computeVertexNormals();
@@ -262,13 +264,16 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
     swapInModel(scene, g, 'chuong-bo', url, pm, x, y, z);
   }
   colliders.add(jw.x, jw.z, 0.5, 0.5);
-  const hs = alongX ? ([1.4, 0.32] as const) : ([0.32, 1.4] as const);
-  const hs2 = alongX ? ([0.6, 0.18] as const) : ([0.18, 0.6] as const);
+  const len = (pm && url && pm.troughLen) || 1.4; // cỏ dài theo máng (máng kéo ngang — V-20261120-124)
+  const hs = alongX ? ([len, 0.32] as const) : ([0.32, len] as const);
+  const hs2 = alongX ? ([len * 0.43, 0.18] as const) : ([0.18, len * 0.43] as const);
   const hayIn = toggleMesh(scene, [part(BOX, c.straw, [trough.x, hayY, trough.z], [hs[0], 0.1, hs[1]]), part(SPHERE, c.straw, [trough.x, hayY + 0.06, trough.z], [hs2[0], 0.08, hs2[1]])]);
   const milk = toggleMesh(scene, [part(CYL, '#9aa0a0', [jm.x, y + 0.17, jm.z], [0.15, 0.34, 0.15]), part(CYL, '#fbfaf4', [jm.x, y + 0.35, jm.z], [0.13, 0.02, 0.13])]);
   // bò quay mặt ra máng (model: hướng từ chỗ đứng tới máng; code: như cũ)
   const face = pm && url ? Math.atan2(trough.x - cp.x, trough.z - cp.z) : -Math.PI / 2 + th;
-  const cow = addCow(scene, cp.x, y, cp.z, face, c.cow);
+  // bò đi lại trong ô `roam.area` (V-20261120-124); không có → đứng yên như cũ
+  const roam = f.cowPen.roam;
+  const cow = addCow(scene, cp.x, y, cp.z, face, c.cow, roam ? { roam, yard: cowYard(roam, x, z, trough) } : null);
   const out = { x: -cs, z: sn }; // hướng từ trong chuồng ra phía máng cỏ / lối vào
   return { rect: r, trough, hayIn, milk, cow, out };
 }
@@ -302,10 +307,10 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     setVine(vine, look) {
       tr.vines[vine].set(look);
     },
-    update(dt, eye) {
+    update(dt, eye, player) {
       tr.fade(dt, eye);
       coop.flock.update(dt);
-      pen.cow.update(dt);
+      pen.cow.update(dt, { hay: pen.hayIn.visible, player });
       pond.update(dt);
     },
   };

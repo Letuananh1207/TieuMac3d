@@ -6,6 +6,6 @@ export const farmBuild: PartBuilder = {
   stage: 'vuon',
   build: ({ scene, colliders, spec, ground, detail }) => {
     const farm = addFarm(scene, colliders, spec.farm, ground, detail >= 1);
-    return { api: { farm }, pads: farm?.pads, update: farm ? (dt, _player, eye) => farm.update(dt, eye) : undefined };
+    return { api: { farm }, pads: farm?.pads, update: farm ? (dt, player, eye) => farm.update(dt, eye, player) : undefined };
   },
 };
