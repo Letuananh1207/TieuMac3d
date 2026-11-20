@@ -119,7 +119,7 @@ describe('bò con đi lại (V-20261120-124 — R-NONG-1)', () => {
     expect(s.act === 'eat' || s.act === 'watch').toBe(true);
   });
 
-  it('chọn việc: điểm đi mới trong ô, cách chỗ cũ ≥ 0,6 m; nhìn quanh xoay 0,5–1,1 rad', () => {
+  it('chọn việc: điểm đi mới trong ô, cách chỗ cũ ≥ 0,6 m; nhìn quanh xoay 0,3–0,6 rad', () => {
     const rnd = seeded(3);
     let walks = 0;
     let looks = 0;
@@ -133,8 +133,8 @@ describe('bò con đi lại (V-20261120-124 — R-NONG-1)', () => {
       } else if (s.act === 'look') {
         looks++;
         const d = Math.abs(angleDiff(s.ty, 0.3));
-        expect(d).toBeGreaterThanOrEqual(0.5 - 1e-9);
-        expect(d).toBeLessThanOrEqual(1.1 + 1e-9);
+        expect(d).toBeGreaterThanOrEqual(0.3 - 1e-9);
+        expect(d).toBeLessThanOrEqual(0.6 + 1e-9);
       } else expect(s.left).toBeGreaterThan(0);
     }
     expect(walks).toBeGreaterThan(100);

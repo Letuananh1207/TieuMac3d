@@ -90,12 +90,12 @@ function walkTo(s: CowState, x: number, z: number, toEat: boolean): void {
   s.toEat = toEat;
 }
 
-/** Chọn việc kế tiếp (hết việc cũ). Có cỏ → đi ăn; không → đi (45 %) / gặm (25 %) / nhìn quanh (15 %) / đứng (15 %). */
+/** Chọn việc kế tiếp (hết việc cũ). Có cỏ → đi ăn; không → đi (35 %) / gặm (35 %) / nhìn quanh (7 %, góc nhỏ) / đứng (23 %). */
 export function chooseNext(s: CowState, roam: CowRoam, yard: CowYard, hay: boolean, rnd: () => number): void {
   if (hay) return walkTo(s, yard.eat.x, yard.eat.z, true);
   s.toEat = false;
   const r = rnd();
-  if (r < 0.45) {
+  if (r < 0.35) {
     // điểm mới trong ô, cách chỗ đang đứng ≥ 0,6 m (thử vài lần; ô nhỏ quá → đứng thở)
     for (let i = 0; i < 6; i++) {
       const x = yard.x0 + (yard.x1 - yard.x0) * rnd();
@@ -106,10 +106,10 @@ export function chooseNext(s: CowState, roam: CowRoam, yard: CowYard, hay: boole
     s.act = 'graze';
     s.left = between(roam.graze, rnd());
     return;
-  } else if (r < 0.85) {
+  } else if (r < 0.77) {
     s.act = 'look';
     s.left = between(roam.look, rnd());
-    s.ty = s.yaw + (rnd() < 0.5 ? -1 : 1) * (0.5 + 0.6 * rnd());
+    s.ty = s.yaw + (rnd() < 0.5 ? -1 : 1) * (0.3 + 0.3 * rnd());
     return;
   }
   s.act = 'idle';
