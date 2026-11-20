@@ -12,7 +12,8 @@ import { lambert } from './materials';
 import { penSwap, stretchXAt, type FarmModelFit, type FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
-import { addCow, addStatic, Flock, part, toggleMesh, type Rect, type VineLook } from './nongVat';
+import { Flock } from './gaBay';
+import { addCow, addStatic, part, toggleMesh, type Rect, type VineLook } from './nongVat';
 import { addPond, type FishSpot } from './aoCa';
 import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { markDynamic } from './merge';
@@ -184,7 +185,7 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
   let seed = 3;
   const rnd = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const grain = toggleMesh(scene, Array.from({ length: 36 }, () => part(BOX, '#e6c25a', [grainAt.x + (rnd() - 0.5) * 1.4, y + 0.02, grainAt.z + (rnd() - 0.5) * 1.0], [0.04, 0.02, 0.04])));
-  const flock = new Flock(scene, f.coop.chickens, r, avoid, y, [c.chicken, c.hen]);
+  const flock = new Flock(scene, f.coop.chickens, r, avoid, y, [c.chicken, c.hen], f.coop.chickenModel); // gà model: V-20261120-133
   return { rect: r, nest, eggs, grain, grainAt, flock };
 }
 

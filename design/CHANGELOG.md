@@ -3,6 +3,22 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-20.2 — Gà: model Tripo (V-133)
+
+- Loại: dữ liệu (model 3D) · cảnh · Ảnh đích `design/concept/nong-trai-nha/ga-dich.png` (gà trắng + gà nâu nhạt), ảnh nguồn
+  `design/models/anh/ga-*.png` (mục 2026-11-20.1). Việc V-20261120-133.
+- `design/models/ga.glb` — Tripo (gói Professional) từ bộ ảnh 4 góc, làm sạch + xoá 2 mắt chiếu lỗi sau lưng: 17 104 tam giác,
+  texture 1024, 188 KB, không-sáng, mặt nhìn −z.
+- Trường mới `farm.coop.chickenModel` (mặc định `null` = gà khối như cũ; thiếu file / nạp lỗi → giữ gà khối). Nhà của ta:
+  `{ height 0,5, brown "#e9b47e", bob 0,03, sway 0,12, peck 0,55, legSwing 0,5 }` — gà cao 0,5 m (≈ gối nhân vật 2,1 m).
+- Code (`web/src/scene/gaModel.ts`, `gaDang.ts`, `gaBay.ts` — `Flock` tách khỏi `nongVat.ts`): nạp một lần, cả bầy một InstancedMesh (1 draw call,
+  dùng chung hình + texture); 4 con = 2 trắng + 2 nâu (con thứ 2, 4 — như gà khối `colors.hen`). Gà nâu: shader nhân màu
+  `brown` vào vùng **trắng** của texture (sáng + ít sắc) — mào, mỏ, chân, mắt giữ màu. Quay mặt theo hướng đi; đi nhấp nhô
+  + lắc thân theo bước; 2 chân bước (tách chân theo độ cao < 0,085 × cao, xoay quanh hông trong vertex shader); đứng cúi mổ
+  (nghiêng cả thân quanh mũi chân); có thóc → chạy tới mổ quanh đống thóc (như cũ).
+- Luật: R-NONG-1 thêm mô tả gà model. Test `web/src/gaModel.test.ts`.
+- Ảnh: `design/screens/Canh-ga-tripo.png` (sân gà ban ngày, có thóc, 2 trắng + 2 nâu + nhân vật ngoài rào).
+
 ## 2026-11-20.1 — Đảo nông trại riêng (V-128) · bảng ao cá (V-130) · gà (V-133): ảnh chốt
 
 - Loại: cảnh 3D (concept) · giao diện · model · Phiếu: `docs/phieu_thiet_ke/2026-11-20-concept-dao-nong-trai.md`,

@@ -107,6 +107,23 @@ export interface CoopSpec {
    * + cầu thang [dx0, dz0, dx1, dz1] (gà không đi vào).
    */
   model: CoopModel | null;
+  /**
+   * Gà model `design/models/ga.glb` (V-20261120-133 — Tripo, gà trắng tròn, mặt nhìn −z). `null` (mặc định) hoặc thiếu file → gà
+   * code như cũ. Có → mọi con dùng chung một model (InstancedMesh), cao `height` m; con lẻ (thứ 2, 4…) là gà nâu: vùng trắng
+   * của texture nhân màu `brown` (mào / mỏ / chân / mắt giữ). Động (`gaDang.ts`): đi nhấp nhô `bob` m + lắc `sway` rad, cúi mổ
+   * `peck` rad, chân bước `legSwing` rad (0 = chân đứng im).
+   */
+  chickenModel: ChickenModel | null;
+}
+
+/** Số liệu gà model (`CoopSpec.chickenModel`). */
+export interface ChickenModel {
+  height: number;
+  brown: string;
+  bob: number;
+  sway: number;
+  peck: number;
+  legSwing: number;
 }
 
 /** Cách co / xoay một model Tripo của nông trại (chuồng gà, chuồng bò) — `placeFarmModel` (nongTrai.ts). */
@@ -183,7 +200,7 @@ export interface CowPenModel extends FarmModelFit {
 /** Kích thước cố định (R-NONG-1) — Nhà của ta `farm.enabled: true` dùng đúng các số này. */
 export const DEFAULT_FARM: FarmSpec = {
   enabled: false, // cảnh cũ không có nông trại
-  coop: { x: -13, z: -10, w: 7, d: 5, chickens: 4, model: null },
+  coop: { x: -13, z: -10, w: 7, d: 5, chickens: 4, model: null, chickenModel: null },
   pond: {
     x: 18,
     z: 0,
@@ -309,6 +326,13 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     if (!pos(m.fit) || (m.fitZ !== undefined && !pos(m.fitZ))) out.push(`${key}.fit / fitZ: > 0`);
     if (!pos(m.sy) || m.sy > 2 || (m.syTop !== undefined && (!pos(m.syTop) || m.syTop > 2))) out.push(`${key}.sy / syTop: 0–2`);
   };
+  const gm = f.coop.chickenModel;
+  if (gm) {
+    if (!(gm.height >= 0.2 && gm.height <= 1.2)) out.push('farm.coop.chickenModel.height: 0,2–1,2 m');
+    if (!/^#[0-9a-f]{6}$/i.test(gm.brown)) out.push('farm.coop.chickenModel.brown: mã màu #rrggbb');
+    if (gm.bob < 0 || gm.bob > 0.2 || gm.sway < 0 || gm.sway > 0.5) out.push('farm.coop.chickenModel.bob / sway: 0–0,2 m / 0–0,5 rad');
+    if (gm.peck < 0 || gm.peck > 1.2 || gm.legSwing < 0 || gm.legSwing > 0.8) out.push('farm.coop.chickenModel.peck / legSwing: 0–1,2 / 0–0,8 rad');
+  }
   const cm = f.coop.model;
   if (cm) {
     fitProblems(cm, 'farm.coop.model');

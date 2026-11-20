@@ -153,6 +153,7 @@
   "farm": {
     "enabled": true,
     "coop": { "x": 32.5, "z": -10.5, "w": 7, "d": 5, "chickens": 4,
+      "chickenModel": { "height": 0.5, "brown": "#e9b47e", "bob": 0.03, "sway": 0.12, "peck": 0.55, "legSwing": 0.5 },
       "model": { "fit": 7, "fitZ": 5, "rotY": 0, "y": -0.18, "cut": 0.9, "sy": 1.25, "syTop": 0.85,
         "nest": [1.37, 1.2, -1.58], "hut": [-1.1, -2.5, 1.7, 0.05] } },
     "pond": { "x": 36.5, "z": 3, "r": 5.35, "pier": false, "pierFrom": [30.8, 3], "pierEnd": [33.2, 3], "pierWidth": 1.2, "deckY": 0.46, "stone": 0.55, "fish": 6,
