@@ -107,6 +107,7 @@ trong mục lục). Đổi hành vi: sửa sổ trước →
   gõ `/loi` thì vẫn ghi vào sổ.
 - Thiết kế: `/ui-design` (giao diện 2D) · `/canh` (cảnh 3D) · `/tai-nguyen` (model AI) · `/khao-cuu` (phong cách).
 - Ý tưởng sản phẩm (định hướng thế giới ảo kiểu 摩尔庄园): `/y-tuong <chủ đề>` → phiếu `docs/y_tuong/` → chọn → `/lead`.
+- Tư liệu 摩尔 (Claude Desktop tự điều khiển game đang mở, chỉ xem, chụp + ghi bố cục / cơ chế): `/tu-lieu <tính năng>` → `docs/tham_khao/moly/`. Claude Desktop cũng tự làm ảnh Gemini trên trình duyệt (`.claude/skills/ui-design/references/gemini.md`).
 - Trợ giúp: `/guide` — có những lệnh gì, dùng lệnh nào để làm gì.
 
 ## Làm song song (nhiều phiên cùng lúc) — mỗi việc một worktree

@@ -19,6 +19,20 @@ mỗi lô một câu lệnh (Image 1…n, cùng một chat để giữ thiết k
 `C:/ai3d/gemini/ra/<tên>/`, đính kèm dạng `"địa chỉ" "địa chỉ"` (dán vào ô File name). Người dùng lưu ảnh → `so` / `chot` như dưới.
 Góc `phai` của vật đối xứng: không cần vẽ, `chot … phai=lat-trai`.
 
+## Claude Desktop tự làm trên trình duyệt (người dùng 2026-11-21)
+
+Phiên chạy trong **Claude Desktop** có Claude in Chrome (`mcp__claude-in-chrome__*`, đọc skill `anthropic-skills:chrome-browser`)
+hoặc Computer use (`anthropic-skills:computer-use`) → Claude tự làm bước "thủ công" thay người dùng, trên Gemini **đã đăng nhập sẵn**
+trong trình duyệt của người dùng (không đọc / chép cookie):
+1. `gemini_tay.py <phiếu…>` như trên → mỗi lô: câu lệnh + danh sách đính kèm + bảng Image → tên file.
+2. Mở tab mới gemini.google.com → chat mới → đính kèm đúng các file của lô (nút "+" / Upload, dán chuỗi `"địa chỉ" "địa chỉ"` vào ô File
+   name) → dán câu lệnh → gửi; Gemini dừng giữa chừng → `Continue with the next image` trong cùng chat.
+3. Tải từng ảnh (nút tải ảnh cỡ đầy đủ) → file về thư mục Downloads → chuyển + đổi tên vào `C:/ai3d/gemini/ra/<tên>/<góc>-<n>.png`
+   theo bảng (lệnh `mv` / PowerShell; ảnh mới nhất trong Downloads theo thời gian).
+4. `so` / Read ảnh → trình người dùng chọn (AskUserQuestion) → `chot`.
+Không: bấm nâng cấp / trả tiền, đổi cài đặt tài khoản, xoá lịch sử chat cũ. Hết lượt tạo ảnh / Gemini báo lỗi → dừng, báo ngay.
+Mỗi lô xong báo ngay (memory `bao-ngay-khi-xong`).
+
 ## Cookie (người dùng làm, một lần — lặp lại khi hết hạn)
 
 1. Chrome → https://gemini.google.com, đăng nhập đúng tài khoản Pro.
