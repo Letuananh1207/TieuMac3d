@@ -25,7 +25,10 @@ của mình; chữ trong game mình chỉ tiếng Việt).
 - Chụp màn hình ra file: `powershell -ExecutionPolicy Bypass -File .claude/skills/tu-lieu/scripts/chup.ps1 -Ten <tên> [-CuaSo "<chữ trong tiêu đề cửa sổ>"]`
   → `C:/ai3d/gemini/ref/moly-<tên>.png` (cửa sổ game nếu tìm thấy, không thì cả màn hình chính). Ảnh **ngoài repo** (ảnh game
   người khác — không commit).
-- Tìm cửa sổ game: tiêu đề thường có `摩尔`, `Mole`, `Moly`, `Flash`, `淘米` — hỏi người dùng nếu không thấy.
+- Tìm cửa sổ game: `powershell -ExecutionPolicy Bypass -File .claude/skills/tu-lieu/scripts/cua-so.ps1` liệt kê cửa sổ (dòng `>>`
+  = có vẻ là game); `… cua-so.ps1 -Mo "<chữ>"` khôi phục + đưa lên trước, in toạ độ khung. Máy người dùng (2026-11-21): game chạy trong
+  **Adobe Flash Player 32** bản riêng (tiến trình `flashplayer_32_sa`, tiêu đề "Adobe Flash Player 32") → `-Mo flashplayer`, chụp
+  `chup.ps1 -CuaSo "Flash Player"`. Không thấy / nhiều ứng viên → chụp màn hình xem, vẫn không chắc thì hỏi người dùng.
 
 ## 1. Luật an toàn (bắt buộc)
 
