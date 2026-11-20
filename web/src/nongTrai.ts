@@ -158,7 +158,7 @@ export class NongTrai {
     const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis?.rect ?? null, trellisX: f.trellis ? (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 : 0, sign: f.pondSign?.rect };
     const panel = this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen;
     this.spot = hidden || panel ? null : farmSpotAt(pos, area);
-    this.btns?.set(!hidden && !panel);
+    this.btns?.set(!hidden && !this.ao.isOpen && !this.shop?.isOpen); // kho mở vẫn thấy 2 nút (như mẫu kho.png)
     if (this.ao.isOpen && (this.aoClock += dt) >= 1) this.paintAo(); // thanh đói giảm theo phút
     this.near = this.spot === 'ben' ? fishSpotAt(pos, fish) : -1;
     // rời chỗ câu / đứng dậy khỏi đệm (joystick) / bị che giữa lúc câu → thu cần, không tính (R-NONG-3)

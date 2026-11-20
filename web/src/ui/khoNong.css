@@ -4,7 +4,7 @@
 
 /* ── nút mép phải ── */
 #nongBtns{position:fixed;z-index:5;right:calc(env(safe-area-inset-right) + 6px);top:max(calc(env(safe-area-inset-top) + 64px),30vh);display:flex;flex-direction:column;align-items:center;gap:8px}
-#nongBtns[hidden],body.kho-nong-open #nongBtns,body.cua-hang-nong-open #nongBtns{display:none}
+#nongBtns[hidden],body.cua-hang-nong-open #nongBtns,body.ao-open #nongBtns{display:none}
 #nongBtns .nb{position:relative;width:92px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 2px 3px rgba(30,40,30,.28))}
 #nongBtns .nb:active{transform:scale(.95)}
 #nongBtns .nb-pic{display:block;width:76px;height:58px;background:url('./khoNong/nut-cua-hang.webp') center bottom/contain no-repeat}
@@ -56,6 +56,11 @@ body.kho-nong-open #farmBtn,body.kho-nong-open #gardenBtn{display:none !importan
 .kn-say{position:absolute;z-index:3;transform:translate(-50%,6px);max-width:90%;padding:7px 16px;text-align:center;white-space:nowrap;font-size:14px;font-weight:700;color:#fff;background:rgba(70,48,30,.9);border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .kn-say.on{opacity:1;transform:translate(-50%,0)}
 
+/* màn dọc cao: 2 nút đứng ngay trên nút "Cửa hàng" gia viên (cuaHang.css — đáy 480px) để không chồng nhau */
+@media (max-aspect-ratio:1/1) and (min-height:700px){
+  #nongBtns{top:auto;bottom:calc(env(safe-area-inset-bottom) + 562px)}
+}
+
 /* màn dọc: thanh hết bề ngang, ô to hơn */
 @media (max-aspect-ratio:1/1){
   #khoNong{--u:calc((100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 1150);left:calc(env(safe-area-inset-left) + 6px);width:calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 14px)}
@@ -72,7 +77,7 @@ body.cua-hang-nong-open #farmBtn,body.cua-hang-nong-open #gardenBtn{display:none
   border-image:url('./khoNong/sap.webp') 466 176 101 172 fill stretch;filter:drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 14) rgba(30,30,20,.3));pointer-events:none}
 #cuaHangNong .cn-title{position:absolute;left:calc(var(--u) * 690);width:calc(var(--u) * 560);top:calc(var(--u) * 58);height:calc(var(--u) * 112);display:grid;place-items:center;text-align:center;
   font-size:max(12px,calc(var(--u) * 54));font-weight:900;line-height:1.05;white-space:nowrap;color:#6b4426;text-shadow:0 1px 0 rgba(255,255,255,.6)}
-#cuaHangNong .cn-coins{position:absolute;left:calc(var(--u) * 386);width:calc(var(--u) * 150);top:calc(var(--u) * 280);height:calc(var(--u) * 52);display:flex;align-items:center;font-size:max(11px,calc(var(--u) * 40));font-weight:900;font-variant-numeric:tabular-nums;color:#6b4426}
+#cuaHangNong .cn-coins{position:absolute;left:calc(var(--u) * 386);width:calc(var(--u) * 150);top:calc(var(--u) * 289);height:calc(var(--u) * 52);display:flex;align-items:center;font-size:max(11px,calc(var(--u) * 40));font-weight:900;font-variant-numeric:tabular-nums;color:#6b4426}
 #cuaHangNong .cn-close{position:absolute;z-index:2;left:calc(var(--u) * 1681);top:calc(var(--u) * 13);width:max(34px,calc(var(--u) * 124));height:max(34px,calc(var(--u) * 124));padding:0;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation}
 #cuaHangNong .cn-close:active{background:rgba(0,0,0,.08)}
 #cuaHangNong .cn-grid{position:absolute;left:calc(var(--u) * 208);top:calc(var(--u) * 484);display:grid;grid-template-columns:repeat(4,calc(var(--cu) * 350));grid-auto-rows:calc(var(--cu) * 428);column-gap:calc(var(--cu) * 10)}
