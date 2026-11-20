@@ -1,5 +1,5 @@
 # Phiếu concept: Đảo nông trại riêng nối cầu bên phải nhà (V-128)
-- Trạng thái: chờ thiết kế (Gemini → người dùng chọn → sửa đặc tả / code)
+- Trạng thái: đã chốt (2026-11-20.1)
 - Đợi bởi: V-20261120-128
 
 Người dùng 2026-11-20: "thu hẹp vùng đất nhà lại tôi đề xuất thêm 1 phần để sang nông trại riêng nằm ở bên phải toà nhà"

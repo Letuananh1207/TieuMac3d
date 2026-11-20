@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-20.1 — Đảo nông trại riêng (V-128) · bảng ao cá (V-130) · gà (V-133): ảnh chốt
+
+- Loại: cảnh 3D (concept) · giao diện · model · Phiếu: `docs/phieu_thiet_ke/2026-11-20-concept-dao-nong-trai.md`,
+  `2026-11-20-anh-bang-ao-ca.md`, `2026-11-20-anh-ga.md`. Ảnh Gemini làm **tay** (tự động bị Google chặn).
+- **Đảo nông trại** (`design/concept/dao-nong-trai/{tren,vao}.png`): đảo nhà thu nhỏ (nhà, sân lát, lối trục, 12 luống, giàn bầu,
+  bến phía nam); cầu gỗ dây thừng từ cạnh phải (đông) sân nhà sang đảo nông trại: ao cá + 4 đệm câu, chuồng gà, chuồng bò + bò con.
+- **Bảng ao cá** bản 1 (`design/concept/bang-ao-ca/ban-1.png`): khung đá cuội dày, biển đá tiêu đề có cá vàng, dải nhắc, thanh đói
+  ngọc 1440/1440, lưới 6×3 ô nước có cá các loài, lật trang "‹ 1/1 ›", nút đóng son.
+- **Gà** (`design/models/anh/ga-{truoc,trai,sau,phai,so-co}.png`, phải = lật gương trái): gà trắng tròn mịn → Tripo.
+
 ## 2026-11-19.4 — Chuồng bò + bò con: model Tripo (V-118)
 
 - Loại: dữ liệu (model 3D) · cảnh · Ảnh đích `design/concept/nong-trai-nha/chuong-bo-dich.png`, ảnh tỉ lệ

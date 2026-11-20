@@ -1,5 +1,5 @@
 # Phiếu: Bảng ao cá kiểu 摩尔鱼塘 — ảnh mẫu Gemini (V-130)
-- Trạng thái: chờ thiết kế (Gemini mẫu → người dùng chọn → code; cơ chế nuôi cá theo kế hoạch `docs/tasks/2026-11-20-nuoi-ca.md`)
+- Trạng thái: đã chốt (2026-11-20.1)
 - Đợi bởi: V-20261120-130
 
 Người dùng 2026-11-20: "khi click vào ao cá thì sẽ hiện như này như 摩尔 web" (ảnh: bảng khung đá cuội, biển đá tiêu đề "Ao
