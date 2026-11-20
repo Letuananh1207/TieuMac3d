@@ -4,7 +4,7 @@ library;
 import '../journey/nong.dart';
 
 /// Thao tác `nongAct`: `feed` / `take` (+ `pen`; `feed` `ao` = cho cá ăn) · `fish` · `sow` / `pick` (+ `vine`) · `sell` (+ `item`,
-/// `null` = bán hết) · `buy` (+ `item` cá giống / `thuc-an-ca`, `count`).
+/// `null` = bán hết) · `buy` (+ `item` vật nuôi / `thuc-an-ca`, `count`) · `tha` (+ `item` vật nuôi trong Kho nông trại — R-NONG-13).
 /// Sai dạng → `null` (trả `bad`).
 /// `count` = số cái khi bán một loại (thiếu → `null` = bán hết loại đó; chạm thẻ cửa hàng gia viên gửi 1 — V-121).
 typedef NongActArgs = ({String act, String? pen, String? vine, String? item, int? count});

@@ -374,7 +374,8 @@ class ProgressStore {
   }
 
   /// Một thao tác nông trại (docs/bridge.md `nongAct`): `feed` / `take` ([pen]; `feed` `ao` = cho cá ăn) · `fish` · `sow` / `pick`
-  /// ([vine]) · `sell` ([item], `null` = bán hết) · `buy` ([item] cá giống / thức ăn cá, [count]). Làm được → ghi ngay nông trại
+  /// ([vine]) · `sell` ([item], `null` = bán hết) · `buy` ([item] vật nuôi / thức ăn cá, [count]) · `tha` ([item] vật nuôi trong kho).
+  /// Làm được → ghi ngay nông trại
   /// (+ vườn khi rắc thóc) + số dư.
   Future<NongResult> nongAct(String act, {String? pen, String? vine, String? item, int? count}) async {
     final s = nong;
@@ -386,7 +387,8 @@ class ProgressStore {
       ('feed', final p?, _) => feedPen(s, garden, p, day),
       ('take', final p?, _) => takePen(s, p, day),
       ('fish', _, _) => catchFish(s, ms, _random()),
-      ('buy', _, _) when item != null => buyNong(s, item, coins, ms, count: count ?? 1),
+      ('buy', _, _) when item != null => buyNong(s, item, coins, count: count ?? 1),
+      ('tha', _, _) when item != null => releaseAnimal(s, item, ms),
       ('sow', _, final v?) => sowVine(s, v, ms),
       ('pick', _, final v?) => pickVine(s, v, ms),
       ('sell', _, _) => sellNong(s, item, count: count),
