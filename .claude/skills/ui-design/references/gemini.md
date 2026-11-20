@@ -12,6 +12,13 @@ Phiên Claude (VS Code hay thiết kế) tự chạy Gemini thay người dùng 
   `GEMINI_GOC=<thư mục>`; ép Python: `GEMINI_PY=<đường dẫn python>`.
 - Ảnh nháp: `C:/ai3d/gemini/ra/<tên>/<góc>-<n>.png` + `tao.json` (câu lệnh, tham chiếu, bản chọn). Không vào repo.
 
+## Làm THỦ CÔNG (mặc định từ 2026-11-20 — tự động bị Google chặn)
+
+`C:/ai3d/gemini/venv/Scripts/python.exe .claude/skills/ui-design/scripts/gemini_tay.py <phiếu…>` → `C:/ai3d/gemini/HUONG-DAN-GOP.md`:
+mỗi lô một câu lệnh (Image 1…n, cùng một chat để giữ thiết kế), bảng Image → tên file `<góc>-1.png`, thư mục
+`C:/ai3d/gemini/ra/<tên>/`, đính kèm dạng `"địa chỉ" "địa chỉ"` (dán vào ô File name). Người dùng lưu ảnh → `so` / `chot` như dưới.
+Góc `phai` của vật đối xứng: không cần vẽ, `chot … phai=lat-trai`.
+
 ## Cookie (người dùng làm, một lần — lặp lại khi hết hạn)
 
 1. Chrome → https://gemini.google.com, đăng nhập đúng tài khoản Pro.
