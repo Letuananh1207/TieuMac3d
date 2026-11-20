@@ -1,5 +1,5 @@
 /**
- * Hình phẳng sản phẩm nông trại (R-NONG-7/8): trứng gà, 3 loại cá, sữa bò, bầu, dưa leo, cỏ khô — cùng khung và cách vẽ với
+ * Hình phẳng sản phẩm nông trại (R-NONG-7/8): trứng gà, 3 loại cá (+ cá lớn), sữa bò, bầu, dưa leo, cỏ khô, thức ăn cá — cùng khung và cách vẽ với
  * hình cây vườn (`cropArt.ts`, khung `-24 -44 48 48`), dùng ở bảng kho, túi đồ, tấm báo, nút nổi. Vẽ cùng kiểu (elip + chữ
  * nhật) vì chưa có artboard riêng — dựng bằng `createElementNS` qua `svgIcon`.
  */
@@ -15,6 +15,13 @@ const fish = (body: string, fin: string): CropShape[] => [
   { c: [-11, -16.5, 1.8], fill: '#2a2420' },
 ];
 
+const bigFish = (body: string, fin: string): CropShape[] => [
+  { e: [-1, -19, 17, 9.5, -12], fill: body, stroke: fin },
+  { e: [17, -24, 6, 8.5, -40], fill: fin },
+  { e: [-3, -28, 7, 3.5, -20], fill: fin },
+  { c: [-13, -17, 2.2], fill: '#2a2420' },
+];
+
 export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
   trung: [
     { e: [-6, -12, 8, 10.5, -8], fill: '#F6EBD6', stroke: '#D9C9A8' },
@@ -24,6 +31,10 @@ export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
   'ca-diec': fish('#9AA6A0', '#6E7A74'),
   'ca-chep': fish('#D9A05A', '#B0703A'),
   'ca-vang': fish('#F2C53D', '#E08A2A'),
+  // cá lớn (R-NONG-10): cùng màu, thân to hơn + vây lưng cao
+  'ca-diec-lon': bigFish('#9AA6A0', '#6E7A74'),
+  'ca-chep-lon': bigFish('#D9A05A', '#B0703A'),
+  'ca-vang-lon': bigFish('#F2C53D', '#E08A2A'),
   sua: [
     { r: [-8, -30, 16, 26], fill: '#F7F4EC' },
     { r: [-5, -36, 10, 7], fill: '#E6E0D2' },
@@ -46,6 +57,15 @@ export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
     { l: [-2, -10, 2, -28], stroke: '#C9A44E', w: 2 },
     { l: [6, -10, 10, -24], stroke: '#C9A44E', w: 2 },
     { r: [-12, -10, 24, 3], fill: '#9A7A3E' },
+  ],
+  // thức ăn cá (R-NONG-10): túi giấy buộc dây + vài viên mồi
+  'thuc-an-ca': [
+    { r: [-10, -30, 20, 26], fill: '#E8D3A8', stroke: '#B8964E' },
+    { r: [-10, -33, 20, 4], fill: '#C8955B' },
+    { e: [0, -18, 5, 3.5, 0], fill: '#D9A05A', stroke: '#B0703A' },
+    { c: [-11, -3, 2], fill: '#B07A52' },
+    { c: [-6, -2, 1.8], fill: '#B07A52' },
+    { c: [12, -3, 2], fill: '#B07A52' },
   ],
 };
 

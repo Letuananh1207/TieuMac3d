@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { maNgayVN } from './gioVN';
-import { CUA_TABS, buyCards, pageOf, pageText, SEED_SPEEDS, sellCards, sellFoot, speedOf, CUA_HANG_TITLE } from './cuaHang';
+import { CUA_TABS, buyCards, farmBoughtView, farmConfirmView, pageOf, pageText, SEED_SPEEDS, sellCards, sellFoot, speedOf, CUA_HANG_TITLE } from './cuaHang';
 import { freshNong } from './nong';
 import { farmStoreRows } from './nongHud';
 import { CROPS, freshGarden, type Garden } from './vuon';
@@ -27,6 +27,31 @@ describe('cửa hàng gia viên (R-VUON-14)', () => {
     expect(cards[0].entry.id).toBe('hat-cai'); // mua qua luồng hạt cũ (`shopView` confirmView, gardenAct buy)
     const tools = buyCards('dao-cu', 'mau', { phan: 2 });
     expect(tools.map((c) => [c.name, c.price, c.note, c.inBag])).toEqual([['Phân bón', 10, 'chín nhanh gấp đôi', 2]]);
+  });
+
+  it('R-NONG-11: Đạo cụ có thêm 3 cá giống + Thức ăn cá (danh mục nông trại riêng) — số trong ao / số gói', () => {
+    const stock = { pond: { 'ca-diec': 2, 'ca-chep': 1 }, food: 3, room: 15 };
+    const tools = buyCards('dao-cu', 'mau', { phan: 2 }, stock);
+    expect(tools.map((c) => [c.name, c.price, c.note, c.inBag, c.farm])).toEqual([
+      ['Phân bón', 10, 'chín nhanh gấp đôi', 2, null],
+      ['Cá diếc giống', 2, 'thả vào ao', 2, 'ca-diec'],
+      ['Cá chép giống', 4, 'thả vào ao', 1, 'ca-chep'],
+      ['Cá vàng giống', 8, 'thả vào ao', 0, 'ca-vang'],
+      ['Thức ăn cá', 4, 'no thêm 8 giờ', 3, 'thuc-an-ca'],
+    ]);
+    expect(buyCards('hat', 'mau', {}, stock).some((c) => c.farm)).toBe(false);
+  });
+
+  it('R-NONG-11: hộp mua cá giống — × 5 cắt theo chỗ còn trong ao; ao đầy → "Ao đã đầy"; thiếu tiền → Còn thiếu', () => {
+    const stock = { pond: {}, food: 0, room: 3 };
+    const v = farmConfirmView('ca-diec', 50, 5, stock);
+    expect([v.before, v.buy, v.short, v.full]).toEqual(['Mua Cá diếc giống', 'Mua · 6', 0, false]);
+    expect(v.rows[1]).toEqual(['Giá (3 con)', '−6']);
+    expect(farmConfirmView('ca-diec', 50, 1, { ...stock, room: 0 })).toMatchObject({ buy: 'Ao đã đầy', full: true });
+    expect(farmConfirmView('thuc-an-ca', 10, 5, stock)).toMatchObject({ buy: 'Còn thiếu 10', short: 10 });
+    expect(farmConfirmView('ca-vang', 10, 1, stock)).toMatchObject({ buy: 'Mua · 8', short: 0 });
+    expect(farmBoughtView('ca-vang').sub).toBe('Đã thả vào ao cá — câu ở đệm bờ tây.');
+    expect(farmBoughtView('thuc-an-ca').sub).toBe('Thức ăn cá vào kho — cho cá ăn ở biển Ao cá.');
   });
 
   it('R-VUON-14, R-VUON-7, R-NONG-7: tab Bán — 8 loại rau + 3 sản phẩm nông trại = 11 thẻ, trang 1/2 có 8, trang 2 có 3', () => {

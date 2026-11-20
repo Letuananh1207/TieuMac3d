@@ -1,9 +1,10 @@
-/// Sự kiện nông trại Nhà của ta qua cầu nối (docs/bridge.md `getNong`, `nongAct`) — R-NONG-1…8. Luật ở `journey/nong.dart`.
+/// Sự kiện nông trại Nhà của ta qua cầu nối (docs/bridge.md `getNong`, `nongAct`) — R-NONG-1…11. Luật ở `journey/nong.dart`.
 library;
 
 import '../journey/nong.dart';
 
-/// Thao tác `nongAct`: `feed` / `take` (+ `pen`) · `fish` · `sow` / `pick` (+ `vine`) · `sell` (+ `item`, `null` = bán hết).
+/// Thao tác `nongAct`: `feed` / `take` (+ `pen`; `feed` `ao` = cho cá ăn) · `fish` · `sow` / `pick` (+ `vine`) · `sell` (+ `item`,
+/// `null` = bán hết) · `buy` (+ `item` cá giống / `thuc-an-ca`, `count`).
 /// Sai dạng → `null` (trả `bad`).
 /// `count` = số cái khi bán một loại (thiếu → `null` = bán hết loại đó; chạm thẻ cửa hàng gia viên gửi 1 — V-121).
 typedef NongActArgs = ({String act, String? pen, String? vine, String? item, int? count});
@@ -38,5 +39,5 @@ Map<String, Object?> nongActReply(NongResult r, int balance) => switch (r) {
           'got': got,
           'item': ?item,
         },
-      NongRefused(:final error) => {'ok': false, 'reason': error.wire, 'balance': balance},
+      NongRefused(:final error, :final short) => {'ok': false, 'reason': error.wire, 'balance': balance, if (short > 0) 'short': short},
     };

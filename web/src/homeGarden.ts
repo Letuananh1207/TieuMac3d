@@ -24,8 +24,8 @@ import { GardenHud, type MarkAt } from './ui/gardenHud';
 import { GardenPanel } from './ui/gardenPanel';
 import { CuaHangButton } from './ui/cuaHangButton';
 import { CuaHangPanel } from './ui/cuaHangPanel';
-import type { FarmRow, SellCard } from './zones/cuaHang';
-import type { NongItem, NongProduct } from './zones/nong';
+import type { FarmRow, FarmStock, SellCard } from './zones/cuaHang';
+import type { FarmGood, NongItem, NongProduct } from './zones/nong';
 import { seedCrop, type ShopEntry } from './zones/shopView';
 import { FERT_ITEM } from './zones/vuonCham';
 import { GardenRing } from './ui/gardenRing';
@@ -94,9 +94,14 @@ function bagPoint(): { x: number; y: number } | null {
   return b && b.width > 0 ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null;
 }
 
-/** Móc nông trại (R-NONG-5/7 — `nongTrai.ts`): thẻ bán ở cửa hàng gia viên, bán ([count] cái; `null` = hết), nhổ cỏ → cỏ khô. */
+/**
+ * Móc nông trại (R-NONG-5/7/11 — `nongTrai.ts`): thẻ bán ở cửa hàng gia viên, bán ([count] cái; `null` = hết), nhổ cỏ → cỏ khô,
+ * ao + kho cho thẻ cá giống / thức ăn cá, mua món nông trại.
+ */
 export interface FarmHooks {
   rows(): FarmRow[];
+  stock(): FarmStock;
+  buy(item: FarmGood, count: number): Promise<boolean>;
   sell(item: NongProduct | null, count?: number): Promise<boolean>;
   weeded(): void;
 }
@@ -143,6 +148,8 @@ export class HomeGarden {
       farm: () => this.farm?.rows() ?? [],
       today: () => maNgayVN(this.now),
       buy: (entry, count) => this.buy(entry, count),
+      farmStock: () => this.farm?.stock() ?? null,
+      buyFarm: async (item, count) => (await this.farm?.buy(item, count)) ?? false,
       sell: (card, from) => this.sellCard(card, from),
       closed: () => undefined,
     });

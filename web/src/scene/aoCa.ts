@@ -319,6 +319,8 @@ export interface FishSpot {
 
 export interface Pond3D {
   spots: FishSpot[];
+  /** biển "Ao cá": ô quanh hai cọc (vùng nút "Cho cá ăn" — R-NONG-10) + điểm neo nút; không có biển → `null` */
+  sign: { rect: Rect; at: THREE.Vector3 } | null;
   pads: Pad[];
   bobber: Bobber;
   update(dt: number): void;
@@ -424,17 +426,20 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
     bobber = new Bobber(scene, gear.rigs, rip[0], p.seatGearOnCast ? { idle: false, scale: 0.8, rods: gear.rods } : { idle: true, scale: 0.8 });
   }
   // biển gỗ: hai cọc chặn (người không đi xuyên biển)
+  let sign: Pond3D['sign'] = null;
   if (p.sign) {
     const a = (p.sign.angle * Math.PI) / 180;
     const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist);
     for (const s of [-1, 1]) colliders.addCircle(sx - Math.sin(a) * s * 0.5, sz + Math.cos(a) * s * 0.5, 0.15);
     colliders.addCircle(sx, sz, 0.15);
+    sign = { rect: { x0: sx - 0.6, x1: sx + 0.6, z0: sz - 0.6, z1: sz + 0.6 }, at: new THREE.Vector3(sx, y + 1.9, sz) };
   }
   const lily = p.lilies[p.lilies.length - 1];
   if (lily) rip[1].set(p.x + lily[0], p.z + lily[1], 0.35, 2.2); // gợn nhẹ quanh một lá súng
   const fish = new FishSchool(p.fish, p.x, p.z, p.r - 0.75, waterMat.uniforms.uFish.value as THREE.Vector4[]);
   return {
     spots,
+    sign,
     pads,
     bobber,
     update(dt) {

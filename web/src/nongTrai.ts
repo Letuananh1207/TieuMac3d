@@ -1,7 +1,8 @@
 /**
  * Ghép nông trại Nhà của ta (R-NONG-1…8 — thiết kế 2026-11-18.11, concept `design/concept/nong-trai-nha/`): nạp nông trại
  * (`getNong`; không Flutter → ví thử, R-TIEN-7), bật / tắt vật trong cảnh theo trạng thái (thóc, trứng, cỏ, sữa, dây giàn),
- * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (đi tới đệm, ngồi — V-123 — phao nhấp → chìm → "Giật cần!"), thao tác `nongAct`
+ * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (đi tới đệm, ngồi — V-123 — phao nhấp → chìm → "Giật cần!"; con trong ao — V-130),
+ * cho cá ăn ở biển "Ao cá" (tạm trước bảng ao R-NONG-9), mua cá giống / thức ăn cá (móc cửa hàng), thao tác `nongAct`
  * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
  * `haiMang.ts` — `main.ts` chỉ tạo khi cảnh có `farm`. Thử trên Console: `__hocXaNong.state()`, `.bam()`.
  */
@@ -13,10 +14,11 @@ import type { PlayerController } from './player/controller';
 import type { Farm3D } from './scene/nongTrai';
 import { NongHud } from './ui/nongHud';
 import { maNgayVN } from './zones/gioVN';
-import { addHay, freshNong, penFedToday, penReady, vineStage, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
+import { farmBuyLabel } from './zones/cuaHang';
+import { addHay, FISH_FOOD, FISH_KINDS, freshNong, penFedToday, penReady, pondFish, POND_MAX, vineStage, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
 import { castPhase, doneFloat, farmButton, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
 import { sellLabel } from './zones/vuonHud';
-import { nongTrialAct } from './zones/walletRules';
+import { nongTrialAct, nongTrialStart } from './zones/walletRules';
 
 export interface NongTraiDeps {
   farm: Farm3D;
@@ -51,17 +53,24 @@ export class NongTrai {
     d.garden.attachFarm({
       rows: () => farmStoreRows(this.s),
       sell: (item, count) => this.sell(item, count),
+      stock: () => {
+        const fish = pondFish(this.s);
+        const pond = Object.fromEntries(FISH_KINDS.map((k) => [k, fish.filter((f) => f.k === k).length]));
+        return { pond, food: this.s.kho[FISH_FOOD] ?? 0, room: POND_MAX - fish.length };
+      },
+      buy: (item, count) => this.buy(item, count),
       weeded: () => {
         this.s = addHay(this.s, 1); // Flutter / ví thử đã ghi — trang giữ bản sao (R-NONG-5)
         this.d.garden.toast({ kind: 'thu', title: '+1 Cỏ khô vào kho', sub: 'Mang cho bò con ở chuồng đông nam', item: 'co-kho' });
       },
     });
-    // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'bau' | 'dua-leo')`)
+    // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao' | 'bau' | 'dua-leo')`)
     const f = d.farm;
     const to: Record<FarmSpot, [number, number]> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
       ben: [f.fishing[0].stand.x, f.fishing[0].stand.z],
+      ao: f.pondSign ? [f.pondSign.rect.x0 - 0.6, (f.pondSign.rect.z0 + f.pondSign.rect.z1) / 2] : [f.fishing[0].stand.x, f.fishing[0].stand.z],
       bau: [f.trellis.roots.bau.x + 0.9, f.trellis.roots.bau.z],
       'dua-leo': [f.trellis.roots['dua-leo'].x - 0.9, f.trellis.roots['dua-leo'].z],
     };
@@ -94,8 +103,10 @@ export class NongTrai {
 
   async load(): Promise<void> {
     const t = this.d.trial;
-    if (t) this.s = t.wallet.nong;
-    else {
+    if (t) {
+      t.update((w) => nongTrialStart(w, this.now)); // ví thử chưa có ao → tặng 3 cá (R-NONG-10)
+      this.s = t.wallet.nong;
+    } else {
       const s = await getNong();
       this.readOnly = s === null;
       this.s = s ?? freshNong();
@@ -116,7 +127,8 @@ export class NongTrai {
   update(dt: number, pos: { x: number; z: number }, camera: THREE.Camera, hidden: boolean): void {
     const f = this.d.farm;
     const fish = f.fishing.map((s) => s.rect);
-    this.spot = hidden ? null : farmSpotAt(pos, { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis.rect, trellisX: (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 });
+    const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis.rect, trellisX: (f.trellis.rect.x0 + f.trellis.rect.x1) / 2, sign: f.pondSign?.rect };
+    this.spot = hidden ? null : farmSpotAt(pos, area);
     this.near = this.spot === 'ben' ? fishSpotAt(pos, fish) : -1;
     // rời chỗ câu / đứng dậy khỏi đệm (joystick) / bị che giữa lúc câu → thu cần, không tính (R-NONG-3)
     if (this.fish.kind !== 'idle' && (this.near !== this.fishAt || (this.fishSit && !this.d.player.emoting))) this.setFish({ kind: 'idle' });
@@ -146,6 +158,7 @@ export class NongTrai {
     const f = this.d.farm;
     if (s === 'ga') return this.anchor.copy(f.coop.nest).setY(f.coop.nest.y + 1.2);
     if (s === 'bo') return this.anchor.copy(f.pen.trough).setY(f.pen.trough.y + ANCHOR_Y);
+    if (s === 'ao') return this.anchor.copy(f.pondSign?.at ?? f.fishing[0].stand);
     if (s === 'ben') {
       const st = f.fishing[Math.max(0, this.near)].stand;
       return this.anchor.copy(st).setY(st.y + 2.1);
@@ -212,6 +225,14 @@ export class NongTrai {
       this.d.garden.flyAt(item, at);
       this.d.garden.toast({ kind: 'thu', title: doneFloat(a, r.got, r.item) + ' vào kho', sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)', item });
     }
+  }
+
+  /** Mua cá giống / thức ăn cá (R-NONG-11 — thẻ ở tab Đạo cụ cửa hàng gia viên): ví "−n · {tên}". `true` = mua được. */
+  private async buy(item: FarmGood, count: number): Promise<boolean> {
+    const r = await this.act({ act: 'buy', item, count });
+    if (!r?.ok) return false;
+    this.d.coins(r.amount, farmBuyLabel(item, r.amount), r.balance);
+    return true;
   }
 
   /** Bán (cửa hàng gia viên — R-NONG-7): [count] cái (`null` item = hết); ví "+n · Bán nông sản", xu bay từ thẻ. `true` = bán được. */

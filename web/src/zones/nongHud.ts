@@ -3,9 +3,10 @@
  * vòng câu cá (phao nhấp 2–6 s → chìm 1,2 s), tấm báo, thẻ chi tiết túi đồ có từ đã học. Nơi ghép: `web/src/nongTrai.ts`.
  */
 import {
-  FISH_DAILY,
-  fishToday,
+  FISH_FOOD,
+  FOOD_MAX,
   HAY,
+  hungerNow,
   NONG_NAMES,
   NONG_PRICES,
   NONG_WORDS,
@@ -13,6 +14,7 @@ import {
   PEN_YIELD,
   penFedToday,
   penReady,
+  pondFish,
   VINE_MINUTES,
   vineFrac,
   vineStage,
@@ -47,7 +49,11 @@ export function rectDist(r: Rect, x: number, z: number): number {
   return Math.hypot(dx, dz);
 }
 
-export type FarmSpot = 'ga' | 'bo' | 'ben' | Vine;
+/** `ao` = cạnh biển "Ao cá" (cho cá ăn — R-NONG-10, tạm trước bảng ao R-NONG-9). */
+export type FarmSpot = 'ga' | 'bo' | 'ben' | 'ao' | Vine;
+
+/** Tầm hiện nút "Cho cá ăn" quanh biển "Ao cá" (m — R-NONG-10). */
+export const SIGN_RANGE = 1.5;
 
 /** Tầm hiện nút "Câu cá" quanh vùng một chỗ câu (bến / đệm ngồi câu) (m — R-NONG-1). */
 export const FISH_RANGE = 0.3;
@@ -64,14 +70,15 @@ export function fishSpotAt(p: { x: number; z: number }, fish: readonly Rect[]): 
 }
 
 /**
- * Công trình đang đứng gần (R-NONG-1): trên / sát một chỗ câu (bến hoặc đệm ngồi câu — `fish`) → `ben`; dưới giàn → gốc bên
- * mình; cạnh rào ≤ 1,8 m → chuồng gần hơn.
+ * Công trình đang đứng gần (R-NONG-1): trên / sát một chỗ câu (bến hoặc đệm ngồi câu — `fish`) → `ben`; cạnh biển "Ao cá"
+ * ≤ 1,5 m → `ao`; dưới giàn → gốc bên mình; cạnh rào ≤ 1,8 m → chuồng gần hơn.
  */
 export function farmSpotAt(
   p: { x: number; z: number },
-  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis: Rect; trellisX: number },
+  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis: Rect; trellisX: number; sign?: Rect | null },
 ): FarmSpot | null {
   if (fishSpotAt(p, a.fish) >= 0) return 'ben';
+  if (a.sign && rectDist(a.sign, p.x, p.z) <= SIGN_RANGE) return 'ao';
   if (rectDist(a.trellis, p.x, p.z) === 0) return p.x < a.trellisX ? 'bau' : 'dua-leo';
   const dc = rectDist(a.coop, p.x, p.z);
   const dp = rectDist(a.pen, p.x, p.z);
@@ -122,9 +129,15 @@ export function farmButton(spot: FarmSpot, s: NongState, today: number, now: num
   if (spot === 'ben') {
     if (fish.kind === 'bite') return { label: 'Giật cần!', hot: true, item: 'ca-chep', act: 'hook' };
     if (fish.kind === 'wait') return { label: 'Đang chờ cá…', sub: 'đợi phao chìm', act: 'early' };
-    const left = FISH_DAILY - fishToday(s, today);
-    if (left <= 0) return { label: 'Hôm nay cá đã no mồi', sub: 'mai câu tiếp', item: 'ca-diec', off: true, act: null };
-    return { label: 'Câu cá', sub: `còn ${left} / ${FISH_DAILY}`, item: 'ca-diec', act: 'cast' };
+    const n = pondFish(s).length;
+    if (n <= 0) return { label: 'Ao chưa có cá', sub: 'thả cá giống', item: 'ca-diec', off: true, act: null };
+    return { label: 'Câu cá', sub: `ao ${n} con`, item: 'ca-diec', act: 'cast' };
+  }
+  if (spot === 'ao') {
+    const n = `ao ${pondFish(s).length} con`;
+    const h = hungerNow(s, now);
+    if (h >= FOOD_MAX) return { label: 'Cá no rồi', sub: n, item: FISH_FOOD, off: true, act: null };
+    return { label: 'Cho cá ăn', sub: `no ${h}/${FOOD_MAX} · ${n}`, item: FISH_FOOD, act: { act: 'feed', pen: 'ao' } };
   }
   const st = vineStage(s, spot, now, speed);
   const name = VINE_NAME[spot];
@@ -134,8 +147,13 @@ export function farmButton(spot: FarmSpot, s: NongState, today: number, now: num
   return { label: NONG_NAMES[spot], sub: `còn ${remainText(left)}`, item: spot, off: true, act: null };
 }
 
-/** Tấm báo khi bị từ chối (R-NONG-2/4) — `null` = không báo (nút đã phản ánh). */
+/** Tấm báo khi bị từ chối (R-NONG-2/3/4/10) — `null` = không báo (nút đã phản ánh). */
 export function refuseToast(spot: FarmSpot, reason: NongReason): { title: string; sub: string | null; item: NongItem | 'lua' } | null {
+  if (spot === 'ben') return reason === 'empty' ? { title: 'Ao chưa có cá — thả cá giống', sub: 'Mua cá giống ở cửa hàng gia viên (tab Đạo cụ)', item: 'ca-diec' } : null;
+  if (spot === 'ao') {
+    if (reason === 'fed') return { title: 'Cá no rồi', sub: null, item: FISH_FOOD };
+    return reason === 'no-feed' ? { title: 'Cần 1 Thức ăn cá — mua ở cửa hàng gia viên', sub: 'Tab Đạo cụ · 4 Văn tiền / gói', item: FISH_FOOD } : null;
+  }
   if (reason !== 'no-feed') return null;
   return spot === 'ga'
     ? { title: 'Cần 1 Lúa — trồng Lúa ở vườn rau', sub: 'Thu Lúa ở luống rồi quay lại rắc thóc', item: 'lua' }
@@ -146,7 +164,7 @@ export function refuseToast(spot: FarmSpot, reason: NongReason): { title: string
 export function doneFloat(a: NongAct, got: number, item?: NongProduct): string {
   switch (a.act) {
     case 'feed':
-      return a.pen === 'ga' ? '−1 Lúa' : '−1 Cỏ khô';
+      return a.pen === 'ga' ? '−1 Lúa' : a.pen === 'bo' ? '−1 Cỏ khô' : '−1 Thức ăn cá';
     case 'take':
       return `+${got} ${NONG_NAMES[PEN_PRODUCT[a.pen]]}`;
     case 'fish':
@@ -156,6 +174,7 @@ export function doneFloat(a: NongAct, got: number, item?: NongProduct): string {
     case 'pick':
       return `+${got} ${NONG_NAMES[a.vine]}`;
     case 'sell':
+    case 'buy':
       return '';
   }
 }
@@ -169,13 +188,13 @@ export function farmStoreRows(s: NongState): { item: NongProduct; name: string; 
 
 /** Ô túi đồ ngăn Nông sản (R-NONG-8): sản phẩm + Cỏ khô theo thứ tự; số ≤ 0 bỏ. */
 export function farmBagItems(kho: NongState['kho'] | null | undefined): { item: NongItem; name: string; n: number }[] {
-  const order: NongItem[] = [...(Object.keys(NONG_PRICES) as NongProduct[]), HAY];
+  const order: NongItem[] = [...(Object.keys(NONG_PRICES) as NongProduct[]), HAY, FISH_FOOD];
   return order.filter((k) => (kho?.[k] ?? 0) > 0).map((k) => ({ item: k, name: NONG_NAMES[k], n: Math.floor(kho![k]!) }));
 }
 
 /** Thẻ chi tiết túi đồ (R-NONG-8): giá / công dụng + từ HSK chỉ khi đã học. */
 export function farmDetail(item: NongItem, learned: ReadonlySet<string>): { price: string; word: string | null } {
-  const price = item === HAY ? 'Cho bò con ăn' : `bán ${NONG_PRICES[item]} / cái`;
+  const price = item === HAY ? 'Cho bò con ăn' : item === FISH_FOOD ? 'Cho cá ăn' : `bán ${NONG_PRICES[item]} / cái`;
   const w = NONG_WORDS[item];
   return { price, word: w && learned.has(w) ? w : null };
 }

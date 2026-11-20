@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,9 +22,10 @@ import 'wallet.dart' as rules show giveAlms;
 /// Thư Các và trang đang đọc của từng cuốn (R-SACH-1…4), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
 /// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`).
 class ProgressStore {
-  /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày).
-  ProgressStore(this._prefs, {DateTime Function()? clock})
+  /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày); [random] = số ngẫu nhiên 0…1 (con cá cắn câu — test truyền số cố định).
+  ProgressStore(this._prefs, {DateTime Function()? clock, double Function()? random})
       : _clock = clock ?? DateTime.now,
+        _random = random ?? Random().nextDouble,
         _lessonDays = _readLessons(_prefs),
         _words = [...?_prefs.getStringList(_wordsKey)],
         _cards = _readCards(_prefs),
@@ -57,6 +60,7 @@ class ProgressStore {
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
+  final double Function() _random;
   final Map<String, int> _lessonDays;
   final List<String> _words;
   final Map<String, ReviewCard> _cards;
@@ -65,8 +69,8 @@ class ProgressStore {
   /// Khoản thưởng đã cộng vào ví mà màn Flutter chưa chạy hiệu ứng (R-TIEN-5) — lấy ra bằng [takeRewards].
   final List<Reward> _rewards = [];
 
-  static Future<ProgressStore> open({DateTime Function()? clock}) async =>
-      ProgressStore(await SharedPreferences.getInstance(), clock: clock);
+  static Future<ProgressStore> open({DateTime Function()? clock, double Function()? random}) async =>
+      ProgressStore(await SharedPreferences.getInstance(), clock: clock, random: random);
 
   Progress get progress => Progress(lessons: _lessonDays.keys.toList(), words: List.unmodifiable(_words));
 
@@ -351,10 +355,15 @@ class ProgressStore {
     return r;
   }
 
-  /// Nông trại đã lưu (R-NONG-1…8); chưa có / hỏng → trống.
+  /// Nông trại đã lưu (R-NONG-1…11); chưa có / hỏng → trống. Chưa có ao (người mới / bản cũ) → tặng 3 cá vừa thả, ghi lại
+  /// ngay (một lần — R-NONG-10).
   NongState get nong {
     final j = _json(_nongKey);
-    return j == null ? NongState.fresh : NongState.fromJson(j);
+    final s = j == null ? NongState.fresh : NongState.fromJson(j);
+    if (s.pond != null) return s;
+    final g = withStarterPond(s, _clock().millisecondsSinceEpoch);
+    unawaited(_prefs.setString(_nongKey, jsonEncode(g.toJson()))); // bộ nhớ đệm prefs đổi ngay, ghi đĩa sau
+    return g;
   }
 
   /// +1 Cỏ khô (nhổ cỏ — R-NONG-5); trả số Cỏ khô mới.
@@ -364,17 +373,20 @@ class ProgressStore {
     return s.kho[hayItem] ?? 0;
   }
 
-  /// Một thao tác nông trại (docs/bridge.md `nongAct`): `feed` / `take` ([pen]) · `fish` · `sow` / `pick` ([vine]) · `sell`
-  /// ([item], `null` = bán hết). Làm được → ghi ngay nông trại (+ vườn khi rắc thóc) + số dư.
+  /// Một thao tác nông trại (docs/bridge.md `nongAct`): `feed` / `take` ([pen]; `feed` `ao` = cho cá ăn) · `fish` · `sow` / `pick`
+  /// ([vine]) · `sell` ([item], `null` = bán hết) · `buy` ([item] cá giống / thức ăn cá, [count]). Làm được → ghi ngay nông trại
+  /// (+ vườn khi rắc thóc) + số dư.
   Future<NongResult> nongAct(String act, {String? pen, String? vine, String? item, int? count}) async {
     final s = nong;
     final now = _clock();
     final day = vnDay(now);
     final ms = now.millisecondsSinceEpoch;
     final NongResult r = switch ((act, pen, vine)) {
+      ('feed', 'ao', _) => feedFish(s, ms),
       ('feed', final p?, _) => feedPen(s, garden, p, day),
       ('take', final p?, _) => takePen(s, p, day),
-      ('fish', _, _) => catchFish(s, day),
+      ('fish', _, _) => catchFish(s, ms, _random()),
+      ('buy', _, _) when item != null => buyNong(s, item, coins, ms, count: count ?? 1),
       ('sow', _, final v?) => sowVine(s, v, ms),
       ('pick', _, final v?) => pickVine(s, v, ms),
       ('sell', _, _) => sellNong(s, item, count: count),

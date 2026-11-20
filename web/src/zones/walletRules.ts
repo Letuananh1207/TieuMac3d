@@ -7,7 +7,7 @@
  */
 import { cleanHome, decorItem, STARTER_COUNTS, type DecorCounts, type PlacedDecor } from './decor';
 import { applyAct, freshGarden, parseGarden, type Garden, type GardenAct, type GardenResult } from './vuon';
-import { addHay, applyNongAct, freshNong, parseNong, type NongAct, type NongResult, type NongState } from './nong';
+import { addHay, applyNongAct, freshNong, parseNong, withStarterPond, type NongAct, type NongResult, type NongState } from './nong';
 import { maNgayVN } from './gioVN';
 import { freshMang, parseMang, pickMang, sellMang, type MangAct, type MangResult, type MangState } from './mang';
 import type { GameEarning } from './wallet';
@@ -256,9 +256,15 @@ export function gardenTrialAct(w: TrialWallet, a: GardenAct, now: number, speed 
 
 /* ---------- Nông trại (R-NONG-1…8) — luật ở `nong.ts` (chép `nong.dart`) ---------- */
 
-/** Một thao tác nông trại ở chế độ thử: như `nongAct` của Flutter; [speed] = `?vuon=` (giàn lớn nhanh). */
-export function nongTrialAct(w: TrialWallet, a: NongAct, now: number, speed = 1): { wallet: TrialWallet; result: NongResult } {
-  const result = applyNongAct(w.nong, w.garden, a, now, maNgayVN(now), speed);
+/** Ví thử chưa có ao (mới / bản cũ) → tặng 3 cá vừa thả (R-NONG-10, như Flutter lúc nạp); có rồi → chính [w]. */
+export function nongTrialStart(w: TrialWallet, now: number): TrialWallet {
+  const nong = withStarterPond(w.nong, now);
+  return nong === w.nong ? w : { ...w, nong };
+}
+
+/** Một thao tác nông trại ở chế độ thử: như `nongAct` của Flutter; [speed] = `?vuon=` (giàn lớn nhanh); [rand] = con cá cắn câu. */
+export function nongTrialAct(w: TrialWallet, a: NongAct, now: number, speed = 1, rand: () => number = Math.random): { wallet: TrialWallet; result: NongResult } {
+  const result = applyNongAct(w.nong, w.garden, a, now, maNgayVN(now), { speed, coins: w.coins, rand });
   if (!result.ok) return { wallet: w, result };
   return { wallet: { ...w, coins: w.coins + result.amount, nong: result.nong, garden: result.garden ?? w.garden }, result };
 }

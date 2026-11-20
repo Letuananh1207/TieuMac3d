@@ -4,10 +4,11 @@
  * vườn theo trần R-VUON-7 + sản phẩm nông trại R-NONG-7), lật trang. Thuần — không DOM (dựng: `ui/cuaHangPanel.ts`).
  * Chữ tiếng Việt, không chữ Hán (R-HUD-4).
  */
-import type { NongProduct } from './nong';
-import { FERT_ENTRY, SEED_ITEMS, seedCrop, type GardenBag, type ShopEntry, FERT_SHORT, bagKey } from './shopView';
+import { FARM_GOODS, FISH_FOOD, type FarmGood, type FishKind, type NongProduct } from './nong';
+import { FERT_ENTRY, SEED_ITEMS, seedCrop, type ConfirmView, type GardenBag, type ShopEntry, FERT_SHORT, bagKey } from './shopView';
 import type { Crop, CropId, Garden } from './vuon';
 import { capLeftText, growText, sellAllText, storeView } from './vuonHud';
+import { formatCoins } from './wallet';
 
 export const CUA_HANG_TITLE = 'Cửa hàng gia viên';
 /** Nhãn nút mở ở mép phải (ngắn — dưới hình giỏ). */
@@ -48,17 +49,77 @@ export interface BuyCard {
   /** dòng ngắn thay thời gian — Phân bón "chín nhanh gấp đôi" */
   note: string | null;
   inBag: number;
+  /** món nông trại (cá giống / thức ăn cá — R-NONG-11, mua qua `nongAct buy`); hạt / phân → `null` */
+  farm: FarmGood | null;
 }
 
-/** Thẻ của tab Hạt giống (theo [speed]) / Đạo cụ (Phân bón); [bag] = túi hạt + `phan`. */
-export function buyCards(tab: 'hat' | 'dao-cu', speed: SeedSpeed, bag: GardenBag): BuyCard[] {
-  if (tab === 'dao-cu') return [{ entry: FERT_ENTRY, name: FERT_ENTRY.name, price: FERT_ENTRY.price, crop: null, time: null, yieldText: null, note: FERT_SHORT, inBag: bag.phan ?? 0 }];
+/** Ao + kho nông trại cho thẻ mua (R-NONG-11): số con mỗi loại, số gói thức ăn, chỗ còn trong ao. */
+export interface FarmStock {
+  pond: Partial<Record<FishKind, number>>;
+  food: number;
+  room: number;
+}
+
+/** Thẻ danh mục nông trại (`FARM_GOODS` — tạm ở tab Đạo cụ; sau sang Cửa hàng nông trại V-131). */
+export function farmCards(stock: FarmStock): BuyCard[] {
+  return FARM_GOODS.map((g) => ({
+    entry: { id: `nong-${g.item}`, name: g.name, slot: 'hat', price: g.price },
+    name: g.name,
+    price: g.price,
+    crop: null,
+    time: null,
+    yieldText: null,
+    note: g.note,
+    inBag: g.item === FISH_FOOD ? stock.food : (stock.pond[g.item] ?? 0),
+    farm: g.item,
+  }));
+}
+
+/** Thẻ của tab Hạt giống (theo [speed]) / Đạo cụ (Phân bón + danh mục nông trại khi có [farm]); [bag] = túi hạt + `phan`. */
+export function buyCards(tab: 'hat' | 'dao-cu', speed: SeedSpeed, bag: GardenBag, farm: FarmStock | null = null): BuyCard[] {
+  if (tab === 'dao-cu') {
+    const fert: BuyCard = { entry: FERT_ENTRY, name: FERT_ENTRY.name, price: FERT_ENTRY.price, crop: null, time: null, yieldText: null, note: FERT_SHORT, inBag: bag.phan ?? 0, farm: null };
+    return [fert, ...(farm ? farmCards(farm) : [])];
+  }
   return SEED_ITEMS.flatMap((entry) => {
     const c = seedCrop(entry);
     if (!c || speedOf(c) !== speed) return [];
-    return [{ entry, name: c.name, price: entry.price, crop: c.id, time: growText(c), yieldText: YIELD_TEXT, note: null, inBag: bag[bagKey(entry)!] ?? 0 }];
+    return [{ entry, name: c.name, price: entry.price, crop: c.id, time: growText(c), yieldText: YIELD_TEXT, note: null, inBag: bag[bagKey(entry)!] ?? 0, farm: null }];
   });
 }
+
+/** Hộp xác nhận mua món nông trại (R-NONG-11, như R-VUON-9): cá giống cắt theo chỗ còn trong ao; ao đầy → `full`. */
+export function farmConfirmView(item: FarmGood, balance: number, count: number, stock: FarmStock): ConfirmView & { full: boolean } {
+  const g = FARM_GOODS.find((x) => x.item === item)!;
+  const fish = item !== FISH_FOOD;
+  const full = fish && stock.room <= 0;
+  const k = fish ? Math.max(0, Math.min(count, stock.room)) : count;
+  const per = fish ? 'con' : 'gói';
+  const total = g.price * k;
+  const short = full ? 0 : Math.max(0, total - balance);
+  return {
+    before: `Mua ${g.name}`,
+    after: `· ${formatCoins(g.price)} Văn tiền / ${per}`,
+    sub: fish ? `Thả thẳng vào ao cá (tối đa 18 con). Trong ao: ${stock.pond[item] ?? 0}.` : `Thức ăn cá vào kho · cho cá ăn ở biển Ao cá. Đang có: ${stock.food}.`,
+    rows: [
+      ['Đang có', formatCoins(balance)],
+      [`Giá (${k} ${per})`, `−${formatCoins(total)}`],
+      ['Còn lại', short > 0 || full ? '—' : formatCoins(balance - total)],
+    ],
+    buy: full ? 'Ao đã đầy' : short > 0 ? `Còn thiếu ${formatCoins(short)}` : `Mua · ${formatCoins(total)}`,
+    short,
+    full,
+  };
+}
+
+/** Tấm "Đã mua" món nông trại. */
+export function farmBoughtView(item: FarmGood): { title: string; sub: string } {
+  const g = FARM_GOODS.find((x) => x.item === item)!;
+  return { title: `Đã mua ${g.name}`, sub: item === FISH_FOOD ? 'Thức ăn cá vào kho — cho cá ăn ở biển Ao cá.' : 'Đã thả vào ao cá — câu ở đệm bờ tây.' };
+}
+
+/** Nhãn ví khi mua món nông trại (R-TIEN-5): "−{giá} · {tên}". */
+export const farmBuyLabel = (item: FarmGood, amount: number): string => `−${Math.abs(amount)} · ${FARM_GOODS.find((x) => x.item === item)!.name}`;
 
 /** Hàng sản phẩm nông trại bán được (`nongHud.farmStoreRows`). */
 export interface FarmRow {
