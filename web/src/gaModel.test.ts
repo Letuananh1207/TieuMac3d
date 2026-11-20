@@ -11,7 +11,7 @@ import { checkFarm, DEFAULT_FARM } from './scene/nongSpec';
 import { resolveSceneSpec } from './scene/specCheck';
 
 const GLB = new URL('../../design/models/ga.glb', import.meta.url);
-const nhaTa = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
 
 /** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
 async function points(file: URL): Promise<THREE.Vector3[]> {
@@ -36,8 +36,8 @@ async function points(file: URL): Promise<THREE.Vector3[]> {
 describe('gà model Tripo (V-20261120-133)', () => {
   it('R-NONG-1: mặc định không có gà model (cảnh cũ giữ gà khối); Nhà của ta bật, gà cao ≈ 0,5 m (tới gối người), 4 con', () => {
     expect(DEFAULT_FARM.coop.chickenModel).toBeNull();
-    expect(nhaTa.problems).toEqual([]);
-    const c = nhaTa.spec.farm.coop;
+    expect(nongTrai.problems).toEqual([]);
+    const c = nongTrai.spec.farm.coop;
     expect(c.chickens).toBe(4);
     const gm = c.chickenModel!;
     expect(gm).not.toBeNull();
@@ -46,7 +46,7 @@ describe('gà model Tripo (V-20261120-133)', () => {
   });
 
   it('R-NONG-1: kiểm đặc tả bắt số sai', () => {
-    const bad = { ...nhaTa.spec.farm, coop: { ...nhaTa.spec.farm.coop, chickenModel: { height: 3, brown: 'nau', bob: 0, sway: 0, peck: 2, legSwing: 0 } } };
+    const bad = { ...nongTrai.spec.farm, coop: { ...nongTrai.spec.farm.coop, chickenModel: { height: 3, brown: 'nau', bob: 0, sway: 0, peck: 2, legSwing: 0 } } };
     const p = checkFarm(bad);
     expect(p.some((s) => s.includes('chickenModel.height'))).toBe(true);
     expect(p.some((s) => s.includes('chickenModel.brown'))).toBe(true);
@@ -68,7 +68,7 @@ describe('gà model Tripo (V-20261120-133)', () => {
     expect(henLegWeight(0.05, 0.01, h)).toBe(1);
     expect(henLegWeight(-0.05, 0.01, h)).toBe(-1);
     expect(henLegWeight(0.05, 0.2, h)).toBe(0);
-    const gm = nhaTa.spec.farm.coop.chickenModel!;
+    const gm = nongTrai.spec.farm.coop.chickenModel!;
     const walk = henPose(Math.PI / 2, 1, 0, gm);
     expect(walk.leg).toBeCloseTo(gm.legSwing);
     expect(walk.lift).toBeCloseTo(gm.bob);
