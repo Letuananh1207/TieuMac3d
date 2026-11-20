@@ -129,3 +129,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-127 | Di chuyển icon Cửa hàng xuống ngay trên icon Trang trí | ui-apply | đang làm — gộp nhánh `viec/bo-nhan-phim` (cùng cột nút) | R-VUON-14 | xem ảnh |
 | V-20261120-128 | Thu hẹp đảo nhà + đảo nông trại riêng nối cầu bên phải nhà (ao cá, chuồng gà, chuồng bò) | canh + lead | chờ ảnh concept — phiếu `2026-11-20-concept-dao-nong-trai.md` | R-NHA-*, R-NONG-* | chọn concept |
 | V-20261120-129 | Chân bò không di chuyển khi đi — đánh 4 chân theo bước (tách chân trong code) | canh + lead | đang làm — nhánh `viec/chan-bo` | R-NONG-1 | thử máy |
+| V-20261120-130 | Chạm ao cá → hiện bảng ao kiểu 摩尔鱼塘 + nuôi cá (đàn cá, thả cá giống, thanh đói, cho ăn) | lead + ui-design | đang lập kế hoạch cơ chế + chờ cookie Gemini vẽ mẫu — phiếu `2026-11-20-anh-bang-ao-ca.md` | R-NONG-* | cookie Gemini; duyệt kế hoạch + chọn mẫu |
