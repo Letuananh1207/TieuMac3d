@@ -126,3 +126,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-124 | Chuồng bò rộng ngang hơn + bò con linh hoạt (đi lại, gặm cỏ, quay đầu) | canh + lead | đang làm — nhánh `viec/chuong-bo-rong` | R-NONG-1 | xem ảnh / thử máy |
 | V-20261120-125 | Cần câu ở ao cá chỉ hiện khi bắt đầu câu (không cắm sẵn) | canh | đang làm — nhánh `viec/can-cau-an` | R-NONG-1 | thử máy |
 | V-20261120-126 | Bỏ nhãn phím tắt (C, F, Space…) dưới các nút hành động bản máy tính | ui-apply | đang làm — nhánh `viec/bo-nhan-phim` | R-HUD-* | thử máy tính |
+| V-20261120-127 | Di chuyển icon Cửa hàng xuống ngay trên icon Trang trí | ui-apply | đang làm — gộp nhánh `viec/bo-nhan-phim` (cùng cột nút) | R-VUON-14 | xem ảnh |
