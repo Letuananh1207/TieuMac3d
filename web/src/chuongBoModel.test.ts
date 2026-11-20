@@ -60,9 +60,9 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
     expect(DEFAULT_FARM.cowPen.model).toBeNull();
     const p = nhaTa.spec.farm.cowPen;
     expect(nhaTa.problems).toEqual([]);
-    // V-20261120-124: bề ngang nhìn từ chỗ xuất hiện (trục x — `d` khi quay 90°) 6,5 m, sâu 5 m; không lấn sân lát (x ≤ 7)
-    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([12.3, -10.5, 5, 6.5, 90]);
-    expect(p.x - p.d / 2).toBeGreaterThan(7 + 1);
+    // V-20261120-124: bề ngang nhìn từ chỗ xuất hiện (trục x — `d` khi quay 90°) 6,5 m, sâu 5 m; V-128: sang đảo nông trại (đông bắc)
+    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([44, -8, 5, 6.5, 90]);
+    expect(p.x - p.d / 2).toBeGreaterThan(nhaTa.spec.bridges[0].x + nhaTa.spec.bridges[0].length / 2); // cả chuồng bên kia cầu
     const m = p.model!;
     expect(m.rotY).toBe(0); // máng của model ở +z (nam) sẵn
     expect(m.trough[2]).toBeGreaterThan(1); // máng phía nam tâm

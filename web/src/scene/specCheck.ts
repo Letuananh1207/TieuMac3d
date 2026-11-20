@@ -454,6 +454,7 @@ const LISTS: Record<string, ItemParser> = {
   'floating.islands': item({ x: 0, y: 0, z: 0, scale: 0 }, {}, positive('scale')),
   'terrain.plateaus': item({ from: XZ0, to: XZ0, y: 0 }, { pave: true, blend: 0, rail: true, edge: true, rocky: true }, positive('blend')),
   'terrain.peaks': item({ x: 0, z: 0, r: 0, h: 0 }, {}, positive('r')),
+  'terrain.edge.islands': item({ x: 0, z: 0, r: 0 }, { to: XZ0 }, positive('r')), // đảo đất (V-128)
   'terrain.dunes': item({ x: 0, z: 0, len: 0, h: 0 }, { rotY: 0, width: 0 }, positive('len', 'h', 'width')),
   'terrain.stairs': item({ from: XZ0, to: XZ0, width: 0 }, { cut: true }, positive('width')),
   'terrain.waterfalls': item({ x: 0, z: 0, top: 0, bottom: 0, width: 0 }, { rotY: 0 }, positive('width')),
@@ -543,8 +544,20 @@ function checkConsistency(s: SceneSpec): string[] {
   if (t.slopeDirt > t.slopeRock) out.push('terrain: slopeDirt phải ≤ slopeRock');
   if (t.noise.scale <= 0) out.push('terrain.noise.scale: phải > 0');
   if (t.edge.width <= 0) out.push('terrain.edge.width: phải > 0');
-  if (t.enabled && t.edge.radius + t.edge.width > t.size / 2) {
+  if (t.enabled && !t.edge.islands.length && t.edge.radius + t.edge.width > t.size / 2) {
     out.push(`terrain.edge: mép vực (radius + width = ${t.edge.radius + t.edge.width}) vượt nửa vùng lưới (${t.size / 2}) — tăng size`);
+  }
+  if (t.enabled) {
+    // đảo đất (V-128): cả đảo + dải đổ vực nằm trong lưới
+    const half = t.size / 2;
+    t.edge.islands.forEach((i, k) => {
+      const pad = i.r + t.edge.width;
+      const xs = [i.x, i.to?.[0] ?? i.x];
+      const zs = [i.z, i.to?.[1] ?? i.z];
+      if (Math.min(...xs) - pad < t.center[0] - half || Math.max(...xs) + pad > t.center[0] + half || Math.min(...zs) - pad < t.center[1] - half || Math.max(...zs) + pad > t.center[1] + half) {
+        out.push(`terrain.edge.islands[${k}]: đảo + dải đổ vực vượt vùng lưới (center ± size/2) — tăng size / dời center`);
+      }
+    });
   }
   out.push(...checkTeleport(s), ...checkStoneYardEmpty(s),...checkLanterns(s), ...checkDecorArea(s), ...checkPortals(s), ...checkLook(s.look), ...checkDayNight(s.dayNight), ...checkTea(s), ...checkGarden(s), ...checkMiniGames(s));
   out.push(...hanOnDisplay(s).map((h) => `${h.path}: biển / tên trong game chỉ tiếng Việt, không chữ Hán (R-HUD-4) — đang là "${h.text}"`));

@@ -835,6 +835,17 @@ export interface DuneSpec {
   width?: number;
 }
 
+/**
+ * Một đảo đất (V-128): tròn tâm (x, z) bán kính `r`; có `to` = dải bo tròn hai đầu (capsule) từ (x, z) tới `to`, nửa bề
+ * ngang `r` (doi đất — Bến mây). Ngoài mọi đảo đất đổ xuống vực theo `edge.width` / `edge.y`.
+ */
+export interface IslandSpec {
+  x: number;
+  z: number;
+  r: number;
+  to?: XZ;
+}
+
 export interface PeakSpec {
   x: number;
   z: number;
@@ -994,8 +1005,11 @@ export interface SceneSpec extends PartSpecs {
     /** cồn cát sống lưng sắc (không có = như cũ) */
     dunes: DuneSpec[];
     noise: { seed: number; amp: number; scale: number };
-    /** mép cao nguyên: `wobble` = độ lượn của mép (m) cho đỡ tròn đều */
-    edge: { radius: number; width: number; y: number; wobble: number };
+    /**
+     * mép cao nguyên: `wobble` = độ lượn của mép (m) cho đỡ tròn đều. `islands` (V-128, Nhà của ta hai đảo): có phần tử thì
+     * đất là **hợp** các đảo đó (thay vòng `radius` quanh `center`) — rỗng (mặc định) = một vòng như cũ.
+     */
+    edge: { radius: number; width: number; y: number; wobble: number; islands: IslandSpec[] };
     /** khoảng chuyển mặc định từ mép bục / lối lát ra đất tự nhiên (m) */
     blend: number;
     /** `rockJitter` 0…0,3 (V-66): mặt đá lệch sáng tối từng tam giác ±; 0 = một màu như cũ */
@@ -1256,7 +1270,7 @@ export const DEFAULT_SCENE: SceneSpec = {
     peaks: [],
     dunes: [],
     noise: { seed: 3, amp: 1.2, scale: 30 },
-    edge: { radius: 110, width: 18, y: -30, wobble: 8 },
+    edge: { radius: 110, width: 18, y: -30, wobble: 8, islands: [] },
     blend: 6,
     colors: { grass: ['#7d9a5a', '#8aa864', '#6f8c50'], dirt: '#9c8466', rock: '#8d8a84', highRock: '#b9b6ae', highFrom: 20, rockJitter: 0 },
     slopeDirt: 20,

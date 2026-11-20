@@ -4,7 +4,7 @@
  * Xem docs/tham_khao/dia-hinh-tong-mon.md.
  */
 import { Heightfield } from '../collision/heightfield';
-import type { DuneSpec, PathSpec, PlateauSpec, SceneSpec, StairSpec, StreamSpec, XZ } from './spec';
+import type { DuneSpec, IslandSpec, PathSpec, PlateauSpec, SceneSpec, StairSpec, StreamSpec, XZ } from './spec';
 
 type Terrain = SceneSpec['terrain'];
 
@@ -190,6 +190,58 @@ function stairZone(t: Terrain, s: StairSpec): FlatZone {
   } };
 }
 
+/** Các đảo đất của địa hình (V-128): `edge.islands`, rỗng → một vòng `edge.radius` quanh `center` (như cũ). */
+export function landIslands(t: Terrain): IslandSpec[] {
+  return t.edge.islands.length ? t.edge.islands : [{ x: t.center[0], z: t.center[1], r: t.edge.radius }];
+}
+
+/** Khoảng (m) từ (x, z) ra ngoài mép đảo: âm = trong đảo. Dải (`to`) đo tới đoạn tâm. */
+export function islandExcess(i: IslandSpec, x: number, z: number): number {
+  if (!i.to) return Math.hypot(x - i.x, z - i.z) - i.r;
+  const dx = i.to[0] - i.x;
+  const dz = i.to[1] - i.z;
+  const k = clamp01(((x - i.x) * dx + (z - i.z) * dz) / (dx * dx + dz * dz || 1));
+  return Math.hypot(x - (i.x + dx * k), z - (i.z + dz * k)) - i.r;
+}
+
+/** Khoảng ra ngoài mép đất gần nhất (chưa tính `wobble`): âm = trên đất. */
+export function landExcess(t: Terrain, x: number, z: number): number {
+  let best = Infinity;
+  for (const i of landIslands(t)) best = Math.min(best, islandExcess(i, x, z));
+  return best;
+}
+
+/**
+ * Rải điểm ngẫu nhiên đều trên đất, lùi vào trong mép `inset` m (cỏ, hoa, đá). Một vòng (cảnh cũ): đúng cách rải cũ (cùng dãy
+ * số ngẫu nhiên → cảnh cũ không đổi). Nhiều đảo: chọn đảo theo diện tích rồi rải trong đảo đó.
+ */
+export function landSampler(t: Terrain, inset: number): { area: number; sample: (rand: () => number) => [number, number] } {
+  const list = landIslands(t).map((i) => {
+    const r = Math.max(0, i.r - inset);
+    const len = i.to ? Math.hypot(i.to[0] - i.x, i.to[1] - i.z) : 0;
+    return { i, r, len, area: Math.PI * r * r + 2 * r * len };
+  });
+  const area = list.reduce((a, q) => a + q.area, 0);
+  const disc = (cx: number, cz: number, r: number, rand: () => number): [number, number] => {
+    const a = rand() * Math.PI * 2;
+    const d = Math.sqrt(rand()) * r;
+    return [cx + Math.cos(a) * d, cz + Math.sin(a) * d];
+  };
+  if (list.length === 1 && !list[0].i.to) return { area, sample: (rand) => disc(list[0].i.x, list[0].i.z, list[0].r, rand) };
+  return {
+    area,
+    sample: (rand) => {
+      let pick = rand() * area;
+      const q = list.find((it) => (pick -= it.area) < 0) ?? list[list.length - 1];
+      if (!q.i.to) return disc(q.i.x, q.i.z, q.r, rand);
+      // dải: điểm trên đoạn tâm + lệch trong vòng r (gần đều — đủ cho cỏ / đá)
+      const k = rand();
+      const [px, pz] = [q.i.x + (q.i.to[0] - q.i.x) * k, q.i.z + (q.i.to[1] - q.i.z) * k];
+      return disc(px, pz, q.r, rand);
+    },
+  };
+}
+
 /** Bề ngang vai hai bên bậc `cut` (m). */
 export const CUT_SHOULDER = 1.6;
 
@@ -227,8 +279,9 @@ export function terrainHeightFn(t: Terrain, paths: PathSpec[]): (x: number, z: n
       if (d < CUT_SHOULDER) h = c.y(x, z) + (h - c.y(x, z)) * smooth(clamp01(d / CUT_SHOULDER));
     }
     // 3. mép cao nguyên đổ xuống vực
-    const r = Math.hypot(x - cx, z - cz) + t.edge.wobble * fbm((x - cx) / 25, (z - cz) / 25, seed + 13);
-    if (r > t.edge.radius) h += (t.edge.y - h) * smooth(clamp01((r - t.edge.radius) / t.edge.width));
+    // (V-128: nhiều đảo — khoảng ra ngoài đảo gần nhất; một vòng thì đúng phép tính cũ)
+    const out = landExcess(t, x, z) + t.edge.wobble * fbm((x - cx) / 25, (z - cz) / 25, seed + 13);
+    if (out > 0) h += (t.edge.y - h) * smooth(clamp01(out / t.edge.width));
     return h;
   };
 }

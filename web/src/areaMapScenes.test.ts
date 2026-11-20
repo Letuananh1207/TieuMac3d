@@ -72,24 +72,28 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.icons.some((i) => i.kind === 'bang-nhiem-vu')).toBe(true);
   });
 
-  it('R-BANDO-2: đất = các bục cao từ −1 m (trấn; Nhà của ta — đảo: sân + Bến mây, mép đảo tròn)', () => {
+  it('R-BANDO-2: đất = các bục cao từ −1 m (trấn; Nhà của ta — hai đảo: đảo nhà + Bến mây, đảo nông trại, mép mỗi đảo tròn)', () => {
     const tran = loadScene(HOME_SCENE).spec;
     const land = mapOf(HOME_SCENE).shapes.filter((s) => s.kind === 'dat');
     expect(land).toHaveLength(tran.terrain.plateaus.filter((p) => p.y >= -1).length);
     const nha = mapOf('nha-ta').shapes;
     expect(nha.filter((s) => s.kind === 'dat')).toEqual([
-      { kind: 'dat', x: -3, z: -2.5, w: 40, d: 31 }, // V-68: nới về tây cho nhà chính sát mép trái
-      { kind: 'dat', x: 0, z: 18, w: 6, d: 10 },
-      { kind: 'dat', x: 18.25, z: 3.5, w: 9.5, d: 19 }, // thềm đông (ao cá V-120: kéo dài tới z 13)
+      { kind: 'dat', x: 0, z: -2.25, w: 25, d: 26.5 }, // đảo nhà thu nhỏ (V-128)
+      { kind: 'dat', x: 0, z: 18, w: 6, d: 10 }, // Bến mây
+      { kind: 'dat', x: 37, z: -3, w: 22, d: 21 }, // đảo nông trại (V-128)
     ]);
-    // V-48: nhà là đảo nhỏ trên biển mây — bản đồ vẽ mép đảo (như Bồng Lai)
-    expect(nha.find((s) => s.kind === 'mep')).toEqual({ kind: 'mep', x: 0, z: -2, r: 27 });
+    // V-48: nhà là đảo nhỏ trên biển mây — bản đồ vẽ mép đảo (như Bồng Lai); V-128: hai đảo, mỗi đảo một mép tròn + cầu nối
+    expect(nha.filter((s) => s.kind === 'mep')).toEqual([
+      { kind: 'mep', x: 0, z: -3.5, r: 16 },
+      { kind: 'mep', x: 37.5, z: -3, r: 15.5 },
+    ]);
+    expect(nha.filter((s) => s.kind === 'cau')).toEqual([{ kind: 'cau', x: 19, z: -8, w: 2.4, d: 13, rot: Math.PI / 2 }]);
     for (const id of IDS) expect(mapOf(id).shapes.filter((s) => s.kind === 'khu')).toHaveLength(loadScene(id).spec.site.areas.length);
   });
 
-  it('R-BANDO-2: Nhà của ta — 6 khu (có Vườn rau — V-52), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nhà của ta — 7 khu (có Vườn rau — V-52, Nông trại — V-128), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nha-ta');
-    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Vườn']);
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Vườn', 'Nông trại']);
     expect(m.icons.find((i) => i.scene === HOME_SCENE)).toMatchObject({ kind: 'cong-canh', x: 0, z: 21 });
     const door = m.icons.find((i) => i.scene === 'nha-ta-trong')!;
     expect(door).toMatchObject({ kind: 'cong-canh', x: 0 });

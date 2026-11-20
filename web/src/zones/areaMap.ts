@@ -11,7 +11,13 @@ type XZ = [number, number];
 /** Tập con của `SceneSpec` (`scene/spec.ts`) mà bản đồ cần — cùng dạng, zones không import scene. */
 export interface AreaMapSource {
   site: { name: string; han: string; areas: readonly { name: string; han?: string; from: XZ; to: XZ }[] };
-  terrain: { enabled: boolean; center: XZ; edge: { radius: number }; plateaus?: readonly { from: XZ; to: XZ; y: number }[] };
+  terrain: {
+    enabled: boolean;
+    center: XZ;
+    /** `islands` (V-128): nhiều đảo — mỗi đảo tròn một nét mép (dải `to` thì bục lát của nó vẽ đất) */
+    edge: { radius: number; islands?: readonly { x: number; z: number; r: number; to?: XZ }[] };
+    plateaus?: readonly { from: XZ; to: XZ; y: number }[];
+  };
   walls: {
     enabled: boolean;
     half: number;
@@ -221,7 +227,10 @@ export function buildAreaMap(src: AreaMapSource, spots: AreaMapSpots = {}): Area
   const houses = src.buildings.map((b) => ({ id: b.id, title: b.title, rect: footprint(b) }));
   const houseAt = (x: number, z: number): string | undefined => houses.find((h) => inRect(h.rect, x, z))?.id;
 
-  if (src.terrain.enabled && src.terrain.edge.radius > 0) {
+  const islands = src.terrain.edge.islands ?? [];
+  if (src.terrain.enabled && islands.length) {
+    for (const i of islands) if (!i.to) shapes.push({ kind: 'mep', x: i.x, z: i.z, r: i.r });
+  } else if (src.terrain.enabled && src.terrain.edge.radius > 0) {
     shapes.push({ kind: 'mep', x: src.terrain.center[0], z: src.terrain.center[1], r: src.terrain.edge.radius });
   }
   shapes.push(...landRects(src));

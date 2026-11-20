@@ -10,9 +10,17 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     const f = nhaTa.spec.farm;
     expect(nhaTa.problems).toEqual([]);
     expect(f.enabled).toBe(true);
-    expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([-13, -10, 17, 7, 12.3, -10.5]);
+    // V-128: chuồng gà, ao cá, chuồng bò sang đảo nông trại phía đông (tâm (37,5; −3), r 15,5): gà tây bắc, bò đông bắc, ao nam
+    expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([32.5, -10.5, 36.5, 3, 44, -8]);
+    const farmIsland = nhaTa.spec.terrain.edge.islands[2];
+    for (const [x, z] of [[f.coop.x, f.coop.z], [f.pond.x, f.pond.z], [f.cowPen.x, f.cowPen.z]]) {
+      expect(Math.hypot(x - farmIsland.x, z - farmIsland.z)).toBeLessThan(farmIsland.r - 6);
+    }
+    expect(f.coop.z).toBeLessThan(f.pond.z - 8); // chuồng gà phía bắc ao
+    expect(f.cowPen.z).toBeLessThan(f.pond.z - 8); // chuồng bò phía bắc ao
+    expect(f.cowPen.x).toBeGreaterThan(f.coop.x + 8); // bò phía đông gà
     expect(f.cowPen.rotY).toBe(90); // máng cỏ + lối vào quay về nam, phía chỗ xuất hiện (0; 6,5)
-    expect([f.trellis.z0, f.trellis.z1, f.trellis.half]).toEqual([8, 11, 1.8]);
+    expect([f.trellis.x, f.trellis.z0, f.trellis.z1, f.trellis.half]).toEqual([0, 8, 11, 1.8]); // giàn bầu bí ở lại đảo nhà
     expect(f.trellis.height).toBeGreaterThanOrEqual(2.6);
   });
 

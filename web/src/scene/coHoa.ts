@@ -6,6 +6,7 @@ import { softMaterial } from './materials';
 import { seededRandom } from './random';
 import type { PathSpec, SceneSpec } from './spec';
 import { groundColor, patch } from './terrainMem';
+import { landSampler } from './terrainHeight';
 import { finish } from './trees';
 
 type Terrain = SceneSpec['terrain'];
@@ -121,9 +122,8 @@ export function addSoftGrassAndFlowers(
   /** cây `chum` (`trees.crown`, V-60): hoa chén nghiêng, gốc búi theo màu đất tại chỗ */
   chum = false,
 ): void {
-  const [cx, cz] = t.center;
-  const R = t.edge.radius - 2;
-  const area = Math.PI * R * R;
+  const land = landSampler(t, 2); // đất các đảo, lùi 2 m khỏi mép (V-128)
+  const area = land.area;
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
@@ -135,11 +135,7 @@ export function addSoftGrassAndFlowers(
     if (!Number.isFinite(y) || y < -1 || hf.slopeAt(x, z) > GRASS_SLOPE || onBuilt(t, paths, x, z)) return null;
     return y;
   };
-  const sample = (rand: () => number): [number, number] => {
-    const a = rand() * Math.PI * 2;
-    const r = Math.sqrt(rand()) * R;
-    return [cx + Math.cos(a) * r, cz + Math.sin(a) * r];
-  };
+  const sample = land.sample;
 
   const tufts = Math.min(MAX_SOFT_TUFTS, Math.round((t.grass.density * area * detail) / 100));
   if (tufts > 0) {

@@ -303,7 +303,8 @@ function signFace(f: FarmSpec, y: number): THREE.Mesh | null {
   const text = p.sign.text;
   const face = signMesh(1.1, 0.4, 330, 120, (g, w, h) => drawStoneSign(g, w, h, text, f.colors.plank));
   const a = (p.sign.angle * Math.PI) / 180;
-  const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist + 0.032);
+  // ván dày 0,06 (mặt trước cách tâm 0,03): chữ nổi 1 cm — 2 mm thì quét mặt trùng (L-10) báo ở hướng biển xiên (V-128)
+  const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist + 0.04);
   face.position.set(sx, y + 0.8, sz);
   face.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); // pháp tuyến +z của tấm → hướng ra ngoài ao
   return face;
