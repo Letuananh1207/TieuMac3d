@@ -1,26 +1,24 @@
 /**
  * Hình phẳng sản phẩm nông trại (R-NONG-7/8): trứng gà, 3 loại cá (+ cá lớn), sữa bò, bầu, dưa leo, cỏ khô, thức ăn cá — cùng khung và cách vẽ với
  * hình cây vườn (`cropArt.ts`, khung `-24 -44 48 48`), dùng ở bảng kho, túi đồ, tấm báo, nút nổi. Vẽ cùng kiểu (elip + chữ
- * nhật) vì chưa có artboard riêng — dựng bằng `createElementNS` qua `svgIcon`.
+ * nhật) vì chưa có artboard riêng — dựng bằng `createElementNS` qua `svgIcon`. Cá: hình cắt từ ảnh mẫu bảng ao (`aoArt.ts`, V-136),
+ * nhúng `<image>` trong cùng khung để mọi nơi (bảng ao, kho, túi, cửa hàng) cùng một hình.
  */
-import type { NongItem } from '../zones/nong';
+import type { FishKind, NongItem } from '../zones/nong';
 import { cropOf, type CropId } from '../zones/vuon';
 import { cropPicture, shapeNode, type CropShape } from './cropArt';
+import { FISH_IMG } from './aoArt';
 import { svgIcon } from './decorIcons';
 
-const fish = (body: string, fin: string): CropShape[] => [
-  { e: [-2, -18, 14, 7.5, -12], fill: body, stroke: fin },
-  { e: [15, -22, 5, 7, -40], fill: fin },
-  { e: [-3, -24, 5, 2.5, -20], fill: fin },
-  { c: [-11, -16.5, 1.8], fill: '#2a2420' },
-];
-
-const bigFish = (body: string, fin: string): CropShape[] => [
-  { e: [-1, -19, 17, 9.5, -12], fill: body, stroke: fin },
-  { e: [17, -24, 6, 8.5, -40], fill: fin },
-  { e: [-3, -28, 7, 3.5, -20], fill: fin },
-  { c: [-13, -17, 2.2], fill: '#2a2420' },
-];
+/** Cá → [loài, cỡ trong khung 48]: cá lớn (R-NONG-10) cùng hình, to hơn. */
+const FISH_PIC: Partial<Record<NongItem, readonly [FishKind, number]>> = {
+  'ca-diec': ['ca-diec', 40],
+  'ca-chep': ['ca-chep', 40],
+  'ca-vang': ['ca-vang', 40],
+  'ca-diec-lon': ['ca-diec', 48],
+  'ca-chep-lon': ['ca-chep', 48],
+  'ca-vang-lon': ['ca-vang', 48],
+};
 
 export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
   trung: [
@@ -28,13 +26,13 @@ export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
     { e: [7, -11, 7.5, 9.5, 10], fill: '#E9C9A0', stroke: '#C9A47A' },
     { e: [0, -4, 14, 3, 0], fill: '#D8B860' },
   ],
-  'ca-diec': fish('#9AA6A0', '#6E7A74'),
-  'ca-chep': fish('#D9A05A', '#B0703A'),
-  'ca-vang': fish('#F2C53D', '#E08A2A'),
-  // cá lớn (R-NONG-10): cùng màu, thân to hơn + vây lưng cao
-  'ca-diec-lon': bigFish('#9AA6A0', '#6E7A74'),
-  'ca-chep-lon': bigFish('#D9A05A', '#B0703A'),
-  'ca-vang-lon': bigFish('#F2C53D', '#E08A2A'),
+  // cá: ảnh (FISH_PIC)
+  'ca-diec': [],
+  'ca-chep': [],
+  'ca-vang': [],
+  'ca-diec-lon': [],
+  'ca-chep-lon': [],
+  'ca-vang-lon': [],
   sua: [
     { r: [-8, -30, 16, 26], fill: '#F7F4EC' },
     { r: [-5, -36, 10, 7], fill: '#E6E0D2' },
@@ -73,6 +71,12 @@ export const isNongItem = (id: string): id is NongItem => id in NONG_ART;
 
 /** Hình một vật trong kho: nông sản vườn hoặc sản phẩm nông trại. */
 export function itemPicture(id: CropId | NongItem, size: number): SVGElement {
+  const fish = FISH_PIC[id as NongItem];
+  if (fish) {
+    const [kind, d] = fish;
+    const at = { href: FISH_IMG[kind], x: String(-d / 2), y: String(-20 - d / 2), width: String(d), height: String(d), preserveAspectRatio: 'xMidYMid meet' };
+    return svgIcon([['image', at]], size, '-24 -44 48 48');
+  }
   if (isNongItem(id)) return svgIcon(NONG_ART[id].map(shapeNode), size, '-24 -44 48 48');
   return cropOf(id) ? cropPicture(id, size) : svgIcon([], size);
 }

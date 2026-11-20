@@ -1,79 +1,95 @@
-/* Bảng ao cá (R-NONG-9) — mẫu design/concept/bang-ao-ca/ban-1.png: khung đá cuội, biển đá "Ao cá", dải nhắc giấy cuộn, thanh đói ngọc,
-   lưới 6 × 3 ô nước (dọc 390 × 844: 3 × 6), lật trang, nút đóng son. Chữ tiếng Việt; chỉ số + mũi tên là ký hiệu. */
-#aoPanel{--stone:#cfc9ba;--stone-hi:#e8e3d6;--stone-lo:#a9a291;--stone-line:#6d6354;--water:#5fc3cf;--water-deep:#3a9db3;--jade:#2fb3a6;--wood:#c98e4e;--paper:#f3e6c6;--ink:#4a3b2c;--son:#d4553f;
-  position:fixed;inset:0;z-index:12;background:rgba(28,48,44,.55);color:var(--ink);font-family:inherit;-webkit-tap-highlight-color:transparent}
+/* Bảng ao cá (R-NONG-9) — mẫu design/concept/bang-ao-ca/ban-1.png; đồ hoạ cắt từ ảnh mẫu (tool/cat_bang_ao_ca.py → ./ao/*.webp, V-136).
+   Đơn vị --u = 1 điểm ảnh của ảnh mẫu (khung mẫu 1935 × 1174, gốc toạ độ = mép ngoài trên-trái khung): mọi số dưới đây đo trên
+   ảnh mẫu, nên các mảnh ghép (góc, đoạn cạnh, huy hiệu, nút đóng, đá lật trang) khớp như mẫu ở mọi cỡ màn.
+   Ngang: bảng ≈ 74 % bề ngang, nằm giữa, lớp tối mờ nhẹ thấy cảnh sau. Dọc (≈ 390 × 844): khung co giãn — cạnh đá lặp, góc giữ nguyên. */
+#aoPanel{--u:min(calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * .74 / 1935),calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) / 1384));
+  --bw:calc(var(--u) * 340);--hy:0px;--bh:max(32px,calc(var(--u) * 76));--ink:#5a4636;
+  position:fixed;inset:0;z-index:12;background:rgba(20,40,36,.34);color:var(--ink);font-family:inherit;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #aoPanel[hidden]{display:none}
 body.ao-open #farmBtn,body.ao-open #gardenBtn{display:none !important}
-#aoPanel .ao-frame{position:absolute;left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  top:calc(env(safe-area-inset-top) + 70px);bottom:calc(env(safe-area-inset-bottom) + 18px);box-sizing:border-box;padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px;
-  border-radius:30px;border:3px solid var(--stone-line);
-  background:radial-gradient(ellipse 21px 16px at 24px 19px,#e6e1d4 0 62%,#8f8777 66% 74%,transparent 78%) 0 0/48px 40px,radial-gradient(ellipse 19px 15px at 24px 19px,#d6d0c0 0 62%,#8f8777 66% 74%,transparent 78%) 24px 20px/48px 40px,#a69f8e;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.14),0 12px 30px rgba(20,30,28,.4)}
-#aoPanel .ao-plaque{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);height:62px;padding:0 30px 0 18px;box-sizing:border-box;display:flex;align-items:center;gap:10px;
-  border-radius:22px 22px 14px 14px;border:3px solid var(--stone-line);background:linear-gradient(#ece7da,#cfc9ba);box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.12),0 4px 10px rgba(20,30,28,.3)}
-#aoPanel .ao-plaque svg{width:44px;height:44px;flex:none}
-#aoPanel .ao-plaque b{font-size:20px;font-weight:800;letter-spacing:.02em;color:#4a4236;text-shadow:0 1px 0 rgba(255,255,255,.6)}
-#aoPanel .ao-hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 62px);z-index:1;width:min(600px,calc(100% - 110px));box-sizing:border-box;padding:4px 16px;text-align:center;font-size:12.5px;line-height:1.3;
-  background:linear-gradient(#f8eed3,var(--paper));border:2px solid #b99b66;border-radius:10px;box-shadow:0 2px 4px rgba(20,30,28,.25)}
-#aoPanel .ao-close{position:absolute;z-index:2;right:max(8px,calc(50% - 460px - 6px));top:calc(env(safe-area-inset-top) + 56px);width:44px;height:44px;padding:0;border-radius:50%;border:3px solid #8a2d20;background:radial-gradient(circle at 35% 30%,#ef8a70,var(--son) 60%,#b0392b);color:#fff;font-size:28px;font-weight:800;line-height:1;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 8px rgba(20,30,28,.4);touch-action:manipulation}
-#aoPanel .ao-close span{display:block;margin-top:-3px}
-#aoPanel .ao-close:active{filter:brightness(.92)}
-#aoPanel .ao-top{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding-top:12px;flex-wrap:wrap}
-#aoPanel .ao-hunger{display:flex;align-items:center}
-#aoPanel .ao-badge{width:46px;height:46px;flex:none;border-radius:50%;box-sizing:border-box;border:3px solid #9a6a33;background:radial-gradient(circle at 35% 30%,#f0c98c,var(--wood));display:grid;place-items:center;z-index:1;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 2px 5px rgba(20,30,28,.3)}
-#aoPanel .ao-badge svg{width:30px;height:30px}
-#aoPanel .ao-bar{position:relative;margin-left:-8px;width:min(230px,42vw);height:28px;box-sizing:border-box;border-radius:14px;border:3px solid #9a6a33;background:#c7ddd9;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
-#aoPanel .ao-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#6fe0d1,var(--jade));border-radius:12px;transition:width .3s}
-#aoPanel .ao-num{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:#134540;text-shadow:0 1px 0 rgba(255,255,255,.55)}
-#aoPanel .ao-feed{height:40px;padding:0 16px 0 8px;display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;color:#fff;border:2px solid #1c7f75;border-radius:999px;background:linear-gradient(#45cdbd,var(--jade));box-shadow:inset 0 -2px 0 rgba(0,0,0,.16),0 3px 6px rgba(20,30,28,.3);cursor:pointer;touch-action:manipulation}
-#aoPanel .ao-feed svg{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.88)}
-#aoPanel .ao-feed:active{filter:brightness(.92)}
-#aoPanel .ao-feed.off{background:#c9d8d4;border-color:#9fb4ae;color:#5d716c;box-shadow:none}
-#aoPanel .ao-packs{font-size:12.5px;font-weight:700;color:#4a4236;background:rgba(255,255,255,.55);padding:3px 10px;border-radius:999px}
-#aoPanel .ao-water{position:relative;flex:1;min-height:0;border-radius:20px;border:3px solid #2e7f93;overflow:hidden;
-  background:radial-gradient(ellipse 46% 40% at 18% 30%,rgba(255,255,255,.16) 0 98%,transparent),radial-gradient(ellipse 40% 34% at 70% 64%,rgba(255,255,255,.14) 0 98%,transparent),linear-gradient(#7fd6dc,var(--water) 45%,var(--water-deep));
-  box-shadow:inset 0 6px 12px rgba(10,70,90,.35),inset 0 -2px 0 rgba(255,255,255,.25)}
-#aoPanel .ao-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr)}
-#aoPanel .ao-cell{position:relative;container-type:size;display:grid;place-items:center;border-right:1.5px solid rgba(255,255,255,.34);border-bottom:1.5px solid rgba(255,255,255,.34)}
+#aoPanel .ao-frame{position:absolute;left:50%;top:50%;width:calc(var(--u) * 1935);height:calc(var(--u) * 1174);transform:translate(-50%,calc(-50% + var(--u) * 69))}
+
+/* nước + lưới */
+#aoPanel .ao-water{position:absolute;top:calc(var(--u) * 120);left:calc(var(--u) * 118);right:calc(var(--u) * 135);bottom:calc(var(--u) * 95);border-radius:calc(var(--u) * 36);
+  background:linear-gradient(rgba(255,255,255,.05),rgba(0,50,70,.07)),url('./ao/nuoc.webp') 0 0/calc(var(--u) * 460) calc(var(--u) * 484) repeat;
+  box-shadow:inset 0 calc(var(--u) * 14) calc(var(--u) * 20) rgba(20,90,110,.38)}
+#aoPanel .ao-grid{position:absolute;top:calc(var(--u) * 233);left:calc(var(--u) * 142);right:calc(var(--u) * 148);bottom:calc(var(--u) * 119);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);
+  border-top:calc(var(--u) * 4) solid rgba(255,255,255,.42)}
+#aoPanel .ao-cell{--line:calc(var(--u) * 4) solid rgba(255,255,255,.42);position:relative;container-type:size;display:grid;place-items:center;border-right:var(--line);border-bottom:var(--line)}
 #aoPanel .ao-cell:nth-child(6n){border-right:0}
 #aoPanel .ao-cell:nth-child(n+13){border-bottom:0}
-#aoPanel .ao-cell.none{background:rgba(255,255,255,.05)}
-#aoPanel .ao-cell svg{height:58cqh;width:auto;max-width:78cqw;aspect-ratio:1;filter:drop-shadow(0 1px 1px rgba(10,60,80,.35));animation:ao-bob 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
-#aoPanel .ao-cell.big svg{height:80cqh;max-width:94cqw}
-#aoPanel .ao-shadow{position:absolute;left:50%;bottom:10cqh;width:42cqw;height:6cqh;transform:translateX(-50%);border-radius:50%;background:rgba(10,70,90,.22)}
-#aoPanel .ao-star{position:absolute;right:12cqw;top:9cqh;font-style:normal;font-size:min(16px,14cqh);line-height:1;color:#ffd24a;text-shadow:0 1px 1px #8a5a12,0 0 4px rgba(255,255,255,.6)}
-#aoPanel .ao-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:10px 18px;text-align:center;font-size:14px;font-weight:700;color:#35504d;background:rgba(248,238,211,.93);border:2px solid #b99b66;border-radius:14px;box-shadow:0 3px 8px rgba(20,30,28,.3)}
+#aoPanel .ao-cell svg{position:relative;width:80cqw;height:76cqh;margin-top:-14cqh;animation:ao-bob 3.4s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
+#aoPanel .ao-cell.big svg{width:98cqw;height:94cqh;margin-top:-14cqh}
+#aoPanel .ao-shadow{position:absolute;left:50%;bottom:14cqh;width:44cqw;height:9cqh;transform:translateX(-50%);border-radius:50%;background:rgba(25,95,110,.32)}
+#aoPanel .ao-star{position:absolute;right:6cqw;top:6cqh;font-style:normal;font-size:min(18px,16cqh);line-height:1;color:#ffd24a;text-shadow:0 1px 1px #8a5a12,0 0 4px rgba(255,255,255,.6)}
+#aoPanel .ao-empty{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);max-width:70%;box-sizing:border-box;padding:calc(var(--u) * 14) calc(var(--u) * 60);text-align:center;font-size:max(12px,calc(var(--u) * 38));font-weight:700;
+  border-style:solid;border-width:calc(var(--u) * 12) calc(var(--u) * 44);border-image:url('./ao/cuon-giay.webp') 12 44 fill stretch}
 #aoPanel .ao-empty[hidden]{display:none}
-#aoPanel .ao-pager{position:relative;z-index:1;align-self:center;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;box-sizing:border-box;border-radius:16px;border:3px solid var(--stone-line);background:linear-gradient(#ece7da,#cfc9ba);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 6px rgba(20,30,28,.3)}
-#aoPanel .ao-page-n{min-width:42px;text-align:center;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:#4a4236}
-#aoPanel .ao-arrow{width:34px;height:30px;padding:0;border:0;background:none;font:inherit;font-size:26px;font-weight:800;line-height:1;color:var(--son);cursor:pointer;touch-action:manipulation}
-#aoPanel .ao-arrow:disabled{color:#a9a291;cursor:default}
-#aoPanel .ao-say{position:absolute;z-index:3;left:50%;top:calc(50% + 10px);transform:translate(-50%,6px);max-width:80%;padding:8px 16px;text-align:center;font-size:14px;font-weight:700;color:#fff;background:rgba(36,60,58,.92);border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+
+/* khung đá cuội: đoạn cạnh lặp (round) dưới, góc đè trên */
+#aoPanel .ao-rim{position:absolute;inset:0;pointer-events:none}
+#aoPanel .ao-rim span{position:absolute}
+#aoPanel .ao-rim [class^="goc"]{background-repeat:no-repeat;background-size:100% 100%}
+#aoPanel .canh-tren{top:0;left:calc(var(--u) * 108);right:calc(var(--u) * 299);height:calc(var(--u) * 144);background:url('./ao/canh-tren.webp') 0 0/calc(var(--u) * 285) 100% round no-repeat}
+#aoPanel .canh-duoi{bottom:calc(var(--u) * -2);left:calc(var(--u) * 268);right:calc(var(--u) * 260);height:calc(var(--u) * 152);background:url('./ao/canh-duoi.webp') 0 0/calc(var(--u) * 374) 100% round no-repeat}
+#aoPanel .canh-trai{left:calc(var(--u) * -2);top:calc(var(--u) * 226);bottom:calc(var(--u) * 242);width:calc(var(--u) * 150);background:url('./ao/canh-trai.webp') 0 0/100% calc(var(--u) * 442) no-repeat round}
+#aoPanel .canh-phai{right:calc(var(--u) * -2);top:calc(var(--u) * 334);bottom:calc(var(--u) * 262);width:calc(var(--u) * 177);background:url('./ao/canh-phai.webp') 0 0/100% calc(var(--u) * 572) no-repeat round}
+#aoPanel .goc-tt{left:calc(var(--u) * -2);top:0;width:calc(var(--u) * 114);height:calc(var(--u) * 234);background-image:url('./ao/goc-tt.webp')}
+#aoPanel .goc-tp{right:calc(var(--u) * -2);top:calc(var(--u) * -8);width:calc(var(--u) * 301);height:calc(var(--u) * 346);background-image:url('./ao/goc-tp.webp')}
+#aoPanel .goc-dt{left:calc(var(--u) * -2);bottom:calc(var(--u) * -2);width:calc(var(--u) * 274);height:calc(var(--u) * 248);background-image:url('./ao/goc-dt.webp')}
+#aoPanel .goc-dp{right:calc(var(--u) * -2);bottom:calc(var(--u) * -2);width:calc(var(--u) * 297);height:calc(var(--u) * 268);background-image:url('./ao/goc-dp.webp')}
+
+/* phiến đá tiêu đề (cá vàng có sẵn trong ảnh) + cuộn giấy dải nhắc */
+#aoPanel .ao-plaque{position:absolute;left:50%;top:calc(var(--u) * -174);width:calc(var(--u) * 574);height:calc(var(--u) * 200);transform:translateX(-50%);background:url('./ao/phien-da.webp') 0 0/100% 100% no-repeat}
+#aoPanel .ao-plaque b{position:absolute;left:calc(var(--u) * 220);right:calc(var(--u) * 40);top:0;bottom:calc(var(--u) * 12);display:grid;place-items:center;font-size:max(16px,calc(var(--u) * 74));font-weight:800;letter-spacing:.02em;color:#5b4a3a;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+#aoPanel .ao-hint{position:absolute;z-index:1;left:50%;top:calc(var(--u) * 18);width:calc(var(--u) * 1160);min-height:calc(var(--u) * 98);transform:translateX(-50%);box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u) * 16);
+  border-style:solid;border-width:calc(var(--u) * 12) calc(var(--u) * 44);border-image:url('./ao/cuon-giay.webp') 12 44 fill stretch;
+  text-align:center;font-size:max(10px,calc(var(--u) * 31));font-weight:600;line-height:1.2;color:#5a4330}
+
+/* nút đóng son */
+#aoPanel .ao-close{position:absolute;z-index:2;right:calc(var(--u) * 131.5);top:calc(var(--u) * 77.5);width:max(36px,calc(var(--u) * 139));height:max(36px,calc(var(--u) * 139));transform:translate(50%,-50%);padding:0;border:0;border-radius:50%;
+  background:url('./ao/nut-dong.webp') center/contain no-repeat;cursor:pointer;touch-action:manipulation}
+#aoPanel .ao-close:active{filter:brightness(.92);transform:translate(50%,-50%) scale(.96)}
+
+/* huy hiệu bát thức ăn + thanh đói (viền gỗ, lòng ngọc — màu đo trên mẫu) */
+#aoPanel .ao-badge{position:absolute;z-index:1;left:calc(var(--u) * 40);top:calc(var(--u) * 142 + var(--hy));width:calc(var(--u) * 131);height:calc(var(--u) * 131);background:url('./ao/huy-hieu.webp') 0 0/100% 100% no-repeat}
+#aoPanel .ao-bar{position:absolute;left:calc(var(--u) * 150);top:calc(var(--u) * 211 + var(--hy));transform:translateY(-50%);width:var(--bw);height:max(22px,calc(var(--u) * 68));box-sizing:border-box;padding:calc(var(--u) * 9) calc(var(--u) * 10) calc(var(--u) * 9) calc(var(--u) * 40);
+  border:max(1.5px,calc(var(--u) * 4)) solid #7c4a24;border-radius:999px;background:linear-gradient(#f5c881,#d99a5a 55%,#bf8048);box-shadow:0 2px 3px rgba(20,30,28,.25)}
+#aoPanel .ao-track{position:relative;height:100%;box-sizing:border-box;border-radius:999px;border:max(1px,calc(var(--u) * 3)) solid #2c4f46;background:#3f716a;overflow:hidden}
+#aoPanel .ao-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(#8cf2e2,#62dbcd 50%,#46bcb3);transition:width .3s}
+#aoPanel .ao-num{position:absolute;inset:0;display:grid;place-items:center;font-size:max(11px,calc(var(--u) * 38));font-weight:800;font-variant-numeric:tabular-nums;color:#24423b;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+
+/* "Cho cá ăn" (nút đá) + "Còn k gói" (giấy) cạnh thanh đói */
+#aoPanel .ao-act{position:absolute;z-index:1;left:calc(var(--u) * 176 + var(--bw));top:calc(var(--u) * 211 + var(--hy));transform:translateY(-50%);display:flex;align-items:center;gap:calc(var(--u) * 18)}
+#aoPanel .ao-feed{height:var(--bh);box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:0 4px;font:inherit;font-size:max(12px,calc(var(--u) * 36));font-weight:800;color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  background:none;border-style:solid;border-width:0 calc(var(--bh) * .55);border-image:url('./ao/da-trang.webp') 0 112 fill stretch;filter:drop-shadow(0 2px 2px rgba(20,30,28,.3))}
+#aoPanel .ao-feed .ao-bowl{width:calc(var(--bh) * .82);height:calc(var(--bh) * .82);margin-left:calc(var(--bh) * -.3);flex:none;background:url('./ao/huy-hieu.webp') center/contain no-repeat}
+#aoPanel .ao-feed:active{transform:translateY(1px)}
+#aoPanel .ao-feed.off{filter:grayscale(.75) opacity(.75);cursor:default}
+#aoPanel .ao-packs{font-size:max(11px,calc(var(--u) * 32));font-weight:700;color:#5a4330;white-space:nowrap;background:linear-gradient(#f8eed3,#efdfb8);border:max(1.5px,calc(var(--u) * 4)) solid #a37a4c;padding:2px 10px;border-radius:999px;box-shadow:0 2px 3px rgba(20,30,28,.2)}
+
+/* đá lật trang */
+#aoPanel .ao-pager{position:absolute;z-index:1;left:50%;bottom:calc(var(--u) * -36);width:calc(var(--u) * 336);height:calc(var(--u) * 150);transform:translateX(-50%);background:url('./ao/da-trang.webp') 0 0/100% 100% no-repeat}
+#aoPanel .ao-page-n{position:absolute;inset:0;display:grid;place-items:center;font-size:max(14px,calc(var(--u) * 66));font-weight:800;font-variant-numeric:tabular-nums;color:#5b4636}
+#aoPanel .ao-arrow{position:absolute;z-index:1;top:calc(var(--u) * 75 - 18px);width:calc(var(--u) * 62 + 16px);height:36px;padding:0;border:0;background:center/calc(var(--u) * 62) calc(var(--u) * 70) no-repeat;cursor:pointer;touch-action:manipulation}
+#aoPanel .ao-arrow.prev{left:calc(var(--u) * 30 - 8px);background-image:url('./ao/mui-trai.webp')}
+#aoPanel .ao-arrow.next{left:calc(var(--u) * 240 - 8px);background-image:url('./ao/mui-phai.webp')}
+#aoPanel .ao-arrow:disabled{filter:grayscale(1) opacity(.45);cursor:default}
+
+#aoPanel .ao-say{position:absolute;z-index:3;left:50%;top:55%;transform:translate(-50%,6px);max-width:80%;padding:8px 16px;text-align:center;font-size:14px;font-weight:700;color:#fff;background:rgba(36,60,58,.92);border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #aoPanel .ao-say.on{opacity:1;transform:translate(-50%,0)}
 @keyframes ao-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
-@media (prefers-reduced-motion:reduce){#aoPanel .ao-cell svg{animation:none}#aoPanel .ao-bar i{transition:none}}
+@media (prefers-reduced-motion:reduce){#aoPanel .ao-cell svg{animation:none}#aoPanel .ao-track i{transition:none}}
 
-/* màn dọc (≈ 390 × 844): lưới 3 × 6, khung cao hết cỡ */
+/* màn dọc (≈ 390 × 844): lưới 3 × 6, khung cao hết cỡ — góc giữ nguyên, cạnh đá lặp thêm viên */
 @media (max-aspect-ratio:1/1){
-  #aoPanel .ao-frame{padding:16px 12px 12px;border-radius:26px}
-  #aoPanel .ao-grid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr)}
-  #aoPanel .ao-cell:nth-child(6n){border-right:1.5px solid rgba(255,255,255,.34)}
+  #aoPanel{--u:calc((100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 1500);--bw:calc(var(--u) * 300);--hy:calc(var(--u) * 64)}
+  #aoPanel .ao-frame{left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);width:auto;height:auto;transform:none;
+    top:calc(env(safe-area-inset-top) + 10px + var(--u) * 174);bottom:calc(env(safe-area-inset-bottom) + 14px + var(--u) * 36)}
+  #aoPanel .ao-hint{width:calc(100% - var(--u) * 470);margin-left:calc(var(--u) * -40)}
+  #aoPanel .ao-grid{top:calc(var(--u) * 400);grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr)}
+  #aoPanel .ao-cell:nth-child(6n){border-right:var(--line)}
   #aoPanel .ao-cell:nth-child(3n){border-right:0}
-  #aoPanel .ao-cell:nth-child(n+13){border-bottom:1.5px solid rgba(255,255,255,.34)}
+  #aoPanel .ao-cell:nth-child(n+13){border-bottom:var(--line)}
   #aoPanel .ao-cell:nth-child(n+16){border-bottom:0}
-  #aoPanel .ao-cell svg{height:62cqh;max-width:70cqw}
-  #aoPanel .ao-cell.big svg{height:84cqh;max-width:90cqw}
-  #aoPanel .ao-close{right:10px}
-  #aoPanel .ao-bar{width:min(190px,40vw)}
-  #aoPanel .ao-top{padding-top:36px}
-}
-/* màn ngang thấp (≈ 844 × 390): ép gọn */
-@media (max-height:460px){
-  #aoPanel .ao-frame{top:calc(env(safe-area-inset-top) + 56px);bottom:calc(env(safe-area-inset-bottom) + 8px);padding:12px 14px 8px;gap:4px}
-  #aoPanel .ao-plaque{height:50px;top:calc(env(safe-area-inset-top) + 4px)}
-  #aoPanel .ao-plaque svg{width:34px;height:34px}
-  #aoPanel .ao-hint{top:calc(env(safe-area-inset-top) + 50px);font-size:11.5px;padding:2px 12px}
-  #aoPanel .ao-close{top:calc(env(safe-area-inset-top) + 44px);width:38px;height:38px;font-size:24px}
-  #aoPanel .ao-top{padding-top:8px}
-  #aoPanel .ao-pager{height:32px}
 }
