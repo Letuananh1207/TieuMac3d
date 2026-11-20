@@ -65,9 +65,9 @@
     "fov": 55,
     "minDist": 8,
     "maxDist": 26,
-    "near": { "dist": 22, "pitch": 0.92 },
+    "near": { "dist": 22, "pitch": 0.72 },
     "far": { "dist": 26, "pitch": 1.05 },
-    "frame": { "enabled": true, "center": [0, 0.2], "half": [7, 5], "height": 2.6, "yaw": 0, "yawLimit": 35, "pitchMin": 0.75, "pitchMax": 1.15, "follow": 0.2, "lookY": 0.8 }
+    "frame": { "enabled": true, "center": [0, 0.2], "half": [7, 5], "height": 2.6, "yaw": 0, "yawLimit": 0, "pitchMin": 0.72, "pitchMax": 0.72, "follow": 0, "lookY": 0.8, "lock": true }
   },
   "lessons": { "radicals": false },
   "decorArea": {

@@ -18,6 +18,8 @@ export interface FrameSettings {
   pitchMax: number;
   follow: number;
   lookY: number;
+  /** khoá cố định: lọt trọn phòng, không bám nhân vật (V-134) */
+  lock?: boolean;
 }
 
 /** Phần màn hình (NDC) phòng được chiếm tối đa — chừa lề cho HUD / chip tên khu. */
@@ -88,6 +90,7 @@ export function placeFrame(
 ): { dist: number; x: number; z: number } {
   // lọt bề sâu phòng (bề dọc màn); màn hẹp không lọt bề ngang thì lùi thêm tối đa WIDE_SLACK lần — thấy rộng hơn
   // mà không phí nửa màn cho khoảng trống trên / dưới phòng
+  if (f.lock) return { dist: Math.max(fit.w, fit.h), x: f.center[0], z: f.center[1] }; // khoá: trọn phòng, đứng yên
   const dist = Math.min(want, Math.max(fit.h, Math.min(fit.w, fit.h * WIDE_SLACK)));
   const k = (need: number): number => f.follow + (1 - f.follow) * Math.max(0, Math.min(1, 1 - dist / need));
   const [cx, cz] = f.center;

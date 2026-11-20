@@ -116,6 +116,11 @@ export class OrbitCamera {
     return !!this.settings.frame?.enabled && this.beforeSit === null;
   }
 
+  /** Khung phòng khoá cố định (V-134): không xoay / zoom / bám nhân vật. */
+  get locked(): boolean {
+    return this.framed && !!this.settings.frame?.lock;
+  }
+
   /** Điểm camera đang ngắm (đã nâng LOOK_UP) — Canvas 3D dùng cho OrbitControls để ảnh chụp đúng bố cục app. */
   get lookTarget(): THREE.Vector3 {
     return this.target;
@@ -165,6 +170,10 @@ export class OrbitCamera {
    */
   decorView(on: boolean): void {
     if (on === (this.beforeDecor !== null)) return;
+    if (this.locked) {
+      this.beforeDecor = on ? { dist: this.dist, pitch: this.pitch } : null; // khoá: góc nhìn không đổi khi trang trí
+      return;
+    }
     if (on) {
       this.beforeDecor = { dist: this.dist, pitch: this.pitch };
       this.pitch = DECOR_PITCH;
@@ -180,6 +189,7 @@ export class OrbitCamera {
 
   /** Kéo ngón tay dx, dy pixel. */
   rotate(dx: number, dy: number): void {
+    if (this.locked) return;
     this.idle = 0;
     this.yawVel = 0;
     this.yaw -= dx * 0.006;
@@ -200,11 +210,13 @@ export class OrbitCamera {
 
   /** Chụm 2 ngón: ratio = khoảng cách cũ / khoảng cách mới. */
   pinch(ratio: number): void {
+    if (this.locked) return;
     this.dist = this.clampDist(this.zoomFrom() * ratio);
   }
 
   /** Lăn chuột (khi thử trên máy tính). */
   wheel(deltaY: number): void {
+    if (this.locked) return;
     this.dist = this.clampDist(this.zoomFrom() + deltaY * 0.01);
   }
 

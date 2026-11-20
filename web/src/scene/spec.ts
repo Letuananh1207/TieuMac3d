@@ -268,6 +268,8 @@ export interface CameraFrameSpec {
   pitchMax: number;
   follow: number;
   lookY: number;
+  /** Khoá cố định (V-134, kiểu 摩尔 web): camera đứng yên nhìn thẳng vào phòng, lùi đủ xa để lọt TRỌN phòng ở mọi tỉ lệ màn, không xoay / zoom / bám nhân vật. Mặc định false. */
+  lock: boolean;
 }
 
 /**
@@ -1469,7 +1471,7 @@ export const DEFAULT_SCENE: SceneSpec = {
       skin: '#f6d3bd',
     },
     // tắt: camera sau lưng như cũ (gian trong bật — V-71)
-    frame: { enabled: false, center: [0, 0], half: [7, 5], height: 0, yaw: 0, yawLimit: 35, pitchMin: 0.75, pitchMax: 1.15, follow: 0.2, lookY: 1 },
+    frame: { enabled: false, center: [0, 0], half: [7, 5], height: 0, yaw: 0, yawLimit: 35, pitchMin: 0.75, pitchMax: 1.15, follow: 0.2, lookY: 1, lock: false },
   },
 };
 
