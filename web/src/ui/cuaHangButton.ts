@@ -1,6 +1,6 @@
 /**
  * Nút "Cửa hàng gia viên" (R-VUON-14, thiết kế 2026-11-19.2): hình minh hoạ giỏ rau quả (`thu`) trong đĩa kính sương + nhãn
- * "Cửa hàng", mép phải dưới ví (safe area — `cuaHang.css`). Chỉ dựng ở cảnh có vườn (Nhà của ta); ẩn khi HUD vườn ẩn / bảng mở
+ * "Cửa hàng", ngay trên nút Trang trí (safe area — `cuaHang.css`). Chỉ dựng ở cảnh có vườn (Nhà của ta); ẩn khi HUD vườn ẩn / bảng mở
  * (`homeGarden.ts` gọi `set`). DOM dựng bằng `createElement`.
  */
 import { CUA_HANG_BUTTON, CUA_HANG_TITLE } from '../zones/cuaHang';
