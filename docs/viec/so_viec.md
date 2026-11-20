@@ -130,3 +130,5 @@ ha-ta-lowpoly.glb` |
 | V-20261120-128 | Thu hẹp đảo nhà + đảo nông trại riêng nối cầu bên phải nhà (ao cá, chuồng gà, chuồng bò) | canh + lead | chờ ảnh concept — phiếu `2026-11-20-concept-dao-nong-trai.md` | R-NHA-*, R-NONG-* | chọn concept |
 | V-20261120-129 | Chân bò không di chuyển khi đi — đánh 4 chân theo bước (tách chân trong code) | canh + lead | đang làm — nhánh `viec/chan-bo` | R-NONG-1 | thử máy |
 | V-20261120-130 | Chạm ao cá → hiện bảng ao kiểu 摩尔鱼塘 + nuôi cá (đàn cá, thả cá giống, thanh đói, cho ăn) | lead + ui-design | đang lập kế hoạch cơ chế + chờ cookie Gemini vẽ mẫu — phiếu `2026-11-20-anh-bang-ao-ca.md` | R-NONG-* | cookie Gemini; duyệt kế hoạch + chọn mẫu |
+| V-20261120-131 | Nông trại kiểu 摩尔: Cửa hàng nông trại (mua vật nuôi / thức ăn / đạo cụ) + Kho nông trại (thanh dưới, chỉ vật nuôi); nút ở đảo nông trại | lead + ui-design | chờ V-128 (đảo) + cookie Gemini vẽ mẫu | R-NONG-* | cookie Gemini |
+| V-20261120-132 | Bò con xoay nhiều, đi hơi nhanh → chậm + ít xoay | canh | đang làm — nhánh `viec/bo-cham` | R-NONG-1 | thử máy |
