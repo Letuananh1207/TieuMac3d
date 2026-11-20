@@ -133,3 +133,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-131 | Nông trại kiểu 摩尔: Cửa hàng nông trại (mua vật nuôi / thức ăn / đạo cụ) + Kho nông trại (thanh dưới, chỉ vật nuôi; **thả vật nuôi vào nông trại = chạm con vật trong thanh kho** như 摩尔 — người dùng 2026-11-20); nút ở đảo nông trại | lead + ui-design | chờ V-128 (đảo) + cookie Gemini vẽ mẫu | R-NONG-* | cookie Gemini |
 | V-20261120-132 | Bò con xoay nhiều, đi hơi nhanh → chậm + ít xoay | canh | đang làm — nhánh `viec/bo-cham` | R-NONG-1 | thử máy |
 | V-20261120-133 | Dựng model gà (tròn chibi, trắng + nâu) như ảnh | tai-nguyen | chờ cookie Gemini — phiếu `2026-11-20-anh-ga.md` (1 model gà trắng Tripo, gà nâu tô màu bằng code) | R-NONG-* | cookie Gemini → chọn ảnh → Tripo |
+| V-20261120-134 | Bên trong nhà: góc nhìn kiểu 摩尔 web (camera cố định chính diện hơi cao, thấy trọn phòng, không xoay) — chỉ góc nhìn | canh | đang làm — nhánh `viec/cam-trong-nha` | R-NHA-* | thử máy |
