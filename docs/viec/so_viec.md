@@ -134,3 +134,4 @@ ha-ta-lowpoly.glb` |
 | V-20261120-132 | Bò con xoay nhiều, đi hơi nhanh → chậm + ít xoay | canh | đang làm — nhánh `viec/bo-cham` | R-NONG-1 | thử máy |
 | V-20261120-133 | Dựng model gà (tròn chibi, trắng + nâu) như ảnh | tai-nguyen | chờ cookie Gemini — phiếu `2026-11-20-anh-ga.md` (1 model gà trắng Tripo, gà nâu tô màu bằng code) | R-NONG-* | cookie Gemini → chọn ảnh → Tripo |
 | V-20261120-134 | Bên trong nhà: góc nhìn kiểu 摩尔 web (camera cố định chính diện hơi cao, thấy trọn phòng, không xoay) — chỉ góc nhìn | canh | đang làm — nhánh `viec/cam-trong-nha` | R-NHA-* | thử máy |
+| V-20261120-135 | Model Tripo con vật bị thêm 2 mắt sau lưng — công cụ tự dò + xoá mắt sau lưng, kiểm tự động sau tripo.sh | tai-nguyen | đang làm — nhánh `viec/xoa-mat-sau` | — | xuất ga-lowpoly |
