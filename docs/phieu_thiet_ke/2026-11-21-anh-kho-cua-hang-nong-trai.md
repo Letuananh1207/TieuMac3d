@@ -1,5 +1,5 @@
 # Phiếu: Kho nông trại + Cửa hàng nông trại kiểu 摩尔牧场 — ảnh mẫu Gemini (V-131)
-- Trạng thái: chờ ảnh (người dùng làm tay trên Gemini)
+- Trạng thái: đã chốt (2026-11-21.1) — kho bản 1 (gỗ), cửa hàng, tab Tất cả · Gia cầm · Cá
 - Đợi bởi: V-20261120-131
 
 Người dùng 2026-11-20 (ảnh 摩尔 牧场): "trong giao diện nông trại tôi muốn có các chức năng như 摩尔 bản web" → chốt: **Cửa hàng

@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.1 — Kho nông trại + Cửa hàng nông trại: ảnh mẫu chốt (V-131)
+
+- Loại: giao diện · luồng/luật · Phiếu `docs/phieu_thiet_ke/2026-11-21-anh-kho-cua-hang-nong-trai.md` (lần 2 — bám bố cục ảnh 摩尔牧场
+  người dùng gửi). Ảnh Gemini người dùng làm tay 2026-11-21.
+- `design/concept/kho-cua-hang-nong-trai/kho.png` (bản 1 — khung gỗ): mép phải map Nông trại 2 nút xếp dọc — **Cửa hàng nông trại**
+  (thùng gỗ có gà con) + **Kho nông trại** (giỏ tre rỗng), dải nhãn kem (chữ code). Thanh kho đáy ≈ 85 % bề ngang: 3 tab trên mép
+  trái **Tất cả · Gia cầm · Cá** (gia cầm = gà trắng, gà nâu; bò con chỉ ở Tất cả; cá = cá giống), hàng ô vuông viền gỗ, số góc dưới
+  phải, mũi tên hai đầu, nút X son. Kho **chỉ vật nuôi** (ảnh có trứng / giun — bỏ). Nút nhà-búa của ảnh — bỏ.
+- `design/concept/kho-cua-hang-nong-trai/cua-hang.png`: sạp chợ mái ngói (cùng khung cửa hàng gia viên), phiến tiêu đề + hình thùng,
+  ô xu trên trái, nút đóng son; thẻ treo: gà trắng 20 · gà nâu 25 · bò con 60 · cá giống 8 · thức ăn cá 3, nút mua son.
+- Dựng: khung / ô / tab / nút / mũi tên **cắt từ chính ảnh** (như bảng ao V-136); chữ do code.
+
 ## 2026-11-20.2 — Gà: model Tripo (V-133)
 
 - Loại: dữ liệu (model 3D) · cảnh · Ảnh đích `design/concept/nong-trai-nha/ga-dich.png` (gà trắng + gà nâu nhạt), ảnh nguồn
