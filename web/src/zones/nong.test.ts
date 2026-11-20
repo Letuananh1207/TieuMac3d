@@ -237,5 +237,10 @@ describe('bán + lưu (R-NONG-7, R-NONG-8)', () => {
     expect(b.result.ok && b.result.item).toBe('ca-vang');
     expect(b.wallet.nong.pond).toHaveLength(3);
     expect(nongTrialAct(b.wallet, { act: 'feed', pen: 'ao' }, vn(9)).result).toEqual({ ok: false, reason: 'fed' });
+    const c = nongTrialAct({ ...b.wallet, coins: 4 }, { act: 'buy', item: 'thuc-an-ca' }, vn(9));
+    const d = nongTrialAct(c.wallet, { act: 'feed', pen: 'ao' }, vn(20)); // 11 giờ sau: 780 → 1260
+    expect([d.wallet.coins, hungerNow(d.wallet.nong, vn(20)), d.wallet.nong.kho['thuc-an-ca']]).toEqual([0, 1260, undefined]);
+    const e = nongTrialAct(d.wallet, { act: 'sell', item: 'ca-vang', count: 1 }, vn(20));
+    expect([e.wallet.coins, e.wallet.nong.kho['ca-vang']]).toEqual([12, undefined]);
   });
 });
