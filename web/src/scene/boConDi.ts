@@ -33,6 +33,8 @@ export interface CowState {
   phase: number;
   /** độ cúi đầu 0…1 (dần lên / xuống) */
   bow: number;
+  /** độ bước chân 0…1 (dần lên khi đi, về 0 khi dừng — V-20261120-129) */
+  legAmp: number;
 }
 
 /** Ô đứng + chỗ ăn trên bản đồ (toạ độ cảnh). */
@@ -59,7 +61,7 @@ export function cowYard(roam: CowRoam, cx: number, cz: number, trough: { x: numb
 }
 
 export function newCow(x: number, z: number, yaw: number): CowState {
-  return { x, z, yaw, act: 'idle', left: 1, tx: x, tz: z, ty: yaw, toEat: false, rest: 0, moving: false, phase: 0, bow: 0 };
+  return { x, z, yaw, act: 'idle', left: 1, tx: x, tz: z, ty: yaw, toEat: false, rest: 0, moving: false, phase: 0, bow: 0, legAmp: 0 };
 }
 
 /** Góc a − b gói về (−π, π]. */
@@ -169,15 +171,20 @@ export function stepCow(s: CowState, dt: number, input: CowInput, roam: CowRoam,
   s.z = clamp(s.z, yard.z0, yard.z1);
   const down = s.act === 'graze' || s.act === 'eat' ? 1 : 0;
   s.bow += clamp(down - s.bow, -dt * 1.5, dt * 1.5);
+  s.legAmp += clamp((s.moving ? 1 : 0) - s.legAmp, -dt * 3, dt * 4);
 }
 
-/** Dáng hiện tại: nhấp nhô `lift` (m), lắc thân `roll` (rad), cúi đầu `bow` (rad, có nhai), thở `breath` (hệ số co cao). */
-export function cowPose(s: CowState, t: number, roam: CowRoam): { lift: number; roll: number; bow: number; breath: number } {
+/**
+ * Dáng hiện tại: nhấp nhô `lift` (m), lắc thân `roll` (rad), cúi đầu `bow` (rad, có nhai), thở `breath` (hệ số co cao),
+ * `leg` = góc vung cặp chân chéo trước-trái + sau-phải (rad; cặp kia ngược dấu — `boConChan.ts`), theo pha bước.
+ */
+export function cowPose(s: CowState, t: number, roam: CowRoam): { lift: number; roll: number; bow: number; breath: number; leg: number } {
   const step = s.moving ? 1 : 0;
   return {
     lift: step * Math.abs(Math.sin(s.phase)) * 0.025,
     roll: step * Math.sin(s.phase) * 0.05,
     bow: s.bow * roam.bow + (s.bow > 0.8 ? Math.sin(t * 7) * 0.05 : 0),
     breath: 1 + Math.sin(t * 1.6) * 0.012,
+    leg: (roam.legSwing ?? 0) * s.legAmp * Math.sin(s.phase),
   };
 }

@@ -151,7 +151,7 @@
       "model": { "fit": 4.7, "fitZ": 5.45, "rotY": 0, "y": -0.3, "cut": 0.6, "sy": 1.45, "syTop": 1.6, "stretchX": [-1.1, 0.9, 2.25],
         "cow": [-0.21, 0.15], "trough": [-0.85, 0.36, 1.78], "troughLen": 2.9, "milk": [3.1, 0.6], "jug": [3.14, -0.17] },
       "roam": { "area": [-1.65, -0.7, 1.45, 0.78], "eat": [-0.85, 0.78], "speed": 0.45, "turn": 1.6, "bow": 0.45,
-        "idle": [2, 4.5], "graze": [3, 6], "look": [1.5, 3], "near": 4, "watch": [3, 6] } },
+        "idle": [2, 4.5], "graze": [3, 6], "look": [1.5, 3], "near": 4, "watch": [3, 6], "legSwing": 0.4 } },
     "trellis": { "x": 0, "z0": 8, "z1": 11, "half": 1.8, "height": 2.9 },
     "colors": {
       "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#5a564f",

@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { markDynamic, mergeVertexColors } from './merge';
 import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { cowPose, newCow, stepCow, type CowInput, type CowYard } from './boConDi';
+import { legAttribute, legRig } from './boConChan';
 import type { CowRoam } from './nongSpec';
 
 /** Một mảnh: hình + màu + vị trí / xoay / co. */
@@ -225,6 +226,50 @@ function headBender(meshes: THREE.Mesh[]): (angle: number) => void {
   };
 }
 
+/**
+ * Chân bò bước (V-20261120-129): gắn thuộc tính `aLeg` (= [dấu pha × trọng số, z khớp hông] — `boConChan.ts`) vào các lưới bò
+ * và chèn vào vertex shader phép xoay chân quanh trục ngang tại khớp hông, góc = `swing.value` × `aLeg.x`. Cùng vật liệu,
+ * không thêm draw call. Không tìm đủ 4 móng → `null` (chân đứng im).
+ */
+function legSwinger(meshes: THREE.Mesh[]): { value: number } | null {
+  const arrs = meshes.map((m) => m.geometry.getAttribute('position').array as Float32Array);
+  const all = new Float32Array(arrs.reduce((t, a) => t + a.length, 0));
+  arrs.reduce((at, a) => (all.set(a, at), at + a.length), 0);
+  const rig = legRig(all, COW_HEIGHT);
+  if (!rig) return null;
+  const swing = { value: 0 };
+  const hip = { value: rig.hip };
+  const done = new Set<THREE.Material>();
+  for (const m of meshes) {
+    m.geometry.setAttribute('aLeg', new THREE.BufferAttribute(legAttribute(rig, m.geometry.getAttribute('position').array as ArrayLike<number>), 2));
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+      if (done.has(mat)) continue;
+      done.add(mat);
+      mat.customProgramCacheKey = () => 'bo-con-chan';
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uLegSwing = swing;
+        sh.uniforms.uLegHip = hip;
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nattribute vec2 aLeg;\nuniform float uLegSwing;\nuniform float uLegHip;')
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+            {
+              float a = uLegSwing * aLeg.x;
+              vec2 d = vec2(transformed.y - uLegHip, transformed.z - aLeg.y);
+              float c = cos(a);
+              float s = sin(a);
+              transformed.y = uLegHip + d.x * c - d.y * s;
+              transformed.z = aLeg.y + d.x * s + d.y * c;
+            }`,
+          );
+      };
+      mat.needsUpdate = true;
+    }
+  }
+  return swing;
+}
+
 /** Bò đi lại (V-20261120-124): số liệu + ô đứng; không có → đứng yên như cũ. */
 export interface CowRoamSetup {
   roam: CowRoam;
@@ -247,6 +292,7 @@ export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY
   markDynamic(root);
   scene.add(root);
   let bend: ((a: number) => void) | null = null;
+  let legs: { value: number } | null = null;
   const url = staticModelUrl('bo-con');
   if (url)
     loadStaticModel(url)
@@ -260,7 +306,9 @@ export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY
           const wrap = new THREE.Group();
           wrap.add(m);
           for (const mesh of bakeTransforms(wrap)) body.add(mesh);
-          bend = headBender(body.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh));
+          const meshes = body.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh);
+          bend = headBender(meshes);
+          if (roam.roam.legSwing) legs = legSwinger(meshes); // chân bước (V-20261120-129)
         } else body.add(m);
       })
       .catch((e: unknown) => console.warn('bo-con.glb nạp lỗi — giữ bò khối', e));
@@ -283,6 +331,7 @@ export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY
       body.position.y = pose.lift;
       body.rotation.z = pose.roll;
       body.scale.y = pose.breath;
+      if (legs) legs.value = pose.leg;
       if (bend) bend(pose.bow);
       else block.rotation.x = pose.bow * 0.3; // bò khối: nghiêng nhẹ cả thân
     },

@@ -167,6 +167,8 @@ export interface CowRoam {
   look: [number, number];
   near: number;
   watch: [number, number];
+  /** vung chân khi bước (rad, V-20261120-129 — cặp chân chéo đồng pha); không có / 0 = chân đứng im như cũ */
+  legSwing?: number;
 }
 
 export interface CowPenModel extends FarmModelFit {
@@ -364,6 +366,7 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     else if (ro.eat[0] < a0 || ro.eat[0] > a1 || ro.eat[1] < b0 || ro.eat[1] > b1) out.push('farm.cowPen.roam.eat: phải nằm trong area');
     if (![ro.speed, ro.turn, ro.near].every(pos) || ro.speed > 2) out.push('farm.cowPen.roam.speed / turn / near: > 0 (speed ≤ 2 m/s)');
     if (ro.bow < 0 || ro.bow > 1) out.push('farm.cowPen.roam.bow: 0–1 rad');
+    if ((ro.legSwing ?? 0) < 0 || (ro.legSwing ?? 0) > 0.7) out.push('farm.cowPen.roam.legSwing: 0–0,7 rad');
     if (![ro.idle, ro.graze, ro.look, ro.watch].every(([lo, hi]) => lo > 0 && hi >= lo)) out.push('farm.cowPen.roam.idle / graze / look / watch: 0 < min ≤ max');
   }
   if (f.trellis.height < 2.6) out.push('farm.trellis.height: ≥ 2,6 m (người đi qua dưới giàn)');
