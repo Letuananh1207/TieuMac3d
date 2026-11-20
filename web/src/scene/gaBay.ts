@@ -1,6 +1,7 @@
 /**
  * Bầy gà sân chuồng gà (V-114 — R-NONG-1, R-NONG-2): gà khối tô màu instance; có `farm.coop.chickenModel` + `ga.glb` → model
- * Tripo dùng chung cho cả bầy (V-20261120-133 — `gaModel.ts`, dáng `gaDang.ts`).
+ * Tripo dùng chung cho cả bầy (V-20261120-133 — `gaModel.ts`, dáng `gaDang.ts`). Số con + màu từng con đổi được lúc chạy
+ * (`setFlock` — gà mua thả từ Kho nông trại, R-NONG-13): dựng sẵn [FLOCK_MAX] chỗ instance, chỉ vẽ `count` con đầu.
  */
 import * as THREE from 'three';
 import { henPose } from './gaDang';
@@ -24,6 +25,9 @@ function chickenGeometry(): THREE.BufferGeometry {
     part(CYL, '#e8a83a', [-0.06, 0.05, 0], [0.012, 0.1, 0.012]),
   ]);
 }
+
+/** Chỗ instance dựng sẵn (sức chứa sân gà — R-NONG-13 `GA_MAX`). */
+export const FLOCK_MAX = 8;
 
 interface Hen {
   x: number;
@@ -57,6 +61,9 @@ export class Flock {
   private readonly one = new THREE.Vector3(1, 1, 1);
   private readonly t = new THREE.Matrix4();
   private seed = 7;
+  /** con thứ i là gà nâu */
+  private brown: boolean[] = [];
+  private readonly colors: [THREE.Color, THREE.Color];
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -67,28 +74,45 @@ export class Flock {
     colors: [string, string],
     private readonly look: ChickenModel | null = null,
   ) {
-    this.mesh = new THREE.InstancedMesh(chickenGeometry(), vertexLambert(), Math.max(1, n));
-    this.mesh.count = n;
+    const cap = Math.max(FLOCK_MAX, n);
+    this.colors = [new THREE.Color(colors[0]), new THREE.Color(colors[1])];
+    this.mesh = new THREE.InstancedMesh(chickenGeometry(), vertexLambert(), cap);
     markDynamic(this.mesh);
-    for (let i = 0; i < n; i++) {
-      const p = this.pick();
-      this.hens.push({ ...p, tx: p.x, tz: p.z, rot: this.rand() * 6.28, wait: this.rand() * 2, peck: 0, phase: this.rand() * 6.28, walk: 0 });
-      this.mesh.setColorAt(i, new THREE.Color(colors[i % 2]));
-    }
     scene.add(this.mesh);
-    this.update(0);
-    const url = look && n > 0 ? staticModelUrl('ga') : null;
+    this.setFlock(Array.from({ length: n }, (_, i) => i % 2 === 1)); // sẵn có: con lẻ (thứ 2, 4…) gà nâu
+    const url = look ? staticModelUrl('ga') : null;
     if (look && url)
       loadStaticModel(url)
-        .then((g) => this.useModel(buildHenModel(g, look.height, n), look))
+        .then((g) => this.useModel(buildHenModel(g, look.height, cap), look))
         .catch((e: unknown) => console.warn('ga.glb nạp lỗi — giữ gà khối', e));
   }
 
-  /** Thay gà khối bằng model: con lẻ (thứ 2, 4…) là gà nâu như gà khối màu `hen`. */
-  private useModel(hm: HenModel, look: ChickenModel): void {
+  /** Đặt bầy: [brown] từng con theo thứ tự (`true` = gà nâu); thêm con → con mới hiện ở chỗ ngẫu nhiên trong sân, bớt → bỏ con cuối. */
+  setFlock(brown: readonly boolean[]): void {
+    const n = Math.min(brown.length, this.mesh.instanceMatrix.count);
+    while (this.hens.length < n) {
+      const p = this.pick();
+      this.hens.push({ ...p, tx: p.x, tz: p.z, rot: this.rand() * 6.28, wait: this.rand() * 2, peck: 0, phase: this.rand() * 6.28, walk: 0 });
+    }
+    this.hens.length = n;
+    this.brown = brown.slice(0, n);
+    this.mesh.count = n;
+    for (let i = 0; i < n; i++) this.mesh.setColorAt(i, this.colors[this.brown[i] ? 1 : 0]);
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    if (this.model && this.look) this.tintModel(this.model, this.look);
+    this.update(0);
+  }
+
+  private tintModel(hm: HenModel, look: ChickenModel): void {
     const brown = new THREE.Color(look.brown);
-    for (let i = 0; i < this.hens.length; i++) (i % 2 ? brown : this.one).toArray(hm.tint.array, i * 3);
+    for (let i = 0; i < this.hens.length; i++) (this.brown[i] ? brown : this.one).toArray(hm.tint.array, i * 3);
     hm.tint.needsUpdate = true;
+    for (const im of hm.meshes) im.count = this.hens.length;
+  }
+
+  /** Thay gà khối bằng model; gà nâu nhuộm màu `look.brown`. */
+  private useModel(hm: HenModel, look: ChickenModel): void {
+    this.tintModel(hm, look);
     for (const im of hm.meshes) {
       markDynamic(im);
       this.scene.add(im);

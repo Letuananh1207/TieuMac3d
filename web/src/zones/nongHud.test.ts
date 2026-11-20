@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { freshNong, type NongState } from './nong';
 import { BITE_S, castPhase, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, refuseToast, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
 
@@ -64,7 +64,7 @@ describe('chỗ đứng + nút (R-NONG-1…6)', () => {
     // R-NONG-9: nút cạnh biển mở bảng ao (cho ăn ở trong bảng)
     expect(farmButton('ao', s, D, t, idle)).toMatchObject({ label: 'Xem ao', sub: 'ao 1 con · no 600/1440', act: 'view' });
     expect(farmButton('ao', { ...s, food: 1440 }, D, t, idle)).toMatchObject({ label: 'Xem ao', act: 'view' });
-    expect(refuseToast('ao', 'no-feed')?.title).toBe('Cần 1 Thức ăn cá — mua ở cửa hàng gia viên');
+    expect(refuseToast('ao', 'no-feed')?.title).toBe('Cần 1 Thức ăn cá — mua ở Cửa hàng nông trại');
   });
 
   it('R-NONG-3: phao nhấp 2–6 s rồi chìm 1,2 s; quá giờ → hụt', () => {

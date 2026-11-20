@@ -11,7 +11,6 @@ import {
   NONG_PRICES,
   NONG_WORDS,
   PEN_PRODUCT,
-  PEN_YIELD,
   penFedToday,
   penReady,
   pondFish,
@@ -147,10 +146,10 @@ export function farmButton(spot: FarmSpot, s: NongState, today: number, now: num
 
 /** Tấm báo khi bị từ chối (R-NONG-2/3/4/10) — `null` = không báo (nút đã phản ánh). */
 export function refuseToast(spot: FarmSpot, reason: NongReason): { title: string; sub: string | null; item: NongItem | 'lua' } | null {
-  if (spot === 'ben') return reason === 'empty' ? { title: 'Ao chưa có cá — thả cá giống', sub: 'Mua cá giống ở cửa hàng gia viên (tab Đạo cụ)', item: 'ca-diec' } : null;
+  if (spot === 'ben') return reason === 'empty' ? { title: 'Ao chưa có cá — thả cá giống', sub: 'Mua cá giống ở Cửa hàng nông trại rồi thả từ Kho nông trại', item: 'ca-diec' } : null;
   if (spot === 'ao') {
     if (reason === 'fed') return { title: 'Cá no rồi', sub: null, item: FISH_FOOD };
-    return reason === 'no-feed' ? { title: 'Cần 1 Thức ăn cá — mua ở cửa hàng gia viên', sub: 'Tab Đạo cụ · 4 Văn tiền / gói', item: FISH_FOOD } : null;
+    return reason === 'no-feed' ? { title: 'Cần 1 Thức ăn cá — mua ở Cửa hàng nông trại', sub: 'Nút mép phải · 3 Văn tiền / gói', item: FISH_FOOD } : null;
   }
   if (reason !== 'no-feed') return null;
   return spot === 'ga'
@@ -173,11 +172,11 @@ export function doneFloat(a: NongAct, got: number, item?: NongProduct): string {
       return `+${got} ${NONG_NAMES[a.vine]}`;
     case 'sell':
     case 'buy':
+    case 'tha':
       return '';
   }
 }
 
-export const takeYield = (pen: Pen): number => PEN_YIELD[pen];
 
 /** Hàng bán ở thùng (R-NONG-7): sản phẩm có trong kho theo thứ tự giá bảng; Cỏ khô không bán. */
 export function farmStoreRows(s: NongState): { item: NongProduct; name: string; count: number; price: number }[] {

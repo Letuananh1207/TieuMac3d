@@ -809,6 +809,7 @@ async function boot(): Promise<void> {
         trial,
         speed: gardenSpeed(location.search),
         player,
+        balance: () => trial?.wallet.coins ?? progress?.coins ?? 0,
         coins: (amount, label, balance, from) => {
           walletRoom.gardenCoins(amount, label, balance, from);
           if (progress) progress = { ...progress, coins: balance };

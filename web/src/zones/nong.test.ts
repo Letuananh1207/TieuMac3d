@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { maNgayVN } from './gioVN';
 import {
   addHay,
@@ -6,9 +6,12 @@ import {
   buyNong,
   catchFish,
   FARM_GOODS,
+  GA_MAX,
+  BO_MAX,
+  releaseAnimal,
+  seedKind,
   FISH_FOOD,
   FISH_FOOD_PRICE,
-  FISH_SEED_PRICES,
   FOOD_MAX,
   feedFish,
   feedPen,
@@ -43,7 +46,7 @@ const d18 = maNgayVN(vn(9));
 const d19 = maNgayVN(vn(0, 0, 19));
 
 describe('chuồng gà, chuồng bò (R-NONG-2, R-NONG-4, R-NONG-5)', () => {
-  it('R-NONG-2: rắc thóc trừ 1 Lúa; 0:00 hôm sau có 3 trứng; nhặt xong cho ăn lại được', () => {
+  it('R-NONG-2, R-NONG-13: rắc thóc trừ 1 Lúa; 0:00 hôm sau có 4 trứng (4 gà — mỗi gà 1); nhặt xong cho ăn lại được', () => {
     const r = ok(feedPen(freshNong(), withLua(2), 'ga', d18));
     expect(r.garden!.barn.lua).toBe(1);
     expect(feedPen(r.nong, r.garden!, 'ga', d18)).toEqual({ ok: false, reason: 'fed' });
@@ -52,8 +55,8 @@ describe('chuồng gà, chuồng bò (R-NONG-2, R-NONG-4, R-NONG-5)', () => {
     expect(d19).toBe(d18 + 1);
     expect(feedPen(r.nong, r.garden!, 'ga', d19)).toEqual({ ok: false, reason: 'ready' });
     const t = ok(takePen(r.nong, 'ga', d19));
-    expect(t.got).toBe(3);
-    expect(t.nong.kho.trung).toBe(3);
+    expect(t.got).toBe(4);
+    expect(t.nong.kho.trung).toBe(4);
     expect(feedPen(t.nong, r.garden!, 'ga', d19).ok).toBe(true);
   });
 
@@ -133,27 +136,50 @@ describe('ao cá — câu, đàn cá, thanh đói, mua (R-NONG-3, R-NONG-10, R-N
     expect(parseNong({ pond: [] }).pond).toEqual([]);
   });
 
-  it('R-NONG-11: ví 10 mua 1 Cá vàng giống → −8, ao +1 vàng thả lúc mua; danh mục nông trại riêng', () => {
-    const r = ok(buyNong(pond([]), 'ca-vang', 10, t8));
-    expect([r.amount, r.got]).toEqual([-8, 1]);
-    expect(r.nong.pond).toEqual([f('ca-vang')]);
-    expect([FISH_SEED_PRICES['ca-diec'], FISH_SEED_PRICES['ca-chep'], FISH_SEED_PRICES['ca-vang'], FISH_FOOD_PRICE]).toEqual([2, 4, 8, 4]);
+  it('R-NONG-11: Cửa hàng nông trại — gà trắng 20 · gà nâu 25 · bò con 60 · cá giống 8 · thức ăn cá 3; vật nuôi vào kho (chưa thả)', () => {
     expect(FARM_GOODS.map((g) => [g.item, g.name, g.price])).toEqual([
-      ['ca-diec', 'Cá diếc giống', 2],
-      ['ca-chep', 'Cá chép giống', 4],
-      ['ca-vang', 'Cá vàng giống', 8],
-      ['thuc-an-ca', 'Thức ăn cá', 4],
+      ['ga-trang', 'Gà trắng', 20],
+      ['ga-nau', 'Gà nâu', 25],
+      ['bo-con', 'Bò con', 60],
+      ['ca-giong', 'Cá giống', 8],
+      ['thuc-an-ca', 'Thức ăn cá', 3],
     ]);
+    expect(FISH_FOOD_PRICE).toBe(3);
+    const r = ok(buyNong(freshNong(), 'ga-trang', 30));
+    expect([r.amount, r.got, r.nong.nuoi['ga-trang'], r.nong.ga.length]).toEqual([-20, 1, 1, 4]);
+    expect(buyNong(freshNong(), 'bo-con', 50)).toEqual({ ok: false, reason: 'short', short: 10 });
+    const b = ok(buyNong(pond([]), FISH_FOOD, 10, 3));
+    expect([b.amount, b.nong.kho[FISH_FOOD]]).toEqual([-9, 3]);
+    expect(buyNong(pond([]), 'ca-vang', 10)).toEqual({ ok: false, reason: 'bad' });
   });
 
-  it('R-NONG-11: ao 15, × 5 diếc → mua 3 (−6); ao 18 → full, không trừ; thiếu tiền → short kèm số thiếu', () => {
-    const r = ok(buyNong(pond(Array.from({ length: 15 }, () => f('ca-chep'))), 'ca-diec', 50, t8, 5));
-    expect([r.amount, r.got, r.nong.pond!.length]).toEqual([-6, 3, POND_MAX]);
-    expect(buyNong(r.nong, 'ca-diec', 50, t8)).toEqual({ ok: false, reason: 'full' });
-    expect(buyNong(pond([]), FISH_FOOD, 10, t8, 5)).toEqual({ ok: false, reason: 'short', short: 10 });
-    const b = ok(buyNong(pond([]), FISH_FOOD, 10, t8));
-    expect([b.amount, b.nong.kho[FISH_FOOD]]).toEqual([-4, 1]);
-    expect(buyNong(pond([]), 'ca-map', 10, t8)).toEqual({ ok: false, reason: 'bad' });
+  it('R-NONG-13: thả từ kho — gà vào sân (đúng màu, ≤ 8), bò con vào chuồng (≤ 2), cá giống vào ao (≤ 18, loại ít nhất); đầy → full, giữ trong kho', () => {
+    const s = { ...pond([f('ca-diec'), f('ca-diec'), f('ca-chep')]), nuoi: { 'ga-nau': 1, 'bo-con': 2, 'ca-giong': 1 } as NongState['nuoi'] };
+    const g = ok(releaseAnimal(s, 'ga-nau', t8));
+    expect([g.nong.ga, g.nong.nuoi['ga-nau']]).toEqual([['trang', 'nau', 'trang', 'nau', 'nau'], undefined]);
+    const c = ok(releaseAnimal(s, 'ca-giong', t8));
+    expect(c.nong.pond![3]).toEqual(f('ca-vang'));
+    expect(seedKind([f('ca-diec'), f('ca-vang')])).toBe('ca-chep');
+    const b = ok(releaseAnimal(s, 'bo-con', t8));
+    expect([b.nong.bo, b.nong.nuoi['bo-con']]).toEqual([2, 1]);
+    expect(releaseAnimal(b.nong, 'bo-con', t8)).toEqual({ ok: false, reason: 'full' });
+    expect(BO_MAX).toBe(2);
+    const full = { ...s, ga: Array.from({ length: GA_MAX }, () => 'trang' as const) };
+    expect(releaseAnimal(full, 'ga-nau', t8)).toEqual({ ok: false, reason: 'full' });
+    expect(releaseAnimal(s, 'ga-trang', t8)).toEqual({ ok: false, reason: 'empty' });
+    const pondFull = { ...pond(Array.from({ length: POND_MAX }, () => f('ca-diec'))), nuoi: { 'ca-giong': 1 } as NongState['nuoi'] };
+    expect(releaseAnimal(pondFull, 'ca-giong', t8)).toEqual({ ok: false, reason: 'full' });
+    const y = ok(takePen({ ...b.nong, boFed: d18 }, 'bo', d19));
+    expect(y.got).toBe(2); // 2 bò → 2 sữa
+  });
+
+  it('R-NONG-13: lưu đàn + kho vật nuôi qua JSON; bản cũ thiếu → 4 gà (trắng, nâu xen kẽ) + 1 bò', () => {
+    const old = parseNong({ gaFed: -1, boFed: -1, kho: {} });
+    expect([old.ga, old.bo, old.nuoi]).toEqual([['trang', 'nau', 'trang', 'nau'], 1, {}]);
+    const s = { ...freshNong(), ga: ['trang', 'nau', 'nau'] as NongState['ga'], bo: 2, nuoi: { 'ca-giong': 3 } as NongState['nuoi'] };
+    const back = parseNong(JSON.parse(JSON.stringify(s)));
+    expect([back.ga, back.bo, back.nuoi]).toEqual([['trang', 'nau', 'nau'], 2, { 'ca-giong': 3 }]);
+    expect(parseNong({ bo: 9, nuoi: { 'ga-trang': 0, meo: 2 } })).toMatchObject({ bo: 2, nuoi: {} });
   });
 
   it('R-NONG-10: lưu ao + đói qua JSON; mã lạ bỏ, tối đa 18 con', () => {
@@ -227,17 +253,19 @@ describe('bán + lưu (R-NONG-7, R-NONG-8)', () => {
     expect(b.wallet.coins).toBe(w.coins + 12);
   });
 
-  it('R-NONG-11: ví thử — mua cá giống trừ ví, ao +1; câu rút con trong ao; ví thử cũ chưa có ao → tặng 3 con', () => {
+  it('R-NONG-11, R-NONG-13: ví thử — mua cá giống trừ ví vào kho, thả → ao +1; câu rút con trong ao; ví thử cũ chưa có ao → tặng 3 con', () => {
     const w = nongTrialStart({ ...newTrial(), coins: 10 }, vn(9));
     expect(w.nong.pond).toHaveLength(3);
     expect(nongTrialStart(w, vn(10))).toBe(w);
-    const a = nongTrialAct(w, { act: 'buy', item: 'ca-vang' }, vn(9));
-    expect([a.wallet.coins, a.wallet.nong.pond!.length]).toEqual([2, 4]);
+    const a0 = nongTrialAct(w, { act: 'buy', item: 'ca-giong' }, vn(9));
+    expect([a0.wallet.coins, a0.wallet.nong.pond!.length, a0.wallet.nong.nuoi['ca-giong']]).toEqual([2, 3, 1]);
+    const a = nongTrialAct(a0.wallet, { act: 'tha', item: 'ca-giong' }, vn(9));
+    expect([a.wallet.coins, a.wallet.nong.pond!.length, a.wallet.nong.nuoi['ca-giong']]).toEqual([2, 4, undefined]);
     const b = nongTrialAct(a.wallet, { act: 'fish' }, vn(9), 1, () => 0.99);
     expect(b.result.ok && b.result.item).toBe('ca-vang');
     expect(b.wallet.nong.pond).toHaveLength(3);
     expect(nongTrialAct(b.wallet, { act: 'feed', pen: 'ao' }, vn(9)).result).toEqual({ ok: false, reason: 'fed' });
-    const c = nongTrialAct({ ...b.wallet, coins: 4 }, { act: 'buy', item: 'thuc-an-ca' }, vn(9));
+    const c = nongTrialAct({ ...b.wallet, coins: 3 }, { act: 'buy', item: 'thuc-an-ca' }, vn(9));
     const d = nongTrialAct(c.wallet, { act: 'feed', pen: 'ao' }, vn(20)); // 11 giờ sau: 780 → 1260
     expect([d.wallet.coins, hungerNow(d.wallet.nong, vn(20)), d.wallet.nong.kho['thuc-an-ca']]).toEqual([0, 1260, undefined]);
     const e = nongTrialAct(d.wallet, { act: 'sell', item: 'ca-vang', count: 1 }, vn(20));

@@ -12,7 +12,7 @@ import { h } from './chatText';
 import { itemPicture } from './nongArt';
 
 export const AO_HINT = 'Ngồi lên đệm bên ao để câu · phao chìm thì bấm Giật cần';
-export const AO_EMPTY = 'Ao chưa có cá — thả cá giống ở cửa hàng';
+export const AO_EMPTY = 'Ao chưa có cá — thả cá giống từ Kho nông trại';
 
 const FISH_NAME: Record<(typeof FISH_KINDS)[number], string> = { 'ca-diec': 'Cá diếc', 'ca-chep': 'Cá chép', 'ca-vang': 'Cá vàng' };
 /** Viên đá khung: 4 đoạn cạnh lặp trước (nằm dưới), 4 góc sau (đè lên chỗ nối). */

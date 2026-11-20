@@ -5,8 +5,7 @@
  * nhận × 1 · × 5 · × 10 (`shopView.confirmView`); bán: chạm thẻ = 1 cái, "Bán hết". Cả bảng co theo màn (`--k`). Không giữ
  * luật — chữ + số ở `zones/cuaHang.ts`, thao tác qua [CuaHangHost] (`homeGarden.ts`). DOM dựng bằng `createElement`.
  */
-import { buyCards, CUA_HANG_TITLE, CUA_TABS, farmBoughtView, farmConfirmView, pageOf, pageText, perItemText, SEED_SPEEDS, SELL_CAPPED, sellCards, sellFoot, type BuyCard, type CuaTab, type FarmRow, type FarmStock, type SeedSpeed, type SellCard } from '../zones/cuaHang';
-import type { FarmGood } from '../zones/nong';
+import { buyCards, CUA_HANG_TITLE, CUA_TABS, pageOf, pageText, perItemText, SEED_SPEEDS, SELL_CAPPED, sellCards, sellFoot, type BuyCard, type CuaTab, type FarmRow, type SeedSpeed, type SellCard } from '../zones/cuaHang';
 import { bagKey, boughtView, confirmView, SEED_QTY, type GardenBag, type ShopEntry } from '../zones/shopView';
 import type { Garden } from '../zones/vuon';
 import { formatCoins } from '../zones/wallet';
@@ -51,9 +50,8 @@ const line = (icon: SVGElement, text: string): HTMLElement => {
   return r;
 };
 
-/** Hình thẻ mua: cây chín + gói hạt góc / bao phân / cá giống, thức ăn cá (hình nông trại). */
+/** Hình thẻ mua: cây chín + gói hạt góc / bao phân. */
 function buyArt(c: BuyCard, size: number): Node[] {
-  if (c.farm) return [itemPicture(c.farm, size)];
   if (!c.crop) return [svgIcon(FERT_BAG, size, '4 6 40 40')];
   const pack = svgIcon(SEED_PACK, Math.round(size * 0.42), '0 0 26 26');
   pack.classList.add('pack');
@@ -69,10 +67,6 @@ export interface CuaHangHost {
   today(): number;
   /** mua [count] (hạt / phân) — `true` = đã mua */
   buy(entry: ShopEntry, count: number): Promise<boolean>;
-  /** ao + kho nông trại (thẻ cá giống / thức ăn cá — R-NONG-11); không có nông trại → `null` */
-  farmStock(): FarmStock | null;
-  /** mua [count] món nông trại (`nongAct buy`) — `true` = đã mua */
-  buyFarm(item: FarmGood, count: number): Promise<boolean>;
   /** bán 1 cái của [card]; `null` = "Bán hết"; [from] = điểm màn xu bay ra */
   sell(card: SellCard | null, from: { x: number; y: number } | null): Promise<boolean>;
   closed(): void;
@@ -217,9 +211,9 @@ export class CuaHangPanel {
       );
     } else {
       this.sub.className = 'ch-sub note';
-      this.sub.replaceChildren(h('span', '', 'Phân bón: cây chưa chín mau lớn gấp đôi · cá giống thả thẳng vào ao'));
+      this.sub.replaceChildren(h('span', '', 'Phân bón: cây chưa chín mau lớn gấp đôi'));
     }
-    const all = buyCards(this.tab as 'hat' | 'dao-cu', this.speed, this.host.bag(), this.host.farmStock());
+    const all = buyCards(this.tab as 'hat' | 'dao-cu', this.speed, this.host.bag());
     const p = pageOf(all, this.page, this.perPage);
     this.page = p.page;
     this.grid.replaceChildren(...p.cards.map((c) => this.buyCard(c)), ...this.blanks(p.cards.length));
@@ -340,8 +334,7 @@ export class CuaHangPanel {
     this.confirm.hidden = !c;
     if (!c) return void this.confirm.replaceChildren();
     const item = c.entry;
-    const stock = this.host.farmStock();
-    const v = c.farm && stock ? farmConfirmView(c.farm, this.host.balance(), this.qty, stock) : { ...confirmView(item, this.host.balance(), { count: this.qty, inBag: this.host.bag()[bagKey(item)!] ?? 0 }), full: false };
+    const v = { ...confirmView(item, this.host.balance(), { count: this.qty, inBag: this.host.bag()[bagKey(item)!] ?? 0 }), full: false };
     const top = h('div', 'ch-cTop');
     const art = h('span', 'ch-art');
     art.append(...buyArt(c, 60));
@@ -350,7 +343,7 @@ export class CuaHangPanel {
     top.append(art, txt);
     const qty = h('div', 'ch-qty');
     qty.setAttribute('role', 'radiogroup');
-    qty.setAttribute('aria-label', c.crop ? 'Số hạt' : c.farm ? 'Số con / gói' : 'Số bao');
+    qty.setAttribute('aria-label', c.crop ? 'Số hạt' : 'Số bao');
     for (const k of SEED_QTY) {
       const b = button(k === this.qty ? 'on' : '', `× ${k}`);
       b.setAttribute('role', 'radio');
@@ -377,11 +370,11 @@ export class CuaHangPanel {
   private async buy(c: BuyCard): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    const ok = c.farm ? await this.host.buyFarm(c.farm, this.qty) : await this.host.buy(c.entry, this.qty);
+    const ok = await this.host.buy(c.entry, this.qty);
     this.busy = false;
     this.picked = null;
     if (ok) {
-      const v = c.farm ? farmBoughtView(c.farm) : boughtView(c.entry);
+      const v = boughtView(c.entry);
       const txt = h('div', 'ch-cTxt');
       txt.append(h('b', '', v.title), h('span', '', v.sub));
       this.toast.replaceChildren(txt);

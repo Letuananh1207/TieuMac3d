@@ -176,7 +176,7 @@ export interface CowRoamSetup {
  * Bò con: khối tô màu đỉnh; có `design/models/bo-con.glb` (Tripo, V-20261119-118) → nạp model cao `COW_HEIGHT` thay khối.
  * [roam] có → đi lại / gặm / nhìn quanh / ra máng ăn / nhìn người chơi (`boConDi.ts`); không → đứng thở tại chỗ.
  */
-export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY: number, color: string, roam?: CowRoamSetup | null): { root: THREE.Group; update(dt: number, input?: CowInput): void } {
+export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY: number, color: string, roam?: CowRoamSetup | null, seed0 = 11): { root: THREE.Group; update(dt: number, input?: CowInput): void } {
   const root = new THREE.Group();
   root.position.set(x, y, z);
   root.rotation.y = rotY;
@@ -209,7 +209,7 @@ export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY
       })
       .catch((e: unknown) => console.warn('bo-con.glb nạp lỗi — giữ bò khối', e));
   let t = 0;
-  let seed = 11;
+  let seed = seed0; // bò thứ hai (R-NONG-13) seed khác → không đi đồng bộ
   const rnd = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const st = roam ? newCow(x, z, rotY) : null;
   return {

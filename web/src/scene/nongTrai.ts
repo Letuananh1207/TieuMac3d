@@ -40,6 +40,8 @@ export interface Farm3D {
   pads: Pad[];
   setCoop(grain: boolean, eggs: boolean): void;
   setPen(hay: boolean, milk: boolean): void;
+  /** đàn trong sân / chuồng (R-NONG-13): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (1–2) */
+  setHerd(brownHens: readonly boolean[], cows: number): void;
   setVine(vine: 'bau' | 'dua-leo', look: VineLook): void;
   bobber: Bobber;
   /** [eye] = vị trí camera (giàn mờ khi camera dưới vòm); [player] = chỗ người chơi (bò quay nhìn khi lại gần) */
@@ -281,7 +283,14 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   const roam = f.cowPen.roam;
   const cow = addCow(scene, cp.x, y, cp.z, face, c.cow, roam ? { roam, yard: cowYard(roam, x, z, trough) } : null);
   const out = { x: -cs, z: sn }; // hướng từ trong chuồng ra phía máng cỏ / lối vào
-  return { rect: r, trough, hayIn, milk, cow, out };
+  // bò con thứ hai (mua thả từ Kho nông trại — R-NONG-13): dựng khi cần, cạnh con đầu, đi lại cùng ô
+  const cows = [cow];
+  const addCalf = (): void => {
+    if (cows.length >= 2) return;
+    const at = roam ? { x: cp.x + 0.9, z: cp.z + 0.5 } : { x: cp.x + 0.9 * Math.sign(trough.x - cp.x || 1), z: cp.z + 0.8 };
+    cows.push(addCow(scene, at.x, y, at.z, face + 0.6, c.cow, roam ? { roam, yard: cowYard(roam, x, z, trough) } : null, 29));
+  };
+  return { rect: r, trough, hayIn, milk, cows, addCalf, out };
 }
 
 /**
@@ -312,13 +321,17 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
       pen.hayIn.visible = hay;
       pen.milk.visible = milk;
     },
+    setHerd(brownHens, cows) {
+      coop.flock.setFlock(brownHens);
+      if (cows >= 2) pen.addCalf();
+    },
     setVine(vine, look) {
       tr?.vines[vine].set(look);
     },
     update(dt, eye, player) {
       tr?.fade(dt, eye);
       coop.flock.update(dt);
-      pen.cow.update(dt, { hay: pen.hayIn.visible, player });
+      for (const cow of pen.cows) cow.update(dt, { hay: pen.hayIn.visible, player });
       pond.update(dt);
     },
   };

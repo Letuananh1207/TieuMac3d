@@ -1,5 +1,5 @@
 /**
- * Nông trại ở Nhà của ta (R-NONG-1…11): chuồng gà, chuồng bò con, ao cá (đàn cá, thanh đói, cá lớn — V-130), giàn bầu bí, kho + bán. **Bản TS chép luật
+ * Nông trại ở Nhà của ta (R-NONG-1…13): chuồng gà, chuồng bò con, ao cá (đàn cá, thanh đói, cá lớn — V-130), giàn bầu bí, kho + bán. **Bản TS chép luật
  * `app/lib/journey/nong.dart`** (Dart là gốc — đổi luật sửa cả hai, test hai phía cùng ví dụ sổ: `nong.test.ts` ↔
  * `app/test/rules/nong_test.dart`). Có Flutter: trang gửi `nongAct`; không Flutter: luật chạy trên ví thử (R-TIEN-7).
  * Thêm chữ hiển thị (tên, từ HSK) cho HUD. Thuần — không three, không DOM.
@@ -30,9 +30,8 @@ export const NONG_ITEMS: readonly NongItem[] = [...(Object.keys(NONG_PRICES) as 
 export const FISH_KINDS = ['ca-diec', 'ca-chep', 'ca-vang'] as const;
 export type FishKind = (typeof FISH_KINDS)[number];
 export const FISH_WEIGHT: Record<FishKind, number> = { 'ca-diec': 3, 'ca-chep': 2, 'ca-vang': 1 };
-/** Cá giống (Văn / con) + thức ăn cá (Văn / gói) — R-NONG-11. */
-export const FISH_SEED_PRICES: Record<FishKind, number> = { 'ca-diec': 2, 'ca-chep': 4, 'ca-vang': 8 };
-export const FISH_FOOD_PRICE = 4;
+/** Thức ăn cá (Văn / gói) — R-NONG-11. */
+export const FISH_FOOD_PRICE = 3;
 export const POND_MAX = 18;
 export const FOOD_MAX = 1440;
 export const FOOD_PER_PACK = 480;
@@ -46,21 +45,28 @@ export interface Fish {
 }
 export const isBigFish = (f: Fish, now: number): boolean => now - f.t >= BIG_FISH_MS;
 
-/** Món mua của nông trại (R-NONG-11): cá giống thả vào ao / thức ăn cá vào kho. */
-export type FarmGood = FishKind | typeof FISH_FOOD;
-/**
- * Danh mục nông trại — **tách khỏi hạt / phân vườn** (mua qua `nongAct buy`); tạm hiện ở tab Đạo cụ cửa hàng gia viên, sau
- * chuyển sang Cửa hàng nông trại (V-131) chỉ đổi chỗ hiện.
- */
-export const FARM_GOODS: readonly { item: FarmGood; name: string; price: number; note: string }[] = [
-  { item: 'ca-diec', name: 'Cá diếc giống', price: FISH_SEED_PRICES['ca-diec'], note: 'thả vào ao' },
-  { item: 'ca-chep', name: 'Cá chép giống', price: FISH_SEED_PRICES['ca-chep'], note: 'thả vào ao' },
-  { item: 'ca-vang', name: 'Cá vàng giống', price: FISH_SEED_PRICES['ca-vang'], note: 'thả vào ao' },
-  { item: FISH_FOOD, name: 'Thức ăn cá', price: FISH_FOOD_PRICE, note: 'no thêm 8 giờ' },
+/** Vật nuôi mua ở Cửa hàng nông trại → Kho nông trại (chưa thả) — R-NONG-12, R-NONG-13 (V-131). */
+export const ANIMALS = ['ga-trang', 'ga-nau', 'bo-con', 'ca-giong'] as const;
+export type Animal = (typeof ANIMALS)[number];
+export const isAnimal = (k: unknown): k is Animal => (ANIMALS as readonly unknown[]).includes(k);
+/** Món mua ở Cửa hàng nông trại: vật nuôi vào kho nông trại / thức ăn cá vào kho (R-NONG-11). */
+export type FarmGood = Animal | typeof FISH_FOOD;
+/** Danh mục Cửa hàng nông trại theo thứ tự thẻ (ảnh mẫu `design/concept/kho-cua-hang-nong-trai/cua-hang.png`). */
+export const FARM_GOODS: readonly { item: FarmGood; name: string; price: number }[] = [
+  { item: 'ga-trang', name: 'Gà trắng', price: 20 },
+  { item: 'ga-nau', name: 'Gà nâu', price: 25 },
+  { item: 'bo-con', name: 'Bò con', price: 60 },
+  { item: 'ca-giong', name: 'Cá giống', price: 8 },
+  { item: FISH_FOOD, name: 'Thức ăn cá', price: FISH_FOOD_PRICE },
 ];
+/** Màu gà trong sân (thứ tự = thứ tự con trong bầy); sẵn có 2 trắng + 2 nâu xen kẽ (R-NONG-1). */
+export type GaColor = 'trang' | 'nau';
+export const GA_START: readonly GaColor[] = ['trang', 'nau', 'trang', 'nau'];
+/** Sức chứa (R-NONG-13): sân gà 8 con, chuồng bò 2 con (ao 18 — [POND_MAX]). */
+export const GA_MAX = 8;
+export const BO_MAX = 2;
 
 export type Pen = 'ga' | 'bo';
-export const PEN_YIELD: Record<Pen, number> = { ga: 3, bo: 1 };
 export const PEN_PRODUCT: Record<Pen, NongProduct> = { ga: 'trung', bo: 'sua' };
 export type Vine = 'bau' | 'dua-leo';
 export const VINE_MINUTES: Record<Vine, number> = { bau: 240, 'dua-leo': 180 };
@@ -96,6 +102,12 @@ export const NONG_WORDS: Partial<Record<NongItem, string>> = {
 };
 
 export interface NongState {
+  /** đàn gà trong sân theo thứ tự (R-NONG-13) — thiếu trong bản lưu = 4 con sẵn có */
+  ga: GaColor[];
+  /** số bò con trong chuồng — thiếu = 1 */
+  bo: number;
+  /** vật nuôi đã mua chưa thả (Kho nông trại — R-NONG-12) */
+  nuoi: Partial<Record<Animal, number>>;
   gaFed: number;
   boFed: number;
   /** đàn cá (R-NONG-10); thiếu = chưa có ao (bản cũ / người mới — tặng 3 cá lúc nạp: [withStarterPond]) */
@@ -107,14 +119,14 @@ export interface NongState {
   kho: Partial<Record<NongItem, number>>;
 }
 
-export const freshNong = (): NongState => ({ gaFed: -1, boFed: -1, food: 0, foodAt: 0, vines: {}, kho: {} });
+export const freshNong = (): NongState => ({ ga: [...GA_START], bo: 1, nuoi: {}, gaFed: -1, boFed: -1, food: 0, foodAt: 0, vines: {}, kho: {} });
 
 const int = (v: unknown, d: number): number => (typeof v === 'number' && Number.isInteger(v) ? v : d);
 const isVine = (k: string): k is Vine => k in VINE_MINUTES;
 const isItem = (k: string): k is NongItem => (NONG_ITEMS as readonly string[]).includes(k);
 const isFishKind = (k: unknown): k is FishKind => (FISH_KINDS as readonly unknown[]).includes(k);
 
-/** Đọc bản đã lưu (Flutter gửi / ví thử); sai dạng → trống; mã lạ / số ≤ 0 bỏ; ao ≤ 18 con; `fishDay` / `fishN` cũ bỏ. Như `NongState.fromJson`. */
+/** Đọc bản đã lưu (Flutter gửi / ví thử); sai dạng → trống; mã lạ / số ≤ 0 bỏ; ao ≤ 18 con; `fishDay` / `fishN` cũ bỏ; thiếu `ga` / `bo` → 4 gà / 1 bò. Như `NongState.fromJson`. */
 export function parseNong(v: unknown): NongState {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return freshNong();
   const o = v as Record<string, unknown>;
@@ -129,7 +141,11 @@ export function parseNong(v: unknown): NongState {
         .map((f) => ({ k: f.k, t: f.t }))
     : undefined;
   const food = Math.min(FOOD_MAX, Math.max(0, int(o.food, 0)));
-  return { gaFed: int(o.gaFed, -1), boFed: int(o.boFed, -1), ...(pond ? { pond } : {}), food, foodAt: int(o.foodAt, 0), vines, kho };
+  const ga = Array.isArray(o.ga) ? o.ga.filter((c): c is GaColor => c === 'trang' || c === 'nau').slice(0, GA_MAX) : [...GA_START];
+  const bo = Math.min(BO_MAX, Math.max(0, int(o.bo, 1)));
+  const nuoi: NongState['nuoi'] = {};
+  if (o.nuoi && typeof o.nuoi === 'object') for (const [k, n] of Object.entries(o.nuoi)) if (isAnimal(k) && int(n, 0) > 0) nuoi[k] = n as number;
+  return { ga, bo, nuoi, gaFed: int(o.gaFed, -1), boFed: int(o.boFed, -1), ...(pond ? { pond } : {}), food, foodAt: int(o.foodAt, 0), vines, kho };
 }
 
 export const NONG_REASONS = ['no-feed', 'fed', 'ready', 'none', 'busy', 'not-ripe', 'empty', 'short', 'full', 'bad'] as const;
@@ -168,11 +184,14 @@ export function feedPen(s: NongState, g: Garden, pen: string, today: number): No
   return done({ ...withFed(s, pen, today), kho: add(s.kho, HAY, -1) });
 }
 
+/** Sản lượng một lần nhặt (R-NONG-13): mỗi gà 1 trứng, mỗi bò con 1 sữa. */
+export const penYield = (s: NongState, pen: Pen): number => (pen === 'ga' ? s.ga.length : s.bo);
+
 /** Nhặt trứng / lấy sữa. */
 export function takePen(s: NongState, pen: string, today: number): NongResult {
   if (pen !== 'ga' && pen !== 'bo') return no('bad');
   if (!penReady(s, pen, today)) return no('none');
-  const n = PEN_YIELD[pen];
+  const n = penYield(s, pen);
   return done({ ...withFed(s, pen, -1), kho: add(s.kho, PEN_PRODUCT[pen], n) }, { got: n });
 }
 
@@ -197,19 +216,42 @@ export function feedFish(s: NongState, now: number): NongResult {
   return done({ ...s, food: Math.min(FOOD_MAX, h + FOOD_PER_PACK), foodAt: Math.floor(now), kho: add(s.kho, FISH_FOOD, -1) });
 }
 
-/** Mua [count] cá giống (thả vào ao lúc [now], cắt theo chỗ còn) / gói thức ăn cá với [coins] Văn (R-NONG-11). */
-export function buyNong(s: NongState, item: string, coins: number, now: number, count = 1): NongResult {
-  const want = Math.max(1, Math.floor(count));
-  const fish = isFishKind(item);
-  if (!fish && item !== FISH_FOOD) return no('bad');
-  const room = POND_MAX - pondFish(s).length;
-  if (fish && room <= 0) return no('full');
-  const n = fish ? Math.min(want, room) : want;
-  const cost = n * (fish ? FISH_SEED_PRICES[item] : FISH_FOOD_PRICE);
+const goodPrice = (item: string): number | null => FARM_GOODS.find((g) => g.item === item)?.price ?? null;
+
+/** Mua [count] món ở Cửa hàng nông trại với [coins] Văn (R-NONG-11): vật nuôi → Kho nông trại (chưa thả), thức ăn cá → kho. */
+export function buyNong(s: NongState, item: string, coins: number, count = 1): NongResult {
+  const n = Math.max(1, Math.floor(count));
+  const price = goodPrice(item);
+  if (price === null) return no('bad');
+  const cost = n * price;
   if (coins < cost) return no('short', cost - coins);
-  const t = Math.floor(now);
-  const next: NongState = fish ? { ...s, pond: [...pondFish(s), ...Array.from({ length: n }, () => ({ k: item, t }))] } : { ...s, kho: add(s.kho, FISH_FOOD, n) };
+  const next: NongState = isAnimal(item) ? { ...s, nuoi: add(s.nuoi, item, n) } : { ...s, kho: add(s.kho, FISH_FOOD, n) };
   return done(next, { amount: -cost, got: n });
+}
+
+/** Loại cá giống thả vào ao (R-NONG-13): loại đang ít con nhất trong ao, bằng nhau → diếc → chép → vàng. */
+export function seedKind(p: readonly Fish[]): FishKind {
+  let best: FishKind = FISH_KINDS[0];
+  for (const k of FISH_KINDS) if (p.filter((f) => f.k === k).length < p.filter((f) => f.k === best).length) best = k;
+  return best;
+}
+
+/** Thả 1 vật nuôi từ Kho nông trại (R-NONG-13): gà → sân gà (≤ 8), bò con → chuồng (≤ 2), cá giống → ao (≤ 18, lúc thả = [now]). */
+export function releaseAnimal(s: NongState, item: string, now: number): NongResult {
+  if (!isAnimal(item)) return no('bad');
+  if ((s.nuoi[item] ?? 0) <= 0) return no('empty');
+  const nuoi = add(s.nuoi, item, -1);
+  if (item === 'ga-trang' || item === 'ga-nau') {
+    if (s.ga.length >= GA_MAX) return no('full');
+    return done({ ...s, nuoi, ga: [...s.ga, item === 'ga-trang' ? 'trang' : 'nau'] }, { got: 1 });
+  }
+  if (item === 'bo-con') {
+    if (s.bo >= BO_MAX) return no('full');
+    return done({ ...s, nuoi, bo: s.bo + 1 }, { got: 1 });
+  }
+  const p = pondFish(s);
+  if (p.length >= POND_MAX) return no('full');
+  return done({ ...s, nuoi, pond: [...p, { k: seedKind(p), t: Math.floor(now) }] }, { got: 1 });
 }
 
 /** Giật cần đúng lúc (R-NONG-3): 1 con trong ao rời ao vào kho theo trọng số với [r] ∈ [0; 1); ≥ 24 giờ → cá lớn. */
@@ -294,6 +336,7 @@ export type NongAct =
   | { act: 'take'; pen: Pen }
   | { act: 'fish' }
   | { act: 'buy'; item: FarmGood; count?: number }
+  | { act: 'tha'; item: Animal }
   | { act: 'sow' | 'pick'; vine: Vine }
   | { act: 'sell'; item: NongProduct | null; /** có [item]: số cái (thiếu = hết) */ count?: number };
 
@@ -308,7 +351,9 @@ export function applyNongAct(s: NongState, g: Garden, a: NongAct, now: number, t
     case 'fish':
       return catchFish(s, now, (o.rand ?? Math.random)());
     case 'buy':
-      return buyNong(s, a.item, o.coins ?? 0, now, a.count);
+      return buyNong(s, a.item, o.coins ?? 0, a.count);
+    case 'tha':
+      return releaseAnimal(s, a.item, now);
     case 'sow':
       return sowVine(s, a.vine, now);
     case 'pick':
