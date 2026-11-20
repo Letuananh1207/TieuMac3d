@@ -7,7 +7,6 @@
       { "name": "Chuồng gà", "from": [-9, -10.5], "to": [-1, -4.5] },
       { "name": "Chuồng bò", "from": [2.7, -8], "to": [10.3, -2] },
       { "name": "Ao cá", "from": [-9.4, -0.6], "to": [5.5, 12.4] },
-      { "name": "Giàn bầu bí", "from": [6, 0.5], "to": [10, 4.5] },
       { "name": "Nông trại", "from": [-16, -16], "to": [16, 16] }
     ]
   },
@@ -117,7 +116,6 @@
         "cow": [-0.21, 0.15], "trough": [-0.85, 0.36, 1.78], "troughLen": 2.9, "milk": [3.1, 0.6], "jug": [3.14, -0.17] },
       "roam": { "area": [-1.65, -0.7, 1.45, 0.78], "eat": [-0.85, 0.78], "speed": 0.22, "turn": 0.75, "bow": 0.45,
         "idle": [4, 8], "graze": [6, 11], "look": [1.5, 3], "near": 4, "watch": [3, 6], "legSwing": 0.4 } },
-    "trellis": { "x": 8, "z0": 1, "z1": 4, "half": 1.8, "height": 2.9 },
     "colors": {
       "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#5a564f",
       "water": "#6fa9a0", "leaf": "#55803a", "lily": "#5a8a48", "chicken": "#f6f1e6", "hen": "#c88a52", "cow": "#e2b04a"

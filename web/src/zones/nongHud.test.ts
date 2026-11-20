@@ -8,10 +8,11 @@ const idle = { kind: 'idle' } as const;
 const D = 20775;
 
 describe('chỗ đứng + nút (R-NONG-1…6)', () => {
-  it('R-NONG-1: trên bến → ben; dưới giàn → gốc bên mình; cạnh rào ≤ 1,8 m → chuồng; xa → không', () => {
+  it('R-NONG-1: trên bến → ben; dưới giàn (nếu có) → gốc bên mình; cạnh rào ≤ 1,8 m → chuồng; xa → không', () => {
     expect(farmSpotAt({ x: 15, z: 0 }, AREA)).toBe('ben');
     expect(farmSpotAt({ x: -0.5, z: 9 }, AREA)).toBe('bau');
     expect(farmSpotAt({ x: 0.5, z: 9 }, AREA)).toBe('dua-leo');
+    expect(farmSpotAt({ x: 0.5, z: 9 }, { ...AREA, trellis: null })).toBeNull(); // V-139: không giàn → không nút
     expect(farmSpotAt({ x: -8, z: -9 }, AREA)).toBe('ga');
     expect(farmSpotAt({ x: 8, z: 8 }, AREA)).toBe('bo');
     expect(farmSpotAt({ x: -7, z: -9 }, AREA)).toBeNull();
@@ -75,7 +76,7 @@ describe('chỗ đứng + nút (R-NONG-1…6)', () => {
     expect(fishTick({ kind: 'bite', left: 0.5 }, 0.6)).toEqual({ phase: { kind: 'idle' }, missed: true });
   });
 
-  it('R-NONG-6: giàn — Gieo / còn thời gian / Hái', () => {
+  it('giàn bỏ ở V-139 (lõi cũ còn cho kho cũ): Gieo / còn thời gian / Hái', () => {
     const t0 = Date.UTC(2026, 10, 18, 1);
     expect(farmButton('dua-leo', freshNong(), D, t0, idle)).toMatchObject({ label: 'Gieo dưa leo', act: { act: 'sow', vine: 'dua-leo' } });
     const s = { ...freshNong(), vines: { 'dua-leo': t0 } };

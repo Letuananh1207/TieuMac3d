@@ -35,7 +35,8 @@ export interface Farm3D {
   pondSign: { rect: Rect; at: THREE.Vector3 } | null;
   /** mặt ao (tâm + bán kính, m) — chạm ao mở bảng ao (R-NONG-9) */
   pond: { x: number; z: number; r: number };
-  trellis: { rect: Rect; roots: Record<'bau' | 'dua-leo', THREE.Vector3> };
+  /** giàn bầu bí — V-139: đã xoá khỏi nông trại; `null` khi spec không có `trellis` */
+  trellis: { rect: Rect; roots: Record<'bau' | 'dua-leo', THREE.Vector3> } | null;
   pads: Pad[];
   setCoop(grain: boolean, eggs: boolean): void;
   setPen(hay: boolean, milk: boolean): void;
@@ -292,14 +293,14 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
   const coop = addCoop(scene, colliders, f, groundY(f.coop.x, f.coop.z));
   const pond = addPond(scene, colliders, f, groundY(f.pond.x, f.pond.z), rich);
   const pen = addCowPen(scene, colliders, f, groundY(f.cowPen.x, f.cowPen.z));
-  const tr = addTrellis(scene, colliders, f, groundY);
+  const tr = f.trellis ? addTrellis(scene, colliders, { ...f, trellis: f.trellis }, groundY) : null;
   return {
     coop: { rect: coop.rect, nest: coop.nest },
     pen: { rect: pen.rect, trough: pen.trough, out: pen.out },
     fishing: pond.spots,
     pondSign: pond.sign,
     pond: { x: f.pond.x, z: f.pond.z, r: f.pond.r },
-    trellis: { rect: tr.rect, roots: tr.roots },
+    trellis: tr ? { rect: tr.rect, roots: tr.roots } : null,
     pads: pond.pads,
     bobber: pond.bobber,
     setCoop(grain, eggs) {
@@ -312,10 +313,10 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
       pen.milk.visible = milk;
     },
     setVine(vine, look) {
-      tr.vines[vine].set(look);
+      tr?.vines[vine].set(look);
     },
     update(dt, eye, player) {
-      tr.fade(dt, eye);
+      tr?.fade(dt, eye);
       coop.flock.update(dt);
       pen.cow.update(dt, { hay: pen.hayIn.visible, player });
       pond.update(dt);

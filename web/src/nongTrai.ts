@@ -72,16 +72,14 @@ export class NongTrai {
         this.d.garden.toast({ kind: 'thu', title: '+1 Cỏ khô vào kho', sub: 'Mang cho bò con ở chuồng đông nam', item: 'co-kho' });
       },
     });
-    // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao' | 'bau' | 'dua-leo')`)
+    // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao')`)
     const f = d.farm;
     if (!f) return;
-    const to: Record<FarmSpot, [number, number]> = {
+    const to: Partial<Record<FarmSpot, [number, number]>> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
       ben: [f.fishing[0].stand.x, f.fishing[0].stand.z],
       ao: f.pondSign ? [f.pondSign.rect.x0 - 0.6, (f.pondSign.rect.z0 + f.pondSign.rect.z1) / 2] : [f.fishing[0].stand.x, f.fishing[0].stand.z],
-      bau: [f.trellis.roots.bau.x + 0.9, f.trellis.roots.bau.z],
-      'dua-leo': [f.trellis.roots['dua-leo'].x - 0.9, f.trellis.roots['dua-leo'].z],
     };
     Object.assign(window, {
       __hocXaNong: {
@@ -91,7 +89,9 @@ export class NongTrai {
         spot: () => this.spot,
         nut: () => document.querySelector('#farmBtn:not([hidden]) button')?.textContent ?? null,
         toi: (k: FarmSpot) => {
-          d.player.position.set(to[k][0], d.player.position.y, to[k][1]);
+          const at = to[k];
+          if (!at) return;
+          d.player.position.set(at[0], d.player.position.y, at[1]);
           d.player.snapToGround();
         },
       },
@@ -139,7 +139,7 @@ export class NongTrai {
     const f = this.d.farm;
     if (!f) return;
     const fish = f.fishing.map((s) => s.rect);
-    const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis.rect, trellisX: (f.trellis.rect.x0 + f.trellis.rect.x1) / 2, sign: f.pondSign?.rect };
+    const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis?.rect ?? null, trellisX: f.trellis ? (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 : 0, sign: f.pondSign?.rect };
     this.spot = hidden || this.ao.isOpen ? null : farmSpotAt(pos, area);
     if (this.ao.isOpen && (this.aoClock += dt) >= 1) this.paintAo(); // thanh đói giảm theo phút
     this.near = this.spot === 'ben' ? fishSpotAt(pos, fish) : -1;
@@ -178,7 +178,8 @@ export class NongTrai {
       const st = f.fishing[Math.max(0, this.near)].stand;
       return this.anchor.copy(st).setY(st.y + 2.1);
     }
-    const r = f.trellis.roots[s];
+    const r = f.trellis?.roots[s];
+    if (!r) return this.anchor;
     return this.anchor.copy(r).setY(r.y + ANCHOR_Y);
   }
 

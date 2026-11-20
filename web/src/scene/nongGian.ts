@@ -13,7 +13,7 @@ const CYL = new THREE.CylinderGeometry(1, 1, 1, 6);
 const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 const BLOB = new THREE.IcosahedronGeometry(1, 0);
 
-export function addTrellis(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, groundY: GroundY) {
+export function addTrellis(scene: THREE.Scene, colliders: Colliders, f: FarmSpec & { trellis: NonNullable<FarmSpec["trellis"]> }, groundY: GroundY) {
   const g = new THREE.Group();
   const c = f.colors;
   const t = f.trellis;

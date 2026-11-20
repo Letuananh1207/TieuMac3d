@@ -11,18 +11,17 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     const f = nongTrai.spec.farm;
     expect(nongTrai.problems).toEqual([]);
     expect(f.enabled).toBe(true);
-    // V-128 bố cục đảo nông trại, V-137 dời về quanh gốc (−37,5; +3): gà tây bắc, bò đông bắc, ao nam, giàn bầu bí phía đông ao
+    // V-128 bố cục đảo nông trại, V-137 dời về quanh gốc (−37,5; +3): gà tây bắc, bò đông bắc, ao nam, V-139 bỏ giàn bầu bí
     expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([-5, -7.5, -1, 6, 6.5, -5]);
     const [island] = nongTrai.spec.terrain.edge.islands.length ? nongTrai.spec.terrain.edge.islands : [{ x: 0, z: 0, r: nongTrai.spec.terrain.edge.radius }];
-    for (const [x, z] of [[f.coop.x, f.coop.z], [f.pond.x, f.pond.z], [f.cowPen.x, f.cowPen.z], [f.trellis.x, (f.trellis.z0 + f.trellis.z1) / 2]]) {
+    for (const [x, z] of [[f.coop.x, f.coop.z], [f.pond.x, f.pond.z], [f.cowPen.x, f.cowPen.z]]) {
       expect(Math.hypot(x - island.x, z - island.z)).toBeLessThan(island.r - 6);
     }
     expect(f.coop.z).toBeLessThan(f.pond.z - 8); // chuồng gà phía bắc ao
     expect(f.cowPen.z).toBeLessThan(f.pond.z - 8); // chuồng bò phía bắc ao
     expect(f.cowPen.x).toBeGreaterThan(f.coop.x + 8); // bò phía đông gà
     expect(f.cowPen.rotY).toBe(90); // máng cỏ + lối vào quay về nam
-    expect([f.trellis.x, f.trellis.z0, f.trellis.z1, f.trellis.half]).toEqual([8, 1, 4, 1.8]); // giàn sang nông trại cùng khối farm
-    expect(f.trellis.height).toBeGreaterThanOrEqual(2.6);
+    expect(f.trellis ?? null).toBeNull(); // V-139: giàn bầu bí đã xoá
     expect(nhaTa.spec.farm.enabled).toBe(false);
   });
 
@@ -59,11 +58,14 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(farmKeepOut(nhaTa.spec.farm)).toEqual([]);
   });
 
-  it('R-NONG-1: cảnh khác tắt nông trại; giàn thấp / cột trên lối → báo lỗi', () => {
+  it('R-NONG-1: cảnh khác tắt nông trại; giàn (nếu có) thấp / cột trên lối → báo lỗi; mặc định không giàn', () => {
     expect(resolveSceneSpec({}).spec.farm.enabled).toBe(false);
     const on = { ...DEFAULT_FARM, enabled: true };
     expect(checkFarm(on)).toEqual([]);
-    expect(checkFarm({ ...on, trellis: { ...on.trellis, height: 2.2 } }).join()).toContain('2,6');
-    expect(checkFarm({ ...on, trellis: { ...on.trellis, half: 1.2 } }).join()).toContain('ngoài lối');
+    expect(on.trellis ?? null).toBeNull();
+    const gian = { x: 0, z0: 8, z1: 11, half: 1.8, height: 2.9 };
+    expect(checkFarm({ ...on, trellis: gian })).toEqual([]);
+    expect(checkFarm({ ...on, trellis: { ...gian, height: 2.2 } }).join()).toContain('2,6');
+    expect(checkFarm({ ...on, trellis: { ...gian, half: 1.2 } }).join()).toContain('ngoài lối');
   });
 });

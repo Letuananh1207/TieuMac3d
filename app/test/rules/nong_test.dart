@@ -152,9 +152,9 @@ void main() {
     });
   });
 
-  group('giàn bầu bí (R-NONG-6)', () {
+  group('giàn bầu bí (đã bỏ V-139 — lõi cũ cho dữ liệu cũ)', () {
     final t8 = vn(8).millisecondsSinceEpoch;
-    test('R-NONG-6: gieo dưa leo 8:00 → 9:30 leo nửa, 11:00 chín → hái +3, gốc trống', () {
+    test('gieo dưa leo 8:00 → 9:30 leo nửa, 11:00 chín → hái +3, gốc trống', () {
       final r = done(sowVine(NongState.fresh, 'dua-leo', t8));
       expect(sowVine(r.nong, 'dua-leo', t8), const NongRefused(NongError.busy));
       expect(vineStage(r.nong, 'dua-leo', vn(9, 30).millisecondsSinceEpoch), 'leo');
@@ -167,7 +167,7 @@ void main() {
       expect(pickVine(p.nong, 'dua-leo', t8), const NongRefused(NongError.empty));
     });
 
-    test('R-NONG-6: bầu 4 giờ; dáng mầm dưới 10 %, leo tới 50 %, phủ vòm sau đó', () {
+    test('bầu 4 giờ; dáng mầm dưới 10 %, leo tới 50 %, phủ vòm sau đó', () {
       final s = done(sowVine(NongState.fresh, 'bau', t8)).nong;
       expect(vineStage(s, 'bau', vn(8, 20).millisecondsSinceEpoch), 'mam');
       expect(vineStage(s, 'bau', vn(10).millisecondsSinceEpoch), 'leo');

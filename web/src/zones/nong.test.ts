@@ -166,8 +166,8 @@ describe('ao cá — câu, đàn cá, thanh đói, mua (R-NONG-3, R-NONG-10, R-N
   });
 });
 
-describe('giàn bầu bí (R-NONG-6)', () => {
-  it('R-NONG-6: dưa leo 8:00 → 9:30 leo nửa, 11:00 chín → hái +3, gốc trống', () => {
+describe('giàn bầu bí (đã bỏ V-139 — lõi cũ cho dữ liệu cũ)', () => {
+  it('dưa leo 8:00 → 9:30 leo nửa, 11:00 chín → hái +3, gốc trống', () => {
     const s = ok(sowVine(freshNong(), 'dua-leo', vn(8))).nong;
     expect(sowVine(s, 'dua-leo', vn(8))).toEqual({ ok: false, reason: 'busy' });
     expect(vineStage(s, 'dua-leo', vn(9, 30))).toBe('leo');
@@ -179,7 +179,7 @@ describe('giàn bầu bí (R-NONG-6)', () => {
     expect(pickVine(p.nong, 'dua-leo', vn(8))).toEqual({ ok: false, reason: 'empty' });
   });
 
-  it('R-NONG-6: bầu 4 giờ — mầm dưới 10 %, leo tới 50 %, phủ vòm sau đó', () => {
+  it('bầu 4 giờ — mầm dưới 10 %, leo tới 50 %, phủ vòm sau đó', () => {
     const s = ok(sowVine(freshNong(), 'bau', vn(8))).nong;
     expect(vineStage(s, 'bau', vn(8, 20))).toBe('mam');
     expect(vineStage(s, 'bau', vn(10))).toBe('leo');

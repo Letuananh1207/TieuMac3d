@@ -14,8 +14,8 @@ export interface FarmSpec {
   pond: PondSpec;
   /** chuồng bò con: tâm, rộng, sâu của rào; mái che nửa đông; `rotY` (độ, bội của 90, mặc định 0): 90 = máng cỏ / lối vào quay về nam, 180 = đông, 270 = bắc */
   cowPen: CowPenSpec;
-  /** giàn bầu bí vòm tre qua lối trục dọc z: cột ở x ± `half`, từ `z0` tới `z1`, đỉnh vòm cao `height` */
-  trellis: { x: number; z0: number; z1: number; half: number; height: number };
+  /** giàn bầu bí vòm tre (V-139: đã xoá khỏi nông trại — bỏ trường / `null` = không giàn): cột ở x ± `half`, từ `z0` tới `z1`, đỉnh vòm cao `height` */
+  trellis?: null | { x: number; z0: number; z1: number; half: number; height: number };
   colors: {
     bamboo: string;
     wood: string;
@@ -236,7 +236,6 @@ export const DEFAULT_FARM: FarmSpec = {
     model: { fit: 8.2, rotY: 0, y: 0, sy: 1, rimOnly: false },
   },
   cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0, model: null, roam: null },
-  trellis: { x: 0, z0: 8, z1: 11, half: 1.8, height: 2.9 },
   colors: {
     bamboo: '#c9a86a',
     wood: '#8a6448',
@@ -311,7 +310,7 @@ export function farmKeepOut(f: FarmSpec): { label: string; from: XZ; to: XZ }[] 
     { label: 'Chuồng gà', ...box(f.coop.x, f.coop.z, f.coop.w + 1, f.coop.d + 1) },
     { label: 'Ao cá', ...pondBox(p) },
     { label: 'Chuồng bò', ...(penSwap(f.cowPen) ? box(f.cowPen.x, f.cowPen.z, f.cowPen.d + 1, f.cowPen.w + 1) : box(f.cowPen.x, f.cowPen.z, f.cowPen.w + 1, f.cowPen.d + 1)) },
-    { label: 'Giàn bầu bí', from: [t.x - t.half - 0.8, t.z0 - 0.5], to: [t.x + t.half + 0.8, t.z1 + 0.5] },
+    ...(t ? [{ label: 'Giàn bầu bí', from: [t.x - t.half - 0.8, t.z0 - 0.5] as XZ, to: [t.x + t.half + 0.8, t.z1 + 0.5] as XZ }] : []),
   ];
 }
 
@@ -393,8 +392,11 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     if ((ro.legSwing ?? 0) < 0 || (ro.legSwing ?? 0) > 0.7) out.push('farm.cowPen.roam.legSwing: 0–0,7 rad');
     if (![ro.idle, ro.graze, ro.look, ro.watch].every(([lo, hi]) => lo > 0 && hi >= lo)) out.push('farm.cowPen.roam.idle / graze / look / watch: 0 < min ≤ max');
   }
-  if (f.trellis.height < 2.6) out.push('farm.trellis.height: ≥ 2,6 m (người đi qua dưới giàn)');
-  if (f.trellis.half <= pathHalf + 0.3) out.push(`farm.trellis.half: cột phải ngoài lối (> ${pathHalf + 0.3} m)`);
-  if (f.trellis.z1 <= f.trellis.z0) out.push('farm.trellis: z1 phải > z0');
+  const tr = f.trellis;
+  if (tr) {
+    if (tr.height < 2.6) out.push('farm.trellis.height: ≥ 2,6 m (người đi qua dưới giàn)');
+    if (tr.half <= pathHalf + 0.3) out.push(`farm.trellis.half: cột phải ngoài lối (> ${pathHalf + 0.3} m)`);
+    if (tr.z1 <= tr.z0) out.push('farm.trellis: z1 phải > z0');
+  }
   return out;
 }

@@ -75,11 +75,11 @@ export function fishSpotAt(p: { x: number; z: number }, fish: readonly Rect[]): 
  */
 export function farmSpotAt(
   p: { x: number; z: number },
-  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis: Rect; trellisX: number; sign?: Rect | null },
+  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis?: Rect | null; trellisX: number; sign?: Rect | null },
 ): FarmSpot | null {
   if (fishSpotAt(p, a.fish) >= 0) return 'ben';
   if (a.sign && rectDist(a.sign, p.x, p.z) <= SIGN_RANGE) return 'ao';
-  if (rectDist(a.trellis, p.x, p.z) === 0) return p.x < a.trellisX ? 'bau' : 'dua-leo';
+  if (a.trellis && rectDist(a.trellis, p.x, p.z) === 0) return p.x < a.trellisX ? 'bau' : 'dua-leo';
   const dc = rectDist(a.coop, p.x, p.z);
   const dp = rectDist(a.pen, p.x, p.z);
   if (Math.min(dc, dp) > PEN_RANGE) return null;

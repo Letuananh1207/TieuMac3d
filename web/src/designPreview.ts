@@ -268,12 +268,11 @@ async function boot(): Promise<void> {
   // ?dang=lam-vuon[&viec=…][&t=…] — nhân vật diễn 6 việc làm vườn + hạt / nước / sâu / cỏ / quả bay (vuonPreview.ts, R-VUON-13)
   const vuon = addGardenPreview(scene, spec, world.garden, params, (x, z) => world.surface.heightAt(x, z), character);
   let fishSit = false; // &nong-ngoi: ngồi xếp bằng câu ở đệm (dáng Ngồi nghỉ)
-  // ?nong=day — nông trại có đủ sản phẩm (thóc, trứng, cỏ, sữa, giàn chín, phao chìm) để chụp so concept (V-114); ?nong=float phao nổi
+  // ?nong=day — nông trại có đủ sản phẩm (thóc, trứng, cỏ, sữa, phao chìm) để chụp so concept (V-114); ?nong=float phao nổi
   if (world.farm && params.has('nong')) {
     const full = params.get('nong') === 'day';
     world.farm.setCoop(full, full);
     world.farm.setPen(full, full);
-    for (const v of ['bau', 'dua-leo'] as const) world.farm.setVine(v, full ? 'chin' : 'phu');
     // &nong-ngoi=<i> — nhân vật ngồi câu ở chỗ câu i (đệm ngồi câu V-123 / đầu bến), quay mặt ra phao đang thả
     const ngoi = Number(params.get('nong-ngoi'));
     const spot = params.has('nong-ngoi') && Number.isInteger(ngoi) ? world.farm.fishing[ngoi] : undefined;
