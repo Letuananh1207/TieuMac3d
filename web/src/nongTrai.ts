@@ -2,7 +2,7 @@
  * Ghép nông trại Nhà của ta (R-NONG-1…8 — thiết kế 2026-11-18.11, concept `design/concept/nong-trai-nha/`): nạp nông trại
  * (`getNong`; không Flutter → ví thử, R-TIEN-7), bật / tắt vật trong cảnh theo trạng thái (thóc, trứng, cỏ, sữa, dây giàn),
  * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (đi tới đệm, ngồi — V-123 — phao nhấp → chìm → "Giật cần!"; con trong ao — V-130),
- * cho cá ăn ở biển "Ao cá" (tạm trước bảng ao R-NONG-9), mua cá giống / thức ăn cá (móc cửa hàng), thao tác `nongAct`
+ * bảng ao (chạm ao / nút "Xem ao" ở biển — R-NONG-9: lưới cá, thanh đói, cho cá ăn), mua cá giống / thức ăn cá (móc cửa hàng), thao tác `nongAct`
  * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
  * `haiMang.ts` — `main.ts` chỉ tạo khi cảnh có `farm`. Thử trên Console: `__hocXaNong.state()`, `.bam()`.
  */
@@ -12,10 +12,12 @@ import { getNong, type FlutterBridge } from './bridge/flutterBridge';
 import type { HomeGarden } from './homeGarden';
 import type { PlayerController } from './player/controller';
 import type { Farm3D } from './scene/nongTrai';
+import { BangAoCa } from './ui/bangAoCa';
 import { NongHud } from './ui/nongHud';
 import { maNgayVN } from './zones/gioVN';
 import { farmBuyLabel } from './zones/cuaHang';
 import { addHay, FISH_FOOD, FISH_KINDS, freshNong, penFedToday, penReady, pondFish, POND_MAX, vineStage, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
+import { pondView } from './zones/aoCa';
 import { castPhase, doneFloat, farmButton, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
 import { sellLabel } from './zones/vuonHud';
 import { nongTrialAct, nongTrialStart } from './zones/walletRules';
@@ -46,10 +48,14 @@ export class NongTrai {
   private fishAt = 0;
   private fishSit = false;
   private readonly hud: NongHud;
+  private readonly ao: BangAoCa;
+  private aoPage = 0;
+  private aoClock = 0;
   private readonly anchor = new THREE.Vector3();
 
   constructor(private readonly d: NongTraiDeps) {
     this.hud = new NongHud(() => void this.press());
+    this.ao = new BangAoCa({ close: () => this.ao.close(), feed: () => void this.feedAo(), page: (n) => this.pageAo(n) });
     d.garden.attachFarm({
       rows: () => farmStoreRows(this.s),
       sell: (item, count) => this.sell(item, count),
@@ -78,6 +84,7 @@ export class NongTrai {
       __hocXaNong: {
         state: () => this.s,
         bam: () => this.press(),
+        ao: () => this.openAo(),
         spot: () => this.spot,
         nut: () => document.querySelector('#farmBtn:not([hidden]) button')?.textContent ?? null,
         toi: (k: FarmSpot) => {
@@ -128,7 +135,8 @@ export class NongTrai {
     const f = this.d.farm;
     const fish = f.fishing.map((s) => s.rect);
     const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis.rect, trellisX: (f.trellis.rect.x0 + f.trellis.rect.x1) / 2, sign: f.pondSign?.rect };
-    this.spot = hidden ? null : farmSpotAt(pos, area);
+    this.spot = hidden || this.ao.isOpen ? null : farmSpotAt(pos, area);
+    if (this.ao.isOpen && (this.aoClock += dt) >= 1) this.paintAo(); // thanh đói giảm theo phút
     this.near = this.spot === 'ben' ? fishSpotAt(pos, fish) : -1;
     // rời chỗ câu / đứng dậy khỏi đệm (joystick) / bị che giữa lúc câu → thu cần, không tính (R-NONG-3)
     if (this.fish.kind !== 'idle' && (this.near !== this.fishAt || (this.fishSit && !this.d.player.emoting))) this.setFish({ kind: 'idle' });
@@ -181,6 +189,10 @@ export class NongTrai {
     const b = farmButton(spot, this.s, maNgayVN(this.now), this.now, this.fish, this.speed);
     if (!b.act) return;
     const f = this.d.farm;
+    if (b.act === 'view') {
+      this.openAo();
+      return;
+    }
     if (b.act === 'cast') {
       // đi tới chỗ câu (đầu bến / đệm), quay mặt ra phao; đệm → ngồi xếp bằng (V-123); rồi quăng (cần của đệm hiện ra lúc câu)
       const i = Math.max(0, this.near);
@@ -207,6 +219,44 @@ export class NongTrai {
     }
     this.d.player.bow(); // cúi người (dáng riêng chưa có — như hái măng)
     await this.run(spot, b.act);
+  }
+
+  /** Chạm ao (mặt nước / bờ) → bảng ao (R-NONG-9); [ground] = điểm đất chạm trúng. 	rue = đã nhận chạm. */
+  tap(ground: THREE.Vector3 | null): boolean {
+    const p = this.d.farm.pond;
+    if (!ground || this.ao.isOpen || Math.hypot(ground.x - p.x, ground.z - p.z) > p.r + 0.8) return false;
+    this.openAo();
+    return true;
+  }
+
+  /** Mở bảng ao; đang câu → thu cần (R-NONG-9). */
+  private openAo(): void {
+    if (this.fish.kind !== 'idle') this.setFish({ kind: 'idle' });
+    this.d.player.moveTarget = null;
+    this.aoPage = 0;
+    this.ao.open(pondView(this.s, this.now, 0));
+    this.aoClock = 0;
+  }
+
+  private paintAo(): void {
+    this.aoClock = 0;
+    const v = pondView(this.s, this.now, this.aoPage);
+    this.aoPage = v.page;
+    this.ao.set(v);
+  }
+
+  private pageAo(delta: number): void {
+    this.aoPage = Math.max(0, this.aoPage + delta);
+    this.paintAo();
+  }
+
+  /** Nút "Cho cá ăn" trong bảng ao (R-NONG-10): −1 Thức ăn cá → thanh +480; từ chối → báo ngay trong bảng. */
+  private async feedAo(): Promise<void> {
+    const r = await this.act({ act: 'feed', pen: 'ao' });
+    if (!r) return;
+    if (r.ok) this.ao.tell(doneFloat({ act: 'feed', pen: 'ao' }, r.got));
+    else this.ao.tell(refuseToast('ao', r.reason)?.title ?? 'Chưa cho ăn được');
+    this.paintAo();
   }
 
   private async run(spot: FarmSpot, a: NongAct): Promise<void> {

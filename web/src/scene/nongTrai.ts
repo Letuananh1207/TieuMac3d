@@ -32,6 +32,8 @@ export interface Farm3D {
   fishing: FishSpot[];
   /** biển "Ao cá" (nút "Cho cá ăn" — R-NONG-10) */
   pondSign: { rect: Rect; at: THREE.Vector3 } | null;
+  /** mặt ao (tâm + bán kính, m) — chạm ao mở bảng ao (R-NONG-9) */
+  pond: { x: number; z: number; r: number };
   trellis: { rect: Rect; roots: Record<'bau' | 'dua-leo', THREE.Vector3> };
   pads: Pad[];
   setCoop(grain: boolean, eggs: boolean): void;
@@ -295,6 +297,7 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     pen: { rect: pen.rect, trough: pen.trough, out: pen.out },
     fishing: pond.spots,
     pondSign: pond.sign,
+    pond: { x: f.pond.x, z: f.pond.z, r: f.pond.r },
     trellis: { rect: tr.rect, roots: tr.roots },
     pads: pond.pads,
     bobber: pond.bobber,

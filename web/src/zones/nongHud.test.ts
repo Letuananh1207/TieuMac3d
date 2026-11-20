@@ -60,8 +60,9 @@ describe('chỗ đứng + nút (R-NONG-1…6)', () => {
     expect(farmSpotAt({ x: 22, z: 3.2 }, area)).toBeNull();
     const t = 1_000_000;
     const s: NongState = { ...freshNong(), pond: [{ k: 'ca-diec', t }], food: 600, foodAt: t };
-    expect(farmButton('ao', s, D, t, idle)).toMatchObject({ label: 'Cho cá ăn', sub: 'no 600/1440 · ao 1 con', item: 'thuc-an-ca', act: { act: 'feed', pen: 'ao' } });
-    expect(farmButton('ao', { ...s, food: 1440 }, D, t, idle)).toMatchObject({ label: 'Cá no rồi', sub: 'ao 1 con', off: true, act: null });
+    // R-NONG-9: nút cạnh biển mở bảng ao (cho ăn ở trong bảng)
+    expect(farmButton('ao', s, D, t, idle)).toMatchObject({ label: 'Xem ao', sub: 'ao 1 con · no 600/1440', act: 'view' });
+    expect(farmButton('ao', { ...s, food: 1440 }, D, t, idle)).toMatchObject({ label: 'Xem ao', act: 'view' });
     expect(refuseToast('ao', 'no-feed')?.title).toBe('Cần 1 Thức ăn cá — mua ở cửa hàng gia viên');
   });
 

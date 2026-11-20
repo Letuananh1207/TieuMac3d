@@ -106,7 +106,7 @@ export interface FarmButton {
   item?: NongItem | 'lua';
   off?: boolean;
   hot?: boolean;
-  act: NongAct | 'cast' | 'hook' | 'early' | null;
+  act: NongAct | 'cast' | 'hook' | 'early' | 'view' | null;
 }
 
 const PEN_TEXT: Record<Pen, { feed: string; take: string; full: string; food: NongItem | 'lua' }> = {
@@ -134,10 +134,8 @@ export function farmButton(spot: FarmSpot, s: NongState, today: number, now: num
     return { label: 'Câu cá', sub: `ao ${n} con`, item: 'ca-diec', act: 'cast' };
   }
   if (spot === 'ao') {
-    const n = `ao ${pondFish(s).length} con`;
-    const h = hungerNow(s, now);
-    if (h >= FOOD_MAX) return { label: 'Cá no rồi', sub: n, item: FISH_FOOD, off: true, act: null };
-    return { label: 'Cho cá ăn', sub: `no ${h}/${FOOD_MAX} · ${n}`, item: FISH_FOOD, act: { act: 'feed', pen: 'ao' } };
+    // cho ăn nay ở bảng ao (R-NONG-9); nút cạnh biển chỉ mở bảng
+    return { label: 'Xem ao', sub: `ao ${pondFish(s).length} con · no ${hungerNow(s, now)}/${FOOD_MAX}`, item: 'ca-vang', act: 'view' };
   }
   const st = vineStage(s, spot, now, speed);
   const name = VINE_NAME[spot];
