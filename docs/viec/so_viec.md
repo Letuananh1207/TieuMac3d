@@ -203,14 +203,19 @@ ha-ta-lowpoly.glb` |
 | V-20261122-192 | Ngồi: lấy từ bản trùng V-185 (nhánh `viec/goc-ngoi-toan-trung`) — camera tránh tường (chọn bên thoáng) + đồ hoạ cuộn treo trái cắt từ concept | ui-apply | chờ thử máy — đã gộp (camera sau lưng cùng hướng mặt, tránh tường; cuộn cắt từ concept) | R-DIEU-7, R-ON-8 | duyệt ảnh |
 | V-20261122-193 | Sửa lỗi: cỏ dại mọc xuyên lên nền công trình (luống, nền lát, sân, nền nhà) ở mọi map | loi sua | chờ thử máy — đã gộp | (luật mới) | thử máy |
 | V-20261122-194 | Tai đóng / mở thanh công cụ quá nhỏ, khó hiểu → to hơn, rõ nghĩa | ui-apply | chờ thử máy — đã gộp | R-THANH-3 | — |
-| V-20261122-195 | Cá giống cụ thể từng loài khi mua (cá diếc / chép / vàng giống) thay một món "Cá giống" chung | lead | đang làm — gộp vào nhánh `viec/vat-nuoi-1` (cùng cửa hàng / kho) | R-NONG-10/11/13 | — |
+| V-20261122-195 | Cá giống cụ thể từng loài khi mua (cá diếc / chép / vàng giống) thay một món "Cá giống" chung | lead | chờ gộp — đang sửa xung đột rebase | R-NONG-10/11/13 | — |
 | V-20261122-196 | Lên kế hoạch thêm chủng loại vật nuôi (nông trại) | lead (kế hoạch) | duyệt — đợt 1 vịt + thỏ + ngỗng, chuồng chung ngày ra đêm về, vuốt ve sớm; đang làm (cùng V-195) nhánh `viec/vat-nuoi-1` | R-NONG-* | duyệt kế hoạch |
 | V-20261122-197 | Model Tripo vịt / ngỗng / thỏ | tai-nguyen | chờ người dùng — Claude Desktop ảnh 4 góc (phiếu 2026-11-22-anh-vit/ngong/tho) + Tripo | R-NONG-* | duyệt ảnh + model |
-| V-20261122-198 | Quanh đảo nông trại cũng cần hàng rào (như vườn nhà) | canh | đang làm — nhánh `viec/hang-rao-nong` | — | — |
-| V-20261122-199 | Phím tắt ẩn/hiện thanh công cụ (`) lần đầu không biết là phím nào — giữ phím, làm cho dễ tìm | ui-apply | đang làm — nhánh `viec/phim-thanh` | R-THANH-3 | — |
-| V-20261122-200 | Vòng sáng vào Nông trại phải ở trước cổng tre (trong sân), không cho đi qua cổng ra ngoài | canh | đang làm — nhánh `viec/vong-truoc-cong` | R-NHA-* | — |
+| V-20261122-198 | Quanh đảo nông trại cũng cần hàng rào (như vườn nhà) | canh | chờ thử máy — đã gộp | — | — |
+| V-20261122-199 | Phím tắt ẩn/hiện thanh công cụ (`) lần đầu không biết là phím nào — giữ phím, làm cho dễ tìm | ui-apply | chờ thử máy — đã gộp | R-THANH-3 | — |
+| V-20261122-200 | Vòng sáng vào Nông trại phải ở trước cổng tre (trong sân), không cho đi qua cổng ra ngoài | canh | thay bởi V-208 — đã gộp | R-NHA-* | — |
 | V-20261122-201 | Bỏ dải gợi ý viên thuốc trắng đỉnh màn (gợi ý, báo câu được gì…) → kiểu thông báo chuyên nghiệp khác | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-concept-thong-bao` (Claude Desktop làm ảnh) | — | chọn kiểu từ ảnh Gemini |
 | V-20261122-202 | Gắn hết mọi từ HSK có vật xuất hiện trên các map (học từ vật) | lead | đang làm — kiểm kê + kế hoạch `docs/tasks/2026-11-22-gan-het-tu-vat.md` | R-TU-* | duyệt danh sách |
-| V-20261122-203 | Xoay camera: tường / chướng ngại không được cản — kết hợp: tường, nhà, đá → camera kéo gần; cây, tre, tán lá → mờ | lead | đang làm — nhánh `viec/camera-can` | R-DIEU-* | — |
-| V-20261122-204 | Đồng hồ đá (nhật quỹ quảng trường) phải hiện giờ ở trên đỉnh | lead | đang làm — nhánh `viec/nhat-quy-gio` | R-NPC-7? | — |
+| V-20261122-203 | Xoay camera: tường / chướng ngại không được cản — kết hợp: tường, nhà, đá → camera kéo gần; cây, tre, tán lá → mờ | lead | chờ thử máy — đã gộp (cả rừng trúc mờ cùng lúc — xem có chấp nhận) | R-DIEU-* | — |
+| V-20261122-204 | Đồng hồ đá (nhật quỹ quảng trường) phải hiện giờ ở trên đỉnh | lead | chờ thử máy — đã gộp | R-NPC-7? | — |
 | V-20261122-206 | Lớp học ở Khởi Nguyên Trấn: đăng ký khoá HSK theo cấp; bỏ mọi luồng học khác trên các map — chỉ còn 2 nguồn: lớp chính + từ gắn vật | lead + concept | đang làm — lập kế hoạch + phiếu concept (chỗ đặt 2–3 phương án) | — | duyệt kế hoạch + chọn chỗ / dáng nhà |
+| V-20261122-205 | Tin nhắn kênh chung nổi góc trái đặt không hợp lý → chọn B: chỉ bong bóng trên đầu | ui-apply | đang làm — nhánh `viec/chat-bong` | R-CHAT-* | — |
+| V-20261122-207 | Âm từ vựng rất tệ (giọng máy, sai thanh điệu) → thử 3 nguồn (Microsoft, CosyVoice 2, Kokoro), trang nghe so | tai-nguyen | nhận — xếp hàng | R-AM-5 | chọn nguồn âm |
+| V-20261122-208 | Vòng sáng: vòng Nông trại ngay dưới khung cổng tre; vòng "Về nhà" ở nông trại về cuối cầu thang; mọi vòng chung một cỡ | canh | đang làm — nhánh `viec/vong-cong-2` | R-NHA-1, R-NONG-1 | — |
+| V-20261122-209 | Model rau củ Tripo (7 file ở Downloads) vào luống | tai-nguyen | đang làm — nhánh `viec/model-rau` | — | — |
+| V-20261122-210 | Nông trại quá nhiều cây → bớt | canh | đang làm — nhánh `viec/bot-cay-nong` | — | — |
