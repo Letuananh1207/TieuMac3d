@@ -156,3 +156,4 @@ ha-ta-lowpoly.glb` |
 
 | V-20261121-153 | Thẻ từ + ô Sổ từ dùng hình chụp chính vật trong cảnh làm minh hoạ (bỏ phiếu hình Gemini); nút Nhiệm vụ trên thanh công cụ thay bằng Sổ từ | lead | chờ thử máy — đã gộp (ảnh chụp vật; nút Sổ từ thay Nhiệm vụ) | R-VAT-*, R-HUD-*, R-NV-* | thử máy |
 | V-20261121-154 | Nông trại: tách vòng truyền tống "Về nhà" + chỗ xuất hiện ra một bến riêng nhô ra biển mây (như Bến mây ở sân nhà) | canh | chờ thử máy — người dùng duyệt ảnh, đã gộp | R-NONG-1, R-NHA-1 | duyệt ảnh |
+| V-20261121-155 | Sửa 5 lỗi nhỏ: thẻ cá "Đói" lặp; Kho / Trang trí đè Tĩnh toạ; thẻ từ màn dọc to đè cột nút; gợi ý "Chạm để mở bản đồ" đè cuộn nhiệm vụ; thuyền Chợ Đêm chìm | loi sua | đang làm — nhánh `viec/sua-nho` | R-NONG-15, R-VAT-*, R-THANH-* | thử máy |
