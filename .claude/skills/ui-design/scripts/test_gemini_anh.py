@@ -194,6 +194,37 @@ def test_chot_nhan_vat_chuan_hoa(g, tmp_path):
     assert tt['chon']['truoc'] == '2' and tt['da_chot']['nguon']['phai'] == 'trai-1 lật ngang'
 
 
+def test_chot_vat_trang_bong_xam_giu_nguyen_than(g, tmp_path):
+    """Vật trắng có dải bóng xám gần màu nền chạm mép thân (ngỗng / vịt 2026-11-22): loang nền thủng vào thân —
+    chuẩn hoá không được tô dải đó thành mảng nền phẳng."""
+    d = tmp_path / 'ra' / 'thu'
+    d.mkdir(parents=True)
+    im = Image.new('RGB', (1024, 1024), (221, 221, 221))
+    v = ImageDraw.Draw(im)
+    v.ellipse([312, 250, 712, 850], fill=(245, 243, 238))
+    for i in range(60):  # bóng xám dịu từ mép phải thân vào trong, đi qua đúng màu nền
+        c = 214 + i // 4
+        v.line([(712 - i, 450), (712 - i, 650)], fill=(c, c, c))
+    v.polygon([(960, 950), (968, 970), (990, 975), (968, 982), (960, 1000), (952, 982), (930, 975), (952, 970)],
+              fill=(250, 250, 250))
+    im.save(d / 'truoc-1.png')
+    g.ghi_trang_thai({'ten': 'thu', 'loai': 'cong-trinh', 'goc': ['truoc'], 'chon': {}, 'phieu': str(tmp_path / 'p.md'),
+                      'cau_hinh': {}})
+    repo = tmp_path / 'repo'
+    assert g.main(['chot', 'thu', 'truoc=1', '--repo', str(repo)]) == 0
+    with Image.open(repo / 'design/models/anh/thu-truoc.png') as o:
+        a = np.asarray(o).astype(int)
+    goc = np.asarray(im).astype(int)
+    # dải bóng (cột 652…712 gốc, đi qua 221) vẫn là dải chuyển màu, không phẳng một màu
+    ys = np.nonzero((a[:, :, 0] > 240).any(axis=1))[0]
+    hang = a[(ys.min() + ys.max()) // 2, :, 0]
+    j = np.nonzero(hang > 240)[0].max()
+    assert len(set(hang[j + 1:j + 40].tolist())) > 5
+    assert a[:, :, 0].max() >= 240 and tuple(a[5, 5]) == (221, 221, 221)
+    assert not ((a > 247).all(axis=2) & (np.arange(1024)[:, None] > 900)).any()  # sao Gemini đã xoá
+    assert goc.shape == a.shape
+
+
 def test_chot_cong_trinh_khung_ngang(g, tmp_path):
     _tao_trang_thai(g, tmp_path, 'cong-trinh', ['truoc', 'trai'], ban=1)
     repo = tmp_path / 'repo'

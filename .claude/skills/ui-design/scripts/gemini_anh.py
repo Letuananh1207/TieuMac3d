@@ -478,17 +478,22 @@ def _mau_hex(h):
 
 def mat_na_vat(im, sai=14, lech_trung_tinh=12):
     """RGB → mặt nạ vật (True) bằng loang nền từ mép ảnh; nền = màu trung vị viền. Bỏ mảnh nhỏ (sao Gemini)."""
+    return _tach_nen(im, sai, lech_trung_tinh)[0]
+
+
+def _tach_nen(im, sai=14, lech_trung_tinh=12):
+    """→ (vật, mảnh bỏ (sao Gemini, vụn), màu nền viền). Mặt nạ vật có thể thủng chỗ thân sáng đổ bóng gần màu nền
+    (vật trắng trên nền xám) — chỉ dùng đo khung / tách hình, không dùng để tô lại điểm ảnh của ảnh 4 góc."""
     import numpy as np
     a = np.asarray(im.convert('RGB')).astype(np.int16)
-    h, w, _ = a.shape
     vien = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
     nen = np.median(vien, axis=0)
     gan = (np.abs(a - nen).max(axis=2) <= sai)
     if (nen.max() - nen.min()) <= lech_trung_tinh:  # nền xám / trắng: chỉ ăn điểm gần trung tính (giữ tóc bạc có ánh màu)
         gan &= (a.max(axis=2) - a.min(axis=2)) <= lech_trung_tinh + 4
     la_nen = _loang_tu_mep(gan)
-    vat = ~la_nen
-    return _bo_manh_nho(vat)
+    vat = _bo_manh_nho(~la_nen)
+    return vat, ~la_nen & ~vat, tuple(int(x) for x in nen)
 
 
 def _loang_tu_mep(gan):
@@ -574,21 +579,34 @@ def chuan_hoa_bo(anh, loai, cau_hinh):
     du = {}
     for g, im in anh.items():
         im = im.convert('RGB')
-        mat = mat_na_vat(im)
-        du[g] = (im, mat, _khung(mat))
+        mat, bo, nen_anh = _tach_nen(im)
+        du[g] = (im, mat, _khung(mat), bo, nen_anh)
     chung = [g for g in du if g not in rieng]
     ra = {}
 
     def dat(g, he_so, tam_x_goc, day_goc_y, day_dich, tam_dich=S / 2):
-        im, mat, (x0, y0, x1, y1) = du[g]
+        im, mat, (x0, y0, x1, y1), bo, nen_anh = du[g]
         a = np.asarray(im).copy()
-        a[~mat] = nen
-        anh_vat = Image.fromarray(a)
-        alpha = Image.fromarray((mat * 255).astype(np.uint8))
         w2, h2 = max(1, round(im.width * he_so)), max(1, round(im.height * he_so))
+        if max(abs(p - q) for p, q in zip(nen_anh, nen)) <= 16:
+            # Nền ảnh đã đúng màu phiếu: giữ nguyên mọi điểm ảnh (mặt nạ loang nền thủng vào thân trắng đổ bóng xám —
+            # tô theo mặt nạ để lại mảng xám phẳng trên vật, 2026-11-22 ngỗng / vịt), chỉ xoá mảnh bỏ (sao Gemini);
+            # nền khung = màu nền ảnh, mép ảnh dán mờ dần để không lộ đường nối.
+            a[bo] = nen_anh
+            anh_vat = Image.fromarray(a)
+            mo = max(2, min(im.width, im.height) // 32)
+            yy, xx = np.ogrid[:im.height, :im.width]
+            canh = np.minimum(np.minimum(yy, im.height - 1 - yy), np.minimum(xx, im.width - 1 - xx))
+            alpha = Image.fromarray((np.clip(canh / mo, 0, 1) * 255).astype(np.uint8))
+            nen_khung = nen_anh
+        else:
+            a[~mat] = nen
+            anh_vat = Image.fromarray(a)
+            alpha = Image.fromarray((mat * 255).astype(np.uint8))
+            nen_khung = nen
         anh_vat = anh_vat.resize((w2, h2), Image.LANCZOS)
         alpha = alpha.resize((w2, h2), Image.LANCZOS)
-        trang = Image.new('RGB', (S, S), nen)
+        trang = Image.new('RGB', (S, S), nen_khung)
         dx = round(tam_dich - tam_x_goc * he_so)
         dy = round(day_dich - day_goc_y * he_so)
         trang.paste(anh_vat, (dx, dy), alpha)
