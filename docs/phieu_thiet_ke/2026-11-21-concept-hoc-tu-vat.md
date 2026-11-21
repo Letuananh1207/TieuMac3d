@@ -1,5 +1,5 @@
 # Phiếu concept: học từ vựng từ mọi vật xung quanh (V-148) — bản chép từ `docs/y_tuong/2026-11-21-hoc-tu-vat.md` cho gemini_tay
-- Trạng thái: thảo luận — chờ người dùng xem ảnh minh hoạ + chọn hướng
+- Trạng thái: đã chọn hướng **A + C + Sổ từ** (người dùng 2026-11-21, ảnh lượt 2) — **đã chốt** 2026-11-21.3 (`design/concept/hoc-tu-vat/`)
 - Người dùng 2026-11-21: "vì đây là ứng dụng định hướng vừa chơi vừa học nên tôi định tạo 1 tính năng gì đó kiểu ở bất cứ nơi đâu vật thể
   ở gần nào thì đều có thể học được từ vựng từ nó … đây chỉ là ý tưởng nên cần thảo luận hơn và minh họa"
 
@@ -39,21 +39,29 @@ mau: khong
 ```
 
 ```gemini chung
-Mobile game UI concept, landscape 16:9, for a cozy children's game in a gentle ancient-Chinese fairy-tale world where kids learn Chinese vocabulary while exploring. Use the soft low-poly 3D look of the FIRST attached picture (in-game screenshot: pastel matte clay world, chibi child in a pale-blue hanfu with a black hair bun) and the UI materials of the SECOND picture (cream paper, warm wood, vermilion accents, soft rounded shapes). Scene: the chibi child standing in a sunny courtyard garden with a pond with fish, a blooming flower bush, a tree, a wooden door, a white hen. Chinese characters are allowed ONLY inside the learning tags described below (simplified Chinese, correct: 鱼 yú, 花 huā, 树 shù, 门 mén, 鸡 jī, 水 shuǐ); NO other text, no Latin letters except the pinyin on the tags, no logos.
+Mobile game UI concept, landscape 16:9, for a cozy children's game in a gentle ancient-Chinese fairy-tale world where kids learn to SAY and UNDERSTAND spoken Chinese vocabulary words (listening + speaking, NOT studying written characters) while exploring. Use the soft low-poly 3D look of the FIRST attached picture (in-game screenshot: pastel matte clay world, chibi child in a pale-blue hanfu with a black hair bun) and the UI materials of the SECOND picture (cream paper, warm wood, vermilion accents, soft rounded shapes). Scene: the chibi child standing in a sunny courtyard garden with a pond with fish, a blooming flower bush, a tree, a wooden door, a white hen. The learning UI is about SOUND: speaker icons, sound waves, a microphone, pinyin. Allowed text ONLY: pinyin with tone marks (yú, huā, shù, mén, jī) shown big, and at most a tiny Chinese character under it (鱼 花 树 门 鸡); NO English, NO Vietnamese, NO other words, no logos.
 ```
 
 ```gemini huong-a
-Version A "word tags": small cute wooden hanging tags float just above the nearby objects (pond: 鱼 yú, flower bush: 花 huā, tree: 树 shù), each with the Chinese character big and pinyin small; tags on far objects are tiny and faded; one tag (鱼) is tapped and opens a cream paper WORD CARD in the lower right: a big 鱼, pinyin yú, a speaker button, a cute fish picture, a round "+1" stamp; at the bottom-left a small notebook icon with a sparkle (the word collection).
+Version A "listen bubbles": small round speech bubbles float just above the nearby objects (pond, flower bush, tree), each with a little speaker icon with sound waves and the pinyin (yú, huā, shù) big; far objects only show a tiny faded speaker dot. The bubble over the pond is tapped and opens a cream paper WORD CARD in the lower right: a cute fish picture, the pinyin "yú" big with a tiny 鱼 under it, a big round speaker button, and a big vermilion MICROPHONE button "say it" with a voice wave bar and a green check mark showing the child said it correctly; the child has a small speech bubble with sound waves coming from the mouth. No title text on the card.
 ```
 
 ```gemini huong-b
-Version B "magic lens": the child holds up a round bronze magnifying lens (an ancient-style looking glass); the whole scene is slightly dimmed and desaturated EXCEPT the objects that have words, which glow softly with a golden outline and show a floating character label (鱼, 花, 树, 门, 鸡); a vermilion lens button glowing on the right toolbar shows the mode is on.
+Version B "listening lens": the child holds up a round bronze ancient-style magnifying lens; the WHOLE scene outside a big soft circle around the child is clearly dimmed, blurred and grey, while inside the circle the objects that have words (pond fish, flowers, tree, door, hen) glow with a golden outline and emit small golden sound-wave ripples with a tiny speaker icon above each (no characters, pinyin only on the one nearest: "jī" above the hen); a vermilion lens button glowing on the right toolbar shows the mode is on. Must look clearly different from a normal scene: strong focus effect.
 ```
 
 ```gemini huong-c
-Version C "word hunt": an old friendly NPC grandpa has given a paper quest scroll shown in the upper left: three empty stamp circles with the characters 鱼, 花, 门 (no meaning written) and a small speaker icon next to each; the child stands by the pond tapping it, a red seal stamp "✓" lands on the 鱼 circle with little sparkles; the other two circles are still empty.
+Version C "listen and find": a friendly old NPC grandpa with a white beard is SPEAKING (big speech bubble from his mouth with only a speaker icon and sound waves, no text); in the upper left a paper quest scroll lists three slots, each slot = a speaker button + a grey silhouette of the hidden thing (fish, flower, door) + an empty stamp circle; the child has found the fish: taps the pond, a red seal stamp with a check lands on the fish slot and its silhouette turns into a colourful fish picture with pinyin "yú" under it; the other two slots are still grey silhouettes.
 ```
 
 ```gemini so-tu
-The WORD COLLECTION book open in the centre of the screen (same cream paper + wood frame as the second picture): a two-page album with a tab per place on the right edge; on the pages a grid of round sticker slots, collected ones show a cute object picture + its character (鱼, 花, 树, 门, 鸡, 水), uncollected ones are grey silhouettes with "?"; a progress ribbon at the top with "6/24".
+The WORD COLLECTION book open in the centre of the screen (same cream paper + wood frame as the second picture): a two-page album with a tab per place on the right edge; on the pages a grid of round sticker slots, collected ones show a cute object picture + pinyin under it (yú, huā, shù, mén, jī, shuǐ) + a tiny speaker button + a small green "spoken" star badge on some of them; uncollected ones are grey silhouettes with "?"; a progress ribbon at the top with "6/24"; one sticker is pressed and shows a small play wave.
 ```
+
+## Lượt 2 (người dùng 2026-11-21)
+"Đây không phải là học Hán tự mà là học **từ vựng, cách nói**" (memory: mục tiêu học từ vựng HSK). Lượt 1 lấy chữ Hán to làm trung tâm →
+câu lệnh đổi sang **nghe – nói**: thẻ trên vật = bong bóng loa + pinyin, thẻ từ có nút nghe + micro "nói theo" + dấu đạt; săn chữ = NPC
+**đọc** từ, cuộn giấy chỉ có loa + bóng vật; sổ từ có nút nghe + sao "đã nói". Chữ Hán chỉ nhỏ dưới pinyin.
+- Ảnh lượt 2: `C:/ai3d/gemini/ra/hoc-tu-vat/{huong-a,huong-b,huong-c,so-tu}-2.png`. Người dùng chọn **A (bong bóng loa + pinyin trên vật, thẻ từ có
+  nghe + micro nói theo) + C (NPC đọc từ, nghe rồi tìm, đóng dấu) + Sổ từ** (ô: hình + pinyin + loa + sao "đã nói"). B (kính nghe) bỏ.
+  Ảnh sổ từ Gemini vẽ trùng vài từ (huā, shù, mén ×2) — chỉ lấy bố cục.

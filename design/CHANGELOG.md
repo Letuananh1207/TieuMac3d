@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.3 — Học từ vựng từ vật xung quanh: ảnh concept chốt (V-148)
+
+- Loại: concept (giao diện + luồng) · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-hoc-tu-vat.md` (ý tưởng `docs/y_tuong/2026-11-21-hoc-tu-vat.md`).
+  Ảnh Gemini — Claude Desktop làm trên trình duyệt người dùng, tham chiếu `design/screens/Canh-nha-ta-cong-nam.png` + `design/concept/tui-do-kieu-moly/giay-son.png`.
+- Hướng người dùng chọn: **A + C + Sổ từ** (B "kính" bỏ). Trọng tâm **nghe – nói từ vựng**, không phải học chữ Hán (người dùng: "không phải học Hán
+  tự mà là học từ vựng cách nói" — lượt 1 lấy chữ Hán to làm trung tâm, bỏ).
+- `design/concept/hoc-tu-vat/huong-a.png`: vật gần có **bong bóng loa + pinyin to** (chữ Hán nhỏ dưới); chạm → **thẻ từ**: hình vật, pinyin, nút nghe
+  tròn, thanh **micro nói theo** có sóng giọng + dấu đạt; vật xa chỉ chấm loa mờ.
+- `design/concept/hoc-tu-vat/huong-c.png`: **nghe rồi tìm** — NPC ông cụ đọc từ (bong bóng chỉ loa); cuộn giấy nhiệm vụ 3 dòng = nút loa + bóng xám vật +
+  ô dấu; chạm đúng vật → dấu son ✓, bóng thành hình màu + pinyin.
+- `design/concept/hoc-tu-vat/so-tu.png`: **Sổ từ** dạng album hai trang, dải tiến độ "6/24", tab theo nơi mép phải, ô = hình + pinyin + chữ Hán nhỏ + loa +
+  sao xanh "đã nói được"; ô chưa nhặt = bóng xám "?". Ảnh vẽ **trùng vài từ** (huā, shù, mén ×2) — chỉ lấy bố cục.
+- Chữ trên giao diện thật vẫn tiếng Việt (R-HUD-4); pinyin / chữ Hán chỉ trong bong bóng, thẻ, sổ (nội dung học). Chưa sửa luật; cần `/lead` soạn luật + kế hoạch.
+
 ## 2026-11-21.2 — Hình nút Cửa hàng nông trại + Kho nông trại (V-140)
 
 - Loại: giao diện (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-nut-nong-trai.md`. Ảnh Gemini — **Claude Desktop tự làm
