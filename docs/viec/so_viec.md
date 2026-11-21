@@ -177,6 +177,8 @@ ha-ta-lowpoly.glb` |
 
 | V-20261121-171 | Cửa hàng nông trại trình bày như cửa hàng gia viên (cùng component: tab, thẻ treo tên trên, hình, dòng giá / thời gian / sản lượng, xu + lật trang dưới; bỏ khung sạp + "Trong kho" + nút Mua riêng) | ui-apply | chờ thử máy — đã gộp | R-NONG-11 | — |
 
-| V-20261121-172 | Ao cá nông trại: 4 đệm câu sang bờ gần người chơi (phía trước ao khi đi tới), biển "Ao cá" bên phải cụm đệm — vào là thấy; **Cấm câu** kiểu 摩尔: chạm biển bật / tắt, khi cấm không câu được (đệm có dấu khoá), để cá lớn | canh + lead | đang làm — nhánh `viec/ao-dem-cam` | R-NONG-1/3/9/10 | duyệt ảnh |
+| V-20261121-172 | Ao cá nông trại: 4 đệm câu sang bờ gần người chơi (phía trước ao khi đi tới), biển "Ao cá" bên phải cụm đệm — vào là thấy; **Cấm câu** kiểu 摩尔: chạm biển bật / tắt, khi cấm không câu được (đệm có dấu khoá), để cá lớn | canh + lead | chờ thử máy — người dùng duyệt ảnh, đã gộp | R-NONG-1/3/9/10 | — |
 | V-20261121-173 | Thẻ từ: pinyin dài (shāngdiàn) đẩy nút nghe + ô phím ra ngoài thẻ | loi sua | chờ thử máy — đã gộp | R-VAT-3 | — |
 | V-20261121-174 | Sổ từ: viền sách dày hơn; ít ô mỗi trang (3×3); nút lật trang ‹ › ra hai mép sách giữa chiều cao, đối xứng | ui-apply | chờ thử máy — đã gộp | R-VAT-6 | — |
+
+| V-20261121-175 | Sổ từ (và bảng có lật trang): lật trang bằng ← / → (máy tính) + vuốt trái / phải (cảm ứng) | ui-apply | đang làm — nhánh `viec/lat-trai-phai` | R-DIEU-9, R-VAT-6 | — |
