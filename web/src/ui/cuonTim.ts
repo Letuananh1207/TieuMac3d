@@ -1,6 +1,6 @@
 /**
  * Cuộn giấy nhiệm vụ "nghe rồi tìm" (R-VAT-5 — thiết kế 2026-11-21.3 `huong-c.png`): hai trục gỗ, 3 dòng = nút loa + bóng xám
- * vật + ô dấu (không nghĩa, không chữ). Bóng = ảnh chụp chính vật tô xám (V-153, `anhVat.ts`; chưa có ảnh → "?"). Tìm được → dấu
+ * vật + ô dấu (không nghĩa, không chữ). Bóng = hình của từ tô xám (hình Gemini `hinhTu` 2026-11-21.5 → ảnh chụp chính vật V-153; chưa có → "?"). Tìm được → dấu
  * son ✓, ảnh hiện màu + pinyin + chữ Hán nhỏ. Từ chưa có âm → bóng hiện pinyin mờ thay "?" để vẫn chơi được.
  * DOM dựng bằng createElement / textContent.
  */

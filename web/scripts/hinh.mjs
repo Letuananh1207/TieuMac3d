@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { kiemHinh, tenDart, TONG_TOI_DA } from './hinh-kiem.mjs';
+import { kiemHinh, NHOM_TU, tenDart, TONG_TOI_DA, TONG_TU_TOI_DA } from './hinh-kiem.mjs';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ICONS = join(WEB, '../design/icons');
@@ -19,7 +19,7 @@ const bang = JSON.parse(readFileSync(join(ICONS, 'hinh.json'), 'utf8'));
 const files = new Map();
 if (existsSync(XUAT)) for (const ten of readdirSync(XUAT)) if (ten.endsWith('.webp')) files.set(ten, readFileSync(join(XUAT, ten)));
 
-const { loi, canh, chep, tong } = kiemHinh(bang, files);
+const { loi, canh, chep, tong, tongTu } = kiemHinh(bang, files);
 for (const c of canh) console.warn(`hinh: ${c}`);
 if (loi.length) {
   console.error(`hinh: bảng hình minh hoạ lỗi (design/icons/):\n- ${loi.join('\n- ')}`);
@@ -39,8 +39,11 @@ for (const ten of readdirSync(OUT)) if (!giu.has(ten)) rmSync(join(OUT, ten), { 
 for (const c of chep) ghi(join(OUT, c.ten), files.get(c.ten));
 
 const hinh = bang.hinh;
+// hình giao diện (đợt số) và hình từ vựng (đợt = lô, mã `tu-<mã điểm>` — tra bằng `hinhTu` / `HinhTu`)
+const giaoDien = hinh.filter((m) => m.nhom !== NHOM_TU);
+const tuVung = hinh.filter((m) => m.nhom === NHOM_TU);
 const dot = new Map();
-for (const m of hinh) dot.set(m.dot, [...(dot.get(m.dot) ?? []), m.ma]);
+for (const m of giaoDien) dot.set(m.dot, [...(dot.get(m.dot) ?? []), m.ma]);
 const dots = [...dot.keys()].sort((a, b) => a - b);
 
 const ts = `// Sinh bởi web/scripts/hinh.mjs từ design/icons/hinh.json — không sửa tay (\`npm run hinh\`).
@@ -48,12 +51,17 @@ const ts = `// Sinh bởi web/scripts/hinh.mjs từ design/icons/hinh.json — k
 
 /** Mã hình → cỡ có sẵn (cỡ đầu = \`<mã>.webp\`, cỡ khác \`<mã>@<cỡ>.webp\`) và đợt vẽ. */
 export const HINH = {
-${hinh.map((m) => `  '${m.ma}': { co: [${m.co.join(', ')}], dot: ${m.dot} },`).join('\n')}
+${hinh.map((m) => `  '${m.ma}': { co: [${m.co.join(', ')}], dot: ${typeof m.dot === 'string' ? `'${m.dot}'` : m.dot} },`).join('\n')}
 } as const;
 
 export type HinhId = keyof typeof HINH;
 
-/** Mã theo đợt (đợt 1 nạp sẵn trong màn tải). */
+/** Hình từ vựng HSK (nhóm \`tu-vung\`, mã \`tu-<mã điểm>\` như \`tenTepAm\`) — không nạp sẵn, tải khi tạo \`<img>\`. */
+export const HINH_TU: readonly HinhId[] = [
+${tuVung.map((m) => `  '${m.ma}',`).join('\n')}
+];
+
+/** Mã hình giao diện theo đợt (đợt 1 nạp sẵn trong màn tải). */
 export const HINH_DOT: Readonly<Record<number, readonly HinhId[]>> = {
 ${dots.map((d) => `  ${d}: [${dot.get(d).map((ma) => `'${ma}'`).join(', ')}],`).join('\n')}
 };
@@ -73,9 +81,18 @@ const dart = `// Sinh bởi web/scripts/hinh.mjs từ design/icons/hinh.json —
 /// Đường dẫn asset hình minh hoạ (WebP alpha, cỡ ${hinh[0].co[0]}). Dùng qua widget \`Hinh\` (app/lib/theme/hinh.dart).
 abstract final class AppHinh {
   static const dir = 'assets/scene/hinh';
-${hinh.map((m) => `  /// ${String(m.mo_ta ?? '').split(' — ')[0]} (đợt ${m.dot})\n  static const ${tenDart(m.ma)} = '$dir/${m.ma}.webp';`).join('\n')}
+${giaoDien.map((m) => `  /// ${String(m.mo_ta ?? '').split(' — ')[0]} (đợt ${m.dot})\n  static const ${tenDart(m.ma)} = '$dir/${m.ma}.webp';`).join('\n')}
+
+  /// Mã hình từ vựng HSK có sẵn (\`tu-<mã điểm>\`, file \`$dir/<mã>.webp\`; ${tuVung.length} hình) — tra bằng \`HinhTu.asset\`
+  /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → \`npm run hinh\` / build sinh lại, không sửa code.
+  static const tuVung = <String>{
+${tuVung.map((m) => `    '${m.ma}', // ${String(m.mo_ta ?? '').split(' — ')[0]}`).join('\n')}
+  };
 }
 `.replace(/\$dir/g, 'assets/scene/hinh');
 ghi(DART, dart);
 
-console.log(`hinh: ${chep.length} file, ${(tong / 1024).toFixed(1)} KB / ${TONG_TOI_DA / 1024} KB → public/hinh/, hinh.g.ts, app_hinh.g.dart`);
+console.log(
+  `hinh: ${chep.length} file — giao diện ${(tong / 1024).toFixed(1)} KB / ${TONG_TOI_DA / 1024} KB, từ vựng ${tuVung.length} hình ` +
+    `${(tongTu / 1024).toFixed(1)} KB / ${TONG_TU_TOI_DA / 1024} KB → public/hinh/, hinh.g.ts, app_hinh.g.dart`,
+);

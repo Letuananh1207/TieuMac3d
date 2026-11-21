@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_fonts.g.dart';
 import '../theme/app_text_size.dart';
 import 'am_tu.dart';
+import 'hinh_tu.dart';
 import 'lesson_screen.dart';
 import 'reward_overlay.dart';
 
@@ -160,9 +161,14 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final heroSize = landscape ? 96.0 : AppTextSize.radicalHero;
-    final hero = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(word.han, maxLines: 1, style: _han.copyWith(fontSize: heroSize, height: 1.1, color: AppColors.jade)),
+    // hình Gemini của từ (2026-11-21.5) cạnh chữ to; chưa có hình → chỉ chữ
+    final hero = HinhTu.canh(
+      word.id,
+      size: landscape ? 56 : 80,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(word.han, maxLines: 1, style: _han.copyWith(fontSize: heroSize, height: 1.1, color: AppColors.jade)),
+      ),
     );
     final names = Column(
       mainAxisSize: MainAxisSize.min,

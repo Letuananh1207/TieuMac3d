@@ -1,7 +1,7 @@
 /**
  * Sổ từ (R-VAT-6 — thiết kế 2026-11-21.3 `so-tu.png`): album hai trang dùng **nguyên khung túi đồ** (gỗ + giấy kem + gáy, cột
  * tab mép phải, nút đóng tròn son — `bag.css`, khung bảng chung R-HUD-5 qua `bangFit`), thêm dải son "n/N" trên cùng. Tab = cấp HSK
- * (V-156; chữ "HSK n", dải son = tiến độ cấp đó; nơi tìm thấy chỉ ở nhãn trợ năng — ô không đủ chỗ). Ô đã nhặt: ảnh chụp chính vật (V-153, `anhVat.ts` — chưa có ảnh thì thôi) + pinyin + chữ Hán nhỏ + loa
+ * (V-156; chữ "HSK n", dải son = tiến độ cấp đó; nơi tìm thấy chỉ ở nhãn trợ năng — ô không đủ chỗ). Ô đã nhặt: hình của từ (hình Gemini `hinhTu` 2026-11-21.5 → ảnh chụp chính vật V-153 → chưa có thì thôi) + pinyin + chữ Hán nhỏ + loa
  * (chạm → phát âm) + sao ngọc nếu đã nói được; chưa nhặt: cùng ảnh tô xám nếu đã có, không thì bóng xám "?". Chỉ là bộ sưu tập —
  * không nối lịch ôn. Dữ liệu dựng sẵn ở `zones/tuVatView.ts` (`soTu`). DOM dựng bằng createElement / textContent.
  */
@@ -130,6 +130,7 @@ export function hinhVat(url: string, cls: string): HTMLImageElement {
   const i = h('img', cls);
   i.alt = '';
   i.draggable = false;
-  i.src = url;
+  i.decoding = 'async';
+  i.src = url; // hình từ vựng không nạp sẵn — chỉ tải khi ô / thẻ / cuộn tạo <img>
   return i;
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../scene/library_event.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_size.dart';
+import 'hinh_tu.dart';
 import 'lesson_screen.dart';
 import 'screen_parts.dart';
 
@@ -126,7 +127,11 @@ class _Page extends StatelessWidget {
     final head = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(w.han, textAlign: TextAlign.center, style: hanText.copyWith(fontSize: wordSize(w.han, landscape: landscape), height: 1.1)),
+        HinhTu.canh(
+          w.han,
+          size: landscape ? 48 : 64,
+          child: Text(w.han, textAlign: TextAlign.center, style: hanText.copyWith(fontSize: wordSize(w.han, landscape: landscape), height: 1.1)),
+        ),
         const SizedBox(height: 6),
         Text(w.pinyin, textAlign: TextAlign.center, style: displayText.copyWith(fontSize: landscape ? AppTextSize.accent : AppTextSize.pinyinLarge, color: AppColors.lacquer)),
         const SizedBox(height: 4),

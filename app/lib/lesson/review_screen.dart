@@ -6,6 +6,7 @@ import '../scene/review_event.dart';
 import '../scene/word_event.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_size.dart';
+import 'hinh_tu.dart';
 import 'lesson_screen.dart';
 import 'review_parts.dart';
 import 'review_session.dart';
@@ -202,9 +203,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
       children: [
         Text('Kết quả từ này', style: uiText.copyWith(fontSize: AppTextSize.caption, fontWeight: FontWeight.w700, color: AppColors.jade)), // reviewResult
         const SizedBox(height: 12),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(r.han, maxLines: 1, style: hanText.copyWith(fontSize: landscape ? AppTextSize.reviewHeroLandscape : AppTextSize.reviewHero, height: 1)),
+        HinhTu.canh(
+          r.han,
+          size: landscape ? 48 : 64,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(r.han, maxLines: 1, style: hanText.copyWith(fontSize: landscape ? AppTextSize.reviewHeroLandscape : AppTextSize.reviewHero, height: 1)),
+          ),
         ),
         const SizedBox(height: 12),
         Text(r.pinyin, style: displayText.copyWith(fontSize: AppTextSize.accent, color: AppColors.lacquer)),

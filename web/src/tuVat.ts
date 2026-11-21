@@ -2,7 +2,8 @@
  * Ghép học từ vựng từ vật xung quanh (R-VAT-1…7, V-148 — thiết kế 2026-11-21.3, kế hoạch `docs/tasks/2026-11-21-hoc-tu-vat.md`):
  * chỗ gắn từ theo đặc tả (`scene/vatTu.ts`) + đồ trang trí đang đặt → bong bóng / chấm loa (`ui/tuVatBong.ts`), thẻ từ + Nói theo
  * (`ui/theTu.ts`), "nghe rồi tìm" với Mặc Ông (`ui/cuonTim.ts`), Sổ từ (`ui/soTuPanel.ts`). Lưu: Flutter (`getTuVat` / `tuVatAct`)
- * hoặc ví thử (R-TIEN-7). Hình minh hoạ = ảnh chụp chính vật (`anhVat.ts`, V-153). Nút Sổ từ trên thanh công cụ: chấm son = từ mới
+ * hoặc ví thử (R-TIEN-7). Hình minh hoạ = hình Gemini của từ (`ui/hinh.ts` `hinhTu`, thiết kế 2026-11-21.5) → thiếu thì ảnh chụp
+ * chính vật (`anhVat.ts`, V-153) → không có thì pinyin. Nút Sổ từ trên thanh công cụ: chấm son = từ mới
  * nhặt chưa xem (`moi`). Tách khỏi main.ts như walletRoom.ts — main chỉ gọi vài dòng.
  */
 import type * as THREE from 'three';
@@ -14,6 +15,7 @@ import type { SceneSpec } from './scene/spec';
 import { boxNeo, spotNeo, type NeoBox } from './scene/vatNeo';
 import { decorVat, vatTuSpots, type VatTuSpot } from './scene/vatTu';
 import { CuonTim } from './ui/cuonTim';
+import { hinhTuUrl } from './ui/hinh';
 import { SoTuPanel } from './ui/soTuPanel';
 import { TheTu } from './ui/theTu';
 import { TuVatBong } from './ui/tuVatBong';
@@ -91,7 +93,8 @@ export class TuVatRoom {
   private soTab: number | null = null;
   /** số từ đã nhặt lúc xem Sổ từ lần cuối; `null` = chưa biết (lấy lúc nạp) */
   private xem: number | null = docXem();
-  private readonly anhOf = (w: string): string | null => this.h.anh?.get(w) ?? null;
+  /** hình của từ (R-VAT-3): hình Gemini → ảnh chụp vật → `null` (pinyin) */
+  private readonly anhOf = (w: string): string | null => hinhTuUrl(w) ?? this.h.anh?.get(w) ?? null;
 
   constructor(private readonly h: TuVatHost) {
     this.specSpots = vatTuSpots(h.spec);
@@ -148,9 +151,9 @@ export class TuVatRoom {
     const show = !f.busy && !this.so.isOpen;
     const { bubbles, dots } = vatQuanh(this.spots, f.player.x, f.player.z, this.h.spec.tuVat);
     this.bubbles = show ? bubbles : [];
-    // gặp vật lần đầu → chụp ảnh minh hoạ (một lần, ngoài khung — anhVat.ts)
+    // gặp vật lần đầu → chụp ảnh minh hoạ (một lần, ngoài khung — anhVat.ts); từ đã có hình Gemini thì khỏi chụp
     const anh = this.h.anh;
-    if (anh) for (const b of bubbles) anh.want(b.word, { x: b.spot.x, z: b.spot.z, ground: this.h.groundAt(b.spot.x, b.spot.z), top: b.spot.y, r: b.spot.r });
+    if (anh) for (const b of bubbles) if (!hinhTuUrl(b.word)) anh.want(b.word, { x: b.spot.x, z: b.spot.z, ground: this.h.groundAt(b.spot.x, b.spot.z), top: b.spot.y, r: b.spot.r });
     // thẻ đóng khi bận hoặc đi xa khỏi vật (R-VAT-3)
     const word = this.the.word;
     if (word && (!show || !bubbles.some((b) => b.word === word))) this.the.close();

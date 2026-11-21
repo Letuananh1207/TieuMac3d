@@ -3,7 +3,8 @@
  * sinh bởi `scripts/hinh.mjs`) — không mạng. Trạng thái (mờ / nhấn / đang mở) bằng CSS `.hinh` ở style.css, một ảnh cho mọi
  * trạng thái. Dựng bằng createElement (quy tắc 6).
  */
-import { HINH, hinhUrl, type HinhId } from './hinh.g';
+import { tenTepAm } from '../zones/tuVung/am';
+import { HINH, HINH_TU, hinhUrl, type HinhId } from './hinh.g';
 
 export type { HinhId } from './hinh.g';
 
@@ -16,6 +17,23 @@ export const HINH_HUD: readonly HinhId[] = [
 /** Mã [id] có hình minh hoạ (bảng `hinh.json`) — chỗ chưa vẽ giữ biểu tượng nét. */
 export function isHinh(id: string): id is HinhId {
   return Object.prototype.hasOwnProperty.call(HINH, id);
+}
+
+const TU: ReadonlySet<string> = new Set(HINH_TU);
+
+/**
+ * Hình Gemini của từ [tu] (mã từ / chữ Hán — thiết kế 2026-11-21.5): mã `tu-<mã điểm>` như tên tệp âm (`tenTepAm`); chưa vẽ →
+ * `null` (nơi dùng lùi về ảnh chụp vật rồi pinyin — R-VAT-3). Một nguồn tra cho mọi chỗ hiện từ; lô mới chốt chỉ cần `npm run hinh`.
+ */
+export function hinhTu(tu: string): HinhId | null {
+  const ma = `tu-${tenTepAm(tu)}`;
+  return TU.has(ma) ? (ma as HinhId) : null;
+}
+
+/** Đường dẫn ảnh của [hinhTu]; chưa có → `null`. */
+export function hinhTuUrl(tu: string): string | null {
+  const id = hinhTu(tu);
+  return id ? hinhUrl(id) : null;
 }
 
 /** `<img class="hinh …">` cỡ `size` px (trang trí — `alt=""`, nút mang nhãn riêng). */

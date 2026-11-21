@@ -1,11 +1,17 @@
 // Kiểm bảng hình minh hoạ (design/icons/hinh.json + design/icons/xuat/) — phần thuần của scripts/hinh.mjs, test bằng vitest.
 // Quy cách (kế hoạch docs/tasks/2026-11-15-hinh-minh-hoa.md): WebP vuông, cỡ đầu tiên trong `co` là `<mã>.webp`, cỡ khác
 // `<mã>@<cỡ>.webp`; ≤ 16 KB (160) / ≤ 32 KB (256); tổng ≤ 1,5 MB (giữ app nhẹ, giải mã nhanh trên điện thoại tầm trung).
+// Nhóm `tu-vung` (hình từ HSK, thiết kế 2026-11-21.5 — 304 từ, chốt dần theo lô): đợt = tên lô (`"hsk-01"`), không nạp sẵn
+// (chỉ tải khi thẻ / Sổ từ / cuộn tạo `<img>`), ngân sách tổng riêng 3 MB (304 × ~6 KB ≈ 1,8 MB).
 
 /** Trần dung lượng một file theo cỡ (byte); cỡ khác → trần của cỡ lớn hơn gần nhất. */
 export const NGAN_SACH = { 160: 16 * 1024, 256: 32 * 1024 };
-/** Trần tổng mọi hình. */
+/** Trần tổng hình giao diện (mọi nhóm trừ `tu-vung`). */
 export const TONG_TOI_DA = 1.5 * 1024 * 1024;
+/** Nhóm hình từ vựng (đợt = tên lô, ngân sách riêng). */
+export const NHOM_TU = 'tu-vung';
+/** Trần tổng nhóm hình từ vựng. */
+export const TONG_TU_TOI_DA = 3 * 1024 * 1024;
 
 const MA = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -36,7 +42,7 @@ export function coWebp(buf) {
 
 /**
  * Kiểm bảng: `bang` = nội dung hinh.json, `files` = Map tên file trong xuat/ → Buffer.
- * Trả `loi` (chặn build), `canh` (chỉ báo), `chep` (file cần chép), `tong` (byte).
+ * Trả `loi` (chặn build), `canh` (chỉ báo), `chep` (file cần chép), `tong` (byte, hình giao diện), `tongTu` (byte, nhóm từ vựng).
  */
 export function kiemHinh(bang, files) {
   const loi = [];
@@ -44,6 +50,7 @@ export function kiemHinh(bang, files) {
   const chep = [];
   const thay = new Set();
   let tong = 0;
+  let tongTu = 0;
   const hinh = Array.isArray(bang?.hinh) ? bang.hinh : [];
   if (!hinh.length) loi.push('hinh.json: không có mục "hinh"');
   for (const m of hinh) {
@@ -57,7 +64,9 @@ export function kiemHinh(bang, files) {
       continue;
     }
     thay.add(`#${ma}`);
-    if (!Number.isInteger(m.dot) || m.dot < 1) loi.push(`${ma}: thiếu "dot" (đợt 1, 2, 3…)`);
+    const laTu = m.nhom === NHOM_TU;
+    if (laTu ? typeof m.dot !== 'string' || !MA.test(m.dot) : !Number.isInteger(m.dot) || m.dot < 1)
+      loi.push(laTu ? `${ma}: thiếu "dot" (tên lô, vd. "hsk-01")` : `${ma}: thiếu "dot" (đợt 1, 2, 3…)`);
     const co = Array.isArray(m.co) && m.co.length ? m.co : null;
     if (!co) {
       loi.push(`${ma}: thiếu "co"`);
@@ -76,13 +85,15 @@ export function kiemHinh(bang, files) {
       else if (kt.w !== c || kt.h !== c) loi.push(`${ten}: cỡ ${kt.w}×${kt.h}, cần ${c}×${c}`);
       const tran = nganSach(c);
       if (buf.length > tran) loi.push(`${ten}: ${(buf.length / 1024).toFixed(1)} KB > ${tran / 1024} KB`);
-      tong += buf.length;
+      if (laTu) tongTu += buf.length;
+      else tong += buf.length;
       chep.push({ ten, ma, co: c });
     }
   }
   if (tong > TONG_TOI_DA) loi.push(`tổng ${(tong / 1024).toFixed(0)} KB > ${TONG_TOI_DA / 1024} KB`);
+  if (tongTu > TONG_TU_TOI_DA) loi.push(`tổng hình từ vựng ${(tongTu / 1024).toFixed(0)} KB > ${TONG_TU_TOI_DA / 1024} KB`);
   for (const ten of files.keys()) if (!thay.has(ten)) canh.push(`xuat/${ten} không có trong hinh.json — bỏ qua`);
-  return { loi, canh, chep, tong };
+  return { loi, canh, chep, tong, tongTu };
 }
 
 /** `ban-do` → `banDo` (tên hằng Dart). */

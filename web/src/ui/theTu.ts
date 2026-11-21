@@ -1,6 +1,6 @@
 /**
  * Thẻ từ (R-VAT-3, R-VAT-4 — thiết kế 2026-11-21.3 `huong-a.png`): giấy kem viền gỗ góc dưới phải (dọc: giữa, trên thanh) — hình
- * vật = ảnh chụp nhỏ chính vật trong cảnh (V-153, `anhVat.ts`; chưa có ảnh → bỏ, pinyin là chính), **pinyin to**, chữ Hán nhỏ, nghĩa tiếng Việt, nút nghe tròn, thanh **micro Nói theo**
+ * vật = hình Gemini của từ (`hinhTu`, 2026-11-21.5) → thiếu thì ảnh chụp nhỏ chính vật (V-153, `anhVat.ts`) → không có thì bỏ, pinyin là chính, **pinyin to**, chữ Hán nhỏ, nghĩa tiếng Việt, nút nghe tròn, thanh **micro Nói theo**
  * (thu 3 giây → nghe mình → nghe mẫu → "Giống rồi" / "Chưa giống"; không thu được → cách cũ R-TU-3), nút "Sổ từ". Đóng: nút ×,
  * chạm cảnh, quay lại (nơi ghép gọi `close`). Bản thu bỏ khi đóng. DOM dựng bằng createElement / textContent.
  */
