@@ -143,7 +143,7 @@ describe('học từ vật', () => {
     expect(goiYTu('鸡蛋', 'Nhà của ta')).toBe('Tìm vật này ở Nhà của ta');
     expect(goiYTu('鸡蛋', '')).toBe('Tìm vật này quanh các vùng');
     expect(goiYTu('你', '')).toBe('Học ở bài Chào hỏi');
-    for (const t of TU_SO) expect(goiYTu(t.id, ''), t.id).not.toMatch(/[㐀-鿿]/);
+    for (const t of TU_SO) expect(goiYTu(t.id, ''), t.id).not.toMatch(/\p{Script=Han}/u);
   });
 
   it('R-VAT-3/6: nhãn "HSK n" của thẻ từ / ô Sổ từ lấy cấp từ nguồn sổ HSK — mọi từ gắn vật có cấp 1–2, khớp hsk1 / hsk2', () => {
