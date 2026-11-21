@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.39 — Cửa ra Nông trại ở tường đông sân nhà: cổng tre mái rơm — ảnh concept chốt (V-180)
+
+- Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-cong-nong-trai.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt người
+  dùng, tham chiếu `design/concept/gia-vien-moi/san-nha.png`, `design/screens/GiaVien-moi-vao.png`).
+- Người dùng chọn sau 3 lượt (A cổng mái ngói · B cổng trăng lớn · C cổng tre mộc → "cổng tre nhưng cần nhiều phương án" → 4 kiểu cổng
+  tre → chọn mái rơm). Chốt: thay cổng trăng nhỏ ở tường đông bằng **cổng tre cao ~3,5 m, rộng ~2,5 m** (cao hơn hẳn nhân vật 2,1 m):
+  hai cột tre to buộc dây thừng, **mái rơm nhỏ hai mái** trên cùng, xà ngang có thanh chống chéo, **biển gỗ trống treo hai dây** dưới xà
+  (chữ tiếng Việt "Nông trại" do code viết), **hai cánh tre đan** mở; tường vôi hai bên giữ nguyên, cổng cắt qua tường. **Vòng sáng
+  Nông trại nằm hẳn ngoài cổng** trên lối đất dẫn ra ruộng (không bị tường cắt).
+- File: `design/concept/cong-nong-trai/cong-tre-mai-rom.png` (bản chốt), `cong-tre-4-kieu.png` (4 kiểu cổng tre đã so). Bản bỏ:
+  `C:/ai3d/gemini/ra/cong-nong-trai/huong-{a,b,c}-1.png`.
+- Cần code / đặc tả (phiên `/canh` hoặc `/lead`): kiểu cổng tre mái rơm (dựng khối low-poly hoặc model), dời vòng sáng cổng sang ngoài tường
+  đông trong `design/scene/nha-ta*.json`, biển "Nông trại" trên tấm gỗ treo.
+
 ## 2026-11-21.38 — Dấu từ ở vật xa: hình tròn nổi có sách mở — ảnh concept chốt (V-176)
 
 - Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-bong-tu.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt người dùng,
