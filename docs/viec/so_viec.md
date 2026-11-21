@@ -151,3 +151,4 @@ ha-ta-lowpoly.glb` |
 
 | V-20261121-149 | Âm đọc từ vựng (V-80 gđ 2): TTS mã nguồn mở chạy offline trên máy người dùng → MP3 304 từ + câu ví dụ, đóng gói | tai-nguyen + lead | chờ thử máy — người dùng nghe duyệt, đã gộp (Kokoro zf_001, 4 MB) | R-AM-*, R-TU-3 | thử Android tắt mạng |
 | V-20261121-150 | Nông trại: xoay chuồng bò + chuồng gà cho lối vào nhìn thấy lúc mới vào; sắp lại vị trí chuồng bò, chuồng gà, ao (đang rối) | canh | chờ thử máy — người dùng duyệt ảnh lượt 2, đã gộp (dãy chuồng cạnh nhau, chữ vòng cỡ cố định) | R-NONG-1/14 | duyệt ảnh |
+| V-20261121-151 | Thẻ từ (học từ vật) + ô Sổ từ hiện cấp HSK của từ (HSK 1 / HSK 2) | ui-apply | đang làm — nhánh `viec/the-tu-hsk` | R-VAT-* | — |
