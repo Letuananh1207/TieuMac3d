@@ -191,6 +191,6 @@
     ],
     "reach": 25,
     "leave": 2.5,
-    "colors": { "soil": "#7a5538", "furrow": "#5c3e2a", "wild": "#8c8a52", "stake": "#6b4a30", "fence": "#c2a86a", "ground": "#9c7556", "stone": "#b3afa6" }
+    "colors": { "soil": "#634330", "furrow": "#4a3122", "wild": "#8c8a52", "stake": "#6b4a30", "fence": "#c2a86a", "ground": "#7d5a40", "stone": "#b3afa6" }
   }
 }
