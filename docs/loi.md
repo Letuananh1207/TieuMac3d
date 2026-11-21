@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Thẻ từ: pinyin dài đẩy nút nghe + ô phím "Space" ra ngoài mép thẻ
+### L-31 · Thẻ từ: pinyin dài đẩy nút nghe + ô phím "Space" ra ngoài mép thẻ
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (nút nghe lệch / tràn mép, khó chạm) · Phần: học từ vật (`web/src/ui/theTu.ts`, `ui/tuVat.css`, `ui/soTuPanel.ts`, `ui/soTu.css`) · Quy tắc: R-VAT-6
 - Báo: 2026-11-21 — từ pinyin dài (商店 shāngdiàn, 出租车 chūzūchē, 不客气 bú kèqi) làm nút nghe và ô phím Space (bản máy tính) trồi ra ngoài thẻ.
