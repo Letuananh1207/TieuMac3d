@@ -182,6 +182,12 @@ const range =
   (o: Obj, path: string): string[] =>
     typeof o[field] === 'number' && ((o[field] as number) < lo || (o[field] as number) > hi) ? [`${path}.${field}: ${lo} … ${hi}`] : [];
 
+/** Đoạn có độ dài (from khác to) — lan can được chạy chéo (V-183). */
+const notPoint = (o: Obj, path: string): string[] => {
+  const [a, b] = [o.from as number[], o.to as number[]];
+  return a[0] === b[0] && a[1] === b[1] ? [`${path}: from trùng to`] : [];
+};
+
 const axisAligned = (o: Obj, path: string): string[] => {
   const [a, b] = [o.from as number[], o.to as number[]];
   if (a[0] !== b[0] && a[1] !== b[1]) return [`${path}: đoạn tường phải thẳng trục (from, to cùng x hoặc cùng z)`];
@@ -433,7 +439,7 @@ const LISTS: Record<string, ItemParser> = {
   galleries: item({ from: XZ0, to: XZ0, waterSide: 0 }, { width: 0 }, all(axisAligned, positive('width'))),
   npcs: withRoute(item({ id: '', x: 0, z: 0 }, { rotY: 0, pose: '', scale: 0, speed: 0 }, all(oneOf('id', NPC_IDS), oneOf('pose', NPC_POSES), positive('scale', 'speed')))),
   lanternStrings: item({ from: XZ0, to: XZ0 }, {}),
-  fences: item({ from: XZ0, to: XZ0 }, {}, axisAligned),
+  fences: item({ from: XZ0, to: XZ0 }, {}, notPoint), // lan can được chéo (V-183: rào men mép đảo)
   // đài đá thấp (V-66 B3): mặt trên bước lên được (≤ 0,6 m — R-VA-3)
   terraces: item({ x: 0, z: 0, w: 0, d: 0, h: 0 }, { rotY: 0 }, all(rot, positive('w', 'd'), range('h', 0.1, 0.6))),
   seats: item({ x: 0, z: 0 }, { rotY: 0, kind: '' }, oneOf('kind', SEAT_KINDS)),

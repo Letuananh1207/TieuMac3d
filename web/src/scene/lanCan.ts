@@ -5,7 +5,7 @@
  *   (欄板) đặc giữa hai trụ, gờ chân. `color` thân đá, `cap` đầu sen + tay vịn;
  * - `truc` (V-66 B3, Trúc Lư): rào trúc mộc — cọc trúc tròn (đầu vát), hai thanh trúc ngang, dây buộc ở mỗi cọc.
  *   `color` thân trúc, `cap` dây buộc.
- * Thấp hơn tầm camera nên không che; mỗi đoạn một vật cản dày 0,3 m (không chặn tầm nhìn camera).
+ * Thấp hơn tầm camera nên không che; mỗi đoạn một vật cản dày 0,3 m (không chặn tầm nhìn camera); đoạn chéo (V-183) = chuỗi hộp 0,3 m.
  * Ngân sách: đứng yên, gộp theo màu (`mergeStatic` / cảnh mềm `mergeSoft`) → vài draw call cho mọi đoạn.
  */
 import * as THREE from 'three';
@@ -41,12 +41,19 @@ export function addFences(scene: THREE.Scene, colliders: Colliders, spec: SceneS
     const [bx, bz] = f.to;
     const len = Math.hypot(bx - ax, bz - az);
     const alongX = az === bz;
+    const alongZ = ax === bx;
+    // đoạn chéo (V-183): thanh dựng dọc x rồi xoay quanh trục y theo hướng đoạn
+    const yaw = alongX || alongZ ? 0 : -Math.atan2(bz - az, bx - ax);
     const mx = (ax + bx) / 2;
     const mz = (az + bz) / 2;
     const y = ground(mx, mz);
     const n = Math.max(1, Math.round(len / st.postEvery));
-    const along = (w: number, h: number, color: string, cy: number): THREE.Mesh =>
-      alongX ? box(len, h, w, color, mx, cy, mz) : box(w, h, len, color, mx, cy, mz);
+    const along = (w: number, h: number, color: string, cy: number): THREE.Mesh => {
+      if (alongZ) return box(w, h, len, color, mx, cy, mz);
+      const m = box(len, h, w, color, mx, cy, mz);
+      m.rotation.y = yaw;
+      return m;
+    };
     if (st.kind === 'da') {
       const h = st.height;
       // trụ + chụp vuông + búp sen
@@ -76,7 +83,7 @@ export function addFences(scene: THREE.Scene, colliders: Colliders, spec: SceneS
         scene.add(box(0.13, 0.05, 0.13, st.cap, x, y + h * 0.72, z));
       }
       for (const hy of [h * 0.72, h * 0.32]) {
-        const r = alongX ? new THREE.CylinderGeometry(0.035, 0.035, len, 5).rotateZ(Math.PI / 2) : new THREE.CylinderGeometry(0.035, 0.035, len, 5).rotateX(Math.PI / 2);
+        const r = alongZ ? new THREE.CylinderGeometry(0.035, 0.035, len, 5).rotateX(Math.PI / 2) : new THREE.CylinderGeometry(0.035, 0.035, len, 5).rotateZ(Math.PI / 2).rotateY(yaw);
         const m = new THREE.Mesh(r, lambert(st.color));
         m.position.set(mx, y + hy, mz);
         scene.add(m);
@@ -94,6 +101,11 @@ export function addFences(scene: THREE.Scene, colliders: Colliders, spec: SceneS
         scene.add(along(w, w, st.color, y + h));
       }
     }
-    colliders.add(mx, mz, alongX ? len : HIT, alongX ? HIT : len);
+    if (alongX || alongZ) colliders.add(mx, mz, alongX ? len : HIT, alongX ? HIT : len);
+    else {
+      // hộp va chạm chỉ thẳng trục → đoạn chéo = chuỗi hộp vuông HIT, bước < HIT để không hở khe
+      const k = Math.ceil(len / (HIT * 0.8));
+      for (let i = 0; i <= k; i++) colliders.add(ax + ((bx - ax) * i) / k, az + ((bz - az) * i) / k, HIT, HIT);
+    }
   }
 }

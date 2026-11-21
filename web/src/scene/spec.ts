@@ -359,7 +359,7 @@ export const HANG_KINDS = ['den', 'tua'] as const;
 /** Kiểu lan can `fences`: `go` gỗ sơn son (cũ) · `da` đá trắng đầu sen (Quảng Trường, V-42). */
 export const FENCE_KINDS = ['go', 'da', 'truc'] as const;
 
-/** Đoạn lan can gỗ thấp, thẳng trục (from / to cùng x hoặc cùng z). */
+/** Đoạn lan can gỗ thấp: thẳng trục, hoặc chéo (V-183 — rào men mép đảo; va chạm thành chuỗi hộp nhỏ). */
 export interface FenceSpec {
   from: XZ;
   to: XZ;
