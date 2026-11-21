@@ -527,6 +527,9 @@ function checkConsistency(s: SceneSpec): string[] {
     if (fr.follow < 0 || fr.follow > 1) out.push('camera.frame.follow: 0–1');
     if (fr.half[0] <= 0 || fr.half[1] <= 0) out.push('camera.frame.half: phải > 0');
   }
+  const sv = s.camera.seatView;
+  if (sv.dist <= 0 || sv.game.dist <= 0 || sv.pitchMin > sv.pitch || sv.pitch > sv.pitchMax || sv.pitchMin < 0 || sv.pitchMax > 85 || sv.yawLimit < 0 || sv.yawLimit > 180)
+    out.push('camera.seatView: dist > 0, 0 ≤ pitchMin ≤ pitch ≤ pitchMax ≤ 85, yawLimit 0–180 (độ)');
   const ov = s.camera.overview;
   if (ov.enabled) {
     if (ov.pitchMin > ov.pitch || ov.pitch > ov.pitchMax || ov.pitchMin < 0.12 || ov.pitchMax > 1.45) out.push('camera.overview: 0,12 ≤ pitchMin ≤ pitch ≤ pitchMax ≤ 1,45 (radian)');

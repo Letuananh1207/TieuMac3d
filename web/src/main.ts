@@ -299,7 +299,6 @@ async function boot(): Promise<void> {
       closeLesson();
       // "Đứng dậy" / "Xuất định" → cuộn sách cuộn lại 0,25 s rồi đứng dậy (R-HANH-3, thiết kế 2026-11-14.10)
       if (stand && player.isSitting) {
-        ngoiMat.rollUp(); // cuộn trước mắt cuộn lại cùng nhịp (R-DIEU-7)
         nhapDinh.rollUpThen(() => player.isSitting && player.toggleSit());
       }
     },
@@ -384,7 +383,7 @@ async function boot(): Promise<void> {
       return;
     }
     if (miniSeated) return; // tiệc Lưu Thương / đàn cầm: camera ngôi 3, không cuộn sách (R-LUU-1, R-CAM-1)
-    if (!ngoiMat.seated) ngoiMat.sit(sitPlace()); // mọi kiểu ngồi: nhìn từ mắt (R-DIEU-7, R-NGOI-1, R-GIAO-1)
+    if (!ngoiMat.seated) ngoiMat.sit(sitPlace()); // mọi kiểu ngồi: góc toàn cảnh (R-DIEU-7, R-NGOI-1, R-GIAO-1 — V-181)
     if ((onSeat && !seatStudy) || sitOpened || busy) return;
     sitTime += dt;
     if (sitTime < SIT_TO_LEARN) return;
@@ -450,7 +449,6 @@ async function boot(): Promise<void> {
     ngoiMat.setMenu(null);
     paused = false;
     learn.suspend(false);
-    ngoiMat.rollUp();
     nhapDinh.rollUpThen(() => player.isSitting && player.toggleSit());
   };
   /** Câu đố lượt ôn các từ `due` (R-ON-2, R-ON-4 — tối đa 20 từ, dạng câu theo bậc). */
@@ -494,11 +492,10 @@ async function boot(): Promise<void> {
     })();
   };
   const nhapDinh = new NhapDinh(scene);
-  // ngồi → nhìn từ mắt: hai tay + cuộn / chén trà / bàn chơi; thân mình ẩn khỏi camera mình (ngoiMat.ts)
-  const ngoiMat = new NgoiMat(scene, character, spec.camera, spec.look);
+  // ngồi → góc toàn cảnh nghiêng (bàn chơi: sau lưng ngắm bàn), cuộn bảng chọn treo trái (ngoiMat.ts — V-181)
+  const ngoiMat = new NgoiMat(character, spec.camera);
   /** camera phụ: OrbitCamera (ngôi 3) và bàn chơi vẽ vào đây, `ngoiMat` trộn ra camera thật */
   const tpCam = new THREE.PerspectiveCamera(spec.camera.fov, 1, 0.1, 10);
-  const gameCam = new THREE.PerspectiveCamera(spec.camera.fov, 1, 0.1, 10);
   const zones = new ZoneTracker(placed.zones, (z) => learn.setZone(z));
 
   /* ---------- chỗ ngồi (R-NGOI-1): nút nổi "Ngồi" / "Vào bàn"; nút Ngồi ôn ngồi tại chỗ ---------- */
@@ -618,7 +615,7 @@ async function boot(): Promise<void> {
     orbit,
     onJoystickStart: () => (player.moveTarget = null),
     tapOnly: () => mapOpen || areaMap.open || talking || gamePlay.active || chat.typing, // ngồi chơi: chạm là chạm bàn (R-GIAO-1, R-DIEU-1)
-    lookMode: () => ngoiMat.seated, // ngồi: kéo = nhìn quanh từ mắt, chụm không zoom (R-DIEU-7, R-DIEU-1)
+    lookMode: () => ngoiMat.seated, // ngồi: kéo = xoay quanh chỗ ngồi, chụm không zoom (R-DIEU-7, R-DIEU-1)
     onLook: (dx, dy) => ngoiMat.drag(dx, dy),
     noJoystick: () => !!decor?.active || !!garden?.active || scrollOpen, // trang trí: kéo đâu cũng xoay camera (R-NHA-2); cuộn mở: kéo = nhìn quanh (R-ON-8)
     decorDrag: decor
@@ -635,18 +632,13 @@ async function boot(): Promise<void> {
       const gp = garden?.picks ? picker.pick(x, y) : null;
       const onHouse = !!gp && !!houseDoor && tapHitsHouse(picker.hitsBox(x, y, houseDoor.box), gp.distanceTo(camera.position));
       if (garden?.tap(onHouse ? null : gp)) return;
-      if (scrollOpen && !covered && !talking) {
-        ngoiMat.tapScroll(x, y, camera); // cuộn sách mở: chạm thẳng vào mục trên giấy (R-ON-8)
-        return;
-      }
+      if (scrollOpen && !covered && !talking) return; // cuộn treo trái mở: chạm cảnh không làm gì (chạm ô ngay trên cuộn — R-ON-8)
       if (paused || talking) return;
       if (nong?.tap(picker.pick(x, y), x, y)) return; // chạm gà / bò → thẻ con, thùng thức ăn → bảng thùng, ao cá → bảng ao (R-NONG-9/14/15)
       if (gamePlay.tap(x, y, camera)) {
-        const at = gamePlay.takePlayed();
-        if (at) ngoiMat.playAt(at); // tay phải đưa quân tới giao điểm (R-GIAO-1)
+        gamePlay.takePlayed();
         return; // đang ngồi chơi: chạm vào bàn, không đi (R-GIAO-1)
       }
-      if (ngoiMat.tapScroll(x, y, camera)) return; // chạm giấy cuộn trước mắt: tay trỏ vào mục rồi mở (R-ON-8)
       // đang trong nhà: chạm trúng vật học của nhà → mở bài (R-VUNG-2)
       const room = roomAt(player.position.x, player.position.z);
       const hit = room ? picker.pickObject(x, y, room.hits) : null;
@@ -1095,7 +1087,7 @@ async function boot(): Promise<void> {
   character.facing.rotation.y = orbit.yaw + Math.PI; // vào game: nhân vật quay lưng về camera, nhìn về phía trước
   orbit.viewAspect = camera.aspect; // khung phòng (gian trong — V-71) tính theo màn thật
   orbit.update(tpCam, player.position, 0, true, groundAt, undefined, sight);
-  ngoiMat.update(0, camera, tpCam, null, null);
+  ngoiMat.update(0, camera, tpCam, null);
 
   function tick(): void {
     if (!running) return; // vòng lặp tự tắt; setRunning gọi lại khi hiện
@@ -1123,7 +1115,6 @@ async function boot(): Promise<void> {
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);
     town?.update({ dt, player: pos, camera, talkingTo: talking ? (runner?.dialog.npc ?? null) : null, covered: paused || covered || loading.active }); // NPC đi (R-NPC-7)
     tieuNhi?.update(dt, [pos.x, pos.z]); // R-TRA-1
-    ngoiMat.setTea(tieuNhi?.tea ?? null); // chén trà chỉ có sau khi rót (R-TRA-1)
     const talkTo = talking ? (runner?.dialog.npc ?? null) : null;
     const talkLine = runner?.current?.id ?? null;
     for (const npc of showNearNpcs(npcSet.npcs, pos.x, pos.z)) {
@@ -1149,9 +1140,8 @@ async function boot(): Promise<void> {
     ngayDem.update(dt, !!room);
     orbit.viewAspect = camera.aspect;
     if (!riding) orbit.update(tpCam, pos, dt, false, groundAt, room?.floor, sight);
-    // ngồi: trượt 0,4 s vào mắt / cúi nhìn bàn chơi, thân mình ẩn (R-DIEU-7, R-GIAO-1); đứng: camera ngôi 3 như cũ
-    const atTable = gamePlay.placeCamera(gameCam);
-    ngoiMat.update(dt, camera, tpCam, atTable ? gameCam : null, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
+    // ngồi: trượt 0,4 s ra góc toàn cảnh / sau lưng ngắm bàn chơi (R-DIEU-7, R-GIAO-1 — V-181); đứng: camera ngôi 3 như cũ
+    ngoiMat.update(dt, camera, tpCam, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
     ride?.update(dt, camera); // hạc, nhân vật trên lưng, camera hoạt cảnh (R-HANH-5)
     if (ride?.finished) ride = null;
     if (!covered) renderer.render(scene, camera);
@@ -1161,13 +1151,13 @@ async function boot(): Promise<void> {
     // nhập định khi Ngồi ôn (R-ON-8, thiết kế 2026-11-14.10): vòng sáng + cuộn sách trên tay; đứng dậy → tắt / cuộn lại
     nhapDinh.update(dt, pos, character.facing.rotation.y, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
     // ẩn khi bản đồ / màn tải / bài học phủ cảnh (L-11: nhãn HTML luôn đè lên cuộn bản đồ 3D)
-    nameTag.setVisible(!mapOpen && !loading.active && !covered && !ngoiMat.firstPerson && !baoQuat.active); // nhìn từ mắt: không nhãn tên mình
+    nameTag.setVisible(!mapOpen && !loading.active && !covered && !baoQuat.active);
     // màn Flutter đè cảnh (bảng chọn cuộn sách, thẻ học, màn ôn…) → ẩn cần điều khiển (R-ON-8)
     // cưỡi hạc cũng ẩn cần điều khiển (R-HANH-5)
     const hideHud = covered || riding;
     if (document.body.classList.contains('covered') !== hideHud) document.body.classList.toggle('covered', hideHud);
     if (document.body.classList.contains('scroll-open') !== scrollOpen) document.body.classList.toggle('scroll-open', scrollOpen);
-    chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: ngoiMat.firstPerson || baoQuat.active, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
+    chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: baoQuat.active, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
     learn.follow(zones.current ? anchorOf.get(zones.current.id) : undefined, camera);
     // nút "Nói chuyện": NPC gần nhất trong 2,5 m, không đang học / ngồi / bản đồ / thoại / màn tải (R-NPC-2)
     const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(tieuNhi?.canTalk === false ? npcSet.npcs.filter((n) => n !== tieuNhi?.npc) : npcSet.npcs, pos); // tiểu nhị đi / rót: không nút (R-NPC-3)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cuonA11yItems, CUON_SEAL, CUON_TITLE, cuonHit, cuonLayout, cuonUsable, cuonView, fitHint, HINT_PAD_X, HINT_PAD_Y, PAPER_RATIO, STAND_HIT, TILE_H } from './cuonMuc';
+import { cuonA11yItems, CUON_SEAL, CUON_TITLE, cuonHit, cuonLayout, cuonLayoutTreo, cuonUsable, cuonView, fitHint, HINT_PAD_X, HINT_PAD_Y, PAPER_RATIO, STAND_HIT, TILE_H } from './cuonMuc';
 import { TU_VUNG } from './tuVung/tu';
 import { scrollMenu } from './studyMenu';
 
@@ -134,5 +134,34 @@ describe('cuộn Tĩnh toạ — 4 ô trên giấy (R-ON-8; thiết kế 2026-11
       { id: 'daily', label: 'Nhiệm vụ hôm nay, Còn 1 việc', enabled: true },
       { id: 'stand', label: 'Đứng dậy', enabled: true },
     ]);
+  });
+});
+
+describe('cuộn bảng chọn treo trái (R-ON-8, V-181 — thiết kế 2026-11-21.40)', () => {
+  const l = cuonLayoutTreo();
+  const v = view(HSK1, ids.slice(0, 5), 1);
+
+  it('R-ON-8: 4 ô xếp 2 × 2, mỗi ô ≥ 70 × 90, không chồng nhau, trong giấy; "Đứng dậy" ở cuối cuộn, vùng chạm cao 48', () => {
+    expect(l.treo).toBe(true);
+    expect(l.w).toBe(232);
+    expect(new Set(l.tiles.map((b) => b.x)).size).toBe(2);
+    expect(new Set(l.tiles.map((b) => b.y)).size).toBe(2);
+    for (const b of l.tiles) {
+      expect(b.w).toBeGreaterThanOrEqual(70);
+      expect(b.h).toBeGreaterThanOrEqual(90);
+      expect(b.x + b.w).toBeLessThanOrEqual(l.w);
+    }
+    expect(l.tiles[1].x).toBeGreaterThan(l.tiles[0].x + l.tiles[0].w);
+    expect(l.tiles[2].y).toBeGreaterThan(l.tiles[0].y + l.tiles[0].h);
+    expect(l.stand.y).toBeGreaterThan(Math.max(...l.tiles.map((b) => b.y + b.h)));
+    expect(l.standHit.h).toBe(STAND_HIT);
+    expect(l.stand.y + l.stand.h).toBeLessThanOrEqual(l.h);
+  });
+
+  it('R-ON-8: chạm giữa ô 1 → "Đọc sách"; ô 3 → "Nhiệm vụ hôm nay"; ô "Sắp có" → không gì; giữa "Đứng dậy" → đứng', () => {
+    expect(cuonHit(l, v, ...uvOf(l, l.tiles[0]))).toBe(v.tiles[0].id);
+    expect(cuonHit(l, v, ...uvOf(l, l.tiles[2]))).toBe(v.tiles[2].id);
+    expect(cuonHit(l, v, ...uvOf(l, l.tiles[3]))).toBeNull();
+    expect(cuonHit(l, v, ...uvOf(l, l.stand))).toBe('stand');
   });
 });

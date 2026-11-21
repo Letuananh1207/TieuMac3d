@@ -242,6 +242,23 @@ export interface FirstPersonSpec {
   skin: string;
 }
 
+/**
+ * Góc toàn cảnh khi ngồi (R-DIEU-7, V-181 — thiết kế 2026-11-21.40 `design/concept/goc-ngoi/toan-canh.png`; thay góc nhìn từ mắt):
+ * camera cách điểm ngắm `dist` m, lệch `side` độ khỏi hướng mặt (dương = phía trước bên phải), nhìn xuống `pitch` độ, điểm ngắm
+ * cao `lookY` m trên chỗ ngồi. Bàn chơi: `game` — camera sau lưng người ngồi lệch `side` độ, ngắm tâm bàn. Kéo màn xoay quanh
+ * điểm ngắm ±`yawLimit` độ, góc nhìn xuống trong [`pitchMin`, `pitchMax`] độ, thả tay đứng yên.
+ */
+export interface SeatViewSpec {
+  dist: number;
+  side: number;
+  pitch: number;
+  lookY: number;
+  game: { dist: number; side: number; pitch: number };
+  yawLimit: number;
+  pitchMin: number;
+  pitchMax: number;
+}
+
 export interface CameraView {
   dist: number;
   /** góc ngẩng, radian */
@@ -1265,8 +1282,10 @@ export interface SceneSpec extends PartSpecs {
     far: CameraView;
     seated: CameraView;
     study: CameraView & { side: number };
-    /** Lúc ngồi: nhìn từ mắt nhân vật (ngôi 1 — R-DIEU-7, R-NGOI-1, R-GIAO-1) */
+    /** Lúc ngồi (cũ): nhìn từ mắt — còn dùng thời gian trượt `blend`, fov; góc nhìn nay là `seatView` (V-181) */
     firstPerson: FirstPersonSpec;
+    /** Lúc ngồi: góc toàn cảnh nghiêng (R-DIEU-7, V-181) */
+    seatView: SeatViewSpec;
     /** khung phòng — camera nhà búp bê (gian trong, V-71); tắt = camera sau lưng như cũ */
     frame: CameraFrameSpec;
     /** camera bao quát khi Trang trí / Kho nông trại (V-182) */
@@ -1515,6 +1534,8 @@ export const DEFAULT_SCENE: SceneSpec = {
       cuff: '#4d6db2',
       skin: '#f6d3bd',
     },
+    // ngồi: lùi xa chếch 3/4 trước phải, nhìn xuống (V-181, ảnh toan-canh.png); bàn chơi gần hơn để đi quân
+    seatView: { dist: 6, side: 40, pitch: 28, lookY: 0.6, game: { dist: 3.2, side: 20, pitch: 64 }, yawLimit: 90, pitchMin: 12, pitchMax: 60 },
     // tắt: camera sau lưng như cũ (gian trong bật — V-71)
     frame: { enabled: false, center: [0, 0], half: [7, 5], height: 0, yaw: 0, yawLimit: 35, pitchMin: 0.75, pitchMax: 1.15, follow: 0.2, lookY: 1, lock: false },
     // bật: chỉ dùng khi cảnh có vùng đặt / nông trại; cảnh khác không đổi (V-182)

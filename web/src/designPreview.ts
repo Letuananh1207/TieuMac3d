@@ -9,7 +9,6 @@ import './style.css';
 import { Colliders } from './collision/colliders';
 import { OrbitCamera } from './input/orbitCamera';
 import { overviewView } from './baoQuat';
-import { tableCamera } from './gamePlay';
 import { NgoiMat, type SitPlace } from './ngoiMat';
 import { LAYER_THAN } from './scene/layers';
 import { createPlayerCharacter } from './player/playerCharacter';
@@ -398,8 +397,8 @@ async function boot(): Promise<void> {
   const stateNow = (): CharacterState => (pose || fishSit ? poseState : { ...poseState, mps: walkSpeed * WALK_SPEED });
   // ?dang=ngoi: cuộn sách Ngồi ôn mở hết như app (R-ON-8) — xem tay cầm cuộn
   const cuon = pose === 'ngoi' ? new CuonSach(scene) : null;
-  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co|dau] — nhìn từ mắt khi ngồi như app (R-DIEU-7, ngoiMat.ts): Ngồi ôn tại chỗ
-  // (cuộn mở), bồ đoàn khu tự học, đôn bàn trà trà lâu, ghế lan can tầng 2 trà lâu, bàn cờ, bàn Đấu chữ. Thân mình ẩn, hai tay + cuộn / chén / bàn.
+  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co|dau] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Ngồi ôn tại chỗ
+  // (cuộn treo trái), bồ đoàn khu tự học, đôn bàn trà trà lâu, ghế lan can tầng 2 trà lâu, bàn cờ, bàn Đấu chữ.
   // ?dang=tieu-nhi&cho=<0…29>[&t=…][&ngoai] — ngồi chỗ trà lâu, tiểu nhị mang trà như app (tieuNhiPreview.ts, R-TRA-1)
   const tn = addTieuNhiPreview(params, world, npcSet.npcs, colliders);
   if (tn) {
@@ -418,15 +417,10 @@ async function boot(): Promise<void> {
   interface MatPreview {
     ngoi: NgoiMat;
     third: THREE.PerspectiveCamera;
-    game: THREE.PerspectiveCamera | null;
-    /** đặt camera bàn chơi (mỗi khung — FOV / tỉ lệ đổi theo màn) */
-    placeGame(): void;
   }
   function ngoiMatPreview(cho: string): MatPreview {
-    const ngoi = new NgoiMat(scene, character, spec.camera, spec.look);
+    const ngoi = new NgoiMat(character, spec.camera);
     let place: SitPlace = { kind: 'on' };
-    let game: THREE.PerspectiveCamera | null = null;
-    let placeGame = (): void => {};
     const seatAt = (x: number, y: number, z: number, rotY: number): void => {
       character.root.position.set(x, y, z);
       character.facing.rotation.y = rotY;
@@ -444,9 +438,6 @@ async function boot(): Promise<void> {
         place = { kind: 'ban-choi', game: cho === 'co' ? 'co' : 'dau-chu', center: t.center, rotY: s.rotY };
         if (cho === 'dau') t.showCard(TU_VUNG[0].han, 0);
         else t.setStones(Array.from({ length: 169 }, (_, i) => ([84, 85, 71, 98].includes(i) ? 1 : [70, 72, 86].includes(i) ? 2 : 0)));
-        game = new THREE.PerspectiveCamera(spec.camera.fov, 1, 0.1, 10);
-        const g = game;
-        placeGame = () => tableCamera(g, t.center, s.rotY);
       }
     } else character.facing.rotation.y = 0;
     if (place.kind === 'on') {
@@ -474,14 +465,11 @@ async function boot(): Promise<void> {
       if (place.kind === 'on') new CuonSach(scene, { layer: LAYER_THAN }).update(2, character.root.position, character.facing.rotation.y, 2);
     } else ngoi.sit(place);
     // ảnh chụp: vào hẳn mắt ngay (không đợi trượt 0,4 s — thời gian ảo của Chrome headless trôi không đều)
-    for (let i = 0; i < 4; i++) {
-      placeGame();
-      ngoi.update(0.2, camera, third, game, 2);
-    }
+    for (let i = 0; i < 4; i++) ngoi.update(0.2, camera, third, 2);
     const nhan = params.get('nhan');
     if (nhan === 'book' || nhan === 'learned' || nhan === 'daily' || nhan === 'stand') ngoi.previewPress(nhan);
     if (params.has('moi')) ngoi.previewFlash('daily');
-    return { ngoi, third, game, placeGame };
+    return { ngoi, third };
   }
   let sat = 0;
   function tick(): void {
@@ -490,8 +478,7 @@ async function boot(): Promise<void> {
       // chụp headless: thời gian ảo có thể không trôi giữa các khung → mỗi khung ít nhất 1/30 s để chuyển ngôi xong
       const step = Math.max(dt, 1 / 30);
       sat += step;
-      mat.placeGame();
-      mat.ngoi.update(step, camera, mat.third, mat.game, sat + 2); // cuộn mở ngay (như đã ngồi > 1 s)
+      mat.ngoi.update(step, camera, mat.third, sat + 2); // cuộn hiện ngay (như đã ngồi > 1 s)
     } else controls.update();
     world.update(dt, character.root.position, camera.position);
     const p = character.root.position;
@@ -503,7 +490,7 @@ async function boot(): Promise<void> {
     vuon?.update(dt, poseState);
     if (!freeze) character.animate(dt, stateNow().mps / RUN_SPEED, stateNow());
     cuon?.update(dt, character.root.position, character.facing.rotation.y, 2);
-    tn?.update(dt, mat?.ngoi ?? null);
+    tn?.update(dt);
     for (const npc of npcSet.npcs) npc.update(dt);
     town?.update(dt, camera, controls.target);
     dan?.update({ dt, player: controls.target, camera, covered: false });

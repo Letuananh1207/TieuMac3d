@@ -110,6 +110,8 @@ export interface CuonLayout {
   /** vùng chạm "Đứng dậy" — 48 × 48 (token `size.scroll-stand-hit`), tràn lên mép trên giấy */
   standHit: CuonBox;
   type: CuonType;
+  /** cuộn treo dọc (V-181): "Đứng dậy" giữa cuối cuộn thay vì góc phải đầu cuộn */
+  treo?: boolean;
 }
 
 /** Tỉ lệ giấy cao / rộng (0,27 / 0,48 m = 9 : 16 — `scene/cuonSachNhip.ts` `CUON_GIAY_*`). */
@@ -117,6 +119,8 @@ export const PAPER_RATIO = 0.27 / 0.48;
 /** token `size.scroll-tile` (ô cao, dọc; ngang 128) · `size.scroll-stand-hit` */
 export const TILE_H = { doc: 98, ngang: 128 } as const;
 export const STAND_HIT = 48;
+/** Cuộn treo trái, màn ngang: ô thấp hơn cho cuộn đỡ phải thu nhỏ (R-ON-8, V-181). */
+export const TILE_H_TREO_NGANG = 80;
 
 /**
  * Bố cục giấy (thiết kế 2026-11-16.12, artboard `Cuon-*`): dọc **352 × 198** (đệm 8 / 10, đầu 36, cách 5, ô 77 × 98 cách 8)
@@ -151,6 +155,33 @@ export function cuonLayout(landscape: boolean): CuonLayout {
     ? { place: 10.5, title: 16, seal: 10.5, stand: 14, tileName: 14, tileSub: 11.5, icon: 40, hint: 12 }
     : { place: 9.5, title: 14, seal: 9.5, stand: 12.5, tileName: 12.5, tileSub: 10.5, icon: 30, hint: 11 };
   return { landscape, w, h, pad, header, ruleY, tiles, hint, stand, standHit, type };
+}
+
+/**
+ * Cuộn treo dọc mép trái (R-ON-8, V-181 — thiết kế 2026-11-21.40 `toan-canh.png`): giấy **232** rộng, đầu cuộn 40, vạch chấm,
+ * **4 ô 2 × 2** (100 × 98 màn dọc · 100 × 80 màn ngang, cách 8), dòng gợi ý 34 chỉ khi có gợi ý (`hint`), "Đứng dậy" viên 34
+ * giữa cuối cuộn (vùng chạm cao 48). Cùng cỡ chữ bản dọc. Chỗ thấp thì HUD thu cả cuộn theo tỉ lệ (`ui/cuonTreo.ts`).
+ */
+export function cuonLayoutTreo(landscape = false, hasHint = true): CuonLayout {
+  const w = 232;
+  const pad = { top: 12, side: 12, bottom: 12 };
+  const headH = 40;
+  const gap = 6;
+  const tileGap = 8;
+  const tileH = landscape ? TILE_H_TREO_NGANG : TILE_H.doc;
+  const inner = w - pad.side * 2;
+  const header = { x: pad.side, y: pad.top, w: inner, h: headH };
+  const ruleY = header.y + headH + gap + 2;
+  const top = ruleY + 2 + gap;
+  const tileW = (inner - tileGap) / 2;
+  const tiles = [0, 1, 2, 3].map((i) => ({ x: pad.side + (i % 2) * (tileW + tileGap), y: top + Math.floor(i / 2) * (tileH + tileGap), w: tileW, h: tileH }));
+  const hint = { x: pad.side, y: top + 2 * tileH + tileGap + gap, w: inner, h: hasHint ? 34 : 0 };
+  const standH = 34;
+  const stand = { x: pad.side, y: hint.y + hint.h + gap, w: inner, h: standH };
+  const standHit = { x: pad.side, y: stand.y + standH + 6 - STAND_HIT, w: inner, h: STAND_HIT };
+  const h = stand.y + standH + pad.bottom;
+  const type: CuonType = { place: 9.5, title: 14, seal: 9.5, stand: 12.5, tileName: 12.5, tileSub: 10.5, icon: 30, hint: 11 };
+  return { landscape, w, h, pad, header, ruleY, tiles, hint, stand, standHit, type, treo: true };
 }
 
 /** Gói chữ theo từ thành dòng rộng tối đa `max` (đo bằng `width`). */

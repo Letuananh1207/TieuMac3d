@@ -225,7 +225,7 @@ export function paintCuon(canvas: HTMLCanvasElement, l: CuonLayout, view: CuonVi
   // đầu cuộn: dòng nơi (trên) · "Tĩnh toạ" + ấn son "Tĩnh" (dưới) — bên trái viên "Đứng dậy"
   const hd = l.header;
   const sb = l.stand;
-  const left = sb.x - hd.x - 8;
+  const left = l.treo ? hd.w : sb.x - hd.x - 8; // cuộn treo: "Đứng dậy" ở cuối, đầu cuộn trọn bề ngang
   c.font = `700 ${ty.place}px ${UI}`;
   c.fillStyle = MUTED;
   c.fillText(fit(c, view.place, left), hd.x, hd.y + hd.h / 2 - 3);
@@ -249,7 +249,7 @@ export function paintCuon(canvas: HTMLCanvasElement, l: CuonLayout, view: CuonVi
   c.font = `700 ${ty.stand}px ${UI}`;
   const tw = c.measureText(STAND_UP).width;
   const pw = Math.min(sb.w, 10 + 14 + 5 + tw + 10);
-  const px = sb.x + sb.w - pw;
+  const px = l.treo ? sb.x + (sb.w - pw) / 2 : sb.x + sb.w - pw; // cuộn treo: giữa cuối cuộn
   if (st.press === 'stand') {
     c.fillStyle = 'rgba(212,166,74,.45)';
     roundBox(c, { x: px - 4, y: sb.y - 4, w: pw + 8, h: sb.h + 8 }, sb.h / 2 + 4);
