@@ -71,16 +71,23 @@ export function treGateParts(o: number, t: number): THREE.Group {
   return g;
 }
 
-/** Hai dây thừng treo biển: từ xà xuống mép trên biển (tâm biển `y`, cao `h`), hai dây cách nhau 2/3 `w`. */
-export function treSignRopes(w: number, y: number, h: number, z: number): THREE.Group {
+/**
+ * Hai dây vàng treo hoành phi rộng `w` (tâm y, cao `h`) từ xà xuống mép trên biển, mỗi dây một nút thắt (thiết kế
+ * 2026-11-22.3). Dây đặt như ảnh concept: cách tâm 0,26 × rộng.
+ */
+export function treSignRopes(w: number, y: number, h: number, z: number, color: string): THREE.Group {
   const g = new THREE.Group();
   const top = y + h / 2;
   const len = TRE_BEAM - top;
   if (len <= 0.02) return g;
   for (const s of [-1, 1]) {
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, len, 5), lambert(THUNG));
-    r.position.set((s * w) / 3, top + len / 2, z);
-    g.add(r);
+    const x = s * w * 0.26;
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, len, 5), lambert(color));
+    r.position.set(x, top + len / 2, z);
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 4), lambert(color));
+    knot.scale.set(1.5, 0.8, 0.8); // nút thắt dẹt kiểu nơ
+    knot.position.set(x, top + Math.min(0.14, len * 0.45), z);
+    g.add(r, knot);
   }
   return g;
 }

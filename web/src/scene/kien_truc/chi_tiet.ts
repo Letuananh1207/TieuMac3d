@@ -5,6 +5,7 @@ import { signMesh } from '../signAtlas';
 import { drawSign } from '../textures';
 import { lampMaterial } from '../materials';
 import { box } from './hinh';
+import { hoanhPhi } from './hoanh_phi';
 
 export type Style = SceneSpec['buildingStyle'];
 
@@ -17,7 +18,18 @@ export const STEP_DEPTH = 0.45;
 /** Số bậc trước nền nhà: mỗi bậc giữ cỡ người, nền cao lên thì thêm bậc (hệ số 1 → 3 bậc như cũ). */
 export const stepCount = (style: Style): number => Math.max(3, Math.round(3 * hk(style)));
 
-export function addSign(g: THREE.Group, title: string, y: number, z: number, scale = 1): void {
+/**
+ * Biển tên công trình = hoành phi (thiết kế 2026-11-22.3, `hoanh_phi.ts`): rộng 2,8 m × `scale` × `plaque.size` (≈ bề
+ * ngang cửa chính), tâm mặt ở (0, `y`), mặt sau áp z = `z` (mặt biển nổi ra trước một độ dày).
+ */
+export function addSign(g: THREE.Group, title: string, y: number, z: number, scale: number, style: Style): void {
+  const sign = hoanhPhi(title, 2.8 * scale * style.plaque.size, style.plaque);
+  sign.position.set(0, y, z);
+  g.add(sign);
+}
+
+/** Biển phẳng nâu đen chữ vàng (kiểu cũ) — chữ dán vào khung biển có sẵn của model cổng sơn môn (`gate.ts`). */
+export function addFlatSign(g: THREE.Group, title: string, y: number, z: number, scale = 1): void {
   const sign = signMesh(2.8 * scale, 0.9 * scale, 512, 160, (c, w, h) => drawSign(c, w, h, title));
   sign.position.set(0, y, z);
   g.add(sign);

@@ -117,7 +117,7 @@ export function hiDai(g: THREE.Group, b: BuildingSpec, style: Style, fade: THREE
   const rh = 2.8 * k;
   gableHipRoof(roof, { y: wallTop + 0.5, w: d - 0.4, d: w - 0.4, over: 1.4, h: rh, color: b.roofColor, ridgeColor: b.trim ?? style.ridge });
   // gableHipRoof: thân hai mái từ y + 0,35h, sâu (w − 0,4) × 0,7 + 0,6 → đầu hồi ở z = (d − 0,4 + 0,6) / 2
-  addSign(fade, b.title, wallTop + 0.5 + rh * 0.35 + (rh * 0.65) * 0.28, (d + 0.2) / 2 + 0.08, 0.6);
+  addSign(fade, b.title, wallTop + 0.5 + rh * 0.35 + (rh * 0.65) * 0.28, (d + 0.2) / 2 + 0.08, 0.6, style);
   const hw = w / 2 + 1.2;
   const hd = d / 2 + 1.2;
   addLanterns(fade, [[-hw, wallTop + 0.2, hd], [hw, wallTop + 0.2, hd]], style);

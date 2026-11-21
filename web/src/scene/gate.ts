@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Style } from './buildings';
-import { addSign, hk } from './kien_truc/chi_tiet';
+import { addFlatSign, hk } from './kien_truc/chi_tiet';
 import { box } from './kien_truc/hinh';
 import { hipRoof } from './kien_truc/mai';
 import { rotateXZ, type GateSpec } from './spec';
@@ -38,7 +38,7 @@ export interface GateLayout {
   /** đỉnh trụ giữa = chân mái giữa */
   midTop: number;
   mainRoof: { h: number; over: number; d: number };
-  /** tâm biển + hệ số cỡ biển (`addSign`) */
+  /** tâm biển + hệ số cỡ biển (`addFlatSign`) */
   signY: number;
   signScale: number;
   /** đáy xà dưới gian bên, đỉnh trụ bên */
@@ -123,11 +123,11 @@ export function addGate(scene: THREE.Scene, colliders: Colliders, gate: GateSpec
   g.add(box(midSpan + 0.04, 0.12, 0.64, style.beamBlue, 0, low + 0.25, 0));
   g.add(box(midSpan, 0.4, 0.55, style.eave, 0, L.upperBeam, 0));
   // biển giữ cỡ, nằm giữa khoảng hai xà; mặt sau (nếu có) quay ngược
-  addSign(g, gate.hanTitle ?? gate.title, L.signY, 0.32, L.signScale);
+  addFlatSign(g, gate.hanTitle ?? gate.title, L.signY, 0.32, L.signScale);
   if (gate.backTitle) {
     const back = new THREE.Group();
     back.rotation.y = Math.PI;
-    addSign(back, gate.backTitle, L.signY, 0.32, L.signScale);
+    addFlatSign(back, gate.backTitle, L.signY, 0.32, L.signScale);
     g.add(back);
   }
   hipRoof(g, { y: midTop, w: 2 * inner + P, ...L.mainRoof, color: roofColor, ridgeColor: style.ridge });
@@ -187,7 +187,7 @@ export async function addGateModel(
   const ray = new THREE.Raycaster(new THREE.Vector3(0, y, box.max.z + 1), new THREE.Vector3(0, 0, -1));
   const hit = ray.intersectObject(g, true)[0];
   const scale = Math.min((0.9 * MODEL_SIGN.w * span) / 2.8, (0.9 * MODEL_SIGN.h * H) / 0.9);
-  addSign(g, gate.hanTitle ?? gate.title, y, (hit ? hit.point.z : 0) + 0.04, scale);
+  addFlatSign(g, gate.hanTitle ?? gate.title, y, (hit ? hit.point.z : 0) + 0.04, scale);
 
   const rot = gate.rotY ?? 0;
   const turned = Math.abs(rot % 180) === 90; // vật cản thẳng trục: quay 90 / 270 thì đổi rộng ↔ sâu

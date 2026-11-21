@@ -103,7 +103,9 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   for (const f of [-1 / 3, 0, 1 / 3]) fade.add(box(0.05, h2 * 0.5, 0.12, style.timber, ww * f, yf + h2 * 0.55, d / 2 + 0.18));
   fade.add(box(ww, 0.05, 0.12, style.timber, 0, yf + h2 * 0.55, d / 2 + 0.18));
   gableRoof(fade, { y: yf + h2, w, d: d + 0.2, over: 0.55, h: 1.4 * k, color: b.roofColor, ridgeColor: trim });
-  addSign(fade, b.title, yf + 0.32, d / 2 + 0.28, Math.min(0.6, w / 6));
+  // hoành phi đứng trên mái hiên: mép dưới cách sàn tầng 2 như biển cũ (cao 0,9 × hệ số), tâm theo chiều cao biển mới
+  const ss = Math.min(0.6, w / 6);
+  addSign(fade, b.title, yf + 0.32 - 0.45 * ss + 1.4 * ss * style.plaque.size * style.plaque.aspect, d / 2 + 0.28, ss, style);
   addLanterns(fade, [[-w / 2 + 0.4, y1 - 0.45, d / 2 + 0.6], [w / 2 - 0.4, y1 - 0.45, d / 2 + 0.6]], style);
 
   /* ---------- cờ dọc 幌子 trên cần ngang góc phải mặt tiền (vuông góc với phố: đi dọc phố thấy chữ) ---------- */

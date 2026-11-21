@@ -20,12 +20,13 @@ import * as THREE from 'three';
 import type { Colliders } from '../../collision/colliders';
 import { lambert } from '../materials';
 import { signMesh } from '../signAtlas';
-import { ASHLAR_TILE_M, ashlarTex, drawSign, drawStoneSign, meterUV, PLASTER_TILE_M, plasterTex } from '../textures';
+import { ASHLAR_TILE_M, ashlarTex, drawStoneSign, meterUV, PLASTER_TILE_M, plasterTex } from '../textures';
 import type { SceneSpec, WallSegment } from '../spec';
 import { CORNER_EPS, gateFaces, ringRuns, segmentRuns, wallGates, type GatePlace, type Run } from '../walls';
 import { box, prism } from './hinh';
 import { roofMat } from './mai';
 import { POST_R, TRE_BEAM, treGateParts, treOpening, treSignRopes } from './cong_tre';
+import { hoanhPhi } from './hoanh_phi';
 
 type Walls = SceneSpec['walls'];
 type Style = SceneSpec['buildingStyle'];
@@ -183,7 +184,7 @@ function plasterRun(g: THREE.Group, r: Run, w: Walls, style: Style, mats: WallMa
 }
 
 /** Biển hai mặt cổng: `make` dựng một tấm (mặt +z); mặt nào có chữ thì đặt tấm ở ±`z`, cao `y`. */
-function addGateSigns(grp: THREE.Group, gp: GatePlace, y: number, z: number, make: (text: string) => THREE.Mesh): void {
+function addGateSigns(grp: THREE.Group, gp: GatePlace, y: number, z: number, make: (text: string) => THREE.Object3D): void {
   const [plus, minus] = gateFaces(gp.axis);
   for (const [side, s] of [
     [plus, 1],
@@ -274,11 +275,9 @@ function lauGate(g: THREE.Group, gp: GatePlace, w: Walls, style: Style, mats: Wa
   const hi = top - 0.22;
   const sh = Math.min(0.8, hi - lo - 0.1);
   if (sh > 0.3) {
-    addGateSigns(grp, gp, (lo + hi) / 2, t / 2 + 0.04, (text) => {
-      // `drawSign` vẽ chữ 72 px trên ô 180 px / m → 0,4 m mỗi em, lề 0,36 m + viền
-      const sw = Math.min(2 * o, 0.6 + textEm(text) * 0.4);
-      return signMesh(sw, sh, Math.round(sw * 180), Math.round(sh * 180), (cx, pw, ph) => drawSign(cx, pw, ph, text));
-    });
+    // hoành phi (2026-11-22.3): rộng ≈ lối cổng, cao `plaque.aspect` × rộng, vừa khoảng giữa hai xà
+    const pw = Math.min(2 * o * style.plaque.size, sh / style.plaque.aspect);
+    addGateSigns(grp, gp, (lo + hi) / 2, t / 2 + 0.005, (text) => hoanhPhi(text, pw, style.plaque));
   }
   placeOnWall(grp, gp.axis, gp.fixed, gp.at);
   g.add(grp);
@@ -333,16 +332,14 @@ function thanhGate(g: THREE.Group, gp: GatePlace, w: Walls, style: Style, mats: 
   const upper = new THREE.Mesh(prism(towerW * 0.7 + 1.4, t + 1.2, 1), roofMat(w.capColor));
   upper.position.y = h + 3.7;
   grp.add(lower, upperBody, upper);
-  addGateSigns(grp, gp, h + 1.25, t / 2 + 0.04, (text) => {
-    const sw = Math.min(towerW - 0.4, 0.6 + textEm(text) * 0.4);
-    return signMesh(sw, 0.8, Math.round(sw * 180), 144, (cx, pw, ph) => drawSign(cx, pw, ph, text));
-  });
+  const pw = Math.min(2 * o * style.plaque.size, towerW - 0.6, 1.1 / style.plaque.aspect); // hoành phi vừa thân lầu cổng
+  addGateSigns(grp, gp, h + 1.25, t / 2 + 0.005, (text) => hoanhPhi(text, pw, style.plaque));
   placeOnWall(grp, gp.axis, gp.fixed, gp.at);
   g.add(grp);
 }
 
 /** Cổng tre mái rơm (`cong_tre.ts`): hai mảng tường vôi dừng ở cột tre, phần tre + rơm, biển gỗ treo dây dưới xà. */
-function treGate(g: THREE.Group, gp: GatePlace, w: Walls, _style: Style, mats: WallMats): void {
+function treGate(g: THREE.Group, gp: GatePlace, w: Walls, style: Style, mats: WallMats): void {
   const o = treOpening(gp.width);
   const hw = gp.width / 2 + PAD;
   const t = gp.thickness;
@@ -356,13 +353,12 @@ function treGate(g: THREE.Group, gp: GatePlace, w: Walls, _style: Style, mats: W
     grp.add(plasterBox(mats, pier, gp.height, t, x, 0), ashlarFoot(mats, pier, t + 0.2, x), cap);
   }
   grp.add(treGateParts(o, t));
-  const sh = 0.62;
+  // hoành phi treo dưới xà bằng hai dây vàng thắt nút (2026-11-22.3): rộng ≈ lối cổng
+  const pw = (2 * o - 0.2) * style.plaque.size;
+  const sh = pw * style.plaque.aspect;
   const y = TRE_BEAM - 0.35 - sh / 2;
-  addGateSigns(grp, gp, y, 0.08, (text) => {
-    const sw = Math.min(2 * o - 0.2, 0.6 + textEm(text) * 0.4);
-    return signMesh(sw, sh, Math.round(sw * 180), Math.round(sh * 180), (cx, pw, ph) => drawSign(cx, pw, ph, text));
-  });
-  if (Object.values(gp.signs).some(Boolean)) grp.add(treSignRopes(1.2, y, sh, 0)); // hai dây thừng treo biển
+  addGateSigns(grp, gp, y, 0.04, (text) => hoanhPhi(text, pw, style.plaque));
+  if (Object.values(gp.signs).some(Boolean)) grp.add(treSignRopes(pw, y, sh, 0, style.gold));
   placeOnWall(grp, gp.axis, gp.fixed, gp.at);
   g.add(grp);
 }

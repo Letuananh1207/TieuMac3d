@@ -741,6 +741,9 @@ function checkLanterns(s: SceneSpec): string[] {
   if (s.ground.variation < 0 || s.ground.variation > 0.4) out.push('ground.variation: 0 … 0,4');
   const pe = s.buildingStyle.pathEdge;
   if (pe.width < 0 || pe.width > 1 || pe.height < 0 || pe.height > 0.3) out.push('buildingStyle.pathEdge: width 0 … 1, height 0 … 0,3 (gờ thấp)');
+  const pq = s.buildingStyle.plaque;
+  if (pq.size <= 0 || pq.size > 2 || pq.aspect < 0.2 || pq.aspect > 1 || pq.depth < 0 || pq.depth > 0.3)
+    out.push('buildingStyle.plaque: size 0 … 2, aspect 0,2 … 1, depth 0 … 0,3');
   s.lanternStrings.forEach((l, i) => {
     if (Math.hypot(l.to[0] - l.from[0], l.to[1] - l.from[1]) < 2) out.push(`lanternStrings[${i}]: dây ngắn hơn 2 m`);
   });

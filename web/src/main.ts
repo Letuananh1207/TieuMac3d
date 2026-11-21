@@ -98,6 +98,7 @@ import { chiSoCanhGio, giayTrongNgayVN, nhanGioNhatQuy } from './zones/gioVN';
 import { TuVatRoom } from './tuVat';
 import { AnhVat } from './anhVat';
 import { chupVat } from './scene/chupVat';
+import { preloadHoanhPhi } from './scene/kien_truc/hoanh_phi';
 
 // style.css đã vào (import chạy trước thân module) → tắt khối CSS che tạm trong <head> của index.html (L-25, R-MAN-2)
 document.documentElement.classList.add('css-san');
@@ -159,6 +160,7 @@ async function boot(): Promise<void> {
   await Promise.allSettled([
     // nạp đủ các mặt chữ Lora (Latin + tiếng Việt) theo chữ thật trên biển
     document.fonts.load('700 72px Lora', `Aa${signText(spec)}`),
+    preloadHoanhPhi(), // ảnh hoành phi (biển tên công trình) giải mã sẵn — biển vẽ vào ảnh chung lúc dựng cảnh
     document.fonts.load('700 13px "Be Vietnam Pro"'),
     document.fonts.load('700 52px "Han Serif"', hanText || '字'),
     preloadHinh(HINH_HUD), // hình minh hoạ HUD đợt 1 (2026-11-16.2) giải mã sẵn dưới màn tải — nút hiện hình ngay

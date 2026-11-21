@@ -59,7 +59,7 @@ export function giangDuong(g: THREE.Group, b: BuildingSpec, style: Style, room?:
   const y = hallBody(g, b, style, hallFloor(style), 1, 3.2 * k, room);
   const top = room ? room.roof : g;
   gableHipRoof(top, { y, w: b.w, d: b.d, over: 1.8, h: 2.6 * k, color: b.roofColor, ridgeColor: style.ridge });
-  addSign(top, b.title, y - 1.05, b.d / 2 - 0.05);
+  addSign(top, b.title, y - 1.05, b.d / 2 - 0.05, 1, style);
   const hw = b.w / 2 + 1.5;
   const hd = b.d / 2 + 1.5;
   addLanterns(top, [[-hw, y - 0.45, hd], [hw, y - 0.45, hd]], style);
@@ -81,7 +81,7 @@ export function dien(g: THREE.Group, b: BuildingSpec, style: Style): void {
   g.add(box(uw, upH, ud, style.wall, 0, y2 + upH / 2, 0));
   addBeamBand(g, uw, ud, y2 + upH, style);
   gableHipRoof(g, { y: y2 + upH + 0.5, w: uw, d: ud, over: 1.5, h: 2.4 * k, color: b.roofColor, ridgeColor: style.ridge });
-  addSign(g, b.title, y2 + upH / 2 + 0.05, ud / 2 + 0.06, 1.1);
+  addSign(g, b.title, y2 + upH / 2 + 0.05, ud / 2 + 0.06, 1.1, style);
   const hw = w / 2 + 3.2;
   const hd = d / 2 + 3.2;
   addLanterns(g, [[-hw, y - 0.35, hd], [hw, y - 0.35, hd]], style);

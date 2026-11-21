@@ -51,6 +51,7 @@ import { placeZones, ZONE_CONTENT } from './zones/zones';
 import { emotePreview } from './bieuCamPreview';
 import { addCranePreview } from './hacPreview';
 import { addMatPreview } from './matPreview';
+import { preloadHoanhPhi } from './scene/kien_truc/hoanh_phi';
 
 // biến thể bố cục chỉ cho Canvas 3D (glob: chưa có file thì rỗng)
 const VARIANTS: Record<string, unknown> = import.meta.glob('../../design/scene/bien_the/*.json', { eager: true, import: 'default' });
@@ -79,6 +80,7 @@ async function boot(): Promise<void> {
   const spec = withTreeParam(withHouseParam(withLookParam(SCENE.spec, query.get('look')), query), query, TREE_KINDS);
   await Promise.allSettled([
     document.fonts.load('700 72px Lora', `Aa${signText(spec)}`),
+    preloadHoanhPhi(),
     document.fonts.load('700 13px "Be Vietnam Pro"'),
     document.fonts.load('700 52px "Han Serif"', `${TU_VUNG.map((t) => t.han).join('')}${signText(spec)}` || '字'),
   ]);

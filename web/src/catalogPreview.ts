@@ -18,6 +18,7 @@ import { HOME_SCENE, loadScene } from './scene/loadSpec';
 import { mergeStatic } from './scene/merge';
 import { createStage } from './scene/renderer';
 import { el } from './ui/dom';
+import { preloadHoanhPhi } from './scene/kien_truc/hoanh_phi';
 
 /** Khoảng cách giữa các mẫu trong lưới (m). */
 const GAP = 14;
@@ -52,7 +53,7 @@ function measure(g: THREE.Object3D): { drawCalls: number; tris: number } {
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const { spec } = loadScene(HOME_SCENE);
-  await Promise.allSettled([document.fonts.load('700 72px Lora'), document.fonts.load('700 13px "Be Vietnam Pro"')]);
+  await Promise.allSettled([document.fonts.load('700 72px Lora'), document.fonts.load('700 13px "Be Vietnam Pro"'), preloadHoanhPhi()]);
   const giong = (GIONG as readonly string[]).includes(params.get('giong') ?? '') ? (params.get('giong') as Giong) : 'tong';
   const only = params.get('ma');
   const dot = Number(params.get('dot')) || 0;

@@ -189,7 +189,7 @@ export function traLau(g: THREE.Group, b: BuildingSpec, style: Style, fade: THRE
   const y2 = yf + h2;
   addBeamBand(fade, w, d, y2, style);
   gableHipRoof(fade, { y: y2 + 0.5, w, d, over: 1.4, h: 2.2 * k, color: b.roofColor, ridgeColor: trim });
-  addSign(fade, b.title, y2 - 0.45, cz + 0.2, 0.8);
+  addSign(fade, b.title, y2 - 0.45, cz + 0.2, 0.8, style);
   const hw = w / 2 + 1.6;
   const hd = d / 2 + 1.6;
   addLanterns(fade, [[-hw, y2 + 0.2, hd], [hw, y2 + 0.2, hd]], style);

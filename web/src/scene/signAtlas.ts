@@ -33,7 +33,8 @@ function create(sheet: SignSheet): Atlas {
   const [w, h] = SHEETS[sheet];
   const tex = makeCanvasTex(w, h, () => {});
   const ctx = (tex.image as HTMLCanvasElement).getContext('2d')!;
-  return { w, h, ctx, tex, mat: new THREE.MeshBasicMaterial({ map: tex }), x: 0, y: 0, rowH: 0 };
+  // alphaTest: ô có viền không vuông (hoành phi tai mây — `kien_truc/hoanh_phi.ts`) để trong suốt phần ngoài; ô khác tô kín
+  return { w, h, ctx, tex, mat: new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5 }), x: 0, y: 0, rowH: 0 };
 }
 
 /** Bắt đầu ảnh biển mới cho cảnh sắp dựng (cảnh cũ giữ ảnh của nó). */
@@ -55,19 +56,27 @@ function place(a: Atlas, pw: number, ph: number): [number, number] | null {
   return at;
 }
 
+/** Một ô trên ảnh chung: vật liệu chung + khung uv (u0..u1, v0..v1) của ô. */
+export interface SignCell {
+  mat: THREE.MeshBasicMaterial;
+  u0: number;
+  u1: number;
+  v0: number;
+  v1: number;
+}
+
 /**
- * Tấm phẳng `w` × `h` m (mặt nhìn +z) mang hình `draw` vẽ trong ô `pw` × `ph` px của ảnh chung.
- * `fadeable` = vật sẽ đổi độ mờ riêng (mái nhà vào được) → cũng được, vì `rooms.ts` nhân bản vật liệu khi làm mờ.
+ * Vẽ `draw` vào một ô `pw` × `ph` px của ảnh chung `sheet`; trả vật liệu chung + khung uv. Hết chỗ → ảnh riêng cho ô
+ * này (uv 0..1, thêm 1 draw call).
  */
-export function signMesh(w: number, h: number, pw: number, ph: number, draw: Draw, sheet: SignSheet = 'chung'): THREE.Mesh {
+export function signCell(pw: number, ph: number, draw: Draw, sheet: SignSheet = 'chung'): SignCell {
   let atlas = atlases.get(sheet);
   if (!atlas) {
     atlas = create(sheet);
     atlases.set(sheet, atlas);
   }
   const at = place(atlas, pw, ph);
-  const geo = new THREE.PlaneGeometry(w, h);
-  if (!at) return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: makeCanvasTex(pw, ph, draw) }));
+  if (!at) return { mat: new THREE.MeshBasicMaterial({ map: makeCanvasTex(pw, ph, draw), alphaTest: 0.5 }), u0: 0, u1: 1, v0: 0, v1: 1 };
   const [px, py] = at;
   const { ctx } = atlas;
   ctx.save();
@@ -78,14 +87,25 @@ export function signMesh(w: number, h: number, pw: number, ph: number, draw: Dra
   draw(ctx, pw, ph);
   ctx.restore();
   atlas.tex.needsUpdate = true;
-  // uv của tấm (0..1) → ô trong ảnh; CanvasTexture lật trục dọc (v = 1 là mép trên canvas)
-  const u0 = px / atlas.w;
-  const u1 = (px + pw) / atlas.w;
-  const v1 = 1 - py / atlas.h;
-  const v0 = 1 - (py + ph) / atlas.h;
+  // CanvasTexture lật trục dọc (v = 1 là mép trên canvas)
+  return { mat: atlas.mat, u0: px / atlas.w, u1: (px + pw) / atlas.w, v0: 1 - (py + ph) / atlas.h, v1: 1 - py / atlas.h };
+}
+
+/** Đổi uv 0..1 của `geo` về khung ô `c`. */
+export function fitUv(geo: THREE.BufferGeometry, c: SignCell): void {
   const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
-  return new THREE.Mesh(geo, atlas.mat);
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, c.u0 + uv.getX(i) * (c.u1 - c.u0), c.v0 + uv.getY(i) * (c.v1 - c.v0));
+}
+
+/**
+ * Tấm phẳng `w` × `h` m (mặt nhìn +z) mang hình `draw` vẽ trong ô `pw` × `ph` px của ảnh chung.
+ * `fadeable` = vật sẽ đổi độ mờ riêng (mái nhà vào được) → cũng được, vì `rooms.ts` nhân bản vật liệu khi làm mờ.
+ */
+export function signMesh(w: number, h: number, pw: number, ph: number, draw: Draw, sheet: SignSheet = 'chung'): THREE.Mesh {
+  const cell = signCell(pw, ph, draw, sheet);
+  const geo = new THREE.PlaneGeometry(w, h);
+  fitUv(geo, cell);
+  return new THREE.Mesh(geo, cell.mat);
 }
 
 /** Mọi chữ sẽ vẽ lên biển / cờ / bảng của cảnh: nạp font "Han Serif" cho các chữ Hán trong đó trước khi dựng. */

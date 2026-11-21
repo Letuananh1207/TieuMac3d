@@ -150,7 +150,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const over = 1.6;
   gableHipRoof(fade, { y: y2 + 0.5, w: uw, d: ud, over, h: 2.6 * k, color: b.roofColor, ridgeColor: trim });
   eaveTrim(fade, y2 + 0.52, uw + 2 * over, ud + 2 * over, trim);
-  addSign(fade, b.title, yf + h2 - 0.55, cz + 0.2, 0.9);
+  addSign(fade, b.title, yf + h2 - 0.55, cz + 0.2, 0.9, style);
 
   /* ---------- va chạm + nền đi được (như giảng đường vào được, cửa = 2 gian giữa) ---------- */
   const boxes: LocalBox[] = [

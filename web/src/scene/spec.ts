@@ -1187,6 +1187,11 @@ export interface SceneSpec extends PartSpecs {
     timber: string;
     /** vải / giấy dầu: ô sạp chợ (2026-11-13.13) */
     cloth: string;
+    /**
+     * Biển tên công trình = hoành phi sơn son tai mây (thiết kế 2026-11-22.3, `kien_truc/hoanh_phi.ts`): `size` nhân bề ngang
+     * biển cũ (2,8 m × hệ số cỡ chỗ đặt — đã gần bề ngang cửa chính), cao = `aspect` × rộng, dày `depth` (m), chữ màu `ink`.
+     */
+    plaque: { size: number; aspect: number; depth: number; ink: string };
     /** hệ số chiều cao kiến trúc (nền, cột, tường thân, cửa, mái, tầng tháp, cổng sơn môn), 0,5–3; 1 = cỡ gốc.
      *  Thứ cỡ người (bậc, lan can, biển, đèn lồng, đồ đạc) giữ nguyên. */
     heightScale: number;
@@ -1435,6 +1440,7 @@ export const DEFAULT_SCENE: SceneSpec = {
     gold: '#d4a64a',
     timber: '#3a2418',
     cloth: '#c9803a',
+    plaque: { size: 1, aspect: 0.4, depth: 0.06, ink: '#4a2416' },
     heightScale: 1,
   },
   buildings: [
