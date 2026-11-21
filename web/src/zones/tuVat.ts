@@ -52,22 +52,51 @@ export interface LuotTim {
   paid: boolean;
 }
 
+/**
+ * Đường nhặt từ (R-VAT-8): chạm vật · học xong bài · đọc trang sổ Tàng Thư Các · ôn đúng 2/2 · "Giống rồi" · từ đã học trước bản
+ * V-161 (gộp lúc mở). Chỉ `vat` có thưởng.
+ */
+export type NguonNhat = 'vat' | 'bai' | 'sach' | 'on' | 'noi' | 'cu';
+export const NGUON_NHAT: readonly NguonNhat[] = ['vat', 'bai', 'sach', 'on', 'noi', 'cu'];
+
 export interface TuVatState {
-  /** từ đã nhặt (thứ tự nhặt) */
+  /** từ đã nhặt (thứ tự nhặt) — mọi từ của sổ HSK (V-161), không chỉ từ gắn vật */
   nhat: string[];
+  /** nguồn nhặt đầu tiên của từng từ đã nhặt (R-VAT-8) */
+  nguon: Record<string, NguonNhat>;
   /** từ đã "Giống rồi" (sao) */
   noi: string[];
   /** lượt nghe rồi tìm (chỉ của hôm nay — sang ngày khác bỏ) */
   tim: LuotTim | null;
 }
 
-export const freshTuVat = (): TuVatState => ({ nhat: [], noi: [], tim: null });
+export const freshTuVat = (): TuVatState => ({ nhat: [], nguon: {}, noi: [], tim: null });
 
 /** Sang ngày [today]: lượt của ngày khác bỏ (R-VAT-5). */
 export const tuVatOn = (s: TuVatState, today: number): TuVatState => (s.tim && s.tim.day !== today ? { ...s, tim: null } : s);
 
-const isWord = (x: unknown): x is string => typeof x === 'string' && VAT_WORDS.includes(x);
-const uniqWords = (v: unknown): string[] => [...new Set(Array.isArray(v) ? v.filter(isWord) : [])];
+/** Từ của sổ HSK (nhặt / nói được — V-161). */
+const isWord = (x: unknown): x is string => typeof x === 'string' && !!tuTheoMa(x);
+/** Từ gắn vật (chạm vật, nghe rồi tìm — R-VAT-1). */
+const isVat = (x: unknown): x is string => typeof x === 'string' && VAT_WORDS.includes(x);
+const uniq = (v: unknown, ok: (x: unknown) => x is string): string[] => [...new Set(Array.isArray(v) ? v.filter(ok) : [])];
+const uniqWords = (v: unknown): string[] => uniq(v, isWord);
+
+/**
+ * Luật nhặt chung của mọi đường (R-VAT-8): từ lạ → không đổi; đã nhặt → không đổi (giữ nguồn đầu tiên); chưa → thêm cuối, ghi
+ * [nguon]. `moi` = vừa nhặt lần này.
+ */
+export function nhatTu(s: TuVatState, id: string, nguon: NguonNhat): { tuVat: TuVatState; moi: boolean } {
+  if (!isWord(id) || s.nhat.includes(id)) return { tuVat: s, moi: false };
+  return { tuVat: { ...s, nhat: [...s.nhat, id], nguon: { ...s.nguon, [id]: nguon } }, moi: true };
+}
+
+/** Nhặt nhiều từ một lượt (học xong bài, gộp từ đã học) — không thưởng (R-VAT-8). */
+export function nhatNhieu(s: TuVatState, ids: Iterable<string>, nguon: NguonNhat): TuVatState {
+  let out = s;
+  for (const id of ids) out = nhatTu(out, id, nguon).tuVat;
+  return out;
+}
 
 /** Đọc bản đã lưu / trả về từ Flutter; sai dạng → trống. Mã lạ bỏ. */
 export function parseTuVat(v: unknown): TuVatState {
@@ -76,10 +105,15 @@ export function parseTuVat(v: unknown): TuVatState {
   let tim: LuotTim | null = null;
   const t = o.tim as Record<string, unknown> | null | undefined;
   if (t && typeof t === 'object' && typeof t.day === 'number' && Number.isInteger(t.day)) {
-    const words = uniqWords(t.words).slice(0, TIM_SO_TU);
-    if (words.length) tim = { day: t.day, words, found: uniqWords(t.found).filter((w) => words.includes(w)), paid: t.paid === true };
+    const words = uniq(t.words, isVat).slice(0, TIM_SO_TU);
+    if (words.length) tim = { day: t.day, words, found: uniq(t.found, isVat).filter((w) => words.includes(w)), paid: t.paid === true };
   }
-  return { nhat: uniqWords(o.nhat), noi: uniqWords(o.noi), tim };
+  const nhat = uniqWords(o.nhat);
+  const raw = o.nguon && typeof o.nguon === 'object' ? (o.nguon as Record<string, unknown>) : {};
+  // bản lưu trước V-161 không có nguồn → từ đã nhặt lúc đó chỉ có thể từ vật
+  const nguon: Record<string, NguonNhat> = {};
+  for (const w of nhat) nguon[w] = NGUON_NHAT.includes(raw[w] as NguonNhat) ? (raw[w] as NguonNhat) : 'vat';
+  return { nhat, nguon, noi: uniqWords(o.noi), tim };
 }
 
 /** Thao tác `tuVatAct` (docs/bridge.md). */
@@ -88,27 +122,26 @@ export type TuVatError = 'da-nhan' | 'khong-co' | 'bad';
 export type TuVatResult = { ok: true; tuVat: TuVatState; amount: number } | { ok: false; reason: TuVatError };
 
 /**
- * Một thao tác lúc ngày VN [today] (R-VAT-3/4/5): `nhat` lần đầu +2; `noi` thêm sao (chưa nhặt thì nhặt luôn, không thưởng
- * thêm); `nhan` lượt mới (1…3 từ khác nhau; đã có lượt hôm nay → `da-nhan`); `tim` đánh dấu từ của lượt (không có lượt /
+ * Một thao tác lúc ngày VN [today] (R-VAT-3/4/5/8): `nhat` = chạm vật (chỉ từ gắn vật), nhặt lần đầu +2 (đã nhặt bằng đường khác →
+ * 0); `noi` thêm sao — mọi từ của sổ (chưa nhặt thì nhặt luôn, không thưởng); `nhan` lượt mới (1…3 từ khác nhau; đã có lượt hôm nay → `da-nhan`); `tim` đánh dấu từ của lượt (không có lượt /
  * không thuộc lượt → `khong-co`), đủ cả → +10 một lần.
  */
 export function tuVatAct(s0: TuVatState, a: TuVatAct, today: number): TuVatResult {
   const s = tuVatOn(s0, today);
   switch (a.act) {
     case 'nhat': {
-      if (!isWord(a.id)) return { ok: false, reason: 'bad' };
-      if (s.nhat.includes(a.id)) return { ok: true, tuVat: s, amount: 0 };
-      return { ok: true, tuVat: { ...s, nhat: [...s.nhat, a.id] }, amount: NHAT_THUONG };
+      if (!isVat(a.id)) return { ok: false, reason: 'bad' };
+      const r = nhatTu(s, a.id, 'vat');
+      return { ok: true, tuVat: r.tuVat, amount: r.moi ? NHAT_THUONG : 0 };
     }
     case 'noi': {
       if (!isWord(a.id)) return { ok: false, reason: 'bad' };
-      const nhat = s.nhat.includes(a.id) ? s.nhat : [...s.nhat, a.id];
-      const noi = s.noi.includes(a.id) ? s.noi : [...s.noi, a.id];
-      return { ok: true, tuVat: { ...s, nhat, noi }, amount: 0 };
+      const t = nhatTu(s, a.id, 'noi').tuVat;
+      return { ok: true, tuVat: t.noi.includes(a.id) ? t : { ...t, noi: [...t.noi, a.id] }, amount: 0 };
     }
     case 'nhan': {
       const words = [...new Set(a.words)];
-      if (words.length < 1 || words.length > TIM_SO_TU || words.length !== a.words.length || !words.every(isWord)) return { ok: false, reason: 'bad' };
+      if (words.length < 1 || words.length > TIM_SO_TU || words.length !== a.words.length || !words.every(isVat)) return { ok: false, reason: 'bad' };
       if (s.tim) return { ok: false, reason: 'da-nhan' };
       return { ok: true, tuVat: { ...s, tim: { day: today, words, found: [], paid: false } }, amount: 0 };
     }

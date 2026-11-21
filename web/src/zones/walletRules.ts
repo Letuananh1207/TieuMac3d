@@ -9,7 +9,8 @@ import { cleanHome, decorItem, STARTER_COUNTS, type DecorCounts, type PlacedDeco
 import { applyAct, freshGarden, parseGarden, type Garden, type GardenAct, type GardenResult } from './vuon';
 import { addHay, applyNongAct, freshNong, parseNong, withStarterPond, type NongAct, type NongResult, type NongState } from './nong';
 import { freshMang, parseMang, pickMang, sellMang, type MangAct, type MangResult, type MangState } from './mang';
-import { freshTuVat, parseTuVat, tuVatAct, type TuVatAct, type TuVatResult, type TuVatState } from './tuVat';
+import { freshTuVat, nhatNhieu, parseTuVat, tuVatAct, type TuVatAct, type TuVatResult, type TuVatState } from './tuVat';
+import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
 import type { GameEarning } from './wallet';
 
@@ -141,9 +142,12 @@ export function parseTrial(raw: unknown): TrialWallet {
     mang: parseMang(o.mang),
     cam: parseCam(o.cam),
     nong: parseNong(o.nong),
-    tuVat: parseTuVat(o.tuVat),
+    tuVat: nhatNhieu(parseTuVat(o.tuVat), tuCuaBaiDaHoc(strings(o.lessons)), 'cu'), // từ đã học trước V-161 → Sổ từ (R-VAT-8)
   };
 }
+
+/** Từ của các bài đã học (thứ tự giáo trình). */
+const tuCuaBaiDaHoc = (lessons: readonly string[]): string[] => BAI_HOC.filter((b) => lessons.includes(b.id)).flatMap((b) => b.tu);
 
 /** Thưởng trò đã nhận trong ngày [day]; ví ghi ngày khác → 0. */
 export function gameTodayOn(w: TrialWallet, day: string): number {
@@ -185,10 +189,11 @@ export function tuVatTrialAct(w: TrialWallet, a: TuVatAct, nowMs: number): { wal
   return { wallet: result.ok ? { ...w, coins: w.coins + result.amount, tuVat: result.tuVat } : w, result };
 }
 
-/** Mở bài từ trên bảng HTML: lần đầu +10, đã mở rồi → 0 (R-TIEN-2, R-TIEN-7). */
+/** Mở bài từ trên bảng HTML: lần đầu +10, đã mở rồi → 0 (R-TIEN-2, R-TIEN-7); từ của bài vào Sổ từ, không thưởng (R-VAT-8). */
 export function learnOnce(w: TrialWallet, lessonId: string): { wallet: TrialWallet; amount: number } {
   if (!lessonId || w.lessons.includes(lessonId)) return { wallet: w, amount: 0 };
-  return { wallet: { ...w, coins: w.coins + LEARN_COINS, lessons: [...w.lessons, lessonId] }, amount: LEARN_COINS };
+  const tuVat = nhatNhieu(w.tuVat, tuCuaBaiDaHoc([lessonId]), 'bai');
+  return { wallet: { ...w, coins: w.coins + LEARN_COINS, lessons: [...w.lessons, lessonId], tuVat }, amount: LEARN_COINS };
 }
 
 /** Mua vật [itemId] ở Tạp hoá bản web (giá từ `decor.ts`); không mua được → ví giữ nguyên. */

@@ -4,7 +4,8 @@
  */
 import type { Dialog } from './dialogs';
 import { TIM_SO_TU, tuCuaVat, VAT_WORDS, type TuVatState } from './tuVat';
-import { tuTheoMa } from './tuVung/tu';
+import { BAI_HOC } from './tuVung/bai';
+import { TU_SO, TU_VUNG, tuTheoMa } from './tuVung/tu';
 
 /** Một chỗ gắn từ trong cảnh (đã kèm độ cao đất — `web/src/tuVat.ts` dựng từ `scene/vatTu.ts`). */
 export interface VatSpot {
@@ -129,43 +130,75 @@ export interface OTu {
   star: boolean;
   /** nơi có vật của từ (nơi đang đứng trước) — chỉ để đọc trên nhãn trợ năng; không có → '' */
   place: string;
+  /** dòng gợi ý khi chạm ô chưa nhặt (R-VAT-6): "Tìm vật này ở …" / "Học ở bài …" — tiếng Việt, không chữ Hán */
+  goi: string;
 }
 
+/** Ô mỗi mặt sổ (hai trang 3 × 3 — R-VAT-6). */
+export const SO_TU_O = 18;
+
 export interface SoTuView {
-  /** dải "n/N" mọi cấp (ô Sổ từ ở túi đồ) */
+  /** dải "n/N" mọi cấp (ô Sổ từ ở túi đồ) — N = mọi từ của sổ HSK */
   ribbon: string;
   /** nhãn tab theo cấp HSK ("HSK 1", "HSK 2", …) */
   tabs: string[];
   /** cấp HSK của từng tab */
   caps: number[];
   tab: number;
-  /** dải tiến độ của cấp đang mở "n/N" (N = từ cấp đó có gắn vật) */
+  /** dải tiến độ của cấp đang mở "n/N" (N = mọi từ cấp đó) */
   progress: string;
+  /** mặt sổ đang xem (từ 0, đã kẹp) và số mặt của tab */
+  page: number;
+  pages: number;
+  /** chữ giữa "‹ n/m ›" */
+  pageLabel: string;
+  /** ô của mặt đang xem (≤ `SO_TU_O`) */
   cells: OTu[];
 }
 
+/** Mọi từ của sổ theo thứ tự giáo trình (bài 1 → 50), từ chưa vào bài nào cuối cùng (R-VAT-6). */
+const SO_TU_WORDS: readonly string[] = [...new Set([...TU_VUNG.map((t) => t.id), ...TU_SO.map((t) => t.id)])];
+const VAT_SET = new Set(VAT_WORDS);
+
+/** Dòng gợi ý ô chưa nhặt (R-VAT-6). */
+export function goiYTu(w: string, place: string): string {
+  if (VAT_SET.has(w)) return place ? `Tìm vật này ở ${place}` : 'Tìm vật này quanh các vùng';
+  const bai = BAI_HOC.find((b) => b.id === tuTheoMa(w)?.bai);
+  return bai ? `Học ở bài ${bai.ten}` : 'Đọc ở sổ từ Tàng Thư Các';
+}
+
 /**
- * Sổ từ (R-VAT-6, V-156): tab theo **cấp HSK** lấy từ `Tu.cap` của mọi từ gắn vật (`VAT_WORDS`) — thêm HSK 3 vào dữ liệu là có
- * tab. [tab] = chỉ số tab; `null` → cấp thấp nhất còn từ chưa nhặt (nhặt hết → cấp thấp nhất). [places] chỉ dùng tìm nơi có vật
- * của từ (nơi [here] trước). Dải `ribbon` n/N mọi từ gắn vật, `progress` n/N của cấp đang mở.
+ * Sổ từ (R-VAT-6, V-156, V-161): **mọi từ của sổ HSK**, tab theo **cấp HSK** (`Tu.cap` — thêm HSK 3 vào dữ liệu là có tab).
+ * [tab] = chỉ số tab; `null` → cấp thấp nhất còn từ chưa nhặt (nhặt hết → cấp thấp nhất). [page] = mặt sổ; `null` → mặt có ô
+ * chưa nhặt đầu tiên. [places] dùng tìm nơi có vật của từ (nơi [here] trước). Dải `ribbon` n/N mọi từ, `progress` n/N cấp đang mở.
  */
-export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab: number | null): SoTuView {
+export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab: number | null, page: number | null = 0): SoTuView {
   const got = new Set(s.nhat);
   const star = new Set(s.noi);
   const capOf = (w: string): number => tuTheoMa(w)?.cap ?? 0;
-  const caps = [...new Set(VAT_WORDS.map(capOf).filter((c) => c > 0))].sort((a, b) => a - b);
-  const dau = caps.findIndex((c) => VAT_WORDS.some((w) => capOf(w) === c && !got.has(w)));
+  const caps = [...new Set(SO_TU_WORDS.map(capOf).filter((c) => c > 0))].sort((a, b) => a - b);
+  const dau = caps.findIndex((c) => SO_TU_WORDS.some((w) => capOf(w) === c && !got.has(w)));
   const i = caps.length ? (tab === null ? Math.max(0, dau) : Math.max(0, Math.min(tab, caps.length - 1))) : 0;
   const ordered = [...places].sort((a, b) => Number(b.name === here) - Number(a.name === here));
   const placeOf = (w: string): string => ordered.find((p) => p.words.includes(w))?.name ?? '';
-  const words = caps.length ? VAT_WORDS.filter((w) => capOf(w) === caps[i]) : [];
+  const words = caps.length ? SO_TU_WORDS.filter((w) => capOf(w) === caps[i]) : [];
+  const pages = Math.max(1, Math.ceil(words.length / SO_TU_O));
+  const chua = words.findIndex((w) => !got.has(w));
+  const want = page === null ? (chua < 0 ? 0 : Math.floor(chua / SO_TU_O)) : page;
+  const p = Math.min(pages - 1, Math.max(0, Math.floor(want)));
   return {
-    ribbon: `${VAT_WORDS.filter((w) => got.has(w)).length}/${VAT_WORDS.length}`,
+    ribbon: `${SO_TU_WORDS.filter((w) => got.has(w)).length}/${SO_TU_WORDS.length}`,
     tabs: caps.map((c) => `HSK ${c}`),
     caps,
     tab: i,
     progress: `${words.filter((w) => got.has(w)).length}/${words.length}`,
-    cells: words.map((w) => ({ word: w, got: got.has(w), star: star.has(w), place: placeOf(w) })),
+    page: p,
+    pages,
+    pageLabel: `${p + 1}/${pages}`,
+    cells: words.slice(p * SO_TU_O, p * SO_TU_O + SO_TU_O).map((w) => {
+      const place = VAT_SET.has(w) ? placeOf(w) : '';
+      return { word: w, got: got.has(w), star: star.has(w), place, goi: goiYTu(w, place) };
+    }),
   };
 }
 
