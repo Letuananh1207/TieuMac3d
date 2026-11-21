@@ -42,7 +42,7 @@ describe('sâu ăn lá (R-VUON-10)', () => {
     const after = ok(catchBug(g, 'o-2', vn(14, 8, 58))).garden;
     expect(hasBug(after.plots['o-2'], 'o-2', vn(14, 12))).toBe(false);
     expect(catchBug(freshGarden(), 'o-2', 0)).toMatchObject({ reason: 'empty' });
-    expect(catchBug(freshGarden(), 'o-8', 0)).toMatchObject({ reason: 'locked' });
+    expect(catchBug(freshGarden(), 'o-8', 0)).toMatchObject({ reason: 'empty' });
   });
 
   it('R-VUON-10: ?vuon=60 → mốc sâu tính theo thời gian đã nhân (Lúa 3 phút: sâu từ giây 57,3)', () => {

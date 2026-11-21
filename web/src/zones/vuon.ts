@@ -43,8 +43,8 @@ export function cropOf(id: unknown): Crop | undefined {
 }
 
 export const PLOT_COUNT = 12;
-export const START_OPEN = 6;
-export const OPEN_PRICES: readonly number[] = [50, 80, 120, 160, 200, 250];
+/** Cả 12 ô mở sẵn (V-163; trước đây 6 ô + mở dần bằng Văn tiền). `Garden.open` luôn = 12, giữ trong dữ liệu cho bản lưu cũ. */
+export const START_OPEN = PLOT_COUNT;
 export const SELL_DAILY_CAP = 60;
 export const BASE_YIELD = 2;
 export const MAX_WATER = 2;
@@ -83,7 +83,7 @@ export interface Garden {
   fert: number;
 }
 
-/** Vườn mới: 6 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12). */
+/** Vườn mới: 12 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12). */
 export function freshGarden(): Garden {
   const plots: Record<string, Plot> = {};
   for (let i = 1; i <= PLOT_COUNT; i++) plots[plotId(i)] = { ...EMPTY_PLOT };
@@ -127,14 +127,13 @@ function parsePlot(v: unknown): Plot {
 export function parseGarden(v: unknown): Garden {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return freshGarden();
   const o = v as Record<string, unknown>;
-  const open = Math.max(START_OPEN, Math.min(PLOT_COUNT, Math.floor(num(o.open) ?? START_OPEN)));
   const raw = o.plots && typeof o.plots === 'object' ? (o.plots as Record<string, unknown>) : {};
   const plots: Record<string, Plot> = {};
-  for (let i = 1; i <= PLOT_COUNT; i++) plots[plotId(i)] = i <= open ? parsePlot(raw[plotId(i)]) : { ...EMPTY_PLOT };
+  for (let i = 1; i <= PLOT_COUNT; i++) plots[plotId(i)] = parsePlot(raw[plotId(i)]);
   const sold = num(o.soldToday);
   const fert = num(o.fert);
   return {
-    open,
+    open: START_OPEN, // bản lưu cũ còn ô hoang → mở hết, không hoàn tiền (R-VUON-8)
     plots,
     seeds: counts(o.seeds),
     barn: counts(o.barn),
@@ -148,7 +147,7 @@ export const plotOf = (g: Garden, id: string): Plot => g.plots[id] ?? EMPTY_PLOT
 export const soldOn = (g: Garden, today: number): number => (g.sellDay === today ? g.soldToday : 0);
 
 /** Trạng thái luống — chuỗi như `PlotState.wire` ở Dart. */
-export type PlotState = 'hoang' | 'trong' | 'vua-gieo' | 'mam' | 'lon' | 'chin';
+export type PlotState = 'trong' | 'vua-gieo' | 'mam' | 'lon' | 'chin';
 
 /** Thời gian lớn (ms) theo hệ số [speed] (`?vuon=60` → 60 lần nhanh). */
 export const growMs = (c: Crop, speed = 1): number => (c.minutes * 60000) / speed;
@@ -156,7 +155,6 @@ export const growMs = (c: Crop, speed = 1): number => (c.minutes * 60000) / spee
 export const elapsedMs = (p: Plot, now: number): number => Math.max(0, now - p.plantedAt) + p.boost;
 
 export function plotState(g: Garden, id: string, now: number, speed = 1): PlotState {
-  if (plotIndex(id) > g.open) return 'hoang';
   const p = plotOf(g, id);
   const c = cropOf(p.crop);
   if (!c) return 'trong';
@@ -217,7 +215,6 @@ const badPlot = (id: string): boolean => plotIndex(id) < 1 || plotIndex(id) > PL
 export function sow(g: Garden, id: string, cropId: string, now: number): GardenResult {
   const c = cropOf(cropId);
   if (badPlot(id) || !c) return no('bad');
-  if (plotIndex(id) > g.open) return no('locked');
   if (plotOf(g, id).crop) return no('busy');
   const have = g.seeds[c.id] ?? 0;
   if (have <= 0) return no('no-seed');
@@ -227,17 +224,15 @@ export function sow(g: Garden, id: string, cropId: string, now: number): GardenR
 /** Tưới (R-VUON-5). */
 export function water(g: Garden, id: string, now: number, speed = 1): GardenResult {
   if (badPlot(id)) return no('bad');
-  if (plotIndex(id) > g.open) return no('locked');
   const p = plotOf(g, id);
   if (!p.crop) return no('empty');
   if (!canWater(p, now, speed)) return no('dry');
   return done(withPlot(g, id, { ...p, watered: p.watered + 1 }));
 }
 
-/** Luống có cây để chăm: sai → `bad`, hoang → `locked`, trống → `empty`; được → `null`. */
+/** Luống có cây để chăm: sai → `bad`, trống → `empty`; được → `null`. */
 function careRefuse(g: Garden, id: string): GardenResult | null {
   if (badPlot(id)) return no('bad');
-  if (plotIndex(id) > g.open) return no('locked');
   return plotOf(g, id).crop ? null : no('empty');
 }
 
@@ -275,7 +270,6 @@ export function buyFert(g: Garden, balance: number, count = 1): GardenResult {
 /** Thu (R-VUON-6): 2 + lượt tưới − sâu / cỏ còn vào kho, luống trống lại. */
 export function harvest(g: Garden, id: string, now: number, speed = 1): GardenResult {
   if (badPlot(id)) return no('bad');
-  if (plotIndex(id) > g.open) return no('locked');
   const p = plotOf(g, id);
   if (!p.crop) return no('empty');
   if (plotState(g, id, now, speed) !== 'chin') return no('not-ripe');
@@ -314,16 +308,6 @@ export function sellCapped(g: Garden, today: number): boolean {
   return prices.length > 0 && SELL_DAILY_CAP - soldOn(g, today) < Math.min(...prices);
 }
 
-export const nextOpenPrice = (g: Garden): number | null => (g.open >= PLOT_COUNT ? null : OPEN_PRICES[g.open - START_OPEN]);
-
-/** Mở ô kế tiếp (R-VUON-8). */
-export function openPlot(g: Garden, balance: number): GardenResult {
-  const price = nextOpenPrice(g);
-  if (price === null) return no('full');
-  if (balance < price) return no('short', price - balance);
-  return done({ ...g, open: g.open + 1 }, -price);
-}
-
 /** Số hạt chọn được mỗi lần mua ở Tạp hoá (R-VUON-9). */
 export const SEED_COUNTS: readonly number[] = [1, 5, 10];
 
@@ -338,7 +322,7 @@ export function buySeed(g: Garden, cropId: string, balance: number, count = 1): 
 
 export function ripeCount(g: Garden, now: number, speed = 1): number {
   let n = 0;
-  for (let i = 1; i <= g.open; i++) if (plotState(g, plotId(i), now, speed) === 'chin') n++;
+  for (let i = 1; i <= PLOT_COUNT; i++) if (plotState(g, plotId(i), now, speed) === 'chin') n++;
   return n;
 }
 
@@ -347,7 +331,6 @@ export type GardenAct =
   | { act: 'sow'; plot: string; crop: CropId }
   | { act: 'water' | 'harvest' | 'bug' | 'weed' | 'fert'; plot: string }
   | { act: 'sell'; crop: CropId | null; /** có [crop]: tối đa số cái (thiếu = hết loại đó) */ count?: number }
-  | { act: 'open' }
   | { act: 'buy'; crop: CropId; /** × 1 · × 5 · × 10 (thiếu = 1) */ count?: number }
   | { act: 'buy'; item: typeof FERT_ITEM; count?: number };
 
@@ -368,8 +351,6 @@ export function applyAct(g: Garden, a: GardenAct, balance: number, now: number, 
       return fertilize(g, a.plot, now, speed);
     case 'sell':
       return sell(g, a.crop, maNgayVN(now), a.count);
-    case 'open':
-      return openPlot(g, balance);
     case 'buy':
       return 'item' in a ? buyFert(g, balance, a.count ?? 1) : buySeed(g, a.crop, balance, a.count ?? 1);
   }

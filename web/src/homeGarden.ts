@@ -1,12 +1,12 @@
 /**
  * Ghép vườn rau Nhà của ta (R-VUON-1…9): nạp vườn (`getGarden`; không có Flutter → ví thử, R-TIEN-7), vẽ dáng cây theo giờ
- * thật (`zones/vuon.ts` + `Date.now()`; ví thử có `?vuon=<hệ số>` lớn nhanh), đổi luống hoang khi mở ô, tìm luống gần nhất
+ * thật (`zones/vuon.ts` + `Date.now()`; ví thử có `?vuon=<hệ số>` lớn nhanh), tìm luống gần nhất
  * (R-VUON-2), làm thao tác (`gardenAct` hoặc ví thử) rồi báo ví HUD; **cửa hàng gia viên** (R-VUON-14, V-121 — thay thùng
  * thu mua): nút giỏ mép phải + bảng mua hạt / phân, bán nông sản (`ui/cuaHangPanel.ts`). File gốc như `homeDecor.ts` —
  * `main.ts` chỉ tạo khi cảnh có `garden`.
  *
  * HUD (thiết kế 2026-11-15.29 + 2026-11-16.4): vòng công cụ quanh luống + lưới hạt (`ui/gardenRing.ts`), chữ nổi
- * (`ui/gardenFloat.ts`), nhãn đang lớn + hàng dấu luống + tấm báo (`ui/gardenHud.ts`), hộp mở ô (`ui/gardenPanel.ts`), chữ
+ * (`ui/gardenFloat.ts`), nhãn đang lớn + hàng dấu luống + tấm báo (`ui/gardenHud.ts`), chữ
  * + số ở `zones/vuonHud.ts`, `zones/vuonVongHud.ts`, `zones/cuaHang.ts`. Bảng mở → nhân vật đứng yên (`active`). Chế
  * độ gỡ lỗi `?debug` vẫn có `window.__hocXaVuon` (state / act / spot) để thử trong Console.
  */
@@ -21,7 +21,6 @@ import type { GardenSpec } from './scene/spec';
 import type { Garden3D } from './scene/vuonLuong';
 import { GardenFloat } from './ui/gardenFloat';
 import { GardenHud, type MarkAt } from './ui/gardenHud';
-import { GardenPanel } from './ui/gardenPanel';
 import { CuaHangButton } from './ui/cuaHangButton';
 import { CuaHangPanel } from './ui/cuaHangPanel';
 import type { FarmRow, SellCard } from './zones/cuaHang';
@@ -31,7 +30,7 @@ import { FERT_ITEM } from './zones/vuonCham';
 import { GardenRing } from './ui/gardenRing';
 import { VuonSound } from './ui/vuonSound';
 import { maNgayVN } from './zones/gioVN';
-import { cropOf, freshGarden, nextOpenPrice, plotOf, plotState, ripeCount, type CropId, type Garden, type GardenAct, type GardenResult } from './zones/vuon';
+import { cropOf, freshGarden, plotOf, plotState, ripeCount, type CropId, type Garden, type GardenAct, type GardenResult } from './zones/vuon';
 import {
   gardenHudShown,
   shopBtnShown,
@@ -39,15 +38,12 @@ import {
   lookText,
   MARK_RANGE,
   nearestPlot,
-  openPlotLabel,
   plotLook,
   seedLabel,
   sellLabel,
   pickSpot,
   ripeToast,
   seedCards,
-  unlockedToast,
-  unlockView,
   type GardenBusy,
   type GardenSpot,
 } from './zones/vuonHud';
@@ -114,7 +110,6 @@ export class HomeGarden {
   private busy = false;
   private player = { x: 0, z: 0 };
   private readonly hud: GardenHud;
-  private readonly panel: GardenPanel;
   /** cửa hàng gia viên (R-VUON-14) */
   private readonly shop: CuaHangPanel;
   private readonly shopBtn: CuaHangButton;
@@ -137,10 +132,6 @@ export class HomeGarden {
 
   constructor(private readonly d: HomeGardenDeps) {
     this.hud = new GardenHud(d.garden.plots.length);
-    this.panel = new GardenPanel({
-      unlock: () => void this.unlock(),
-      close: () => this.closePanel(),
-    });
     this.shop = new CuaHangPanel({
       balance: () => d.balance(),
       bag: () => ({ ...this.g.seeds, [FERT_ITEM]: this.g.fert }),
@@ -176,7 +167,6 @@ export class HomeGarden {
         if (at) this.floats.show(t, at);
       },
       reason: (why, slot) => this.ring.reason(why, slot),
-      unlock: () => this.openUnlock(), // ô "Mở ô" trên vòng luống hoang (R-VUON-8)
     });
     this.ring = new GardenRing({
       slot: (id) => this.work.choose(id),
@@ -252,7 +242,7 @@ export class HomeGarden {
 
   /** Bảng vườn / cửa hàng đang mở → nhân vật đứng yên, không joystick (đặc tả "Vườn rau", R-VUON-14). */
   get active(): boolean {
-    return this.panel.isOpen || this.shop.isOpen;
+    return this.shop.isOpen;
   }
 
   /** Chạm cảnh khi bảng mở → đóng bảng; `true` = đã nhận chạm. Bảng đóng: chạm luống → vòng công cụ (V-73). */
@@ -261,9 +251,7 @@ export class HomeGarden {
       this.shop.close();
       return true;
     }
-    if (!this.panel.isOpen) return this.work.tapAt(point ?? null);
-    this.closePanel();
-    return true;
+    return this.work.tapAt(point ?? null);
   }
 
   /** Nút quay lại / Esc: đóng hộp xác nhận / cửa hàng / bảng; `true` = đã xử lý. */
@@ -324,7 +312,6 @@ export class HomeGarden {
   frame(camera: THREE.Camera, busy: GardenBusy, dt = 0): void {
     this.camera = camera;
     const free = gardenHudShown(busy) && !this.active;
-    if (!gardenHudShown(busy) && this.panel.isOpen) this.closePanel();
     if (!gardenHudShown(busy) && this.shop.isOpen) this.shop.close();
     this.busyNow = !gardenHudShown(busy) || this.active;
     this.shopBtn.set(shopBtnShown(free, this.noShopBtn)); // nút giỏ mép phải (R-VUON-14)
@@ -336,7 +323,6 @@ export class HomeGarden {
         view: ring ? { ...ring, grid: ring.grid ? seedCards(this.g) : null } : null,
         anchor: ring ? this.screenOf(i, 0) : null,
         corners: ring ? this.cornersOf(i, camera) : null,
-        unlockPrice: nextOpenPrice(this.g),
         hint: free && !ring && this.work.inFence && dangBanMay(),
       },
       dt,
@@ -361,12 +347,11 @@ export class HomeGarden {
 
   private redraw(): void {
     const { garden } = this.d;
-    garden.beds.setOpen(this.g.open);
     const now = this.now;
     const shows: (PlotShow | null)[] = garden.plots.map((p) => {
       const st = plotState(this.g, p.id, now, this.speed);
       const crop = plotOf(this.g, p.id).crop;
-      return crop && st !== 'hoang' && st !== 'trong' ? { crop, stage: st as CropStage } : null;
+      return crop && st !== 'trong' ? { crop, stage: st as CropStage } : null;
     });
     garden.crops.show(shows);
     // đất khô / ẩm, sâu, cỏ (R-VUON-5/10/11 — V-73); sâu / cỏ đang bay khỏi luống giữ ẩn tới khi luật ghi xong
@@ -482,28 +467,9 @@ export class HomeGarden {
     return !!(await this.act({ act: 'sell', crop: card.id as CropId, count: 1 }))?.ok;
   }
 
-  private openUnlock(): void {
-    const v = unlockView(this.g, this.d.balance());
-    if (!v) return;
-    this.d.onOpen();
-    this.panel.showUnlock(v);
-  }
-
-  private closePanel(): void {
-    this.panel.close();
-  }
-
   /** Điểm màn xu bay ra khi bán (thẻ / nút vừa chạm ở cửa hàng; không có → nút giỏ). */
   get sellScreen(): { x: number; y: number } | null {
     return this.sellFrom ?? this.shopBtn.point;
-  }
-
-  /** "Mở · n" (R-VUON-8): mở ô kế tiếp, tấm báo "Đã mở luống n". */
-  private async unlock(): Promise<void> {
-    const n = this.g.open + 1;
-    const r = await this.act({ act: 'open' });
-    this.closePanel();
-    if (r?.ok) this.hud.toast(unlockedToast(n));
   }
 
   /** Làm một thao tác: ví thử tự tính; có Flutter → `gardenAct`. Được → vẽ lại + báo ví HUD. */
@@ -535,9 +501,8 @@ export class HomeGarden {
     return r;
   }
 
-  /** Nhãn ví (R-TIEN-5): mở ô / hạt / bán. */
+  /** Nhãn ví (R-TIEN-5): hạt / bán. */
   private label(a: GardenAct, amount: number): string {
-    if (a.act === 'open') return openPlotLabel(-amount);
     if (a.act === 'sell') return sellLabel(amount);
     if (a.act !== 'buy') return `${amount}`;
     if ('item' in a) return fertLabel(a.count ?? 1);

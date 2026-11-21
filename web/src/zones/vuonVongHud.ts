@@ -6,8 +6,8 @@
 import type { PlotLook } from './vuonHud';
 import type { RingView, SlotId } from './vuonVong';
 
-/** Ô giữa 58, ô quanh 48, bán kính tâm–tâm 64; bán kính ngoài để đặt vòng 90 (luống hoang 33). */
-export const RING_SIZES = { center: 58, slot: 48, radius: 64, outer: 90, outerWild: 33 } as const;
+/** Ô giữa 58, ô quanh 48, bán kính tâm–tâm 64; bán kính ngoài để đặt vòng 90. */
+export const RING_SIZES = { center: 58, slot: 48, radius: 64, outer: 90 } as const;
 /** Tâm vòng lệch tâm luống quá bán kính ngoài + chừng này (px) → vẽ mũi chỉ. */
 export const POINTER_SLACK = 14;
 /** Khoảng cách tối thiểu tới phần HUD khác (px). */
@@ -23,9 +23,8 @@ export function slotXY(at: number | null, r: number = RING_SIZES.radius): { x: n
 /** Thứ tự ưu tiên ô "nên làm": Tay (chín) › Bình tưới (khô) › Bắt sâu › Nhổ cỏ › Hạt giống (trống). Phân bón không bao giờ. */
 const SUGGEST: readonly SlotId[] = ['tay', 'binh', 'sau', 'co', 'hat'];
 
-/** Ô "nên làm" (viền vàng) của vòng — tối đa 1, chỉ trong các ô sáng; luống hoang → Mở ô. */
+/** Ô "nên làm" (viền vàng) của vòng — tối đa 1, chỉ trong các ô sáng. */
 export function suggestSlot(v: RingView): SlotId | null {
-  if (v.wild) return 'mo';
   for (const id of SUGGEST) if (v.slots.some((s) => s.id === id && s.lit)) return id;
   return null;
 }

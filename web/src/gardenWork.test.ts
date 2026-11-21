@@ -36,7 +36,6 @@ function setup(x: number, z: number): { work: GardenWork; player: PlayerControll
     harvested: () => {},
     float: () => {},
     reason: () => {},
-    unlock: () => {},
   });
   return { work, player };
 }

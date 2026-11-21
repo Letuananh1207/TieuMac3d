@@ -1,7 +1,6 @@
 /**
- * Vườn rau — phần đất + rào (R-VUON-1): 12 luống đất xới (một `InstancedMesh`, luống hoang tô màu đất hoang), cọc gỗ + búi
- * cỏ trên luống hoang (một `InstancedMesh`, đổi số lượng khi mở ô), rào tre thấp gộp một lưới tĩnh. Rào và
- * có va chạm; luống thì không (thấp, đi qua được). Số đo / màu ở đặc tả `garden` (`scene/spec.ts`). Tổng 3 draw call;
+ * Vườn rau — phần đất + rào (R-VUON-1): 12 luống đất xới mở sẵn hết (một `InstancedMesh`; V-163 bỏ luống hoang), rào tre thấp
+ * gộp một lưới tĩnh. Rào có va chạm; luống thì không (thấp, đi qua được). Số đo / màu ở đặc tả `garden` (`scene/spec.ts`). Tổng 2 draw call;
  * đất khô / ẩm đổi màu instance (`setSoil` — 0 draw call). Sâu + cỏ: `vuonSauCo.ts`; bể hạt: `vuonHat.ts`.
  * Cây trên luống: `cayTrong.ts`.
  */
@@ -24,19 +23,6 @@ function plotGeometry(g: GardenSpec): THREE.BufferGeometry {
   const base = new THREE.BoxGeometry(1, 0.7, 1).translate(0, 0.35, 0);
   const parts = [painted(base, g.colors.soil, 0.35)];
   for (const z of [-0.3, 0, 0.3]) parts.push(painted(new THREE.BoxGeometry(0.92, 0.3, 0.16).translate(0, 0.85, z), g.colors.furrow, 0.2));
-  return mergeGeometries(parts) ?? parts[0];
-}
-
-/** Đất hoang mẫu (trên luống cạnh 1): cọc gỗ nghiêng + 3 búi cỏ dại. */
-function wildGeometry(g: GardenSpec): THREE.BufferGeometry {
-  const stake = painted(new THREE.BoxGeometry(0.07, 0.55, 0.07).translate(0, 0.27, 0), g.colors.stake, 0.3);
-  stake.rotateZ(0.12).translate(0.3, 0, -0.28);
-  const parts = [stake];
-  const rand = seededRandom(17);
-  for (const [x, z] of [[-0.25, 0.2], [0.1, -0.05], [-0.05, 0.32]]) {
-    const tuft = painted(new THREE.ConeGeometry(0.11, 0.28 + rand() * 0.1, 5).translate(0, 0.14, 0), '#7c9a48', 0.45);
-    parts.push(tuft.translate(x, 0, z));
-  }
   return mergeGeometries(parts) ?? parts[0];
 }
 
@@ -119,9 +105,7 @@ export function soilTint(soil: string, hex: string): THREE.Color {
 }
 
 export interface GardenBeds {
-  /** đổi số luống đã mở (luống quá số này = đất hoang) */
-  setOpen(open: number): void;
-  /** đất luống thứ i (đếm từ 0): khô (nhạt — chờ tưới) · ẩm (sẫm — vừa tưới) · thường (R-VUON-5); luống hoang giữ màu hoang. Đổi màu instance — 0 draw call */
+  /** đất luống thứ i (đếm từ 0): khô (nhạt — chờ tưới) · ẩm (sẫm — vừa tưới) · thường (R-VUON-5). Đổi màu instance — 0 draw call */
   setSoil(i: number, soil: SoilLook): void;
   /** mặt luống (y) của luống thứ i (đếm từ 0) — cây đặt lên đây */
   topY(i: number): number;
@@ -133,17 +117,12 @@ export function addGardenBeds(scene: THREE.Scene, colliders: Colliders, g: Garde
   const mat = softMaterial(look.wrap);
   const n = g.plots.length;
   const beds = new THREE.InstancedMesh(plotGeometry(g), mat, n);
-  const wild = new THREE.InstancedMesh(wildGeometry(g), softMaterial(look.wrap, THREE.FrontSide, { amp: look.wind * 0.6, tip: 0.3 }), n);
   const tops: number[] = [];
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
-  const rand = seededRandom(n * 53 + 11);
   const soil = new THREE.Color(1, 1, 1);
-  // màu instance nhân với màu đỉnh: tỉ lệ đất hoang / đất luống → luống hoang ra màu `wild`
-  const wildTint = soilTint(g.colors.soil, g.colors.wild);
   const tints: Record<SoilLook, THREE.Color> = { thuong: soil, kho: soilTint(g.colors.soil, g.fx.dry), am: soilTint(g.colors.soil, g.fx.wet) };
   const looks: SoilLook[] = g.plots.map(() => 'thuong');
-  let opened = n;
   g.plots.forEach((p, i) => {
     const y = groundY(p.x, p.z);
     tops.push(y + g.height);
@@ -151,10 +130,8 @@ export function addGardenBeds(scene: THREE.Scene, colliders: Colliders, g: Garde
     beds.setMatrixAt(i, m);
     beds.setColorAt(i, soil);
   });
-  for (const o of [beds, wild]) {
-    markDynamic(o);
-    scene.add(o);
-  }
+  markDynamic(beds);
+  scene.add(beds);
   const fence = new THREE.Mesh(fenceAndBin(g, groundY), mat);
   markDynamic(fence);
   scene.add(fence);
@@ -165,31 +142,13 @@ export function addGardenBeds(scene: THREE.Scene, colliders: Colliders, g: Garde
     colliders.add((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) + 0.12, Math.abs(bz - az) + 0.12);
   }
 
-  const up = new THREE.Vector3(0, 1, 0);
-  const spin = g.plots.map(() => rand() * Math.PI * 2);
-  const setOpen = (open: number): void => {
-    opened = open;
-    // luống hoang: đất nhạt + cọc + cỏ dại; luống đã mở: đất xới
-    let k = 0;
-    g.plots.forEach((p, i) => {
-      const locked = Number(p.id.slice(2)) > open;
-      beds.setColorAt(i, locked ? wildTint : tints[looks[i]]);
-      if (!locked) return;
-      wild.setMatrixAt(k++, m.compose(new THREE.Vector3(p.x, tops[i], p.z), q.setFromAxisAngle(up, spin[i]), new THREE.Vector3(g.size, 1, g.size)));
-    });
-    wild.count = k;
-    wild.instanceMatrix.needsUpdate = true;
-    if (beds.instanceColor) beds.instanceColor.needsUpdate = true;
-  };
-  setOpen(n);
   const setSoil = (i: number, s: SoilLook): void => {
     if (looks[i] === s || i < 0 || i >= n) return;
     looks[i] = s;
-    if (Number(g.plots[i].id.slice(2)) > opened) return; // hoang: giữ màu hoang
     beds.setColorAt(i, tints[s]);
     if (beds.instanceColor) beds.instanceColor.needsUpdate = true;
   };
-  return { setOpen, setSoil, topY: (i) => tops[i] ?? 0, meshes: [beds, wild, fence] };
+  return { setSoil, topY: (i) => tops[i] ?? 0, meshes: [beds, fence] };
 }
 
 export interface Garden3D {
@@ -219,6 +178,6 @@ export function addGarden(scene: THREE.Scene, colliders: Colliders, g: GardenSpe
  * gia viên) — `main.ts` tạo `HomeGarden` trên vườn này. Không dựng đất / rào, không va chạm; lớp cây / sâu / hạt rỗng.
  */
 export function emptyGarden(scene: THREE.Scene, g: GardenSpec, look: LookSpec): Garden3D {
-  const beds: GardenBeds = { setOpen: () => {}, setSoil: () => {}, topY: () => 0, meshes: [] };
+  const beds: GardenBeds = { setSoil: () => {}, topY: () => 0, meshes: [] };
   return { beds, crops: new CropLayer(scene, [], look, g.cropScale), pests: new PestLayer(scene, [], g.fx, look), hats: new HatPool(scene, g.fx), plots: [] };
 }

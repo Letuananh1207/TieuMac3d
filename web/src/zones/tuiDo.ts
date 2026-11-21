@@ -9,7 +9,7 @@ import type { MangKind } from './mang';
 import type { NongItem, NongState } from './nong';
 import { farmBagItems, farmDetail } from './nongHud';
 import { CROPS, type CropId, type Garden } from './vuon';
-import { OPEN_SLOT_NAME, RING, type SlotId } from './vuonVong';
+import { RING, type SlotId } from './vuonVong';
 
 /** Chuỗi (chỉ tiếng Việt — R-HUD-4), tên khoá như `design/l10n/vi.arb`. */
 export const BAG_TEXT = {
@@ -52,10 +52,9 @@ export const BAG_TABS: readonly { tab: BagTab; label: string }[] = [
   { tab: 'trang', label: BAG_TEXT.bagTabDecor },
 ];
 
-/** Nông cụ (không hao, không số): 5 ô của vòng công cụ trừ Hạt giống / Phân bón + Mở ô — theo thứ tự đặc tả. */
+/** Nông cụ (không hao, không số): 5 ô của vòng công cụ trừ Hạt giống / Phân bón (V-163: bỏ Mở ô) — theo thứ tự đặc tả. */
 export const BAG_TOOLS: readonly { id: SlotId; name: string }[] = [
   ...RING.filter((t) => t.id !== 'hat' && t.id !== 'phan').map((t) => ({ id: t.id, name: t.name })),
-  { id: 'mo', name: OPEN_SLOT_NAME },
 ];
 
 /** Số đã lưu để dựng túi. `garden` / `home` null = chưa có / lỗi (coi như trống / vật khởi đầu). */

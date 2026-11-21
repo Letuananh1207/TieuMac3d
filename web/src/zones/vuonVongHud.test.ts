@@ -18,9 +18,8 @@ describe('HUD vòng công cụ (R-VUON-2)', () => {
     expect(b.y).toBeCloseTo(-19.78, 1);
   });
 
-  it('R-VUON-2: ô "nên làm" tối đa 1 — chín → Tay; luống trống → Hạt giống; hoang → Mở ô', () => {
+  it('R-VUON-2: ô "nên làm" tối đa 1 — chín → Tay; luống trống → Hạt giống', () => {
     expect(suggestSlot(ringView(freshGarden(), 'o-1', t0))).toBe('hat');
-    expect(suggestSlot(ringView(freshGarden(), 'o-9', t0))).toBe('mo');
     const g = withPlots(freshGarden(), { 'o-4': plot('lua', t0) });
     expect(suggestSlot(ringView(g, 'o-4', vn(14, 11)))).toBe('tay');
     // Cải ngọt vừa gieo chưa tưới → đất khô → Bình tưới
@@ -48,11 +47,11 @@ describe('HUD vòng công cụ (R-VUON-2)', () => {
     expect(p.pointer).toBe(true);
   });
 
-  it('R-VUON-2: luống hoang (bán kính 33) cạnh joystick → đẩy ra khỏi joystick', () => {
+  it('R-VUON-2: vòng (bán kính 90) cạnh joystick → đẩy ra khỏi joystick', () => {
     const area = { left: 16, top: 16, right: 374, bottom: 828 };
     const joy = { left: 36, top: 625, right: 140, bottom: 729 };
-    const p = ringPlace({ x: 90, y: 640 }, RING_SIZES.outerWild, area, [joy]);
-    expect(p.y).toBeLessThanOrEqual(625 - 33 - 8);
+    const p = ringPlace({ x: 90, y: 640 }, RING_SIZES.outer, area, [joy]);
+    expect(p.y).toBeLessThanOrEqual(625 - 90 - 8);
   });
 });
 

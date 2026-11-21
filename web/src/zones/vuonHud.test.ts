@@ -16,8 +16,6 @@ import {
   seedCards,
   sellAllText,
   storeView,
-  unlockedToast,
-  unlockView,
 } from './vuonHud';
 import { CROPS } from './vuon';
 
@@ -114,22 +112,10 @@ describe('kho nông sản (R-VUON-7)', () => {
   });
 });
 
-describe('mở ô + tấm báo (R-VUON-8, R-VUON-6)', () => {
-  it('R-VUON-8: 6 ô, có 1 280 → "Mở luống 7 / 12", còn lại 1 230; có 20 → "Còn thiếu 30", còn lại "—"; đủ 12 → không hộp', () => {
-    const v = unlockView(freshGarden(), 1280)!;
-    expect(v.title).toBe('Mở luống 7 / 12');
-    expect(v.rows).toEqual([['Đang có', '1 280'], ['Giá', '−50'], ['Còn lại', '1 230']]);
-    expect(v.action).toBe('Mở · 50');
-    const s = unlockView(freshGarden(), 20)!;
-    expect(s.action).toBe('Còn thiếu 30');
-    expect(s.rows[2]).toEqual(['Còn lại', '—']);
-    expect(unlockView({ ...freshGarden(), open: 12 }, 999)).toBeNull();
-  });
-
-  it('R-VUON-6: tấm báo "Vườn rau: 6 luống đã chín" · "+4 Bí đỏ vào kho"; R-VUON-8: "Đã mở luống 7"', () => {
+describe('tấm báo (R-VUON-6)', () => {
+  it('R-VUON-6: tấm báo "Vườn rau: 6 luống đã chín" · "+4 Bí đỏ vào kho"', () => {
     expect(ripeToast(6).title).toBe('Vườn rau: 6 luống đã chín');
     expect(harvestToast(CROPS[4], 4).title).toBe('+4 Bí đỏ vào kho');
-    expect(unlockedToast(7).title).toBe('Đã mở luống 7');
   });
 });
 

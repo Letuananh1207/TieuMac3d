@@ -12,7 +12,6 @@
 #gardenRing{position:fixed;left:0;top:0;width:0;height:0;z-index:6;touch-action:manipulation}
 #gardenRing[hidden]{display:none}
 .gr-band{position:absolute;left:-77px;top:-77px;width:154px;height:154px;box-sizing:border-box;border-radius:50%;border:26px solid rgba(244,247,246,.42);box-shadow:0 0 0 1px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.7);pointer-events:none}
-#gardenRing.gr-wild .gr-band,#gardenRing.gr-wild .gr-keys{display:none}
 .gr-ring{position:absolute;left:0;top:0;width:0;height:0}
 .gr-slot{position:absolute;width:48px;height:48px;box-sizing:border-box;padding:0;border-radius:50%;background:#FBF7EE;border:2px solid rgba(255,255,255,.98);box-shadow:0 3px 8px rgba(36,50,58,.28);display:flex;align-items:center;justify-content:center;font:inherit;color:var(--slate);transition:transform .08s ease-out;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .gr-slot.mid{width:58px;height:58px}
@@ -30,8 +29,6 @@ body.ban-may .gr-key{display:flex}
 .gr-name{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);height:24px;padding:0 9px;border-radius:999px;background:rgba(244,247,246,.96);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);font-size:12px;font-weight:700;color:var(--slate);white-space:nowrap;align-items:center;gap:4px;pointer-events:none}
 .gr-slot.named .gr-name,body.ban-may .gr-slot:hover .gr-name{display:flex}
 body.ban-may .gr-name{background:var(--slate);color:#fff;outline:0}
-/* luống hoang: viên "Mở ô · xu 50" luôn hiện phía trên ô giữa */
-.gr-name.price{display:flex}
 /* máy tính: viên slate 85 % dưới vòng */
 .gr-keys{display:none;position:absolute;left:0;top:104px;transform:translateX(-50%);height:26px;padding:0 10px;border-radius:999px;background:rgba(36,50,58,.85);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;align-items:center;gap:4px;pointer-events:none}
 body.ban-may .gr-keys{display:flex}

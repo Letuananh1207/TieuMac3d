@@ -2,7 +2,7 @@
  * Canvas 3D vườn rau (V-52 NV7, V-73): cùng code dựng như app (`scene/vuonLuong.ts`, `cayTrong.ts`, `vuonSauCo.ts`, `vuonHat.ts`,
  * dáng `player/lamVuonDang.ts`). Chỉ trang thiết kế dùng, không vào app. `?dang=vuon` đã là dáng "vươn vai" nên dùng tên khác:
  * - `?dang=vuon-rau` — 12 luống điền sẵn: o-1 … o-4 chín (lấp lánh vàng), o-5 mầm đất khô + sâu, o-6 đang lớn đất ẩm + 3 bụi
- *   cỏ, o-7 đang lớn sâu + 2 bụi cỏ, o-8 đang lớn vừa bón (lấp lánh xanh), o-9 vừa gieo đất khô, o-10 … o-12 hoang; + bảng mẫu
+ *   cỏ, o-7 đang lớn sâu + 2 bụi cỏ, o-8 đang lớn vừa bón (lấp lánh xanh), o-9 vừa gieo đất khô, o-10 … o-12 trống (cả 12 ô mở sẵn); + bảng mẫu
  *   **8 cây × 4 dáng** trên bãi cỏ tây (hàng bắc → nam: vừa gieo · mầm · đang lớn · chín).
  * - `?dang=lam-vuon[&viec=gieo|tuoi|bat|nho|bon|thu][&t=<giây>]` — nhân vật diễn lần lượt 6 việc ở o-1 … o-6 (gieo hạt rơi ·
  *   tưới tia nước + đất sẫm · bắt sâu bay · nhổ cỏ bay + bụi · bón phân + lấp lánh + nảy · thu quả bay), lặp vòng; `viec` = chỉ
@@ -69,7 +69,6 @@ export function addGardenPreview(
 }
 
 function vuonRau(scene: THREE.Scene, spec: SceneSpec, garden: Garden3D, groundY: (x: number, z: number) => number): GardenPreview {
-  garden.beds.setOpen(9);
   const fills: Fill[] = garden.plots.map((_, i) => {
     if (i < 4) return fill({ crop: CROPS[i].id, stage: 'chin' });
     if (i === 4) return fill({ crop: CROPS[4].id, stage: 'mam' }, 'kho', { bug: true, weeds: 0 });
@@ -88,7 +87,7 @@ function vuonRau(scene: THREE.Scene, spec: SceneSpec, garden: Garden3D, groundY:
   let fert = 0;
   return {
     lines: [
-      `Vườn rau: o-1 … o-4 chín (${CROPS.slice(0, 4).map((c) => c.name).join(', ')}) · o-5 mầm đất khô + sâu · o-6 lớn đất ẩm + 3 cỏ · o-7 sâu + 2 cỏ · o-8 vừa bón · o-9 vừa gieo đất khô · o-10 … o-12 hoang`,
+      `Vườn rau: o-1 … o-4 chín (${CROPS.slice(0, 4).map((c) => c.name).join(', ')}) · o-5 mầm đất khô + sâu · o-6 lớn đất ẩm + 3 cỏ · o-7 sâu + 2 cỏ · o-8 vừa bón · o-9 vừa gieo đất khô · o-10 … o-12 trống (cả 12 ô mở sẵn)`,
       `Bảng mẫu bãi tây x ${SAMPLE.x0} … ${(SAMPLE.x0 + 7 * SAMPLE.dx).toFixed(1)}: hàng z ${CROP_STAGES.map((s, i) => `${(SAMPLE.z0 + i * SAMPLE.dz).toFixed(1)} ${s}`).join(' · ')}`,
     ],
     update(dt) {
@@ -107,7 +106,6 @@ function vuonRau(scene: THREE.Scene, spec: SceneSpec, garden: Garden3D, groundY:
 }
 
 function lamVuon(garden: Garden3D, params: URLSearchParams, character?: Character): GardenPreview {
-  garden.beds.setOpen(6);
   const only = params.get('viec');
   const jobs: readonly WorkId[] = only && isWork(only) ? [only] : WORK_IDS;
   /** việc j làm ở luống o-(j+1) theo thứ tự WORK_IDS (luống cố định theo việc, lọc `viec` vẫn đúng luống) */

@@ -11,7 +11,6 @@ import type { CropId } from '../zones/vuon';
 import type { SeedCard } from '../zones/vuonHud';
 import type { RingSlot, RingView, SlotId } from '../zones/vuonVong';
 import { ringPlace, RING_SIZES, slotXY, suggestSlot, type Rect } from '../zones/vuonVongHud';
-import { formatCoins } from '../zones/wallet';
 import { h } from './chatText';
 import { cropPicture } from './cropArt';
 import { COIN, svgIcon } from './decorIcons';
@@ -38,7 +37,6 @@ export interface RingFrame {
   anchor: { x: number; y: number } | null;
   /** 4 góc mặt luống trên màn (viền vàng) */
   corners: readonly { x: number; y: number }[] | null;
-  unlockPrice: number | null;
   /** máy tính, trong rào, vòng đóng → viên nhắc "Click luống · E …" */
   hint: boolean;
 }
@@ -47,7 +45,6 @@ export interface RingFrame {
 function slotArt(id: SlotId, size: number): Element {
   if (id === 'hat') return hinhImg('gieo', size);
   if (id === 'binh') return hinhImg('tuoi', size);
-  if (id === 'mo') return hinhImg('mo-o', size);
   const art = { tay: HAND, sau: BUG_NET, co: WEED, phan: FERT_BAG }[id];
   return svgIcon(art, size, '0 0 48 48');
 }
@@ -135,8 +132,8 @@ export class GardenRing {
     }
     this.root.hidden = false;
     this.svg.style.display = '';
-    this.draw(v, f.unlockPrice, opening);
-    const r = v.wild ? RING_SIZES.outerWild : RING_SIZES.outer;
+    this.draw(v, opening);
+    const r = RING_SIZES.outer;
     const at = ringPlace(f.anchor, r, this.area, this.avoid);
     this.last = at;
     this.root.style.transform = `translate(${at.x}px, ${at.y}px)`;
@@ -205,13 +202,12 @@ export class GardenRing {
   }
 
   /** Dựng ô (chỉ khi đổi). */
-  private draw(v: RingView, unlockPrice: number | null, opening: boolean): void {
+  private draw(v: RingView, opening: boolean): void {
     const best = suggestSlot(v);
-    const face = `${v.plot}|${v.slots.map((s) => `${s.id}${+s.lit}${s.count ?? ''}`).join(',')}|${best}|${unlockPrice}`;
+    const face = `${v.plot}|${v.slots.map((s) => `${s.id}${+s.lit}${s.count ?? ''}`).join(',')}|${best}`;
     if (face === this.face) return;
     this.face = face;
-    this.root.classList.toggle('gr-wild', v.wild);
-    this.ring.replaceChildren(...v.slots.map((s) => this.slot(s, s.id === best, unlockPrice)));
+    this.ring.replaceChildren(...v.slots.map((s) => this.slot(s, s.id === best)));
     if (opening) {
       this.root.classList.remove('gr-bloom');
       void this.root.offsetWidth; // chạy lại hiệu ứng bung
@@ -219,7 +215,7 @@ export class GardenRing {
     }
   }
 
-  private slot(s: RingSlot, best: boolean, unlockPrice: number | null): HTMLElement {
+  private slot(s: RingSlot, best: boolean): HTMLElement {
     const mid = s.at === null;
     const size = mid ? RING_SIZES.center : RING_SIZES.slot;
     const { x, y } = slotXY(s.at);
@@ -230,17 +226,16 @@ export class GardenRing {
     b.style.setProperty('--dy', `${y}px`);
     b.style.left = `${x - size / 2}px`;
     b.style.top = `${y - size / 2}px`;
-    const label = s.id === 'mo' && unlockPrice !== null ? `Mở ô · ${formatCoins(unlockPrice)}` : s.name; // toolUnlockPrice
+    const label = s.name;
     b.setAttribute('aria-label', s.lit ? label : `${label} — ${s.why ?? ''}`);
     b.setAttribute('aria-disabled', String(!s.lit));
     const art = h('span', 'gr-art');
     art.append(slotArt(s.id, Math.round(size * 0.86)));
     b.append(art);
     if (s.count !== null) b.append(h('span', `gr-n${s.count > 0 ? '' : ' zero'}`, String(s.count)));
-    if (s.id !== 'mo') b.append(h('span', 'gr-key', String(s.key)));
-    const name = h('span', s.id === 'mo' ? 'gr-name price' : 'gr-name');
-    if (s.id === 'mo' && unlockPrice !== null) name.append('Mở ô · ', svgIcon(COIN, 13, '0 0 100 100'), formatCoins(unlockPrice));
-    else name.textContent = s.name;
+    b.append(h('span', 'gr-key', String(s.key)));
+    const name = h('span', 'gr-name');
+    name.textContent = s.name;
     b.append(name);
     this.holdName(b);
     b.addEventListener('click', () => {

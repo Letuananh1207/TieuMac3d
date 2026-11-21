@@ -2,7 +2,7 @@
  * Vòng công cụ quanh luống kiểu 摩尔 (V-73 đổi hướng 2026-11-16, R-VUON-2/3/13) — thuần, không DOM / three. Chạm một luống →
  * vòng nổi quanh luống đó: ô giữa **Tay** (thu), quanh theo chiều kim đồng hồ từ trên **Hạt giống · Bình tưới · Bắt sâu ·
  * Nhổ cỏ · Phân bón**; ô sáng = làm được ngay ở luống này, mờ = không (kèm lý do tiếng Việt); Hạt giống / Phân bón có số.
- * Luống hoang → vòng chỉ một ô giữa **Mở ô**. Ô Hạt giống mở **lưới hạt** (chỉ loại đang có) → chọn loại → gieo đúng luống đó.
+ * Ô Hạt giống mở **lưới hạt** (chỉ loại đang có) → chọn loại → gieo đúng luống đó.
  * Mỗi lần một luống (không lướt). HUD vòng chờ thiết kế (phiếu `2026-11-15-vuon-mole`); tạm ghép ở `gardenWork.ts` bằng
  * click luống + phím 1–6 / E / Esc + Console.
  */
@@ -10,10 +10,9 @@ import { canWater, CROPS, cropOf, plotOf, plotState, remainingMs, type CropId, t
 import { hasBug, weedsOf } from './vuon';
 import { remainText } from './vuonHud';
 
-/** Ô của vòng: 6 ô của luống đã mở + `mo` (Mở ô — luống hoang). */
-export type SlotId = 'tay' | 'hat' | 'binh' | 'sau' | 'co' | 'phan' | 'mo';
-/** Ô làm việc lên luống (trừ Mở ô). */
-export type ToolId = Exclude<SlotId, 'mo'>;
+/** 6 ô của vòng (V-163: không còn ô Mở ô — cả 12 luống mở sẵn). */
+export type SlotId = 'tay' | 'hat' | 'binh' | 'sau' | 'co' | 'phan';
+export type ToolId = SlotId;
 
 /** Mã động tác nhân vật (trùng `WorkId` ở `player/lamVuonDang.ts` — zones không import player). */
 export type WorkKind = 'gieo' | 'tuoi' | 'bat' | 'nho' | 'bon' | 'thu';
@@ -30,7 +29,6 @@ export const RING: readonly { id: ToolId; name: string; work: WorkKind; at: numb
   { id: 'co', name: 'Nhổ cỏ', work: 'nho', at: 216 },
   { id: 'phan', name: 'Phân bón', work: 'bon', at: 288 },
 ];
-export const OPEN_SLOT_NAME = 'Mở ô';
 
 export interface RingSlot {
   id: SlotId;
@@ -49,8 +47,6 @@ export interface RingSlot {
 
 export interface RingView {
   plot: string;
-  /** luống hoang → chỉ ô Mở ô */
-  wild: boolean;
   slots: RingSlot[];
 }
 
@@ -77,7 +73,6 @@ const nope = (why: string): Fit => ({ ok: false, why });
  */
 export function fits(g: Garden, id: string, tool: ToolId, now: number, speed = 1, crop?: CropId): Fit {
   const st = plotState(g, id, now, speed);
-  if (st === 'hoang') return nope('Luống chưa mở — chọn "Mở ô"');
   const p = plotOf(g, id);
   const c = cropOf(p.crop);
   switch (tool) {
@@ -113,29 +108,22 @@ function seedSlotWhy(g: Garden, id: string, now: number, speed: number): string 
 
 /** Vòng công cụ của luống [id] lúc [now] (R-VUON-2). */
 export function ringView(g: Garden, id: string, now: number, speed = 1): RingView {
-  if (plotState(g, id, now, speed) === 'hoang') {
-    return { plot: id, wild: true, slots: [{ id: 'mo', name: OPEN_SLOT_NAME, key: 1, at: null, lit: true, why: null, count: null }] };
-  }
   const slots = RING.map(({ id: tool, name, at }, i): RingSlot => {
     const why = tool === 'hat' ? seedSlotWhy(g, id, now, speed) : ((f) => (f.ok ? null : f.why))(fits(g, id, tool, now, speed));
     const count = tool === 'hat' ? seedTotal(g) : tool === 'phan' ? g.fert : null;
     return { id: tool, name, key: i + 1, at, lit: why === null, why, count };
   });
-  return { plot: id, wild: false, slots };
+  return { plot: id, slots };
 }
 
-/** Chọn một ô của vòng: việc làm ngay · mở lưới hạt · mở hộp Mở ô · không được (câu báo, vòng vẫn mở). */
+/** Chọn một ô của vòng: việc làm ngay · mở lưới hạt · không được (câu báo, vòng vẫn mở). */
 export type Pick =
   | { kind: 'job'; plot: string; act: GardenAct; work: WorkKind }
   | { kind: 'grid'; seeds: ReturnType<typeof seedGrid> }
-  | { kind: 'open' }
   | { kind: 'no'; why: string };
 
 /** Chọn ô [slot] trên vòng luống [id] (R-VUON-2/3). */
 export function pickSlot(g: Garden, id: string, slot: SlotId, now: number, speed = 1): Pick {
-  const st = plotState(g, id, now, speed);
-  if (slot === 'mo') return st === 'hoang' ? { kind: 'open' } : { kind: 'no', why: 'Luống đã mở' };
-  if (st === 'hoang') return { kind: 'no', why: 'Luống chưa mở — chọn "Mở ô"' };
   if (slot === 'hat') {
     const why = seedSlotWhy(g, id, now, speed);
     return why ? { kind: 'no', why } : { kind: 'grid', seeds: seedGrid(g) };

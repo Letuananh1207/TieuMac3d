@@ -12,7 +12,6 @@ describe('vòng công cụ quanh luống (R-VUON-2)', () => {
   it('R-VUON-2: Tay ở giữa; quanh theo chiều kim đồng hồ từ trên Hạt giống · Bình tưới · Bắt sâu · Nhổ cỏ · Phân bón; phím 1–6', () => {
     expect(RING.map((t) => t.name)).toEqual(['Tay', 'Hạt giống', 'Bình tưới', 'Bắt sâu', 'Nhổ cỏ', 'Phân bón']);
     const v = ringView(freshGarden(), 'o-1', t0);
-    expect(v.wild).toBe(false);
     expect(v.slots.map((s) => s.at)).toEqual([null, 0, 72, 144, 216, 288]);
     expect(v.slots.map((s) => s.key)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(v.slots.map((s) => s.count)).toEqual([null, 3, null, null, null, 3]);
@@ -28,13 +27,6 @@ describe('vòng công cụ quanh luống (R-VUON-2)', () => {
   it('R-VUON-2: Lúa luống 4 gieo 8:00, lúc 11:00 → Tay sáng (chín), Bắt sâu + Nhổ cỏ sáng, Bình tưới + Hạt giống mờ', () => {
     const g = withPlots(freshGarden(), { 'o-4': plot('lua', t0) });
     expect(litOf(g, 'o-4', vn(14, 11))).toEqual({ tay: true, hat: false, binh: false, sau: true, co: true, phan: false });
-  });
-
-  it('R-VUON-2: luống hoang → vòng chỉ ô giữa "Mở ô" (hộp xác nhận R-VUON-8)', () => {
-    const v = ringView(freshGarden(), 'o-9', t0);
-    expect(v).toEqual({ plot: 'o-9', wild: true, slots: [{ id: 'mo', name: 'Mở ô', key: 1, at: null, lit: true, why: null, count: null }] });
-    expect(pickSlot(freshGarden(), 'o-9', 'mo', t0)).toEqual({ kind: 'open' });
-    expect(pickSlot(freshGarden(), 'o-9', 'binh', t0)).toMatchObject({ kind: 'no' });
   });
 
   it('R-VUON-2: chọn ô sáng → việc lên đúng luống; ô mờ → câu báo', () => {

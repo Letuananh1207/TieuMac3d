@@ -54,8 +54,6 @@ export interface GardenWorkDeps {
   float(t: FloatText, i: number): void;
   /** viên lý do khi chạm ô mờ (R-VUON-2); [slot] = ô vừa chạm (`null` = phím / việc chờ) */
   reason(why: string, slot: SlotId | null): void;
-  /** ô "Mở ô" trên vòng luống hoang → hộp xác nhận mở ô (R-VUON-8) */
-  unlock(): void;
 }
 
 /** Việc: luống, thao tác, động tác, giây đã diễn (hiệu ứng theo mốc `WORK_FX`). */
@@ -271,7 +269,6 @@ export class GardenWork {
       return;
     }
     this.closeRing();
-    if (p.kind === 'open') return this.d.unlock();
     const job = { plot: p.plot, act: p.act, work: p.work };
     const when = whenChosen(this.job?.phase ?? null);
     if (when === 'cho') {

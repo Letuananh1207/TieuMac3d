@@ -352,7 +352,7 @@ class ProgressStore {
   }
 
   /// Một thao tác ở vườn (docs/bridge.md `gardenAct`): tính theo `garden.dart`, làm được → ghi ngay vườn + số dư.
-  /// [act] = `sow` | `water` | `harvest` | `bug` | `weed` | `fert` | `sell` | `open` | `buy` (hạt: [crop]; phân: [item] `phan`);
+  /// [act] = `sow` | `water` | `harvest` | `bug` | `weed` | `fert` | `sell` | `buy` (hạt: [crop]; phân: [item] `phan`);
   /// lạ / thiếu tham số → `bad`.
   /// [sellCount] = số cái khi bán một loại (`null` = hết loại đó — V-121).
   Future<GardenResult> gardenAct(String act, {String? plot, String? crop, String? item, int count = 1, int? sellCount}) async {
@@ -366,7 +366,6 @@ class ProgressStore {
       ('weed', final p?, _) => vuon.pullWeed(g, p, now),
       ('fert', final p?, _) => vuon.fertilize(g, p, now),
       ('sell', _, _) => vuon.sell(g, crop, vnDay(_clock()), count: sellCount),
-      ('open', _, _) => vuon.openPlot(g, coins),
       ('buy', _, _) when item == vuon.fertItem => vuon.buyFert(g, coins, count: count),
       ('buy', _, final c?) => vuon.buySeed(g, c, coins, count: count),
       _ => const GardenRefused(GardenError.bad),

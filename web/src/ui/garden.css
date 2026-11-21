@@ -38,47 +38,14 @@
 #gardenToast[hidden]{display:none}
 #gardenToast .pic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center}
 #gardenToast .pic.thu{background:var(--map-paper,#f2eada)}
-#gardenToast .pic.mo-o{width:30px;height:30px;border-radius:50%;background:var(--jade)}
 #gardenToast .txt{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.35;min-width:0}
 #gardenToast .sub{font-size:12px;opacity:.8}
 @keyframes gt-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
-/* bảng mở → ẩn cần điều khiển, cụm nút, Trang trí, Trò chuyện; giữ ví + bản đồ nhỏ */
-body.garden-panel #joy,body.garden-panel #joyGhost,body.garden-panel #actions,body.garden-panel #decorBtn,body.garden-panel #chatBtn,
-body.garden-panel #chat,body.garden-panel #gardenLabel,body.garden-panel #talk,body.garden-panel #seat,body.garden-panel #exit{display:none !important}
 /* HUD vườn ẩn khi trang trí / bản đồ / thoại / ngồi / màn Flutter (dấu luống là cảnh — vẫn hiện, trừ màn phủ cảnh) */
 body.decorating #gardenLabel,body.map-open #gardenLabel,
 body.talking #gardenLabel,body.covered #gardenLabel,body.covered #gardenToast,body.covered #gardenMarks{display:none !important}
 
-/* tấm đáy (kiểu bảng danh mục trang trí): dọc cao 392 (hạt) / 420 (kho) / 330 (mở ô), bo trên 20, kính .96, tay nắm 40 × 4 */
-#gardenDim{position:fixed;inset:0;z-index:6;background:rgba(36,50,58,.28)}
-#gardenDim[hidden]{display:none}
-#gardenPanel{position:fixed;z-index:7;left:0;right:0;bottom:0;height:calc(392px + var(--sa-bottom));box-sizing:border-box;padding:10px calc(var(--sa-right) + 16px) calc(var(--sa-bottom) + 12px) calc(var(--sa-left) + 16px);border-radius:20px 20px 0 0;background:rgba(244,247,246,.96);border:1px solid var(--frost-line);box-shadow:0 -10px 30px rgba(36,50,58,.22);display:flex;flex-direction:column;gap:12px;color:var(--slate);touch-action:pan-y}
-#gardenPanel[hidden]{display:none}
-#gardenPanel.vr-mo-o{height:auto;min-height:calc(330px + var(--sa-bottom));gap:14px}
-#gardenPanel .grip{align-self:center;flex:none;width:40px;height:4px;border-radius:2px;background:rgba(36,50,58,.25)}
-/* trống: vòng 56 + biểu tượng 28, chữ 14/700, gợi ý 12 */
-/* dòng kho: hình 40 · tên 14/700 + "× n" · xu 12 + "n / cái" · nút "Bán" cao 32 bo 10 */
-.vr-big{flex:1;height:48px;border:0;border-radius:12px;background:var(--jade);color:#fff;font:700 15px var(--ui);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 4px 12px rgba(43,84,70,.3);touch-action:manipulation}
-.vr-big:active{background:var(--jade-press)}
-.vr-big.short{background:transparent;color:var(--slate-muted);border:1px dashed rgba(36,50,58,.35);box-shadow:none;cursor:default}
-/* hộp mở ô: hình 76 · "Mở luống n / 12" 16/700 · dòng phụ · Đang có / Giá (−n lacquer) / Còn lại · "Thôi" + "Mở · n" */
-.vr-unlockTop{display:flex;gap:14px;align-items:center}
-.vr-unlockTop .pic{flex:0 0 76px;height:76px;border-radius:12px;background:var(--map-paper,#f2eada);display:flex;align-items:center;justify-content:center}
-.vr-unlockTop .txt{display:flex;flex-direction:column;gap:3px;min-width:0}
-.vr-unlockTop h2{margin:0;font-size:16px;font-weight:700}
-.vr-unlockTop .sub{margin:0;font-size:12px;line-height:1.45;color:var(--slate-muted)}
-#gardenPanel dl{margin:0;display:grid;grid-template-columns:1fr auto;row-gap:4px;font-size:14px;font-variant-numeric:tabular-nums}
-#gardenPanel dd{margin:0;font-weight:700;display:flex;align-items:center;justify-content:flex-end;gap:5px}
-#gardenPanel dd:nth-of-type(2){color:var(--lacquer)}
-.vr-row{display:flex;gap:10px}
-.vr-cancel{flex:0 0 38%;height:48px;border-radius:12px;border:1px solid rgba(36,50,58,.25);background:#fff;color:var(--slate);font:700 15px var(--ui);touch-action:manipulation}
-
 @media (orientation:landscape) and (max-height:600px){
   #gardenToast{left:calc(max(16px,calc(var(--sa-left) + 16px)) + var(--minimap,128px) + 12px);right:auto;top:12px;width:300px}
-  /* ngang: cột phải 310 từ mép safe (bo trái 20, đệm 14 14 21); ví dời sát trái cột */
-  #gardenPanel,#gardenPanel.vr-mo-o{left:auto;top:0;right:0;bottom:0;width:calc(310px + var(--sa-right));height:auto;min-height:0;padding:14px calc(var(--sa-right) + 14px) calc(var(--sa-bottom) + 21px) 14px;border-radius:20px 0 0 20px;gap:10px;overflow-y:auto}
-  #gardenPanel .grip{display:none}
-  body.garden-panel #wallet{right:calc(var(--sa-right) + 322px)}
-  body.garden-panel #gardenToast{width:auto;right:calc(var(--sa-right) + 322px)}
 }

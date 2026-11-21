@@ -128,23 +128,19 @@ describe('R-VUON-5/13: đất khô / ẩm, nảy, quả bay', () => {
     expect(g.fx).toEqual(fx);
   });
 
-  it('R-VUON-5: setSoil đổi màu instance luống (không thêm lưới); luống hoang giữ màu hoang', () => {
+  it('R-VUON-5: setSoil đổi màu instance luống (không thêm lưới)', () => {
     const scene = new THREE.Scene();
     const garden = addGarden(scene, new Colliders(), g, NHA.spec.look);
     const before = scene.children.length;
     const beds = garden.beds.meshes[0] as THREE.InstancedMesh;
     const c = new THREE.Color();
-    garden.beds.setOpen(6);
     garden.beds.setSoil(0, 'am');
     beds.getColorAt(0, c);
     expect(c.getHex()).toBe(soilTint(g.colors.soil, g.fx.wet).getHex());
     garden.beds.setSoil(0, 'thuong');
     beds.getColorAt(0, c);
     expect(c.getHex()).toBe(0xffffff);
-    garden.beds.setSoil(8, 'kho'); // o-9 hoang
-    beds.getColorAt(8, c);
-    expect(c.getHex()).toBe(soilTint(g.colors.soil, g.colors.wild).getHex());
-    garden.beds.setOpen(9); // mở → màu khô đã đặt hiện ra
+    garden.beds.setSoil(8, 'kho'); // o-9 cũng mở sẵn: đổi màu ngay
     beds.getColorAt(8, c);
     expect(c.getHex()).toBe(soilTint(g.colors.soil, g.fx.dry).getHex());
     expect(scene.children.length).toBe(before);

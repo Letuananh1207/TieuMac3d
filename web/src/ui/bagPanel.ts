@@ -76,7 +76,6 @@ interface Slot {
 /** Hình nông cụ (hình đợt 2 hoặc hình giữ chỗ — `vuonIcons.ts`). */
 function toolArt(id: SlotId, size: number): Element {
   if (id === 'binh') return hinhImg('tuoi', size);
-  if (id === 'mo') return hinhImg('mo-o', size);
   if (id === 'hat') return hinhImg('gieo', size);
   return svgIcon({ tay: HAND, sau: BUG_NET, co: WEED, phan: FERT_BAG }[id], size, '0 0 48 48');
 }

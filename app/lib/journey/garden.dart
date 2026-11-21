@@ -1,4 +1,4 @@
-/// Vườn rau ở Nhà của ta (R-VUON-1…9): bảng 8 cây, giá mở ô, túi hạt, kho nông sản, luật gieo / tưới / thu / bán / mở ô /
+/// Vườn rau ở Nhà của ta (R-VUON-1…9): bảng 8 cây, túi hạt, kho nông sản, luật gieo / tưới / thu / bán /
 /// mua hạt. **Một nguồn luật + bảng cây** — bản TS chép ở `web/src/zones/vuon.ts` (đổi luật → sửa cả hai, test cùng ví dụ
 /// sổ). Thuần Dart, không lưu (lưu: `progress_store.dart`, khoá `vuon.state`). Giờ tính bằng mili giây epoch UTC; chỉ trần
 /// bán theo ngày giờ VN (`vnDay` ở `wallet.dart`).
@@ -47,10 +47,9 @@ Crop? cropOf(String? id) {
   return null;
 }
 
-/// Số luống (R-VUON-1), số mở sẵn khi mới cài, giá mở ô 7 → 12 (R-VUON-8).
+/// Số luống (R-VUON-1); cả 12 mở sẵn (V-163 — bỏ luống hoang + mở ô, R-VUON-8). `Garden.open` luôn = 12, giữ trong dữ liệu cho bản lưu cũ.
 const plotCount = 12;
-const startOpen = 6;
-const openPrices = [50, 80, 120, 160, 200, 250];
+const startOpen = plotCount;
 
 /// Trần bán nông sản mỗi ngày giờ VN (R-VUON-7).
 const sellDailyCap = 60;
@@ -124,10 +123,10 @@ class Plot {
 class Garden {
   const Garden({required this.open, required this.plots, required this.seeds, required this.barn, this.sellDay = -1, this.soldToday = 0, this.fert = starterFert});
 
-  /// Vườn khi mới cài: 6 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12).
+  /// Vườn khi mới cài: 12 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12).
   factory Garden.fresh() => Garden(open: startOpen, plots: {for (var i = 1; i <= plotCount; i++) plotId(i): Plot.empty}, seeds: {...starterSeeds}, barn: const {});
 
-  /// số luống đã mở (6 … 12); luống `o-n` với n > [open] là đất hoang
+  /// luôn 12 (V-163) — giữ trong dữ liệu cho bản lưu cũ / cầu nối
   final int open;
   final Map<String, Plot> plots;
 
@@ -169,19 +168,17 @@ class Garden {
         'fert': fert,
       };
 
-  /// Đọc vườn đã lưu; thiếu / hỏng → [Garden.fresh]. Luống hoang (quá [open]) luôn trống; mã cây lạ → bỏ. Bản cũ thiếu
+  /// Đọc vườn đã lưu; thiếu / hỏng → [Garden.fresh]. Bản lưu cũ còn ô hoang (open < 12) → mở hết, không hoàn tiền (R-VUON-8); mã cây lạ → bỏ. Bản cũ thiếu
   /// `fert` → 3 bao (quà khởi đầu cả cho người đã chơi — R-VUON-12).
   static Garden fromJson(Object? j) {
     if (j is! Map) return Garden.fresh();
-    final o = j['open'];
-    final open = o is num ? o.toInt().clamp(startOpen, plotCount) : startOpen;
     final raw = j['plots'];
     final plots = <String, Plot>{
-      for (var i = 1; i <= plotCount; i++) plotId(i): i <= open && raw is Map ? Plot.fromJson(raw[plotId(i)]) : Plot.empty,
+      for (var i = 1; i <= plotCount; i++) plotId(i): raw is Map ? Plot.fromJson(raw[plotId(i)]) : Plot.empty,
     };
     final day = j['sellDay'], sold = j['soldToday'], fert = j['fert'];
     return Garden(
-      open: open,
+      open: startOpen,
       plots: plots,
       seeds: _counts(j['seeds']),
       barn: _counts(j['barn']),
@@ -200,7 +197,6 @@ Map<String, int> _counts(Object? j) => {
 
 /// Trạng thái luống (R-VUON-2/4). `name` = chuỗi trên cầu nối / bản TS.
 enum PlotState {
-  locked('hoang'),
   empty('trong'),
   sown('vua-gieo'),
   sprout('mam'),
@@ -216,9 +212,8 @@ enum PlotState {
 /// (R-VUON-4).
 int elapsedMs(Plot p, int now) => (now > p.plantedAt ? now - p.plantedAt : 0) + p.boost;
 
-/// Trạng thái luống [id] lúc [now]: hoang / trống / 4 dáng (vừa gieo < 10 % · mầm < 50 % · đang lớn < 100 % · chín).
+/// Trạng thái luống [id] lúc [now]: trống / 4 dáng (vừa gieo < 10 % · mầm < 50 % · đang lớn < 100 % · chín).
 PlotState plotState(Garden g, String id, int now) {
-  if (plotIndex(id) > g.open) return PlotState.locked;
   final p = g.plot(id);
   final c = cropOf(p.crop);
   if (c == null) return PlotState.empty;
@@ -311,7 +306,6 @@ Map<String, Plot> withPlot(Garden g, String id, Plot p) => {...g.plots, id: p};
 /// Gieo [crop] vào luống [id] lúc [now] (R-VUON-3): dùng 1 hạt trong túi, không trừ tiền.
 GardenResult sow(Garden g, String id, String crop, int now) {
   if (plotIndex(id) < 1 || plotIndex(id) > plotCount || cropOf(crop) == null) return const GardenRefused(GardenError.bad);
-  if (plotIndex(id) > g.open) return const GardenRefused(GardenError.locked);
   if (g.plot(id).crop != null) return const GardenRefused(GardenError.busy);
   final have = g.seeds[crop] ?? 0;
   if (have <= 0) return const GardenRefused(GardenError.noSeed);
@@ -321,7 +315,6 @@ GardenResult sow(Garden g, String id, String crop, int now) {
 /// Tưới luống [id] (R-VUON-5): +1 lượt nếu tới lượt.
 GardenResult water(Garden g, String id, int now) {
   if (plotIndex(id) < 1 || plotIndex(id) > plotCount) return const GardenRefused(GardenError.bad);
-  if (plotIndex(id) > g.open) return const GardenRefused(GardenError.locked);
   final p = g.plot(id);
   if (p.crop == null) return const GardenRefused(GardenError.empty);
   if (!canWater(p, now)) return const GardenRefused(GardenError.dry);
@@ -331,7 +324,6 @@ GardenResult water(Garden g, String id, int now) {
 /// Thu luống chín [id] (R-VUON-6): 2 + lượt tưới − sâu / cỏ còn vào kho, luống trống lại.
 GardenResult harvest(Garden g, String id, int now) {
   if (plotIndex(id) < 1 || plotIndex(id) > plotCount) return const GardenRefused(GardenError.bad);
-  if (plotIndex(id) > g.open) return const GardenRefused(GardenError.locked);
   final p = g.plot(id);
   final crop = p.crop;
   if (crop == null) return const GardenRefused(GardenError.empty);
@@ -370,17 +362,6 @@ bool sellCapped(Garden g, int today) {
   return sellDailyCap - g.soldOn(today) < prices.reduce((a, b) => a < b ? a : b);
 }
 
-/// Giá mở ô kế tiếp; đủ 12 → `null` (R-VUON-8).
-int? nextOpenPrice(Garden g) => g.open >= plotCount ? null : openPrices[g.open - startOpen];
-
-/// Mở ô kế tiếp với số dư [balance] (R-VUON-8).
-GardenResult openPlot(Garden g, int balance) {
-  final price = nextOpenPrice(g);
-  if (price == null) return const GardenRefused(GardenError.full);
-  if (balance < price) return GardenRefused(GardenError.short, short: price - balance);
-  return GardenDone(g.copyWith(open: g.open + 1), amount: -price);
-}
-
 /// Số hạt chọn được mỗi lần mua ở Tạp hoá (R-VUON-9: × 1 · × 5 · × 10).
 const seedCounts = [1, 5, 10];
 
@@ -394,9 +375,8 @@ GardenResult buySeed(Garden g, String crop, int balance, {int count = 1}) {
 }
 
 /// Số luống đã chín (tấm báo "Vườn rau: n luống đã chín" — R-VUON-6).
-int ripeCount(Garden g, int now) => [for (var i = 1; i <= g.open; i++) if (plotState(g, plotId(i), now) == PlotState.ripe) i].length;
+int ripeCount(Garden g, int now) => [for (var i = 1; i <= plotCount; i++) if (plotState(g, plotId(i), now) == PlotState.ripe) i].length;
 
-/// Nhãn ví (R-TIEN-5): "−50 · Mở ô đất", "−4 · Hạt Cải ngọt", "+39 · Bán nông sản" (dấu trừ U+2212).
-String openPlotLabel(int price) => '−$price · Mở ô đất';
+/// Nhãn ví (R-TIEN-5): "−4 · Hạt Cải ngọt", "+39 · Bán nông sản" (dấu trừ U+2212).
 String seedLabel(Crop c, [int count = 1]) => '−${c.seed * count} · Hạt ${c.name}';
 String sellLabel(int amount) => '+$amount · Bán nông sản';

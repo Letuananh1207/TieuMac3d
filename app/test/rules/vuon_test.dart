@@ -18,22 +18,21 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('vườn rau (R-VUON-1)', () {
-    test('R-VUON-1: mới cài → 12 luống, 6 mở (o-1…o-6) trống, 6 hoang', () {
+    test('R-VUON-1: mới cài → 12 luống, cả 12 mở sẵn, trống (V-163)', () {
       final g = Garden.fresh();
       expect(g.plots.length, 12);
-      expect([for (var i = 1; i <= 12; i++) plotState(g, plotId(i), 0)], [
-        for (var i = 1; i <= 6; i++) PlotState.empty,
-        for (var i = 7; i <= 12; i++) PlotState.locked,
-      ]);
+      expect(g.open, 12);
+      expect([for (var i = 1; i <= 12; i++) plotState(g, plotId(i), 0)], [for (var i = 1; i <= 12; i++) PlotState.empty]);
     });
 
-    test('R-VUON-1: vườn lưu hỏng / thiếu → vườn mới; luống hoang không giữ cây', () {
-      expect(Garden.fromJson('x').open, 6);
+    test('R-VUON-1/8: vườn lưu hỏng / thiếu → vườn mới; bản lưu cũ (open 6) → mở hết 12 ô, cây giữ, mã cây lạ bỏ', () {
+      expect(Garden.fromJson('x').open, 12);
       final g = Garden.fromJson({
         'open': 6,
         'plots': {'o-7': {'crop': 'cai', 'plantedAt': 1, 'watered': 0}, 'o-1': {'crop': 'la-lung', 'plantedAt': 1}},
       });
-      expect(g.plot('o-7').crop, isNull);
+      expect(g.open, 12);
+      expect(g.plot('o-7').crop, 'cai');
       expect(g.plot('o-1').crop, isNull);
     });
   });
@@ -55,7 +54,8 @@ void main() {
       }
       expect(sow(g, 'o-4', 'cai', 0), const GardenRefused(GardenError.noSeed));
       expect(sow(g, 'o-1', 'cai', 0), const GardenRefused(GardenError.busy));
-      expect(sow(g, 'o-7', 'cai', 0), const GardenRefused(GardenError.locked));
+      expect(sow(Garden.fresh(), 'o-7', 'cai', 0), isA<GardenDone>()); // trước là ô hoang
+      expect(sow(Garden.fresh(), 'o-13', 'cai', 0), const GardenRefused(GardenError.bad));
     });
   });
 
@@ -176,29 +176,6 @@ void main() {
       expect(r.amount, 6);
       expect(store.coins, 16);
       expect(gardenActReply(r, store.coins)['balance'], 16);
-    });
-  });
-
-  group('mở ô (R-VUON-8)', () {
-    test('R-VUON-8: 6 ô, có 70 → mở ô 7 (50) còn 20; ô 8 cần 80 → còn thiếu 60', () {
-      final r = openPlot(Garden.fresh(), 70) as GardenDone;
-      expect(r.amount, -50);
-      expect(r.garden.open, 7);
-      expect(plotState(r.garden, 'o-7', 0), PlotState.empty);
-      expect(openPlot(r.garden, 20), const GardenRefused(GardenError.short, short: 60));
-      expect(openPlotLabel(50), '−50 · Mở ô đất');
-    });
-
-    test('R-VUON-8: giá 50 · 80 · 120 · 160 · 200 · 250; đủ 12 → full', () {
-      var g = Garden.fresh();
-      final paid = <int>[];
-      for (var i = 0; i < 6; i++) {
-        final r = openPlot(g, 1000) as GardenDone;
-        paid.add(-r.amount);
-        g = r.garden;
-      }
-      expect(paid, [50, 80, 120, 160, 200, 250]);
-      expect(openPlot(g, 1000), const GardenRefused(GardenError.full));
     });
   });
 

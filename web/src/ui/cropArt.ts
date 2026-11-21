@@ -153,13 +153,3 @@ export const DROP: readonly SvgNode[] = [
   ['path', { d: 'M0 -9 C4 -3 6 0 6 3 A6 6 0 0 1 -6 3 C-6 0 -4 -3 0 -9Z', fill: '#5B9BC4', stroke: '#FFFFFF', 'stroke-width': '1.4' }],
   ['ellipse', { cx: '-2', cy: '2', rx: '1.4', ry: '2.2', fill: 'rgba(255,255,255,.7)' }],
 ];
-/** Đất hoang + khoá mở (hình 76 của hộp mở ô) — khung `0 0 76 76`. */
-export const UNLOCK_PICTURE: readonly SvgNode[] = [
-  ['path', { d: 'M14 46h48l6 14H8z', fill: '#B7A27A', stroke: '#8A7A5A', 'stroke-width': '1.5' }],
-  ['rect', { x: '12', y: '28', width: '4', height: '26', fill: '#8A5A3A' }],
-  ['rect', { x: '60', y: '28', width: '4', height: '26', fill: '#8A5A3A' }],
-  ['path', { d: 'M24 56l-2-8M28 57l2-7M44 56l-2-8M48 57l2-7', stroke: '#7FA05A', 'stroke-width': '2' }],
-  ['circle', { cx: '46', cy: '24', r: '11', fill: '#2B5446' }],
-  ['rect', { x: '41', y: '24', width: '10', height: '8', rx: '1.5', fill: 'none', stroke: '#fff', 'stroke-width': '2' }],
-  ['path', { d: 'M43 24v-3a3 3 0 0 1 5.6-1.5', fill: 'none', stroke: '#fff', 'stroke-width': '2', 'stroke-linecap': 'round' }],
-];

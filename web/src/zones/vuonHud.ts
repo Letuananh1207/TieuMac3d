@@ -10,10 +10,8 @@ import {
   elapsedMs,
   growMs,
   hasBug,
-  nextOpenPrice,
   plotOf,
   plotState,
-  PLOT_COUNT,
   remainingMs,
   sell,
   sellCapped,
@@ -27,7 +25,6 @@ import {
   type PlotState,
 } from './vuon';
 import { pestsOf } from './vuonCham';
-import { formatCoins } from './wallet';
 
 /** Thời gian lớn trên thẻ hạt: "30 phút" · "1 giờ" · "2 giờ" (`gardenTimeM` / `gardenTimeHM`). */
 export function growText(c: Crop): string {
@@ -51,7 +48,7 @@ export function pickSpot(g: Garden, near: { id: string; dist: number } | null, n
   const st = plotState(g, near.id, now, speed);
   const p = plotOf(g, near.id);
   const c = cropOf(p.crop);
-  if (!c || st === 'hoang' || st === 'trong' || st === 'chin') return null;
+  if (!c || st === 'trong' || st === 'chin') return null;
   const ms = remainingMs(p, now, speed);
   return { kind: 'grow', plot: near.id, crop: c, text: remainText(ms), frac: Math.min(1, elapsedMs(p, now) / growMs(c, speed)), dist: near.dist };
 }
@@ -159,46 +156,10 @@ export const sellAllText = (v: StoreView): string => (v.overCap ? `Bán · +${v.
 /** `gardenCapLeft` */
 export const capLeftText = (room: number): string => `Hôm nay còn bán được ${room} — phần còn lại giữ trong kho`;
 
-/* ---------- mở ô (R-VUON-8) ---------- */
-
-export interface UnlockView {
-  /** số thứ tự ô sẽ mở (7 … 12) */
-  n: number;
-  price: number;
-  title: string;
-  rows: [string, string][];
-  /** thiếu → "Còn thiếu n" nét đứt, Còn lại "—" */
-  short: number;
-  /** "Mở · 50" / "Còn thiếu 30" */
-  action: string;
-}
-
-/** Hộp mở ô với số dư [balance]; đủ 12 ô → `null`. */
-export function unlockView(g: Garden, balance: number): UnlockView | null {
-  const price = nextOpenPrice(g);
-  if (price === null) return null;
-  const n = g.open + 1;
-  const short = Math.max(0, price - balance);
-  return {
-    n,
-    price,
-    title: `Mở luống ${n} / ${PLOT_COUNT}`,
-    rows: [
-      ['Đang có', formatCoins(balance)],
-      ['Giá', `−${formatCoins(price)}`],
-      ['Còn lại', short > 0 ? '—' : formatCoins(balance - price)],
-    ],
-    short,
-    action: short > 0 ? `Còn thiếu ${formatCoins(short)}` : `Mở · ${formatCoins(price)}`,
-  };
-}
-
-export const UNLOCK_SUB = 'Ô đất kế tiếp · mở xong gieo được ngay. Giá tăng dần: 50 · 80 · 120 · 160 · 200 · 250.';
-
-/* ---------- tấm báo (R-VUON-6, R-VUON-8) ---------- */
+/* ---------- tấm báo (R-VUON-6) ---------- */
 
 export interface GardenToast {
-  kind: 'chin' | 'thu' | 'mo-o';
+  kind: 'chin' | 'thu';
   title: string;
   sub: string | null;
   crop?: CropId;
@@ -213,7 +174,6 @@ export const harvestToast = (c: Crop, n: number): GardenToast => ({
   sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)',
   crop: c.id,
 });
-export const unlockedToast = (n: number): GardenToast => ({ kind: 'mo-o', title: `Đã mở luống ${n}`, sub: null });
 
 /* ---------- dáng luống trong cảnh + chữ nổi (V-73: R-VUON-5/10/11/12/13) ---------- */
 
@@ -225,11 +185,11 @@ export interface PlotLook {
   fert: boolean;
 }
 
-/** Dáng luống [id] (R-VUON-5): tới mốc tưới mà chưa tưới → khô; có cây chưa chín khác → ẩm; trống / chín / hoang → thường. */
+/** Dáng luống [id] (R-VUON-5): tới mốc tưới mà chưa tưới → khô; có cây chưa chín khác → ẩm; trống / chín → thường. */
 export function plotLook(g: Garden, id: string, now: number, speed = 1): PlotLook {
   const st = plotState(g, id, now, speed);
   const p = plotOf(g, id);
-  if (st === 'hoang' || st === 'trong') return { soil: 'thuong', bug: false, weeds: 0, fert: false };
+  if (st === 'trong') return { soil: 'thuong', bug: false, weeds: 0, fert: false };
   const soil = st === 'chin' ? 'thuong' : canWater(p, now, speed) ? 'kho' : 'am';
   return { soil, bug: hasBug(p, id, now, speed), weeds: weedsOf(p, id, now, speed), fert: p.boost > 0 };
 }
@@ -281,7 +241,6 @@ export function remainingText(ms: number): string {
   return r ? `còn ${h} giờ ${r} phút` : `còn ${h} giờ`;
 }
 
-export const openPlotLabel = (price: number): string => `−${price} · Mở ô đất`;
 export const sellLabel = (amount: number): string => `+${amount} · Bán nông sản`;
 export const seedLabel = (c: Crop, count = 1): string => `−${c.seed * count} · Hạt ${c.name}`;
 

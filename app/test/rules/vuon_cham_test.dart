@@ -47,7 +47,7 @@ void main() {
       expect(hasBug(after.plot('o-2'), 'o-2', vn(14, 12)), isFalse);
       expect(catchBug(after, 'o-2', vn(14, 9)), const GardenRefused(GardenError.noBug));
       expect(catchBug(Garden.fresh(), 'o-2', 0), const GardenRefused(GardenError.empty));
-      expect(catchBug(Garden.fresh(), 'o-8', 0), const GardenRefused(GardenError.locked));
+      expect(catchBug(Garden.fresh(), 'o-8', 0), const GardenRefused(GardenError.empty));
     });
 
     test('R-VUON-10: sâu không làm chậm lớn; cây o-1 không bao giờ có sâu', () {

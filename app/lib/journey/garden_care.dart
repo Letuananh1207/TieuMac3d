@@ -82,10 +82,9 @@ int weedsOf(Plot p, String id, int now) {
   return reached(s.weedAt, elapsedMs(p, now), c.growMs) ? s.weeds : 0;
 }
 
-/// Luống có cây để chăm: mã sai → `bad`, hoang → `locked`, trống → `empty`; được → `null`.
+/// Luống có cây để chăm: mã sai → `bad`, trống → `empty`; được → `null`.
 GardenRefused? _careRefuse(Garden g, String id) {
   if (plotIndex(id) < 1 || plotIndex(id) > plotCount) return const GardenRefused(GardenError.bad);
-  if (plotIndex(id) > g.open) return const GardenRefused(GardenError.locked);
   if (g.plot(id).crop == null) return const GardenRefused(GardenError.empty);
   return null;
 }
