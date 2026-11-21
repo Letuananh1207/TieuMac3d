@@ -192,6 +192,6 @@ ha-ta-lowpoly.glb` |
 | V-20261121-183 | Sân nhà: gộp 2 khối luống thành 1 khối (một viền cuội, 12 ô) + áp 2026-11-21.39 cổng tre mái rơm ở tường đông, vòng Nông trại ra ngoài cổng | canh + ui-apply | đang làm — nhánh `viec/luong-cong-tre` | R-NHA-1/5, R-VUON-1 | duyệt ảnh |
 | V-20261121-184 | Áp 2026-11-21.38: dấu tròn sách mở cho vật xa có từ (đã nhặt → dấu mờ) thay chấm 12 px | ui-apply | xong — code có sẵn từ V-176; đã gộp ảnh kiểm | R-VAT-2 | — |
 | V-20261121-185 | Áp 2026-11-21.40: góc nhìn khi ngồi toàn cảnh nghiêng, bỏ tay; bảng chọn cuộn giấy treo dọc bên trái | ui-apply + lead | đang làm — nhánh `viec/goc-ngoi-toan` | R-DIEU-7, R-ON-8, R-NGOI-* | duyệt ảnh |
-| V-20261121-186 | Thanh công cụ thu gọn được: trượt ẩn sang trái, còn tai nhỏ để mở lại; nhớ trạng thái | ui-apply | đang làm — nhánh `viec/thanh-an` | R-THANH-* | — |
+| V-20261121-186 | Thanh công cụ thu gọn được: trượt ẩn sang trái, còn tai nhỏ để mở lại; nhớ trạng thái | ui-apply | chờ thử máy — đã gộp (phím `) | R-THANH-* | — |
 
 | V-20261122-187 | Gia viên: bớt cây đào còn 1–2 cây thật đẹp + hiệu ứng (cánh hoa rơi, lay gió, lấp lánh) — kiểu cây đào mới dựng riêng, ghép vào cảnh sau V-183 | canh + lead | đang làm — nhánh `viec/hoa-dao` | R-NHA-5 | duyệt ảnh |
