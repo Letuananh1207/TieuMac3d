@@ -9,6 +9,7 @@ import { rotateXZ, type PropSpec, type SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
 import { banner, gameSign, honorBoard, teaTable, umbrellaStall } from './kien_truc/do_pho';
 import { signMesh } from './signAtlas';
+import { makeLabelSprite } from './vongCong';
 import { drawSundial } from './textures';
 import { hacDong, hang, lacDa, ruaDong } from './vat_vung';
 import { trucProp } from './vat_truc';
@@ -176,7 +177,7 @@ function shade(hex: string, k: number): string {
  * Nhật quỹ 日晷: bệ đá tu-di vuông 1,4 m cao 1,1 m (hai tầng, thắt eo), trụ đỡ, đĩa đá Ø 1,5 nghiêng ngửa về bắc, mặt
  * khắc 12 giờ (ảnh biển chung — không thêm draw call), kim đồng xuyên tâm vuông góc mặt đĩa. Trả về cạnh bệ (va chạm hộp).
  */
-function nhatQuy(g: THREE.Group, style: Style): number {
+function nhatQuy(g: THREE.Group, style: Style): { w: number; chi: THREE.Object3D[] } {
   const stone = lambert(style.stone);
   const dark = lambert(shade(style.stone, -0.18));
   const light = shade(style.stone, 0.4);
@@ -218,7 +219,52 @@ function nhatQuy(g: THREE.Group, style: Style): number {
   dial.add(face, back);
   const gnomon = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 6), lambert(style.bronze));
   dial.add(gnomon);
-  return 1.4;
+  // ô canh giờ hiện tại sáng vàng nhẹ (R-HUD-6): quạt khớp ô Tý (vòng chỉ 0,62–0,95 R, ±15° quanh trục trên của ảnh), xoay quanh
+  // pháp tuyến đĩa theo canh giờ; một mặt trước + một mặt sau, vật liệu chung, 2 draw call
+  const wedge = new THREE.RingGeometry(0.434, 0.665, 4, 1, Math.PI / 2 - Math.PI / 12, Math.PI / 6);
+  wedge.rotateZ(Math.PI).rotateX(-Math.PI / 2);
+  const glow = new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const chi = [new THREE.Mesh(wedge, glow), new THREE.Mesh(wedge.clone().rotateZ(Math.PI), glow)];
+  chi[0].position.y = 0.066;
+  chi[1].position.y = -0.066;
+  for (const m of chi) {
+    markDynamic(m);
+    dial.add(m);
+  }
+  return { w: 1.4, chi };
+}
+
+/** Nhãn giờ nhật quỹ (R-HUD-6) trên cảnh: chữ + ô sáng + tầm hiện; `datGio` do main đẩy mỗi khung (đổi khi chữ / ô đổi). */
+export interface NhatQuyGio {
+  datGio(nhan: string, chi: number, player?: { x: number; z: number }): void;
+}
+
+/** Nhãn mặc định: cao so với gốc (m, nhân `scale`) và tầm hiện (m). */
+const GIO_CAO = 2.5;
+const GIO_TAM = 20;
+
+function nhanNhatQuy(scene: THREE.Scene, p: PropSpec, y0: number, chi: THREE.Object3D[]): NhatQuyGio {
+  const { sprite, setText } = makeLabelSprite('Giờ');
+  sprite.position.set(p.x, y0 + (p.gioCao ?? GIO_CAO) * (p.scale ?? 1), p.z);
+  sprite.renderOrder = 2;
+  markDynamic(sprite);
+  scene.add(sprite);
+  const tam2 = (p.gioTam ?? GIO_TAM) ** 2;
+  let [nhan, o] = ['', -1];
+  return {
+    datGio(n, c, player) {
+      if (n !== nhan) {
+        nhan = n;
+        setText(n);
+      }
+      if (c !== o) {
+        o = c;
+        // mặt sau lật quanh trục z của đĩa: chữ đối xứng qua mặt phẳng yz → quay ngược chiều
+        chi.forEach((m, i) => (m.rotation.y = ((i ? c : -c) * Math.PI) / 6));
+      }
+      sprite.visible = !player || (player.x - p.x) ** 2 + (player.z - p.z) ** 2 < tam2;
+    },
+  };
 }
 
 /** Màu cây tứ quân tử trong bồn hoa (lấy từ `trees` của đặc tả). */
@@ -308,8 +354,9 @@ export function addProps(
   style: Style,
   flora: Flora,
   groundY: GroundY = () => 0,
-): Updater {
+): Updater & NhatQuyGio {
   const updaters: Updater[] = [];
+  const gio: NhatQuyGio[] = [];
   const plants: THREE.Vector3[] = [];
   list.forEach((p, i) => {
     const rot = p.rotY ?? 0;
@@ -343,8 +390,9 @@ export function addProps(
         colliders.addCircle(p.x, p.z, bonHoa(g, style, flora, p.text ?? '梅') * s);
         break;
       case 'nhat-quy': {
-        const w = nhatQuy(g, style);
+        const { w, chi } = nhatQuy(g, style);
         box(w, w);
+        gio.push(nhanNhatQuy(scene, p, g.position.y, chi));
         break;
       }
       case 'ban-tra': {
@@ -419,7 +467,8 @@ export function addProps(
     herbs.computeBoundingSphere();
     scene.add(herbs);
   }
-  return (dt) => {
+  const update: Updater = (dt) => {
     for (const u of updaters) u(dt);
   };
+  return Object.assign(update, { datGio: ((n, c, pl) => gio.forEach((x) => x.datGio(n, c, pl))) as NhatQuyGio['datGio'] });
 }

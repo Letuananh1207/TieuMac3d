@@ -93,6 +93,7 @@ import { CayAn } from './scene/cayAn';
 import { NongTrai } from './nongTrai';
 import { gardenHudShown, gardenSpeed } from './zones/vuonHud';
 import { NgayDem } from './ngayDem';
+import { chiSoCanhGio, giayTrongNgayVN, nhanGioNhatQuy } from './zones/gioVN';
 import { TuVatRoom } from './tuVat';
 import { AnhVat } from './anhVat';
 import { chupVat } from './scene/chupVat';
@@ -1144,6 +1145,7 @@ async function boot(): Promise<void> {
     thanh?.update(dt); // việc chờ đứng dậy / chạm đất (R-THANH-2)
     zones.update(pos);
     world.update(dt, pos, camera.position);
+    world.datGioNhatQuy(nhanGioNhatQuy(Date.now()), chiSoCanhGio(Math.floor(giayTrongNgayVN(Date.now()) / 3600)), pos); // R-HUD-6
     baoQuat.update(dt); // giữ cây ẩn + đo phần màn bị dải kho che (V-191)
     const room = roomAt(pos.x, pos.z);
     ngayDem.update(dt, !!room);

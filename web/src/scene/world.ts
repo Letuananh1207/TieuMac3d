@@ -90,6 +90,8 @@ export interface World extends PartApis {
   ready: Promise<HouseReport[]>;
   /** vật mang từ (học từ vật — L-?1): hộp bao thế giới theo khoá chỗ gắn `vatKey` */
   vatNeo: VatNeoSet;
+  /** nhãn giờ + ô sáng nhật quỹ (R-HUD-6): main đẩy chữ đã định dạng (`nhanGioNhatQuy`) + chỉ số canh giờ mỗi khung; ẩn khi `player` xa */
+  datGioNhatQuy(nhan: string, chi: number, player?: { x: number; z: number }): void;
   /** gọi mỗi khung hình: khói lò đan, mây, đảo nổi, mờ mái nhà khi `player` đứng trong; `eye` = vị trí camera (LOD cây chùm) */
   update(dt: number, player?: { x: number; y?: number; z: number }, eye?: { x: number; y: number; z: number }): void;
 }
@@ -359,6 +361,7 @@ function* worldSteps(
     channels,
     zoneAnchors: zoneAnchors(spec.buildings, kinds),
     teleport,
+    datGioNhatQuy: props.datGio,
     update(dt, player, eye) {
       tickWind(dt);
       props(dt);

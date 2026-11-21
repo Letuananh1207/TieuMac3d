@@ -30,6 +30,19 @@ export function canhGio(h: number): string {
   return CHI[Math.floor((((h + 1) % 24) + 24) % 24 / 2)];
 }
 
+/** Chỉ số canh giờ 0…11 (0 = Tý, khớp thứ tự 12 ô khắc trên nhật quỹ) của giờ nguyên `h`. */
+export function chiSoCanhGio(h: number): number {
+  return Math.floor((((h + 1) % 24) + 24) % 24 / 2);
+}
+
+/** Nhãn giờ trên đỉnh nhật quỹ (R-HUD-4: chỉ tiếng Việt): "Giờ Dậu · 18:42" — canh giờ + giờ:phút VN của mốc `nowMs`. */
+export function nhanGioNhatQuy(nowMs: number): string {
+  const sec = giayTrongNgayVN(nowMs);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return `Giờ ${canhGio(h)} · ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
 /** Canh đêm 1…5 (19 giờ → canh một … 3 giờ → canh năm), ban ngày (5 giờ – 19 giờ) → 0 (R-NPC-8). */
 export function canhDem(h: number): number {
   const g = ((h % 24) + 24) % 24;

@@ -93,6 +93,36 @@ function labelTex(text: string): { tex: THREE.CanvasTexture; aspect: number } {
   return { tex, aspect: W / H };
 }
 
+/**
+ * Nhãn chữ nổi cỡ **cố định trên màn** (`LABEL_PX`) luôn quay về camera — dùng chung cho vòng cổng và nhãn giờ nhật quỹ.
+ * `setText` đổi chữ (vẽ lại ảnh, giải phóng ảnh cũ).
+ */
+export function makeLabelSprite(text: string): { sprite: THREE.Sprite; setText: (t: string) => void } {
+  let { tex, aspect } = labelTex(text);
+  // sizeAttenuation false: cỡ theo màn, không theo khoảng cách — cao NDC = scale.y × P[1][1] → px = scale.y × P11 × h / 2
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, sizeAttenuation: false });
+  const sprite = new THREE.Sprite(mat);
+  const view = new THREE.Vector2();
+  const fit = (h: number, p11: number): void => {
+    const k = (2 * LABEL_PX) / (Math.max(1, h) * (p11 || 1));
+    sprite.scale.set(k * aspect, k, 1);
+  };
+  fit(600, 1.92); // trước khung đầu (fov 55°, màn 600 px); mỗi khung chỉnh theo camera + màn thật
+  sprite.onBeforeRender = (renderer, _scene, camera) => {
+    fit(renderer.getSize(view).y, camera.projectionMatrix.elements[5]);
+    sprite.updateMatrixWorld(); // áp ngay khung này (renderer nhân modelView sau onBeforeRender)
+  };
+  return {
+    sprite,
+    setText(t) {
+      tex.dispose();
+      ({ tex, aspect } = labelTex(t));
+      mat.map = tex;
+      mat.needsUpdate = true;
+    },
+  };
+}
+
 /** Màn sáng: mờ dần lên trên (alphaMap dọc). */
 function fadeTex(): THREE.CanvasTexture {
   return makeCanvasTex(4, 64, (g, w, h) => {
@@ -169,20 +199,7 @@ export function addPortalMarkers(
 
     let label: THREE.Sprite | null = null;
     if (!small) {
-      const { tex, aspect } = labelTex(p.label!);
-      // sizeAttenuation false: cỡ theo màn, không theo khoảng cách — cao NDC = scale.y × P[1][1] → px = scale.y × P11 × h / 2
-      label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, sizeAttenuation: false }));
-      const sprite = label;
-      const view = new THREE.Vector2();
-      const fit = (h: number, p11: number): void => {
-        const k = (2 * LABEL_PX) / (Math.max(1, h) * (p11 || 1));
-        sprite.scale.set(k * aspect, k, 1);
-      };
-      fit(600, 1.92); // trước khung đầu (fov 55°, màn 600 px); mỗi khung chỉnh theo camera + màn thật
-      sprite.onBeforeRender = (renderer, _scene, camera) => {
-        fit(renderer.getSize(view).y, camera.projectionMatrix.elements[5]);
-        sprite.updateMatrixWorld(); // áp ngay khung này (renderer nhân modelView sau onBeforeRender)
-      };
+      label = makeLabelSprite(p.label!).sprite;
       label.position.set(cx, y0 + LABEL_Y, cz);
       label.renderOrder = 2; // vẽ sau vòng cộng sáng: chữ không bị quầng phủ
     }
