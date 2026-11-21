@@ -23,3 +23,4 @@ Mỗi tính năng đã tìm ra một dòng; game đổi → sửa dòng. Ảnh m
 | Động tác / Ném (動作 / 投擲) | mọi map | thanh đáy → bảng bung nhỏ; **bấm lại không đóng** — đổi map thì mất | — | 2026-11-21 |
 | Thẻ vật nuôi (cừu, niên thú…) | map nông trại | **bấm vào con vật** đang đi (lướt không hiện) → thẻ: thời gian tới thu hoạch, tâm trạng, sản lượng, thức ăn, dấu 餓 | `moly-nong-truong-1-the-cuu.png` | 2026-11-21 |
 | Trứng ấp (火雞蛋) | map nông trại | ổ rơm giữa sân: **lướt** = thẻ số lần ấp; **bấm = ấp thật 1 lần** (đừng bấm) | — | 2026-11-21 |
+| Máng ăn chung (牧場飼料) | map nông trại | bấm **máng gỗ** góc trên trái → kệ 6 × 3 thức ăn (số = lượng trong máng); bấm ô → chọn số lượng → Xác nhận (đổ thật) | `moly-nong-truong-5-may-an.png` | 2026-11-21 |

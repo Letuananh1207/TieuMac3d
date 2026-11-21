@@ -2,7 +2,8 @@
 - Phiếu: `phieu-2026-11-21-nong-truong.md` (V-20261121-145).
 - Ảnh: `C:/ai3d/gemini/ref/moly-nong-truong-1-the-cuu.png` · `-2-the-nien-thu.png` · `-3-bang-ao.png` · `-4-luot-ca.png` (ngoài repo;
   ảnh 4 dính khung cửa sổ Claude bên phải). Dùng thêm ảnh người dùng chụp trước: `moly-ao-ca.png`, `moly-nong-trai.png` (kho), `moly-shop.png`.
-- Chỉ xem. **Một thao tác thật lỡ tay**: bấm quả trứng 火雞蛋 trong ổ rơm = ấp 1 lần (已孵化 5 → 6, 剩餘 1 → 0). Không tốn tiền.
+- Ảnh thêm (lượt 2, người dùng chỉ máng ăn): `-5-may-an.png` · `-6-chon-so-luong.png` · `-7-sau-khi-do.png`.
+- Chỉ xem, trừ: người dùng cho phép đổ **1 Ngô** vào máng (lượt 2). **Một thao tác thật lỡ tay**: bấm quả trứng 火雞蛋 trong ổ rơm = ấp 1 lần (已孵化 5 → 6, 剩餘 1 → 0). Không tốn tiền.
 
 ## Mở từ đâu
 - **Vật nuôi**: **bấm vào con vật** đang đi trong nông trường → thẻ thông tin hiện cạnh / trên con vật (lướt chuột thôi thì không hiện).
@@ -56,14 +57,36 @@ trứng / cá / tôm có số lượng (vịt con, cá 11, cừu, trứng 12, g�
 |---|---|---|
 | A1 | Lướt một con → thanh **餓 n/max riêng con đó** ở góc ô; không có tên / thời gian / sản lượng | `-4-luot-ca` |
 | A2 | Thanh không phải của ao — là **của từng con**, max theo loài (phút). Hết thì sao: chưa thấy (mọi con đều đầy) | `-3`, `-4` |
-| A3 | Bảng ao **không có** nút cho ăn; cách cho ăn chưa thấy | `-3` |
+| A3 | Bảng ao **không có** nút cho ăn — cho ăn ở **máng chung** (牧場飼料), đổ theo loại món, chọn số lượng | `-5`, `-6`, `-7` |
 | A4 | Giai đoạn lớn: chưa thấy trên cá; giới hạn **18 ô / trang**, có lật trang | `-3` |
 | B5 | Bấm con vật → thẻ: tên, loại, thời gian tới thu hoạch, tâm trạng /100, sản lượng dự kiến, thức ăn, dấu đói | `-1`, `-2` |
-| B6 | Từng con, món theo loài (thẻ ghi 食物). Không đủ vui / đói → 無產出 | `-2` |
+| B6 | Đổ vào **máng chung**; mỗi con tự ăn món của loài nó; máng không có món đó → con đói, 無產出 | `-2`, `-7` |
 | B7 | Đủ giờ → chữ 可收獲 trên thanh; cách lấy chưa thử | `-2` |
 | B8 | Con non nằm trong 牧場倉庫 (tab 幼仔); trứng ấp bằng bấm | `moly-nong-trai` |
 | C9 | **Không cùng kiểu**: vật nuôi = thẻ lớn khi bấm; cá = thanh nhỏ khi lướt; trứng = thẻ nhỏ khi lướt | — |
 | C10 | Bảng ao + cửa hàng gần cùng cỡ (≈ 70 % bề ngang); kho là thanh đáy | `-3`, `moly-shop` |
+
+## Máng ăn chung 牧場飼料 (lượt 2 — người dùng: "mọi nơi cho ăn cùng một chỗ")
+- **Mở**: bấm **máng gỗ** góc trên trái nông trường (máng đầy cám, vài củ cà rốt). Bảng **牧場飼料** (thức ăn nông trường): khung gỗ
+  hình kệ, tiêu đề có củ cà rốt, dải nhắc "bấm chuột để thêm thức ăn cho vật nuôi", X tròn; **kệ 6 × 3**, mỗi ô **một loại thức ăn** + số
+  góc dưới phải; số 0 → hình xám. Lật trang dưới. Có 14 loại: khoai, ?, than đá, **lá dâu 桑葉**, nấm, bao, **bình sữa**, **ngô 玉米**,
+  **tôm moi 磷蝦**, đùi gà, **hoa 魔煙花**, **táo**, tỏi, tre.
+- **Lướt một ô** → thẻ nhỏ: tên + **來源 (nguồn)** — mỗi món lấy một cách: mua hạt ở cửa hàng nông trại rồi **trồng** (ngô), mua thẳng ở
+  cửa hàng nông trường (tôm moi), **đổi đồ** với NPC (lá dâu: đổi cà chua với ếch ở rừng), **đi nhặt** ở map khác (hoa: hốc cây).
+- **Bấm một ô** → hộp **"chọn số lượng thức ăn"**: hình món + ‹ 1 › + **Xác nhận / Huỷ**. Xác nhận → **lấy từ túi đổ vào máng**: số trên ô
+  **tăng** (ngô 9 → 10). → **Số trên ô = lượng đang có trong máng** (dự trữ chung), không phải số trong túi.
+- **Ai ăn**: cả nông trường dùng **một máng**; **mỗi con chỉ ăn món của loài nó** (thẻ con ghi 食物). Sau khi đổ, đàn niên thú kéo tới máng
+  nhưng thẻ vẫn **餓**, tâm trạng 5/100 — món của nó (寵物脆脆酥) không có trong máng (không có ô nào), ngô không giúp. → Con vật **đói
+  khi món của loài nó trong máng = 0**; có món → tự ăn dần từ máng (suy ra).
+- Cá: tôm moi (磷蝦, còn 2) có trong máng và mọi con cá đều no (thanh 餓 đầy) → cá cũng ăn từ máng chung (suy ra, chưa thử hết tôm).
+
+### Đề xuất cho game mình (bổ sung, thay mục 3 cũ)
+- **Một máng ăn chung** ở nông trại (vật trong cảnh, như máng gỗ 摩尔), chạm → bảng kệ: mỗi ô một loại (Thóc · Cỏ khô · Thức ăn cá…),
+  số = **lượng trong máng**; chạm ô → chọn số lượng (‹ n ›, tối đa số trong túi) → Xác nhận → túi −n, máng +n.
+- Mỗi con có **thời gian no** riêng; hết no thì **tự ăn 1 phần đúng loài từ máng** (máng −1, con no lại N giờ); máng hết món đó → con
+  **Đói** (dấu "Đói" trên thẻ / bong bóng), **ngừng lớn / ngừng ra sản phẩm**, không chết.
+- Thẻ / bong bóng từng con ghi "Ăn: Thóc" để trẻ biết cần đổ gì; ô thức ăn trong bảng ghi nguồn ("Mua ở Cửa hàng nông trại", "Nhổ cỏ được").
+- Bỏ nút "Cho cá ăn" trong bảng ao và cho ăn từng con — cho ăn **chỉ ở máng**.
 
 ## Dịch sang game mình
 - **Học**:
@@ -80,8 +103,7 @@ trứng / cá / tôm có số lượng (vịt con, cá 11, cừu, trứng 12, g�
    diếc 10 giờ · chép 16 giờ · vàng 24 giờ — gợi ý theo tỉ lệ 摩尔) và trạng thái **No / Đói** riêng.
 2. **Chạm (điện thoại không có lướt) một ô cá** → bong bóng nhỏ trên ô: tên cá (+ từ HSK nếu đã học), thanh "Lớn" `x giờ y phút nữa` /
    **"Đã lớn"**, dòng "No" hoặc dấu **Đói**. Chạm ô khác → đổi; chạm ngoài → ẩn. Cá đã lớn có ★ như hiện nay.
-3. **Cho ăn từng con**: trong bong bóng có nút "Cho ăn (−1 Thức ăn cá)" khi con đó đói; cho ăn → no thêm N giờ. Đói **không làm chết**
-   (giữ trẻ không mất đồ), chỉ **dừng lớn** khi đói — giống 摩尔 "đủ giờ mà đói thì không ra sản phẩm".
+3. ~~Cho ăn từng con trong bong bóng~~ → **thay bằng máng ăn chung** (mục "Máng ăn chung" trên). Đói **không làm chết**, chỉ **dừng lớn**.
 4. **Vật nuôi trên cạn (gà, bò con)**: chạm con → thẻ nhỏ cùng kiểu bong bóng: tên, "Ra trứng / sữa sau …" (thanh), "No / Đói", món
    ăn (Thóc / Cỏ khô). Đủ giờ + không đói → hiện biểu tượng sản phẩm trên đầu con, chạm để nhặt.
 5. **Một kiểu thẻ chung** cho cây (vườn), cá, vật nuôi: thanh tiến độ + 1 dòng trạng thái + 1 nút hành động — 摩尔 mỗi thứ một kiểu,
