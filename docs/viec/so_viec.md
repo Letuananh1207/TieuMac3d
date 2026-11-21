@@ -210,3 +210,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-199 | Phím tắt ẩn/hiện thanh công cụ (`) lần đầu không biết là phím nào — giữ phím, làm cho dễ tìm | ui-apply | đang làm — nhánh `viec/phim-thanh` | R-THANH-3 | — |
 | V-20261122-200 | Vòng sáng vào Nông trại phải ở trước cổng tre (trong sân), không cho đi qua cổng ra ngoài | canh | đang làm — nhánh `viec/vong-truoc-cong` | R-NHA-* | — |
 | V-20261122-201 | Bỏ dải gợi ý viên thuốc trắng đỉnh màn (gợi ý, báo câu được gì…) → kiểu thông báo chuyên nghiệp khác | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-concept-thong-bao` (Claude Desktop làm ảnh) | — | chọn kiểu từ ảnh Gemini |
+| V-20261122-202 | Gắn hết mọi từ HSK có vật xuất hiện trên các map (học từ vật) | lead | đang làm — kiểm kê + kế hoạch `docs/tasks/2026-11-22-gan-het-tu-vat.md` | R-TU-* | duyệt danh sách |
