@@ -36,21 +36,20 @@ describe('thưởng học (R-TIEN-2)', () => {
 });
 
 describe('thưởng trò chơi (R-TIEN-3)', () => {
-  it('R-TIEN-3: Đấu chữ thắng / hoà / thua +8 / +5 / +3; Ngũ Tử Kỳ mọi kết quả +3; lạ → 0', () => {
-    expect(gameBase('dau-chu', 'thang')).toBe(8);
-    expect(gameBase('dau-chu', 'hoa')).toBe(5);
-    expect(gameBase('dau-chu', 'thua')).toBe(3);
+  it('R-TIEN-3: Ngũ Tử Kỳ mọi kết quả +3; Đấu chữ / Lưu Thương đã bỏ (V-206) và trò lạ → 0', () => {
     for (const o of ['thang', 'hoa', 'thua']) expect(gameBase('co', o)).toBe(3);
-    expect(gameBase('dau-chu', 'roi-ban')).toBe(0);
+    expect(gameBase('co', 'roi-ban')).toBe(0);
+    expect(gameBase('dau-chu', 'thang')).toBe(0);
+    expect(gameBase('luu-thuong', 'thang')).toBe(0);
     expect(gameBase('xuc-xac', 'thang')).toBe(0);
   });
 
-  it('R-TIEN-3: trần 60 / ngày — 57 → thắng Đấu chữ +3; ván sau 0 + đủ thưởng', () => {
+  it('R-TIEN-3: trần 60 / ngày — 58 → thắng cờ +2; ván sau 0 + đủ thưởng', () => {
     expect(GAME_DAILY_CAP).toBe(60);
-    expect(gameEarn('dau-chu', 'thang', 0)).toEqual({ amount: 8, capped: false });
-    expect(gameEarn('dau-chu', 'thang', 57)).toEqual({ amount: 3, capped: true });
+    expect(gameEarn('co', 'thang', 0)).toEqual({ amount: 3, capped: false });
+    expect(gameEarn('co', 'thang', 58)).toEqual({ amount: 2, capped: true });
     expect(gameEarn('co', 'thua', 60)).toEqual({ amount: 0, capped: true });
-    expect(gameEarn('dau-chu', 'roi-ban', 10)).toEqual({ amount: 0, capped: false });
+    expect(gameEarn('co', 'roi-ban', 10)).toEqual({ amount: 0, capped: false });
   });
 
   it('R-TIEN-3: ngày mới lúc 0 giờ giờ máy', () => {
@@ -111,13 +110,6 @@ describe('chế độ thử trên trình duyệt (R-TIEN-7)', () => {
     expect(newTrial().mang.bag).toEqual({});
   });
 
-  it('R-LUU-5: Lưu Thương thắng / hoà / thua +8 / +5 / +3, chung trần 60 (57 → +3)', () => {
-    expect(['thang', 'hoa', 'thua'].map((o) => gameBase('luu-thuong', o))).toEqual([8, 5, 3]);
-    const near = { ...newTrial(), gameDay: dayKey(NOW), gameToday: 57 };
-    expect(earnTrialGame(near, 'luu-thuong', 'thang', NOW).earning).toEqual({ amount: 3, balance: 303, gameToday: 60, capped: true });
-    expect(gameRewardLabel('luu-thuong', 'thang', 8)).toBe('+8 · Thắng Lưu Thương');
-  });
-
   it('R-CAM-4: Đàn cầm +5 / +3 / +1, mỗi bài 1 lần / ngày giờ VN, thiếu bài → 0', () => {
     expect(['thang', 'hoa', 'thua'].map((o) => gameBase('dan-cam', o))).toEqual([5, 3, 1]);
     const a = earnTrialGame(newTrial(), 'dan-cam', 'thang', NOW, 'suoi-truc');
@@ -140,23 +132,23 @@ describe('chế độ thử trên trình duyệt (R-TIEN-7)', () => {
     w = mangTrialAct(w, { act: 'pick', id: `${day}-1-2` }, nowMs).wallet;
     w = mangTrialAct(w, { act: 'pick', id: `${day}-0-0` }, nowMs).wallet;
     const r = mangTrialAct(w, { act: 'sell', kind: null }, nowMs);
-    expect(r.result).toMatchObject({ ok: true, amount: 11, got: 2 });
-    expect(r.wallet.coins).toBe(311);
+    expect(r.result).toMatchObject({ ok: true, amount: 19, got: 3 }); // 1 Măng (3) + 2 Măng to (8) — măng to hái được 2 (V-206)
+    expect(r.wallet.coins).toBe(319);
     expect(r.wallet.gameToday).toBe(60);
   });
 
-  it('R-TIEN-7: thắng Đấu chữ → +8, ví 308; luật trần 60 như app; sáng mai lại được', () => {
-    const a = earnTrialGame(newTrial(), 'dau-chu', 'thang', NOW);
-    expect(a.earning).toEqual({ amount: 8, balance: 308, gameToday: 8, capped: false });
-    const near = { ...a.wallet, gameToday: 57 };
-    const b = earnTrialGame(near, 'dau-chu', 'thang', NOW);
-    expect(b.earning).toEqual({ amount: 3, balance: 311, gameToday: 60, capped: true });
+  it('R-TIEN-7: thắng cờ → +3, ví 303; luật trần 60 như app; sáng mai lại được', () => {
+    const a = earnTrialGame(newTrial(), 'co', 'thang', NOW);
+    expect(a.earning).toEqual({ amount: 3, balance: 303, gameToday: 3, capped: false });
+    const near = { ...a.wallet, gameToday: 58 };
+    const b = earnTrialGame(near, 'co', 'thang', NOW);
+    expect(b.earning).toEqual({ amount: 2, balance: 305, gameToday: 60, capped: true });
     const c = earnTrialGame(b.wallet, 'co', 'thua', NOW);
-    expect(c.earning).toEqual({ amount: 0, balance: 311, gameToday: 60, capped: true });
+    expect(c.earning).toEqual({ amount: 0, balance: 305, gameToday: 60, capped: true });
     const tomorrow = new Date(2026, 10, 15, 8);
     expect(gameTodayOn(c.wallet, dayKey(tomorrow))).toBe(0);
-    const d = earnTrialGame(c.wallet, 'dau-chu', 'hoa', tomorrow);
-    expect(d.earning).toEqual({ amount: 5, balance: 316, gameToday: 5, capped: false });
+    const d = earnTrialGame(c.wallet, 'co', 'hoa', tomorrow);
+    expect(d.earning).toEqual({ amount: 3, balance: 308, gameToday: 3, capped: false });
   });
 
   it('R-TIEN-7: mở bài Chào hỏi lần đầu → +10; mở lại → 0', () => {

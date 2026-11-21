@@ -103,7 +103,7 @@ export class WalletRoom {
   }
 
   /**
-   * Hết ván Lưu Thương / một bài Đàn cầm (R-LUU-5, R-CAM-4): ghi thưởng (ví thử hoặc Flutter `earnGame`) rồi ví HUD
+   * Hết một bài Đàn cầm (R-CAM-4): ghi thưởng (ví thử hoặc Flutter `earnGame`) rồi ví HUD
    * "+n · …" (xu bay từ giữa màn khi ví hiện lại). Thẻ kết quả trò chờ thiết kế — trả câu trả lời để nơi gọi ghi.
    */
   async miniEarn(game: GameKind, outcome: GameOutcome, song?: string): Promise<GameEarning | null> {

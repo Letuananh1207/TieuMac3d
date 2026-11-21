@@ -4,8 +4,8 @@
  * hiện câu trả lời của Flutter (`earnGame`, `getProgress` — docs/bridge.md), không tính lại.
  */
 
-/** Trò có thưởng (mã như `earnGame`): bàn chơi Kỳ Văn Uyển + Lưu Thương, Đàn cầm theo bài (Trúc Lâm). */
-export type GameKind = 'dau-chu' | 'co' | 'luu-thuong' | 'dan-cam';
+/** Trò có thưởng (mã như `earnGame`): bàn cờ Kỳ Văn Uyển, Đàn cầm theo bài (Trúc Lâm). */
+export type GameKind = 'co' | 'dan-cam';
 export type GameOutcome = 'thang' | 'hoa' | 'thua';
 
 /** Câu trả lời `earnGame` (docs/bridge.md). */
@@ -29,7 +29,7 @@ export function coinsToFly(amount: number): number {
   return amount > 0 ? Math.min(5, Math.ceil(amount / 5)) : 0;
 }
 
-const GAME_NAME: Record<GameKind, string> = { 'dau-chu': 'Đấu chữ', co: 'Cờ caro', 'luu-thuong': 'Lưu Thương', 'dan-cam': 'Đàn cầm' };
+const GAME_NAME: Record<GameKind, string> = { co: 'Cờ caro', 'dan-cam': 'Đàn cầm' };
 const OUTCOME_WORD: Record<GameOutcome, string> = { thang: 'Thắng', hoa: 'Hoà', thua: 'Thua' };
 /** Đàn cầm theo bài: nhãn là hạng bài (R-CAM-4). */
 const CAM_WORD: Record<GameOutcome, string> = { thang: 'Tri âm', hoa: 'Thanh nhã', thua: 'Tập đàn' };

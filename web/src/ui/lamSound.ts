@@ -109,17 +109,6 @@ export function fluteSamples(rate: number, seed = 13): Float32Array<ArrayBuffer>
   return finish(out, 1, 4);
 }
 
-/** Gỗ "cạch" (chén lệnh dừng — R-LUU-2): sin ~950 Hz tắt nhanh + chút nhiễu gõ, dài 0,18 s. */
-export function knockSamples(rate: number): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(Math.round(rate * 0.18));
-  const rnd = noise(11);
-  for (let i = 0; i < out.length; i++) {
-    const t = i / rate;
-    out[i] = Math.sin(2 * Math.PI * 950 * t) * Math.exp(-t * 38) + 0.35 * rnd() * Math.exp(-t * 160);
-  }
-  return finish(out, 1, 8);
-}
-
 /** "Rắc" (hái măng — R-MANG-3): xung nhiễu lọc thấp + tiếng gỗ trầm, dài 0,14 s. */
 export function snapSamples(rate: number): Float32Array<ArrayBuffer> {
   const out = new Float32Array(Math.round(rate * 0.14));
@@ -141,7 +130,6 @@ export class LamSound {
   private water: GainNode | null = null;
   private rain: GainNode | null = null;
   private flute: GainNode | null = null;
-  private knockBuf: AudioBuffer | null = null;
   private snapBuf: AudioBuffer | null = null;
   private levels = { water: 0, rain: 0, flute: 0 };
 
@@ -165,10 +153,6 @@ export class LamSound {
     if (this.water) this.water.gain.value = this.levels.water * 0.35;
     if (this.rain) this.rain.gain.value = this.levels.rain;
     if (this.flute) this.flute.gain.value = this.levels.flute * 0.18;
-  }
-
-  knock(vol = 1): void {
-    this.once(this.knockBuf, vol * 0.6);
   }
 
   snap(vol = 1): void {
@@ -226,7 +210,6 @@ export class LamSound {
     if (this.withWater) this.water = this.loop(ctx, loopSamples('nuoc', rate, 3.2, 5));
     if (this.withRain) this.rain = this.loop(ctx, loopSamples('mua', rate, 2.6, 9));
     if (this.withFlute) this.flute = this.loop(ctx, fluteSamples(rate));
-    this.knockBuf = this.buffer(ctx, knockSamples(rate));
     this.snapBuf = this.buffer(ctx, snapSamples(rate));
     this.setLevels(this.levels.water, this.levels.rain, this.levels.flute);
   }

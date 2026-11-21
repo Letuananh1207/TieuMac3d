@@ -1,7 +1,5 @@
-import type { BookEntry, Word } from '../zones/books';
 import type { DecorItem, PlacedDecor } from '../zones/decor';
 import type { BaiHoc } from '../zones/tuVung/bai';
-import type { MucOn } from '../zones/tuVung/cauHoi';
 import type { Tu } from '../zones/tuVung/tu';
 import { parseGameEarning, type GameEarning, type GameKind, type GameOutcome } from '../zones/wallet';
 import { parseActReply, parseGarden, type Garden, type GardenAct } from '../zones/vuon';
@@ -50,36 +48,16 @@ const READY_WAIT_MS = 800;
 
 /** Tiến độ Flutter trả về cho `getProgress` (docs/bridge.md). Không khoá vùng (R-HANH-1) — không có vùng mở / mốc. */
 export interface JourneyProgress {
-  /** mã bài đã học (R-TU-1) — Trúc Lão mở bài chưa học đầu tiên (R-HANH-3) */
+  /** mã bài đã học (R-TU-1) */
   lessons: string[];
   /** mã từ đã học (= từ của các bài đã học) */
   words: string[];
-  /** mã từ đến hạn ôn hôm nay, theo thứ tự hỏi (R-ON-4) — tổng, chưa cắt 20 */
-  due: string[];
-  /** bậc lịch ôn của từng từ trong `due` (0 = 1 ngày … 6 = 120, 7 = đã thuộc) — chọn dạng câu (R-ON-2); thiếu → 0 */
-  dueSteps: number[];
-  /** bảng nhiệm vụ hôm nay (R-NV-1, R-NV-2); `null` = Flutter bản cũ không gửi */
-  daily: DailyBoard | null;
-  /** mã sổ từ đang mượn ở Tàng Thư Các (R-SACH-2); `null` = không mượn */
-  book: string | null;
   /** số dư Văn tiền (R-TIEN-1); `null` = Flutter không gửi (bản cũ / không có ví) → ví ẩn */
   coins: number | null;
   /** Văn tiền trò chơi đã nhận hôm nay (trần 60 — R-TIEN-3) */
   gameCoinsToday: number;
   /** đã cho Tiểu Líu Lo (R-NPC-6, R-TIEN-8); Flutter bản cũ không gửi → chưa cho lần nào */
   alms: AlmsRecord;
-}
-
-/** Hai việc hôm nay + chuỗi ngày (docs/bridge.md `getProgress.daily`). */
-export interface DailyBoard {
-  /** số bài mới đã học hôm nay */
-  learned: number;
-  /** mục tiêu bài mới mỗi ngày (1) */
-  goal: number;
-  /** số từ còn đến hạn ôn (0 khi đã ôn đủ 20 từ hôm nay — R-NV-1) */
-  due: number;
-  streak: number;
-  best: number;
 }
 
 /** Cầu nối có sẵn chưa; chưa thì đợi sự kiện `flutterInAppWebViewPlatformReady` (tối đa `READY_WAIT_MS`). */
@@ -200,31 +178,16 @@ export async function getHome(): Promise<unknown> {
 /** Đọc câu trả lời `getProgress`; sai dạng → `null`. */
 export function parseProgress(v: unknown): JourneyProgress | null {
   if (typeof v !== 'object' || v === null) return null;
-  const { lessons, words, due, dueSteps, daily, book, coins, gameCoinsToday, alms } = v as Record<string, unknown>;
+  // trường của luồng đã bỏ (`due`, `dueSteps`, `daily`, `book` — V-206) Flutter bản cũ còn gửi: bỏ qua
+  const { lessons, words, coins, gameCoinsToday, alms } = v as Record<string, unknown>;
   const strs = (a: unknown): string[] => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []);
-  const dueIds = strs(due);
-  const steps = Array.isArray(dueSteps) ? dueSteps : [];
   return {
     lessons: strs(lessons),
     words: strs(words),
-    due: dueIds,
-    dueSteps: dueIds.map((_, i) => (typeof steps[i] === 'number' ? (steps[i] as number) : 0)),
-    daily: parseDaily(daily),
-    book: typeof book === 'string' && book ? book : null,
     coins: typeof coins === 'number' && Number.isFinite(coins) ? Math.max(0, coins) : null,
     gameCoinsToday: typeof gameCoinsToday === 'number' && gameCoinsToday > 0 ? gameCoinsToday : 0,
     alms: parseAlms(alms),
   };
-}
-
-/** Đọc `getProgress.daily`; thiếu / sai dạng → `null`. */
-function parseDaily(v: unknown): DailyBoard | null {
-  if (typeof v !== 'object' || v === null) return null;
-  const d = v as Record<string, unknown>;
-  const n = (k: string): number | null => (typeof d[k] === 'number' ? (d[k] as number) : null);
-  const [learned, goal, due, streak, best] = ['learned', 'goal', 'due', 'streak', 'best'].map(n);
-  if (learned === null || goal === null || due === null || streak === null || best === null) return null;
-  return { learned, goal, due, streak, best };
 }
 
 /** Vật bày bán gửi Flutter (`openShop`, docs/bridge.md) — bỏ trường chỉ cảnh dùng (`blocks`). */
@@ -258,41 +221,10 @@ export class FlutterBridge {
 
   /**
    * Nhờ Flutter mở **màn bài từ** của bài `b` (R-HANH-3, docs/bridge.md `openWordLesson`). "Đã lĩnh hội" → Flutter ghi bài đã
-   * học (cả bài vào lịch ôn) rồi `resume`. `false` = không có Flutter → trang mở bảng HTML liệt kê từ của bài.
+   * học rồi `resume`. `false` = không có Flutter → trang mở bảng HTML liệt kê từ của bài.
    */
   openWordLesson(b: BaiHoc, index: number, total: number, words: Tu[], learned: boolean, region: string): Promise<boolean> {
     return this.ask({ type: 'openWordLesson', payload: { lesson: { id: b.id, title: b.ten, index, total }, words, learned, region } });
-  }
-
-  /** Nhờ Flutter mở lượt ôn câu đố (R-ON-5, R-ON-2). `false` = không có Flutter / chưa có màn ôn. */
-  openReview(items: MucOn[], region: string): Promise<boolean> {
-    return this.ask({ type: 'openReview', payload: { items, region } });
-  }
-
-  /**
-   * Nhờ Flutter mở màn "Từ đã học" (chạm ô trên cuộn Tĩnh toạ — R-ON-8): `words` theo thứ tự giáo trình, `lessons` = các bài
-   * đã học (mã + tên — nhóm theo bài). Đóng → `resume` (vẫn ngồi). `false` = không có Flutter → bảng HTML bài học gần nhất.
-   */
-  openLearned(words: Tu[], lessons: { id: string; title: string }[], region: string): Promise<boolean> {
-    return this.ask({ type: 'openLearned', payload: { words, lessons, region } });
-  }
-
-  /**
-   * Nhờ Flutter mở bảng nhiệm vụ hằng ngày (R-NV-3), kèm câu đố các từ đến hạn (`review` — "Ôn ngay", R-ON-5).
-   * `false` = không có Flutter → bảng HTML trên web (`ui/dailyPanel.ts`).
-   */
-  openDaily(review: MucOn[]): Promise<boolean> {
-    return this.ask({ type: 'openDaily', payload: { review } });
-  }
-
-  /** Ghi cuốn đang mượn (R-SACH-1). `false` = không có Flutter → trang giữ trong bộ nhớ. */
-  borrowBook(id: string): Promise<boolean> {
-    return this.ask({ type: 'borrowBook', payload: { id } });
-  }
-
-  /** Trả cuốn đang mượn (R-SACH-4). `false` = không có Flutter → trang xoá trong bộ nhớ. */
-  returnBook(): Promise<boolean> {
-    return this.ask({ type: 'returnBook', payload: {} });
   }
 
   /**
@@ -301,17 +233,6 @@ export class FlutterBridge {
    */
   setHome(items: readonly PlacedDecor[]): Promise<boolean> {
     return this.ask({ type: 'setHome', payload: { items: items.map(({ item, scene, x, z, rot }) => ({ item, scene, x, z, rot })) } });
-  }
-
-  /** Mở danh mục sách (R-SACH-1). `false` = chưa có màn (chờ thiết kế) → chọn cuốn trong khung thoại. */
-  openLibrary(books: readonly BookEntry[], borrowed: string | null): Promise<boolean> {
-    return this.ask({ type: 'openLibrary', payload: { books, borrowed } });
-  }
-
-  /** Mở sổ từ cuốn đang mượn (R-SACH-3). `false` = chưa có màn đọc (chờ thiết kế). */
-  openBook(book: Pick<BookEntry, 'id' | 'title' | 'subtitle'>, words: Word[]): Promise<boolean> {
-    const { id, title, subtitle } = book;
-    return this.ask({ type: 'openBook', payload: { book: { id, title, subtitle }, words } });
   }
 
   /**

@@ -5,7 +5,7 @@ import { LayeredGround } from './collision/ground';
 import { PlayerController } from './player/controller';
 import { flightSlope } from './scene/kien_truc/cau_thang';
 import { hallFloor } from './scene/kien_truc/dien';
-import { lauSach, lauSachStairs, STUDY_SIGN } from './scene/kien_truc/lau_sach';
+import { lauSach, lauSachStairs } from './scene/kien_truc/lau_sach';
 import { addWalkIn } from './scene/rooms';
 import { nearestSeat } from './zones/seats';
 import { DEFAULT_SCENE, type BuildingSpec } from './scene/spec';
@@ -197,42 +197,4 @@ describe('Tàng Thư Các lên được tầng 2', () => {
     for (const s of seats) expect(s.study).toBe(true);
   });
 
-  it('R-VA-4: biển "Khu tự học" sát tường sau phía đông, ngoài lưới bồ đoàn và lối từ cầu nối thang', () => {
-    const { room } = setup();
-    const seats = room.seats ?? [];
-    expect(STUDY_SIGN.rotY).toBe(0); // mặt nhìn vào sàn (+z)
-    expect(STUDY_SIGN.z).toBeLessThan(Math.min(...seats.map((s) => s.z))); // sau hàng bồ đoàn cuối
-    expect(STUDY_SIGN.z).toBeGreaterThan(-id / 2); // trong tường sau
-    expect(STUDY_SIGN.x - STUDY_SIGN.w / 2).toBeGreaterThan(Math.max(...seats.map((s) => s.x)) + 0.5); // phía đông lưới
-    expect(STUDY_SIGN.x + STUDY_SIGN.w / 2).toBeLessThan(L.floorX - 2); // chừa lối từ cầu nối thang
-  });
-
-  it('R-VA-5: chân biển "Khu tự học" (nút "Hướng dẫn") ở đúng chỗ biển, cao bằng sàn tầng 2', () => {
-    const { room } = setup();
-    expect(room.studySign).toEqual({ x: STUDY_SIGN.x, y: yf, z: STUDY_SIGN.z });
-  });
-
-  it('R-VA-4: biển chặn người ở tầng 2, không chặn tầng 1', () => {
-    const { colliders } = setup();
-    // điểm sát mép trước biển, bán kính nhỏ: không chạm tường sau
-    const z0 = STUDY_SIGN.z + 0.15;
-    const pos = { x: STUDY_SIGN.x, z: z0 };
-    colliders.resolve(pos, 0.1, yf);
-    expect(pos.z).toBeGreaterThan(z0 + 0.05);
-    // hộp của biển chỉ chặn từ sàn tầng 2 (tầng 1 chỗ đó là kệ sách sát tường — kệ chặn riêng)
-    const signBox = colliders.boxes.find(
-      (c) => c.minY !== undefined && c.minX < STUDY_SIGN.x && c.maxX > STUDY_SIGN.x && c.minZ < STUDY_SIGN.z && c.maxZ > STUDY_SIGN.z,
-    );
-    expect(signBox?.minY).toBeGreaterThan(plat + 1.5);
-    expect(signBox?.minY).toBeLessThanOrEqual(yf);
-  });
-
-  it('R-VA-4: ở tầng 2 đi về phía biển → bị chặn trước biển', () => {
-    const { player } = setup();
-    climb(player);
-    walkTo(player, STUDY_SIGN.x, 0);
-    walkTo(player, STUDY_SIGN.x, STUDY_SIGN.z - 1);
-    expect(player.position.z).toBeGreaterThan(STUDY_SIGN.z);
-    expect(player.position.y).toBeCloseTo(yf, 2);
-  });
 });

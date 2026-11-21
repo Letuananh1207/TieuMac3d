@@ -9,15 +9,12 @@ import { AreaMapPanel } from './ui/areaMapPanel';
 import { MiniMap } from './ui/miniMap';
 import { buildAreaMap, type AreaMap } from './zones/areaMap';
 import { BigMapState, miniMapShown, UPPER_FLOOR_MIN, whereAmI, type MapBusy } from './zones/areaMapView';
-import { dailyBoardSpot } from './zones/dailyBoard';
 import { shopDoor } from './zones/shop';
 
 export interface AreaMapHost {
   spec: SceneSpec;
   /** chỗ ngồi trong cảnh (án thư, bàn trà, bồ đoàn) — `world.seats` */
-  seats: readonly { x: number; y: number; z: number; study?: boolean }[];
-  /** chân biển "Khu tự học" — `world.studySign` */
-  studySign: { x: number; y: number; z: number } | null;
+  seats: readonly { x: number; y: number; z: number }[];
   /** mặt đất tầng 1 (không tính sàn tầng trên) */
   groundAt(x: number, z: number): number;
   /** bản đồ lớn vừa mở: nhân vật dừng, joystick thả */
@@ -48,12 +45,9 @@ export class AreaMapRoom {
     const floorOf = (p: { x: number; y: number; z: number }): number => (p.y - host.groundAt(p.x, p.z) >= UPPER_FLOOR_MIN ? 2 : 1);
     const sceneNames: Record<string, string> = {};
     for (const p of spec.portals) sceneNames[p.scene] ??= loadScene(p.scene).spec.site.name;
-    const sign = host.studySign;
     this.map = buildAreaMap(spec, {
-      seats: host.seats.map((s) => ({ x: s.x, z: s.z, floor: floorOf(s), study: s.study })),
-      studySign: sign ? { x: sign.x, z: sign.z, floor: floorOf(sign) } : null,
+      seats: host.seats.map((s) => ({ x: s.x, z: s.z, floor: floorOf(s) })),
       shopDoor: shopDoor(spec.buildings),
-      board: dailyBoardSpot(spec.props),
       sceneNames,
     });
     this.mini = new MiniMap(() => this.toggle());

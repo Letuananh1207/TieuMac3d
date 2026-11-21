@@ -1,6 +1,6 @@
 /**
- * Chân dung 4 NPC trò chơi Trúc Lâm (thiết kế 2026-11-16.13): có ảnh `design/models/anh/<mã>-chan-dung.png` thì dùng ảnh,
- * chưa có model / ảnh → **chân dung giữ chỗ** vẽ như artboard (`LuuThuong-*`, `BanMang-*`: nền, áo, tóc, râu / mũ). Người
+ * Chân dung NPC trò chơi Trúc Lâm (thiết kế 2026-11-16.13): có ảnh `design/models/anh/<mã>-chan-dung.png` thì dùng ảnh,
+ * chưa có model / ảnh → **chân dung giữ chỗ** vẽ như artboard (`BanMang-*`: nền, áo, tóc, râu / mũ). Người
  * chơi (`null`) chưa có chân dung → ô tròn trơn (như HUD Kỳ Văn Uyển). Dựng bằng createElementNS, không innerHTML.
  */
 import './trucLam.css';
@@ -28,22 +28,6 @@ function base(bg: string, robe: string, hair: string): Part[] {
 
 /** Bảng vẽ theo mã NPC (màu như artboard). */
 const FACES: Record<string, Part[]> = {
-  'thi-ong': [
-    ...base('#DCE6EE', '#7F98AE', '#EDEDE8'),
-    ['path', { d: 'M15 21 Q20 33 25 21 Q20 24.5 15 21Z', fill: '#F6F6F2', stroke: 'rgba(36,50,58,.25)', 'stroke-width': 0.6 }],
-    ['circle', { cx: 20, cy: 7, r: 3.4, fill: '#EDEDE8' }],
-  ],
-  'tu-tai': [
-    ...base('#EFE9DC', '#E7DCC0', EYE),
-    ['circle', { cx: 20, cy: 7, r: 3.4, fill: EYE }],
-    ['rect', { x: 16, y: 6.3, width: 8, height: 1.2, fill: '#D4A64A' }],
-  ],
-  'tai-nu': [
-    ...base('#E2ECDD', '#BFD6B8', EYE),
-    ['circle', { cx: 13.5, cy: 9, r: 3.2, fill: EYE }],
-    ['circle', { cx: 26.5, cy: 9, r: 3.2, fill: EYE }],
-    ['circle', { cx: 26, cy: 11.5, r: 1.2, fill: '#E59AA8' }],
-  ],
   'truc-ong': [
     ...base('#EBE1D2', '#8A6A48', '#9A9690'),
     ['path', { d: 'M4 15.5 L20 4 L36 15.5 Q20 18 4 15.5Z', fill: '#D8C08A', stroke: '#A88A50', 'stroke-width': 0.8 }],

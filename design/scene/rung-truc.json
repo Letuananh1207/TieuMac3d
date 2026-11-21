@@ -1011,37 +1011,10 @@
   },
   "npcs": [
     {
-      "id": "thi-ong",
-      "x": 20.73,
-      "z": -34.85,
-      "rotY": -153,
-      "pose": "ngoi"
-    },
-    {
-      "id": "tu-tai",
-      "x": 22.15,
-      "z": -31.18,
-      "rotY": 164,
-      "pose": "ngoi"
-    },
-    {
-      "id": "tai-nu",
-      "x": 21.09,
-      "z": -30.28,
-      "rotY": 16,
-      "pose": "ngoi"
-    },
-    {
       "id": "truc-ong",
       "x": -32,
       "z": 27,
       "rotY": 90
-    },
-    {
-      "id": "truc-lao",
-      "x": -3.6,
-      "z": 33.2,
-      "rotY": 32
     }
   ],
   "camera": {
@@ -1349,36 +1322,6 @@
     ]
   },
   "miniGames": [
-    {
-      "kind": "luu-thuong",
-      "channel": 0,
-      "seats": [
-        0,
-        2,
-        3,
-        5,
-        7
-      ],
-      "npcs": [
-        {
-          "id": "thi-ong",
-          "seat": 1
-        },
-        {
-          "id": "tu-tai",
-          "seat": 4
-        },
-        {
-          "id": "tai-nu",
-          "seat": 6
-        }
-      ],
-      "host": "thi-ong",
-      "guide": [
-        15.6,
-        -26.4
-      ]
-    },
     {
       "kind": "hai-mang",
       "areas": [

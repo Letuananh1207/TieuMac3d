@@ -6,7 +6,7 @@
 /** Mã nhà Tạp hoá trong đặc tả cảnh (`buildings[].id`). */
 export const SHOP_ID = 'tap-hoa';
 
-/** R-TIEN-6: đứng cách cửa tiệm dưới khoảng này (m) thì hiện nút "Vào tiệm" (như "Xem bảng", R-NV-3). */
+/** R-TIEN-6: đứng cách cửa tiệm dưới khoảng này (m) thì hiện nút "Vào tiệm" (như nút "Nói chuyện"). */
 export const SHOP_RANGE = 2.5;
 
 /** Nhà trong đặc tả cảnh (cùng dạng `BuildingSpec` của `scene/spec.ts` — zones không import scene). */

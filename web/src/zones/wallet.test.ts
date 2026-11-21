@@ -28,10 +28,10 @@ describe('hiệu ứng nhận tiền (R-TIEN-5)', () => {
   });
 
   it('R-TIEN-5: nhãn lý do của ván; đủ trần → nhãn đủ thưởng (R-TIEN-3)', () => {
-    expect(gameRewardLabel('dau-chu', 'thang', 8)).toBe('+8 · Thắng Đấu chữ');
-    expect(gameRewardLabel('dau-chu', 'hoa', 5)).toBe('+5 · Hoà Đấu chữ');
+    expect(gameRewardLabel('co', 'thang', 3)).toBe('+3 · Thắng Cờ caro');
+    expect(gameRewardLabel('co', 'hoa', 3)).toBe('+3 · Hoà Cờ caro');
     expect(gameRewardLabel('co', 'thua', 3)).toBe('+3 · Thua Cờ caro');
-    expect(gameRewardLabel('dau-chu', 'thang', 0)).toBe('Hôm nay trò chơi đã đủ thưởng');
+    expect(gameRewardLabel('co', 'thang', 0)).toBe('Hôm nay trò chơi đã đủ thưởng');
   });
 
   it('R-TIEN-3: thẻ kết quả ván ghi "+n Văn tiền"; không thưởng → không ghi', () => {

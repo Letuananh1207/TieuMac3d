@@ -3,13 +3,6 @@ import { DECOR_ITEMS } from '../zones/decor';
 import { parseAlmsReply, parseProgress, shopPayload } from './flutterBridge';
 
 describe('getProgress (docs/bridge.md)', () => {
-  it('R-SACH-2: đọc sổ từ đang mượn; thiếu / rỗng → không mượn', () => {
-    expect(parseProgress({ lessons: [], book: 'hsk1' })?.book).toBe('hsk1');
-    expect(parseProgress({ lessons: [], book: null })?.book).toBeNull();
-    expect(parseProgress({ lessons: [] })?.book).toBeNull();
-    expect(parseProgress({ lessons: [], book: '' })?.book).toBeNull();
-  });
-
   it('R-HANH-1: không khoá vùng — trả lời không cần `open` / `need`, đọc bài + từ đã học', () => {
     const p = parseProgress({ lessons: ['bai-01', 1], words: ['你', 2] });
     expect(p?.lessons).toEqual(['bai-01']);
@@ -18,11 +11,10 @@ describe('getProgress (docs/bridge.md)', () => {
     expect(p && 'need' in p).toBe(false);
   });
 
-  it('R-ON-2: bậc của từ đến hạn đi kèm `due`; thiếu → 0; R-TU-5: khoá bộ thủ cũ không đọc', () => {
-    const p = parseProgress({ due: ['你', '好'], dueSteps: [3], radicals: ['truc'], chars: 4 });
-    expect(p?.dueSteps).toEqual([3, 0]);
+  it('R-TU-5: khoá cũ không đọc — bộ thủ, lịch ôn, nhiệm vụ, sách mượn (luồng đã bỏ) bỏ qua, không lỗi', () => {
+    const p = parseProgress({ due: ['你', '好'], dueSteps: [3], daily: { learned: 1 }, book: 'hsk1', radicals: ['truc'], chars: 4 });
     expect(p?.lessons).toEqual([]);
-    expect(p && 'radicals' in p).toBe(false);
+    for (const k of ['radicals', 'due', 'dueSteps', 'daily', 'book']) expect(p && k in p, k).toBe(false);
   });
 });
 

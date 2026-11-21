@@ -72,15 +72,13 @@ export interface World extends PartApis {
   zoneAnchors: ZoneAnchor[];
   /** chỗ ngồi trong nhà vào được (án thư Tàng Thư Các — R-VA-4), toạ độ cảnh */
   seats: Seat[];
-  /** chân biển "Khu tự học" tầng 2 Tàng Thư Các (R-VA-5), toạ độ cảnh; không có nhà đó → `null` */
-  studySign: { x: number; y: number; z: number } | null;
   /** bàn chơi khu giao lưu (R-GIAO-1) */
   gameTables: GameTable[];
   /** vòng trận truyền tống (`teleport.enabled`) */
   teleport: TeleportRing | null;
   /** vườn rau Nhà của ta (`garden.enabled`, R-VUON-1): đất + rào + thùng + lớp cây — `homeGarden.ts` đổi dáng cây; cảnh nông trại không vườn → vườn rỗng (V-137); còn lại `null` */
   garden: Garden3D | null;
-  /** mương khúc thuỷ: đường + chén lệnh (Lưu Thương — R-LUU-2) */
+  /** mương khúc thuỷ: đường (róc rách — R-AM-3) */
   channels: ChannelSet;
   /** ngày đêm (`dayNight.enabled`): áp giờ lên cảnh — `web/src/ngayDem.ts` gọi; tắt = `null` (luôn ban ngày) */
   dayNight: DayNight | null;
@@ -287,9 +285,7 @@ function* worldSteps(
   addWater(scene, colliders, spec.water, style, groundY, isSoft(spec.look) ? { look: spec.look, sky: spec.sky.middle, ripple: detail >= 1 } : undefined);
   const bridgePads = addBridges(scene, colliders, spec.bridges, style, groundY);
   const fauna = addFauna(scene, spec, groundY);
-  // chén lệnh Lưu Thương (V-66 B4): mương của trò luu-thuong thêm 1 chén điều khiển được
-  const commandChannels = new Set(spec.miniGames.flatMap((m) => (m.kind === 'luu-thuong' ? [m.channel] : [])));
-  const channels = addChannels(scene, spec.channels, style, onTop, commandChannels);
+  const channels = addChannels(scene, spec.channels, style, onTop);
   addGalleries(scene, colliders, spec.galleries, groundY);
   const mirages = addMirages(scene, spec.mirages);
   const rampartPads = addRamparts(scene, colliders, spec.ramparts, spec.walls, groundY);
@@ -364,7 +360,6 @@ function* worldSteps(
     surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
     rooms,
     seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats],
-    studySign: rooms.find((r) => r.studySign)?.studySign ?? null,
     gameTables,
     channels,
     zoneAnchors: zoneAnchors(spec.buildings, kinds),

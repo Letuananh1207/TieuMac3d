@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import { legendKinds } from './ui/areaMapPanel';
 import { buildAreaMap } from './zones/areaMap';
-import { dailyBoardSpot } from './zones/dailyBoard';
 import { shopDoor } from './zones/shop';
 
 // Bản đồ vùng dựng từ đặc tả thật của mọi cảnh design/scene/*.json (R-BANDO-2): cảnh nào cũng có, không phải vẽ tay.
@@ -10,7 +9,7 @@ const IDS = [HOME_SCENE, ...REGION_SCENES];
 const NAMES = Object.fromEntries(IDS.map((id) => [id, loadScene(id).spec.site.name]));
 const mapOf = (id: string): ReturnType<typeof buildAreaMap> => {
   const spec = loadScene(id).spec;
-  return buildAreaMap(spec, { sceneNames: NAMES, shopDoor: shopDoor(spec.buildings), board: dailyBoardSpot(spec.props) });
+  return buildAreaMap(spec, { sceneNames: NAMES, shopDoor: shopDoor(spec.buildings) });
 };
 
 describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
@@ -67,9 +66,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(gates.find((g) => g.scene === 'rung-truc')).toMatchObject({ x: 41.2, z: 4 });
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nhà của ta', 'Thung Trúc Gió Hát']);
     expect(m.icons.find((i) => i.kind === 'ban-co')).toMatchObject({ x: -30.5, z: 7.5 });
-    expect(m.icons.find((i) => i.kind === 'ban-dau-chu')).toMatchObject({ x: -37.5, z: 7.5 });
     expect(m.icons.some((i) => i.kind === 'tap-hoa')).toBe(true);
-    expect(m.icons.some((i) => i.kind === 'bang-nhiem-vu')).toBe(true);
   });
 
   it('R-BANDO-2: đất = các bục cao từ −1 m (trấn; Nhà của ta — đảo nhà + Bến mây; Nông trại — một đảo, mép tròn)', () => {

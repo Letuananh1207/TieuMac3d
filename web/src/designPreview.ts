@@ -23,7 +23,6 @@ import { CuonSach } from './scene/cuonSach';
 import { JOURNEY_MAP, placeStates } from './zones/journeyMap';
 import { TU_VUNG } from './zones/tuVung/tu';
 import { cuonView } from './zones/cuonMuc';
-import { scrollMenu } from './zones/studyMenu';
 import { viewDistance } from './scene/farMountains';
 import { mergeStatic } from './scene/merge';
 import { portalRect } from './scene/portals';
@@ -426,8 +425,8 @@ async function boot(): Promise<void> {
   const stateNow = (): CharacterState => (pose || fishSit ? poseState : { ...poseState, mps: walkSpeed * WALK_SPEED });
   // ?dang=ngoi: cuộn sách Ngồi ôn mở hết như app (R-ON-8) — xem tay cầm cuộn
   const cuon = pose === 'ngoi' ? new CuonSach(scene) : null;
-  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co|dau][&so=<n>] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Ngồi ôn tại chỗ
-  // (cuộn treo trái), bồ đoàn khu tự học, đôn bàn trà trà lâu, ghế lan can tầng 2 trà lâu, bàn cờ, bàn Đấu chữ.
+  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co][&so=<n>] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Ngồi ôn tại chỗ
+  // (cuộn treo trái), bồ đoàn tầng 2 Tàng Thư Các, đôn bàn trà trà lâu, ghế lan can tầng 2 trà lâu, bàn cờ.
   // ?dang=tieu-nhi&cho=<0…29>[&t=…][&ngoai] — ngồi chỗ trà lâu, tiểu nhị mang trà như app (tieuNhiPreview.ts, R-TRA-1)
   const tn = addTieuNhiPreview(params, world, npcSet.npcs, colliders);
   if (tn) {
@@ -460,28 +459,21 @@ async function boot(): Promise<void> {
       const s = world.seats.filter((q) => (cho === 'tu-hoc' ? q.study : q.hold === cho))[Number(params.get('so')) || 0]; // &so=<n> — chỗ thứ n (V-192)
       if (s) seatAt(s.x, s.y, s.z, s.rotY);
       place = cho === 'tu-hoc' ? { kind: 'on' } : { kind: 'ngoi', hold: s?.hold, rail: s?.rail };
-    } else if (cho === 'co' || cho === 'dau') {
-      const t = world.gameTables.find((q) => q.spec.kind === (cho === 'co' ? 'co' : 'dau-chu'));
+    } else if (cho === 'co') {
+      const t = world.gameTables.find((q) => q.spec.kind === 'co');
       if (t) {
         const s = t.seats[0];
         seatAt(s.x, s.y, s.z, s.rotY);
-        place = { kind: 'ban-choi', game: cho === 'co' ? 'co' : 'dau-chu', center: t.center, rotY: s.rotY };
-        if (cho === 'dau') t.showCard(TU_VUNG[0].han, 0);
-        else t.setStones(Array.from({ length: 169 }, (_, i) => ([84, 85, 71, 98].includes(i) ? 1 : [70, 72, 86].includes(i) ? 2 : 0)));
+        place = { kind: 'ban-choi', game: 'co', center: t.center, rotY: s.rotY };
+        t.setStones(Array.from({ length: 169 }, (_, i) => ([84, 85, 71, 98].includes(i) ? 1 : [70, 72, 86].includes(i) ? 2 : 0)));
       }
     } else character.facing.rotation.y = 0;
     if (place.kind === 'on') {
-      // ô mẫu trên cuộn Tĩnh toạ (R-ON-8, thiết kế 2026-11-16.12 `Cuon-*`): mượn HSK 1, đã học 5 bộ, còn 1 việc;
-      // &muc=chua-muon — chưa mượn sách · &muc=chua-hoc — chưa mượn, chưa học từ nào (còn 2 việc) · &muc=xong — xong việc
-      // hôm nay; &nhan=book|learned|daily|stand — ô đang nhấn + tay gần ô trỏ (giữ yên) · &moi — ô Nhiệm vụ vừa cập nhật
-      const muc = params.get('muc');
-      const learned = muc === 'chua-hoc' ? [] : TU_VUNG.slice(0, 5).map((t) => t.id);
-      const book = muc === 'chua-hoc' || muc === 'chua-muon' ? null : { title: 'HSK 1', subtitle: 'Nhập môn' };
-      const left = muc === 'xong' || params.has('moi') ? 0 : muc === 'chua-hoc' ? 2 : 1;
+      // cuộn Tĩnh toạ như app (R-ON-8, thiết kế 2026-11-16.12 `Cuon-*`): 4 ô "Sắp có" (V-206); &nhan=stand — "Đứng dậy" đang nhấn
       const { x, z } = character.root.position; // dòng nơi như app (`main.ts` sitPlaceName): khu chứa chỗ ngồi
       const area = spec.site.areas.find((q) => x >= Math.min(q.from[0], q.to[0]) && x <= Math.max(q.from[0], q.to[0]) && z >= Math.min(q.from[1], q.to[1]) && z <= Math.max(q.from[1], q.to[1]));
       const placeName = area ? `${spec.site.name} · ${area.name}` : spec.site.name;
-      ngoi.setMenu(cuonView(scrollMenu({ book, learned, tasksLeft: left }), placeName, book));
+      ngoi.setMenu(cuonView(placeName));
     }
     world.update(1, character.root.position); // trong nhà: mái mờ sẵn
     // camera ngôi 3 lúc trước khi ngồi: sau lưng như app
@@ -497,8 +489,7 @@ async function boot(): Promise<void> {
     // ảnh chụp: vào hẳn mắt ngay (không đợi trượt 0,4 s — thời gian ảo của Chrome headless trôi không đều)
     for (let i = 0; i < 4; i++) ngoi.update(0.2, camera, third, 2);
     const nhan = params.get('nhan');
-    if (nhan === 'book' || nhan === 'learned' || nhan === 'daily' || nhan === 'stand') ngoi.previewPress(nhan);
-    if (params.has('moi')) ngoi.previewFlash('daily');
+    if (nhan === 'stand') ngoi.previewPress(nhan);
     return { ngoi, third };
   }
   let sat = 0;

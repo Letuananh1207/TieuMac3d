@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fluteSamples, fluteVolume, knockSamples, loopSamples, ramp, snapSamples, waterVolume } from './lamSound';
+import { fluteSamples, fluteVolume, loopSamples, ramp, snapSamples, waterVolume } from './lamSound';
 import { pluckSamples, TIMBRES } from './zitherSound';
 
 const peak = (a: Float32Array, from = 0, to = a.length): number => {
@@ -41,14 +41,13 @@ describe('Tiếng Thung Trúc Gió Hát tự tổng hợp', () => {
   });
 
   it('R-AM-3: mẫu nước / mưa / gỗ / rắc tự sinh, đỉnh ≤ 1, đầu cuối về 0, lần nào cũng như nhau', () => {
-    for (const a of [loopSamples('nuoc', 8000, 1), loopSamples('mua', 8000, 1), knockSamples(8000), snapSamples(8000)]) {
+    for (const a of [loopSamples('nuoc', 8000, 1), loopSamples('mua', 8000, 1), snapSamples(8000)]) {
       expect(peak(a)).toBeGreaterThan(0.85);
       expect(peak(a)).toBeLessThanOrEqual(1 + 1e-6);
       expect(Math.abs(a[0])).toBe(0);
       expect(Math.abs(a[a.length - 1])).toBeLessThan(1e-6);
     }
     expect(loopSamples('nuoc', 8000, 1)).toEqual(loopSamples('nuoc', 8000, 1));
-    expect(knockSamples(8000).length).toBe(Math.round(8000 * 0.18));
   });
 
   it('R-AM-3: cổ cầm thấp hơn cổ tranh một quãng tám, ngân 4–5 giây, bớt sáng', () => {

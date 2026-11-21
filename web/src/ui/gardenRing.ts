@@ -190,7 +190,7 @@ export class GardenRing {
     const wide = window.innerWidth > window.innerHeight;
     const mx = wide ? 55 : 16;
     this.area = { left: s.left + mx, top: s.top + 16, right: s.right - mx, bottom: s.bottom - 16 };
-    const sel = ['.mini-map', '#wallet', '#toolbar', '#joyGhost', '#actions .act', '#readBook', '#chatBtn', '#decorBtn'];
+    const sel = ['.mini-map', '#wallet', '#toolbar', '#joyGhost', '#actions .act', '#chatBtn', '#decorBtn'];
     this.avoid = [];
     for (const q of sel) {
       document.querySelectorAll<HTMLElement>(q).forEach((e) => {

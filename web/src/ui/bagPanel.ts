@@ -107,7 +107,6 @@ export class BagPanel {
 
   constructor(
     private readonly close: () => void,
-    private readonly read: () => void,
     /** dựng bản nhân vật cho thẻ (thiếu → khung chỉ có nền) */
     model?: () => Promise<PortraitModel>,
     /** "Mở" ở ô Sổ từ (R-VAT-6) */
@@ -310,11 +309,9 @@ export class BagPanel {
           })),
         ];
       case 'sach': {
-        const book = v.book.item;
         const soTu = v.book.soTu;
         return [
-          ...(book ? [{ key: 'sach', label: book.title, art: () => bookIcon(ART), n: null, info: () => [h('b', '', book.title), this.readButton(book.title)] }] : []),
-          // Sổ từ (R-VAT-6, R-TUI-1): bộ sưu tập từ nhặt ở vật — "Mở" như nút "Đọc"
+          // Sổ từ (R-VAT-6, R-TUI-1): bộ sưu tập từ nhặt ở vật — nút "Mở"
           ...(soTu !== null
             ? [{ key: 'so-tu', label: `${BAG_TEXT.bagSoTu} ${soTu}`, art: () => bookIcon(ART), n: null, info: () => [h('b', '', BAG_TEXT.bagSoTu), h('span', '', `${soTu} ${BAG_TEXT.bagSoTuNote}`), this.soTuButton()] }]
             : []),
@@ -331,11 +328,4 @@ export class BagPanel {
     return btn;
   }
 
-  private readButton(title: string): HTMLButtonElement {
-    const btn = h('button', 'bg-read', BAG_TEXT.bagRead);
-    btn.type = 'button';
-    btn.setAttribute('aria-label', `Đọc ${title}`);
-    btn.addEventListener('click', () => this.read());
-    return btn;
-  }
 }

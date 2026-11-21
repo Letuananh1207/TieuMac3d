@@ -1,9 +1,8 @@
 /**
  * Mương khúc thuỷ (曲水, Rừng trúc — hồ sơ `docs/tham_khao/rung-truc.md`): lòng nước hẹp uốn theo đường cong mềm qua
  * `points`, thành đá thấp hai bên, chén tai sơn mài (耳杯 — đỏ trong, đen ngoài) trôi chậm dọc mương rồi lặp lại.
- * Không va chạm (hẹp 0,6 m, như suối — R-VA-1). Thành đá gộp chung vật liệu (mergeStatic); chén: 2 InstancedMesh.
- * **Chén lệnh** (Lưu Thương — R-LUU-2): thêm 1 chén viền vàng vào cùng InstancedMesh (+0 draw call), vị trí do nơi ghép
- * đặt (`ChannelSet.command`); đường cong + điểm dừng trước đệm xuất ở `ChannelPath`.
+ * Không va chạm (hẹp 0,6 m, như suối — R-VA-1). Thành đá gộp chung vật liệu (mergeStatic); chén: 2 InstancedMesh. Đường
+ * cong xuất ở `ChannelPath` (tiếng róc rách theo khoảng cách tới mương — R-AM-3).
  */
 import * as THREE from 'three';
 import type { Style } from './buildings';
@@ -17,11 +16,9 @@ type Updater = (dt: number) => void;
 const STEP = 0.4; // m giữa hai điểm lấy mẫu
 const CURB_W = 0.18;
 const CURB_H = 0.15;
-/** Màu chén: thân đen, lòng đỏ; chén lệnh: thân + lòng vàng son (R-LUU-2). */
+/** Màu chén: thân đen, lòng đỏ. */
 const CUP_BODY = '#2a1e1a';
 const CUP_INNER = '#8e2b22';
-const COMMAND_BODY = '#b8892e';
-const COMMAND_INNER = '#e2b552';
 
 export interface ChannelSample {
   x: number;
@@ -81,11 +78,10 @@ export function channelPath(points: XZ[]): ChannelPath {
   };
 }
 
-/** Điểm dừng chén trước đệm (x, z) (R-LUU-2): điểm mương gần đệm nhất, kèm khoảng cách. */
-export function stopPoint(path: ChannelPath, seat: { x: number; z: number }): { t: number; x: number; z: number; dist: number } {
-  const t = path.nearestT(seat.x, seat.z);
-  const p = path.pointAt(t);
-  return { t, x: p.x, z: p.z, dist: Math.hypot(p.x - seat.x, p.z - seat.z) };
+/** Khoảng cách ngang (x, z) từ điểm tới mương (R-AM-3 — róc rách). */
+export function channelDist(path: ChannelPath, x: number, z: number): number {
+  const p = path.pointAt(path.nearestT(x, z));
+  return Math.hypot(p.x - x, p.z - z);
 }
 
 /** Dải nước phẳng theo mẫu (tam giác dải), nằm sát mặt đất. */
@@ -124,23 +120,15 @@ function cupMeshes(n: number): [THREE.InstancedMesh, THREE.InstancedMesh] {
   return meshes;
 }
 
-/** Chén lệnh của một mương: `place(t)` đặt chén ở phần đường t (0…1) và xoay [spin] rad; `null` = cất (ẩn). */
-export interface CommandCup {
-  place(t: number | null, spin?: number): void;
-}
-
 export interface ChannelSet {
   update: Updater;
   /** đường từng mương (theo thứ tự `channels`) */
   paths: ChannelPath[];
-  /** chén lệnh của mương [i] — chỉ mương có trong `commands` khi dựng; không có → `null` */
-  command(i: number): CommandCup | null;
 }
 
-/** Dựng các mương; [commands] = chỉ số mương có chén lệnh (Lưu Thương). */
-export function addChannels(scene: THREE.Scene, list: ChannelSpec[], style: Style, groundY: GroundY = () => 0, commands: ReadonlySet<number> = new Set()): ChannelSet {
+/** Dựng các mương. */
+export function addChannels(scene: THREE.Scene, list: ChannelSpec[], style: Style, groundY: GroundY = () => 0): ChannelSet {
   const updaters: Updater[] = [];
-  const cups = new Map<number, CommandCup>();
   const stone = lambert(style.stone);
   const waterMat = new THREE.MeshBasicMaterial({ color: style.water });
   const paths: ChannelPath[] = [];
@@ -167,13 +155,12 @@ export function addChannels(scene: THREE.Scene, list: ChannelSpec[], style: Styl
       }
     }
     const n = Math.max(0, Math.round(c.cups ?? 0));
-    const cmd = commands.has(ci) ? 1 : 0;
-    if (!n && !cmd) return;
-    const [body, inner] = cupMeshes(n + cmd);
+    if (!n) return;
+    const [body, inner] = cupMeshes(n);
     const tint = new THREE.Color();
-    for (let i = 0; i < n + cmd; i++) {
-      body.setColorAt(i, tint.set(i < n ? CUP_BODY : COMMAND_BODY));
-      inner.setColorAt(i, tint.set(i < n ? CUP_INNER : COMMAND_INNER));
+    for (let i = 0; i < n; i++) {
+      body.setColorAt(i, tint.set(CUP_BODY));
+      inner.setColorAt(i, tint.set(CUP_INNER));
     }
     scene.add(body, inner);
     const path = paths[ci];
@@ -190,24 +177,6 @@ export function addChannels(scene: THREE.Scene, list: ChannelSpec[], style: Styl
       body.setMatrixAt(i, o.matrix);
       inner.setMatrixAt(i, o.matrix);
     };
-    if (cmd) {
-      const hide = (): void => {
-        o.position.set(0, -50, 0);
-        o.scale.setScalar(0.0001);
-        o.updateMatrix();
-        body.setMatrixAt(n, o.matrix);
-        inner.setMatrixAt(n, o.matrix);
-      };
-      hide();
-      cups.set(ci, {
-        place(t, spin = 0) {
-          if (t === null) hide();
-          else put(n, t, spin, Math.sin(clock * 2.3) * 0.01);
-          body.instanceMatrix.needsUpdate = true;
-          inner.instanceMatrix.needsUpdate = true;
-        },
-      });
-    }
     updaters.push((dt) => {
       clock += dt;
       ts.forEach((t0, i) => put(i, (t0 + (clock * speed) / path.length) % 1, Math.sin(clock * 0.7 + i) * 0.3, Math.sin(clock * 2 + i) * 0.01));
@@ -220,6 +189,5 @@ export function addChannels(scene: THREE.Scene, list: ChannelSpec[], style: Styl
       for (const u of updaters) u(dt);
     },
     paths,
-    command: (i) => cups.get(i) ?? null,
   };
 }

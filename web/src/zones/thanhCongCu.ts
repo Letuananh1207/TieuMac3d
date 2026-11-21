@@ -2,7 +2,7 @@
  * Thanh công cụ đáy màn (R-THANH-1/2, R-HANH-6/7 — kế hoạch docs/tasks/2026-11-15-thanh-cong-cu.md): 5 nút, trạng thái
  * từng nút theo ngữ cảnh + việc phải làm khi chạm. Thuần (không three, không DOM) — test `thanhCongCu.test.ts`.
  * HUD: `ui/toolbar.ts` (thiết kế 2026-11-15.35 `ThanhCongCu-*`); máy tính dùng phím M / H / G / B / J. Ô cuối là **Sổ từ** (V-153,
- * người dùng 2026-11-21 — thay Nhiệm vụ; nhiệm vụ hằng ngày mở ở bảng trong trấn / Tiểu Mặc / cuộn khi ngồi — R-NV-3).
+ * người dùng 2026-11-21 — thay Nhiệm vụ).
  */
 
 export type ToolId = 'banDo' | 'veNha' | 'bieuCam' | 'tuiDo' | 'soTu';

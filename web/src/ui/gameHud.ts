@@ -1,12 +1,11 @@
 /**
- * HUD trò chơi Kỳ Văn Uyển (R-GIAO-1, R-CO-3, R-DAU-2) — thiết kế 2026-11-13.27 (`Co-doc-*`, `Co-ngang`, `Co-ket-qua`,
- * `Dau-doc-*`, `Dau-ngang`). Ngồi chơi: "Rời bàn", tỉ số / tiến độ, viên lượt (cờ) hoặc thẻ điểm + câu hỏi + 4 nghĩa
- * (Đấu chữ), thẻ kết quả ván. Vẽ lại khi `GameView` đổi. DOM gốc #game trong index.html; phần trong dựng bằng createElement.
+ * HUD trò chơi Kỳ Văn Uyển (R-GIAO-1, R-CO-3) — thiết kế 2026-11-13.27 (`Co-doc-*`, `Co-ngang`, `Co-ket-qua`).
+ * Ngồi chơi: "Rời bàn", tỉ số, viên lượt, thẻ kết quả ván. Vẽ lại khi `GameView` đổi. DOM gốc #game trong index.html; phần trong dựng bằng createElement.
  */
 import { portraitOf } from './dialogBox';
 import { el } from './dom';
 import { hinhImg } from './hinh';
-import type { DuelView, GameNpc, GameResult, GameView, GomokuView } from './gameView';
+import type { GameNpc, GameResult, GameView, GomokuView } from './gameView';
 import { coinIcon } from './wallet';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -37,8 +36,6 @@ function icon(size: number, paths: string[], stroke = 2.2): SVGSVGElement {
   }
   return s;
 }
-const TICK = ['M5 12l5 5 9-10'];
-const CROSS = ['M6 6l12 12M18 6L6 18'];
 const AGAIN = ['M4 12a8 8 0 1 0 2.4-5.7', 'M4 4v4h4'];
 
 /** Chân dung tròn; không có ảnh (người chơi) → ô tròn trơn. */
@@ -82,7 +79,7 @@ export class GameHud {
   private readonly root = el('game');
   private key = '';
 
-  constructor(private readonly on: { leave(): void; newRound(): void; pick(option: number): void }) {}
+  constructor(private readonly on: { leave(): void; newRound(): void }) {}
 
   /** Vẽ theo [v]; `null` = ẩn (không ngồi chơi). */
   render(v: GameView | null): void {
@@ -95,10 +92,8 @@ export class GameHud {
       this.root.replaceChildren();
       return;
     }
-    this.root.className = v.kind === 'co' ? 'gh-co' : 'gh-dau';
-    const parts: HTMLElement[] = [this.leaveButton()];
-    if (v.kind === 'co') parts.push(...this.gomoku(v));
-    else parts.push(...this.duel(v));
+    this.root.className = 'gh-co';
+    const parts: HTMLElement[] = [this.leaveButton(), ...this.gomoku(v)];
     if (v.result) parts.push(this.resultCard(v.npc, v.result));
     this.root.replaceChildren(...parts);
   }
@@ -132,79 +127,6 @@ export class GameHud {
       parts.push(turn);
     }
     return parts;
-  }
-
-  private duel(v: DuelView): HTMLElement[] {
-    // tiến độ: "Câu n / 10" + 10 chấm
-    const prog = node('div', 'gh-pill gh-prog');
-    const shown = Math.min(v.step + 1, v.total);
-    const bar = node('span', 'bar');
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-label', `Câu ${shown} trên ${v.total}`);
-    for (let i = 0; i < v.total; i++) {
-      const c = i < v.marks.length ? (v.marks[i] ? 'ok' : 'bad') : i === v.step ? 'now' : '';
-      bar.append(node('span', c));
-    }
-    prog.append(node('span', 'step', `Câu ${shown} / ${v.total}`), bar);
-
-    // hai thẻ điểm: Mặc Ông trái, Đạo hữu phải
-    const card = (who: 'npc' | 'you'): HTMLElement => {
-      const c = node('div', `gh-card ${who}`);
-      const name = who === 'npc' ? v.npc.name : 'Đạo hữu';
-      const n = who === 'npc' ? v.npcScore : v.you;
-      c.setAttribute('aria-label', `${name}: ${n} điểm`);
-      if (v.answerer === who && v.phase !== 'het') c.classList.add('turn');
-      if (v.scored === who) c.classList.add('scored');
-      c.append(avatar(who === 'npc' ? v.npc.id : null, 36), node('span', 'name', name), node('span', 'num', String(n)));
-      return c;
-    };
-    const cards = node('div', 'gh-cards');
-    cards.append(card('npc'), card('you'));
-
-    // ô câu hỏi + 4 nghĩa
-    const panel = node('div', 'gh-panel');
-    if (v.toast) {
-      const t = node('div', v.toast.right ? 'gh-toast ok' : 'gh-toast bad');
-      t.setAttribute('role', 'status');
-      t.append(icon(v.toast.right ? 18 : 16, v.toast.right ? TICK : CROSS, v.toast.right ? 3 : 3.2), v.toast.text);
-      panel.append(t);
-    }
-    const ask = node('div', 'gh-ask');
-    const q = node('div', 'q');
-    const han = node('span', 'han', v.form);
-    han.lang = 'zh';
-    q.append('Bộ ', han, ' nghĩa là gì?');
-    ask.append(q);
-    if (v.phase === 'cham' || v.phase === 'het') ask.append(node('span', 'sub', v.detail));
-    else if (v.phase === 'nghi') ask.append(thinking(v.npc));
-    else {
-      const sub = node('span', 'sub turn', 'Lượt đạo hữu');
-      sub.append(node('span', 'more', ' · chạm một nghĩa'));
-      ask.append(sub);
-    }
-    const opts = node('div', 'gh-opts');
-    v.options.forEach((label, i) => {
-      const b = node('button', 'gh-opt', label);
-      b.type = 'button';
-      const m = v.optionMarks[i];
-      if (m) b.classList.add(m);
-      if (v.phase !== 'hoi' && !m) b.classList.add('mo'); // lượt Mặc Ông: 4 ô mờ, không chạm được
-      b.disabled = v.phase !== 'hoi';
-      if (m === 'dung' || m === 'sai') {
-        const badge = node('span', 'mk');
-        badge.append(icon(m === 'dung' ? 13 : 14, m === 'dung' ? TICK : CROSS, m === 'dung' ? 3 : 3.2));
-        b.append(badge);
-      }
-      if (v.npcPick === i) {
-        const who = node('span', 'who');
-        who.append(avatar(v.npc.id, 20), v.npc.name);
-        b.prepend(who);
-      }
-      b.addEventListener('click', () => this.on.pick(i));
-      opts.append(b);
-    });
-    panel.append(ask, opts);
-    return v.result ? [prog, cards] : [prog, cards, panel]; // hết ván: thẻ kết quả thay ô câu hỏi
   }
 
   private resultCard(npc: GameNpc, r: GameResult): HTMLElement {

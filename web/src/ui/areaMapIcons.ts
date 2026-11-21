@@ -1,7 +1,7 @@
 /**
  * Bộ biểu tượng bản đồ vùng (thiết kế 2026-11-14.20, `BanDoVung-nho-trang-thai`): đĩa giấy viền mực + hình vẽ trong ô 24,
  * vẽ lên Canvas 2D bằng `Path2D` (chuỗi path SVG chép từ artboard). Dùng chung cho bản đồ nhỏ, bản đồ lớn, chú giải.
- * Không chữ Hán (R-HUD-4): bàn Đấu chữ vẽ ô giấy viền ngọc + dấu hỏi thay chữ 字 của artboard.
+ * Không chữ Hán (R-HUD-4).
  */
 import type { IconKind } from '../zones/areaMap';
 
@@ -80,11 +80,6 @@ const GLYPH: Record<IconKind, (c: Ctx) => void> = {
     circle(c, 9.3, 9.3, 2.4, '#1e2226');
     circle(c, 14.7, 14.7, 2.4, '#ffffff', ink(0.6), 1);
   },
-  'ban-dau-chu': (c) => {
-    rect(c, 4, 4, 16, 16, 2, MAP_PAPER, JADE, 1.8);
-    stroke(c, 'M9.4 9.6a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2', JADE, 1.8, 'round');
-    circle(c, 12, 16.6, 1.1, JADE);
-  },
   'tap-hoa': (c) => {
     c.fillStyle = LACQUER;
     c.fill(P('M4 9l2-4h12l2 4'));
@@ -93,19 +88,14 @@ const GLYPH: Record<IconKind, (c: Ctx) => void> = {
     stroke(c, 'M4 9h16v2a2.6 2.6 0 0 1-5.3 0 2.6 2.6 0 0 1-5.4 0A2.6 2.6 0 0 1 4 11z', ink(0.85), 1.4);
     stroke(c, 'M6 13v6h12v-6', ink(0.85), 1.6);
   },
-  'tu-hoc': (c) => {
+  // chỗ ngồi: bồ đoàn son + người ngồi
+  'cho-ngoi': (c) => {
     c.beginPath();
     c.roundRect(5, 13, 14, 5, 2);
     c.fillStyle = LACQUER;
     c.fill();
     circle(c, 12, 7, 2.6, ink(0.85));
     fill(c, 'M8 13c1-3 7-3 8 0', ink(0.85));
-  },
-  'cho-ngoi': (c) => GLYPH['tu-hoc'](c),
-  'bang-nhiem-vu': (c) => {
-    rect(c, 4, 4, 16, 12, 1.5, DISC, ink(0.85), 1.6);
-    stroke(c, 'M7 8h10M7 11h7', ink(0.6), 1.4);
-    stroke(c, 'M7 16v5M17 16v5', ink(0.85), 1.8);
   },
 };
 

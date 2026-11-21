@@ -1,7 +1,7 @@
 import type { WordRow } from './word';
 
 /**
- * Sổ từ HSK 1 (HSK 2.0, 150 từ) — R-SACH-1/3. Tự soạn: nghĩa tiếng Việt + câu ví dụ dùng từ trong phạm vi HSK 1–2;
+ * Sổ từ HSK 1 (HSK 2.0, 150 từ) — dữ liệu từ vựng (R-TU-1). Tự soạn: nghĩa tiếng Việt + câu ví dụ dùng từ trong phạm vi HSK 1–2;
  * danh sách từ theo chuẩn HSK công khai, không chép giáo trình. Chữ giản thể (chuẩn thi HSK). Pinyin câu ví dụ ghi
  * biến điệu của 一 / 不 như sách học (yí gè, bú shì); từ đầu mục ghi thanh gốc.
  * Dạng hàng: [chữ, pinyin, nghĩa, câu ví dụ, pinyin câu, nghĩa câu].

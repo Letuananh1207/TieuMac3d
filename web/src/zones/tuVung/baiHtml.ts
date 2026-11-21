@@ -1,5 +1,5 @@
 /**
- * Bảng HTML dự phòng của một bài từ (chạy trình duyệt không có Flutter — R-HANH-8, R-TIEN-7): dùng khung bảng bài học
+ * Bảng HTML dự phòng của một bài từ (chạy trình duyệt không có Flutter — R-HANH-3, R-TIEN-7): dùng khung bảng bài học
  * có sẵn (`ui/lessonBoard.ts`), liệt kê các từ của bài. Màn bài từ thật (lật từng từ, loa, câu nhanh) là màn Flutter —
  * chờ thiết kế (phiếu `docs/phieu_thiet_ke/2026-11-17-hoc-tu-vung.md`). Thuần.
  */

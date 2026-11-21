@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGS } from '../zones/dialogs';
-import { LIBRARIAN } from '../zones/library';
 import { npcFace, pickFace } from './npcFace';
 
 const urls = {
@@ -23,6 +22,6 @@ describe('ảnh mặt NPC', () => {
   it('R-NPC-2: mọi NPC có hội thoại đều có ảnh cận mặt trong bản build', () => {
     // Lão Canh chờ model + ảnh mặt (V-31 NV14, kế hoạch docs/tasks/2026-11-14-npc-khat-nhi-go-mo.md) — chưa vào cảnh app
     const waiting = new Set(['go-mo']);
-    for (const npc of [...DIALOGS.map((d) => d.npc), LIBRARIAN]) if (!waiting.has(npc)) expect(npcFace(npc)?.kind, npc).toBe('mat');
+    for (const npc of DIALOGS.map((d) => d.npc)) if (!waiting.has(npc)) expect(npcFace(npc)?.kind, npc).toBe('mat');
   });
 });

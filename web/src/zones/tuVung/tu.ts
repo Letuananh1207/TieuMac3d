@@ -1,7 +1,7 @@
 /**
- * Từ vựng — đơn vị học (R-TU-1). **Một nguồn**: sổ từ HSK của Tàng Thư Các (`zones/sach/hsk1.ts`, `hsk2.ts` — nghĩa Việt +
+ * Từ vựng — đơn vị học (R-TU-1). **Một nguồn**: sổ từ HSK (`zones/sach/hsk1.ts`, `hsk2.ts` — nghĩa Việt +
  * câu ví dụ tự soạn) + giáo trình bài (`bai.ts`); ở đây chỉ ghép thêm mã, thanh, cấp, bài, có âm hay không.
- * Thuần, không three, không DOM. Dạng gửi Flutter: `openWordLesson`, `openReview`, `openLearned` (docs/bridge.md).
+ * Thuần, không three, không DOM. Dạng gửi Flutter: `openWordLesson` (docs/bridge.md).
  */
 import { HSK1 } from '../sach/hsk1';
 import { HSK2 } from '../sach/hsk2';
@@ -47,7 +47,7 @@ const tuTuHang = ([han, pinyin, meaning, exHan, exPinyin, exMeaning]: WordRow, c
 const ALL: Tu[] = [...HSK1.map((r) => tuTuHang(r, 1)), ...HSK2.map((r) => tuTuHang(r, 2))];
 const BY_ID = new Map(ALL.map((t) => [t.id, t]));
 
-/** Mọi từ theo **thứ tự giáo trình** (bài 1 → 50, trong bài theo trang) — thứ tự hỏi khi cùng bậc, cùng trễ (R-ON-4). */
+/** Mọi từ theo **thứ tự giáo trình** (bài 1 → 50, trong bài theo trang) (R-TU-1). */
 export const TU_VUNG: readonly Tu[] = BAI_HOC.flatMap((b) => b.tu.map((id) => BY_ID.get(id)).filter((t): t is Tu => !!t));
 
 /** Tổng số từ của giáo trình (cuộn "n / 303 từ" — R-ON-8; Flutter `tuVungWordCount`). */

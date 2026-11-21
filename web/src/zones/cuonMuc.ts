@@ -1,19 +1,13 @@
 /**
- * Ô in trên cuộn Tĩnh toạ khi ngồi trước mắt (R-ON-8 — bảng chọn chức năng; thiết kế 2026-11-16.12 "Cuộn Tĩnh toạ",
- * artboard `Cuon-*`): giấy trải ngang 16 : 9, đầu cuộn (dòng nơi · "Tĩnh toạ" · ấn son "Tĩnh" · "Đứng dậy" góc trên phải),
- * một hàng 4 ô **Đọc sách · Từ đã học · Nhiệm vụ hôm nay · Sắp có**, dòng gợi ý khi chưa học từ nào; vùng chạm theo (u, v)
- * trên giấy. Thuần — không three, không DOM; vẽ ở `ui/cuonMucPaint.ts`. Ấn son chỉ chữ Việt (R-HUD-4).
+ * Ô in trên cuộn Tĩnh toạ khi ngồi (R-ON-8 — bảng chọn chức năng; thiết kế 2026-11-16.12 "Cuộn Tĩnh toạ", artboard `Cuon-*`):
+ * giấy, đầu cuộn (dòng nơi · "Tĩnh toạ" · ấn son "Tĩnh" · "Đứng dậy"), 4 ô; vùng chạm theo (u, v) trên giấy. Các ô chức năng
+ * cũ (Đọc sách · Từ đã học · Nhiệm vụ hôm nay) đã bỏ cùng luồng học ở các map (V-206) — cả 4 ô là "Sắp có" chờ chức năng mới
+ * (lớp học). Thuần — không three, không DOM; vẽ ở `ui/cuonMucPaint.ts`. Ấn son chỉ chữ Việt (R-HUD-4).
  */
-import { TONG_TU } from './tuVung/tu';
-import type { ScrollItem, ScrollItemId } from './studyMenu';
-import { placeName } from './journeyMap';
 
-/** vùng học bài từ: tên lấy từ bản đồ (R-HANH-1), không viết cứng */
-const FOREST = placeName('rung-truc');
-
-/** Thứ chạm được trên cuộn: 3 ô chức năng + "Đứng dậy" (ô "Sắp có" không chạm — R-ON-8). */
-export type CuonRowId = ScrollItemId | 'stand';
-export type CuonTileId = ScrollItemId | 'soon';
+/** Thứ chạm được trên cuộn: chỉ "Đứng dậy" (ô "Sắp có" không chạm — R-ON-8). */
+export type CuonRowId = 'stand';
+export type CuonTileId = 'soon';
 /** thường · mờ (lý do ở dòng phụ, chạm không mở) · "Sắp có" (nét đứt, không chạm, không đọc màn hình) */
 export type CuonTileLook = 'thuong' | 'mo' | 'sap';
 
@@ -21,12 +15,10 @@ export interface CuonTile {
   id: CuonTileId;
   look: CuonTileLook;
   title: string;
-  /** dòng phụ 1 dòng ("HSK 1 · Nhập môn", "30 / 304 từ", "Còn 1 việc"; mờ = lý do); "Sắp có" = '' */
+  /** dòng phụ 1 dòng; "Sắp có" = '' */
   sub: string;
-  /** chấm son góc trên phải ô (ô Nhiệm vụ: số việc còn lại; 0 / không biết → `null`) */
+  /** chấm son góc trên phải ô; không có → `null` */
   badge: number | null;
-  /** ô Đọc sách: số cấp in trên bìa mini ("1" của "HSK 1") */
-  mark?: string;
 }
 
 export interface CuonView {
@@ -34,42 +26,23 @@ export interface CuonView {
   place: string;
   /** đúng 4 ô, theo thứ tự trên giấy */
   tiles: CuonTile[];
-  /** chưa học từ nào → dòng gợi ý gặp Trúc Lão */
+  /** dòng gợi ý dưới hàng ô; không có → `null` */
   hint: string | null;
 }
 
-/** chuỗi `reviewScroll`, `reviewScrollSeal`, `standUp`, `scrollSoon`, `hintGoForest` (design/l10n/vi.arb) */
+/** chuỗi `reviewScroll`, `reviewScrollSeal`, `standUp`, `scrollSoon` (design/l10n/vi.arb) */
 export const CUON_TITLE = 'Tĩnh toạ';
 export const CUON_SEAL = 'Tĩnh';
 export const STAND_UP = 'Đứng dậy';
 export const CUON_SOON = 'Sắp có';
-export const CUON_HINT = `Chưa học từ nào. Sang ${FOREST}, gặp Trúc Lão ở bãi hạc đáp để học bài đầu tiên.`;
 
-/** Ô trên cuộn từ bảng chọn (`scrollMenu`) + sổ từ đang mượn; thêm ô "Sắp có" cuối hàng. */
-export function cuonView(
-  items: readonly ScrollItem[],
-  place: string,
-  book: { title: string; subtitle: string } | null,
-  total: number = TONG_TU,
-): CuonView {
-  const tiles = items.map((it): CuonTile => {
-    const look: CuonTileLook = it.enabled ? 'thuong' : 'mo';
-    if (it.id === 'book')
-      return { id: 'book', look, title: 'Đọc sách', sub: it.enabled && book ? `${book.title} · ${book.subtitle}` : 'Mượn ở Tàng Thư Các', badge: null, mark: /\d+/.exec(book?.title ?? '')?.[0] ?? '1' };
-    if (it.id === 'learned')
-      return { id: 'learned', look, title: 'Từ đã học', sub: it.enabled ? `${it.count ?? 0} / ${total} từ` : 'Chưa học từ nào', badge: null };
-    const n = it.count;
-    return {
-      id: 'daily',
-      look,
-      title: 'Nhiệm vụ hôm nay',
-      sub: n === null ? 'Xem việc hôm nay' : n > 0 ? `Còn ${n} việc` : 'Đã xong hôm nay',
-      badge: n !== null && n > 0 ? n : null,
-    };
-  });
-  tiles.push({ id: 'soon', look: 'sap', title: CUON_SOON, sub: '', badge: null });
-  const none = items.find((i) => i.id === 'learned')?.enabled === false; // chưa học từ nào
-  return { place, tiles, hint: none ? CUON_HINT : null };
+/** Số ô trên cuộn (bố cục 2 × 2 — `cuonLayoutTreo`). */
+export const CUON_TILES = 4;
+
+/** Cuộn ở chỗ đang ngồi: 4 ô "Sắp có" (chức năng học mới sẽ thay — V-206). */
+export function cuonView(place: string): CuonView {
+  const tiles = Array.from({ length: CUON_TILES }, (): CuonTile => ({ id: 'soon', look: 'sap', title: CUON_SOON, sub: '', badge: null }));
+  return { place, tiles, hint: null };
 }
 
 /** Hộp (px thiết kế, gốc góc trên trái giấy). */
@@ -227,37 +200,14 @@ export function fitHint(text: string, box: CuonBox, base: number, measure: (s: s
 const inside = (b: CuonBox, x: number, y: number): boolean => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 
 /**
- * Chạm (u, v) trên giấy (u trái → phải, v dưới → lên — như `CuonSach.hitUv`) → ô / "Đứng dậy"; ngoài ô hoặc ô "Sắp có"
- * → `null` (không chạm được). Ô mờ vẫn trả về (người gọi bỏ qua — chạm không mở, không vệt vàng).
+ * Chạm (u, v) trên giấy (u trái → phải, v dưới → lên — như `CuonSach.hitUv`) → "Đứng dậy"; ô "Sắp có" / ngoài → `null`
+ * (không chạm được — R-ON-8).
  */
-export function cuonHit(layout: CuonLayout, view: CuonView, u: number, v: number): CuonRowId | null {
-  const x = u * layout.w;
-  const y = (1 - v) * layout.h;
-  if (inside(layout.standHit, x, y)) return 'stand';
-  const i = layout.tiles.findIndex((b) => inside(b, x, y));
-  const id = i >= 0 ? view.tiles[i]?.id : undefined;
-  return id && id !== 'soon' ? id : null;
+export function cuonHit(layout: CuonLayout, u: number, v: number): CuonRowId | null {
+  return inside(layout.standHit, u * layout.w, (1 - v) * layout.h) ? 'stand' : null;
 }
 
-/** Ô dùng được (không mờ) — "Đứng dậy" luôn dùng được, "Sắp có" không. */
-export function cuonUsable(view: CuonView, id: CuonRowId): boolean {
-  return id === 'stand' || view.tiles.some((t) => t.id === id && t.look === 'thuong');
-}
-
-/** Tay trỏ vào ô: ô nửa trái (1–2) → tay trái, nửa phải (3–4) và "Đứng dậy" → tay phải (thiết kế 2026-11-16.12). */
-export function cuonHand(view: CuonView, id: CuonRowId): 'left' | 'right' {
-  const i = view.tiles.findIndex((t) => t.id === id);
-  return i >= 0 && i < view.tiles.length / 2 ? 'left' : 'right';
-}
-
-/**
- * Nút ẩn cho trình đọc màn hình (cuộn 3D không có nút DOM thật): 3 ô chức năng ("{tên}, {dòng phụ}" — chuỗi
- * `scrollTileLabel`; mờ thêm ", chưa dùng được" — `scrollTileOff`) + "Đứng dậy". Ô "Sắp có" không đọc (R-ON-8).
- */
-export function cuonA11yItems(view: CuonView): { id: CuonRowId; label: string; enabled: boolean }[] {
-  const out: { id: CuonRowId; label: string; enabled: boolean }[] = [];
-  for (const t of view.tiles)
-    if (t.id !== 'soon') out.push({ id: t.id, label: `${t.title}, ${t.sub}${t.look === 'mo' ? ', chưa dùng được' : ''}`, enabled: t.look === 'thuong' });
-  out.push({ id: 'stand', label: STAND_UP, enabled: true });
-  return out;
+/** Nút ẩn cho trình đọc màn hình (cuộn 3D không có nút DOM thật): chỉ "Đứng dậy" — ô "Sắp có" không đọc (R-ON-8). */
+export function cuonA11yItems(): { id: CuonRowId; label: string; enabled: boolean }[] {
+  return [{ id: 'stand', label: STAND_UP, enabled: true }];
 }

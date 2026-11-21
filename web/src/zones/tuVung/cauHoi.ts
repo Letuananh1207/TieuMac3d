@@ -1,9 +1,10 @@
 /**
- * Câu hỏi ôn từ (R-TU-2, R-ON-2, R-ON-4) — thay câu đố bộ thủ cũ (`zones/review.ts`). Trang dựng câu, gửi Flutter qua
- * `openReview` / `openDaily` (docs/bridge.md); Flutter hiện màn ôn, chấm, lưu lịch. Thuần, không three, không DOM.
+ * Câu hỏi về từ (R-TU-2) — dạng câu + 4 phương án. Lịch ôn và lượt ôn đã bỏ cùng luồng học ở các map (V-206); bộ dựng câu
+ * giữ lại cho buổi học / bài kiểm tra của lớp học (kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md`). Thuần, không three,
+ * không DOM.
  */
 import { bienThanh } from './thanh';
-import { TU_VUNG, tuTheoMa, type Tu } from './tu';
+import { TU_VUNG, type Tu } from './tu';
 
 /** Dạng câu: a chữ → nghĩa · b nghe → nghĩa · c chữ → pinyin · d nghĩa → chữ · e nghe → chữ (R-TU-2). */
 export type DangCau = 'chu-nghia' | 'nghe-nghia' | 'chu-pinyin' | 'nghia-chu' | 'nghe-chu';
@@ -12,14 +13,10 @@ export type DangCau = 'chu-nghia' | 'nghe-nghia' | 'chu-pinyin' | 'nghia-chu' | 
 export const SO_PHUONG_AN = 4;
 
 /**
- * Câu nghe b / e có giao diện chưa (R-ON-2, R-AM-5): âm đã có (`design/am/tu-vung/`) nhưng màn ôn Flutter chưa có nút
- * loa / chưa phát âm — câu e (nghe → chữ) còn hiện chính chữ đáp án. Tới khi có thiết kế (phiếu 2026-11-17-hoc-tu-vung)
- * thì bật; đang tắt → lượt ôn đổi câu nghe sang câu chữ như từ chưa có âm.
+ * Câu nghe b / e có giao diện chưa (R-TU-2, R-AM-5): âm đã có (`design/am/tu-vung/`) nhưng màn câu hỏi Flutter chưa có nút
+ * loa — câu e (nghe → chữ) còn hiện chính chữ đáp án. Tới khi có thiết kế thì bật; đang tắt → đổi câu nghe sang câu chữ.
  */
 export const CAU_NGHE = false;
-
-/** Một lượt ôn tối đa chừng này từ (R-ON-4). */
-export const TRAN_LUOT_ON = 20;
 
 export interface CauHoi {
   kind: DangCau;
@@ -29,17 +26,10 @@ export interface CauHoi {
   answer: number;
 }
 
+/** Một từ kèm các câu hỏi về nó. */
 export interface MucOn {
   word: Tu;
   questions: CauHoi[];
-}
-
-/** Bậc của lịch ôn (0 = bậc 1 ngày … 6 = 120 ngày; đã thuộc = 7) → hai dạng câu (R-ON-2); chưa có âm → câu nghe đổi sang câu chữ. */
-export function dangTheoBac(bac: number, coAm: boolean): [DangCau, DangCau] {
-  const pair: [DangCau, DangCau] = bac <= 1 ? ['chu-nghia', 'nghe-nghia'] : bac <= 3 ? ['chu-pinyin', 'nghia-chu'] : ['nghe-chu', 'chu-pinyin'];
-  if (coAm) return pair;
-  const doi = (d: DangCau): DangCau => (d === 'nghe-nghia' ? 'nghia-chu' : d === 'nghe-chu' ? 'chu-nghia' : d);
-  return [doi(pair[0]), doi(pair[1])];
 }
 
 /** Các nghĩa con ("bố, ba" → ["bố", "ba"]) — hai từ chung một nghĩa con thì không cùng là phương án. */
@@ -109,29 +99,6 @@ export function cauHoi(
   return { kind, options, answer };
 }
 
-/**
- * Lượt ôn (R-ON-2, R-ON-4): `due` = mã từ đến hạn đã theo thứ tự hỏi, `steps` = bậc tương ứng (thiếu → 0); tối đa
- * `TRAN_LUOT_ON` từ; mã lạ bỏ qua. `learned` = từ đã học (ưu tiên làm nhiễu).
- */
-export function luotOn(
-  due: readonly string[],
-  steps: readonly number[] = [],
-  learned: Iterable<string> = [],
-  rand: () => number = Math.random,
-  pool: readonly Tu[] = TU_VUNG,
-): MucOn[] {
-  const known = [...learned];
-  const out: MucOn[] = [];
-  due.forEach((id, i) => {
-    if (out.length >= TRAN_LUOT_ON) return;
-    const t = tuTheoMa(id) ?? pool.find((x) => x.id === id);
-    if (!t) return;
-    const [k1, k2] = dangTheoBac(steps[i] ?? 0, t.am && CAU_NGHE);
-    out.push({ word: t, questions: [cauHoi(k1, t, known, pool, rand), cauHoi(k2, t, known, pool, rand)] });
-  });
-  return out;
-}
-
-/** Câu "Từ này nghĩa là gì?" lẻ (dạng a) — măng chữ (R-MANG-4), câu nhanh cuối bài (R-HANH-3). */
+/** Câu "Từ này nghĩa là gì?" lẻ (dạng a) — câu nhanh cuối bài (R-HANH-3). */
 export const cauNghia = (tu: Tu, learned: Iterable<string> = [], rand: () => number = Math.random) =>
   cauHoi('chu-nghia', tu, learned, TU_VUNG, rand);

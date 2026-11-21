@@ -12,8 +12,6 @@ function fakeSlot(spec: GameTableSpec, x = spec.x, stand = true) {
   const state = {
     stones: new Uint8Array(169) as ArrayLike<number>,
     glow: [] as readonly BoardPoint[],
-    card: null as string | null,
-    cardSeat: -1,
     mark: null as BoardPoint | null,
   };
   const table: GameTable = {
@@ -30,10 +28,6 @@ function fakeSlot(spec: GameTableSpec, x = spec.x, stand = true) {
     setStones: (c) => (state.stones = Array.from(c)),
     highlight: (p) => (state.glow = p),
     mark: (p) => (state.mark = p),
-    showCard: (t, seat = 0) => {
-      state.card = t;
-      state.cardSeat = seat;
-    },
   };
   return { table, state };
 }
@@ -54,27 +48,21 @@ function fakePlayer(x: number, z: number): SeatablePlayer & { sitting: boolean }
   return p;
 }
 
-type Said = { npc: string; text: string; close: () => void; choice?: string };
-
-function host(player: SeatablePlayer, said: Said[], learned: string[] = [], faced: number[] = []) {
+function host(player: SeatablePlayer, faced: number[] = []) {
   return {
     scene: new THREE.Scene(),
     colliders: new Colliders(),
     player,
     face: (r: number) => faced.push(r),
     groundAt: () => 0,
-    say: (npc: string, text: string, close: () => void, choice?: string) => said.push({ npc, text, close, choice }),
-    learned: () => new Set(learned),
   };
 }
 
-function setup(px: number, pz: number, learned: string[] = []) {
+function setup(px: number, pz: number) {
   const co = fakeTable({ id: 'ban-co', kind: 'co', x: -22, z: 34, npc: 'tieu-mac' });
-  const dau = fakeTable({ id: 'ban-dau-chu', kind: 'dau-chu', x: -22, z: 46, npc: 'su-phu' });
   const player = fakePlayer(px, pz);
-  const said: Said[] = [];
-  const game = new GamePlay([co.table, dau.table], host(player, said, learned));
-  return { game, player, co, dau, said };
+  const game = new GamePlay([co.table], host(player));
+  return { game, player, co };
 }
 
 const last = <T>(a: T[]): T | undefined => a[a.length - 1];
@@ -153,7 +141,7 @@ describe('Khu giao lưu — Ngũ Tử Kỳ', () => {
   });
 
   it('R-CO-3: người thắng → quân thắng sáng, thẻ "Thắng · 1 : 0" + lời Tiểu Mặc; "Ván mới" → bàn trống, tỉ số giữ', () => {
-    const { game, player, co, said } = setup(-22, 36);
+    const { game, player, co } = setup(-22, 36);
     game.trySit();
     const g = game.gomoku!;
     // dựng sẵn 4 quân đen liền, chỗ thứ 5 trống, tới lượt người
@@ -163,7 +151,6 @@ describe('Khu giao lưu — Ngũ Tử Kỳ', () => {
     expect(game.playAt({ x: 7, y: 7 })).toBe(true);
     expect(g.result?.winner).toBe(BLACK);
     expect(co.state.glow).toHaveLength(5);
-    expect(said).toHaveLength(0); // không còn khung thoại
     expect(game.view()).toMatchObject({ turn: 'het', you: 1, npcWins: 0, result: { outcome: 'thang', you: 1, npc: 0, line: GAME_LINES.coThua } });
     expect(game.playAt({ x: 0, y: 12 })).toBe(false); // thẻ kết quả đang hiện — không nhận chạm
     game.newRound();
@@ -190,59 +177,6 @@ describe('Khu giao lưu — Ngũ Tử Kỳ', () => {
   });
 });
 
-describe('Khu giao lưu — Đấu chữ', () => {
-  it('R-DAU-1: chưa học từ nào → Mặc Ông bảo tới Thung Trúc Gió Hát, lựa chọn "Vâng, cháu đi đây (rời bàn)" → đứng dậy', () => {
-    const { game, said, dau, player } = setup(-22, 48);
-    expect(game.trySit()).toBe(true);
-    expect(last(said)).toMatchObject({ npc: 'su-phu', text: GAME_LINES.dauChuaHoc, choice: 'Vâng, cháu đi đây (rời bàn)' });
-    expect(dau.state.card).toBeNull();
-    expect(game.gomoku).toBeNull();
-    expect(game.view()).toBeNull(); // không thẻ điểm, không ô nghĩa
-    last(said)?.close();
-    expect(player.isSitting).toBe(false);
-    expect(game.active).toBe(false);
-  });
-
-  it('R-DAU-2: đã học → thẻ chữ trên bàn, "Câu 1 / 10", 4 nghĩa; chạm là chọn, chấm ~1 s rồi câu 2 Mặc Ông nghĩ', () => {
-    const { game, dau } = setup(-22, 48, ['你', '好', '谢谢']);
-    expect(game.trySit()).toBe(true);
-    const v = game.view();
-    if (v?.kind !== 'dau-chu') throw new Error('không phải Đấu chữ');
-    expect(v).toMatchObject({ step: 0, total: 10, answerer: 'you', phase: 'hoi', marks: [], you: 0, npcScore: 0 });
-    expect(dau.state.card).toBe(v.form);
-    expect(v.options).toHaveLength(4);
-    const right = v.options.findIndex((o) => v.detail.endsWith(` · ${o}`));
-    expect(right).toBeGreaterThanOrEqual(0);
-    expect(game.pick(right)).toBe(true);
-    const c = game.view();
-    expect(c).toMatchObject({ phase: 'cham', marks: [true], you: 1, scored: 'you', toast: { right: true, text: 'Đúng rồi! +1 điểm' } });
-    if (c?.kind === 'dau-chu') expect(c.optionMarks[right]).toBe('dung');
-    expect(game.pick(0)).toBe(false); // đang chấm
-    game.update(1.05);
-    expect(game.view()).toMatchObject({ step: 1, answerer: 'npc', phase: 'nghi' });
-    expect(game.pick(0)).toBe(false); // lượt Mặc Ông
-  });
-
-  it('R-DAU-2: hết 10 câu → thẻ kết quả với điểm ván; "Ván mới" → câu 1 lại', () => {
-    const { game } = setup(-22, 48, ['你', '好', '谢谢']);
-    game.trySit();
-    for (let k = 0; k < 400 && !game.view()?.result; k++) {
-      const v = game.view();
-      if (v?.kind === 'dau-chu' && v.phase === 'hoi') game.pick(0);
-      game.update(0.1);
-    }
-    const v = game.view();
-    if (v?.kind !== 'dau-chu' || !v.result) throw new Error('chưa hết ván');
-    expect(v.marks).toHaveLength(10);
-    expect(v.result.you).toBe(v.you);
-    expect(v.result.npc).toBe(v.npcScore);
-    const want = v.you > v.npcScore ? GAME_LINES.dauThua : v.you < v.npcScore ? GAME_LINES.dauThang : GAME_LINES.dauHoa;
-    expect(v.result.line).toBe(want);
-    game.newRound();
-    expect(game.view()).toMatchObject({ step: 0, phase: 'hoi', marks: [], result: null });
-  });
-});
-
 /** Bàn dài quay theo đặc tả: ghế + tâm lấy từ `tableSlots` (ghế 0 phía +z cục bộ, ghế 1 phía −z). */
 function fakeLong(spec: GameTableSpec) {
   return tableSlots(spec).map((s) => {
@@ -260,13 +194,12 @@ const WEST = Math.PI / 2; // nhìn đông (+x) — ghế phía tây
 function setupLong(px: number, pz: number) {
   const slots = fakeLong(BAN_CO);
   const player = fakePlayer(px, pz);
-  const said: Said[] = [];
   const faced: number[] = [];
   const game = new GamePlay(
     slots.map((s) => s.table),
-    host(player, said, [], faced),
+    host(player, faced),
   );
-  return { game, player, slots, said, faced };
+  return { game, player, slots, faced };
 }
 
 describe('Khu giao lưu — bàn dài nhiều ghế', () => {
@@ -304,13 +237,12 @@ describe('Khu giao lưu — bàn dài nhiều ghế', () => {
     expect(await game.placeNpcs()).toEqual([]);
   });
 
-  it('R-GIAO-1: ngồi ghế phía đông bàn Đấu chữ → thẻ quay về ghế đó', () => {
-    const spec: GameTableSpec = { ...BAN_CO, id: 'ban-dau-chu', kind: 'dau-chu', x: -37.5, npc: 'su-phu' };
-    const [, slot] = fakeLong(spec);
-    const player = fakePlayer(-35, 7.5);
-    const game = new GamePlay([slot.table], host(player, [], ['木']));
+  it('R-GIAO-1: ngồi ghế phía đông bàn → ngồi ghế 1 (phía −z cục bộ)', () => {
+    const [, slot] = fakeLong(BAN_CO);
+    const player = fakePlayer(-28, 7.5);
+    const game = new GamePlay([slot.table], host(player));
     expect(game.trySit()).toBe(true);
-    expect(player.position.x).toBeCloseTo(-37.5 + SEAT_Z);
+    expect(player.position.x).toBeCloseTo(-30.5 + SEAT_Z);
     expect(game.seatIndex).toBe(1);
   });
 });
@@ -339,13 +271,12 @@ describe('Khu giao lưu — vào bàn bằng nút nổi', () => {
 });
 
 describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
-  function setupEarn(px: number, pz: number, learned: string[] = []) {
+  function setupEarn(px: number, pz: number) {
     const co = fakeTable({ id: 'ban-co', kind: 'co', x: -22, z: 34, npc: 'tieu-mac' });
-    const dau = fakeTable({ id: 'ban-dau-chu', kind: 'dau-chu', x: -22, z: 46, npc: 'su-phu' });
     const player = fakePlayer(px, pz);
     const ended: { game: string; outcome: string; result: GameResult }[] = [];
-    const game = new GamePlay([co.table, dau.table], {
-      ...host(player, [], learned),
+    const game = new GamePlay([co.table], {
+      ...host(player),
       ended: (g, outcome, result) => ended.push({ game: g, outcome, result }),
     });
     return { game, ended };
@@ -378,22 +309,5 @@ describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
     expect(game.setReward(ended[0].result, '+3 Văn tiền')).toBe(false);
     game.stand();
     expect(game.setReward(ended[0].result, '+3 Văn tiền')).toBe(false);
-  });
-
-  it('R-TIEN-3: hết 10 câu Đấu chữ → báo (dau-chu, kết quả ván); rời bàn giữa ván → không báo', () => {
-    const { game, ended } = setupEarn(-22, 48, ['你', '好', '谢谢']);
-    game.trySit();
-    game.pick(0);
-    game.stand(); // rời giữa ván
-    expect(ended).toHaveLength(0);
-    game.trySit();
-    for (let k = 0; k < 400 && !game.view()?.result; k++) {
-      const v = game.view();
-      if (v?.kind === 'dau-chu' && v.phase === 'hoi') game.pick(0);
-      game.update(0.1);
-    }
-    expect(ended).toHaveLength(1);
-    expect(ended[0].game).toBe('dau-chu');
-    expect(ended[0].outcome).toBe(game.view()?.result?.outcome);
   });
 });

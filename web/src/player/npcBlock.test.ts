@@ -11,8 +11,8 @@ describe('Tiểu nhị đi mang trà (R-TRA-1)', () => {
 });
 
 describe('NPC trò chơi thế bằng khối', () => {
-  it('R-NPC-1: 4 NPC trò chơi + thầy Trúc Lão (R-HANH-8) có trong NPC_IDS và có bảng màu áo riêng', () => {
-    expect(GAME_NPC_IDS).toEqual(['thi-ong', 'tu-tai', 'tai-nu', 'truc-ong', 'truc-lao']);
+  it('R-NPC-1: NPC trò chơi (Măng bà bà; văn nhân Lưu Thương + Trúc Lão đã bỏ — V-206) có trong NPC_IDS và có bảng màu áo riêng', () => {
+    expect(GAME_NPC_IDS).toEqual(['truc-ong']);
     for (const id of GAME_NPC_IDS) {
       expect((NPC_IDS as readonly string[]).includes(id)).toBe(true);
       expect(BLOCK_NPC_COLORS[id]?.robe).toMatch(/^#/);
@@ -22,7 +22,7 @@ describe('NPC trò chơi thế bằng khối', () => {
 
   it('R-NPC-1: thiếu model → dựng khối (không bỏ), gộp còn ≤ 2 khối vẽ; ngồi thì thân hạ xuống', () => {
     const stand = createBlockNpc({ id: 'truc-ong', x: 0, z: 0 });
-    const sit = createBlockNpc({ id: 'thi-ong', x: 1, z: 1, pose: 'ngoi', rotY: 90 });
+    const sit = createBlockNpc({ id: 'truc-ong', x: 1, z: 1, pose: 'ngoi', rotY: 90 });
     for (const n of [stand, sit]) {
       let meshes = 0;
       n.root.traverse((o) => {

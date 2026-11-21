@@ -16,10 +16,7 @@ const LEGEND: [IconKind, string][] = [
   ['vong-tran', 'Vòng trận'],
   ['cong-canh', 'Cổng'],
   ['ban-co', 'Cờ'],
-  ['ban-dau-chu', 'Đấu chữ'],
   ['tap-hoa', 'Tạp hoá'],
-  ['tu-hoc', 'Tự học'],
-  ['bang-nhiem-vu', 'Nhiệm vụ'],
 ];
 const PRIORITY = { khu: 0, cong: 1, nha: 2, cho: 3 } as const;
 

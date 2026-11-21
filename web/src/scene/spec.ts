@@ -20,20 +20,18 @@ export const SIDES = ['bac', 'nam', 'dong', 'tay'] as const;
 /** NPC có model: `design/models/<mã>.glb` (tạo bằng /tai-nguyen). Thêm NPC mới = thêm mã ở đây + đặt file model. */
 export const NPC_IDS = [
   'tieu-mac', 'su-phu', 'thu-thu', 'tieu-nhi', 'quan-su', 'tran-su', 'khat-nhi', 'go-mo', 'cam-nu',
-  // NPC trò chơi Trúc Lâm (V-66 B4): văn nhân Lưu Thương + Măng bà bà — thiếu model → thế bằng khối (R-NPC-1)
-  'thi-ong', 'tu-tai', 'tai-nu', 'truc-ong',
-  // thầy Trúc Lão dạy bài từ vựng ở Trúc Lâm (R-HANH-8, V-45) — chưa có model riêng → thế bằng khối (R-NPC-1)
-  'truc-lao',
+  // NPC trò chơi Trúc Lâm (V-66 B4): Măng bà bà — thiếu model → thế bằng khối (R-NPC-1)
+  'truc-ong',
 ] as const;
-/** NPC trò chơi / thầy Trúc Lão: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['thi-ong', 'tu-tai', 'tai-nu', 'truc-ong', 'truc-lao'];
+/** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
+export const GAME_NPC_IDS: readonly string[] = ['truc-ong'];
 
 /** Trò nhỏ ở Trúc Lâm (`miniGames` — V-66 B4). */
-export const MINI_GAME_KINDS = ['luu-thuong', 'hai-mang', 'dan-cam'] as const;
+export const MINI_GAME_KINDS = ['hai-mang', 'dan-cam'] as const;
 /** Dáng NPC (R-NPC-1, R-NPC-6): `dung` đứng (mặc định) · `ngoi` ngồi xếp bằng. */
 export const NPC_POSES = ['dung', 'ngoi'] as const;
-/** Bàn chơi ở khu giao lưu (R-GIAO-1): `co` = Ngũ Tử Kỳ (R-CO-1), `dau-chu` = Đấu chữ (R-DAU-1). */
-export const GAME_KINDS = ['co', 'dau-chu'] as const;
+/** Bàn chơi ở khu giao lưu (R-GIAO-1): `co` = Ngũ Tử Kỳ (R-CO-1). */
+export const GAME_KINDS = ['co'] as const;
 /** Loại ô trang trí nhà của ta (R-NHA-2): `vuon` vườn · `san` sân · `trong` trong nhà. */
 /** Nhóm vật của vùng đặt (`DecorAreaSpec.where`) — cùng chuỗi `DecorWhere` ở `zones/decor.ts`. */
 export const DECOR_WHERES = ['ngoai', 'trong'] as const;
@@ -744,21 +742,11 @@ export const NPC_WALK_SPEED = 1.1;
 /**
  * Trò nhỏ Trúc Lâm (V-66 B4, kế hoạch `docs/tasks/2026-11-15-truc-lam-mini-game.md`) — chỉ chỗ đặt; luật (số lượt, giờ,
  * giá, bài) ở `web/src/games/`, `zones/mang.ts`. `guide` = chỗ nút "Cách chơi" (R-GIAO-2), thiếu = không nút.
- * - `luu-thuong` (R-LUU-1…5): mương `channel` (chỉ số `channels`), đệm người chơi `seats` (chỉ số `seats` của cảnh), văn
- *   nhân `npcs` ngồi đệm `seat` (NPC đặt sẵn trong `npcs` của cảnh, dáng `ngoi`), chủ tiệc `host`.
  * - `hai-mang` (R-MANG-1…5): vùng trúc thưa `areas` (măng mọc trong đó, tránh lối / nước / vật cản), cách nhau ≥ `gap` m
  *   (mặc định 3), người mua `buyer` (NPC trong `npcs`).
  * - `dan-cam` (R-CAM-1…4): tảng đá `prop` (chỉ số `props`, loại `dan-cam`), chỗ ngồi `seat` lệch so với tâm đá (hệ đá).
  */
 export type MiniGameSpec =
-  | {
-      kind: 'luu-thuong';
-      channel: number;
-      seats: number[];
-      npcs: { id: (typeof NPC_IDS)[number]; seat: number }[];
-      host: (typeof NPC_IDS)[number];
-      guide?: XZ;
-    }
   | { kind: 'hai-mang'; areas: { from: XZ; to: XZ }[]; gap?: number; buyer: (typeof NPC_IDS)[number]; guide?: XZ }
   | { kind: 'dan-cam'; prop: number; seat: { dx: number; dz: number; rotY?: number }; guide?: XZ };
 

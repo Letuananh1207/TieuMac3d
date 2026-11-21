@@ -23,10 +23,9 @@ export const GAME_DAILY_CAP = 60;
 /** Ví thử mới mở có sẵn chừng này để thử mua (R-TIEN-7, quyết định 2); app thật bắt đầu 0. */
 export const TRIAL_START_COINS = 300;
 
-/** Thưởng gốc của một ván (chưa tính trần): `dau-chu`, `luu-thuong` 8 / 5 / 3 (R-LUU-5), `co` 3, `dan-cam` 5 / 3 / 1
- *  (R-CAM-4); lạ → 0. */
+/** Thưởng gốc của một ván (chưa tính trần): `co` 3, `dan-cam` 5 / 3 / 1 (R-CAM-4); lạ (kể cả `dau-chu`, `luu-thuong` đã
+ *  bỏ — V-206) → 0. */
 export function gameBase(game: string, outcome: string): number {
-  if (game === 'dau-chu' || game === 'luu-thuong') return ({ thang: 8, hoa: 5, thua: 3 } as Record<string, number>)[outcome] ?? 0;
   if (game === 'dan-cam') return ({ thang: 5, hoa: 3, thua: 1 } as Record<string, number>)[outcome] ?? 0;
   if (game === 'co') return outcome === 'thang' || outcome === 'hoa' || outcome === 'thua' ? 3 : 0;
   return 0;
@@ -179,7 +178,7 @@ export function earnTrialGame(w: TrialWallet, game: string, outcome: string, now
 
 /** Một thao tác măng ở chế độ thử: như `mangAct` của Flutter. Không được → ví giữ nguyên. */
 export function mangTrialAct(w: TrialWallet, a: MangAct, nowMs: number): { wallet: TrialWallet; result: MangResult } {
-  const result = a.act === 'pick' ? pickMang(w.mang, a.id, nowMs, !!a.right, w.lessons.length > 0) : sellMang(w.mang, a.kind);
+  const result = a.act === 'pick' ? pickMang(w.mang, a.id, nowMs) : sellMang(w.mang, a.kind);
   return { wallet: result.ok ? { ...w, coins: w.coins + result.amount, mang: result.mang } : w, result };
 }
 

@@ -51,16 +51,10 @@ import { DialogBox, TalkButton } from './ui/dialogBox';
 import { SeatButton } from './ui/seatButton';
 import { ExitButton } from './ui/exitButton';
 import { HouseDoor, tapHitsHouse } from './vaoNha';
-import { BoardButton } from './ui/boardButton';
-import { ReadBookButton } from './ui/readBookButton';
-import { borrowedBook } from './zones/library';
 import { GuideButton } from './ui/guideButton';
 import { GuidePanel } from './ui/guidePanel';
 import { GameHud } from './ui/gameHud';
-import { gameSigns, miniGameSigns, signInRange, type GameSign } from './zones/gameGuides';
-import { guideOf, studySign } from './zones/studyGuide';
-import { DailyPanel } from './ui/dailyPanel';
-import { DAILY_NEW_GOAL, boardBeforeNpc, dailyBoardSpot, dailyBoardView, nearBoard, tasksLeft } from './zones/dailyBoard';
+import { gameGuide, gameSigns, miniGameSigns, signInRange, type GameSign } from './zones/gameGuides';
 import { seatInRange, type SeatSpot } from './zones/seats';
 import { addSeatGlow } from './scene/seatGlow';
 import { LoadingScreen, nextPaint } from './ui/loadingScreen';
@@ -73,15 +67,9 @@ import { ThanhCongCu } from './thanhCongCu';
 import { MiniGames } from './miniGames';
 import { PortalTrigger } from './zones/portal';
 import { DIALOGS, DialogRunner, type Dialog } from './zones/dialogs';
-import { LIBRARIAN, LibraryDesk } from './libraryDesk';
-import { luotOn } from './zones/tuVung/cauHoi';
-import { scrollMenu, sitBadge } from './zones/studyMenu';
-import { TrucLao } from './trucLao';
-import { TRUC_LAO } from './zones/trucLao';
 import { cuonView, type CuonRowId } from './zones/cuonMuc';
-import { BAI_HOC, type BaiHoc } from './zones/tuVung/bai';
-import { baiHtml } from './zones/tuVung/baiHtml';
-import { TU_VUNG, tuCuaBai, tuDaHoc } from './zones/tuVung/tu';
+import { BAI_HOC } from './zones/tuVung/bai';
+import { TU_VUNG } from './zones/tuVung/tu';
 import { placeZones, ZONE_CONTENT, type Zone } from './zones/zones';
 import { musicVolume, TRACKS } from './zones/music';
 import { journeyLine } from './zones/tranSu';
@@ -241,9 +229,7 @@ async function boot(): Promise<void> {
   const zoneById = new Map(placed.zones.map((z) => [z.id, z]));
   const anchorOf = new Map(world.rooms.map((r) => [r.zoneId, r.anchor]));
   let covered = false; // màn bài học Flutter đang che cảnh → ngừng vẽ (docs/bridge.md)
-  let scrollOpen = false; // cuộn sách Ngồi ôn trước mắt đang mở (R-ON-8) — đóng màn Flutter thì vẫn ngồi, cuộn hiện lại
-  let lastPick: CuonRowId | null = null; // mục vừa mở từ cuộn → viền ngọc nhấp khi cuộn hiện lại
-  let trucLao: TrucLao | null = null; // thầy Trúc Lão (R-HANH-8) — trucLao.ts; chỉ cảnh có NPC `truc-lao`
+  let scrollOpen = false; // cuộn Tĩnh toạ đang mở (R-ON-8) — đóng màn Flutter thì vẫn ngồi
   const closeLesson = (): void => {
     paused = scrollOpen;
     covered = false;
@@ -252,19 +238,14 @@ async function boot(): Promise<void> {
       if (p) {
         progress = p;
         learnedLessons = new Set(p.lessons);
-        desk.sync(p.book); // màn danh mục Flutter có thể vừa ghi mượn (R-SACH-1)
         walletRoom.sync(p); // về từ Tạp hoá: ví "−n" (R-TIEN-4)
       }
       void garden?.load(false); // Tạp hoá có thể vừa bán hạt vào túi (R-VUON-9); không báo lại luống chín
       void nong?.load(); // nông trại: qua ngày khi app ở nền (R-NONG-2)
       void tuVat?.load(); // học từ vật: sang ngày lượt nghe rồi tìm mới (R-VAT-5)
-      if (scrollOpen) showScroll(lastPick); // cuộn hiện lại ngay, mục vừa dùng cập nhật (thiết kế 2026-11-14.21)
-      lastPick = null;
-      trucLao?.resume(); // màn bài / lượt ôn mở từ Trúc Lão → khung thoại mở lại (R-HANH-8)
     });
   };
   const lesson = new LessonBoard(closeLesson);
-  const dailyPanel = new DailyPanel(closeLesson);
   // bảng gỡ lỗi: ?debug (trình duyệt) hoặc Flutter gửi `debug` (bản debug của app)
   const fps = new FpsCounter(new URLSearchParams(location.search).has('debug'));
   // `?debug`: cho công cụ đo (`npm run bench -- --tam-giac`) đọc cảnh — chỉ gỡ lỗi, không dùng trong app
@@ -282,7 +263,7 @@ async function boot(): Promise<void> {
   let town: TownNpcs | null = null; // Tiểu Líu Lo + Lão Canh — dựng bên dưới (townNpcs.ts)
   let tieuNhi: TieuNhi | null = null; // tiểu nhị mang trà (R-TRA-1) — dựng bên dưới (tieuNhi.ts)
   let danTranh: DanTranh | null = null; // nhạc công bục đàn Quảng Trường (R-NPC-9, R-AM-2) — danTranh.ts
-  let mini: MiniGames | null = null; // 3 trò nhỏ Trúc Lâm (V-66 B4) — miniGames.ts; chỉ cảnh có `miniGames`
+  let mini: MiniGames | null = null; // trò nhỏ Trúc Lâm (V-66 B4) — miniGames.ts; chỉ cảnh có `miniGames`
   let tuVat: TuVatRoom | null = null; // học từ vật (R-VAT-1…7) — tuVat.ts, dựng sau nông trại
   let nong: NongTrai | null = null; // nông trại Nhà của ta (V-114) — nongTrai.ts; chỉ cảnh có `farm`
   const setRunning = (): void => {
@@ -327,37 +308,19 @@ async function boot(): Promise<void> {
   };
   const learn = new LearnButton(openLesson);
 
-  /* ---------- tu luyện (R-HANH-3): màn bài từ mở từ Trúc Lão (R-HANH-8); ngồi 1 giây → cuộn bảng chọn (R-ON-8) ---------- */
+  /* ---------- tĩnh toạ: ngồi 1 giây → cuộn Tĩnh toạ (R-ON-8) ---------- */
   // Bài học là lớp riêng của người học (theo tiến độ của họ) — cảnh không đổi theo tiến độ (R-VUNG-1).
   let learnedLessons = new Set(progress?.lessons ?? trial?.wallet.lessons ?? []); // chế độ thử: bài đã mở bảng HTML (R-TIEN-7)
   /** từ đã học = từ của các bài đã học (R-TU-1) */
   const learnedWords = (): Set<string> => new Set(BAI_HOC.filter((b) => learnedLessons.has(b.id)).flatMap((b) => b.tu));
-  const allLearned = (): boolean => learnedLessons.size >= BAI_HOC.length;
-  // ngồi ôn 1 s → bảng chọn cuộn sách (R-ON-8, thiết kế 2026-11-14.10 — scene/nhapDinh.ts)
+  // ngồi ôn 1 s → cuộn Tĩnh toạ (R-ON-8, thiết kế 2026-11-14.10 — scene/nhapDinh.ts)
   const SIT_TO_LEARN = NHAP_DINH_OPEN_AT;
   let sitTime = 0;
-  let sitOpened = false; // lần ngồi này đã mở thẻ → đứng dậy rồi ngồi lại mới mở thẻ sau
-  const openWordLesson = (b: BaiHoc): void => {
-    if (paused) return;
-    paused = true;
-    learn.suspend(true);
-    player.moveTarget = null;
-    const index = BAI_HOC.indexOf(b) + 1;
-    void bridge.openWordLesson(b, index, BAI_HOC.length, tuCuaBai(b), learnedLessons.has(b.id), spec.site.name).then((native) => {
-      if (native) {
-        covered = true;
-        return;
-      }
-      // không có Flutter (trình duyệt): bảng HTML liệt kê từ của bài; mở là coi như đã học — ví thử, lần đầu +10 (R-TIEN-7)
-      lesson.open(baiHtml(b, index, tuCuaBai(b)));
-      learnedLessons.add(b.id);
-      walletRoom.learned(b); // xu bay khi đóng bảng (ví hiện lại)
-    });
-  };
+  let sitOpened = false; // lần ngồi này đã mở cuộn → đứng dậy rồi ngồi lại mới mở cuộn sau
   let onSeat = false; // ngồi bằng nút nổi "Ngồi" / "Vào bàn" (R-NGOI-1) → không mở cuộn sách (R-ON-8)
   let seatStudy = false; // … trừ bồ đoàn khu tự học Tàng Thư Các: vẫn nhập định + cuộn sách (R-VA-4)
   let seatHold: Pick<SeatSpot, 'hold' | 'rail'> = {}; // vật cầm / lan can ở chỗ ngồi khi nhìn từ mắt (R-NGOI-1, R-VA-4)
-  let miniSeated = false; // ngồi tiệc Lưu Thương / đàn cầm (V-66 B4): camera ngôi 3 (không từ mắt), không cuộn sách
+  let miniSeated = false; // ngồi đàn cầm (V-66 B4): camera ngôi 3 (không từ mắt), không cuộn sách
   /** Chỗ đang ngồi cho góc nhìn từ mắt (R-DIEU-7): bàn chơi · chỗ ngồi · Ngồi ôn / bồ đoàn khu tự học (cuộn sách). */
   const sitPlace = (): SitPlace => {
     const g = gamePlay.seatedAt;
@@ -368,13 +331,12 @@ async function boot(): Promise<void> {
   /** Mỗi khung: đếm thời gian ngồi ôn tại chỗ, ở bất kỳ đâu; đủ `SIT_TO_LEARN` thì mở cuộn sách Ngồi ôn (R-ON-8). */
   const meditate = (dt: number, busy: boolean): void => {
     if (miniSeated && !player.isSitting) {
-      miniSeated = false; // đứng dậy khỏi tiệc / đàn: camera về như trước (V-66 B4)
+      miniSeated = false; // đứng dậy khỏi đàn: camera về như trước (V-66 B4)
       orbit.sit(false);
     }
     if (!player.isSitting) {
       if (scrollOpen) {
         scrollOpen = false; // đứng dậy (Xuất định / phím) khi cuộn còn mở
-        lastPick = null;
         ngoiMat.setMenu(null);
         paused = false;
         learn.suspend(false);
@@ -387,7 +349,7 @@ async function boot(): Promise<void> {
       tieuNhi?.stand(); // tiểu nhị quay về / chén mất (R-TRA-1)
       return;
     }
-    if (miniSeated) return; // tiệc Lưu Thương / đàn cầm: camera ngôi 3, không cuộn sách (R-LUU-1, R-CAM-1)
+    if (miniSeated) return; // đàn cầm: camera ngôi 3, không cuộn sách (R-CAM-1)
     if (!ngoiMat.seated) ngoiMat.sit(sitPlace()); // mọi kiểu ngồi: góc toàn cảnh (R-DIEU-7, R-NGOI-1, R-GIAO-1 — V-181)
     if ((onSeat && !seatStudy) || sitOpened || busy) return;
     sitTime += dt;
@@ -401,11 +363,9 @@ async function boot(): Promise<void> {
     const a = spec.site.areas.find((q) => x >= Math.min(q.from[0], q.to[0]) && x <= Math.max(q.from[0], q.to[0]) && z >= Math.min(q.from[1], q.to[1]) && z <= Math.max(q.from[1], q.to[1]));
     return a ? `${spec.site.name} · ${a.name}` : spec.site.name;
   };
-  /** Mục in trên cuộn trước mắt theo tiến độ mới nhất (`flash` = mục vừa dùng — viền ngọc nhấp). */
-  const showScroll = (flash: CuonRowId | null = null): void => {
-    const book = borrowedBook(desk.book);
-    const left = tasksLeft(progress?.daily ?? null, allLearned());
-    ngoiMat.setMenu(cuonView(scrollMenu({ book, learned: learnedWords(), tasksLeft: left }), sitPlaceName(), book), pickScroll, flash);
+  /** Cuộn Tĩnh toạ (R-ON-8): ô "Sắp có" chờ chức năng mới (luồng học cũ đã bỏ — V-206). */
+  const showScroll = (): void => {
+    ngoiMat.setMenu(cuonView(sitPlaceName()), pickScroll);
   };
   /**
    * Cuộn sách Ngồi ôn (R-ON-8, thiết kế 2026-11-14.21): các mục in thẳng trên cuộn trước mắt; nhân vật đứng yên, cần điều
@@ -420,81 +380,15 @@ async function boot(): Promise<void> {
     showScroll();
   };
   const pickScroll = (id: CuonRowId): void => {
-    if (id === 'stand') {
-      standFromScroll();
-      return;
-    }
-    lastPick = id;
-    paused = false; // các màn tự đặt lại `paused`
-    // Đọc sách → sổ từ ở trang đã nhớ (R-SACH-3); không có màn đọc (trình duyệt) → không mở, cuộn vẫn mở
-    if (id === 'book') void desk.read().then((opened) => opened || closeLesson());
-    else if (id === 'learned') openLearned();
-    else openDaily(); // bảng nhiệm vụ (R-NV-3) — "Ôn ngay" ở đó (R-ON-5)
-  };
-  /** "Từ đã học" (R-ON-8): màn Từ đã học Flutter (`openLearned`); không có Flutter → bảng HTML bài học gần nhất. */
-  const openLearned = (): void => {
-    paused = true;
-    learn.suspend(true);
-    const lessons = BAI_HOC.filter((b) => learnedLessons.has(b.id));
-    void bridge.openLearned(tuDaHoc(learnedWords()), lessons.map((b) => ({ id: b.id, title: b.ten })), spec.site.name).then((native) => {
-      if (native) {
-        covered = true; // đóng màn → resume → closeLesson: cuộn hiện lại
-        return;
-      }
-      paused = false;
-      const last = lessons[lessons.length - 1];
-      if (last) openWordLesson(last);
-      else closeLesson();
-    });
+    if (id === 'stand') standFromScroll();
   };
   /** "Đứng dậy" trên cuộn / Esc / nút quay lại: chữ đã mờ → cuộn lại 0,25 s → đứng dậy (R-ON-8). */
   const standFromScroll = (): void => {
     scrollOpen = false;
-    lastPick = null;
     ngoiMat.setMenu(null);
     paused = false;
     learn.suspend(false);
     nhapDinh.rollUpThen(() => player.isSitting && player.toggleSit());
-  };
-  /** Câu đố lượt ôn các từ `due` (R-ON-2, R-ON-4 — tối đa 20 từ, dạng câu theo bậc). */
-  const reviewOf = (due: readonly string[]) => {
-    const steps = new Map((progress?.due ?? []).map((id, i) => [id, progress?.dueSteps[i] ?? 0]));
-    return luotOn(due, due.map((id) => steps.get(id) ?? 0), learnedWords());
-  };
-  /** Lượt ôn câu đố (R-ON-5); chưa có màn ôn (trình duyệt) → `onNone` (Trúc Lão: thoại mở lại). */
-  const openReview = (due: readonly string[], onNone?: () => void): void => {
-    paused = true;
-    learn.suspend(true);
-    player.moveTarget = null;
-    void bridge.openReview(reviewOf(due), spec.site.name).then((native) => {
-      if (native) {
-        covered = true; // đóng màn ôn → resume → closeLesson hỏi lại tiến độ (từ đã ôn hết đến hạn)
-        return;
-      }
-      paused = false;
-      learn.suspend(false);
-      if (onNone) onNone();
-      else if (scrollOpen) closeLesson(); // không mở gì: cuộn vẫn mở, đứng yên (R-ON-8)
-    });
-  };
-  /** Bảng nhiệm vụ hằng ngày (R-NV-3): màn Flutter; không có Flutter → bảng HTML `ui/dailyPanel.ts`. */
-  const openDaily = (): void => {
-    paused = true;
-    learn.suspend(true);
-    player.moveTarget = null;
-    // hỏi tiến độ mới nhất (sang ngày mới → từ đến hạn đổi) rồi gửi kèm câu đố "Ôn ngay"
-    void (async () => {
-      const fresh = await getProgress();
-      if (fresh) progress = fresh;
-      if (await bridge.openDaily(reviewOf(progress?.due ?? []))) {
-        covered = true; // đóng bảng → resume → closeLesson hỏi lại tiến độ
-        return;
-      }
-      // không có Flutter (trình duyệt): bảng HTML theo thiết kế; không có tiến độ → tính theo phiên này
-      const due = progress?.due ?? [];
-      const daily = progress?.daily ?? { learned: learnedLessons.size, goal: DAILY_NEW_GOAL, due: due.length, streak: 0, best: 0 };
-      dailyPanel.open(dailyBoardView(daily, allLearned(), learnedLessons.size), [...due], () => openReview(due));
-    })();
   };
   const nhapDinh = new NhapDinh(scene);
   // ngồi → góc toàn cảnh nghiêng (bàn chơi: sau lưng ngắm bàn), cuộn bảng chọn treo trái (ngoiMat.ts — V-181)
@@ -509,7 +403,7 @@ async function boot(): Promise<void> {
   const seatSpots = (): SeatPick[] =>
     (seatList ??= [
       ...gamePlay.seatSpots(),
-      ...world.seats.filter((s) => !mini?.seatTaken(s.x, s.z)).map((s) => ({ ...s, kind: 'ngoi' as const })), // đệm có văn nhân: không nút (R-NGOI-1)
+      ...world.seats.map((s) => ({ ...s, kind: 'ngoi' as const })),
       ...(mini?.seatSpots() ?? []), // "Ngồi đàn" (R-CAM-1)
     ]);
   /** Ngồi chỗ của trò Trúc Lâm (V-66 B4): camera ngôi 3 lùi / ngẩng theo trò, không góc từ mắt. */
@@ -678,12 +572,9 @@ async function boot(): Promise<void> {
   const dialogBox = new DialogBox(
     (i) => {
       const c = runner?.current?.choices[i];
-      if (c?.action === 'daily') afterSay = openDaily; // đóng khung rồi mở bảng (R-NV-3)
       if (c?.action === 'journey') afterSay = () => say('tran-su', journeyLine(progress && { words: progress.words.length, lessons: progress.lessons.length }, JOURNEY_MAP.places, REGION_SCENES), () => {}); // R-NPC-5
-      if (LibraryDesk.handles(c)) afterSay = () => desk.act(c); // mượn / trả sách (R-SACH-1, R-SACH-4)
       if (town?.handles(c)) afterSay = () => town?.act(c); // cho Tiểu Líu Lo, hỏi giờ Lão Canh (R-NPC-6, R-NPC-7)
-      if (mini?.handles(c)) afterSay = () => mini?.act(c); // dự tiệc Lưu Thương, bán măng (R-LUU-1, R-MANG-5)
-      if (trucLao?.handles(c)) afterSay = () => trucLao?.act(c); // học bài mới / ôn với Trúc Lão (R-HANH-8)
+      if (mini?.handles(c)) afterSay = () => mini?.act(c); // bán măng, cách chơi (R-MANG-5)
       if (c && tuVat?.handles(c)) afterSay = () => tuVat?.act(c); // nghe rồi tìm với Mặc Ông (R-VAT-5)
       return runner?.choose(i) ?? null;
     },
@@ -704,48 +595,26 @@ async function boot(): Promise<void> {
     dialogBox.open(d, runner.start());
   };
   const talk = new TalkButton(startTalk);
-  // nút "Xem bảng" trên bảng nhiệm vụ 日課榜, chấm son = số việc còn hôm nay (R-NV-3)
-  const boardAt = isHome ? dailyBoardSpot(spec.props) : null;
-  const boardButton = boardAt ? new BoardButton({ ...boardAt, y: groundAt(boardAt.x, boardAt.z) }, openDaily) : null;
   const dialogOf = new Map(DIALOGS.map((d) => [d.npc, d]));
-  // nút "Cách chơi" trên biển tên trò chơi Kỳ Văn Uyển → bảng cách chơi, nhân vật đứng yên tới khi đóng (R-GIAO-2);
-  // nút "Hướng dẫn" trên biển "Khu tự học" tầng 2 Tàng Thư Các → bảng hướng dẫn cùng khung (R-VA-5)
-  // + "Cách chơi" 3 trò Trúc Lâm (R-GIAO-2, V-66 B4)
-  const signs = [...gameSigns(spec.gameTables), ...(world.studySign ? [studySign(world.studySign)] : []), ...miniGameSigns(spec.miniGames)];
+  // nút "Cách chơi" trên biển tên trò chơi Kỳ Văn Uyển → bảng cách chơi, nhân vật đứng yên tới khi đóng (R-GIAO-2)
+  // + "Cách chơi" trò Trúc Lâm (R-GIAO-2, V-66 B4)
+  const signs = [...gameSigns(spec.gameTables), ...miniGameSigns(spec.miniGames)];
   const guidePanel = new GuidePanel(() => {
     paused = false;
   });
   const openGuide = (sign: GameSign): void => {
-    const g = guideOf(sign.kind);
+    const g = gameGuide(sign.kind);
     if (!g || paused) return;
     paused = true;
     player.moveTarget = null;
     joystick.end();
-    guidePanel.open(g, dialogOf.get(g.tipBy)?.name ?? g.tipBy, learnedLessons.size === 0);
+    guidePanel.open(g, dialogOf.get(g.tipBy)?.name ?? g.tipBy);
   };
   const guideButton = signs.length ? new GuideButton(openGuide) : null;
-  // thủ thư Tàng Thư Các: thoại đổi theo việc đang mượn sách (R-SACH-1, R-SACH-4)
-  const desk = new LibraryDesk(bridge, progress?.book ?? null, {
-    talk: startTalk,
-    say: (text) => say(LIBRARIAN, text, () => {}),
-    cover: () => {
-      paused = true;
-      covered = true;
-      learn.suspend(true);
-    },
-  });
-  // thầy Trúc Lão ở Trúc Lâm: học bài mới + ôn qua khung thoại (R-HANH-8)
-  if (spec.npcs.some((n) => n.id === TRUC_LAO))
-    trucLao = new TrucLao({ learned: () => learnedLessons, due: () => progress?.due ?? [], openLesson: openWordLesson, openReview: (due) => openReview(due, closeLesson), talk: startTalk });
   const dialogFor = (npcId: string): Dialog | undefined =>
-    npcId === LIBRARIAN ? desk.dialog() : (trucLao?.dialog(npcId) ?? town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, dialogOf.get(npcId)) ?? dialogOf.get(npcId));
-  // thẻ "Đọc sách" khi đang mượn sổ từ, mọi khu mọi vùng → mở sổ từ Flutter (R-SACH-2, R-SACH-3)
-  const readBook = new ReadBookButton(() => {
-    player.moveTarget = null;
-    void desk.read();
-  });
+    town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, dialogOf.get(npcId)) ?? dialogOf.get(npcId);
 
-  /* ---------- khu giao lưu (R-GIAO-1, R-CO-1..3, R-DAU-1): bàn cờ, bàn đấu chữ — gamePlay.ts ---------- */
+  /* ---------- khu giao lưu (R-GIAO-1, R-CO-1..3): bàn cờ — gamePlay.ts ---------- */
   let afterSay: (() => void) | null = null;
   /** Một câu NPC nói qua khung thoại có sẵn; đóng khung → `onClose`. */
   const say = (npcId: string, text: string, onClose: () => void, choice = 'Vâng'): void => {
@@ -766,8 +635,6 @@ async function boot(): Promise<void> {
       orbit.yaw = rotY - Math.PI; // đứng dậy: camera sau lưng
     },
     groundAt,
-    say,
-    learned: () => learnedWords(),
     npcInfo: (id) => dialogFor(id),
     ended: (game, outcome, result) => walletRoom.gameEnded(game, outcome, result), // R-TIEN-3
   });
@@ -873,7 +740,7 @@ async function boot(): Promise<void> {
     colliders,
     chatSay: (id, text) => chat.npcSay(id, text),
   });
-  // 3 trò nhỏ Trúc Lâm (V-66 B4): Lưu Thương, hái măng, đàn cầm — miniGames.ts; chỉ khi đặc tả có `miniGames`
+  // trò nhỏ Trúc Lâm (V-66 B4): hái măng, đàn cầm — miniGames.ts; chỉ khi đặc tả có `miniGames`
   if (spec.miniGames.length) {
     mini = new MiniGames(
       {
@@ -888,7 +755,6 @@ async function boot(): Promise<void> {
         bridge,
         trial,
         progress: () => progress,
-        learned: () => learnedWords(),
         lowTier: tier === 'thap',
         say: (id, text, then) => say(id, text, then ?? (() => {})),
         chatSay: (id, text) => chat.npcSay(id, text),
@@ -910,7 +776,6 @@ async function boot(): Promise<void> {
   const areaMap = new AreaMapRoom({
     spec,
     seats: world.seats,
-    studySign: world.studySign,
     groundAt,
     opened: () => {
       player.moveTarget = null;
@@ -921,7 +786,6 @@ async function boot(): Promise<void> {
   const gameHud = new GameHud({
     leave: () => gamePlay.stand(),
     newRound: () => gamePlay.newRound(),
-    pick: (i) => gamePlay.pick(i),
   });
   void gamePlay.placeNpcs().then((p) => {
     if (p.length) console.warn(p.join('\n'));
@@ -1033,7 +897,7 @@ async function boot(): Promise<void> {
     },
     openMap: () => openMap('thanh'),
     goHome: () => travel(HOME_OF_PLAYER, 'thanh'),
-    // ô cuối thanh = Sổ từ (V-153, thay Nhiệm vụ — nhiệm vụ: bảng trong trấn / Tiểu Mặc / cuộn khi ngồi, R-NV-3)
+    // ô cuối thanh = Sổ từ (V-153)
     openSoTu: () => tuVat?.openSoTu(),
     soTuOpen: () => !!tuVat?.soTuOpen,
     closeSoTu: () => tuVat?.closeSoTu(),
@@ -1043,13 +907,8 @@ async function boot(): Promise<void> {
     bagSource: async () => {
       const w = trial?.wallet;
       const [garden, mang, farm] = w ? [w.garden, w.mang, w.nong] : await Promise.all([getGarden(), getMang(), getNong()]);
-      const b = borrowedBook(desk.book);
       // + măng (getMang — R-TUI-1) + nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
-      return { garden, book: b ? { title: b.title, subtitle: b.subtitle } : null, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null };
-    },
-    readBook: () => {
-      player.moveTarget = null;
-      void desk.read();
+      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null };
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
     portrait: () => createPlayerCharacter(params.get('nhan-vat')), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13)
@@ -1184,10 +1043,7 @@ async function boot(): Promise<void> {
     // nút "Nói chuyện": NPC gần nhất trong 2,5 m, không đang học / ngồi / bản đồ / thoại / màn tải (R-NPC-2)
     const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(tieuNhi?.canTalk === false ? npcSet.npcs.filter((n) => n !== tieuNhi?.npc) : npcSet.npcs, pos); // tiểu nhị đi / rót: không nút (R-NPC-3)
     const seatFree = !(paused || covered || loading.active || mapOpen || talking || player.isSitting || player.state.air);
-    // Tiểu Mặc đứng sát bảng nhiệm vụ: "Nói chuyện" và "Xem bảng" cùng trong tầm → chỉ nút của vật gần hơn (R-NPC-2, R-NV-3)
-    let atBoard = !!boardAt && seatFree && nearBoard(boardAt, pos.x, pos.z);
-    if (atBoard && boardAt && npcNear) atBoard = boardBeforeNpc(boardAt, npcNear.root.position, pos.x, pos.z);
-    const near = atBoard ? null : npcNear;
+    const near = npcNear;
     talk.set(near ? (dialogFor(near.id) ?? null) : null);
     if (near) talk.follow(talkAnchor.copy(near.root.position).setY(near.root.position.y + 2.3), camera);
     // nút nổi "Ngồi": chỗ ngồi gần nhất trong tầm, cùng tầng; không khi đang ngồi / bay / bận (R-NGOI-1)
@@ -1199,11 +1055,6 @@ async function boot(): Promise<void> {
     exitButton.set(door ? exitSpots[spec.portals.indexOf(door)] : null);
     exitButton.follow(camera, pos);
     exitButton.avoid(el('nameTag')); // không đè nhãn tên (V-165)
-    readBook.set(borrowedBook(desk.book) ?? null, !(paused || covered || loading.active || mapOpen || talking || player.isSitting));
-    if (boardButton && boardAt) {
-      boardButton.set(atBoard, tasksLeft(progress?.daily ?? null, allLearned()));
-      boardButton.follow(camera);
-    }
     if (guideButton) {
       const sign = seatFree ? signInRange(signs, pos.x, pos.z, pos.y) : null;
       guideButton.set(sign, sign ? (sign.y ?? groundAt(sign.x, sign.z)) : 0);
@@ -1252,7 +1103,6 @@ async function boot(): Promise<void> {
       air: player.state.air,
       sitting: player.isSitting,
       bowing: player.isBowing,
-      badge: sitBadge(progress?.due ?? []), // chỉ số từ đến hạn (R-DIEU-7)
     });
     fps.tick(rawDt, renderer.info.render.calls, renderer.info.render.triangles);
     // độ nét động (R-HIEU-1): chậm kéo dài → vẽ thưa đi một bậc; mượt lại → nét lên. HUD là HTML nên vẫn nét.

@@ -1,7 +1,7 @@
 import type { WordRow } from './word';
 
 /**
- * Sổ từ HSK 2 (HSK 2.0, ~150 từ mới của cấp 2) — R-SACH-1/3. Cách soạn như `hsk1.ts`. Từ hai phần (虽然…但是) ghi
+ * Sổ từ HSK 2 (HSK 2.0, ~150 từ mới của cấp 2) — dữ liệu từ vựng (R-TU-1). Cách soạn như `hsk1.ts`. Từ hai phần (虽然…但是) ghi
  * dấu "…"; câu ví dụ chứa đủ hai phần.
  */
 export const HSK2: readonly WordRow[] = [

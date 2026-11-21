@@ -7,8 +7,6 @@ import {
   mangOfDay,
   mangOn,
   mangPickLabel,
-  mangQuestion,
-  mangWord,
   mangSellLabel,
   parseMang,
   parseMangReply,
@@ -19,7 +17,6 @@ import {
   wavesOpen,
   freshMang,
 } from './mang';
-import { tuTheoMa } from './tuVung/tu';
 
 const AREAS = [{ from: [-20, -20] as [number, number], to: [20, 20] as [number, number] }];
 /** Giờ VN h:m ngày 15/11/2026 → ms UTC. */
@@ -103,19 +100,9 @@ describe('Măng — hái (R-MANG-3, R-MANG-4)', () => {
     expect(mangPickLabel(true, 2)).toBe('+2 Măng to');
   });
 
-  it('R-MANG-4: măng to + đúng + đã học → 2; chưa học → không chữ, 1', () => {
-    expect(pickMang(freshMang(DAY), `${DAY}-0-0`, vn(10), true, true)).toMatchObject({ ok: true, got: 2, mang: { bag: { 'mang-to': 2 } } });
-    expect(pickMang(freshMang(DAY), `${DAY}-0-0`, vn(10), false, true)).toMatchObject({ got: 1 });
-    expect(pickMang(freshMang(DAY), `${DAY}-0-0`, vn(10), true, false)).toMatchObject({ got: 1 });
-    expect(mangWord([], DAY, 0)).toBeNull();
-    expect(mangWord(['朋友'], DAY, 1)?.id).toBe('朋友');
-    expect(mangWord(['不客气', '你'], DAY, 0)?.id).toBe('你'); // ưu tiên từ 1–2 chữ
-    expect(mangWord(['不客气'], DAY, 0)?.id).toBe('不客气');
-    const t = tuTheoMa('朋友')!;
-    const q = mangQuestion(t, ['朋友'], () => 0.4);
-    expect(q.options).toHaveLength(4);
-    expect(new Set(q.options).size).toBe(4);
-    expect(q.options[q.answer]).toBe(t.meaning);
+  it('R-MANG-3: măng to → 2 Măng to (không đố — măng chữ đã bỏ, V-206); măng thường → 1', () => {
+    expect(pickMang(freshMang(DAY), `${DAY}-0-0`, vn(10))).toMatchObject({ ok: true, got: 2, mang: { bag: { 'mang-to': 2 } } });
+    expect(pickMang(freshMang(DAY), `${DAY}-0-2`, vn(10))).toMatchObject({ ok: true, got: 1, mang: { bag: { mang: 1 } } });
   });
 });
 

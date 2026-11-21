@@ -39,13 +39,9 @@ export interface AreaMapSource {
 /** Chỗ do `main.ts` đưa vào (cảnh dựng ra, không có sẵn trong đặc tả). `floor` 2 = tầng trên. */
 export interface AreaMapSpots {
   /** chỗ ngồi trong cảnh (án thư, bàn trà, bồ đoàn) — không gồm ghế bàn chơi */
-  seats?: readonly { x: number; z: number; floor?: number; study?: boolean }[];
-  /** chân biển "Khu tự học" */
-  studySign?: { x: number; z: number; floor?: number } | null;
+  seats?: readonly { x: number; z: number; floor?: number }[];
   /** cửa tiệm Tạp hoá (`zones/shop.ts` `shopDoor`) */
   shopDoor?: { x: number; z: number } | null;
-  /** bảng nhiệm vụ (`zones/dailyBoard.ts` `dailyBoardSpot`) */
-  board?: { x: number; z: number } | null;
   /** mã cảnh → tên nơi (tên nơi đến của cổng sang cảnh) */
   sceneNames?: Readonly<Record<string, string>>;
 }
@@ -78,7 +74,7 @@ export type MapShape =
   | { kind: 'tuong'; from: XZ; to: XZ; width: number }
   | ({ kind: 'nha'; id: string } & MapRect);
 
-export const ICON_KINDS = ['vong-tran', 'cong-canh', 'son-mon', 'ban-co', 'ban-dau-chu', 'tap-hoa', 'tu-hoc', 'cho-ngoi', 'bang-nhiem-vu'] as const;
+export const ICON_KINDS = ['vong-tran', 'cong-canh', 'son-mon', 'ban-co', 'tap-hoa', 'cho-ngoi'] as const;
 export type IconKind = (typeof ICON_KINDS)[number];
 
 export interface MapIcon {
@@ -122,8 +118,8 @@ export const MAP_PAD = 4;
 /** Chỗ ngồi ngoài nhà cách nhau dưới khoảng này (m) → gom một dấu. */
 export const SEAT_CLUSTER = 6;
 
-const GAME_NAMES: Record<string, string> = { co: 'Ngũ Tử Kỳ', 'dau-chu': 'Đấu chữ' };
-const GAME_ICON: Record<string, IconKind> = { co: 'ban-co', 'dau-chu': 'ban-dau-chu' };
+const GAME_NAMES: Record<string, string> = { co: 'Ngũ Tử Kỳ' };
+const GAME_ICON: Record<string, IconKind> = { co: 'ban-co' };
 
 const rad = (deg = 0): number => (deg * Math.PI) / 180;
 const round = (v: number): number => Math.round(v * 1000) / 1000;
@@ -182,12 +178,10 @@ function wallLines(src: AreaMapSource): MapShape[] {
   return out;
 }
 
-/** Chỗ ngồi gom: một dấu mỗi nhà / tầng; ngoài nhà gom các chỗ cách nhau dưới [SEAT_CLUSTER] m. Bồ đoàn khu tự học
- *  (`study`) không thành dấu "chỗ ngồi" — đã có dấu khu tự học. */
+/** Chỗ ngồi gom: một dấu mỗi nhà / tầng; ngoài nhà gom các chỗ cách nhau dưới [SEAT_CLUSTER] m. */
 function seatIcons(seats: NonNullable<AreaMapSpots['seats']>, houses: { id: string; rect: MapRect }[]): MapIcon[] {
   const groups: { building?: string; floor: number; xs: number[]; zs: number[] }[] = [];
   for (const s of seats) {
-    if (s.study) continue;
     const floor = s.floor ?? 1;
     const house = houses.find((h) => inRect(h.rect, s.x, s.z));
     const g = house
@@ -225,7 +219,6 @@ export function buildAreaMap(src: AreaMapSource, spots: AreaMapSpots = {}): Area
   const icons: MapIcon[] = [];
   const labels: MapLabel[] = [];
   const houses = src.buildings.map((b) => ({ id: b.id, title: b.title, rect: footprint(b) }));
-  const houseAt = (x: number, z: number): string | undefined => houses.find((h) => inRect(h.rect, x, z))?.id;
 
   const islands = src.terrain.edge.islands ?? [];
   if (src.terrain.enabled && islands.length) {
@@ -263,21 +256,7 @@ export function buildAreaMap(src: AreaMapSource, spots: AreaMapSpots = {}): Area
     icons.push({ kind, x: t.x, z: t.z, floor: 1 });
     labels.push({ kind: 'cho', text: t.sign?.name || (GAME_NAMES[t.kind] ?? t.kind), x: t.x, z: t.z, floor: 1 });
   }
-  const at = (x: number, z: number): { building?: string } => {
-    const id = houseAt(x, z);
-    return id ? { building: id } : {};
-  };
   if (spots.shopDoor) icons.push({ kind: 'tap-hoa', x: spots.shopDoor.x, z: spots.shopDoor.z, floor: 1 });
-  if (spots.board) {
-    icons.push({ kind: 'bang-nhiem-vu', x: spots.board.x, z: spots.board.z, floor: 1, ...at(spots.board.x, spots.board.z) });
-    labels.push({ kind: 'cho', text: 'Bảng nhiệm vụ', x: spots.board.x, z: spots.board.z, floor: 1 });
-  }
-  const study = spots.studySign ?? studyCenter(spots.seats ?? []);
-  if (study) {
-    const floor = study.floor ?? 1;
-    icons.push({ kind: 'tu-hoc', x: round(study.x), z: round(study.z), floor, ...at(study.x, study.z) });
-    labels.push({ kind: 'cho', text: 'Khu tự học', x: round(study.x), z: round(study.z), floor });
-  }
   icons.push(...seatIcons(spots.seats ?? [], houses));
 
   src.site.areas.forEach((a, area) => {
@@ -307,13 +286,6 @@ export function landRects(src: AreaMapSource): MapShape[] {
   const xs = areas.flatMap((a) => [a.from[0], a.to[0]]);
   const zs = areas.flatMap((a) => [a.from[1], a.to[1]]);
   return [rect([Math.min(...xs), Math.min(...zs)], [Math.max(...xs), Math.max(...zs)], LAND_PAD)];
-}
-
-/** Bồ đoàn khu tự học không có biển → dấu ở tâm các bồ đoàn. */
-function studyCenter(seats: NonNullable<AreaMapSpots['seats']>): { x: number; z: number; floor?: number } | null {
-  const s = seats.filter((q) => q.study);
-  if (!s.length) return null;
-  return { x: s.reduce((a, q) => a + q.x, 0) / s.length, z: s.reduce((a, q) => a + q.z, 0) / s.length, floor: s[0]?.floor };
 }
 
 /** Khung bản đồ: gồm mọi khu, nhà, tường bao, vòng trận, cổng, bàn chơi, chỗ xuất phát; nới [MAP_PAD] m. */

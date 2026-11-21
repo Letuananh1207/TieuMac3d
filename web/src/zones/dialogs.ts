@@ -12,19 +12,13 @@ const SECOND = placeName('giang-nam');
 export interface DialogChoice {
   text: string;
   next: string | null;
-  /** đóng khung thoại rồi làm việc này: `daily` = mở bảng nhiệm vụ hằng ngày (R-NV-3); `borrow` = mượn cuốn `book`, hoặc
-   *  mở danh mục khi không có `book` (R-SACH-1); `return` = trả sách đang mượn (R-SACH-4); `journey` = La đại thúc (trận sư) đọc tiến
-   *  độ hành trình (R-NPC-5); `alms` = cho Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ
-   *  hiện tại (R-NPC-7); `truc` = việc với thầy Trúc Lão (R-HANH-8 — `zones/trucLao.ts`); `vat` = "nghe rồi tìm" với Mặc Ông
-   *  (R-VAT-5 — `web/src/tuVat.ts`) */
-  action?: 'daily' | 'borrow' | 'return' | 'journey' | 'alms' | 'gio' | 'mini' | 'truc' | 'vat';
-  /** mã sách cho `action: 'borrow'` */
-  book?: string;
-  /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `luu-du` dự tiệc, `luu-cach` cách
-   *  chơi, `mang-ban` bán hết măng, `mang-cach` cách chơi hái măng */
-  mini?: 'luu-du' | 'luu-cach' | 'mang-ban' | 'mang-cach';
-  /** việc với Trúc Lão cho `action: 'truc'`: `hoc` học bài chưa học đầu tiên (R-HANH-3), `on` ôn các từ đến hạn (R-ON-5) */
-  truc?: 'hoc' | 'on';
+  /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `alms` = cho
+   *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `vat` = "nghe rồi
+   *  tìm" với Mặc Ông (R-VAT-5 — `web/src/tuVat.ts`) */
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'vat';
+  /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
+   *  `mang-cach` cách chơi hái măng */
+  mini?: 'mang-ban' | 'mang-cach';
 }
 
 /** Một câu NPC nói, kèm các lựa chọn (1–3; câu nào cũng có "Tạm biệt"). */
@@ -59,21 +53,17 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Thiếu hiệp mới đến Khởi Nguyên Trấn à? Ai cũng bắt đầu từ đây đó! Hôm nay Tiểu Mặc được giao trông bảng nhiệm vụ hằng ngày của trấn.',
-        choices: [
-          { text: 'Tiểu Mặc đứng đây làm gì?', next: 'don-khach' },
-          { text: 'Hôm nay có việc gì?', next: null, action: 'daily' },
-          BYE,
-        ],
+        text: 'Thiếu hiệp mới đến Khởi Nguyên Trấn à? Ai cũng bắt đầu từ đây đó! Hôm nay Tiểu Mặc được giao đón khách ở cổng trấn.',
+        choices: [{ text: 'Tiểu Mặc đứng đây làm gì?', next: 'don-khach' }, BYE],
       },
       {
         id: 'don-khach',
-        text: 'Trông bảng nhiệm vụ, đón người mới chứ sao! Việc trấn giao mỗi ngày đều dán ở cái bảng ngay bên cạnh Tiểu Mặc đây — thiếu hiệp nhớ ghé xem nha. Ai bước qua cổng trấn kia là bắt đầu đường tu chữ — học thêm một chữ, thêm một phần tu vi.',
+        text: 'Đón người mới chứ sao! Ai bước qua cổng trấn kia là bắt đầu đường tu chữ — học thêm một chữ, thêm một phần tu vi. Đồ vật quanh trấn cũng có chữ đấy, thiếu hiệp để ý nha.',
         choices: [{ text: 'Tu chữ ở đâu?', next: 'tu-chu' }, OTHER, BYE],
       },
       {
         id: 'tu-chu',
-        text: `Sư phụ Mặc Ông đứng ở Truyền Tống Đài trên đỉnh Thiên Bậc đó! Thiếu hiệp tới hỏi thầy, thầy chỉ cho cách sang ${FOREST} tu chữ.`,
+        text: 'Sư phụ Mặc Ông đứng ở Truyền Tống Đài trên đỉnh Thiên Bậc đó! Thiếu hiệp tới hỏi thầy, thầy chỉ cho cách tu chữ.',
         choices: [{ text: 'Hôm nay Tiểu Mặc thế nào?', next: 'hom-nay' }, OTHER, BYE],
       },
       {
@@ -96,7 +86,7 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Cháu đến rồi đấy à. Lão là Mặc Ông, giữ Truyền Tống Đài này. Khởi Nguyên Trấn là nơi mọi người bắt đầu, đường nào cũng qua đây — muốn học, cháu phải đi qua đài sang các vùng.',
+        text: 'Cháu đến rồi đấy à. Lão là Mặc Ông, giữ Truyền Tống Đài này. Khởi Nguyên Trấn là nơi mọi người bắt đầu, đường nào cũng qua đây — muốn đi các vùng, cháu qua đài này.',
         choices: [
           { text: 'Thưa thầy, đi thế nào ạ?', next: 'di' },
           { text: 'Thưa thầy, học thế nào ạ?', next: 'hoc' },
@@ -110,17 +100,17 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'vung',
-        text: `Vùng nào đã dựng xong đều đi được ngay, không cần học đủ mới mở — ${FOREST} có thầy dạy từ, ${SECOND} và các vùng khác cứ đi mà ngắm.`,
+        text: `Vùng nào đã dựng xong đều đi được ngay, không cần học đủ mới mở — ${FOREST}, ${SECOND} và các vùng khác cứ đi mà ngắm.`,
         choices: [{ text: 'Sang đó học thế nào ạ?', next: 'hoc' }, OTHER, BYE],
       },
       {
         id: 'hoc',
-        text: `Sang ${FOREST}, tìm thầy Trúc Lão ở bãi hạc đáp. Thầy dạy từng bài từ: nghe âm, nói theo, nhớ nghĩa, nhận mặt chữ. Mỗi ngày lĩnh hội một bài — chậm mà chắc, chớ vội.`,
+        text: 'Lão đang dựng một lớp học trên núi sau đài này — xong rồi cháu đến đó học từng buổi với lão. Còn bây giờ, cứ nhìn đồ vật quanh mình: vật nào có chữ thì chạm vào mà nghe, mà nhớ.',
         choices: [{ text: 'Cháu nhớ rồi ạ', next: 'nho' }, OTHER, BYE],
       },
       {
         id: 'nho',
-        text: 'Tốt. Nhớ một chữ hôm nay, mai ôn lại một lần — chữ ấy là của cháu.',
+        text: 'Tốt. Nhớ một chữ hôm nay, mai gặp lại vẫn nhận ra — chữ ấy là của cháu.',
         choices: [{ text: 'Thầy ở tông lâu chưa ạ?', next: 'lau' }, OTHER, BYE],
       },
       {
@@ -170,12 +160,8 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Em đến chơi à? Tỷ trông sân Kỳ Văn Uyển đó. Trong sân có hai bàn đá dài: một bàn Ngũ Tử Kỳ, một bàn Đấu chữ — mỗi bàn ba chỗ, ai đến trước ngồi trước nha.',
-        choices: [
-          { text: 'Ngũ Tử Kỳ chơi thế nào?', next: 'co' },
-          { text: 'Đấu chữ là gì?', next: 'dau' },
-          BYE,
-        ],
+        text: 'Em đến chơi à? Tỷ trông sân Kỳ Văn Uyển đó. Trong sân có bàn đá dài Ngũ Tử Kỳ — ba chỗ, ai đến trước ngồi trước nha.',
+        choices: [{ text: 'Ngũ Tử Kỳ chơi thế nào?', next: 'co' }, BYE],
       },
       {
         id: 'co',
@@ -183,13 +169,8 @@ export const DIALOGS: Dialog[] = [
         choices: [{ text: 'Vào bàn thế nào?', next: 'vao' }, { text: 'Hỏi chuyện khác', next: 'chao' }, BYE],
       },
       {
-        id: 'dau',
-        text: 'Mặc Ông ra 10 câu, mỗi câu một từ em đã học cùng bốn nghĩa — chọn nghĩa đúng. Chỉ là ôn cho nhớ, không ghi gì vào tiến độ, thua cũng chẳng mất gì đâu, em đừng ngại.',
-        choices: [{ text: 'Vào bàn thế nào?', next: 'vao' }, { text: 'Hỏi chuyện khác', next: 'chao' }, BYE],
-      },
-      {
         id: 'vao',
-        text: 'Em đến gần một ghế bên bàn, nút "Vào bàn" hiện lên thì bấm là ngồi được. Muốn xem kỹ luật, cứ đọc biển "Cách chơi" ở đầu mỗi bàn nhé.',
+        text: 'Em đến gần một ghế bên bàn, nút "Vào bàn" hiện lên thì bấm là ngồi được. Muốn xem kỹ luật, cứ đọc biển "Cách chơi" ở đầu bàn nhé.',
         choices: [{ text: 'Hỏi chuyện khác', next: 'chao' }, BYE],
       },
     ],
@@ -213,6 +194,24 @@ export const DIALOGS: Dialog[] = [
         id: 'tran',
         text: 'Bước vào vòng trận giữa đài, đứng yên chốc lát cho trận sáng lên, bản đồ truyền tống sẽ mở. Vùng nào đã sáng thì chạm là đi; vùng còn mờ là sắp mở, cháu chờ thêm ít lâu nhé.',
         choices: [{ text: 'Cháu đi được những đâu?', next: null, action: 'journey' }, { text: 'Hỏi chuyện khác', next: 'chao' }, BYE],
+      },
+    ],
+  },
+  // Thư cô nương — thủ thư Tàng Thư Các: thanh niên, xưng "tỷ", gọi "em" (R-NPC-11). Mượn / đọc sách đã bỏ (V-206) — chỉ chào.
+  {
+    npc: 'thu-thu',
+    name: 'Thư cô nương',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: 'Em ghé Tàng Thư Các chơi à? Sách ở đây tỷ trông, cứ đi xem cho biết — trên lầu có bồ đoàn, ngồi tĩnh toạ cho yên.',
+        choices: [{ text: 'Tàng Thư Các có gì?', next: 'sach' }, BYE],
+      },
+      {
+        id: 'sach',
+        text: 'Kinh sử, thơ phú, sổ chữ của bao đời đệ tử. Muốn học chữ thì Mặc Ông sắp mở lớp trên núi — tỷ nghe nói vậy.',
+        choices: [OTHER, BYE],
       },
     ],
   },

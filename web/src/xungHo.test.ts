@@ -5,19 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { NPC_LINES } from './chat/npcChatter';
 import { GAME_LINES } from './gamePlay';
-import { hostLine, LUU_NEED_LINE, LUU_NPCS } from './games/luuThuong';
 import { NHUONG_BUOC } from './townNpcs';
 import { ALMS_DECLINED, ALMS_SHORT_REPLY, almsGreeting, almsRepeat, almsThanks, khatNhiDialog } from './zones/alms';
 import { DIALOGS, type Dialog } from './zones/dialogs';
 import { gameGuide } from './zones/gameGuides';
 import { cauHoiGio } from './zones/gioVN';
-import { librarianDialog } from './zones/library';
-import { STUDY_GUIDE } from './zones/studyGuide';
 import { TEA_SAY } from './zones/teaService';
 import { TIN_DON } from './zones/tinDon';
 import { journeyLine } from './zones/tranSu';
-import { thiOngDialog, trucOngDialog, vanNhanDialog } from './zones/trucLamThoai';
-import { trucLaoDialog } from './zones/trucLao';
+import { trucOngDialog } from './zones/trucLamThoai';
 import { NO_ALMS } from './zones/walletRules';
 
 const DAY = 20771;
@@ -26,17 +22,8 @@ const DAY = 20771;
 function allDialogs(): Dialog[] {
   return [
     ...DIALOGS,
-    librarianDialog(null, false),
-    librarianDialog(null, true),
-    librarianDialog('hsk1', false),
-    thiOngDialog(),
-    vanNhanDialog('tai-nu'),
-    vanNhanDialog('tu-tai'),
     trucOngDialog({}),
     trucOngDialog({ mang: 2 }),
-    trucLaoDialog({ learned: [], due: [] }),
-    trucLaoDialog({ learned: [], due: [] }, true),
-    trucLaoDialog({ learned: [], due: ['好'] }, false, []),
     khatNhiDialog(NO_ALMS, DAY, 100),
     khatNhiDialog(NO_ALMS, DAY, 2),
     khatNhiDialog({ lastDay: DAY, count: 10 }, DAY, 100),
@@ -45,15 +32,11 @@ function allDialogs(): Dialog[] {
 
 /** Mọi câu NPC nói (không gồm lời người chơi chọn). */
 function npcLines(): string[] {
-  const guides = ['co', 'dau-chu', 'luu-thuong', 'hai-mang', 'dan-cam'].map((k) => gameGuide(k)).filter((g) => g !== null);
+  const guides = ['co', 'hai-mang', 'dan-cam'].map((k) => gameGuide(k)).filter((g) => g !== null);
   return [
     ...allDialogs().flatMap((d) => d.lines.map((l) => l.text)),
     ...Object.values(NPC_LINES).flat(),
     ...Object.values(GAME_LINES).filter((t) => !t.startsWith('Vâng')),
-    hostLine('thang'),
-    hostLine('hoa'),
-    hostLine('thua'),
-    LUU_NEED_LINE,
     NHUONG_BUOC,
     TEA_SAY,
     almsGreeting('chua-cho', 0),
@@ -67,7 +50,6 @@ function npcLines(): string[] {
     cauHoiGio(Date.UTC(2026, 10, 14, 3, 5)),
     journeyLine({ words: 3, lessons: 1 }, [{ id: 'rung-truc', ten: 'Thung Trúc Gió Hát' }], new Set(['rung-truc'])),
     ...guides.map((g) => g.tip),
-    STUDY_GUIDE.tip,
   ];
 }
 
@@ -81,9 +63,9 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
     expect(lines.filter((t) => BANNED.test(t))).toEqual([]);
   });
 
-  it('R-NPC-11: không còn tên NPC cũ trong tên khung thoại, lời thoại, văn nhân Lưu Thương, tiêu đề mẹo', () => {
-    const names = [...allDialogs().map((d) => d.name), ...LUU_NPCS.map((n) => n.name)];
-    const titles = ['luu-thuong', 'hai-mang'].map((k) => gameGuide(k)?.tipTitle ?? '').concat(STUDY_GUIDE.tipTitle ?? '');
+  it('R-NPC-11: không còn tên NPC cũ trong tên khung thoại, lời thoại, tiêu đề mẹo', () => {
+    const names = allDialogs().map((d) => d.name);
+    const titles = ['hai-mang'].map((k) => gameGuide(k)?.tipTitle ?? '');
     const all = [...names, ...titles, ...npcLines()].join('\n');
     for (const old of OLD_NAMES) expect(all).not.toContain(old);
   });
@@ -92,8 +74,6 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
     const name = (id: string): string | undefined => allDialogs().find((d) => d.npc === id)?.name;
     expect(name('thu-thu')).toBe('Thư cô nương');
     expect(name('tran-su')).toBe('La đại thúc');
-    expect(name('tu-tai')).toBe('A Chén');
-    expect(name('tai-nu')).toBe('Vần cô nương');
     expect(name('truc-ong')).toBe('Măng bà bà');
     expect(name('khat-nhi')).toBe('Tiểu Líu Lo');
   });
@@ -109,6 +89,6 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
     expect(start('go-mo')).toContain('cháu');
     expect(start('quan-su')).toContain('Em');
     expect(trucOngDialog({ mang: 1 }).lines[0].text).toContain('bà mua');
-    expect(vanNhanDialog('tu-tai').lines[0].text).toContain('Huynh');
+    expect(start('thu-thu')).toContain('Em');
   });
 });

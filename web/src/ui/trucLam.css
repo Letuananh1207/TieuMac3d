@@ -16,7 +16,5 @@ body.ban-may .tl-key{display:inline-block}
 @keyframes tl-dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
 
 /* đang chơi (ngồi tiệc / ngồi đàn / bảng bán măng — R-THANH-1): ẩn joystick, cụm nút, nút nổi; thanh / bản đồ / ví do nơi ghép ẩn */
-body.mini-play #joy,body.mini-play #joyGhost,body.mini-play #actions,body.mini-play .learn,body.mini-play #talk,body.mini-play #seat,body.mini-play #exit,body.mini-play #guide,body.mini-play #board,body.mini-play #shop,body.mini-play #readBook,body.mini-play #decorBtn{display:none !important}
-/* thẻ măng chữ (R-MANG-4): chỉ ẩn joystick + cụm nút; bản đồ nhỏ, ví, thanh công cụ giữ */
-body.mini-quiz #joy,body.mini-quiz #joyGhost,body.mini-quiz #actions,body.mini-quiz #talk,body.mini-quiz #seat,body.mini-quiz #guide{display:none !important}
+body.mini-play #joy,body.mini-play #joyGhost,body.mini-play #actions,body.mini-play .learn,body.mini-play #talk,body.mini-play #seat,body.mini-play #exit,body.mini-play #guide,body.mini-play #shop,body.mini-play #decorBtn{display:none !important}
 /* ví: ẩn / hiện do walletRoom (busy) — bán măng xong hiện lại 2 s góc trên phải (R-MANG-5) */

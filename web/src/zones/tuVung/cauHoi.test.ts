@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cauHoi, dangTheoBac, luotOn, SO_PHUONG_AN, TRAN_LUOT_ON } from './cauHoi';
+import { cauHoi, SO_PHUONG_AN } from './cauHoi';
 import { TU_VUNG, tuTheoMa, type Tu } from './tu';
 
 /** rng cố định (LCG) — câu hỏi lặp lại được */
@@ -41,37 +41,5 @@ describe('R-TU-2: dạng câu, 4 phương án', () => {
     const q = cauHoi('nghia-chu', tu('学生'), learned, TU_VUNG, rng(5));
     const nhieu = q.options.filter((_, i) => i !== q.answer);
     expect(nhieu.every((h) => learned.includes(h) && h.length === 2)).toBe(true);
-  });
-});
-
-describe('R-ON-2: dạng câu theo bậc; chưa có âm đổi câu nghe', () => {
-  test('bậc → hai dạng', () => {
-    expect(dangTheoBac(0, true)).toEqual(['chu-nghia', 'nghe-nghia']);
-    expect(dangTheoBac(1, true)).toEqual(['chu-nghia', 'nghe-nghia']);
-    expect(dangTheoBac(2, true)).toEqual(['chu-pinyin', 'nghia-chu']);
-    expect(dangTheoBac(3, true)).toEqual(['chu-pinyin', 'nghia-chu']);
-    expect(dangTheoBac(4, true)).toEqual(['nghe-chu', 'chu-pinyin']);
-    expect(dangTheoBac(7, true)).toEqual(['nghe-chu', 'chu-pinyin']);
-  });
-
-  test('chưa có âm: b → d, e → a', () => {
-    expect(dangTheoBac(0, false)).toEqual(['chu-nghia', 'nghia-chu']);
-    expect(dangTheoBac(5, false)).toEqual(['chu-nghia', 'chu-pinyin']);
-  });
-});
-
-describe('R-ON-4: lượt ôn tối đa 20 từ, giữ thứ tự', () => {
-  test('cắt 20, mã lạ bỏ qua, mỗi từ 2 câu', () => {
-    const due = ['xx', ...TU_VUNG.slice(0, 30).map((t) => t.id)];
-    const items = luotOn(due, [], [], rng());
-    expect(items).toHaveLength(TRAN_LUOT_ON);
-    expect(items[0].word.id).toBe('你');
-    expect(items.every((m) => m.questions.length === 2)).toBe(true);
-    expect(items[0].questions.map((q) => q.kind)).toEqual(['chu-nghia', 'nghia-chu']);
-  });
-
-  test('bậc theo `steps`', () => {
-    const items = luotOn(['你', '好'], [0, 3], [], rng());
-    expect(items[1].questions.map((q) => q.kind)).toEqual(['chu-pinyin', 'nghia-chu']);
   });
 });

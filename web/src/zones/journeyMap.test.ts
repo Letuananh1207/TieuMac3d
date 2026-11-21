@@ -82,10 +82,8 @@ describe('tên vùng một nguồn (R-HANH-1, V-50)', () => {
   });
 
   it('R-HANH-1: chuỗi giao diện không còn tên vùng cũ viết cứng', async () => {
-    const { STUDY_GUIDE } = await import('./studyGuide');
-    const { gameGuide } = await import('./gameGuides');
     const { DIALOGS } = await import('./dialogs');
-    const all = JSON.stringify([STUDY_GUIDE, gameGuide('dau-chu'), DIALOGS]);
+    const all = JSON.stringify(DIALOGS);
     for (const old of ['Rừng trúc', 'Giang Nam', 'Con đường tơ lụa']) expect(all).not.toContain(old);
     expect(all).toContain('Thung Trúc Gió Hát');
   });

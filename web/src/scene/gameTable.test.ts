@@ -34,14 +34,13 @@ describe('Bàn đá dài Kỳ Văn Uyển — chỗ ngồi', () => {
     }
   });
 
-  it('R-GIAO-1 / R-GIAO-2 (V-29): đặc tả thật — hai bàn bắc – nam, ghế trong sân, biển quay về cổng đông, lối giữa hai bàn thông', () => {
+  it('R-GIAO-1 / R-GIAO-2 (V-29): đặc tả thật — bàn cờ bắc – nam, ghế trong sân, biển quay về cổng đông (bàn Đấu chữ đã bỏ — V-206)', () => {
     const tables = loadScene(HOME_SCENE).spec.gameTables;
-    const co = tables.find((t) => t.kind === 'co')!;
-    const dau = tables.find((t) => t.kind === 'dau-chu')!;
+    expect(tables.map((t) => t.kind)).toEqual(['co']);
+    const co = tables[0]!;
     expect([co.x, co.z, co.rotY]).toEqual([-30.5, 7.5, 270]);
-    expect([dau.x, dau.z, dau.rotY]).toEqual([-37.5, 7.5, 270]);
     const seats = tables.flatMap((t) => tableSlots(t).flatMap((s) => s.seats));
-    expect(seats).toHaveLength(12);
+    expect(seats).toHaveLength(6);
     for (const s of seats) {
       // trong sân Kỳ Văn Uyển (tường tây x −51, tường Quảng Trường x −17, tường nam z 17), xa khe hai cổng trên x −17
       expect(s.x).toBeGreaterThan(-50);
@@ -49,8 +48,6 @@ describe('Bàn đá dài Kỳ Văn Uyển — chỗ ngồi', () => {
       expect(s.z).toBeGreaterThan(4);
       expect(s.z).toBeLessThan(11);
     }
-    // ghế đông bàn Đấu chữ (x −36,1) cách ghế tây bàn cờ (x −31,9) 4,2 m — lối đi giữa hai bàn
-    expect(Math.min(...seats.filter((s) => s.x > -34).map((s) => s.x)) - Math.max(...seats.filter((s) => s.x < -34).map((s) => s.x))).toBeCloseTo(4.2, 9);
     for (const t of tables) {
       expect(t.sign?.rotY).toBe(90); // mặt biển nhìn đông, về cổng (x −17, z 4)
       expect(t.sign?.x).toBe(t.x); // ở đầu bàn, thẳng trục bàn

@@ -1,7 +1,6 @@
 /**
  * Bàn chơi khu giao lưu (R-GIAO-1): bàn đá thấp, bồ đoàn cho người chơi phía +z, NPC đứng phía −z. Bàn `co` có mặt
- * gỗ kẻ 13 × 13 đường + quân đen / trắng (InstancedMesh — 2 draw call cho cả bàn quân, R-CO-1); bàn `dau-chu` có thẻ
- * giấy hiện từ đã học (R-DAU-1). Không biết luật chơi — `gamePlay.ts` (gốc) đưa trạng thái vào.
+ * gỗ kẻ 13 × 13 đường + quân đen / trắng (InstancedMesh — 2 draw call cho cả bàn quân, R-CO-1). Không biết luật chơi — `gamePlay.ts` (gốc) đưa trạng thái vào.
  */
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
@@ -64,8 +63,6 @@ export interface GameTable {
   highlight(points: readonly BoardPoint[]): void;
   /** chấm son trên quân vừa đi (thiết kế 2026-11-13.27); `null` = bỏ chấm */
   mark(point: BoardPoint | null): void;
-  /** thẻ chữ (từ đã học) trên bàn đấu chữ, chữ quay về ghế `seat`; `null` = úp thẻ (R-DAU-1) */
-  showCard(text: string | null, seat?: number): void;
 }
 
 /** Mặt bàn cờ: gỗ + lưới 13 × 13 + 5 điểm sao. */
@@ -100,26 +97,6 @@ function boardTexture(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
-}
-
-/** Thẻ giấy vẽ một chữ (font "Han Serif" — `main.ts` nạp trước). */
-function drawCard(canvas: HTMLCanvasElement, text: string | null): void {
-  const g = canvas.getContext('2d');
-  if (!g) return;
-  const s = canvas.width;
-  g.fillStyle = text ? '#f4ead2' : '#8a3b2c';
-  g.fillRect(0, 0, s, s);
-  g.strokeStyle = '#6b4a2a';
-  g.lineWidth = 8;
-  g.strokeRect(8, 8, s - 16, s - 16);
-  if (!text) return;
-  g.fillStyle = '#1d1d1f';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  // từ 2–5 chữ (Đấu chữ ôn từ vựng — R-DAU-1) thu cỡ cho vừa thẻ: 1 chữ giữ cỡ cũ
-  const n = Math.max(1, [...text].length);
-  g.font = `700 ${Math.round(s * Math.min(0.62, 0.84 / n))}px "Han Serif", serif`;
-  g.fillText(text, s / 2, s / 2 + s * 0.03);
 }
 
 const pointLocal = (p: BoardPoint): [number, number] => [-SPAN / 2 + p.x * CELL, -SPAN / 2 + p.y * CELL];
@@ -225,22 +202,6 @@ export function addGameTable(scene: THREE.Scene, colliders: Colliders, t: GameTa
     const glow = isBoard ? makeSet(GLOW, LINES, glowGeo, true) : null;
     const dot = isBoard ? makeSet(LACQUER, 1, markGeo, true) : null;
 
-    // thẻ chữ (chỉ bàn đấu chữ)
-    let card: { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture; mesh: THREE.Mesh } | null = null;
-    if (t.kind === 'dau-chu') {
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 256;
-      drawCard(canvas, null);
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), dayNightTag(new THREE.MeshBasicMaterial({ map: tex }), 'bo'));
-      mesh.rotation.x = -Math.PI / 2;
-      mesh.position.set(0, TOP_Y + 0.006, 0);
-      markDynamic(mesh);
-      slot.add(mesh);
-      card = { canvas, tex, mesh };
-    }
-
     const seats = seatsAt[k].seats;
     const [nx, nz] = at(sx, NPC_Z);
     const [ox, oz] = at(sx, 0);
@@ -287,12 +248,6 @@ export function addGameTable(scene: THREE.Scene, colliders: Colliders, t: GameTa
       },
       mark(point) {
         if (dot) place(dot, point ? [point] : [], TOP_Y + 0.035); // trên mặt quân (quân cao 0,03 từ 0,018)
-      },
-      showCard(text, seat = 0) {
-        if (!card) return;
-        drawCard(card.canvas, text);
-        card.tex.needsUpdate = true;
-        card.mesh.rotation.z = seat === 1 ? Math.PI : 0; // chữ quay về người ngồi phía −z
       },
     };
   });

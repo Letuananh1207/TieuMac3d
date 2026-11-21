@@ -1,13 +1,12 @@
 /**
- * Canvas 3D — 3 trò nhỏ Trúc Lâm (V-66 B4), cùng code dựng như app (`scene/mangLam.ts`, `scene/muaPhun.ts`,
- * `scene/channels.ts` chén lệnh, `scene/daiDa.ts` đệm đàn): cảnh có `miniGames` → luôn có đệm sau đá đàn; măng của hôm nay
- * theo giờ VN (`?gio=` như app). `?dang=hai-mang` = cả 14 măng đã nhú · `&mua` = đang mưa phùn (mức đồ hoạ thường) ·
- * `?dang=luu-thuong` = chén lệnh đứng trước đệm người chơi gần nhất đá khắc. Chỉ trang thiết kế dùng, không vào app.
+ * Canvas 3D — trò nhỏ Trúc Lâm (V-66 B4), cùng code dựng như app (`scene/mangLam.ts`, `scene/muaPhun.ts`,
+ * `scene/daiDa.ts` đệm đàn): cảnh có `miniGames` → luôn có đệm sau đá đàn; măng của hôm nay
+ * theo giờ VN (`?gio=` như app). `?dang=hai-mang` = cả 14 măng đã nhú · `&mua` = đang mưa phùn (mức đồ hoạ thường).
+ * Chỉ trang thiết kế dùng, không vào app.
  */
 import type * as THREE from 'three';
 import type { Colliders } from './collision/colliders';
 import { testClock } from './miniGames';
-import { stopPoint } from './scene/channels';
 import { addCushion } from './scene/daiDa';
 import { addMangLam, mangSpotOk } from './scene/mangLam';
 import { addMuaPhun } from './scene/muaPhun';
@@ -31,14 +30,6 @@ export function addTrucLamPreview(scene: THREE.Scene, colliders: Colliders, spec
     const s = camSeatAt(spec.props[dan.prop], dan.seat);
     addCushion(scene, s.x, ground(s.x, s.z), s.z);
     lines.push(`Đàn cầm: chỗ ngồi (${s.x.toFixed(1)}; ${s.z.toFixed(1)}) sau đá — nút "Ngồi đàn" 1,2 m (R-CAM-1)`);
-  }
-  const luu = miniGame(spec.miniGames, 'luu-thuong');
-  const path = luu ? world.channels.paths[luu.channel] : undefined;
-  if (luu && path && dang === 'luu-thuong') {
-    const seat = spec.seats[luu.seats[0]];
-    const stop = stopPoint(path, seat);
-    world.channels.command(luu.channel)?.place(stop.t);
-    lines.push(`Lưu Thương: chén lệnh dừng trước đệm ${luu.seats[0]} (cách ${stop.dist.toFixed(2)} m); văn nhân ở đệm ${luu.npcs.map((n) => `${n.seat} ${n.id}`).join(' · ')}`);
   }
   const mang = miniGame(spec.miniGames, 'hai-mang');
   if (!mang) return { lines, update: () => {} };

@@ -17,7 +17,7 @@ import { LAYER_THAN, setLayer, viewLayers } from './scene/layers';
 import type { SceneSpec } from './scene/spec';
 import { CuonA11y, loadCuonFonts, loadCuonHinh, paintCuon, type CuonPaintState } from './ui/cuonMucPaint';
 import { CuonTreo } from './ui/cuonTreo';
-import { cuonHit, cuonLayoutTreo, cuonUsable, type CuonRowId, type CuonView } from './zones/cuonMuc';
+import { cuonHit, cuonLayoutTreo, type CuonRowId, type CuonView } from './zones/cuonMuc';
 
 /** Chỗ đang ngồi — quyết góc camera. */
 export type SitPlace =
@@ -26,7 +26,7 @@ export type SitPlace =
   /** án thư, bàn trà, đôn, sập, ghế lan can (R-NGOI-1) */
   | { kind: 'ngoi'; hold?: 'tra' | 'sach' | 'lan-can'; rail?: { d: number; h: number } }
   /** ghế bàn chơi (R-GIAO-1) — `center` tâm chỗ chơi, `rotY` hướng nhìn của ghế */
-  | { kind: 'ban-choi'; game: 'co' | 'dau-chu'; center: THREE.Vector3; rotY: number };
+  | { kind: 'ban-choi'; game: 'co'; center: THREE.Vector3; rotY: number };
 
 /** Ngồi ôn đủ bấy nhiêu giây thì cuộn bảng chọn hiện (nhập định — R-ON-8). */
 const MENU_AT = 1;
@@ -95,7 +95,7 @@ export class NgoiMat {
 
   /** Chọn một mục (chạm giấy / nút trợ năng): mục mờ bỏ qua; viền vàng 0,15 s rồi gọi `onPick` ("Đứng dậy": chữ mờ thêm 0,15 s). */
   private pick(id: CuonRowId): boolean {
-    if (!this.menu || this.picked || !cuonUsable(this.menu, id)) return false;
+    if (!this.menu || this.picked) return false;
     this.picked = id;
     this.pressT = 0.15;
     this.paint.press = id;
@@ -106,7 +106,7 @@ export class NgoiMat {
   /** Chạm giấy cuộn treo tại (u, v) (0…1, v từ dưới lên): trúng ô dùng được khi chữ đã hiện → chọn. */
   private tapPaper(u: number, v: number): void {
     if (!this.menu || !this.paperOn || this.paint.alpha < 1) return;
-    const id = cuonHit(this.layout, this.menu, u, v);
+    const id = cuonHit(this.layout, u, v);
     if (id) this.pick(id);
   }
 

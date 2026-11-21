@@ -38,8 +38,6 @@ export interface ThanhDeps {
   bubble(e: Emote): void;
   /** số đã lưu cho túi đồ — hỏi lúc mở, ở mọi cảnh (R-TUI-1) */
   bagSource(): Promise<BagSource>;
-  /** "Đọc" ở mục Sách = nút Đọc sách (R-SACH-2) */
-  readBook(): void;
   /** hình Trò chuyện (bản máy tính): mở / đóng ô nhập (R-CHAT-3) */
   toggleChat(): void;
   /** bản nhân vật thứ hai cho thẻ nhân vật 3D trong túi (R-TUI-1, thiết kế 2026-11-18.13) — gọi một lần, lúc mở túi lần đầu */
@@ -71,10 +69,6 @@ export class ThanhCongCu {
     );
     this.bag = new BagPanel(
       () => this.closePanel(),
-      () => {
-        this.closePanel();
-        this.deps.readBook();
-      },
       this.deps.portrait && (() => this.deps.portrait!()),
       () => {
         this.closePanel();

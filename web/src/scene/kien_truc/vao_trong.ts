@@ -52,8 +52,6 @@ export interface Shell {
   seats?: { x: number; z: number; y: number; rotY: number; study?: boolean; hold?: 'tra' | 'sach' | 'lan-can'; rail?: { d: number; h: number } }[];
   /** trà lâu: mốc cho tiểu nhị mang trà (R-TRA-1) — cùng thứ tự `seats` */
   service?: TeaServiceLocal;
-  /** biển gỗ "Khu tự học" (chân biển, `y` từ chân nhà) — nút nổi "Hướng dẫn" (R-VA-5) */
-  studySign?: { x: number; z: number; y: number };
 }
 
 /**

@@ -25,17 +25,14 @@ function town(over: Partial<AreaMapSource> = {}): AreaMapSource {
     gates: [],
     teleport: { enabled: true, center: [30, 0], ringRadius: 4 },
     portals: [{ scene: 'nha-ta', area: { from: [-24.6, 32.9], to: [-19.5, 39.1] } }],
-    gameTables: [
-      { id: 'ban-co', kind: 'co', x: -30.5, z: 7.5 },
-      { id: 'ban-dau-chu', kind: 'dau-chu', x: -37.5, z: 7.5, sign: { name: 'Đấu chữ' } },
-    ],
+    gameTables: [{ id: 'ban-co', kind: 'co', x: -30.5, z: 7.5, sign: { name: 'Cờ caro' } }],
     player: { start: [21.8, 0] },
     ...over,
   };
 }
 
 describe('bản đồ vùng — nội dung (R-BANDO-2)', () => {
-  it('R-BANDO-2: có tên mọi khu, vòng trận, cổng sang cảnh ghi nơi đến, hai bàn chơi', () => {
+  it('R-BANDO-2: có tên mọi khu, vòng trận, cổng sang cảnh ghi nơi đến, bàn cờ', () => {
     const m = buildAreaMap(town(), { sceneNames: { 'nha-ta': 'Nhà của ta' } });
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Truyền Tống Đài', 'Quảng Trường']);
     expect(m.icons.find((i) => i.kind === 'vong-tran')).toMatchObject({ x: 30, z: 0 });
@@ -44,11 +41,8 @@ describe('bản đồ vùng — nội dung (R-BANDO-2)', () => {
     expect(gate!.x).toBeCloseTo(-22.05);
     expect(gate!.z).toBeCloseTo(36);
     expect(m.labels.find((l) => l.kind === 'cong')?.text).toBe('Nhà của ta');
-    expect(m.icons.filter((i) => i.kind === 'ban-co' || i.kind === 'ban-dau-chu').map((i) => [i.x, i.z])).toEqual([
-      [-30.5, 7.5],
-      [-37.5, 7.5],
-    ]);
-    expect(m.labels.filter((l) => l.kind === 'cho').map((l) => l.text)).toEqual(['Ngũ Tử Kỳ', 'Đấu chữ']);
+    expect(m.icons.filter((i) => i.kind === 'ban-co').map((i) => [i.x, i.z])).toEqual([[-30.5, 7.5]]);
+    expect(m.labels.filter((l) => l.kind === 'cho').map((l) => l.text)).toEqual(['Cờ caro']);
   });
 
   it('R-BANDO-2: chân nhà đúng hướng — nhà quay 90° đổi rộng ↔ sâu', () => {
@@ -72,22 +66,20 @@ describe('bản đồ vùng — nội dung (R-BANDO-2)', () => {
   it('R-BANDO-2: không vẽ NPC, ô trang trí — nguồn không có, bản đồ không có biểu tượng nào ngoài danh sách', () => {
     const m = buildAreaMap(town());
     const kinds = new Set(m.icons.map((i) => i.kind));
-    expect([...kinds].sort()).toEqual(['ban-co', 'ban-dau-chu', 'cong-canh', 'vong-tran']);
+    expect([...kinds].sort()).toEqual(['ban-co', 'cong-canh', 'vong-tran']);
   });
 
-  it('R-BANDO-2: Tạp hoá, bảng nhiệm vụ, khu tự học tầng 2, chỗ ngồi ôn gom một dấu mỗi nhà / tầng', () => {
+  it('R-BANDO-2: Tạp hoá, chỗ ngồi gom một dấu mỗi nhà / tầng (bảng nhiệm vụ, khu tự học đã bỏ — V-206)', () => {
     const m = buildAreaMap(town(), {
       shopDoor: { x: 10, z: 27.5 },
-      board: { x: 2.9, z: 7 },
-      studySign: { x: -30, z: -25, floor: 2 },
       seats: [
         // 3 án thư tầng 1 Tàng Thư Các → 1 dấu
         { x: -36, z: -20 },
         { x: -32, z: -20 },
         { x: -34, z: -24 },
-        // bồ đoàn tầng 2 → đã có dấu khu tự học, không thêm dấu chỗ ngồi
-        { x: -36, z: -22, floor: 2, study: true },
-        { x: -32, z: -22, floor: 2, study: true },
+        // 2 bồ đoàn tầng 2 → 1 dấu tầng 2
+        { x: -36, z: -22, floor: 2 },
+        { x: -32, z: -22, floor: 2 },
         // hai bàn trà ngoài trời gần nhau → 1 dấu; một chỗ xa → dấu riêng
         { x: 0, z: 10 },
         { x: 3, z: 10 },
@@ -95,20 +87,14 @@ describe('bản đồ vùng — nội dung (R-BANDO-2)', () => {
       ],
     });
     expect(m.icons.find((i) => i.kind === 'tap-hoa')).toMatchObject({ x: 10, z: 27.5 });
-    expect(m.icons.find((i) => i.kind === 'bang-nhiem-vu')).toMatchObject({ x: 2.9, z: 7 });
-    expect(m.icons.find((i) => i.kind === 'tu-hoc')).toMatchObject({ floor: 2, building: 'tang-thu-cac' });
-    expect(m.labels.find((l) => l.text === 'Khu tự học')).toMatchObject({ floor: 2 });
+    expect(m.labels.some((l) => l.text === 'Khu tự học' || l.text === 'Bảng nhiệm vụ')).toBe(false);
     expect(JSON.stringify(m)).not.toMatch(/\p{Script=Han}/u); // nhãn bản đồ chỉ tiếng Việt (R-HUD-4)
     const seats = m.icons.filter((i) => i.kind === 'cho-ngoi');
-    expect(seats).toHaveLength(3);
+    expect(seats).toHaveLength(4);
     expect(seats[0]).toMatchObject({ building: 'tang-thu-cac', floor: 1, x: -34, z: -22 });
-    expect(seats[1]).toMatchObject({ x: 1.5, z: 10 });
-    expect(seats[1]!.building).toBeUndefined();
-  });
-
-  it('R-BANDO-2: không có biển khu tự học nhưng có bồ đoàn → dấu ở giữa các bồ đoàn', () => {
-    const m = buildAreaMap(town(), { seats: [{ x: -36, z: -22, floor: 2, study: true }, { x: -32, z: -22, floor: 2, study: true }] });
-    expect(m.icons.find((i) => i.kind === 'tu-hoc')).toMatchObject({ x: -34, z: -22, floor: 2 });
+    expect(seats[1]).toMatchObject({ building: 'tang-thu-cac', floor: 2, x: -34, z: -22 });
+    expect(seats[2]).toMatchObject({ x: 1.5, z: 10 });
+    expect(seats[2]!.building).toBeUndefined();
   });
 
   it('R-BANDO-2: không có tên nơi đến → nhãn cổng ghi mã cảnh (không mất cổng)', () => {

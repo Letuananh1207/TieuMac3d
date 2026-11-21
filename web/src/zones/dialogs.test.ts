@@ -6,10 +6,12 @@ describe('Hội thoại', () => {
     for (const d of DIALOGS) expect(checkDialog(d)).toEqual([]);
   });
 
-  it('R-NV-3: Tiểu Mặc có lựa chọn "Hôm nay có việc gì?" mở bảng nhiệm vụ', () => {
-    const tm = DIALOGS.find((d) => d.npc === 'tieu-mac')!;
-    const chao = tm.lines.find((l) => l.id === tm.start)!;
-    expect(chao.choices.some((c) => c.action === 'daily' && c.next === null)).toBe(true);
+  it('R-NPC-2: luồng học đã bỏ (V-206) — không NPC nào mở bảng nhiệm vụ / mượn sách; thủ thư chỉ chào thường', () => {
+    const texts = DIALOGS.flatMap((d) => d.lines.flatMap((l) => [l.text, ...l.choices.map((c) => c.text)])).join(' | ');
+    expect(texts).not.toMatch(/Hôm nay có việc gì|bảng nhiệm vụ|Mượn sách|Trả sách|Trúc Lão|Đấu chữ/);
+    const tt = DIALOGS.find((d) => d.npc === 'thu-thu')!;
+    expect(tt.name).toBe('Thư cô nương');
+    expect(tt.lines.flatMap((l) => l.choices).every((c) => c.action === undefined)).toBe(true);
   });
 });
 
@@ -17,9 +19,7 @@ describe('Hội thoại', () => {
 describe('tên nhân vật', () => {
   it('không có chữ Hán', async () => {
     const { DIALOGS } = await import('./dialogs');
-    const { librarianDialog } = await import('./library');
-    const all = [...DIALOGS, librarianDialog(null, false)];
-    for (const d of all) {
+    for (const d of DIALOGS) {
       expect(d.han).toBeUndefined();
       expect(d.name).not.toMatch(/\p{Script=Han}/u);
     }
@@ -42,7 +42,7 @@ describe('Hội thoại NPC công trình', () => {
     expect(d.lines.find((l) => l.id === 'tra')!.text).toContain('đệ mang trà tới tận nơi');
   });
 
-  it('R-NPC-4: Kỳ Muội xưng "tỷ", gọi "em"; giới thiệu Ngũ Tử Kỳ (5 quân liền) và Đấu chữ (10 câu, không ghi tiến độ)', () => {
+  it('R-NPC-4: Kỳ Muội xưng "tỷ", gọi "em"; giới thiệu Ngũ Tử Kỳ (5 quân liền) — Đấu chữ đã bỏ', () => {
     const d = of('quan-su')!;
     expect(d.name).toBe('Kỳ Muội');
     expect(d.han).toBeUndefined(); // tên nhân vật không kèm chữ Hán (người dùng 2026-11-14)
@@ -52,8 +52,7 @@ describe('Hội thoại NPC công trình', () => {
     const lines = d.lines.map((l) => l.text).join(' ');
     expect(lines).not.toMatch(/tại hạ/i);
     expect(lines).toContain('5 quân');
-    expect(lines).toContain('10 câu');
-    expect(lines).toContain('không ghi');
+    expect(lines).not.toContain('Đấu chữ');
   });
 
   it('R-NPC-5: La đại thúc có lựa chọn "Cháu đi được những đâu?" đóng khung rồi đọc tiến độ', () => {

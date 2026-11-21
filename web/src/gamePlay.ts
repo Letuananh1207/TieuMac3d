@@ -1,22 +1,14 @@
 /**
- * Ghép trò chơi khu giao lưu (R-GIAO-1, R-CO-1..3, R-DAU-1/2): ngồi vào bàn, camera nhìn xuống bàn, chạm ô → quân / chạm
- * nghĩa, NPC đáp, hết ván → thẻ kết quả. Dựng `GameView` cho HUD (`ui/gameHud.ts`, thiết kế 2026-11-13.27). Cùng tầng
+ * Ghép trò chơi khu giao lưu (R-GIAO-1, R-CO-1..3): ngồi vào bàn, camera nhìn xuống bàn, chạm ô → quân, NPC đáp, hết ván → thẻ kết quả. Dựng `GameView` cho HUD (`ui/gameHud.ts`, thiết kế 2026-11-13.27). Cùng tầng
  * với `main.ts` (ghép lớp) — tách ra cho `main.ts` gọn.
  */
 import * as THREE from 'three';
 import type { Colliders } from './collision/colliders';
 import { BLACK, Gomoku, WHITE, npcMove } from './games/gomoku';
-import { makeQuestions, wordDetail } from './games/charDuel';
-import { DuelRound } from './games/duelRound';
-import { phatTu } from './ui/amTu';
 import type { GameNpc, GameResult, GameView } from './ui/gameView';
 import { NPC_RADIUS, createNpc, type Npc } from './player/npc';
 import type { BoardPoint, GameTable } from './scene/gameTable';
 import type { SeatSpot } from './zones/seats';
-import { placeName } from './zones/journeyMap';
-
-/** vùng học bài từ: tên lấy từ bản đồ (R-HANH-1), không viết cứng */
-const FOREST = placeName('rung-truc');
 
 /** R-GIAO-1: đứng cách ghế dưới khoảng này (m) thì Ngồi = ngồi vào bàn. */
 export const TABLE_SIT_DIST = 1.5;
@@ -27,16 +19,11 @@ export interface TableSeat extends SeatSpot {
   seat: number;
 }
 
-/** Lời NPC (R-CO-3, R-DAU-1, R-DAU-2). `coThua` / `dauThua` = NPC thua (người thắng). */
+/** Lời NPC (R-CO-3). `coThua` = NPC thua (người thắng). */
 export const GAME_LINES = {
   coThua: 'Thiếu hiệp cao tay quá!',
   coThang: 'Ha, lần này đệ thắng rồi!',
   coHoa: 'Ngang tài ngang sức!',
-  dauChuaHoc: `Cháu hãy tới ${FOREST} học vài bài từ với Trúc Lão rồi lại đây đấu với lão.`,
-  dauChuaHocRoi: 'Vâng, cháu đi đây (rời bàn)',
-  dauThua: 'Khá lắm! Cháu nhớ từ chắc hơn lão tưởng.',
-  dauThang: 'Lần này lão hơn một chút. Ôn thêm rồi lại đấu nhé cháu.',
-  dauHoa: 'Ngang tay rồi — cháu với lão cùng đấu ván nữa chứ?',
 } as const;
 
 /** Phần của `PlayerController` mà trò chơi dùng (test thay bằng bản giả). */
@@ -54,14 +41,10 @@ export interface GamePlayHost {
   /** đặt hướng nhìn nhân vật (radian) */
   face(rotY: number): void;
   groundAt(x: number, z: number): number;
-  /** NPC `npcId` nói một câu qua khung thoại (lựa chọn [choice], mặc định "Vâng"); đóng khung → `onClose` */
-  say(npcId: string, text: string, onClose: () => void, choice?: string): void;
-  /** từ đã học (R-DAU-1, R-TU-1) */
-  learned(): ReadonlySet<string>;
   /** tên NPC theo mã (thẻ kết quả, thẻ điểm) */
   npcInfo?(npcId: string): { name: string; han?: string } | undefined;
   /** hết một ván (R-TIEN-3): trò + kết quả phía người chơi; thẻ kết quả [result] nhận dòng thưởng qua `setReward` */
-  ended?(game: 'co' | 'dau-chu', outcome: GameResult['outcome'], result: GameResult): void;
+  ended?(game: 'co', outcome: GameResult['outcome'], result: GameResult): void;
 }
 
 interface Seated {
@@ -71,10 +54,6 @@ interface Seated {
   gomoku: Gomoku | null;
   /** NPC đang "nghĩ": còn bao nhiêu giây (R-CO-2) */
   npcWait: number;
-  /** đang hiện câu thoại (Đấu chữ chưa học) — không nhận chạm */
-  speaking: boolean;
-  /** ván Đấu chữ đang chơi */
-  round: DuelRound | null;
   /** tỉ số phiên Ngũ Tử Kỳ: số ván thắng từ lúc ngồi (R-CO-3) */
   wins: { you: number; npc: number };
   /** thẻ kết quả ván vừa xong — chờ "Ván mới" / "Rời bàn" */
@@ -160,9 +139,8 @@ export class GamePlay {
     p.position.set(at.x, at.y, at.z);
     this.host.face(at.rotY);
     p.toggleSit();
-    this.seated = { table, seat, gomoku: null, npcWait: 0, speaking: false, round: null, wins: { you: 0, npc: 0 }, result: null };
-    if (table.spec.kind === 'co') this.newGomoku();
-    else this.startDuel();
+    this.seated = { table, seat, gomoku: null, npcWait: 0, wins: { you: 0, npc: 0 }, result: null };
+    this.newGomoku();
     return true;
   }
 
@@ -182,35 +160,10 @@ export class GamePlay {
     s.gomoku ??= new Gomoku();
     s.gomoku.reset();
     s.npcWait = 0;
-    s.speaking = false;
     s.result = null;
     s.table.setStones(s.gomoku.cells);
     s.table.highlight([]);
     s.table.mark(null);
-  }
-
-  /** R-DAU-1: chưa học từ nào → câu thoại + "Vâng, cháu đi đây (rời bàn)", không có ván; có → 10 câu (R-DAU-2). */
-  private startDuel(): void {
-    const s = this.seated;
-    if (!s) return;
-    s.result = null;
-    const questions = makeQuestions([...this.host.learned()]);
-    if (questions.length === 0) {
-      s.speaking = true;
-      s.round = null;
-      s.table.showCard(null, s.seat);
-      this.host.say(
-        s.table.spec.npc,
-        GAME_LINES.dauChuaHoc,
-        () => {
-          if (this.seated === s) this.stand();
-        },
-        GAME_LINES.dauChuaHocRoi,
-      );
-      return;
-    }
-    s.round = new DuelRound(questions);
-    s.table.showCard(s.round.question?.word.han ?? null, s.seat);
   }
 
   /** Rời bàn (nút "Rời bàn", phím Esc — R-GIAO-1): đứng dậy, ván bỏ, bàn dọn sạch. */
@@ -220,12 +173,9 @@ export class GamePlay {
     this.leave();
   }
 
-  /** "Ván mới" trên thẻ kết quả (R-CO-3, R-DAU-2): bàn dọn, ván mới; vẫn ngồi. */
+  /** "Ván mới" trên thẻ kết quả (R-CO-3): bàn dọn, ván mới; vẫn ngồi. */
   newRound(): void {
-    const s = this.seated;
-    if (!s?.result) return;
-    if (s.table.spec.kind === 'co') this.newGomoku();
-    else this.startDuel();
+    if (this.seated?.result) this.newGomoku();
   }
 
   /** Đứng dậy / rời bàn: ván bỏ, bàn dọn sạch (R-GIAO-1). */
@@ -235,7 +185,6 @@ export class GamePlay {
     s.table.setStones(new Uint8Array(169));
     s.table.highlight([]);
     s.table.mark(null);
-    s.table.showCard(null, s.seat);
     this.seated = null;
   }
 
@@ -259,17 +208,17 @@ export class GamePlay {
   }
 
   /** Bàn đang ngồi chơi cho góc nhìn từ mắt (R-GIAO-1): loại bàn, tâm chỗ chơi, hướng nhìn của ghế; không ngồi → `null`. */
-  get seatedAt(): { game: 'co' | 'dau-chu'; center: THREE.Vector3; rotY: number } | null {
+  get seatedAt(): { game: 'co'; center: THREE.Vector3; rotY: number } | null {
     const s = this.seated;
     if (!s) return null;
-    return { game: s.table.spec.kind === 'co' ? 'co' : 'dau-chu', center: s.table.center, rotY: s.table.seats[s.seat].rotY };
+    return { game: 'co', center: s.table.center, rotY: s.table.seats[s.seat].rotY };
   }
 
   /** Người đặt quân vào giao điểm `pt` (R-CO-1): chỉ lượt người, NPC không đang nghĩ, ván chưa xong; sai → bỏ qua. */
   playAt(pt: BoardPoint): boolean {
     const s = this.seated;
     const g = s?.gomoku;
-    if (!s || !g || s.speaking || s.result || g.result || g.turn !== BLACK || s.npcWait > 0) return false;
+    if (!s || !g || s.result || g.result || g.turn !== BLACK || s.npcWait > 0) return false;
     if (!g.play(pt.x, pt.y)) return false;
     s.table.setStones(g.cells);
     s.table.mark(pt); // chấm son: nước vừa đi
@@ -299,28 +248,6 @@ export class GamePlay {
     this.host.ended?.('co', outcome, s.result);
   }
 
-  /** Người chạm một nghĩa Đấu chữ (R-DAU-2: chạm là chọn). */
-  pick(option: number): boolean {
-    const s = this.seated;
-    const word = s?.round?.question?.word;
-    const ok = !!s?.round && !s.result && s.round.choose(option);
-    if (ok && word) phatTu(word); // lộ đáp án → phát âm từ khi có âm (R-DAU-2, R-AM-5); chưa có âm → im
-    return ok;
-  }
-
-  /** Hết 10 câu (R-DAU-2): thẻ kết quả với điểm ván. */
-  private endDuel(): void {
-    const s = this.seated;
-    const r = s?.round;
-    if (!s || !r) return;
-    const { nguoi, npc } = r.duel.score;
-    const outcome = nguoi > npc ? 'thang' : nguoi < npc ? 'thua' : 'hoa';
-    const line = outcome === 'thang' ? GAME_LINES.dauThua : outcome === 'thua' ? GAME_LINES.dauThang : GAME_LINES.dauHoa;
-    s.result = { outcome, you: nguoi, npc, line };
-    s.table.showCard(null, s.seat);
-    this.host.ended?.('dau-chu', outcome, s.result);
-  }
-
   /** Dòng "+8 Văn tiền" lên thẻ kết quả [result] khi thẻ còn hiện (R-TIEN-3); đã "Ván mới" / rời bàn / `null` → bỏ. */
   setReward(result: GameResult, line: string | null): boolean {
     if (!line || this.seated?.result !== result) return false;
@@ -333,44 +260,17 @@ export class GamePlay {
     return { id, name: info?.name ?? id, han: info?.han };
   }
 
-  /** Dữ liệu HUD khi đang ngồi chơi; không ngồi / đang thoại "chưa học" → `null`. */
+  /** Dữ liệu HUD khi đang ngồi chơi; không ngồi → `null`. */
   view(): GameView | null {
     const s = this.seated;
-    if (!s || s.speaking) return null;
+    if (!s) return null;
     const npc = this.npcOf(s);
     const g = s.gomoku;
     if (g) {
       const turn = s.result || g.result ? 'het' : s.npcWait > 0 || g.turn !== BLACK ? 'npc' : 'you';
       return { kind: 'co', npc, you: s.wins.you, npcWins: s.wins.npc, turn, result: s.result };
     }
-    const r = s.round;
-    const q = r?.question;
-    if (!r || !q) return null;
-    const cham = r.phase === 'cham' && !s.result;
-    const by = r.lastBy === 'npc' ? 'npc' : 'you';
-    const answer = wordDetail(q.word);
-    let toast: { right: boolean; text: string } | null = null;
-    if (cham && by === 'you') toast = { right: r.lastRight, text: r.lastRight ? 'Đúng rồi! +1 điểm' : `Chưa đúng — ${answer}` };
-    else if (cham) toast = { right: r.lastRight, text: r.lastRight ? `${npc.name} đúng · +1` : `${npc.name} sai — ${answer}` };
-    return {
-      kind: 'dau-chu',
-      npc,
-      step: r.shown,
-      total: r.duel.questions.length,
-      marks: r.marks.slice(),
-      you: r.duel.score.nguoi,
-      npcScore: r.duel.score.npc,
-      answerer: q.answerer === 'npc' ? 'npc' : 'you',
-      form: q.word.han,
-      detail: wordDetail(q.word),
-      options: q.options.slice(),
-      phase: s.result ? 'het' : r.phase,
-      optionMarks: q.options.map((_, i) => (!cham ? null : i === q.answer ? 'dung' : i === r.picked ? 'sai' : 'mo')),
-      npcPick: cham && by === 'npc' ? r.picked : null,
-      toast,
-      scored: cham && r.lastRight ? by : null,
-      result: s.result,
-    };
+    return null;
   }
 
   /** Mỗi khung hình: NPC bàn cử động, NPC đi cờ khi hết giờ nghĩ, đứng dậy → bỏ ván. */
@@ -380,14 +280,6 @@ export class GamePlay {
     if (!s) return;
     if (!this.host.player.isSitting) {
       this.leave(); // kéo cần điều khiển / bấm Ngồi lần nữa → đứng dậy (R-DIEU-7)
-      return;
-    }
-    const r = s.round;
-    if (r && !s.result) {
-      const before = r.shown;
-      r.update(dt);
-      if (r.phase === 'het') this.endDuel();
-      else if (r.shown !== before) s.table.showCard(r.question?.word.han ?? null, s.seat); // câu mới: lật thẻ
       return;
     }
     const g = s.gomoku;

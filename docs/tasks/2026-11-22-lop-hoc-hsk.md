@@ -10,7 +10,7 @@
   - "**Bỏ hết** vì tôi sẽ dùng cơ chế khác, và **Mặc Ông mới là thầy**" → bỏ mọi luồng học / ôn / đố từ ở các map (Tàng Thư Các, Trúc
     Lão, ôn theo lịch kể cả "Ôn ngay", Đấu chữ, Lưu Thương, Măng chữ). Thầy ở lớp = **Mặc Ông**.
   - Không giới hạn buổi / ngày; HSK 2 mở khi đạt kiểm tra HSK 1; có "Thi vượt cấp".
-- Loại: thêm tính năng + xoá tính năng + công trình mới · Cỡ: **lớn** (4 phần) · Trạng thái: **chờ duyệt** (chỉ kế hoạch, chưa sửa code)
+- Loại: thêm tính năng + xoá tính năng + công trình mới · Cỡ: **lớn** (4 phần) · Trạng thái: **đang làm** (phần D — worktree `go-luong-hoc`)
 - Phiếu concept: `docs/phieu_thiet_ke/2026-11-22-concept-lop-hoc.md` · ảnh chỗ đặt `design/screens/LopHoc-cho-dat-nui-tren.png`
   (trên xuống) + `LopHoc-cho-dat-nui-{1,2,3}.png` (từng chỗ). Ảnh A / B / C cũ (`LopHoc-cho-dat-{tren,a}.png`) — đã loại.
 - Phiếu giao diện (soạn khi duyệt kế hoạch): `docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md`.
@@ -53,6 +53,10 @@ xoá màn thư viện / ôn / nhiệm vụ), `docs/bridge.md`, sổ luật. Đ�
 3. **Mặc Ông**: hiện đứng gần Truyền Tống Đài (6,5; -38,5) và chơi Đấu chữ — đề xuất dời vào lớp (đứng bên bảng đen), bỏ chỗ cũ.
 4. **Chỗ đặt**: 1 / 2 / 3 (phiếu concept) — đề xuất **1**.
 5. Tiến độ cũ của lịch ôn (`tu-vung.lich`, `tu-vung.thuong-on`) và sách đang mượn (`tang-thu.*`): **cất, không đọc, không xoá** (như R-TU-5).
+
+**Đã duyệt (người dùng, 2026-11-22):** 1 → **bỏ hẳn** bảng nhiệm vụ (bảng + ô "Nhiệm vụ hôm nay" trên cuộn + mọi chỗ mở bảng) ·
+2 → **bỏ** ô "Từ đã học" (cuộn giữ với ô "Sắp có", cơ chế ngồi giữ — phần D) · 3 → Mặc Ông **dời vào lớp** (phần B; phần D giữ NPC đứng chỗ cũ,
+chỉ gỡ vai trò Đấu chữ) · 4 → **chỗ 1** (đài sau Truyền Tống Đài, tâm (0; -64)) · 5 → như đề xuất (cất, không đọc).
 
 ## Phần A — Dữ liệu + luật khoá học (cỡ **vừa**, 5 nhiệm vụ; không phụ thuộc thiết kế — làm trước được)
 Khoá = cấp HSK. **Buổi = bài** của giáo trình sẵn có (`zones/tuVung/bai.ts`: HSK 1 = bài 01–25, 152 từ · HSK 2 = bài 26–50, 152 từ).

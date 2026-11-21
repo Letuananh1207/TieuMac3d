@@ -16,14 +16,12 @@ import {
   type CuonLayout,
   type CuonRowId,
   type CuonTile,
+  type CuonTileId,
   type CuonView,
 } from '../zones/cuonMuc';
 import { standIcon, tileIcon } from './cuonMucHinh';
 import giaySrc from './cuonTreo/giay.webp';
 import oSrc from './cuonTreo/o.webp';
-import hinhSachSrc from './cuonTreo/hinh-sach.webp';
-import hinhSoSrc from './cuonTreo/hinh-so.webp';
-import hinhCuonSrc from './cuonTreo/hinh-cuon.webp';
 
 /** Bề ngang ảnh giấy (px thật) — 1024 × 576 (giấy 0,48 × 0,27), chữ nghiêng vẫn rõ (mipmap). */
 export const PAPER_PX = 1024;
@@ -42,9 +40,9 @@ export interface CuonPaintState {
   /** chữ mờ → rõ (0..1) */
   alpha: number;
   /** đang nhấn: viền ngọc + quầng vàng, co 97 % (0,15 s) */
-  press: CuonRowId | null;
+  press: CuonRowId | CuonTileId | null;
   /** vừa đóng màn: viền vàng + ✓ nhấp một lần (0,6 s) */
-  flash: CuonRowId | null;
+  flash: CuonRowId | CuonTileId | null;
 }
 
 type Ctx = CanvasRenderingContext2D;
@@ -70,7 +68,7 @@ function twoLines(c: Ctx, s: string, max: number): string[] {
 
 /** Nạp sẵn font chữ Việt cho canvas (canvas không tự kéo phần font tiếng Việt như DOM) — xong thì vẽ lại. */
 export function loadCuonFonts(): Promise<unknown> {
-  const vi = 'Tĩnh toạ Đứng dậy Đọc sách Từ đã học Nhiệm vụ hôm nay Sắp có ấầẩẫậắằẳẵặếềểễệốồổỗộớờởỡợứừửữự';
+  const vi = 'Tĩnh toạ Đứng dậy Sắp có ấầẩẫậắằẳẵặếềểễệốồổỗộớờởỡợứừửữự';
   return Promise.allSettled([
     document.fonts.load(`700 18px ${SERIF}`, vi),
     document.fonts.load(`700 16px ${UI}`, vi),
@@ -80,12 +78,11 @@ export function loadCuonFonts(): Promise<unknown> {
 
 /**
  * Đồ hoạ giấy cắt từ concept `design/concept/goc-ngoi/toan-canh.png` (`tool/cat_cuon_treo.py`, V-192): dải giấy lặp dọc làm
- * nền, ô đất sét (khung 9 mảnh), hình trong ô theo mục (sách mở · sổ từ · cuộn giấy). Chưa tải xong → vẽ phẳng như cũ.
+ * nền, ô đất sét (khung 9 mảnh). Chưa tải xong → vẽ phẳng như cũ.
  */
 interface CuonHinh {
   giay: HTMLImageElement;
   o: HTMLImageElement;
-  muc: Partial<Record<string, HTMLImageElement>>;
 }
 let hinh: CuonHinh | null = null;
 let hinhLoad: Promise<unknown> | null = null;
@@ -100,9 +97,8 @@ function image(src: string): HTMLImageElement {
 /** Tải sẵn đồ hoạ giấy (một lần) — xong thì vẽ lại. */
 export function loadCuonHinh(): Promise<unknown> {
   if (!hinhLoad) {
-    hinh = { giay: image(giaySrc), o: image(oSrc), muc: { book: image(hinhSachSrc), learned: image(hinhSoSrc), daily: image(hinhCuonSrc) } };
-    const all = [hinh.giay, hinh.o, ...Object.values(hinh.muc)] as HTMLImageElement[];
-    hinhLoad = Promise.allSettled(all.map((el) => el.decode()));
+    hinh = { giay: image(giaySrc), o: image(oSrc) };
+    hinhLoad = Promise.allSettled([hinh.giay, hinh.o].map((el) => el.decode()));
   }
   return hinhLoad;
 }
@@ -205,21 +201,12 @@ function paintTile(c: Ctx, l: CuonLayout, b0: CuonBox, t: CuonTile, st: CuonPain
   const subH = ty.tileSub * 1.25 * k;
   // chật (tên 2 dòng + lý do 2 dòng): hình nhỏ lại cho vừa ô, chữ giữ cỡ
   const textH = names.length * nameH + (subs.length ? 4 * k + subs.length * subH : 0);
-  const pic = hinh?.muc[t.id];
-  const icon = Math.min((ready(pic) ? ty.icon * 1.35 : ty.icon) * k, b.h - 12 - 4 * k - textH); // hình concept to hơn nét mực
+  const icon = Math.min(ty.icon * k, b.h - 12 - 4 * k - textH);
   const gap = 4 * k;
   const total = icon + gap + textH;
   let y = b.y + (b.h - total) / 2;
   const cx = b.x + b.w / 2;
-  if (ready(pic)) {
-    // hình trong ô cắt từ concept (giữ tỉ lệ, vừa ô vuông `icon`); mờ: nhạt
-    const r = Math.min(icon / pic.naturalWidth, icon / pic.naturalHeight);
-    const pw = pic.naturalWidth * r;
-    const ph = pic.naturalHeight * r;
-    c.globalAlpha *= t.look === 'mo' ? 0.45 : 1;
-    c.drawImage(pic, cx - pw / 2, y + (icon - ph) / 2, pw, ph);
-    c.globalAlpha /= t.look === 'mo' ? 0.45 : 1;
-  } else tileIcon(c, t, cx - icon / 2, y, icon);
+  tileIcon(c, cx - icon / 2, y, icon);
   y += icon + gap;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
@@ -410,7 +397,7 @@ export class CuonA11y {
     this.root.replaceChildren();
     this.root.hidden = !view;
     if (!view) return;
-    for (const it of cuonA11yItems(view)) {
+    for (const it of cuonA11yItems()) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = it.label;

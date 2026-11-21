@@ -5,8 +5,6 @@
  *   phía cùng ví dụ sổ). Có Flutter: trang chỉ gửi `mangAct`; không có Flutter: luật chạy trên ví thử (R-TIEN-7).
  * Thuần — không three, không DOM.
  */
-import { cauNghia } from './tuVung/cauHoi';
-import { TU_VUNG, type Tu } from './tuVung/tu';
 
 export interface MangWave {
   /** giây trong ngày giờ VN lúc nhú */
@@ -121,26 +119,6 @@ export function mangInRange<T extends { x: number; z: number; id: string }>(spot
   return best;
 }
 
-/* ---------- măng chữ (R-MANG-4) ---------- */
-
-/**
- * Từ khắc trên măng to lứa [wave] ngày [day] (R-MANG-4): một từ đã học (theo thứ tự đã học), ưu tiên từ 1–2 chữ (vừa vỏ
- * măng); chưa học → `null`.
- */
-export function mangWord(learnedIds: readonly string[], day: number, wave: number, pool: readonly Tu[] = TU_VUNG): Tu | null {
-  const learned = learnedIds.map((id) => pool.find((t) => t.id === id)).filter((t): t is Tu => !!t);
-  const short = learned.filter((t) => [...t.han].length <= 2);
-  const list = short.length ? short : learned;
-  if (!list.length) return null;
-  return list[(((day * 2 + wave) % list.length) + list.length) % list.length];
-}
-
-/** Câu "Từ này nghĩa là gì?" 4 phương án (dạng a — R-TU-2): nghĩa đúng + 3 nghĩa nhiễu, ưu tiên từ đã học. */
-export function mangQuestion(t: Tu, learnedIds: readonly string[] = [], rng: () => number = Math.random): { options: string[]; answer: number } {
-  const q = cauNghia(t, learnedIds, rng);
-  return { options: q.options, answer: q.answer };
-}
-
 /* ---------- luật hái / bán (chép `mang.dart`) ---------- */
 
 export interface MangState {
@@ -178,8 +156,8 @@ const VN_OFFSET_MS = 7 * 3_600_000;
 const vnDayOf = (ms: number): number => Math.floor((ms + VN_OFFSET_MS) / 86_400_000);
 const vnSecOf = (ms: number): number => ((((ms + VN_OFFSET_MS) % 86_400_000) + 86_400_000) % 86_400_000) / 1000;
 
-/** Hái [id] lúc [nowMs] (R-MANG-3/4) — như `pickMang` ở Dart. */
-export function pickMang(s: MangState, id: string, nowMs: number, right = false, learnedAny = false): MangResult {
+/** Hái [id] lúc [nowMs] (R-MANG-3: măng to → 2 Măng to) — như `pickMang` ở Dart. */
+export function pickMang(s: MangState, id: string, nowMs: number): MangResult {
   const m = /^(\d+)-(\d+)-(\d+)$/.exec(id);
   if (!m) return { ok: false, reason: 'bad' };
   const [day, wave, index] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -191,7 +169,7 @@ export function pickMang(s: MangState, id: string, nowMs: number, right = false,
   const cur = mangOn(s, today);
   if (cur.picked.includes(id)) return { ok: false, reason: 'picked' };
   const kind: MangKind = index === 0 ? 'mang-to' : 'mang';
-  const got = index === 0 && right && learnedAny ? 2 : 1;
+  const got = index === 0 ? 2 : 1;
   return { ok: true, mang: { day: today, picked: [...cur.picked, id], bag: { ...cur.bag, [kind]: (cur.bag[kind] ?? 0) + got } }, amount: 0, got };
 }
 
@@ -239,7 +217,7 @@ export function mangChip(sec: number, picked: number, raining: boolean, perWave:
 export const mangPickLabel = (big: boolean, got: number): string => `+${got} ${big ? 'Măng to' : 'Măng'}`;
 
 /** Thao tác `mangAct` (docs/bridge.md). */
-export type MangAct = { act: 'pick'; id: string; right?: boolean } | { act: 'sell'; kind: MangKind | null };
+export type MangAct = { act: 'pick'; id: string } | { act: 'sell'; kind: MangKind | null };
 
 /** Đọc câu trả lời `mangAct`; sai dạng → `null`. */
 export function parseMangReply(v: unknown): (MangResult & { balance: number }) | null {

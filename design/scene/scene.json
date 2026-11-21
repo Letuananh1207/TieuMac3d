@@ -404,13 +404,6 @@
       "z": 35.5
     },
     {
-      "kind": "bang",
-      "x": -7.5,
-      "z": 18.8,
-      "rotY": 0,
-      "text": "Nhiệm vụ hằng ngày"
-    },
-    {
       "kind": "den-da",
       "x": -37,
       "z": -15
@@ -2088,23 +2081,6 @@
         "rotY": 90,
         "han": "",
         "name": "Cờ caro"
-      }
-    },
-    {
-      "id": "ban-dau-chu",
-      "kind": "dau-chu",
-      "x": -37.5,
-      "z": 7.5,
-      "rotY": 270,
-      "npc": "su-phu",
-      "boards": 3,
-      "npcStand": false,
-      "sign": {
-        "x": -37.5,
-        "z": 12.4,
-        "rotY": 90,
-        "han": "",
-        "name": "Đấu chữ"
       }
     }
   ],
