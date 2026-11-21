@@ -149,5 +149,5 @@ ha-ta-lowpoly.glb` |
 | V-20261121-147 | Bấm Trang trí → ẩn nhân vật; mở Kho nông trại → ẩn nhân vật + đổi góc nhìn giống chế độ Trang trí ở sân nhà | lead | chờ thử máy — đã gộp (chưa có ảnh: headless không bấm được) | R-NHA-*, R-NONG-12 | thử máy |
 | V-20261121-148 | Ý tưởng: học từ vựng từ mọi vật xung quanh (thảo luận + minh hoạ) | y-tuong | chờ thử máy — đã gộp 2026-11-21 (15 từ HSK 1–2, 6 map); chờ hình từ: phiếu `2026-11-21-hinh-tu-vat.md` (Claude Desktop) | — | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-21-hinh-tu-vat"; thử micro máy thật |
 
-| V-20261121-149 | Âm đọc từ vựng (V-80 gđ 2): TTS mã nguồn mở chạy offline trên máy người dùng → MP3 304 từ + câu ví dụ, đóng gói | tai-nguyen + lead | đang làm — nhánh `viec/am-tu` | R-AM-*, R-TU-3 | nghe duyệt mẫu |
-| V-20261121-150 | Nông trại: xoay chuồng bò + chuồng gà cho lối vào nhìn thấy lúc mới vào; sắp lại vị trí chuồng bò, chuồng gà, ao (đang rối) | canh | đang làm — nhánh `viec/bo-cuc-nong` | R-NONG-1/14 | duyệt ảnh |
+| V-20261121-149 | Âm đọc từ vựng (V-80 gđ 2): TTS mã nguồn mở chạy offline trên máy người dùng → MP3 304 từ + câu ví dụ, đóng gói | tai-nguyen + lead | chờ thử máy — người dùng nghe duyệt, đã gộp (Kokoro zf_001, 4 MB) | R-AM-*, R-TU-3 | thử Android tắt mạng |
+| V-20261121-150 | Nông trại: xoay chuồng bò + chuồng gà cho lối vào nhìn thấy lúc mới vào; sắp lại vị trí chuồng bò, chuồng gà, ao (đang rối) | canh | chờ thử máy — người dùng duyệt ảnh lượt 2, đã gộp (dãy chuồng cạnh nhau, chữ vòng cỡ cố định) | R-NONG-1/14 | duyệt ảnh |
