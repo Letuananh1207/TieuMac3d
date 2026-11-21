@@ -122,8 +122,14 @@ export class TheTu {
     else this.hinh.removeAttribute('src');
   }
 
-  /** Mở thẻ từ [t] ([star] = đã nói được, [anh] = ảnh vật) và phát âm (R-VAT-3). */
-  open(t: Tu, star: boolean, anh: string | null = null): void {
+  /** Thẻ mở từ Sổ từ (nổi trên Sổ từ, không gắn vật trong cảnh — R-VAT-6). */
+  get trenSo(): boolean {
+    return this.isOpen && this.root.classList.contains('tren-so');
+  }
+
+  /** Mở thẻ từ [t] ([star] = đã nói được, [anh] = ảnh vật) và phát âm (R-VAT-3); [trenSo] = mở từ ô Sổ từ (R-VAT-6). */
+  open(t: Tu, star: boolean, anh: string | null = null, trenSo = false): void {
+    this.root.classList.toggle('tren-so', trenSo);
     this.dropRecording();
     this.lan++;
     this.tu = t;

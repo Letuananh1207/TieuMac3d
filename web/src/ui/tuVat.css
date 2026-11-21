@@ -24,6 +24,8 @@
   border-radius:20px;border:4px solid #B8865E;background:var(--tv-paper);box-shadow:inset 0 0 0 2px #fff8,0 10px 24px rgba(36,30,20,.3);color:var(--tv-ink);
   display:flex;flex-direction:column;align-items:stretch;gap:8px;user-select:none;-webkit-user-select:none}
 #theTu[hidden],#theTu [hidden]{display:none}
+/* thẻ mở từ ô Sổ từ (R-VAT-6): nổi trên Sổ từ */
+#theTu.tren-so{z-index:10}
 .tt-dong{position:absolute;top:-14px;right:-14px;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--tv-son);color:#fff;box-shadow:0 0 0 1.5px var(--tv-son-dark),0 3px 6px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
 .tt-tren{display:flex;align-items:center;gap:12px}
 .tt-hinh{flex:none;width:72px;height:72px;object-fit:contain}
@@ -109,6 +111,12 @@ body:has(#cuonTim:not([hidden])) .mm-hint{display:none}
 .st-hinh{pointer-events:none}
 .bg-tab.st-tab{font:inherit;font-size:12px;font-weight:800;color:var(--tv-ink);line-height:1.15;text-align:center;padding:0 4px 0 10px}
 .bg-tab.st-tab.on{color:#fff}
+/* lật trang + dòng gợi ý (R-VAT-6, V-161): chân trang trái = gợi ý ô chưa nhặt, chân trang phải = "‹ n/m ›" (kiểu túi đồ) */
+.st-chan{align-self:stretch;height:40px;display:flex;align-items:center;justify-content:center}
+#soTuPanel .bg-info{min-height:0;max-width:none}
+#soTuPanel .bg-info:empty{visibility:hidden}
+button.st-o.chua{cursor:pointer}
+@media (orientation:portrait){#soTuPanel .bg-page{gap:6px}.st-chan{height:34px}}
 @media (orientation:portrait){body #soTuPanel{--cell:84px}#soTuPanel .bg-page{padding-top:40px}#soTuPanel .bg-page+.bg-page{padding-top:8px}}
 
 /* nhãn cấp HSK (viên thuốc nhỏ — HSK 1 ngọc nhạt, HSK 2 son nhạt; cấp mới thêm `.cap-3`… không đổi code, mặc định nâu) */

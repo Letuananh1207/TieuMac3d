@@ -89,8 +89,9 @@ export class TuVatRoom {
   private places: NoiTu[] | null = null;
   /** giây còn hiện cuộn sau khi xong lượt */
   private cuonXong = 0;
-  /** tab Sổ từ đang mở (vẽ lại khi có ảnh mới) */
+  /** tab + mặt Sổ từ đang mở (vẽ lại khi có ảnh mới / sao mới) */
   private soTab: number | null = null;
+  private soPage: number | null = null;
   /** số từ đã nhặt lúc xem Sổ từ lần cuối; `null` = chưa biết (lấy lúc nạp) */
   private xem: number | null = docXem();
   /** hình của từ (R-VAT-3): hình Gemini → ảnh chụp vật → `null` (pinyin) */
@@ -106,13 +107,20 @@ export class TuVatRoom {
       closed: () => {},
     });
     this.so = new SoTuPanel(
-      () => this.so.show(false),
-      (i) => this.drawSo(i),
+      () => this.dongSo(),
+      (i) => this.drawSo(i, 0),
+      (p) => this.drawSo(this.soTab, p),
+      (w) => this.openTu(w),
     );
     h.anh?.onChange((w) => {
       this.the.setAnh(w, this.anhOf(w));
-      if (this.so.isOpen) this.drawSo(this.soTab);
+      if (this.so.isOpen) this.drawSo(this.soTab, this.soPage);
     });
+  }
+
+  /** Trạng thái mới nhất (ví thử: bài HTML vừa học đã nhặt từ thẳng vào ví — R-VAT-8). */
+  private get cur(): TuVatState {
+    return this.h.trial?.wallet.tuVat ?? this.s;
   }
 
   /** Sổ từ đang mở (thanh công cụ ẩn như túi đồ — R-THANH-1). */
@@ -122,7 +130,7 @@ export class TuVatRoom {
 
   /** Chấm son nút Sổ từ: số từ mới nhặt chưa xem (R-THANH-1). */
   get moi(): number {
-    return soTuMoi(this.s.nhat.length, this.xem);
+    return soTuMoi(this.cur.nhat.length, this.xem);
   }
 
   /** Sổ từ đang mở → nhân vật đứng yên (R-VAT-6). */
@@ -132,7 +140,7 @@ export class TuVatRoom {
 
   /** Dải "n/N" cho ô Sổ từ trong túi đồ (R-TUI-1). */
   get ribbon(): string {
-    return soTu(this.s, [], '', null).ribbon;
+    return soTu(this.cur, [], '', null).ribbon;
   }
 
   /** Nạp trạng thái đã lưu (vào cảnh, sau `resume`). */
@@ -154,9 +162,9 @@ export class TuVatRoom {
     // gặp vật lần đầu → chụp ảnh minh hoạ (một lần, ngoài khung — anhVat.ts); từ đã có hình Gemini thì khỏi chụp
     const anh = this.h.anh;
     if (anh) for (const b of bubbles) if (!hinhTuUrl(b.word)) anh.want(b.word, { x: b.spot.x, z: b.spot.z, ground: this.h.groundAt(b.spot.x, b.spot.z), top: b.spot.y, r: b.spot.r });
-    // thẻ đóng khi bận hoặc đi xa khỏi vật (R-VAT-3)
+    // thẻ đóng khi bận hoặc đi xa khỏi vật (R-VAT-3) — trừ thẻ mở từ Sổ từ (không gắn vật, R-VAT-6)
     const word = this.the.word;
-    if (word && (!show || !bubbles.some((b) => b.word === word))) this.the.close();
+    if (word && !this.the.trenSo && (!show || !bubbles.some((b) => b.word === word))) this.the.close();
     const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
     const left = new Set(luot ? luot.words.filter((w) => !luot.found.includes(w)) : []);
     this.bong.update(show, bubbles, dots, f.camera, left);
@@ -180,13 +188,17 @@ export class TuVatRoom {
 
   /** Đóng Sổ từ (bấm lại nút Sổ từ / phím J). */
   closeSoTu(): void {
-    this.so.show(false);
+    this.dongSo();
   }
 
-  /** Nút quay lại / Esc: đóng Sổ từ, rồi thẻ từ. */
+  /** Nút quay lại / Esc: thẻ mở trên Sổ từ, rồi Sổ từ, rồi thẻ từ. */
   back(): boolean {
+    if (this.the.trenSo) {
+      this.the.close();
+      return true;
+    }
     if (this.so.isOpen) {
-      this.so.show(false);
+      this.dongSo();
       return true;
     }
     if (this.the.isOpen) {
@@ -212,23 +224,39 @@ export class TuVatRoom {
     if (l.kind === 'giao') void this.doAct({ act: 'nhan', words: l.words });
   }
 
-  /** Mở Sổ từ (R-VAT-6) — nơi đang đứng ở tab đầu. */
+  /** Mở Sổ từ (R-VAT-6) — cấp thấp nhất còn từ chưa nhặt, mặt có ô chưa nhặt đầu tiên. Đang mở (nút "Sổ từ" trên thẻ) → giữ trang. */
   openSoTu(): void {
     this.the.close();
+    if (this.so.isOpen) return;
     this.h.halt();
-    this.drawSo(null);
+    this.drawSo(null, null);
     this.so.show(true);
     this.ghiXem();
   }
 
-  private drawSo(tab: number | null): void {
+  /** Đóng Sổ từ; thẻ mở từ ô Sổ từ đóng theo. */
+  private dongSo(): void {
+    this.so.show(false);
+    if (this.the.trenSo) this.the.close();
+  }
+
+  /** Chạm ô đã nhặt → thẻ từ nổi trên Sổ từ, không cần vật trong cảnh (R-VAT-6). */
+  private openTu(w: string): void {
+    const t = tuTheoMa(w);
+    if (t) this.the.open(t, this.s.noi.includes(t.id), this.anhOf(t.id), true);
+  }
+
+  private drawSo(tab: number | null, page: number | null): void {
     this.places ??= allPlaces();
-    this.soTab = tab;
-    this.so.render(soTu(this.s, this.places, this.h.spec.site.name, tab), this.anhOf);
+    this.s = this.cur;
+    const v = soTu(this.s, this.places, this.h.spec.site.name, tab, page);
+    this.soTab = v.tab;
+    this.soPage = v.page;
+    this.so.render(v, this.anhOf);
   }
 
   private ghiXem(): void {
-    this.xem = this.s.nhat.length;
+    this.xem = this.cur.nhat.length;
     try {
       localStorage.setItem(SO_TU_XEM_KEY, String(this.xem));
     } catch {
@@ -263,6 +291,7 @@ export class TuVatRoom {
     }
     if (!res?.ok) return;
     this.s = res.tuVat;
+    if (this.so.isOpen) this.drawSo(this.soTab, this.soPage); // sao mới trên ô (thẻ mở từ Sổ từ)
     if (a.act === 'tim' && res.tuVat.tim?.paid && res.amount > 0) this.cuonXong = CUON_XONG_GIAY;
     if (res.amount > 0) this.h.coins(res.amount, a.act === 'tim' ? timLabel(res.amount) : nhatLabel(res.amount), balance);
   }
