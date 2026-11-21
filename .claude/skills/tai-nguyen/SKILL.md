@@ -80,10 +80,12 @@ cho màu sạch, xương Mixamo chuẩn. Quyết định 0003 mục "Cập nhậ
 
 1. **Người dùng** làm trên tripo3d.ai (hướng dẫn từng bước khi cần, đừng tự đoán giá) — **60 coin / nhân vật** (chốt 2026-11-16,
    lần đầu: `nhan-vat`; trước đó HD → Retopo → Rig = 95):
-   - Model → Multiview: Front `<tên>-truoc`, Back `<tên>-sau`, và **Left ← `<tên>-phai`, Right ← `<tên>-trai`** cho vật
-     KHÔNG đối xứng (công trình: ảnh `-trai` = nhìn từ tây, còn Tripo "Left" = bên trái của chính vật = phía đông; đặt sai →
-     Tripo nhân đôi đồ — chuồng bò 2026-11-19 ra 2 máng / 2 bình). Nhân vật vẽ theo quy ước "trái = bên trái nhân vật" thì giữ
-     Left `-trai`. Vẫn nhân đôi → chỉ Front + Back, hoặc một ảnh Front. HD Model, AI Model **H3.1 – Best Quality**.
+   - Model → Multiview: Front `<tên>-truoc`, Back `<tên>-sau`, **Left ← `<tên>-trai`, Right ← `<tên>-phai`** (nạp thẳng, không chéo).
+     Quy ước ảnh (chốt 2026-11-22): `-trai` = bên TRÁI CỦA CHÍNH VẬT (camera đứng bên trái vật, mặt trước vật chỉ sang TRÁI ảnh),
+     `-phai` = bên phải của vật (mặt trước chỉ sang PHẢI ảnh) — khớp "Left / Right" của Tripo. Bộ ảnh cũ (cây, gà, bò… trước
+     2026-11-22) theo quy ước cũ (`-trai` = nhìn từ tây, mũi chỉ sang phải → nạp chéo Left ← `-phai`): nhìn hướng mũi trong ảnh để
+     chọn. Nạp sai → Tripo nhân đôi đồ / mắt (chuồng bò 2026-11-19, thỏ 2026-11-22). Vẫn nhân đôi → chỉ Front + Back, hoặc
+     một ảnh Front. HD Model, AI Model **H3.1 – Best Quality**.
    - **Geometry & Texture** (đặt trước khi Generate — thay bước Retopo): Ultra Mesh Quality **bật** · Texture **bật**, **2K** ·
      Remove Lighting **tắt** (giữ sáng tối mềm như ảnh thiết kế; app dùng vật liệu không-sáng) · PBR **tắt** · Topology
      **Triangle** · Polycount **16000**. 8K Texture, Generate in Parts **tắt**. Nút Generate phải hiện **40**.
@@ -124,8 +126,8 @@ Skeleton **tắt**; ảnh 4 góc theo phiếu (vd. `2026-11-16-anh-nha-ta`, khun
 Vì sao luồng này: 4 ảnh cho Hunyuan đủ dáng mọi phía; bản **đầy đủ** Hunyuan3D-2mv (không turbo) cho tóc / tai / đầu
 khớp ảnh nên màu chiếu từ chính bộ ảnh lên không lem; vật liệu không-sáng giữ đúng màu ảnh thiết kế ở mọi góc.
 
-1. **Ảnh**: `design/models/anh/<tên>-{truoc,trai,sau,phai}.png` (góc "trái" = nhìn từ bên trái nhân vật, mặt quay sang
-   trái ảnh). Thiếu / lệch chuẩn → phiếu `/ui-design`, dừng chờ. Đúng phong cách `design/scene/phong_cach.md`
+1. **Ảnh**: `design/models/anh/<tên>-{truoc,trai,sau,phai}.png` (góc "trái" = bên trái của chính vật, mặt quay sang
+   TRÁI ảnh; "phải" = mặt quay sang PHẢI ảnh). Thiếu / lệch chuẩn → phiếu `/ui-design`, dừng chờ. Đúng phong cách `design/scene/phong_cach.md`
    (đệ tử: **vạt trái đè vạt phải**); chủ đề chưa có hồ sơ → gợi ý `/khao-cuu`.
 2. **Thử nhanh** (tuỳ, ~2 phút): `bash .claude/skills/tai-nguyen/scripts/nhan-vat.sh <tên> <scratchpad>/<tên>-nhanh --nhanh --seed 1234`
    — bản turbo, để xem bộ ảnh có dựng ra dáng đúng không trước khi chạy thật.

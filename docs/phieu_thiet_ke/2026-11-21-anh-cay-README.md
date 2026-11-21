@@ -1,6 +1,8 @@
 # Rau củ model Tripo — 8 loại cây chín (V-20261121-179)
 
 Mục tiêu: rau củ trong vườn đẹp như `design/concept/gia-vien-moi/san-nha.png` (đất sét mềm, nhiều lá tròn). Cây chín = model Tripo
+
+> Ghi chú 2026-11-22: ảnh cây làm theo quy ước cũ (`-trai` = nhìn từ tây, mũi vật chỉ sang phải; nạp Tripo chéo). Quy ước mới: `-trai` = bên trái của chính vật; không đổi tên ảnh cây.
 (cây + gốc đất tròn nhỏ); cây đang lớn = cùng model thu nhỏ, mầm vẽ bằng code. Mỗi phiếu 4 góc cho Tripo (trước / trái / sau; phải = lật trái) + `so-co` để duyệt tỉ lệ.
 
 ## Thứ tự làm

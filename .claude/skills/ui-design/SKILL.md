@@ -46,6 +46,7 @@ câu lệnh, cách lấy cookie: `references/gemini.md`. Chạy được ở phi
    nền trơn, tỉ lệ khớp nhau) → trình người dùng bằng **AskUserQuestion** (mỗi góc một câu, lựa chọn = số bản + "sửa" +
    "tạo thêm"; kèm nhận xét ngắn từng bản). Không tự quyết thẩm mỹ.
 4. Chưa ưng → `gemini-anh.sh sua <tên> <góc> "<lời sửa tiếng Anh>"` hoặc `tao … --goc <góc>` thêm bản → quay lại bước 3.
+   Quy ước bên (2026-11-22): `trai` = bên trái của chính vật, mặt chỉ sang TRÁI ảnh; `phai` = mặt chỉ sang PHẢI ảnh (soát hướng mũi ở bước này).
    Hai góc nghiêng gần đối xứng hỏng một bên → `phai=lat-trai` khi chốt (lật ngang).
 5. Người dùng "chốt" → `gemini-anh.sh chot <tên> truoc=2,trai=1,…` (chép + chuẩn hoá vào `design/models/anh/`,
    `design/concept/<tên>/` hoặc `design/icons/nguon|xuat/` theo loại) → Read lại ảnh ra → các bước **Chốt** dưới như cũ:

@@ -73,6 +73,12 @@ ghi chiều cao nhân vật người chơi ở đầu phiếu; câu lệnh nêu 
 áo hanfu xanh nhạt đứng cạnh) chỉ để người dùng duyệt tỉ lệ — **không** đưa góc này vào Tripo. Khi đặt model vào game, co theo
 cỡ thật (mét) và soát lại cạnh nhân vật.
 
+**Quy ước góc bên (người dùng 2026-11-22):** `trai` = bên TRÁI CỦA CHÍNH VẬT — camera đứng bên trái vật, mặt / mũi trước của vật chỉ sang
+TRÁI ảnh; `phai` = bên phải của vật, mặt trước chỉ sang PHẢI ảnh. Câu lệnh góc `trai` ghi: "the subject's LEFT side, camera on the
+subject's left, the subject's face/front pointing to the LEFT edge of the image, strict 90° profile" (góc `phai`: RIGHT side, …RIGHT
+edge). Ô Tripo nạp thẳng: **Left ← `-trai`, Right ← `-phai`**. Ảnh trước 2026-11-22 theo quy ước cũ (`-trai` = nhìn từ tây, mũi chỉ
+sang phải) — nhìn hướng mũi trước khi nạp. Soát ảnh Gemini: mũi `-trai` phải chỉ sang trái, không đúng → đổi tên hoán vị. `phai=lat-trai` vẫn đúng.
+
 **Góc thẳng (người dùng 2026-11-19):** 4 góc cho Tripo phải **thẳng** — trước / sau nhìn thẳng, hai bên **nhìn ngang 90°**
 (một mắt, mặt trước không lộ), không nghiêng 3/4; ảnh bên nghiêng → Tripo đắp mặt / mắt ra sau lưng (bò con). Con vật / vật
 đối xứng: chỉ tạo một góc bên rồi `chot … phai=lat-trai`.

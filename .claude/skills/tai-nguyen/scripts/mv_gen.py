@@ -4,7 +4,7 @@
 #        [--seed 1234,7] [--octree 384] [--steps 10] [--day-du]
 # --day-du: bản đầy đủ hunyuan3d-dit-v2-mv (không turbo, ~5 GB tải lần đầu) — mặc định 50 bước, octree 512, không FlashVDM:
 #   chậm hơn nhiều nhưng tóc / tai / mặt sát ảnh hơn (2026-11-12: bản turbo làm tóc mỏng, tai dẹt → lệch màu chân tóc)
-# Ảnh: <tên>-truoc.png (front), -trai.png (left: nhìn từ bên trái nhân vật, mặt quay sang TRÁI ảnh), -sau.png (back),
+# Ảnh: <tên>-truoc.png (front), -trai.png (left: bên trái của chính vật, mặt trước quay sang TRÁI ảnh; nạp thẳng Left←-trai, Right←-phai), -sau.png (back),
 # -phai.png (right). Thiếu góc nào thì bỏ góc đó. Nền trơn → tự tách nền (rembg của gói).
 import os
 import sys
