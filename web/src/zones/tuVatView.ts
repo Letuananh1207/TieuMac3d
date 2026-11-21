@@ -134,8 +134,22 @@ export interface OTu {
   goi: string;
 }
 
-/** Ô mỗi mặt sổ (hai trang 3 × 3 — R-VAT-6). */
-export const SO_TU_O = 18;
+/**
+ * Ô mỗi mặt sổ (R-VAT-6, người dùng 2026-11-21 "các ô đang nhỏ và để trống" → ô to lấp kín trang): màn ngang / máy tính = hai
+ * trang 3 × 4; màn dọc = một trang 3 × 6.
+ */
+export const SO_TU_O = 24;
+export const SO_TU_O_DOC = 18;
+
+/** Đổi số ô mỗi mặt (xoay màn): mặt mới chứa ô đầu của mặt cũ. */
+export const doiMat = (page: number, from: number, to: number): number => Math.floor((page * from) / to);
+
+/** Nơi có vật của từ [w] — nơi [here] trước; không gắn vật / không rõ → ''. */
+export function noiCua(w: string, places: readonly NoiTu[], here: string): string {
+  if (!VAT_SET.has(w)) return '';
+  const ordered = [...places].sort((a, b) => Number(b.name === here) - Number(a.name === here));
+  return ordered.find((p) => p.words.includes(w))?.name ?? '';
+}
 
 export interface SoTuView {
   /** dải "n/N" mọi cấp (ô Sổ từ ở túi đồ) — N = mọi từ của sổ HSK */
@@ -152,7 +166,7 @@ export interface SoTuView {
   pages: number;
   /** chữ giữa "‹ n/m ›" */
   pageLabel: string;
-  /** ô của mặt đang xem (≤ `SO_TU_O`) */
+  /** ô của mặt đang xem (≤ ô mỗi mặt) */
   cells: OTu[];
 }
 
@@ -171,20 +185,19 @@ export function goiYTu(w: string, place: string): string {
  * Sổ từ (R-VAT-6, V-156, V-161): **mọi từ của sổ HSK**, tab theo **cấp HSK** (`Tu.cap` — thêm HSK 3 vào dữ liệu là có tab).
  * [tab] = chỉ số tab; `null` → cấp thấp nhất còn từ chưa nhặt (nhặt hết → cấp thấp nhất). [page] = mặt sổ; `null` → mặt có ô
  * chưa nhặt đầu tiên. [places] dùng tìm nơi có vật của từ (nơi [here] trước). Dải `ribbon` n/N mọi từ, `progress` n/N cấp đang mở.
+ * [per] = ô mỗi mặt (`SO_TU_O` ngang, `SO_TU_O_DOC` dọc).
  */
-export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab: number | null, page: number | null = 0): SoTuView {
+export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab: number | null, page: number | null = 0, per = SO_TU_O): SoTuView {
   const got = new Set(s.nhat);
   const star = new Set(s.noi);
   const capOf = (w: string): number => tuTheoMa(w)?.cap ?? 0;
   const caps = [...new Set(SO_TU_WORDS.map(capOf).filter((c) => c > 0))].sort((a, b) => a - b);
   const dau = caps.findIndex((c) => SO_TU_WORDS.some((w) => capOf(w) === c && !got.has(w)));
   const i = caps.length ? (tab === null ? Math.max(0, dau) : Math.max(0, Math.min(tab, caps.length - 1))) : 0;
-  const ordered = [...places].sort((a, b) => Number(b.name === here) - Number(a.name === here));
-  const placeOf = (w: string): string => ordered.find((p) => p.words.includes(w))?.name ?? '';
   const words = caps.length ? SO_TU_WORDS.filter((w) => capOf(w) === caps[i]) : [];
-  const pages = Math.max(1, Math.ceil(words.length / SO_TU_O));
+  const pages = Math.max(1, Math.ceil(words.length / per));
   const chua = words.findIndex((w) => !got.has(w));
-  const want = page === null ? (chua < 0 ? 0 : Math.floor(chua / SO_TU_O)) : page;
+  const want = page === null ? (chua < 0 ? 0 : Math.floor(chua / per)) : page;
   const p = Math.min(pages - 1, Math.max(0, Math.floor(want)));
   return {
     ribbon: `${SO_TU_WORDS.filter((w) => got.has(w)).length}/${SO_TU_WORDS.length}`,
@@ -195,8 +208,8 @@ export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab:
     page: p,
     pages,
     pageLabel: `${p + 1}/${pages}`,
-    cells: words.slice(p * SO_TU_O, p * SO_TU_O + SO_TU_O).map((w) => {
-      const place = VAT_SET.has(w) ? placeOf(w) : '';
+    cells: words.slice(p * per, p * per + per).map((w) => {
+      const place = noiCua(w, places, here);
       return { word: w, got: got.has(w), star: star.has(w), place, goi: goiYTu(w, place) };
     }),
   };

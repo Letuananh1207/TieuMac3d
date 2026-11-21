@@ -6,7 +6,7 @@ import { newTrial, parseTrial, tuVatTrialAct } from './walletRules';
 import { checkDialog, DIALOGS } from './dialogs';
 import { BAI_HOC } from './tuVung/bai';
 import { TU_SO, tuTheoMa } from './tuVung/tu';
-import { chonTuTim, goiYTu, MAC_ONG, SO_TU_O, macOngCoTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, type VatSpot } from './tuVatView';
+import { chonTuTim, doiMat, goiYTu, MAC_ONG, SO_TU_O, SO_TU_O_DOC, macOngCoTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, type VatSpot } from './tuVatView';
 
 const RANGE = { near: 3, far: 12, bubbles: 3, dots: 4 };
 const sp = (kind: string, x: number, z: number, r = 0.5): VatSpot => ({ kind, x, z, y: 1, r });
@@ -122,7 +122,7 @@ describe('học từ vật', () => {
     expect(soTu({ nhat: TU_SO.map((t) => t.id), nguon: {}, noi: [], tim: null }, places, '', null).tab).toBe(0);
   });
 
-  it('R-VAT-6: lật trang ‹ n/m › — 18 ô / mặt, kẹp trang, mặc định mặt có ô chưa nhặt đầu tiên; thứ tự giáo trình', () => {
+  it('R-VAT-6: lật trang ‹ n/m › — 24 ô / mặt (ngang, hai trang 3 × 4), kẹp trang, mặc định mặt có ô chưa nhặt đầu tiên; thứ tự giáo trình', () => {
     const s = freshTuVat();
     const v = soTu(s, [], '', 0, 0);
     const n1 = TU_SO.filter((t) => t.cap === 1).length;
@@ -134,9 +134,27 @@ describe('học từ vật', () => {
     expect(soTu(s, [], '', 0, -3).page).toBe(0);
     const cuoi = soTu(s, [], '', 0, v.pages - 1);
     expect(cuoi.cells.length).toBe(n1 - SO_TU_O * (v.pages - 1));
-    // đã nhặt 18 từ đầu → mở thẳng mặt 2
+    // đã nhặt 24 từ đầu → mở thẳng mặt 2
+    expect(SO_TU_O).toBe(24);
     const da = soTu({ ...s, nhat: v.cells.map((c) => c.word) }, [], '', 0, null);
     expect(da.page).toBe(1);
+  });
+
+  it('R-VAT-6: màn dọc — 18 ô / mặt (một trang 3 × 6); xoay màn giữ ô đầu của mặt cũ trên mặt mới', () => {
+    const s = freshTuVat();
+    const n1 = TU_SO.filter((t) => t.cap === 1).length;
+    const d = soTu(s, [], '', 0, 0, SO_TU_O_DOC);
+    expect(SO_TU_O_DOC).toBe(18);
+    expect(d.cells).toHaveLength(18);
+    expect(d.pages).toBe(Math.ceil(n1 / 18));
+    // ngang mặt 3 (ô 72…95) → dọc mặt 4 (ô 72…89)
+    const ngang = soTu(s, [], '', 0, 3);
+    const p = doiMat(3, SO_TU_O, SO_TU_O_DOC);
+    expect(p).toBe(4);
+    expect(soTu(s, [], '', 0, p, SO_TU_O_DOC).cells[0].word).toBe(ngang.cells[0].word);
+    // dọc mặt 4 (ô 72…) → ngang mặt 3 (ô 72…) chứa ô đó
+    const back = soTu(s, [], '', 0, doiMat(4, SO_TU_O_DOC, SO_TU_O)).cells.map((c) => c.word);
+    expect(back).toContain(soTu(s, [], '', 0, 4, SO_TU_O_DOC).cells[0].word);
   });
 
   it('R-VAT-6: gợi ý ô chưa nhặt — từ gắn vật "Tìm vật này ở <nơi>", không thì "Học ở bài <tên bài>"; không chữ Hán', () => {

@@ -28,6 +28,7 @@ import { loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTa
 import { tuTheoMa } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 import { soTuMoi } from './zones/thanhCongCu';
+import { trangTu } from './zones/soTuTrang';
 
 /** số từ đã nhặt lúc mở Sổ từ lần cuối (chấm son nút Sổ từ — trong máy) */
 const SO_TU_XEM_KEY = 'hocXa.soTuXem';
@@ -118,12 +119,13 @@ export class TuVatRoom {
       openSoTu: () => this.openSoTu(),
       closed: () => {},
     });
-    this.so = new SoTuPanel(
-      () => this.dongSo(),
-      (i) => this.drawSo(i, 0),
-      (p) => this.drawSo(this.soTab, p),
-      (w) => this.openTu(w),
-    );
+    this.so = new SoTuPanel({
+      close: () => this.dongSo(),
+      pickTab: (i) => this.drawSo(i, 0),
+      pickPage: (p) => this.drawSo(this.soTab, p),
+      trang: (w) => trangTu(this.cur, w, (this.places ??= allPlaces()), this.h.spec.site.name),
+      said: (t) => void this.doAct({ act: 'noi', id: t.id }),
+    });
     h.anh?.onChange((w) => {
       this.the.setAnh(w, this.anhOf(w));
       if (this.so.isOpen) this.drawSo(this.soTab, this.soPage);
@@ -204,10 +206,10 @@ export class TuVatRoom {
     this.dongSo();
   }
 
-  /** Nút quay lại / Esc: thẻ mở trên Sổ từ, rồi Sổ từ, rồi thẻ từ. */
+  /** Nút quay lại / Esc: trang từ của Sổ từ (về lưới), rồi Sổ từ, rồi thẻ từ. */
   back(): boolean {
-    if (this.the.trenSo) {
-      this.the.close();
+    if (this.so.xemTu) {
+      this.so.quayLai();
       return true;
     }
     if (this.so.isOpen) {
@@ -247,22 +249,15 @@ export class TuVatRoom {
     this.ghiXem();
   }
 
-  /** Đóng Sổ từ; thẻ mở từ ô Sổ từ đóng theo. */
+  /** Đóng Sổ từ. */
   private dongSo(): void {
     this.so.show(false);
-    if (this.the.trenSo) this.the.close();
-  }
-
-  /** Chạm ô đã nhặt → thẻ từ nổi trên Sổ từ, không cần vật trong cảnh (R-VAT-6). */
-  private openTu(w: string): void {
-    const t = tuTheoMa(w);
-    if (t) this.the.open(t, this.s.noi.includes(t.id), this.anhOf(t.id), true);
   }
 
   private drawSo(tab: number | null, page: number | null): void {
     this.places ??= allPlaces();
     this.s = this.cur;
-    const v = soTu(this.s, this.places, this.h.spec.site.name, tab, page);
+    const v = soTu(this.s, this.places, this.h.spec.site.name, tab, page, this.so.perFace);
     this.soTab = v.tab;
     this.soPage = v.page;
     this.so.render(v, this.anhOf);
@@ -304,7 +299,7 @@ export class TuVatRoom {
     }
     if (!res?.ok) return;
     this.s = res.tuVat;
-    if (this.so.isOpen) this.drawSo(this.soTab, this.soPage); // sao mới trên ô (thẻ mở từ Sổ từ)
+    if (this.so.isOpen) this.drawSo(this.soTab, this.soPage); // sao mới trên ô / trang từ
     if (a.act === 'tim' && res.tuVat.tim?.paid && res.amount > 0) this.cuonXong = CUON_XONG_GIAY;
     if (res.amount > 0) this.h.coins(res.amount, a.act === 'tim' ? timLabel(res.amount) : nhatLabel(res.amount), balance);
   }
