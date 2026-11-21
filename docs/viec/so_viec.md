@@ -171,5 +171,5 @@ ha-ta-lowpoly.glb` |
 | V-20261121-166 | Thùng thức ăn nông trại chắn giữa lối trước rào gà → dời ra khỏi lối, đặt ở khe giữa chuồng gà và chuồng bò (dùng chung) | canh | chờ người dùng — muốn xoay ngang + để hẳn bên trái, sẽ gửi ảnh (nhánh `viec/thung-doi` giữ, chưa gộp) | R-NONG-14 | gửi ảnh vị trí thùng |
 
 | V-20261121-167 | Bản máy tính: mở bong bóng từ bằng phím — F mở từ gần nhất (Tab đổi bong bóng); trong thẻ: Space nghe · R nói theo · 1 Giống rồi · 2 Chưa giống · S Sổ từ · Esc/F đóng | lead | chờ V-162 gộp (cùng file bong bóng / thẻ) | R-VAT-*, R-DIEU-* | — |
-| V-20261121-168 | Chạm một từ (Sổ từ…) → mở **trang sách** nội dung cụ thể của từ (hình to, chữ Hán, pinyin, nghĩa, câu ví dụ, nghe, nói theo) thay vì chỉ phát âm | lead | chờ V-162 gộp (cùng thẻ từ) | R-VAT-* | — |
+| V-20261121-168 | Chạm một từ (Sổ từ…) → mở **trang sách** nội dung cụ thể của từ (hình to, chữ Hán, pinyin, nghĩa, câu ví dụ, nghe, nói theo) thay vì chỉ phát âm + ô Sổ từ to hơn, lấp kín trang (đang nhỏ, trống trên dưới) | lead | đang làm — nhánh `viec/trang-sach-tu` | R-VAT-* | — |
 | V-20261121-169 | Bỏ ô tiền (Văn tiền) ở góc trên phải màn | ui-apply | đang làm — nhánh `viec/bo-tien-goc` | R-TIEN-*, R-HUD-* | — |
