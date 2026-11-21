@@ -3,6 +3,14 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.29 — Hình từ vựng HSK lô 24/31 (V-157)
+
+- Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-24.md`. Ảnh Gemini — **một ảnh lưới** (Claude Desktop làm trên trình duyệt
+  người dùng, 4 ảnh tham chiếu như lô 01) → `cat_luoi.py` cắt → `chot`.
+- 10 hình `design/icons/nguon/tu-*.png` → `xuat/tu-*.webp`: 女 tu-5973 · 旁边 tu-65c1-8fb9 · 跑步 tu-8dd1-6b65 · 便宜 tu-4fbf-5b9c · 票 tu-7968 · 妻子 tu-59bb-5b50 · 起床 tu-8d77-5e8a · 千 tu-5343 · 铅笔 tu-94c5-7b14 · 晴 tu-6674. Dòng mới `design/icons/hinh.json` (nhóm `tu-vung`, đợt `hsk-24`).
+- 千: xoá nền kẹt trong quai giỏ. 票: con dấu tròn trên vé giống hoạ tiết chữ 'thọ' — người dùng chấp nhận.
+- Chưa áp vào thẻ từ / Sổ từ — phiên code `/ui-apply`.
+
 ## 2026-11-21.28 — Hình từ vựng HSK lô 23/31 (V-157)
 
 - Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-23.md`. Ảnh Gemini — **một ảnh lưới** (Claude Desktop làm trên trình duyệt
