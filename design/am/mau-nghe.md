@@ -1,5 +1,7 @@
 # Nghe duyệt âm từ vựng — 10 từ mẫu
 
+**Đã duyệt** — người dùng nghe mẫu 2026-11-21: "Đạt, gộp vào game" (bộ âm giọng `zf_001`, V-149).
+
 Âm sinh bằng Kokoro-82M-v1.1-zh, giọng nữ `zf_001` (V-149, 2026-11-21; giấy phép `LICENSES.md`). Mở file bằng trình
 nghe nhạc bất kỳ (Windows: bấm đúp). Mẫu chọn ở chỗ máy đọc **dễ sai thanh**: 一, 不 (biến điệu), 了 / 的 (thanh nhẹ),
 儿 hoá, 3 + 3, thanh nhẹ cuối từ.
