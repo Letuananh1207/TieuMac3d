@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.6 — Thỏ, ngỗng, vịt cho Tripo: bộ ảnh 4 góc (V-197)
+
+- Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-{tho,ngong,vit}.md`. Ảnh Gemini (Claude Desktop làm trên trình
+  duyệt, mỗi con một chat, tham chiếu `design/concept/nong-trai-nha/ga-dich.png` + `design/models/anh/nhan-vat-truoc.png`) — cùng kiểu gà
+  vinyl tròn mịn (2026-11-20.2).
+- 3 con, mỗi con `design/models/anh/<mã>-{truoc,trai,sau,phai,so-co}.png` (bên phải = lật gương bên trái; `so-co` chỉ để duyệt tỉ lệ): Thỏ trắng `tho` (0,35 m) · Ngỗng trắng `ngong` (0,6 m) · Vịt trắng `vit` (0,45 m).
+  Người dùng duyệt từng con. Ngỗng: ảnh trước thiếu u mỏ (ảnh bên có), ảnh so cỡ vẽ to hơn — vào game co về 0,6 m. Thỏ xám nâu = code tô lại
+  màu thân như gà nâu.
+- Bước kế (người dùng): Tripo H3.1, texture 2K, Triangle, ~10 000 mặt, **không Rig** (chân / thân cử động trong shader như gà), PBR tắt,
+  Remove Lighting tắt — Front `<mã>-truoc` · Back `<mã>-sau` · Left ← `<mã>-phai` · Right ← `<mã>-trai`; xuất `C:\ai3d\tripo\<mã>.glb`
+  → báo phiên VS Code "<con> xong Tripo".
+
 ## 2026-11-22.5 — Nông trại: bớt cây, chỉ giữ điểm nhấn (V-20261122-210)
 
 - Loại: cảnh 3D — ngoại hình (bớt vật; miễn ảnh concept) · Người dùng: "ở nông trại đang quá nhiều cây không cần hãy loại bỏ bớt".
