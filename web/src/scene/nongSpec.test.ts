@@ -89,15 +89,16 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(checkFarm({ ...on, trellis: { ...gian, height: 2.2 } }).join()).toContain('2,6');
     expect(checkFarm({ ...on, trellis: { ...gian, half: 1.2 } }).join()).toContain('ngoài lối');
   });
-  it('R-NONG-14 (V-166): thùng thức ăn nằm ngang trên bãi cỏ bên trái lối chính, ngoài lối đất, cách rào ≥ 0,6 m', () => {
+  it('R-NONG-14 (V-166): thùng thức ăn nằm ngang trên cỏ cạnh gốc cây tùng, ngoài lối đất, cách rào ≥ 0,6 m', () => {
     const f = nongTrai.spec.farm;
     const fd = f.feeder!;
-    expect(fd).toMatchObject({ x: -2, z: -3.4, rotY: 0 });
-    // lối chính z −2,4…−0,6: thùng nằm phía bắc, cách mép lối 0,5–1 m, cạnh dài song song lối
-    expect(-2.4 - (fd.z + fd.d / 2)).toBeGreaterThanOrEqual(0.5);
-    expect(-2.4 - (fd.z + fd.d / 2)).toBeLessThanOrEqual(1);
+    expect(fd).toMatchObject({ x: -1.2, z: -9, rotY: 0 });
     expect(fd.w).toBeGreaterThan(fd.d);
-    expect(fd.x + fd.w / 2).toBeLessThan(f.coop.x - f.coop.w / 2 - 0.6);
+    const tung = { x: 0, z: -11 }; // cây tùng bên trái (trees.groves)
+    expect(Math.hypot(fd.x - tung.x, fd.z - tung.z)).toBeGreaterThanOrEqual(0.8 + fd.w / 2);
+    // lối dọc x 0,1…1,7 dừng ở z −7,3; lối chính z −2,4…−0,6 — thùng cách xa cả hai
+    expect(0.1 - (fd.x + fd.w / 2)).toBeGreaterThanOrEqual(0.5);
+    expect(-7.3 - (fd.z + fd.d / 2)).toBeGreaterThanOrEqual(1);
     // gần rào hơn 0,6 m → báo lỗi
     expect(checkFarm({ ...f, feeder: { ...fd, x: f.coop.x - f.coop.w / 2 - 0.3 + fd.w / 2, z: f.coop.z + f.coop.d / 2 + 0.2 + fd.d / 2 } }).join()).toContain('0,6 m');
   });
