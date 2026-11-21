@@ -170,9 +170,12 @@ ha-ta-lowpoly.glb` |
 | V-20261121-165 | Nút nổi khi đứng trong vòng truyền tống ("Về nhà", "Nông trại", …) đang nổi quá cao, khó với → hạ xuống sát đầu nhân vật | ui-apply | chờ thử máy — đã gộp | R-HANH-4 | thử máy |
 | V-20261121-166 | Thùng thức ăn nông trại chắn giữa lối trước rào gà → dời ra khỏi lối, đặt ở khe giữa chuồng gà và chuồng bò (dùng chung) | canh | chờ thử máy — người dùng duyệt lượt 3, đã gộp (cạnh gốc tùng) | R-NONG-14 | — |
 
-| V-20261121-167 | Bản máy tính: mở bong bóng từ bằng phím — F mở từ gần nhất (Tab đổi bong bóng); trong thẻ: Space nghe · R nói theo · 1 Giống rồi · 2 Chưa giống · S Sổ từ · Esc/F đóng | lead | đang làm — nhánh `viec/phim-tu` | R-VAT-*, R-DIEU-* | — |
+| V-20261121-167 | Bản máy tính: mở bong bóng từ bằng phím — F mở từ gần nhất (Tab đổi bong bóng); trong thẻ: Space nghe · R nói theo · 1 Giống rồi · 2 Chưa giống · S Sổ từ · Esc/F đóng | lead | chờ thử máy — đã gộp | R-VAT-*, R-DIEU-* | — |
 | V-20261121-168 | Chạm một từ (Sổ từ…) → mở **trang sách** nội dung cụ thể của từ (hình to, chữ Hán, pinyin, nghĩa, câu ví dụ, nghe, nói theo) thay vì chỉ phát âm + ô Sổ từ to hơn, lấp kín trang (đang nhỏ, trống trên dưới) | lead | chờ thử máy — đã gộp | R-VAT-* | — |
 | V-20261121-169 | Bỏ ô tiền (Văn tiền) ở góc trên phải màn | ui-apply | chờ thử máy — đã gộp | R-TIEN-*, R-HUD-* | — |
-| V-20261121-170 | Túi đồ: bỏ nông cụ (tay, xô tưới, bắt sâu, nhổ cỏ — thao tác vòng công cụ) khỏi tab Đồ dùng; chỉ giữ món có số lượng | ui-apply | đang làm — nhánh `viec/tui-bo-cong-cu` | R-TUI-1 | — |
+| V-20261121-170 | Túi đồ: bỏ nông cụ (tay, xô tưới, bắt sâu, nhổ cỏ — thao tác vòng công cụ) khỏi tab Đồ dùng; chỉ giữ món có số lượng | ui-apply | chờ thử máy — đã gộp | R-TUI-1 | — |
 
-| V-20261121-171 | Cửa hàng nông trại trình bày như cửa hàng gia viên (cùng component: tab, thẻ treo tên trên, hình, dòng giá / thời gian / sản lượng, xu + lật trang dưới; bỏ khung sạp + "Trong kho" + nút Mua riêng) | ui-apply | đang làm — nhánh `viec/ch-nong-gon` | R-NONG-11 | — |
+| V-20261121-171 | Cửa hàng nông trại trình bày như cửa hàng gia viên (cùng component: tab, thẻ treo tên trên, hình, dòng giá / thời gian / sản lượng, xu + lật trang dưới; bỏ khung sạp + "Trong kho" + nút Mua riêng) | ui-apply | chờ thử máy — đã gộp | R-NONG-11 | — |
+
+| V-20261121-172 | Ao cá nông trại: 4 đệm câu sang bờ gần người chơi (phía trước ao khi đi tới), biển "Ao cá" bên phải cụm đệm — vào là thấy; **Cấm câu** kiểu 摩尔: chạm biển bật / tắt, khi cấm không câu được (đệm có dấu khoá), để cá lớn | canh + lead | đang làm — nhánh `viec/ao-dem-cam` | R-NONG-1/3/9/10 | duyệt ảnh |
+| V-20261121-173 | Thẻ từ: pinyin dài (shāngdiàn) đẩy nút nghe + ô phím ra ngoài thẻ | loi sua | đang làm — nhánh `viec/the-tu-tran` | R-VAT-3 | — |
