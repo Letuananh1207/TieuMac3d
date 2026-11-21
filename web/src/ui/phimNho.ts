@@ -9,13 +9,36 @@ import './phimNho.css';
 /** Góc đặt ô: trên-trái (mặc định) · trên-phải · giữa-trên (nút nổi dài). */
 export type GocPhim = 'tl' | 'tp';
 
-/** Ô phím với chữ [nhan] (đã có sẵn; vd "Esc"). */
+/** Ô phím với chữ [nhan] (đã có sẵn; vd "Esc"). Riêng ` vẽ SVG như mặt phím thật cạnh số 1 (~ trên, ` dưới) — chữ ` quá mảnh (R-THANH-4). */
 export function phimNho(nhan: string, goc: GocPhim = 'tl'): HTMLElement {
   const e = document.createElement('kbd');
-  e.className = `tv-phim phim-o${goc === 'tp' ? ' phim-tp' : ''}${/^[‹›▲▼]$/u.test(nhan) ? ' phim-mt' : ''}${/^[`´^~]$/u.test(nhan) ? ' phim-dau' : ''}`;
-  e.textContent = nhan;
+  const huyen = nhan === '`';
+  e.className = `tv-phim phim-o${goc === 'tp' ? ' phim-tp' : ''}${/^[‹›▲▼]$/u.test(nhan) ? ' phim-mt' : ''}${huyen ? ' phim-huyen' : ''}`;
+  if (huyen) e.append(matPhimHuyen());
+  else e.textContent = nhan;
   e.setAttribute('aria-hidden', 'true');
   return e;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Mặt phím ` (cạnh số 1): dấu ~ nửa trên, dấu ` nửa dưới, nét trắng đậm đầu tròn. */
+function matPhimHuyen(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  for (const [d, w] of [
+    ['M4.5 6.6C6 4.4 7.8 4.4 10 6s4 1.6 5.5-.6', '2.2'],
+    ['M8.2 10.6l3.4 4.4', '2.8'],
+  ] as const) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', w);
+    p.setAttribute('stroke-linecap', 'round');
+    svg.append(p);
+  }
+  return svg;
 }
 
 /** Gắn ô phím của hành động [id] vào [nut] (làm `nut` thành mốc định vị); trả ô để người gọi bỏ / đổi nếu cần. */

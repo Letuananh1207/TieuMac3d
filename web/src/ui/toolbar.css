@@ -42,7 +42,7 @@
 .tb-an .tb-tabNhan{display:block;font:700 10px/1.1 var(--ui);color:var(--slate);white-space:nowrap}
 /* ô phím ` nằm vắt mép trên tai, không đè mũi tên */
 body.ban-may .tb-tab .phim-o.phim-tp{left:50%;right:auto;top:-10px;translate:-50% 0}
-body.ban-may .tb-tab .phim-o.phim-dau{top:-15px}
+body.ban-may .tb-tab .phim-o.phim-huyen{top:-16px}
 /* nhịp sáng 1 lần lúc vừa thu gọn */
 @keyframes tb-tabNhay{0%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 0 rgba(255,200,90,.9)}50%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 12px rgba(255,200,90,.35);transform:scale(1.08)}100%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 22px rgba(255,200,90,0)}}
 .tb-tabNhay{animation:tb-tabNhay .9s ease-out 1}

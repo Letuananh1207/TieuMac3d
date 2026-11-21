@@ -8,5 +8,6 @@ body.ban-may .phim-o.phim-tp{left:auto;right:-6px}
 :where(body.ban-may .co-phim){position:relative}
 /* phím mũi tên: glyph to hơn một chút để không giống dấu gạch */
 body.ban-may .phim-o.phim-mt{font-size:14px;line-height:13px}
-/* dấu nhỏ (` ´ ^ ~ — R-THANH-4): glyph to, đậm, ô rộng hơn để đọc được ngay */
-body.ban-may .phim-o.phim-dau{min-width:28px;height:22px;padding:0 6px;overflow:hidden;font-size:36px;font-weight:900;line-height:44px;background:rgba(36,50,58,.9)}
+/* phím ` (R-THANH-4): mặt phím SVG ~ trên ` dưới (phimNho.ts) — ô vuông bo 24, nền đậm để nét trắng nổi */
+body.ban-may .phim-o.phim-huyen{width:24px;height:24px;min-width:0;padding:0;border-radius:7px;background:rgba(36,50,58,.92);border-color:rgba(255,255,255,.6)}
+body.ban-may .phim-o.phim-huyen svg{display:block;width:20px;height:20px;margin:1px}
