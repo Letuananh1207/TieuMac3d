@@ -323,7 +323,7 @@ function* worldSteps(
   if (spec.stoneYard.enabled) addStoneYard(scene, spec.stoneYard, groundY);
   addBounds(colliders, spec.bounds); // ranh đi được của vùng (V-66)
   // vòng sáng + nhãn ở cổng đi bộ có `label` (R-HANH-4, V-39)
-  const portalMarks = addPortalMarkers(scene, spec.portals, spec.teleport.colors, groundY);
+  const portalMarks = addPortalMarkers(scene, spec.portals, spec.teleport.colors, groundY, spec.portalRing);
   const floating = addFloating(scene, spec.floating, style, spec.trees.leaves[1], spec.trees.seed, spec.look);
   yield 'den-vong';
   // dựng xong mới gộp: khối đứng yên cùng vật liệu → một draw call (scene/merge.ts). Đã thử gộp theo ô (2026-11-14):

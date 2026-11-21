@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Colliders } from '../collision/colliders';
 import { addPlasterWalls } from './kien_truc/tuong';
-import { arrivalFor, checkPortals, portalRect } from './portals';
-import { DEFAULT_SCENE, type PortalSpec } from './spec';
+import { arrivalFor, buttonPortalAt, checkPortals, portalRect } from './portals';
+import { DEFAULT_SCENE, PORTAL_RING, type PortalSpec } from './spec';
 import { resolveSceneSpec } from './specCheck';
 import { addPortalMarkers, LABEL_PX, markerRadius } from './vongCong';
 import townRaw from '../../../design/scene/scene.json';
@@ -16,8 +16,8 @@ vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getCont
 const HOME: PortalSpec = { scene: 'nha-ta', area: { from: [-1.8, 52.8], to: [1.8, 55.2] }, arrive: { at: [0, 48], rotY: 180 }, label: 'Về nhà' };
 
 describe('vòng cổng "Về nhà" (V-39)', () => {
-  it('R-HANH-4: cổng có nhãn → vòng sáng nhỏ ở tâm vùng chạm (≤ 1,2 m, nhỏ hơn vòng trận 4 m) + nhãn nổi phía trên', () => {
-    expect(markerRadius(HOME)).toBe(1.2);
+  it('R-HANH-4: cổng có nhãn → vòng sáng nhỏ ở tâm vùng chạm (cỡ chung 1 m — V-208, nhỏ hơn vòng trận 4 m) + nhãn nổi phía trên', () => {
+    expect(markerRadius(HOME)).toBe(PORTAL_RING); // cỡ chung mọi vòng cổng (V-208)
     expect(markerRadius({ area: { from: [0, 0], to: [1.6, 3] } })).toBeCloseTo(0.8);
     const scene = new THREE.Scene();
     const tick = addPortalMarkers(scene, [HOME], DEFAULT_SCENE.teleport.colors, () => 0);
@@ -144,7 +144,7 @@ describe('cặp cổng trấn ↔ Thung Trúc Gió Hát (V-57)', () => {
   it('R-HANH-4: vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) nối cuối lối lát, ↔ vòng "Khởi Nguyên Trấn" đầu lối tây Thung Trúc Gió Hát (V-66)', () => {
     const toRung = town.portals.find((p) => p.scene === 'rung-truc')!;
     expect(toRung.label).toBe('Thung Trúc Gió Hát');
-    expect(markerRadius(toRung)).toBeCloseTo(1.2);
+    expect(markerRadius(toRung)).toBeCloseTo(PORTAL_RING);
     const r = portalRect(toRung);
     expect((r.minX + r.maxX) / 2).toBeCloseTo(41.2);
     expect((r.minZ + r.maxZ) / 2).toBeCloseTo(4);
@@ -167,5 +167,46 @@ describe('cặp cổng trấn ↔ Thung Trúc Gió Hát (V-57)', () => {
     // Trúc Lâm không còn vòng trận (V-65); V-66: vòng về trấn ở đầu lối tây (mép tây), xa sân đá trống bãi hạc
     expect(rung.teleport.enabled).toBe(false);
     expect(Math.hypot(-44.5 - rung.stoneYard.center[0], 4 - rung.stoneYard.center[1])).toBeGreaterThan(rung.stoneYard.radius);
+  });
+});
+
+describe('cỡ chung vòng cổng sang cảnh (V-208)', () => {
+  const scenes = import.meta.glob('../../../design/scene/*.json', { eager: true, import: 'default' });
+
+  it('R-HANH-4 (V-208): mọi vòng cổng sang cảnh có chữ ở mọi cảnh cùng một bán kính; vùng hiện nút là chính vòng tròn đó', () => {
+    let rings = 0;
+    for (const [file, raw] of Object.entries(scenes)) {
+      const { spec, problems } = resolveSceneSpec(raw);
+      expect(problems.filter((m) => m.includes('portal')), file).toEqual([]);
+      expect(spec.portalRing, file).toBe(PORTAL_RING);
+      for (const p of spec.portals.filter((q) => q.label && q.marker !== false && !q.ring)) {
+        rings++;
+        expect(markerRadius(p, spec.portalRing), `${file} → ${p.scene}`).toBe(PORTAL_RING);
+      }
+    }
+    expect(rings).toBeGreaterThan(10);
+    expect(PORTAL_RING).toBeGreaterThanOrEqual(0.9); // một người đứng thoải mái
+    expect(PORTAL_RING).toBeLessThan(1.2); // nhỏ hơn cỡ cũ bị chê "quá lớn"
+  });
+
+  it('R-HANH-4 (V-208): đứng trong ô vùng chạm nhưng ngoài vòng (góc ô) → không nút; trong vòng → có nút', () => {
+    expect(buttonPortalAt([HOME], 0, 54, PORTAL_RING)).toBe(HOME);
+    expect(buttonPortalAt([HOME], 0.9, 54, PORTAL_RING)).toBe(HOME);
+    expect(buttonPortalAt([HOME], 1.6, 55, PORTAL_RING)).toBeUndefined(); // góc ô area, ngoài vòng 1 m
+  });
+
+  it('R-NHA-1 (V-208): vòng dưới khung cổng có biển → `labelY` nâng chữ nổi lên trên mái cổng; thiếu = 2,5 m như cũ', () => {
+    const scene = new THREE.Scene();
+    addPortalMarkers(scene, [{ ...HOME, labelY: 4.6 }, { ...HOME, scene: 'rung-truc', area: { from: [10, 52.8], to: [12.4, 55.2] } }], DEFAULT_SCENE.teleport.colors, () => 0);
+    const ys = scene.children.filter((o) => o instanceof THREE.Sprite).map((o) => o.position.y);
+    expect(ys).toEqual([4.6, 2.5]);
+  });
+
+  it('R-HANH-4 (V-208): đặc tả đặt cỡ riêng / ring cho vòng có chữ / area hẹp hơn vòng → scene:check báo', () => {
+    const tp = DEFAULT_SCENE.teleport;
+    expect(checkPortals({ portals: [HOME], teleport: tp, portalRing: 1.4 }).join()).toContain('portalRing');
+    expect(checkPortals({ portals: [{ ...HOME, ring: 0.8 }], teleport: tp }).join()).toContain('cỡ chung');
+    expect(checkPortals({ portals: [{ ...HOME, area: { from: [-0.8, 53], to: [0.8, 55] } }], teleport: tp }).join()).toContain('hẹp hơn vòng');
+    expect(checkPortals({ portals: [HOME], teleport: tp })).toEqual([]);
   });
 });

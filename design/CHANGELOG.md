@@ -37,6 +37,24 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Đo Canvas 3D `?vung=nha-ta&dang=vuon-rau&chin=12` (12 luống chín + bảng mẫu 8 × 4): 47 → 59 draw call, 80 k → 291 k tam giác (riêng 12 luống ≈ 104 k);
   SwiftShader (giả máy yếu) 20 → 20 fps, GPU máy tính ~120 fps cả hai. Chưa đo điện thoại thật.
 - Ảnh: `design/screens/RauModel-truoc.png`, `RauModel-sau.png`.
+## 2026-11-22.5 — Vòng sáng cổng: một cỡ chung; "Nông trại" dưới khung cổng tre; "Về nhà" cuối bến (V-208)
+
+- Loại: cảnh 3D (bố cục) · luồng/luật. Người dùng 2026-11-22: (1) vòng "Nông trại" "lại quá gần ngoài cái tôi cần là nằm dưới ngay
+  khung cửa"; (2) "di chuyển phần vòng sáng về nhà về cuối cầu thang" (Bến mây nông trại — không có bậc; hiểu là cuối bến / cầu tàu);
+  (3) "kích thước vòng sáng … đang quá lớn … thống nhất chung kích cỡ của các vòng sáng".
+- Cỡ chung: mọi vòng cổng sang cảnh có chữ ở mọi cảnh bán kính **1 m** (∅ 2 m; trước 1,2 m — nửa cạnh ô `area`, mọi vòng đều chạm
+  trần 1,2). Lý do: một người đứng thoải mái + nửa bước, lọt giữa hai trụ cổng tre (lòng 2,08 m); 1,1 m gần như không khác 1,2 m mà
+  người dùng chê lớn; vòng nhỏ cửa nhà (`ring` 0,75, không chữ) giữ riêng. Vùng hiện nút = chính vòng tròn (trước: cả ô `area`).
+  Đặc tả: `PORTAL_RING` / trường `portalRing` (mặc định 1, cảnh nào đặt khác → `scene:check` báo); vòng có chữ mà có `ring` riêng,
+  hoặc `area` hẹp hơn ∅ 2 m → báo.
+- Nhà của ta: vòng "Nông trại" tâm (11,5; −5) giữa hai trụ cổng tre (trước (8,8; −5)), `area` (10,5; −6) … (12,5; −4); chữ nổi nâng
+  `labelY` 4,6 m lên trên mái cổng (ở 2,5 m bị biển "Nông trại" che lấp ló). Cổng: `blockShift: 1.15` (trường mới, mặc định 0 = như
+  V-200) — hộp chặn dời ra ngay sau vòng phía lối đất + hai thành mỏng hai bên lòng cổng: bước vào vòng dưới khung được, không ra
+  ngoài. Từ Nông trại về đứng (9,2; −5) trước vòng nhìn tây (trước (6,4; −5)).
+- Nông trại: vòng "Về nhà" tâm (−21,6; −1,5) sát lan can đầu tây bến (mép vòng cách 0,2 m; trước (−21; −1,5)), không rào / lan can nào
+  cắt vòng; chỗ xuất hiện giữ (−17,6; −1,5).
+- `scene:check` không lỗi. Luật R-HANH-4, R-NHA-1, R-NHA-5, R-NONG-1, R-BANDO-2 (sổ, chưa chép online). Ảnh:
+  `design/screens/VongCong2-cong.png`, `VongCong2-ben.png`.
 
 ## 2026-11-22.4 — Hình tab Trang phục của Túi đồ (V-164)
 

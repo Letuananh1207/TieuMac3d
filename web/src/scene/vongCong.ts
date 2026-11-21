@@ -9,12 +9,10 @@
 import * as THREE from 'three';
 import { markDynamic } from './merge';
 import { portalContains, portalRect } from './portals';
-import type { PortalSpec, TeleportSpec } from './spec';
+import { PORTAL_RING, type PortalSpec, type TeleportSpec } from './spec';
 import { makeCanvasTex, SIGN_FONT } from './textures';
 import type { GroundY } from './terrainHeight';
 
-/** Bán kính vòng tối đa (m): nhỏ hơn hẳn vòng trận 4 m. Vùng chạm hẹp hơn thì vòng vừa trong vùng. */
-const MAX_R = 1.2;
 const SPARKS = 14;
 /** Màn sáng: cao (m), độ mờ giữa hai nhịp thở. */
 const VEIL_H = 1.6;
@@ -27,10 +25,13 @@ const RING_VEIL = 0.45;
 /** Nhịp thở (rad/s). */
 const BREATH = 1.8;
 
-/** Bán kính vòng của một cổng: nửa cạnh ngắn của vùng chạm, tối đa `MAX_R`. */
-export function markerRadius(p: Pick<PortalSpec, 'area'>): number {
+/**
+ * Bán kính vòng của một cổng có chữ: cỡ chung `common` (`SceneSpec.portalRing`, V-208 — mọi vòng cổng sang cảnh một cỡ, nhỏ
+ * hơn hẳn vòng trận 4 m), không quá nửa cạnh ngắn vùng chạm (`scene:check` báo nếu vùng hẹp hơn).
+ */
+export function markerRadius(p: Pick<PortalSpec, 'area'>, common = PORTAL_RING): number {
   const r = portalRect(p);
-  return Math.min(MAX_R, (r.maxX - r.minX) / 2, (r.maxZ - r.minZ) / 2);
+  return Math.min(common, (r.maxX - r.minX) / 2, (r.maxZ - r.minZ) / 2);
 }
 
 /** Đĩa vòng: quầng mờ giữa, vòng sáng sát mép, vòng mảnh trong + 8 chấm — nền trong suốt (cộng sáng). */
@@ -145,6 +146,7 @@ export function addPortalMarkers(
   portals: readonly PortalSpec[],
   colors: TeleportSpec['colors'],
   groundY: GroundY = () => 0,
+  common = PORTAL_RING,
 ): (dt: number, player?: { x: number; z: number }) => void {
   const marked = portals.filter((p) => p.label && p.marker !== false && !p.ring);
   // vòng nhỏ không chữ (`ring` — cửa nhà chính, V-96): đĩa + màn sáng thấp + hạt, cùng vật liệu
@@ -176,8 +178,9 @@ export function addPortalMarkers(
   for (const p of [...marked, ...ringed]) {
     const r = portalRect(p);
     const [cx, cz] = [(r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2];
-    const R = p.ring ?? markerRadius(p);
+    const R = p.ring ?? markerRadius(p, common);
     const small = !!p.ring;
+    const labelY = p.labelY ?? LABEL_Y; // V-208: vòng dưới cổng có biển → chữ nổi trên mái cổng
     const y0 = groundY(cx, cz);
     const discMesh = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(-Math.PI / 2), discMat);
     discMesh.position.set(cx, y0 + 0.06, cz);
@@ -200,7 +203,7 @@ export function addPortalMarkers(
     let label: THREE.Sprite | null = null;
     if (!small) {
       label = makeLabelSprite(p.label!).sprite;
-      label.position.set(cx, y0 + LABEL_Y, cz);
+      label.position.set(cx, y0 + labelY, cz);
       label.renderOrder = 2; // vẽ sau vòng cộng sáng: chữ không bị quầng phủ
     }
     const parts = label ? [discMesh, veil, sparks, label] : [discMesh, veil, sparks];
@@ -210,8 +213,8 @@ export function addPortalMarkers(
 
     ticks.push((t, player) => {
       const b = 0.5 + 0.5 * Math.sin(t * BREATH);
-      if (label) label.visible = !player || !portalContains(p, player.x, player.z);
-      if (label) label.position.y = y0 + LABEL_Y + 0.06 * Math.sin(t * BREATH * 0.5); // nhấp nhô rất khẽ
+      if (label) label.visible = !player || !portalContains(p, player.x, player.z, common);
+      if (label) label.position.y = y0 + labelY + 0.06 * Math.sin(t * BREATH * 0.5); // nhấp nhô rất khẽ
       for (let i = 0; i < SPARKS; i++) {
         const s = seed[i];
         const k = (s.t + t * s.v) % 1;

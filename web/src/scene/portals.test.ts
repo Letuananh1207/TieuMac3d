@@ -71,7 +71,7 @@ describe('cổng đi bộ trong đặc tả cảnh (R-HANH-4)', () => {
 });
 
 describe('cổng bấm nút (V-71 cửa gian trong "Ra sân", V-81 mọi cổng có nhãn)', () => {
-  const OUT: PortalSpec = { scene: 'nha-ta', area: { from: [-6.8, 1.4], to: [-5.2, 3.8] }, arrive: { at: [-3.8, 2.6], rotY: 90 }, label: 'Ra sân', via: 'nut' };
+  const OUT: PortalSpec = { scene: 'nha-ta', area: { from: [-6.8, 1.4], to: [-5.2, 3.8] }, arrive: { at: [-3.8, 2.6], rotY: 90 }, label: 'Ra sân', via: 'nut', marker: false };
   const HOME_GATE: PortalSpec = { ...TO_HOME, label: 'Về nhà' };
 
   it('R-HANH-4: `via` chỉ "di" | "nut"; cổng nút thiếu nhãn → lỗi; đặc tả giữ nguyên `via` (thiếu vẫn thiếu)', () => {

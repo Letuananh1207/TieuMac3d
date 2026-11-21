@@ -2,7 +2,7 @@
  * Cổng sang cảnh (R-HANH-4), suy từ đặc tả. Thuần (không three, không DOM): dùng chung cho kiểm đặc tả
  * (`specCheck.ts`, `scripts/check-scene.mjs`) và `main.ts` (chỗ đứng khi tới qua cổng: `?qua=<cảnh vừa rời>`).
  */
-import type { PORTAL_VIAS, PortalSpec, SceneSpec, XZ } from './spec';
+import { PORTAL_RING, type PORTAL_VIAS, type PortalSpec, type SceneSpec, type XZ } from './spec';
 import { HOME_FARM } from './placeNames';
 import { ringTrigger } from './teleportLayout';
 
@@ -29,24 +29,41 @@ export function portalCenter(p: Pick<PortalSpec, 'area'>): { x: number; z: numbe
   return { x: (r.minX + r.maxX) / 2, z: (r.minZ + r.maxZ) / 2 };
 }
 
+type TriggerFields = Pick<PortalSpec, 'area' | 'ring' | 'label' | 'marker' | 'via'>;
+
+/** Cổng có vòng sáng có chữ (cổng sang cảnh — `vongCong.ts`): có `label`, không `marker: false`, không `ring`. */
+export const hasLabelRing = (p: Pick<PortalSpec, 'label' | 'marker' | 'ring'>): boolean => !!p.label && p.marker !== false && !p.ring;
+
 /**
- * (x, z) có trong vùng của cổng không: cổng có `ring` (vòng sáng nhỏ trước cửa nhà — V-96) → trong vòng tròn bán kính `ring`
- * quanh tâm `area`; không có → trong ô `area` (như cũ). Thuần.
+ * Bán kính vùng chạm tròn của cổng: `ring` (vòng nhỏ cửa nhà — V-96), hoặc cỡ chung `common` (`SceneSpec.portalRing`, V-208)
+ * cho cổng bấm nút có vòng sáng có chữ; `undefined` = vùng là ô `area` (cổng không vòng, cổng đi bộ `di` — `PortalTrigger`
+ * chạm theo ô, hoặc không truyền `common`). Thuần.
  */
-export function portalContains(p: Pick<PortalSpec, 'area' | 'ring'>, x: number, z: number): boolean {
-  if (p.ring) {
+export function triggerRadius(p: TriggerFields, common?: number): number | undefined {
+  if (p.ring) return p.ring;
+  return common && hasLabelRing(p) && portalVia(p) === 'nut' ? common : undefined;
+}
+
+/**
+ * (x, z) có trong vùng của cổng không: có bán kính (`triggerRadius` — vòng cửa nhà `ring`, vòng cổng sang cảnh cỡ chung
+ * `common`) → trong vòng tròn quanh tâm `area`; không có → trong ô `area` (như cũ). Thuần.
+ */
+export function portalContains(p: TriggerFields, x: number, z: number, common?: number): boolean {
+  const R = triggerRadius(p, common);
+  if (R) {
     const c = portalCenter(p);
-    return Math.hypot(x - c.x, z - c.z) <= p.ring;
+    return Math.hypot(x - c.x, z - c.z) <= R;
   }
   const r = portalRect(p);
   return x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ;
 }
 
-/** Khoảng cách từ (x, z) tới vùng của cổng (vòng nếu có `ring`, không thì ô `area`; 0 = trong vùng). */
-function triggerGap(p: Pick<PortalSpec, 'area' | 'ring'>, x: number, z: number): number {
-  if (!p.ring) return gapTo(p, x, z);
+/** Khoảng cách từ (x, z) tới vùng của cổng (vòng nếu có bán kính, không thì ô `area`; 0 = trong vùng). */
+function triggerGap(p: TriggerFields, x: number, z: number, common?: number): number {
+  const R = triggerRadius(p, common);
+  if (!R) return gapTo(p, x, z);
   const c = portalCenter(p);
-  return Math.max(0, Math.hypot(x - c.x, z - c.z) - p.ring);
+  return Math.max(0, Math.hypot(x - c.x, z - c.z) - R);
 }
 
 /** Hai cổng trong một cảnh phải cách nhau ít nhất bấy nhiêu mét (mép vùng chạm / chỗ đứng) — không trùng, không lỡ chân. */
@@ -56,8 +73,11 @@ const PORTAL_GAP = 3;
  * Lỗi cổng trong một cảnh: cổng bấm nút thiếu nhãn, vùng rỗng, chỗ đứng trong / sát vùng, chỗ đứng quay mặt vào vòng (phải quay vào trong cảnh,
  * lưng về vòng — R-HANH-4), trùng cảnh đích, chồng vòng trận, hai cổng sát nhau.
  */
-export function checkPortals(s: Pick<SceneSpec, 'portals' | 'teleport'>): string[] {
+export function checkPortals(s: Pick<SceneSpec, 'portals' | 'teleport'> & Partial<Pick<SceneSpec, 'portalRing'>>): string[] {
   const out: string[] = [];
+  const common = s.portalRing ?? PORTAL_RING;
+  // cỡ chung (V-208): mọi cảnh cùng một bán kính vòng cổng sang cảnh
+  if (common !== PORTAL_RING) out.push(`portalRing: mọi cảnh dùng chung ${PORTAL_RING} m (đang ${common}) — bỏ trường này`);
   const seen = new Set<string>();
   s.portals.forEach((p, i) => {
     const name = `portals[${i}] (→ ${p.scene || '?'})`;
@@ -70,8 +90,11 @@ export function checkPortals(s: Pick<SceneSpec, 'portals' | 'teleport'>): string
     const r = portalRect(p);
     if (r.maxX - r.minX < 0.5 || r.maxZ - r.minZ < 0.5) out.push(`${name}: vùng chạm hẹp dưới 0,5 m — nới area`);
     if (p.ring !== undefined && p.ring > Math.min(r.maxX - r.minX, r.maxZ - r.minZ) / 2 + 1e-6) out.push(`${name}: vòng (ring ${p.ring} m) rộng hơn vùng area — nới area`);
+    // vòng cổng sang cảnh có chữ dùng cỡ chung (V-208): `ring` riêng chỉ cho vòng nhỏ cửa nhà (marker: false)
+    if (p.ring !== undefined && p.label && p.marker !== false) out.push(`${name}: vòng cổng sang cảnh dùng cỡ chung ${common} m — bỏ ring (ring chỉ cho cửa nhà, marker: false)`);
+    if (hasLabelRing(p) && common > Math.min(r.maxX - r.minX, r.maxZ - r.minZ) / 2 + 1e-6) out.push(`${name}: vùng area hẹp hơn vòng cỡ chung (∅ ${2 * common} m) — nới area`);
     const [ax, az] = p.arrive.at;
-    const gap = triggerGap(p, ax, az);
+    const gap = triggerGap(p, ax, az, common);
     // cổng bấm nút không tự sang: chỗ đứng chỉ cần ngoài vùng (vừa tới không hiện nút ngay); cổng đi bộ cách ≥ 1 m
     const minGap = via === 'nut' ? 0 : ARRIVE_GAP;
     if (via === 'nut' ? gap <= 0 : gap < minGap)
@@ -131,7 +154,7 @@ export function portalButtonText(p: Pick<PortalSpec, 'label' | 'scene'>): string
   return `${p.scene === TOWN ? 'Về' : p.scene === HOME_FARM ? 'Vào' : 'Đi'} ${label}`;
 }
 
-/** Cổng bấm nút (`portalVia` = `nut`, V-71 / V-81) mà (x, z) đang đứng trong vùng (trong vòng nếu có `ring` — V-96) — nút nổi hiện khi có. Thuần. */
-export function buttonPortalAt<T extends Pick<PortalSpec, 'area' | 'via' | 'ring' | 'label'>>(portals: readonly T[], x: number, z: number): T | undefined {
-  return portals.find((p) => portalVia(p) === 'nut' && portalContains(p, x, z));
+/** Cổng bấm nút (`portalVia` = `nut`, V-71 / V-81) mà (x, z) đang đứng trong vùng (trong vòng nếu có `ring` — V-96, hoặc vòng cỡ chung `common` — V-208) — nút nổi hiện khi có. Thuần. */
+export function buttonPortalAt<T extends TriggerFields>(portals: readonly T[], x: number, z: number, common?: number): T | undefined {
+  return portals.find((p) => portalVia(p) === 'nut' && portalContains(p, x, z, common));
 }

@@ -38,7 +38,7 @@ const out = await build({
       "export { mangOfDay, MANG_WAVES } from './src/zones/mang.ts';\n" +
       "export { GAME_NPC_IDS } from './src/scene/spec.ts';\n" +
       "export { checkPlaceNames, checkPortalLabels } from './src/scene/placeNames.ts';\n" +
-      "export { portalVia, portalButtonText } from './src/scene/portals.ts';\n" +
+      "export { portalVia, portalButtonText, triggerRadius } from './src/scene/portals.ts';\n" +
       "export { grassOnBuilt, grassSpots, noGrassZones } from './src/scene/coLoaiTru.ts';\n",
     resolveDir: web,
     loader: 'ts',
@@ -51,7 +51,7 @@ const out = await build({
   define: { 'import.meta.glob': 'globalThis.__viteGlob' },
   loader: { '.png': 'empty', '.jpg': 'empty', '.glb': 'empty', '.css': 'empty', '.woff2': 'empty' },
 });
-const { grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, placeZones, ZONE_CONTENT, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, BAI_HOC, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
+const { grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, triggerRadius, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, placeZones, ZONE_CONTENT, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, BAI_HOC, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
   `data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`
 );
 
@@ -354,7 +354,10 @@ function checkScene(rel, raw, opt = {}) {
     const [a, b] = [p.area.from, p.area.to];
     const btn = portalVia(p) === 'nut';
     const kind = btn ? `Cổng bấm nút "${portalButtonText(p)}"` : 'Cổng đi bộ'; // V-71, V-81: đứng trong vùng → nút nổi
-    console.log(`${kind} → ${p.scene}: vùng ${btn ? 'hiện nút' : 'chạm'} (${n(a[0])}; ${n(a[1])}) … (${n(b[0])}; ${n(b[1])}) · từ ${p.scene} tới đứng ở (${n(p.arrive.at[0])}; ${n(p.arrive.at[1])}) nhìn ${n(p.arrive.rotY)}°`);
+    const R = triggerRadius(p, spec.portalRing); // vòng tròn (cửa nhà `ring`, vòng cổng cỡ chung — V-208) hay ô area
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const where = R ? `vòng tâm (${n(c[0])}; ${n(c[1])}) bán kính ${n(R)}` : `(${n(a[0])}; ${n(a[1])}) … (${n(b[0])}; ${n(b[1])})`;
+    console.log(`${kind} → ${p.scene}: vùng ${btn ? 'hiện nút' : 'chạm'} ${where} · từ ${p.scene} tới đứng ở (${n(p.arrive.at[0])}; ${n(p.arrive.at[1])}) nhìn ${n(p.arrive.rotY)}°`);
   }
   if (all.length) {
     console.error(`${rel}: ${all.length} lỗi:\n- ${all.join('\n- ')}`);

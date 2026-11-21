@@ -1191,7 +1191,7 @@ async function boot(): Promise<void> {
     seatButton.set(spot);
     seatButton.follow(camera);
     seatButton.avoid(el('talk')); // không đè nút "Nói chuyện"
-    const door = seatFree && !travelling && !decor?.active && !garden?.active ? buttonPortalAt(spec.portals, pos.x, pos.z) : undefined;
+    const door = seatFree && !travelling && !decor?.active && !garden?.active ? buttonPortalAt(spec.portals, pos.x, pos.z, spec.portalRing) : undefined;
     exitButton.set(door ? exitSpots[spec.portals.indexOf(door)] : null);
     exitButton.follow(camera, pos);
     exitButton.avoid(el('nameTag')); // không đè nhãn tên (V-165)

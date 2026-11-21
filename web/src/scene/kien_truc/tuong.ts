@@ -44,6 +44,8 @@ const LAU_HEAD = 1.6;
 const LAU_EXTRA = 0.3;
 /** Khung gỗ 門樓 nhô khỏi mặt vôi bấy nhiêu mét: hai mặt khác màu nằm trùng một mặt phẳng thì chớp (L-10). */
 const PROUD = 0.03;
+/** Bề dày hộp chặn lòng cổng khi dời ra ngoài (`blockShift`, V-208). */
+const BLOCK_T = 0.2;
 
 /** Bán kính vòm của khe rộng `width` trên tường cao `wallH`: nửa khe, thu lại cho đỉnh vòm vừa dưới tường. */
 export const moonRadius = (width: number, wallH: number): number => Math.min(width / 2, (wallH - TOP_GAP) / (1 + ARC_LIFT));
@@ -99,7 +101,13 @@ export function plasterWallBoxes(w: Walls, extra: WallSegment[]): WallBox[] {
     const h = (gp.kind === 'lau' ? lauTop(gp.height, lauClearHeight(gp.height, gp.clear)) : lau ? gp.height + LAU_RISE : gp.height) + 0.5;
     for (const s of [-1, 1]) boxes.push(runBox(gp.axis, gp.fixed, gp.at + s * (c + len / 2), len, t, h));
     // lối bị chặn (V-200): hộp thấp (h 0 — không che camera, vẫn nhìn xuyên cổng) phủ trọn lòng cổng, chồng vào hai bên
-    if (gp.blocked) boxes.push(runBox(gp.axis, gp.fixed, gp.at, 2 * c + 0.2, t, 0));
+    if (gp.blocked && gp.blockShift) {
+      // V-208: hộp chặn dời ra ngoài `blockShift` m (sau vòng sáng dưới khung cửa) + hai hộp mỏng hai bên lòng cổng nối từ
+      // tường ra — ô chữ U: bước vào lòng cổng được, ra ngoài thì không
+      const sh = gp.blockShift;
+      boxes.push(runBox(gp.axis, gp.fixed + sh, gp.at, 2 * c + 2 * BLOCK_T, BLOCK_T, 0));
+      for (const s of [-1, 1]) boxes.push(runBox(gp.axis, gp.fixed + sh / 2, gp.at + s * (c + BLOCK_T / 2), BLOCK_T, Math.abs(sh), 0));
+    } else if (gp.blocked) boxes.push(runBox(gp.axis, gp.fixed, gp.at, 2 * c + 0.2, t, 0));
   }
   return boxes;
 }

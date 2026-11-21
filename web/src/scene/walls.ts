@@ -37,6 +37,8 @@ export interface GatePlace {
   roof?: boolean;
   /** `true` = lối bị chặn bằng hộp va chạm thấp ngang lòng cổng (đặc tả `blocked` — V-200); thiếu = lối thông */
   blocked?: boolean;
+  /** hộp chặn dời ra khỏi mặt tường (m, có dấu theo pháp tuyến — đặc tả `blockShift`, V-208); thiếu / 0 = ngay mặt tường */
+  blockShift?: number;
 }
 
 /** Hai mặt của bức tường chạy theo `axis`: mặt nhìn về phía + trục kia, mặt nhìn về phía −. */
@@ -107,12 +109,13 @@ export function wallGates(walls: Walls, segments: WallSegment[]): GatePlace[] {
         clear: g.clearHeight || undefined, // 0 = mặc định (đặc tả đã chuẩn hoá điền 0)
         roof: g.roof,
         blocked: g.blocked,
+        blockShift: g.blockShift,
       }))
     : [];
   const extra = segments.flatMap((s): GatePlace[] => {
     if (!s.gate) return [];
     const r = segmentRun(s, walls);
-    return [{ axis: r.axis, fixed: r.fixed, at: s.gate.at, width: s.gate.width, height: r.height, thickness: r.thickness, kind: s.gate.kind ?? 'trang', signs: s.gate.signs ?? {}, clear: s.gate.clearHeight || undefined, roof: s.gate.roof, blocked: s.gate.blocked }];
+    return [{ axis: r.axis, fixed: r.fixed, at: s.gate.at, width: s.gate.width, height: r.height, thickness: r.thickness, kind: s.gate.kind ?? 'trang', signs: s.gate.signs ?? {}, clear: s.gate.clearHeight || undefined, roof: s.gate.roof, blocked: s.gate.blocked, blockShift: s.gate.blockShift }];
   });
   return [...ring, ...extra];
 }

@@ -94,10 +94,10 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     for (const id of IDS) expect(mapOf(id).shapes.filter((s) => s.kind === 'khu')).toHaveLength(loadScene(id).spec.site.areas.length);
   });
 
-  it('R-BANDO-2: Nhà của ta — 7 khu (có Vườn rau — V-52, Ao cá — V-177), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (8,8; −5) trong sân trước cổng tre tường đông (V-137, dời V-177, V-180, V-200), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nhà của ta — 7 khu (có Vườn rau — V-52, Ao cá — V-177), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (11,5; −5) dưới khung cổng tre tường đông (V-137, dời V-177, V-180, V-200, V-208), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nha-ta');
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Ao cá', 'Vườn']);
-    expect(m.icons.find((i) => i.scene === 'nong-trai')).toMatchObject({ kind: 'cong-canh', x: 8.8, z: -5 });
+    expect(m.icons.find((i) => i.scene === 'nong-trai')).toMatchObject({ kind: 'cong-canh', x: 11.5, z: -5 });
     expect(m.icons.find((i) => i.scene === HOME_SCENE)).toMatchObject({ kind: 'cong-canh', x: 0, z: 21 });
     const door = m.icons.find((i) => i.scene === 'nha-ta-trong')!;
     expect(door).toMatchObject({ kind: 'cong-canh', x: 0 });
@@ -107,11 +107,11 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.icons.map((i) => i.kind)).toEqual(['cong-canh', 'cong-canh', 'cong-canh']);
   });
 
-  it('R-BANDO-2: Nông trại (cảnh riêng của Nhà của ta — V-137) — 5 khu (có Bến mây), vòng "Về nhà" (−21; −1,5) cuối bến mép tây, không vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nông trại (cảnh riêng của Nhà của ta — V-137) — 5 khu (có Bến mây), vòng "Về nhà" (−21,6; −1,5) cuối bến mép tây (V-208), không vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nong-trai');
     expect(m.name).toBe('Nhà của ta');
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chuồng gà', 'Chuồng bò', 'Ao cá', 'Bến mây', 'Nông trại']);
-    expect(m.icons).toEqual([expect.objectContaining({ kind: 'cong-canh', x: -21, z: -1.5, scene: 'nha-ta' })]);
+    expect(m.icons).toEqual([expect.objectContaining({ kind: 'cong-canh', x: -21.6, z: -1.5, scene: 'nha-ta' })]);
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text)).toEqual(['Về nhà']);
   });
 

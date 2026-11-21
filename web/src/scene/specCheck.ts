@@ -230,6 +230,8 @@ const gateLook = (o: Obj, path: string): string[] => [
   ...signsOk(o.signs, path),
   ...clearOk(o, path),
   ...roofOk(o, path),
+  // hộp chặn dời ra ngoài (V-208) chỉ có nghĩa khi lối bị chặn
+  ...(o.blockShift && !o.blocked ? [`${path}.blockShift: chỉ dùng cùng blocked: true`] : []),
 ];
 
 /** Cổng trên đoạn tường: rộng > 0; khe + 1 m mỗi bên (tấm cổng) nằm trong đoạn. */
@@ -411,10 +413,10 @@ const LISTS: Record<string, ItemParser> = {
     { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, eaves: 0, pillarH: 0, benches: false, model: '', plaque: true },
     all(rot, buildingModelOk, oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6)),
   ),
-  'walls.gates': item({ side: '', at: 0, width: 0 }, { kind: '', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false }, all(oneOf('side', SIDES), positive('width'), gateLook)),
+  'walls.gates': item({ side: '', at: 0, width: 0 }, { kind: '', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false, blockShift: 0 }, all(oneOf('side', SIDES), positive('width'), gateLook)),
   wallSegments: item(
     { from: XZ0, to: XZ0 },
-    { height: 0, thickness: 0, follow: true, gate: { at: 0, width: 0, kind: 'trang', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false } },
+    { height: 0, thickness: 0, follow: true, gate: { at: 0, width: 0, kind: 'trang', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false, blockShift: 0 } },
     all(axisAligned, positive('height', 'thickness'), thicknessOk, segmentGateOk),
   ),
   paths: item({ from: XZ0, to: XZ0, width: 0 }, { color: '#000000', edge: true, dirt: true }, positive('width')),
@@ -455,10 +457,10 @@ const LISTS: Record<string, ItemParser> = {
   'garden.plots': item({ id: '', x: 0, z: 0 }, {}),
   'garden.border': item({ from: XZ0, to: XZ0 }, {}),
   // cổng đi bộ (R-HANH-4): kiểm vùng / chỗ đứng / cặp cổng ở `portals.ts` + `scripts/check-scene.mjs`
-  portals: item({ scene: '', area: { from: XZ0, to: XZ0 }, arrive: { at: XZ0, rotY: 0 } }, { label: '', marker: true, via: '', ring: 0 }, (o, path) => [
+  portals: item({ scene: '', area: { from: XZ0, to: XZ0 }, arrive: { at: XZ0, rotY: 0 } }, { label: '', marker: true, via: '', ring: 0, labelY: 0 }, (o, path) => [
     ...(typeof o.label === 'string' && [...o.label].length > 20 ? [`${path}.label: tối đa 20 ký tự (nhãn một dòng)`] : []),
     ...oneOf('via', PORTAL_VIAS)(o, path),
-    ...positive('ring')(o, path),
+    ...positive('ring', 'labelY')(o, path),
   ]),
   'trees.yard': item({ x: 0, z: 0, scale: 0 }, { kind: '', planter: true }, all(oneOf('kind', TREE_KINDS), positive('scale'))),
   'trees.groves': item(

@@ -365,6 +365,12 @@ export interface WallGateLook {
    * thông (cảnh cũ).
    */
   blocked?: boolean;
+  /**
+   * Chỉ khi `blocked`: dời hộp chặn ra khỏi mặt tường bấy nhiêu mét theo pháp tuyến (có dấu: + = phía +x với tường chạy theo
+   * z, phía +z với tường chạy theo x), kèm hai hộp mỏng hai bên lòng cổng nối từ tường ra — thành ô chữ U: nhân vật bước vào
+   * được lòng cổng (đứng trong vòng sáng dưới khung cửa — V-208) nhưng không ra ngoài. Thiếu / 0 = hộp ngay mặt tường (V-200).
+   */
+  blockShift?: number;
 }
 
 /** Khe cổng trên vòng tường: cạnh, tâm khe dọc theo cạnh (x với bắc/nam, z với đông/tây), rộng. */
@@ -810,7 +816,20 @@ export interface PortalSpec {
    * `area`. Thiếu = như cũ (vùng là ô `area`; vòng có chữ theo `label` / `marker`).
    */
   ring?: number;
+  /**
+   * Chữ nổi cao hơn mặt vòng bấy nhiêu mét. Thiếu = 2,5 (cảnh cũ). Vòng nằm dưới khung cổng có biển (cổng tre "Nông trại" —
+   * V-208) thì nâng lên trên mái cổng, khỏi bị biển che lấp ló.
+   */
+  labelY?: number;
 }
+
+/**
+ * Bán kính chung (m) mọi **vòng sáng cổng sang cảnh** có chữ (`label`, không `marker: false`, không `ring`) ở mọi cảnh —
+ * V-208, người dùng 2026-11-22: "thống nhất chung kích cỡ của các vòng sáng". Vùng chạm của các cổng đó là **hình tròn** này
+ * quanh tâm `area` (`area` chỉ còn là ô bao: vùng cấm đặt đồ, dấu bản đồ; cạnh ngắn ≥ 2 × bán kính). 1,0 m: đường kính 2 m —
+ * một người đứng thoải mái + nửa bước, lọt giữa hai trụ cổng tre (lòng 2,08 m); trước đây mọi vòng 1,2 m bị chê "quá lớn".
+ */
+export const PORTAL_RING = 1;
 
 /** Cách sang của cổng (`PortalSpec.via`). */
 export const PORTAL_VIAS = ['di', 'nut'] as const;
@@ -1289,6 +1308,8 @@ export interface SceneSpec extends PartSpecs {
   decorArea: DecorAreaSpec | null;
   /** cổng đi bộ sang cảnh khác (R-HANH-4); rỗng = chỉ đi bằng vòng trận */
   portals: PortalSpec[];
+  /** bán kính chung vòng sáng cổng sang cảnh (`PORTAL_RING`, V-208) — mọi cảnh như nhau, `scene:check` báo nếu lệch */
+  portalRing: number;
   /** kiểu nhìn: `cu` (mặc định, như trước) · `mem` hoạt hình mềm màu ấm — `scene/look.ts` */
   look: LookSpec;
   /** ngày đêm theo giờ Việt Nam (`enabled: false` = luôn ban ngày như cũ) — `scene/ngayDem.ts`, R-NGAY-1…4 */
@@ -1520,6 +1541,7 @@ export const DEFAULT_SCENE: SceneSpec = {
   gameTables: [],
   decorArea: null, // cảnh cũ không trang trí được
   portals: [], // cảnh cũ không có cổng đi bộ
+  portalRing: PORTAL_RING,
   look: DEFAULT_LOOK, // kiểu cũ — cảnh không đổi
   dayNight: DEFAULT_DAY_NIGHT, // tắt — cảnh luôn ban ngày như cũ
   lanternStrings: [],
