@@ -103,8 +103,6 @@ installCursors(cursorArrow, cursorButton);
 
 /** Nhãn tên cao hơn đỉnh búi tóc đệ tử (~2,2 m) một chút. */
 const NAME_TAG_HEIGHT = 2.5;
-/** nút nổi cổng có vòng chữ (V-81): cao hơn chân (m) — trên nhãn tên, chỗ chữ nổi của vòng (ẩn khi đứng trong vòng) */
-const GATE_BUTTON_ABOVE = 2.9;
 /** file nhạc đóng gói (R-NHAC-1): đường dẫn `./nhac/<file>` → URL sau build */
 const MUSIC_URLS = import.meta.glob('./nhac/*.{ogg,mp3,wav,m4a}', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 
@@ -1073,9 +1071,8 @@ async function boot(): Promise<void> {
   const exitButton = new ExitButton<{ x: number; y: number; z: number; label: string; above?: number; to: string }>((d) => travel(d.to, 'cong'));
   const exitSpots = spec.portals.map((p) => {
     const [x, z] = [(p.area.from[0] + p.area.to[0]) / 2, (p.area.from[1] + p.area.to[1]) / 2];
-    // cổng có vòng chữ (V-81): nút thay chỗ chữ nổi (ẩn khi đứng trong vòng), treo 2,9 m — trên nhãn tên, dưới bản đồ nhỏ
-    const ringed = p.marker !== false && !p.ring;
-    return { x, y: groundAt(x, z), z, label: portalButtonText(p), above: ringed ? GATE_BUTTON_ABOVE : undefined, to: p.scene };
+    // nút bám ngay trên đầu nhân vật (V-165, `exitButton.follow(camera, pos)`); chỗ cổng chỉ là dự phòng
+    return { x, y: groundAt(x, z), z, label: portalButtonText(p), to: p.scene };
   });
   exitAction = () => {
     const d = exitButton.current;
@@ -1188,7 +1185,8 @@ async function boot(): Promise<void> {
     seatButton.avoid(el('talk')); // không đè nút "Nói chuyện"
     const door = seatFree && !travelling && !decor?.active && !garden?.active ? buttonPortalAt(spec.portals, pos.x, pos.z) : undefined;
     exitButton.set(door ? exitSpots[spec.portals.indexOf(door)] : null);
-    exitButton.follow(camera);
+    exitButton.follow(camera, pos);
+    exitButton.avoid(el('nameTag')); // không đè nhãn tên (V-165)
     readBook.set(borrowedBook(desk.book) ?? null, !(paused || covered || loading.active || mapOpen || talking || player.isSitting));
     if (boardButton && boardAt) {
       boardButton.set(atBoard, tasksLeft(progress?.daily ?? null, allLearned()));

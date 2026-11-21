@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Nút nổi của cổng bấm nút (R-HANH-4, R-NHA-1 — V-71 cửa gian trong "Ra sân", V-81 mọi cổng có nhãn: "Đi Trúc Lâm", "Về nhà"…)
  * — cùng kiểu nút "Ngồi" / "Nói chuyện": viên thuốc ngọc lục, mũi nhọn chỉ xuống cổng. Đứng trong vùng cổng thì hiện, bấm
  * (phím E) thì sang cảnh. DOM có sẵn trong index.html (#exit).
@@ -7,7 +7,9 @@ import * as THREE from 'three';
 import { el } from './dom';
 import { hinhImg, type HinhId } from './hinh';
 
-/** treo nút cao hơn chân chỗ đứng (m) — trên nhãn tên nhân vật (2,5 m) để không đè */
+/** nút bám nhân vật: cao hơn chân (m) — ngay trên đầu nhân vật (~2,2 m), dưới nhãn tên (2,5 m); chạm nhãn thì `avoid` dời xuống */
+export const EXIT_ABOVE_PLAYER = 1.95;
+/** treo nút cao hơn chân chỗ đứng (m) khi không có nhân vật để bám (thiếu `foot`) */
 const ABOVE = 3.2;
 
 /** Chỗ treo nút (toạ độ cảnh, `y` = chân) + chữ trên nút. */
@@ -66,15 +68,31 @@ export class ExitButton<T extends ExitSpot> {
     return this.spot;
   }
 
-  /** Mỗi khung: đặt nút phía trên chỗ treo theo camera; điểm ra sau camera thì giấu. */
-  follow(camera: THREE.Camera): void {
+  /**
+   * Mỗi khung: đặt nút theo camera; điểm ra sau camera thì giấu. Có `foot` (chân nhân vật) → nút bám ngay trên đầu nhân vật
+   * (đứng trong vòng cổng — V-165, đừng treo xa ở tâm vòng); không → treo ở chỗ của cổng.
+   */
+  follow(camera: THREE.Camera, foot?: THREE.Vector3): void {
     const s = this.spot;
     if (this.root.hidden || !s) return;
-    this.v.set(s.x, s.y + (s.above ?? ABOVE), s.z).project(camera);
+    if (foot) this.v.set(foot.x, foot.y + EXIT_ABOVE_PLAYER, foot.z).project(camera);
+    else this.v.set(s.x, s.y + (s.above ?? ABOVE), s.z).project(camera);
     this.root.style.visibility = this.v.z > 1 ? 'hidden' : 'visible';
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.root.style.left = `${Math.min(w - 90, Math.max(90, ((this.v.x + 1) / 2) * w))}px`;
     this.root.style.top = `${Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h))}px`;
+  }
+
+  /** Không đè nhãn tên: hai khung chồng nhau → dời nút xuống tới khi cách ≥ 8 px. Gọi sau `follow`. */
+  avoid(other: HTMLElement): void {
+    if (this.root.hidden || other.hidden) return;
+    const a = this.root.getBoundingClientRect();
+    const b = other.getBoundingClientRect();
+    const gap = 8;
+    const overlap = a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
+    if (!overlap) return;
+    const top = parseFloat(this.root.style.top) || 0;
+    this.root.style.top = `${top + (b.bottom + gap - a.top)}px`;
   }
 }
