@@ -85,25 +85,31 @@ describe('học từ vật', () => {
     expect(loiTim(freshTuVat(), [])).toEqual({ kind: 'khong-vat' });
   });
 
-  it('R-VAT-6: Sổ từ — dải n/N mọi từ gắn vật, tab theo nơi (nơi đang đứng trước, gộp cùng tên), ô có / chưa / sao', () => {
-    const s = { nhat: ['水', '鱼'], noi: ['鱼'], tim: null };
+  it('R-VAT-6: Sổ từ — tab theo cấp HSK (từ Tu.cap), dải n/N của cấp, mở mặc định cấp thấp nhất còn từ chưa nhặt, ô có / chưa / sao', () => {
     const places = [
       { name: 'Khởi Nguyên Trấn', words: ['水', '茶', '书', '商店', '门'] },
       { name: 'Nhà của ta', words: ['家', '门'] },
       { name: 'Nhà của ta', words: ['鱼', '鸡蛋', '牛奶'] },
-      { name: 'Đỉnh Hạc Bay', words: [] },
     ];
+    const cap = (w: string) => tuTheoMa(w)!.cap;
+    const s = { nhat: ['水', '鱼'], noi: ['鱼'], tim: null };
     const v = soTu(s, places, 'Nhà của ta', null);
     expect(v.ribbon).toBe('2/15');
-    expect(v.tabs).toEqual(['Nhà của ta', 'Khởi Nguyên Trấn']);
-    expect(v.cells).toEqual([
-      { word: '鱼', got: true, star: true },
-      { word: '门', got: false, star: false },
-      { word: '家', got: false, star: false },
-      { word: '鸡蛋', got: false, star: false },
-      { word: '牛奶', got: false, star: false },
-    ]);
-    expect(soTu(s, places, 'Nhà của ta', 1).cells[0]).toEqual({ word: '水', got: true, star: false });
+    expect(v.caps).toEqual([...new Set(VAT_WORDS.map(cap))].sort());
+    expect(v.tabs).toEqual(v.caps.map((c) => `HSK ${c}`));
+    expect(v.tab).toBe(0);
+    const c1 = VAT_WORDS.filter((w) => cap(w) === v.caps[0]);
+    expect(v.cells.map((c) => c.word)).toEqual(c1);
+    expect(v.progress).toBe(`${c1.filter((w) => s.nhat.includes(w)).length}/${c1.length}`);
+    const moi = v.caps.flatMap((_, t) => soTu(s, places, 'Nhà của ta', t).cells);
+    expect(moi.find((c) => c.word === '鱼')).toMatchObject({ got: true, star: true, place: 'Nhà của ta' });
+    expect(moi.find((c) => c.word === '门')).toMatchObject({ got: false, star: false, place: 'Nhà của ta' });
+    expect(moi.map((c) => c.word).sort()).toEqual([...VAT_WORDS].sort());
+    // nhặt hết cấp thấp nhất → mở cấp kế; chỉ số tab tự chọn được
+    const heCap1 = { nhat: c1, noi: [], tim: null };
+    if (v.caps.length > 1) expect(soTu(heCap1, places, '', null).tab).toBe(1);
+    expect(soTu(s, places, '', v.caps.length - 1).tab).toBe(v.caps.length - 1);
+    expect(soTu({ nhat: [...VAT_WORDS], noi: [], tim: null }, places, '', null).tab).toBe(0);
   });
 
   it('R-VAT-3/6: nhãn "HSK n" của thẻ từ / ô Sổ từ lấy cấp từ nguồn sổ HSK — mọi từ gắn vật có cấp 1–2, khớp hsk1 / hsk2', () => {

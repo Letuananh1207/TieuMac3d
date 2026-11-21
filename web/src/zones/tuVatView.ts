@@ -4,6 +4,7 @@
  */
 import type { Dialog } from './dialogs';
 import { TIM_SO_TU, tuCuaVat, VAT_WORDS, type TuVatState } from './tuVat';
+import { tuTheoMa } from './tuVung/tu';
 
 /** Một chỗ gắn từ trong cảnh (đã kèm độ cao đất — `web/src/tuVat.ts` dựng từ `scene/vatTu.ts`). */
 export interface VatSpot {
@@ -126,38 +127,45 @@ export interface OTu {
   got: boolean;
   /** đã nói được (sao) */
   star: boolean;
+  /** nơi có vật của từ (nơi đang đứng trước) — chỉ để đọc trên nhãn trợ năng; không có → '' */
+  place: string;
 }
 
 export interface SoTuView {
-  /** dải "n/N" */
+  /** dải "n/N" mọi cấp (ô Sổ từ ở túi đồ) */
   ribbon: string;
+  /** nhãn tab theo cấp HSK ("HSK 1", "HSK 2", …) */
   tabs: string[];
+  /** cấp HSK của từng tab */
+  caps: number[];
   tab: number;
+  /** dải tiến độ của cấp đang mở "n/N" (N = từ cấp đó có gắn vật) */
+  progress: string;
   cells: OTu[];
 }
 
 /**
- * Sổ từ: [places] gộp theo tên (nhiều cảnh cùng "Nhà của ta"), bỏ nơi không có từ; nơi [here] lên đầu. Dải "n/N" tính mọi từ
- * gắn vật (`VAT_WORDS`), n = đã nhặt.
+ * Sổ từ (R-VAT-6, V-156): tab theo **cấp HSK** lấy từ `Tu.cap` của mọi từ gắn vật (`VAT_WORDS`) — thêm HSK 3 vào dữ liệu là có
+ * tab. [tab] = chỉ số tab; `null` → cấp thấp nhất còn từ chưa nhặt (nhặt hết → cấp thấp nhất). [places] chỉ dùng tìm nơi có vật
+ * của từ (nơi [here] trước). Dải `ribbon` n/N mọi từ gắn vật, `progress` n/N của cấp đang mở.
  */
 export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab: number | null): SoTuView {
-  const by = new Map<string, Set<string>>();
-  for (const p of places) {
-    if (!p.words.length) continue;
-    const set = by.get(p.name) ?? new Set<string>();
-    for (const w of p.words) set.add(w);
-    by.set(p.name, set);
-  }
-  const names = [...by.keys()].sort((a, b) => Number(b === here) - Number(a === here));
-  const i = tab === null ? 0 : Math.max(0, Math.min(tab, names.length - 1));
   const got = new Set(s.nhat);
   const star = new Set(s.noi);
-  const words = names.length ? VAT_WORDS.filter((w) => by.get(names[i])?.has(w)) : [];
+  const capOf = (w: string): number => tuTheoMa(w)?.cap ?? 0;
+  const caps = [...new Set(VAT_WORDS.map(capOf).filter((c) => c > 0))].sort((a, b) => a - b);
+  const dau = caps.findIndex((c) => VAT_WORDS.some((w) => capOf(w) === c && !got.has(w)));
+  const i = caps.length ? (tab === null ? Math.max(0, dau) : Math.max(0, Math.min(tab, caps.length - 1))) : 0;
+  const ordered = [...places].sort((a, b) => Number(b.name === here) - Number(a.name === here));
+  const placeOf = (w: string): string => ordered.find((p) => p.words.includes(w))?.name ?? '';
+  const words = caps.length ? VAT_WORDS.filter((w) => capOf(w) === caps[i]) : [];
   return {
     ribbon: `${VAT_WORDS.filter((w) => got.has(w)).length}/${VAT_WORDS.length}`,
-    tabs: names,
+    tabs: caps.map((c) => `HSK ${c}`),
+    caps,
     tab: i,
-    cells: words.map((w) => ({ word: w, got: got.has(w), star: star.has(w) })),
+    progress: `${words.filter((w) => got.has(w)).length}/${words.length}`,
+    cells: words.map((w) => ({ word: w, got: got.has(w), star: star.has(w), place: placeOf(w) })),
   };
 }
 

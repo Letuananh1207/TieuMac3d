@@ -118,3 +118,7 @@ body:has(#cuonTim:not([hidden])) .mm-hint{display:none}
 .tv-cap.cap-2{background:#FBE0D8;border-color:#E39A88;color:#A23A28}
 .tt-cap{position:absolute;top:-12px;left:16px}
 .st-cap{position:absolute;left:4px;top:4px;padding:0 5px;font-size:calc(var(--cell) * .11);border-width:1px}
+
+/* Sổ từ theo cấp HSK (V-156): tab đang mở nền son (như cũ); tab chưa mở viền màu cấp */
+.bg-tab.st-tab.cap-1:not(.on){box-shadow:inset 3px 0 0 #7FC3A2}
+.bg-tab.st-tab.cap-2:not(.on){box-shadow:inset 3px 0 0 #E39A88}

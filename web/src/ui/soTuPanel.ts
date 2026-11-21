@@ -1,7 +1,7 @@
 /**
  * Sổ từ (R-VAT-6 — thiết kế 2026-11-21.3 `so-tu.png`): album hai trang dùng **nguyên khung túi đồ** (gỗ + giấy kem + gáy, cột
- * tab mép phải, nút đóng tròn son — `bag.css`, khung bảng chung R-HUD-5 qua `bangFit`), thêm dải son "n/N" trên cùng. Tab = nơi
- * (chữ, chưa có hình nơi). Ô đã nhặt: ảnh chụp chính vật (V-153, `anhVat.ts` — chưa có ảnh thì thôi) + pinyin + chữ Hán nhỏ + loa
+ * tab mép phải, nút đóng tròn son — `bag.css`, khung bảng chung R-HUD-5 qua `bangFit`), thêm dải son "n/N" trên cùng. Tab = cấp HSK
+ * (V-156; chữ "HSK n", dải son = tiến độ cấp đó; nơi tìm thấy chỉ ở nhãn trợ năng — ô không đủ chỗ). Ô đã nhặt: ảnh chụp chính vật (V-153, `anhVat.ts` — chưa có ảnh thì thôi) + pinyin + chữ Hán nhỏ + loa
  * (chạm → phát âm) + sao ngọc nếu đã nói được; chưa nhặt: cùng ảnh tô xám nếu đã có, không thì bóng xám "?". Chỉ là bộ sưu tập —
  * không nối lịch ôn. Dữ liệu dựng sẵn ở `zones/tuVatView.ts` (`soTu`). DOM dựng bằng createElement / textContent.
  */
@@ -72,15 +72,15 @@ export class SoTuPanel {
   /** [anh] = ảnh vật theo mã từ (`null` = chưa có). */
   render(v: SoTuView, anh: (word: string) => string | null = () => null): void {
     this.anh = anh;
-    this.dai.textContent = v.ribbon;
-    this.dai.setAttribute('aria-label', `Đã nhặt ${v.ribbon} từ`);
-    this.tabs.replaceChildren(...v.tabs.map((name, i) => this.tab(name, i === v.tab, i)));
+    this.dai.textContent = v.progress;
+    this.dai.setAttribute('aria-label', `Đã nhặt ${v.progress} từ ${v.tabs[v.tab] ?? ''}`);
+    this.tabs.replaceChildren(...v.tabs.map((name, i) => this.tab(name, i === v.tab, i, v.caps[i])));
     this.left.replaceChildren(...this.page(v.cells.slice(0, PER_PAGE)));
     this.right.replaceChildren(...this.page(v.cells.slice(PER_PAGE, PER_PAGE * 2)));
   }
 
-  private tab(name: string, on: boolean, i: number): HTMLButtonElement {
-    const b = h('button', on ? 'bg-tab st-tab on' : 'bg-tab st-tab', name);
+  private tab(name: string, on: boolean, i: number, cap: number): HTMLButtonElement {
+    const b = h('button', `bg-tab st-tab cap-${cap}${on ? ' on' : ''}`, name);
     b.type = 'button';
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(on));
@@ -105,7 +105,7 @@ export class SoTuPanel {
     }
     const o = h('button', 'bg-cell st-o');
     o.type = 'button';
-    o.setAttribute('aria-label', `Nghe ${t.pinyin} — ${t.meaning}${c.star ? ', đã nói được' : ''}`);
+    o.setAttribute('aria-label', `Nghe ${t.pinyin} — ${t.meaning}${c.star ? ', đã nói được' : ''}${c.place ? ` — ở ${c.place}` : ''}`);
     const han = h('span', 'han', t.han);
     han.lang = 'zh';
     o.append(nhanCap(t, 'tv-cap st-cap'));
