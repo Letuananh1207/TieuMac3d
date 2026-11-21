@@ -139,3 +139,5 @@ ha-ta-lowpoly.glb` |
 | V-20261121-137 | Nông trại thành map riêng: bỏ cầu, vào bằng vòng tròn sáng cạnh phải sân nhà → màn tải (như vào nhà); vòng sáng về nhà | canh + lead | chờ thử máy — đã gộp; giàn bầu đã xoá (V-139) | R-NHA-*, R-NONG-*, R-BANDO-* | thử máy |
 | V-20261121-138 | Hình các loài cá đẹp hơn (tham khảo 摩尔, ảnh Gemini) | ui-design hinh → ui-apply | xong — bỏ ảnh Gemini, giữ cá cắt từ mẫu bảng ao (V-136) | — | — |
 | V-20261121-139 | Xoá giàn bầu bí (người dùng: "xóa đi") | lead | xong — đã gộp | R-NONG-1/6/7/8 | — |
+| V-20261121-140 | Icon Kho + Cửa hàng nông trại vẽ lại theo kiểu game (ý tưởng 摩尔) | ui-design hinh → ui-apply | chờ ảnh — phiếu `2026-11-21-hinh-nut-nong-trai.md` (Claude Desktop) | — | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-21-hinh-nut-nong-trai" |
+| V-20261121-141 | Nông trại: cửa hàng nông trại cỡ = cửa hàng gia viên; thanh kho cỡ = thanh trang trí; hiện nút Cửa hàng gia viên ở map nông trại | lead | đang làm — nhánh `viec/nong-co-hud` | R-NONG-11/12 | thử máy |

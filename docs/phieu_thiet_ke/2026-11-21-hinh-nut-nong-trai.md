@@ -1,0 +1,30 @@
+# Phiếu hình minh hoạ: nút Cửa hàng nông trại + Kho nông trại (V-140)
+- Trạng thái: chờ ảnh (Claude Desktop làm trên Gemini)
+- Đợi bởi: V-20261121-140
+
+Người dùng 2026-11-21: "icon cho kho và cửa hàng nông trại ý tôi là ý tưởng nhưng phải vẽ lại cho phù hợp với game này". Hiện 2 nút
+mép phải map Nông trại dùng hình cắt từ ảnh mẫu 2D (`design/concept/kho-cua-hang-nong-trai/kho.png`) — lạc kiểu so với các hình
+minh hoạ khác của game (thanh công cụ, nút Cửa hàng gia viên = hình `thu`, Trang trí = `trang-tri`). Giữ **ý tưởng** (thùng gỗ có gà
+con ló ra = cửa hàng; giỏ tre đan = kho) nhưng vẽ đúng chất các hình đã duyệt: đất sét mờ, khối tròn mềm, không viền, màu trầm ấm,
+chính diện (memory `phong-cach-hinh-minh-hoa`; ảnh 1 = mẫu chất liệu, ảnh 2–3 = hình cùng bộ đang dùng, ảnh 4 = ý tưởng 摩尔).
+
+## Câu lệnh Gemini
+
+```gemini-cau-hinh
+ten: hinh-nut-nong-trai
+loai: hinh
+tham-chieu: design/models/anh/dan-tranh-cheo.png, design/icons/nguon/thu.png, design/icons/nguon/trang-tri.png, C:/ai3d/gemini/ref/moly-nong-trai-nut.png
+mau: khong
+```
+
+```gemini chung
+Game button illustration for a cozy children's mobile game set in a gentle ancient-Chinese (Song dynasty countryside) world. Draw it in EXACTLY the same style as the SECOND and THIRD attached pictures (they are icons from the same set — match their material, softness, lighting, colour warmth, size in frame and camera angle) and the clay material of the FIRST picture: soft matte clay / vinyl-toy 3D, smooth rounded chunky forms, gentle soft light from the top-left, warm natural rustic colours, NO outline, no harsh shading, front view slightly from above. The FOURTH picture (another game) only gives the IDEA of the object — do not copy its cartoon outline style or colours. ONE object, centred, filling about 85 % of the frame, plain flat light-grey background #DDDDDD, no shadow plate, no text, no letters, no Chinese characters, square 1:1.
+```
+
+```gemini cua-hang-nong
+FARM SHOP icon: a small round rustic wooden bucket / tub with two dark iron hoops, a fluffy yellow baby chick happily peeking out of the top with its little wings up, a tiny bundle of straw and one small brown egg tucked beside it; a small vermilion-red cloth tag tied on the bucket's handle (blank, no writing).
+```
+
+```gemini kho-nong
+FARM STORAGE icon: a round woven bamboo basket with a thick braided rim and a soft cream cloth lining folded over the edge, a few wisps of straw inside, a little white hen's head and a small fish-food sack peeking out just above the rim; warm honey-coloured bamboo.
+```
