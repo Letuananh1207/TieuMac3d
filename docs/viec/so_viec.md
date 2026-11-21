@@ -208,3 +208,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-197 | Model Tripo vịt / ngỗng / thỏ | tai-nguyen | chờ người dùng — Claude Desktop ảnh 4 góc (phiếu 2026-11-22-anh-vit/ngong/tho) + Tripo | R-NONG-* | duyệt ảnh + model |
 | V-20261122-198 | Quanh đảo nông trại cũng cần hàng rào (như vườn nhà) | canh | đang làm — nhánh `viec/hang-rao-nong` | — | — |
 | V-20261122-199 | Phím tắt ẩn/hiện thanh công cụ (`) lần đầu không biết là phím nào — giữ phím, làm cho dễ tìm | ui-apply | đang làm — nhánh `viec/phim-thanh` | R-THANH-3 | — |
+| V-20261122-200 | Vòng sáng vào Nông trại phải ở trước cổng tre (trong sân), không cho đi qua cổng ra ngoài | canh | đang làm — nhánh `viec/vong-truoc-cong` | R-NHA-* | — |
