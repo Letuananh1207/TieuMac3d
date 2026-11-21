@@ -22,6 +22,8 @@ export interface FarmButtonView {
   off?: boolean;
   /** "Giật cần!" — viền vàng */
   hot?: boolean;
+  /** nút nhỏ riêng bên phải nút chính (biển "Ao cá": "Cấm câu" / "Mở câu" — R-NONG-16) */
+  side?: string;
   /** điểm neo trong cảnh */
   at: THREE.Vector3;
 }
@@ -29,11 +31,12 @@ export interface FarmButtonView {
 export class NongHud {
   private readonly wrap = h('div');
   private readonly btn = h('button');
+  private readonly side = h('button', 'side');
   private readonly at = new THREE.Vector3();
   private readonly v = new THREE.Vector3();
   private key = '';
 
-  constructor(onPress: () => void) {
+  constructor(onPress: () => void, onSide: () => void = () => {}) {
     this.wrap.id = 'farmBtn';
     this.wrap.hidden = true;
     this.btn.type = 'button';
@@ -42,9 +45,17 @@ export class NongHud {
       e.preventDefault();
       if (!this.wrap.classList.contains('off')) onPress();
     });
+    this.side.type = 'button';
+    this.side.hidden = true;
+    this.side.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      onSide();
+    });
+    const row = h('div', 'row');
+    row.append(this.btn, this.side);
     const tip = h('div', 'tip');
     tip.setAttribute('aria-hidden', 'true');
-    this.wrap.append(this.btn, tip);
+    this.wrap.append(row, tip);
     document.body.append(this.wrap);
   }
 
@@ -52,7 +63,7 @@ export class NongHud {
     this.wrap.hidden = !v;
     if (!v) return;
     this.at.copy(v.at);
-    const k = `${v.label}|${v.sub}|${v.item}|${v.off}|${v.hot}`;
+    const k = `${v.label}|${v.sub}|${v.item}|${v.off}|${v.hot}|${v.side}`;
     if (k === this.key) return;
     this.key = k;
     this.wrap.classList.toggle('off', !!v.off);
@@ -67,6 +78,8 @@ export class NongHud {
       if (v.sub) kids.push(h('span', 'sub', v.sub));
     }
     this.btn.replaceChildren(...kids);
+    this.side.hidden = !v.side;
+    this.side.textContent = v.side ?? '';
     this.btn.setAttribute('aria-label', v.sub ? `${v.label}, ${v.sub}` : v.label);
   }
 

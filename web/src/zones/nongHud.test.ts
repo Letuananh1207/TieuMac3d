@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { freshNong, type NongState } from './nong';
 import { newLife, settleNong } from './nongNo';
-import { BITE_S, castPhase, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, refuseToast, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
+import { BITE_S, castPhase, doneFloat, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, LOCK_ASK, refuseToast, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
 
 const rect = (x0: number, x1: number, z0: number, z1: number) => ({ x0, x1, z0, z1 });
 const AREA = { coop: rect(-16.5, -9.5, -12.5, -7.5), pen: rect(9.5, 14.5, 6, 10), fish: [rect(13.6, 16.6, -0.7, 0.7)], trellis: rect(-2.6, 2.6, 7.6, 11.4), trellisX: 0 };
@@ -108,5 +108,20 @@ describe('bán + túi đồ (R-NONG-7, R-NONG-8)', () => {
     expect(farmDetail('ca-vang', new Set(['鱼'])).word).toBe('鱼');
     expect(farmDetail('co-kho', new Set()).price).toBe('Cho bò con ăn');
     expect(farmDetail('bau', new Set(['鸡蛋'])).word).toBeNull();
+  });
+});
+
+describe('cấm câu (R-NONG-16, V-172)', () => {
+  const pond: NongState = { ...freshNong(), pond: [{ k: 'ca-diec', t: 1, ...newLife(1) }, { k: 'ca-chep', t: 1, ...newLife(1) }, { k: 'ca-diec', t: 1, ...newLife(1) }] };
+  it('R-NONG-16: biển — "Xem ao" + nút nhỏ riêng "Cấm câu" / "Mở câu"', () => {
+    expect(farmButton('ao', pond, 0, idle)).toMatchObject({ label: 'Xem ao', sub: 'ao 3 con', act: 'view', side: { label: 'Cấm câu', act: 'cam' } });
+    expect(farmButton('ao', { ...pond, camCau: true }, 0, idle)).toMatchObject({ act: 'view', side: { label: 'Mở câu', act: 'mo' } });
+    expect(LOCK_ASK).toMatchObject({ title: 'Cấm câu để cá lớn?', yes: 'Đồng ý', no: 'Huỷ' });
+  });
+  it('R-NONG-3, R-NONG-16: đang cấm → lên đệm nút mờ "Ao đang cấm câu"; mở → "Câu cá · ao 3 con"', () => {
+    expect(farmButton('ben', { ...pond, camCau: true }, 0, idle)).toMatchObject({ label: 'Ao đang cấm câu', sub: 'mở ở biển Ao cá', off: true, act: null });
+    expect(farmButton('ben', pond, 0, idle)).toMatchObject({ label: 'Câu cá', sub: 'ao 3 con', act: 'cast' });
+    expect(refuseToast('ben', 'locked')?.title).toBe('Ao đang cấm câu');
+    expect([doneFloat({ act: 'cam' }, 0), doneFloat({ act: 'mo' }, 0)]).toEqual(['Đã cấm câu', 'Đã mở câu']);
   });
 });

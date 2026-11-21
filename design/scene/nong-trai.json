@@ -6,7 +6,7 @@
     "areas": [
       { "name": "Chuồng gà", "from": [2, -10.5], "to": [8, -3.1] },
       { "name": "Chuồng bò", "from": [2, -1.1], "to": [8, 5.8] },
-      { "name": "Ao cá", "from": [-9.2, 0.3], "to": [0.8, 11.6] },
+      { "name": "Ao cá", "from": [-11.6, 0.3], "to": [0.8, 11.6] },
       { "name": "Bến mây", "from": [-24, -5], "to": [-13, 2] },
       { "name": "Nông trại", "from": [-16, -16], "to": [16, 16] }
     ]
@@ -95,7 +95,7 @@
       { "kind": "truc-mao", "x": -8.5, "z": -11.6, "w": 3, "d": 1.4, "count": 3, "collide": false, "scale": 0.55 },
       { "kind": "tung", "x": 0, "z": -11, "w": 1.5, "d": 1.5, "count": 1, "collide": true },
       { "kind": "truc-mao", "x": 12.5, "z": -1.5, "w": 1.4, "d": 4, "count": 3, "collide": false, "scale": 0.55 },
-      { "kind": "tung", "x": -11.5, "z": 7.5, "w": 1.5, "d": 1.5, "count": 1, "collide": true },
+      { "kind": "tung", "x": -11.5, "z": -8, "w": 1.5, "d": 1.5, "count": 1, "collide": true },
       { "kind": "truc-mao", "x": 10.5, "z": 9.5, "w": 2.4, "d": 1.4, "count": 3, "collide": false, "scale": 0.55 }
     ],
     "ring": { "count": 0, "radius": 25, "spread": 6, "scaleMin": 1.6, "scaleMax": 2.4 }
@@ -117,8 +117,8 @@
       "model": { "fit": 7, "fitZ": 5, "rotY": 270, "y": -0.18, "cut": 0.9, "sy": 1.25, "syTop": 0.85,
         "nest": [1.58, 1.2, 1.37], "hut": [-0.05, -1.1, 2.5, 1.7] } },
     "pond": { "x": -4, "z": 6.5, "r": 4.6, "pier": false, "pierFrom": [-9.7, 6.5], "pierEnd": [-7.6, 6.5], "pierWidth": 1.2, "deckY": 0.46, "stone": 0.55, "fish": 6,
-      "seats": [{ "angle": 230 }, { "angle": 250 }, { "angle": 290 }, { "angle": 310 }], "seatDist": 5.45, "seatCast": 2.55, "seatSize": 0.38, "seatGearOnCast": true,
-      "sign": { "angle": 283.5, "dist": 6.84, "text": "Ao cá" },
+      "seats": [{ "angle": 180 }, { "angle": 200 }, { "angle": 220 }, { "angle": 240 }], "seatDist": 5.45, "seatCast": 2.55, "seatSize": 0.38, "seatGearOnCast": true,
+      "sign": { "angle": 160, "dist": 6.84, "face": 245, "text": "Ao cá" },
       "lilies": [[2.83, -0.58, 0.52], [2.09, 0.66, 0.45], [2.5, 1.79, 0.77], [1.36, 2.99, 0.5], [-1.3, 2.7, 0.6]],
       "lotus": [[2.5, 1.79, 1.89], [-1.3, 2.7, 1.2]],
       "cattails": [[3.94, 1.03], [2.8, 3.06]],

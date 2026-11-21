@@ -23,6 +23,7 @@ import {
   parseNongReply,
   pickVine,
   sellNong,
+  setPondLock,
   sowVine,
   takePen,
   vineStage,
@@ -295,5 +296,34 @@ describe('bán + lưu (R-NONG-7, R-NONG-8)', () => {
     expect([d.wallet.coins, d.wallet.nong.thung['thuc-an-ca'], d.wallet.nong.kho['thuc-an-ca']]).toEqual([0, 1, undefined]);
     const e = nongTrialAct(d.wallet, { act: 'sell', item: 'ca-vang', count: 1 }, vn(20));
     expect([e.wallet.coins, e.wallet.nong.kho['ca-vang']]).toEqual([12, undefined]);
+  });
+});
+
+describe('cấm câu (R-NONG-16, V-172)', () => {
+  it('R-NONG-16: cấm → câu bị từ chối (locked), ao giữ nguyên; mở → câu được; lưu qua parseNong', () => {
+    const s = withStarterPond({ ...freshNong(), at: t8 }, t8);
+    const locked = ok(setPondLock(s, true)).nong;
+    expect(locked.camCau).toBe(true);
+    expect(catchFish(locked, t8, 0.5)).toEqual({ ok: false, reason: 'locked' });
+    expect(parseNong(JSON.parse(JSON.stringify(locked))).camCau).toBe(true); // tắt app mở lại → vẫn cấm
+    expect(parseNong({ ...JSON.parse(JSON.stringify(s)) }).camCau).toBeUndefined(); // bản cũ = mở
+    const open = ok(setPondLock(locked, false)).nong;
+    expect('camCau' in open).toBe(false);
+    expect(ok(catchFish(open, t8, 0.1)).item).toBe('ca-diec');
+  });
+  it('R-NONG-16: cấm câu 8:00, ao mới 2 diếc + 1 chép → 18:00 hai diếc vẫn thành cá lớn; thả cá giống vẫn được', () => {
+    const s = ok(setPondLock(withStarterPond({ ...freshNong(), at: t8, nuoi: { 'ca-giong': 1 } }, t8), true)).nong;
+    const m = settleNong(s, vn(18));
+    expect(m.pond!.filter(isBigFish).map((x) => x.k)).toEqual(['ca-diec', 'ca-diec']);
+    expect(m.camCau).toBe(true);
+    const r = ok(releaseAnimal(s, 'ca-giong', vn(9)));
+    expect([r.nong.pond!.length, r.nong.camCau]).toEqual([4, true]);
+  });
+  it('R-NONG-16: ví thử — nongAct cam / mo đổi cờ, không đổi tiền', () => {
+    const w = nongTrialStart(newTrial(), t8);
+    const a = nongTrialAct(w, { act: 'cam' }, t8);
+    expect([a.result.ok, a.wallet.nong.camCau, a.wallet.coins]).toEqual([true, true, w.coins]);
+    expect(nongTrialAct(a.wallet, { act: 'fish' }, t8).result).toMatchObject({ ok: false, reason: 'locked' });
+    expect(nongTrialAct(a.wallet, { act: 'mo' }, t8).wallet.nong.camCau).toBeUndefined();
   });
 });

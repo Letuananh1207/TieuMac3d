@@ -118,6 +118,8 @@ export interface NongState {
   thung: Partial<Record<Feed, number>>;
   /** lúc đã tính tới (ms; 0 = chưa — lần tính đầu lấy giờ lúc đó) */
   at: number;
+  /** ao đang cấm câu (R-NONG-16 — V-172); thiếu = mở */
+  camCau?: boolean;
   vines: Partial<Record<Vine, number>>;
   kho: Partial<Record<NongItem, number>>;
 }
@@ -158,10 +160,22 @@ export function parseNong(v: unknown): NongState {
   };
   const thung: NongState['thung'] = {};
   if (o.thung && typeof o.thung === 'object') for (const [k, n] of Object.entries(o.thung)) if (isFeed(k) && int(n, 0) > 0) thung[k] = n as number;
-  return { ga, gaLife: lives(o.gaLife, ga.length, o.gaFed), bo, boLife: lives(o.boLife, bo, o.boFed), nuoi, ...(pond ? { pond } : {}), thung, at: Math.max(0, int(o.at, 0)), vines, kho };
+  return {
+    ga,
+    gaLife: lives(o.gaLife, ga.length, o.gaFed),
+    bo,
+    boLife: lives(o.boLife, bo, o.boFed),
+    nuoi,
+    ...(pond ? { pond } : {}),
+    thung,
+    at: Math.max(0, int(o.at, 0)),
+    ...(o.camCau === true ? { camCau: true } : {}),
+    vines,
+    kho,
+  };
 }
 
-export const NONG_REASONS = ['no-feed', 'fed', 'ready', 'none', 'busy', 'not-ripe', 'empty', 'short', 'full', 'bad'] as const;
+export const NONG_REASONS = ['no-feed', 'fed', 'ready', 'none', 'busy', 'not-ripe', 'empty', 'short', 'full', 'locked', 'bad'] as const;
 export type NongReason = (typeof NONG_REASONS)[number];
 export type NongResult =
   | { ok: true; nong: NongState; garden?: Garden; amount: number; got: number; item?: NongProduct }
@@ -260,6 +274,7 @@ export function releaseAnimal(s0: NongState, item: string, now: number): NongRes
 
 /** Giật cần đúng lúc (R-NONG-3): 1 con trong ao rời ao vào kho theo trọng số với [r] ∈ [0; 1); đã lớn (R-NONG-10) → cá lớn; đói vẫn câu được. */
 export function catchFish(s0: NongState, now: number, r: number): NongResult {
+  if (s0.camCau) return no('locked'); // ao đang cấm câu (R-NONG-16)
   const s = settleNong(s0, now);
   const order = pondOrder(pondFish(s));
   if (!order.length) return no('empty');
@@ -275,6 +290,14 @@ export function catchFish(s0: NongState, now: number, r: number): NongResult {
   }
   const item = isBigFish(pick) ? bigFishItem(pick.k) : pick.k;
   return done({ ...s, pond: order.filter((f) => f !== pick), kho: add(s.kho, item, 1) }, { got: 1, item });
+}
+
+/** Cấm câu ([on]) / mở câu ao (R-NONG-16): chỉ đổi cờ — cá vẫn ăn, lớn. */
+export function setPondLock(s: NongState, on: boolean): NongResult {
+  const next: NongState = { ...s };
+  if (on) next.camCau = true;
+  else delete next.camCau;
+  return done(next);
 }
 
 /** Tiến độ 0…1+ của gốc [vine] (không có = −1). */
@@ -340,6 +363,7 @@ export type NongAct =
   | { act: 'do'; item: Feed; count: number }
   | { act: 'take'; pen: Pen }
   | { act: 'fish' }
+  | { act: 'cam' | 'mo' }
   | { act: 'buy'; item: FarmGood; count?: number }
   | { act: 'tha'; item: Animal }
   | { act: 'sow' | 'pick'; vine: Vine }
@@ -355,6 +379,9 @@ export function applyNongAct(s: NongState, g: Garden, a: NongAct, now: number, o
       return takePen(s, a.pen, now);
     case 'fish':
       return catchFish(s, now, (o.rand ?? Math.random)());
+    case 'cam':
+    case 'mo':
+      return setPondLock(s, a.act === 'cam');
     case 'buy':
       return buyNong(s, a.item, o.coins ?? 0, a.count);
     case 'tha':

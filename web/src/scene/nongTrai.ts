@@ -50,6 +50,8 @@ export interface Farm3D {
   /** đàn trong sân / chuồng (R-NONG-13): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (1–2) */
   setHerd(brownHens: readonly boolean[], cows: number): void;
   setVine(vine: 'bau' | 'dua-leo', look: VineLook): void;
+  /** ao cấm câu (R-NONG-16): dấu khoá trên đệm + thẻ khoá ở biển */
+  setPondLock(on: boolean): void;
   bobber: Bobber;
   /** [eye] = vị trí camera (giàn mờ khi camera dưới vòm); [player] = chỗ người chơi (bò quay nhìn khi lại gần) */
   update(dt: number, eye?: { x: number; y: number; z: number }, player?: { x: number; z: number }): void;
@@ -343,6 +345,7 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     setVine(vine, look) {
       tr?.vines[vine].set(look);
     },
+    setPondLock: (on) => pond.setLock(on),
     update(dt, eye, player) {
       tr?.fade(dt, eye);
       coop.flock.update(dt);

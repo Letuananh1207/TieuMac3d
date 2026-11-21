@@ -16,6 +16,7 @@ import type { HomeGarden } from './homeGarden';
 import type { PlayerController } from './player/controller';
 import type { Farm3D } from './scene/nongTrai';
 import { BangAoCa } from './ui/bangAoCa';
+import { CamCauHop } from './ui/camCauHop';
 import { CuaHangNongPanel } from './ui/cuaHangNongPanel';
 import { KhoNongButtons } from './ui/khoNongButtons';
 import { KhoNongPanel } from './ui/khoNongPanel';
@@ -26,7 +27,7 @@ import { boughtText, farmBuyLabel, releasedText, releaseRefusedText, shortText }
 import { addHay, freshNong, penReadyCount, vineStage, type Animal, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
 import { FEEDS, justAte, settleNong, type Feed } from './zones/nongNo';
 import { pondView } from './zones/aoCa';
-import { castPhase, doneFloat, FEEDER_TAP, farmButton, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, rectDist, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
+import { castPhase, doneFloat, FEEDER_TAP, farmButton, LOCK_ASK, SIGN_TAP, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, rectDist, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
 import { sellLabel } from './zones/vuonHud';
 import { nongTrialAct, nongTrialStart } from './zones/walletRules';
 
@@ -62,6 +63,8 @@ export class NongTrai {
   private fishSit = false;
   private readonly hud: NongHud;
   private readonly ao: BangAoCa;
+  /** hộp "Cấm câu để cá lớn?" (R-NONG-16) */
+  private readonly ask = new CamCauHop(LOCK_ASK);
   private aoPage = 0;
   private aoClock = 0;
   private readonly anchor = new THREE.Vector3();
@@ -75,7 +78,7 @@ export class NongTrai {
   private herdKey = '';
 
   constructor(private readonly d: NongTraiDeps) {
-    this.hud = new NongHud(() => void this.press());
+    this.hud = new NongHud(() => void this.press(), () => this.toggleLock());
     this.ao = new BangAoCa({ close: () => this.ao.close(), page: (n) => this.pageAo(n) });
     d.garden.attachFarm({
       rows: () => farmStoreRows(this.s),
@@ -133,7 +136,7 @@ export class NongTrai {
 
   /** Bảng nông trại đang mở (ao, kho, cửa hàng, thùng) — bong bóng học từ ẩn (R-VAT-2). */
   get panelOpen(): boolean {
-    return this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen || !!this.thung?.isOpen;
+    return this.ask.isOpen || this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen || !!this.thung?.isOpen;
   }
 
   private get now(): number {
@@ -166,6 +169,7 @@ export class NongTrai {
     f.setCoop(s.gaLife.some((l) => justAte(l, now)), penReadyCount(s, 'ga') > 0);
     f.setPen(s.boLife.some((l) => justAte(l, now)), penReadyCount(s, 'bo') > 0);
     f.feeder?.set(FEEDS.map((k) => (s.thung[k] ?? 0) > 0) as [boolean, boolean, boolean]);
+    f.setPondLock(!!s.camCau);
     const herd = `${this.s.ga.join(',')}|${this.s.bo}`;
     if (herd !== this.herdKey) {
       this.herdKey = herd; // gà / bò mới thả hiện ngay (R-NONG-13)
@@ -181,7 +185,7 @@ export class NongTrai {
     this.d.overview?.(!!this.kho?.isOpen);
     const fish = f.fishing.map((s) => s.rect);
     const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis?.rect ?? null, trellisX: f.trellis ? (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 : 0, sign: f.pondSign?.rect, feeder: f.feeder?.rect };
-    const panel = this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen || !!this.thung?.isOpen;
+    const panel = this.ask.isOpen || this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen || !!this.thung?.isOpen;
     this.spot = hidden || panel ? null : farmSpotAt(pos, area);
     this.btns?.set(!hidden && !this.ao.isOpen && !this.shop?.isOpen && !this.thung?.isOpen); // kho mở vẫn thấy 2 nút (như mẫu kho.png)
     this.the?.update(camera, this.now, hidden || panel);
@@ -196,7 +200,7 @@ export class NongTrai {
     }
     this.sync();
     const b = this.spot ? farmButton(this.spot, this.s, this.now, this.fish, this.speed) : null;
-    this.hud.set(b && this.spot ? { ...b, at: this.anchorOf(this.spot) } : null);
+    this.hud.set(b && this.spot ? { ...b, side: b.side?.label, at: this.anchorOf(this.spot) } : null);
     this.hud.follow(camera);
   }
 
@@ -285,6 +289,10 @@ export class NongTrai {
     const f = this.d.farm;
     if (!f || this.ao.isOpen || this.thung?.isOpen) return false;
     if (this.the?.tap(x, y)) return true;
+    if (ground && f.pondSign && Math.hypot(ground.x - f.pondSign.at.x, ground.z - f.pondSign.at.z) <= SIGN_TAP) {
+      this.toggleLock(); // chạm biển "Ao cá" = cấm / mở câu (R-NONG-16)
+      return true;
+    }
     if (ground && f.feeder && this.thung && rectDist(f.feeder.rect, ground.x, ground.z) <= FEEDER_TAP) {
       this.thung.open();
       return true;
@@ -293,6 +301,18 @@ export class NongTrai {
     if (!ground || Math.hypot(ground.x - p.x, ground.z - p.z) > p.r + 0.8) return false;
     this.openAo();
     return true;
+  }
+
+  /** Cấm câu (hỏi "Cấm câu để cá lớn?") / mở câu (không hỏi) — nút nhỏ cạnh "Xem ao" hoặc chạm biển (R-NONG-16). */
+  private toggleLock(): void {
+    if (this.busy || this.ask.isOpen) return;
+    const go = (act: 'cam' | 'mo'): void => void this.run('ao', { act });
+    if (this.s.camCau) go('mo');
+    else {
+      if (this.fish.kind !== 'idle') this.setFish({ kind: 'idle' });
+      this.d.player.moveTarget = null;
+      this.ask.open(() => go('cam'));
+    }
   }
 
   /** Mở bảng ao; đang câu → thu cần (R-NONG-9). */

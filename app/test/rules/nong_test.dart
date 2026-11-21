@@ -317,4 +317,34 @@ void main() {
       expect(nongActReply(const NongRefused(NongError.noFeed), 5), {'ok': false, 'reason': 'no-feed', 'balance': 5});
     });
   });
+  group('cấm câu (R-NONG-16, V-172)', () {
+    test('R-NONG-16: cấm → câu bị từ chối (locked), ao giữ nguyên; mở → câu được; lưu qua toJson / fromJson', () {
+      final s = withStarterPond(NongState.fresh.copyWith(at: t8), t8);
+      final locked = done(setPondLock(s, true)).nong;
+      expect(locked.camCau, isTrue);
+      expect(catchFish(locked, t8, 0.5), const NongRefused(NongError.locked));
+      expect(NongState.fromJson(locked.toJson()).camCau, isTrue); // tắt app mở lại → vẫn cấm
+      expect(s.toJson().containsKey('camCau'), isFalse); // bản cũ = mở
+      final open = done(setPondLock(locked, false)).nong;
+      expect(open.camCau, isFalse);
+      expect(done(catchFish(open, t8, 0.1)).item, 'ca-diec');
+      expect(nongActReply(const NongRefused(NongError.locked), 3), {'ok': false, 'reason': 'locked', 'balance': 3});
+    });
+
+    test('R-NONG-16: cấm câu 8:00, ao mới 2 diếc + 1 chép → 18:00 hai diếc vẫn thành cá lớn', () {
+      final s = done(setPondLock(withStarterPond(NongState.fresh.copyWith(at: t8), t8), true)).nong;
+      final m = settleNong(s, ms(18));
+      expect(m.fish.where(isBigFish).map((x) => x.k), ['ca-diec', 'ca-diec']);
+      expect(m.camCau, isTrue);
+    });
+
+    test('R-NONG-16: nongAct cam / mo ghi ngay, fish lúc cấm → locked', () async {
+      final store = await ProgressStore.open(clock: () => vn(9));
+      expect(await store.nongAct('cam'), isA<NongDone>());
+      expect(store.nong.camCau, isTrue);
+      expect(await store.nongAct('fish'), const NongRefused(NongError.locked));
+      await store.nongAct('mo');
+      expect(store.nong.camCau, isFalse);
+    });
+  });
 }

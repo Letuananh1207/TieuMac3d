@@ -410,7 +410,7 @@ class ProgressStore {
     return s.kho[hayItem] ?? 0;
   }
 
-  /// Một thao tác nông trại (docs/bridge.md `nongAct`): `do` ([item] món, [count] — đổ vào thùng) · `take` ([pen]) · `fish` · `sow` / `pick`
+  /// Một thao tác nông trại (docs/bridge.md `nongAct`): `do` ([item] món, [count] — đổ vào thùng) · `take` ([pen]) · `fish` · `cam` / `mo` (cấm / mở câu — R-NONG-16) · `sow` / `pick`
   /// ([vine]) · `sell` ([item], `null` = bán hết) · `buy` ([item] vật nuôi / thức ăn cá, [count]) · `tha` ([item] vật nuôi trong kho).
   /// Làm được → ghi ngay nông trại
   /// (+ vườn khi đổ Thóc) + số dư.
@@ -422,6 +422,7 @@ class ProgressStore {
       ('do', _, _) when item != null => dropFeed(s, garden, item, count ?? 1, ms),
       ('take', final p?, _) => takePen(s, p, ms),
       ('fish', _, _) => catchFish(s, ms, _random()),
+      ('cam' || 'mo', _, _) => setPondLock(s, act == 'cam'),
       ('buy', _, _) when item != null => buyNong(s, item, coins, count: count ?? 1),
       ('tha', _, _) when item != null => releaseAnimal(s, item, ms),
       ('sow', _, final v?) => sowVine(s, v, ms),

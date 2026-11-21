@@ -35,6 +35,8 @@ export interface FarmSpec {
     /** mặt đệm ngồi câu (V-123) / viền đậm quanh đệm */
     cushion: string;
     cushionRim: string;
+    /** ổ khoá đồng trên đệm + thẻ biển khi ao cấm câu (R-NONG-16 — V-172) */
+    lock: string;
     lotus: string;
     /** bông cỏ nến */
     cattail: string;
@@ -84,8 +86,11 @@ export interface PondSpec {
   seatSize: number;
   /** V-125: true = cần + dây + phao chỉ hiện ở đệm đang câu (thu cần → ẩn); false (mặc định — cảnh cũ) = cần cắm sẵn ở mọi đệm */
   seatGearOnCast: boolean;
-  /** biển gỗ hai cọc cắm ở bờ (V-123): hướng `angle` (độ, như `seats`), cách tâm `dist` (m), chữ tiếng Việt (R-HUD-4); null = không có */
-  sign: { angle: number; dist: number; text: string } | null;
+  /**
+   * biển gỗ hai cọc cắm ở bờ (V-123): hướng `angle` (độ, như `seats`), cách tâm `dist` (m), chữ tiếng Việt (R-HUD-4); null = không có.
+   * `face` (độ, cùng cách đo) = hướng mặt chữ nhìn ra; thiếu = `angle` (quay ra ngoài ao — cảnh cũ). V-172: quay về phía người tới.
+   */
+  sign: { angle: number; dist: number; text: string; face?: number } | null;
   /** mặt ván bến cao hơn nền (m) — cũng là độ cao đứng câu */
   deckY: number;
   /** bán kính ngang trung bình một hòn đá cuội bờ (m) */
@@ -267,6 +272,7 @@ export const DEFAULT_FARM: FarmSpec = {
     plank: '#c49a6a',
     cushion: '#b8372d',
     cushionRim: '#76211c',
+    lock: '#d6a843',
     lotus: '#f3a6c4',
     cattail: '#7a5232',
     leaf: '#6f9a4e',
@@ -297,6 +303,9 @@ export function pondAt(p: Pick<PondSpec, 'x' | 'z'>, angle: number, d: number): 
   const a = (angle * Math.PI) / 180;
   return [p.x + Math.cos(a) * d, p.z + Math.sin(a) * d];
 }
+
+/** Hướng mặt chữ biển "Ao cá" (độ) — `face` hoặc (thiếu) hướng ra ngoài ao. */
+export const signFacing = (s: { angle: number; face?: number }): number => s.face ?? s.angle;
 
 /** Chỗ ngồi câu (V-123): tâm đệm [x, z], phao [fx, fz] (cách đệm `seatCast` về phía tâm ao). */
 export function pondSeats(p: PondSpec): { x: number; z: number; fx: number; fz: number }[] {

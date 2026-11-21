@@ -96,6 +96,7 @@ class NongState {
     this.pond,
     this.thung = const {},
     this.at = 0,
+    this.camCau = false,
     this.vines = const {},
     this.kho = const {},
   });
@@ -127,6 +128,9 @@ class NongState {
   /// Lúc đã tính tới (ms; 0 = chưa — lần tính đầu lấy giờ lúc đó).
   final int at;
 
+  /// Ao đang cấm câu (R-NONG-16 — V-172); bản lưu thiếu = mở.
+  final bool camCau;
+
   /// Lúc gieo (ms) gốc `bau` / `dua-leo`; không có = trống.
   final Map<String, int> vines;
 
@@ -148,6 +152,7 @@ class NongState {
     List<Fish>? pond,
     Map<String, int>? thung,
     int? at,
+    bool? camCau,
     Map<String, int>? vines,
     Map<String, int>? kho,
   }) =>
@@ -160,6 +165,7 @@ class NongState {
         pond: pond ?? this.pond,
         thung: thung ?? this.thung,
         at: at ?? this.at,
+        camCau: camCau ?? this.camCau,
         vines: vines ?? this.vines,
         kho: kho ?? this.kho,
       );
@@ -173,6 +179,7 @@ class NongState {
         if (pond != null) 'pond': [for (final f in pond!) f.toJson()],
         'thung': {for (final e in thung.entries) if (e.value > 0) e.key: e.value},
         'at': at,
+        if (camCau) 'camCau': true,
         'vines': vines,
         'kho': {for (final e in kho.entries) if (e.value > 0) e.key: e.value},
       };
@@ -239,6 +246,7 @@ class NongState {
       pond: pond,
       thung: thung,
       at: at < 0 ? 0 : at,
+      camCau: j['camCau'] == true,
       vines: vines,
       kho: kho,
     );
@@ -256,6 +264,7 @@ enum NongError {
   empty('empty'),
   short('short'),
   full('full'),
+  locked('locked'),
   bad('bad');
 
   const NongError(this.wire);
@@ -373,9 +382,13 @@ NongResult releaseAnimal(NongState s0, String item, int now) {
   return NongDone(s.copyWith(nuoi: nuoi, pond: [...s.fish, Fish(seedKind(s.fish), now, Life.fresh(now))]), got: 1);
 }
 
+/// Cấm câu ([on]) / mở câu ao (R-NONG-16): chỉ đổi cờ — cá vẫn ăn, lớn.
+NongResult setPondLock(NongState s, bool on) => NongDone(s.copyWith(camCau: on));
+
 /// Giật cần đúng lúc (R-NONG-3): 1 con trong ao rời ao vào kho — chọn theo trọng số loại với số ngẫu nhiên [r] ∈ [0; 1);
 /// đã lớn (R-NONG-10) → cá lớn; đói vẫn câu được. Ao trống → `empty`.
 NongResult catchFish(NongState s0, int now, double r) {
+  if (s0.camCau) return const NongRefused(NongError.locked); // ao đang cấm câu (R-NONG-16)
   final s = settleNong(s0, now);
   final order = pondOrder(s.fish);
   if (order.isEmpty) return const NongRefused(NongError.empty);

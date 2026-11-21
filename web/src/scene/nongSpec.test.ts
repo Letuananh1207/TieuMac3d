@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkFarm, DEFAULT_FARM, farmKeepOut, pondSeats } from './nongSpec';
+import { checkFarm, DEFAULT_FARM, farmKeepOut, pondAt, pondSeats, signFacing } from './nongSpec';
 import { resolveSceneSpec } from './specCheck';
 
 const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
@@ -46,7 +46,7 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(nhaTa.spec.farm.enabled).toBe(false);
   });
 
-  it('R-NONG-1: ao không bến, 3–4 chỗ ngồi câu dọc bờ bắc sát lối (V-123, V-150) — đệm trên bờ, phao trên mặt nước; model chỉ thay vòng đá', () => {
+  it('R-NONG-1: ao không bến, 3–4 chỗ ngồi câu dọc bờ tây bắc phía người tới (V-123, V-172) — đệm trên bờ, phao trên mặt nước; model chỉ thay vòng đá', () => {
     const p = nongTrai.spec.farm.pond;
     expect(p.pier).toBe(false);
     expect(p.model.rimOnly).toBe(true);
@@ -54,11 +54,28 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(seats.length).toBeGreaterThanOrEqual(3);
     expect(seats.length).toBeLessThanOrEqual(4);
     for (const s of seats) {
-      expect(s.z).toBeLessThan(p.z - 3); // bờ bắc — sát lối chính, phía người chơi đi tới
+      expect(s.x).toBeLessThan(p.x - 1); // V-172: bờ tây bắc — phía người vừa tới từ Bến mây
+      expect(s.z).toBeLessThanOrEqual(p.z + 0.01);
       expect(Math.hypot(s.x - p.x, s.z - p.z) - p.seatSize).toBeGreaterThan(p.r); // đệm trên bờ
       expect(Math.hypot(s.fx - p.x, s.fz - p.z)).toBeLessThan(p.r - 0.6); // phao trên mặt nước
     }
     expect(p.sign?.text).toBe('Ao cá'); // biển gỗ tiếng Việt (R-HUD-4)
+    // V-172: biển bên phải cụm đệm nhìn từ chỗ xuất hiện, mặt chữ quay về người tới; nhánh lối xuống ao không bị đệm chắn; cây không che biển
+    const [px, pz] = nongTrai.spec.player.start;
+    const cx = seats.reduce((a, q) => a + q.x, 0) / seats.length;
+    const cz = seats.reduce((a, q) => a + q.z, 0) / seats.length;
+    const [sx, sz] = pondAt(p, p.sign!.angle, p.sign!.dist);
+    const [fx, fz] = [cx - px, cz - pz];
+    expect((sx - cx) * -fz + (sz - cz) * fx).toBeGreaterThan(0); // bên phải (x đông, z nam: phải của (fx, fz) = (−fz, fx))
+    const fa = (signFacing(p.sign!) * Math.PI) / 180;
+    const to = Math.hypot(px - sx, pz - sz);
+    expect((Math.cos(fa) * (px - sx) + Math.sin(fa) * (pz - sz)) / to).toBeGreaterThan(0.5);
+    const branch = nongTrai.spec.paths.find((q) => q.from[0] === q.to[0] && Math.abs(q.from[0] - p.x) < 0.01)!;
+    for (const q of seats) expect(Math.abs(q.x - branch.from[0]) - branch.width / 2 - p.seatSize > 0.5 || q.z > Math.max(branch.from[1], branch.to[1]) + 0.5).toBe(true);
+    for (const g of nongTrai.spec.trees.groves) {
+      const t = Math.max(0, Math.min(1, ((g.x - px) * (sx - px) + (g.z - pz) * (sz - pz)) / to ** 2));
+      expect(Math.hypot(g.x - px - t * (sx - px), g.z - pz - t * (sz - pz))).toBeGreaterThan(1.5);
+    }
     // cảnh cũ: có bến, không đệm, không biển; model thay cả đá + bến
     expect([DEFAULT_FARM.pond.pier, DEFAULT_FARM.pond.seats.length, DEFAULT_FARM.pond.sign, DEFAULT_FARM.pond.model.rimOnly]).toEqual([true, 0, null, false]);
   });

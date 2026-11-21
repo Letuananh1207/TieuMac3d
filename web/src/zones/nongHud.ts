@@ -56,6 +56,11 @@ export const FEEDER_TAP = 0.6;
 
 /** Tầm hiện nút "Xem ao" quanh biển "Ao cá" (m — R-NONG-9). */
 export const SIGN_RANGE = 1.5;
+/** Chạm cảnh trong tầm này quanh biển "Ao cá" (m) = bật / tắt cấm câu (R-NONG-16). */
+export const SIGN_TAP = 0.9;
+
+/** Hộp xác nhận cấm câu (R-NONG-16) — mở câu không hỏi. */
+export const LOCK_ASK = { title: 'Cấm câu để cá lớn?', sub: 'Đệm câu khoá lại · cá vẫn ăn và lớn', yes: 'Đồng ý', no: 'Huỷ' } as const;
 
 /** Tầm hiện nút "Câu cá" quanh vùng một chỗ câu (bến / đệm ngồi câu) (m — R-NONG-1). */
 export const FISH_RANGE = 0.3;
@@ -110,6 +115,8 @@ export interface FarmButton {
   off?: boolean;
   hot?: boolean;
   act: NongAct | 'cast' | 'hook' | 'early' | 'view' | 'thung' | null;
+  /** nút nhỏ riêng bên phải (biển "Ao cá": "Cấm câu" / "Mở câu" — R-NONG-16) */
+  side?: { label: string; act: 'cam' | 'mo' };
 }
 
 const PEN_TEXT: Record<Pen, { take: string; what: string; animal: string; food: string }> = {
@@ -138,13 +145,16 @@ export function farmButton(spot: FarmSpot, s: NongState, now: number, fish: Fish
   if (spot === 'ben') {
     if (fish.kind === 'bite') return { label: 'Giật cần!', hot: true, item: 'ca-chep', act: 'hook' };
     if (fish.kind === 'wait') return { label: 'Đang chờ cá…', sub: 'đợi phao chìm', act: 'early' };
+    if (s.camCau) return { label: 'Ao đang cấm câu', sub: 'mở ở biển Ao cá', item: 'ca-diec', off: true, act: null };
     const n = pondFish(s).length;
     if (n <= 0) return { label: 'Ao chưa có cá', sub: 'thả cá giống', item: 'ca-diec', off: true, act: null };
     return { label: 'Câu cá', sub: `ao ${n} con`, item: 'ca-diec', act: 'cast' };
   }
   if (spot === 'ao') {
     // nút cạnh biển chỉ mở bảng ao (R-NONG-9); V-144: không còn số đói
-    return { label: 'Xem ao', sub: `ao ${pondFish(s).length} con`, item: 'ca-vang', act: 'view' };
+    // V-172: nút nhỏ riêng bên phải bật / tắt cấm câu (R-NONG-16) — không lẫn với "Xem ao"
+    const side = s.camCau ? { label: 'Mở câu', act: 'mo' as const } : { label: 'Cấm câu', act: 'cam' as const };
+    return { label: 'Xem ao', sub: `ao ${pondFish(s).length} con`, item: 'ca-vang', act: 'view', side };
   }
   const st = vineStage(s, spot, now, speed);
   const name = VINE_NAME[spot];
@@ -156,6 +166,7 @@ export function farmButton(spot: FarmSpot, s: NongState, now: number, fish: Fish
 
 /** Tấm báo khi bị từ chối (R-NONG-3) — `null` = không báo (nút đã phản ánh). */
 export function refuseToast(spot: FarmSpot, reason: NongReason): { title: string; sub: string | null; item: NongItem | 'lua' } | null {
+  if (spot === 'ben' && reason === 'locked') return { title: 'Ao đang cấm câu', sub: 'Mở câu ở biển "Ao cá" bên bờ', item: 'ca-diec' };
   if (spot === 'ben') return reason === 'empty' ? { title: 'Ao chưa có cá — thả cá giống', sub: 'Mua cá giống ở Cửa hàng nông trại rồi thả từ Kho nông trại', item: 'ca-diec' } : null;
   return null;
 }
@@ -171,6 +182,10 @@ export function doneFloat(a: NongAct, got: number, item?: NongProduct): string {
       return `+1 ${NONG_NAMES[item ?? 'ca-diec']}`;
     case 'sow':
       return 'Đã gieo';
+    case 'cam':
+      return 'Đã cấm câu';
+    case 'mo':
+      return 'Đã mở câu';
     case 'pick':
       return `+${got} ${NONG_NAMES[a.vine]}`;
     case 'sell':

@@ -18,7 +18,8 @@ import { markDynamic } from './merge';
 import { softMaterial } from './materials';
 import type { FarmSpec } from './nongSpec';
 import { vertexLambert, type Rect } from './nongVat';
-import { pondAt, pondSeats } from './nongSpec';
+import { pondAt, pondSeats, signFacing } from './nongSpec';
+import { addPondLocks } from './aoKhoa';
 import { signMesh } from './signAtlas';
 import { loadStaticModel, staticModelUrl } from './staticModel';
 import { drawStoneSign } from './textures';
@@ -285,7 +286,7 @@ function seatGear(f: FarmSpec, y: number, wy: number): { geo: THREE.BufferGeomet
   // biển gỗ: hai cọc tròn + tấm ván (mặt chữ quay ra ngoài ao, phía người đi tới)
   if (p.sign) {
     const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist);
-    const a = (p.sign.angle * Math.PI) / 180;
+    const a = (signFacing(p.sign) * Math.PI) / 180;
     const rot = yaw(-Math.atan2(Math.sin(a), Math.cos(a)) + Math.PI / 2); // trục x của hộp = dọc mặt biển
     const t = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
     const post = flatColor(c.wood);
@@ -302,10 +303,10 @@ function signFace(f: FarmSpec, y: number): THREE.Mesh | null {
   if (!p.sign) return null;
   const text = p.sign.text;
   const face = signMesh(1.1, 0.4, 330, 120, (g, w, h) => drawStoneSign(g, w, h, text, f.colors.plank));
-  const a = (p.sign.angle * Math.PI) / 180;
+  const a = (signFacing(p.sign) * Math.PI) / 180;
   // ván dày 0,06 (mặt trước cách tâm 0,03): chữ nổi 1 cm — 2 mm thì quét mặt trùng (L-10) báo ở hướng biển xiên (V-128)
-  const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist + 0.04);
-  face.position.set(sx, y + 0.8, sz);
+  const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist);
+  face.position.set(sx + Math.cos(a) * 0.04, y + 0.8, sz + Math.sin(a) * 0.04);
   face.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); // pháp tuyến +z của tấm → hướng ra ngoài ao
   return face;
 }
@@ -324,6 +325,8 @@ export interface Pond3D {
   sign: { rect: Rect; at: THREE.Vector3 } | null;
   pads: Pad[];
   bobber: Bobber;
+  /** dấu khoá trên đệm + thẻ khoá ở biển khi ao cấm câu (R-NONG-16) */
+  setLock(on: boolean): void;
   update(dt: number): void;
 }
 
@@ -429,7 +432,7 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
   // biển gỗ: hai cọc chặn (người không đi xuyên biển)
   let sign: Pond3D['sign'] = null;
   if (p.sign) {
-    const a = (p.sign.angle * Math.PI) / 180;
+    const a = (signFacing(p.sign) * Math.PI) / 180;
     const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist);
     for (const s of [-1, 1]) colliders.addCircle(sx - Math.sin(a) * s * 0.5, sz + Math.cos(a) * s * 0.5, 0.15);
     colliders.addCircle(sx, sz, 0.15);
@@ -437,12 +440,14 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
   }
   const lily = p.lilies[p.lilies.length - 1];
   if (lily) rip[1].set(p.x + lily[0], p.z + lily[1], 0.35, 2.2); // gợn nhẹ quanh một lá súng
+  const locks = addPondLocks(scene, gear.seats, p, p.sign ? { at: pondAt(p, p.sign.angle, p.sign.dist), face: signFacing(p.sign), y } : null, f.colors);
   const fish = new FishSchool(p.fish, p.x, p.z, p.r - 0.75, waterMat.uniforms.uFish.value as THREE.Vector4[]);
   return {
     spots,
     sign,
     pads,
     bobber,
+    setLock: (on) => locks.set(on),
     update(dt) {
       fish.attract = bobber.active ? bobber.at : null;
       fish.update(dt);

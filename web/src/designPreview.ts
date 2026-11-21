@@ -273,10 +273,11 @@ async function boot(): Promise<void> {
     const full = params.get('nong') === 'day';
     world.farm.setCoop(full, full);
     world.farm.setPen(full, full);
+    if (params.has('nong-khoa')) world.farm.setPondLock(true); // &nong-khoa — ao cấm câu: dấu khoá trên đệm + thẻ biển (R-NONG-16)
     // &nong-ngoi=<i> — nhân vật ngồi câu ở chỗ câu i (đệm ngồi câu V-123 / đầu bến), quay mặt ra phao đang thả
     const ngoi = Number(params.get('nong-ngoi'));
     const spot = params.has('nong-ngoi') && Number.isInteger(ngoi) ? world.farm.fishing[ngoi] : undefined;
-    world.farm.bobber.set(full ? 'bite' : 'float', spot ? ngoi : 0);
+    world.farm.bobber.set(full ? 'bite' : params.has('nong-khoa') ? 'off' : 'float', spot ? ngoi : 0);
     if (spot) {
       character.root.position.copy(spot.stand);
       character.facing.rotation.y = Math.atan2(spot.float.x - spot.stand.x, spot.float.z - spot.stand.z);

@@ -15,3 +15,18 @@
 #farmBtn.off .tip{border-top-color:rgba(244,247,246,.9)}
 #farmBtn .key{margin-left:4px;padding:0 5px;border-radius:4px;background:rgba(255,255,255,.22);font-size:11px}
 body.garden-panel #farmBtn,body.decorating #farmBtn,body.map-open #farmBtn,body.talking #farmBtn,body.covered #farmBtn{display:none !important}
+/* V-172 (R-NONG-16): nút nhỏ riêng "Cấm câu" / "Mở câu" bên phải nút "Xem ao" — viên kính sương nhỏ, mũi nhọn vẫn dưới nút chính */
+#farmBtn .row{position:relative;display:flex}
+#farmBtn button.side{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;height:34px;padding:0 12px;font-size:13px;font-weight:700;color:var(--son-dark);background:rgba(244,247,246,.94);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud)}
+#farmBtn button.side[hidden]{display:none}
+#farmBtn button.side:active{background:var(--frost)}
+/* hộp xác nhận cấm câu — như hộp xác nhận của cửa hàng: thẻ giấy giữa màn, "Huỷ" / "Đồng ý" */
+#camCauHop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(28,34,38,.32)}
+#camCauHop[hidden]{display:none}
+#camCauHop .card{width:min(300px,calc(100vw - 32px));box-sizing:border-box;padding:18px 18px 14px;border-radius:16px;background:var(--paper);box-shadow:var(--shadow-card);color:var(--ink);display:flex;flex-direction:column;gap:6px;text-align:center}
+#camCauHop b{font-size:17px}
+#camCauHop span{font-size:13px;color:var(--slate-muted)}
+#camCauHop .acts{display:flex;gap:10px;margin-top:10px}
+#camCauHop .acts button{flex:1;height:42px;border-radius:999px;font:inherit;font-size:15px;font-weight:700;touch-action:manipulation}
+#camCauHop .no{color:var(--slate);background:transparent;border:1px solid var(--frost-line)}
+#camCauHop .yes{color:#fff;background:var(--son);border:1px solid var(--son-dark)}
