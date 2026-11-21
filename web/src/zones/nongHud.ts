@@ -9,8 +9,7 @@ import {
   NONG_PRICES,
   NONG_WORDS,
   PEN_PRODUCT,
-  penFedToday,
-  penReady,
+  penReadyCount,
   pondFish,
   VINE_MINUTES,
   vineFrac,
@@ -23,6 +22,8 @@ import {
   type Pen,
   type Vine,
 } from './nong';
+import { isHungry, lifeLeft, PRODUCE_MS, settleNong } from './nongNo';
+import { FEED_NAMES } from './thungThucAn';
 import { remainText } from './vuonHud';
 
 /** Tầm hiện nút quanh rào sân gà / chuồng bò (m — R-NONG-1). */
@@ -46,8 +47,12 @@ export function rectDist(r: Rect, x: number, z: number): number {
   return Math.hypot(dx, dz);
 }
 
-/** `ao` = cạnh biển "Ao cá" (cho cá ăn — R-NONG-10, tạm trước bảng ao R-NONG-9). */
-export type FarmSpot = 'ga' | 'bo' | 'ben' | 'ao' | Vine;
+/** `ao` = cạnh biển "Ao cá" (nút "Xem ao" — R-NONG-9); `thung` = cạnh thùng thức ăn (R-NONG-14). */
+export type FarmSpot = 'ga' | 'bo' | 'ben' | 'ao' | 'thung' | Vine;
+
+/** Tầm hiện nút "Thùng thức ăn" quanh thùng (m — R-NONG-14); chạm cảnh trong [FEEDER_TAP] m quanh thùng = mở bảng. */
+export const FEEDER_RANGE = 1.2;
+export const FEEDER_TAP = 0.6;
 
 /** Tầm hiện nút "Xem ao" quanh biển "Ao cá" (m — R-NONG-9). */
 export const SIGN_RANGE = 1.5;
@@ -67,14 +72,15 @@ export function fishSpotAt(p: { x: number; z: number }, fish: readonly Rect[]): 
 }
 
 /**
- * Công trình đang đứng gần (R-NONG-1): trên / sát một chỗ câu (bến hoặc đệm ngồi câu — `fish`) → `ben`; cạnh biển "Ao cá"
- * ≤ 1,5 m → `ao`; dưới giàn → gốc bên mình; cạnh rào ≤ 1,8 m → chuồng gần hơn.
+ * Công trình đang đứng gần (R-NONG-1): trên / sát một chỗ câu (bến hoặc đệm ngồi câu — `fish`) → `ben`; cạnh thùng thức ăn ≤ 1,2 m
+ * → `thung` (R-NONG-14 — trước chuồng gà); cạnh biển "Ao cá" ≤ 1,5 m → `ao`; dưới giàn → gốc bên mình; cạnh rào ≤ 1,8 m → chuồng gần hơn.
  */
 export function farmSpotAt(
   p: { x: number; z: number },
-  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis?: Rect | null; trellisX: number; sign?: Rect | null },
+  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis?: Rect | null; trellisX: number; sign?: Rect | null; feeder?: Rect | null },
 ): FarmSpot | null {
   if (fishSpotAt(p, a.fish) >= 0) return 'ben';
+  if (a.feeder && rectDist(a.feeder, p.x, p.z) <= FEEDER_RANGE) return 'thung';
   if (a.sign && rectDist(a.sign, p.x, p.z) <= SIGN_RANGE) return 'ao';
   if (a.trellis && rectDist(a.trellis, p.x, p.z) === 0) return p.x < a.trellisX ? 'bau' : 'dua-leo';
   const dc = rectDist(a.coop, p.x, p.z);
@@ -103,26 +109,32 @@ export interface FarmButton {
   item?: NongItem | 'lua';
   off?: boolean;
   hot?: boolean;
-  act: NongAct | 'cast' | 'hook' | 'early' | 'view' | null;
+  act: NongAct | 'cast' | 'hook' | 'early' | 'view' | 'thung' | null;
 }
 
-const PEN_TEXT: Record<Pen, { feed: string; take: string; full: string; food: NongItem | 'lua' }> = {
-  ga: { feed: 'Rắc thóc', take: 'Nhặt trứng', full: 'Gà đã no · mai có trứng', food: 'lua' },
-  bo: { feed: 'Cho cỏ', take: 'Lấy sữa', full: 'Bò đã no · mai có sữa', food: HAY },
+const PEN_TEXT: Record<Pen, { take: string; what: string; animal: string; food: string }> = {
+  ga: { take: 'Nhặt trứng', what: 'trứng', animal: 'Gà', food: FEED_NAMES.thoc },
+  bo: { take: 'Lấy sữa', what: 'sữa', animal: 'Bò', food: FEED_NAMES['co-kho'] },
 };
+
+/** Nút chuồng (R-NONG-2/4): có trứng / sữa → nhặt; không → có con đói / còn bao lâu (con gần xong nhất). */
+function penButton(pen: Pen, s0: NongState, now: number): FarmButton {
+  const s = settleNong(s0, now);
+  const t = PEN_TEXT[pen];
+  const n = penReadyCount(s, pen);
+  if (n > 0) return { label: t.take, sub: `${n} ${t.what}`, item: PEN_PRODUCT[pen], act: { act: 'take', pen } };
+  const lives = pen === 'ga' ? s.gaLife : s.boLife;
+  if (!lives.length) return { label: `Chưa có ${t.what}`, item: PEN_PRODUCT[pen], off: true, act: null };
+  if (lives.some((l) => isHungry(l, now))) return { label: `${t.animal} đói`, sub: `đổ ${t.food} vào thùng`, item: PEN_PRODUCT[pen], off: true, act: null };
+  const left = Math.min(...lives.map((l) => lifeLeft(l, PRODUCE_MS)));
+  return { label: `Chưa có ${t.what}`, sub: `còn ${remainText(left)}`, item: PEN_PRODUCT[pen], off: true, act: null };
+}
 const VINE_NAME: Record<Vine, string> = { bau: 'bầu', 'dua-leo': 'dưa leo' };
 
-/** Nút theo trạng thái (R-NONG-2…6). [today] ngày VN, [now] ms, [fish] pha câu. */
-export function farmButton(spot: FarmSpot, s: NongState, today: number, now: number, fish: FishPhase, speed = 1): FarmButton {
-  if (spot === 'ga' || spot === 'bo') {
-    const t = PEN_TEXT[spot];
-    if (penReady(s, spot, today)) return { label: t.take, item: PEN_PRODUCT[spot], act: { act: 'take', pen: spot } };
-    if (penFedToday(s, spot, today)) {
-      const [a, b] = t.full.split(' · ');
-      return { label: a, sub: b, item: PEN_PRODUCT[spot], off: true, act: null };
-    }
-    return { label: t.feed, item: t.food, act: { act: 'feed', pen: spot } };
-  }
+/** Nút theo trạng thái (R-NONG-2…6, R-NONG-14). [now] ms, [fish] pha câu. */
+export function farmButton(spot: FarmSpot, s: NongState, now: number, fish: FishPhase, speed = 1): FarmButton {
+  if (spot === 'ga' || spot === 'bo') return penButton(spot, s, now);
+  if (spot === 'thung') return { label: 'Thùng thức ăn', sub: 'đổ thức ăn', item: HAY, act: 'thung' };
   if (spot === 'ben') {
     if (fish.kind === 'bite') return { label: 'Giật cần!', hot: true, item: 'ca-chep', act: 'hook' };
     if (fish.kind === 'wait') return { label: 'Đang chờ cá…', sub: 'đợi phao chìm', act: 'early' };
@@ -142,24 +154,17 @@ export function farmButton(spot: FarmSpot, s: NongState, today: number, now: num
   return { label: NONG_NAMES[spot], sub: `còn ${remainText(left)}`, item: spot, off: true, act: null };
 }
 
-/** Tấm báo khi bị từ chối (R-NONG-2/3/4/10) — `null` = không báo (nút đã phản ánh). */
+/** Tấm báo khi bị từ chối (R-NONG-3) — `null` = không báo (nút đã phản ánh). */
 export function refuseToast(spot: FarmSpot, reason: NongReason): { title: string; sub: string | null; item: NongItem | 'lua' } | null {
   if (spot === 'ben') return reason === 'empty' ? { title: 'Ao chưa có cá — thả cá giống', sub: 'Mua cá giống ở Cửa hàng nông trại rồi thả từ Kho nông trại', item: 'ca-diec' } : null;
-  if (spot === 'ao') {
-    if (reason === 'fed') return { title: 'Cá no rồi', sub: null, item: FISH_FOOD };
-    return reason === 'no-feed' ? { title: 'Cần 1 Thức ăn cá — mua ở Cửa hàng nông trại', sub: 'Nút mép phải · 3 Văn tiền / gói', item: FISH_FOOD } : null;
-  }
-  if (reason !== 'no-feed') return null;
-  return spot === 'ga'
-    ? { title: 'Cần 1 Lúa — trồng Lúa ở vườn rau', sub: 'Thu Lúa ở luống rồi quay lại rắc thóc', item: 'lua' }
-    : { title: 'Cần 1 Cỏ khô — nhổ cỏ ở vườn rau', sub: 'Mỗi lần nhổ cỏ ở luống được 1 Cỏ khô', item: HAY };
+  return null;
 }
 
 /** Chữ nổi sau khi làm được. */
 export function doneFloat(a: NongAct, got: number, item?: NongProduct): string {
   switch (a.act) {
-    case 'feed':
-      return a.pen === 'ga' ? '−1 Lúa' : a.pen === 'bo' ? '−1 Cỏ khô' : '−1 Thức ăn cá';
+    case 'do':
+      return `+${got} ${FEED_NAMES[a.item]} vào thùng`;
     case 'take':
       return `+${got} ${NONG_NAMES[PEN_PRODUCT[a.pen]]}`;
     case 'fish':

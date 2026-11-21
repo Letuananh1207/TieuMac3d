@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { POND_PER_PAGE, pondCell, pondView } from './aoCa';
-import { BIG_FISH_MS, freshNong, withStarterPond } from './nong';
+import { freshNong, withStarterPond, type Fish } from './nong';
+import { newLife } from './nongNo';
 
 describe('bảng ao — dữ liệu (R-NONG-9)', () => {
   const t = 1_763_000_000_000;
   const H = 3_600_000;
+  const f = (k: Fish['k'], p: number, no = t + 12 * H): Fish => ({ k, t, no, p });
 
   it('R-NONG-9: ao 3 con (2 diếc + 1 chép vừa thả) → chép trước rồi 2 diếc, 15 ô trống, trang 1/1', () => {
     const v = pondView(withStarterPond(freshNong(), t), t);
@@ -19,9 +21,9 @@ describe('bảng ao — dữ liệu (R-NONG-9)', () => {
     expect(Object.keys(v)).not.toContain('hunger'); // bảng không còn thanh đói (V-144)
   });
 
-  it('R-NONG-9: con đã thả ≥ 24 giờ → ô cá lớn; vàng đứng đầu; trang quá → trang cuối', () => {
-    const s = { ...freshNong(), pond: [{ k: 'ca-diec' as const, t }, { k: 'ca-vang' as const, t: t + 1 }], food: 720, foodAt: t, kho: { 'thuc-an-ca': 2 } };
-    const v = pondView(s, t + BIG_FISH_MS, 5);
+  it('R-NONG-9/10: diếc no 10 giờ → ô cá lớn; vàng đứng đầu; trang quá → trang cuối', () => {
+    const s = { ...freshNong(), pond: [{ k: 'ca-diec' as const, t, ...newLife(t) }, { k: 'ca-vang' as const, t: t + 1, ...newLife(t) }], at: t };
+    const v = pondView(s, t + 10 * H, 5);
     expect(v.cells.slice(0, 2).map((c) => c && [c.kind, c.big])).toEqual([
       ['ca-vang', false],
       ['ca-diec', true],
@@ -29,23 +31,32 @@ describe('bảng ao — dữ liệu (R-NONG-9)', () => {
     expect(v.page).toBe(0);
   });
 
-  it('R-NONG-9/10: thẻ từng con — tiến độ lớn + tình trạng', () => {
-    // chép thả 18 giờ 48 phút trước → còn 5 giờ 12 phút
-    expect(pondCell('ca-chep', t, t + 18 * H + 48 * 60_000)).toMatchObject({
+  it('R-NONG-9/10/15: thẻ từng con — lớn theo loài, No / Đói, món ăn', () => {
+    // chép đang no, đã no 10 giờ 48 phút → còn 5 giờ 12 phút
+    expect(pondCell(f('ca-chep', 10 * H + 48 * 60_000), t)).toMatchObject({
       name: 'Cá chép',
       big: false,
       growText: 'còn 5 giờ 12 phút → cá lớn',
       state: 'Đang lớn',
+      fed: 'No',
+      food: 'Ăn: Thức ăn cá',
+      hungry: false,
     });
-    expect(pondCell('ca-chep', t, t + 12 * H).grow).toBeCloseTo(0.5);
-    expect(pondCell('ca-chep', t, t).growText).toBe('còn 24 giờ → cá lớn');
-    expect(pondCell('ca-chep', t, t + 25 * H)).toEqual({
+    expect(pondCell(f('ca-chep', 8 * H), t).grow).toBeCloseTo(0.5);
+    expect(pondCell(f('ca-vang', 0), t).growText).toBe('còn 24 giờ → cá lớn');
+    expect(pondCell(f('ca-diec', 0), t).growText).toBe('còn 10 giờ → cá lớn');
+    expect(pondCell(f('ca-chep', 12 * H, t - 1), t)).toMatchObject({ growText: 'Đói — ngừng lớn', fed: 'Đói — đổ Thức ăn cá vào thùng', hungry: true });
+    expect(pondCell(f('ca-chep', 16 * H), t)).toEqual({
       kind: 'ca-chep',
       big: true,
+      done: true,
       name: 'Cá chép lớn',
       grow: 1,
       growText: 'Đã lớn',
       state: 'Đã lớn — câu được Cá chép lớn',
+      hungry: false,
+      fed: 'No',
+      food: 'Ăn: Thức ăn cá',
     });
   });
 });

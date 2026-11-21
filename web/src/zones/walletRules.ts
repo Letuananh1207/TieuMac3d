@@ -264,7 +264,7 @@ export function nongTrialStart(w: TrialWallet, now: number): TrialWallet {
 
 /** Một thao tác nông trại ở chế độ thử: như `nongAct` của Flutter; [speed] = `?vuon=` (giàn lớn nhanh); [rand] = con cá cắn câu. */
 export function nongTrialAct(w: TrialWallet, a: NongAct, now: number, speed = 1, rand: () => number = Math.random): { wallet: TrialWallet; result: NongResult } {
-  const result = applyNongAct(w.nong, w.garden, a, now, maNgayVN(now), { speed, coins: w.coins, rand });
+  const result = applyNongAct(w.nong, w.garden, a, now, { speed, coins: w.coins, rand });
   if (!result.ok) return { wallet: w, result };
   return { wallet: { ...w, coins: w.coins + result.amount, nong: result.nong, garden: result.garden ?? w.garden }, result };
 }

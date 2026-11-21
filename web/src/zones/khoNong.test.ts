@@ -43,7 +43,7 @@ describe('Cửa hàng nông trại (R-NONG-11)', () => {
     ]);
     expect([haveText(cards[0]), haveText(cards[4])]).toEqual(['Trong kho: 1', 'Đang có: 2 gói']);
     expect(boughtText('bo-con')).toBe('Đã mua Bò con — vào Kho nông trại');
-    expect(boughtText('thuc-an-ca')).toBe('Đã mua Thức ăn cá — để trong kho'); // V-144: bảng ao chưa có chỗ cho ăn
+    expect(boughtText('thuc-an-ca')).toBe('Đã mua Thức ăn cá — đổ vào thùng thức ăn'); // V-145
     expect(shortText(36)).toBe('Còn thiếu 36 Văn tiền');
     expect(farmBuyLabel('ga-nau', -25)).toBe('−25 · Gà nâu');
   });
