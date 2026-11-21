@@ -87,7 +87,7 @@ abstract final class AppHinh {
   /// Kho nông trại (vật nuôi chờ thả) (đợt 3)
   static const khoNong = 'assets/scene/hinh/kho-nong.webp';
 
-  /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 68 hình) — tra bằng `HinhTu.asset`
+  /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 304 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.
   static const tuVung = <String>{
     'tu-7231', // 爱 ài
@@ -142,12 +142,10 @@ abstract final class AppHinh {
     'tu-770b-89c1', // 看见 kànjiàn
     'tu-6765', // 来 lái
     'tu-8001-5e08', // 老师 lǎoshī
-    'tu-4e86', // 了 le
     'tu-51b7', // 冷 lěng
     'tu-91cc', // 里 lǐ
     'tu-516d', // 六 liù
     'tu-5988-5988', // 妈妈 māma
-    'tu-5417', // 吗 ma
     'tu-4e70', // 买 mǎi
     'tu-732b', // 猫 māo
     'tu-6ca1-5173-7cfb', // 没关系 méi guānxi
@@ -158,5 +156,243 @@ abstract final class AppHinh {
     'tu-54ea', // 哪 nǎ
     'tu-54ea-513f', // 哪儿 nǎr
     'tu-90a3', // 那 nà
+    'tu-90a3-513f', // 那儿 nàr
+    'tu-5462', // 呢 ne
+    'tu-80fd', // 能 néng
+    'tu-4f60', // 你 nǐ
+    'tu-5e74', // 年 nián
+    'tu-5973-513f', // 女儿 nǚ'ér
+    'tu-670b-53cb', // 朋友 péngyou
+    'tu-6f02-4eae', // 漂亮 piàoliang
+    'tu-82f9-679c', // 苹果 píngguǒ
+    'tu-4e03', // 七 qī
+    'tu-524d-9762', // 前面 qiánmiàn
+    'tu-94b1', // 钱 qián
+    'tu-8bf7', // 请 qǐng
+    'tu-53bb', // 去 qù
+    'tu-70ed', // 热 rè
+    'tu-4eba', // 人 rén
+    'tu-8ba4-8bc6', // 认识 rènshi
+    'tu-4e09', // 三 sān
+    'tu-5546-5e97', // 商店 shāngdiàn
+    'tu-4e0a', // 上 shàng
+    'tu-4e0a-5348', // 上午 shàngwǔ
+    'tu-5c11', // 少 shǎo
+    'tu-8c01', // 谁 shéi
+    'tu-4ec0-4e48', // 什么 shénme
+    'tu-5341', // 十 shí
+    'tu-65f6-5019', // 时候 shíhou
+    'tu-662f', // 是 shì
+    'tu-4e66', // 书 shū
+    'tu-6c34', // 水 shuǐ
+    'tu-6c34-679c', // 水果 shuǐguǒ
+    'tu-7761-89c9', // 睡觉 shuìjiào
+    'tu-8bf4', // 说 shuō
+    'tu-56db', // 四 sì
+    'tu-5c81', // 岁 suì
+    'tu-4ed6', // 他 tā
+    'tu-5979', // 她 tā
+    'tu-592a', // 太 tài
+    'tu-5929-6c14', // 天气 tiānqì
+    'tu-542c', // 听 tīng
+    'tu-540c-5b66', // 同学 tóngxué
+    'tu-5582', // 喂 wèi
+    'tu-6211', // 我 wǒ
+    'tu-6211-4eec', // 我们 wǒmen
+    'tu-4e94', // 五 wǔ
+    'tu-559c-6b22', // 喜欢 xǐhuan
+    'tu-4e0b', // 下 xià
+    'tu-4e0b-5348', // 下午 xiàwǔ
+    'tu-4e0b-96e8', // 下雨 xià yǔ
+    'tu-5148-751f', // 先生 xiānsheng
+    'tu-73b0-5728', // 现在 xiànzài
+    'tu-60f3', // 想 xiǎng
+    'tu-5c0f', // 小 xiǎo
+    'tu-5c0f-59d0', // 小姐 xiǎojiě
+    'tu-4e9b', // 些 xiē
+    'tu-5199', // 写 xiě
+    'tu-8c22-8c22', // 谢谢 xièxie
+    'tu-661f-671f', // 星期 xīngqī
+    'tu-5b66-751f', // 学生 xuésheng
+    'tu-5b66-4e60', // 学习 xuéxí
+    'tu-5b66-6821', // 学校 xuéxiào
+    'tu-4e00', // 一 yī
+    'tu-4e00-70b9-513f', // 一点儿 yìdiǎnr
+    'tu-8863-670d', // 衣服 yīfu
+    'tu-533b-751f', // 医生 yīshēng
+    'tu-533b-9662', // 医院 yīyuàn
+    'tu-6905-5b50', // 椅子 yǐzi
+    'tu-6709', // 有 yǒu
+    'tu-6708', // 月 yuè
+    'tu-5728', // 在 zài
+    'tu-518d-89c1', // 再见 zàijiàn
+    'tu-600e-4e48', // 怎么 zěnme
+    'tu-600e-4e48-6837', // 怎么样 zěnmeyàng
+    'tu-8fd9', // 这 zhè
+    'tu-8fd9-513f', // 这儿 zhèr
+    'tu-4e2d-56fd', // 中国 Zhōngguó
+    'tu-4e2d-5348', // 中午 zhōngwǔ
+    'tu-4f4f', // 住 zhù
+    'tu-684c-5b50', // 桌子 zhuōzi
+    'tu-5b57', // 字 zì
+    'tu-6628-5929', // 昨天 zuótiān
+    'tu-540e-9762', // 后面 hòumian
+    'tu-5757', // 块 kuài
+    'tu-4e86', // 了 le
+    'tu-5417', // 吗 ma
+    'tu-5750', // 坐 zuò
+    'tu-505a', // 做 zuò
+    'tu-5427', // 吧 ba
+    'tu-767d', // 白 bái
+    'tu-767e', // 百 bǎi
+    'tu-5e2e-52a9', // 帮助 bāngzhù
+    'tu-62a5-7eb8', // 报纸 bàozhǐ
+    'tu-6bd4', // 比 bǐ
+    'tu-522b', // 别 bié
+    'tu-5bbe-9986', // 宾馆 bīnguǎn
+    'tu-957f', // 长 cháng
+    'tu-5531-6b4c', // 唱歌 chàng gē
+    'tu-51fa', // 出 chū
+    'tu-7a7f', // 穿 chuān
+    'tu-8239', // 船 chuán
+    'tu-6b21', // 次 cì
+    'tu-4ece', // 从 cóng
+    'tu-9519', // 错 cuò
+    'tu-6253-7bee-7403', // 打篮球 dǎ lánqiú
+    'tu-5927-5bb6', // 大家 dàjiā
+    'tu-5230', // 到 dào
+    'tu-5f97', // 得 de
+    'tu-7b49', // 等 děng
+    'tu-5f1f-5f1f', // 弟弟 dìdi
+    'tu-7b2c-4e00', // 第一 dì-yī
+    'tu-61c2', // 懂 dǒng
+    'tu-5bf9', // 对 duì
+    'tu-623f-95f4', // 房间 fángjiān
+    'tu-975e-5e38', // 非常 fēicháng
+    'tu-670d-52a1-5458', // 服务员 fúwùyuán
+    'tu-9ad8', // 高 gāo
+    'tu-544a-8bc9', // 告诉 gàosu
+    'tu-54e5-54e5', // 哥哥 gēge
+    'tu-7ed9', // 给 gěi
+    'tu-516c-5171-6c7d-8f66', // 公共汽车 gōnggòng qìchē
+    'tu-516c-65a4', // 公斤 gōngjīn
+    'tu-516c-53f8', // 公司 gōngsī
+    'tu-8d35', // 贵 guì
+    'tu-8fc7', // 过 guo
+    'tu-8fd8', // 还 hái
+    'tu-5b69-5b50', // 孩子 háizi
+    'tu-597d-5403', // 好吃 hǎochī
+    'tu-9ed1', // 黑 hēi
+    'tu-7ea2', // 红 hóng
+    'tu-6b22-8fce', // 欢迎 huānyíng
+    'tu-56de-7b54', // 回答 huídá
+    'tu-673a-573a', // 机场 jīchǎng
+    'tu-9e21-86cb', // 鸡蛋 jīdàn
+    'tu-4ef6', // 件 jiàn
+    'tu-6559-5ba4', // 教室 jiàoshì
+    'tu-59d0-59d0', // 姐姐 jiějie
+    'tu-4ecb-7ecd', // 介绍 jièshào
+    'tu-8fdb', // 进 jìn
+    'tu-8fd1', // 近 jìn
+    'tu-5c31', // 就 jiù
+    'tu-89c9-5f97', // 觉得 juéde
+    'tu-5496-5561', // 咖啡 kāfēi
+    'tu-5f00-59cb', // 开始 kāishǐ
+    'tu-8003-8bd5', // 考试 kǎoshì
+    'tu-53ef-80fd', // 可能 kěnéng
+    'tu-53ef-4ee5', // 可以 kěyǐ
+    'tu-8bfe', // 课 kè
+    'tu-5feb', // 快 kuài
+    'tu-5feb-4e50', // 快乐 kuàilè
+    'tu-7d2f', // 累 lèi
+    'tu-79bb', // 离 lí
+    'tu-4e24', // 两 liǎng
+    'tu-96f6', // 零 líng
+    'tu-8def', // 路 lù
+    'tu-65c5-6e38', // 旅游 lǚyóu
+    'tu-5356', // 卖 mài
+    'tu-6162', // 慢 màn
+    'tu-5fd9', // 忙 máng
+    'tu-6bcf', // 每 měi
+    'tu-59b9-59b9', // 妹妹 mèimei
+    'tu-95e8', // 门 mén
+    'tu-9762-6761', // 面条 miàntiáo
+    'tu-7537', // 男 nán
+    'tu-60a8', // 您 nín
+    'tu-725b-5976', // 牛奶 niúnǎi
+    'tu-5973', // 女 nǚ
+    'tu-65c1-8fb9', // 旁边 pángbiān
+    'tu-8dd1-6b65', // 跑步 pǎobù
+    'tu-4fbf-5b9c', // 便宜 piányi
+    'tu-7968', // 票 piào
+    'tu-59bb-5b50', // 妻子 qīzi
+    'tu-8d77-5e8a', // 起床 qǐchuáng
+    'tu-5343', // 千 qiān
+    'tu-94c5-7b14', // 铅笔 qiānbǐ
+    'tu-6674', // 晴 qíng
+    'tu-53bb-5e74', // 去年 qùnián
+    'tu-8ba9', // 让 ràng
+    'tu-65e5', // 日 rì
+    'tu-4e0a-73ed', // 上班 shàngbān
+    'tu-8eab-4f53', // 身体 shēntǐ
+    'tu-751f-75c5', // 生病 shēngbìng
+    'tu-751f-65e5', // 生日 shēngrì
+    'tu-65f6-95f4', // 时间 shíjiān
+    'tu-4e8b-60c5', // 事情 shìqing
+    'tu-624b-8868', // 手表 shǒubiǎo
+    'tu-624b-673a', // 手机 shǒujī
+    'tu-8bf4-8bdd', // 说话 shuōhuà
+    'tu-9001', // 送 sòng
+    'tu-867d-7136-4f46-662f', // 虽然…但是 suīrán … dànshì
+    'tu-5b83', // 它 tā
+    'tu-8e22-8db3-7403', // 踢足球 tī zúqiú
+    'tu-9898', // 题 tí
+    'tu-8df3-821e', // 跳舞 tiàowǔ
+    'tu-5916', // 外 wài
+    'tu-5b8c', // 完 wán
+    'tu-73a9', // 玩 wán
+    'tu-665a-4e0a', // 晚上 wǎnshang
+    'tu-5f80', // 往 wǎng
+    'tu-4e3a-4ec0-4e48', // 为什么 wèi shénme
+    'tu-95ee', // 问 wèn
+    'tu-95ee-9898', // 问题 wèntí
+    'tu-897f-74dc', // 西瓜 xīguā
+    'tu-5e0c-671b', // 希望 xīwàng
+    'tu-6d17', // 洗 xǐ
+    'tu-5c0f-65f6', // 小时 xiǎoshí
+    'tu-7b11', // 笑 xiào
+    'tu-65b0', // 新 xīn
+    'tu-59d3', // 姓 xìng
+    'tu-4f11-606f', // 休息 xiūxi
+    'tu-96ea', // 雪 xuě
+    'tu-989c-8272', // 颜色 yánsè
+    'tu-773c-775b', // 眼睛 yǎnjing
+    'tu-7f8a-8089', // 羊肉 yángròu
+    'tu-836f', // 药 yào
+    'tu-8981', // 要 yào
+    'tu-4e5f', // 也 yě
+    'tu-4e00-4e0b', // 一下 yíxià
+    'tu-5df2-7ecf', // 已经 yǐjīng
+    'tu-4e00-8d77', // 一起 yìqǐ
+    'tu-610f-601d', // 意思 yìsi
+    'tu-56e0-4e3a-6240-4ee5', // 因为…所以 yīnwèi … suǒyǐ
+    'tu-9634', // 阴 yīn
+    'tu-6e38-6cf3', // 游泳 yóuyǒng
+    'tu-53f3-8fb9', // 右边 yòubian
+    'tu-9c7c', // 鱼 yú
+    'tu-8fdc', // 远 yuǎn
+    'tu-8fd0-52a8', // 运动 yùndòng
+    'tu-518d', // 再 zài
+    'tu-65e9-4e0a', // 早上 zǎoshang
+    'tu-4e08-592b', // 丈夫 zhàngfu
+    'tu-627e', // 找 zhǎo
+    'tu-7740', // 着 zhe
+    'tu-771f', // 真 zhēn
+    'tu-6b63-5728', // 正在 zhèngzài
+    'tu-77e5-9053', // 知道 zhīdào
+    'tu-51c6-5907', // 准备 zhǔnbèi
+    'tu-8d70', // 走 zǒu
+    'tu-6700', // 最 zuì
+    'tu-5de6-8fb9', // 左边 zuǒbian
   };
 }

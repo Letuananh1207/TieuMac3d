@@ -13,18 +13,25 @@ void main() {
       expect(HinhTu.asset('爸爸'), 'assets/scene/hinh/tu-7238-7238.webp');
     });
 
+    test('đủ 31 lô (thiết kế 2026-11-21.36): từ lô cuối cũng có hình', () {
+      expect(HinhTu.asset('门'), 'assets/scene/hinh/tu-95e8.webp');
+      for (final tu in ['准备', '走', '最', '左边']) {
+        expect(HinhTu.asset(tu), isNotNull, reason: tu);
+      }
+    });
+
     test('chưa vẽ / không phải chữ Hán → null', () {
-      expect(HinhTu.asset('门'), isNull);
+      expect(HinhTu.asset('麒麟'), isNull);
       expect(HinhTu.asset(''), isNull);
     });
 
     testWidgets('canh: có hình → hình cạnh chữ; không có → chỉ chữ', (tester) async {
       await tester.pumpWidget(Directionality(
         textDirection: TextDirection.ltr,
-        child: Column(children: [HinhTu.canh('茶', size: 64, child: const Text('茶')), HinhTu.canh('门', size: 64, child: const Text('门'))]),
+        child: Column(children: [HinhTu.canh('茶', size: 64, child: const Text('茶')), HinhTu.canh('麒麟', size: 64, child: const Text('麒麟'))]),
       ));
       expect(find.byType(Hinh), findsOneWidget);
-      expect(find.text('门'), findsOneWidget);
+      expect(find.text('麒麟'), findsOneWidget);
     });
   });
 }
