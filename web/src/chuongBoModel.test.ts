@@ -53,21 +53,50 @@ async function placed(): Promise<THREE.Vector3[]> {
 /** 4 cột lán (tâm [dx, dz] so với tâm chuồng) sau kéo ngang `stretchX` — cột model gốc ở x −1,28 / 1,06. */
 const POSTS = [[-1.28, -1.28], [1.06, -1.28], [-1.28, 0.22], [1.06, 0.22]].map(([x, z]) => [stretchXAt(x, nongTrai.spec.farm.cowPen.model!.stretchX), z]);
 
+/**
+ * Điểm đặc tả (so với tâm chuồng trên bản đồ, sau xoay `model.rotY`) → hệ model gốc (máng ở +z) mà `placed()` trả về.
+ * V-150: model xoay 270° (máng quay tây về chỗ xuất hiện).
+ */
+function local([x, z]: readonly number[]): [number, number] {
+  const a = THREE.MathUtils.degToRad(nongTrai.spec.farm.cowPen.model!.rotY);
+  const c = Math.round(Math.cos(a) * 1e9) / 1e9;
+  const s = Math.round(Math.sin(a) * 1e9) / 1e9;
+  return [x * c - z * s, x * s + z * c];
+}
+
+/** `cow`, `trough`, `roam.area`, `roam.eat` của đặc tả, đổi về hệ model gốc. */
+function inModel() {
+  const f = nongTrai.spec.farm.cowPen;
+  const m = f.model!;
+  const ro = f.roam!;
+  const [tx, tz] = local([m.trough[0], m.trough[2]]);
+  const [ax0, az0] = local([ro.area[0], ro.area[1]]);
+  const [ax1, az1] = local([ro.area[2], ro.area[3]]);
+  return {
+    cow: local(m.cow),
+    trough: [tx, m.trough[1], tz] as [number, number, number],
+    area: [Math.min(ax0, ax1), Math.min(az0, az1), Math.max(ax0, ax1), Math.max(az0, az1)] as [number, number, number, number],
+    eat: local(ro.eat),
+  };
+}
+
 const q = (a: number[], f: number): number => [...a].sort((x, y) => x - y)[Math.floor(f * (a.length - 1))];
 
 describe('model Tripo chuồng bò (V-20261119-118)', () => {
-  it('R-NONG-1: mặc định không có model (cảnh cũ giữ chuồng code); Nông trại bật model, máng quay nam như cowPen.rotY 90', () => {
+  it('R-NONG-1: mặc định không có model (cảnh cũ giữ chuồng code); Nông trại bật model, máng quay tây (về chỗ xuất hiện) như cowPen.rotY 0', () => {
     expect(DEFAULT_FARM.cowPen.model).toBeNull();
     const p = nongTrai.spec.farm.cowPen;
     expect(nongTrai.problems).toEqual([]);
-    // V-20261120-124: bề ngang nhìn từ chỗ xuất hiện (trục x — `d` khi quay 90°) 6,5 m, sâu 5 m; V-128: đảo nông trại (đông bắc);
-    // V-137: cảnh riêng `nong-trai`, đảo tâm (0; 0) — chuồng ở nửa đông bắc
-    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([6.5, -5, 5, 6.5, 90]);
-    expect(p.x - p.d / 2).toBeGreaterThan(0);
+    // V-20261120-124: bề ngang lán 6,5 m, sâu 5 m; V-150: chuồng cuối lối đất phía đông, máng + lối vào quay tây (về chỗ
+    // xuất hiện) → bề ngang 6,5 m nằm dọc trục z (`d`), sâu 5 m dọc x (`w`)
+    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([7, -0.8, 5, 6.5, 0]);
+    expect(p.x - p.w / 2).toBeGreaterThan(0);
     const m = p.model!;
-    expect(m.rotY).toBe(0); // máng của model ở +z (nam) sẵn
-    expect(m.trough[2]).toBeGreaterThan(1); // máng phía nam tâm
-    expect(m.trough[2]).toBeGreaterThan(m.cow[1] + 1); // bò đứng sau máng, quay mặt ra máng
+    expect(m.rotY).toBe(270); // máng của model gốc ở +z → xoay 270° ra −x (tây)
+    expect(m.trough[0]).toBeLessThan(-1); // máng phía tây tâm
+    expect(m.trough[0]).toBeLessThan(m.cow[0] - 1); // bò đứng sau máng, quay mặt ra máng
+    const l = inModel();
+    expect(l.trough[2]).toBeGreaterThan(1); // hệ model: máng phía +z
   });
 
   it('R-NONG-1: cow / trough / milk / jug ngoài ô chuồng → scene:check báo', () => {
@@ -78,7 +107,7 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
 
   it.skipIf(!existsSync(GLB))('R-NONG-1: sau co, xà lán ≈ 1,15 × nhân vật, rào ≈ ngực, máng ≈ gối, viền cỏ chìm, nằm trong ô chuồng', async () => {
     const pts = await placed();
-    const m = nongTrai.spec.farm.cowPen.model!;
+    const m = inModel();
     // xà ngang đầu hai cột trước (giữa hai cột, z ≈ 0,22): đáy xà
     const beam = Math.min(...pts.filter((p) => Math.abs(p.x + 0.11) < 0.6 && Math.abs(p.z - 0.22) < 0.15 && p.y > 1.2).map((p) => p.y));
     expect(beam).toBeGreaterThanOrEqual(1.0 * GLB_HEIGHT);
@@ -120,7 +149,7 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
     expect(back).toBeGreaterThanOrEqual(0.3 * GLB_HEIGHT);
     expect(back).toBeLessThanOrEqual(0.5 * GLB_HEIGHT);
     // chỗ đứng trong lán: khung bao (quay mặt ra máng) cách 4 cột lán ≥ 0,1 m
-    const m = nongTrai.spec.farm.cowPen.model!;
+    const m = inModel();
     const yaw = Math.atan2(m.trough[0] - m.cow[0], m.trough[2] - m.cow[1]);
     const placedCow = pts.map((p) => new THREE.Vector2(m.cow[0] + p.x * Math.cos(yaw) + p.z * Math.sin(yaw), m.cow[1] - p.x * Math.sin(yaw) + p.z * Math.cos(yaw)));
     for (const [px, pz] of POSTS)
@@ -128,8 +157,8 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
   });
   it.skipIf(!existsSync(COW) || !existsSync(GLB))('R-NONG-1 (V-20261120-124): bò đi lại trong `roam.area` quay hướng nào cũng không chạm 4 cột lán, máng, rào; chỗ ăn đưa mõm tới máng', async () => {
     const f = nongTrai.spec.farm.cowPen;
-    const ro = f.roam!;
-    const m = f.model!;
+    const ro = inModel();
+    const m = { ...f.model!, ...inModel() };
     const raw = await points(COW);
     const box = new THREE.Box3().setFromPoints(raw);
     const k = COW_HEIGHT / box.getSize(new THREE.Vector3()).y;

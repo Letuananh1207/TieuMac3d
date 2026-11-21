@@ -3,6 +3,24 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.4 — Nông trại: bố cục chữ U, lối vào chuồng gà / chuồng bò quay về chỗ xuất hiện (V-150)
+
+- Loại: cảnh 3D — **bố cục** (`design/scene/nong-trai.json`, khối `farm` + lối đất + vùng bản đồ). Phiên code VS Code làm thay (người dùng
+  2026-11-21: "xoay lại hướng của chuồng bò và chuồng gà sao cho lối vào nhìn thấy được lúc mới vào… vị trí chuồng bò, chuồng gà và ao, hiện nay rất rối").
+  Việc nhỏ (xoay / dời công trình có sẵn) — miễn ảnh concept.
+- Chỗ xuất hiện (−9,4; −1,5) nhìn đông giữ nguyên. Ba khu thành **chữ U mở về người chơi**:
+  - chuồng gà (−5; −7,5) 7 × 5 → **(−3,8; −6,9)**, model `rotY` 0 → **270** (cửa rào + chòi / cầu thang quay **tây**), ô bản đồ 5 × 7; `nest`, `hut` xoay theo.
+  - chuồng bò (6,5; −5) `rotY` 90 → **(7; −0,8) `rotY` 0** (máng cỏ + lối vào quay **tây**, cuối lối đất), model `rotY` 0 → **270**; `cow`, `trough`,
+    `milk`, `jug`, `roam.area`, `roam.eat` xoay theo.
+  - ao (−1; 6) r 5,35 → **(0; 6,5) r 4,6** (model `fit` 14,37 → 12,36, `rotY` 14 → −28; lá súng / sen / cỏ nến xoay +42° co theo); 4 đệm 163–223° →
+    **205 · 225 · 245 · 265°** (bờ tây bắc, sát lối), `seatDist` 5,45, `seatCast` 2,55; biển "Ao cá" 218° / 9,2 m → **294° / 7,2 m** (cạnh nhánh rẽ xuống ao).
+  - thùng thức ăn (−7; −3,6) → **(1,3; −3,5)** giữa đảo, đối diện nhánh rẽ xuống ao, cách rào ≥ 1,9 m.
+  - lối đất: chữ L cũ → lối chính (−10,6 → 3,8; z −1,5) tới máng bò + nhánh chéo tới cửa sân gà + nhánh ngắn x 1,3 xuống ao.
+  - Cây / tre giữ ở mép đảo (không che). Đảo, trời, mây giữ.
+- Luật: R-NONG-1, R-NONG-14 sửa toạ độ / hướng (sổ `docs/testing/quy_tac/NONG.md`). `scene:check`: không lỗi.
+- Ảnh: `design/screens/NongTrai-bo-cuc-{truoc,sau}-{vao,tren}.png` (+ `sau-vao-xa` — camera lùi xa từ chỗ xuất hiện). Góc camera mặc định bị chữ
+  nổi "Về nhà" của vòng sau lưng che giữa màn (như app, không đổi trong việc này).
+
 ## 2026-11-21.3 — Học từ vựng từ vật xung quanh: ảnh concept chốt (V-148)
 
 - Loại: concept (giao diện + luồng) · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-hoc-tu-vat.md` (ý tưởng `docs/y_tuong/2026-11-21-hoc-tu-vat.md`).

@@ -51,18 +51,24 @@ async function placed(): Promise<THREE.Vector3[]> {
 const q = (a: number[], f: number): number => [...a].sort((x, y) => x - y)[Math.floor(f * (a.length - 1))];
 
 describe('model Tripo chuồng gà (V-118)', () => {
-  it('R-NONG-1: mặc định không có model (cảnh cũ giữ chuồng code); Nông trại bật model, sân giữ 7 × 5 m', () => {
+  it('R-NONG-1: mặc định không có model (cảnh cũ giữ chuồng code); Nông trại bật model, sân giữ 7 × 5 m, cửa rào quay tây (V-150)', () => {
     expect(DEFAULT_FARM.coop.model).toBeNull();
     const f = nongTrai.spec.farm.coop;
     expect(nongTrai.problems).toEqual([]);
-    expect([f.w, f.d]).toEqual([7, 5]);
     expect(f.model).not.toBeNull();
-    expect([f.model!.fit, f.model!.fitZ]).toEqual([f.w, f.d]);
+    // model gốc: cửa rào nam, ngang 7 (x) × sâu 5 (z); xoay 270° → cửa rào tây (về chỗ xuất hiện), sân trên bản đồ 5 (x) × 7 (z)
+    expect(f.model!.rotY).toBe(270);
+    expect([f.model!.fit, f.model!.fitZ]).toEqual([7, 5]);
+    expect([f.w, f.d]).toEqual([5, 7]);
+    // ổ rơm + ô chòi (toạ độ bản đồ, sau xoay) ở nửa đông sân — xa cửa rào tây
+    expect(f.model!.nest[0]).toBeGreaterThan(0);
+    expect(f.model!.hut[0]).toBeGreaterThan(-0.5);
   });
 
   it.skipIf(!existsSync(GLB))('R-NONG-1: sau co, chòi cao ≤ 1,3 × nhân vật, rào ≈ 0,4–0,6 × nhân vật, nền sân của model chìm dưới nền', async () => {
     const pts = await placed();
-    const f = nongTrai.spec.farm.coop;
+    const m = nongTrai.spec.farm.coop.model!;
+    const f = { w: m.fit, d: m.fitZ ?? m.fit }; // hệ model gốc (trước xoay `rotY`)
     const topY = Math.max(...pts.map((p) => p.y));
     expect(topY).toBeLessThanOrEqual(1.3 * GLB_HEIGHT + 0.01);
     expect(topY).toBeGreaterThan(GLB_HEIGHT);

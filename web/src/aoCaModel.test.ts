@@ -51,7 +51,10 @@ describe('model Tripo ao cá (V-117)', () => {
     const size = box.getSize(new THREE.Vector3());
     const c = box.getCenter(new THREE.Vector3());
     const k = m.fit / Math.max(size.x, size.z);
-    const a = THREE.MathUtils.degToRad(m.rotY);
+    // lối bến cũ tính trong hệ model như lúc cắt bến (V-122: xoay 14°, co 14,37 m → bến ở bờ tây); V-150 ao xoay / co lại
+    // để bố cục mới — lối bến xoay / co theo model
+    const a = THREE.MathUtils.degToRad(14);
+    const g = m.fit / 14.37;
     let high = 0;
     for (const p of pts) {
       const u = (p.x - c.x) * k;
@@ -59,7 +62,7 @@ describe('model Tripo ao cá (V-117)', () => {
       const x = Math.cos(a) * u + Math.sin(a) * v; // như aoCa.ts: xoay quanh tâm ao, bến cũ ở bờ tây (x âm)
       const z = -Math.sin(a) * u + Math.cos(a) * v;
       const y = (p.y - box.min.y) * k * m.sy + m.y;
-      if (x > -4.8 && x < -1.2 && Math.abs(z) < 1) high = Math.max(high, y);
+      if (x > -4.8 * g && x < -1.2 * g && Math.abs(z) < g) high = Math.max(high, y);
     }
     expect(high).toBeLessThan(0.06); // mặt nước ao ở nền + 0,06
   });
