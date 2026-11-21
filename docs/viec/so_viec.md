@@ -196,3 +196,4 @@ ha-ta-lowpoly.glb` |
 
 | V-20261122-187 | Gia viên: bớt cây đào còn 1–2 cây thật đẹp + hiệu ứng (cánh hoa rơi, lay gió, lấp lánh) — kiểu cây đào mới dựng riêng, ghép vào cảnh sau V-183 | canh + lead | đang làm — nhánh `viec/hoa-dao` | R-NHA-5 | duyệt ảnh |
 | V-20261122-188 | Biển tên trong game xấu (khối phẳng nâu + chữ vàng) → 4 kiểu A hoành phi chạm mây · B bảng gỗ treo dây hoa đào · C biển có mái ngói nhỏ · D cuộn giấy — ảnh minh hoạ rồi chọn | ui-design → canh | chờ người dùng — phiếu `2026-11-22-concept-bien-ten.md` (Claude Desktop) | R-HUD-4 | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-22-concept-bien-ten" |
+| V-20261122-189 | Sửa lỗi: ngồi đôn bàn trà sân nhà — nhân vật lún vào đôn, chân xuyên đôn | loi sua | đang làm — giao chung việc góc ngồi `viec/goc-ngoi-toan` (V-185, cùng phần ngồi) | R-NGOI-1 | thử máy |

@@ -19,6 +19,19 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Ngồi đôn bàn trà ở sân nhà: nhân vật lún vào trong đôn, chân xuyên đôn
+
+- Trạng thái: đang sửa · Mức độ: khó chịu (thấy rõ lỗi hình khi ngồi) · Phần: ngồi (chỗ ngồi kiểu `don` — V-177, bàn trà sân nhà) · Quy tắc: R-NGOI-1
+- Báo: 2026-11-22 — "ngồi trên ghế đang bị hỏng" (ảnh: nhân vật ngồi ở đôn gỗ cạnh bàn trà, hông thấp hơn mặt đôn, thân như cắm vào trong đôn, hai bàn chân thò ra trước đôn dưới đất)
+- Các bước: 1. Nhà của ta, tới bàn trà góc trái trước 2. Đứng cạnh một đôn → "Ngồi".
+- Mong đợi / thực tế: ngồi trên mặt đôn (mông chạm mặt đôn, chân buông trước đôn hoặc xếp bằng trên đôn), quay mặt vào bàn / lún xuống trong đôn.
+- Bằng chứng: ảnh người dùng 2026-11-22.
+
+**Sửa**
+
+**Lịch sử**
+- 2026-11-22: ghi.
+
 ### L-31 · Thẻ từ: pinyin dài đẩy nút nghe + ô phím "Space" ra ngoài mép thẻ
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (nút nghe lệch / tràn mép, khó chạm) · Phần: học từ vật (`web/src/ui/theTu.ts`, `ui/tuVat.css`, `ui/soTuPanel.ts`, `ui/soTu.css`) · Quy tắc: R-VAT-6
