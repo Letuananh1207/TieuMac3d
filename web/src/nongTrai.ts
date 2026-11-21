@@ -2,7 +2,7 @@
  * Ghép nông trại Nhà của ta (R-NONG-1…8 — thiết kế 2026-11-18.11, concept `design/concept/nong-trai-nha/`): nạp nông trại
  * (`getNong`; không Flutter → ví thử, R-TIEN-7), bật / tắt vật trong cảnh theo trạng thái (thóc, trứng, cỏ, sữa, dây giàn),
  * nút nổi ở công trình gần nhất (`ui/nongHud.ts`, phím E), câu cá (đi tới đệm, ngồi — V-123 — phao nhấp → chìm → "Giật cần!"; con trong ao — V-130),
- * bảng ao (chạm ao / nút "Xem ao" ở biển — R-NONG-9: lưới cá, thanh đói, cho cá ăn), Cửa hàng nông trại + Kho nông trại (2 nút mép phải —
+ * bảng ao (chạm ao / nút "Xem ao" ở biển — R-NONG-9: lưới cá, thẻ tiến độ lớn từng con khi lướt / chạm — V-144), Cửa hàng nông trại + Kho nông trại (2 nút mép phải —
  * R-NONG-11/12/13, V-131: mua vật nuôi / cá giống / thức ăn cá, chạm con trong kho = thả vào sân gà / chuồng bò / ao), thao tác `nongAct`
  * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
  * `haiMang.ts` — `main.ts` tạo ở cảnh có vườn / nông trại (V-137: nông trại là cảnh riêng `nong-trai`; ở sân nhà không có công
@@ -68,7 +68,7 @@ export class NongTrai {
 
   constructor(private readonly d: NongTraiDeps) {
     this.hud = new NongHud(() => void this.press());
-    this.ao = new BangAoCa({ close: () => this.ao.close(), feed: () => void this.feedAo(), page: (n) => this.pageAo(n) });
+    this.ao = new BangAoCa({ close: () => this.ao.close(), page: (n) => this.pageAo(n) });
     d.garden.attachFarm({
       rows: () => farmStoreRows(this.s),
       sell: (item, count) => this.sell(item, count),
@@ -160,7 +160,7 @@ export class NongTrai {
     const panel = this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen;
     this.spot = hidden || panel ? null : farmSpotAt(pos, area);
     this.btns?.set(!hidden && !this.ao.isOpen && !this.shop?.isOpen); // kho mở vẫn thấy 2 nút (như mẫu kho.png)
-    if (this.ao.isOpen && (this.aoClock += dt) >= 1) this.paintAo(); // thanh đói giảm theo phút
+    if (this.ao.isOpen && (this.aoClock += dt) >= 1) this.paintAo(); // tiến độ lớn từng con (thẻ cá) theo phút
     this.near = this.spot === 'ben' ? fishSpotAt(pos, fish) : -1;
     // rời chỗ câu / đứng dậy khỏi đệm (joystick) / bị che giữa lúc câu → thu cần, không tính (R-NONG-3)
     if (this.fish.kind !== 'idle' && (this.near !== this.fishAt || (this.fishSit && !this.d.player.emoting))) this.setFish({ kind: 'idle' });
@@ -274,15 +274,6 @@ export class NongTrai {
 
   private pageAo(delta: number): void {
     this.aoPage = Math.max(0, this.aoPage + delta);
-    this.paintAo();
-  }
-
-  /** Nút "Cho cá ăn" trong bảng ao (R-NONG-10): −1 Thức ăn cá → thanh +480; từ chối → báo ngay trong bảng. */
-  private async feedAo(): Promise<void> {
-    const r = await this.act({ act: 'feed', pen: 'ao' });
-    if (!r) return;
-    if (r.ok) this.ao.tell(doneFloat({ act: 'feed', pen: 'ao' }, r.got));
-    else this.ao.tell(refuseToast('ao', r.reason)?.title ?? 'Chưa cho ăn được');
     this.paintAo();
   }
 

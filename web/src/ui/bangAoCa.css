@@ -1,19 +1,22 @@
 /* Bảng ao cá (R-NONG-9) — mẫu design/concept/bang-ao-ca/ban-1.png; đồ hoạ cắt từ ảnh mẫu (tool/cat_bang_ao_ca.py → ./ao/*.webp, V-136).
    Đơn vị --u = 1 điểm ảnh của ảnh mẫu (khung mẫu 1935 × 1174, gốc toạ độ = mép ngoài trên-trái khung): mọi số dưới đây đo trên
    ảnh mẫu, nên các mảnh ghép (góc, đoạn cạnh, huy hiệu, nút đóng, đá lật trang) khớp như mẫu ở mọi cỡ màn.
-   Ngang: bảng ≈ 74 % bề ngang, nằm giữa, lớp tối mờ nhẹ thấy cảnh sau. Dọc (≈ 390 × 844): khung co giãn — cạnh đá lặp, góc giữ nguyên. */
-#aoPanel{--u:min(calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * .74 / 1935),calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) / 1384));
-  --bw:calc(var(--u) * 340);--hy:0px;--bh:max(32px,calc(var(--u) * 76));--ink:#5a4636;
+   Cỡ: khung bảng chung (R-HUD-5 — bang.css, như Cửa hàng gia viên), lớp tối mờ nhẹ thấy cảnh sau; khung co giãn — cạnh đá lặp, góc
+   giữ nguyên. V-144: bỏ huy hiệu bát + thanh đói + "Cho cá ăn" + "Còn k gói"; thẻ từng con khi lướt / chạm (.ao-tip). */
+#aoPanel{--u:min(calc(var(--bang-w) / 1935),calc(var(--bang-h) / 1384));--ink:#5a4636;
   position:fixed;inset:0;z-index:12;background:rgba(20,40,36,.34);color:var(--ink);font-family:inherit;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #aoPanel[hidden]{display:none}
 body.ao-open #farmBtn,body.ao-open #gardenBtn{display:none !important}
-#aoPanel .ao-frame{position:absolute;left:50%;top:50%;width:calc(var(--u) * 1935);height:calc(var(--u) * 1174);transform:translate(-50%,calc(-50% + var(--u) * 69))}
+/* V-144: khung bảng chung (R-HUD-5, bang.css) — khung đá + phiến đá tiêu đề nhô trên (174 điểm mẫu) + đá lật trang nhô dưới (36)
+   vừa đúng --bang-w × --bang-h; khung đá giãn phần dư (cạnh lặp, góc giữ nguyên), lưới ô giãn theo */
+#aoPanel .ao-frame{position:fixed;left:calc(var(--bang-x) - var(--bang-w) / 2);width:var(--bang-w);
+  top:calc(var(--bang-y) - var(--bang-h) / 2 + var(--u) * 174);height:calc(var(--bang-h) - var(--u) * 210)}
 
 /* nước + lưới */
 #aoPanel .ao-water{position:absolute;top:calc(var(--u) * 120);left:calc(var(--u) * 118);right:calc(var(--u) * 135);bottom:calc(var(--u) * 95);border-radius:calc(var(--u) * 36);
   background:linear-gradient(rgba(255,255,255,.05),rgba(0,50,70,.07)),url('./ao/nuoc.webp') 0 0/calc(var(--u) * 460) calc(var(--u) * 484) repeat;
   box-shadow:inset 0 calc(var(--u) * 14) calc(var(--u) * 20) rgba(20,90,110,.38)}
-#aoPanel .ao-grid{position:absolute;top:calc(var(--u) * 233);left:calc(var(--u) * 142);right:calc(var(--u) * 148);bottom:calc(var(--u) * 119);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);
+#aoPanel .ao-grid{position:absolute;top:calc(var(--u) * 140);left:calc(var(--u) * 142);right:calc(var(--u) * 148);bottom:calc(var(--u) * 119);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);
   border-top:calc(var(--u) * 4) solid rgba(255,255,255,.42)}
 #aoPanel .ao-cell{--line:calc(var(--u) * 4) solid rgba(255,255,255,.42);position:relative;container-type:size;display:grid;place-items:center;border-right:var(--line);border-bottom:var(--line)}
 #aoPanel .ao-cell:nth-child(6n){border-right:0}
@@ -51,22 +54,19 @@ body.ao-open #farmBtn,body.ao-open #gardenBtn{display:none !important}
   background:url('./ao/nut-dong.webp') center/contain no-repeat;cursor:pointer;touch-action:manipulation}
 #aoPanel .ao-close:active{filter:brightness(.92);transform:translate(50%,-50%) scale(.96)}
 
-/* huy hiệu bát thức ăn + thanh đói (viền gỗ, lòng ngọc — màu đo trên mẫu) */
-#aoPanel .ao-badge{position:absolute;z-index:1;left:calc(var(--u) * 40);top:calc(var(--u) * 142 + var(--hy));width:calc(var(--u) * 131);height:calc(var(--u) * 131);background:url('./ao/huy-hieu.webp') 0 0/100% 100% no-repeat}
-#aoPanel .ao-bar{position:absolute;left:calc(var(--u) * 150);top:calc(var(--u) * 211 + var(--hy));transform:translateY(-50%);width:var(--bw);height:max(22px,calc(var(--u) * 68));box-sizing:border-box;padding:calc(var(--u) * 9) calc(var(--u) * 10) calc(var(--u) * 9) calc(var(--u) * 40);
-  border:max(1.5px,calc(var(--u) * 4)) solid #7c4a24;border-radius:999px;background:linear-gradient(#f5c881,#d99a5a 55%,#bf8048);box-shadow:0 2px 3px rgba(20,30,28,.25)}
-#aoPanel .ao-track{position:relative;height:100%;box-sizing:border-box;border-radius:999px;border:max(1px,calc(var(--u) * 3)) solid #2c4f46;background:#3f716a;overflow:hidden}
-#aoPanel .ao-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(#8cf2e2,#62dbcd 50%,#46bcb3);transition:width .3s}
-#aoPanel .ao-num{position:absolute;inset:0;display:grid;place-items:center;font-size:max(11px,calc(var(--u) * 38));font-weight:800;font-variant-numeric:tabular-nums;color:#24423b;text-shadow:0 1px 0 rgba(255,255,255,.5)}
-
-/* "Cho cá ăn" (nút đá) + "Còn k gói" (giấy) cạnh thanh đói */
-#aoPanel .ao-act{position:absolute;z-index:1;left:calc(var(--u) * 176 + var(--bw));top:calc(var(--u) * 211 + var(--hy));transform:translateY(-50%);display:flex;align-items:center;gap:calc(var(--u) * 18)}
-#aoPanel .ao-feed{height:var(--bh);box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:0 4px;font:inherit;font-size:max(12px,calc(var(--u) * 36));font-weight:800;color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation;
-  background:none;border-style:solid;border-width:0 calc(var(--bh) * .55);border-image:url('./ao/da-trang.webp') 0 112 fill stretch;filter:drop-shadow(0 2px 2px rgba(20,30,28,.3))}
-#aoPanel .ao-feed .ao-bowl{width:calc(var(--bh) * .82);height:calc(var(--bh) * .82);margin-left:calc(var(--bh) * -.3);flex:none;background:url('./ao/huy-hieu.webp') center/contain no-repeat}
-#aoPanel .ao-feed:active{transform:translateY(1px)}
-#aoPanel .ao-feed.off{filter:grayscale(.75) opacity(.75);cursor:default}
-#aoPanel .ao-packs{font-size:max(11px,calc(var(--u) * 32));font-weight:700;color:#5a4330;white-space:nowrap;background:linear-gradient(#f8eed3,#efdfb8);border:max(1.5px,calc(var(--u) * 4)) solid #a37a4c;padding:2px 10px;border-radius:999px;box-shadow:0 2px 3px rgba(20,30,28,.2)}
+/* thẻ một con (V-144) — kiểu nhãn luống đang lớn ở vườn (#gardenLabel, garden.css): kính sương bo 12, tên 13/800, vạch tiến độ
+   ngọc 112 × 4, dòng thời gian 12/600, tình trạng 12/700; trên ô (sát mép trên → dưới ô), không chặn chạm */
+#aoPanel .ao-tip{position:absolute;z-index:4;transform:translate(-50%,-100%);box-sizing:border-box;padding:6px 12px 7px;border-radius:12px;background:rgba(244,247,246,.95);
+  border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:12px;font-weight:600;line-height:1.25;color:var(--slate-muted);white-space:nowrap;pointer-events:none}
+#aoPanel .ao-tip.below{transform:translate(-50%,0)}
+#aoPanel .ao-tip[hidden],#aoPanel .ao-tip [hidden]{display:none}
+#aoPanel .ao-tip b{font-size:13px;font-weight:800;color:var(--slate)}
+#aoPanel .ao-tip .bar{width:112px;height:4px;border-radius:2px;background:rgba(36,50,58,.12);overflow:hidden}
+#aoPanel .ao-tip .bar i{display:block;height:100%;background:var(--jade)}
+#aoPanel .ao-tip-state{font-weight:700;color:var(--jade)}
+#aoPanel .ao-tip.big .ao-tip-state{color:#b07a12}
+#aoPanel .ao-cell:not(.none){cursor:pointer}
 
 /* đá lật trang */
 #aoPanel .ao-pager{position:absolute;z-index:1;left:50%;bottom:calc(var(--u) * -36);width:calc(var(--u) * 336);height:calc(var(--u) * 150);transform:translateX(-50%);background:url('./ao/da-trang.webp') 0 0/100% 100% no-repeat}
@@ -79,15 +79,13 @@ body.ao-open #farmBtn,body.ao-open #gardenBtn{display:none !important}
 #aoPanel .ao-say{position:absolute;z-index:3;left:50%;top:55%;transform:translate(-50%,6px);max-width:80%;padding:8px 16px;text-align:center;font-size:14px;font-weight:700;color:#fff;background:rgba(36,60,58,.92);border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #aoPanel .ao-say.on{opacity:1;transform:translate(-50%,0)}
 @keyframes ao-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
-@media (prefers-reduced-motion:reduce){#aoPanel .ao-cell svg{animation:none}#aoPanel .ao-track i{transition:none}}
+@media (prefers-reduced-motion:reduce){#aoPanel .ao-cell svg{animation:none}}
 
-/* màn dọc (≈ 390 × 844): lưới 3 × 6, khung cao hết cỡ — góc giữ nguyên, cạnh đá lặp thêm viên */
-@media (max-aspect-ratio:1/1){
-  #aoPanel{--u:calc((100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 1500);--bw:calc(var(--u) * 300);--hy:calc(var(--u) * 64)}
-  #aoPanel .ao-frame{left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);width:auto;height:auto;transform:none;
-    top:calc(env(safe-area-inset-top) + 10px + var(--u) * 174);bottom:calc(env(safe-area-inset-bottom) + 14px + var(--u) * 36)}
+/* màn dọc: khung chung dọc (464 × 826), lưới 3 × 6 — mảnh đá theo bề ngang 1500 điểm mẫu (to hơn chút cho vừa tay) */
+@media (orientation:portrait){
+  #aoPanel{--u:min(calc(var(--bang-w) / 1500),calc(var(--bang-h) / 1384))}
   #aoPanel .ao-hint{width:calc(100% - var(--u) * 470);margin-left:calc(var(--u) * -40)}
-  #aoPanel .ao-grid{top:calc(var(--u) * 400);grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr)}
+  #aoPanel .ao-grid{top:calc(var(--u) * 200);grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr)}
   #aoPanel .ao-cell:nth-child(6n){border-right:var(--line)}
   #aoPanel .ao-cell:nth-child(3n){border-right:0}
   #aoPanel .ao-cell:nth-child(n+13){border-bottom:var(--line)}

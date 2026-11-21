@@ -7,6 +7,7 @@
  * **Chỉ xem.** Đóng: nút đóng, chạm cảnh, nút quay lại. Dữ liệu dựng sẵn ở `zones/tuiDo.ts`. DOM dựng bằng createElement.
  */
 import './bag.css';
+import { bangFit } from './bang';
 import { MANG_PRICES } from '../zones/mang';
 import { BAG_TABS, BAG_TEXT, BAG_TOOLS, type BagTab, type BagView } from '../zones/tuiDo';
 import { cropOf, type CropId } from '../zones/vuon';
@@ -151,6 +152,7 @@ export class BagPanel {
     this.tabs.setAttribute('role', 'tablist');
     this.root.append(book, this.tabs);
     document.body.append(this.dim, this.root);
+    window.addEventListener('resize', () => this.open && bangFit(this.root));
   }
 
   get isOpen(): boolean {
@@ -167,6 +169,7 @@ export class BagPanel {
     if (on) this.portrait?.start();
     else this.portrait?.stop();
     this.draw();
+    if (on) bangFit(this.root); // khung bảng chung (R-HUD-5)
   }
 
   /** Mở sẵn tab [tab] (và ô [picked]) — Canvas 3D chụp so thiết kế. */

@@ -1,0 +1,22 @@
+/* Cỡ bảng giữa màn — MỘT nguồn cho mọi bảng nổi giữa màn (R-HUD-5, V-144; người dùng 2026-11-21: "cần có kiểu chung thống nhất có
+   tham khảo các bảng của cửa hàng"): Cửa hàng gia viên, Cửa hàng nông trại, bảng ao, túi đồ. Cỡ gốc = quầy Cửa hàng gia viên lúc
+   cỡ tự nhiên: ngang 792 × 632, dọc 464 × 826 (cùng tỉ lệ ở mọi máy: điện thoại / máy tính). Co đều cho vừa vùng an toàn trừ lề 12
+   mỗi bên, không phóng to quá cỡ gốc; tâm = tâm vùng an toàn. Bảng vẽ bằng CSS đọc --bang-w / --bang-h / --bang-x / --bang-y;
+   bảng co bằng transform (cỡ tự nhiên = cỡ gốc) gọi bangFit() (bang.ts) — cùng số này. Điện thoại 844 × 390 → 459 × 366;
+   390 × 844 → 366 × 652. */
+:root{
+  --bang-wn:792;--bang-hn:632;
+  --bang-aw:calc(100vw - var(--sa-left) - var(--sa-right) - 24px);
+  --bang-ah:calc(100vh - var(--sa-top) - var(--sa-bottom) - 24px);
+  --bang-w:min(calc(var(--bang-wn) * 1px),var(--bang-aw),calc(var(--bang-ah) * var(--bang-wn) / var(--bang-hn)));
+  --bang-h:calc(var(--bang-w) * var(--bang-hn) / var(--bang-wn));
+  --bang-x:calc(50vw + (var(--sa-left) - var(--sa-right)) / 2);
+  --bang-y:calc(50vh + (var(--sa-top) - var(--sa-bottom)) / 2)
+}
+@media (orientation:portrait){
+  :root{--bang-wn:464;--bang-hn:826}
+}
+/* khung ngoài của một bảng: đặt đúng chỗ, đúng cỡ */
+.bang-khung{position:fixed;left:var(--bang-x);top:var(--bang-y);width:var(--bang-w);height:var(--bang-h);transform:translate(-50%,-50%)}
+/* que đo (bang.ts) — không hiện */
+#bangDo{position:fixed;left:0;top:0;width:var(--bang-w);height:var(--bang-h);visibility:hidden;pointer-events:none}

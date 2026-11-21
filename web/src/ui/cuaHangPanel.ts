@@ -2,7 +2,7 @@
  * Bảng "Cửa hàng gia viên" (R-VUON-14, thiết kế 2026-11-19.2 — mẫu "Quầy chợ mái ngói" `design/concept/cua-hang-gia-vien/ban-2.png`,
  * chất liệu túi đồ "Giấy + son"): quầy gỗ mái ngói đỏ, dải tên giấy, nút đóng tròn son; 3 tab chính (Hạt giống · Đạo cụ · Bán),
  * tab phụ thời gian lớn (Mau lớn · Thường · Lâu lớn); lưới thẻ giấy treo dây 4 × 2 (màn dọc 2 × 3), lật "‹ 1/2 ›". Mua: hộp xác
- * nhận × 1 · × 5 · × 10 (`shopView.confirmView`); bán: chạm thẻ = 1 cái, "Bán hết". Cả bảng co theo màn (`--k`). Không giữ
+ * nhận × 1 · × 5 · × 10 (`shopView.confirmView`); bán: chạm thẻ = 1 cái, "Bán hết". Cả bảng co vừa khung bảng chung (`--k`, R-HUD-5). Không giữ
  * luật — chữ + số ở `zones/cuaHang.ts`, thao tác qua [CuaHangHost] (`homeGarden.ts`). DOM dựng bằng `createElement`.
  */
 import { buyCards, CUA_HANG_TITLE, CUA_TABS, pageOf, pageText, perItemText, SEED_SPEEDS, SELL_CAPPED, sellCards, sellFoot, type BuyCard, type CuaTab, type FarmRow, type SeedSpeed, type SellCard } from '../zones/cuaHang';
@@ -15,6 +15,7 @@ import { itemPicture } from './nongArt';
 import { FERT_BAG } from './vuonIcons';
 import { coinIcon } from './wallet';
 import './cuaHang.css';
+import { bangFit } from './bang';
 
 /** Tấm "Đã mua" hiện 2,5 s. */
 const BOUGHT_MS = 2500;
@@ -158,14 +159,9 @@ export class CuaHangPanel {
     return stall;
   }
 
-  /** Co cả quầy vừa màn (trừ safe area + lề 12). */
+  /** Co cả quầy vừa khung bảng chung (R-HUD-5 — `bang.css`). */
   private scale(): void {
-    const css = getComputedStyle(document.documentElement);
-    const px = (v: string): number => parseFloat(css.getPropertyValue(v)) || 0;
-    const w = window.innerWidth - px('--sa-left') - px('--sa-right') - 24;
-    const hh = window.innerHeight - px('--sa-top') - px('--sa-bottom') - 24;
-    const k = Math.min(1, w / this.fit.offsetWidth, hh / this.fit.offsetHeight);
-    this.fit.style.setProperty('--k', String(Math.max(0.4, k)));
+    bangFit(this.fit);
   }
 
   private get perPage(): number {

@@ -60,12 +60,10 @@ body.ban-may #khoNong{--kh:168px;--kl:0px;--kr:0px;left:50%;right:auto;width:min
 #cuaHangNong{position:fixed;inset:0;z-index:12;background:rgba(30,40,30,.28);color:#5a4030;font-family:inherit;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #cuaHangNong[hidden]{display:none}
 body.cua-hang-nong-open #farmBtn,body.cua-hang-nong-open #gardenBtn{display:none !important}
-/* V-141: sạp cùng khung ngoài với quầy Cửa hàng gia viên (cuaHang.css + cuaHangPanel.ts `scale`): quầy gia viên cỡ tự nhiên
-   792 × 632 (ngang) / 464 × 826 (dọc), co đều vừa vùng an toàn trừ lề 12, không phóng to, tâm giữa vùng an toàn → --W × --H ở đây
-   tính y như vậy; --u = 1 điểm mẫu theo khung (9-slice giãn phần dư). */
-#cuaHangNong .cn-stall{--aw:calc(100vw - var(--sa-left) - var(--sa-right) - 24px);--ah:calc(100vh - var(--sa-top) - var(--sa-bottom) - 24px);
-  --W:min(792px,var(--aw),calc(var(--ah) * 792 / 632));--H:calc(var(--W) * 632 / 792);--u:min(calc(var(--W) / 1850),calc(var(--H) / 1485));--cu:var(--u);
-  position:absolute;left:calc(50% + (var(--sa-left) - var(--sa-right)) / 2);top:calc(50% + (var(--sa-top) - var(--sa-bottom)) / 2);width:var(--W);height:var(--H);transform:translate(-50%,-50%)}
+/* V-141 / V-144: sạp = khung bảng chung (R-HUD-5, bang.css — cùng khung quầy Cửa hàng gia viên); --u = 1 điểm mẫu theo khung
+   (9-slice giãn phần dư). */
+#cuaHangNong .cn-stall{--W:var(--bang-w);--H:var(--bang-h);--u:min(calc(var(--W) / 1850),calc(var(--H) / 1485));--cu:var(--u);
+  position:fixed;left:var(--bang-x);top:var(--bang-y);width:var(--W);height:var(--H);transform:translate(-50%,-50%)}
 #cuaHangNong .cn-stall::before{content:'';position:absolute;inset:0;box-sizing:border-box;border-style:solid;border-width:calc(var(--u) * 466) calc(var(--u) * 176) calc(var(--u) * 101) calc(var(--u) * 172);
   border-image:url('./khoNong/sap.webp') 466 176 101 172 fill stretch;filter:drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 14) rgba(30,30,20,.3));pointer-events:none}
 #cuaHangNong .cn-title{position:absolute;left:calc(var(--u) * 690);width:calc(var(--u) * 560);top:calc(var(--u) * 58);height:calc(var(--u) * 112);display:grid;place-items:center;text-align:center;
@@ -87,9 +85,9 @@ body.cua-hang-nong-open #farmBtn,body.cua-hang-nong-open #gardenBtn{display:none
 #cuaHangNong .cn-buy.off{filter:grayscale(.7) opacity(.75)}
 #cuaHangNong .kn-say{left:50%;top:calc(var(--u) * 1180)}
 
-/* màn dọc: khung quầy gia viên dọc (464 × 826) — sạp kéo cao (cột + giấy giãn dọc), thẻ 2 cột × 3 hàng, co vừa cả ngang lẫn dọc */
+/* màn dọc: khung chung dọc (464 × 826 — bang.css) — sạp kéo cao (cột + giấy giãn dọc), thẻ 2 cột × 3 hàng, co vừa cả ngang lẫn dọc */
 @media (orientation:portrait){
-  #cuaHangNong .cn-stall{--W:min(464px,var(--aw),calc(var(--ah) * 464 / 826));--H:calc(var(--W) * 826 / 464);--u:calc(var(--W) / 1850);
+  #cuaHangNong .cn-stall{--u:calc(var(--W) / 1850);
     --cu:min(calc((var(--W) - var(--u) * 348) / 740),calc((var(--H) - var(--u) * (484 + 101 + 20)) / 1414))}
   #cuaHangNong .cn-grid{left:0;right:0;justify-content:center;grid-template-columns:repeat(2,calc(var(--cu) * 350));grid-auto-rows:calc(var(--cu) * 476)}
   #cuaHangNong .kn-say{top:auto;bottom:calc(var(--u) * 140)}

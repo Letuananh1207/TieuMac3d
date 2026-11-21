@@ -4,9 +4,7 @@
  */
 import {
   FISH_FOOD,
-  FOOD_MAX,
   HAY,
-  hungerNow,
   NONG_NAMES,
   NONG_PRICES,
   NONG_WORDS,
@@ -133,8 +131,8 @@ export function farmButton(spot: FarmSpot, s: NongState, today: number, now: num
     return { label: 'Câu cá', sub: `ao ${n} con`, item: 'ca-diec', act: 'cast' };
   }
   if (spot === 'ao') {
-    // cho ăn nay ở bảng ao (R-NONG-9); nút cạnh biển chỉ mở bảng
-    return { label: 'Xem ao', sub: `ao ${pondFish(s).length} con · no ${hungerNow(s, now)}/${FOOD_MAX}`, item: 'ca-vang', act: 'view' };
+    // nút cạnh biển chỉ mở bảng ao (R-NONG-9); V-144: không còn số đói
+    return { label: 'Xem ao', sub: `ao ${pondFish(s).length} con`, item: 'ca-vang', act: 'view' };
   }
   const st = vineStage(s, spot, now, speed);
   const name = VINE_NAME[spot];

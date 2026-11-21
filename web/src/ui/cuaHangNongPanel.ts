@@ -5,6 +5,7 @@
  * xu + giá, nút son "Mua" (mua 1). Đồ hoạ cắt từ ảnh mẫu (`tool/cat_kho_nong_trai.py`), chữ + số do code (`zones/khoNong.ts`).
  * Màn dọc: sạp kéo cao (9-slice), thẻ 2 cột. DOM dựng bằng createElement / textContent.
  */
+import './bang.css';
 import './khoNong.css';
 import { CUA_HANG_NONG_TITLE, haveText, shopCards } from '../zones/khoNong';
 import type { FarmGood, NongState } from '../zones/nong';
