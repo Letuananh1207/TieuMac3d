@@ -88,7 +88,7 @@ export class NongTrai {
     // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao')`)
     const f = d.farm;
     if (!f) return;
-    this.shop = new CuaHangNongPanel({ close: () => this.shop?.close(), buy: (item) => void this.buy(item) });
+    this.shop = new CuaHangNongPanel({ close: () => this.shop?.close(), buy: (item, count) => this.buy(item, count) });
     this.kho = new KhoNongPanel({ close: () => this.kho?.close(), release: (item) => void this.release(item) });
     this.btns = new KhoNongButtons({ shop: () => this.openShop(), kho: () => this.openKho() });
     // thùng thức ăn (V-145): mở → thu cần, đóng bảng khác, ẩn thẻ con
@@ -113,7 +113,7 @@ export class NongTrai {
         thung: () => this.thung?.open(),
         doVao: (item: Feed, n: number) => this.thung?.drop(item, n),
         con: (pen: 'ga' | 'bo', i: number) => this.the?.showAt(pen, i),
-        mua: (item: FarmGood) => this.buy(item),
+        mua: (item: FarmGood, n = 1) => this.buy(item, n),
         spot: () => this.spot,
         nut: () => document.querySelector('#farmBtn:not([hidden]) button')?.textContent ?? null,
         toi: (k: FarmSpot) => {
@@ -353,15 +353,16 @@ export class NongTrai {
     this.kho?.open(this.s);
   }
 
-  /** Mua 1 món ở Cửa hàng nông trại (R-NONG-11): ví "−n · {tên}", vật nuôi vào Kho nông trại; thiếu tiền → báo trong sạp. */
-  private async buy(item: FarmGood): Promise<void> {
-    const r = await this.act({ act: 'buy', item, count: 1 });
-    if (!r) return;
+  /** Mua [count] món (R-NONG-11, hộp × 1 · × 5 · × 10): ví "−n · {tên}", vật nuôi vào Kho nông trại; thiếu tiền → báo trong quầy. */
+  private async buy(item: FarmGood, count: number): Promise<boolean> {
+    const r = await this.act({ act: 'buy', item, count });
+    if (!r) return false;
     if (r.ok) {
       this.d.coins(r.amount, farmBuyLabel(item, r.amount), r.balance);
-      this.shop?.tell(boughtText(item));
+      this.shop?.tell(boughtText(item, r.got ?? count));
     } else this.shop?.tell(r.reason === 'short' ? shortText(r.short ?? 0) : 'Chưa mua được');
     this.shop?.set(this.s, r.balance);
+    return r.ok;
   }
 
   /** Chạm con vật trong Kho nông trại → thả (R-NONG-13); sân / chuồng / ao đầy → báo, giữ trong kho. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boughtText, farmBuyLabel, haveText, khoCells, khoPage, KHO_TABS, releasedText, releaseRefusedText, shopCards, shortText } from './khoNong';
+import { boughtText, farmBuyLabel, khoCells, khoPage, KHO_TABS, NONG_SHOP_TABS, nongConfirmView, releasedText, releaseRefusedText, shopCards, shortText } from './khoNong';
 import { freshNong, type NongState } from './nong';
 
 const withNuoi = (nuoi: NongState['nuoi'], extra: Partial<NongState> = {}): NongState => ({ ...freshNong(), nuoi, ...extra });
@@ -32,17 +32,37 @@ describe('Kho nông trại (R-NONG-12)', () => {
 });
 
 describe('Cửa hàng nông trại (R-NONG-11)', () => {
-  it('R-NONG-11: 5 thẻ theo mẫu + đang có + đủ tiền; câu báo, nhãn ví', () => {
-    const cards = shopCards(withNuoi({ 'ga-trang': 1 }, { kho: { 'thuc-an-ca': 2 } }), 24);
-    expect(cards.map((c) => [c.name, c.price, c.have, c.canBuy])).toEqual([
-      ['Gà trắng', 20, 1, true],
-      ['Gà nâu', 25, 0, false],
-      ['Bò con', 60, 0, false],
-      ['Cá giống', 8, 0, true],
-      ['Thức ăn cá', 3, 2, true],
+  it('R-NONG-11: 2 tab Vật nuôi · Thức ăn; thẻ giá · thời gian · sản phẩm (kiểu gia viên, V-171)', () => {
+    expect(NONG_SHOP_TABS.map((t) => t.label)).toEqual(['Vật nuôi', 'Thức ăn']);
+    const s = withNuoi({ 'ga-trang': 1 }, { kho: { 'thuc-an-ca': 2 } });
+    expect(shopCards(s, 'vat-nuoi').map((c) => [c.name, c.price, c.time, c.yieldText, c.have])).toEqual([
+      ['Gà trắng', 20, '24 giờ no', 'Trứng', 1],
+      ['Gà nâu', 25, '24 giờ no', 'Trứng', 0],
+      ['Bò con', 60, '24 giờ no', 'Sữa', 0],
+      ['Cá giống', 8, '10–24 giờ', 'Cá', 0],
     ]);
-    expect([haveText(cards[0]), haveText(cards[4])]).toEqual(['Trong kho: 1', 'Đang có: 2 gói']);
+    expect(shopCards(s, 'thuc-an').map((c) => [c.name, c.price, c.time, c.note, c.have])).toEqual([['Thức ăn cá', 3, 'no 12 giờ', 'Đổ vào thùng', 2]]);
+  });
+
+  it('R-NONG-11: hộp xác nhận × n — số trong kho, giá, còn lại, thiếu tiền', () => {
+    const s = withNuoi({ 'ga-trang': 1 }, { kho: { 'thuc-an-ca': 2 } });
+    const [ga] = shopCards(s, 'vat-nuoi');
+    const v = nongConfirmView(ga, 30, 1);
+    expect([v.title, v.sub, v.buy, v.short]).toEqual(['Mua Gà trắng · 20 Văn tiền / con', 'Vào Kho nông trại · thả ở sân gà. Trong kho: 1.', 'Mua · 20', 0]);
+    expect(v.rows).toEqual([
+      ['Đang có', '30'],
+      ['Giá (1 con)', '−20'],
+      ['Còn lại', '10'],
+    ]);
+    const bo = shopCards(s, 'vat-nuoi')[2];
+    expect(nongConfirmView(bo, 50, 1)).toMatchObject({ buy: 'Còn thiếu 10', short: 10 });
+    const food = nongConfirmView(shopCards(s, 'thuc-an')[0], 10, 5);
+    expect([food.sub, food.rows[1], food.buy]).toEqual(['Vào túi · đổ vào thùng thức ăn. Đang có: 2 gói.', ['Giá (5 gói)', '−15'], 'Còn thiếu 5']);
+  });
+
+  it('R-NONG-11: câu báo, nhãn ví', () => {
     expect(boughtText('bo-con')).toBe('Đã mua Bò con — vào Kho nông trại');
+    expect(boughtText('ga-trang', 5)).toBe('Đã mua 5 Gà trắng — vào Kho nông trại');
     expect(boughtText('thuc-an-ca')).toBe('Đã mua Thức ăn cá — đổ vào thùng thức ăn'); // V-145
     expect(shortText(36)).toBe('Còn thiếu 36 Văn tiền');
     expect(farmBuyLabel('ga-nau', -25)).toBe('−25 · Gà nâu');
