@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.2 — Thông báo & gợi ý thao tác: kiểu "vật phẩm bay" — ảnh concept chốt (V-201)
+
+- Loại: concept · giao diện · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-thong-bao.md`. Ảnh Gemini 2 × 2 (Claude Desktop làm trên trình duyệt;
+  tham chiếu `design/screens/GoiY-dai-dinh-hien-trang.png`, `BaoQuat-TrangTri-ngang.png`, `design/concept/tui-do-kieu-moly/giay-son.png`).
+- Người dùng chọn **D — vật phẩm bay kiểu nhập vai** (bỏ A thẻ cuộn giấy, B dải lụa treo, C khung gỗ chạm): (a) báo sự kiện thoáng qua **không
+  khung** — hình món to bay lên giữa màn có vầng sáng vàng + lấp lánh, tên + số lượng ngay dưới ("Cá chép x1", chữ trắng viền tối), rồi thu
+  nhỏ bay theo vệt chấm vào nút Túi đồ; (b) gợi ý thao tác thường trực = **hàng ô phím tròn nhỏ ở đáy màn** + nhãn ngắn ("E Câu cá · Space
+  Nhảy"), thay mọi dải / viên thuốc trắng (kiểm kê chỗ dùng trong phiếu).
+- File: `design/concept/thong-bao/d-vat-pham-bay.png` (ô chọn), `4-kieu.png` (cả 4 kiểu đã so). Chữ trong ảnh là minh hoạ; ấn son kiểu chữ Hán
+  ở các ô khác không dùng (R-HUD-4).
+- Cần thiết kế tiếp (`/ui-design`): số đo, thời gian (hiện / bay / tắt), xếp hàng nhiều món, kiểu báo lỗi ("Không đặt được", "thiếu hạt") cho
+  cùng hệ, màn dọc; rồi `/ui-apply` thay `gardenHud.toast`, `decorHud.toast`/`setHint`, `gardenRing` hint, `.sp-toast`, `.ch-toast`, `.mm-hint`…
+
 ## 2026-11-22.1 — Rau củ chín cho Tripo: bộ ảnh 4 góc 8 loại cây (V-179)
 
 - Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-anh-cay-*.md` (README `2026-11-21-anh-cay-README.md`). Ảnh Gemini

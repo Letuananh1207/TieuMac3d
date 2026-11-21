@@ -1,5 +1,5 @@
 # Phiếu concept: thông báo & gợi ý thao tác — bỏ dải viên thuốc, kiểu chuyên nghiệp hơn (V-201)
-- Trạng thái: chờ ảnh (Claude Desktop)
+- Trạng thái: đã chốt (2026-11-22.2) — D vật phẩm bay
 - Đợi bởi: V-20261122-201
 
 Người dùng 2026-11-22: "từ này dừng để phần gợi ý ở đây nữa ví dụ các thanh khi câu được cái gì hay… nếu đang dùng thanh như này thì phải đổi
@@ -68,3 +68,6 @@ Panel bottom-left, style C "carved wooden frame": (a) a warm wooden frame with c
 ```gemini huong-d
 Panel bottom-right, style D "RPG item received": (a) NO frame: a large carp picture floats up in the middle of the screen with a soft golden glow, its name and "x1" right below, and a faint trail suggesting it flies into the bag button at the screen edge; (b) the hint is only a row of small round key caps at the bottom edge with tiny labels.
 ```
+
+## Kết quả (2026-11-22)
+- Ảnh `C:/ai3d/gemini/ra/thong-bao/luoi-4kieu-1.png` (một ảnh 2 × 2; câu lệnh gộp tự sinh theo kiểu lưới icon nên viết lại cho khung 16:9). Người dùng chọn **D** → 2026-11-22.2.
