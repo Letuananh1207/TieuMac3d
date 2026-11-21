@@ -36,6 +36,15 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
   1,6 / 0,9 / 0,5 / 0,8 m). Ngô, lúa lá mảnh — Tripo có thể làm lá dày.
 - Bước kế (người dùng): Tripo H3.1, 2K, Triangle, ~8 000 mặt, không Rig — Front `cay-<mã>-truoc` · Back `cay-<mã>-sau` · Left ← `cay-<mã>-phai` ·
   Right ← `cay-<mã>-trai`; xuất `C:\ai3d\tripo\cay-<mã>-lowpoly.glb` → báo phiên VS Code "cây <mã> xong Tripo".
+## 2026-11-22.2 — Vòng sáng Nông trại vào trong sân, trước cổng tre; lòng cổng chặn (V-200)
+
+- Loại: cảnh 3D · luồng/luật. Người dùng chốt lại (2026-11-22, kèm ảnh cổng tre): "tôi muốn vòng sáng vào nông trại phải trước cửa và
+  không cho phép người dùng đi qua cổng ra ngoài" — **ngược với concept 2026-11-21.39** (vòng nằm hẳn ngoài cổng trên lối đất).
+- Chốt: vòng sáng "Nông trại" **trong sân, ngay trước cổng tre**, giữa lối đất, tâm (8,8; −5) (trước: (14,4; −5) ngoài tường), mép vòng
+  cách mặt trong tường ≈ 1,25 m; **lòng cổng tre chặn** bằng hộp va chạm thấp (không che camera) — cánh tre vẫn mở, vẫn nhìn thấy lối đất
+  ngoài kia nhưng không bước ra được. Từ Nông trại về → đứng (6,4; −5) cạnh vòng, nhìn tây về sân (trước: (9,2; −5)).
+- Đặc tả: `design/scene/nha-ta.json` (`portals` nong-trai; cổng tường đông `gate.blocked: true` — trường mới, mặc định lối thông).
+  Luật R-NHA-1, R-NHA-5, R-NONG-1, R-BANDO-2. Ảnh: `design/screens/VongCong-truoc.png`, `VongCong-sau.png`.
 
 ## 2026-11-21.40 — Góc nhìn khi ngồi: toàn cảnh nghiêng (bỏ góc mắt thấy hai tay) — ảnh concept chốt (V-181)
 

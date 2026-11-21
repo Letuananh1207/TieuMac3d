@@ -341,6 +341,12 @@ export interface WallGateLook {
    * biển (cổng nam Quảng Trường, V-39). Thiếu / `true` = có mái (cảnh cũ).
    */
   roof?: boolean;
+  /**
+   * Chỉ tường vôi (`walls.style: "voi"`): `true` = chặn lối — thêm một hộp va chạm thấp ngang lòng cổng (không che camera),
+   * cổng / cánh vẫn dựng như mở, nhìn xuyên ra ngoài nhưng không bước qua được (cổng tre Nhà của ta — V-200). Thiếu = lối
+   * thông (cảnh cũ).
+   */
+  blocked?: boolean;
 }
 
 /** Khe cổng trên vòng tường: cạnh, tâm khe dọc theo cạnh (x với bắc/nam, z với đông/tây), rộng. */

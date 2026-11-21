@@ -13,7 +13,8 @@
  *   hai cánh cửa son đinh vàng mở áp vào hai bên lòng cửa; trên tường là lầu cổng (城樓) thân son, mái hai tầng.
  * - `tre` cổng tre mái rơm (thiết kế 2026-11-21.39, `cong_tre.ts`): tường vôi dừng hai bên, hai cột tre cao 3,5 m, mái rơm,
  *   cánh tre đan mở ra ngoài, biển gỗ treo dây dưới xà.
- * Biển: mỗi mặt cổng một biển theo `signs[<hướng mặt nhìn ra>]`. Va chạm khớp đúng phần tường hai bên lối đi.
+ * Biển: mỗi mặt cổng một biển theo `signs[<hướng mặt nhìn ra>]`. Va chạm khớp đúng phần tường hai bên lối đi; `blocked` →
+ * thêm hộp thấp ngang lòng cổng (không bước qua, vẫn nhìn xuyên).
  */
 import * as THREE from 'three';
 import type { Colliders } from '../../collision/colliders';
@@ -83,7 +84,8 @@ const runBox = (axis: Run['axis'], fixed: number, along: number, len: number, t:
 
 /**
  * Mọi hộp va chạm của tường vôi: các đoạn đã trừ tấm cổng, rồi phần tường hai bên lối đi của mỗi cổng. Cao = đỉnh
- * tường (cổng mái ngói: đỉnh cổng) + 0,5 — che tầm nhìn tới mái ngói trên tường (R-DIEU-4). Thuần, không three.
+ * tường (cổng mái ngói: đỉnh cổng) + 0,5 — che tầm nhìn tới mái ngói trên tường (R-DIEU-4); hộp chặn lòng cổng (`blocked`)
+ * cao 0 — không che. Thuần, không three.
  */
 export function plasterWallBoxes(w: Walls, extra: WallSegment[]): WallBox[] {
   const boxes = [...ringRuns(w, PAD), ...extra.flatMap((s) => segmentRuns(s, w, PAD))].map((r) =>
@@ -96,6 +98,8 @@ export function plasterWallBoxes(w: Walls, extra: WallSegment[]): WallBox[] {
     const t = lau ? gp.thickness + LAU_EXTRA : gp.thickness;
     const h = (gp.kind === 'lau' ? lauTop(gp.height, lauClearHeight(gp.height, gp.clear)) : lau ? gp.height + LAU_RISE : gp.height) + 0.5;
     for (const s of [-1, 1]) boxes.push(runBox(gp.axis, gp.fixed, gp.at + s * (c + len / 2), len, t, h));
+    // lối bị chặn (V-200): hộp thấp (h 0 — không che camera, vẫn nhìn xuyên cổng) phủ trọn lòng cổng, chồng vào hai bên
+    if (gp.blocked) boxes.push(runBox(gp.axis, gp.fixed, gp.at, 2 * c + 0.2, t, 0));
   }
   return boxes;
 }

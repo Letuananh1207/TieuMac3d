@@ -411,10 +411,10 @@ const LISTS: Record<string, ItemParser> = {
     { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, eaves: 0, pillarH: 0, benches: false, model: '', plaque: true },
     all(rot, buildingModelOk, oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6)),
   ),
-  'walls.gates': item({ side: '', at: 0, width: 0 }, { kind: '', signs: SIGNS0, clearHeight: 0, roof: true }, all(oneOf('side', SIDES), positive('width'), gateLook)),
+  'walls.gates': item({ side: '', at: 0, width: 0 }, { kind: '', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false }, all(oneOf('side', SIDES), positive('width'), gateLook)),
   wallSegments: item(
     { from: XZ0, to: XZ0 },
-    { height: 0, thickness: 0, follow: true, gate: { at: 0, width: 0, kind: 'trang', signs: SIGNS0, clearHeight: 0, roof: true } },
+    { height: 0, thickness: 0, follow: true, gate: { at: 0, width: 0, kind: 'trang', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false } },
     all(axisAligned, positive('height', 'thickness'), thicknessOk, segmentGateOk),
   ),
   paths: item({ from: XZ0, to: XZ0, width: 0 }, { color: '#000000', edge: true, dirt: true }, positive('width')),
