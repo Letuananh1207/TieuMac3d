@@ -222,3 +222,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-214 | Hình minh hoạ vịt / ngỗng / thỏ (+ trứng vịt, trứng ngỗng, lông thỏ) trong cửa hàng xấu hơn gà / bò → ảnh Gemini cùng phong cách | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-hinh-vit-ngong-tho` (Claude Desktop) | — | làm ảnh Gemini |
 | V-20261122-215 | Mở thẻ từ bằng phím số 1, 2, 3… (bong bóng gần nhất = 1) thay phím F | lead | đang làm — gộp vào nhánh `viec/gan-tu-vat` (cùng tính năng V-202) | R-TU-* | — |
 | V-20261122-197 | (tiếp) Model vịt / ngỗng / thỏ duyệt → thay khối tạm | tai-nguyen | đang làm — nhánh `viec/model-vat-nuoi` | — | — |
+| V-20261122-216 | Loại bỏ ao cá ở gia viên (sân Nhà của ta) | canh | đang làm — nhánh `viec/bo-ao-gia-vien` | R-NHA-* | — |
