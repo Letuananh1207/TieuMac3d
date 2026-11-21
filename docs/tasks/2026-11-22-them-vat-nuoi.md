@@ -59,3 +59,9 @@ Mỗi con có thẻ con (R-NONG-15) như gà: "no 12 giờ", sản phẩm sau 24
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm run build · cd app && flutter analyze ·
 flutter test -r failures-only test/journey · dart tool/rule_trace.dart
+
+## Người dùng duyệt (2026-11-22)
+1. **Đợt 1: vịt + thỏ + ngỗng.**
+2. **Chuồng chung, ngày ra đêm về** (thay "mỗi loài một chuồng mới"): mọi **gia cầm** (gà, vịt, ngỗng) ở **chung một chuồng** (chuồng gà hiện có — nới nếu chật); các loài cần chuồng khác (thỏ, dê, cừu, heo, ngựa…) ở **chung một chuồng lớn** (chuồng bò hiện có nới rộng / thay bằng chuồng chung). **Ban ngày** vật nuôi **ra ngoài** đi lại trên bãi cỏ nông trại (vịt / ngỗng xuống ao bơi), **ban đêm** (giờ VN, chu kỳ ngày đêm sẵn có) **về chuồng**. Chuồng mới / nới → ảnh concept trước.
+3. **Tương tác làm sớm**: vuốt ve (chạm con vật → tim bay, con vật vui) đưa vào đợt 1; dắt đi dạo cần phiếu giao diện — soạn phiếu ở đợt 1.
+- Trạng thái: đang làm (đợt 1).
