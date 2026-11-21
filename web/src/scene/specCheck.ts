@@ -60,7 +60,14 @@ const ROTATIONS = [0, 90, 180, 270];
 const XZ0: [number, number] = [0, 0];
 
 /** Trường khuôn `null` (không có = tắt) đọc bằng hàm riêng. */
-const NULLABLE: Record<string, (raw: unknown, path: string, out: string[]) => unknown> = { decorArea: parseDecorArea };
+const NULLABLE: Record<string, (raw: unknown, path: string, out: string[]) => unknown> = {
+  decorArea: parseDecorArea,
+  'interior.backdrop': (raw, path, out) => {
+    if (typeof raw === 'string' && HEX.test(raw)) return raw;
+    out.push(`${path}: màu "#rrggbb" hoặc bỏ trống`);
+    return null;
+  },
+};
 
 function isObj(v: unknown): v is Obj {
   return typeof v === 'object' && v !== null && !Array.isArray(v);

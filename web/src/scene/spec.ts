@@ -1036,6 +1036,8 @@ export interface SceneSpec extends PartSpecs {
   farMountains: { layers: MountainLayer[]; base: number };
   /** biển mây phẳng dưới mép cao nguyên; `radius` 0 = tắt */
   cloudSea: { radius: number; y: number; color: string };
+  /** cảnh trong nhà: `backdrop` (màu) = nền màn một màu trơn — không trời, không mặt đất ngoài phòng; null = như cảnh ngoài trời */
+  interior: { backdrop: string | null };
   /** tường bao: nằm ở ±half; `gates` = khe chừa lối đi; `enabled: false` = không có tường bao (cảnh vùng) */
   walls: {
     enabled: boolean;
@@ -1284,6 +1286,7 @@ export const DEFAULT_SCENE: SceneSpec = {
   },
   farMountains: { layers: [], base: -40 },
   cloudSea: { radius: 0, y: -10, color: '#f4f1ea' },
+  interior: { backdrop: null },
   walls: { enabled: true, half: 21, height: 2.6, thickness: 1, color: '#4a2b24', brickHue: 8, capColor: '#6e2f26', gates: [], style: 'gach', windows: 0, brickSat: 40 },
   wallSegments: [],
   paths: [],

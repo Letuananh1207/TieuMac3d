@@ -19,7 +19,11 @@ export function addEnvironment(scene: THREE.Scene, spec: SceneSpec, far = 200): 
   const { sky, fog, light } = spec;
   let setSky: EnvHandles['setSky'];
   // cảnh mềm: vòm trời màu theo đỉnh + quầng nắng (skyDome.ts) — nền chỉ là màu chân trời cho khe hở
-  if (isSoft(spec.look)) {
+  if (spec.interior.backdrop) {
+    // cảnh trong nhà: nền một màu trơn, không vòm trời / gradient — chỉ tập trung vào phòng
+    scene.background = new THREE.Color(spec.interior.backdrop);
+    setSky = () => {};
+  } else if (isSoft(spec.look)) {
     const bg = new THREE.Color(sky.horizon);
     scene.background = bg;
     const dome = addSkyDome(scene, spec, far * 0.8);
@@ -53,7 +57,7 @@ export function addEnvironment(scene: THREE.Scene, spec: SceneSpec, far = 200): 
     };
   }
   // Sương mù che chỗ cảnh kết thúc, nên không phải dựng gì ở xa (núi xa tự pha màu, không chịu sương).
-  const fogObj = new THREE.Fog(fog.color, fog.near, fog.far);
+  const fogObj = new THREE.Fog(spec.interior.backdrop ?? fog.color, fog.near, fog.far);
   scene.fog = fogObj;
 
   // ×π: đổi đơn vị ánh sáng từ r128 sang three hiện tại (xem renderer.ts).

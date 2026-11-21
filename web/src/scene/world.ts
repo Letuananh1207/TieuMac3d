@@ -168,6 +168,8 @@ function* worldSteps(
       }
     : undefined;
   const ground = hf ? addTerrain(scene, spec, hf) : addFlatGround(scene, spec.ground);
+  // trong nhà: mặt đất chỉ để dò điểm chạm (tap-to-move), không vẽ — ngoài phòng là nền một màu (spec.interior.backdrop)
+  if (spec.interior.backdrop) ground.visible = false;
   // phần cảnh (`parts/`): dựng từng nhóm đúng chỗ cũ (`stage`), giữ thứ tự đăng ký
   const partCtx: PartCtx = { scene, colliders, spec, groundY, ground: groundY ?? (() => 0), detail };
   const parts: { def: PartBuilder; out: PartBuilt }[] = SCENE_PARTS.map((p) => ({ def: PART_BUILDS[p.key], out: {} }));

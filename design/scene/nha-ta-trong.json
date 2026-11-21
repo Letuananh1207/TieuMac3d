@@ -17,6 +17,7 @@
   },
   "ground": { "size": 120, "color": "#5a4d42", "brickHue": 30, "pattern": "vuong" },
   "farMountains": { "layers": [], "base": -20 },
+  "interior": { "backdrop": "#2b2420" },
   "cloudSea": { "radius": 0, "y": -12, "color": "#f4f1ea" },
   "walls": { "enabled": false, "style": "voi", "color": "#eeebe2", "capColor": "#3b3f44", "height": 2.8, "thickness": 0.5, "windows": 0 },
   "wallSegments": [],
