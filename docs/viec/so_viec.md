@@ -181,4 +181,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-173 | Thẻ từ: pinyin dài (shāngdiàn) đẩy nút nghe + ô phím ra ngoài thẻ | loi sua | chờ thử máy — đã gộp | R-VAT-3 | — |
 | V-20261121-174 | Sổ từ: viền sách dày hơn; ít ô mỗi trang (3×3); nút lật trang ‹ › ra hai mép sách giữa chiều cao, đối xứng | ui-apply | chờ thử máy — đã gộp | R-VAT-6 | — |
 
-| V-20261121-175 | Sổ từ (và bảng có lật trang): lật trang bằng ← / → (máy tính) + vuốt trái / phải (cảm ứng) | ui-apply | đang làm — nhánh `viec/lat-trai-phai` | R-DIEU-9, R-VAT-6 | — |
+| V-20261121-175 | Sổ từ (và bảng có lật trang): lật trang bằng ← / → (máy tính) + vuốt trái / phải (cảm ứng) | ui-apply | chờ thử máy — đã gộp | R-DIEU-9, R-VAT-6 | — |
