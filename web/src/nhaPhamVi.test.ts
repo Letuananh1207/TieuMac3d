@@ -50,7 +50,7 @@ const DIRS: [number, number][] = [0, 45, 90, 135, 180, 225, 270, 315].map((a) =>
 describe('Nhà của ta — phạm vi nhà (V-48)', () => {
   it('R-NHA-5: từ 9 chỗ trên đảo nhà + 4 chỗ trên đảo nông trại (cảnh riêng) đi thẳng 8 hướng 60 m → luôn dừng trên đất (ra ngoài mép < 2 m), không rơi xuống vực', () => {
     const cases: [typeof spec, Ground, [number, number][]][] = [
-      [spec, hf, [[0, 6.5], [0, 10], [0, -4], [-11, -4], [11, -4], [-9, 4], [9, 4], [0, 18], [12, -5]]],
+      [spec, hf, [[0, 6.5], [0, 10], [0, -4], [-11, -4], [11, -4], [-9, 4], [9, 4], [0, 18], [14.4, -5]]],
       [farm, farmHf, [[-17.6, -1.5], [-21, -1.5], [0, -1.5], [8, 6], [0, -11]]],
     ];
     for (const [sc, g, starts] of cases) {
@@ -74,7 +74,7 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     expect(north.z).toBeLessThan(-16.4);
   });
 
-  it('R-NHA-5 (V-177 gia viên mới): tường vôi trắng mái ngói xám sau nhà + hai bên sân (trong đảo, trên nền phẳng), cổng trăng phía đông ở vòng "Nông trại", phía nam mở ra Bến mây', () => {
+  it('R-NHA-5 (V-177 gia viên mới): tường vôi trắng mái ngói xám sau nhà + hai bên sân (trong đảo, trên nền phẳng), cổng tre mái rơm phía đông (V-180) trước vòng "Nông trại", phía nam mở ra Bến mây', () => {
     expect(spec.walls).toMatchObject({ enabled: false, style: 'voi' });
     const boxes = plasterWallBoxes(spec.walls, spec.wallSegments);
     const house = spec.buildings.find((b) => b.id === 'chinh-phong')!;
@@ -82,10 +82,12 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     expect(back).toHaveLength(1);
     expect(back[0].z).toBeLessThan(house.z - house.d / 2 - 1.5); // sau nhà, chừa mái model (sâu ≈ 8,5 m)
     for (const sx of [-1, 1]) expect(boxes.some((b) => Math.sign(b.x) === sx && b.d > 5)).toBe(true);
-    // khe cổng đông phủ tâm vòng "Nông trại": không hộp tường nào chặn lối đi qua
-    const [rx, rz] = ringAt(toFarm);
+    // cổng tre (V-180) ở khe đông, thẳng hàng vòng "Nông trại": không hộp tường nào chặn lối đi qua; vòng nằm hẳn ngoài tường
+    const [, rz] = ringAt(toFarm);
+    expect(spec.wallSegments.find((w) => w.gate)?.gate).toMatchObject({ kind: 'tre', at: rz, signs: { tay: 'Nông trại' } });
     expect(boxes.some((b) => Math.abs(b.x - 11.5) < 1 && Math.abs(b.z - rz) < b.d / 2 + 0.5)).toBe(false);
-    expect(rx).toBeGreaterThan(11);
+    const area = toFarm.area;
+    expect(Math.min(area.from[0], area.to[0])).toBeGreaterThan(11.5 + spec.walls.thickness / 2); // không bị tường cắt
     // phía nam không tường: lối trục ra Bến mây thông
     expect(boxes.every((b) => b.z - b.d / 2 < 9)).toBe(true);
     for (const b of boxes) {
@@ -94,14 +96,15 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     }
   });
 
-  it('R-NHA-1, R-NONG-1: vòng sáng "Nông trại" (12; −5) ở cổng trăng tường đông, cuối lối đất (V-137, dời V-177) — không cầu, không đảo đông; đi bộ từ sân tới vòng, phẳng; qua vòng tới đảo nông trại đứng cạnh vòng "Về nhà", ra lại đứng cạnh vòng ở sân', () => {
+  it('R-NHA-1, R-NONG-1: vòng sáng "Nông trại" (14,4; −5) ngoài cổng tre tường đông, cuối lối đất (V-137, dời V-177, V-180) — không cầu, không đảo đông; đi bộ từ sân tới vòng, phẳng; qua vòng tới đảo nông trại đứng cạnh vòng "Về nhà", ra lại đứng cạnh vòng ở sân', () => {
     expect(spec.bridges).toEqual([]);
     expect(spec.terrain.edge.islands.filter((i) => !i.to)).toHaveLength(1); // chỉ đảo nhà (+ doi Bến mây)
     expect(toFarm).toMatchObject({ label: 'Nông trại', arrive: { at: [9.2, -5], rotY: 270 } });
-    expect(ringAt(toFarm)).toEqual([12, -5]);
-    expect(landExcess(spec.terrain, 13.4, -5)).toBeLessThan(-1); // cả vòng trên đảo nhà
+    const [fx, fz] = ringAt(toFarm);
+    expect([fx, fz].map((v) => +v.toFixed(2))).toEqual([14.4, -5]);
+    expect(landExcess(spec.terrain, 15.6, -5)).toBeLessThan(-1); // cả vòng trên đảo nhà
     for (const [x, z] of [ringAt(toFarm), toFarm.arrive.at]) expect(hf.heightAt(x, z)).toBeCloseTo(0, 1);
-    expect(walk(7, -5, 1, 0, 6).x).toBeGreaterThan(12); // từ sân đi thẳng đông theo lối đất qua cổng trăng → vào vòng
+    expect(walk(7, -5, 1, 0, 9).x).toBeGreaterThan(14); // từ sân đi thẳng đông theo lối đất qua cổng tre → vào vòng
     expect(walk(7, -5, 1, 0, 30).x).toBeLessThan(R + 2); // đi tiếp → dừng ở mép đảo (không còn cầu)
     const back = farm.portals.find((p) => p.scene === 'nha-ta')!;
     expect(farm.portals).toHaveLength(1);

@@ -160,7 +160,7 @@ export const TREE_KINDS = ['tan', 'truc', 'tung', 'lieu', 'mai', 'truc-mao', 'da
 export const WALL_STYLES = ['gach', 'voi', 'dat'] as const;
 /** Kiểu cổng trên tường vôi: `trang` = cổng trăng (月洞門, mặc định) · `lau` = cổng mái ngói (門樓): cửa chữ nhật,
  *  khung gỗ, mái ngói nhỏ nhô ra hai mặt tường, biển gỗ dưới mái. */
-export const GATE_KINDS = ['trang', 'lau', 'thanh'] as const;
+export const GATE_KINDS = ['trang', 'lau', 'thanh', 'tre'] as const;
 /** Kiểu gạch lát sân: `gach` = gạch chữ nhật nâu như cũ, `vuong` = gạch vuông xanh xám 0,6 m (方磚, 2026-11-13). */
 export const PAVE_PATTERNS = ['gach', 'vuong'] as const;
 

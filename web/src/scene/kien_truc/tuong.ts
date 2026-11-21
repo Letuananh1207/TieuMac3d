@@ -11,6 +11,8 @@
  *   chỉ chụp mái tường nhỏ (giữ khung gỗ + biển).
  * - `thanh` cổng thành (城門): cửa vòm (chữ nhật + nửa tròn trên) xuyên tường, lối đi = rộng − 2 × 0,3 như 門樓;
  *   hai cánh cửa son đinh vàng mở áp vào hai bên lòng cửa; trên tường là lầu cổng (城樓) thân son, mái hai tầng.
+ * - `tre` cổng tre mái rơm (thiết kế 2026-11-21.39, `cong_tre.ts`): tường vôi dừng hai bên, hai cột tre cao 3,5 m, mái rơm,
+ *   cánh tre đan mở ra ngoài, biển gỗ treo dây dưới xà.
  * Biển: mỗi mặt cổng một biển theo `signs[<hướng mặt nhìn ra>]`. Va chạm khớp đúng phần tường hai bên lối đi.
  */
 import * as THREE from 'three';
@@ -22,6 +24,7 @@ import type { SceneSpec, WallSegment } from '../spec';
 import { CORNER_EPS, gateFaces, ringRuns, segmentRuns, wallGates, type GatePlace, type Run } from '../walls';
 import { box, prism } from './hinh';
 import { roofMat } from './mai';
+import { POST_R, TRE_BEAM, treGateParts, treOpening, treSignRopes } from './cong_tre';
 
 type Walls = SceneSpec['walls'];
 type Style = SceneSpec['buildingStyle'];
@@ -62,6 +65,7 @@ export function textEm(text: string): number {
 
 /** Nửa bề rộng lối đi ở mặt đất của một cổng. */
 export function gateOpening(gp: Pick<GatePlace, 'kind' | 'width' | 'height'>): number {
+  if (gp.kind === 'tre') return treOpening(gp.width);
   return gp.kind === 'trang' ? moonOpening(moonRadius(gp.width, gp.height)) : lauOpening(gp.width);
 }
 
@@ -88,7 +92,7 @@ export function plasterWallBoxes(w: Walls, extra: WallSegment[]): WallBox[] {
   for (const gp of wallGates(w, extra)) {
     const c = gateOpening(gp);
     const len = gp.width / 2 + PAD - c;
-    const lau = gp.kind !== 'trang';
+    const lau = gp.kind === 'lau' || gp.kind === 'thanh';
     const t = lau ? gp.thickness + LAU_EXTRA : gp.thickness;
     const h = (gp.kind === 'lau' ? lauTop(gp.height, lauClearHeight(gp.height, gp.clear)) : lau ? gp.height + LAU_RISE : gp.height) + 0.5;
     for (const s of [-1, 1]) boxes.push(runBox(gp.axis, gp.fixed, gp.at + s * (c + len / 2), len, t, h));
@@ -325,11 +329,37 @@ function thanhGate(g: THREE.Group, gp: GatePlace, w: Walls, style: Style, mats: 
   g.add(grp);
 }
 
+/** Cổng tre mái rơm (`cong_tre.ts`): hai mảng tường vôi dừng ở cột tre, phần tre + rơm, biển gỗ treo dây dưới xà. */
+function treGate(g: THREE.Group, gp: GatePlace, w: Walls, _style: Style, mats: WallMats): void {
+  const o = treOpening(gp.width);
+  const hw = gp.width / 2 + PAD;
+  const t = gp.thickness;
+  const grp = new THREE.Group();
+  const edge = o + 2 * POST_R; // tường vôi dừng sau cột tre — cột lộ trọn, không chìm trong tường
+  const pier = hw - edge;
+  for (const s of [-1, 1]) {
+    const x = s * (edge + pier / 2);
+    const cap = new THREE.Mesh(prism(pier + 0.3, t + 0.5, 0.5), roofMat(w.capColor));
+    cap.position.set(x, gp.height, 0);
+    grp.add(plasterBox(mats, pier, gp.height, t, x, 0), ashlarFoot(mats, pier, t + 0.2, x), cap);
+  }
+  grp.add(treGateParts(o, t));
+  const sh = 0.62;
+  const y = TRE_BEAM - 0.35 - sh / 2;
+  addGateSigns(grp, gp, y, 0.08, (text) => {
+    const sw = Math.min(2 * o - 0.2, 0.6 + textEm(text) * 0.4);
+    return signMesh(sw, sh, Math.round(sw * 180), Math.round(sh * 180), (cx, pw, ph) => drawSign(cx, pw, ph, text));
+  });
+  if (Object.values(gp.signs).some(Boolean)) grp.add(treSignRopes(1.2, y, sh, 0)); // hai dây thừng treo biển
+  placeOnWall(grp, gp.axis, gp.fixed, gp.at);
+  g.add(grp);
+}
+
 export function addPlasterWalls(scene: THREE.Scene, colliders: Colliders, w: Walls, extra: WallSegment[], style: Style): void {
   const g = new THREE.Group();
   const mats = wallMats(w, style);
   for (const r of [...ringRuns(w, PAD), ...extra.flatMap((s) => segmentRuns(s, w, PAD))]) plasterRun(g, r, w, style, mats);
-  for (const gp of wallGates(w, extra)) ({ trang: moonGate, lau: lauGate, thanh: thanhGate })[gp.kind](g, gp, w, style, mats);
+  for (const gp of wallGates(w, extra)) ({ trang: moonGate, lau: lauGate, thanh: thanhGate, tre: treGate })[gp.kind](g, gp, w, style, mats);
   for (const b of plasterWallBoxes(w, extra)) colliders.add(b.x, b.z, b.w, b.d, b.h);
   scene.add(g);
 }

@@ -94,10 +94,10 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     for (const id of IDS) expect(mapOf(id).shapes.filter((s) => s.kind === 'khu')).toHaveLength(loadScene(id).spec.site.areas.length);
   });
 
-  it('R-BANDO-2: Nhà của ta — 7 khu (có Vườn rau — V-52, Ao cá — V-177), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (12; −5) ở cổng trăng tường đông (V-137, dời V-177), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nhà của ta — 7 khu (có Vườn rau — V-52, Ao cá — V-177), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (14,4; −5) ngoài cổng tre tường đông (V-137, dời V-177, V-180), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nha-ta');
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Ao cá', 'Vườn']);
-    expect(m.icons.find((i) => i.scene === 'nong-trai')).toMatchObject({ kind: 'cong-canh', x: 12, z: -5 });
+    expect(m.icons.find((i) => i.scene === 'nong-trai')).toMatchObject({ kind: 'cong-canh', x: 14.4, z: -5 });
     expect(m.icons.find((i) => i.scene === HOME_SCENE)).toMatchObject({ kind: 'cong-canh', x: 0, z: 21 });
     const door = m.icons.find((i) => i.scene === 'nha-ta-trong')!;
     expect(door).toMatchObject({ kind: 'cong-canh', x: 0 });
