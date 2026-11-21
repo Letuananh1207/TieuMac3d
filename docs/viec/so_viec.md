@@ -213,3 +213,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-202 | Gắn hết mọi từ HSK có vật xuất hiện trên các map (học từ vật) | lead | đang làm — kiểm kê + kế hoạch `docs/tasks/2026-11-22-gan-het-tu-vat.md` | R-TU-* | duyệt danh sách |
 | V-20261122-203 | Xoay camera: tường / chướng ngại không được cản — kết hợp: tường, nhà, đá → camera kéo gần; cây, tre, tán lá → mờ | lead | đang làm — nhánh `viec/camera-can` | R-DIEU-* | — |
 | V-20261122-204 | Đồng hồ đá (nhật quỹ quảng trường) phải hiện giờ ở trên đỉnh | lead | đang làm — nhánh `viec/nhat-quy-gio` | R-NPC-7? | — |
+| V-20261122-206 | Lớp học ở Khởi Nguyên Trấn: đăng ký khoá HSK theo cấp; bỏ mọi luồng học khác trên các map — chỉ còn 2 nguồn: lớp chính + từ gắn vật | lead + concept | đang làm — lập kế hoạch + phiếu concept (chỗ đặt 2–3 phương án) | — | duyệt kế hoạch + chọn chỗ / dáng nhà |
