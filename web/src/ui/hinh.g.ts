@@ -349,6 +349,7 @@ export const HINH = {
   'tu-6700': { co: [160], dot: 'hsk-31' },
   'tu-5de6-8fb9': { co: [160], dot: 'hsk-31' },
   'dau-tu': { co: [160], dot: 3 },
+  'trang-phuc': { co: [160], dot: 3 },
 } as const;
 
 export type HinhId = keyof typeof HINH;
@@ -665,7 +666,7 @@ export const HINH_TU: readonly HinhId[] = [
 export const HINH_DOT: Readonly<Record<number, readonly HinhId[]>> = {
   1: ['ban-do', 've-nha', 'bieu-cam', 'tui-do', 'nhiem-vu', 'nhay', 'nhay-nut', 'chao', 'chao-nut', 'ngoi-on', 'ngoi-on-nut', 'tro-chuyen', 'trang-tri', 'doc-sach', 'doc-sach-nut'],
   2: ['ngoi', 'ra-san', 'xem-bang', 'vao-tiem', 'vao-hoc', 'gieo', 'tuoi', 'thu', 'mo-o', 'ban', 'vay-tay', 'vay-tay-mat', 'chap-tay', 'chap-tay-mat', 'vo-tay', 'vo-tay-mat', 'cuoi', 'cuoi-mat', 'nhay-mung', 'nhay-mung-mat', 'suy-nghi', 'suy-nghi-mat', 'ngoi-nghi', 'ngoi-nghi-mat'],
-  3: ['cua-hang-nong', 'kho-nong', 'dau-tu'],
+  3: ['cua-hang-nong', 'kho-nong', 'dau-tu', 'trang-phuc'],
 };
 
 /** Đường dẫn ảnh; `co` không có sẵn → cỡ gần nhất lớn hơn (hoặc lớn nhất). */
