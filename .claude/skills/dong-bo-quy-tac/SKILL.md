@@ -34,6 +34,8 @@ Trước lần gọi connector đầu tiên của phiên: nạp skill docs nếu
    chứa dropdown index 0). Chữ đậm `**…**` của sổ có thể để thường trong hàng chèn kiểu blocks.
 4. **ĐỔI**: thay ô Quy tắc + Ví dụ của hàng đó bằng nội dung mới (cell target + `ifRev` của lần đọc); ô Xác nhận về **Chờ**
    (dropdown index 0). Không đụng hàng khác, không đụng comment của người dùng.
+   **Hàng 0 của mọi bảng là tiêu đề** (Mã · Quy tắc · Ví dụ · Xác nhận) — tìm hàng theo chữ ô đầu = mã luật (`R-…`), không
+   theo số thứ tự; trước khi ghi đọc lại ô đầu của hàng đích để chắc là đúng mã (2026-11-21 hai lần ghi đè nhầm tiêu đề).
 5. **XOÁ**: xoá hàng của mã đó (block id hàng + `ifHash`/`ifRev`).
 6. Refused / `guard_mismatch` → đọc lại đúng bảng đó rồi làm lại; người dùng vừa sửa ô Xác nhận thì giữ lựa chọn của họ
    (trừ quy tắc ĐỔI — vẫn về Chờ).
