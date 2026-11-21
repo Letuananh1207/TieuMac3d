@@ -191,11 +191,11 @@ ha-ta-lowpoly.glb` |
 | V-20261121-182 | Chế độ Trang trí / Kho nông trại: camera bao quát cố định theo khu (cả sân / cả nông trại / cả phòng), không phụ thuộc vị trí nhân vật | lead | chờ thử máy — đã gộp | R-NHA-6, R-NONG-12 | duyệt ảnh |
 | V-20261121-183 | Sân nhà: gộp 2 khối luống thành 1 khối (một viền cuội, 12 ô) + áp 2026-11-21.39 cổng tre mái rơm ở tường đông, vòng Nông trại ra ngoài cổng | canh + ui-apply | chờ thử máy — người dùng duyệt, đã gộp (luống gộp, cổng tre, rào men mép, 2 cây) | R-NHA-1/5, R-VUON-1 | duyệt ảnh |
 | V-20261121-184 | Áp 2026-11-21.38: dấu tròn sách mở cho vật xa có từ (đã nhặt → dấu mờ) thay chấm 12 px | ui-apply | xong — code có sẵn từ V-176; đã gộp ảnh kiểm | R-VAT-2 | — |
-| V-20261121-185 | Áp 2026-11-21.40: góc nhìn khi ngồi toàn cảnh nghiêng, bỏ tay; bảng chọn cuộn giấy treo dọc bên trái | ui-apply + lead | đang làm — nhánh `viec/goc-ngoi-toan` | R-DIEU-7, R-ON-8, R-NGOI-* | duyệt ảnh |
+| V-20261121-185 | Áp 2026-11-21.40: góc nhìn khi ngồi toàn cảnh nghiêng, bỏ tay; bảng chọn cuộn giấy treo dọc bên trái | ui-apply + lead | trùng — việc góc ngồi đã làm ở V-181 trên main (bản V-185 cất ở nhánh `viec/goc-ngoi-toan-trung`) | R-DIEU-7, R-ON-8, R-NGOI-* | duyệt ảnh |
 | V-20261121-186 | Thanh công cụ thu gọn được: trượt ẩn sang trái, còn tai nhỏ để mở lại; nhớ trạng thái | ui-apply | chờ thử máy — đã gộp (phím `) | R-THANH-* | — |
 
 | V-20261122-187 | Gia viên: bớt cây đào còn 1–2 cây thật đẹp + hiệu ứng (cánh hoa rơi, lay gió, lấp lánh) — kiểu cây đào mới dựng riêng, ghép vào cảnh sau V-183 | canh + lead | chờ thử máy — người dùng duyệt, đã gộp (đo fps Android) | R-NHA-5 | duyệt ảnh |
 | V-20261122-188 | Biển tên trong game xấu (khối phẳng nâu + chữ vàng) → 4 kiểu A hoành phi chạm mây · B bảng gỗ treo dây hoa đào · C biển có mái ngói nhỏ · D cuộn giấy — ảnh minh hoạ rồi chọn | ui-design → canh | chờ người dùng — phiếu `2026-11-22-concept-bien-ten.md` (Claude Desktop) | R-HUD-4 | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-22-concept-bien-ten" |
-| V-20261122-189 | Sửa lỗi: ngồi đôn bàn trà sân nhà — nhân vật lún vào đôn, chân xuyên đôn | loi sua | đang làm — giao chung việc góc ngồi `viec/goc-ngoi-toan` (V-185, cùng phần ngồi) | R-NGOI-1 | thử máy |
+| V-20261122-189 | Sửa lỗi: ngồi đôn bàn trà sân nhà — nhân vật lún vào đôn, chân xuyên đôn | loi sua | chờ thử máy — đã gộp (giữ độ cao chỗ ngồi; sửa cả đệm cỏ, tảng đá) | R-NGOI-1 | thử máy |
 
-| V-20261122-190 | Thẻ từ (chạm bong bóng) đang ở góc dưới phải đè cột nút → dời chỗ hợp lý (giữa dưới, trên thanh công cụ) | ui-apply | đang làm — nhánh `viec/the-tu-cho` | R-VAT-3 | — |
+| V-20261122-190 | Thẻ từ (chạm bong bóng) đang ở góc dưới phải đè cột nút → dời chỗ hợp lý (giữa dưới, trên thanh công cụ) | ui-apply | chờ thử máy — đã gộp | R-VAT-3 | — |
