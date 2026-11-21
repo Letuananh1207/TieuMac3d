@@ -11,6 +11,7 @@ import { bangFit } from './bang';
 import type { OTu, SoTuView } from '../zones/tuVatView';
 import { tuTheoMa } from '../zones/tuVung/tu';
 import { phatTu } from './amTu';
+import { nhanCap } from './theTu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { ICON_CLOSE } from './toolbarIcons';
@@ -102,7 +103,7 @@ export class SoTuPanel {
     o.setAttribute('aria-label', `Nghe ${t.pinyin} — ${t.meaning}${c.star ? ', đã nói được' : ''}`);
     const han = h('span', 'han', t.han);
     han.lang = 'zh';
-    o.append(h('b', '', t.pinyin), han);
+    o.append(nhanCap(t, 'tv-cap st-cap'), h('b', '', t.pinyin), han);
     const loa = svgIcon(ICON_LOA, 18, undefined, { ...STROKE, 'stroke-width': '2' });
     loa.classList.add('st-loa');
     o.append(loa);

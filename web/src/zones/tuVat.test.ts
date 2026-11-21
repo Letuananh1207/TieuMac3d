@@ -4,6 +4,7 @@ import { HSK2 } from './sach/hsk2';
 import { freshTuVat, NHAT_THUONG, parseTuVat, parseTuVatReply, TIM_THUONG, tuCuaVat, tuVatAct, tuVatOn, VAT_TU, VAT_WORDS } from './tuVat';
 import { newTrial, parseTrial, tuVatTrialAct } from './walletRules';
 import { checkDialog, DIALOGS } from './dialogs';
+import { tuTheoMa } from './tuVung/tu';
 import { chonTuTim, MAC_ONG, macOngCoTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, type VatSpot } from './tuVatView';
 
 const RANGE = { near: 3, far: 12, bubbles: 3, dots: 4 };
@@ -103,6 +104,12 @@ describe('học từ vật', () => {
       { word: '牛奶', got: false, star: false },
     ]);
     expect(soTu(s, places, 'Nhà của ta', 1).cells[0]).toEqual({ word: '水', got: true, star: false });
+  });
+
+  it('R-VAT-3/6: nhãn "HSK n" của thẻ từ / ô Sổ từ lấy cấp từ nguồn sổ HSK — mọi từ gắn vật có cấp 1–2, khớp hsk1 / hsk2', () => {
+    const nguon = new Map<string, number>([...HSK1.map((r) => [r[0], 1] as const), ...HSK2.map((r) => [r[0], 2] as const)]);
+    for (const [han, cap] of nguon) expect(tuTheoMa(han)?.cap).toBe(cap);
+    expect(tuTheoMa('鱼')?.cap).toBe(nguon.get('鱼'));
   });
 
   it('R-VAT-7: đọc bản lưu / câu trả lời Flutter — mã lạ bỏ, sai dạng → trống / null', () => {

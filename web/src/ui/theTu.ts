@@ -33,6 +33,13 @@ export function ngheButton(t: Tu, size = 30): HTMLButtonElement {
   return b;
 }
 
+/** Nhãn cấp HSK của từ ("HSK 1", "HSK 2", …) — cấp lấy từ `Tu.cap` (nguồn sổ HSK), không gõ tay; chữ không có chữ Hán (R-HUD-4). */
+export function nhanCap(t: Tu, cls = 'tv-cap'): HTMLSpanElement {
+  const n = h('span', `${cls} cap-${t.cap}`, `HSK ${t.cap}`);
+  n.setAttribute('aria-label', `Cấp HSK ${t.cap}`);
+  return n;
+}
+
 export interface TheTuHooks {
   /** "Giống rồi" → sao ở Sổ từ (R-VAT-4) */
   said(t: Tu): void;
@@ -46,6 +53,7 @@ export class TheTu {
   private readonly han = h('span', 'han');
   private readonly nghia = h('div', 'tt-nghia');
   private readonly ngheHost = h('span');
+  private cap: HTMLElement = h('span');
   private readonly mic = h('button', 'tt-mic');
   private readonly micText = h('span', 'nhan');
   private readonly dat = h('span', 'tt-dat');
@@ -90,7 +98,7 @@ export class TheTu {
       this.close();
       this.hooks.openSoTu();
     });
-    this.root.append(dong, tren, this.nghia, this.mic, this.cham, so);
+    this.root.append(dong, this.cap, tren, this.nghia, this.mic, this.cham, so);
     document.body.append(this.root);
   }
 
@@ -111,6 +119,7 @@ export class TheTu {
     this.py.textContent = t.pinyin;
     this.han.textContent = t.han;
     this.nghia.textContent = t.meaning;
+    this.cap.replaceWith((this.cap = nhanCap(t, 'tv-cap tt-cap')));
     this.ngheHost.replaceChildren(ngheButton(t, 30));
     this.root.hidden = false;
     this.showDat(star);
