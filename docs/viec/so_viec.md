@@ -159,4 +159,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-155 | Sửa 5 lỗi nhỏ: thẻ cá "Đói" lặp; Kho / Trang trí đè Tĩnh toạ; thẻ từ màn dọc to đè cột nút; gợi ý "Chạm để mở bản đồ" đè cuộn nhiệm vụ; thuyền Chợ Đêm chìm | loi sua | chờ thử máy — đã gộp | R-NONG-15, R-VAT-*, R-THANH-* | thử máy |
 | V-20261121-156 | Sổ từ phân loại theo cấp HSK (tab HSK 1 · HSK 2 thay tab theo nơi) | ui-apply | chờ thử máy — đã gộp | R-VAT-6 | — |
 
-| V-20261121-157 | Hình minh hoạ Gemini cho cả 304 từ HSK 1–2 (thẻ từ, Sổ từ, màn bài từ, ôn); dùng hình Gemini thay ảnh chụp vật | ui-design hinh → lead | soạn phiếu — Claude Desktop làm ảnh theo lô | R-VAT-*, R-TU-* | Claude Desktop làm từng lô |
+| V-20261121-157 | Hình minh hoạ Gemini cho cả 304 từ HSK 1–2 (thẻ từ, Sổ từ, màn bài từ, ôn); dùng hình Gemini thay ảnh chụp vật | ui-design hinh → lead | chờ người dùng — Claude Desktop làm 31 lô ảnh (phiếu docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-01…31, README cùng thư mục) | R-VAT-*, R-TU-* | Claude Desktop làm từng lô |
