@@ -142,3 +142,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-140 | Icon Kho + Cửa hàng nông trại vẽ lại theo kiểu game (ý tưởng 摩尔) | ui-design hinh → ui-apply | chờ thử máy — đã gộp 2026-11-21 | — | — |
 | V-20261121-141 | Nông trại: cửa hàng nông trại cỡ = cửa hàng gia viên; thanh kho cỡ = thanh trang trí; hiện nút Cửa hàng gia viên ở map nông trại | lead | chờ thử máy — đã gộp 2026-11-21 | R-NONG-11/12 | thử máy |
 | V-20261121-142 | Map nông trại KHÔNG hiện nút Cửa hàng gia viên (gia viên = trồng trọt, nông trại = chăn nuôi) — sửa ý hiểu nhầm ở V-141 | lead | chờ thử máy — đã gộp 2026-11-21 | R-VUON-14, R-NONG-11/12 | — |
+| V-20261121-143 | 2 nút nông trại dùng đúng kiểu nút ở nhà (vòng tròn trắng + nhãn viên thuốc, cùng cột với Tĩnh toạ) | ui-apply | đang làm — nhánh `viec/nut-nong-dong-bo` | R-NONG-11/12 | — |
