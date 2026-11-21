@@ -16,7 +16,6 @@ export type PhimNutId =
   | 'trangSau' //  ›
   | 'xacNhan' //  hộp xác nhận
   | 'huy' //     hộp xác nhận: Huỷ
-  | 'moThe' //   bong bóng từ (F mở thẻ)
   | 'ngheLai' // thẻ từ / trang từ: nghe
   | 'noiTheo' //  Nói theo
   | 'giongRoi' // tự chấm: Giống rồi
@@ -35,7 +34,6 @@ export const PHIM_NUT: Readonly<Record<PhimNutId, string>> = {
   trangSau: 'arrowright',
   xacNhan: 'enter',
   huy: 'escape',
-  moThe: 'f',
   ngheLai: ' ',
   noiTheo: 'r',
   giongRoi: '1',

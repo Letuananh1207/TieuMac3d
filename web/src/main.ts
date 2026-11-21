@@ -621,7 +621,7 @@ async function boot(): Promise<void> {
       if (spot) sitAt(spot); // phím E = nút nổi Ngồi (R-NGOI-1)
       else exitAction(); // không có chỗ ngồi: E = nút nổi ra cửa (V-71)
     } else player.toggleSit(); // C: ngồi ôn tại chỗ (R-DIEU-7)
-  }, (key, e) => !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: F / Tab, phím thẻ / Sổ từ (R-DIEU-9)
+  }, (key, e) => !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
   attachPointerInput(canvas, {
     joystick,
     orbit,

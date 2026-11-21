@@ -1,41 +1,38 @@
 /**
  * Phím học từ trên bản máy tính (R-DIEU-9, R-VAT-3, R-VAT-6 — người dùng 2026-11-21: "không muốn mở các thẻ bằng chuột … dùng
- * keyboard"): bong bóng gần nhất được chọn sẵn, **F** mở, **Tab** / Shift+Tab đổi; phím trong thẻ từ, trang từ, lưới Sổ từ. Phần
+ * keyboard"): bong bóng đánh số 1, 2, 3… gần → xa, **phím số** mở (V-20261122-215 — trước là F / Tab); phím trong thẻ từ, trang từ, lưới Sổ từ. Phần
  * tính thuần (không DOM) — nơi ghép `tuVat.ts` gọi; test `phimTu.test.ts`. Tên phím = `KeyboardEvent.key` chữ thường.
  */
 
 /** Phím đi / hành động của nhân vật — thẻ / sổ đang mở thì nuốt (không lọt sang điều khiển). */
 const PHIM_NHAN_VAT = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'f', 'c', 'e', 'enter', 'n', 'tab', 'backspace', ...'0123456789']);
 
-/** Bong bóng đang chọn bằng phím: `tay` = người chơi đã Tab (giữ lựa chọn còn thấy được); không thì theo bong bóng gần nhất. */
-export interface ChonBong {
-  word: string | null;
-  tay: boolean;
+/** Số phím bong bóng tối đa (1…9). */
+export const SO_TOI_DA = 9;
+/** Bong bóng số sau gần hơn bong bóng số trước quá bấy nhiêu m → sắp số lại (không nhảy số khi đứng yên / nhích nhẹ). */
+export const DOI_SO_M = 1;
+
+/**
+ * Thứ tự số của bong bóng (R-DIEU-9, V-20261122-215): [truoc] = thứ tự khung trước (từ, số = vị trí + 1), [bubbles] = bong bóng
+ * đang hiện kèm khoảng cách tới mép vật. Cùng tập từ và không cặp nào ngược quá `DOI_SO_M` → giữ thứ tự cũ; còn lại → gần → xa.
+ * Tối đa `SO_TOI_DA`.
+ */
+export function danhSo(truoc: readonly string[], bubbles: readonly { word: string; dist: number }[]): string[] {
+  const gan = [...bubbles].sort((a, b) => a.dist - b.dist).slice(0, SO_TOI_DA);
+  const words = gan.map((b) => b.word);
+  if (truoc.length !== words.length || !words.every((w) => truoc.includes(w))) return words;
+  const d = new Map(gan.map((b) => [b.word, b.dist]));
+  for (let i = 0; i < truoc.length; i++) {
+    for (let j = i + 1; j < truoc.length; j++) if ((d.get(truoc[i]) ?? 0) - (d.get(truoc[j]) ?? 0) > DOI_SO_M) return words;
+  }
+  return [...truoc];
 }
 
-export const CHUA_CHON: ChonBong = { word: null, tay: false };
-
-/** Mỗi khung: [words] = bong bóng đang hiện, gần trước. Chọn tay còn hiện → giữ; còn lại → gần nhất. */
-export function capNhatChon(c: ChonBong, words: readonly string[]): ChonBong {
-  if (c.tay && c.word && words.includes(c.word)) return c;
-  return { word: words[0] ?? null, tay: false };
-}
-
-/** Tab ([buoc] = 1) / Shift+Tab ([buoc] = −1): bong bóng kế theo khoảng cách, vòng lại. */
-export function buocChon(c: ChonBong, words: readonly string[], buoc: 1 | -1): ChonBong {
-  if (!words.length) return CHUA_CHON;
-  const i = c.word ? words.indexOf(c.word) : -1;
-  const j = i < 0 ? (buoc > 0 ? 0 : words.length - 1) : (i + buoc + words.length) % words.length;
-  return { word: words[j], tay: true };
-}
-
-export type PhimBong = 'mo' | 'ke' | 'truoc';
-
-/** Phím với bong bóng (không thẻ / sổ nào mở): F mở, Tab kế, Shift+Tab ngược. */
-export function phimBong(key: string, shift: boolean): PhimBong | null {
-  if (key === 'f') return 'mo';
-  if (key === 'tab') return shift ? 'truoc' : 'ke';
-  return null;
+/** Phím số mở bong bóng: `KeyboardEvent.code` Digit1…9 / Numpad1…9 (hoặc `key` "1"…"9") → số; khác → `null`. */
+export function phimSo(key: string, code = ''): number | null {
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(code);
+  if (m) return Number(m[1]);
+  return /^[1-9]$/.test(key) ? Number(key) : null;
 }
 
 /** `nuot` = phím của nhân vật — bỏ, không làm gì. */

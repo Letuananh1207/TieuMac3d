@@ -9,7 +9,6 @@ import * as THREE from 'three';
 import { DAU_XA_PX, type VatPick } from '../zones/tuVatView';
 import { tuTheoMa } from '../zones/tuVung/tu';
 import { h } from './chatText';
-import { nhanNut } from '../zones/phimNut';
 import { hinhImg } from './hinh';
 import { phimNho } from './phimNho';
 
@@ -52,7 +51,8 @@ export class TuVatBong {
       const han = h('b', 'han');
       han.lang = 'zh';
       const py = h('span', 'tv-py');
-      el.append(han, py, phimNho(nhanNut('moThe')));
+      const so = phimNho(String(i + 1)); // ô phím số (bản máy tính — R-DIEU-9, V-215): số = thứ tự gần → xa
+      el.append(han, py, so);
       const slot = { el, py, han, pick: null as VatPick | null, word: null as string | null, w: 0, h: 0 };
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -74,9 +74,9 @@ export class TuVatBong {
 
   /**
    * Mỗi khung: [show] = false (bận) → ẩn hết; còn lại đặt bong bóng / chấm theo camera. [tim] = từ còn trong lượt nghe rồi tìm;
-   * [chon] = từ của bong bóng đang chọn bằng phím (bản máy tính; `null` = không chọn).
+   * [so] = hiện ô phím số 1, 2, 3… theo thứ tự [bubbles] (bản máy tính — V-215).
    */
-  update(show: boolean, bubbles: readonly VatPick[], dots: readonly { pick: VatPick; da: boolean }[], camera: THREE.Camera, tim: ReadonlySet<string>, chon: string | null = null): void {
+  update(show: boolean, bubbles: readonly VatPick[], dots: readonly { pick: VatPick; da: boolean }[], camera: THREE.Camera, tim: ReadonlySet<string>, so = false): void {
     this.layer.hidden = !show;
     if (!show) return;
     this.cam = camera;
@@ -105,7 +105,7 @@ export class TuVatBong {
         b.h = b.el.offsetHeight;
       }
       b.el.classList.toggle('tim', tim.has(p.word));
-      b.el.classList.toggle('chon', p.word === chon);
+      b.el.classList.toggle('so', so);
       shown.push({ b, r: p.spot.r });
     });
     // hai vật chiếu trùng chỗ (家 trên mái, 门 trên cửa cùng ghim mép trên) → vật nhỏ giữ chỗ, vật to (nhà) dịch ngang cho khỏi che

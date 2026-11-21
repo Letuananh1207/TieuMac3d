@@ -1,36 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { buocChon, capNhatChon, CHUA_CHON, diO, phimBong, phimLuoi, phimThe, phimTrang } from './phimTu';
+import { danhSo, diO, phimLuoi, phimSo, phimThe, phimTrang, SO_TOI_DA } from './phimTu';
 
-/** bong bóng đang hiện, gần trước (zones/tuVatView `vatQuanh`) */
-const GAN = ['shui', 'yu', 'men'];
+const b = (word: string, dist: number): { word: string; dist: number } => ({ word, dist });
 
-describe('R-DIEU-9 / R-VAT-3: bong bóng chọn bằng phím', () => {
-  it('bong bóng gần nhất được chọn sẵn; F mở bong bóng đang chọn', () => {
-    expect(capNhatChon(CHUA_CHON, GAN)).toEqual({ word: 'shui', tay: false });
-    expect(phimBong('f', false)).toBe('mo');
-    expect(capNhatChon(CHUA_CHON, [])).toEqual(CHUA_CHON);
+describe('R-DIEU-9 / R-VAT-3 (V-20261122-215): bong bóng đánh số, phím số mở', () => {
+  it('đánh số 1, 2, 3… theo khoảng cách gần → xa, tối đa 9', () => {
+    expect(danhSo([], [b('men', 2.5), b('shui', 0.5), b('yu', 1.5)])).toEqual(['shui', 'yu', 'men']);
+    expect(danhSo([], [b('shui', 1)])).toEqual(['shui']);
+    const nhieu = Array.from({ length: 12 }, (_, i) => b(`w${i}`, i));
+    expect(danhSo([], nhieu)).toHaveLength(SO_TOI_DA);
+    expect(danhSo([], [])).toEqual([]);
   });
 
-  it('Tab chọn bong bóng kế theo khoảng cách, vòng lại; Shift+Tab ngược', () => {
-    expect(phimBong('tab', false)).toBe('ke');
-    expect(phimBong('tab', true)).toBe('truoc');
-    let c = capNhatChon(CHUA_CHON, GAN);
-    c = buocChon(c, GAN, 1);
-    expect(c.word).toBe('yu');
-    c = buocChon(buocChon(c, GAN, 1), GAN, 1);
-    expect(c.word).toBe('shui');
-    expect(buocChon(c, GAN, -1).word).toBe('men');
+  it('số ổn định: cùng tập, chênh nhỏ → giữ số; chênh > 1 m hoặc tập đổi → sắp lại', () => {
+    const truoc = ['shui', 'yu'];
+    // yu nhích gần hơn shui 0,4 m → giữ số
+    expect(danhSo(truoc, [b('shui', 1.2), b('yu', 0.8)])).toEqual(['shui', 'yu']);
+    // yu gần hơn shui 1,5 m → sắp lại
+    expect(danhSo(truoc, [b('shui', 2.5), b('yu', 1)])).toEqual(['yu', 'shui']);
+    // thêm bong bóng mới → sắp lại theo khoảng cách
+    expect(danhSo(truoc, [b('shui', 1.2), b('yu', 0.8), b('men', 2)])).toEqual(['yu', 'shui', 'men']);
+    // mất một bong bóng → sắp lại phần còn
+    expect(danhSo(['shui', 'yu', 'men'], [b('men', 0.5), b('yu', 1)])).toEqual(['men', 'yu']);
   });
 
-  it('chọn bằng Tab giữ khi còn hiện dù vật khác lại gần hơn; khuất → về gần nhất', () => {
-    const c = buocChon(capNhatChon(CHUA_CHON, GAN), GAN, 1); // yu
-    expect(capNhatChon(c, ['men', 'yu']).word).toBe('yu');
-    expect(capNhatChon(c, ['men', 'shui'])).toEqual({ word: 'men', tay: false });
-  });
-
-  it('phím khác không thuộc bong bóng (E vẫn của nút nổi)', () => {
-    expect(phimBong('e', false)).toBeNull();
-    expect(phimBong(' ', false)).toBeNull();
+  it('phím số: hàng số Digit1…9 và bàn số Numpad1…9; 0 / chữ / F không phải', () => {
+    expect(phimSo('1', 'Digit1')).toBe(1);
+    expect(phimSo('3', 'Numpad3')).toBe(3);
+    expect(phimSo('end', 'Numpad1')).toBe(1); // NumLock tắt: key khác nhưng code vẫn là Numpad1
+    expect(phimSo('9')).toBe(9);
+    expect(phimSo('0', 'Digit0')).toBeNull();
+    expect(phimSo('f', 'KeyF')).toBeNull();
+    expect(phimSo('e', 'KeyE')).toBeNull();
   });
 });
 

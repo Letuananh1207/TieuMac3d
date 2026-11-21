@@ -30,7 +30,7 @@ import { tuTheoMa } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 import { soTuMoi } from './zones/thanhCongCu';
 import { trangTu, tuKe } from './zones/soTuTrang';
-import { buocChon, capNhatChon, CHUA_CHON, phimBong, type ChonBong } from './zones/phimTu';
+import { danhSo, phimSo } from './zones/phimTu';
 import { dangBanMay } from './input/cheDoNhap';
 
 /** số từ đã nhặt lúc mở Sổ từ lần cuối (chấm son nút Sổ từ — trong máy) */
@@ -104,8 +104,8 @@ export class TuVatRoom {
   private decorItems: readonly DecorHere[] = [];
   private decorT = 0;
   private bubbles: VatPick[] = [];
-  /** bong bóng đang chọn bằng phím (bản máy tính — R-DIEU-9): gần nhất, hoặc chọn bằng Tab */
-  private chon: ChonBong = CHUA_CHON;
+  /** thứ tự số của bong bóng đang hiện (bản máy tính — R-DIEU-9, V-215): số = vị trí + 1, ổn định khi đứng yên */
+  private thuTu: string[] = [];
   private readonly bong: TuVatBong;
   private readonly the: TheTu;
   private readonly cuon = new CuonTim();
@@ -200,7 +200,9 @@ export class TuVatRoom {
     const show = !f.busy && !this.so.isOpen;
     this.here = [...this.spots, ...this.khuAt(f.player)];
     const { bubbles, dots } = vatQuanh(this.here, f.player.x, f.player.z, this.h.spec.tuVat);
-    this.bubbles = show ? bubbles : [];
+    this.thuTu = show ? danhSo(this.thuTu, bubbles) : [];
+    const xep = this.thuTu.flatMap((w) => bubbles.filter((b) => b.word === w));
+    this.bubbles = xep;
     // gặp vật lần đầu → chụp ảnh minh hoạ (một lần, ngoài khung — anhVat.ts); từ đã có hình Gemini thì khỏi chụp
     const anh = this.h.anh;
     if (anh) for (const b of bubbles) if (!hinhTuUrl(b.word)) anh.want(b.word, { x: b.spot.x, z: b.spot.z, ground: this.h.groundAt(b.spot.x, b.spot.z), top: b.spot.y, r: b.spot.r });
@@ -209,8 +211,7 @@ export class TuVatRoom {
     if (word && !this.the.trenSo && (!show || !bubbles.some((b) => b.word === word))) this.the.close();
     const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
     const left = new Set(luot ? luot.words.filter((w) => !luot.found.includes(w)) : []);
-    this.chon = capNhatChon(this.chon, this.bubbles.map((b) => b.word));
-    this.bong.update(show, bubbles, dauXa(dots, this.nhatSet()), f.camera, left, dangBanMay() ? this.chon.word : null);
+    this.bong.update(show, xep, dauXa(dots, this.nhatSet()), f.camera, left, dangBanMay());
     if (this.cuonXong > 0) this.cuonXong -= f.dt;
     this.cuon.set(luot && (!luot.paid || this.cuonXong > 0) ? luot : null, show, this.anhOf);
   }
@@ -231,23 +232,21 @@ export class TuVatRoom {
 
   /**
    * Phím học từ trên bản máy tính (R-DIEU-9) — Keyboard hỏi trước phím thường; [key] = `KeyboardEvent.key` (`''` = phím giữ lặp).
-   * Sổ từ mở → phím của sổ; thẻ từ mở → phím của thẻ; còn lại F mở bong bóng đang chọn, Tab / Shift+Tab đổi. Thẻ / sổ mở thì nuốt
-   * phím đi / hành động (cả phím giữ lặp). `true` = đã dùng phím. Ô nhập chat đang gõ: Keyboard không hỏi tới đây.
+   * Sổ từ mở → phím của sổ; thẻ từ mở → phím của thẻ; còn lại phím số 1…9 ([code] Digit / Numpad) mở bong bóng số đó (V-215). Thẻ /
+   * sổ mở thì nuốt phím đi / hành động (cả phím giữ lặp). `true` = đã dùng phím. Ô nhập chat đang gõ: Keyboard không hỏi tới đây.
    */
-  key(key: string, shift: boolean): boolean {
+  key(key: string, shift: boolean, code = ''): boolean {
     if (!dangBanMay()) return false;
     const k = key.toLowerCase();
     if (this.so.isOpen && !this.the.isOpen) return k === '' || this.so.key(k, shift);
     if (this.the.isOpen) {
       if (k === '' || this.the.key(k)) return true;
     }
-    const a = phimBong(k, shift);
-    if (!a || !this.bubbles.length) return false;
-    const words = this.bubbles.map((b) => b.word);
-    if (a === 'mo') {
-      const p = this.bubbles.find((b) => b.word === this.chon.word) ?? this.bubbles[0];
-      void this.pick(p);
-    } else this.chon = buocChon(this.chon, words, a === 'ke' ? 1 : -1);
+    if (this.the.isOpen) return false;
+    const n = phimSo(k, code);
+    const p = n ? this.bubbles[n - 1] : undefined;
+    if (!p) return false;
+    void this.pick(p);
     return true;
   }
 

@@ -30,7 +30,7 @@ describe('ô phím trên nút (R-DIEU-9)', () => {
     expect(phimThe(PHIM_NUT.chuaGiong)).toBe('chua');
     expect(phimThe(PHIM_NUT.soTu)).toBe('so');
     expect(phimThe(PHIM_NUT.dong)).toBe('dong');
-    expect(phimThe(PHIM_NUT.moThe)).toBe('dong'); // F mở bong bóng, trong thẻ F đóng
+    expect(phimThe(PHIM_NUT.chao)).toBe('dong'); // F ngoài thẻ là Chào (không mở thẻ — V-215), trong thẻ F đóng
     expect(phimTrang(PHIM_NUT.trangTruoc, false)).toBe('truoc');
     expect(phimTrang(PHIM_NUT.trangSau, false)).toBe('sau');
     expect(phimTrang(PHIM_NUT.quayLai, false)).toBe('lai');

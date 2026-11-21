@@ -153,9 +153,8 @@ button.st-o.chua{cursor:pointer}
    cảm ứng / điện thoại không hiện */
 /* (chip nền: ui/phimNho.css — component chung) */
 body.ban-may :is(.tv-nghe,.tt-cham button,.tt-so){position:relative}
-/* bong bóng: chỉ bong bóng đang chọn có ô "F" + viền sáng */
+/* bong bóng: mỗi bong bóng một ô phím số 1, 2, 3… (gần → xa — V-20261122-215; trước là ô "F" trên bong bóng đang chọn) */
 body.ban-may .tv-bong .tv-phim{display:none;left:auto;right:-9px;top:-9px;min-width:20px;height:20px;font-size:11px;line-height:18px;background:rgba(36,50,58,.72)}
-body.ban-may .tv-bong.chon .tv-phim{display:block}
-body.ban-may .tv-bong.chon{border-color:#F2C45A;box-shadow:0 0 0 3px rgba(255,236,170,.9),0 0 14px 4px rgba(255,214,120,.55),0 4px 10px rgba(91,59,38,.22)}
+body.ban-may .tv-bong.so .tv-phim{display:block}
 /* lưới Sổ từ: ô đang chọn bằng mũi tên */
 body.ban-may #soTuPanel .st-o.phim-chon{outline:3px solid #F2C45A;outline-offset:1px;box-shadow:0 0 10px 3px rgba(255,214,120,.6)}
