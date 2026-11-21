@@ -182,3 +182,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-174 | Sổ từ: viền sách dày hơn; ít ô mỗi trang (3×3); nút lật trang ‹ › ra hai mép sách giữa chiều cao, đối xứng | ui-apply | chờ thử máy — đã gộp | R-VAT-6 | — |
 
 | V-20261121-175 | Sổ từ (và bảng có lật trang): lật trang bằng ← / → (máy tính) + vuốt trái / phải (cảm ứng) | ui-apply | chờ thử máy — đã gộp | R-DIEU-9, R-VAT-6 | — |
+| V-20261121-176 | Bong bóng từ nhỏ, khó nhận ra → 3 hướng (A thẻ có hình · B đèn lồng sáng kiểu dấu nhiệm vụ · C vòng sáng dưới vật + bảng gỗ) + ảnh minh hoạ | ui-design | chờ người dùng — phiếu `2026-11-21-concept-bong-tu.md` (Claude Desktop làm ảnh) | R-VAT-2 | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-21-concept-bong-tu" |
