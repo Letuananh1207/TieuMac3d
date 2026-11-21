@@ -4,127 +4,130 @@
   các từ gắn vào vật phẩm".
 - Nghĩa (đã hỏi): **khoá học HSK theo cấp** — gặp thầy ở lớp → chọn cấp (HSK 1, 2 …) → đăng ký khoá: lộ trình bài theo buổi, bài kiểm
   tra cuối cấp, đạt thì nhận chứng chỉ + mở cấp sau. Offline, không tài khoản / backend.
+- Trả lời người dùng (2026-11-22, lượt 2):
+  - Chỗ đặt: không chọn A / B / C (bãi bằng) — "phải vừa gần các tiện ích như thư viện, vừa cao, … nên khoét trên núi" → 3 chỗ trên
+    sườn núi trong phiếu concept (đề xuất chỗ 1).
+  - "**Bỏ hết** vì tôi sẽ dùng cơ chế khác, và **Mặc Ông mới là thầy**" → bỏ mọi luồng học / ôn / đố từ ở các map (Tàng Thư Các, Trúc
+    Lão, ôn theo lịch kể cả "Ôn ngay", Đấu chữ, Lưu Thương, Măng chữ). Thầy ở lớp = **Mặc Ông**.
+  - Không giới hạn buổi / ngày; HSK 2 mở khi đạt kiểm tra HSK 1; có "Thi vượt cấp".
 - Loại: thêm tính năng + xoá tính năng + công trình mới · Cỡ: **lớn** (4 phần) · Trạng thái: **chờ duyệt** (chỉ kế hoạch, chưa sửa code)
-- Phiếu concept: `docs/phieu_thiet_ke/2026-11-22-concept-lop-hoc.md` (chỗ đặt A/B/C + dáng nhà) · ảnh chỗ đặt
-  `design/screens/LopHoc-cho-dat-tren.png` (trên xuống), `design/screens/LopHoc-cho-dat-a.png` (chỗ A nhìn từ đường Cổng Trấn).
-- Phiếu giao diện (soạn sau khi chốt các câu "cần quyết định" — màn phụ thuộc câu trả lời): `docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md`.
+- Phiếu concept: `docs/phieu_thiet_ke/2026-11-22-concept-lop-hoc.md` · ảnh chỗ đặt `design/screens/LopHoc-cho-dat-nui-tren.png`
+  (trên xuống) + `LopHoc-cho-dat-nui-{1,2,3}.png` (từng chỗ). Ảnh A / B / C cũ (`LopHoc-cho-dat-{tren,a}.png`) — đã loại.
+- Phiếu giao diện (soạn khi duyệt kế hoạch): `docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md`.
 
-## Kiểm kê các luồng "học" hiện có
+## Kiểm kê các luồng "học" — sau trả lời người dùng
 
-| # | Luồng | Là gì | Luật | File chính | Đề xuất |
+| # | Luồng | Là gì | Luật | File chính | Quyết |
 |---|---|---|---|---|---|
-| 1 | Thầy **Trúc Lão** — học bài mới | NPC ở bãi hạc Thung Trúc Gió Hát: "Học bài mới — <chủ đề>" → màn bài từ (6 từ, câu nhanh, "Đã lĩnh hội") | R-HANH-3, R-HANH-8, R-VUNG-1/2 | `zones/trucLao.ts`, `trucLao.ts`, `zones/tuVung/bai.ts`, `app/lib/lesson/word_lesson_screen.dart`, NPC `truc-lao` trong `design/scene/rung-truc.json` | **CHUYỂN** vào lớp: màn bài từ thành "buổi học" của khoá; thầy ở lớp thay Trúc Lão (Trúc Lão chuyển về lớp hay ở lại làm NPC thường — cần quyết 4) |
-| 2 | **Tàng Thư Các** — mượn / đọc sổ từ HSK | Thủ thư cho mượn 1 cuốn, nút "Đọc sách" theo người, đọc từng trang từ (vào Sổ từ) | R-SACH-1…4, R-VAT-8 (nguồn `sach`), R-ON-8 (ô "Đọc sách") | `libraryDesk.ts`, `zones/{library,books}.ts`, `ui/readBookButton.ts`, `app/lib/lesson/{library_screen,book_screen,book_cover}.dart`, cầu nối `openLibrary` `borrowBook` `returnBook` `openBook` | **BỎ** (đọc sổ = học từ mới ngoài lớp). Tra cứu đã có **Sổ từ** 304 từ (R-VAT-6). Dữ liệu `zones/sach/hsk*.ts` **giữ** (nguồn từ của khoá). Tàng Thư Các còn vai trò gì — cần quyết 2 |
-| 3 | **Khu tự học** tầng 2 Tàng Thư Các | 24 bồ đoàn + biển "Khu tự học" → bảng hướng dẫn (nói học ở Trúc Lão) | R-VA-4, R-VA-5 | `zones/studyGuide.ts`, `scene/kien_truc/lau_sach.ts` | **BỎ** biển hướng dẫn (lời giảng sai sau đổi); bồ đoàn giữ làm chỗ ngồi — trừ khi chọn chỗ **C** (lớp đặt tại đây) |
-| 4 | **Ôn theo lịch** (bậc 1…120 ngày) | Lượt ôn ≤ 20 từ đến hạn: "Ôn ngay" trên bảng nhiệm vụ, hoặc Trúc Lão "Ôn từ đến hạn" | R-ON-1…5, R-TIEN-2 | `app/lib/journey/review.dart`, `review_screen.dart`, `review_session.dart`, `zones/dailyBoard.ts` | **CHUYỂN** vào lớp (ôn là một phần khoá: thầy có "Ôn từ đến hạn"); nút "Ôn ngay" trên bảng nhiệm vụ — cần quyết 1 |
-| 5 | **Bảng nhiệm vụ hằng ngày** | 2 việc: "Lĩnh hội 1 bài" + "Ôn tập"; chuỗi ngày | R-NV-1…3 | `zones/dailyBoard.ts`, `ui/dailyPanel.ts`, `daily_screen.dart`, `app/lib/journey/daily.dart` | **GIỮ** (không dạy gì): đổi chữ "Lĩnh hội 1 bài" → "Học 1 buổi ở lớp" |
-| 6 | **Cuộn Tĩnh toạ** | Ô "Đọc sách" · "Từ đã học" · "Nhiệm vụ hôm nay" · "Sắp có"; câu gợi "gặp Trúc Lão…" | R-ON-8, R-DIEU-7 | `zones/{studyMenu,cuonMuc}.ts`, `ui/cuonMucPaint.ts` | **GIỮ** khung; ô "Đọc sách" **BỎ** (cùng Tàng Thư); "Từ đã học" giữ (tra cứu từ đã học, không học mới); câu gợi đổi "Đến lớp học ở Cổng Trấn…" |
-| 7 | **Đấu chữ** (Kỳ Văn Uyển) | Đố nghĩa 10 câu từ **đã học**, đấu Mặc Ông, không ghi tiến độ | R-DAU-1/2, R-GIAO-2, R-TIEN-3 | `games/charDuel*`, `gamePlay.ts` | **GIỮ** (trò chơi trên từ đã học, không dạy từ mới) — cần quyết 3 |
-| 8 | **Lưu Thương** ghép từ · **Măng chữ** | Đố trên từ **đã học** trong mini-game Thung Trúc | R-LUU-3, R-MANG-4 | `games/{ghepChu,luuThuongRound}.ts`, `zones/mang.ts` | **GIỮ** — cùng câu quyết 3 với Đấu chữ |
-| 9 | **Từ gắn vật**: bong bóng, thẻ từ, Nói theo, Sổ từ | Nguồn học thứ 2 | R-VAT-1…4, 6, 7 | `tuVat.ts`, `zones/tuVat*.ts`, `app/lib/journey/tu_vat.dart` | **GIỮ** (nguồn 2) |
-| 10 | **Nghe rồi tìm** (Mặc Ông) | Lượt hằng ngày tìm 3 vật theo tiếng | R-VAT-5 | `tuVat.ts`, `zones/tuVat.ts` | **GIỮ** (thuộc nguồn 2 — vật) |
-| 11 | **Bảng bài HTML** (trình duyệt không Flutter) | Bản dự phòng màn bài từ | R-TIEN-7, R-VAT-8 | `ui/lessonBoard.ts`, `zones/tuVung/baiHtml.ts` | **CHUYỂN** (dùng cho buổi học khi thử trên web) |
-| 12 | Nút "Học chữ 快" (`learnButton`) | Luồng học bộ thủ cũ (đã thay) | — | `ui/learnButton.ts` (vẫn import ở `main.ts`) | **BỎ** nếu còn chết (kiểm ở D1) |
-| 13 | Vườn Bia (bia khắc chữ) | Trang trí, không mở bài | — | `scene/vat_bia.ts` | Không phải luồng học — **không đụng** |
+| 1 | Thầy **Trúc Lão** — học bài mới | NPC bãi hạc Thung Trúc Gió Hát → màn bài từ (6 từ, câu nhanh, "Đã lĩnh hội") | R-HANH-3, R-HANH-8 | `zones/trucLao.ts`, `trucLao.ts`, NPC `truc-lao` (`rung-truc.json`) | **BỎ** Trúc Lão dạy. Màn bài từ (`word_lesson_screen.dart`, `ui/lessonBoard.ts`) + giáo trình `zones/tuVung/bai.ts` **dùng lại** làm "buổi học" của lớp |
+| 2 | **Tàng Thư Các** — mượn / đọc sổ từ | Thủ thư cho mượn, nút "Đọc sách", đọc trang từ | R-SACH-1…4 | `libraryDesk.ts`, `zones/{library,books}.ts`, `ui/readBookButton.ts`, `library_screen.dart`, `book_screen.dart`, `book_cover.dart` | **BỎ**. Toà nhà giữ làm cảnh; dữ liệu `zones/sach/hsk*.ts` giữ (nguồn từ của khoá) |
+| 3 | **Khu tự học** tầng 2 Tàng Thư Các | Biển "Khu tự học" + bảng hướng dẫn | R-VA-5 (R-VA-4 bồ đoàn) | `zones/studyGuide.ts`, `kien_truc/lau_sach.ts` | **BỎ** biển + hướng dẫn; bồ đoàn giữ làm chỗ ngồi |
+| 4 | **Ôn theo lịch** + nút "Ôn ngay" | Lịch bậc 1…120 ngày, lượt ôn ≤ 20 từ | R-ON-1…5, R-TIEN-2 (thưởng ôn) | `app/lib/journey/review.dart`, `lesson/review_{screen,session,parts}.dart`, cầu nối `openReview` | **BỎ** (phần câu hỏi `review_parts.dart` + `tuVung/cauHoi.ts` dùng lại cho bài kiểm tra) |
+| 5 | **Bảng nhiệm vụ hằng ngày** | 2 việc "Lĩnh hội 1 bài" + "Ôn tập", chuỗi ngày, thưởng | R-NV-1…3, R-TIEN-2 | `zones/dailyBoard.ts`, `ui/dailyPanel.ts`, `daily_screen.dart`, `journey/daily.dart`, cầu nối `openDaily` | **BỎ** (đề xuất — cả hai việc đều là học / ôn; "cơ chế khác" của người dùng thay) — cần quyết 1 |
+| 6 | **Cuộn Tĩnh toạ** | Ô "Đọc sách" · "Từ đã học" · "Nhiệm vụ hôm nay"; chấm son nút = số từ đến hạn | R-ON-8, R-DIEU-7 | `zones/{studyMenu,cuonMuc}.ts`, `ui/cuonMucPaint.ts` | Ô "Đọc sách", "Nhiệm vụ hôm nay", chấm son đến hạn **BỎ**; "Từ đã học" — cần quyết 2 |
+| 7 | **Đấu chữ** (Kỳ Văn Uyển) | Đố nghĩa 10 câu với Mặc Ông | R-DAU-1/2, R-GIAO-2, R-TIEN-3 | `games/{charDuel,duelRound}.ts`, `gamePlay.ts`, bàn `ban-dau-chu` (`scene.json` `gameTables`) | **BỎ** (bàn + biển + luật + thưởng); Cờ caro giữ |
+| 8 | **Lưu Thương** (Khúc Thuỷ Đài) | Ván ghép chữ thành từ với 3 văn nhân | R-LUU-1…5, R-TIEN-3, R-AM-3 | `games/{luuThuong,luuThuongRound,ghepTu}.ts`, `luuThuong.ts`, `ui/luuHud.*`, NPC `thi-ong` `tu-tai` `tai-nu` (`rung-truc.json`) | **BỎ** cả trò (lõi là đố từ) |
+| 9 | **Măng chữ** | Hái măng to → đố 1 câu nghĩa | R-MANG-4 | `zones/mang.ts` ↔ `journey/mang.dart`, `ui/mangHud.ts` | **BỎ** phần đố (măng to hái thẳng, cố định số măng); hái / bán măng giữ |
+| 10 | **Từ gắn vật**: bong bóng, thẻ từ, Nói theo, Sổ từ | Nguồn học 2 | R-VAT-1…4, 6, 7 | `tuVat.ts`, `zones/tuVat*.ts`, `journey/tu_vat.dart` | **GIỮ** |
+| 11 | **Nghe rồi tìm** (Mặc Ông) | Tìm 3 vật theo tiếng, mỗi ngày | R-VAT-5 | `tuVat.ts` | **GIỮ** (thuộc nguồn vật); Mặc Ông mời chơi ở lớp |
+| 12 | Nút "Học chữ 快" (`learnButton`) | Luồng bộ thủ cũ | — | `ui/learnButton.ts` | **BỎ** nếu còn chết |
+| 13 | Vườn Bia (bia khắc) | Trang trí, không mở bài | — | `scene/vat_bia.ts` | không đụng |
 
 ## Phạm vi
-**Sẽ sửa** — `web/src/zones/` (dữ liệu khoá + luật thuần mới `lopHoc.ts`, `trucLao.ts` → thầy lớp, `studyMenu.ts`/`cuonMuc.ts`,
-`dailyBoard.ts`, `tuVat.ts` nguồn `sach`), ghép mới `web/src/lopHoc.ts` (thay `trucLao.ts`, `libraryDesk.ts` trong `main.ts`),
-`web/src/scene/` (nhà lớp học + nội thất `noi_that.ts` `lop-hoc` đã có), `app/lib/journey/{progress_store,course}.dart` (mới),
-`app/lib/lesson/` (màn khoá học, kiểm tra, chứng chỉ — chờ thiết kế), `docs/bridge.md`, sổ luật VUNG / HANH / SACH / ON / NV / VAT /
-TIEN / VA + nhóm mới **LOP**. Đặc tả cảnh `design/scene/scene.json` (nhà lớp, lối, thầy) và `rung-truc.json` (bỏ / giữ Trúc Lão) —
-qua `/canh` sau khi concept chốt.
-**Cần kiểm tra** — `main.ts` (dialogFor, closeLesson, readBook, `trucLao?.resume`), `walletRoom.ts` (thưởng học), `zones/journeyMap.ts`,
-`areaMap` (biểu tượng nơi mới), `thanhCongCu` (Sổ từ), `townNpcs.ts` (đường gõ mõ đi qua chỗ A?), `browserStore.ts` (R-TIEN-7).
-**Không đụng** — Nông trại, vườn, trang trí, chat, cưỡi hạc, đàn, trà lâu.
+**Sẽ sửa** — `web/src/zones/` (luật thuần khoá học mới `lopHoc.ts`, thoại Mặc Ông, `studyMenu.ts`/`cuonMuc.ts`, `mang.ts`, `tuVat.ts`
+nguồn nhặt), ghép mới `web/src/lopHoc.ts` (thay `trucLao.ts`, `libraryDesk.ts`, phần ôn / bảng nhiệm vụ trong `main.ts`),
+`gamePlay.ts` (bỏ Đấu chữ), `miniGames.ts` (bỏ Lưu Thương), `web/src/scene/` (nhà lớp trên núi + bậc đá + nội thất `lop-hoc` sẵn có),
+`app/lib/journey/` (`course.dart` mới, `progress_store.dart`, `mang.dart`, `wallet.dart`), `app/lib/lesson/` (màn khoá học — chờ thiết kế;
+xoá màn thư viện / ôn / nhiệm vụ), `docs/bridge.md`, sổ luật. Đặc tả `design/scene/scene.json` (nền khoét, bậc, nhà, Mặc Ông, bỏ bàn
+Đấu chữ) + `rung-truc.json` (bỏ Trúc Lão, 3 văn nhân) — qua `/canh` sau khi concept chốt.
+**Cần kiểm tra** — `main.ts` (dialogFor, closeLesson, readBook, openReview, openDaily), `walletRoom.ts`, `thanhCongCu` (Sổ từ),
+`zones/gameGuides.ts` (bảng cách chơi Đấu chữ / Lưu Thương / Hái măng), `areaMap` (biểu tượng nơi mới), `townNpcs.ts`, `browserStore.ts`
+(R-TIEN-7), `trucLamThoai.ts` (thoại văn nhân / Trúc Lão), Canvas 3D `trucLamPreview.ts` `trucLamHudPreview.ts`.
+**Không đụng** — Nông trại, vườn, trang trí, chat, cưỡi hạc, đàn cầm, đàn tranh, trà lâu, Cờ caro.
 
-## Giả định / cần quyết định
-1. **Ôn tập mở ở đâu?** Đề xuất: ôn là một phần khoá — **thầy ở lớp** có "Ôn từ đến hạn (n)"; nút **"Ôn ngay" trên bảng nhiệm vụ giữ**
-   (bảng đứng ngay cạnh chỗ A — đều ở Cổng Trấn), các nơi khác (Trúc Lão, cuộn) không có ôn. Khác: bỏ hẳn "Ôn ngay", chỉ ôn trong lớp.
-2. **Tàng Thư Các còn làm gì?** Đề xuất: **bỏ mượn / đọc sách**, thủ thư chỉ chào + chỉ đường "Muốn học thì sang lớp ở Cổng Trấn";
-   toà nhà giữ làm cảnh / chỗ ngồi. Nếu chọn chỗ **C** thì lớp học đặt luôn ở Tàng Thư Các (không xây nhà mới).
-3. **Trò chơi dùng từ đã học** (Đấu chữ, Lưu Thương ghép từ, Măng chữ) có tính là "học" không? Đề xuất **giữ** — chỉ đố trên từ đã học ở
-   lớp / nhặt từ vật, không dạy từ mới, không đổi lịch ôn.
-4. **Thầy là ai?** Đề xuất: **thầy Trúc Lão chuyển về lớp** (người cũ đã quen); ở Thung Trúc Gió Hát bỏ NPC (bãi hạc trống) — hoặc giữ
-   làm NPC chỉ nói chuyện, không dạy.
-5. **Mở cấp**: đề xuất HSK 1 mở sẵn; HSK 2 mở khi **đạt kiểm tra HSK 1**; thêm "Thi vượt cấp" (làm thẳng bài kiểm tra HSK 1 để mở HSK 2)
-   cho người đã biết? Đề xuất **có** (người lớn học lại không phải học lại 25 buổi). HSK 3–6 hiện "Đang biên soạn".
-6. **Nhịp học**: không giới hạn buổi / ngày (nhiệm vụ gợi 1 buổi / ngày) — đề xuất giữ tự do như hiện nay.
-7. **Chỗ đặt**: A / B / C (phiếu concept) — đề xuất **A**.
+## Cần quyết định
+1. **Bảng nhiệm vụ hằng ngày** (biển ở Cổng Trấn + chuỗi ngày + thưởng +20 / +50): đề xuất **bỏ cả bảng** (không còn việc nào); khác: giữ
+   1 việc "Học 1 buổi ở lớp" + chuỗi ngày.
+2. **Ô "Từ đã học"** trên cuộn Tĩnh toạ: chỉ xem lại từ đã học (không dạy mới) — đề xuất **giữ**; nếu "bỏ hết" gồm cả nó thì cuộn chỉ còn
+   "Đứng dậy" → bỏ luôn cuộn, Tĩnh toạ chỉ là ngồi.
+3. **Mặc Ông**: hiện đứng gần Truyền Tống Đài (6,5; -38,5) và chơi Đấu chữ — đề xuất dời vào lớp (đứng bên bảng đen), bỏ chỗ cũ.
+4. **Chỗ đặt**: 1 / 2 / 3 (phiếu concept) — đề xuất **1**.
+5. Tiến độ cũ của lịch ôn (`tu-vung.lich`, `tu-vung.thuong-on`) và sách đang mượn (`tang-thu.*`): **cất, không đọc, không xoá** (như R-TU-5).
 
 ## Phần A — Dữ liệu + luật khoá học (cỡ **vừa**, 5 nhiệm vụ; không phụ thuộc thiết kế — làm trước được)
 Khoá = cấp HSK. **Buổi = bài** của giáo trình sẵn có (`zones/tuVung/bai.ts`: HSK 1 = bài 01–25, 152 từ · HSK 2 = bài 26–50, 152 từ).
-Bài kiểm tra cuối cấp: **30 câu** rút từ toàn bộ từ của cấp, trộn 4 dạng câu (R-TU-2 a/b/c/d), **đạt ≥ 24/30 (80 %)**; trượt → thi lại
-được từ ngày hôm sau (giờ VN); đạt → **chứng chỉ** "Chứng chỉ HSK 1" (chữ Việt, R-HUD-4) + mở cấp sau + thưởng Văn tiền (đề xuất +50).
-Tiến độ người đang dùng: bài đã học (`tu-vung.bai`) = buổi đã học → không mất gì; đã học hết 25 bài HSK 1 → mở ngay bài kiểm tra.
-- [ ] A1. Sổ luật: tạo nhóm **LOP** (`docs/testing/quy_tac/LOP.md` + dòng mục lục): R-LOP-1 lớp + thầy + vào lớp · R-LOP-2 đăng ký / chọn
-  cấp (mở cấp, Đang biên soạn, thi vượt cấp) · R-LOP-3 buổi học (= màn bài từ cũ, chuyển nội dung R-HANH-3) · R-LOP-4 ôn trong lớp ·
-  R-LOP-5 bài kiểm tra cuối cấp · R-LOP-6 chứng chỉ (xem lại ở đâu) · R-LOP-7 lưu + chuyển tiến độ cũ · R-LOP-8 chạy trình duyệt. Sửa
-  các luật ở mục "Luật" dưới → `/dong-bo-quy-tac` (phiên chính chép online). (`docs/` · xong khi `rule_trace` liệt kê mã mới `sửa`)
-- [ ] A2. Luật thuần `web/src/zones/lopHoc.ts` (+ `lopHoc.test.ts`): `COURSES` (cấp → danh sách buổi từ `BAI_HOC`, số từ, `ready`),
-  `courseState(learnedLessons, exams)` (buổi kế, % xong, mở thi, mở cấp sau), `examQuestions(cap, seed)` (30 câu từ `tuVung/cauHoi.ts`),
-  `gradeExam`, `canRetake(day)`. Không three / DOM. (zones · vitest R-LOP-2/3/5 · xong khi test xanh)
-- [ ] A3. Dart một nguồn `app/lib/journey/course.dart` (luật gốc, như `wallet.dart`) + khoá lưu mới trong `progress_store.dart`:
-  `lop-hoc.dang-ky` (cấp đang học), `lop-hoc.thi` (`{cap: {diem, ngay, dat}}`), chứng chỉ suy từ `dat`. Không đổi `tu-vung.bai`
-  (buổi đã học) / `tu-vung.lich` (ôn). (Flutter · `flutter test test/journey/course_test.dart` R-LOP-5/7)
-- [ ] A4. Cầu nối `docs/bridge.md` trước: `getCourse` (JS → Flutter: cấp, buổi kế, thi, chứng chỉ) · `openCourse` (mở màn khoá học) ·
-  `courseAct` (`dang-ky`, `hoc-buoi`, `thi`) — hai phía cùng lúc; `web/src/bridge/browserStore.ts` bản thử trình duyệt (R-TIEN-7).
-  (bridge · test `flutterBridge` + Dart event)
-- [ ] A5. Thưởng: R-TIEN-2 ("học 1 bài" → "học 1 buổi"), thêm "đạt kiểm tra cấp +50" ở `wallet.dart` ↔ `walletRules.ts`.
-  (journey + zones · test R-TIEN-2)
+Buổi học = màn bài từ hiện có (trang từ, Nói theo, câu nhanh) — **không** đưa từ vào lịch ôn (lịch ôn đã bỏ). Bài kiểm tra cuối cấp:
+**30 câu** rút từ toàn bộ từ của cấp, trộn 4 dạng câu R-TU-2, **đạt ≥ 24/30**; trượt → thi lại từ ngày hôm sau (giờ VN); đạt →
+**chứng chỉ** "Chứng chỉ HSK 1" (chữ Việt, R-HUD-4) + mở cấp sau + thưởng (đề xuất +50 Văn). **Thi vượt cấp**: làm ngay bài kiểm tra
+cấp đó (không cần học buổi) — đạt thì như học xong. Không giới hạn buổi / ngày. HSK 3–6: "Đang biên soạn". Bài đã học (`tu-vung.bai`)
+= buổi đã học — người cũ không mất gì.
+- [ ] A1. Sổ luật nhóm mới **LOP** (`docs/testing/quy_tac/LOP.md` + dòng mục lục): R-LOP-1 lớp trên núi + bậc + Mặc Ông · R-LOP-2 đăng ký
+  / chọn cấp (mở cấp, Đang biên soạn, thi vượt cấp) · R-LOP-3 buổi học (nội dung R-HANH-3 chuyển sang, bỏ phần lịch ôn) · R-LOP-4 bài
+  kiểm tra · R-LOP-5 chứng chỉ · R-LOP-6 lưu + tiến độ cũ · R-LOP-7 chạy trình duyệt. Sửa / xoá luật ở mục dưới → `/dong-bo-quy-tac`.
+- [ ] A2. Luật thuần `web/src/zones/lopHoc.ts` (+ test): `COURSES`, `courseState`, `examQuestions(cap, seed)` (dùng `tuVung/cauHoi.ts`),
+  `gradeExam`, `canRetake(day)`, `teacherDialog` (Mặc Ông: "Đăng ký khoá học" · "Học buổi tiếp — <chủ đề>" · "Làm bài kiểm tra HSK n" ·
+  "Thi vượt cấp" · "Chơi nghe rồi tìm" (R-VAT-5) · "Tạm biệt"). (zones · vitest R-LOP-2/3/4)
+- [ ] A3. Dart một nguồn `app/lib/journey/course.dart` + khoá `lop-hoc.dang-ky`, `lop-hoc.thi` trong `progress_store.dart`. (Flutter · test R-LOP-4/6)
+- [ ] A4. Cầu nối `docs/bridge.md` trước: `getCourse`, `openCourse`, `courseAct` (`dang-ky`, `hoc-buoi`, `thi`); bản thử trình duyệt
+  `browserStore.ts`. (bridge · test hai phía)
+- [ ] A5. Thưởng (R-TIEN-2): học 1 buổi mới +10 (giữ), đạt kiểm tra cấp +50; bỏ thưởng ôn, nhiệm vụ, chuỗi ngày. `wallet.dart` ↔ `walletRules.ts`.
 
-## Phần B — Lớp học trong cảnh (cỡ **lớn**, 5 nhiệm vụ; **chờ thiết kế (concept lop-hoc)**)
-- [ ] B1. `/canh`: đặt nhà lớp vào `design/scene/scene.json` theo chỗ + dáng đã chốt (khu mới trong `site.areas`, ví dụ "Học Đường"
-  — tên tiếng Việt; bục nền, lối đá nối đường chính, đèn đá, cây); `scene:check` không lỗi; chụp Canvas 3D. (đặc tả · chờ concept)
-- [ ] B2. Nhà: kiểu nhà mới (`buildings[].kind` mới, ví dụ `hoc-duong`) dựng bằng khối trong `scene/kien_truc/` theo concept, hoặc
-  model AI qua `/tai-nguyen` nếu là công trình nổi bật; biển tên kiểu **hoành phi** (concept `bien-ten/a-hoanh-phi.png`, chữ Việt từ
-  `signAtlas`). Ước tính +8…15 draw call (gộp `merge.ts`), ≤ 3k tam giác bản khối. (scene · chờ concept)
-- [ ] B3. Vào trong: dùng nội thất `lop-hoc` sẵn có (`noi_that.ts` `lopHoc` — bảng đen, chỗ thầy) + `rooms.ts` `addWalkIn`; thêm
-  hàng bàn thấp + bồ đoàn cho học trò theo concept nội thất. (scene · test `rooms` / `khungPhong`)
-- [ ] B4. Thầy NPC trong lớp (`npcs` đặc tả, mã theo quyết 4) + thoại `zones/lopHoc.ts` `teacherDialog` (thay `trucLaoDialog`):
-  "Đăng ký khoá học" / "Học buổi tiếp — <chủ đề>" / "Ôn từ đến hạn (n)" / "Làm bài kiểm tra HSK n" / "Tạm biệt"; ghép `web/src/lopHoc.ts`
-  (file ghép riêng, `main.ts` vài dòng). (zones + ghép · test thoại R-LOP-1/2)
-- [ ] B5. Bản đồ vùng + bản đồ truyền tống: biểu tượng / tên nơi mới (`zones/areaMap.ts`); chip khu (`areaTracker`). (zones · test areaMap)
+## Phần B — Lớp học trên núi (cỡ **lớn**, 5 nhiệm vụ; **chờ thiết kế (concept lop-hoc)**)
+- [ ] B1. `/canh`: thêm vào `scene.json` nền khoét (`terrain.plateaus` mới ở độ cao chỗ đã chọn, `blend` nhỏ để có vách), bậc đá
+  (`terrain.stairs`) từ trấn lên, khu mới trong `site.areas` (tên tiếng Việt, ví dụ "Học Đường"), lan can mép nền, đèn đá; bỏ cây rừng
+  tùng `groves` đè lên nền; `scene:check` không lỗi; chụp Canvas 3D. Ước tính +10…18 draw call (nhà gộp `merge.ts`, bậc, lan can).
+- [ ] B2. Nhà học đường kiểu mới (`buildings[].kind` mới) dựng khối trong `scene/kien_truc/` theo concept, hoặc model AI qua `/tai-nguyen`;
+  biển hoành phi (concept `bien-ten/a-hoanh-phi.png`), chữ Việt từ `signAtlas`.
+- [ ] B3. Vào trong: nội thất `lop-hoc` sẵn có (`noi_that.ts` — bảng đen, chỗ thầy) + hàng bàn thấp / bồ đoàn theo concept nội thất.
+- [ ] B4. Mặc Ông (`su-phu`) dời vào lớp (`npcs`), ghép `web/src/lopHoc.ts` (thoại A2; `main.ts` vài dòng). (test thoại R-LOP-1/2)
+- [ ] B5. Bản đồ vùng: nơi mới + đường bậc (`zones/areaMap.ts`), chip khu (`areaTracker`).
 
 ## Phần C — Giao diện (cỡ **lớn**, 5 nhiệm vụ; **chờ thiết kế (`docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md`)**)
-Màn mới chưa có trên canvas → không dựng tạm. Phiếu `/ui-apply phieu` soạn sau khi người dùng trả lời 1–6, gồm:
-- [ ] C1. **Đăng ký / chọn cấp**: danh sách cấp HSK 1…6 (mở / khoá / Đang biên soạn / đã có chứng chỉ), số buổi, số từ, nút
-  "Đăng ký" / "Thi vượt cấp". (Flutter `app/lib/lesson/course_screen.dart` + bản HTML)
-- [ ] C2. **Lộ trình khoá**: 25 buổi theo hàng (đã học / buổi kế / chưa mở), % hoàn thành, ô "Bài kiểm tra cuối cấp" cuối lộ trình.
-- [ ] C3. **Buổi học**: dùng lại màn bài từ (`word_lesson_screen.dart`) — chỉ đổi tiêu đề "Buổi n / 25 · <chủ đề>" + nút cuối "Hoàn thành
-  buổi" → về lộ trình.
-- [ ] C4. **Bài kiểm tra**: 30 câu, thanh tiến độ, không xem đáp án giữa chừng; kết quả điểm / đạt / trượt, ngày thi lại.
-  (dùng lại phần câu hỏi `review_parts.dart`)
-- [ ] C5. **Chứng chỉ**: tờ giấy son có ấn (chữ Việt), mở lại được (đề xuất: trong Túi đồ tab "Giấy tờ" hoặc treo ở Nhà của ta — hỏi trong phiếu).
+- [ ] C1. Đăng ký / chọn cấp (HSK 1…6: mở / khoá / Đang biên soạn / đã có chứng chỉ; "Đăng ký", "Thi vượt cấp").
+- [ ] C2. Lộ trình khoá: 25 buổi (đã học / buổi kế / chưa mở), %, ô "Bài kiểm tra cuối cấp".
+- [ ] C3. Buổi học: dùng lại màn bài từ — tiêu đề "Buổi n / 25 · <chủ đề>", nút cuối "Hoàn thành buổi".
+- [ ] C4. Bài kiểm tra 30 câu + kết quả (điểm, đạt / trượt, ngày thi lại).
+- [ ] C5. Chứng chỉ (giấy son có ấn, chữ Việt) — xem lại ở đâu (Túi đồ / treo nhà) hỏi trong phiếu.
 
-## Phần D — Gỡ các luồng học bị BỎ + sửa luật (cỡ **vừa**, 6 nhiệm vụ; D1–D4 làm được ngay sau khi chốt quyết 1–4)
-- [ ] D1. Tàng Thư Các mượn sách (quyết 2): xoá `web/src/libraryDesk.ts` (+ test), `zones/library.ts` (+ test), `ui/readBookButton.ts`,
-  phần `main.ts` (`desk`, `readBook`, `LIBRARIAN` thoại → thoại chào thường); Flutter `library_screen.dart`, `book_screen.dart`,
-  `book_cover.dart` + test, sự kiện `openLibrary` `borrowBook` `returnBook` `openBook` (bridge + `scene_event.dart`); khoá
-  `tang-thu.dang-muon`, `tang-thu.trang` **cất, không đọc** (như R-TU-5). Chuỗi thành rác: "Mượn sách", "Trả sách", "Đọc sách", "Đang
-  biên soạn" (danh mục), CSS `.read-book*`. `zones/books.ts` giữ phần dữ liệu (`bookWords`) cho khoá học; `zones/sach/hsk*.ts` giữ.
-  `learnButton.ts` + import: xoá nếu không còn ai gọi. (test: xoá test cũ, `tsc` + `flutter analyze` sạch)
-- [ ] D2. Trúc Lão (quyết 4): xoá `web/src/trucLao.ts`, `zones/trucLao.ts` (+ test) — logic chuyển sang `zones/lopHoc.ts`; NPC `truc-lao`
-  trong `rung-truc.json` bỏ / giữ qua `/canh`; thoại `trucLamThoai.ts` nhắc thầy → chỉ đường về lớp.
-- [ ] D3. Khu tự học (R-VA-5): xoá `zones/studyGuide.ts` (+ test), biển "Khu tự học" (`lau_sach.ts`, `STUDY_KIND` ở `guideButton`,
-  `gameGuides`), hình `tu-hoc` trong bảng; chuỗi `studyGuide*` trong `design/l10n/vi.arb` → ghi vào phiếu C để phiên thiết kế xoá.
-- [ ] D4. Cuộn Tĩnh toạ: bỏ ô `book` ("Đọc sách", lý do `noBook`) khỏi `SCROLL_ITEMS` / `cuonMuc.ts` / `cuonMucPaint.ts`; ô trống thành
-  "Sắp có" (hay "Sổ từ" — hỏi trong phiếu C); `CUON_HINT` → "Chưa học từ nào. Đến lớp học ở <tên nơi> để đăng ký khoá HSK 1."
-- [ ] D5. Ôn (quyết 1): `ON-5` mở ôn ở thầy lớp (+ bảng nhiệm vụ nếu giữ); bỏ đường Trúc Lão; `dailyBoard.ts` chữ "Lĩnh hội" → "Học 1 buổi".
-- [ ] D6. Sổ từ nguồn nhặt (R-VAT-8): bỏ đường `sach` (đọc trang), `bai` → "học buổi"; dữ liệu cũ nguồn `sach` vẫn đọc được (hiện như cũ).
+## Phần D — Gỡ các luồng học bị bỏ (cỡ **lớn**, 8 nhiệm vụ; làm được ngay sau khi duyệt, song song phần A)
+Mỗi nhiệm vụ: xoá file + test, gỡ chỗ gọi, chuỗi giao diện, CSS, sự kiện cầu nối (hai phía), dữ liệu đặc tả (qua `/canh`), luật; khoá lưu
+cũ **cất, không đọc**. Kiểm: `tsc`, `npm test`, `flutter analyze`, `flutter test`, `rule_trace` sạch.
+- [ ] D1. **Tàng Thư Các mượn / đọc**: `libraryDesk.ts` (+ test), `zones/library.ts` (+ test), `ui/readBookButton.ts`, `main.ts` (`desk`,
+  `readBook`, thoại thủ thư → chào thường); `library_screen.dart`, `book_screen.dart`, `book_cover.dart` + `library_screen_test.dart`;
+  sự kiện `openLibrary` `borrowBook` `returnBook` `openBook`; khoá `tang-thu.*`. Chuỗi rác: "Mượn sách", "Trả sách", "Đọc sách", "Đang
+  biên soạn" (danh mục). `zones/books.ts` chỉ giữ `bookWords` nếu khoá cần.
+- [ ] D2. **Khu tự học**: `zones/studyGuide.ts` (+ test), biển "Khu tự học" (`lau_sach.ts`, `STUDY_KIND`, `guideButton`), hình `tu-hoc`,
+  chuỗi `studyGuide*` (`design/l10n/vi.arb` — ghi vào phiếu C cho phiên thiết kế xoá).
+- [ ] D3. **Trúc Lão**: `trucLao.ts`, `zones/trucLao.ts` (+ test), NPC `truc-lao` (`rung-truc.json`, `GAME_NPC_IDS`), thoại nhắc thầy trong
+  `trucLamThoai.ts`, `cuonMuc.ts` `CUON_HINT`.
+- [ ] D4. **Ôn theo lịch + "Ôn ngay"**: `journey/review.dart`, `review_screen.dart`, `review_session.dart` (+ test `review_*`), sự kiện
+  `openReview`; `due` trong `getProgress`; chấm son nút Tĩnh toạ (R-DIEU-7); khoá `tu-vung.lich`, `tu-vung.thuong-on` cất. Giữ
+  `review_parts.dart` (khung câu hỏi) cho C4.
+- [ ] D5. **Bảng nhiệm vụ** (nếu quyết 1 = bỏ): biển + prop `bang` ở Cổng Trấn, `zones/dailyBoard.ts` (+ test), `ui/dailyPanel.ts`,
+  `daily_screen.dart`, `daily_parts.dart`, `journey/daily.dart` (+ `daily_test`, `daily_screen_test`), sự kiện `openDaily`, khoá
+  `nhiem-vu.ngay-xong`, `tien.chuoi-da-thuong`; thoại Tiểu Mặc "Hôm nay có việc gì?"; cuộn ô "Nhiệm vụ hôm nay".
+- [ ] D6. **Đấu chữ**: `games/charDuel.ts`, `games/duelRound.ts` (+ test), nhánh `dau-chu` trong `gamePlay.ts`, `GAME_KINDS`, bàn
+  `ban-dau-chu` + biển "Đấu chữ" (`scene.json` `gameTables`), bảng cách chơi (`gameGuides.ts`), thưởng `earnGame` Đấu chữ.
+- [ ] D7. **Lưu Thương**: `games/{luuThuong,luuThuongRound,ghepTu}.ts` (+ test), `luuThuong.ts`, `ui/luuHud.ts` + `luuHud.css`, `luu-thuong`
+  trong `MINI_GAME_KINDS` / `miniGames` đặc tả, NPC `thi-ong` `tu-tai` `tai-nu` (`rung-truc.json` — Khúc Thuỷ Đài để trống làm cảnh, chén
+  trôi trang trí giữ), thưởng `luu-thuong` (`wallet.dart`, `walletRules.ts`), `__hocXaLuu`, bảng cách chơi, `trucLamHudPreview` `&hud=luu`.
+- [ ] D8. **Măng chữ** + nguồn nhặt Sổ từ: bỏ thẻ đố khi hái măng to (`zones/mang.ts` ↔ `journey/mang.dart`, `ui/mangHud.ts`), măng to
+  luôn được **2 Măng to**; R-VAT-8 bỏ đường nhặt `sach` / `on`, `bai` → "học buổi"; `learnButton.ts` nếu chết.
 
 ## Luật sẽ sửa / xoá / thêm
-- **Thêm**: nhóm LOP R-LOP-1…8 (A1).
-- **Sửa**: R-VUNG-1 (trấn **có** lớp học; từ mới chỉ học ở lớp + từ gắn vật; ôn ở lớp [+ bảng nhiệm vụ]) · R-VUNG-2 (bài / ôn chỉ mở từ thầy
-  lớp [+ bảng NV]) · R-TU-1 (nguồn "sổ từ Tàng Thư Các" → "dữ liệu khoá học"; trang sổ Tàng Thư bỏ) · R-ON-5, R-ON-8 · R-NV-1, R-NV-3 ·
-  R-TIEN-2 · R-VAT-8 · R-AM-5 (bỏ loa trang sổ Tàng Thư) · R-DIEU-7 nếu nhắc Trúc Lão · R-HUD-4 (thêm "màn khoá học, chứng chỉ" vào danh
-  sách chữ Việt) · R-NPC (thầy mới / thủ thư thôi cho mượn).
-- **Xoá (đánh "bỏ")**: R-SACH-1…4 · R-HANH-3, R-HANH-8 (chuyển vào R-LOP-3/1) · R-VA-5 (biển Khu tự học) · R-VA-4 nếu chọn C.
-- **Giữ nguyên**: R-VAT-1…7, R-DAU-1/2, R-LUU-3, R-MANG-4 (nếu quyết 3 = giữ), R-ON-1…4.
+- **Thêm**: nhóm LOP R-LOP-1…7.
+- **Xoá (đánh "bỏ")**: R-SACH-1…4 · R-HANH-3, R-HANH-8 · R-ON-1…5 (R-ON-8 thu về cuộn còn lại, hoặc bỏ nếu quyết 2) · R-NV-1…3 (nếu quyết 1)
+  · R-DAU-1, R-DAU-2 · R-LUU-1…5 · R-MANG-4 · R-VA-5.
+- **Sửa**: R-VUNG-1 (trấn **có** lớp học trên núi; từ mới chỉ học ở lớp + từ gắn vật; không ôn / đố ở đâu khác) · R-VUNG-2 · R-VUNG-3 (bài
+  mở từ Mặc Ông) · R-TU-1 (nguồn "sổ từ Tàng Thư Các" → dữ liệu khoá; bỏ chỗ hình ở trang sổ / kết quả ôn) · R-TU-2 (dùng cho buổi học +
+  bài kiểm tra, bỏ "ôn") · R-TU-5 (thêm khoá cất mới) · R-VAT-8 · R-TIEN-2, R-TIEN-3 · R-AM-3, R-AM-5 · R-DIEU-7 · R-GIAO-1/2 (bỏ bàn Đấu chữ) ·
+  R-NPC-* (Mặc Ông ở lớp; thủ thư thôi cho mượn; văn nhân / Trúc Lão bỏ) · R-HUD-4 (thêm màn khoá học, chứng chỉ) · R-VA-4 (bồ đoàn không
+  còn "tự học").
+- **Giữ nguyên**: R-VAT-1…7, R-MANG-1…3/5, R-CO-*, R-CAM-*.
 
 ## Thứ tự làm đề xuất
-Trả lời 1–7 → A1 (sổ + đồng bộ online) → A2–A5 + D1–D6 (song song được, 2 worktree: "lop-hoc-du-lieu", "go-luong-hoc") →
-concept chốt → B1–B5 → phiếu UI chốt → C1–C5 → build + thử máy.
+Trả lời 1–5 → A1 (sổ + đồng bộ online) → D1–D8 + A2–A5 (song song: worktree "go-luong-hoc" (D) và "lop-hoc-du-lieu" (A); D6/D7 đụng đặc
+tả → qua `/canh` một lượt) → concept chốt → B1–B5 → phiếu UI chốt → C1–C5 → build + thử máy.
 
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build · cd app && flutter analyze ·
