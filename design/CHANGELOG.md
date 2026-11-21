@@ -26,6 +26,17 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Kiểm: `scene:check` không có lỗi; test các file nhắc `nong-trai` đạt.
 - Ảnh: `design/screens/BotCay-nong-truoc.png`, `BotCay-nong-sau.png`.
 - File: `design/scene/nong-trai.json`.
+## 2026-11-22.5 — Rau củ vườn bằng model Tripo, đủ 8 loại (V-20261122-209)
+
+- Loại: model 3D (tài nguyên) · cảnh 3D ngoại hình · Đáp ứng V-179 (`docs/phieu_thiet_ke/2026-11-21-anh-cay-README.md`) — người dùng chê cây vẽ khối.
+- 8 model Tripo người dùng tạo (Cải ngọt, Củ cải, Ngô, Lúa, Bí đỏ, Hoa cúc, Dưa hấu, Trà/chè) → `design/models/cay-<mã>.glb`: texture 512, không-sáng,
+  ~2 850 tam giác (Lúa 3 202), 69–117 KB mỗi file (`model:clean` thêm cờ `--tam-giac`). Dòng giấy phép `design/models/LICENSES.md`.
+- Cách vẽ: **đang lớn + chín** = model (đang lớn = 0,6 cỡ chín), **vừa gieo + mầm** giữ hình code. Mỗi loại một `InstancedMesh` (`scene/cayTrongModel.ts`):
+  4 khóm / luống (cải, củ cải, lúa, cúc), 2 (ngô, trà), 1 (bí, dưa); khóm nằm trong luống 1,6 m. Nảy / nảy mạnh / quả bay khi thu giữ nguyên.
+  Không đổi đặc tả cảnh. Mất gió lay lá ở cây model (vật liệu không-sáng của model).
+- Đo Canvas 3D `?vung=nha-ta&dang=vuon-rau&chin=12` (12 luống chín + bảng mẫu 8 × 4): 47 → 59 draw call, 80 k → 291 k tam giác (riêng 12 luống ≈ 104 k);
+  SwiftShader (giả máy yếu) 20 → 20 fps, GPU máy tính ~120 fps cả hai. Chưa đo điện thoại thật.
+- Ảnh: `design/screens/RauModel-truoc.png`, `RauModel-sau.png`.
 
 ## 2026-11-22.4 — Hình tab Trang phục của Túi đồ (V-164)
 

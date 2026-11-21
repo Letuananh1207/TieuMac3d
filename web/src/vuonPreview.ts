@@ -3,7 +3,7 @@
  * dáng `player/lamVuonDang.ts`). Chỉ trang thiết kế dùng, không vào app. `?dang=vuon` đã là dáng "vươn vai" nên dùng tên khác:
  * - `?dang=vuon-rau` — 12 luống điền sẵn: o-1 … o-4 chín (lấp lánh vàng), o-5 mầm đất khô + sâu, o-6 đang lớn đất ẩm + 3 bụi
  *   cỏ, o-7 đang lớn sâu + 2 bụi cỏ, o-8 đang lớn vừa bón (lấp lánh xanh), o-9 vừa gieo đất khô, o-10 … o-12 trống (cả 12 ô mở sẵn); + bảng mẫu
- *   **8 cây × 4 dáng** trên bãi cỏ tây (hàng bắc → nam: vừa gieo · mầm · đang lớn · chín).
+ *   **8 cây × 4 dáng** trên bãi cỏ tây (hàng bắc → nam: vừa gieo · mầm · đang lớn · chín). `&chin=12` — cả 12 luống chín.
  * - `?dang=lam-vuon[&viec=gieo|tuoi|bat|nho|bon|thu][&t=<giây>]` — nhân vật diễn lần lượt 6 việc ở o-1 … o-6 (gieo hạt rơi ·
  *   tưới tia nước + đất sẫm · bắt sâu bay · nhổ cỏ bay + bụi · bón phân + lấp lánh + nảy · thu quả bay), lặp vòng; `viec` = chỉ
  *   một việc; `t` = dừng ở giây đó của vòng (ảnh chụp đúng lúc).
@@ -65,12 +65,13 @@ export function addGardenPreview(
 ): GardenPreview | null {
   const dang = params.get('dang');
   if (!garden || (dang !== 'vuon-rau' && dang !== 'lam-vuon')) return null;
-  return dang === 'vuon-rau' ? vuonRau(scene, spec, garden, groundY) : lamVuon(garden, params, character);
+  return dang === 'vuon-rau' ? vuonRau(scene, spec, garden, groundY, params.get('chin') === '12') : lamVuon(garden, params, character);
 }
 
-function vuonRau(scene: THREE.Scene, spec: SceneSpec, garden: Garden3D, groundY: (x: number, z: number) => number): GardenPreview {
+/** [allRipe] (`&chin=12`, V-20261122-209): cả 12 luống chín, cây lần lượt theo bảng (đo fps / draw call vườn đầy). */
+function vuonRau(scene: THREE.Scene, spec: SceneSpec, garden: Garden3D, groundY: (x: number, z: number) => number, allRipe = false): GardenPreview {
   const fills: Fill[] = garden.plots.map((_, i) => {
-    if (i < 4) return fill({ crop: CROPS[i].id, stage: 'chin' });
+    if (allRipe || i < 4) return fill({ crop: CROPS[i % CROPS.length].id, stage: 'chin' });
     if (i === 4) return fill({ crop: CROPS[4].id, stage: 'mam' }, 'kho', { bug: true, weeds: 0 });
     if (i === 5) return fill({ crop: CROPS[5].id, stage: 'lon' }, 'am', { bug: false, weeds: 3 });
     if (i === 6) return fill({ crop: CROPS[6].id, stage: 'lon' }, 'am', { bug: true, weeds: 2 });

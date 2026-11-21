@@ -14,6 +14,15 @@ import { softMaterial } from './materials';
 import { markDynamic } from './merge';
 import { bakeTransforms } from './staticModel';
 import { CODE_LOOKS, CODE_SOWN, codeShape, POP_S, popScale, type CodePart } from './cayTrongHinh';
+import { loadCropModels, MODEL_LOOKS, modelScale, writeModelInstances, type CropModel } from './cayTrongModel';
+
+/** Một luống vẽ bằng model Tripo (`cayTrongModel.ts`): loại cây + hệ số co + số khóm + đỉnh (m trên mặt luống). */
+interface PlotModel {
+  crop: string;
+  k: number;
+  count: 1 | 2 | 4;
+  top: number;
+}
 
 /** Hình có màu đỉnh một màu (bỏ uv, không chỉ mục — để gộp). */
 export function painted(g0: THREE.BufferGeometry, hex: string | THREE.Color, shadeBottom = 0): THREE.BufferGeometry {
@@ -143,6 +152,8 @@ export interface CropSpot {
  * Lớp cây gộp: `show(list)` — mỗi phần tử một luống (`null` = không cây) cùng thứ tự `spots`; chỉ dựng lại luống đổi dáng.
  * `code` (cây `chum`, V-60): hình dựng bằng code (`cayTrongHinh.ts`) thay mẫu Kenney, luống đổi sang dáng mới thì "nảy"
  * 0,6 → 1,1 → 1,0 trong `POP_S` (`tick` mỗi khung). Trả số tam giác đang vẽ (đo ngân sách).
+ * Cây có model Tripo (`design/models/cay-<mã>.glb`, V-20261122-209) ở giai đoạn đang lớn / chín: vẽ bằng `InstancedMesh` mỗi
+ * loại (không vào lưới gộp); nảy / quả bay vẫn như cũ (đổi ma trận instance).
  */
 export class CropLayer {
   readonly mesh: THREE.Mesh;
@@ -157,7 +168,14 @@ export class CropLayer {
   /** luống đang nảy mạnh (bón / vừa chín — R-VUON-13) → giây đã qua */
   private bounces = new Map<number, number>();
   /** quả đang bay khi thu: hình luống lúc thu + giây + đích */
-  private flights: { geo: THREE.BufferGeometry; from: THREE.Vector3; to: THREE.Vector3 | null; t: number }[] = [];
+  private flights: { geo: THREE.BufferGeometry | null; model: PlotModel | null; from: THREE.Vector3; to: THREE.Vector3 | null; t: number }[] = [];
+  /** model cây đã nạp theo mã cây */
+  private models = new Map<string, CropModel>();
+  /** luống vẽ bằng model (song song `plotGeo`) */
+  private plotModel: (PlotModel | null)[] = [];
+  /** ma trận khóm model: đứng yên (từ `compose`) + đang bay (từ `fly`) */
+  private modelStill = new Map<string, THREE.Matrix4[]>();
+  private modelFly = new Map<string, THREE.Matrix4[]>();
   /** luống vừa thu (hình đã bay đi) — không vẽ chỗ cũ tới khi `show` đổi dáng */
   private flown = new Set<number>();
   /** lưới quả bay (1 draw call, chỉ khi đang bay) */
@@ -192,6 +210,47 @@ export class CropLayer {
           this.show(this.last);
         })
         .catch((e: unknown) => console.warn('vườn rau: nạp hình cây design/models/thuc-vat/vuon lỗi — dùng hình dự phòng', e));
+    if (typeof window !== 'undefined' && spots.length)
+      loadCropModels(scene, Object.keys(MODEL_LOOKS), spots.length * 4)
+        .then((m) => {
+          if (!m.size) return;
+          this.models = m;
+          this.key = '';
+          this.plotKeys = [];
+          this.show(this.last);
+        })
+        .catch((e: unknown) => console.warn('vườn rau: nạp model cây design/models/cay-*.glb lỗi — giữ hình code', e));
+  }
+
+  /** Lưới instance model cây (đo / kiểm). */
+  get modelMeshes(): THREE.InstancedMesh[] {
+    return [...this.models.values()].flatMap((m) => m.meshes);
+  }
+
+  /** Luống [s] trên [spot] vẽ bằng model? (đang lớn / chín + có model loại đó) */
+  private modelOf(s: PlotShow | null, spot: CropSpot): PlotModel | null {
+    if (!s || (s.stage !== 'lon' && s.stage !== 'chin')) return null;
+    const model = this.models.get(s.crop);
+    const look = MODEL_LOOKS[s.crop];
+    if (!model || !look) return null;
+    const k = modelScale(look, model, spot.size, s.stage);
+    return { crop: s.crop, k, count: look.count, top: model.height * k };
+  }
+
+  /** Thêm ma trận các khóm model của luống [i] (gốc luống = [base]) vào [into]. */
+  private pushModel(into: Map<string, THREE.Matrix4[]>, i: number, pm: PlotModel, size: number, base: THREE.Matrix4): void {
+    const list = into.get(pm.crop) ?? [];
+    into.set(pm.crop, list);
+    const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    clumpOffsets(pm.count, size).forEach(([dx, dz], j) => {
+      q.setFromAxisAngle(up, ((i * 7 + j * 3) % 8) * 0.785 + 0.3);
+      list.push(base.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(dx, -0.02, dz), q, new THREE.Vector3(pm.k, pm.k, pm.k))));
+    });
+  }
+
+  private writeModels(): void {
+    for (const [id, model] of this.models) writeModelInstances(model, [...(this.modelStill.get(id) ?? []), ...(this.modelFly.get(id) ?? [])]);
   }
 
   get triangles(): number {
@@ -207,9 +266,10 @@ export class CropLayer {
     this.spots.forEach((spot, i) => {
       const s = this.last[i];
       const g = this.plotGeo[i];
-      if (!s || s.stage === 'vua-gieo' || !crops.includes(s.crop) || !g || this.flown.has(i)) return;
-      if (!g.boundingBox) g.computeBoundingBox();
-      const top = spot.y + Math.max(0.1, g.boundingBox?.max.y ?? 0.3);
+      const pm = this.plotModel[i];
+      if (!s || s.stage === 'vua-gieo' || !crops.includes(s.crop) || (!g && !pm) || this.flown.has(i)) return;
+      if (g && !g.boundingBox) g.computeBoundingBox();
+      const top = spot.y + Math.max(0.1, pm ? pm.top : (g?.boundingBox?.max.y ?? 0.3));
       out.push({ x: spot.x, z: spot.z, top, r: spot.size / 2 });
     });
     return out;
@@ -218,7 +278,7 @@ export class CropLayer {
   show(list: readonly (PlotShow | null)[]): void {
     this.last = list;
     const keys = list.map((s) => (s ? `${s.crop}:${s.stage}` : '-'));
-    const key = keys.join(',') + `|${this.shapes.size}`;
+    const key = keys.join(',') + `|${this.shapes.size}|${this.models.size}`;
     if (key === this.key) return;
     const first = this.plotKeys.length === 0;
     this.key = key;
@@ -226,7 +286,8 @@ export class CropLayer {
       const k = keys[i] ?? '-';
       if (k === this.plotKeys[i]) return;
       this.plotGeo[i]?.dispose();
-      this.plotGeo[i] = this.buildPlot(list[i] ?? null, spot, i);
+      this.plotModel[i] = this.modelOf(list[i] ?? null, spot);
+      this.plotGeo[i] = this.plotModel[i] ? null : this.buildPlot(list[i] ?? null, spot, i);
       this.flown.delete(i);
       // đổi sang dáng mới (gieo, lớn lên) thì nảy; nhổ / thu (về trống) và lần dựng đầu thì không
       if (this.code && !first && k !== '-') this.pops.set(i, 0);
@@ -252,7 +313,7 @@ export class CropLayer {
 
   /** Nảy mạnh luống [i] (bón — "Mau lớn!", vừa chín — R-VUON-13): co dãn kiểu thạch 0,5 s. Giảm chuyển động → bỏ qua. */
   bounce(i: number): void {
-    if (this.reduced || !this.plotGeo[i]) return;
+    if (this.reduced || (!this.plotGeo[i] && !this.plotModel[i])) return;
     this.bounces.set(i, 0);
     this.compose();
   }
@@ -263,10 +324,11 @@ export class CropLayer {
    */
   flyHarvest(i: number, to?: { x: number; y: number; z: number }): void {
     const g = this.plotGeo[i];
+    const pm = this.plotModel[i];
     const spot = this.spots[i];
-    if (!g || !spot || this.flown.has(i)) return;
+    if ((!g && !pm) || !spot || this.flown.has(i)) return;
     this.flown.add(i);
-    if (!this.reduced) this.flights.push({ geo: g.clone(), from: new THREE.Vector3(spot.x, spot.y, spot.z), to: to ? new THREE.Vector3(to.x, to.y, to.z) : null, t: 0 });
+    if (!this.reduced) this.flights.push({ geo: g ? g.clone() : null, model: pm ?? null, from: new THREE.Vector3(spot.x, spot.y, spot.z), to: to ? new THREE.Vector3(to.x, to.y, to.z) : null, t: 0 });
     this.compose();
   }
 
@@ -277,13 +339,16 @@ export class CropLayer {
     const v = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
     for (const f of this.flights) f.t += dt;
-    for (const f of this.flights.filter((x) => x.t >= FLY_S)) f.geo.dispose();
+    for (const f of this.flights.filter((x) => x.t >= FLY_S)) f.geo?.dispose();
     this.flights = this.flights.filter((f) => f.t < FLY_S);
-    for (const f of this.flights) {
+    this.modelFly = new Map();
+    this.flights.forEach((f, n) => {
       const p = flyPath(f.t, f.from, f.to);
       m.compose(v.set(p.x, p.y, p.z), q.setFromAxisAngle(up, f.t * 9), new THREE.Vector3(p.scale, p.scale, p.scale));
-      parts.push(f.geo.clone().applyMatrix4(m));
-    }
+      if (f.geo) parts.push(f.geo.clone().applyMatrix4(m));
+      if (f.model) this.pushModel(this.modelFly, n, f.model, this.spots[0]?.size ?? 1.6, m);
+    });
+    if (this.models.size) this.writeModels();
     this.flyMesh.geometry.dispose();
     this.flyMesh.geometry = parts.length ? (mergeGeometries(parts) ?? new THREE.BufferGeometry()) : new THREE.BufferGeometry();
     for (const g of parts) g.dispose();
@@ -314,14 +379,18 @@ export class CropLayer {
     const parts: THREE.BufferGeometry[] = [];
     const m = new THREE.Matrix4();
     const sc = new THREE.Matrix4();
-    this.plotGeo.forEach((g, i) => {
-      const spot = this.spots[i];
-      if (!g || !spot || this.flown.has(i)) return;
+    this.modelStill = new Map();
+    this.spots.forEach((spot, i) => {
+      const g = this.plotGeo[i];
+      const pm = this.plotModel[i];
+      if ((!g && !pm) || this.flown.has(i)) return;
       const pop = this.pops.has(i) ? popScale(this.pops.get(i) ?? POP_S) : 1;
       const b = this.bounces.has(i) ? bounceScale(this.bounces.get(i) ?? BOUNCE_S) : { xz: 1, y: 1 };
       m.makeTranslation(spot.x, spot.y, spot.z).multiply(sc.makeScale(pop * b.xz, pop * b.y, pop * b.xz));
-      parts.push(g.clone().applyMatrix4(m));
+      if (g) parts.push(g.clone().applyMatrix4(m));
+      if (pm) this.pushModel(this.modelStill, i, pm, spot.size, m);
     });
+    if (this.models.size) this.writeModels();
     this.mesh.geometry.dispose();
     this.mesh.geometry = parts.length ? (mergeGeometries(parts) ?? new THREE.BufferGeometry()) : new THREE.BufferGeometry();
     for (const g of parts) g.dispose();

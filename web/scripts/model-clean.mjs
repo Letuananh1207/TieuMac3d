@@ -1,5 +1,6 @@
 // Làm sạch model AI (.glb từ Hunyuan3D…) cho app — thay bước Blender "giảm tam giác + nén" trong docs/ai3d.md.
-//   cd web && npm run model:clean -- <file.glb> [--loai nhan-vat|cong-trinh] [--ten <tên>] [--ra <file.glb>]
+//   cd web && npm run model:clean -- <file.glb> [--loai nhan-vat|cong-trinh] [--ten <tên>] [--ra <file.glb>] [--tam-giac <n>]
+// --tam-giac: ngân sách tam giác riêng thấp hơn loại (vd. cây trồng vườn ~3 000 — nhiều cây cùng lúc, V-20261122-209).
 // Mặc định: --loai nhan-vat, --ten = loại → ghi design/models/<tên>.glb (nhân vật chính phải tên nhan-vat.glb).
 // Làm: gộp dữ liệu trùng, hàn đỉnh, giảm tam giác về ngân sách (quyết định 0003: nhân vật ≤ 10 000, công trình
 // ≤ 20 000) bằng meshoptimizer, bỏ phần thừa, nén meshopt (app giải nén bằng MeshoptDecoder có sẵn trong three).
@@ -27,10 +28,11 @@ const opt = (name, def) => {
 const input = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
 const loai = opt('loai', 'nhan-vat');
 if (!input || !BUDGET[loai]) {
-  console.error('Cách dùng: npm run model:clean -- <file.glb> [--loai nhan-vat|cong-trinh] [--ten <tên>] [--ra <file.glb>]');
+  console.error('Cách dùng: npm run model:clean -- <file.glb> [--loai nhan-vat|cong-trinh] [--ten <tên>] [--ra <file.glb>] [--tam-giac <n>]');
   process.exit(1);
 }
-const budget = BUDGET[loai];
+const tamGiac = Number(opt('tam-giac', 0));
+const budget = tamGiac > 0 ? { ...BUDGET[loai], tris: Math.min(BUDGET[loai].tris, tamGiac) } : BUDGET[loai];
 const out = resolve(opt('ra', join(WEB, '../design/models', `${opt('ten', loai)}.glb`)));
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
