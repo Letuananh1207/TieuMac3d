@@ -637,7 +637,7 @@ async function boot(): Promise<void> {
         return;
       }
       if (paused || talking) return;
-      if (nong?.tap(picker.pick(x, y))) return; // chạm ao cá → bảng ao (R-NONG-9)
+      if (nong?.tap(picker.pick(x, y), x, y)) return; // chạm gà / bò → thẻ con, thùng thức ăn → bảng thùng, ao cá → bảng ao (R-NONG-9/14/15)
       if (gamePlay.tap(x, y, camera)) {
         const at = gamePlay.takePlayed();
         if (at) ngoiMat.playAt(at); // tay phải đưa quân tới giao điểm (R-GIAO-1)

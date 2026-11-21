@@ -54,18 +54,23 @@ body.ao-open #farmBtn,body.ao-open #gardenBtn{display:none !important}
   background:url('./ao/nut-dong.webp') center/contain no-repeat;cursor:pointer;touch-action:manipulation}
 #aoPanel .ao-close:active{filter:brightness(.92);transform:translate(50%,-50%) scale(.96)}
 
-/* thẻ một con (V-144) — kiểu nhãn luống đang lớn ở vườn (#gardenLabel, garden.css): kính sương bo 12, tên 13/800, vạch tiến độ
-   ngọc 112 × 4, dòng thời gian 12/600, tình trạng 12/700; trên ô (sát mép trên → dưới ô), không chặn chạm */
-#aoPanel .ao-tip{position:absolute;z-index:4;transform:translate(-50%,-100%);box-sizing:border-box;padding:6px 12px 7px;border-radius:12px;background:rgba(244,247,246,.95);
+/* thẻ một con (V-144; V-145: dùng chung — cá trong bảng ao + gà / bò con trong cảnh #theVatNuoi, ui/theCon.ts) — kiểu nhãn luống đang lớn ở vườn (#gardenLabel, garden.css): kính sương bo 12, tên 13/800, vạch tiến độ
+   ngọc 112 × 4, dòng thời gian 12/600, tình trạng 12/700, No 12/700 ngọc · Đói son, "Ăn: …" 12/600; trên ô (sát mép trên → dưới ô), không chặn chạm */
+.ao-tip{position:absolute;z-index:4;transform:translate(-50%,-100%);box-sizing:border-box;padding:6px 12px 7px;border-radius:12px;background:rgba(244,247,246,.95);
   border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);display:flex;flex-direction:column;align-items:center;gap:3px;
   font-size:12px;font-weight:600;line-height:1.25;color:var(--slate-muted);white-space:nowrap;pointer-events:none}
-#aoPanel .ao-tip.below{transform:translate(-50%,0)}
-#aoPanel .ao-tip[hidden],#aoPanel .ao-tip [hidden]{display:none}
-#aoPanel .ao-tip b{font-size:13px;font-weight:800;color:var(--slate)}
-#aoPanel .ao-tip .bar{width:112px;height:4px;border-radius:2px;background:rgba(36,50,58,.12);overflow:hidden}
-#aoPanel .ao-tip .bar i{display:block;height:100%;background:var(--jade)}
-#aoPanel .ao-tip-state{font-weight:700;color:var(--jade)}
-#aoPanel .ao-tip.big .ao-tip-state{color:#b07a12}
+.ao-tip.below{transform:translate(-50%,0)}
+.ao-tip[hidden],.ao-tip [hidden]{display:none}
+.ao-tip b{font-size:13px;font-weight:800;color:var(--slate)}
+.ao-tip .bar{width:112px;height:4px;border-radius:2px;background:rgba(36,50,58,.12);overflow:hidden}
+.ao-tip .bar i{display:block;height:100%;background:var(--jade)}
+.ao-tip-state{font-weight:700;color:var(--jade)}
+.ao-tip.big .ao-tip-state{color:#b07a12}
+.ao-tip-fed{font-weight:700;color:var(--jade)}
+.ao-tip-fed.hungry{color:var(--lacquer)}
+/* thẻ gà / bò con trong cảnh: neo theo con (toạ độ màn), trên HUD cảnh, dưới bảng */
+#theVatNuoi{position:fixed;z-index:6}
+body:is(.ao-open,.kho-nong-open,.cua-hang-nong-open,.thung-open,.covered,.talking,.map-open) #theVatNuoi{display:none}
 #aoPanel .ao-cell:not(.none){cursor:pointer}
 
 /* đá lật trang */

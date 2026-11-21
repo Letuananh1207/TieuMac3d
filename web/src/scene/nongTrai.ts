@@ -19,6 +19,7 @@ import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { markDynamic } from './merge';
 import { cowYard } from './boConDi';
 import type { Bobber } from './aoCaCau';
+import { addFeeder, type Feeder3D } from './thungThucAn';
 
 export type { FishSpot, Rect, VineLook };
 
@@ -38,6 +39,10 @@ export interface Farm3D {
   /** giàn bầu bí — V-139: đã xoá khỏi nông trại; `null` khi spec không có `trellis` */
   trellis: { rect: Rect; roots: Record<'bau' | 'dua-leo', THREE.Vector3> } | null;
   pads: Pad[];
+  /** thùng thức ăn chung (V-145, R-NONG-14); `null` = cảnh không có */
+  feeder: Feeder3D | null;
+  /** chỗ đứng từng gà (cùng thứ tự đàn) / từng bò con lúc này + cao thẻ (m) — thẻ con R-NONG-15 */
+  animals(): { ga: readonly { x: number; z: number }[]; bo: readonly { x: number; z: number }[]; y: number };
   setCoop(grain: boolean, eggs: boolean): void;
   setPen(hay: boolean, milk: boolean): void;
   /** đàn trong sân / chuồng (R-NONG-13): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (1–2) */
@@ -303,6 +308,8 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
   const pond = addPond(scene, colliders, f, groundY(f.pond.x, f.pond.z), rich);
   const pen = addCowPen(scene, colliders, f, groundY(f.cowPen.x, f.cowPen.z));
   const tr = f.trellis ? addTrellis(scene, colliders, { ...f, trellis: f.trellis }, groundY) : null;
+  const feeder = f.feeder ? addFeeder(scene, colliders, f, groundY(f.feeder.x, f.feeder.z)) : null;
+  const yAt = groundY(f.coop.x, f.coop.z);
   return {
     coop: { rect: coop.rect, nest: coop.nest },
     pen: { rect: pen.rect, trough: pen.trough, out: pen.out },
@@ -312,6 +319,8 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     trellis: tr ? { rect: tr.rect, roots: tr.roots } : null,
     pads: pond.pads,
     bobber: pond.bobber,
+    feeder,
+    animals: () => ({ ga: coop.flock.spots(), bo: pen.cows.map((c) => c.root.position), y: yAt }),
     setCoop(grain, eggs) {
       coop.grain.visible = grain;
       coop.eggs.visible = eggs;

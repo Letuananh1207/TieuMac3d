@@ -4,7 +4,8 @@
  * chữ "Ao cá", cuộn giấy dải nhắc, nền nước có vân, lưới 6 × 3 (dọc: 3 × 6) mỗi ô một con (cá lớn vẽ to hơn + ★), đá lật trang
  * "◀ 1/1 ▶", nút đóng son. Cỡ = khung bảng chung (R-HUD-5, `bang.css`). V-144 (người dùng 2026-11-21): bỏ huy hiệu bát, thanh đói,
  * "Cho cá ăn", "Còn k gói" — **lướt chuột / chạm một con** → thẻ kính sương cạnh ô (kiểu nhãn luống đang lớn ở vườn,
- * `#gardenLabel`): tên, thanh tiến độ lớn + "còn … → cá lớn", tình trạng. Không biết luật — `nongTrai.ts` đưa `PondView`
+ * `#gardenLabel`; V-145: thẻ chung `theCon.ts` — cùng kiểu thẻ gà / bò): tên, thanh tiến độ lớn + "còn … → cá lớn", tình trạng, No / Đói,
+ * "Ăn: Thức ăn cá". Không biết luật — `nongTrai.ts` đưa `PondView`
  * (`zones/aoCa.ts`). DOM dựng bằng createElement / textContent.
  */
 import './bang.css';
@@ -12,6 +13,7 @@ import './bangAoCa.css';
 import type { PondCell, PondView } from '../zones/aoCa';
 import { h } from './chatText';
 import { itemPicture } from './nongArt';
+import { TheCon } from './theCon';
 
 export const AO_HINT = 'Ngồi lên đệm bên ao để câu · phao chìm thì bấm Giật cần';
 export const AO_EMPTY = 'Ao chưa có cá — thả cá giống từ Kho nông trại';
@@ -34,11 +36,8 @@ export class BangAoCa {
   private readonly next = h('button', 'ao-arrow next');
   private readonly empty = h('div', 'ao-empty', AO_EMPTY);
   private readonly say = h('div', 'ao-say');
-  private readonly tip = h('div', 'ao-tip');
-  private readonly tipName = h('b');
-  private readonly tipFill = h('i');
-  private readonly tipGrow = h('span', 'ao-tip-grow');
-  private readonly tipState = h('span', 'ao-tip-state');
+  private readonly card = new TheCon();
+  private readonly tip = this.card.el;
   private sayTimer = 0;
   private key = '';
   private cells: (PondCell | null)[] = [];
@@ -81,12 +80,6 @@ export class BangAoCa {
       b.addEventListener('click', () => ev.page(d));
     }
     pager.append(this.prev, this.pageTxt, this.next);
-
-    const bar = h('div', 'bar');
-    bar.append(this.tipFill);
-    this.tip.append(this.tipName, bar, this.tipGrow, this.tipState);
-    this.tip.hidden = true;
-    this.tip.setAttribute('role', 'status');
 
     this.frame.append(water, this.grid, this.empty, rim, plaque, hint, pager, close, this.tip, this.say);
     r.append(this.frame);
@@ -156,12 +149,7 @@ export class BangAoCa {
     this.tipAt = c && cell ? i : -1;
     this.tip.hidden = !c || !cell;
     if (!c || !cell) return;
-    this.tipName.textContent = c.big ? `${c.name} ★` : c.name;
-    this.tipFill.style.width = `${Math.round(c.grow * 100)}%`;
-    this.tipGrow.textContent = c.growText;
-    this.tipGrow.hidden = c.big; // đã lớn: dòng tình trạng nói đủ
-    this.tipState.textContent = c.state;
-    this.tip.classList.toggle('big', c.big);
+    this.card.set(c, c.state, c.big);
     const f = this.frame.getBoundingClientRect();
     const r = cell.getBoundingClientRect();
     const tw = this.tip.offsetWidth;

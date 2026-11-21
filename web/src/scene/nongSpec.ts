@@ -16,6 +16,8 @@ export interface FarmSpec {
   cowPen: CowPenSpec;
   /** giàn bầu bí vòm tre (V-139: đã xoá khỏi nông trại — bỏ trường / `null` = không giàn): cột ở x ± `half`, từ `z0` tới `z1`, đỉnh vòm cao `height` */
   trellis?: null | { x: number; z0: number; z1: number; half: number; height: number };
+  /** thùng thức ăn chung (V-145, R-NONG-14 — `thungThucAn.ts`); `null` (mặc định) = không có thùng (cảnh cũ) */
+  feeder: FeederSpec | null;
   colors: {
     bamboo: string;
     wood: string;
@@ -42,6 +44,21 @@ export interface FarmSpec {
     hen: string;
     cow: string;
   };
+}
+
+/**
+ * Thùng gỗ 3 ngăn (Thóc · Cỏ khô · Thức ăn cá) đặt trên nền: tâm (x, z), dài `w` (3 ngăn xếp theo chiều dài), sâu `d`, cao `h` (m),
+ * xoay `rotY` (độ, bội của 90 — 0 = dài theo trục x, mặt trước nhìn +z); màu lớp thóc / viên mồi (cỏ khô = `colors.straw`).
+ */
+export interface FeederSpec {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  h: number;
+  rotY: number;
+  grain: string;
+  pellet: string;
 }
 
 /** Ao cá (R-NONG-1, hình V-117 — ảnh đích `design/concept/nong-trai-nha/ao-ca-dich.png`). Toạ độ lá / sen / cỏ nến: lệch so với tâm ao. */
@@ -236,6 +253,7 @@ export const DEFAULT_FARM: FarmSpec = {
     model: { fit: 8.2, rotY: 0, y: 0, sy: 1, rimOnly: false },
   },
   cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0, model: null, roam: null },
+  feeder: null, // V-145: chỉ cảnh nông trại có thùng
   colors: {
     bamboo: '#c9a86a',
     wood: '#8a6448',
@@ -391,6 +409,17 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     if (ro.bow < 0 || ro.bow > 1) out.push('farm.cowPen.roam.bow: 0–1 rad');
     if ((ro.legSwing ?? 0) < 0 || (ro.legSwing ?? 0) > 0.7) out.push('farm.cowPen.roam.legSwing: 0–0,7 rad');
     if (![ro.idle, ro.graze, ro.look, ro.watch].every(([lo, hi]) => lo > 0 && hi >= lo)) out.push('farm.cowPen.roam.idle / graze / look / watch: 0 < min ≤ max');
+  }
+  const fd = f.feeder;
+  if (fd) {
+    if (!(fd.w >= 0.6 && fd.w <= 3) || !(fd.d >= 0.4 && fd.d <= 2) || !(fd.h >= 0.3 && fd.h <= 1.2)) out.push('farm.feeder: dài 0,6–3 · sâu 0,4–2 · cao 0,3–1,2 m');
+    if (fd.rotY % 90 !== 0) out.push('farm.feeder.rotY: bội của 90 độ');
+    if (![fd.grain, fd.pellet].every((c) => /^#[0-9a-f]{6}$/i.test(c))) out.push('farm.feeder.grain / pellet: mã màu #rrggbb');
+    const half = Math.round(fd.rotY / 90) % 2 === 0 ? [fd.w / 2, fd.d / 2] : [fd.d / 2, fd.w / 2];
+    const hit = (cx: number, cz: number, hw: number, hd: number): boolean => Math.abs(fd.x - cx) < half[0] + hw && Math.abs(fd.z - cz) < half[1] + hd;
+    const pen = penSwap(f.cowPen) ? [f.cowPen.d / 2, f.cowPen.w / 2] : [f.cowPen.w / 2, f.cowPen.d / 2];
+    if (hit(f.coop.x, f.coop.z, f.coop.w / 2, f.coop.d / 2) || hit(f.cowPen.x, f.cowPen.z, pen[0], pen[1])) out.push('farm.feeder: không đè sân gà / chuồng bò');
+    if (Math.hypot(fd.x - f.pond.x, fd.z - f.pond.z) < f.pond.r + 1) out.push('farm.feeder: cách mép ao ≥ 1 m');
   }
   const tr = f.trellis;
   if (tr) {

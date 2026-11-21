@@ -8,6 +8,7 @@ export const farmPart = definePart({
   lists: (t) => ({ 'farm.pond.seats': t.item({ angle: 0 }) }), // chỗ ngồi câu (V-123)
   nullable: (t) => ({
     'farm.pond.sign': t.item({ angle: 0, dist: 0, text: '' }), // biển gỗ "Ao cá" (V-123)
+    'farm.feeder': t.item({ x: 0, z: 0, w: 0, d: 0, h: 0, rotY: 0, grain: '', pellet: '' }), // thùng thức ăn chung (V-145)
     'farm.coop.model': t.item({ fit: 0, rotY: 0, y: 0, sy: 0, nest: [0, 0, 0], hut: [0, 0, 0, 0] }, { fitZ: 0, cut: 0, syTop: 0, stretchX: [0, 0, 0] }),
     'farm.coop.chickenModel': t.item({ height: 0, brown: '', bob: 0, sway: 0, peck: 0, legSwing: 0 }), // gà model (V-20261120-133)
     'farm.cowPen.model': t.item({ fit: 0, rotY: 0, y: 0, sy: 0, cow: [0, 0], trough: [0, 0, 0], milk: [0, 0], jug: [0, 0] }, { fitZ: 0, cut: 0, syTop: 0, stretchX: [0, 0, 0], troughLen: 0 }), // V-20261119-118

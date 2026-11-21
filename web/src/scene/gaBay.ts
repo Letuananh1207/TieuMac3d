@@ -138,6 +138,11 @@ export class Flock {
     return { x: (this.area.x0 + this.area.x1) / 2, z: this.area.z1 - 1 };
   }
 
+  /** Chỗ đứng từng con (cùng thứ tự đàn) — thẻ con (R-NONG-15). */
+  spots(): readonly { x: number; z: number }[] {
+    return this.hens;
+  }
+
   /** Có thóc rải ở [at] (`null` = hết thóc). */
   setFood(at: { x: number; z: number } | null): void {
     this.food = at;
