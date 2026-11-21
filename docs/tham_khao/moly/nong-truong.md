@@ -109,3 +109,24 @@ trứng / cá / tôm có số lượng (vịt con, cá 11, cừu, trứng 12, g�
 5. **Một kiểu thẻ chung** cho cây (vườn), cá, vật nuôi: thanh tiến độ + 1 dòng trạng thái + 1 nút hành động — 摩尔 mỗi thứ một kiểu,
    mình nên thống nhất.
 - Cần phiếu thiết kế bong bóng thông tin (`/ui-apply phieu`) trước khi code; luật mới thay R-NONG-9 / R-NONG-10 (thanh đói chung).
+
+## Tra cứu internet (2026-11-21 — bù chỗ Claude Desktop chưa thấy)
+Nguồn chính: "摩尔庄园牧场全攻略" (奥数网, 2009-09-07 — **bản web**, đúng game người dùng chơi):
+https://www.aoshu.com/e/20090907/4b8bcf61b22ec.shtml. Phụ (bản điện thoại 2021, số liệu lệch nhau giữa các trang — chỉ lấy ý):
+https://www.liubai668.cn/lbnw01/12161.html, https://www.taptap.cn/app/170078/strategy/entity/38375636.
+- **Cá (鲤鱼 cá chép)**: cá giống 50 đậu mua ở tạp chí nông trường → vào **牧场仓库** (tab 幼仔) → bấm để thả ra ao. Ao tối đa **18 con**;
+  bấm ao → bảng mỗi ô một con; **đặt chuột lên con cá → xem tình trạng con đó**.
+- **Cá ăn gì / cho ăn**: cá ăn **鱼饵 (mồi cá)**, 10 đậu / viên; đổ vào **thùng chứa thức ăn chung 饲料储蓄盆** cạnh cây đa lớn của nông
+  trường — bảng có **cà rốt** (cho heo, vịt) và **mồi cá**; **một con cá ăn ≈ 5 viên / ngày** → đổ 5 × số cá. (Bản web sau đổi tên 牧場飼料,
+  thêm nhiều món — khớp ảnh Claude Desktop.)
+- **Lớn → câu**: cá lớn rồi mới câu được (ngồi cọc gỗ bên ao, phao rung mạnh thì bấm). Cá lớn **để lâu thì đẻ cá con** — cá con chỉ để
+  bán, không nuôi lại được. Cá câu được vào **草舍 (lều nông sản)**.
+- **Heo, vịt**: đi lại trong nông trường; **đặt chuột lên con → xem tình trạng**; đói → đổ cà rốt vào thùng chung (cà rốt phải tự trồng),
+  mỗi con ăn **5 củ**; **khát** → máng nước cạnh hồ cạn thì hiện cái xô, bấm xô tự đổ nước (một lần là đủ). Lớn rồi → bấm con vật → hiện
+  bàn tay → bấm để **bắt** (thu). Vịt đẻ trứng, heo đẻ heo con — chỉ để bán.
+- **Đói lâu** (bản điện thoại, nhiều trang): ngừng lớn; nặng thì chết. Cho ăn quá nhiều **không** làm lớn nhanh hơn.
+- **Giai đoạn lớn của cá**: không nguồn nào ghi số giờ cụ thể của bản web → giữ gợi ý theo max thanh đói ở ảnh (600 / 960 / 1440 phút).
+
+### Kết luận cho game mình (gộp hai lượt)
+Một **thùng thức ăn chung** ở nông trại; mỗi con ăn **đúng món loài nó** từ thùng theo thời gian; thùng hết món → con **Đói** → **ngừng lớn /
+ngừng ra sản phẩm** (game trẻ em: **không chết**); xem tình trạng **từng con** khi lướt / chạm. Không làm: khát / máng nước, cá đẻ con.

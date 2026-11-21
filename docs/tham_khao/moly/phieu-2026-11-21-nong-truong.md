@@ -1,5 +1,5 @@
 # Phiếu tư liệu: quy luật nông trường (牧场) của 摩尔 — cho Claude Desktop `/tu-lieu`
-- Trạng thái: đã khai thác (2026-11-21 → `nong-truong.md`; lượt 2: máng ăn chung; còn mở: giai đoạn lớn của cá, cá ăn gì)
+- Trạng thái: đã khai thác (2026-11-21 → `nong-truong.md`; lượt 2 máng ăn chung; tra mạng bù: cá ăn mồi cá từ thùng chung, ≈ 5 / ngày; số giờ lớn không có nguồn)
 - Đợi bởi: V-20261121-145 (cơ chế nuôi cá / vật nuôi theo từng con)
 - Ra: hồ sơ `docs/tham_khao/moly/nong-truong.md` + ảnh `C:/ai3d/gemini/ref/moly-nong-truong-*.png`; dòng mới trong `duong-di.md`
 
