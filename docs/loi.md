@@ -19,6 +19,20 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Thẻ từ: pinyin dài đẩy nút nghe + ô phím "Space" ra ngoài mép thẻ
+
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (nút nghe lệch / tràn mép, khó chạm) · Phần: học từ vật (`web/src/ui/theTu.ts`, `ui/tuVat.css`, `ui/soTuPanel.ts`, `ui/soTu.css`) · Quy tắc: R-VAT-6
+- Báo: 2026-11-21 — từ pinyin dài (商店 shāngdiàn, 出租车 chūzūchē, 不客气 bú kèqi) làm nút nghe và ô phím Space (bản máy tính) trồi ra ngoài thẻ.
+- Các bước: 1. Mở thẻ từ 商店 / 出租车 (ngang, dọc, bản máy tính) 2. Mở Sổ từ trang từ cùng từ.
+- Mong đợi / thực tế: nút nghe + ô phím nằm trong thẻ / bị đẩy ra ngoài mép phải.
+- Bằng chứng: chưa có ảnh người dùng.
+
+**Sửa**
+- Nguyên nhân: cột pinyin `.tt-tu` (flex:1) không có `min-width:0`, chữ 40 px một từ liền không ngắt dòng → cột rộng theo chữ, đẩy nút nghe khỏi thẻ; trang từ Sổ từ (`.st-tp-am`) cỡ 32 px cố định cũng vậy.
+- Code: `theTu.ts` / `soTuPanel.ts` đặt `--n` (số ký tự pinyin); `tuVat.css` `.tt-tu` min-width:0 + container query, pinyin `clamp(15px, 100cqw / (n·0,6), 40px)` (dọc 34 px), cho xuống dòng khi quá hẹp; `soTu.css` `.st-tp-am` / `.st-tp-py` tương tự (trừ chỗ nút nghe).
+- Kiểm: tsc, vitest src/ui, `npm run build` đạt; ảnh `design/screens/TheTu-pinyin-dai-*.png`.
+- Thử máy: mở thẻ 商店 / 出租车 / 不客气 ở ngang, dọc, máy tính + Sổ từ → nút nghe và ô Space nằm trong thẻ.
+
 ### L-?1 · Bong bóng 菜 (vườn rau) vẫn lệch: nổi giữa lối đá / trước cửa nhà, kể cả khi luống trống
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (từ không nằm trên vật mang nghĩa; luống trống mà vẫn hiện "rau") · Phần: học từ vật (`scene/vatNeo.ts`, `scene/vatTu.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-2

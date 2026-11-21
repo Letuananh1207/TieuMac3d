@@ -252,6 +252,7 @@ export class SoTuPanel {
     const han = h('div', 'han st-tp-han', d.han);
     han.lang = 'zh';
     const am = h('div', 'st-tp-am');
+    am.style.setProperty('--n', String(Math.max(1, [...d.pinyin].length)));
     am.append(h('b', 'st-tp-py', d.pinyin), ngheButton(t, 30, 'Space'));
     this.tpTrai.replaceChildren(dau, ...(url ? [hinhVat(url, 'st-tp-hinh')] : []), han, am, h('div', 'st-tp-nghia', d.meaning));
   }

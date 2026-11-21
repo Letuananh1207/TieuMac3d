@@ -110,6 +110,7 @@ export class TheTu {
     this.root.classList.toggle('tren-so', trenSo);
     this.tu = t;
     this.py.textContent = t.pinyin;
+    this.py.style.setProperty('--n', String(Math.max(1, [...t.pinyin].length)));
     this.han.textContent = t.han;
     this.setAnh(t.id, anh);
     this.nghia.textContent = t.meaning;
