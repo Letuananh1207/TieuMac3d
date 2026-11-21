@@ -173,3 +173,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-167 | Bản máy tính: mở bong bóng từ bằng phím — F mở từ gần nhất (Tab đổi bong bóng); trong thẻ: Space nghe · R nói theo · 1 Giống rồi · 2 Chưa giống · S Sổ từ · Esc/F đóng | lead | đang làm — nhánh `viec/phim-tu` | R-VAT-*, R-DIEU-* | — |
 | V-20261121-168 | Chạm một từ (Sổ từ…) → mở **trang sách** nội dung cụ thể của từ (hình to, chữ Hán, pinyin, nghĩa, câu ví dụ, nghe, nói theo) thay vì chỉ phát âm + ô Sổ từ to hơn, lấp kín trang (đang nhỏ, trống trên dưới) | lead | chờ thử máy — đã gộp | R-VAT-* | — |
 | V-20261121-169 | Bỏ ô tiền (Văn tiền) ở góc trên phải màn | ui-apply | chờ thử máy — đã gộp | R-TIEN-*, R-HUD-* | — |
+| V-20261121-170 | Túi đồ: bỏ nông cụ (tay, xô tưới, bắt sâu, nhổ cỏ — thao tác vòng công cụ) khỏi tab Đồ dùng; chỉ giữ món có số lượng | ui-apply | đang làm — nhánh `viec/tui-bo-cong-cu` | R-TUI-1 | — |
