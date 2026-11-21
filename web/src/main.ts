@@ -88,7 +88,7 @@ import { journeyLine } from './zones/tranSu';
 import { AmbientMusic } from './ui/ambientMusic';
 import { HomeDecor } from './homeDecor';
 import { HomeGarden } from './homeGarden';
-import { BaoQuat } from './baoQuat';
+import { BaoQuat, overviewView } from './baoQuat';
 import { NongTrai } from './nongTrai';
 import { gardenHudShown, gardenSpeed } from './zones/vuonHud';
 import { NgayDem } from './ngayDem';
@@ -573,7 +573,7 @@ async function boot(): Promise<void> {
 
   /* ---------- điều khiển ---------- */
   const orbit = new OrbitCamera(spec.camera);
-  const baoQuat = new BaoQuat(character, orbit); // Trang trí / Kho nông trại: ẩn người + camera bao quát (V-147)
+  const baoQuat = new BaoQuat(character, orbit, (src) => overviewView(spec, src)); // Trang trí / Kho nông trại: ẩn người + camera cố định theo khu (V-147, V-182)
   const joystick = new Joystick(el('joy'), el('knob'), el('joyGhost'));
   attachCheDoNhap(); // máy tính chuột: ẩn joystick gợi ý, thanh công cụ sang trái (R-DIEU-1, R-THANH-1)
   const picker = new GroundPicker(camera, world.ground);

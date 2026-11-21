@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { OverviewRig, type OverviewView } from './khungBaoQuat';
 import { clampFrameYaw, fitDistance, framePoints, placeFrame, type FrameSettings } from './khungPhong';
 
 const MIN_PITCH = 0.12;
@@ -6,6 +7,9 @@ const MAX_PITCH = 1.2;
 /** Góc nhìn khi trang trí (R-NHA-6): ~55° (0,96 rad), lùi ≥ 13 m để thấy rộng chỗ đặt. */
 const DECOR_PITCH = 0.96;
 const DECOR_DIST = 13;
+/** V-182: vào / ra camera bao quát trượt êm (1/s) — ~0,5 s là tới; ra xong thì điểm ngắm trượt thêm bấy nhiêu giây */
+const OVERVIEW_RATE = 6;
+const OVERVIEW_BLEND = 0.5;
 /** camera cách mặt đất tối thiểu (m) khi có địa hình */
 const CAMERA_CLEARANCE = 0.8;
 /** R-DIEU-3: sau khi kéo xoay camera, chờ bao lâu (s) mới tự xoay theo hướng đi */
@@ -162,20 +166,37 @@ export class OrbitCamera {
     this.shown = this.dist;
   }
 
-  private beforeDecor: { dist: number; pitch: number } | null = null;
+  private beforeDecor: { dist: number; pitch: number; yaw: number } | null = null;
+  /** camera bao quát cố định theo khu đang mở (V-182); null = không */
+  private ov: OverviewRig | null = null;
+  /** giây còn trượt điểm ngắm sau khi thoát bao quát */
+  private blend = 0;
+
+  /** Đang dùng camera bao quát cố định theo khu (V-182). */
+  get overview(): boolean {
+    return this.ov !== null;
+  }
 
   /**
    * Vào / ra chế độ trang trí (R-NHA-6, 4B): `true` → camera nâng lên nhìn chéo ~55° (`DECOR_PITCH`), lùi ít nhất `DECOR_DIST` (trong
    * giới hạn zoom của cảnh); vẫn xoay / zoom được. `false` → trả khoảng cách + góc ngẩng như trước. Gọi lặp cùng giá trị không sao.
+   * Có `view` (V-182) → camera **cố định theo khu**: nhìn trọn hộp vùng, không bám nhân vật; xoay / zoom nhẹ trong giới hạn
+   * khung; vào / ra trượt êm ~0,5 s. Khung phòng khoá (gian trong) giữ nguyên khung phòng.
    */
-  decorView(on: boolean): void {
+  decorView(on: boolean, view?: OverviewView | null): void {
     if (on === (this.beforeDecor !== null)) return;
     if (this.locked) {
-      this.beforeDecor = on ? { dist: this.dist, pitch: this.pitch } : null; // khoá: góc nhìn không đổi khi trang trí
+      this.beforeDecor = on ? { dist: this.dist, pitch: this.pitch, yaw: this.yaw } : null; // khoá: góc nhìn không đổi khi trang trí
       return;
     }
     if (on) {
-      this.beforeDecor = { dist: this.dist, pitch: this.pitch };
+      this.beforeDecor = { dist: this.dist, pitch: this.pitch, yaw: this.yaw };
+      if (view) {
+        this.ov = new OverviewRig(view);
+        this.aim.copy(this.target); // điểm ngắm trượt từ chỗ đang nhìn
+        this.yawVel = 0;
+        return;
+      }
       this.pitch = DECOR_PITCH;
       this.dist = this.clampDist(Math.max(this.dist, DECOR_DIST));
       this.clampFrame();
@@ -184,11 +205,18 @@ export class OrbitCamera {
       this.beforeDecor = null;
       this.dist = b.dist;
       this.pitch = b.pitch;
+      if (this.ov) {
+        this.ov = null;
+        this.yaw = b.yaw; // về sau lưng nhân vật như trước khi mở
+        this.shown = this.dist;
+        this.blend = OVERVIEW_BLEND;
+      }
     }
   }
 
   /** Kéo ngón tay dx, dy pixel. */
   rotate(dx: number, dy: number): void {
+    if (this.ov) return this.ov.rotate(dx, dy);
     if (this.locked) return;
     this.idle = 0;
     this.yawVel = 0;
@@ -210,12 +238,14 @@ export class OrbitCamera {
 
   /** Chụm 2 ngón: ratio = khoảng cách cũ / khoảng cách mới. */
   pinch(ratio: number): void {
+    if (this.ov) return this.ov.zoomBy(ratio);
     if (this.locked) return;
     this.dist = this.clampDist(this.zoomFrom() * ratio);
   }
 
   /** Lăn chuột (khi thử trên máy tính). */
   wheel(deltaY: number): void {
+    if (this.ov) return this.ov.zoomBy(1 + deltaY * 0.001);
     if (this.locked) return;
     this.dist = this.clampDist(this.zoomFrom() + deltaY * 0.01);
   }
@@ -251,7 +281,7 @@ export class OrbitCamera {
    */
   follow(dt: number, dx: number, dz: number, facing: number, moving: boolean): void {
     this.idle += dt;
-    if (dt <= 0 || this.framed) return; // khung phòng: camera đứng theo khung, không dây kéo / tự về sau lưng (V-71)
+    if (dt <= 0 || this.framed || this.ov) return; // khung phòng: camera đứng theo khung, không dây kéo / tự về sau lưng (V-71)
     const from = this.yaw;
     // dây kéo: camera đứng yên, nhân vật dịch (dx, dz) → hướng từ nhân vật tới camera lệch đi
     if (moving && (dx || dz)) {
@@ -325,6 +355,7 @@ export class OrbitCamera {
     room?: RoomBounds,
     sight?: SightBlock,
   ): void {
+    if (this.ov) return this.updateOverview(camera, focus, dt, snap, groundAt);
     if (this.framed) return this.updateFrame(camera, focus, dt, snap);
     // trong nhà (R-HUD-2): kéo gần tối đa ROOM_MAX_DIST, không ra sau tường (giữ camera trong sàn nhà)
     let dist = room ? Math.min(this.dist, ROOM_MAX_DIST) : this.dist;
@@ -358,7 +389,34 @@ export class OrbitCamera {
     else camera.position.lerp(this.want, 1 - Math.exp(-dt * 8));
     // ngắm cao hơn đầu nhân vật (LOOK_UP): nhân vật nằm 1/3 dưới màn hình, thấy xa phía trước
     this.target.set(focus.x, focus.y + head + dist * LOOK_UP, focus.z);
-    camera.lookAt(this.target);
+    if (this.blend > 0 && !snap) {
+      this.blend -= dt; // vừa thoát bao quát: điểm ngắm trượt về nhân vật, không giật (V-182)
+      this.aim.lerp(this.target, 1 - Math.exp(-dt * OVERVIEW_RATE));
+      camera.lookAt(this.aim);
+    } else {
+      this.blend = 0;
+      camera.lookAt(this.target);
+    }
+  }
+
+  /** Camera bao quát (V-182): ngắm tâm vùng, lùi vừa lọt cả vùng theo màn; mặt đất lấy ở tâm vùng. */
+  private updateOverview(camera: THREE.Camera, focus: THREE.Vector3, dt: number, snap: boolean, groundAt?: (x: number, z: number) => number): void {
+    const rig = this.ov!;
+    const p = rig.pose(this.settings.fov ?? 55, this.viewAspect);
+    const g = groundAt?.(p.x, p.z);
+    const base = g !== undefined && Number.isFinite(g) ? g : focus.y;
+    const horiz = p.dist * Math.cos(rig.pitch);
+    this.target.set(p.x, base + p.y, p.z);
+    this.want.set(p.x + Math.sin(rig.yaw) * horiz, this.target.y + p.dist * Math.sin(rig.pitch), p.z + Math.cos(rig.yaw) * horiz);
+    if (snap) {
+      camera.position.copy(this.want);
+      this.aim.copy(this.target);
+    } else {
+      const k = 1 - Math.exp(-dt * OVERVIEW_RATE);
+      camera.position.lerp(this.want, k);
+      this.aim.lerp(this.target, k);
+    }
+    camera.lookAt(this.aim);
   }
 
   /**

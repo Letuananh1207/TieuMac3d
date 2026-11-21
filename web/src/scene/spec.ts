@@ -273,6 +273,28 @@ export interface CameraFrameSpec {
 }
 
 /**
+ * Camera bao quát (V-182): Trang trí (R-NHA-6) / Kho nông trại (R-NONG-12) nhìn trọn vùng cố định theo khu, không bám nhân vật.
+ * `half` [0, 0] = tự tính hộp bao (vùng đặt `decorArea` · khu chăn nuôi + ao `farm`), `center` khi đó bỏ qua; `autoYaw` = hướng từ
+ * chỗ xuất phát (`player.start`) nhìn vào tâm vùng, tròn về bội 90°, không thì dùng `yaw` (độ). Góc radian; zoom = hệ số nhân
+ * khoảng cách vừa khung. `enabled` false = như cũ (nâng camera quanh nhân vật — V-147).
+ */
+export interface CameraOverviewSpec {
+  enabled: boolean;
+  center: XZ;
+  half: XZ;
+  height: number;
+  autoYaw: boolean;
+  yaw: number;
+  pitch: number;
+  yawLimit: number;
+  pitchMin: number;
+  pitchMax: number;
+  zoomIn: number;
+  zoomOut: number;
+  maxDist: number;
+}
+
+/**
  * Chữ biển trên cổng, theo hướng **mặt cổng nhìn ra** (vd. cổng nam: `nam` = mặt nhìn về phía Sơn Môn). Thường ghi tên
  * khu người đi qua sẽ bước vào. Thiếu / rỗng = mặt đó không có biển.
  */
@@ -1247,6 +1269,8 @@ export interface SceneSpec extends PartSpecs {
     firstPerson: FirstPersonSpec;
     /** khung phòng — camera nhà búp bê (gian trong, V-71); tắt = camera sau lưng như cũ */
     frame: CameraFrameSpec;
+    /** camera bao quát khi Trang trí / Kho nông trại (V-182) */
+    overview: CameraOverviewSpec;
   };
 }
 
@@ -1493,6 +1517,8 @@ export const DEFAULT_SCENE: SceneSpec = {
     },
     // tắt: camera sau lưng như cũ (gian trong bật — V-71)
     frame: { enabled: false, center: [0, 0], half: [7, 5], height: 0, yaw: 0, yawLimit: 35, pitchMin: 0.75, pitchMax: 1.15, follow: 0.2, lookY: 1, lock: false },
+    // bật: chỉ dùng khi cảnh có vùng đặt / nông trại; cảnh khác không đổi (V-182)
+    overview: { enabled: true, center: [0, 0], half: [0, 0], height: 1.5, autoYaw: true, yaw: 0, pitch: 0.96, yawLimit: 25, pitchMin: 0.75, pitchMax: 1.25, zoomIn: 0.7, zoomOut: 1.3, maxDist: 60 },
   },
 };
 

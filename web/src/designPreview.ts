@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import './style.css';
 import { Colliders } from './collision/colliders';
 import { OrbitCamera } from './input/orbitCamera';
+import { overviewView } from './baoQuat';
 import { tableCamera } from './gamePlay';
 import { NgoiMat, type SitPlace } from './ngoiMat';
 import { LAYER_THAN } from './scene/layers';
@@ -224,7 +225,13 @@ async function boot(): Promise<void> {
     character.facing.rotation.y = orbit.yaw + Math.PI; // như app: quay lưng về camera
     // ?dang=ngoi: camera Ngồi ôn như app — lùi ra sau vai thấy cuộn sách (R-DIEU-7)
     if (!far && new URLSearchParams(location.search).get('dang') === 'ngoi') orbit.sit(true, character.facing.rotation.y);
-    orbit.update(camera, focus, 0, true);
+    // ?bq=trang-tri | kho-nong: camera bao quát cố định theo khu như app (V-182 — R-NHA-6, R-NONG-12), ẩn nhân vật
+    const bq = new URLSearchParams(location.search).get('bq');
+    if (!far && (bq === 'trang-tri' || bq === 'kho-nong')) {
+      orbit.decorView(true, overviewView(spec, bq));
+      character.root.visible = !orbit.overview;
+    }
+    orbit.update(camera, focus, 0, true, (x, z) => world.surface.heightAt(x, z));
     controls.target.copy(orbit.lookTarget); // đúng điểm ngắm của app (nhân vật ở 1/3 dưới màn)
   };
   el('viewPlayer').addEventListener('click', () => playerView(false));

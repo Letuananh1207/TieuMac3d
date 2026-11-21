@@ -527,6 +527,13 @@ function checkConsistency(s: SceneSpec): string[] {
     if (fr.follow < 0 || fr.follow > 1) out.push('camera.frame.follow: 0–1');
     if (fr.half[0] <= 0 || fr.half[1] <= 0) out.push('camera.frame.half: phải > 0');
   }
+  const ov = s.camera.overview;
+  if (ov.enabled) {
+    if (ov.pitchMin > ov.pitch || ov.pitch > ov.pitchMax || ov.pitchMin < 0.12 || ov.pitchMax > 1.45) out.push('camera.overview: 0,12 ≤ pitchMin ≤ pitch ≤ pitchMax ≤ 1,45 (radian)');
+    if (ov.yawLimit < 0 || ov.yawLimit > 90) out.push('camera.overview.yawLimit: 0–90 (độ)');
+    if (ov.zoomIn <= 0 || ov.zoomIn > 1 || ov.zoomOut < 1) out.push('camera.overview: 0 < zoomIn ≤ 1 ≤ zoomOut');
+    if (ov.half[0] < 0 || ov.half[1] < 0 || ov.maxDist <= 0) out.push('camera.overview: half ≥ 0 (0 = tự tính), maxDist > 0');
+  }
   if (s.trees.ring.scaleMin > s.trees.ring.scaleMax) out.push('trees.ring: scaleMin phải ≤ scaleMax');
   if (!['cau', 'chum'].includes(s.trees.crown)) out.push(`trees.crown: "cau" | "chum" (đang "${s.trees.crown}")`);
   if (s.trees.lodDistance <= 0) out.push('trees.lodDistance: phải > 0');
