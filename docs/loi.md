@@ -19,6 +19,19 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Bong bóng từ (học từ vật) gắn lệch khỏi vật mang nghĩa
+
+- Trạng thái: đang sửa · Mức độ: khó chịu (bé chạm / nghe từ mà không biết từ thuộc vật nào — sai nghĩa) · Phần: học từ vật (`web/src/scene/vatTu.ts`, `web/src/tuVatView.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-*
+- Báo: 2026-11-21 — "vị trí bạn gắn đang không đúng vị trí của vật mang nghĩa có nghĩa đang bị lệch"
+- Các bước: 1. Vào một map có từ (Nhà của ta / Nông trại / Khởi Nguyên Trấn …) 2. Đi tới gần vật có từ.
+- Mong đợi / thực tế: bong bóng nổi ngay trên đúng vật (cá trên ao, 门 trên cửa …) / bong bóng lệch sang chỗ khác.
+- Bằng chứng: chưa có (nghi: neo lấy toạ độ spec gốc, không theo model xoay / dời — V-150 vừa xoay chuồng, dời ao).
+
+**Sửa**
+
+**Lịch sử**
+- 2026-11-21: ghi.
+
 ### L-25 · Lúc vào game / đổi map hiện HTML trần (chữ "kéo để đi", "Nhảy Space", nút trống, núi xám) rồi mới load
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (lộ giao diện vỡ mỗi lần vào / đổi cảnh, trông như lỗi) · Phần: HUD / `web/index.html`, `style.css`, màn tải (R-MAN-2) · Quy tắc: R-MAN-2
