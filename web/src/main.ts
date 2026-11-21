@@ -1144,6 +1144,7 @@ async function boot(): Promise<void> {
     const walking = !(paused || covered || loading.active || mapOpen || talking || travelling || !!decor?.active || !!garden?.active);
     for (const p of portals) if (p.trigger.update(pos, walking) && !travelling) travel(p.to, 'cong');
     scroll.update(dt);
+    if (mapOpen) mapHud.placeClose(scroll.closeAnchor());
     thanh?.update(dt); // việc chờ đứng dậy / chạm đất (R-THANH-2)
     zones.update(pos);
     world.update(dt, pos, camera.position);

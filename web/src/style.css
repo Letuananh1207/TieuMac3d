@@ -332,15 +332,13 @@ body.map-open #actions,body.map-open #talk,body.map-open #seat,body.map-open #ex
 .map-card .l1{font-size:15px;font-weight:700}
 .map-card .l1 .han{font-family:var(--han)}
 .map-card .l2{font-size:13px}
-#mapClose{position:absolute;left:50%;bottom:calc(var(--sa-bottom) + 24px);transform:translateX(-50%);pointer-events:auto;height:48px;box-sizing:border-box;padding:0 24px 0 18px;display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.92);border:1px solid var(--frost-line);outline:1px solid rgba(36,50,58,.22);border-radius:999px;box-shadow:0 6px 18px rgba(36,50,58,.25);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud)}
-#mapClose .x{font-size:18px;line-height:1}
+#mapClose{--son:#E0533B;--son-dark:#B8392A;position:absolute;left:0;top:0;right:auto;visibility:hidden;pointer-events:auto} /* vị trí do MapHud.placeClose (góc trên phải cuộn) */
 body.map-open #joy,body.map-open #joyGhost,body.map-open .learn{display:none}
 @media (orientation:landscape){
   #mapHint{display:none}
   .map-card{left:var(--edge-left);right:auto;top:auto;bottom:calc(var(--sa-bottom) + 12px);max-width:calc(50% - var(--edge-left))}
   .map-card .l1{font-size:14px}
   .map-card .l2{font-size:12px}
-  #mapClose{left:auto;right:var(--edge-right);transform:none;bottom:calc(var(--sa-bottom) + 12px);height:44px}
 }
 @media (prefers-reduced-motion:reduce){#loading,#loading .fill{transition:none}}
 

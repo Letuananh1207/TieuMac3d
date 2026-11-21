@@ -82,6 +82,8 @@ export interface MapScroll {
   flash(placeId: string): void;
   /** chạm ở (clientX, clientY) trúng giấy ở toạ độ px nào (đã mở xong); không trúng → `null` */
   pick(clientX: number, clientY: number): { px: number; py: number } | null;
+  /** góc trên phải của cuộn đã trải (px màn) — chỗ đặt nút đóng; chưa trải xong → `null` */
+  closeAnchor(): { x: number; y: number } | null;
   update(dt: number): void;
 }
 
@@ -304,6 +306,8 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
 
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  const corner = new THREE.Vector3();
+  const rightV = new THREE.Vector3();
 
   return {
     get isOpen() {
@@ -337,6 +341,18 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
       const hit = ray.intersectObject(paper, false)[0];
       if (!hit?.uv) return null;
       return { px: hit.uv.x * map.width, py: (1 - hit.uv.y) * map.height };
+    },
+    closeAnchor() {
+      if (phase !== 'mo') return null;
+      // góc trên phải của trục phải (giấy trải hết: nửa bề ngang giấy + một trục; nửa chiều dài trục)
+      rightV.set(1, 0, 0).applyQuaternion(camera.quaternion);
+      up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      corner
+        .copy(target)
+        .addScaledVector(rightV, PAPER_W / 2 + ROD_D)
+        .addScaledVector(up, rodLen / 2)
+        .project(camera);
+      return { x: ((corner.x + 1) / 2) * window.innerWidth, y: ((1 - corner.y) / 2) * window.innerHeight };
     },
     update(dt) {
       if (phase === 'dong') return;
