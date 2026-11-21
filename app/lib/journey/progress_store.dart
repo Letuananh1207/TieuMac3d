@@ -355,15 +355,14 @@ class ProgressStore {
     return r;
   }
 
-  /// Nông trại đã lưu (R-NONG-1…11); chưa có / hỏng → trống. Chưa có ao (người mới / bản cũ) → tặng 3 cá vừa thả, ghi lại
-  /// ngay (một lần — R-NONG-10).
+  /// Nông trại đã lưu (R-NONG-1…15), **tính tới giờ máy** (con hết no ăn từ thùng, tiến độ — R-NONG-15) và ghi lại ngay; chưa có /
+  /// hỏng → trống. Chưa có ao (người mới / bản cũ) → tặng 3 cá vừa thả (một lần — R-NONG-10).
   NongState get nong {
     final j = _json(_nongKey);
-    final s = j == null ? NongState.fresh : NongState.fromJson(j);
-    if (s.pond != null) return s;
-    final g = withStarterPond(s, _clock().millisecondsSinceEpoch);
-    unawaited(_prefs.setString(_nongKey, jsonEncode(g.toJson()))); // bộ nhớ đệm prefs đổi ngay, ghi đĩa sau
-    return g;
+    final now = _clock().millisecondsSinceEpoch;
+    final s = settleNong(withStarterPond(j == null ? NongState.fresh : NongState.fromJson(j), now), now);
+    unawaited(_prefs.setString(_nongKey, jsonEncode(s.toJson()))); // bộ nhớ đệm prefs đổi ngay, ghi đĩa sau
+    return s;
   }
 
   /// +1 Cỏ khô (nhổ cỏ — R-NONG-5); trả số Cỏ khô mới.
@@ -373,19 +372,17 @@ class ProgressStore {
     return s.kho[hayItem] ?? 0;
   }
 
-  /// Một thao tác nông trại (docs/bridge.md `nongAct`): `feed` / `take` ([pen]; `feed` `ao` = cho cá ăn) · `fish` · `sow` / `pick`
+  /// Một thao tác nông trại (docs/bridge.md `nongAct`): `do` ([item] món, [count] — đổ vào thùng) · `take` ([pen]) · `fish` · `sow` / `pick`
   /// ([vine]) · `sell` ([item], `null` = bán hết) · `buy` ([item] vật nuôi / thức ăn cá, [count]) · `tha` ([item] vật nuôi trong kho).
   /// Làm được → ghi ngay nông trại
-  /// (+ vườn khi rắc thóc) + số dư.
+  /// (+ vườn khi đổ Thóc) + số dư.
   Future<NongResult> nongAct(String act, {String? pen, String? vine, String? item, int? count}) async {
     final s = nong;
     final now = _clock();
-    final day = vnDay(now);
     final ms = now.millisecondsSinceEpoch;
     final NongResult r = switch ((act, pen, vine)) {
-      ('feed', 'ao', _) => feedFish(s, ms),
-      ('feed', final p?, _) => feedPen(s, garden, p, day),
-      ('take', final p?, _) => takePen(s, p, day),
+      ('do', _, _) when item != null => dropFeed(s, garden, item, count ?? 1, ms),
+      ('take', final p?, _) => takePen(s, p, ms),
       ('fish', _, _) => catchFish(s, ms, _random()),
       ('buy', _, _) when item != null => buyNong(s, item, coins, count: count ?? 1),
       ('tha', _, _) when item != null => releaseAnimal(s, item, ms),

@@ -3,7 +3,7 @@ library;
 
 import '../journey/nong.dart';
 
-/// Thao tác `nongAct`: `feed` / `take` (+ `pen`; `feed` `ao` = cho cá ăn) · `fish` · `sow` / `pick` (+ `vine`) · `sell` (+ `item`,
+/// Thao tác `nongAct`: `do` (+ `item` món thùng, `count` — R-NONG-14) · `take` (+ `pen`) · `fish` · `sow` / `pick` (+ `vine`) · `sell` (+ `item`,
 /// `null` = bán hết) · `buy` (+ `item` vật nuôi / `thuc-an-ca`, `count`) · `tha` (+ `item` vật nuôi trong Kho nông trại — R-NONG-13).
 /// Sai dạng → `null` (trả `bad`).
 /// `count` = số cái khi bán một loại (thiếu → `null` = bán hết loại đó; chạm thẻ cửa hàng gia viên gửi 1 — V-121).
@@ -28,7 +28,7 @@ bool isGetNong(List<dynamic> args) => args.isNotEmpty && args.first is Map && (a
 /// Trả lời `getNong`: nông trại + giờ máy (ms).
 Map<String, Object?> nongReply(NongState s, DateTime now) => {'nong': s.toJson(), 'now': now.millisecondsSinceEpoch};
 
-/// Trả lời `nongAct`: được → nông trại mới (+ vườn khi rắc thóc) + số dư + tiền + số cái (+ loại cá); không → lý do + số dư.
+/// Trả lời `nongAct`: được → nông trại mới (+ vườn khi đổ Thóc) + số dư + tiền + số cái (+ loại cá); không → lý do + số dư.
 Map<String, Object?> nongActReply(NongResult r, int balance) => switch (r) {
       NongDone(:final nong, :final garden, :final amount, :final got, :final item) => {
           'ok': true,
