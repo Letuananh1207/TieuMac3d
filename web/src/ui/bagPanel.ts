@@ -112,6 +112,8 @@ export class BagPanel {
     private readonly read: () => void,
     /** dựng bản nhân vật cho thẻ (thiếu → khung chỉ có nền) */
     model?: () => Promise<PortraitModel>,
+    /** "Mở" ở ô Sổ từ (R-VAT-6) */
+    private readonly openSoTu: () => void = () => {},
   ) {
     this.dim.id = 'bagDim';
     this.dim.hidden = true;
@@ -305,8 +307,14 @@ export class BagPanel {
         ];
       case 'sach': {
         const book = v.book.item;
-        if (!book) return [];
-        return [{ key: 'sach', label: book.title, art: () => bookIcon(ART), n: null, info: () => [h('b', '', book.title), this.readButton(book.title)] }];
+        const soTu = v.book.soTu;
+        return [
+          ...(book ? [{ key: 'sach', label: book.title, art: () => bookIcon(ART), n: null, info: () => [h('b', '', book.title), this.readButton(book.title)] }] : []),
+          // Sổ từ (R-VAT-6, R-TUI-1): bộ sưu tập từ nhặt ở vật — "Mở" như nút "Đọc"
+          ...(soTu !== null
+            ? [{ key: 'so-tu', label: `${BAG_TEXT.bagSoTu} ${soTu}`, art: () => bookIcon(ART), n: null, info: () => [h('b', '', BAG_TEXT.bagSoTu), h('span', '', `${soTu} ${BAG_TEXT.bagSoTuNote}`), this.soTuButton()] }]
+            : []),
+        ];
       }
       case 'trang':
         return v.decor.items.map((d) => ({
@@ -320,6 +328,14 @@ export class BagPanel {
           info: () => [h('b', '', d.name), h('span', '', d.text)], // bagDecorCounts (2026-11-15.42)
         }));
     }
+  }
+
+  private soTuButton(): HTMLButtonElement {
+    const btn = h('button', 'bg-read', BAG_TEXT.bagSoTuOpen);
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `${BAG_TEXT.bagSoTuOpen} ${BAG_TEXT.bagSoTu}`);
+    btn.addEventListener('click', () => this.openSoTu());
+    return btn;
   }
 
   private readButton(title: string): HTMLButtonElement {

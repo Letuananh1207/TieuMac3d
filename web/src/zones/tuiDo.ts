@@ -36,6 +36,9 @@ export const BAG_TEXT = {
   bagSuppliesSection: 'Vật tư',
   bagToolsHint: 'Nông cụ không hao, không có số. Phân bón × n — mua ở cửa hàng gia viên (tab Đạo cụ).',
   bagFert: 'Phân bón',
+  bagSoTu: 'Sổ từ',
+  bagSoTuOpen: 'Mở',
+  bagSoTuNote: 'từ nhặt ở vật quanh mình',
 } as const;
 
 /** 6 tab hình (thiết kế 2026-11-16.4; Lâm sản thứ 4 — 2026-11-16.13): mã, nhãn, hình minh hoạ. */
@@ -70,6 +73,8 @@ export interface BagSource {
   farm?: NongState['kho'] | null;
   /** mã từ đã học — thẻ chi tiết sản phẩm nông trại chỉ hiện từ HSK đã học (R-NONG-8) */
   learned?: ReadonlySet<string>;
+  /** dải "n/N" của Sổ từ (R-VAT-6) — ô "Sổ từ" ở ngăn Sách; thiếu = không có ô */
+  soTu?: string | null;
 }
 
 /** Một ô sản phẩm nông trại (ngăn Nông sản — R-NONG-8): tên, số, giá / công dụng, từ đã học. */
@@ -107,7 +112,7 @@ export interface BagView {
   coins: number | null;
   seeds: { total: number; items: BagCrop[]; empty: string };
   crops: { total: number; items: BagCrop[]; empty: string };
-  book: { title: string; empty: string; item: { title: string } | null };
+  book: { title: string; empty: string; item: { title: string } | null; soTu: string | null };
   decor: { total: number; items: BagDecor[]; empty: string };
   /** sản phẩm nông trại + Cỏ khô sau nông sản vườn trong ngăn Nông sản (R-NONG-8) */
   farm: BagFarm[];
@@ -159,7 +164,7 @@ export function bagView(s: BagSource): BagView {
     coins: s.coins === null ? null : Math.max(0, Math.floor(s.coins)),
     seeds: { total: sum(seeds), items: seeds, empty: BAG_TEXT.bagSeedsEmpty },
     crops: { total: sum(crops) + farm.reduce((a, x) => a + x.n, 0), items: crops, empty: BAG_TEXT.bagCropsEmpty },
-    book: { title: BAG_TEXT.bagBooks, empty: BAG_TEXT.bagBooksEmpty, item: s.book ? { title: `${s.book.title} · ${s.book.subtitle}` } : null },
+    book: { title: BAG_TEXT.bagBooks, empty: BAG_TEXT.bagBooksEmpty, item: s.book ? { title: `${s.book.title} · ${s.book.subtitle}` } : null, soTu: s.soTu ?? null },
     decor: { total: decor.length, items: decor, empty: BAG_TEXT.bagDecorEmpty },
     fert: Math.max(0, Math.floor(s.garden?.fert ?? 0)),
   };

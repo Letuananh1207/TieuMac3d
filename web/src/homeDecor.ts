@@ -95,6 +95,11 @@ export class HomeDecor {
     return this.s.home;
   }
 
+  /** Món đang đặt ở cảnh này (học từ vật — R-VAT-1). */
+  get placedHere(): readonly PlacedDecor[] {
+    return this.others();
+  }
+
   /** Lớp 3D (Canvas 3D đếm draw call). */
   get decorLayer(): DecorLayer {
     return this.layer;

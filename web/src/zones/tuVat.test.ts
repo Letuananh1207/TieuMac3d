@@ -3,7 +3,8 @@ import { HSK1 } from './sach/hsk1';
 import { HSK2 } from './sach/hsk2';
 import { freshTuVat, NHAT_THUONG, parseTuVat, parseTuVatReply, TIM_THUONG, tuCuaVat, tuVatAct, tuVatOn, VAT_TU, VAT_WORDS } from './tuVat';
 import { newTrial, parseTrial, tuVatTrialAct } from './walletRules';
-import { chonTuTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, type VatSpot } from './tuVatView';
+import { checkDialog, DIALOGS } from './dialogs';
+import { chonTuTim, MAC_ONG, macOngCoTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, type VatSpot } from './tuVatView';
 
 const RANGE = { near: 3, far: 12, bubbles: 3, dots: 4 };
 const sp = (kind: string, x: number, z: number, r = 0.5): VatSpot => ({ kind, x, z, y: 1, r });
@@ -122,5 +123,15 @@ describe('học từ vật', () => {
     expect(r.wallet.coins).toBe(w.coins + 2);
     expect(parseTrial(JSON.parse(JSON.stringify(r.wallet))).tuVat.nhat).toEqual(['水']);
     expect(parseTrial({ coins: 5 }).tuVat).toEqual(freshTuVat());
+  });
+
+  it('R-VAT-5: Mặc Ông có "Chơi nghe rồi tìm" ở câu chào, thoại vẫn hợp lệ, câu học vẫn tới được', () => {
+    const base = DIALOGS.find((d) => d.npc === MAC_ONG)!;
+    const d = macOngCoTim(base);
+    const chao = d.lines.find((l) => l.id === d.start)!;
+    expect(chao.choices.map((c) => c.text)).toContain('Chơi nghe rồi tìm');
+    expect(chao.choices.find((c) => c.action === 'vat')).toBeTruthy();
+    expect(checkDialog(d)).toEqual([]);
+    expect(d.lines.find((l) => l.id === 'vung')!.choices.some((c) => c.next === 'hoc')).toBe(true);
   });
 });

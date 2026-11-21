@@ -1,0 +1,226 @@
+/**
+ * Ghép học từ vựng từ vật xung quanh (R-VAT-1…7, V-148 — thiết kế 2026-11-21.3, kế hoạch `docs/tasks/2026-11-21-hoc-tu-vat.md`):
+ * chỗ gắn từ theo đặc tả (`scene/vatTu.ts`) + đồ trang trí đang đặt → bong bóng / chấm loa (`ui/tuVatBong.ts`), thẻ từ + Nói theo
+ * (`ui/theTu.ts`), "nghe rồi tìm" với Mặc Ông (`ui/cuonTim.ts`), Sổ từ (`ui/soTuPanel.ts`). Lưu: Flutter (`getTuVat` / `tuVatAct`)
+ * hoặc ví thử (R-TIEN-7). Tách khỏi main.ts như walletRoom.ts — main chỉ gọi vài dòng.
+ */
+import type * as THREE from 'three';
+import type { TrialStore } from './bridge/browserStore';
+import { getTuVat, type FlutterBridge } from './bridge/flutterBridge';
+import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
+import type { SceneSpec } from './scene/spec';
+import { decorVat, vatTuSpots, type VatTuSpot } from './scene/vatTu';
+import { CuonTim } from './ui/cuonTim';
+import { SoTuPanel } from './ui/soTuPanel';
+import { TheTu } from './ui/theTu';
+import { TuVatBong } from './ui/tuVatBong';
+import { DECOR_ITEMS } from './zones/decor';
+import type { Dialog, DialogChoice } from './zones/dialogs';
+import { maNgayVN } from './zones/gioVN';
+import { freshTuVat, nhatLabel, timLabel, tuVatOn, type TuVatAct, type TuVatState } from './zones/tuVat';
+import { loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTaiDiem, type NoiTu, type VatPick, type VatSpot } from './zones/tuVatView';
+import { tuTheoMa } from './zones/tuVung/tu';
+import { tuVatTrialAct } from './zones/walletRules';
+
+/** Đồ trang trí dời / đặt → tính lại chỗ gắn từ sau mỗi bấy nhiêu giây. */
+const DECOR_REFRESH = 0.5;
+/** Xong lượt nghe rồi tìm: cuộn còn hiện bấy nhiêu giây (dấu son cuối) rồi cuộn lại. */
+const CUON_XONG_GIAY = 3;
+
+export interface TuVatHost {
+  spec: SceneSpec;
+  groundAt(x: number, z: number): number;
+  trial: TrialStore | null;
+  bridge: Pick<FlutterBridge, 'tuVatAct'>;
+  /** đồ trang trí đang đặt ở cảnh này (Nhà của ta) */
+  decorHere(): readonly { item: string; x: number; z: number }[];
+  /** một câu NPC qua khung thoại */
+  say(npc: string, text: string, onClose: () => void): void;
+  /** ví HUD "+n · …" (xu bay) — [balance] số dư mới */
+  coins(amount: number, label: string, balance: number): void;
+  /** Sổ từ mở: dừng đi */
+  halt(): void;
+}
+
+export interface TuVatFrame {
+  dt: number;
+  camera: THREE.Camera;
+  player: { x: number; z: number };
+  /** bong bóng ẩn (R-VAT-2): trang trí, kho / túi / bảng mở, thoại, bài học, bản đồ, ngồi, bàn chơi, màn tải, cưỡi hạc */
+  busy: boolean;
+}
+
+export class TuVatRoom {
+  private s: TuVatState = freshTuVat();
+  private readonly base: VatSpot[];
+  private spots: VatSpot[];
+  private decorKey = '';
+  private decorT = 0;
+  private bubbles: VatPick[] = [];
+  private readonly bong: TuVatBong;
+  private readonly the: TheTu;
+  private readonly cuon = new CuonTim();
+  private readonly so: SoTuPanel;
+  private places: NoiTu[] | null = null;
+  /** giây còn hiện cuộn sau khi xong lượt */
+  private cuonXong = 0;
+
+  constructor(private readonly h: TuVatHost) {
+    this.base = vatTuSpots(h.spec).map((s) => this.lift(s));
+    this.spots = this.base;
+    this.bong = new TuVatBong((p) => void this.pick(p));
+    this.the = new TheTu({
+      said: (t) => void this.doAct({ act: 'noi', id: t.id }),
+      openSoTu: () => this.openSoTu(),
+      closed: () => {},
+    });
+    this.so = new SoTuPanel(
+      () => this.so.show(false),
+      (i) => this.drawSo(i),
+    );
+  }
+
+  /** Sổ từ đang mở → nhân vật đứng yên (R-VAT-6). */
+  get frozen(): boolean {
+    return this.so.isOpen;
+  }
+
+  /** Dải "n/N" cho ô Sổ từ trong túi đồ (R-TUI-1). */
+  get ribbon(): string {
+    return soTu(this.s, [], '', null).ribbon;
+  }
+
+  /** Nạp trạng thái đã lưu (vào cảnh, sau `resume`). */
+  async load(): Promise<void> {
+    const t = this.h.trial;
+    this.s = t ? t.wallet.tuVat : ((await getTuVat()) ?? this.s);
+  }
+
+  update(f: TuVatFrame): void {
+    this.decorT -= f.dt;
+    if (this.decorT <= 0) {
+      this.decorT = DECOR_REFRESH;
+      this.refreshDecor();
+    }
+    const show = !f.busy && !this.so.isOpen;
+    const { bubbles, dots } = vatQuanh(this.spots, f.player.x, f.player.z, this.h.spec.tuVat);
+    this.bubbles = show ? bubbles : [];
+    // thẻ đóng khi bận hoặc đi xa khỏi vật (R-VAT-3)
+    const word = this.the.word;
+    if (word && (!show || !bubbles.some((b) => b.word === word))) this.the.close();
+    const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
+    const left = new Set(luot ? luot.words.filter((w) => !luot.found.includes(w)) : []);
+    this.bong.update(show, bubbles, dots, f.camera, left);
+    if (this.cuonXong > 0) this.cuonXong -= f.dt;
+    this.cuon.set(luot && (!luot.paid || this.cuonXong > 0) ? luot : null, show);
+  }
+
+  /** Chạm cảnh ở điểm đất [ground]: trúng vật đang có bong bóng → như chạm bong bóng; thẻ đang mở → đóng. `true` = đã dùng chạm. */
+  tap(ground: { x: number; z: number } | null): boolean {
+    const hit = ground ? vatTaiDiem(this.bubbles, ground.x, ground.z) : null;
+    if (hit) {
+      void this.pick(hit);
+      return true;
+    }
+    if (this.the.isOpen) {
+      this.the.close();
+      return true;
+    }
+    return false;
+  }
+
+  /** Nút quay lại / Esc: đóng Sổ từ, rồi thẻ từ. */
+  back(): boolean {
+    if (this.so.isOpen) {
+      this.so.show(false);
+      return true;
+    }
+    if (this.the.isOpen) {
+      this.the.close();
+      return true;
+    }
+    return false;
+  }
+
+  /** Thoại Mặc Ông thêm "Chơi nghe rồi tìm" (R-VAT-5); NPC khác → `undefined`. */
+  dialog(npcId: string, base: Dialog | undefined): Dialog | undefined {
+    return npcId === MAC_ONG && base ? macOngCoTim(base) : undefined;
+  }
+
+  handles(c: DialogChoice | undefined): boolean {
+    return c?.action === 'vat';
+  }
+
+  /** "Chơi nghe rồi tìm": giao lượt mới (từ có vật ở cảnh này) / nhắc còn mấy vật / hẹn mai. */
+  act(_c: DialogChoice): void {
+    const l = loiTim(tuVatOn(this.s, maNgayVN(Date.now())), tuCoVat(this.spots));
+    this.h.say(MAC_ONG, loiMacOng(l), () => {});
+    if (l.kind === 'giao') void this.doAct({ act: 'nhan', words: l.words });
+  }
+
+  /** Mở Sổ từ (R-VAT-6) — nơi đang đứng ở tab đầu. */
+  openSoTu(): void {
+    this.the.close();
+    this.h.halt();
+    this.drawSo(null);
+    this.so.show(true);
+  }
+
+  private drawSo(tab: number | null): void {
+    this.places ??= allPlaces();
+    this.so.render(soTu(this.s, this.places, this.h.spec.site.name, tab));
+  }
+
+  /** Chạm bong bóng / vật: phát âm + thẻ từ; lần đầu nhặt (+2); thuộc lượt nghe rồi tìm → đóng dấu (R-VAT-3, R-VAT-5). */
+  private async pick(p: VatPick): Promise<void> {
+    const t = tuTheoMa(p.word);
+    if (!t) return;
+    this.the.open(t, this.s.noi.includes(t.id));
+    if (!this.s.nhat.includes(t.id)) await this.doAct({ act: 'nhat', id: t.id });
+    const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
+    if (luot && luot.words.includes(t.id) && !luot.found.includes(t.id)) await this.doAct({ act: 'tim', id: t.id });
+  }
+
+  /** Một thao tác: ví thử tự tính; có Flutter → `tuVatAct`. Thưởng → ví HUD. */
+  private async doAct(a: TuVatAct): Promise<void> {
+    const t = this.h.trial;
+    let res: { ok: true; tuVat: TuVatState; amount: number } | { ok: false } | null;
+    let balance = 0;
+    if (t) {
+      const r = tuVatTrialAct(t.wallet, a, Date.now());
+      t.update(() => r.wallet);
+      res = r.result;
+      balance = r.wallet.coins;
+    } else {
+      const r = await this.h.bridge.tuVatAct(a);
+      res = r;
+      balance = r?.balance ?? 0;
+    }
+    if (!res?.ok) return;
+    this.s = res.tuVat;
+    if (a.act === 'tim' && res.tuVat.tim?.paid && res.amount > 0) this.cuonXong = CUON_XONG_GIAY;
+    if (res.amount > 0) this.h.coins(res.amount, a.act === 'tim' ? timLabel(res.amount) : nhatLabel(res.amount), balance);
+  }
+
+  private refreshDecor(): void {
+    const items = this.h.decorHere();
+    const key = items.map((i) => `${i.item}@${i.x},${i.z}`).join('|');
+    if (key === this.decorKey) return;
+    this.decorKey = key;
+    this.spots = [...this.base, ...decorVat(items).map((s) => this.lift(s))];
+  }
+
+  private lift(s: VatTuSpot): VatSpot {
+    return { kind: s.kind, x: s.x, z: s.z, r: s.r, y: this.h.groundAt(s.x, s.z) + s.h };
+  }
+}
+
+/** Từ có vật ở từng cảnh (đặc tả + đồ trang trí đặt được ở đó) — tab Sổ từ theo nơi (R-VAT-6). Tính lúc mở Sổ từ lần đầu. */
+function allPlaces(): NoiTu[] {
+  return [HOME_SCENE, ...REGION_SCENES].map((id) => {
+    const sp = loadScene(id).spec;
+    const where = sp.decorArea?.where;
+    const decor = where ? decorVat(DECOR_ITEMS.filter((i) => i.where === where).map((i) => ({ item: i.id, x: 0, z: 0 }))) : [];
+    return { name: sp.site.name, words: tuCoVat([...vatTuSpots(sp), ...decor]) };
+  });
+}

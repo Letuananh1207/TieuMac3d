@@ -2,6 +2,7 @@
  * Phần tính của giao diện học từ vật (R-VAT-2/5/6): chọn bong bóng / chấm loa quanh người chơi, chọn từ cho lượt nghe rồi tìm,
  * lời Mặc Ông, dữ liệu Sổ từ theo nơi. Thuần (không three, không DOM) — test `tuVat.test.ts`.
  */
+import type { Dialog } from './dialogs';
 import { TIM_SO_TU, tuCuaVat, VAT_WORDS, type TuVatState } from './tuVat';
 
 /** Một chỗ gắn từ trong cảnh (đã kèm độ cao đất — `web/src/tuVat.ts` dựng từ `scene/vatTu.ts`). */
@@ -171,4 +172,20 @@ export const CHO_NOI_GIAY = 2;
 export function noiTheoCach(micOk: boolean, hasAudio: boolean): 'thu' | 'cu' | 'tat' {
   if (micOk) return 'thu';
   return hasAudio ? 'cu' : 'tat';
+}
+
+/** NPC giao "nghe rồi tìm" (R-VAT-5): Mặc Ông — ông thầy già đứng yên ở Truyền Tống Đài, Khởi Nguyên Trấn. */
+export const MAC_ONG = 'su-phu';
+
+/**
+ * Thoại Mặc Ông có thêm "Chơi nghe rồi tìm" (R-VAT-5): thay lựa chọn "học thế nào" ở câu chào (câu học vẫn tới được qua "đi thế
+ * nào" → "đi được những đâu") — giữ tối đa 3 lựa chọn mỗi câu.
+ */
+export function macOngCoTim(d: Dialog): Dialog {
+  return {
+    ...d,
+    lines: d.lines.map((l) =>
+      l.id === d.start ? { ...l, choices: l.choices.map((c) => (c.next === 'hoc' ? { text: 'Chơi nghe rồi tìm', next: null, action: 'vat' as const } : c)) } : l,
+    ),
+  };
 }

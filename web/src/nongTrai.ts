@@ -131,6 +131,11 @@ export class NongTrai {
     return this.s.kho;
   }
 
+  /** Bảng nông trại đang mở (ao, kho, cửa hàng, thùng) — bong bóng học từ ẩn (R-VAT-2). */
+  get panelOpen(): boolean {
+    return this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen || !!this.thung?.isOpen;
+  }
+
   private get now(): number {
     return Date.now();
   }

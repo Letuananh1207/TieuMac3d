@@ -92,6 +92,7 @@ import { BaoQuat } from './baoQuat';
 import { NongTrai } from './nongTrai';
 import { gardenHudShown, gardenSpeed } from './zones/vuonHud';
 import { NgayDem } from './ngayDem';
+import { TuVatRoom } from './tuVat';
 
 // style.css đã vào (import chạy trước thân module) → tắt khối CSS che tạm trong <head> của index.html (L-25, R-MAN-2)
 document.documentElement.classList.add('css-san');
@@ -251,6 +252,7 @@ async function boot(): Promise<void> {
       }
       void garden?.load(false); // Tạp hoá có thể vừa bán hạt vào túi (R-VUON-9); không báo lại luống chín
       void nong?.load(); // nông trại: qua ngày khi app ở nền (R-NONG-2)
+      void tuVat?.load(); // học từ vật: sang ngày lượt nghe rồi tìm mới (R-VAT-5)
       if (scrollOpen) showScroll(lastPick); // cuộn hiện lại ngay, mục vừa dùng cập nhật (thiết kế 2026-11-14.21)
       lastPick = null;
       trucLao?.resume(); // màn bài / lượt ôn mở từ Trúc Lão → khung thoại mở lại (R-HANH-8)
@@ -276,6 +278,7 @@ async function boot(): Promise<void> {
   let tieuNhi: TieuNhi | null = null; // tiểu nhị mang trà (R-TRA-1) — dựng bên dưới (tieuNhi.ts)
   let danTranh: DanTranh | null = null; // nhạc công bục đàn Quảng Trường (R-NPC-9, R-AM-2) — danTranh.ts
   let mini: MiniGames | null = null; // 3 trò nhỏ Trúc Lâm (V-66 B4) — miniGames.ts; chỉ cảnh có `miniGames`
+  let tuVat: TuVatRoom | null = null; // học từ vật (R-VAT-1…7) — tuVat.ts, dựng sau nông trại
   let nong: NongTrai | null = null; // nông trại Nhà của ta (V-114) — nongTrai.ts; chỉ cảnh có `farm`
   const setRunning = (): void => {
     const want = !appHidden && !document.hidden;
@@ -305,7 +308,7 @@ async function boot(): Promise<void> {
       setRunning();
     },
     onDebug: (on) => fps.setEnabled(on),
-    onBack: (): boolean => mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
+    onBack: (): boolean => !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
   const openLesson = (zone: Zone): void => {
     if (paused) return; // đang mở rồi (chạm hai lần khi chờ Flutter trả lời)
@@ -579,7 +582,7 @@ async function boot(): Promise<void> {
   // Space nhảy, F chào, C ngồi ôn (R-DIEU-6, R-DIEU-7); đang học / màn tải thì bỏ qua
   const keyboard = new Keyboard((a, key) => {
     if (a === 'back') {
-      if (!mapBack() && !decor?.back() && !garden?.back() && !mini?.back()) gamePlay.stand(); // Esc: đóng bảng / thoại / bản đồ, không có thì rời bàn / tiệc / đàn (R-GIAO-1)
+      if (!tuVat?.back() && !mapBack() && !decor?.back() && !garden?.back() && !mini?.back()) gamePlay.stand(); // Esc: đóng bảng / thoại / bản đồ, không có thì rời bàn / tiệc / đàn (R-GIAO-1)
       return;
     }
     // M / H / G / B / J: thanh công cụ (R-THANH-1; luật ẩn / ngồi / nhảy ở zones/thanhCongCu.ts); G rồi 1…8: biểu cảm.
@@ -654,6 +657,7 @@ async function boot(): Promise<void> {
       }
       // chạm nhà chính (mái / tường / cửa): trong vòng sáng → vào; xa → tự đi tới vòng rồi vào (R-NHA-1, V-96)
       if (houseDoor && tapHitsHouse(picker.hitsBox(x, y, houseDoor.box), picker.pick(x, y)?.distanceTo(camera.position) ?? null) && houseDoor.tapHouse()) return;
+      if (tuVat?.tap(picker.pick(x, y))) return; // chạm vật có bong bóng → thẻ từ; thẻ mở → đóng (R-VAT-3)
       // chạm mặt sân không làm nhân vật đi nữa — chỉ joystick / phím (R-DIEU-2, 2026-11-13)
     },
   });
@@ -676,6 +680,7 @@ async function boot(): Promise<void> {
       if (town?.handles(c)) afterSay = () => town?.act(c); // cho Tiểu Líu Lo, hỏi giờ Lão Canh (R-NPC-6, R-NPC-7)
       if (mini?.handles(c)) afterSay = () => mini?.act(c); // dự tiệc Lưu Thương, bán măng (R-LUU-1, R-MANG-5)
       if (trucLao?.handles(c)) afterSay = () => trucLao?.act(c); // học bài mới / ôn với Trúc Lão (R-HANH-8)
+      if (c && tuVat?.handles(c)) afterSay = () => tuVat?.act(c); // nghe rồi tìm với Mặc Ông (R-VAT-5)
       return runner?.choose(i) ?? null;
     },
     () => {
@@ -729,7 +734,7 @@ async function boot(): Promise<void> {
   if (spec.npcs.some((n) => n.id === TRUC_LAO))
     trucLao = new TrucLao({ learned: () => learnedLessons, due: () => progress?.due ?? [], openLesson: openWordLesson, openReview: (due) => openReview(due, closeLesson), talk: startTalk });
   const dialogFor = (npcId: string): Dialog | undefined =>
-    npcId === LIBRARIAN ? desk.dialog() : (trucLao?.dialog(npcId) ?? town?.dialog(npcId) ?? mini?.dialog(npcId) ?? dialogOf.get(npcId));
+    npcId === LIBRARIAN ? desk.dialog() : (trucLao?.dialog(npcId) ?? town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, dialogOf.get(npcId)) ?? dialogOf.get(npcId));
   // thẻ "Đọc sách" khi đang mượn sổ từ, mọi khu mọi vùng → mở sổ từ Flutter (R-SACH-2, R-SACH-3)
   const readBook = new ReadBookButton(() => {
     player.moveTarget = null;
@@ -820,6 +825,25 @@ async function boot(): Promise<void> {
       })
     : null;
   await nong?.load();
+  // học từ vựng từ vật: bong bóng, thẻ từ, nghe rồi tìm, Sổ từ (R-VAT-1…7, V-148) — tuVat.ts
+  const vat = new TuVatRoom({
+    spec,
+    groundAt,
+    trial,
+    bridge,
+    decorHere: () => decor?.placedHere ?? [],
+    say,
+    coins: (amount, label, balance) => {
+      walletRoom.gardenCoins(amount, label, balance);
+      if (progress) progress = { ...progress, coins: balance };
+    },
+    halt: () => {
+      player.moveTarget = null;
+      joystick.end();
+    },
+  });
+  await vat.load();
+  tuVat = vat;
   // Tiểu Líu Lo + Lão Canh (R-NPC-6/7/8, R-AM-1) — townNpcs.ts; chỉ khi cảnh có hai NPC này (có model)
   town = new TownNpcs(npcSet.npcs, {
     bridge,
@@ -1007,7 +1031,7 @@ async function boot(): Promise<void> {
       const [garden, home, mang, farm] = w ? [w.garden, { items: w.items, owned: w.owned, placed: w.placed }, w.mang, w.nong] : await Promise.all([getGarden(), getHome(), getMang(), getNong()]);
       const b = borrowedBook(desk.book);
       // + Lâm sản (getMang — R-TUI-1) + sản phẩm nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
-      return { garden, home, book: b ? { title: b.title, subtitle: b.subtitle } : null, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords() };
+      return { garden, home, book: b ? { title: b.title, subtitle: b.subtitle } : null, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null };
     },
     readBook: () => {
       player.moveTarget = null;
@@ -1015,6 +1039,7 @@ async function boot(): Promise<void> {
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
     portrait: () => createPlayerCharacter(params.get('nhan-vat')), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13)
+    openSoTu: () => tuVat?.openSoTu(), // ô Sổ từ ở ngăn Sách (R-VAT-6)
   });
   // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
   if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh });
@@ -1086,7 +1111,7 @@ async function boot(): Promise<void> {
     // hướng đi khoá khi giữ joystick cùng hướng → camera tự xoay không làm nhân vật đi vòng (R-DIEU-3)
     // cưỡi hạc: hoạt cảnh giữ nhân vật + camera (không đi, camera không bám)
     const riding = !!ride?.owns;
-    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen);
+    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen);
     const pos = player.position;
     // camera bám êm: dây kéo + tự về sau lưng chậm (R-DIEU-3)
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);
@@ -1164,6 +1189,9 @@ async function boot(): Promise<void> {
       guideButton.set(sign, sign ? (sign.y ?? groundAt(sign.x, sign.z)) : 0);
       guideButton.follow(camera);
     }
+    // bong bóng học từ ẩn khi có lớp phủ / bảng / thoại / ngồi (R-VAT-2)
+    const vatBusy = busy || travelling || riding || areaMap.open || chat.typing || player.isSitting || gamePlay.active || !!mini?.active || !!decor?.active || !!garden?.active || !!thanh?.busy || walletRoom.shopOpen || !!nong?.panelOpen;
+    tuVat?.update({ dt, camera, player: pos, busy: vatBusy });
     walletRoom.update({ camera, player: pos, roomId: room?.zoneId, busy: busy || gamePlay.active || (!!mini?.active && !mini.walletShown), free: seatFree }); // ngồi tiệc / đàn / bảng bán: ví ẩn (R-TIEN-1); bán măng xong hiện 2 s (R-MANG-5)
     areaMap.update(dt, {
       x: pos.x,

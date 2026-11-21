@@ -84,4 +84,11 @@ describe('túi đồ — nông trại (R-NONG-8)', () => {
     expect(bagView({ ...base, farm: { trung: 3 } }).farm[0].word).toBeNull();
     expect(bagView(base).farm).toEqual([]);
   });
+
+  it('R-TUI-1: ngăn Sách có ô Sổ từ "n/N" (R-VAT-6) cả khi không mượn sách', () => {
+    const v = bagView({ garden: null, home: null, book: null, coins: 0, soTu: '2/15' });
+    expect(v.book.soTu).toBe('2/15');
+    expect(v.book.item).toBeNull();
+    expect(bagView({ garden: null, home: null, book: null, coins: 0 }).book.soTu).toBeNull();
+  });
 });

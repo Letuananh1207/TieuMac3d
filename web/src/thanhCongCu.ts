@@ -41,6 +41,8 @@ export interface ThanhDeps {
   toggleChat(): void;
   /** bản nhân vật thứ hai cho thẻ nhân vật 3D trong túi (R-TUI-1, thiết kế 2026-11-18.13) — gọi một lần, lúc mở túi lần đầu */
   portrait?(): Promise<PortraitModel>;
+  /** "Mở" ở ô Sổ từ trong ngăn Sách (R-VAT-6) */
+  openSoTu?(): void;
 }
 
 export class ThanhCongCu {
@@ -73,6 +75,10 @@ export class ThanhCongCu {
         this.deps.readBook();
       },
       this.deps.portrait && (() => this.deps.portrait!()),
+      () => {
+        this.closePanel();
+        this.deps.openSoTu?.();
+      },
     );
   }
 
