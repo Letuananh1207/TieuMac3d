@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.5 — Nông trại: bớt cây, chỉ giữ điểm nhấn (V-20261122-210)
+
+- Loại: cảnh 3D — ngoại hình (bớt vật; miễn ảnh concept) · Người dùng: "ở nông trại đang quá nhiều cây không cần hãy loại bỏ bớt".
+- `design/scene/nong-trai.json` `trees.groves`: **11 cây → 3** (2 tùng + 9 trúc mao → 1 tùng + 2 trúc mao). Giữ tùng (0, −11) cạnh thùng thức ăn
+  (bóng mát phía bắc, `R-NONG-14` vẫn đúng) và một khóm trúc 2 cây men rìa đông sau hàng rào làm nền. Bỏ: tùng (−10, −6.6) chắn lối ra Bến mây,
+  khóm trúc (−6.8, −9.4) và (8.6, 7.8) giữa bãi cỏ / sát chuồng bò. Không đụng rào, luống, bến, vòng sáng.
+- Kiểm: `scene:check` không có lỗi; test các file nhắc `nong-trai` đạt.
+- Ảnh: `design/screens/BotCay-nong-truoc.png`, `BotCay-nong-sau.png`.
+- File: `design/scene/nong-trai.json`.
+
 ## 2026-11-22.4 — Hình tab Trang phục của Túi đồ (V-164)
 
 - Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tab-trang-phuc.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt,

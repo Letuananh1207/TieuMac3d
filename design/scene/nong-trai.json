@@ -119,11 +119,8 @@
     "crown": "chum",
     "yard": [],
     "groves": [
-      { "kind": "truc-mao", "x": -6.8, "z": -9.4, "w": 3, "d": 1.4, "count": 3, "collide": false, "scale": 0.55 },
       { "kind": "tung", "x": 0, "z": -11, "w": 1.5, "d": 1.5, "count": 1, "collide": true },
-      { "kind": "truc-mao", "x": 11.9, "z": -1.5, "w": 1.4, "d": 4, "count": 3, "collide": false, "scale": 0.55 },
-      { "kind": "tung", "x": -10, "z": -6.6, "w": 1.5, "d": 1.5, "count": 1, "collide": true },
-      { "kind": "truc-mao", "x": 8.6, "z": 7.8, "w": 2.4, "d": 1.4, "count": 3, "collide": false, "scale": 0.55 }
+      { "kind": "truc-mao", "x": 11.9, "z": -1.5, "w": 1.4, "d": 4, "count": 2, "collide": false, "scale": 0.55 }
     ],
     "ring": { "count": 0, "radius": 25, "spread": 6, "scaleMin": 1.6, "scaleMax": 2.4 }
   },
