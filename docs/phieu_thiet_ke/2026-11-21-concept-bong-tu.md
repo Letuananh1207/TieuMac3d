@@ -1,5 +1,5 @@
 # Phiếu concept: bong bóng từ trên vật — to, dễ nhận ra (V-176)
-- Trạng thái: chờ ảnh (Claude Desktop làm trên Gemini) → người dùng chọn hướng
+- Trạng thái: chờ ảnh — lượt 1–3 người dùng chưa ưng (hỏi lại hướng)
 - Đợi bởi: V-20261121-176
 
 Người dùng 2026-11-21: "hiện nay bong bóng từ đang nhỏ và khó nhận ra bạn có ý tưởng cải thiện nào không hãy vẽ minh họa các đề xuất".
@@ -43,3 +43,39 @@ Version B "glowing lantern markers": above each learnable object floats a small 
 ```gemini huong-c
 Version C "ground ring + wooden sign": under each learnable object a soft glowing pale-gold ring lies on the ground (like a small magic circle); above the object hangs a small antique wooden signboard on two short ropes with the Chinese character carved big and pinyin small; the nearest object has a brighter ring and a bigger signboard.
 ```
+
+## Lượt 2 — dấu từ nhìn từ XA (người dùng 2026-11-21)
+
+Lượt 1 (A thẻ có hình · B đèn lồng · C vòng sáng + biển gỗ, ảnh `C:/ai3d/gemini/ra/bong-tu/huong-{a,b,c}-1.png`) vẽ bong bóng khi lại gần.
+Người dùng: "ý tôi không phải bong bóng từ khi lại gần mà là bong bóng khi nhìn từ xa" — cần đổi **dấu ở vật xa** (hiện chấm tròn 12 px,
+khó thấy). Ba hướng mới, cảnh nhìn rộng, nhân vật ở gần, các vật học được ở xa 10–30 m:
+
+- **D. Huy hiệu hình** — vật xa hiện **huy hiệu tròn giấy kem có hình minh hoạ của từ** (hình V-157), cỡ cố định trên màn (~ 56 px),
+  nhấp nhô nhẹ; chưa nhặt có sao nhỏ; không chữ Hán (chữ chỉ hiện khi lại gần). Nhìn hình biết ngay "ở đó có cá / trà / rau".
+- **E. Cột sáng** — trên vật xa có **cột sáng mờ màu vàng ngọc bốc lên trời** + đốm đèn nhỏ ở đỉnh (như dấu điểm nhiệm vụ), thấy từ
+  bên kia sân, kể cả khi vật bị cây / tường che một phần.
+- **F. Đồng xu chữ** — vật xa hiện **đồng xu tròn kem viền son có chữ Hán** (cỡ cố định ~ 52 px, chữ ~ 30 px) + vòng sóng toả nhẹ;
+  vật ngoài màn hình có **mũi tên nhỏ ở mép màn** chỉ hướng.
+
+```gemini huong-d
+Version D "picture badges seen from far away": a WIDE view of the courtyard, the child stands in the near foreground, and the learnable objects (tea table, fish pond, vegetable bed, also a well and a bamboo grove) are FAR away (10 to 30 meters). Above each far object floats a round cream paper badge with a thin warm-wood rim, containing ONLY a cute clay-style picture of the word (teapot and cup, little orange fish, leafy vegetable, wooden bucket, bamboo shoot) and NO characters; every badge has the same clearly readable size on screen even when the object is far; uncollected ones have a tiny twinkling star; badges bob gently. Chinese characters appear nowhere in this version.
+```
+
+```gemini huong-e
+Version E "light pillars seen from far away": a WIDE view of the courtyard, the child stands in the near foreground, and the learnable objects (tea table, fish pond, vegetable bed, a well, a bamboo grove) are FAR away (10 to 30 meters). From each far learnable object rises a soft translucent pale-gold light pillar into the sky with a small glowing jade orb at its top, like a quest location marker, clearly visible across the whole courtyard even when the object is partly hidden behind a tree or wall; one already-learned object has a faint silver pillar. Small Chinese characters may appear only inside the orbs (茶, 鱼, 菜).
+```
+
+```gemini huong-f
+Version F "character coins with edge arrows": a WIDE view of the courtyard, the child stands in the near foreground, and the learnable objects (tea table, fish pond, vegetable bed, a well) are FAR away (10 to 30 meters). Above each far object floats a round cream coin-shaped marker with a vermilion rim showing one big Chinese character (茶, 鱼, 菜, 井), all coins the same clearly readable size on screen, each with a soft expanding ripple ring; at the right edge of the screen a small vermilion arrow marker with a tiny coin points toward an off-screen learnable object.
+```
+
+## Lượt 3 — một ký hiệu chung (người dùng 2026-11-21)
+
+Lượt 2 (D huy hiệu hình · E cột sáng · F đồng xu chữ, ảnh `huong-{d,e,f}-1.png`): người dùng "Không tôi chỉ cần 1 ký hiệu hay gì đó để
+người dùng biết đó là nơi có chú thích từ có thể học là được" — vật xa chỉ cần **một ký hiệu giống nhau** cho mọi vật (không hình từ,
+không chữ), dễ thấy hơn chấm 12 px. Một ảnh 2 × 2, mỗi ô một ký hiệu ứng viên trong cùng cảnh nhìn xa.
+
+```gemini ky-hieu
+ONE single image split into a 2 x 2 grid of four equal panels separated by thin cream gaps, NO text, NO numbers, NO Chinese characters anywhere. Every panel shows the same WIDE low-poly courtyard view (tea table, fish pond, vegetable bed, a well), the chibi child in a pale-blue hanfu in the near foreground, and the learnable objects FAR away; above every far learnable object floats the SAME small marker symbol (all markers in a panel identical, clearly visible, about the size of a fingertip on a phone screen, gently bobbing). Panel top-left: a round cream paper bubble with a warm-wood rim and a tiny ink brush icon inside. Panel top-right: a small floating jade-green gem pendant with a vermilion tassel and a soft glow. Panel bottom-left: a cream speech bubble with three dark dots. Panel bottom-right: a soft golden four-point sparkle star with a faint halo.
+```
+- Kết quả lượt 3 (`C:/ai3d/gemini/ra/bong-tu/ky-hieu-1.png`: bút lông · ngọc bội · bong bóng "…" · sao lấp lánh): người dùng "không hài lòng" — chờ người dùng nói rõ muốn ký hiệu kiểu gì.
