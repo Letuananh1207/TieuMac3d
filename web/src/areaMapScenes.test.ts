@@ -107,11 +107,11 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.icons.map((i) => i.kind)).toEqual(['cong-canh', 'cong-canh', 'cong-canh']);
   });
 
-  it('R-BANDO-2: Nông trại (cảnh riêng của Nhà của ta — V-137) — 5 khu (có Bến mây), vòng "Về nhà" (−21,6; −1,5) cuối bến mép tây (V-208), không vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nông trại (cảnh riêng của Nhà của ta — V-137) — 5 khu (có Bến mây), vòng "Về nhà" (−21; −1,5) cuối bến mép tây, không vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nong-trai');
     expect(m.name).toBe('Nhà của ta');
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chuồng gà', 'Chuồng bò', 'Ao cá', 'Bến mây', 'Nông trại']);
-    expect(m.icons).toEqual([expect.objectContaining({ kind: 'cong-canh', x: -21.6, z: -1.5, scene: 'nha-ta' })]);
+    expect(m.icons).toEqual([expect.objectContaining({ kind: 'cong-canh', x: -21, z: -1.5, scene: 'nha-ta' })]);
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text)).toEqual(['Về nhà']);
   });
 

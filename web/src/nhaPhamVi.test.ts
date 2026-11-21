@@ -213,11 +213,9 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     // lan can ba mặt bến (V-198: thêm rào quanh đảo — nongRao.test.ts)
     expect(farm.fences.slice(0, 3).map((f) => [f.from, f.to])).toEqual([[[-16.2, -4.3], [-22.8, -4.3]], [[-16.2, 1.3], [-22.8, 1.3]], [[-22.8, -4.3], [-22.8, 1.3]]]);
     expect(farm.site.areas.some((a) => a.name === 'Bến mây')).toBe(true);
-    // V-208: vòng ở cuối bến — mép vòng sát lan can đầu tây (x −22,8) 0,1 … 0,4 m, giữa bề ngang bến; cỡ chung
+    // vòng ở cuối bến (−21; −1,5), giữa bề ngang bến; V-208: cỡ chung
     const [bx, bz] = ringAt(back);
-    expect(bx - farm.portalRing + 22.8).toBeGreaterThanOrEqual(0.1);
-    expect(bx - farm.portalRing + 22.8).toBeLessThanOrEqual(0.4);
-    expect(bz).toBe(-1.5);
+    expect([bx, bz]).toEqual([-21, -1.5]);
     expect(farm.portalRing).toBe(PORTAL_RING);
     const reach = walk(-17.6, -1.5, -1, 0, -17.6 - bx, farmHf); // từ chỗ xuất hiện đi thẳng tây → tới giữa vòng cuối bến
     expect(portalContains(back, reach.x, reach.z, farm.portalRing)).toBe(true);
