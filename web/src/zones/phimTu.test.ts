@@ -70,20 +70,20 @@ describe('R-DIEU-9 / R-VAT-6: phím Sổ từ', () => {
     expect(phimLuoi('j')).toBeNull(); // J: nút Sổ từ thanh công cụ đóng sổ (R-THANH-1)
   });
 
-  it('mũi tên trên lưới ngang (2 trang × 3 cột × 4 hàng): qua gáy sang trang phải, mép phải → mặt sau', () => {
-    expect(diO(0, 'phai', 24, false, 24)).toEqual({ i: 1, mat: 0 });
-    expect(diO(2, 'phai', 24, false, 24)).toEqual({ i: 12, mat: 0 }); // cột cuối trang trái → cột đầu trang phải
-    expect(diO(12, 'trai', 24, false, 24)).toEqual({ i: 2, mat: 0 });
-    expect(diO(0, 'xuong', 24, false, 24)).toEqual({ i: 3, mat: 0 });
-    expect(diO(11, 'xuong', 24, false, 24)).toEqual({ i: 11, mat: 0 }); // hàng cuối
-    expect(diO(17, 'phai', 24, false, 24)).toEqual({ i: 3, mat: 1 }); // cột cuối trang phải hàng 2 → mặt sau, cột đầu hàng 2
-    expect(diO(3, 'trai', 24, false, 24)).toEqual({ i: 17, mat: -1 });
+  it('mũi tên trên lưới ngang (2 trang × 3 cột × 3 hàng): qua gáy sang trang phải, mép phải → mặt sau', () => {
+    expect(diO(0, 'phai', 18, false, 18)).toEqual({ i: 1, mat: 0 });
+    expect(diO(2, 'phai', 18, false, 18)).toEqual({ i: 9, mat: 0 }); // cột cuối trang trái → cột đầu trang phải
+    expect(diO(9, 'trai', 18, false, 18)).toEqual({ i: 2, mat: 0 });
+    expect(diO(0, 'xuong', 18, false, 18)).toEqual({ i: 3, mat: 0 });
+    expect(diO(8, 'xuong', 18, false, 18)).toEqual({ i: 8, mat: 0 }); // hàng cuối
+    expect(diO(17, 'phai', 18, false, 18)).toEqual({ i: 6, mat: 1 }); // cột cuối trang phải hàng 3 → mặt sau, cột đầu hàng 3
+    expect(diO(3, 'trai', 18, false, 18)).toEqual({ i: 14, mat: -1 });
   });
 
-  it('lưới dọc (1 trang × 3 cột × 6 hàng); mặt cuối thiếu ô → không ra ngoài ô thật', () => {
-    expect(diO(2, 'xuong', 18, true, 18)).toEqual({ i: 5, mat: 0 });
-    expect(diO(15, 'xuong', 18, true, 18)).toEqual({ i: 15, mat: 0 });
-    expect(diO(2, 'phai', 18, true, 18)).toEqual({ i: 0, mat: 1 });
-    expect(diO(3, 'xuong', 18, true, 5)).toEqual({ i: 4, mat: 0 });
+  it('lưới dọc (1 trang × 3 cột × 4 hàng); mặt cuối thiếu ô → không ra ngoài ô thật', () => {
+    expect(diO(2, 'xuong', 12, true, 12)).toEqual({ i: 5, mat: 0 });
+    expect(diO(9, 'xuong', 12, true, 12)).toEqual({ i: 9, mat: 0 });
+    expect(diO(2, 'phai', 12, true, 12)).toEqual({ i: 0, mat: 1 });
+    expect(diO(3, 'xuong', 12, true, 5)).toEqual({ i: 4, mat: 0 });
   });
 });

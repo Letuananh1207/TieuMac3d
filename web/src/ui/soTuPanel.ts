@@ -2,7 +2,7 @@
  * Sổ từ (R-VAT-6 — thiết kế 2026-11-21.3 `so-tu.png`): album dùng **nguyên khung túi đồ** (gỗ + giấy kem + gáy, cột tab mép phải,
  * nút đóng tròn son — `bag.css`, khung bảng chung R-HUD-5 qua `bangFit`), thêm dải son "n/N" trên cùng. Tab = cấp HSK (V-156).
  * **Đủ 304 từ** (V-161). **Ô to lấp kín trang** (V-168, người dùng 2026-11-21 "các ô đang nhỏ và để trống"): màn ngang / máy tính
- * hai trang 3 × 4 (24 ô / mặt), màn dọc một trang 3 × 6 (18 ô / mặt) — `soTu.css`; lật trang "‹ n/m ›", dòng gợi ý ô chưa nhặt.
+ * hai trang 3 × 3 (18 ô / mặt), màn dọc một trang 3 × 4 (12 ô / mặt) — `soTu.css`; lật trang "‹ n/m ›", dòng gợi ý ô chưa nhặt.
  * Ô đã nhặt: hình của từ + pinyin + chữ Hán + nhãn HSK + sao nếu đã nói được — **chạm → lật sang "trang từ"** ngay trong sổ (V-168,
  * không phát âm ngay): trang trái hình to + chữ Hán to + pinyin + nhãn + nghĩa + nút nghe; trang phải câu ví dụ + nghe câu + Nói theo
  * + nơi tìm thấy / bài học; "‹ Quay lại" về đúng mặt lưới. Màn dọc: trang từ là một trang cuộn. Chưa nhặt: ảnh xám / "?" — chạm →
@@ -80,20 +80,22 @@ export class SoTuPanel {
     this.goi.setAttribute('aria-live', 'polite');
     const chan1 = h('div', 'st-chan');
     chan1.append(this.goi);
-    const pager = h('div', 'bg-pager st-chan');
+    const chan2 = h('div', 'st-chan');
     this.turn(this.prev, '‹', 'Trang trước', -1);
     this.turn(this.next, '›', 'Trang sau', 1);
-    pager.append(this.prev, this.pageNo, this.next);
+    this.prev.classList.add('st-tai', 'st-tai-trai');
+    this.next.classList.add('st-tai', 'st-tai-phai');
+    this.pageNo.classList.add('st-so');
     p1.append(this.left, chan1);
-    p2.append(this.right, pager);
+    p2.append(this.right, chan2);
     this.tp.append(this.tpTrai, this.tpPhai);
-    paper.append(p1, p2, this.tp);
+    paper.append(p1, p2, this.tp, this.pageNo);
     const shut = h('button', 'bg-close');
     shut.type = 'button';
     shut.setAttribute('aria-label', 'Đóng Sổ từ');
     shut.append(svgIcon(ICON_CLOSE, 22, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho('Esc'));
     shut.addEventListener('click', () => hooks.close());
-    book.append(paper, this.dai, shut);
+    book.append(paper, this.dai, this.prev, this.next, shut);
     this.tabs.setAttribute('role', 'tablist');
     this.root.append(book, this.tabs);
     document.body.append(this.dim, this.root);
@@ -104,7 +106,7 @@ export class SoTuPanel {
     return !this.root.hidden;
   }
 
-  /** Ô mỗi mặt theo hướng màn: dọc một trang 3 × 6, ngang hai trang 3 × 4. */
+  /** Ô mỗi mặt theo hướng màn: dọc một trang 3 × 4, ngang hai trang 3 × 3. */
   get perFace(): number {
     return typeof matchMedia === 'function' && matchMedia(DOC).matches ? SO_TU_O_DOC : SO_TU_O;
   }

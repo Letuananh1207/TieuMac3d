@@ -136,10 +136,10 @@ export interface OTu {
 
 /**
  * Ô mỗi mặt sổ (R-VAT-6, người dùng 2026-11-21 "các ô đang nhỏ và để trống" → ô to lấp kín trang): màn ngang / máy tính = hai
- * trang 3 × 4; màn dọc = một trang 3 × 6.
+ * trang 3 × 3 (18 ô); màn dọc = một trang 3 × 4 (12 ô). V-174: ít ô hơn cho ô to, chữ thưa.
  */
-export const SO_TU_O = 24;
-export const SO_TU_O_DOC = 18;
+export const SO_TU_O = 18;
+export const SO_TU_O_DOC = 12;
 
 /** Đổi số ô mỗi mặt (xoay màn): mặt mới chứa ô đầu của mặt cũ. */
 export const doiMat = (page: number, from: number, to: number): number => Math.floor((page * from) / to);

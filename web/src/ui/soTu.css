@@ -1,19 +1,27 @@
 /* Sổ từ — ô to lấp kín trang + mặt "trang từ" (R-VAT-6, V-168; người dùng 2026-11-21: "các ô đang nhỏ và để trống", "nhấn vào từ …
    nên mở 1 trang sách nội dung cụ thể của từ đó"). Khung, giấy, tab, nút, nhãn dùng lại của túi đồ (bag.css) + thẻ từ (tuVat.css);
    ở đây chỉ chia chỗ. Bảng ở cỡ tự nhiên = khung bảng chung (R-HUD-5: ngang 792 × 632, dọc 464 × 826) rồi co bằng --k, nên số px
-   dưới đây cố định theo hướng màn. Ngang / máy tính: hai trang, mỗi trang lưới 3 × 4 giãn kín trang (ô ≈ 109 × 124). Dọc: một trang
-   3 × 6 (ô ≈ 114 × 106), lật trang dưới cùng. */
+   dưới đây cố định theo hướng màn. Ngang / máy tính: hai trang, mỗi trang lưới 3 × 3. Dọc: một trang 3 × 4. */
 body #soTuPanel{--cell:108px;--tab:79px}
+/* V-174: viền gỗ dày (khung ngoài không đổi), lề giấy trong trang, nút lật trang ‹ › ở hai mép ngoài giữa chiều cao (tai sách), "n/m" giữa dưới */
+#soTuPanel .bg-book{padding:20px;border-radius:28px}
+#soTuPanel .bg-paper{position:relative}
+#soTuPanel .st-tai{position:absolute;z-index:3;top:50%;width:44px;height:68px;margin-top:-34px;border:3px solid #fff;border-radius:14px;background:var(--wood);color:#fff;font-size:38px;box-shadow:0 3px 8px rgba(36,30,20,.4);display:flex;align-items:center;justify-content:center;padding-bottom:4px}
+#soTuPanel .st-tai-trai{left:-14px}
+#soTuPanel .st-tai-phai{right:-14px}
+#soTuPanel .st-tai:disabled{opacity:.45}
+#soTuPanel .st-so{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);min-width:0;font-size:20px;z-index:1;white-space:nowrap}
+#soTuPanel.xem-tu .st-so,#soTuPanel.xem-tu .st-tai{display:none}
 #soTuPanel [hidden]{display:none}
-#soTuPanel .bg-paper .bg-page.st-luoi{flex:1;min-width:0;min-height:0;align-items:stretch;justify-content:flex-start;padding:46px 9px 6px;gap:4px}
-#soTuPanel .bg-grid.st-luoi-o{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}
-#soTuPanel .st-luoi .st-chan{height:34px}
+#soTuPanel .bg-paper .bg-page.st-luoi{flex:1;min-width:0;min-height:0;align-items:stretch;justify-content:flex-start;padding:46px 18px 6px;gap:4px}
+#soTuPanel .bg-grid.st-luoi-o{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+#soTuPanel .st-luoi .st-chan{height:34px;margin-top:6px}
 #soTuPanel .st-o{min-height:0;overflow:hidden;padding:6px 3px 4px;gap:1px}
 #soTuPanel .st-o.co-hinh:not(.chua){padding-top:16px}
 #soTuPanel .st-o.co-hinh .st-hinh{flex:1 1 0;min-height:0;width:90%;height:auto;max-height:66%}
-#soTuPanel .st-o b{font-size:26px}
+#soTuPanel .st-o b{font-size:24px}
 #soTuPanel .st-o .han{font-size:17px}
-#soTuPanel .st-o.co-hinh b{font-size:19px;line-height:1.05;flex:none}
+#soTuPanel .st-o.co-hinh b{font-size:20px;line-height:1.05;flex:none}
 #soTuPanel .st-o.co-hinh .han{font-size:14px;line-height:1.15;flex:none}
 #soTuPanel .st-cap{font-size:12px}
 #soTuPanel .st-o.chua{font-size:44px}
@@ -46,12 +54,14 @@ body #soTuPanel{--cell:108px;--tab:79px}
 .st-tp-noi:empty{display:none}
 
 @media (orientation:portrait){
+  #soTuPanel .st-tai-trai{left:-8px}
+  #soTuPanel .st-tai-phai{right:-8px}
   body #soTuPanel{--cell:110px;--tab:72px}
-  /* một trang: lưới 3 × 6 + dòng gợi ý (trang 1), lật trang (trang 2 chỉ còn chân) */
-  #soTuPanel .bg-paper .bg-page.st-luoi{padding:42px 8px 0;gap:4px}
-  #soTuPanel .bg-paper .bg-page.st-luoi+.bg-page.st-luoi{flex:none;padding:0 8px 8px}
+  /* một trang: lưới 3 × 4 + dòng gợi ý (trang 1), lật trang (trang 2 chỉ còn chân) */
+  #soTuPanel .bg-paper .bg-page.st-luoi{padding:42px 16px 0;gap:4px}
+  #soTuPanel .bg-paper .bg-page.st-luoi+.bg-page.st-luoi{flex:none;padding:0 16px 8px}
   #soTuPanel .st-luoi+.st-luoi .st-luoi-o{display:none}
-  #soTuPanel .bg-grid.st-luoi-o{grid-template-rows:repeat(6,minmax(0,1fr))}
+  #soTuPanel .bg-grid.st-luoi-o{grid-template-rows:repeat(4,minmax(0,1fr))}
   /* trang từ: một trang cuộn */
   .st-tp{flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   #soTuPanel .bg-paper .st-tp .bg-page{flex:none;width:auto;padding:42px 20px 12px}
