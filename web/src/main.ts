@@ -93,6 +93,8 @@ import { NongTrai } from './nongTrai';
 import { gardenHudShown, gardenSpeed } from './zones/vuonHud';
 import { NgayDem } from './ngayDem';
 import { TuVatRoom } from './tuVat';
+import { AnhVat } from './anhVat';
+import { chupVat } from './scene/chupVat';
 
 // style.css đã vào (import chạy trước thân module) → tắt khối CSS che tạm trong <head> của index.html (L-25, R-MAN-2)
 document.documentElement.classList.add('css-san');
@@ -843,6 +845,8 @@ async function boot(): Promise<void> {
       player.moveTarget = null;
       joystick.end();
     },
+    // hình minh hoạ = ảnh chụp chính vật, nhìn từ phía camera đang nhìn, không có nhân vật / NPC (V-153)
+    anh: new AnhVat((v) => chupVat(renderer, scene, v, Math.atan2(camera.position.x - v.x, camera.position.z - v.z), new Set([character.root, ...npcSet.npcs.map((n) => n.root)]))),
   });
   await vat.load();
   tuVat = vat;
@@ -1014,7 +1018,8 @@ async function boot(): Promise<void> {
       sitting: player.isSitting,
       air: player.state.air,
       atHome: isHomeScene(SCENE.id), // sân + gian trong (V-68)
-      tasksLeft: tasksLeft(progress?.daily ?? null, allLearned()),
+      soTuMoi: tuVat?.moi ?? null, // chấm son Sổ từ: từ mới nhặt chưa xem (V-153)
+      soTuOpen: !!tuVat?.soTuOpen,
     }),
     standUp: () => (scrollOpen && !covered ? standFromScroll() : player.isSitting && player.toggleSit()),
     halt: () => {
@@ -1024,7 +1029,10 @@ async function boot(): Promise<void> {
     },
     openMap: () => openMap('thanh'),
     goHome: () => travel(HOME_OF_PLAYER, 'thanh'),
-    openDaily,
+    // ô cuối thanh = Sổ từ (V-153, thay Nhiệm vụ — nhiệm vụ: bảng trong trấn / Tiểu Mặc / cuộn khi ngồi, R-NV-3)
+    openSoTu: () => tuVat?.openSoTu(),
+    soTuOpen: () => !!tuVat?.soTuOpen,
+    closeSoTu: () => tuVat?.closeSoTu(),
     emote: (e) => (e.asBow ? player.bow() : void player.emote(e.id, e.seconds, e.sits)),
     bubble: (e) => chat.emote(e.id),
     // túi đồ ở mọi cảnh: số đã lưu (getGarden / getHome — docs/bridge.md; chế độ thử: ví thử R-TIEN-7)
@@ -1041,7 +1049,6 @@ async function boot(): Promise<void> {
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
     portrait: () => createPlayerCharacter(params.get('nhan-vat')), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13)
-    openSoTu: () => tuVat?.openSoTu(), // ô Sổ từ ở ngăn Sách (R-VAT-6)
   });
   // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
   if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat });

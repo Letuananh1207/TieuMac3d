@@ -2,9 +2,11 @@
  * Ghép học từ vựng từ vật xung quanh (R-VAT-1…7, V-148 — thiết kế 2026-11-21.3, kế hoạch `docs/tasks/2026-11-21-hoc-tu-vat.md`):
  * chỗ gắn từ theo đặc tả (`scene/vatTu.ts`) + đồ trang trí đang đặt → bong bóng / chấm loa (`ui/tuVatBong.ts`), thẻ từ + Nói theo
  * (`ui/theTu.ts`), "nghe rồi tìm" với Mặc Ông (`ui/cuonTim.ts`), Sổ từ (`ui/soTuPanel.ts`). Lưu: Flutter (`getTuVat` / `tuVatAct`)
- * hoặc ví thử (R-TIEN-7). Tách khỏi main.ts như walletRoom.ts — main chỉ gọi vài dòng.
+ * hoặc ví thử (R-TIEN-7). Hình minh hoạ = ảnh chụp chính vật (`anhVat.ts`, V-153). Nút Sổ từ trên thanh công cụ: chấm son = từ mới
+ * nhặt chưa xem (`moi`). Tách khỏi main.ts như walletRoom.ts — main chỉ gọi vài dòng.
  */
 import type * as THREE from 'three';
+import type { AnhVat } from './anhVat';
 import type { TrialStore } from './bridge/browserStore';
 import { getTuVat, type FlutterBridge } from './bridge/flutterBridge';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
@@ -22,6 +24,10 @@ import { freshTuVat, nhatLabel, timLabel, tuVatOn, type TuVatAct, type TuVatStat
 import { loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTaiDiem, type NoiTu, type VatPick, type VatSpot } from './zones/tuVatView';
 import { tuTheoMa } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
+import { soTuMoi } from './zones/thanhCongCu';
+
+/** số từ đã nhặt lúc mở Sổ từ lần cuối (chấm son nút Sổ từ — trong máy) */
+const SO_TU_XEM_KEY = 'hocXa.soTuXem';
 
 /** Đồ trang trí dời / đặt, model nạp xong, thuyền dập dềnh → tính lại chỗ gắn từ sau mỗi bấy nhiêu giây. */
 const DECOR_REFRESH = 0.5;
@@ -53,6 +59,8 @@ export interface TuVatHost {
   coins(amount: number, label: string, balance: number): void;
   /** Sổ từ mở: dừng đi */
   halt(): void;
+  /** ảnh chụp chính vật (V-153) — không có (Canvas 3D / thử) → không hình */
+  anh?: AnhVat;
 }
 
 export interface TuVatFrame {
@@ -79,6 +87,11 @@ export class TuVatRoom {
   private places: NoiTu[] | null = null;
   /** giây còn hiện cuộn sau khi xong lượt */
   private cuonXong = 0;
+  /** tab Sổ từ đang mở (vẽ lại khi có ảnh mới) */
+  private soTab: number | null = null;
+  /** số từ đã nhặt lúc xem Sổ từ lần cuối; `null` = chưa biết (lấy lúc nạp) */
+  private xem: number | null = docXem();
+  private readonly anhOf = (w: string): string | null => this.h.anh?.get(w) ?? null;
 
   constructor(private readonly h: TuVatHost) {
     this.specSpots = vatTuSpots(h.spec);
@@ -93,6 +106,20 @@ export class TuVatRoom {
       () => this.so.show(false),
       (i) => this.drawSo(i),
     );
+    h.anh?.onChange((w) => {
+      this.the.setAnh(w, this.anhOf(w));
+      if (this.so.isOpen) this.drawSo(this.soTab);
+    });
+  }
+
+  /** Sổ từ đang mở (thanh công cụ ẩn như túi đồ — R-THANH-1). */
+  get soTuOpen(): boolean {
+    return this.so.isOpen;
+  }
+
+  /** Chấm son nút Sổ từ: số từ mới nhặt chưa xem (R-THANH-1). */
+  get moi(): number {
+    return soTuMoi(this.s.nhat.length, this.xem);
   }
 
   /** Sổ từ đang mở → nhân vật đứng yên (R-VAT-6). */
@@ -109,6 +136,7 @@ export class TuVatRoom {
   async load(): Promise<void> {
     const t = this.h.trial;
     this.s = t ? t.wallet.tuVat : ((await getTuVat()) ?? this.s);
+    if (this.xem === null) this.ghiXem(); // lần đầu có chấm: từ nhặt trước đây coi như đã xem
   }
 
   update(f: TuVatFrame): void {
@@ -120,6 +148,9 @@ export class TuVatRoom {
     const show = !f.busy && !this.so.isOpen;
     const { bubbles, dots } = vatQuanh(this.spots, f.player.x, f.player.z, this.h.spec.tuVat);
     this.bubbles = show ? bubbles : [];
+    // gặp vật lần đầu → chụp ảnh minh hoạ (một lần, ngoài khung — anhVat.ts)
+    const anh = this.h.anh;
+    if (anh) for (const b of bubbles) anh.want(b.word, { x: b.spot.x, z: b.spot.z, ground: this.h.groundAt(b.spot.x, b.spot.z), top: b.spot.y, r: b.spot.r });
     // thẻ đóng khi bận hoặc đi xa khỏi vật (R-VAT-3)
     const word = this.the.word;
     if (word && (!show || !bubbles.some((b) => b.word === word))) this.the.close();
@@ -127,7 +158,7 @@ export class TuVatRoom {
     const left = new Set(luot ? luot.words.filter((w) => !luot.found.includes(w)) : []);
     this.bong.update(show, bubbles, dots, f.camera, left);
     if (this.cuonXong > 0) this.cuonXong -= f.dt;
-    this.cuon.set(luot && (!luot.paid || this.cuonXong > 0) ? luot : null, show);
+    this.cuon.set(luot && (!luot.paid || this.cuonXong > 0) ? luot : null, show, this.anhOf);
   }
 
   /** Chạm cảnh ở điểm đất [ground]: trúng vật đang có bong bóng → như chạm bong bóng; thẻ đang mở → đóng. `true` = đã dùng chạm. */
@@ -142,6 +173,11 @@ export class TuVatRoom {
       return true;
     }
     return false;
+  }
+
+  /** Đóng Sổ từ (bấm lại nút Sổ từ / phím J). */
+  closeSoTu(): void {
+    this.so.show(false);
   }
 
   /** Nút quay lại / Esc: đóng Sổ từ, rồi thẻ từ. */
@@ -179,18 +215,29 @@ export class TuVatRoom {
     this.h.halt();
     this.drawSo(null);
     this.so.show(true);
+    this.ghiXem();
   }
 
   private drawSo(tab: number | null): void {
     this.places ??= allPlaces();
-    this.so.render(soTu(this.s, this.places, this.h.spec.site.name, tab));
+    this.soTab = tab;
+    this.so.render(soTu(this.s, this.places, this.h.spec.site.name, tab), this.anhOf);
+  }
+
+  private ghiXem(): void {
+    this.xem = this.s.nhat.length;
+    try {
+      localStorage.setItem(SO_TU_XEM_KEY, String(this.xem));
+    } catch {
+      /* bị chặn → chỉ trong phiên */
+    }
   }
 
   /** Chạm bong bóng / vật: phát âm + thẻ từ; lần đầu nhặt (+2); thuộc lượt nghe rồi tìm → đóng dấu (R-VAT-3, R-VAT-5). */
   private async pick(p: VatPick): Promise<void> {
     const t = tuTheoMa(p.word);
     if (!t) return;
-    this.the.open(t, this.s.noi.includes(t.id));
+    this.the.open(t, this.s.noi.includes(t.id), this.anhOf(t.id));
     if (!this.s.nhat.includes(t.id)) await this.doAct({ act: 'nhat', id: t.id });
     const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
     if (luot && luot.words.includes(t.id) && !luot.found.includes(t.id)) await this.doAct({ act: 'tim', id: t.id });
@@ -249,4 +296,13 @@ function allPlaces(): NoiTu[] {
     const decor = where ? decorVat(DECOR_ITEMS.filter((i) => i.where === where).map((i) => ({ item: i.id, x: 0, z: 0 }))) : [];
     return { name: sp.site.name, words: tuCoVat([...vatTuSpots(sp), ...decor]) };
   });
+}
+
+function docXem(): number | null {
+  try {
+    const v = localStorage.getItem(SO_TU_XEM_KEY);
+    return v === null ? null : Number(v) || 0;
+  } catch {
+    return null;
+  }
 }

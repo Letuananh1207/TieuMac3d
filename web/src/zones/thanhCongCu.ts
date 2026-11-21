@@ -1,13 +1,14 @@
 /**
  * Thanh công cụ đáy màn (R-THANH-1/2, R-HANH-6/7 — kế hoạch docs/tasks/2026-11-15-thanh-cong-cu.md): 5 nút, trạng thái
  * từng nút theo ngữ cảnh + việc phải làm khi chạm. Thuần (không three, không DOM) — test `thanhCongCu.test.ts`.
- * HUD: `ui/toolbar.ts` (thiết kế 2026-11-15.35 `ThanhCongCu-*`); máy tính dùng phím M / H / G / B / J.
+ * HUD: `ui/toolbar.ts` (thiết kế 2026-11-15.35 `ThanhCongCu-*`); máy tính dùng phím M / H / G / B / J. Ô cuối là **Sổ từ** (V-153,
+ * người dùng 2026-11-21 — thay Nhiệm vụ; nhiệm vụ hằng ngày mở ở bảng trong trấn / Tiểu Mặc / cuộn khi ngồi — R-NV-3).
  */
 
-export type ToolId = 'banDo' | 'veNha' | 'bieuCam' | 'tuiDo' | 'nhiemVu';
+export type ToolId = 'banDo' | 'veNha' | 'bieuCam' | 'tuiDo' | 'soTu';
 
 /** Thứ tự trên thanh, trái → phải (R-THANH-1). */
-export const TOOL_ORDER: readonly ToolId[] = ['banDo', 'veNha', 'bieuCam', 'tuiDo', 'nhiemVu'];
+export const TOOL_ORDER: readonly ToolId[] = ['banDo', 'veNha', 'bieuCam', 'tuiDo', 'soTu'];
 
 /** Tên nút (chỉ tiếng Việt — R-HUD-4). */
 export const TOOL_NAMES: Record<ToolId, string> = {
@@ -15,14 +16,14 @@ export const TOOL_NAMES: Record<ToolId, string> = {
   veNha: 'Về nhà',
   bieuCam: 'Biểu cảm',
   tuiDo: 'Túi đồ',
-  nhiemVu: 'Nhiệm vụ',
+  soTu: 'Sổ từ',
 };
 
 /**
  * Phím máy tính (R-THANH-1, V-20261116-76) — theo quy ước game PC tiếng Anh: M = Map, H = Home, G = Gesture (emote),
- * B = Bag, J = Journal (nhiệm vụ). Bản đồ lớn của cảnh chuyển sang N (R-BANDO-5).
+ * B = Bag, J = Journal (sổ — nay là Sổ từ, V-153). Bản đồ lớn của cảnh chuyển sang N (R-BANDO-5).
  */
-export const TOOL_KEYS: Record<ToolId, string> = { banDo: 'm', veNha: 'h', bieuCam: 'g', tuiDo: 'b', nhiemVu: 'j' };
+export const TOOL_KEYS: Record<ToolId, string> = { banDo: 'm', veNha: 'h', bieuCam: 'g', tuiDo: 'b', soTu: 'j' };
 
 /** Thẻ khi bấm Về nhà lúc đang ở nhà (R-HANH-7), hiện khoảng `HOME_HERE_SECONDS` giây. */
 export const HOME_HERE_TEXT = 'Bạn đang ở Nhà của ta';
@@ -63,8 +64,10 @@ export interface ToolContext {
   air: boolean;
   /** đang ở Nhà của ta */
   atHome: boolean;
-  /** số việc hôm nay còn lại (`dailyBoard.tasksLeft`); null = chưa biết */
-  tasksLeft: number | null;
+  /** Sổ từ đang mở (che thanh như Túi đồ — R-VAT-6) */
+  soTuOpen?: boolean;
+  /** số từ mới nhặt chưa xem ở Sổ từ (`soTuMoi`); null = chưa biết */
+  soTuMoi: number | null;
 }
 
 export interface ToolbarView {
@@ -72,7 +75,7 @@ export interface ToolbarView {
   visible: boolean;
   /** nút sáng (true) hay mờ (false) */
   on: Record<ToolId, boolean>;
-  /** chấm son trên nút Nhiệm vụ: số việc còn lại, 0 = không chấm */
+  /** chấm son trên nút Sổ từ: số từ mới nhặt chưa xem, 0 = không chấm */
   badge: number;
   /** nút "đang mở" (bảng Biểu cảm mở → đĩa ngọc, nhãn ngọc) */
   active: ToolId | null;
@@ -80,7 +83,7 @@ export interface ToolbarView {
 
 /** Thanh có bị ẩn không (R-THANH-1) — mọi lý do ẩn đều là tạm: đóng / xong là hiện lại. */
 export function toolbarHidden(c: ToolContext): boolean {
-  return c.loading || c.crane || c.covered || c.travelMap || c.areaMap || c.talking || c.gameTable || c.decorating || c.garden || (c.chatTyping && !c.chatDocked) || c.panel === 'tuiDo';
+  return c.loading || c.crane || c.covered || c.travelMap || c.areaMap || c.talking || c.gameTable || c.decorating || c.garden || (c.chatTyping && !c.chatDocked) || c.panel === 'tuiDo' || !!c.soTuOpen;
 }
 
 /** Trạng thái các nút (R-THANH-1/2, R-HANH-7, R-BIEU-1). */
@@ -93,16 +96,21 @@ export function toolbarView(c: ToolContext): ToolbarView {
       veNha: visible && !c.atHome, // ở nhà: mờ, chạm → thẻ (R-HANH-7)
       bieuCam: visible && !c.sitting && !c.air, // ngồi / nhảy: mờ (R-BIEU-1, R-THANH-2)
       tuiDo: visible,
-      nhiemVu: visible,
+      soTu: visible,
     },
-    badge: Math.max(0, c.tasksLeft ?? 0),
+    badge: Math.max(0, c.soTuMoi ?? 0),
     active: visible ? c.panel : null,
   };
 }
 
-/** Tên đọc cho trợ năng: Nhiệm vụ còn việc → "Nhiệm vụ, còn n việc" (chuỗi `toolbarDailyAria`). */
+/** Tên đọc cho trợ năng: Sổ từ có từ mới → "Sổ từ, n từ mới". */
 export function toolAria(id: ToolId, badge: number): string {
-  return id === 'nhiemVu' && badge > 0 ? `${TOOL_NAMES.nhiemVu}, còn ${badge} việc` : TOOL_NAMES[id];
+  return id === 'soTu' && badge > 0 ? `${TOOL_NAMES.soTu}, ${badge} từ mới` : TOOL_NAMES[id];
+}
+
+/** Chấm son Sổ từ: [nhat] từ đã nhặt trừ [xem] từ đã nhặt lúc mở Sổ từ lần cuối (chưa biết → 0). */
+export function soTuMoi(nhat: number, xem: number | null): number {
+  return xem === null ? 0 : Math.max(0, nhat - xem);
 }
 
 /**

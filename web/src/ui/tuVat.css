@@ -67,6 +67,12 @@
 .ct-bong b{font-size:16px;font-weight:800}
 .ct-bong .han{font-family:var(--han);font-size:12px;font-weight:700;color:var(--tv-muted)}
 .ct-bong.goi b{color:var(--tv-muted)}
+.ct-chu{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+/* ảnh chụp chính vật (V-153): chưa tìm / chưa nhặt → tô xám thành bóng; tìm được → màu */
+.ct-bong.co-hinh{flex-direction:row;gap:6px;background:none}
+.ct-hinh{flex:none;height:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
+.ct-hinh.xam,.st-hinh.xam{filter:grayscale(1) brightness(.55) contrast(.9);opacity:.55}
+.tt-hinh{border-radius:14px;background:radial-gradient(circle at 50% 60%,#F3E6D4 0 60%,transparent 72%)}
 .ct-dau{flex:none;width:36px;height:36px;box-sizing:border-box;border-radius:50%;border:2px dashed rgba(91,59,38,.3);display:flex;align-items:center;justify-content:center}
 .ct-dau.co{border:3px solid var(--tv-son);color:var(--tv-son);transform:rotate(-8deg);animation:ct-dong-dau .35s ease-out}
 @media (orientation:landscape){#cuonTim{left:calc(var(--sa-left) + 20px + var(--minimap, 128px) + 12px);top:calc(var(--sa-top) + 14px)}.ct-dong{height:44px}.ct-bong{height:34px}}
@@ -85,6 +91,12 @@
 .st-o>svg.st-loa{position:absolute;right:5px;bottom:5px;width:18px;height:18px;color:#8A6A52}
 .st-o>svg.st-sao{position:absolute;right:-9px;top:-9px;width:30px;height:30px;color:var(--tv-ngoc);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .st-o.chua{background:#E6DCCD;color:rgba(91,59,38,.45);font-size:calc(var(--cell) * .4);font-weight:800}
+.st-o.co-hinh .st-hinh{width:80%;height:52%}
+.st-o.co-hinh b{font-size:calc(var(--cell) * .18)}
+.st-o.co-hinh .han{font-size:calc(var(--cell) * .12)}
+.st-o.co-hinh>svg.st-loa{width:14px;height:14px;right:3px;bottom:3px}
+.st-o.chua.co-hinh .st-hinh{width:86%;height:86%}
+.st-hinh{pointer-events:none}
 .bg-tab.st-tab{font:inherit;font-size:12px;font-weight:800;color:var(--tv-ink);line-height:1.15;text-align:center;padding:0 4px 0 10px}
 .bg-tab.st-tab.on{color:#fff}
 @media (orientation:portrait){body #soTuPanel{--cell:84px}#soTuPanel .bg-page{padding-top:40px}#soTuPanel .bg-page+.bg-page{padding-top:8px}}

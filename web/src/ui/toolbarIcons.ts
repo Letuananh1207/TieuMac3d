@@ -10,13 +10,13 @@ import { hinhImg, isHinh } from './hinh';
 
 const path = (d: string, extra: Record<string, string> = {}): SvgNode => ['path', { d, ...extra }];
 
-/** 5 nút thanh: cuộn bản đồ gấp · mái nhà có cửa · mặt cười · túi vải · thẻ có dải. */
+/** 5 nút thanh: cuộn bản đồ gấp · mái nhà có cửa · mặt cười · túi vải · cuốn sổ. */
 export const TOOL_ICONS: Readonly<Record<ToolId, readonly SvgNode[]>> = {
   banDo: [path('M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z'), path('M9 4v14M15 6v14')],
   veNha: [path('M3 11l9-7 9 7'), path('M5 10v10h14V10'), path('M10 20v-5h4v5')],
   bieuCam: [['circle', { cx: '12', cy: '12', r: '9' }], path('M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2'), path('M9 9.5h.01M15 9.5h.01', { 'stroke-width': '3' })],
   tuiDo: [path('M6 8h12l1 12H5z'), path('M9 8V6a3 3 0 0 1 6 0v2'), path('M9 12h6')],
-  nhiemVu: [path('M7 3h10v18l-5-3-5 3z'), path('M10 8h4M10 12h4')],
+  soTu: [path('M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z'), path('M5 17a3 3 0 0 1 3-3h11'), path('M9 8h6')],
 };
 
 export const ICON_CLOSE: readonly SvgNode[] = [path('M6 6l12 12M18 6L6 18')];

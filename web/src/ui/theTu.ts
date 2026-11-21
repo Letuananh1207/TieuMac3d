@@ -1,6 +1,6 @@
 /**
  * Thẻ từ (R-VAT-3, R-VAT-4 — thiết kế 2026-11-21.3 `huong-a.png`): giấy kem viền gỗ góc dưới phải (dọc: giữa, trên thanh) — hình
- * vật (chưa có hình → bỏ, pinyin là chính), **pinyin to**, chữ Hán nhỏ, nghĩa tiếng Việt, nút nghe tròn, thanh **micro Nói theo**
+ * vật = ảnh chụp nhỏ chính vật trong cảnh (V-153, `anhVat.ts`; chưa có ảnh → bỏ, pinyin là chính), **pinyin to**, chữ Hán nhỏ, nghĩa tiếng Việt, nút nghe tròn, thanh **micro Nói theo**
  * (thu 3 giây → nghe mình → nghe mẫu → "Giống rồi" / "Chưa giống"; không thu được → cách cũ R-TU-3), nút "Sổ từ". Đóng: nút ×,
  * chạm cảnh, quay lại (nơi ghép gọi `close`). Bản thu bỏ khi đóng. DOM dựng bằng createElement / textContent.
  */
@@ -49,6 +49,7 @@ export interface TheTuHooks {
 
 export class TheTu {
   private readonly root = h('section');
+  private readonly hinh = h('img', 'tt-hinh');
   private readonly py = h('b');
   private readonly han = h('span', 'han');
   private readonly nghia = h('div', 'tt-nghia');
@@ -79,7 +80,9 @@ export class TheTu {
     const tu = h('div', 'tt-tu');
     this.han.lang = 'zh';
     tu.append(this.py, this.han);
-    tren.append(tu, this.ngheHost);
+    this.hinh.alt = '';
+    this.hinh.hidden = true;
+    tren.append(this.hinh, tu, this.ngheHost);
     this.mic.type = 'button';
     const song = h('span', 'tt-song');
     for (let i = 0; i < 12; i++) song.append(h('i'));
@@ -111,13 +114,22 @@ export class TheTu {
     return this.isOpen ? (this.tu?.id ?? null) : null;
   }
 
-  /** Mở thẻ từ [t] ([star] = đã nói được) và phát âm (R-VAT-3). */
-  open(t: Tu, star: boolean): void {
+  /** Ảnh vật của từ đang mở (ảnh vừa chụp xong khi thẻ đang mở → hiện luôn); `null` = không hình. */
+  setAnh(word: string, url: string | null): void {
+    if (this.tu?.id !== word) return;
+    this.hinh.hidden = !url;
+    if (url) this.hinh.src = url;
+    else this.hinh.removeAttribute('src');
+  }
+
+  /** Mở thẻ từ [t] ([star] = đã nói được, [anh] = ảnh vật) và phát âm (R-VAT-3). */
+  open(t: Tu, star: boolean, anh: string | null = null): void {
     this.dropRecording();
     this.lan++;
     this.tu = t;
     this.py.textContent = t.pinyin;
     this.han.textContent = t.han;
+    this.setAnh(t.id, anh);
     this.nghia.textContent = t.meaning;
     this.cap.replaceWith((this.cap = nhanCap(t, 'tv-cap tt-cap')));
     this.ngheHost.replaceChildren(ngheButton(t, 30));

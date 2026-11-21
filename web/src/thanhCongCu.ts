@@ -1,6 +1,6 @@
 /**
  * Ghép thanh công cụ đáy màn (R-THANH-1/2, R-HANH-6/7, R-BIEU-1…3, R-TUI-1 — kế hoạch docs/tasks/2026-11-15-thanh-cong-cu.md,
- * thiết kế 2026-11-15.35): 5 nút Bản đồ · Về nhà · Biểu cảm · Túi đồ · Nhiệm vụ. Luật nút ở `zones/thanhCongCu.ts`, biểu cảm
+ * thiết kế 2026-11-15.35): 5 nút Bản đồ · Về nhà · Biểu cảm · Túi đồ · Sổ từ (V-153). Luật nút ở `zones/thanhCongCu.ts`, biểu cảm
  * `zones/bieuCam.ts`, túi đồ `zones/tuiDo.ts`; HUD `ui/toolbar.ts`, `ui/emotePanel.ts`, `ui/bagPanel.ts`. Máy tính: phím
  * M / H / G / B / J (V-76); bảng Biểu cảm mở thì phím số 1…8 chọn theo thứ tự ô. Bản máy tính màn ngang: thêm hình Trò chuyện
  * đầu hàng (Enter — V-20261116-77, R-CHAT-3).
@@ -27,8 +27,11 @@ export interface ThanhDeps {
   openMap(): void;
   /** về Nhà của ta một chạm (R-HANH-7) */
   goHome(): void;
-  /** bảng nhiệm vụ hằng ngày (R-NV-3) */
-  openDaily(): void;
+  /** Sổ từ (R-VAT-6) — nút cuối thanh, phím J (V-153) */
+  openSoTu(): void;
+  /** Sổ từ đang mở → bấm lại nút / J thì đóng */
+  soTuOpen(): boolean;
+  closeSoTu(): void;
   /** diễn biểu cảm (R-BIEU-2) */
   emote(e: Emote): void;
   /** bong bóng hình trên đầu (R-BIEU-1/3) */
@@ -41,8 +44,6 @@ export interface ThanhDeps {
   toggleChat(): void;
   /** bản nhân vật thứ hai cho thẻ nhân vật 3D trong túi (R-TUI-1, thiết kế 2026-11-18.13) — gọi một lần, lúc mở túi lần đầu */
   portrait?(): Promise<PortraitModel>;
-  /** "Mở" ở ô Sổ từ trong ngăn Sách (R-VAT-6) */
-  openSoTu?(): void;
 }
 
 export class ThanhCongCu {
@@ -77,7 +78,7 @@ export class ThanhCongCu {
       this.deps.portrait && (() => this.deps.portrait!()),
       () => {
         this.closePanel();
-        this.deps.openSoTu?.();
+        this.deps.openSoTu();
       },
     );
   }
@@ -117,6 +118,10 @@ export class ThanhCongCu {
 
   /** Chạm / phím một nút (R-THANH-2): ngồi → đứng dậy rồi làm; nhảy → làm khi chạm đất; đi / chào / biểu cảm → dừng rồi làm. */
   press(id: ToolId): void {
+    if (id === 'soTu' && this.deps.soTuOpen()) {
+      this.deps.closeSoTu(); // bấm lại Sổ từ / J → đóng
+      return;
+    }
     if (this.panel === id) {
       this.closePanel(); // bấm lại Biểu cảm / Túi đồ → đóng
       return;
@@ -175,7 +180,7 @@ export class ThanhCongCu {
     this.deps.halt();
     if (id === 'banDo') this.deps.openMap();
     else if (id === 'veNha') this.deps.goHome();
-    else if (id === 'nhiemVu') this.deps.openDaily();
+    else if (id === 'soTu') this.deps.openSoTu();
     else if (id === 'tuiDo') this.openPanel('tuiDo');
   }
 

@@ -1,9 +1,9 @@
 /**
  * Sổ từ (R-VAT-6 — thiết kế 2026-11-21.3 `so-tu.png`): album hai trang dùng **nguyên khung túi đồ** (gỗ + giấy kem + gáy, cột
  * tab mép phải, nút đóng tròn son — `bag.css`, khung bảng chung R-HUD-5 qua `bangFit`), thêm dải son "n/N" trên cùng. Tab = nơi
- * (chữ, chưa có hình nơi). Ô đã nhặt: pinyin to + chữ Hán nhỏ + loa (chạm → phát âm) + sao ngọc nếu đã nói được; chưa nhặt: bóng
- * xám "?". Chưa có hình từng từ → không hình (phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-vat.md`). Chỉ là bộ sưu tập — không
- * nối lịch ôn. Dữ liệu dựng sẵn ở `zones/tuVatView.ts` (`soTu`). DOM dựng bằng createElement / textContent.
+ * (chữ, chưa có hình nơi). Ô đã nhặt: ảnh chụp chính vật (V-153, `anhVat.ts` — chưa có ảnh thì thôi) + pinyin + chữ Hán nhỏ + loa
+ * (chạm → phát âm) + sao ngọc nếu đã nói được; chưa nhặt: cùng ảnh tô xám nếu đã có, không thì bóng xám "?". Chỉ là bộ sưu tập —
+ * không nối lịch ôn. Dữ liệu dựng sẵn ở `zones/tuVatView.ts` (`soTu`). DOM dựng bằng createElement / textContent.
  */
 import './bag.css';
 import './tuVat.css';
@@ -27,6 +27,7 @@ export class SoTuPanel {
   private readonly left = h('div', 'bg-grid');
   private readonly right = h('div', 'bg-grid');
   private readonly tabs = h('div', 'bg-tabs');
+  private anh: (word: string) => string | null = () => null;
 
   constructor(
     private readonly close: () => void,
@@ -68,7 +69,9 @@ export class SoTuPanel {
     if (on) bangFit(this.root); // khung bảng chung (R-HUD-5)
   }
 
-  render(v: SoTuView): void {
+  /** [anh] = ảnh vật theo mã từ (`null` = chưa có). */
+  render(v: SoTuView, anh: (word: string) => string | null = () => null): void {
+    this.anh = anh;
     this.dai.textContent = v.ribbon;
     this.dai.setAttribute('aria-label', `Đã nhặt ${v.ribbon} từ`);
     this.tabs.replaceChildren(...v.tabs.map((name, i) => this.tab(name, i === v.tab, i)));
@@ -93,8 +96,10 @@ export class SoTuPanel {
 
   private cell(c: OTu): HTMLElement {
     const t = tuTheoMa(c.word);
+    const url = this.anh(c.word);
     if (!c.got || !t) {
-      const o = h('span', 'bg-cell st-o chua', '?');
+      const o = h('span', url ? 'bg-cell st-o chua co-hinh' : 'bg-cell st-o chua', url ? '' : '?');
+      if (url) o.append(hinhVat(url, 'st-hinh xam'));
       o.setAttribute('aria-label', 'Từ chưa nhặt');
       return o;
     }
@@ -103,7 +108,10 @@ export class SoTuPanel {
     o.setAttribute('aria-label', `Nghe ${t.pinyin} — ${t.meaning}${c.star ? ', đã nói được' : ''}`);
     const han = h('span', 'han', t.han);
     han.lang = 'zh';
-    o.append(nhanCap(t, 'tv-cap st-cap'), h('b', '', t.pinyin), han);
+    o.append(nhanCap(t, 'tv-cap st-cap'));
+    if (url) o.append(hinhVat(url, 'st-hinh'));
+    o.append(h('b', '', t.pinyin), han);
+    o.classList.toggle('co-hinh', !!url);
     const loa = svgIcon(ICON_LOA, 18, undefined, { ...STROKE, 'stroke-width': '2' });
     loa.classList.add('st-loa');
     o.append(loa);
@@ -115,4 +123,13 @@ export class SoTuPanel {
     o.addEventListener('click', () => phatTu(t));
     return o;
   }
+}
+
+/** Ảnh vật nhỏ (trang trí — trình đọc màn hình đọc nhãn ô). */
+export function hinhVat(url: string, cls: string): HTMLImageElement {
+  const i = h('img', cls);
+  i.alt = '';
+  i.draggable = false;
+  i.src = url;
+  return i;
 }
