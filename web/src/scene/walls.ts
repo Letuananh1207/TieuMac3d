@@ -191,7 +191,7 @@ export function addWalls(
     const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 0.35, d + 0.5), capMat);
     cap.position.set(x, r.height + 0.17, z);
     scene.add(cap);
-    colliders.add(x, z, w, d);
+    colliders.add(x, z, w, d, r.height + 0.35); // che tầm nhìn camera tới đỉnh mũ tường (R-DIEU-4, V-203)
   }
 }
 
@@ -256,6 +256,6 @@ function addFollowRun(
         scene.add(mm);
       }
     }
-    colliders.add(x, z, w, d);
+    colliders.add(x, z, w, d, h + 0.25); // che tầm nhìn camera (R-DIEU-4, V-203); h tính từ chân khúc tường
   }
 }

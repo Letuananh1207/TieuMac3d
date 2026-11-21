@@ -90,6 +90,7 @@ import { HomeDecor } from './homeDecor';
 import { HomeGarden } from './homeGarden';
 import { BaoQuat, measureCover, overviewView } from './baoQuat';
 import { CayAn } from './scene/cayAn';
+import { CayMo } from './scene/cayMo';
 import { NongTrai } from './nongTrai';
 import { gardenHudShown, gardenSpeed } from './zones/vuonHud';
 import { NgayDem } from './ngayDem';
@@ -1091,6 +1092,9 @@ async function boot(): Promise<void> {
   // tường / nhà chắn tầm nhìn → camera kéo lại gần (R-DIEU-4)
   const sight = colliders.sightBlock.bind(colliders);
   ngoiMat.sight = sight; // ngồi: sau lưng có tường / mái → camera kéo gần + nâng cao (R-DIEU-7, V-192)
+  const cayMo = new CayMo(scene, spec.camera.occlusion); // cây chắn camera thường → mờ (R-DIEU-4, V-203)
+  const headAt = new THREE.Vector3();
+  if (params.has('debug')) Object.assign(window, { __hocXaOrbit: orbit });
   // tới qua cổng: nhìn theo hướng của chỗ đứng (R-HANH-4); về trấn bằng vòng trận giữ hướng mặc định (R-HANH-2)
   if (viaGate) orbit.yaw = viaGate.rotY - Math.PI;
   character.facing.rotation.y = orbit.yaw + Math.PI; // vào game: nhân vật quay lưng về camera, nhìn về phía trước
@@ -1151,6 +1155,7 @@ async function boot(): Promise<void> {
     ngayDem.update(dt, !!room);
     orbit.viewAspect = camera.aspect;
     if (!riding) orbit.update(tpCam, pos, dt, false, groundAt, room?.floor, sight);
+    cayMo.update(dt, headAt.set(pos.x, pos.y + 1.2, pos.z), tpCam.position, !riding && !baoQuat.active && !player.isSitting && !orbit.framed);
     // ngồi: trượt 0,4 s ra góc toàn cảnh / sau lưng ngắm bàn chơi (R-DIEU-7, R-GIAO-1 — V-181); đứng: camera ngôi 3 như cũ
     ngoiMat.update(dt, camera, tpCam, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
     ride?.update(dt, camera); // hạc, nhân vật trên lưng, camera hoạt cảnh (R-HANH-5)

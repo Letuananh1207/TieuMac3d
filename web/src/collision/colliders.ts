@@ -34,6 +34,8 @@ export interface Circle {
   x: number;
   z: number;
   r: number;
+  /** cao bao nhiêu thì che tầm nhìn camera (m, từ mặt đất) — đá Thái Hồ (V-203); thiếu / 0 = không che (R-DIEU-4) */
+  h?: number;
 }
 
 export class Colliders {
@@ -84,12 +86,17 @@ export class Colliders {
       if (t0 > t1 || t0 <= 0 || t0 >= best) continue;
       if (y0 + (y1 - y0) * t0 < b.h) best = t0;
     }
+    for (const c of this.circles) {
+      if (!c.h) continue;
+      const t = circleEntry(x0 - c.x, z0 - c.z, dx, dz, c.r);
+      if (t > 0 && t < best && y0 + (y1 - y0) * t < c.h) best = t;
+    }
     return best;
   }
 
-  /** Thêm vật cản tròn tâm (x, z), bán kính r. */
-  addCircle(x: number, z: number, r: number): Circle {
-    const c: Circle = { x, z, r };
+  /** Thêm vật cản tròn tâm (x, z), bán kính r; `h` > 0: vật cao che tầm nhìn camera (đá Thái Hồ — V-203). */
+  addCircle(x: number, z: number, r: number, h = 0): Circle {
+    const c: Circle = h > 0 ? { x, z, r, h } : { x, z, r };
     this.circles.push(c);
     return c;
   }
@@ -130,4 +137,19 @@ export class Colliders {
       }
     }
   }
+}
+
+/**
+ * Đoạn (ox, oz) + t·(dx, dz), t ∈ [0, 1] (toạ độ tính từ tâm tròn) đi vào hình tròn bán kính r ở t nào; điểm đầu đã ở
+ * trong tròn hoặc không chạm → 2 (bỏ qua — như hộp chứa điểm đầu ở `sightBlock`).
+ */
+export function circleEntry(ox: number, oz: number, dx: number, dz: number, r: number): number {
+  const a = dx * dx + dz * dz;
+  const c = ox * ox + oz * oz - r * r;
+  if (a < 1e-12 || c <= 0) return 2;
+  const b = ox * dx + oz * dz;
+  const disc = b * b - a * c;
+  if (disc < 0) return 2;
+  const t = (-b - Math.sqrt(disc)) / a;
+  return t >= 0 && t <= 1 ? t : 2;
 }

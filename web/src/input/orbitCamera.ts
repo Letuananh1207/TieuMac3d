@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OverviewRig, type OverviewView, type ScreenBand } from './khungBaoQuat';
 import { clampFrameYaw, fitDistance, framePoints, placeFrame, type FrameSettings } from './khungPhong';
+import { DEFAULT_OCCLUSION, liftedPitch, occlusionFit, type OcclusionSettings } from './tranhCan';
 
 const MIN_PITCH = 0.12;
 const MAX_PITCH = 1.2;
@@ -28,11 +29,6 @@ const LEASH = 0.6;
 const AUTO_BRAKE = (400 * Math.PI) / 180;
 /** R-DIEU-3: đổi hướng joystick từ góc này trở lên thì thôi khoá hướng đi, tính lại theo camera */
 const STEER_BREAK = (45 * Math.PI) / 180;
-/** R-DIEU-4: kéo lại gần nhanh (1/s), lùi ra chậm (1/s); đứng trước vật chắn cách nó bao nhiêu (m); gần nhất (m) */
-const OCC_IN = 30;
-const OCC_OUT = 2.5;
-const OCC_MARGIN = 0.4;
-const OCC_MIN = 1.2;
 
 /** Bố cục: ngắm cao hơn tâm nhân vật một góc (rad) — nhân vật xuống ~1/3 dưới màn hình, chân trời lên gần giữa, thấy
  *  cảnh phía trước (như game góc nhìn thứ ba). Điểm ngắm nâng thêm `dist · LOOK_UP` mét. */
@@ -73,7 +69,10 @@ export interface OrbitSettings {
   frame?: FrameSettings;
   /** FOV dọc (độ) — khung phòng tính khoảng cách vừa lọt phòng */
   fov?: number;
+  /** vật đặc chắn → kéo gần + nâng cao (R-DIEU-4, V-203); không có → `DEFAULT_OCCLUSION` */
+  occlusion?: OcclusionSettings;
 }
+
 
 export const DEFAULT_ORBIT: OrbitSettings = {
   minDist: 5,
@@ -83,6 +82,9 @@ export const DEFAULT_ORBIT: OrbitSettings = {
   seated: { dist: 5.5, pitch: 0.44 },
   study: { dist: 5.5, pitch: 0.7, side: 0.8 },
 };
+
+/** điểm đầu nhân vật (x, cao từ chân, z) để dò vật chắn — dùng lại mỗi khung */
+const HEAD_AT = new THREE.Vector3();
 
 /** đầu nhân vật cao hơn chân (m): camera ngắm / dò vật chắn từ đây */
 const HEAD_Y = 1.2;
@@ -366,19 +368,23 @@ export class OrbitCamera {
     let dist = room ? Math.min(this.dist, ROOM_MAX_DIST) : this.dist;
     // độ cao đầu nhân vật tính từ chân; ngồi thì thấp xuống (R-NGOI-1)
     const head = this.beforeSit ? HEAD_Y - SIT_DROP : HEAD_Y;
-    // tránh vật chắn (R-DIEU-4): tường / nhà cắt tầm nhìn đầu → camera thì đứng trước nó; kéo vào nhanh, lùi ra chậm
-    if (sight && !room) {
-      const h = dist * Math.cos(this.pitch);
-      const t = sight(focus.x, head, focus.z, focus.x + Math.sin(this.yaw) * h, head + dist * Math.sin(this.pitch), focus.z + Math.cos(this.yaw) * h);
-      const goal = t < 1 ? Math.max(OCC_MIN, t * dist - OCC_MARGIN) : dist;
-      const rate = goal < this.shown ? OCC_IN : OCC_OUT;
+    // tránh vật đặc (R-DIEU-4, V-203): tường / nhà / mái / đá / cổng cắt tầm nhìn đầu → camera trượt lại đứng trước nó, càng gần
+    // càng nâng cao; kéo vào nhanh, lùi ra chậm. Cả trong nhà (tường phòng). Cây không kéo — cây mờ (`scene/cayMo.ts`).
+    let pitch = this.pitch;
+    if (sight) {
+      const o = this.settings.occlusion ?? DEFAULT_OCCLUSION;
+      HEAD_AT.set(focus.x, head, focus.z);
+      const goal = occlusionFit(o, HEAD_AT, this.yaw, this.pitch, dist, sight).dist;
+      const rate = goal < this.shown ? o.inRate : o.outRate;
       this.shown = snap ? goal : this.shown + (goal - this.shown) * (1 - Math.exp(-dt * rate));
-      dist = Math.min(dist, this.shown);
+      this.shown = Math.min(this.shown, dist); // zoom vào / vào nhà: không trễ ở khoảng cũ
+      pitch = liftedPitch(o, this.pitch, dist, this.shown);
+      dist = this.shown;
     } else this.shown = dist;
-    const horiz = dist * Math.cos(this.pitch);
+    const horiz = dist * Math.cos(pitch);
     this.want.set(
       focus.x + Math.sin(this.yaw) * horiz,
-      focus.y + head + dist * Math.sin(this.pitch),
+      focus.y + head + dist * Math.sin(pitch),
       focus.z + Math.cos(this.yaw) * horiz,
     );
     if (room) {

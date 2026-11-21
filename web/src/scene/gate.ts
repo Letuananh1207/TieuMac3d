@@ -145,7 +145,7 @@ export function addGate(scene: THREE.Scene, colliders: Colliders, gate: GateSpec
   scene.add(g);
   for (const [x] of pillars) {
     const [dx, dz] = rotateXZ(x, 0, rot);
-    colliders.add(gate.x + dx, gate.z + dz, P + 0.5, P + 0.5);
+    colliders.add(gate.x + dx, gate.z + dz, P + 0.5, P + 0.5, L.midTop); // trụ cổng che tầm nhìn camera (R-DIEU-4, V-203)
   }
 }
 
@@ -195,7 +195,7 @@ export async function addGateModel(
     const [dx, dz] = rotateXZ((minX + maxX) / 2, (minZ + maxZ) / 2, rot);
     const w = maxX - minX;
     const d = maxZ - minZ;
-    colliders.add(gate.x + dx, gate.z + dz, turned ? d : w, turned ? w : d);
+    colliders.add(gate.x + dx, gate.z + dz, turned ? d : w, turned ? w : d, box.max.y - box.min.y); // che tầm nhìn camera (R-DIEU-4, V-203)
   }
   g.position.set(gate.x, y0, gate.z);
   g.rotation.y = (rot * Math.PI) / 180;

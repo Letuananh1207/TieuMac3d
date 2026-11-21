@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Colliders } from './colliders';
+import { circleEntry, Colliders } from './colliders';
 
 describe('Colliders theo độ cao', () => {
   it('R-VA-3: hộp không khoảng cao chặn mọi độ cao như cũ', () => {
@@ -47,5 +47,29 @@ describe('Colliders theo độ cao', () => {
     const q = { x: 5.5, z: 0 };
     c.resolve(q, 0.5);
     expect(q).toEqual({ x: 5.5, z: 0 });
+  });
+});
+
+describe('tầm nhìn camera — vật đặc che (R-DIEU-4, V-203)', () => {
+  it('R-DIEU-4: tường có độ cao che đoạn đầu → camera; đoạn vượt trên đỉnh thì không', () => {
+    const c = new Colliders();
+    c.add(-3, 0, 0.5, 20, 3.1);
+    expect(c.sightBlock(0, 1.2, 0, -9, 4, 0)).toBeCloseTo(2.75 / 9, 5);
+    expect(c.sightBlock(0, 1.2, 0, -9, 20, 0)).toBe(1);
+  });
+
+  it('R-DIEU-4: đá Thái Hồ (tròn có độ cao) che; tròn không độ cao (cây, cột nhỏ) không che', () => {
+    const c = new Colliders();
+    const rock = c.addCircle(-4, 0, 1, 2.9);
+    expect(c.sightBlock(0, 1.2, 0, -9, 4, 0)).toBeCloseTo(3 / 9, 5);
+    c.remove(rock);
+    c.addCircle(-4, 0, 1);
+    expect(c.sightBlock(0, 1.2, 0, -9, 4, 0)).toBe(1);
+  });
+
+  it('điểm vào hình tròn: đoạn đi vào ở t; điểm đầu trong tròn / trượt ngoài → 2', () => {
+    expect(circleEntry(-4, 0, 8, 0, 1)).toBeCloseTo(3 / 8, 9);
+    expect(circleEntry(0.5, 0, 8, 0, 1)).toBe(2);
+    expect(circleEntry(-4, 2, 8, 0, 1)).toBe(2);
   });
 });

@@ -87,6 +87,9 @@ function addSmoke(g: THREE.Group, y: number, size: number, style: Style, updater
   });
 }
 
+/** Đá Thái Hồ cao tới đỉnh khối trên (m, trước khi nhân `scale`) — che tầm nhìn camera như tường (V-203). */
+const DA_THAI_HO_H = 2.9;
+
 /** Đá Thái Hồ: khối đá xám cao gầy, vặn, có vài lỗ sẫm. Va chạm tròn. */
 function daThaiHo(g: THREE.Group, style: Style): number {
   const stone = lambert(style.stone);
@@ -378,7 +381,7 @@ export function addProps(
         colliders.addCircle(p.x, p.z, loDan(g, style, updaters) * s);
         break;
       case 'da-thai-ho':
-        colliders.addCircle(p.x, p.z, daThaiHo(g, style) * s);
+        colliders.addCircle(p.x, p.z, daThaiHo(g, style) * s, DA_THAI_HO_H * s); // đá cao che tầm nhìn camera (R-DIEU-4, V-203)
         break;
       case 'den-da':
         colliders.addCircle(p.x, p.z, denDa(g, style) * s);

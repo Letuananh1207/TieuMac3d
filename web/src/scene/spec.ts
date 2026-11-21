@@ -267,6 +267,24 @@ export interface CameraView {
 }
 
 /**
+ * Camera thường không bị vật cản che (R-DIEU-4, V-203 — người dùng 2026-11-22: "khi xoay camera … tường hay chướng ngại không được
+ * cản"). Vật đặc (tường, nhà, mái, đá, cổng — vật cản có độ cao che, `Colliders.sightBlock`) chắn giữa đầu nhân vật và camera →
+ * camera trượt lại gần, dừng cách vật chắn `margin` m (gần nhất `minDist` m), càng gần càng nâng cao tới `liftPitch` độ (như ngồi —
+ * V-192); vào nhanh `inRate`, ra chậm `outRate` (1/s, hàm mũ). Vật mỏng (cây, tre, tán lá, tán đào) chắn → mờ xuống độ đục
+ * `fadeOpacity`, chuyển `fadeRate` (1/s); tia nhìn cách thân / tán < `fadePad` m coi là chắn.
+ */
+export interface CameraOcclusionSpec {
+  margin: number;
+  minDist: number;
+  liftPitch: number;
+  inRate: number;
+  outRate: number;
+  fadeOpacity: number;
+  fadeRate: number;
+  fadePad: number;
+}
+
+/**
  * Khung phòng (gian trong không trần — V-71, kiểu nhà 摩尔庄园): camera cao nhìn chếch xuống cả phòng thay cho camera sau
  * lưng. `enabled: false` = như cũ. `center` / `half`: tâm + nửa bề ngang, nửa bề sâu sàn phòng (m, thẳng trục) · `height`:
  * đỉnh tường phía xa (m) phải lọt khung · `yaw` (độ, 0 = camera ở phía +z nhìn về −z) ± `yawLimit` (độ): kéo xoay trong
@@ -1327,6 +1345,8 @@ export interface SceneSpec extends PartSpecs {
     frame: CameraFrameSpec;
     /** camera bao quát khi Trang trí / Kho nông trại (V-182) */
     overview: CameraOverviewSpec;
+    /** vật cản giữa camera thường và nhân vật: vật đặc → kéo gần, cây → mờ (R-DIEU-4, V-203) */
+    occlusion: CameraOcclusionSpec;
   };
 }
 
@@ -1588,6 +1608,8 @@ export const DEFAULT_SCENE: SceneSpec = {
     frame: { enabled: false, center: [0, 0], half: [7, 5], height: 0, yaw: 0, yawLimit: 35, pitchMin: 0.75, pitchMax: 1.15, follow: 0.2, lookY: 1, lock: false },
     // bật: chỉ dùng khi cảnh có vùng đặt / nông trại; cảnh khác không đổi (V-182)
     overview: { enabled: true, center: [0, 0], half: [0, 0], height: 1.5, autoYaw: true, yaw: 0, pitch: 0.92, yawLimit: 25, pitchMin: 0.75, pitchMax: 1.25, zoomIn: 0.6, zoomOut: 1.3, maxDist: 60, margin: 0.96, wideSlack: 1.5, hideTrees: true, hideMargin: 8 },
+    // vật đặc chắn: kéo gần (lề 0,4 m, gần nhất 1,2 m — như R-DIEU-4 cũ), nâng tới 50°; cây chắn: mờ còn 0,3 (V-203)
+    occlusion: { margin: 0.4, minDist: 1.2, liftPitch: 50, inRate: 30, outRate: 2.5, fadeOpacity: 0.3, fadeRate: 8, fadePad: 0.3 },
   },
 };
 

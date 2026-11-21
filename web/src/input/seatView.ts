@@ -4,7 +4,18 @@
  * quanh điểm ngắm có giới hạn, thả tay đứng yên. Thuần (chỉ toán vector) — `ngoiMat.ts` đặt camera theo kết quả.
  */
 import * as THREE from 'three';
-import type { SeatViewSpec } from '../scene/spec';
+
+/** Góc ngồi — trùng hình `SeatViewSpec` của đặc tả cảnh (spec.ts; `input/` không import `scene/` — E-LOP). */
+export interface SeatViewSpec {
+  dist: number;
+  side: number;
+  pitch: number;
+  lookY: number;
+  game: { dist: number; side: number; pitch: number };
+  yawLimit: number;
+  pitchMin: number;
+  pitchMax: number;
+}
 
 const DEG = Math.PI / 180;
 /** Kéo 1 px xoay bấy nhiêu radian (cùng nhịp OrbitCamera). */
@@ -54,13 +65,15 @@ const MIN_DIST = 1.6;
  * cao đổi tia dò. Thuần — test được bằng hàm dò giả.
  */
 export function seatFit(
-  s: SeatViewSpec,
+  s: Pick<SeatViewSpec, 'dist' | 'pitchMax'>,
   target: THREE.Vector3,
   lookYaw: number,
   pitch: number,
   sight: SeatSight | undefined,
   out: THREE.Vector3,
+  gap: { margin: number; min: number } = { margin: WALL_MARGIN, min: MIN_DIST },
 ): { dist: number; pitch: number } {
+  const { margin, min } = gap; // camera thường (R-DIEU-4, V-203) dùng lề / gần nhất riêng
   let dist = s.dist;
   let p = pitch;
   orbitPoint(target, lookYaw, p, dist, out);
@@ -69,11 +82,11 @@ export function seatFit(
   for (let i = 0; i < 4; i++) {
     const t = sight(target.x, target.y, target.z, out.x, out.y, out.z);
     if (t >= 1) break;
-    dist = Math.max(MIN_DIST, Math.min(dist, t * dist - WALL_MARGIN));
-    const near = s.dist > MIN_DIST ? (s.dist - dist) / (s.dist - MIN_DIST) : 1; // 0 = không chắn · 1 = sát nhất
+    dist = Math.max(min, Math.min(dist, t * dist - margin));
+    const near = s.dist > min ? (s.dist - dist) / (s.dist - min) : 1; // 0 = không chắn · 1 = sát nhất
     p = pitch + (top - pitch) * Math.min(1, near);
     orbitPoint(target, lookYaw, p, dist, out);
-    if (dist <= MIN_DIST) break;
+    if (dist <= min) break;
   }
   return { dist, pitch: p };
 }
