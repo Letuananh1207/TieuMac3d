@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: hình từng từ gắn vật (học từ vựng từ vật — V-148)
-- Trạng thái: chờ làm (người dùng làm qua Claude Desktop: "làm ảnh Gemini phiếu 2026-11-21-hinh-tu-vat")
+- Trạng thái: bỏ (người dùng 2026-11-21: thẻ từ dùng hình chụp chính vật trong cảnh — V-153)
 - Đợi bởi: V-20261121-148 (thẻ từ, ô Sổ từ, bóng dòng cuộn "nghe rồi tìm")
 
 Thiết kế 2026-11-21.3 (`design/concept/hoc-tu-vat/{huong-a,huong-c,so-tu}.png`): thẻ từ có **hình vật** bên trái pinyin, ô Sổ từ có hình

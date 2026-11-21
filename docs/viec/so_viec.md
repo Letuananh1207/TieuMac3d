@@ -147,9 +147,11 @@ ha-ta-lowpoly.glb` |
 | V-20261121-145 | Cơ chế nuôi kiểu 摩尔 web (người dùng duyệt 2026-11-21): **thùng thức ăn chung** ở nông trại (kệ Thóc · Cỏ khô · Thức ăn cá, đổ từ túi), mỗi con tự ăn món loài nó, hết món → Đói (ngừng lớn / không ra trứng sữa, không chết); bỏ Rắc thóc / Cho cỏ; thẻ từng con (cá, gà, bò) kiểu thẻ luống rau; cá lớn diếc 10 h · chép 16 h · vàng 24 h. Tư liệu `docs/tham_khao/moly/nong-truong.md` | tu-lieu → lead | chờ thử máy — đã gộp 2026-11-21 (no 12 giờ, trứng/sữa sau 24 giờ no) | R-NONG-* | — |
 | V-20261121-146 | Trong nhà: ngoài vùng phòng không hiện sàn gạch / không gian — chỉ nền trơn, tập trung vào trong nhà | canh | chờ thử máy — đã gộp (nền #2b2420) | R-NHA-* | thử máy |
 | V-20261121-147 | Bấm Trang trí → ẩn nhân vật; mở Kho nông trại → ẩn nhân vật + đổi góc nhìn giống chế độ Trang trí ở sân nhà | lead | chờ thử máy — đã gộp (chưa có ảnh: headless không bấm được) | R-NHA-*, R-NONG-12 | thử máy |
-| V-20261121-148 | Ý tưởng: học từ vựng từ mọi vật xung quanh (thảo luận + minh hoạ) | y-tuong | chờ thử máy — đã gộp 2026-11-21 (15 từ HSK 1–2, 6 map); chờ hình từ: phiếu `2026-11-21-hinh-tu-vat.md` (Claude Desktop) | — | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-21-hinh-tu-vat"; thử micro máy thật |
+| V-20261121-148 | Ý tưởng: học từ vựng từ mọi vật xung quanh (thảo luận + minh hoạ) | y-tuong | chờ thử máy — đã gộp 2026-11-21 (15 từ HSK 1–2, 6 map); chờ hình từ: phiếu `2026-11-21-hinh-tu-vat.md` (Claude Desktop) | — | thử micro máy thật |
 
 | V-20261121-149 | Âm đọc từ vựng (V-80 gđ 2): TTS mã nguồn mở chạy offline trên máy người dùng → MP3 304 từ + câu ví dụ, đóng gói | tai-nguyen + lead | chờ thử máy — người dùng nghe duyệt, đã gộp (Kokoro zf_001, 4 MB) | R-AM-*, R-TU-3 | thử Android tắt mạng |
 | V-20261121-150 | Nông trại: xoay chuồng bò + chuồng gà cho lối vào nhìn thấy lúc mới vào; sắp lại vị trí chuồng bò, chuồng gà, ao (đang rối) | canh | chờ thử máy — người dùng duyệt ảnh lượt 2, đã gộp (dãy chuồng cạnh nhau, chữ vòng cỡ cố định) | R-NONG-1/14 | duyệt ảnh |
-| V-20261121-151 | Thẻ từ (học từ vật) + ô Sổ từ hiện cấp HSK của từ (HSK 1 / HSK 2) | ui-apply | đang làm — nhánh `viec/the-tu-hsk` | R-VAT-* | — |
+| V-20261121-151 | Thẻ từ (học từ vật) + ô Sổ từ hiện cấp HSK của từ (HSK 1 / HSK 2) | ui-apply | chờ thử máy — đã gộp | R-VAT-* | — |
 | V-20261121-152 | Sửa L-?1: bong bóng từ gắn lệch khỏi vật mang nghĩa | loi sua | đang làm — nhánh `viec/tu-vat-lech` | R-VAT-* | thử máy |
+
+| V-20261121-153 | Thẻ từ + ô Sổ từ dùng hình chụp chính vật trong cảnh làm minh hoạ (bỏ phiếu hình Gemini); nút Nhiệm vụ trên thanh công cụ thay bằng Sổ từ | lead | đang làm — nhánh `viec/the-tu-hinh` | R-VAT-*, R-HUD-*, R-NV-* | thử máy |
