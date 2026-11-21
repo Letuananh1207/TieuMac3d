@@ -150,3 +150,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-148 | Ý tưởng: học từ vựng từ mọi vật xung quanh (thảo luận + minh hoạ) | y-tuong | đang làm — thiết kế 2026-11-21.3 (A bong bóng nghe + C nghe rồi tìm + Sổ từ); quyết: thu âm nghe lại, Sổ từ chỉ là bộ sưu tập; nhánh `viec/hoc-tu-vat` | — | — |
 
 | V-20261121-149 | Âm đọc từ vựng (V-80 gđ 2): TTS mã nguồn mở chạy offline trên máy người dùng → MP3 304 từ + câu ví dụ, đóng gói | tai-nguyen + lead | đang làm — nhánh `viec/am-tu` | R-AM-*, R-TU-3 | nghe duyệt mẫu |
+| V-20261121-150 | Nông trại: xoay chuồng bò + chuồng gà cho lối vào nhìn thấy lúc mới vào; sắp lại vị trí chuồng bò, chuồng gà, ao (đang rối) | canh | đang làm — nhánh `viec/bo-cuc-nong` | R-NONG-1/14 | duyệt ảnh |
