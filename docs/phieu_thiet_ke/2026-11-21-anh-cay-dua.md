@@ -1,5 +1,5 @@
 # Phiếu: Dưa hấu (cây chín, model Tripo) — bộ ảnh 4 góc (V-179)
-- Trạng thái: chờ người dùng — Claude Desktop làm ảnh 4 góc rồi Tripo
+- Trạng thái: đã chốt ảnh (2026-11-22.1) — chờ người dùng chạy Tripo
 - Đợi bởi: V-20261121-179
 - **Thước: nhân vật cao ≈ 2,1 m** (`GLB_HEIGHT`). Dưa hấu cao ≈ 0.4 m (about one fifth of a small child's height).
 

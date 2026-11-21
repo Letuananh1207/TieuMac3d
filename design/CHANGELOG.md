@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.1 — Rau củ chín cho Tripo: bộ ảnh 4 góc 8 loại cây (V-179)
+
+- Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-anh-cay-*.md` (README `2026-11-21-anh-cay-README.md`). Ảnh Gemini
+  (Claude Desktop làm trên trình duyệt, mỗi cây một chat, tham chiếu `design/concept/gia-vien-moi/san-nha.png` + `design/models/anh/nhan-vat-truoc.png`).
+- 8 cây, mỗi cây `design/models/anh/cay-<mã>-{truoc,trai,sau,phai,so-co}.png` (bên phải = lật gương bên trái; `so-co` chỉ để duyệt tỉ lệ):
+  Cải ngọt `cay-cai` · Củ cải `cay-cu-cai` · Bí đỏ `cay-bi` · Dưa hấu `cay-dua` · Ngô `cay-ngo` · Lúa `cay-lua` · Hoa cúc `cay-cuc` · Trà `cay-tra`. Người dùng duyệt từng cây; dưa hấu vẽ lại ảnh sau cho khớp ảnh trước.
+- Lưu ý: ảnh `so-co` vẽ cây to hơn cỡ thật ở cải, củ cải, bí, dưa, cúc — khi đặt vào game co theo cỡ mét trong phiếu (0,35 / 0,35 / 0,5 / 0,4 /
+  1,6 / 0,9 / 0,5 / 0,8 m). Ngô, lúa lá mảnh — Tripo có thể làm lá dày.
+- Bước kế (người dùng): Tripo H3.1, 2K, Triangle, ~8 000 mặt, không Rig — Front `cay-<mã>-truoc` · Back `cay-<mã>-sau` · Left ← `cay-<mã>-phai` ·
+  Right ← `cay-<mã>-trai`; xuất `C:\ai3d\tripo\cay-<mã>-lowpoly.glb` → báo phiên VS Code "cây <mã> xong Tripo".
+
 ## 2026-11-21.40 — Góc nhìn khi ngồi: toàn cảnh nghiêng (bỏ góc mắt thấy hai tay) — ảnh concept chốt (V-181)
 
 - Loại: concept · luồng · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-goc-ngoi.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt người
