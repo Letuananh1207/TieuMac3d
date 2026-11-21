@@ -3,7 +3,7 @@
    Cùng DOM ui/toolbar.ts, chỉ khác CSS:
    - thanh TRONG SUỐT (V-76: "thanh công cụ không nên có màu") — không nền, không dải; chỉ giữ chỗ ở đáy, chạm vào chỗ trống
      xuống cảnh;
-   - V-77: một hàng 6 hình sát TRÁI đáy Trò chuyện · Bản đồ · Biểu cảm · Về nhà · Túi đồ · Nhiệm vụ, hình 56 (V-97);
+   - V-77: một hàng 6 hình sát TRÁI đáy Bản đồ · Trò chuyện · Biểu cảm · Về nhà · Túi đồ · Sổ từ, hình 56 (V-97);
    - V-100 phương án A "nổi tối giản" (người dùng chọn 2026-11-16, thay ru-băng đuôi én): cách đáy 20 + safe area, mép trái
      20, ô 66 cách 16; hình đứng tự do, nhãn chữ trắng 12,5/700 viền bóng mềm ngay dưới hình (đọc rõ ngày + đêm); ô phím tắt
      (Enter M G H B J) chip tròn tối mờ góc trên trái hình; di chuột → hình nhô + phóng nhẹ + quầng sáng; đang mở → hình nhô,
@@ -21,9 +21,9 @@
   /* ô: không khung, hình trên nhãn dưới */
   body.ban-may .tb-cell{flex:none;position:relative;width:66px;min-width:0;height:var(--tb-h);padding:0;justify-content:flex-start;gap:0;background:transparent;border-radius:0;cursor:pointer;transition:transform .12s ease}
   body.ban-may .tb-troChuyen{display:flex}
-  /* thứ tự hàng: Trò chuyện · Bản đồ · Biểu cảm · Về nhà · Túi đồ · Nhiệm vụ (V-74/76/77) */
-  body.ban-may .tb-troChuyen{order:-3}
-  body.ban-may .tb-banDo{order:-2}
+  /* thứ tự hàng: Bản đồ · Trò chuyện · Biểu cảm · Về nhà · Túi đồ · Sổ từ (V-74/76/77) */
+  body.ban-may .tb-troChuyen{order:-2}
+  body.ban-may .tb-banDo{order:-3}
   body.ban-may .tb-bieuCam{order:-1}
   body.ban-may .tb-disc{width:56px;height:56px;margin:0 auto}
   body.ban-may .tb-disc .hinh{width:56px;height:56px;filter:var(--hinh-shadow);transition:transform .12s ease,filter .12s}

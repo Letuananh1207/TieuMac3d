@@ -3,7 +3,7 @@
  * Về nhà · Biểu cảm · Túi đồ · Sổ từ (V-153 thay Nhiệm vụ; hình cuốn sổ `nhiem-vu` có sẵn) — hình minh hoạ đất sét (2026-11-16.2,
  * bỏ đĩa ngọc của Bản đồ); chấm son số từ mới nhặt chưa xem trên Sổ từ; trạng thái thường / nhấn / mờ / đang mở (CSS filter, toolbar.css). Ẩn → trượt xuống + mờ 0,2 s. Kèm tấm báo "Bạn đang ở Nhà của ta" (R-HANH-7).
  * Bản máy tính màn ngang: cùng DOM, CSS `toolbarMay.css` dựng thành dải đáy kiểu 摩尔 bản web (V-20261116-74), thêm hình
- * Trò chuyện đầu hàng (phím Enter — V-20261116-77, R-CHAT-3; điện thoại ẩn hình này, dùng nút Trò chuyện tròn).
+ * Bản đồ đầu hàng, kế đó Trò chuyện (phím Enter — V-20261116-77, R-CHAT-3; điện thoại ẩn hình này, dùng nút Trò chuyện tròn).
  * Chạm thanh không tới canvas → không thành joystick, không xoay camera (R-DIEU-1). DOM dựng bằng createElement.
  */
 import { HOME_HERE_SECONDS, HOME_HERE_TEXT, TOOL_KEYS, TOOL_NAMES, TOOL_ORDER, toolAria, type ToolId, type ToolbarView } from '../zones/thanhCongCu';
