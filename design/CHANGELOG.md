@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.2 — Hình nút Cửa hàng nông trại + Kho nông trại (V-140)
+
+- Loại: giao diện (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-nut-nong-trai.md`. Ảnh Gemini — **Claude Desktop tự làm
+  trên trình duyệt** của người dùng (một chat, 4 ảnh tham chiếu: đàn tranh, `thu`, `trang-tri`, nút 摩尔牧场 chỉ lấy ý).
+- Thay hình cắt từ ảnh mẫu 2D (`design/concept/kho-cua-hang-nong-trai/kho.png`) cho 2 nút mép phải map Nông trại (R-NONG-11, R-NONG-12)
+  bằng hình cùng bộ đất sét mờ: `design/icons/nguon/cua-hang-nong.png` → `xuat/cua-hang-nong.webp`,
+  `nguon/kho-nong.png` → `xuat/kho-nong.webp` (512 PNG alpha / 160 WebP), dòng mới trong `design/icons/hinh.json` (nhóm `nut-noi`).
+- **Cửa hàng** (bản 2 lượt 2): sạp chợ gỗ mái vải sọc kem–son, gà con trong ổ rơm, bát cá vàng, đồng xu lỗ vuông, thẻ giá trống.
+- **Kho** (bản 2 lượt 2): thùng nan gỗ chở vật nuôi, quai thừng, cửa hé, gà con bước ra, bê con trong thùng, hũ đất có cá —
+  kho là chỗ **con giống chờ thả** (R-NONG-13), không phải kho đồ.
+- Lượt 1 bị loại (người dùng): thùng gà con "chưa gợi cửa hàng"; giỏ tre "không phải kho thả vật nuôi" + trùng hình `thu`.
+- Câu lệnh: phiếu (khối `gemini chung` + `cua-hang-nong` / `kho-nong` lượt 2). Không đổi luật; dải nhãn chữ dưới nút giữ như cũ (chữ code).
+
 ## 2026-11-21.1 — Kho nông trại + Cửa hàng nông trại: ảnh mẫu chốt (V-131)
 
 - Loại: giao diện · luồng/luật · Phiếu `docs/phieu_thiet_ke/2026-11-21-anh-kho-cua-hang-nong-trai.md` (lần 2 — bám bố cục ảnh 摩尔牧场

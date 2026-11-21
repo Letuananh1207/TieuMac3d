@@ -1,5 +1,6 @@
 # Phiếu hình minh hoạ: nút Cửa hàng nông trại + Kho nông trại (V-140)
-- Trạng thái: chờ ảnh (Claude Desktop làm trên Gemini)
+- Trạng thái: chờ thiết kế (đã có ảnh — phiên code áp xong thì đóng)
+- Đã vẽ: 2026-11-21.2
 - Đợi bởi: V-20261121-140
 
 Người dùng 2026-11-21: "icon cho kho và cửa hàng nông trại ý tôi là ý tưởng nhưng phải vẽ lại cho phù hợp với game này". Hiện 2 nút
@@ -22,9 +23,15 @@ Game button illustration for a cozy children's mobile game set in a gentle ancie
 ```
 
 ```gemini cua-hang-nong
-FARM SHOP icon: a small round rustic wooden bucket / tub with two dark iron hoops, a fluffy yellow baby chick happily peeking out of the top with its little wings up, a tiny bundle of straw and one small brown egg tucked beside it; a small vermilion-red cloth tag tied on the bucket's handle (blank, no writing).
+FARM SHOP icon (the place where you BUY baby farm animals — it must read instantly as a little SHOP): a tiny rustic wooden market stall seen from the front, with a soft rounded cloth awning in cream and vermilion-red stripes on two short wooden posts, a small wooden counter; on the counter a fluffy yellow baby chick in a little straw nest and a small round glass-like water bowl with one tiny orange fish; one round copper coin with a square hole leaning on the counter; a small blank cream price tag hanging from the awning (no writing). Compact, chunky, toy-like.
 ```
 
 ```gemini kho-nong
-FARM STORAGE icon: a round woven bamboo basket with a thick braided rim and a soft cream cloth lining folded over the edge, a few wisps of straw inside, a little white hen's head and a small fish-food sack peeking out just above the rim; warm honey-coloured bamboo.
+ANIMAL PEN icon (where your newly bought baby animals WAIT TO BE RELEASED onto the farm — NOT a storage basket, must look clearly different from a woven basket): a small wooden animal carrier crate made of rounded horizontal slats with gaps between them, a rope handle on top and a little front gate swung half open; a fluffy yellow baby chick stepping out of the open gate, a cute baby calf's head (cream with brown patches, tiny horns) peeking between the slats, and a small clay water jar beside the crate with one tiny orange fish looking out; a few wisps of straw on the floor of the crate. Warm honey-brown wood.
 ```
+
+## Lượt 2 (người dùng 2026-11-21, xem lượt 1)
+Lượt 1 (thùng gỗ có gà con · giỏ tre có gà mái + túi): "hình cửa hàng chưa làm liên tưởng đến cửa hàng; kho **không phải kho lưu trữ** mà là
+kho để **thả vật nuôi**" (R-NONG-12/13: con giống đã mua chờ thả ra sân gà / chuồng bò / ao) + giỏ kho trùng hình `thu`. Câu lệnh đã sửa:
+cửa hàng = **sạp chợ mái vải** có gà con, bát cá, đồng xu, thẻ giá trống; kho = **thùng chở vật nuôi bằng nan gỗ**, cửa mở, gà con
+bước ra, bê con ló đầu, hũ có cá — khác hẳn giỏ.
