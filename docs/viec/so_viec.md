@@ -160,4 +160,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-156 | Sổ từ phân loại theo cấp HSK (tab HSK 1 · HSK 2 thay tab theo nơi) | ui-apply | chờ thử máy — đã gộp | R-VAT-6 | — |
 
 | V-20261121-157 | Hình minh hoạ Gemini cho cả 304 từ HSK 1–2 (thẻ từ, Sổ từ, màn bài từ, ôn); dùng hình Gemini thay ảnh chụp vật | ui-design hinh → lead | chờ người dùng — Claude Desktop làm 31 lô ảnh (phiếu docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-01…31, README cùng thư mục) | R-VAT-*, R-TU-* | Claude Desktop làm từng lô |
-| V-20261121-158 | Áp thiết kế 2026-11-21.4 + .5: nối hình từ vựng Gemini (`tu-<mã điểm>`) vào thẻ từ, Sổ từ, cuộn nghe rồi tìm, màn bài từ / ôn; ưu tiên hình Gemini, thiếu thì ảnh chụp vật → pinyin | ui-apply | đang làm — nhánh `viec/hinh-tu` | R-VAT-*, R-TU-* | — |
+| V-20261121-158 | Áp thiết kế 2026-11-21.4 + .5: nối hình từ vựng Gemini (`tu-<mã điểm>`) vào thẻ từ, Sổ từ, cuộn nghe rồi tìm, màn bài từ / ôn; ưu tiên hình Gemini, thiếu thì ảnh chụp vật → pinyin | ui-apply | chờ thử máy — đã gộp (hình Gemini → ảnh chụp → pinyin; lô mới chỉ cần build) | R-VAT-*, R-TU-* | — |
