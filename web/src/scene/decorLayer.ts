@@ -195,6 +195,19 @@ export class DecorLayer {
     this.marks.setKeepOut(rects, circles);
   }
 
+  /** Hộp bao thế giới của món [item] đặt ở (x, z) xoay [rot] độ — neo bong bóng từ trên đúng món (L-?1). */
+  boxOf(item: string, x: number, z: number, rot: number): THREE.Box3 {
+    this.q.setFromAxisAngle(this.up, rot * RAD);
+    const at = new THREE.Matrix4().compose(new THREE.Vector3(x, this.floorY(x, z), z), this.q, new THREE.Vector3(1, 1, 1));
+    const out = new THREE.Box3();
+    for (const p of this.partsOf(item)) {
+      const g = p.mesh.geometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      if (g.boundingBox) out.union(g.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(at, p.local)));
+    }
+    return out;
+  }
+
   /** Điểm trên đỉnh món ở (x, z) (neo nút / viên lý do): tâm + chiều cao vật. */
   topOf(item: string, x: number, z: number): THREE.Vector3 {
     return new THREE.Vector3(x, this.floorY(x, z) + (DECOR_SHAPES[item]?.h ?? 0), z);

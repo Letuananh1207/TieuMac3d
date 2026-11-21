@@ -832,6 +832,8 @@ async function boot(): Promise<void> {
     trial,
     bridge,
     decorHere: () => decor?.placedHere ?? [],
+    neo: world.vatNeo, // neo bong bóng theo hình thật của vật (L-?1)
+    decorBox: (it) => decor?.decorLayer.boxOf(it.item, it.x, it.z, it.rot) ?? null,
     say,
     coins: (amount, label, balance) => {
       walletRoom.gardenCoins(amount, label, balance);

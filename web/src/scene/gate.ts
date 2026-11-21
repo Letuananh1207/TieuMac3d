@@ -160,7 +160,7 @@ export async function addGateModel(
   gate: GateSpec,
   url: string,
   y0 = 0,
-): Promise<void> {
+): Promise<THREE.Group> {
   const model = await loadStaticModel(url);
   const raw = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
   const span = gateSpan(gate.width) * (gate.modelScale ?? 1);
@@ -200,4 +200,5 @@ export async function addGateModel(
   g.position.set(gate.x, y0, gate.z);
   g.rotation.y = (rot * Math.PI) / 180;
   scene.add(g);
+  return g;
 }

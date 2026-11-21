@@ -13,6 +13,12 @@ import { ICON_LOA } from './tuVatIcons';
 
 const MAX_BONG = 3;
 const MAX_CHAM = 4;
+/**
+ * Mũi bong bóng không cao hơn bấy nhiêu từ mép trên — vật cao vượt màn (L-?1): bong bóng (~62 px) còn trọn trong màn; màn
+ * dọc thì dưới dải bản đồ nhỏ / ví (~170 px) — phần chiều cao màn.
+ */
+const TOP_MIN = 72;
+const TOP_MIN_FRAC = 0.3;
 const LOA = { ...STROKE, 'stroke-width': '2' };
 
 export class TuVatBong {
@@ -80,12 +86,16 @@ export class TuVatBong {
     });
   }
 
-  /** Đặt phần tử vào chỗ chiếu của vật; ra sau camera → `false`. */
+  /**
+   * Đặt phần tử vào chỗ chiếu đỉnh vật (neo `spot`, L-?1); ra sau camera → `false`. Vật cao (lầu, nhà) đỉnh vượt mép trên màn →
+   * mũi bong bóng ghim ở `TOP_MIN` / `TOP_MIN_FRAC`, vẫn trên cột thẳng của vật (thân vật kéo lên khỏi màn) — không bay mất.
+   */
   private place(el: HTMLElement, p: VatPick): boolean {
     this.v.set(p.spot.x, p.spot.y, p.spot.z).project(this.cam as THREE.Camera);
     if (this.v.z > 1) return false;
     el.style.left = `${((this.v.x + 1) / 2) * window.innerWidth}px`;
-    el.style.top = `${((1 - this.v.y) / 2) * window.innerHeight}px`;
+    const minTop = window.innerHeight > window.innerWidth ? TOP_MIN_FRAC * window.innerHeight : TOP_MIN;
+    el.style.top = `${Math.max(minTop, ((1 - this.v.y) / 2) * window.innerHeight)}px`;
     return true;
   }
 }

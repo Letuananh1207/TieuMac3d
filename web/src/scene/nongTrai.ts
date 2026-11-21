@@ -20,6 +20,8 @@ import { markDynamic } from './merge';
 import { cowYard } from './boConDi';
 import type { Bobber } from './aoCaCau';
 import { addFeeder, type Feeder3D } from './thungThucAn';
+import { vatNeo } from './vatNeo';
+import { vatKey } from './vatTu';
 
 export type { FishSpot, Rect, VineLook };
 
@@ -188,6 +190,8 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
     avoid = { x0: x + cm.hut[0], z0: z + cm.hut[1], x1: x + cm.hut[2], z1: z + cm.hut[3] };
     swapInModel(scene, g, 'chuong-ga', url, cm, x, y, z);
   }
+  // ổ trứng mang từ 鸡蛋 (L-?1): neo đúng ổ (model: điểm `nest` của model), không phải tâm sân
+  vatNeo.markBox(vatKey.trung, new THREE.Box3(new THREE.Vector3(nest.x - 0.35, nest.y - 0.1, nest.z - 0.25), new THREE.Vector3(nest.x + 0.35, nest.y + 0.2, nest.z + 0.25)));
   const eggs = toggleMesh(scene, [0, 1, 2].map((i) => part(SPHERE, '#f3e7d0', [nest.x - 0.13 + i * 0.13, nest.y + 0.09, nest.z + (i % 2) * 0.05], [0.055, 0.07, 0.055])));
   const grainAt = { x: x + 1, z: r.z1 - 1.5 };
   let seed = 3;
@@ -257,6 +261,7 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   jug.position.set(jx, y + 0.55, jz);
   jug.scale.set(0.16, 0.22, 0.16);
   g.add(jug);
+  vatNeo.mark(vatKey.sua, jug); // bình sữa mang từ 牛奶 (L-?1) — lưới con trong nhóm chuồng đã xoay
   addStatic(scene, g);
   // phần động (cỏ trong máng, bình sữa): thân dài theo trục máng → xoay cùng chuồng bằng hoán đổi kích thước khi quay 90 / 270
   let alongX = swap;
@@ -274,6 +279,7 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
     jw = { x: x + pm.jug[0], z: z + pm.jug[1] };
     jm = { x: x + pm.milk[0], z: z + pm.milk[1] };
     cp = { x: x + pm.cow[0], z: z + pm.cow[1] };
+    vatNeo.markBox(vatKey.sua, new THREE.Box3(new THREE.Vector3(jw.x - 0.25, y, jw.z - 0.25), new THREE.Vector3(jw.x + 0.25, y + 0.8, jw.z + 0.25))); // ghế + bình của model
     swapInModel(scene, g, 'chuong-bo', url, pm, x, y, z);
   }
   colliders.add(jw.x, jw.z, 0.5, 0.5);

@@ -9,6 +9,7 @@ import type { TrialStore } from './bridge/browserStore';
 import { getTuVat, type FlutterBridge } from './bridge/flutterBridge';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import type { SceneSpec } from './scene/spec';
+import { boxNeo, spotNeo, type NeoBox } from './scene/vatNeo';
 import { decorVat, vatTuSpots, type VatTuSpot } from './scene/vatTu';
 import { CuonTim } from './ui/cuonTim';
 import { SoTuPanel } from './ui/soTuPanel';
@@ -22,10 +23,18 @@ import { loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTa
 import { tuTheoMa } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 
-/** Đồ trang trí dời / đặt → tính lại chỗ gắn từ sau mỗi bấy nhiêu giây. */
+/** Đồ trang trí dời / đặt, model nạp xong, thuyền dập dềnh → tính lại chỗ gắn từ sau mỗi bấy nhiêu giây. */
 const DECOR_REFRESH = 0.5;
 /** Xong lượt nghe rồi tìm: cuộn còn hiện bấy nhiêu giây (dấu son cuối) rồi cuộn lại. */
 const CUON_XONG_GIAY = 3;
+
+/** Món trang trí đang đặt (`PlacedDecor`). */
+export interface DecorHere {
+  item: string;
+  x: number;
+  z: number;
+  rot: number;
+}
 
 export interface TuVatHost {
   spec: SceneSpec;
@@ -33,7 +42,11 @@ export interface TuVatHost {
   trial: TrialStore | null;
   bridge: Pick<FlutterBridge, 'tuVatAct'>;
   /** đồ trang trí đang đặt ở cảnh này (Nhà của ta) */
-  decorHere(): readonly { item: string; x: number; z: number }[];
+  decorHere(): readonly DecorHere[];
+  /** hộp bao thế giới vật mang từ theo khoá chỗ gắn (`World.vatNeo` — L-?1); không có dấu → `null` (theo đặc tả) */
+  neo: { get(key: string): NeoBox | null };
+  /** hộp bao thế giới của món trang trí đang đặt (`DecorLayer.boxOf`) */
+  decorBox(it: DecorHere): THREE.Box3 | null;
   /** một câu NPC qua khung thoại */
   say(npc: string, text: string, onClose: () => void): void;
   /** ví HUD "+n · …" (xu bay) — [balance] số dư mới */
@@ -52,9 +65,11 @@ export interface TuVatFrame {
 
 export class TuVatRoom {
   private s: TuVatState = freshTuVat();
-  private readonly base: VatSpot[];
+  private readonly specSpots: VatTuSpot[];
   private spots: VatSpot[];
   private decorKey = '';
+  private decorSpots: VatTuSpot[] = [];
+  private decorItems: readonly DecorHere[] = [];
   private decorT = 0;
   private bubbles: VatPick[] = [];
   private readonly bong: TuVatBong;
@@ -66,8 +81,8 @@ export class TuVatRoom {
   private cuonXong = 0;
 
   constructor(private readonly h: TuVatHost) {
-    this.base = vatTuSpots(h.spec).map((s) => this.lift(s));
-    this.spots = this.base;
+    this.specSpots = vatTuSpots(h.spec);
+    this.spots = this.specSpots.map((s) => this.lift(s, this.h.neo));
     this.bong = new TuVatBong((p) => void this.pick(p));
     this.the = new TheTu({
       said: (t) => void this.doAct({ act: 'noi', id: t.id }),
@@ -202,16 +217,27 @@ export class TuVatRoom {
     if (res.amount > 0) this.h.coins(res.amount, a.act === 'tim' ? timLabel(res.amount) : nhatLabel(res.amount), balance);
   }
 
+  /** Chỗ gắn theo hình thật: vật cảnh (model nạp xong / thuyền động) + món trang trí (dời / xoay / đặt / cất). */
   private refreshDecor(): void {
     const items = this.h.decorHere();
-    const key = items.map((i) => `${i.item}@${i.x},${i.z}`).join('|');
-    if (key === this.decorKey) return;
-    this.decorKey = key;
-    this.spots = [...this.base, ...decorVat(items).map((s) => this.lift(s))];
+    const key = items.map((i) => `${i.item}@${i.x},${i.z},${i.rot}`).join('|');
+    if (key !== this.decorKey) {
+      this.decorKey = key;
+      this.decorSpots = decorVat(items);
+      this.decorItems = items;
+    }
+    const decor = {
+      get: (k: string): NeoBox | null => {
+        const it = this.decorItems[Number(k.slice('decor:'.length))];
+        const b = it ? this.h.decorBox(it) : null;
+        return b ? boxNeo(b) : null;
+      },
+    };
+    this.spots = [...this.specSpots.map((s) => this.lift(s, this.h.neo)), ...this.decorSpots.map((s) => this.lift(s, decor))];
   }
 
-  private lift(s: VatTuSpot): VatSpot {
-    return { kind: s.kind, x: s.x, z: s.z, r: s.r, y: this.h.groundAt(s.x, s.z) + s.h };
+  private lift(s: VatTuSpot, neo: { get(key: string): NeoBox | null }): VatSpot {
+    return spotNeo(s, s.key ? neo.get(s.key) : null, this.h.groundAt);
   }
 }
 

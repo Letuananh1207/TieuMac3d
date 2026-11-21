@@ -2,6 +2,8 @@
  * Thứ động chỉ để nhìn (không va chạm — R-VA-1): đàn hạc bay vòng (`flocks`), thuyền ô bồng trôi qua lại (`boats`).
  * Mỗi đàn hạc 3 InstancedMesh (thân, cánh trái, cánh phải) → 3 draw call bất kể số con; mỗi thuyền 2 draw call.
  */
+import { vatNeo } from './vatNeo';
+import { vatKey } from './vatTu';
 import * as THREE from 'three';
 import { flapAngle } from './hac';
 import { lambert } from './materials';
@@ -92,7 +94,7 @@ function addFlock(scene: THREE.Scene, f: FlockSpec, updaters: Updater[]): void {
 }
 
 /** Thuyền ô bồng (烏篷船): thân gỗ thon hai đầu, mui tre đen cong giữa thuyền. Mũi nhìn +z. */
-function addBoat(scene: THREE.Scene, b: BoatSpec, groundY: GroundY, updaters: Updater[]): void {
+function addBoat(scene: THREE.Scene, b: BoatSpec, groundY: GroundY, updaters: Updater[]): THREE.Group {
   const g = new THREE.Group();
   const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.4, 8, 1).rotateX(Math.PI / 2).scale(1, 0.45, 1), lambert('#6a4a30'));
   hull.position.y = 0.05;
@@ -118,6 +120,8 @@ function addBoat(scene: THREE.Scene, b: BoatSpec, groundY: GroundY, updaters: Up
     g.position.set(p.x, groundY(p.x, p.z) - sunk + 0.06 + Math.sin(t * 1.6) * 0.03, p.z);
     g.rotation.set(Math.sin(t * 1.1) * 0.03, p.heading, Math.sin(t * 0.8) * 0.02);
   });
+  updaters[updaters.length - 1](0); // đặt thuyền vào chỗ ngay (neo bong bóng 船 đọc vị trí trước khung đầu)
+  return g;
 }
 
 /** Hàng trên thuyền chợ (đuôi thuyền, ngoài mui): rổ rau, rổ quả, vò, bao trà. */
@@ -167,7 +171,7 @@ function addCaravan(scene: THREE.Scene, c: CaravanSpec, style: SceneSpec['buildi
 export function addFauna(scene: THREE.Scene, spec: Pick<SceneSpec, 'flocks' | 'boats' | 'caravans' | 'buildingStyle'>, groundY: GroundY = () => 0): Updater {
   const updaters: Updater[] = [];
   for (const f of spec.flocks) addFlock(scene, f, updaters);
-  for (const b of spec.boats) addBoat(scene, b, groundY, updaters);
+  spec.boats.forEach((b, i) => vatNeo.mark(vatKey.thuyen(i), addBoat(scene, b, groundY, updaters), true)); // thuyền neo mang từ 船 (L-?1)
   for (const c of spec.caravans) addCaravan(scene, c, spec.buildingStyle, groundY, updaters);
   return (dt) => {
     for (const u of updaters) u(dt);

@@ -48,6 +48,8 @@ import { addWaterways } from './waterways';
 import { addWalls } from './walls';
 import { addWater } from './water';
 import { addWell } from './well';
+import { vatNeo, type VatNeoSet } from './vatNeo';
+import { vatKey } from './vatTu';
 // phần cảnh (Chợ Đêm, Rừng Nấm, nông trại… — `parts/`): dựng theo `stage`, thêm phần mới không sửa file này
 import { SCENE_PARTS } from './parts';
 import { PART_APIS, PART_BUILDS } from './parts/dung';
@@ -84,6 +86,8 @@ export interface World extends PartApis {
   closedHouses: { id: string; box: THREE.Box3 }[];
   /** model nhà (`buildings[].model`, V-88) nạp xong / lỗi (đã về bản khối); không có model → xong ngay. Màn tải chờ ≤ 2 s */
   ready: Promise<HouseReport[]>;
+  /** vật mang từ (học từ vật — L-?1): hộp bao thế giới theo khoá chỗ gắn `vatKey` */
+  vatNeo: VatNeoSet;
   /** gọi mỗi khung hình: khói lò đan, mây, đảo nổi, mờ mái nhà khi `player` đứng trong; `eye` = vị trí camera (LOD cây chùm) */
   update(dt: number, player?: { x: number; y?: number; z: number }, eye?: { x: number; y: number; z: number }): void;
 }
@@ -154,6 +158,7 @@ function* worldSteps(
 ): Generator<string, World, void> {
   const style = spec.buildingStyle;
   resetSignAtlas(); // biển của cảnh này vẽ vào một ảnh chung → 1 draw call
+  vatNeo.reset(); // dấu vật mang từ của cảnh này (vatNeo.ts — L-?1)
   // có ngày đêm: đèn / cửa sổ dựng sẵn phần sáng, độ sáng đổi theo giờ (apGio.ts); không: sáng cố định `light.lampGlow`
   const dn = spec.dayNight.enabled;
   setLampMode(dn, spec.dayNight.dem.windowColor);
@@ -223,6 +228,7 @@ function* worldSteps(
   const closedHouses: World['closedHouses'] = [];
   let dayNight: DayNight | null = null;
   for (const b of spec.buildings) {
+    const n0 = scene.children.length; // phần nhà này thêm vào cảnh → hộp neo từ 家 / 茶 / 书… (L-?1)
     const use = b.zone && kinds[b.zone.id] ? interiors[b.zone.id] : undefined;
     const walkIn = b.kind ? WALK_IN[b.kind] : undefined;
     // nhà kín có model AI (V-88): va chạm / nền / biển như khối, hình model thêm sau khi gộp; thiếu file → khối
@@ -242,6 +248,9 @@ function* worldSteps(
       const at = new THREE.Matrix4().compose(new THREE.Vector3(b.x, base(b.x, b.z), b.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ((b.rotY ?? 0) * Math.PI) / 180), new THREE.Vector3(1, 1, 1));
       closedHouses.push({ id: b.id, box: houseFrame(b, style).applyMatrix4(at) });
     }
+    const shut = closedHouses.find((h) => h.id === b.id);
+    if (house && shut) vatNeo.markBox(vatKey.nha(b.id), shut.box); // model nạp sau, co vừa khung này
+    else vatNeo.mark(vatKey.nha(b.id), scene.children.slice(n0));
     yield 'nha';
   }
   const gameTables = spec.gameTables.flatMap((t) => addGameTable(scene, colliders, t, style, base(t.x, t.z)));
@@ -250,12 +259,20 @@ function* worldSteps(
     // cổng model AI: nạp sau (không qua mergeStatic); thiếu file / nạp lỗi → cổng khối (thêm sau gộp, vài draw call)
     const url = g.model ? staticModelUrl(g.model) : null;
     if (g.model && !url) console.warn(`gates: thiếu design/models/${g.model}.glb — cổng "${g.id}" dùng bản khối`);
-    if (!url) addGate(scene, colliders, g, style, base(g.x, g.z));
+    // cổng mang từ 门: neo theo hình thật (L-?1)
+    const blocks = (): void => {
+      const n0 = scene.children.length;
+      addGate(scene, colliders, g, style, base(g.x, g.z));
+      vatNeo.mark(vatKey.cong(g.id), scene.children.slice(n0));
+    };
+    if (!url) blocks();
     else
-      addGateModel(scene, colliders, g, url, base(g.x, g.z)).catch((e: unknown) => {
-        console.warn(`gates: nạp model cổng "${g.id}" lỗi — dùng bản khối`, e);
-        addGate(scene, colliders, g, style, base(g.x, g.z));
-      });
+      addGateModel(scene, colliders, g, url, base(g.x, g.z))
+        .then((m) => vatNeo.mark(vatKey.cong(g.id), m))
+        .catch((e: unknown) => {
+          console.warn(`gates: nạp model cổng "${g.id}" lỗi — dùng bản khối`, e);
+          blocks();
+        });
   }
   yield 'ban-cong';
   // đài đá thấp (V-66 B3): mương, vật, chỗ ngồi trong chân đài nằm trên mặt đài
@@ -309,6 +326,7 @@ function* worldSteps(
   // dựng xong mới gộp: khối đứng yên cùng vật liệu → một draw call (scene/merge.ts). Đã thử gộp theo ô (2026-11-14):
   // tam giác gần như không giảm, draw call tăng — phần nặng là địa hình + model người, không phải khối gộp.
   // cảnh mềm: khối Lambert tĩnh khác màu → một khối vật liệu mềm (bóng nướng vào màu đỉnh) trước khi gộp phần còn lại
+  vatNeo.freeze(scene); // hộp vật mang từ chụp trước khi gộp (gộp xoá lưới gốc)
   if (isSoft(spec.look)) {
     mergeSoft(scene, new Set([ground]), spec.look, base);
     yield 'gop-mem';
@@ -325,6 +343,7 @@ function* worldSteps(
       })
     : null;
   return {
+    vatNeo,
     dayNight,
     ready: Promise.all(houses),
     closedHouses,

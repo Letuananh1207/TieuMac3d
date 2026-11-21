@@ -21,16 +21,43 @@ Mức độ:
 
 ### L-?1 · Bong bóng từ (học từ vật) gắn lệch khỏi vật mang nghĩa
 
-- Trạng thái: đang sửa · Mức độ: khó chịu (bé chạm / nghe từ mà không biết từ thuộc vật nào — sai nghĩa) · Phần: học từ vật (`web/src/scene/vatTu.ts`, `web/src/tuVatView.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-*
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (bé chạm / nghe từ mà không biết từ thuộc vật nào — sai nghĩa) · Phần: học từ vật (`web/src/scene/vatTu.ts`, `web/src/tuVatView.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-2
 - Báo: 2026-11-21 — "vị trí bạn gắn đang không đúng vị trí của vật mang nghĩa có nghĩa đang bị lệch"
 - Các bước: 1. Vào một map có từ (Nhà của ta / Nông trại / Khởi Nguyên Trấn …) 2. Đi tới gần vật có từ.
 - Mong đợi / thực tế: bong bóng nổi ngay trên đúng vật (cá trên ao, 门 trên cửa …) / bong bóng lệch sang chỗ khác.
 - Bằng chứng: chưa có (nghi: neo lấy toạ độ spec gốc, không theo model xoay / dời — V-150 vừa xoay chuồng, dời ao).
 
 **Sửa**
+- Nguyên nhân: chỗ gắn từ (`scene/vatTu.ts`) lấy **tâm khu trong đặc tả** + **độ cao cố định theo loại** (bảng `LIFT`), không
+  nhìn hình thật. Lệch rõ nhất ở Nông trại: 鸡蛋 gắn giữa sân gà trong khi ổ trứng của model chuồng gà (xoay 270°) cách đó
+  2,1 m; 牛奶 gắn giữa chuồng bò trong khi ghế + bình sữa của model (xoay 270°) nằm ở mép nam, cách 3,1 m. Đồ bày đặt trên bục /
+  sàn (`y` riêng) hay hình lệch gốc thì bong bóng thấp / cao sai (kệ sách trên bục 1,5 m: lệch 1,8 m); nhà cao (Phẩm Minh Các
+  12 m, Tàng Thư Các 15 m) bong bóng ở lưng chừng mặt tiền; đồ trang trí chỉ lấy điểm đặt, không theo hình / hướng xoay.
+  Chiếu 3D→2D (DPR, safe area) không sai — `left/top` theo px CSS của cửa sổ, canvas phủ kín.
+- Code: `web/src/scene/vatNeo.ts` (mới) — sổ dấu vật mang từ: nơi dựng đánh dấu đúng vật theo khoá chỗ gắn (`vatKey` thêm
+  vào `vatTu.ts`), neo = tâm hộp bao thế giới (đã tính xoay / dời / co của model và nhóm cha), bong bóng trên đỉnh + 0,3 m;
+  hộp chụp trước khi gộp khối, model nạp sau / thuyền động tính lại. Đánh dấu ở `world.ts` (nhà: phần nhà thêm vào cảnh; nhà
+  kín có model: khung model; cổng khối + cổng model), `props.ts` (đồ bày), `fauna.ts` (thuyền neo — đặt chỗ ngay khi dựng),
+  `nongTrai.ts` (ổ trứng; bình sữa: lưới con trong nhóm chuồng xoay, model: ghế + bình). `decorLayer.ts` `boxOf` — hộp món
+  trang trí theo chỗ + hướng xoay. `tuVat.ts` dùng neo, tính lại mỗi 0,5 s (dời / xoay món, model nạp xong). `ui/tuVatBong.ts`:
+  vật cao vượt mép trên màn → mũi bong bóng ghim sát mép trên (màn dọc: dưới bản đồ nhỏ), vẫn thẳng trên vật. Ao, nước, luống
+  chè, vườn rau, cửa vào nhà giữ chỗ đặc tả (tâm đã đúng vật). Sổ luật: R-VAT-2 thêm "ngay trên đỉnh đúng vật mang nghĩa".
+- Test: `web/src/scene/vatNeo.test.ts` — `'R-VAT-2 (L-?1): …'` (5 test): vật con trong nhóm xoay 90° / 270° (cả sau khi gộp
+  khối) neo = tâm hộp thế giới ≤ 0,3 m, đỉnh + khoảng nhỏ; kệ sách trên bục xoay 90°; Nông trại 鸡蛋 trên ổ, 牛奶 trên bình sữa;
+  mọi cảnh (10 map) chỗ gắn có vật dựng đều có neo. Trước khi sửa đỏ đúng hiện tượng (ổ trứng lệch 2,09 m, kệ sách lệch
+  1,8 m), sau xanh. `npx vitest run src/scene src/zones src/tuVat.test.ts`: 115 file, 982 test đạt; tsc, `npm run build` đạt.
+- Kiểm: chụp Chrome headless bản build (`?vung=…&dung=x,z`) mỗi map một tấm — `design/screens/HocTuVat-neo-<map>.png`
+  (khoi-nguyen-tran 书 · nha-ta-san 家 + 门 · nha-ta-trong 书 trên kệ sách + 字 trên tranh chữ đặt thử · nong-trai 牛奶 trên
+  ghế + bình · cho-dem 猫 trên mèo · thung-truc 家 · thanh-cat 水): bong bóng nằm trên đúng vật. Ghi nhận thêm (không sửa
+  ở đây): thuyền neo Chợ Đêm chìm gần hết dưới mặt kênh (đỉnh thuyền ≈ mặt nước) — bong bóng 船 sát mặt nước.
+- Thử máy: 1. `cd web && npm run dev` (hoặc app) 2. Nông trại: đứng nam chuồng bò → "niúnǎi" nằm trên ghế đẩu + bình sữa;
+  cạnh sân gà → "jīdàn" trên ổ trứng (cùng chỗ nhãn "Chưa có trứng") 3. Khởi Nguyên Trấn: lại gần Tàng Thư Các / Phẩm Minh Các
+  → bong bóng thẳng trên lầu, không bay khỏi màn 4. Nhà của ta gian trong: đặt Kệ sách / Tranh chữ, dời / xoay → bong bóng
+  theo món (≤ 0,5 s). Còn lệch: gửi ảnh chụp màn + tên map + vật.
 
 **Lịch sử**
 - 2026-11-21: ghi.
+- 2026-11-21: sửa (V-20261121-152) — neo theo hộp bao thế giới của vật, test `vatNeo.test.ts`; chờ thử máy.
 
 ### L-25 · Lúc vào game / đổi map hiện HTML trần (chữ "kéo để đi", "Nhảy Space", nút trống, núi xám) rồi mới load
 

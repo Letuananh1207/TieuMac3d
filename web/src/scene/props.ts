@@ -1,3 +1,5 @@
+import { vatNeo } from './vatNeo';
+import { vatKey } from './vatTu';
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Style } from './buildings';
@@ -309,7 +311,7 @@ export function addProps(
 ): Updater {
   const updaters: Updater[] = [];
   const plants: THREE.Vector3[] = [];
-  for (const p of list) {
+  list.forEach((p, i) => {
     const rot = p.rotY ?? 0;
     const s = p.scale ?? 1;
     const g = new THREE.Group();
@@ -407,7 +409,8 @@ export function addProps(
       }
     }
     scene.add(g);
-  }
+    vatNeo.mark(vatKey.prop(i), g); // đồ bày mang từ (mèo, chó, giá sách…) neo theo hình thật (L-?1)
+  });
   if (plants.length) {
     const herbs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.5, 5), lambert(style.herb), plants.length);
     const m = new THREE.Matrix4();
