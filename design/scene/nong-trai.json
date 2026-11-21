@@ -128,7 +128,7 @@
         "cow": [-0.15, -0.21], "trough": [-1.78, 0.36, -0.85], "troughLen": 2.9, "milk": [-0.6, 3.1], "jug": [0.17, 3.14] },
       "roam": { "area": [-0.78, -1.65, 0.7, 1.45], "eat": [-0.78, -0.85], "speed": 0.22, "turn": 0.75, "bow": 0.45,
         "idle": [4, 8], "graze": [6, 11], "look": [1.5, 3], "near": 4, "watch": [3, 6], "legSwing": 0.4 } },
-    "feeder": { "x": 3.4, "z": -2.1, "w": 1.4, "d": 0.6, "h": 0.6, "rotY": 0, "grain": "#e6c25a", "pellet": "#9a6a3e" },
+    "feeder": { "x": -2, "z": -3.4, "w": 1.4, "d": 0.6, "h": 0.6, "rotY": 0, "grain": "#e6c25a", "pellet": "#9a6a3e" },
     "colors": {
       "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#5a564f",
       "water": "#6fa9a0", "leaf": "#55803a", "lily": "#5a8a48", "chicken": "#f6f1e6", "hen": "#c88a52", "cow": "#e2b04a"

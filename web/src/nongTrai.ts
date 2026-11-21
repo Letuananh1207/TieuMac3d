@@ -101,7 +101,7 @@ export class NongTrai {
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
       ben: [f.fishing[0].stand.x, f.fishing[0].stand.z],
       ao: f.pondSign ? [f.pondSign.rect.x0 - 0.6, (f.pondSign.rect.z0 + f.pondSign.rect.z1) / 2] : [f.fishing[0].stand.x, f.fishing[0].stand.z],
-      ...(f.feeder ? { thung: [f.feeder.rect.x0 - 0.9, (f.feeder.rect.z0 + f.feeder.rect.z1) / 2] as [number, number] } : {}),
+      ...(f.feeder ? { thung: [(f.feeder.rect.x0 + f.feeder.rect.x1) / 2, f.feeder.rect.z1 + 0.8] as [number, number] } : {}),
     };
     Object.assign(window, {
       __hocXaNong: {
