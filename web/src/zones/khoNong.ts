@@ -86,7 +86,7 @@ export const haveText = (c: ShopCard): string => (c.item === FISH_FOOD ? `Đang 
 
 /** Báo sau khi mua 1. */
 export const boughtText = (item: FarmGood): string =>
-  item === FISH_FOOD ? 'Đã mua Thức ăn cá — cho cá ăn ở bảng ao' : `Đã mua ${FARM_GOODS.find((g) => g.item === item)!.name} — vào Kho nông trại`;
+  item === FISH_FOOD ? 'Đã mua Thức ăn cá — để trong kho' : `Đã mua ${FARM_GOODS.find((g) => g.item === item)!.name} — vào Kho nông trại`;
 
 /** Báo thiếu tiền. */
 export const shortText = (short: number): string => `Còn thiếu ${short} Văn tiền`;

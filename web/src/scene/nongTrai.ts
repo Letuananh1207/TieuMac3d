@@ -31,7 +31,7 @@ export interface Farm3D {
   pen: { rect: Rect; trough: THREE.Vector3; /** hướng ra phía máng cỏ */ out: { x: number; z: number } };
   /** chỗ câu: đầu bến (đứng) hoặc từng đệm ngồi câu (V-123) — chỗ đứng / ngồi, phao, vùng hiện nút */
   fishing: FishSpot[];
-  /** biển "Ao cá" (nút "Cho cá ăn" — R-NONG-10) */
+  /** biển "Ao cá" (nút "Xem ao" — R-NONG-9) */
   pondSign: { rect: Rect; at: THREE.Vector3 } | null;
   /** mặt ao (tâm + bán kính, m) — chạm ao mở bảng ao (R-NONG-9) */
   pond: { x: number; z: number; r: number };

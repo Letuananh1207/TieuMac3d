@@ -320,7 +320,7 @@ export interface FishSpot {
 
 export interface Pond3D {
   spots: FishSpot[];
-  /** biển "Ao cá": ô quanh hai cọc (vùng nút "Cho cá ăn" — R-NONG-10) + điểm neo nút; không có biển → `null` */
+  /** biển "Ao cá": ô quanh hai cọc (vùng nút "Xem ao" — R-NONG-9) + điểm neo nút; không có biển → `null` */
   sign: { rect: Rect; at: THREE.Vector3 } | null;
   pads: Pad[];
   bobber: Bobber;

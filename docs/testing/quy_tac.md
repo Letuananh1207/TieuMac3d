@@ -32,7 +32,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 6 |
 | NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 11 |
 | MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm) | [quy_tac/MAT.md](quy_tac/MAT.md) | 2 |
-| HUD | chữ trên màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 4 |
+| HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 5 |
 | HANH | hành trình nhiều vùng | [quy_tac/HANH.md](quy_tac/HANH.md) | 10 |
 | NV | nhiệm vụ hằng ngày | [quy_tac/NV.md](quy_tac/NV.md) | 3 |
 | ON | ôn tập theo lịch | [quy_tac/ON.md](quy_tac/ON.md) | 6 |

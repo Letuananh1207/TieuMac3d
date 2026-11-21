@@ -49,7 +49,7 @@ export function rectDist(r: Rect, x: number, z: number): number {
 /** `ao` = cạnh biển "Ao cá" (cho cá ăn — R-NONG-10, tạm trước bảng ao R-NONG-9). */
 export type FarmSpot = 'ga' | 'bo' | 'ben' | 'ao' | Vine;
 
-/** Tầm hiện nút "Cho cá ăn" quanh biển "Ao cá" (m — R-NONG-10). */
+/** Tầm hiện nút "Xem ao" quanh biển "Ao cá" (m — R-NONG-9). */
 export const SIGN_RANGE = 1.5;
 
 /** Tầm hiện nút "Câu cá" quanh vùng một chỗ câu (bến / đệm ngồi câu) (m — R-NONG-1). */
