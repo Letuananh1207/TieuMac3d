@@ -32,14 +32,15 @@
 @keyframes tv-nhap{from{margin-top:0}to{margin-top:-4px}}
 @media (prefers-reduced-motion:reduce){.tv-cham{animation:none}}
 
-/* thẻ từ (huong-a.png góc dưới phải): giấy kem viền gỗ — hình / pinyin to / chữ Hán nhỏ / nút nghe tròn, nghĩa, thanh micro son */
-#theTu{position:fixed;z-index:6;right:calc(var(--sa-right) + 16px);bottom:calc(var(--sa-bottom) + 92px);width:300px;box-sizing:border-box;padding:14px 16px 12px;
+/* thẻ từ (V-190, người dùng 2026-11-22: không còn góc dưới phải đè cột nút — GIỮA DƯỚI, đáy cách mép trên thanh công cụ 12 px; thanh thu gọn / ẩn → hạ theo;
+   che nhân vật hơn góc phải nhưng không đè nút nào; nút đóng nằm TRONG góc thẻ). Gốc: huong-a.png: giấy kem viền gỗ — hình / pinyin to / chữ Hán nhỏ / nút nghe tròn, nghĩa, thanh micro son */
+#theTu{position:fixed;z-index:6;left:calc(var(--sa-left) + 16px);right:calc(var(--sa-right) + 16px);margin-inline:auto;bottom:calc(var(--sa-bottom) + 80px);width:min(300px,calc(100vw - var(--sa-left) - var(--sa-right) - 32px));box-sizing:border-box;padding:26px 16px 12px;
   border-radius:20px;border:4px solid #B8865E;background:var(--tv-paper);box-shadow:inset 0 0 0 2px #fff8,0 10px 24px rgba(36,30,20,.3);color:var(--tv-ink);
   display:flex;flex-direction:column;align-items:stretch;gap:8px;user-select:none;-webkit-user-select:none}
 #theTu[hidden],#theTu [hidden]{display:none}
 /* thẻ mở từ ô Sổ từ (R-VAT-6): nổi trên Sổ từ */
 #theTu.tren-so{z-index:10}
-.tt-dong{position:absolute;top:-14px;right:-14px;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--tv-son);color:#fff;box-shadow:0 0 0 1.5px var(--tv-son-dark),0 3px 6px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.tt-dong{position:absolute;top:5px;right:6px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--tv-son);color:#fff;box-shadow:0 0 0 1.5px var(--tv-son-dark),0 3px 6px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
 .tt-tren{display:flex;align-items:center;gap:12px}
 .tt-hinh{flex:none;width:72px;height:72px;object-fit:contain}
 .tt-tu{flex:1;min-width:0;container-type:inline-size;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.05}
@@ -67,10 +68,11 @@
 .tt-co{border:0;background:var(--tv-ngoc);color:#fff;box-shadow:0 2px 0 #3f8a69}
 .tt-chua{border:2px solid var(--tv-line);background:#fff;color:var(--tv-ink)}
 .tt-so{align-self:center;height:28px;padding:0 14px;border:0;border-radius:999px;background:rgba(91,59,38,.08);color:var(--tv-ink);font:inherit;font-size:12px;font-weight:800}
-/* dọc: giữa khoảng trống bên trái cột nút phải (Cửa hàng · Trang trí · Trò chuyện · Tĩnh toạ ≈ 86 px + lề) — không đè cột (L-28); màn hẹp thẻ co lại */
+/* thanh công cụ điện thoại: đáy 8 + cao 60 → thẻ đáy 80; thu gọn (tb-an, V-186) / ẩn (tb-hidden) → hạ sát đáy; bản máy tính: trên hàng nút (--tb-top, toolbarMay.css) */
+body:has(#toolbar.tb-an) #theTu,body:has(#toolbar.tb-hidden) #theTu{bottom:calc(var(--sa-bottom) + 20px)}
+@media (orientation:landscape){body.ban-may #theTu{bottom:calc(var(--tb-top) - 2px)}}
 @media (orientation:portrait){
-  #theTu{left:calc(var(--sa-left) + 12px);right:calc(var(--sa-right) + 100px);margin-inline:auto;width:min(300px,calc(100vw - var(--sa-left) - var(--sa-right) - 112px));
-    bottom:calc(var(--sa-bottom) + 150px);padding:12px 12px 10px}
+  #theTu{padding:24px 12px 10px}
   #theTu .tt-hinh{width:60px;height:60px}
   #theTu .tt-tren{gap:8px}
   #theTu .tt-tu b{font-size:clamp(15px,calc(100cqw / (var(--n,5) * .6)),34px)}
