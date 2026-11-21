@@ -1,10 +1,10 @@
 /**
- * Ví Văn tiền 文錢 trên HUD (R-TIEN-1, R-TIEN-5) — thiết kế 2026-11-14.12 (`VanTien-HUD-doc`, `-ngang`, `-vi-trang-thai`,
- * `-hieu-ung`): viên kính góc trên phải (xu 26 + số), trạng thái thường / vừa cộng / vừa trừ / 0; chạm → thẻ "Văn tiền kiếm từ
- * đâu" (đóng khi chạm chỗ khác / 4 s); xu bay + nhãn lý do, xếp hàng, chỉ chạy khi ví hiện. DOM gốc #wallet trong index.html;
- * phần trong dựng bằng createElement. Số liệu do Flutter trả (`getProgress`, `earnGame`) — ở đây không tính tiền.
+ * Hiệu ứng nhận / tiêu Văn tiền 文錢 trên HUD (R-TIEN-1, R-TIEN-5) — V-169: **bỏ ô số dư góc trên phải** (số dư xem ở thẻ
+ * nhân vật, cửa hàng, thùng thức ăn…). Còn lại: chữ nổi "+n" / "−n" + nhãn lý do **giữa trên màn**, xu bay tới điểm giữa
+ * trên màn, xếp hàng, chỉ chạy khi không bận. DOM gốc #wallet trong index.html; phần trong dựng bằng createElement.
+ * Số liệu do Flutter trả (`getProgress`, `earnGame`) — ở đây không tính tiền.
  */
-import { balanceChange, coinsToFly, deltaText, formatCoins } from '../zones/wallet';
+import { balanceChange, coinsToFly, deltaText } from '../zones/wallet';
 import { el } from './dom';
 import './wallet.css';
 
@@ -48,20 +48,6 @@ export interface WalletFx {
   from?: () => { x: number; y: number } | null;
 }
 
-/** Thẻ "kiếm từ đâu": 6 nguồn (bỏ "Đọc xong 1 chương" — quyết định 2, chưa có chương). Chuỗi `walletSource*`. */
-const SOURCES: [string, string][] = [
-  ['Học 1 bài từ mới', '+10'],
-  ['Ôn đúng 1 từ (2/2, tối đa 20 / ngày)', '+1'],
-  ['Xong nhiệm vụ ngày', '+20'],
-  ['Chuỗi 7 ngày', '+50'],
-  ['Trò chữ thắng · hoà · thua', '+8 · 5 · 3'],
-  ['Bán nông sản ở Vườn rau', 'tối đa 60 / ngày'], // walletSourceGarden (R-TIEN-1, R-VUON-7)
-  ['Đàn cầm theo bài', '+5 · 3 · 1'], // R-CAM-4 (Trúc Lâm) — "Trò chữ" đã tính cả Lưu Thương (R-LUU-5)
-  ['Bán măng cho Măng bà bà', '3 · 8 / cái'], // R-MANG-5
-];
-const CARD_SECONDS = 4;
-const COUNT_UP_MS = 600;
-const COUNT_DOWN_MS = 400;
 const DELTA_MS = 1500;
 const FLIGHT_MS = 600;
 const COIN_GAP_MS = 60;
@@ -71,12 +57,8 @@ const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms)
 
 export class WalletHud {
   private readonly root = el('wallet');
-  private readonly btn = el<HTMLButtonElement>('walletBtn');
-  private readonly num = node('span', 'num', '0');
   private readonly delta = node('span', 'wl-delta');
   private readonly label = node('div', 'wl-label');
-  private readonly card = node('section', 'wl-card');
-  private readonly today = node('div', 'note');
   /** số đang hiện; `null` = chưa biết (không có Flutter → ví ẩn) */
   private shown: number | null = null;
   /** số dư thật mới nhất */
@@ -84,52 +66,30 @@ export class WalletHud {
   private busy = false;
   private readonly queue: WalletFx[] = [];
   private playing = false;
-  private cardTimer = 0;
-  private countRaf = 0;
   private readonly reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor() {
-    this.btn.replaceChildren(coinIcon(26), this.num);
     this.delta.hidden = true;
     this.label.hidden = true;
     this.label.setAttribute('role', 'status');
-    const head = node('div', 'head');
-    head.append(coinIcon(22), 'Văn tiền kiếm từ đâu'); // walletSourcesTitle
-    this.card.append(head);
-    for (const [what, much] of SOURCES) {
-      const row = node('div', 'row');
-      row.append(node('span', '', what), node('b', '', much));
-      this.card.append(row);
-    }
-    this.card.append(this.today, node('div', 'note', 'Tiêu ở Tạp hoá phố chợ.')); // walletSpendHint
-    this.card.hidden = true;
-    this.card.setAttribute('aria-label', 'Văn tiền kiếm từ đâu');
-    this.root.append(this.delta, this.label, this.card);
-    this.setToday(0);
-    this.btn.addEventListener('click', () => this.toggleCard());
-    // chạm chỗ khác → đóng thẻ (R-TIEN-1)
-    document.addEventListener('pointerdown', (e) => {
-      if (!this.card.hidden && !this.root.contains(e.target as Node)) this.closeCard();
-    }, true);
+    this.root.append(this.delta, this.label);
     this.root.hidden = true;
   }
 
   /** Số dư + thưởng trò hôm nay từ `getProgress` (`null` = không có Flutter → ví ẩn). Giảm → "−n" (về từ Tạp hoá). */
-  sync(balance: number | null, gameToday: number): void {
-    this.setToday(gameToday);
+  sync(balance: number | null, _gameToday: number): void {
     this.balance = balance;
     if (balance === null || this.playing || this.queue.length) return; // đang chạy hiệu ứng: số cuối chốt sau
     const change = balanceChange(this.shown, balance);
     if (this.shown === null || change.kind === 'same') this.setNumber(balance);
     // tăng: màn Flutter đã chạy "+n" (R-TIEN-5) → chỉ đổi số; giảm: vừa mua ở Tạp hoá → viền son + "−n", đếm xuống
     else if (change.kind === 'up') this.setNumber(balance);
-    else this.bump('down', deltaText(change), balance, COUNT_DOWN_MS);
+    else this.bump('down', deltaText(change), balance);
     this.render();
   }
 
   /** Xếp hàng một khoản thưởng (trò ở bàn chơi — R-TIEN-3); [balance] = số dư sau khoản đó. Chạy khi ví hiện lại. */
-  push(fx: WalletFx, balance: number, gameToday: number): void {
-    this.setToday(gameToday);
+  push(fx: WalletFx, balance: number, _gameToday: number): void {
     this.balance = balance;
     this.queue.push(fx);
     void this.run();
@@ -139,7 +99,6 @@ export class WalletHud {
   update(busy: boolean): void {
     if (busy === this.busy) return;
     this.busy = busy;
-    if (busy) this.closeCard();
     this.render();
     void this.run();
   }
@@ -148,61 +107,22 @@ export class WalletHud {
     this.root.hidden = this.busy || this.shown === null;
   }
 
-  private setToday(x: number): void {
-    this.today.textContent = `Trò chơi tối đa 60 Văn tiền mỗi ngày. Hôm nay: ${formatCoins(x)} / 60.`; // walletGameCap
-  }
-
   private setNumber(n: number): void {
-    cancelAnimationFrame(this.countRaf);
     this.shown = n;
-    this.num.textContent = formatCoins(n);
-    this.btn.setAttribute('aria-label', `Văn tiền: ${formatCoins(n)}`); // walletLabel
   }
 
-  /** Đếm số từ đang hiện tới [to] trong [ms]. */
-  private countTo(to: number, ms: number): void {
-    const from = this.shown ?? to;
-    this.setNumber(to);
-    if (this.reduce || from === to) return;
-    this.num.textContent = formatCoins(from);
-    const t0 = performance.now();
-    const step = (t: number): void => {
-      const k = Math.min(1, (t - t0) / ms);
-      this.num.textContent = formatCoins(Math.round(from + (to - from) * k));
-      if (k < 1) this.countRaf = requestAnimationFrame(step);
-    };
-    this.countRaf = requestAnimationFrame(step);
-  }
-
-  /** Viền jade / son + viên "+n" / "−n" dưới ví 1,5 s, số đếm tới [to]. */
-  private bump(kind: 'up' | 'down', text: string, to: number, ms: number): void {
-    this.btn.classList.remove('up', 'down');
-    this.btn.classList.add(kind);
+  /** Viên "+n" / "−n" (jade / son) 1,5 s; số theo dõi chuyển tới [to]. */
+  private bump(kind: 'up' | 'down', text: string, to: number): void {
     this.delta.className = `wl-delta ${kind}`;
     this.delta.textContent = text;
     this.delta.hidden = false;
-    this.countTo(to, ms);
+    this.setNumber(to);
     window.setTimeout(() => {
-      if (this.delta.textContent !== text) return;
-      this.delta.hidden = true;
-      this.btn.classList.remove(kind);
+      if (this.delta.textContent === text) this.delta.hidden = true;
     }, DELTA_MS);
   }
 
-  private toggleCard(): void {
-    if (this.card.hidden) {
-      this.card.hidden = false;
-      window.clearTimeout(this.cardTimer);
-      this.cardTimer = window.setTimeout(() => this.closeCard(), CARD_SECONDS * 1000);
-    } else this.closeCard();
-  }
-
-  private closeCard(): void {
-    window.clearTimeout(this.cardTimer);
-    this.card.hidden = true;
-  }
-
-  /** Chạy hàng hiệu ứng khi ví hiện; ví ẩn giữa chừng → khoản còn lại chờ lần hiện sau. */
+  /** Chạy hàng hiệu ứng khi không bận; ẩn giữa chừng → khoản còn lại chờ lần hiện sau. */
   private async run(): Promise<void> {
     if (this.playing || this.busy || this.shown === null) return;
     this.playing = true;
@@ -217,15 +137,15 @@ export class WalletHud {
     if (!this.queue.length && this.balance !== null && this.balance !== this.shown) this.setNumber(this.balance);
   }
 
-  /** Một khoản: xu bay vào ví (ví nảy mỗi xu) → "+n" + nhãn lý do; đủ trần → chỉ nhãn mờ (R-TIEN-5). */
+  /** Một khoản: xu bay lên giữa trên màn → "+n" + nhãn lý do; đủ trần → chỉ nhãn mờ (R-TIEN-5). */
   private async play(fx: WalletFx): Promise<void> {
     const capped = fx.amount === 0;
     // khoản trừ ngoài Tạp hoá ("−5 · Cho Tiểu Líu Lo" — R-TIEN-5, R-TIEN-8): không xu bay, viền son + "−n" + nhãn
-    if (fx.amount < 0) this.bump('down', deltaText({ kind: 'down', amount: -fx.amount }), (this.shown ?? 0) + fx.amount, COUNT_DOWN_MS);
+    if (fx.amount < 0) this.bump('down', deltaText({ kind: 'down', amount: -fx.amount }), (this.shown ?? 0) + fx.amount);
     else if (!capped) {
       const from = this.reduce ? null : (fx.from?.() ?? null);
       if (from) await this.fly(from, coinsToFly(fx.amount));
-      this.bump('up', deltaText({ kind: 'up', amount: fx.amount }), (this.shown ?? 0) + fx.amount, COUNT_UP_MS);
+      this.bump('up', deltaText({ kind: 'up', amount: fx.amount }), (this.shown ?? 0) + fx.amount);
     }
     this.label.className = capped ? 'wl-label capped' : 'wl-label';
     this.label.replaceChildren(...(capped ? [] : [coinIcon(20)]), fx.label);
@@ -237,11 +157,11 @@ export class WalletHud {
     this.label.hidden = true;
   }
 
-  /** [n] xu bay cong từ [from] tới xu trong ví 0,6 s, cách nhau 0,06 s, xoay; mỗi xu chạm → ví nảy 1,08×. */
+  /** [n] xu bay cong từ [from] tới giữa trên màn 0,6 s, cách nhau 0,06 s, xoay. */
   private async fly(from: { x: number; y: number }, n: number): Promise<void> {
-    const target = this.btn.querySelector('svg')?.getBoundingClientRect();
-    if (!target || typeof document.body.animate !== 'function') return;
-    const to = { x: target.left + target.width / 2, y: target.top + target.height / 2 };
+    if (typeof document.body.animate !== 'function') return;
+    const r = this.root.getBoundingClientRect();
+    const to = { x: r.left + r.width / 2, y: r.top + 12 }; // chỗ chữ "+n" nổi giữa trên màn (V-169)
     const ctrl = { x: from.x + (to.x - from.x) * 0.2, y: Math.min(from.y, to.y) - 80 };
     const frames: Keyframe[] = [];
     for (let i = 0; i <= 10; i++) {
@@ -257,10 +177,7 @@ export class WalletHud {
       const a = c.animate(frames, { duration: FLIGHT_MS, delay: j * COIN_GAP_MS, easing: 'ease-in', fill: 'both' });
       return a.finished
         .catch(() => undefined)
-        .then(() => {
-          c.remove();
-          this.btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 160 });
-        });
+        .then(() => c.remove());
     });
     await Promise.all(flights);
   }
