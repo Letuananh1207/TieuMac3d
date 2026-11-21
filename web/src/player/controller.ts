@@ -61,6 +61,9 @@ export class PlayerController {
   /** cao hơn mặt đất (m) khi đang nhảy */
   private airY = 0;
   private sitting = false;
+  /** độ cao chỗ ngồi lúc ngồi xuống (mặt đôn / đệm / ghế — chỗ gọi `toggleSit` đã dời nhân vật lên đó); ngồi thì giữ, không
+   *  bám mặt đất (L-?1: đôn bàn trà sân nhà không có trong mặt đất → nhân vật lún vào đôn) */
+  private seatY = 0;
   private bowLeft = 0;
   /** biểu cảm đang diễn là Ngồi nghỉ (R-BIEU-2) */
   private emoteSits = false;
@@ -121,6 +124,7 @@ export class PlayerController {
   toggleSit(): void {
     if (this.state.air) return;
     this.sitting = !this.sitting;
+    this.seatY = this.position.y;
     this.bowLeft = 0;
     this.stopEmote();
   }
@@ -306,7 +310,8 @@ export class PlayerController {
     // độ cao: mặt đất (+ đang nhảy)
     const g = this.ground;
     const h = g ? g.heightAt(pos.x, pos.z, footY) : 0;
-    if (Number.isFinite(h)) pos.y = h + this.airY;
+    if (this.sitting && !st.air) pos.y = Math.max(this.seatY, Number.isFinite(h) ? h : this.seatY); // ngồi: giữ mặt chỗ ngồi (L-?1)
+    else if (Number.isFinite(h)) pos.y = h + this.airY;
     // chào: đếm lùi; ngồi: hoà mượt 0 ↔ 1; đứng lâu: đếm giây (R-DIEU-7, R-DIEU-8)
     this.bowLeft = Math.max(0, this.bowLeft - dt);
     st.bow = this.bowLeft > 0 ? Math.min(1, (BOW_TIME - this.bowLeft) / 0.3, this.bowLeft / 0.3) : 0;

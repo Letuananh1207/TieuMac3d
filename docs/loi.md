@@ -21,16 +21,22 @@ Mức độ:
 
 ### L-?1 · Ngồi đôn bàn trà ở sân nhà: nhân vật lún vào trong đôn, chân xuyên đôn
 
-- Trạng thái: đang sửa · Mức độ: khó chịu (thấy rõ lỗi hình khi ngồi) · Phần: ngồi (chỗ ngồi kiểu `don` — V-177, bàn trà sân nhà) · Quy tắc: R-NGOI-1
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (thấy rõ lỗi hình khi ngồi) · Phần: ngồi (chỗ ngồi kiểu `don` — V-177, bàn trà sân nhà) · Quy tắc: R-NGOI-1
 - Báo: 2026-11-22 — "ngồi trên ghế đang bị hỏng" (ảnh: nhân vật ngồi ở đôn gỗ cạnh bàn trà, hông thấp hơn mặt đôn, thân như cắm vào trong đôn, hai bàn chân thò ra trước đôn dưới đất)
 - Các bước: 1. Nhà của ta, tới bàn trà góc trái trước 2. Đứng cạnh một đôn → "Ngồi".
 - Mong đợi / thực tế: ngồi trên mặt đôn (mông chạm mặt đôn, chân buông trước đôn hoặc xếp bằng trên đôn), quay mặt vào bàn / lún xuống trong đôn.
 - Bằng chứng: ảnh người dùng 2026-11-22.
 
 **Sửa**
+- Nguyên nhân: `main.sitAt` dời nhân vật lên mặt đôn (y = đất + 0,58 — `SEAT_TOP.don`), nhưng mỗi khung `PlayerController.update` lại đặt y = mặt đất (`ground.heightAt`); đôn bàn trà sân nhà (V-177) chỉ là chỗ ngồi, không có mặt đệm (pad) trong mặt đất như đôn trà lâu → gốc nhân vật về đất, dáng ngồi xếp bằng (hạ thân 0,3) cắm vào đôn, chân thò ra dưới.
+- Code: `web/src/player/controller.ts` — ngồi xuống (`toggleSit`) nhớ độ cao chỗ ngồi lúc đó, đang ngồi thì giữ (không bám mặt đất); đứng dậy / đi → về mặt đất như cũ. Dáng: xếp bằng trên mặt đôn (dáng ngồi có sẵn), quay mặt vào bàn (hướng chỗ ngồi như cũ). Cùng sửa đệm cỏ / tảng đá ngồi ngoài trời (`dem` 0,14, `da` 0,34) vốn cũng lún bằng chừng đó; bồ đoàn / Tĩnh toạ tại chỗ (y = đất), ghế bàn chơi (y = đất), đôn trà lâu (có mặt đệm), đệm câu (biểu cảm, không `toggleSit`) không đổi.
+- Test: `web/src/ngoiDon.test.ts` (đỏ trước: y = 0 < 0,58) — ngồi đôn gốc ≥ mặt đôn; đi → về đất; Tĩnh toạ trên đất giữ đất.
+- Kiểm: tsc, vitest (player, input, ngồi / trà lâu / bàn chơi / biểu cảm) đạt; ảnh `design/screens/NgoiDon-ngang.png`, `NgoiDon-ben-ngang.png`, `NgoiDon-doc.png`.
+- Thử máy: sân nhà → bàn trà góc trái trước → đứng cạnh đôn → "Ngồi": ngồi trên mặt đôn, không lún; kéo cần → đứng dậy xuống đất.
 
 **Lịch sử**
 - 2026-11-22: ghi.
+- 2026-11-22: sửa (V-185 kèm) — chờ thử máy.
 
 ### L-31 · Thẻ từ: pinyin dài đẩy nút nghe + ô phím "Space" ra ngoài mép thẻ
 
