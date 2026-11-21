@@ -1,12 +1,11 @@
 /**
- * Túi đồ (R-TUI-1 — thiết kế 2026-11-15.35 `TuiDo-*`, 2026-11-16.4 `TuiDo-vuon-*`): từ số đã lưu (vườn `getGarden`, nhà
- * `getHome`, sách đang mượn `getProgress.book`, số dư, măng `getMang`) dựng các ngăn **chỉ xem** — 6 tab hình Hạt giống · Đồ
- * làm vườn (nông cụ + Phân bón × n) · Nông sản · Lâm sản (thiết kế 2026-11-16.13) · Sách · Trang trí; ngăn trống → dòng chỉ chỗ lấy.
- * Thuần (không DOM) — test `tuiDo.test.ts`. Tấm đáy: `ui/bagPanel.ts`.
+ * Túi đồ (R-TUI-1 — phân loại kiểu 摩尔, V-164): từ số đã lưu (vườn `getGarden`, sách đang mượn `getProgress.book`, số dư,
+ * măng `getMang`, nông trại `getNong`) dựng các ngăn **chỉ xem** — 4 tab hình Trang phục (trống; chỉ hiện khi có hình) · Đồ dùng
+ * (hạt + vật tư + nông cụ) · Nông sản (vườn + nông trại + lâm sản) · Sách. Không có Trang trí (đồ trang trí ở dải kho — R-NHA-4).
+ * Thuần (không DOM) — test `tuiDo.test.ts`. Khung sổ: `ui/bagPanel.ts`.
  */
-import { cleanHome, DECOR_ITEMS, inBag, placedCount } from './decor';
 import type { MangKind } from './mang';
-import type { NongItem, NongState } from './nong';
+import { FISH_FOOD, HAY, type NongItem, type NongState } from './nong';
 import { farmBagItems, farmDetail } from './nongHud';
 import { CROPS, type CropId, type Garden } from './vuon';
 import { RING, type SlotId } from './vuonVong';
@@ -14,59 +13,56 @@ import { RING, type SlotId } from './vuonVong';
 /** Chuỗi (chỉ tiếng Việt — R-HUD-4), tên khoá như `design/l10n/vi.arb`. */
 export const BAG_TEXT = {
   bagTitle: 'Túi đồ',
-  bagSeeds: 'Hạt giống',
+  bagOutfit: 'Trang phục',
+  bagOutfitEmpty: 'Chưa có trang phục',
+  bagUse: 'Đồ dùng',
+  bagUseHint: 'Chỉ xem — gieo ở luống, mua hạt và phân ở cửa hàng gia viên, thức ăn bỏ vào thùng ở nông trại',
   bagCrops: 'Nông sản',
+  bagCropsEmpty: 'Kho trống — thu hoạch ở vườn Nhà của ta, hái măng ở Thung Trúc Gió Hát',
+  bagCropsHint: 'Chỉ xem — bán nông sản ở cửa hàng gia viên, bán măng ở Măng bà bà (Trúc Lư)',
   bagBooks: 'Sách',
-  bagDecor: 'Đồ trang trí',
-  bagSeedsEmpty: 'Chưa có hạt — mua ở cửa hàng gia viên (Nhà của ta)',
-  bagCropsEmpty: 'Kho trống — thu hoạch ở vườn Nhà của ta',
   bagBooksEmpty: 'Chưa mượn sách — mượn ở Tàng Thư Các',
-  bagDecorEmpty: 'Chưa có đồ — mua ở Tạp hoá',
-  bagForest: 'Lâm sản',
-  bagForestEmpty: 'Hái măng ở Thung Trúc Gió Hát',
-  bagForestEmptyTitle: 'Chưa có lâm sản',
-  bagForestFoot: 'Chỉ xem — bán măng ở Măng bà bà (Trúc Lư)',
+  bagSeedsEmpty: 'Chưa có hạt — mua ở cửa hàng gia viên (Nhà của ta)',
   bagForestWhere: 'Hái ở Thung Trúc Gió Hát · bán cho Măng bà bà',
   bagClose: 'Đóng',
-  bagReadOnly: 'Chỉ xem — gieo ở luống, mua bán ở cửa hàng gia viên, đặt đồ khi trang trí',
+  bagReadOnly: 'Chỉ xem — đọc sách đang mượn, mở Sổ từ',
   bagRead: 'Đọc',
-  bagTabTools: 'Đồ làm vườn',
-  bagTabDecor: 'Trang trí',
   bagToolsSection: 'Nông cụ',
+  bagToolNote: 'Không hao, không có số',
   bagSuppliesSection: 'Vật tư',
-  bagToolsHint: 'Nông cụ không hao, không có số. Phân bón × n — mua ở cửa hàng gia viên (tab Đạo cụ).',
   bagFert: 'Phân bón',
   bagSoTu: 'Sổ từ',
   bagSoTuOpen: 'Mở',
   bagSoTuNote: 'từ nhặt ở vật quanh mình',
 } as const;
 
-/** 6 tab hình (thiết kế 2026-11-16.4; Lâm sản thứ 4 — 2026-11-16.13): mã, nhãn, hình minh hoạ. */
-export type BagTab = 'hat' | 'vuon' | 'nong' | 'lam' | 'sach' | 'trang';
+/** 4 tab hình theo thứ tự (R-TUI-1, V-164 — phân loại kiểu 摩尔): mã, nhãn. */
+export type BagTab = 'phuc' | 'dung' | 'nong' | 'sach';
 export const BAG_TABS: readonly { tab: BagTab; label: string }[] = [
-  { tab: 'hat', label: BAG_TEXT.bagSeeds },
-  { tab: 'vuon', label: BAG_TEXT.bagTabTools },
+  { tab: 'phuc', label: BAG_TEXT.bagOutfit },
+  { tab: 'dung', label: BAG_TEXT.bagUse },
   { tab: 'nong', label: BAG_TEXT.bagCrops },
-  { tab: 'lam', label: BAG_TEXT.bagForest },
   { tab: 'sach', label: BAG_TEXT.bagBooks },
-  { tab: 'trang', label: BAG_TEXT.bagTabDecor },
 ];
 
-/** Nông cụ (không hao, không số): 5 ô của vòng công cụ trừ Hạt giống / Phân bón (V-163: bỏ Mở ô) — theo thứ tự đặc tả. */
+/** Tab hiện trên túi: Trang phục chỉ khi đã có hình tab `trang-phuc` (chưa có → ẩn, không vẽ tạm). Tab đầu = tab mở túi. */
+export function bagTabs(outfitIcon: boolean): readonly { tab: BagTab; label: string }[] {
+  return outfitIcon ? BAG_TABS : BAG_TABS.filter((t) => t.tab !== 'phuc');
+}
+
+/** Nông cụ (không hao, không số): ô của vòng công cụ trừ Hạt giống / Phân bón (V-163: bỏ Mở ô) — theo thứ tự đặc tả. */
 export const BAG_TOOLS: readonly { id: SlotId; name: string }[] = [
   ...RING.filter((t) => t.id !== 'hat' && t.id !== 'phan').map((t) => ({ id: t.id, name: t.name })),
 ];
 
-/** Số đã lưu để dựng túi. `garden` / `home` null = chưa có / lỗi (coi như trống / vật khởi đầu). */
+/** Số đã lưu để dựng túi. `garden` null = chưa có / lỗi (coi như trống). */
 export interface BagSource {
   garden: Garden | null;
-  /** câu trả lời `getHome` nguyên dạng (`{items, owned}`; bản cũ `{placed, owned}`) */
-  home: unknown;
   /** cuốn đang mượn (tên + dòng phụ từ `BOOKS`), null = không mượn */
   book: { title: string; subtitle: string } | null;
   /** số dư Văn tiền; null = chưa biết (ví ẩn) */
   coins: number | null;
-  /** túi Lâm sản (`getMang.bag` — R-MANG-3/5); thiếu = trống */
+  /** túi măng (`getMang.bag` — R-MANG-3/5); thiếu = trống */
   forest?: Partial<Record<MangKind, number>> | null;
   /** kho nông trại (`getNong.kho` — R-NONG-8); thiếu = trống */
   farm?: NongState['kho'] | null;
@@ -76,7 +72,7 @@ export interface BagSource {
   soTu?: string | null;
 }
 
-/** Một ô sản phẩm nông trại (ngăn Nông sản — R-NONG-8): tên, số, giá / công dụng, từ đã học. */
+/** Một món nông trại (R-NONG-8): sản phẩm ở ngăn Nông sản, Cỏ khô / Thức ăn cá ở ngăn Đồ dùng — tên, số, giá / công dụng, từ đã học. */
 export interface BagFarm {
   item: NongItem;
   name: string;
@@ -85,7 +81,7 @@ export interface BagFarm {
   word: string | null;
 }
 
-/** Một dòng Lâm sản (Măng / Măng to). */
+/** Một dòng lâm sản (Măng / Măng to). */
 export interface BagForest {
   kind: MangKind;
   name: string;
@@ -98,26 +94,20 @@ export interface BagCrop {
   n: number;
 }
 
-export interface BagDecor {
-  id: string;
-  name: string;
-  inBag: number;
-  placed: number;
-  /** "Trong túi n · Đang đặt m" (`bagDecorCounts`) */
-  text: string;
-}
-
 export interface BagView {
   coins: number | null;
+  /** hạt giống — đầu ngăn Đồ dùng */
   seeds: { total: number; items: BagCrop[]; empty: string };
+  /** nông sản vườn — đầu ngăn Nông sản; `total` tính cả nông trại + lâm sản */
   crops: { total: number; items: BagCrop[]; empty: string };
   book: { title: string; empty: string; item: { title: string } | null; soTu: string | null };
-  decor: { total: number; items: BagDecor[]; empty: string };
-  /** sản phẩm nông trại + Cỏ khô sau nông sản vườn trong ngăn Nông sản (R-NONG-8) */
+  /** sản phẩm nông trại sau nông sản vườn trong ngăn Nông sản (R-NONG-8) */
   farm: BagFarm[];
-  /** ngăn Lâm sản (R-TUI-1, R-MANG-3) */
-  forest: { total: number; items: BagForest[]; empty: string };
-  /** ngăn Đồ làm vườn: số bao phân (vật tư) — nông cụ cố định `BAG_TOOLS` */
+  /** thức ăn nông trại (Cỏ khô, Thức ăn cá) — vật tư ngăn Đồ dùng sau Phân bón */
+  feed: BagFarm[];
+  /** lâm sản (Măng, Măng to — R-MANG-3) cuối ngăn Nông sản */
+  forest: { total: number; items: BagForest[] };
+  /** ngăn Đồ dùng: số bao phân (vật tư) — nông cụ cố định `BAG_TOOLS` */
   fert: number;
 }
 
@@ -133,38 +123,25 @@ function cropList(stock: Partial<Record<CropId, number>> | undefined): BagCrop[]
   return CROPS.filter((c) => (stock?.[c.id] ?? 0) > 0).map((c) => ({ crop: c.id, name: c.name, n: Math.floor(stock![c.id]!) }));
 }
 
-/**
- * Đồ đã có (R-TUI-1, R-NHA-4) theo thứ tự danh mục, mỗi vật "Trong túi n · Đang đặt m" tính mọi nơi ở nhà; vật trong túi 0 mà đang đặt
- * vẫn hiện. Dữ liệu cũ (ô) → như `cleanHome` (ô cũ chưa chuyển tính là đang đặt).
- */
-function decorList(raw: unknown): BagDecor[] {
-  const home = cleanHome(raw);
-  const legacy = Object.values(home.legacy);
-  return DECOR_ITEMS.filter((it) => (home.owned[it.id] ?? 0) > 0).map((it) => {
-    const placed = placedCount(home.items, it.id) + legacy.filter((id) => id === it.id).length;
-    const bag = Math.max(0, inBag(home, it.id) - legacy.filter((id) => id === it.id).length);
-    return { id: it.id, name: it.name, inBag: bag, placed, text: `Trong túi ${bag} · Đang đặt ${placed}` };
-  });
-}
-
-const sum = (xs: readonly BagCrop[]): number => xs.reduce((a, x) => a + x.n, 0);
+const sum = (xs: readonly { n: number }[]): number => xs.reduce((a, x) => a + x.n, 0);
+const isFeed = (x: BagFarm): boolean => x.item === HAY || x.item === FISH_FOOD;
 
 /** Túi đồ từ số đã lưu (R-TUI-1). */
 export function bagView(s: BagSource): BagView {
   const seeds = cropList(s.garden?.seeds);
   const crops = cropList(s.garden?.barn);
-  const decor = decorList(s.home);
   const forest = forestList(s.forest);
   const learned = s.learned ?? new Set<string>();
-  const farm = farmBagItems(s.farm).map((x) => ({ ...x, ...farmDetail(x.item, learned) }));
+  const all = farmBagItems(s.farm).map((x) => ({ ...x, ...farmDetail(x.item, learned) }));
+  const farm = all.filter((x) => !isFeed(x));
   return {
-    farm,
-    forest: { total: forest.reduce((a, x) => a + x.n, 0), items: forest, empty: BAG_TEXT.bagForestEmpty },
     coins: s.coins === null ? null : Math.max(0, Math.floor(s.coins)),
     seeds: { total: sum(seeds), items: seeds, empty: BAG_TEXT.bagSeedsEmpty },
-    crops: { total: sum(crops) + farm.reduce((a, x) => a + x.n, 0), items: crops, empty: BAG_TEXT.bagCropsEmpty },
+    crops: { total: sum(crops) + sum(farm) + sum(forest), items: crops, empty: BAG_TEXT.bagCropsEmpty },
     book: { title: BAG_TEXT.bagBooks, empty: BAG_TEXT.bagBooksEmpty, item: s.book ? { title: `${s.book.title} · ${s.book.subtitle}` } : null, soTu: s.soTu ?? null },
-    decor: { total: decor.length, items: decor, empty: BAG_TEXT.bagDecorEmpty },
+    farm,
+    feed: all.filter(isFeed),
+    forest: { total: sum(forest), items: forest },
     fert: Math.max(0, Math.floor(s.garden?.fert ?? 0)),
   };
 }

@@ -3,13 +3,13 @@
  * **cuốn sổ mở** giữa màn, giấy kem viền gỗ. Trang trái = thẻ nhân vật: dải tên, khung nhân vật 3D xoay được (`bagPortrait.ts`,
  * chỉ vẽ khi túi mở), huy hiệu ngọc góc, dòng tiền đồng + số Văn tiền. Trang phải = lưới ô giấy 3×4 (hình món + số góc dưới
  * phải; chạm → ô viền son + dòng chi tiết dưới lưới), lật trang "‹ 1/1 ›" (`bagPages.ts`). Cột tab chỉ hình dọc mép phải (tab
- * chọn nền son) — đủ 6 ngăn `BAG_TABS`. Nút đóng tròn son góc trên phải. Màn dọc: thẻ nhân vật thu gọn một hàng trên lưới (CSS).
+ * chọn nền son) — 4 ngăn `bagTabs` phân loại kiểu 摩尔 (V-164; Trang phục chỉ hiện khi đã có hình `trang-phuc`). Nút đóng tròn son góc trên phải. Màn dọc: thẻ nhân vật thu gọn một hàng trên lưới (CSS).
  * **Chỉ xem.** Đóng: nút đóng, chạm cảnh, nút quay lại. Dữ liệu dựng sẵn ở `zones/tuiDo.ts`. DOM dựng bằng createElement.
  */
 import './bag.css';
 import { bangFit } from './bang';
 import { MANG_PRICES } from '../zones/mang';
-import { BAG_TABS, BAG_TEXT, BAG_TOOLS, type BagTab, type BagView } from '../zones/tuiDo';
+import { BAG_TEXT, BAG_TOOLS, bagTabs, type BagTab, type BagView } from '../zones/tuiDo';
 import { cropOf, type CropId } from '../zones/vuon';
 import { growText } from '../zones/vuonHud';
 import type { SlotId } from '../zones/vuonVong';
@@ -21,21 +21,26 @@ import { cropPicture } from './cropArt';
 import { itemPicture } from './nongArt';
 import { phatTu } from './amTu';
 import { TU_VUNG } from '../zones/tuVung/tu';
-import { COIN, DECOR_PICTURES, STROKE, svgIcon, type SvgNode } from './decorIcons';
-import { hinhImg, type HinhId } from './hinh';
+import { COIN, STROKE, svgIcon, type SvgNode } from './decorIcons';
+import { hinhImg, isHinh, type HinhId } from './hinh';
 import { shootIcon } from './trucLamIcons';
 import { ICON_CLOSE } from './toolbarIcons';
 import { BUG_NET, FERT_BAG, HAND, WEED } from './vuonIcons';
 import { coinIcon } from './wallet';
 
 /** Chữ riêng của khung sổ (chỉ tiếng Việt — R-HUD-4). Chưa có tên người chơi → dải tên ghi "Đệ tử". */
-const UI_TEXT = { name: 'Đệ tử', prev: 'Trang trước', next: 'Trang sau', toolNote: 'Không hao, không có số' } as const;
+const UI_TEXT = { name: 'Đệ tử', prev: 'Trang trước', next: 'Trang sau' } as const;
 
 /** Cỡ hình gốc trong ô (px) — CSS co theo cỡ ô. */
 const ART = 52;
 
-/** Hình tab: hình minh hoạ đợt 1–2; Lâm sản = búp măng nét (`trucLamIcons`). */
-const TAB_HINH: Readonly<Record<Exclude<BagTab, 'lam' | 'sach'>, HinhId>> = { hat: 'gieo', vuon: 'tuoi', nong: 'thu', trang: 'trang-tri' };
+/** Hình tab (V-164): Đồ dùng = bình tưới, Nông sản = giỏ thu hoạch (hình đợt 2); Sách = cuốn sách nét bên dưới. */
+const TAB_HINH: Readonly<Record<'dung' | 'nong', HinhId>> = { dung: 'tuoi', nong: 'thu' };
+
+/** Hình tab Trang phục (phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tab-trang-phuc.md`) — chưa có trong `hinh.g.ts` → ẩn tab. */
+const OUTFIT_ID: string = 'trang-phuc';
+const OUTFIT: HinhId | null = isHinh(OUTFIT_ID) ? OUTFIT_ID : null;
+const TABS = bagTabs(OUTFIT !== null);
 
 /** Cuốn sách bìa nâu, dải ngọc (hình tạm — chưa có hình minh hoạ cuốn sách; tab Sách + ô sách). */
 const BOOK: readonly SvgNode[] = [
@@ -100,7 +105,7 @@ export class BagPanel {
   private readonly tabs = h('div', 'bg-tabs');
   private readonly portrait: BagPortrait | null;
   private open = false;
-  private tab: BagTab = 'hat';
+  private tab: BagTab = TABS[0]!.tab;
   private view: BagView | null = null;
   /** ô đang chọn (dòng chi tiết) */
   private picked: string | null = null;
@@ -166,6 +171,7 @@ export class BagPanel {
     this.dim.hidden = !on;
     this.picked = null;
     this.page = 0;
+    if (on) this.tab = TABS[0]!.tab; // mở túi → tab đầu (R-TUI-1)
     document.body.classList.toggle('bag-open', on);
     if (on) this.portrait?.start();
     else this.portrait?.stop();
@@ -204,7 +210,7 @@ export class BagPanel {
   private draw(): void {
     const v = this.view;
     if (!v || !this.open) return;
-    this.tabs.replaceChildren(...BAG_TABS.map(({ tab, label }) => this.tabButton(tab, label)));
+    this.tabs.replaceChildren(...TABS.map(({ tab, label }) => this.tabButton(tab, label)));
     const all = this.slots(v);
     const pg = bagPage(all, this.page);
     this.page = pg.page;
@@ -226,7 +232,7 @@ export class BagPanel {
     b.setAttribute('aria-label', label);
     b.setAttribute('aria-selected', String(tab === this.tab));
     b.title = label;
-    b.append(tab === 'lam' ? shootIcon(40) : tab === 'sach' ? bookIcon(40) : hinhImg(TAB_HINH[tab], 40));
+    b.append(tab === 'sach' ? bookIcon(40) : hinhImg(tab === 'phuc' ? OUTFIT! : TAB_HINH[tab], 40));
     b.addEventListener('click', () => {
       this.tab = tab;
       this.picked = null;
@@ -253,30 +259,40 @@ export class BagPanel {
 
   /** Dòng dưới lưới khi chưa chạm ô: ngăn trống → chỗ lấy; còn lại → "Chỉ xem…" của ngăn. */
   private hint(v: BagView, empty: boolean): HTMLElement[] {
-    if (this.tab === 'lam') return empty ? [h('b', '', BAG_TEXT.bagForestEmptyTitle), h('span', '', BAG_TEXT.bagForestEmpty)] : [h('span', '', BAG_TEXT.bagForestFoot)];
-    if (this.tab === 'vuon') return [h('span', '', BAG_TEXT.bagToolsHint)];
-    if (empty) {
-      const text = { hat: v.seeds.empty, nong: v.crops.empty, sach: v.book.empty, trang: v.decor.empty }[this.tab];
-      return [h('span', '', text)];
-    }
-    return [h('span', '', BAG_TEXT.bagReadOnly)];
+    const text = {
+      phuc: BAG_TEXT.bagOutfitEmpty,
+      dung: BAG_TEXT.bagUseHint,
+      nong: empty ? BAG_TEXT.bagCropsEmpty : BAG_TEXT.bagCropsHint,
+      sach: empty ? v.book.empty : BAG_TEXT.bagReadOnly,
+    }[this.tab];
+    return [h('span', '', text)];
   }
 
-  /** Các ô của ngăn đang mở, theo thứ tự dữ liệu `BagView`. */
+  /** Các ô của ngăn đang mở, theo thứ tự dữ liệu `BagView` (R-TUI-1, V-164). */
   private slots(v: BagView): Slot[] {
     switch (this.tab) {
-      case 'hat':
-        return v.seeds.items.map((c) => ({
-          key: c.crop,
-          label: `${c.name} × ${c.n}`,
-          art: () => cropPicture(c.crop, ART),
-          n: c.n,
-          info: () => [h('b', '', c.name), h('span', '', `Lớn trong ${growText(cropOf(c.crop)!)}`), sellLine(c.crop)], // gardenSeedGrown
-        }));
+      case 'phuc':
+        return []; // để sẵn cho áo quần sau
+      case 'dung':
+        return [
+          ...v.seeds.items.map((c) => ({
+            key: `hat-${c.crop}`,
+            label: `${c.name} × ${c.n}`,
+            art: () => cropPicture(c.crop, ART),
+            n: c.n,
+            info: () => [h('b', '', c.name), h('span', '', `Lớn trong ${growText(cropOf(c.crop)!)}`), sellLine(c.crop)], // gardenSeedGrown
+          })),
+          // vật tư: Phân bón (R-VUON-12), Cỏ khô · Thức ăn cá (R-NONG-8)
+          ...(v.fert > 0
+            ? [{ key: 'phan-bon', label: `${BAG_TEXT.bagFert} × ${v.fert}`, art: () => svgIcon(FERT_BAG, ART, '0 0 48 48'), n: v.fert, info: () => [h('b', '', `${BAG_TEXT.bagFert} × ${v.fert}`), h('span', '', BAG_TEXT.bagSuppliesSection)] }]
+            : []),
+          ...v.feed.map((c) => ({ key: c.item, label: `${c.name} × ${c.n}`, art: () => itemPicture(c.item, ART), n: c.n, info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', c.price)] })),
+          ...BAG_TOOLS.map((t) => ({ key: t.id, label: t.name, art: () => toolArt(t.id, ART), n: null, info: () => [h('b', '', t.name), h('span', '', `${BAG_TEXT.bagToolsSection} · ${BAG_TEXT.bagToolNote}`)] })),
+        ];
       case 'nong':
         return [
           ...v.crops.items.map((c) => ({ key: c.crop, label: `${c.name} × ${c.n}`, art: () => cropPicture(c.crop, ART), n: c.n, info: () => [h('b', '', c.name), sellLine(c.crop)] })),
-          // sản phẩm nông trại + Cỏ khô (R-NONG-8): hình `nongArt.ts`; từ HSK đã học → dòng chữ + pinyin, chạm nghe (R-AM-5)
+          // sản phẩm nông trại (R-NONG-8): hình `nongArt.ts`; từ HSK đã học → dòng chữ + pinyin, chạm nghe (R-AM-5)
           ...v.farm.map((c) => ({
             key: c.item,
             label: `${c.name} × ${c.n}`,
@@ -284,25 +300,14 @@ export class BagPanel {
             n: c.n,
             info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', c.price), ...farmWord(c.word)],
           })),
-        ];
-      case 'lam':
-        return v.forest.items.map((c) => ({
-          key: c.kind,
-          label: `${c.name} × ${c.n}`,
-          art: () => shootIcon(ART, c.kind === 'mang-to'),
-          n: c.n,
-          info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', `${BAG_TEXT.bagForestWhere} ${MANG_PRICES[c.kind]} Văn / cái`)],
-        }));
-      case 'vuon':
-        return [
-          ...BAG_TOOLS.map((t) => ({ key: t.id, label: t.name, art: () => toolArt(t.id, ART), n: null, info: () => [h('b', '', t.name), h('span', '', `${BAG_TEXT.bagToolsSection} · ${UI_TEXT.toolNote}`)] })),
-          {
-            key: 'phan-bon',
-            label: `${BAG_TEXT.bagFert} × ${v.fert}`,
-            art: () => svgIcon(FERT_BAG, ART, '0 0 48 48'),
-            n: v.fert,
-            info: () => [h('b', '', `${BAG_TEXT.bagFert} × ${v.fert}`), h('span', '', BAG_TEXT.bagSuppliesSection)], // R-VUON-12
-          },
+          // lâm sản Thung Trúc (R-MANG-3/5)
+          ...v.forest.items.map((c) => ({
+            key: c.kind,
+            label: `${c.name} × ${c.n}`,
+            art: () => shootIcon(ART, c.kind === 'mang-to'),
+            n: c.n,
+            info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', `${BAG_TEXT.bagForestWhere} ${MANG_PRICES[c.kind]} Văn / cái`)],
+          })),
         ];
       case 'sach': {
         const book = v.book.item;
@@ -315,17 +320,6 @@ export class BagPanel {
             : []),
         ];
       }
-      case 'trang':
-        return v.decor.items.map((d) => ({
-          key: d.id,
-          label: `${d.name} · ${d.text}`,
-          art: () => {
-            const art = DECOR_PICTURES[d.id];
-            return art ? svgIcon(art, ART, '0 0 64 64') : h('span', 'bg-noArt', d.name);
-          },
-          n: d.inBag,
-          info: () => [h('b', '', d.name), h('span', '', d.text)], // bagDecorCounts (2026-11-15.42)
-        }));
     }
   }
 

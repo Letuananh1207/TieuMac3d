@@ -4,7 +4,7 @@ import cursorArrow from './cursor/tro.svg?raw';
 import cursorButton from './cursor/tro-nut.svg?raw';
 import { installCursors } from './ui/cursor';
 import { openTrialStore } from './bridge/browserStore';
-import { FlutterBridge, getGarden, getHome, getMang, getNong, getProgress, hasFlutter } from './bridge/flutterBridge';
+import { FlutterBridge, getGarden, getMang, getNong, getProgress, hasFlutter } from './bridge/flutterBridge';
 import { Colliders } from './collision/colliders';
 import { GamePlay, type TableSeat } from './gamePlay';
 import { Joystick } from './input/joystick';
@@ -1033,13 +1033,13 @@ async function boot(): Promise<void> {
     closeSoTu: () => tuVat?.closeSoTu(),
     emote: (e) => (e.asBow ? player.bow() : void player.emote(e.id, e.seconds, e.sits)),
     bubble: (e) => chat.emote(e.id),
-    // túi đồ ở mọi cảnh: số đã lưu (getGarden / getHome — docs/bridge.md; chế độ thử: ví thử R-TIEN-7)
+    // túi đồ ở mọi cảnh: số đã lưu (getGarden — docs/bridge.md; chế độ thử: ví thử R-TIEN-7); đồ trang trí không ở túi (V-164)
     bagSource: async () => {
       const w = trial?.wallet;
-      const [garden, home, mang, farm] = w ? [w.garden, { items: w.items, owned: w.owned, placed: w.placed }, w.mang, w.nong] : await Promise.all([getGarden(), getHome(), getMang(), getNong()]);
+      const [garden, mang, farm] = w ? [w.garden, w.mang, w.nong] : await Promise.all([getGarden(), getMang(), getNong()]);
       const b = borrowedBook(desk.book);
-      // + Lâm sản (getMang — R-TUI-1) + sản phẩm nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
-      return { garden, home, book: b ? { title: b.title, subtitle: b.subtitle } : null, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null };
+      // + măng (getMang — R-TUI-1) + nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
+      return { garden, book: b ? { title: b.title, subtitle: b.subtitle } : null, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null };
     },
     readBook: () => {
       player.moveTarget = null;
