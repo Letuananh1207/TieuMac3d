@@ -39,7 +39,9 @@ const out = await build({
       "export { GAME_NPC_IDS } from './src/scene/spec.ts';\n" +
       "export { checkPlaceNames, checkPortalLabels } from './src/scene/placeNames.ts';\n" +
       "export { portalVia, portalButtonText, triggerRadius } from './src/scene/portals.ts';\n" +
-      "export { grassOnBuilt, grassSpots, noGrassZones } from './src/scene/coLoaiTru.ts';\n",
+      "export { grassOnBuilt, grassSpots, noGrassZones } from './src/scene/coLoaiTru.ts';\n" +
+      "export { vatTuSpots } from './src/scene/vatTu.ts';\n" +
+      "export { VAT_TU } from './src/zones/tuVat.ts';\n",
     resolveDir: web,
     loader: 'ts',
   },
@@ -51,7 +53,7 @@ const out = await build({
   define: { 'import.meta.glob': 'globalThis.__viteGlob' },
   loader: { '.png': 'empty', '.jpg': 'empty', '.glb': 'empty', '.css': 'empty', '.woff2': 'empty' },
 });
-const { grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, triggerRadius, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, placeZones, ZONE_CONTENT, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, BAI_HOC, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
+const { vatTuSpots, VAT_TU, grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, triggerRadius, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, placeZones, ZONE_CONTENT, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, BAI_HOC, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
   `data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`
 );
 
@@ -279,6 +281,11 @@ function checkScene(rel, raw, opt = {}) {
   const kinds = {};
   for (const p of spec.props) kinds[p.kind] = (kinds[p.kind] ?? 0) + 1;
   if (spec.props.length) console.log(`Vật trang trí: ${Object.entries(kinds).map(([k, c]) => `${k} ×${c}`).join(' · ')}`);
+  // học từ vật (R-VAT-1, V-202): từ theo map, mỗi từ ≤ 3 chỗ — đối chiếu docs/tasks/2026-11-22-gan-het-tu-vat.md
+  const tu = {};
+  for (const s of vatTuSpots(spec)) tu[VAT_TU[s.kind]] = (tu[VAT_TU[s.kind]] ?? 0) + 1;
+  const nTu = Object.values(tu).reduce((a, c) => a + c, 0);
+  console.log(`Từ trên vật: ${nTu ? `${nTu} chỗ — ${Object.entries(tu).map(([w, c]) => (c > 1 ? `${w} ×${c}` : w)).join(' · ')}` : 'không có'}`);
   // NPC (R-NPC-1): mã phải có model design/models/<mã>.glb
   for (const p of spec.npcs) {
     const has = existsSync(resolve(web, '..', 'design', 'models', `${p.id}.glb`));

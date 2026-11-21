@@ -1,7 +1,7 @@
 # Gắn hết từ HSK có vật trên các map (V-20261122-202)
 
 - Yêu cầu: "bây giờ tôi cần bạn gắn hết tất cả các từ hsk có xuất hiện ở các map đều phải gắn"
-- Loại: dữ liệu cảnh + mở rộng bảng từ vật · Cỡ: vừa · Trạng thái: chờ duyệt (chỉ kiểm kê + kế hoạch, chưa sửa code)
+- Loại: dữ liệu cảnh + mở rộng bảng từ vật · Cỡ: vừa · Trạng thái: xong
 - Nền: `docs/tasks/2026-11-21-hoc-tu-vat.md` (V-148). Sổ từ: `zones/sach/hsk1.ts` + `hsk2.ts` (303 hàng đọc được).
 
 ## Cách điểm từ đang được khai báo
@@ -138,18 +138,27 @@ Từ **mới vào bảng** (chưa có trong `VAT_TU`): 椅子, 杯子, 面条 (h
 
 Chung (làm trước, một việc): xem điểm cần quyết bên dưới rồi
 
-- [ ] 1. **Lõi bảng từ**: thêm loại vật mới vào `zones/tuVat.ts` `VAT_TU` + `scene/vatTu.ts` `VAT_KINDS` / `LIFT` (椅子 `ghe`, 杯子 `coc`, 面条 `mi`, 衣服 `ao`, 西瓜 `dua`, + loại NPC `thay` 老师, `hs` 学生, `pv` 服务员, `co` 小姐); Dart `app/lib/journey/tu_vat.dart` (`tuVatWords`), test hai phía (`tuVat.test.ts`, `app/test/…tu_vat…`); sổ luật `VAT.md` (R-VAT-1 danh sách loại, R-VAT-6 mẫu số) → `/dong-bo-quy-tac` do phiên chính chép. Từ phải có trong `hsk1/hsk2` (test kiểm).
-- [ ] 2. **Cơ chế neo**: (a) trường tuỳ chọn `vat` cho `buildings` (đặc tả `spec.ts`, mặc định không có → giữ cảnh cũ) để đổi 家 thành 茶 / 面条 / 衣服 theo từng tiệm; (b) điểm `extra` neo vào vật theo khoá / theo toạ độ; (c) **neo vào NPC** (kind NPC + id NPC → bong bóng đi theo NPC, `go-mo` đi tuần cũng theo) — chỗ chạm `web/src/tuVat.ts` + `player/npc.ts`; (d) bong bóng/ chấm loa đã có thì giữ.
-- [ ] 3. **Khởi Nguyên Trấn** (`design/scene/scene.json`, `tuVat.extra`): 桌子×2, 字×2; NPC 老师 / 服务员 / 小姐.
-- [ ] 4. **Chợ Đêm Đèn Hoa** (`giang-nam.json`): `vat` cho 4 tiệm (茶×2, 面条, 衣服); `extra` 商店×3.
-- [ ] 5. **Thung Trúc Gió Hát** (`rung-truc.json`): 杯子 trên khúc thuỷ; NPC 老师 / 学生 / 小姐.
-- [ ] 6. **Nông trại** (`nong-trai.json`) — *chờ việc đang sửa file này xong*: 椅子 ở ao.
-- [ ] 7. **Nhà của ta** (`nha-ta.json`, `nha-ta-trong.json`) — *chờ việc đang sửa file này xong*: 椅子 ở sân; 西瓜 nếu duyệt; 房间 nếu duyệt.
-- [ ] 8. **Kiểm**: `npm run scene:check` (thêm in danh sách điểm từ theo map để đối chiếu bảng trên), `npm test`, `npx tsc --noEmit`, `npm run build`, `flutter analyze` / `flutter test` cho `tu_vat`; ảnh so Canvas 3D `?dang=…` từng map có bong bóng đúng chỗ, đo fps (luật 4 — thêm bong bóng DOM/sprite không tăng draw call đáng kể).
+- [x] 1. **Lõi bảng từ**: thêm loại vật mới vào `zones/tuVat.ts` `VAT_TU` + `scene/vatTu.ts` `VAT_KINDS` / `LIFT` (椅子 `ghe`, 杯子 `coc`, 面条 `mi`, 衣服 `ao`, 西瓜 `dua`, + loại NPC `thay` 老师, `hs` 学生, `pv` 服务员, `co` 小姐); Dart `app/lib/journey/tu_vat.dart` (`tuVatWords`), test hai phía (`tuVat.test.ts`, `app/test/…tu_vat…`); sổ luật `VAT.md` (R-VAT-1 danh sách loại, R-VAT-6 mẫu số) → `/dong-bo-quy-tac` do phiên chính chép. Từ phải có trong `hsk1/hsk2` (test kiểm).
+- [x] 2. **Cơ chế neo**: (a) trường tuỳ chọn `vat` cho `buildings` (đặc tả `spec.ts`, mặc định không có → giữ cảnh cũ) để đổi 家 thành 茶 / 面条 / 衣服 theo từng tiệm; (b) điểm `extra` neo vào vật theo khoá / theo toạ độ; (c) **neo vào NPC** (kind NPC + id NPC → bong bóng đi theo NPC, `go-mo` đi tuần cũng theo) — chỗ chạm `web/src/tuVat.ts` + `player/npc.ts`; (d) bong bóng/ chấm loa đã có thì giữ.
+- [x] 3. **Khởi Nguyên Trấn** (`design/scene/scene.json`, `tuVat.extra`): 桌子×2, 字×2; NPC 老师 / 服务员 / 小姐.
+- [x] 4. **Chợ Đêm Đèn Hoa** (`giang-nam.json`): `vat` cho 4 tiệm (茶×2, 面条, 衣服); `extra` 商店×3.
+- [x] 5. **Thung Trúc Gió Hát** (`rung-truc.json`): 杯子 trên khúc thuỷ; NPC 老师 / 学生 / 小姐.
+- [x] 6. **Nông trại** (`nong-trai.json`) — *chờ việc đang sửa file này xong*: 椅子 ở ao.
+- [x] 7. **Nhà của ta** (`nha-ta.json`, `nha-ta-trong.json`) — *chờ việc đang sửa file này xong*: 椅子 ở sân; 西瓜 nếu duyệt; 房间 nếu duyệt.
+- [x] 8. **Kiểm**: `npm run scene:check` (thêm in danh sách điểm từ theo map để đối chiếu bảng trên), `npm test`, `npx tsc --noEmit`, `npm run build`, `flutter analyze` / `flutter test` cho `tu_vat`; ảnh so Canvas 3D `?dang=…` từng map có bong bóng đúng chỗ, đo fps (luật 4 — thêm bong bóng DOM/sprite không tăng draw call đáng kể).
 
 Mỗi nhiệm vụ 3–5 chỉ sửa đặc tả JSON một map nên có thể chạy song song sau 1–2; 6 và 7 phải sau khi việc đang giữ hai file đó gộp xong.
 
 ## Điểm cần người dùng quyết
+
+**Đã quyết (người dùng 2026-11-22):**
+1. Mật độ: **mỗi từ ≤ 3 điểm / map**, chọn chỗ nổi nhất (code: trần chung trong `vatTuSpots`; đặt tay / `vat` / NPC trước, rồi vật to, cùng cỡ thì rải xa nhau; cùng từ < 4 m tính một).
+2. **Có gắn từ cho NPC**; bong bóng từ trên NPC **ẩn khi NPC đang thoại** (khung thoại / bong bóng trò chuyện). Gắn **theo NPC** (đi theo NPC — Mặc Ông sẽ dời vào lớp học ở V-206), không theo toạ độ. Bảng mã NPC → từ trong code (`NPC_VAT`), NPC bị gỡ thì tự mất từ.
+3. Chợ Đêm: **đổi từ tiệm theo hàng bán** (家 → 茶 / 面条 / 衣服) **và làm các mục phụ**: 房间 (gian trong), 水 ao nông trại, 路 (đường lát, 3 đường dài nhất / map), 西瓜 (luống dưa chín).
+4. 先生 cho ông già (gõ mõ, trận sư, thi ông, Trúc Ông) — làm cùng NPC.
+5. Vật mới cho từ chưa có vật (狗, 苹果…): ngoài phạm vi.
+- Tự suy thay `extra` tay: bàn chơi `gameTables` → 桌子, bia `bia` / `bia-rua` → 字, quầy `stalls` → 商店, ghế `seats` `don` + ghế câu ao → 椅子, kênh có chén → 杯子 — sinh từ đặc tả (luật 8), không thêm toạ độ tay.
+
 
 1. **Mật độ**: Chợ Đêm đã 19 điểm, nhiều nhất là 11 nhà đều ra 家 và 4 vùng nước đều ra 水 — người chơi đi một vòng sẽ gặp 家 / 水 lặp lại. Giới hạn mỗi từ tối đa N điểm / map (đề xuất: mỗi từ ≤ 3 điểm / map, ưu tiên điểm gần lối đi chính)? Hay gắn hết đúng như yêu cầu "gắn hết"?
 2. **NPC có gắn từ không**? (老师, 学生, 服务员, 小姐, 先生). Nếu có: bong bóng đi theo NPC, và NPC nói chuyện / mở thoại thì có ẩn bong bóng không? Từ người (他/她/人/男/女) có thêm không (đề xuất: không, quá trừu tượng).
@@ -157,3 +166,9 @@ Mỗi nhiệm vụ 3–5 chỉ sửa đặc tả JSON một map nên có thể c
 4. **西瓜** (từ cây trồng lúc chạy, phức tạp hơn): có làm không, hay bỏ (vườn đã có 菜)?
 5. Mục tuỳ chọn: 房间 (gian trong), 水 ở ao nông trại, 路 (đường), 先生 (ông già).
 6. Có đặt **vật mới** cho từ chưa có vật (狗, 苹果 / 水果, lớp học 学校 / 教室, y quán 医生) không? Đó là việc khác (cảnh 3D + ảnh concept theo `decisions/0006`), không nằm trong việc này.
+
+## Kết quả (2026-11-22)
+
+`npm run scene:check` in "Từ trên vật" từng map: Khởi Nguyên Trấn 22 chỗ (trước 8) · Chợ Đêm 20 (trước 19 — 家 11 → 3, thêm 茶 ×2 面条 衣服 商店 ×3 路 ×3) ·
+Nhà của ta 8 (trước 5) · gian trong 2 (trước 1) · Nông trại 5 (trước 3) · Thung Trúc 11 (trước 2) · Thành Cát 1 · Đỉnh Hạc 3 (路) · Rừng Nấm / Đáy Biển 0.
+Ảnh: `design/screens/GanTu-cho-dem.png`, `GanTu-npc.png`, `GanTu-bia.png`. Luật R-VAT-1, R-VAT-2 sửa trong sổ (chưa chép online).

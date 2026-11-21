@@ -83,8 +83,10 @@ describe('R-VAT-2 (L-?1): neo bong bóng theo hộp bao thế giới của vật
       const world = buildWorld(new THREE.Scene(), new Colliders(), spec);
       for (const s of vatTuSpots(spec)) {
         if (!s.key) continue;
+        // NPC (V-202): phần lúc chạy đi theo NPC do `tuVat.ts` cấp (NPC dựng sau cảnh) — không ở sổ dấu của cảnh
+        if (s.key.startsWith('npc:')) continue;
         if (s.khu) {
-          // khu có phần lúc chạy (luống có rau — L-?1 vatKhu.test.ts): khu đã đăng ký phần
+          // khu có phần lúc chạy (luống có rau, dưa chín — L-?1 vatKhu.test.ts): khu đã đăng ký phần
           expect(world.vatNeo.parts(s.key), `${id} ${s.key}`).not.toBeNull();
           continue;
         }

@@ -848,6 +848,8 @@ async function boot(): Promise<void> {
       joystick.end();
     },
     // hình minh hoạ = ảnh chụp chính vật, nhìn từ phía camera đang nhìn, không có nhân vật / NPC (V-153)
+    npcs: npcSet.npcs, // từ chỉ người đi theo NPC, ẩn khi NPC đang thoại (V-202)
+    npcNoi: (id) => chat.speaking(id) || (talking && runner?.dialog.npc === id),
     anh: new AnhVat((v) => chupVat(renderer, scene, v, Math.atan2(camera.position.x - v.x, camera.position.z - v.z), new Set([character.root, ...npcSet.npcs.map((n) => n.root)]))),
   });
   await vat.load();

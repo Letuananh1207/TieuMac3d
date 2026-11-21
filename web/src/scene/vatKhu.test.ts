@@ -51,6 +51,33 @@ describe('R-VAT-2 (L-?1): từ theo khu neo vào phần tử thấy được g�
     expect(spotGan(rau!, player, w.vatNeo, flat)).toBeNull();
   });
 
+  it('R-VAT-2 (V-202): Nhà của ta — 西瓜 chỉ trên luống dưa hấu đang chín; dưa đang lớn / cây khác → không có', () => {
+    const { spec, w } = world('nha-ta');
+    const dua = vatTuSpots(spec).find((s) => s.kind === 'dua');
+    expect(dua).toMatchObject({ key: 'khu:dua', khu: { loai: 'song' } });
+    const plots = spec.garden.plots;
+    const player = { x: 0, z: 1.3 };
+    w.garden!.crops.show(plots.map((_, k) => (k === 1 ? { crop: 'dua', stage: 'lon' } : k === 2 ? { crop: 'cai', stage: 'chin' } : null)));
+    expect(spotGan(dua!, player, w.vatNeo, flat)).toBeNull();
+    w.garden!.crops.show(plots.map((_, k) => (k === 1 ? { crop: 'dua', stage: 'chin' } : null)));
+    const n = spotGan(dua!, player, w.vatNeo, flat);
+    expect(n).not.toBeNull();
+    expect(Math.hypot(n!.x - plots[1].x, n!.z - plots[1].z)).toBeLessThanOrEqual(TOL);
+  });
+
+  it('R-VAT-2 (V-202): từ trên NPC đi theo phần lúc chạy (đầu NPC); NPC đang thoại → không phần → không hiện', () => {
+    const spec = loadScene(HOME_SCENE).spec;
+    const thay = vatTuSpots(spec).find((s) => s.key === 'npc:su-phu')!;
+    let at: { x: number; z: number; top: number; r: number }[] = [{ x: 30, z: 5, top: 1.8, r: 0.4 }];
+    const src = { get: () => null, parts: (k: string) => (k === 'npc:su-phu' ? at : null) };
+    const n = spotGan(thay, { x: 29, z: 5 }, src, flat);
+    // theo NPC (đã đi tới 30, 5), không theo toạ độ đặc tả
+    expect(n).toMatchObject({ kind: 'thay', x: 30, z: 5 });
+    expect(n!.y).toBeCloseTo(2.1);
+    at = []; // đang thoại / NPC ẩn
+    expect(spotGan(thay, { x: 29, z: 5 }, src, flat)).toBeNull();
+  });
+
   it('R-VAT-2 (L-?1): Nhà của ta — 门 trên cánh cửa thật của nhà (gian giữa mặt tiền), không lơ lửng giữa sân trước cửa', () => {
     const { spec, w } = world('nha-ta');
     const cua = vatTuSpots(spec).filter((s) => s.kind === 'cua');

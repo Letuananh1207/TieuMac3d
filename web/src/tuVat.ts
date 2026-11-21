@@ -6,9 +6,10 @@
  * chính vật (`anhVat.ts`, V-153) → không có thì pinyin. Nút Sổ từ trên thanh công cụ: chấm son = từ mới
  * nhặt chưa xem (`moi`). Tách khỏi main.ts như walletRoom.ts — main chỉ gọi vài dòng.
  */
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { AnhVat } from './anhVat';
 import type { TrialStore } from './bridge/browserStore';
+import type { Npc } from './player/npc';
 import { getTuVat, type FlutterBridge } from './bridge/flutterBridge';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import type { SceneSpec } from './scene/spec';
@@ -70,7 +71,16 @@ export interface TuVatHost {
   halt(): void;
   /** ảnh chụp chính vật (V-153) — không có (Canvas 3D / thử) → không hình */
   anh?: AnhVat;
+  /** NPC trong cảnh: từ chỉ người đi theo NPC (V-202, `NPC_VAT`) — không có → không hiện từ trên NPC */
+  npcs?: readonly Npc[];
+  /** NPC [id] đang thoại (khung thoại với NPC đó / bong bóng trò chuyện trên đầu) → ẩn từ trên NPC (R-VAT-2) */
+  npcNoi?(id: string): boolean;
 }
+
+/** Nửa bề ngang NPC (m) — vùng chạm / khoảng tới mép. */
+const NPC_R = 0.4;
+/** Bong bóng từ trên NPC nâng thêm (m) so với đỉnh đầu — chừa nhãn tên + nút "Nói chuyện" của NPC. */
+const NPC_NANG = 1.1;
 
 export interface TuVatFrame {
   dt: number;
@@ -367,10 +377,33 @@ export class TuVatRoom {
   private khuAt(player: { x: number; z: number }): VatSpot[] {
     const out: VatSpot[] = [];
     for (const s of this.khuSpots) {
-      const n = spotGan(s, player, this.h.neo, this.h.groundAt, this.surfaceAt);
+      const n = spotGan(s, player, this.neoKhu, this.h.groundAt, this.surfaceAt);
       if (n) out.push(n);
     }
     return out;
+  }
+
+  /** cao đầu NPC trên chân (m), đo một lần lúc NPC hiện (model nạp xong) */
+  private readonly npcCao = new Map<string, number>();
+
+  /** Nguồn neo cho từ theo khu: thêm phần lúc chạy của NPC (`npc:<id>` — đi theo NPC, ẩn khi thoại / NPC ẩn — V-202). */
+  private readonly neoKhu: NeoSource = {
+    get: (k) => this.h.neo.get(k),
+    parts: (k) => (k.startsWith('npc:') ? this.npcParts(k.slice('npc:'.length)) : (this.h.neo.parts?.(k) ?? null)),
+  };
+
+  private npcParts(id: string): NeoBox[] {
+    const n = this.h.npcs?.find((x) => x.id === id);
+    if (!n || !n.root.visible || this.h.npcNoi?.(id)) return [];
+    const p = n.root.position;
+    let cao = this.npcCao.get(id);
+    if (cao === undefined) {
+      const b = new THREE.Box3().setFromObject(n.root);
+      if (b.isEmpty()) return [];
+      cao = b.max.y - p.y;
+      this.npcCao.set(id, cao);
+    }
+    return [{ x: p.x, z: p.z, top: p.y + cao + NPC_NANG, r: NPC_R }];
   }
 
   private readonly surfaceAt = (x: number, z: number): number | null => waterSurfaceAt(this.h.spec.water, x, z, this.h.groundAt);

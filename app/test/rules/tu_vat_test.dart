@@ -14,11 +14,24 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   final today = vnDay(vn(10));
 
-  test('R-VAT-1: 15 từ gắn vật, không có cây / hoa / gà / bò / núi / đèn', () {
-    expect(tuVatWords.length, 15);
+  test('R-VAT-1: 27 từ gắn vật (V-202: + 椅子 杯子 面条 衣服 西瓜 房间 路 + từ NPC), không có cây / hoa / gà / bò / núi / đèn', () {
+    expect(tuVatWords.length, 27);
+    expect(tuVatWords.toSet().length, 27);
+    for (final w in ['椅子', '杯子', '面条', '衣服', '西瓜', '房间', '路', '老师', '学生', '服务员', '小姐', '先生']) {
+      expect(tuVatWords, contains(w));
+    }
     for (final no in ['树', '花', '鸡', '牛', '山', '灯']) {
       expect(tuVatWords, isNot(contains(no)));
     }
+  });
+
+  test('R-VAT-1, R-VAT-5 (V-202): từ trên NPC nhặt được và vào lượt nghe rồi tìm được', () {
+    final r = tuVatAct(const TuVatState(), 'nhat', today, id: '老师');
+    expect(r, isA<TuVatDone>());
+    expect((r as TuVatDone).amount, tuVatPickReward);
+    final h = tuVatAct(const TuVatState(), 'nhan', today, words: ['老师', '服务员', '西瓜']);
+    expect(h, isA<TuVatDone>());
+    expect((h as TuVatDone).state.hunt?.words, ['老师', '服务员', '西瓜']);
   });
 
   test('R-VAT-3: nhặt lần đầu +2, lần sau 0; mã lạ → bad', () {

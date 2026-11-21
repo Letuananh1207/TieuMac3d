@@ -5,7 +5,11 @@
 library;
 
 /// Mọi từ gắn vật (R-VAT-1) — trùng `VAT_WORDS` ở `web/src/zones/tuVat.ts`.
-const List<String> tuVatWords = ['水', '鱼', '门', '家', '茶', '书', '商店', '鸡蛋', '牛奶', '菜', '船', '猫', '狗', '桌子', '字'];
+const List<String> tuVatWords = [
+  '水', '鱼', '门', '家', '茶', '书', '商店', '鸡蛋', '牛奶', '菜', '船', '猫', '狗', '桌子', '字',
+  // V-202: gắn hết từ có vật trên các map + NPC
+  '椅子', '杯子', '面条', '衣服', '西瓜', '房间', '路', '老师', '学生', '服务员', '小姐', '先生',
+];
 
 /// Đường nhặt từ (R-VAT-8) — trùng `NGUON_NHAT` ở TS: chạm vật · học xong bài · đọc trang sổ · ôn đúng 2/2 · "Giống rồi" ·
 /// từ đã học trước V-161. Chỉ `vat` có thưởng.

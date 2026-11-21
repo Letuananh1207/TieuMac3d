@@ -259,15 +259,15 @@ export class CropLayer {
 
   /**
    * Luống đang có cây thấy được (mầm · đang lớn · chín — không tính vừa gieo / vừa thu) mà cây thuộc [crops]: tâm luống, đỉnh hình
-   * cây (thế giới), nửa cạnh luống — neo bong bóng 菜 (R-VAT-2, L-?1).
+   * cây (thế giới), nửa cạnh luống — neo bong bóng 菜 (R-VAT-2, L-?1). [stages] = chỉ các bậc này (西瓜: dưa đang chín — V-202).
    */
-  plantTops(crops: readonly string[]): { x: number; z: number; top: number; r: number }[] {
+  plantTops(crops: readonly string[], stages?: readonly CropStage[]): { x: number; z: number; top: number; r: number }[] {
     const out: { x: number; z: number; top: number; r: number }[] = [];
     this.spots.forEach((spot, i) => {
       const s = this.last[i];
       const g = this.plotGeo[i];
       const pm = this.plotModel[i];
-      if (!s || s.stage === 'vua-gieo' || !crops.includes(s.crop) || (!g && !pm) || this.flown.has(i)) return;
+      if (!s || s.stage === 'vua-gieo' || !crops.includes(s.crop) || (stages && !stages.includes(s.stage)) || (!g && !pm) || this.flown.has(i)) return;
       if (g && !g.boundingBox) g.computeBoundingBox();
       const top = spot.y + Math.max(0.1, pm ? pm.top : (g?.boundingBox?.max.y ?? 0.3));
       out.push({ x: spot.x, z: spot.z, top, r: spot.size / 2 });

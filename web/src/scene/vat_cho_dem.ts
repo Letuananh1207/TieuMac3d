@@ -14,6 +14,8 @@ import { currentLampGlow, isLampDynamic, lambert, lampMaterial } from './materia
 import type { SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
 import { makeCanvasTex } from './textures';
+import { vatNeo } from './vatNeo';
+import { vatKey } from './vatTu';
 
 /** Đài: cao mỗi bậc, bề rộng bậc dưới, cao lan can (m). */
 const STEP_H = 0.25;
@@ -275,7 +277,11 @@ export function addChoDem(scene: THREE.Scene, colliders: Colliders, spec: SceneS
   const g = new THREE.Group();
   scene.add(g);
   for (const t of spec.lanternTrees) addLanternTree(g, colliders, t, spec, ground(t.x, t.z), glow, pads);
-  spec.stalls.forEach((s, i) => addStall(g, colliders, s, spec, ground(s.x, s.z), glow, i));
+  spec.stalls.forEach((s, i) => {
+    const n0 = g.children.length;
+    addStall(g, colliders, s, spec, ground(s.x, s.z), glow, i);
+    vatNeo.mark(vatKey.quay(i), g.children.slice(n0)); // 商店 trên đúng quầy (V-202)
+  });
   for (const p of spec.piers) addPier(g, p, spec, ground(p.x, p.z), glow);
   return { glow, pads };
 }

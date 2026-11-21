@@ -26,6 +26,20 @@ export const VAT_TU = {
   cho: '狗',
   ban: '桌子',
   chu: '字',
+  // V-202 — gắn hết từ có vật trên các map
+  ghe: '椅子',
+  coc: '杯子',
+  mi: '面条',
+  vai: '衣服',
+  dua: '西瓜',
+  phong: '房间',
+  duong: '路',
+  // NPC (V-202): từ chỉ người theo vai — `NPC_VAT` ở `scene/vatTu.ts`
+  thay: '老师',
+  'hoc-sinh': '学生',
+  'phuc-vu': '服务员',
+  'co-nuong': '小姐',
+  'tien-sinh': '先生',
 } as const;
 export type VatKind = keyof typeof VAT_TU;
 

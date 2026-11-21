@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HSK1 } from './sach/hsk1';
 import { HSK2 } from './sach/hsk2';
@@ -19,8 +20,15 @@ describe('học từ vật', () => {
       expect(tuCuaVat(kind)?.id).toBe(id);
     }
     for (const no of ['树', '花', '鸡', '牛', '山', '灯']) expect(VAT_WORDS).not.toContain(no);
-    expect(VAT_WORDS.length).toBe(15);
+    expect(VAT_WORDS.length).toBe(27); // V-202: + 椅子 杯子 面条 衣服 西瓜 房间 路 老师 学生 服务员 小姐 先生
     expect(tuCuaVat('cay')).toBeUndefined();
+  });
+
+  it('R-VAT-1 (V-202): bảng từ TS trùng `tuVatWords` của Dart (một nguồn luật)', () => {
+    const dart = readFileSync(new URL('../../../app/lib/journey/tu_vat.dart', import.meta.url), 'utf8');
+    const m = /const List<String> tuVatWords = \[([\s\S]*?)\];/.exec(dart);
+    expect(m).not.toBeNull();
+    expect([...(m?.[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1])).toEqual([...VAT_WORDS]);
   });
 
   it('R-VAT-2: ≤ 3 m → bong bóng (gần nhất, tối đa 3, trùng từ một); xa ≤ 12 m → dấu xa tối đa 4', () => {

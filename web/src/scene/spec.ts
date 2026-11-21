@@ -216,6 +216,11 @@ export interface BuildingSpec {
   model?: string;
   /** nhà nhỏ (`nha-nho`): `false` = không treo biển tên trên cửa (phố chợ không chữ — V-108); thiếu = có biển như cũ */
   plaque?: boolean;
+  /**
+   * loại vật gắn từ (R-VAT-1, mã `VAT_KINDS` ở `vatTu.ts`) thay loại mặc định theo `kind` — tiệm có hàng riêng (V-202: tiệm trà
+   * Chợ Đêm `tra`, quán mì `mi`, tiệm vải `vai`); thiếu = theo `kind` như cũ
+   */
+  vat?: string;
 }
 
 /**

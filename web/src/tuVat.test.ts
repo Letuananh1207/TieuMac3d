@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
-import { decorVat, VAT_KINDS, vatTuSpots } from './scene/vatTu';
+import { decorVat, giuNoiNhat, MOI_TU, NPC_VAT, VAT_KINDS, vatKey, vatTuSpots, type VatTuSpot } from './scene/vatTu';
 import { VAT_TU } from './zones/tuVat';
 import { tuCoVat } from './zones/tuVatView';
 
@@ -12,11 +12,56 @@ describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
   });
 
   it('R-VAT-1: Khởi Nguyên Trấn, Nhà của ta, Nông trại có từ đúng vật', () => {
-    expect(words(HOME_SCENE)).toEqual(['水', '门', '茶', '书', '商店']);
-    // V-177 gia viên mới: bàn trà đặt sẵn 茶 (`vat: tra`), cửa 门, nhà 家, luống 菜; V-216 bỏ ao koi sân nhà (không còn 鱼)
-    expect(words('nha-ta')).toEqual(['门', '家', '茶', '菜']);
-    expect(words('nha-ta-trong')).toEqual(['门']);
-    expect(words('nong-trai')).toEqual(['鱼', '鸡蛋', '牛奶']);
+    // V-202: + bàn chơi 桌子, bia 字, đường 路, NPC 老师 学生 服务员 小姐 先生
+    expect(words(HOME_SCENE)).toEqual(['水', '门', '茶', '书', '商店', '桌子', '字', '路', '老师', '学生', '服务员', '小姐', '先生']);
+    // V-177 gia viên mới: bàn trà đặt sẵn 茶 (`vat: tra`), cửa 门, nhà 家, luống 菜; V-216 bỏ ao koi sân nhà (không còn 鱼); V-202: ghế đẩu 椅子, dưa chín 西瓜, 路
+    expect(words('nha-ta')).toEqual(['门', '家', '茶', '菜', '椅子', '西瓜', '路']);
+    expect(words('nha-ta-trong')).toEqual(['门', '房间']);
+    // V-202: 水 cùng ao cá, ghế câu 椅子
+    expect(words('nong-trai')).toEqual(['水', '鱼', '鸡蛋', '牛奶', '椅子']);
+  });
+
+  it('R-VAT-1 (V-202): Chợ Đêm — tiệm theo hàng bán (茶 ×2, 面条, 衣服), 家 / 水 / 商店 mỗi từ ≤ 3, quầy rải khắp chợ', () => {
+    const sp = vatTuSpots(loadScene('giang-nam').spec);
+    const of = (k: string): VatTuSpot[] => sp.filter((s) => s.kind === k);
+    expect(of('tra').map((s) => s.key)).toEqual([vatKey.nha('nha-bac-2'), vatKey.nha('nha-nam-3')]);
+    expect(of('mi').map((s) => s.key)).toEqual([vatKey.nha('nha-nam-1')]);
+    expect(of('vai').map((s) => s.key)).toEqual([vatKey.nha('nha-bac-3')]);
+    expect(of('nha')).toHaveLength(3);
+    expect(of('nuoc')).toHaveLength(3);
+    const quay = of('cua-hang');
+    expect(quay).toHaveLength(3);
+    expect(quay.every((s) => s.key?.startsWith('quay:'))).toBe(true);
+    // rải: hai quầy bất kỳ cách nhau > 10 m (không dồn một dãy)
+    for (const a of quay) for (const b of quay) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(10);
+  });
+
+  it('R-VAT-1 (V-202): mọi cảnh mỗi từ ≤ 3 chỗ; NPC gắn theo NPC (khoá npc:, phần lúc chạy), không theo toạ độ', () => {
+    for (const id of [HOME_SCENE, ...REGION_SCENES]) {
+      const spec = loadScene(id).spec;
+      const sp = vatTuSpots(spec);
+      const n = new Map<string, number>();
+      for (const s of sp) n.set(s.kind, (n.get(s.kind) ?? 0) + 1);
+      for (const [k, c] of n) expect(c, `${id} ${k}`).toBeLessThanOrEqual(MOI_TU);
+      for (const npc of spec.npcs) {
+        const s = sp.find((x) => x.key === vatKey.npc(npc.id));
+        if (NPC_VAT[npc.id]) expect(s, `${id} ${npc.id}`).toMatchObject({ kind: NPC_VAT[npc.id], khu: { loai: 'song' } });
+        else expect(s).toBeUndefined();
+      }
+    }
+    expect(vatTuSpots(loadScene(HOME_SCENE).spec).find((s) => s.key === vatKey.npc('su-phu'))?.kind).toBe('thay');
+  });
+
+  it('R-VAT-1 (V-202): trần mật độ — đặt tay trước, rồi vật to, cùng cỡ rải xa; cùng từ < 4 m tính một', () => {
+    const s = (x: number, r = 1): VatTuSpot => ({ kind: 'nha', x, z: 0, h: 1, r });
+    const list = [s(0), s(2), s(10), s(20), s(30, 3), s(40)];
+    const tay = list[5];
+    const kept = giuNoiNhat(list, (x) => (x === tay ? Infinity : x.r));
+    // tay (40) trước, rồi to (30, r 3), rồi cùng cỡ xa nhất khỏi hai chỗ đã giữ → 0
+    expect(kept.map((k) => k.x)).toEqual([0, 30, 40]);
+    // bốn ghế quanh một bàn → một
+    const ghe = [0, 1, 2, 3].map((i) => ({ kind: 'ghe', x: i, z: 0, h: 1, r: 0.3 }) as VatTuSpot);
+    expect(giuNoiNhat(ghe, (x) => x.r)).toHaveLength(1);
   });
 
   it('R-VAT-1: đồ trang trí đã đặt có từ (Bàn trà / Án đọc 桌子, Kệ sách 书, Tranh chữ 字, Ao sen 水)', () => {

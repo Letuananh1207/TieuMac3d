@@ -83,6 +83,11 @@ export class ChatRoom {
     this.channel.send(this.npcSpeaker(id), text, now());
   }
 
+  /** [id] đang có bong bóng trò chuyện trên đầu (R-CHAT-2) — từ trên NPC ẩn lúc đó (R-VAT-2, V-202). */
+  speaking(id: string): boolean {
+    return this.timer.active(now()).some((b) => b.speakerId === id);
+  }
+
   /** Bong bóng hình trên đầu mình khi diễn biểu cảm (R-BIEU-1/3) — không thay bong bóng tin đang hiện. */
   emote(id: EmoteId): void {
     this.emoteBubble.show(id, now());

@@ -2,14 +2,20 @@
  * Chỗ gắn từ trên vật (R-VAT-1, V-148): đọc **đặc tả cảnh** (luật 8 — không số vị trí mới) ra danh sách `{ kind, x, z, h, r }`
  * — loại vật (mã ở `VAT_KINDS`, từ do `zones/tuVat.ts` quyết), tâm, độ cao bong bóng trên đất (m), bán kính vật (m). Nguồn: nhà
  * (`kind`), cổng, nước, luống chè, nông trại (ao / chuồng gà / chuồng bò), vườn rau, thuyền neo, đồ bày (mèo, chó, giá sách, bàn
- * trà, lầu thuyền), cửa vào nhà (cổng đi bộ sang cảnh `-trong`), `tuVat.extra`. Đồ trang trí đã đặt (lúc chạy): `decorVat`.
+ * trà, lầu thuyền, bia), cửa vào nhà (cổng đi bộ sang cảnh `-trong`), bàn chơi, quầy chợ, ghế, kênh có chén, đường lát, gian trong,
+ * luống dưa chín, NPC (`NPC_VAT` — V-202), `tuVat.extra`. Mỗi từ ≤ `MOI_TU` chỗ / cảnh (`giuNoiNhat`). Đồ trang trí đã đặt (lúc chạy): `decorVat`.
  * Thuần (không three) — độ cao chi tiết của từng loại vật là hình dạng, ở bảng dưới.
  */
 import { teaSegments } from './luongCheLayout';
+import { pondSeats } from './nongSpec';
 import type { SceneSpec, WaterSpec } from './spec';
 
 /** Mã loại vật có từ (trùng khoá `VAT_TU` của `zones/tuVat.ts` — test gốc `tuVat.test.ts`). */
-export const VAT_KINDS = ['nuoc', 'ca', 'cua', 'nha', 'tra', 'sach', 'cua-hang', 'trung', 'sua', 'rau', 'thuyen', 'meo', 'cho', 'ban', 'chu'] as const;
+export const VAT_KINDS = [
+  'nuoc', 'ca', 'cua', 'nha', 'tra', 'sach', 'cua-hang', 'trung', 'sua', 'rau', 'thuyen', 'meo', 'cho', 'ban', 'chu',
+  // V-202
+  'ghe', 'coc', 'mi', 'vai', 'dua', 'phong', 'duong', 'thay', 'hoc-sinh', 'phuc-vu', 'co-nuong', 'tien-sinh',
+] as const;
 export type VatKindId = (typeof VAT_KINDS)[number];
 
 export interface VatTuSpot {
@@ -46,6 +52,29 @@ export type VatKhu =
   | ({ loai: 'nuoc'; inset: number } & Pick<WaterSpec, 'x' | 'z' | 'r' | 'w' | 'd' | 'rotY'>)
   | { loai: 'cac'; parts: VatPhan[] }
   | { loai: 'song' };
+
+/**
+ * NPC mang từ chỉ người theo vai (V-202, R-VAT-1): mã NPC đặc tả → loại vật. Bong bóng đi theo NPC (khoá `vatKey.npc`, phần lúc
+ * chạy ở `tuVat.ts`) — NPC không có trong cảnh / bị gỡ thì không có từ.
+ */
+export const NPC_VAT: Readonly<Record<string, VatKindId>> = {
+  'su-phu': 'thay',
+  'truc-lao': 'thay',
+  'tieu-nhi': 'phuc-vu',
+  'quan-su': 'co-nuong',
+  'tai-nu': 'co-nuong',
+  'tieu-mac': 'hoc-sinh',
+  'tu-tai': 'hoc-sinh',
+  'go-mo': 'tien-sinh',
+  'tran-su': 'tien-sinh',
+  'thi-ong': 'tien-sinh',
+  'truc-ong': 'tien-sinh',
+};
+
+/** Mỗi từ tối đa bấy nhiêu chỗ gắn / cảnh (V-202, người dùng 2026-11-22 — R-VAT-1). */
+export const MOI_TU = 3;
+/** Hai chỗ cùng từ gần hơn bấy nhiêu m tính là một (bốn ghế đẩu quanh một bàn → một 椅子). */
+export const CUNG_CHO = 4;
 
 /** Cây vườn tính là 菜 (rau màu): cải, củ cải, bí, ngô — lúa (lương thực), cúc (hoa), dưa hấu (quả), trà (茶 riêng) không. */
 export const RAU_CROPS: readonly string[] = ['cai', 'cu-cai', 'bi', 'ngo'];
@@ -109,6 +138,14 @@ export const vatKey = {
   cuaVao: (id: string): string => `cua-vao:${id}`,
   /** món trang trí thứ [i] của danh sách đang đặt (`decorVat`) */
   decor: (i: number): string => `decor:${i}`,
+  /** bàn chơi [id] (`gameTables` — V-202) */
+  ban: (id: string): string => `ban:${id}`,
+  /** quầy chợ thứ [i] (`stalls` — V-202) */
+  quay: (i: number): string => `quay:${i}`,
+  /** luống dưa hấu đang chín (phần lúc chạy — V-202) */
+  dua: 'khu:dua',
+  /** NPC [id] (phần lúc chạy: đầu NPC, ẩn khi NPC đang thoại — V-202) */
+  npc: (id: string): string => `npc:${id}`,
 } as const;
 
 /** Phần đặc tả `tuVat` (phần cảnh `parts/tuVat.ts`). */
@@ -143,10 +180,26 @@ const LIFT: Record<VatKindId, number> = {
   cho: 1.3,
   ban: 1.5,
   chu: 2.2,
+  ghe: 0.9,
+  coc: 0.8,
+  mi: 5,
+  vai: 5,
+  dua: 1.2,
+  phong: 2.4,
+  duong: 1,
+  thay: 2.2,
+  'hoc-sinh': 2.2,
+  'phuc-vu': 2.2,
+  'co-nuong': 2.2,
+  'tien-sinh': 2.2,
 };
 
-const BUILDING: Partial<Record<string, VatKindId>> = { 'tra-lau': 'tra', 'lau-sach': 'sach', 'cua-hang': 'cua-hang', 'nha-o': 'nha', 'nha-nho': 'nha', 'nha-tranh': 'nha' };
-const PROP: Partial<Record<string, VatKindId>> = { meo: 'meo', cho: 'cho', 'gia-sach': 'sach', 'ban-tra': 'ban', 'lau-thuyen': 'thuyen' };
+const BUILDING: Partial<Record<string, VatKindId>> = { 'tra-lau': 'tra', 'lau-sach': 'sach', 'cua-hang': 'cua-hang', 'nha-o': 'nha', 'nha-nho': 'nha', 'nha-tranh': 'nha', 'gian-trong': 'phong' };
+const PROP: Partial<Record<string, VatKindId>> = { meo: 'meo', cho: 'cho', 'gia-sach': 'sach', 'ban-tra': 'ban', 'lau-thuyen': 'thuyen', bia: 'chu', 'bia-rua': 'chu' };
+/** bán kính (độ nổi) của đồ bày khác mặc định 0,6 — bia rùa to hơn bia đứng, được giữ trước khi một từ quá trần */
+const PROP_R: Partial<Record<string, number>> = { 'bia-rua': 1.2 };
+/** chỗ ngồi ngoài trời → ghế (đệm / đá không phải ghế) */
+const SEAT: Partial<Record<string, VatKindId>> = { don: 'ghe' };
 /** đồ trang trí Nhà của ta (`zones/decor.ts` DECOR_ITEMS) → loại vật */
 const DECOR: Partial<Record<string, VatKindId>> = { 'ban-tra': 'ban', 'an-doc': 'ban', 'ke-sach': 'sach', 'tranh-chu': 'chu', 'ao-sen': 'nuoc' };
 
@@ -166,9 +219,17 @@ const INSET_NUOC = 1;
 /** Chỗ gắn từ của cảnh theo đặc tả (R-VAT-1). */
 export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
   const out: VatTuSpot[] = [];
+  /** chỗ được giữ trước khi một từ quá trần (đặt tay, ghi đè `vat`, NPC); còn lại theo độ nổi `r` (đường: độ dài) */
+  const truoc = new Set<VatTuSpot>();
+  const noi = new Map<VatTuSpot, number>();
   for (const b of spec.buildings) {
-    const k = b.kind ? BUILDING[b.kind] : undefined;
-    if (k) out.push(spot(k, b.x, b.z, Math.max(b.w, b.d) / 2, LIFT[k], vatKey.nha(b.id)));
+    const own = b.vat && isKind(b.vat) ? b.vat : undefined; // tiệm có hàng riêng (Chợ Đêm — V-202)
+    const k = own ?? (b.kind ? BUILDING[b.kind] : undefined);
+    if (!k) continue;
+    // gian trong (房间): người chơi đứng trong — bong bóng giữa gian ngang tầm mắt, không trên mái
+    const s = k === 'phong' ? spot(k, b.x, b.z, Math.max(b.w, b.d) / 2) : spot(k, b.x, b.z, Math.max(b.w, b.d) / 2, LIFT[k], vatKey.nha(b.id));
+    out.push(s);
+    if (own) truoc.add(s);
   }
   for (const g of spec.gates) out.push(spot('cua', g.x, g.z, g.width / 2, LIFT.cua + 1, vatKey.cong(g.id)));
   for (const w of spec.water) out.push(spot('nuoc', w.x, w.z, w.r ?? Math.max(w.w ?? 0, w.d ?? 0) / 2, LIFT.nuoc, undefined, waterKhu(w, INSET_NUOC)));
@@ -183,7 +244,12 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
   }
   const f = spec.farm;
   if (f.enabled) {
-    out.push(spot('ca', f.pond.x, f.pond.z, f.pond.r, LIFT.ca, undefined, { loai: 'nuoc', inset: INSET_NUOC, x: f.pond.x, z: f.pond.z, r: f.pond.r }));
+    const ao: VatKhu = { loai: 'nuoc', inset: INSET_NUOC, x: f.pond.x, z: f.pond.z, r: f.pond.r };
+    out.push(spot('ca', f.pond.x, f.pond.z, f.pond.r, LIFT.ca, undefined, ao));
+    out.push(spot('nuoc', f.pond.x, f.pond.z, f.pond.r, LIFT.nuoc, undefined, ao)); // 水 cùng ao (V-202)
+    // ghế câu cá (V-123) → 椅子: một chỗ ở ghế đầu (các ghế cùng một bờ ao là một vật)
+    const c = pondSeats(f.pond)[0];
+    if (c) out.push(spot('ghe', c.x, c.z, f.pond.seatSize, LIFT.ghe));
     out.push(spot('trung', f.coop.x, f.coop.z, Math.max(f.coop.w, f.coop.d) / 2, LIFT.trung, vatKey.trung));
     out.push(spot('sua', f.cowPen.x, f.cowPen.z, Math.max(f.cowPen.w, f.cowPen.d) / 2, LIFT.sua, vatKey.sua));
   }
@@ -191,15 +257,45 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
   if (g.enabled && g.plots.length) {
     const cx = g.plots.reduce((a, p) => a + p.x, 0) / g.plots.length;
     const cz = g.plots.reduce((a, p) => a + p.z, 0) / g.plots.length;
-    out.push(spot('rau', cx, cz, Math.max(...g.plots.map((p) => Math.hypot(p.x - cx, p.z - cz))), LIFT.rau, vatKey.rau, { loai: 'song' }));
+    const r = Math.max(...g.plots.map((p) => Math.hypot(p.x - cx, p.z - cz)));
+    out.push(spot('rau', cx, cz, r, LIFT.rau, vatKey.rau, { loai: 'song' }));
+    out.push(spot('dua', cx, cz, r, LIFT.dua, vatKey.dua, { loai: 'song' })); // 西瓜: luống dưa hấu đang chín (V-202)
   }
   spec.boats.forEach((b, i) => {
     if (b.moored && b.path[0]) out.push(spot('thuyen', b.path[0][0], b.path[0][1], 1.5, LIFT.thuyen, vatKey.thuyen(i)));
   });
   spec.props.forEach((p, i) => {
-    const k = p.vat && isKind(p.vat) ? p.vat : PROP[p.kind]; // `vat` ghi đè loại (bàn trà sân nhà → 茶, V-177)
-    if (k) out.push(spot(k, p.x, p.z, 0.6 * (p.scale ?? 1), LIFT[k] * (p.scale ?? 1), vatKey.prop(i)));
+    const own = p.vat && isKind(p.vat) ? p.vat : undefined; // `vat` ghi đè loại (bàn trà sân nhà → 茶, V-177)
+    const k = own ?? PROP[p.kind];
+    if (!k) return;
+    const s = spot(k, p.x, p.z, (PROP_R[p.kind] ?? 0.6) * (p.scale ?? 1), LIFT[k] * (p.scale ?? 1), vatKey.prop(i));
+    out.push(s);
+    if (own) truoc.add(s);
   });
+  // V-202: bàn chơi → 桌子, quầy chợ → 商店, ghế đẩu → 椅子, kênh có chén trôi → 杯子, đường lát → 路
+  for (const t of spec.gameTables) out.push(spot('ban', t.x, t.z, 1, LIFT.ban, vatKey.ban(t.id)));
+  spec.stalls.forEach((st, i) => out.push(spot('cua-hang', st.x, st.z, 1.2, 3, vatKey.quay(i))));
+  for (const se of spec.seats) {
+    const k = se.kind ? SEAT[se.kind] : undefined;
+    if (k) out.push(spot(k, se.x, se.z, 0.3, LIFT[k]));
+  }
+  for (const c of spec.channels) {
+    const m = c.points[Math.floor(c.points.length / 2)];
+    if ((c.cups ?? 0) > 0 && m) out.push(spot('coc', m[0], m[1], 1.5, LIFT.coc)); // chén trôi động → neo giữa kênh
+  }
+  for (const p of spec.paths) {
+    if (p.dirt) continue;
+    const s = spot('duong', (p.from[0] + p.to[0]) / 2, (p.from[1] + p.to[1]) / 2, p.width / 2, LIFT.duong);
+    out.push(s);
+    noi.set(s, Math.hypot(p.to[0] - p.from[0], p.to[1] - p.from[1]));
+  }
+  for (const n of spec.npcs) {
+    const k = NPC_VAT[n.id];
+    if (!k) continue;
+    const s = spot(k, n.x, n.z, 0.4, LIFT[k], vatKey.npc(n.id), { loai: 'song' });
+    out.push(s);
+    truoc.add(s);
+  }
   // cửa vào nhà = cổng đi bộ sang gian trong / từ gian trong ra (V-96)
   for (const p of spec.portals) {
     if (!p.scene.endsWith('-trong') && !spec.decorArea?.where?.startsWith('trong')) continue;
@@ -209,8 +305,40 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
     const home = nearestBuilding(spec, x, z);
     out.push(spot('cua', x, z, 0.8, 2.6, home ? vatKey.cuaVao(home.id) : undefined));
   }
-  for (const e of spec.tuVat.extra) if (isKind(e.kind)) out.push(spot(e.kind, e.x, e.z, e.r ?? 0.6, e.h ?? LIFT[e.kind]));
-  return out;
+  for (const e of spec.tuVat.extra) {
+    if (!isKind(e.kind)) continue;
+    const s = spot(e.kind, e.x, e.z, e.r ?? 0.6, e.h ?? LIFT[e.kind]);
+    out.push(s);
+    truoc.add(s);
+  }
+  return giuNoiNhat(out, (s) => (truoc.has(s) ? Infinity : (noi.get(s) ?? s.r)));
+}
+
+/**
+ * Trần mật độ (V-202, R-VAT-1): mỗi loại vật (một loại một từ) giữ ≤ `MOI_TU` chỗ — độ nổi [noi] cao trước; ngang nhau (lệch
+ * < 0,01) → chỗ xa các chỗ đã giữ nhất (rải khắp cảnh); chỗ cách chỗ đã giữ cùng loại < `CUNG_CHO` m bỏ (cùng một vật). Giữ thứ
+ * tự gốc của danh sách.
+ */
+export function giuNoiNhat(list: readonly VatTuSpot[], noi: (s: VatTuSpot) => number): VatTuSpot[] {
+  const keep = new Set<VatTuSpot>();
+  const byKind = new Map<string, VatTuSpot[]>();
+  for (const s of list) byKind.set(s.kind, [...(byKind.get(s.kind) ?? []), s]);
+  for (const group of byKind.values()) {
+    const kept: VatTuSpot[] = [];
+    const xa = (s: VatTuSpot): number => (kept.length ? Math.min(...kept.map((k) => Math.hypot(k.x - s.x, k.z - s.z))) : 0);
+    let left = [...group];
+    while (kept.length < MOI_TU && left.length) {
+      let best = left[0];
+      for (const s of left.slice(1)) {
+        const d = noi(s) - noi(best);
+        if (d > 0.01 || (d > -0.01 && xa(s) > xa(best))) best = s;
+      }
+      kept.push(best);
+      left = left.filter((s) => s !== best && Math.hypot(best.x - s.x, best.z - s.z) >= CUNG_CHO);
+    }
+    for (const s of kept) keep.add(s);
+  }
+  return list.filter((s) => keep.has(s));
 }
 
 /** Nhà có cạnh gần (x, z) nhất (khung trục, bỏ xoay — đủ để ghép cổng với nhà của nó). */

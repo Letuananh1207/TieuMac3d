@@ -254,7 +254,12 @@ function* worldSteps(
     else vatNeo.mark(vatKey.nha(b.id), scene.children.slice(n0));
     yield 'nha';
   }
-  const gameTables = spec.gameTables.flatMap((t) => addGameTable(scene, colliders, t, style, base(t.x, t.z)));
+  const gameTables = spec.gameTables.flatMap((t) => {
+    const n0 = scene.children.length;
+    const made = addGameTable(scene, colliders, t, style, base(t.x, t.z));
+    vatNeo.mark(vatKey.ban(t.id), scene.children.slice(n0)); // 桌子 trên đúng bàn chơi (V-202)
+    return made;
+  });
   for (const t of spec.gameTables) if (t.sign) addGameSign(scene, colliders, t.sign, style, base(t.sign.x, t.sign.z));
   for (const g of spec.gates) {
     // cổng model AI: nạp sau (không qua mergeStatic); thiếu file / nạp lỗi → cổng khối (thêm sau gộp, vài draw call)
@@ -303,7 +308,10 @@ function* worldSteps(
       ? emptyGarden(scene, spec.garden, spec.look)
       : null;
   // 菜: luống đang có rau (lớp cây đổi theo luật vườn lúc chạy) — L-?1
-  if (garden && spec.garden.enabled) vatNeo.setParts(vatKey.rau, () => garden.crops.plantTops(RAU_CROPS));
+  if (garden && spec.garden.enabled) {
+    vatNeo.setParts(vatKey.rau, () => garden.crops.plantTops(RAU_CROPS));
+    vatNeo.setParts(vatKey.dua, () => garden.crops.plantTops(['dua'], ['chin'])); // 西瓜: luống dưa hấu đang chín (V-202)
+  }
   buildParts('vuon'); // nông trại (V-114)
   buildParts('cay'); // Rừng Nấm Tiên (V-109), Đỉnh Hạc Bay (V-111)
   yield 'cay';
