@@ -6,6 +6,7 @@
 import { formatCoins } from './wallet';
 import { FISH_GROW_MS, FULL_MS, PRODUCE_MS } from './nongNo';
 import { ANIMALS, BO_MAX, FARM_GOODS, FISH_FOOD, GA_MAX, POND_MAX, pondFish, type Animal, type FarmGood, type NongReason, type NongState } from './nong';
+import { FISH_SEEDS, isFishSeed, isThu, THU_MAX, THU_NAMES, THU_PEN, type FishSeed } from './nongLoai';
 
 export const KHO_NONG_TITLE = 'Kho nông trại';
 export const CUA_HANG_NONG_TITLE = 'Cửa hàng nông trại';
@@ -16,14 +17,15 @@ export const KHO_TABS: readonly { id: KhoTab; label: string }[] = [
   { id: 'gia-cam', label: 'Gia cầm' },
   { id: 'ca', label: 'Cá' },
 ];
-/** Vật nuôi mỗi tab (bò con chỉ ở Tất cả). */
+const SEEDS = Object.keys(FISH_SEEDS) as FishSeed[];
+/** Vật nuôi mỗi tab (thỏ, bò con chỉ ở Tất cả — R-NONG-12). */
 const TAB_ITEMS: Record<KhoTab, readonly Animal[]> = {
   'tat-ca': ANIMALS,
-  'gia-cam': ['ga-trang', 'ga-nau'],
-  ca: ['ca-giong'],
+  'gia-cam': ['ga-trang', 'ga-nau', 'vit', 'ngong'],
+  ca: SEEDS,
 };
 
-export const ANIMAL_NAMES: Record<Animal, string> = { 'ga-trang': 'Gà trắng', 'ga-nau': 'Gà nâu', 'bo-con': 'Bò con', 'ca-giong': 'Cá giống' };
+export const ANIMAL_NAMES: Record<Animal, string> = Object.fromEntries(FARM_GOODS.filter((g) => g.item !== FISH_FOOD).map((g) => [g.item, g.name])) as Record<Animal, string>;
 
 export interface KhoCell {
   item: Animal;
@@ -49,47 +51,58 @@ export function khoPage<T>(cells: readonly T[], page: number, per: number): { ce
   return { cells: cells.slice(p * n, p * n + n), page: p, pages };
 }
 
-const PLACE: Record<Animal, string> = { 'ga-trang': 'sân gà', 'ga-nau': 'sân gà', 'bo-con': 'chuồng bò', 'ca-giong': 'ao cá' };
+/** Chỗ thả (R-NONG-13/18): gia cầm → sân gà, thỏ / bò con → chuồng bò, cá giống → ao cá. */
+const placeOf = (item: Animal): string => (isFishSeed(item) ? 'ao cá' : item === 'bo-con' || (isThu(item) && THU_PEN[item] === 'bo') ? 'chuồng bò' : 'sân gà');
 
-/** Chỗ thả + sức chứa của vật nuôi (R-NONG-13). */
-export function homeOf(s: NongState, item: Animal): { place: string; have: number; max: number } {
-  if (item === 'bo-con') return { place: PLACE[item], have: s.bo, max: BO_MAX };
-  if (item === 'ca-giong') return { place: PLACE[item], have: pondFish(s).length, max: POND_MAX };
-  return { place: PLACE[item], have: s.ga.length, max: GA_MAX };
+/** Chỗ thả + sức chứa của vật nuôi (R-NONG-13/17); [unit] = chữ đếm khi đầy ("con" / "vịt"…). */
+export function homeOf(s: NongState, item: Animal): { place: string; have: number; max: number; unit: string } {
+  const place = placeOf(item);
+  if (item === 'bo-con') return { place, have: s.bo, max: BO_MAX, unit: 'con' };
+  if (isFishSeed(item)) return { place, have: pondFish(s).length, max: POND_MAX, unit: 'con' };
+  if (isThu(item)) return { place, have: s.thu[item]?.length ?? 0, max: THU_MAX[item], unit: THU_NAMES[item].toLowerCase() };
+  return { place, have: s.ga.length, max: GA_MAX, unit: 'con' };
 }
 
 /** Chữ nổi khi thả được: "Đã thả Gà trắng vào sân gà". */
-export const releasedText = (item: Animal): string => `Đã thả ${ANIMAL_NAMES[item]} vào ${PLACE[item]}`;
+export const releasedText = (item: Animal): string => `Đã thả ${ANIMAL_NAMES[item]} vào ${placeOf(item)}`;
 
 /** Chữ nổi khi không thả được (đầy → giữ trong kho). */
 export function releaseRefusedText(s: NongState, item: Animal, reason: NongReason): string {
   if (reason !== 'full') return 'Chưa thả được';
   const h = homeOf(s, item);
   const where = h.place.charAt(0).toUpperCase() + h.place.slice(1);
-  return `${where} đã đủ ${h.max} con — để lại trong kho`;
+  return `${where} đã đủ ${h.max} ${h.unit} — để lại trong kho`;
 }
 
-/** Tab lớn Cửa hàng nông trại (V-171 — kiểu cửa hàng gia viên, không tab con). */
-export type NongShopTab = 'vat-nuoi' | 'thuc-an';
+/** Tab lớn Cửa hàng nông trại (V-171 — kiểu cửa hàng gia viên, không tab con; V-195: thêm tab Cá). */
+export type NongShopTab = 'vat-nuoi' | 'ca' | 'thuc-an';
 export const NONG_SHOP_TABS: readonly { id: NongShopTab; label: string }[] = [
   { id: 'vat-nuoi', label: 'Vật nuôi' },
+  { id: 'ca', label: 'Cá' },
   { id: 'thuc-an', label: 'Thức ăn' },
 ];
-const SHOP_TAB_GOODS: Record<NongShopTab, readonly FarmGood[]> = { 'vat-nuoi': ANIMALS, 'thuc-an': [FISH_FOOD] };
+const SHOP_TAB_GOODS: Record<NongShopTab, readonly FarmGood[]> = { 'vat-nuoi': ANIMALS.filter((a) => !isFishSeed(a)), ca: SEEDS, 'thuc-an': [FISH_FOOD] };
 /** Dòng phụ trên lưới mỗi tab. */
 export const NONG_SHOP_NOTE: Record<NongShopTab, string> = {
   'vat-nuoi': 'Mua xong vào Kho nông trại · thả từ Kho',
+  ca: 'Thả từ Kho xuống ao — đúng loài đã mua',
   'thuc-an': 'Đổ vào thùng thức ăn chung cho cá ăn',
 };
 
 const hours = (ms: number): number => Math.round(ms / 3_600_000);
-const fishHours = Object.values(FISH_GROW_MS).map(hours);
+const day = `${hours(PRODUCE_MS)} giờ no`;
+const fishRow = (s: FishSeed): { time: string; yieldText: string; note: null } => ({ time: `${hours(FISH_GROW_MS[FISH_SEEDS[s]])} giờ`, yieldText: 'Cá', note: null });
 /** Dòng thời gian (đồng hồ) + sản phẩm (giỏ) trên thẻ. */
 const CARD_ROWS: Record<FarmGood, { time: string; yieldText: string | null; note: string | null }> = {
-  'ga-trang': { time: `${hours(PRODUCE_MS)} giờ no`, yieldText: 'Trứng', note: null },
-  'ga-nau': { time: `${hours(PRODUCE_MS)} giờ no`, yieldText: 'Trứng', note: null },
-  'bo-con': { time: `${hours(PRODUCE_MS)} giờ no`, yieldText: 'Sữa', note: null },
-  'ca-giong': { time: `${Math.min(...fishHours)}–${Math.max(...fishHours)} giờ`, yieldText: 'Cá', note: null },
+  'ga-trang': { time: day, yieldText: 'Trứng', note: null },
+  'ga-nau': { time: day, yieldText: 'Trứng', note: null },
+  vit: { time: day, yieldText: 'Trứng vịt', note: null },
+  ngong: { time: day, yieldText: 'Trứng ngỗng', note: null },
+  tho: { time: day, yieldText: 'Lông', note: null },
+  'bo-con': { time: day, yieldText: 'Sữa', note: null },
+  'ca-diec-giong': fishRow('ca-diec-giong'),
+  'ca-chep-giong': fishRow('ca-chep-giong'),
+  'ca-vang-giong': fishRow('ca-vang-giong'),
   [FISH_FOOD]: { time: `no ${hours(FULL_MS)} giờ`, yieldText: null, note: 'Đổ vào thùng' },
 };
 
@@ -131,7 +144,7 @@ export function nongConfirmView(c: ShopCard, balance: number, count: number): No
   const short = Math.max(0, total - balance);
   return {
     title: `Mua ${c.name} · ${formatCoins(c.price)} Văn tiền / ${per}`,
-    sub: food ? `Vào túi · đổ vào thùng thức ăn. Đang có: ${c.have} gói.` : `Vào Kho nông trại · thả ở ${PLACE[c.item as Animal]}. Trong kho: ${c.have}.`,
+    sub: food ? `Vào túi · đổ vào thùng thức ăn. Đang có: ${c.have} gói.` : `Vào Kho nông trại · thả ở ${placeOf(c.item as Animal)}. Trong kho: ${c.have}.`,
     rows: [
       ['Đang có', formatCoins(balance)],
       [`Giá (${n} ${per})`, `−${formatCoins(total)}`],

@@ -39,6 +39,21 @@ export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
     { r: [-9, -18, 18, 6], fill: '#7FA0C8' },
     { r: [-6, -38, 12, 3], fill: '#B07A52' },
   ],
+  // V-196 (R-NONG-17): trứng vịt xanh ngọc nhạt · trứng ngỗng to trắng · lông thỏ bông
+  'trung-vit': [
+    { e: [-6, -12, 8, 10.5, -8], fill: '#DCEDE4', stroke: '#A9C4B6' },
+    { e: [7, -11, 7.5, 9.5, 10], fill: '#E6F1EA', stroke: '#A9C4B6' },
+    { e: [0, -4, 14, 3, 0], fill: '#D8B860' },
+  ],
+  'trung-ngong': [
+    { e: [0, -16, 11, 14, -6], fill: '#FBF8F0', stroke: '#D9C9A8' },
+    { e: [0, -4, 15, 3, 0], fill: '#D8B860' },
+  ],
+  'long-tho': [
+    { e: [-7, -14, 8, 8, 0], fill: '#F2ECE4', stroke: '#CBB9A6' },
+    { e: [6, -16, 9, 9, 0], fill: '#EDE4D8', stroke: '#CBB9A6' },
+    { e: [0, -8, 8, 8, 0], fill: '#F7F2EA', stroke: '#CBB9A6' },
+  ],
   bau: [
     { e: [0, -11, 11, 10, 0], fill: '#A9C46A', stroke: '#7E9A48' },
     { e: [0, -27, 6.5, 7.5, 0], fill: '#A9C46A', stroke: '#7E9A48' },

@@ -85,8 +85,16 @@ NongState settleNong(NongState s, int now) {
     }
   }
 
-  eat(ga, feedOf['ga']!);
-  eat(bo, feedOf['bo']!);
+  // vịt / ngỗng ăn Thóc cùng hàng chờ với gà, thỏ ăn Cỏ khô cùng bò con (R-NONG-17)
+  final thu = {
+    for (final k in thuKinds) k: [for (final l in s.livesOf(k)) fill(l, 0)],
+  };
+  List<List<int>> of(String pen) => [
+        for (final k in thuKinds)
+          if (thuPen[k] == pen) ...thu[k]!,
+      ];
+  eat([...ga, ...of('ga')], feedOf['ga']!);
+  eat([...bo, ...of('bo')], feedOf['bo']!);
   if (fish != null) eat(fish, feedOf['ca']!);
   Life grow(List<int> l, int cap) {
     final end = t < l[0] ? t : l[0];
@@ -98,6 +106,10 @@ NongState settleNong(NongState s, int now) {
   return s.copyWith(
     gaLife: [for (final l in ga) grow(l, produceMs)],
     boLife: [for (final l in bo) grow(l, produceMs)],
+    thu: {
+      for (final e in thu.entries)
+        if (e.value.isNotEmpty) e.key: [for (final l in e.value) grow(l, produceMs)],
+    },
     pond: pond == null ? null : [for (var i = 0; i < pond.length; i++) Fish(pond[i].k, pond[i].t, grow(fish![i], fishGrowMs[pond[i].k]!))],
     thung: thung,
     at: t,
@@ -105,7 +117,7 @@ NongState settleNong(NongState s, int now) {
 }
 
 /// Số con của chuồng [pen] đang có trứng / sữa chờ ([s] đã tính tới lúc xem).
-int penReadyCount(NongState s, String pen) => s.livesOf(pen).where((l) => l.p >= produceMs).length;
+int penReadyCount(NongState s, String pen) => penKinds(pen).fold<int>(0, (a, k) => a + s.livesOf(k).where((l) => l.p >= produceMs).length);
 
 /// Trong túi bao nhiêu món [feed]: Thóc = Lúa kho vườn, còn lại = kho nông trại (R-NONG-14).
 int feedInBag(NongState s, Garden g, String feed) => feed == feedOf['ga'] ? (g.barn['lua'] ?? 0) : (s.kho[feed] ?? 0);

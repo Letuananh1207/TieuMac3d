@@ -60,6 +60,51 @@ void main() {
     });
   });
 
+  group('vịt · ngỗng · thỏ — chuồng chung (R-NONG-17, V-196)', () {
+    test('R-NONG-17: ví 100 → mua Vịt × 2 → ví 40, kho Vịt 2; thả 1 → sân gà 1 vịt vừa no, kho 1', () {
+      final b = done(buyNong(NongState.fresh, 'vit', 100, count: 2));
+      expect([b.amount, b.nong.nuoi['vit']], [-60, 2]);
+      final r = done(releaseAnimal(b.nong, 'vit', t8));
+      expect([r.nong.thu['vit'], r.nong.nuoi['vit'], r.nong.ga.length], [[Life.fresh(t8)], 1, 4]);
+    });
+
+    test('R-NONG-17: sức chứa vịt 6 · ngỗng 3 · thỏ 4 — đầy → full, kho giữ', () {
+      List<Life> lives(int n) => List.filled(n, Life.fresh(t8));
+      final s = NongState.fresh.copyWith(at: t8, nuoi: {'vit': 1, 'ngong': 1, 'tho': 1}, thu: {'vit': lives(6), 'ngong': lives(3), 'tho': lives(4)});
+      for (final k in ['vit', 'ngong', 'tho']) {
+        expect(releaseAnimal(s, k, t8), const NongRefused(NongError.full));
+      }
+      final p = NongState.fromJson({
+        'thu': {'vit': [for (final l in lives(9)) l.toJson()], 'meo': [Life.fresh(t8).toJson()], 'tho': 'x'},
+      });
+      expect(p.thu, {'vit': lives(6)});
+    });
+
+    test('R-NONG-17: thùng 1 Thóc, gà hết no 20:00, vịt hết no 20:30 → gà ăn, vịt đói (chung hàng chờ Thóc)', () {
+      final s = settleNong(
+        NongState.fresh.copyWith(ga: ['trang'], gaLife: [Life(ms(20), 0)], thu: {'vit': [Life(ms(20, 30), 0)]}, thung: {'thoc': 1}, at: t8),
+        ms(21),
+      );
+      expect([s.gaLife[0].no, s.thu['vit']![0].no, s.thung['thoc']], [ms(20) + fullMs, ms(20, 30), null]);
+    });
+
+    test('R-NONG-17: vịt no 24 giờ + 4 gà có trứng → "Nhặt trứng" 5 → +4 Trứng gà, +1 Trứng vịt; thỏ cho lông ở chuồng bò', () {
+      final full = Life(ms(8, 0, 20), produceMs);
+      final s = NongState.fresh.copyWith(gaLife: List.filled(4, full), thu: {'vit': [full], 'ngong': [Life(ms(8, 0, 20), 0)], 'tho': [full]}, at: t8);
+      expect(penReadyCount(s, 'ga'), 5);
+      expect(penReady(s, 'ga'), {'trung': 4, 'trung-vit': 1});
+      final r = done(takePen(s, 'ga', t8));
+      expect([r.got, r.nong.kho['trung'], r.nong.kho['trung-vit'], r.nong.thu['vit']![0].p, r.nong.thu['tho']![0].p], [5, 4, 1, 0, produceMs]);
+      final b = done(takePen(s.copyWith(boLife: [Life(ms(8, 0, 20), 0)]), 'bo', t8));
+      expect([b.got, b.nong.kho['long-tho'], b.nong.kho['sua']], [1, 1, null]);
+    });
+
+    test('R-NONG-17: kho 2 Lông thỏ → bán 1 cái +8', () {
+      final r = done(sellNong(NongState.fresh.copyWith(kho: {'long-tho': 2}), 'long-tho', count: 1));
+      expect([r.amount, r.nong.kho['long-tho']], [8, 1]);
+    });
+  });
+
   group('thùng thức ăn + no / đói từng con (R-NONG-14, R-NONG-15)', () {
     test('R-NONG-14: 5 Lúa, đổ 3 Thóc → Lúa 2, thùng 3; túi 0 Cỏ khô → no-feed; quá số trong túi → chỉ đổ số đang có; mã lạ → bad', () {
       final r = done(dropFeed(at8(), withLua(5), 'thoc', 3, t8));
@@ -164,8 +209,19 @@ void main() {
       expect(NongState.fromJson({'pond': []}).pond, isEmpty);
     });
 
-    test('R-NONG-11: Cửa hàng nông trại — gà trắng 20 · gà nâu 25 · bò con 60 · cá giống 8 · thức ăn cá 3; vật nuôi vào kho (chưa thả)', () {
-      expect(farmGoods.entries.map((e) => (e.key, e.value)), [('ga-trang', 20), ('ga-nau', 25), ('bo-con', 60), ('ca-giong', 8), ('thuc-an-ca', 3)]);
+    test('R-NONG-11, R-NONG-17: Cửa hàng nông trại — gà 20 / 25 · vịt 30 · ngỗng 45 · thỏ 35 · bò con 60 · cá giống 8 / 12 / 20 · thức ăn cá 3', () {
+      expect(farmGoods.entries.map((e) => (e.key, e.value)), [
+        ('ga-trang', 20),
+        ('ga-nau', 25),
+        ('vit', 30),
+        ('ngong', 45),
+        ('tho', 35),
+        ('bo-con', 60),
+        ('ca-diec-giong', 8),
+        ('ca-chep-giong', 12),
+        ('ca-vang-giong', 20),
+        ('thuc-an-ca', 3),
+      ]);
       final r = done(buyNong(NongState.fresh, 'ga-trang', 30));
       expect([r.amount, r.got, r.nong.nuoi['ga-trang'], r.nong.ga.length], [-20, 1, 1, 4]);
       expect(buyNong(NongState.fresh, 'bo-con', 50), const NongRefused(NongError.short, short: 10));
@@ -174,28 +230,34 @@ void main() {
       expect(buyNong(pond([]), 'ca-vang', 10), const NongRefused(NongError.bad));
     });
 
-    test('R-NONG-13: thả từ kho — gà vào sân (đúng màu, ≤ 8, vừa no), bò con vào chuồng (≤ 2), cá giống vào ao (≤ 18, loại ít nhất); đầy → full', () {
-      final s = pond([f('ca-diec'), f('ca-diec'), f('ca-chep')]).copyWith(nuoi: {'ga-nau': 1, 'bo-con': 2, 'ca-giong': 1});
+    test('R-NONG-13: thả từ kho — gà vào sân (đúng màu, ≤ 8, vừa no), bò con vào chuồng (≤ 2), cá giống vào ao đúng loài (≤ 18 — V-195); đầy → full', () {
+      final s = pond([f('ca-diec'), f('ca-diec'), f('ca-chep')]).copyWith(nuoi: {'ga-nau': 1, 'bo-con': 2, 'ca-vang-giong': 1, 'ca-chep-giong': 1});
       final g = done(releaseAnimal(s, 'ga-nau', t8));
       expect(g.nong.ga, ['trang', 'nau', 'trang', 'nau', 'nau']);
       expect(g.nong.gaLife[4], Life.fresh(t8));
       expect(g.nong.nuoi['ga-nau'], isNull);
-      final c = done(releaseAnimal(s, 'ca-giong', t8));
+      final c = done(releaseAnimal(s, 'ca-vang-giong', t8));
       expect(c.nong.fish[3], f('ca-vang'));
-      expect(seedKind([f('ca-diec'), f('ca-vang')]), 'ca-chep');
+      final ch = done(releaseAnimal(s, 'ca-chep-giong', t8)); // chép đã nhiều hơn vàng vẫn thả chép (bỏ "loài ít nhất")
+      expect([ch.nong.fish[3], ch.nong.nuoi['ca-chep-giong']], [f('ca-chep'), null]);
       final bo = done(releaseAnimal(s, 'bo-con', t8));
       expect([bo.nong.bo, bo.nong.boLife.length, bo.nong.nuoi['bo-con']], [2, 2, 1]);
       expect(releaseAnimal(bo.nong, 'bo-con', t8), const NongRefused(NongError.full));
       expect(releaseAnimal(s.copyWith(ga: List.filled(gaMax, 'trang')), 'ga-nau', t8), const NongRefused(NongError.full));
       expect(releaseAnimal(s, 'ga-trang', t8), const NongRefused(NongError.empty));
-      final full = pond([for (var i = 0; i < pondMax; i++) f('ca-diec')]).copyWith(nuoi: {'ca-giong': 1});
-      expect(releaseAnimal(full, 'ca-giong', t8), const NongRefused(NongError.full));
+      final full = pond([for (var i = 0; i < pondMax; i++) f('ca-diec')]).copyWith(nuoi: {'ca-diec-giong': 1});
+      expect(releaseAnimal(full, 'ca-diec-giong', t8), const NongRefused(NongError.full));
+    });
+
+    test('R-NONG-13: bản lưu cũ — Kho "cá giống" chung → cá diếc giống (cộng vào nếu đã có)', () {
+      expect(NongState.fromJson({'nuoi': {'ca-giong': 3}}).nuoi, {'ca-diec-giong': 3});
+      expect(NongState.fromJson({'nuoi': {'ca-giong': 2, 'ca-diec-giong': 1, 'ca-vang-giong': 1}}).nuoi, {'ca-diec-giong': 3, 'ca-vang-giong': 1});
     });
 
     test('R-NONG-13, R-NONG-15: lưu đàn + đời từng con + thùng qua JSON; bản cũ thiếu → 4 gà (trắng, nâu xen kẽ) + 1 bò', () {
       final old = NongState.fromJson({'gaFed': -1, 'boFed': -1, 'kho': {}});
       expect([old.ga, old.bo, old.nuoi, old.thung, old.at], [['trang', 'nau', 'trang', 'nau'], 1, {}, {}, 0]);
-      final s = settleNong(NongState.fresh.copyWith(ga: ['trang', 'nau', 'nau'], bo: 2, nuoi: {'ca-giong': 3}, thung: {'thoc': 2, 'co-kho': 1}), t8)
+      final s = settleNong(NongState.fresh.copyWith(ga: ['trang', 'nau', 'nau'], bo: 2, nuoi: {'ca-chep-giong': 3}, thu: {'vit': [Life.fresh(t8)]}, thung: {'thoc': 2, 'co-kho': 1}), t8)
           .copyWith(pond: [f('ca-vang', 5)]);
       expect(NongState.fromJson(s.toJson()).toJson(), s.toJson());
       final bad = NongState.fromJson({'bo': 9, 'nuoi': {'ga-trang': 0, 'meo': 2}, 'thung': {'thoc': -1, 'ngo': 3}});
@@ -232,7 +294,21 @@ void main() {
 
   group('bán (R-NONG-7)', () {
     test('R-NONG-7: giá; bán hết không tính trần, không bán Cỏ khô', () {
-      expect(nongPrices, {'trung': 4, 'ca-diec': 3, 'ca-chep': 6, 'ca-vang': 12, 'ca-diec-lon': 6, 'ca-chep-lon': 12, 'ca-vang-lon': 24, 'sua': 12, 'bau': 8, 'dua-leo': 6});
+      expect(nongPrices, {
+        'trung': 4,
+        'ca-diec': 3,
+        'ca-chep': 6,
+        'ca-vang': 12,
+        'ca-diec-lon': 6,
+        'ca-chep-lon': 12,
+        'ca-vang-lon': 24,
+        'sua': 12,
+        'trung-vit': 6,
+        'trung-ngong': 10,
+        'long-tho': 8,
+        'bau': 8,
+        'dua-leo': 6,
+      });
       final s = NongState.fresh.copyWith(kho: {'trung': 3, 'sua': 1, 'co-kho': 2});
       final r = done(sellNong(s, null));
       expect(r.amount, 24);
@@ -282,10 +358,10 @@ void main() {
       expect(r.item, 'ca-chep');
       store = await ProgressStore.open(clock: () => vn(10));
       expect(store.nong.fish.map((e) => e.k), ['ca-diec', 'ca-diec']);
-      final b = done(await store.nongAct('buy', item: 'ca-giong'));
-      expect([b.amount, store.coins, store.nong.nuoi['ca-giong']], [-8, 2, 1]);
-      final t = done(await store.nongAct('tha', item: 'ca-giong')); // thả từ Kho nông trại (R-NONG-13)
-      expect([t.got, store.nong.fish.length, store.nong.nuoi['ca-giong']], [1, 3, null]);
+      final b = done(await store.nongAct('buy', item: 'ca-diec-giong'));
+      expect([b.amount, store.coins, store.nong.nuoi['ca-diec-giong']], [-8, 2, 1]);
+      final t = done(await store.nongAct('tha', item: 'ca-diec-giong')); // thả từ Kho nông trại (R-NONG-13)
+      expect([t.got, store.nong.fish.length, store.nong.nuoi['ca-diec-giong']], [1, 3, null]);
       expect(await store.nongAct('buy', item: 'thuc-an-ca', count: 2), const NongRefused(NongError.short, short: 4));
       expect(await store.nongAct('do', item: fishFood, count: 1), const NongRefused(NongError.noFeed));
       expect(nongActReply(const NongRefused(NongError.short, short: 2), 2), {'ok': false, 'reason': 'short', 'balance': 2, 'short': 2});

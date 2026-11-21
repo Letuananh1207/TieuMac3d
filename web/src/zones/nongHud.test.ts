@@ -1,12 +1,25 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { freshNong, type NongState } from './nong';
 import { newLife, settleNong } from './nongNo';
-import { BITE_S, castPhase, doneFloat, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, LOCK_ASK, refuseToast, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
+import { BITE_S, castPhase, doneFloat, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, LOCK_ASK, refuseToast, takeText, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
 
 const rect = (x0: number, x1: number, z0: number, z1: number) => ({ x0, x1, z0, z1 });
 const AREA = { coop: rect(-16.5, -9.5, -12.5, -7.5), pen: rect(9.5, 14.5, 6, 10), fish: [rect(13.6, 16.6, -0.7, 0.7)], trellis: rect(-2.6, 2.6, 7.6, 11.4), trellisX: 0 };
 const idle = { kind: 'idle' } as const;
 const H = 3_600_000;
+
+describe('chuồng chung (R-NONG-17)', () => {
+  it('R-NONG-17: chuồng bò có thỏ — chỉ lông → "Lấy lông thỏ"; sữa + lông → "Thu chuồng"; thỏ đói đầu → "Thỏ đói"; nhặt trứng ghi từng loại', () => {
+    const t = 1_763_000_000_000;
+    const full = { no: t + 10 * H, p: 24 * H };
+    const base = { ...freshNong(), at: t, boLife: [{ no: t + 10 * H, p: 0 }], thu: { tho: [full, full] } };
+    expect(farmButton('bo', base, t, idle)).toMatchObject({ label: 'Lấy lông thỏ', sub: '2 lông', item: 'long-tho' });
+    expect(farmButton('bo', { ...base, boLife: [full] }, t, idle)).toMatchObject({ label: 'Thu chuồng', sub: '1 sữa · 2 lông', item: 'sua' });
+    const hungry = { ...freshNong(), at: t, bo: 0, boLife: [], thu: { tho: [{ no: t - 1, p: 0 }] } };
+    expect(farmButton('bo', hungry, t, idle)).toMatchObject({ label: 'Thỏ đói', sub: 'đổ Cỏ khô vào thùng', off: true });
+    expect(takeText([{ item: 'trung', n: 4 }, { item: 'trung-vit', n: 1 }])).toBe('+4 Trứng gà · +1 Trứng vịt');
+  });
+});
 
 describe('chỗ đứng + nút (R-NONG-1…6)', () => {
   it('R-NONG-1: trên bến → ben; dưới giàn (nếu có) → gốc bên mình; cạnh rào ≤ 1,8 m → chuồng; xa → không', () => {

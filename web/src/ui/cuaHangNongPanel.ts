@@ -1,7 +1,7 @@
 /**
  * Cửa hàng nông trại (R-NONG-11; V-171, người dùng 2026-11-21: "tham khảo của cửa hàng gia viên") — **cùng khung, CSS, luồng
- * với Cửa hàng gia viên** (`cuaHangKhung.ts` + `cuaHang.css`): quầy mái ngói, dải tên "Cửa hàng nông trại", 2 tab lớn
- * **Vật nuôi · Thức ăn** (không tab con), lưới 4 × 2 thẻ treo (màn dọc 2 × 3: dải tên, hình, giá · thời gian · sản phẩm), ô trống
+ * với Cửa hàng gia viên** (`cuaHangKhung.ts` + `cuaHang.css`): quầy mái ngói, dải tên "Cửa hàng nông trại", 3 tab lớn
+ * **Vật nuôi · Cá · Thức ăn** (V-195; không tab con), lưới 4 × 2 thẻ treo (màn dọc 2 × 3: dải tên, hình, giá · thời gian · sản phẩm), ô trống
  * viền nét đứt, chân: xu + "‹ 1/1 ›". Chạm thẻ → hộp xác nhận × 1 · × 5 · × 10 (số trong kho chỉ hiện ở đây). Cỡ = khung bảng
  * chung (R-HUD-5). Chữ + số ở `zones/khoNong.ts`; mua qua [CuaHangNongEvents] (`nongTrai.ts`). DOM dựng bằng `createElement`.
  */
@@ -23,6 +23,9 @@ export interface CuaHangNongEvents {
   /** mua [count] [item] — `true` = đã mua (báo do `tell`) */
   buy(item: FarmGood, count: number): Promise<boolean>;
 }
+
+/** Hình trên tab lớn. */
+const TAB_ICON: Readonly<Record<NongShopTab, FarmGood>> = { 'vat-nuoi': 'ga-trang', ca: 'ca-chep-giong', 'thuc-an': 'thuc-an-ca' };
 
 const goodArt = (item: FarmGood, name: string): HTMLImageElement => {
   const img = goodImg(item, name);
@@ -129,7 +132,7 @@ export class CuaHangNongPanel {
     moneyChip(this.money, formatCoins(this.balance));
     this.tabs.replaceChildren(
       ...NONG_SHOP_TABS.map((t) =>
-        tabButton(goodArt(t.id === 'vat-nuoi' ? 'ga-trang' : 'thuc-an-ca', ''), t.label, t.id === this.tab, () => {
+        tabButton(goodArt(TAB_ICON[t.id], ''), t.label, t.id === this.tab, () => {
           this.tab = t.id;
           this.page = 0;
           this.picked = null;

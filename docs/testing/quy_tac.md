@@ -48,7 +48,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | NHA | nhà của ta: nhà riêng, vườn, trang trí | [quy_tac/NHA.md](quy_tac/NHA.md) | 7 |
 | TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 8 |
 | VUON | vườn rau ở Nhà của ta: gieo, tưới, thu, bán | [quy_tac/VUON.md](quy_tac/VUON.md) | 13 |
-| NONG | nông trại ở Nhà của ta: chuồng gà, ao cá, chuồng bò con, Cửa hàng + Kho nông trại | [quy_tac/NONG.md](quy_tac/NONG.md) | 16 |
+| NONG | nông trại ở Nhà của ta: chuồng gà, ao cá, chuồng bò con, Cửa hàng + Kho nông trại | [quy_tac/NONG.md](quy_tac/NONG.md) | 19 |
 | BANDO | bản đồ vùng: bản đồ nhỏ + bản đồ lớn | [quy_tac/BANDO.md](quy_tac/BANDO.md) | 5 |
 | THANH | thanh công cụ đáy màn | [quy_tac/THANH.md](quy_tac/THANH.md) | 2 |
 | BIEU | biểu cảm nhân vật | [quy_tac/BIEU.md](quy_tac/BIEU.md) | 3 |

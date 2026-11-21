@@ -24,10 +24,10 @@ import { NongHud } from './ui/nongHud';
 import { ThungThucAn } from './thungThucAn';
 import { VatNuoiThe } from './vatNuoiThe';
 import { boughtText, farmBuyLabel, releasedText, releaseRefusedText, shortText } from './zones/khoNong';
-import { addHay, freshNong, penReadyCount, vineStage, type Animal, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
+import { addHay, freshNong, penReady, penReadyCount, vineStage, type Animal, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
 import { FEEDS, justAte, settleNong, type Feed } from './zones/nongNo';
 import { pondView } from './zones/aoCa';
-import { castPhase, doneFloat, FEEDER_TAP, farmButton, LOCK_ASK, SIGN_TAP, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, rectDist, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
+import { castPhase, doneFloat, FEEDER_TAP, farmButton, LOCK_ASK, SIGN_TAP, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, rectDist, refuseToast, takeText, type FarmSpot, type FishPhase } from './zones/nongHud';
 import { sellLabel } from './zones/vuonHud';
 import { nongTrialAct, nongTrialStart } from './zones/walletRules';
 
@@ -337,6 +337,7 @@ export class NongTrai {
   }
 
   private async run(spot: FarmSpot, a: NongAct): Promise<void> {
+    const parts = a.act === 'take' ? penReady(settleNong(this.s, this.now), a.pen) : []; // chuồng chung: từng loại sản phẩm (R-NONG-17)
     const r = await this.act(a);
     if (!r) return;
     const at = spot === 'ben' ? this.float() : this.anchorOf(spot).clone().setY(this.anchorOf(spot).y - 0.6);
@@ -345,11 +346,12 @@ export class NongTrai {
       if (t) this.d.garden.toast({ kind: 'thu', ...t });
       return;
     }
-    this.d.garden.floatAt({ text: doneFloat(a, r.got, r.item), sub: null }, at);
-    const item = a.act === 'take' ? (a.pen === 'ga' ? 'trung' : 'sua') : a.act === 'pick' ? a.vine : a.act === 'fish' ? r.item : undefined;
+    const text = parts.length ? takeText(parts) : doneFloat(a, r.got, r.item);
+    this.d.garden.floatAt({ text, sub: null }, at);
+    const item = a.act === 'take' ? (parts[0]?.item ?? (a.pen === 'ga' ? 'trung' : 'sua')) : a.act === 'pick' ? a.vine : a.act === 'fish' ? r.item : undefined;
     if (item) {
       this.d.garden.flyAt(item, at);
-      this.d.garden.toast({ kind: 'thu', title: doneFloat(a, r.got, r.item) + ' vào kho', sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)', item });
+      this.d.garden.toast({ kind: 'thu', title: text + ' vào kho', sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)', item });
     }
   }
 

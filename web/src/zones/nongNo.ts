@@ -5,6 +5,7 @@
  * Thuần — không three, không DOM.
  */
 import type { FishKind, NongState } from './nong';
+import { THU, THU_PEN, type Thu } from './nongLoai';
 
 /** Món trong thùng: Thóc (gà — lấy từ Lúa kho vườn), Cỏ khô (bò con), Thức ăn cá (cá). */
 export const FEEDS = ['thoc', 'co-kho', 'thuc-an-ca'] as const;
@@ -63,15 +64,21 @@ export function settleNong(s: NongState, now: number): NongState {
       thung[feed] = (thung[feed] ?? 0) - 1;
     }
   };
-  eat(ga, FEED_OF.ga);
-  eat(bo, FEED_OF.bo);
+  // vịt / ngỗng ăn Thóc cùng hàng chờ với gà, thỏ ăn Cỏ khô cùng bò con (R-NONG-17)
+  const thu = Object.fromEntries(THU.map((k) => [k, (s.thu?.[k] ?? []).map((l) => fill(l, 0))])) as Record<Thu, Life[]>;
+  const of = (pen: 'ga' | 'bo'): Life[] => THU.filter((k) => THU_PEN[k] === pen).flatMap((k) => thu[k]);
+  eat([...ga, ...of('ga')], FEED_OF.ga);
+  eat([...bo, ...of('bo')], FEED_OF.bo);
   if (fish) eat(fish, FEED_OF.ca);
   const grow = <L extends Life>(l: L, cap: number): L => ({ ...l, p: Math.min(cap, l.p + Math.max(0, Math.min(t, l.no) - at)) });
   for (const k of FEEDS) if ((thung[k] ?? 0) <= 0) delete thung[k];
+  const thuOut: NongState['thu'] = {};
+  for (const k of THU) if (thu[k].length) thuOut[k] = thu[k].map((l) => grow(l, PRODUCE_MS));
   return {
     ...s,
     gaLife: ga.map((l) => grow(l, PRODUCE_MS)),
     boLife: bo.map((l) => grow(l, PRODUCE_MS)),
+    thu: thuOut,
     ...(fish ? { pond: fish.map((f) => grow(f, FISH_GROW_MS[f.k])) } : {}),
     thung,
     at: t,

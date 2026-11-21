@@ -7,9 +7,11 @@ library;
 
 import 'garden.dart' show Garden;
 import 'nong_gian.dart';
+import 'nong_loai.dart';
 import 'nong_no.dart';
 
 export 'nong_gian.dart';
+export 'nong_loai.dart';
 export 'nong_no.dart';
 
 /// Giá bán ở cửa hàng gia viên (R-NONG-7) — Văn tiền / cái; không tính trần 60 của vườn. Cỏ khô không bán.
@@ -23,6 +25,9 @@ const nongPrices = {
   'ca-chep-lon': 12,
   'ca-vang-lon': 24,
   'sua': 12,
+  'trung-vit': 6,
+  'trung-ngong': 10,
+  'long-tho': 8,
   'bau': 8,
   'dua-leo': 6,
 };
@@ -34,7 +39,7 @@ const hayItem = 'co-kho';
 const fishFood = 'thuc-an-ca';
 
 /// Mọi mã trong kho nông trại.
-const nongItems = [...['trung', 'ca-diec', 'ca-chep', 'ca-vang', 'ca-diec-lon', 'ca-chep-lon', 'ca-vang-lon', 'sua', 'bau', 'dua-leo'], hayItem, fishFood];
+final nongItems = [...nongPrices.keys, hayItem, fishFood];
 
 /// Ba loại cá trong ao (R-NONG-10) theo thứ tự xếp khi câu; trọng số cắn câu (R-NONG-3).
 const fishKinds = ['ca-diec', 'ca-chep', 'ca-vang'];
@@ -43,11 +48,23 @@ const fishWeight = {'ca-diec': 3, 'ca-chep': 2, 'ca-vang': 1};
 /// Thức ăn cá (Văn / gói — R-NONG-11).
 const fishFoodPrice = 3;
 
-/// Vật nuôi mua ở Cửa hàng nông trại → Kho nông trại, chưa thả (R-NONG-12/13, V-131).
-const animals = ['ga-trang', 'ga-nau', 'bo-con', 'ca-giong'];
+/// Vật nuôi mua ở Cửa hàng nông trại → Kho nông trại, chưa thả (R-NONG-12/13, V-131); vịt · ngỗng · thỏ (V-196), cá giống từng
+/// loài (V-195).
+const animals = ['ga-trang', 'ga-nau', 'vit', 'ngong', 'tho', 'bo-con', 'ca-diec-giong', 'ca-chep-giong', 'ca-vang-giong'];
 
-/// Danh mục Cửa hàng nông trại (Văn / con · gói), theo thứ tự thẻ (R-NONG-11).
-const farmGoods = {'ga-trang': 20, 'ga-nau': 25, 'bo-con': 60, 'ca-giong': 8, fishFood: fishFoodPrice};
+/// Danh mục Cửa hàng nông trại (Văn / con · gói), theo thứ tự thẻ (R-NONG-11/17).
+const farmGoods = {
+  'ga-trang': 20,
+  'ga-nau': 25,
+  'vit': 30,
+  'ngong': 45,
+  'tho': 35,
+  'bo-con': 60,
+  'ca-diec-giong': 8,
+  'ca-chep-giong': 12,
+  'ca-vang-giong': 20,
+  fishFood: fishFoodPrice,
+};
 
 /// Đàn gà sẵn có: 2 trắng + 2 nâu xen kẽ (màu theo thứ tự con); sức chứa sân gà 8, chuồng bò 2 (R-NONG-13).
 const gaStart = ['trang', 'nau', 'trang', 'nau'];
@@ -92,6 +109,7 @@ class NongState {
     this.gaLife = const [],
     this.bo = 1,
     this.boLife = const [],
+    this.thu = const {},
     this.nuoi = const {},
     this.pond,
     this.thung = const {},
@@ -115,6 +133,9 @@ class NongState {
 
   /// No / tiến độ sữa từng bò con.
   final List<Life> boLife;
+
+  /// Vịt / ngỗng / thỏ từng con (no / tiến độ sản phẩm — R-NONG-17, V-196): loài → đời từng con; thiếu loài = chưa có con.
+  final Map<String, List<Life>> thu;
 
   /// Vật nuôi đã mua chưa thả (Kho nông trại — R-NONG-12): mã → số con.
   final Map<String, int> nuoi;
@@ -140,14 +161,15 @@ class NongState {
   /// Cá trong ao (chưa có ao = trống).
   List<Fish> get fish => pond ?? const [];
 
-  /// Đời con của chuồng [pen].
-  List<Life> livesOf(String pen) => pen == 'ga' ? gaLife : boLife;
+  /// Đời từng con của loài [k] (`ga`, `bo`, `vit`, `ngong`, `tho`).
+  List<Life> livesOf(String k) => k == 'ga' ? gaLife : (k == 'bo' ? boLife : (thu[k] ?? const []));
 
   NongState copyWith({
     List<String>? ga,
     List<Life>? gaLife,
     int? bo,
     List<Life>? boLife,
+    Map<String, List<Life>>? thu,
     Map<String, int>? nuoi,
     List<Fish>? pond,
     Map<String, int>? thung,
@@ -161,6 +183,7 @@ class NongState {
         gaLife: gaLife ?? this.gaLife,
         bo: bo ?? this.bo,
         boLife: boLife ?? this.boLife,
+        thu: thu ?? this.thu,
         nuoi: nuoi ?? this.nuoi,
         pond: pond ?? this.pond,
         thung: thung ?? this.thung,
@@ -175,6 +198,11 @@ class NongState {
         'gaLife': [for (final l in gaLife) l.toJson()],
         'bo': bo,
         'boLife': [for (final l in boLife) l.toJson()],
+        if (thu.values.any((l) => l.isNotEmpty))
+          'thu': {
+            for (final e in thu.entries)
+              if (e.value.isNotEmpty) e.key: [for (final l in e.value) l.toJson()],
+          },
         'nuoi': {for (final e in nuoi.entries) if (e.value > 0) e.key: e.value},
         if (pond != null) 'pond': [for (final f in pond!) f.toJson()],
         'thung': {for (final e in thung.entries) if (e.value > 0) e.key: e.value},
@@ -186,7 +214,7 @@ class NongState {
 
   /// Đọc bản đã lưu; sai dạng → mặc định; mã lạ / số ≤ 0 bỏ; ao quá 18 con cắt bớt; `fishDay` / `fishN` / `food` / `foodAt` bản cũ bỏ
   /// qua; thiếu `ga` / `bo` → 4 gà / 1 bò (bản trước V-131); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có
-  /// sẵn 1 trứng / sữa).
+  /// sẵn 1 trứng / sữa); `thu` (vịt / ngỗng / thỏ) ≤ sức chứa loài; Kho `ca-giong` cũ → `ca-diec-giong` (V-195).
   factory NongState.fromJson(Object? j) {
     if (j is! Map) return fresh;
     int i(Object? v, int d) => v is int ? v : d;
@@ -219,7 +247,18 @@ class NongState {
     final n = j['nuoi'];
     if (n is Map) {
       for (final e in n.entries) {
-        if (animals.contains(e.key) && e.value is int && (e.value as int) > 0) nuoi[e.key as String] = e.value as int;
+        final key = e.key == oldSeed ? 'ca-diec-giong' : e.key; // cá giống chung bản cũ = cá diếc giống (V-195)
+        if (animals.contains(key) && e.value is int && (e.value as int) > 0) nuoi[key as String] = (nuoi[key] ?? 0) + (e.value as int);
+      }
+    }
+    final thu = <String, List<Life>>{};
+    final th = j['thu'];
+    if (th is Map) {
+      for (final e in th.entries) {
+        final v = e.value;
+        if (thuKinds.contains(e.key) && v is List && v.isNotEmpty) {
+          thu[e.key as String] = [for (final l in v.take(thuMax[e.key]!)) Life.parse(l, 0)];
+        }
       }
     }
     final boN = bo < 0 ? 0 : (bo > boMax ? boMax : bo);
@@ -242,6 +281,7 @@ class NongState {
       gaLife: lives(j['gaLife'], ga.length, j['gaFed']),
       bo: boN,
       boLife: lives(j['boLife'], boN, j['boFed']),
+      thu: thu,
       nuoi: nuoi,
       pond: pond,
       thung: thung,
@@ -312,18 +352,39 @@ Map<String, int> _add(Map<String, int> m, String k, int n) {
   return out;
 }
 
-/// Sản lượng tối đa một lần nhặt (R-NONG-13): mỗi gà 1 trứng, mỗi bò con 1 sữa.
-int penYield(NongState s, String pen) => pen == 'ga' ? s.ga.length : s.bo;
+/// Loài ở chuồng [pen] (R-NONG-18): chủ chuồng (`ga` / `bo`) trước, rồi vịt · ngỗng / thỏ.
+List<String> penKinds(String pen) => [pen, for (final k in thuKinds) if (thuPen[k] == pen) k];
 
-/// Nhặt trứng / lấy sữa lúc [now] (R-NONG-2, R-NONG-4): mỗi con no đủ 24 giờ → 1 cái, tiến độ con đó về 0.
+/// Sản phẩm của loài [k].
+String kindProduct(String k) => penProduct[k] ?? thuProduct[k]!;
+
+/// Sản lượng tối đa một lần nhặt (R-NONG-13/17): mỗi con của chuồng 1 cái.
+int penYield(NongState s, String pen) =>
+    (pen == 'ga' ? s.ga.length : s.bo) + penKinds(pen).skip(1).fold<int>(0, (a, k) => a + s.livesOf(k).length);
+
+/// Sản phẩm chờ của chuồng [pen] theo loại (thứ tự loài trong chuồng), bỏ loại 0 ([s] đã tính tới lúc xem).
+Map<String, int> penReady(NongState s, String pen) => {
+      for (final k in penKinds(pen))
+        if (s.livesOf(k).any((l) => l.p >= produceMs)) kindProduct(k): s.livesOf(k).where((l) => l.p >= produceMs).length,
+    };
+
+/// Nhặt trứng / lấy sữa lúc [now] (R-NONG-2/4/17): mỗi con của chuồng (mọi loài ở chung — R-NONG-18) no đủ 24 giờ → 1 sản phẩm loài
+/// nó, tiến độ con đó về 0.
 NongResult takePen(NongState s0, String pen, int now) {
   if (!pens.contains(pen)) return const NongRefused(NongError.bad);
   final s = settleNong(s0, now);
   final n = penReadyCount(s, pen);
   if (n <= 0) return const NongRefused(NongError.none);
-  final reset = [for (final l in s.livesOf(pen)) l.p >= produceMs ? Life(l.no, 0) : l];
-  final next = pen == 'ga' ? s.copyWith(gaLife: reset) : s.copyWith(boLife: reset);
-  return NongDone(next.copyWith(kho: _add(s.kho, penProduct[pen]!, n)), got: n);
+  List<Life> reset(String k) => [for (final l in s.livesOf(k)) l.p >= produceMs ? Life(l.no, 0) : l];
+  var kho = s.kho;
+  for (final e in penReady(s, pen).entries) {
+    kho = _add(kho, e.key, e.value);
+  }
+  final thu = {
+    for (final e in s.thu.entries) e.key: thuPen[e.key] == pen ? reset(e.key) : e.value,
+  };
+  final next = pen == 'ga' ? s.copyWith(gaLife: reset('ga')) : s.copyWith(boLife: reset('bo'));
+  return NongDone(next.copyWith(thu: thu, kho: kho), got: n);
 }
 
 /// Chưa có ao → tặng 2 diếc + 1 chép thả lúc [now], vừa no (R-NONG-10); đã có ao → giữ nguyên.
@@ -353,18 +414,9 @@ NongResult buyNong(NongState s, String item, int coins, {int count = 1}) {
   return NongDone(next, amount: -cost, got: n);
 }
 
-/// Loại cá giống thả vào ao (R-NONG-13): loại đang ít con nhất trong ao, bằng nhau → diếc → chép → vàng.
-String seedKind(List<Fish> pond) {
-  var best = fishKinds.first;
-  int count(String k) => pond.where((f) => f.k == k).length;
-  for (final k in fishKinds) {
-    if (count(k) < count(best)) best = k;
-  }
-  return best;
-}
-
-/// Thả 1 vật nuôi từ Kho nông trại (R-NONG-13): gà → sân gà (≤ 8, đúng màu), bò con → chuồng (≤ 2), cá giống → ao (≤ 18, lúc thả
-/// = [now]). Không có trong kho → `empty`; đầy → `full` (giữ trong kho).
+/// Thả 1 vật nuôi từ Kho nông trại (R-NONG-13/17): gà → sân gà (≤ 8, đúng màu), vịt / ngỗng → sân gà, bò con → chuồng (≤ 2), thỏ
+/// → chuồng bò (sức chứa từng loài — [thuMax]), cá giống → ao **đúng loài** (≤ 18, lúc thả = [now] — V-195). Không có trong kho →
+/// `empty`; đầy → `full` (giữ trong kho).
 NongResult releaseAnimal(NongState s0, String item, int now) {
   if (!animals.contains(item)) return const NongRefused(NongError.bad);
   final s = settleNong(s0, now);
@@ -378,8 +430,14 @@ NongResult releaseAnimal(NongState s0, String item, int now) {
     if (s.bo >= boMax) return const NongRefused(NongError.full);
     return NongDone(s.copyWith(nuoi: nuoi, bo: s.bo + 1, boLife: [...s.boLife, Life.fresh(now)]), got: 1);
   }
-  if (s.fish.length >= pondMax) return const NongRefused(NongError.full);
-  return NongDone(s.copyWith(nuoi: nuoi, pond: [...s.fish, Fish(seedKind(s.fish), now, Life.fresh(now))]), got: 1);
+  if (thuKinds.contains(item)) {
+    final l = s.livesOf(item);
+    if (l.length >= thuMax[item]!) return const NongRefused(NongError.full);
+    return NongDone(s.copyWith(nuoi: nuoi, thu: {...s.thu, item: [...l, Life.fresh(now)]}), got: 1);
+  }
+  final kind = fishSeeds[item];
+  if (s.fish.length >= pondMax || kind == null) return const NongRefused(NongError.full);
+  return NongDone(s.copyWith(nuoi: nuoi, pond: [...s.fish, Fish(kind, now, Life.fresh(now))]), got: 1);
 }
 
 /// Cấm câu ([on]) / mở câu ao (R-NONG-16): chỉ đổi cờ — cá vẫn ăn, lớn.

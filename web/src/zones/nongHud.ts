@@ -9,6 +9,10 @@ import {
   NONG_PRICES,
   NONG_WORDS,
   PEN_PRODUCT,
+  kindLives,
+  kindProduct,
+  penKinds,
+  penReady,
   penReadyCount,
   pondFish,
   VINE_MINUTES,
@@ -20,8 +24,10 @@ import {
   type NongReason,
   type NongState,
   type Pen,
+  type Thu,
   type Vine,
 } from './nong';
+import { THU_NAMES } from './nongLoai';
 import { isHungry, lifeLeft, PRODUCE_MS, settleNong } from './nongNo';
 import { FEED_NAMES } from './thungThucAn';
 import { remainText } from './vuonHud';
@@ -124,17 +130,35 @@ const PEN_TEXT: Record<Pen, { take: string; what: string; animal: string; food: 
   bo: { take: 'Lấy sữa', what: 'sữa', animal: 'Bò', food: FEED_NAMES['co-kho'] },
 };
 
-/** Nút chuồng (R-NONG-2/4): có trứng / sữa → nhặt; không → có con đói / còn bao lâu (con gần xong nhất). */
+/** Tên loài trên nút "… đói" (R-NONG-2/4/17). */
+const KIND_NAME: Record<Pen | Thu, string> = { ga: 'Gà', bo: 'Bò', ...THU_NAMES };
+
+/**
+ * Nút chuồng (R-NONG-2/4/17 — chuồng chung, R-NONG-18): có sản phẩm → nhặt hết (chuồng gà: trứng gà + vịt + ngỗng; chuồng bò: sữa,
+ * lông thỏ); không → con đói đầu tiên / còn bao lâu (con gần xong nhất).
+ */
 function penButton(pen: Pen, s0: NongState, now: number): FarmButton {
   const s = settleNong(s0, now);
   const t = PEN_TEXT[pen];
   const n = penReadyCount(s, pen);
-  if (n > 0) return { label: t.take, sub: `${n} ${t.what}`, item: PEN_PRODUCT[pen], act: { act: 'take', pen } };
-  const lives = pen === 'ga' ? s.gaLife : s.boLife;
-  if (!lives.length) return { label: `Chưa có ${t.what}`, item: PEN_PRODUCT[pen], off: true, act: null };
-  if (lives.some((l) => isHungry(l, now))) return { label: `${t.animal} đói`, sub: `đổ ${t.food} vào thùng`, item: PEN_PRODUCT[pen], off: true, act: null };
+  const got = penReady(s, pen);
+  if (n > 0 && pen === 'ga') return { label: t.take, sub: `${n} ${t.what}`, item: got[0].item, act: { act: 'take', pen } };
+  if (n > 0) {
+    const milk = got.find((r) => r.item === 'sua')?.n ?? 0;
+    const wool = got.find((r) => r.item === 'long-tho')?.n ?? 0;
+    const label = milk && wool ? 'Thu chuồng' : milk ? t.take : 'Lấy lông thỏ';
+    const sub = [milk ? `${milk} sữa` : '', wool ? `${wool} lông` : ''].filter(Boolean).join(' · ');
+    return { label, sub, item: got[0].item, act: { act: 'take', pen } };
+  }
+  const kinds = penKinds(pen).filter((k) => kindLives(s, k).length > 0);
+  const lives = kinds.flatMap((k) => kindLives(s, k));
+  const what = pen === 'bo' && kinds.length && !kinds.includes('bo') ? 'lông' : t.what;
+  const item = kinds.length ? kindProduct(kinds[0]) : PEN_PRODUCT[pen];
+  if (!lives.length) return { label: `Chưa có ${what}`, item, off: true, act: null };
+  const hungry = kinds.find((k) => kindLives(s, k).some((l) => isHungry(l, now)));
+  if (hungry) return { label: `${KIND_NAME[hungry]} đói`, sub: `đổ ${t.food} vào thùng`, item, off: true, act: null };
   const left = Math.min(...lives.map((l) => lifeLeft(l, PRODUCE_MS)));
-  return { label: `Chưa có ${t.what}`, sub: `còn ${remainText(left)}`, item: PEN_PRODUCT[pen], off: true, act: null };
+  return { label: `Chưa có ${what}`, sub: `còn ${remainText(left)}`, item, off: true, act: null };
 }
 const VINE_NAME: Record<Vine, string> = { bau: 'bầu', 'dua-leo': 'dưa leo' };
 
@@ -170,6 +194,9 @@ export function refuseToast(spot: FarmSpot, reason: NongReason): { title: string
   if (spot === 'ben') return reason === 'empty' ? { title: 'Ao chưa có cá — thả cá giống', sub: 'Mua cá giống ở Cửa hàng nông trại rồi thả từ Kho nông trại', item: 'ca-diec' } : null;
   return null;
 }
+
+/** Chữ nổi nhặt ở chuồng chung (R-NONG-17): "+4 Trứng gà · +1 Trứng vịt". */
+export const takeText = (parts: readonly { item: NongProduct; n: number }[]): string => parts.map((p) => `+${p.n} ${NONG_NAMES[p.item]}`).join(' · ');
 
 /** Chữ nổi sau khi làm được. */
 export function doneFloat(a: NongAct, got: number, item?: NongProduct): string {
