@@ -47,6 +47,9 @@ export class Toolbar {
   private readonly tab = h('button', 'tb-tab');
   private readonly tabMui = h('span', 'tb-tabMui');
   private readonly tabCham = h('span', 'tb-tabCham');
+  /** hình thu nhỏ của thanh + nhãn: chỉ hiện khi thu gọn (toolbar.css) để người chơi nhận ra "đây là thanh công cụ" */
+  private readonly tabHinh = h('span', 'tb-tabHinh');
+  private readonly tabNhan = h('span', 'tb-tabNhan', 'Công cụ');
   private collapsed = docThanhAn(luuAn());
   private badge = 0;
   private toastLeft = 0;
@@ -79,7 +82,11 @@ export class Toolbar {
     }
     this.tab.type = 'button';
     this.tabCham.setAttribute('aria-hidden', 'true');
-    this.tab.append(this.tabMui, this.tabCham, phimNho(nhanNut('thanhAn'), 'tp'));
+    this.tabHinh.setAttribute('aria-hidden', 'true');
+    this.tabNhan.setAttribute('aria-hidden', 'true');
+    this.tabHinh.append(hinhImg('ban-do', 24), hinhImg('tui-do', 24));
+    this.tab.append(this.tabHinh, this.tabMui, this.tabNhan, this.tabCham, phimNho(nhanNut('thanhAn'), 'tp'));
+    this.tab.addEventListener('animationend', () => this.tab.classList.remove('tb-tabNhay'));
     this.tab.classList.add('co-phim');
     this.tab.addEventListener('click', () => this.toggleAn());
     this.nav.append(this.tab);
@@ -139,6 +146,12 @@ export class Toolbar {
       /* chặn lưu → chỉ không nhớ */
     }
     this.veAn();
+    // vừa thu gọn: tai nhịp sáng 1 lần để người chơi biết chỗ mở lại
+    this.tab.classList.remove('tb-tabNhay');
+    if (this.collapsed) {
+      void this.tab.offsetWidth;
+      this.tab.classList.add('tb-tabNhay');
+    }
   }
 
   /** Vẽ trạng thái tai + lớp `tb-an` (chỉ đụng DOM khi cần). */
@@ -148,6 +161,7 @@ export class Toolbar {
     this.nav.classList.toggle('tb-an', this.collapsed);
     this.tabMui.textContent = t.mui;
     this.tab.setAttribute('aria-label', t.aria);
+    this.tab.title = this.collapsed ? 'Mở thanh công cụ' : 'Thu gọn';
     this.tab.setAttribute('aria-expanded', String(!this.collapsed));
     this.tabCham.hidden = !t.cham;
     // thu gọn: các nút ngoài màn → khỏi Tab / đọc; tai vẫn bấm được

@@ -28,10 +28,23 @@
 /* thu gọn (R-THANH-3): thanh trượt sang trái khỏi màn (--tb-truot = mép phải + 24, toolbar.ts), chỉ còn tai › sát mép trái.
    Dùng thuộc tính `translate` (riêng với `transform` của tb-hidden) để hai trạng thái không đè nhau. */
 #toolbar.tb-an{translate:calc(-1 * var(--tb-truot,100vw)) 0;pointer-events:none}
-/* tai: tab gỗ kem — nửa ngoài mép phải thanh (đã có 12 lề); thu gọn → bám mép trái màn, bo bên phải */
-.tb-tab{position:absolute;z-index:1;right:-12px;top:50%;margin:-22px 0 0;width:18px;height:44px;padding:0;box-sizing:border-box;border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);border-radius:10px;background:rgba(244,247,246,.95);color:var(--jade);box-shadow:0 3px 10px rgba(36,50,58,.22);font:700 18px/1 var(--ui);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+/* tai: nút kem đậm viền gỗ, nổi bóng (V-20261122-194: to hơn, rõ hơn). Thanh hiện: ‹ đậm ở mép phải thanh; thu gọn: bám mép trái,
+   chứa hình thu nhỏ của thanh (bản đồ + túi đồ) + › đậm + nhãn — vùng chạm 56 × 76 */
+.tb-tab{position:absolute;z-index:1;right:-16px;top:50%;margin:-30px 0 0;width:30px;height:60px;padding:0;box-sizing:border-box;border:2px solid #8a6a3c;outline:1px solid rgba(255,255,255,.55);border-radius:14px;background:#f1e4c4;color:var(--jade);box-shadow:0 4px 12px rgba(36,50,58,.35);font:800 28px/1 var(--ui);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:transform .08s}
 .tb-tab:active{transform:scale(.94)}
-.tb-an .tb-tab{right:auto;left:calc(100% + 24px);top:auto;bottom:8px;margin:0;width:22px;border-left:0;border-radius:0 12px 12px 0}
+.tb-tabMui{display:block;font-weight:900;font-size:36px;line-height:30px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.tb-tabHinh,.tb-tabNhan{display:none}
+.tb-an .tb-tab{right:auto;left:calc(100% + 24px);top:auto;bottom:8px;margin:0;width:56px;height:76px;border-left:0;border-radius:0 18px 18px 0;gap:1px}
+.tb-an .tb-tabHinh{display:flex;align-items:center;justify-content:center;height:24px}
+.tb-an .tb-tabHinh .hinh{width:24px;height:24px;flex:none}
+.tb-an .tb-tabHinh .hinh+.hinh{margin-left:-8px}
+.tb-an .tb-tabMui{font-size:40px;line-height:22px;height:22px;margin-top:-2px}
+.tb-an .tb-tabNhan{display:block;font:700 10px/1.1 var(--ui);color:var(--slate);white-space:nowrap}
+/* ô phím ` nằm vắt mép trên tai, không đè mũi tên */
+body.ban-may .tb-tab .phim-o.phim-tp{left:50%;right:auto;top:-10px;translate:-50% 0}
+/* nhịp sáng 1 lần lúc vừa thu gọn */
+@keyframes tb-tabNhay{0%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 0 rgba(255,200,90,.9)}50%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 12px rgba(255,200,90,.35);transform:scale(1.08)}100%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 22px rgba(255,200,90,0)}}
+.tb-tabNhay{animation:tb-tabNhay .9s ease-out 1}
 /* chấm son: có từ mới ở Sổ từ khi thanh ẩn */
 .tb-tabCham{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--lacquer);border:1.5px solid #fff;box-sizing:border-box}
 .tb-tabCham[hidden]{display:none}
@@ -76,5 +89,6 @@ body.bag-open #decorBtn,body.bag-open .learn,body.bag-open #talk,body.bag-open #
 @media (prefers-reduced-motion:reduce){
   #toolbar{transition:opacity .2s ease,visibility 0s}
   #toolbar.tb-an{transition:none}
+  .tb-tabNhay{animation:none}
   #toolbar.tb-hidden{transform:none;transition:opacity .2s ease,visibility 0s .2s}
 }
