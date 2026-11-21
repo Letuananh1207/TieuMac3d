@@ -83,6 +83,7 @@ export class NongTrai {
     this.shop = new CuaHangNongPanel({ close: () => this.shop?.close(), buy: (item) => void this.buy(item) });
     this.kho = new KhoNongPanel({ close: () => this.kho?.close(), release: (item) => void this.release(item) });
     this.btns = new KhoNongButtons({ shop: () => this.openShop(), kho: () => this.openKho() });
+    this.btns.dock(d.garden.shopButton); // cửa hàng gia viên vẫn có ở map nông trại, xếp cột dưới 2 nút (V-141)
     const to: Partial<Record<FarmSpot, [number, number]>> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],

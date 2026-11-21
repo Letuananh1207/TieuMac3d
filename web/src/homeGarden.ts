@@ -212,6 +212,11 @@ export class HomeGarden {
     this.farm = hooks;
   }
 
+  /** Nút "Cửa hàng gia viên" (R-VUON-14) — map Nông trại đặt nó vào cột nút nông trại (V-141). */
+  get shopButton(): HTMLElement {
+    return this.shopBtn.el;
+  }
+
   /** Tấm báo vườn (dùng chung cho nông trại). */
   toast(t: Parameters<GardenHud['toast']>[0]): void {
     this.hud.toast(t);

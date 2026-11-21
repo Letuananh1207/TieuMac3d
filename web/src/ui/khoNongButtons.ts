@@ -27,6 +27,11 @@ export class KhoNongButtons {
     document.body.append(this.wrap);
   }
 
+  /** Xếp thêm nút khác (Cửa hàng gia viên — V-141) làm hàng cuối cột: Cửa hàng nông trại · Kho nông trại · [el]. */
+  dock(el: HTMLElement): void {
+    this.wrap.append(el);
+  }
+
   set(shown: boolean): void {
     if (this.wrap.hidden === !shown) return;
     this.wrap.hidden = !shown;
