@@ -151,10 +151,10 @@ Trạng thái mỗi nhiệm vụ: **[làm ngay]** sau khi duyệt · **[chờ qu
   thanh cho dạng c). Test bằng rng cố định. [chờ quyết định 1]
 
 ### Gđ 2 — Âm thanh
-- [ ] 6. Script sinh âm `.claude/skills/tai-nguyen/scripts/am-tu.sh` (hoặc skill mới `/am`) chạy TTS trên máy người dùng →
+- [x] 6. Script sinh âm `.claude/skills/tai-nguyen/scripts/am-tu.sh` (hoặc skill mới `/am`) chạy TTS trên máy người dùng →
   `design/am/tu-vung/` + `LICENSES.md`; trang nghe duyệt (Canvas 3D `?dang=am-tu`: danh sách từ, loa, đánh dấu sai).
   [chờ quyết định 2]
-- [ ] 7. `npm run am` chép âm → `web/public/am/` (file sinh, thêm vào bảng CLAUDE.md); `web/src/ui/amTu.ts` phát âm trong
+- [x] 7. `npm run am` chép âm → `web/public/am/` (file sinh, thêm vào bảng CLAUDE.md); `web/src/ui/amTu.ts` phát âm trong
   trang (một `<audio>` dùng lại, mở khoá âm ở lần chạm đầu như `moSound.ts`); `app/lib/lesson/am_tu.dart` (`audioplayers`
   ghim bản). Luật R-AM-5 (phát âm từ). Đo cỡ app trước / sau. [chờ quyết định 2]
 
@@ -293,3 +293,7 @@ phát âm trong WebView + màn Flutter khi tắt mạng.
   `web/src/ui/amTu.ts` (phát khi có âm, im khi chưa có — gắn ở Đấu chữ / măng chữ). Phía Flutter chưa có (cần gói `audioplayers` —
   hỏi người dùng khi làm gđ 2).
 - Giữ khoá đặc tả `lessons.radicals` (đặc tả `design/scene/*.json` chưa đổi — đổi tên khi /canh chốt thế giới mới).
+- **Gđ 2 xong (V-149, 2026-11-21)**: Kokoro-82M-v1.1-zh (Apache-2.0, CPU, `C:/ai3d/tts`) giọng `zf_001`, 304 từ + 304 câu
+  (4,06 MB, MP3 mono 48 kbps) ở `design/am/tu-vung/`; `am-tu.sh` (đối chiếu pinyin sổ, máy nghe soát `--nghe`), `npm run am`,
+  `am.g.ts`; Flutter `lib/lesson/am_tu.dart` (`audioplayers` 6.7.1) — màn bài từ tự phát khi lật trang. Câu nghe b / e tạm tắt
+  (`CAU_NGHE`) tới khi có thiết kế nút loa. Trang nghe duyệt Canvas 3D chưa làm — thay bằng `design/am/mau-nghe.md`.
