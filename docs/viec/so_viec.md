@@ -203,3 +203,5 @@ ha-ta-lowpoly.glb` |
 | V-20261122-192 | Ngồi: lấy từ bản trùng V-185 (nhánh `viec/goc-ngoi-toan-trung`) — camera tránh tường (chọn bên thoáng) + đồ hoạ cuộn treo trái cắt từ concept | ui-apply | đang làm — nhánh `viec/ngoi-lay-them` | R-DIEU-7, R-ON-8 | duyệt ảnh |
 | V-20261122-193 | Sửa lỗi: cỏ dại mọc xuyên lên nền công trình (luống, nền lát, sân, nền nhà) ở mọi map | loi sua | đang làm — nhánh `viec/co-nen` | (luật mới) | thử máy |
 | V-20261122-194 | Tai đóng / mở thanh công cụ quá nhỏ, khó hiểu → to hơn, rõ nghĩa | ui-apply | đang làm — nhánh `viec/tai-thanh` | R-THANH-3 | — |
+| V-20261122-195 | Cá giống cụ thể từng loài khi mua (cá diếc / chép / vàng giống) thay một món "Cá giống" chung | lead | nhận — chờ chỗ trống (đang 4 việc chạy) | R-NONG-10/11/13 | — |
+| V-20261122-196 | Lên kế hoạch thêm chủng loại vật nuôi (nông trại) | lead (kế hoạch) | đang lập kế hoạch — `docs/tasks/2026-11-22-them-vat-nuoi.md` | R-NONG-* | duyệt kế hoạch |
