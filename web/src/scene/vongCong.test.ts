@@ -5,7 +5,7 @@ import { addPlasterWalls } from './kien_truc/tuong';
 import { arrivalFor, checkPortals, portalRect } from './portals';
 import { DEFAULT_SCENE, type PortalSpec } from './spec';
 import { resolveSceneSpec } from './specCheck';
-import { addPortalMarkers, markerRadius } from './vongCong';
+import { addPortalMarkers, LABEL_PX, markerRadius } from './vongCong';
 import townRaw from '../../../design/scene/scene.json';
 import rungRaw from '../../../design/scene/rung-truc.json';
 
@@ -41,6 +41,24 @@ describe('vòng cổng "Về nhà" (V-39)', () => {
     expect(sprite.visible).toBe(false);
     tick(0.1, { x: 0, z: 48 });
     expect(sprite.visible).toBe(true);
+  });
+
+  it('R-HANH-4 (V-150): chữ nổi cỡ cố định trên màn như nhãn tên — không phình khi camera sát, không teo khi xa', () => {
+    const scene = new THREE.Scene();
+    addPortalMarkers(scene, [HOME], DEFAULT_SCENE.teleport.colors, () => 0);
+    const sprite = scene.children.find((o) => o instanceof THREE.Sprite) as THREE.Sprite;
+    expect(sprite.material.sizeAttenuation).toBe(false);
+    const px = (h: number, cam: THREE.PerspectiveCamera): number => {
+      const renderer = { getSize: (v: THREE.Vector2) => v.set(h * 1.5, h) } as unknown as THREE.WebGLRenderer;
+      sprite.onBeforeRender(renderer, scene, cam, new THREE.BufferGeometry(), sprite.material, null as never);
+      return (sprite.scale.y * cam.projectionMatrix.elements[5] * h) / 2;
+    };
+    for (const h of [390, 844])
+      for (const fov of [45, 55, 70]) {
+        const cam = new THREE.PerspectiveCamera(fov, 1.5, 0.1, 500);
+        expect(px(h, cam)).toBeCloseTo(LABEL_PX, 6); // cùng số điểm ảnh ở mọi màn / góc nhìn
+      }
+    expect(LABEL_PX).toBeLessThanOrEqual(32); // cỡ nhãn tên (dải nền ≈ 20 px)
   });
 
   it('R-HANH-4: cổng không nhãn (cảnh cũ) → không dựng gì, cổng chỉ là vùng chạm', () => {

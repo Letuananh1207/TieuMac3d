@@ -87,9 +87,9 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
     expect(DEFAULT_FARM.cowPen.model).toBeNull();
     const p = nongTrai.spec.farm.cowPen;
     expect(nongTrai.problems).toEqual([]);
-    // V-20261120-124: bề ngang lán 6,5 m, sâu 5 m; V-150: chuồng cuối lối đất phía đông, máng + lối vào quay tây (về chỗ
+    // V-20261120-124: bề ngang lán 6,5 m, sâu 5 m; V-150: chuồng ở dãy chăn nuôi cuối lối (cạnh sân gà), máng + lối vào quay tây (về chỗ
     // xuất hiện) → bề ngang 6,5 m nằm dọc trục z (`d`), sâu 5 m dọc x (`w`)
-    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([7, -0.8, 5, 6.5, 0]);
+    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([5, 2.05, 5, 6.5, 0]);
     expect(p.x - p.w / 2).toBeGreaterThan(0);
     const m = p.model!;
     expect(m.rotY).toBe(270); // máng của model gốc ở +z → xoay 270° ra −x (tây)

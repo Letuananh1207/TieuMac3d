@@ -4,9 +4,9 @@
     "han": "我家",
     "loadName": "Nông trại",
     "areas": [
-      { "name": "Chuồng gà", "from": [-6.8, -10.9], "to": [-0.8, -2.9] },
-      { "name": "Chuồng bò", "from": [4, -4.6], "to": [10.3, 3] },
-      { "name": "Ao cá", "from": [-5.8, 0.2], "to": [4.6, 11.6] },
+      { "name": "Chuồng gà", "from": [2, -10.5], "to": [8, -3.1] },
+      { "name": "Chuồng bò", "from": [2, -1.1], "to": [8, 5.8] },
+      { "name": "Ao cá", "from": [-9.2, 0.3], "to": [0.8, 11.6] },
       { "name": "Nông trại", "from": [-16, -16], "to": [16, 16] }
     ]
   },
@@ -56,9 +56,9 @@
   "fences": [],
   "galleries": [],
   "paths": [
-    { "from": [-10.6, -1.5], "to": [3.8, -1.5], "width": 1.8, "dirt": true },
-    { "from": [-8.4, -1.8], "to": [-7.2, -6.9], "width": 1.6, "dirt": true },
-    { "from": [1.3, -1.5], "to": [1.3, 0.9], "width": 1.6, "dirt": true }
+    { "from": [-10.6, -1.5], "to": [0.9, -1.5], "width": 1.8, "dirt": true },
+    { "from": [0.9, -7.3], "to": [0.9, 2.2], "width": 1.6, "dirt": true },
+    { "from": [-4, -1.5], "to": [-4, 0.6], "width": 1.6, "dirt": true }
   ],
   "buildingStyle": {
     "path": "#a8a194",
@@ -101,23 +101,23 @@
   "dayNight": { "enabled": true },
   "farm": {
     "enabled": true,
-    "coop": { "x": -3.8, "z": -6.9, "w": 5, "d": 7, "chickens": 4,
+    "coop": { "x": 5, "z": -6.5, "w": 5, "d": 7, "chickens": 4,
       "chickenModel": { "height": 0.5, "brown": "#e9b47e", "bob": 0.03, "sway": 0.12, "peck": 0.55, "legSwing": 0.5 },
       "model": { "fit": 7, "fitZ": 5, "rotY": 270, "y": -0.18, "cut": 0.9, "sy": 1.25, "syTop": 0.85,
         "nest": [1.58, 1.2, 1.37], "hut": [-0.05, -1.1, 2.5, 1.7] } },
-    "pond": { "x": 0, "z": 6.5, "r": 4.6, "pier": false, "pierFrom": [-5.7, 6.5], "pierEnd": [-3.6, 6.5], "pierWidth": 1.2, "deckY": 0.46, "stone": 0.55, "fish": 6,
-      "seats": [{ "angle": 205 }, { "angle": 225 }, { "angle": 245 }, { "angle": 265 }], "seatDist": 5.45, "seatCast": 2.55, "seatSize": 0.38, "seatGearOnCast": true,
-      "sign": { "angle": 294, "dist": 7.2, "text": "Ao cá" },
-      "lilies": [[1.98, -2.1, 0.52], [2.1, -0.66, 0.45], [3.08, 0.03, 0.77], [2.83, 1.67, 0.5], [-3.14, -0.53, 0.6]],
-      "lotus": [[3.08, 0.03, 1.89], [-3.14, -0.53, 1.2]],
-      "cattails": [[3.82, -1.42], [4.05, 0.9]],
-      "model": { "fit": 12.36, "rotY": -28, "y": -0.61, "sy": 0.47, "rimOnly": true } },
-    "cowPen": { "x": 7, "z": -0.8, "w": 5, "d": 6.5, "rotY": 0,
+    "pond": { "x": -4, "z": 6.5, "r": 4.6, "pier": false, "pierFrom": [-9.7, 6.5], "pierEnd": [-7.6, 6.5], "pierWidth": 1.2, "deckY": 0.46, "stone": 0.55, "fish": 6,
+      "seats": [{ "angle": 230 }, { "angle": 250 }, { "angle": 290 }, { "angle": 310 }], "seatDist": 5.45, "seatCast": 2.55, "seatSize": 0.38, "seatGearOnCast": true,
+      "sign": { "angle": 283.5, "dist": 6.84, "text": "Ao cá" },
+      "lilies": [[2.83, -0.58, 0.52], [2.09, 0.66, 0.45], [2.5, 1.79, 0.77], [1.36, 2.99, 0.5], [-1.3, 2.7, 0.6]],
+      "lotus": [[2.5, 1.79, 1.89], [-1.3, 2.7, 1.2]],
+      "cattails": [[3.94, 1.03], [2.8, 3.06]],
+      "model": { "fit": 12.36, "rotY": -63, "y": -0.61, "sy": 0.47, "rimOnly": true } },
+    "cowPen": { "x": 5, "z": 2.05, "w": 5, "d": 6.5, "rotY": 0,
       "model": { "fit": 4.7, "fitZ": 5.45, "rotY": 270, "y": -0.3, "cut": 0.6, "sy": 1.45, "syTop": 1.6, "stretchX": [-1.1, 0.9, 2.25],
         "cow": [-0.15, -0.21], "trough": [-1.78, 0.36, -0.85], "troughLen": 2.9, "milk": [-0.6, 3.1], "jug": [0.17, 3.14] },
       "roam": { "area": [-0.78, -1.65, 0.7, 1.45], "eat": [-0.78, -0.85], "speed": 0.22, "turn": 0.75, "bow": 0.45,
         "idle": [4, 8], "graze": [6, 11], "look": [1.5, 3], "near": 4, "watch": [3, 6], "legSwing": 0.4 } },
-    "feeder": { "x": 1.3, "z": -3.5, "w": 1.4, "d": 0.7, "h": 0.6, "rotY": 0, "grain": "#e6c25a", "pellet": "#9a6a3e" },
+    "feeder": { "x": -0.7, "z": -4, "w": 1.4, "d": 0.7, "h": 0.6, "rotY": 270, "grain": "#e6c25a", "pellet": "#9a6a3e" },
     "colors": {
       "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#5a564f",
       "water": "#6fa9a0", "leaf": "#55803a", "lily": "#5a8a48", "chicken": "#f6f1e6", "hen": "#c88a52", "cow": "#e2b04a"

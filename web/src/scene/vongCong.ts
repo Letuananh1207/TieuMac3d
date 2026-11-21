@@ -1,7 +1,8 @@
 /**
  * Vòng cổng (V-39, người dùng 2026-11-15: "vòng sáng nhỏ trên đó có chữ như các game"): đánh dấu cổng đi bộ sang cảnh
  * (R-HANH-4) có `label` — đĩa sáng nhỏ nằm trên mặt đất ở tâm vùng chạm (vòng ngọc + quầng mờ), màn sáng mờ thấp bốc lên,
- * vài hạt vàng bay lên, và nhãn chữ Việt nổi phía trên luôn quay về camera (sprite: xa thì nhỏ dần như vật trong cảnh).
+ * vài hạt vàng bay lên, và nhãn chữ Việt nổi phía trên luôn quay về camera — V-150: cỡ **cố định trên màn** như nhãn tên người
+ * chơi (`LABEL_PX` điểm ảnh CSS, không phình khi camera sát, không teo khi xa).
  * Màu lấy theo vòng trận của cảnh (`teleport.colors`: `lit` vòng, `spark` hạt) cho cùng một "ngôn ngữ" phép.
  * Cộng sáng, không bóng, không hậu kỳ (quy tắc 4). Ngân sách mỗi cổng: đĩa 1 · màn sáng 1 · hạt 1 · nhãn 1 draw call.
  */
@@ -18,9 +19,9 @@ const SPARKS = 14;
 /** Màn sáng: cao (m), độ mờ giữa hai nhịp thở. */
 const VEIL_H = 1.6;
 const VEIL_OPACITY = [0.1, 0.22] as const;
-/** Nhãn: tâm cao hơn mặt vòng (m), cao chữ (m). */
+/** Nhãn: tâm cao hơn mặt vòng (m); cao ảnh nhãn trên màn (px CSS — dải nền ≈ 0,72 × = 20 px, cao như nhãn tên `.label`). */
 const LABEL_Y = 2.5;
-const LABEL_H = 0.75;
+export const LABEL_PX = 28;
 /** Vòng nhỏ không chữ (`ring`, V-96): màn sáng + hạt thấp còn bấy nhiêu phần — dấu chỗ đứng, không như cổng sang cảnh. */
 const RING_VEIL = 0.45;
 /** Nhịp thở (rad/s). */
@@ -169,8 +170,19 @@ export function addPortalMarkers(
     let label: THREE.Sprite | null = null;
     if (!small) {
       const { tex, aspect } = labelTex(p.label!);
-      label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
-      label.scale.set(LABEL_H * aspect, LABEL_H, 1);
+      // sizeAttenuation false: cỡ theo màn, không theo khoảng cách — cao NDC = scale.y × P[1][1] → px = scale.y × P11 × h / 2
+      label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, sizeAttenuation: false }));
+      const sprite = label;
+      const view = new THREE.Vector2();
+      const fit = (h: number, p11: number): void => {
+        const k = (2 * LABEL_PX) / (Math.max(1, h) * (p11 || 1));
+        sprite.scale.set(k * aspect, k, 1);
+      };
+      fit(600, 1.92); // trước khung đầu (fov 55°, màn 600 px); mỗi khung chỉnh theo camera + màn thật
+      sprite.onBeforeRender = (renderer, _scene, camera) => {
+        fit(renderer.getSize(view).y, camera.projectionMatrix.elements[5]);
+        sprite.updateMatrixWorld(); // áp ngay khung này (renderer nhân modelView sau onBeforeRender)
+      };
       label.position.set(cx, y0 + LABEL_Y, cz);
       label.renderOrder = 2; // vẽ sau vòng cộng sáng: chữ không bị quầng phủ
     }

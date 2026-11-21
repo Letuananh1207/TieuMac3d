@@ -11,19 +11,23 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     const f = nongTrai.spec.farm;
     expect(nongTrai.problems).toEqual([]);
     expect(f.enabled).toBe(true);
-    // V-128 bố cục đảo nông trại, V-137 dời về quanh gốc (−37,5; +3), V-139 bỏ giàn bầu bí; V-150: chữ U mở về chỗ xuất hiện
-    // (−9,4; −1,5) nhìn đông — gà trái-trước, bò giữa-sau, ao phải
-    expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([-3.8, -6.9, 0, 6.5, 7, -0.8]);
+    // V-128 bố cục đảo nông trại, V-137 dời về quanh gốc (−37,5; +3), V-139 bỏ giàn bầu bí; V-150: chuồng gà + chuồng bò thành
+    // một dãy chăn nuôi cuối lối (phía đông), cửa / máng quay về chỗ xuất hiện (−9,4; −1,5); ao riêng phía nam lối
+    expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([5, -6.5, -4, 6.5, 5, 2.05]);
     const [island] = nongTrai.spec.terrain.edge.islands.length ? nongTrai.spec.terrain.edge.islands : [{ x: 0, z: 0, r: nongTrai.spec.terrain.edge.radius }];
     for (const [x, z] of [[f.coop.x, f.coop.z], [f.pond.x, f.pond.z], [f.cowPen.x, f.cowPen.z]]) {
       expect(Math.hypot(x - island.x, z - island.z)).toBeLessThan(island.r - 6);
     }
     const [sx, sz] = nongTrai.spec.player.start;
-    expect(f.coop.z).toBeLessThan(sz - 4); // chuồng gà bên trái (bắc) lối đất
-    expect(f.pond.z).toBeGreaterThan(sz + 6); // ao bên phải (nam) lối đất
-    expect(f.cowPen.x).toBeGreaterThan(f.coop.x + 8); // bò ở cuối lối, sau gà và ao
-    expect(f.cowPen.x).toBeGreaterThan(f.pond.x + 5);
-    expect(Math.abs(f.cowPen.z - sz)).toBeLessThan(1.5); // giữa tầm nhìn
+    // dãy chuồng: cùng hàng (cùng x), sân gà phía bắc, chuồng bò phía nam, cách nhau một lối nhỏ 1,5–2 m
+    expect(f.coop.x).toBe(f.cowPen.x);
+    const alley = f.cowPen.z - f.cowPen.d / 2 - (f.coop.z + f.coop.d / 2);
+    expect(alley).toBeGreaterThanOrEqual(1.5);
+    expect(alley).toBeLessThanOrEqual(2);
+    expect(f.coop.z).toBeLessThan(sz - 4); // gà bên trái lối chính, bò bên phải — dãy chắn cuối lối
+    expect(f.cowPen.z).toBeGreaterThan(sz);
+    expect(f.pond.z).toBeGreaterThan(sz + 6); // ao bên phải (nam) lối chính, phía tây dãy chuồng
+    expect(f.pond.x + f.pond.r).toBeLessThan(f.cowPen.x - f.cowPen.w / 2 - 1);
     // lối vào quay về chỗ xuất hiện (tây): máng cỏ chuồng bò ở rào tây (rotY 0), cửa rào sân gà tây (model xoay 270°)
     expect(f.cowPen.rotY).toBe(0);
     expect(f.coop.model!.rotY).toBe(270);
@@ -42,7 +46,7 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(nhaTa.spec.farm.enabled).toBe(false);
   });
 
-  it('R-NONG-1: ao không bến, 3–4 chỗ ngồi câu dọc bờ tây bắc (V-123, V-150) — đệm trên bờ, phao trên mặt nước; model chỉ thay vòng đá', () => {
+  it('R-NONG-1: ao không bến, 3–4 chỗ ngồi câu dọc bờ bắc sát lối (V-123, V-150) — đệm trên bờ, phao trên mặt nước; model chỉ thay vòng đá', () => {
     const p = nongTrai.spec.farm.pond;
     expect(p.pier).toBe(false);
     expect(p.model.rimOnly).toBe(true);
@@ -50,8 +54,7 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(seats.length).toBeGreaterThanOrEqual(3);
     expect(seats.length).toBeLessThanOrEqual(4);
     for (const s of seats) {
-      expect(s.x).toBeLessThan(p.x); // bờ tây bắc — phía người chơi đi tới từ lối đất
-      expect(s.z).toBeLessThan(p.z);
+      expect(s.z).toBeLessThan(p.z - 3); // bờ bắc — sát lối chính, phía người chơi đi tới
       expect(Math.hypot(s.x - p.x, s.z - p.z) - p.seatSize).toBeGreaterThan(p.r); // đệm trên bờ
       expect(Math.hypot(s.fx - p.x, s.fz - p.z)).toBeLessThan(p.r - 0.6); // phao trên mặt nước
     }
