@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.37 — Gia viên (sân Nhà của ta) diện mạo mới: ảnh concept chốt (V-177)
+
+- Loại: concept (cảnh 3D) · Ảnh Gemini (Claude Desktop, từ phiếu `docs/phieu_thiet_ke/2026-11-21-concept-bong-tu.md` bản A) →
+  `design/concept/gia-vien-moi/san-nha.png`. Người dùng 2026-11-21: "tôi muốn chuyển hướng xây gia viên như ảnh này" — chọn lấy
+  **diện mạo sân nhà** + **đồ trong sân** (KHÔNG lấy kiểu bong bóng từ / thanh công cụ trong ảnh).
+- Diện mạo: sân vuông có **tường bao trắng lợp ngói xám** sau nhà và hai bên, **hoa đào hồng** góc sân, **trúc** dày phía sau tường, nhà
+  ngói xám cửa gỗ chạm + hai đèn lồng, bậc đá trước nhà, **lối đá lát xám** thẳng từ người tới cửa, cỏ xanh mềm.
+- Đồ trong sân: **luống rau** bên trái lối (đất nâu viền cuội, rau thật: cải, cà rốt, bắp cải), **bộ bàn trà gỗ + 4 ghế đẩu + ấm chén**
+  góc trái trước, **ao cá koi bờ đá xám to** bên phải lối (lá súng, sen, bồn bồn, cá chép đỏ).
+- Cần code: `/canh` dựng lại sân theo ảnh (giữ cơ chế: 12 ô vườn, vòng sáng Nông trại / Bến mây / cửa vào nhà, vùng đặt trang trí).
+
 ## 2026-11-21.36 — Hình từ vựng HSK lô 31/31 (V-157)
 
 - Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-31.md`. Ảnh Gemini — **một ảnh lưới** (Claude Desktop làm trên trình duyệt
