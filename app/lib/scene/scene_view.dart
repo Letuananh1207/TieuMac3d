@@ -7,6 +7,8 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../theme/app_colors.dart';
 import 'garden_event.dart';
 import 'mang_event.dart';
+import 'micro.dart';
+import 'tu_vat_event.dart';
 import 'nong_event.dart';
 import 'library_event.dart';
 import 'review_event.dart';
@@ -41,6 +43,8 @@ class SceneView extends StatefulWidget {
     this.onMangAct,
     this.onGetNong,
     this.onNongAct,
+    this.onGetTuVat,
+    this.onTuVatAct,
   });
 
   final WebUri url;
@@ -102,6 +106,12 @@ class SceneView extends StatefulWidget {
 
   /// Một thao tác ở vườn (`gardenAct`): Flutter tính + ghi, trả `gardenActReply`. `null` → trả `null` (không làm gì).
   final Future<Map<String, Object?>> Function(GardenActArgs args)? onGardenAct;
+
+  /// Trả lời `getTuVat` — học từ vật đã lưu (R-VAT-7). `null` → trả `null`, trang coi như chưa nhặt gì, chỉ xem.
+  final Map<String, Object?> Function()? onGetTuVat;
+
+  /// Một thao tác học từ vật (`tuVatAct`): Flutter tính + ghi, trả `tuVatActReply`. `null` → trả `null` (không làm gì).
+  final Future<Map<String, Object?>> Function(TuVatActArgs args)? onTuVatAct;
 
   /// Trả lời `getMang` — măng Trúc Lâm đã lưu (R-MANG-1…5). `null` → trả `null`, trang coi túi trống chỉ xem.
   final Map<String, Object?> Function()? onGetMang;
@@ -219,6 +229,12 @@ class _SceneViewState extends State<SceneView> {
       final a = earnGameArgs(args);
       final earn = widget.onEarnGame;
       return earn != null && a != null ? earn(a.game, a.outcome, earnGameSong(args)) : null;
+    }
+    if (type == 'getTuVat' && isGetTuVat(args)) return widget.onGetTuVat?.call();
+    if (type == 'tuVatAct') {
+      final a = tuVatActArgs(args);
+      final act = widget.onTuVatAct;
+      return act != null && a != null ? act(a) : null;
     }
     if (type == 'getMang' && isGetMang(args)) return widget.onGetMang?.call();
     if (type == 'mangAct') {
@@ -340,6 +356,8 @@ class _SceneViewState extends State<SceneView> {
                 setState(() => _error = error.description);
               }
             },
+            // Nói theo trên thẻ từ (R-VAT-4): trang xin micro → chỉ cho micro, Android xin thêm quyền máy
+            onPermissionRequest: (c, request) => answerPermission(request),
             onConsoleMessage: kDebugMode ? (c, m) => debugPrint('[scene] ${m.message}') : null,
           ),
           if (_error != null) SceneErrorView(detail: _error!),

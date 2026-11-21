@@ -17,6 +17,7 @@ import 'lesson/learned_screen.dart';
 import 'lesson/word_lesson_screen.dart';
 import 'scene/garden_event.dart';
 import 'scene/mang_event.dart';
+import 'scene/tu_vat_event.dart';
 import 'scene/nong_event.dart';
 import 'scene/review_event.dart';
 import 'scene/scene_event.dart';
@@ -153,6 +154,11 @@ class HocXaApp extends StatelessWidget {
                       final r = await progress!.gardenAct(a.act, plot: a.plot, crop: a.crop, item: a.item, count: a.count, sellCount: a.sellCount);
                       return gardenActReply(r, progress!.coins);
                     },
+              // học từ vật: từ đã nhặt / nói được, lượt nghe rồi tìm — giữ qua tắt app (R-VAT-7)
+              onGetTuVat: progress == null ? null : () => tuVatReply(progress!.tuVat, progress!.now),
+              onTuVatAct: progress == null
+                  ? null
+                  : (a) async => tuVatActReply(await progress!.tuVatAct(a.act, id: a.id, words: a.words), progress!.coins),
               // măng Trúc Lâm: hái / bán cho Măng bà bà, giữ qua tắt app (R-MANG-1…5)
               onGetMang: progress == null ? null : () => mangReply(progress!.mang, progress!.now),
               onMangAct: progress == null

@@ -12,6 +12,8 @@ import 'journey.dart';
 import 'mang.dart';
 import 'nong.dart';
 import 'review.dart';
+import 'tu_vat.dart' show TuVatDone, TuVatResult, TuVatState;
+import 'tu_vat.dart' as tu_vat show tuVatAct;
 import 'wallet.dart';
 import 'wallet.dart' as wallet show buyDecor;
 import 'wallet.dart' as rules show giveAlms;
@@ -20,7 +22,7 @@ import 'wallet.dart' as rules show giveAlms;
 /// nhỏ của nền tảng (Android SharedPreferences, iOS NSUserDefaults, web localStorage).
 /// Kèm bài / từ đã học + lịch ôn từng từ (R-TU-1, R-ON-1…4; tiến độ bộ thủ bản cũ cất, không đọc — R-TU-5), các ngày đã xong nhiệm vụ hằng ngày (R-NV-1, R-NV-2), sổ từ đang mượn ở Tàng
 /// Thư Các và trang đang đọc của từng cuốn (R-SACH-1…4), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
-/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`).
+/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`).
 class ProgressStore {
   /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày); [random] = số ngẫu nhiên 0…1 (con cá cắn câu — test truyền số cố định).
   ProgressStore(this._prefs, {DateTime Function()? clock, double Function()? random})
@@ -57,6 +59,7 @@ class ProgressStore {
   static const _mangKey = 'mang.state';
   static const _nongKey = 'nong.state';
   static const _camKey = 'tien.dan-cam';
+  static const _tuVatKey = 'tu-vat.state';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
@@ -285,6 +288,27 @@ class ProgressStore {
     };
     if (r is MangDone) {
       await _prefs.setString(_mangKey, jsonEncode(r.mang.toJson()));
+      if (r.amount != 0) await _prefs.setInt(_coinsKey, coins + r.amount);
+    }
+    return r;
+  }
+
+  /// Học từ vật (R-VAT-7): từ đã nhặt / nói được + lượt nghe rồi tìm hôm nay (giờ VN); chưa có / hỏng → trống.
+  TuVatState get tuVat {
+    final raw = _prefs.getString(_tuVatKey);
+    if (raw == null) return const TuVatState();
+    try {
+      return TuVatState.fromJson(jsonDecode(raw)).on(vnDay(_clock()));
+    } on FormatException {
+      return const TuVatState();
+    }
+  }
+
+  /// Một thao tác học từ vật (docs/bridge.md `tuVatAct`, R-VAT-3/4/5). Làm được → ghi ngay trạng thái + số dư.
+  Future<TuVatResult> tuVatAct(String act, {String? id, List<String>? words}) async {
+    final r = tu_vat.tuVatAct(tuVat, act, vnDay(_clock()), id: id, words: words);
+    if (r is TuVatDone) {
+      await _prefs.setString(_tuVatKey, jsonEncode(r.state.toJson()));
       if (r.amount != 0) await _prefs.setInt(_coinsKey, coins + r.amount);
     }
     return r;

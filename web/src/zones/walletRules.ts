@@ -9,6 +9,8 @@ import { cleanHome, decorItem, STARTER_COUNTS, type DecorCounts, type PlacedDeco
 import { applyAct, freshGarden, parseGarden, type Garden, type GardenAct, type GardenResult } from './vuon';
 import { addHay, applyNongAct, freshNong, parseNong, withStarterPond, type NongAct, type NongResult, type NongState } from './nong';
 import { freshMang, parseMang, pickMang, sellMang, type MangAct, type MangResult, type MangState } from './mang';
+import { freshTuVat, parseTuVat, tuVatAct, type TuVatAct, type TuVatResult, type TuVatState } from './tuVat';
+import { maNgayVN } from './gioVN';
 import type { GameEarning } from './wallet';
 
 /** Học 1 bài từ mới (R-TIEN-2) — `learnCoins` ở Dart. */
@@ -99,11 +101,13 @@ export interface TrialWallet {
   cam: CamRecord;
   /** nông trại Nhà của ta (R-NONG-1…8) */
   nong: NongState;
+  /** học từ vật: từ đã nhặt / nói được, lượt nghe rồi tìm (R-VAT-7) */
+  tuVat: TuVatState;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong() };
+  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat() };
 }
 
 function parseCam(v: unknown): CamRecord {
@@ -137,6 +141,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     mang: parseMang(o.mang),
     cam: parseCam(o.cam),
     nong: parseNong(o.nong),
+    tuVat: parseTuVat(o.tuVat),
   };
 }
 
@@ -172,6 +177,12 @@ export function earnTrialGame(w: TrialWallet, game: string, outcome: string, now
 export function mangTrialAct(w: TrialWallet, a: MangAct, nowMs: number): { wallet: TrialWallet; result: MangResult } {
   const result = a.act === 'pick' ? pickMang(w.mang, a.id, nowMs, !!a.right, w.lessons.length > 0) : sellMang(w.mang, a.kind);
   return { wallet: result.ok ? { ...w, coins: w.coins + result.amount, mang: result.mang } : w, result };
+}
+
+/** Một thao tác học từ vật ở chế độ thử (R-VAT-3/4/5, R-TIEN-7) — cùng luật `tuVatAct` của Flutter; ngày giờ VN. */
+export function tuVatTrialAct(w: TrialWallet, a: TuVatAct, nowMs: number): { wallet: TrialWallet; result: TuVatResult } {
+  const result = tuVatAct(w.tuVat, a, maNgayVN(nowMs));
+  return { wallet: result.ok ? { ...w, coins: w.coins + result.amount, tuVat: result.tuVat } : w, result };
 }
 
 /** Mở bài từ trên bảng HTML: lần đầu +10, đã mở rồi → 0 (R-TIEN-2, R-TIEN-7). */

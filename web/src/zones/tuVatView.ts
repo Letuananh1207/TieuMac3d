@@ -1,0 +1,174 @@
+/**
+ * Phần tính của giao diện học từ vật (R-VAT-2/5/6): chọn bong bóng / chấm loa quanh người chơi, chọn từ cho lượt nghe rồi tìm,
+ * lời Mặc Ông, dữ liệu Sổ từ theo nơi. Thuần (không three, không DOM) — test `tuVat.test.ts`.
+ */
+import { TIM_SO_TU, tuCuaVat, VAT_WORDS, type TuVatState } from './tuVat';
+
+/** Một chỗ gắn từ trong cảnh (đã kèm độ cao đất — `web/src/tuVat.ts` dựng từ `scene/vatTu.ts`). */
+export interface VatSpot {
+  kind: string;
+  x: number;
+  z: number;
+  /** độ cao bong bóng (m, tuyệt đối) */
+  y: number;
+  /** bán kính vật (m) — khoảng cách tính tới mép */
+  r: number;
+}
+
+/** Số đo của đặc tả (`spec.tuVat`). */
+export interface VatRange {
+  near: number;
+  far: number;
+  bubbles: number;
+  dots: number;
+}
+
+export interface VatPick {
+  spot: VatSpot;
+  word: string;
+  /** khoảng cách tới mép vật (m) */
+  dist: number;
+}
+
+/**
+ * Bong bóng + chấm loa (R-VAT-2): vật có từ, cách mép ≤ `near` → bong bóng (gần nhất trước, tối đa `bubbles`, trùng từ chỉ
+ * giữ cái gần nhất); còn lại ≤ `far` → chấm (tối đa `dots`, từ đã có bong bóng thì không chấm).
+ */
+export function vatQuanh(spots: readonly VatSpot[], x: number, z: number, r: VatRange): { bubbles: VatPick[]; dots: VatPick[] } {
+  const all: VatPick[] = [];
+  for (const s of spots) {
+    const t = tuCuaVat(s.kind);
+    if (!t) continue;
+    const dist = Math.max(0, Math.hypot(s.x - x, s.z - z) - s.r);
+    if (dist <= r.far) all.push({ spot: s, word: t.id, dist });
+  }
+  all.sort((a, b) => a.dist - b.dist);
+  const bubbles: VatPick[] = [];
+  const dots: VatPick[] = [];
+  const shown = new Set<string>();
+  for (const p of all) {
+    if (p.dist <= r.near && bubbles.length < r.bubbles && !shown.has(p.word)) {
+      bubbles.push(p);
+      shown.add(p.word);
+    }
+  }
+  for (const p of all) {
+    if (dots.length >= r.dots) break;
+    if (shown.has(p.word) || bubbles.includes(p)) continue;
+    dots.push(p);
+  }
+  return { bubbles, dots };
+}
+
+/** Chạm đất ở (x, z): bong bóng nào có vật chứa điểm đó (trong bán kính + lề 1 m) — chạm vật = chạm bong bóng (R-VAT-3). */
+export function vatTaiDiem(bubbles: readonly VatPick[], x: number, z: number, margin = 1): VatPick | null {
+  let best: VatPick | null = null;
+  let bestD = Infinity;
+  for (const p of bubbles) {
+    const d = Math.hypot(p.spot.x - x, p.spot.z - z) - p.spot.r;
+    if (d <= margin && d < bestD) {
+      best = p;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/** Các từ có vật trong danh sách chỗ gắn (không trùng, theo thứ tự `VAT_WORDS`). */
+export function tuCoVat(spots: readonly { kind: string }[]): string[] {
+  const have = new Set(spots.map((s) => tuCuaVat(s.kind)?.id).filter((w): w is string => !!w));
+  return VAT_WORDS.filter((w) => have.has(w));
+}
+
+/** Chọn 1…3 từ khác nhau ngẫu nhiên trong [pool] cho lượt nghe rồi tìm (R-VAT-5); [rng] 0…1. */
+export function chonTuTim(pool: readonly string[], rng: () => number = Math.random): string[] {
+  const left = [...new Set(pool)];
+  const out: string[] = [];
+  while (out.length < TIM_SO_TU && left.length) out.push(left.splice(Math.floor(rng() * left.length) % left.length, 1)[0]);
+  return out;
+}
+
+/** Việc Mặc Ông nói khi chọn "Chơi nghe rồi tìm" (R-VAT-5). */
+export type LoiTim = { kind: 'giao'; words: string[] } | { kind: 'con'; left: number } | { kind: 'xong' } | { kind: 'khong-vat' };
+
+export function loiTim(s: TuVatState, pool: readonly string[], rng?: () => number): LoiTim {
+  const t = s.tim;
+  if (t) return t.found.length >= t.words.length ? { kind: 'xong' } : { kind: 'con', left: t.words.length - t.found.length };
+  const words = chonTuTim(pool, rng);
+  return words.length ? { kind: 'giao', words } : { kind: 'khong-vat' };
+}
+
+/** Câu Mặc Ông (xưng "lão", gọi "cháu" — R-NPC-11). */
+export function loiMacOng(l: LoiTim): string {
+  switch (l.kind) {
+    case 'giao':
+      return `Lão đọc ${l.words.length} tiếng, cháu đi tìm vật ấy quanh đây rồi chạm vào nhé. Chạm loa trên cuộn để nghe lại. Tìm đủ, lão thưởng.`;
+    case 'con':
+      return `Cháu còn ${l.left} vật chưa tìm. Chạm loa trên cuộn mà nghe cho kỹ.`;
+    case 'xong':
+      return 'Hôm nay cháu tìm đủ rồi, giỏi lắm. Mai lại chơi với lão nhé.';
+    case 'khong-vat':
+      return 'Quanh đây chẳng có vật nào lão đọc được. Ra chỗ khác rồi chơi nhé.';
+  }
+}
+
+/** Một nơi trong Sổ từ: tên nơi (`site.name`) + các từ có vật ở đó. */
+export interface NoiTu {
+  name: string;
+  words: string[];
+}
+
+/** Ô Sổ từ (R-VAT-6). */
+export interface OTu {
+  word: string;
+  /** đã nhặt */
+  got: boolean;
+  /** đã nói được (sao) */
+  star: boolean;
+}
+
+export interface SoTuView {
+  /** dải "n/N" */
+  ribbon: string;
+  tabs: string[];
+  tab: number;
+  cells: OTu[];
+}
+
+/**
+ * Sổ từ: [places] gộp theo tên (nhiều cảnh cùng "Nhà của ta"), bỏ nơi không có từ; nơi [here] lên đầu. Dải "n/N" tính mọi từ
+ * gắn vật (`VAT_WORDS`), n = đã nhặt.
+ */
+export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab: number | null): SoTuView {
+  const by = new Map<string, Set<string>>();
+  for (const p of places) {
+    if (!p.words.length) continue;
+    const set = by.get(p.name) ?? new Set<string>();
+    for (const w of p.words) set.add(w);
+    by.set(p.name, set);
+  }
+  const names = [...by.keys()].sort((a, b) => Number(b === here) - Number(a === here));
+  const i = tab === null ? 0 : Math.max(0, Math.min(tab, names.length - 1));
+  const got = new Set(s.nhat);
+  const star = new Set(s.noi);
+  const words = names.length ? VAT_WORDS.filter((w) => by.get(names[i])?.has(w)) : [];
+  return {
+    ribbon: `${VAT_WORDS.filter((w) => got.has(w)).length}/${VAT_WORDS.length}`,
+    tabs: names,
+    tab: i,
+    cells: words.map((w) => ({ word: w, got: got.has(w), star: star.has(w) })),
+  };
+}
+
+/** Thời gian thu giọng (R-VAT-4) và chờ người học nói ở cách cũ (R-TU-3), giây. */
+export const THU_GIAY = 3;
+export const CHO_NOI_GIAY = 2;
+
+/**
+ * Cách Nói theo trên thẻ (R-VAT-4, R-TU-3): `thu` = thu âm rồi nghe lại (máy thu được, chưa bị từ chối quyền); `cu` = phát mẫu →
+ * chờ → phát lại mẫu (không thu được, có âm mẫu); `tat` = không thu được và chưa có âm → nút mờ.
+ */
+export function noiTheoCach(micOk: boolean, hasAudio: boolean): 'thu' | 'cu' | 'tat' {
+  if (micOk) return 'thu';
+  return hasAudio ? 'cu' : 'tat';
+}

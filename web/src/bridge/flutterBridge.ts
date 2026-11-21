@@ -7,6 +7,7 @@ import { parseGameEarning, type GameEarning, type GameKind, type GameOutcome } f
 import { parseActReply, parseGarden, type Garden, type GardenAct } from '../zones/vuon';
 import { parseMang, parseMangReply, type MangAct, type MangState } from '../zones/mang';
 import { parseNong, parseNongReply, type NongAct, type NongState } from '../zones/nong';
+import { parseTuVat, parseTuVatReply, type TuVatAct, type TuVatState } from '../zones/tuVat';
 import { parseAlms, type AlmsRecord, type AlmsResult } from '../zones/walletRules';
 import type { Lesson } from '../zones/zones';
 
@@ -161,6 +162,21 @@ export async function getMang(): Promise<MangState | null> {
     const r = await host.callHandler(HANDLER, { type: 'getMang', payload: {} } satisfies SceneEvent);
     if (!r || typeof r !== 'object' || !('mang' in r)) return null;
     return parseMang((r as { mang: unknown }).mang);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Hỏi Flutter học từ vật đã lưu (`getTuVat` — R-VAT-7). `null` = không có Flutter / lỗi / bản cũ → chưa nhặt gì, chỉ xem.
+ */
+export async function getTuVat(): Promise<TuVatState | null> {
+  const host = await hostReady();
+  if (!host) return null;
+  try {
+    const r = await host.callHandler(HANDLER, { type: 'getTuVat', payload: {} } satisfies SceneEvent);
+    if (!r || typeof r !== 'object' || !('tuVat' in r)) return null;
+    return parseTuVat((r as { tuVat: unknown }).tuVat);
   } catch {
     return null;
   }
@@ -322,6 +338,20 @@ export class FlutterBridge {
     if (!host || typeof host.callHandler !== 'function') return null;
     try {
       return parseNongReply(await host.callHandler(HANDLER, { type: 'nongAct', payload: a }), parseGarden);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Một thao tác học từ vật (`tuVatAct` — R-VAT-3/4/5): Flutter tính theo `tu_vat.dart` và ghi ngay. `null` = không có Flutter /
+   * lỗi / bản cũ → không làm gì.
+   */
+  async tuVatAct(a: TuVatAct): Promise<ReturnType<typeof parseTuVatReply>> {
+    const host = window.flutter_inappwebview;
+    if (!host || typeof host.callHandler !== 'function') return null;
+    try {
+      return parseTuVatReply(await host.callHandler(HANDLER, { type: 'tuVatAct', payload: a }));
     } catch {
       return null;
     }

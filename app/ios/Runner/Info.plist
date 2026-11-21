@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Thu giọng bé vài giây để nghe lại khi tập nói theo từ. Bản thu không gửi đi đâu và không lưu lại.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- cho phép http tới máy chủ nội bộ phục vụ scene (localhost) -->
