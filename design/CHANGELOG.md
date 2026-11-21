@@ -3,6 +3,15 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.5 — Hình từ vựng HSK lô 01/31 (V-157)
+
+- Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-01.md`. Ảnh Gemini — Claude Desktop làm trên trình duyệt người dùng
+  (một chat, 4 ảnh tham chiếu: đàn tranh, `thu`, `trang-tri`, `nhan-vat-truoc` cho Tiểu Mặc).
+- 10 hình `design/icons/nguon/tu-*.png` (512 PNG alpha) → `xuat/tu-*.webp` (160): 爱 tu-7231 · 八 tu-516b · 爸爸 tu-7238-7238 · 杯子 tu-676f-5b50 ·
+  北京 tu-5317-4eac · 本 tu-672c · 不 tu-4e0d · 不客气 tu-4e0d-5ba2-6c14 · 菜 tu-83dc · 茶 tu-8336. Dòng mới `design/icons/hinh.json` (nhóm `tu-vung`, đợt `hsk-01`).
+- 北京 bản 1 có cổng torii (Nhật) → vẽ lại: Thiên Đàn + cổng thành, không đế (bản 3). Các hình khác bản 1, không dính chữ / số.
+- Mã hình = `tenTepAm` (`web/src/zones/tuVung/am.ts`). Chưa áp vào thẻ từ / Sổ từ — phiên code `/ui-apply`.
+
 ## 2026-11-21.4 — Nông trại: dãy chăn nuôi (gà + bò cạnh nhau) quay cửa về chỗ xuất hiện, ao riêng; chữ nổi vòng cổng cỡ cố định (V-150)
 
 - Loại: cảnh 3D — **bố cục** (`design/scene/nong-trai.json`, khối `farm` + lối đất + vùng bản đồ) + **ngoại hình** chữ nổi vòng cổng (code `vongCong.ts`).
