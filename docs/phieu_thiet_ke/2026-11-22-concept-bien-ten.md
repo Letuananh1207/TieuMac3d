@@ -1,5 +1,5 @@
 # Phiếu concept: biển tên trong game (Nhà của ta, Tạp hoá, Quảng trường, Nông trại …) (V-188)
-- Trạng thái: chờ ảnh (Claude Desktop làm trên Gemini) → người dùng chọn kiểu
+- Trạng thái: đã chốt (2026-11-22.3) — A hoành phi, cỡ nhỏ hơn
 - Đợi bởi: V-20261122-188
 
 Người dùng 2026-11-22 (ảnh biển "Nhà của ta": tấm chữ nhật phẳng nâu đen, viền vàng mảnh, chữ vàng serif): "tôi không hài lòng với các
@@ -34,3 +34,6 @@ Style C "mini roofed signboard": a dark-wood sign framed by two slim red posts, 
 ```gemini kieu-d
 Style D "scroll banner": a horizontal cream paper scroll with dark-wood rollers at both ends and small red tassels, pinned on a short wooden board, a soft vermilion seal dot in one corner, the paper area blank for the name.
 ```
+
+## Kết quả (2026-11-22)
+- Ảnh `C:/ai3d/gemini/ra/bien-ten/luoi-4kieu-1.png`. Người dùng: "Tôi nghĩ A nhưng nó đang quá lớn" → biển quá to so với nhà → chốt A, dựng nhỏ lại (2026-11-22.3).

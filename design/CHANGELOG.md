@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.3 — Biển tên công trình: hoành phi sơn son chạm mây — ảnh concept chốt (V-188)
+
+- Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-bien-ten.md`. Ảnh Gemini 2 × 2 (Claude Desktop làm trên trình duyệt; tham chiếu
+  `design/concept/gia-vien-moi/san-nha.png`, `design/concept/cong-nong-trai/cong-tre-mai-rom.png`).
+- Người dùng chọn **A — hoành phi (横匾) sơn son**: tấm gỗ đỏ sơn mài dày, bo góc, **viền chạm mây vàng nổi**, hai **tai mây** ở hai đầu, ô giữa
+  **kem trơn** để code viết tên tiếng Việt (R-HUD-4), treo bằng hai dây vàng thắt nút. Bỏ B bảng gỗ treo dây, C biển có mái ngói, D cuộn giấy.
+- **Cỡ (người dùng: "quá lớn" — biển quá to so với nhà):** khi dựng, biển **nhỏ lại** — rộng ≈ bề ngang cửa chính (không tràn sang hai bên cửa),
+  cao ≈ 0,4 × rộng; ô ảnh nhỏ góc trái (biển trên cửa) chỉ minh hoạ chỗ treo, không theo cỡ đó.
+- File: `design/concept/bien-ten/a-hoanh-phi.png` (ô chọn), `4-kieu.png` (cả 4 kiểu). Thay biển phẳng nâu đen viền vàng hiện tại (`web/src/scene/signAtlas.ts`).
+
 ## 2026-11-22.2 — Thông báo & gợi ý thao tác: kiểu "vật phẩm bay" — ảnh concept chốt (V-201)
 
 - Loại: concept · giao diện · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-thong-bao.md`. Ảnh Gemini 2 × 2 (Claude Desktop làm trên trình duyệt;
