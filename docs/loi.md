@@ -19,6 +19,19 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Cỏ dại mọc xuyên lên nền công trình (luống vườn, nền lát, sân…)
+
+- Trạng thái: đang sửa · Mức độ: khó chịu (nhìn vô lý, lặp ở nhiều nơi) · Phần: cảnh 3D — rải cỏ trang trí (`web/src/scene/` cỏ / grass scatter) · Quy tắc: chưa có (gần V-63 "cây không đứng trên nền lát")
+- Báo: 2026-11-22 — "hiện nay ở các kiến trúc ở phần nền đang có cỏ mọc lên rất vô lý ví dụ ở ruộng này" (ảnh: khối luống sân nhà, vài bụi cỏ cao mọc giữa đất luống và trên ô luống)
+- Các bước: 1. Nhà của ta, nhìn khối luống rau 2. Nhìn các nền lát / sân / nền nhà ở map khác.
+- Mong đợi / thực tế: cỏ chỉ trên mặt cỏ tự nhiên / cỏ mọc cả trên đất luống, nền lát, nền công trình.
+- Bằng chứng: ảnh người dùng 2026-11-22.
+
+**Sửa**
+
+**Lịch sử**
+- 2026-11-22: ghi.
+
 ### L-?1 · Ngồi đôn bàn trà ở sân nhà: nhân vật lún vào trong đôn, chân xuyên đôn
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (thấy rõ lỗi hình khi ngồi) · Phần: ngồi (chỗ ngồi kiểu `don` — V-177, bàn trà sân nhà) · Quy tắc: R-NGOI-1

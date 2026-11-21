@@ -201,3 +201,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-190 | Thẻ từ (chạm bong bóng) đang ở góc dưới phải đè cột nút → dời chỗ hợp lý (giữa dưới, trên thanh công cụ) | ui-apply | chờ thử máy — đã gộp | R-VAT-3 | — |
 | V-20261122-191 | Góc nhìn Trang trí / Kho quá xa, khó nhìn → gần hơn, chỉ bao vùng đặt; làm mờ / ẩn tre ngoài tường + tán cây che | lead | đang làm — nhánh `viec/bao-quat-gan` | R-NHA-6, R-NONG-12 | duyệt ảnh |
 | V-20261122-192 | Ngồi: lấy từ bản trùng V-185 (nhánh `viec/goc-ngoi-toan-trung`) — camera tránh tường (chọn bên thoáng) + đồ hoạ cuộn treo trái cắt từ concept | ui-apply | đang làm — nhánh `viec/ngoi-lay-them` | R-DIEU-7, R-ON-8 | duyệt ảnh |
+| V-20261122-193 | Sửa lỗi: cỏ dại mọc xuyên lên nền công trình (luống, nền lát, sân, nền nhà) ở mọi map | loi sua | đang làm — nhánh `viec/co-nen` | (luật mới) | thử máy |
