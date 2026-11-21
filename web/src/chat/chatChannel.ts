@@ -6,13 +6,6 @@ import { checkSend, type ChatMessage, type SendCheck, type Speaker } from './cha
 
 /** Số tin khung kênh chung giữ lại (R-CHAT-3). */
 export const CHAT_HISTORY = 50;
-/** Khung thu gọn im lặng chừng này giây (không tin mới) thì mờ hết (R-CHAT-3). */
-export const PANEL_IDLE_S = 10;
-
-/** Khung thu gọn có hiện không: có tin và tin cuối chưa quá `PANEL_IDLE_S` giây. */
-export function collapsedVisible(lastAt: number | undefined, now: number): boolean {
-  return lastAt !== undefined && now - lastAt < PANEL_IDLE_S;
-}
 
 export type ChatListener = (msg: ChatMessage) => void;
 

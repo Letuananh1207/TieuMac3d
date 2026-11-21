@@ -96,7 +96,7 @@ export class ChatRoom {
       this.chatter = new NpcChatter(this.channel, f.npcs.map((n) => this.npcSpeaker(n.id)), Math.random, t);
     }
     this.chatter?.update(t);
-    this.panel.update(t, f.busy, !!f.docked);
+    this.panel.update(f.busy, !!f.docked);
 
     if (f.hideMe) this.anchors.delete(this.me.id);
     else this.anchor(this.me, f.player.x, f.player.y + f.nameTagHeight, f.player.z, ABOVE_NAME_TAG);

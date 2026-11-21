@@ -1,5 +1,4 @@
 import { chatLength, MAX_CHAT_CHARS, normalizeChat, type ChatMessage, type SendCheck } from '../chat/chatMessage';
-import { collapsedVisible } from '../chat/chatChannel';
 import { fillChatText, h, speakerName } from './chatText';
 import { hinhImg } from './hinh';
 import './chat.css';
@@ -44,13 +43,11 @@ export interface ChatPanelHost {
 }
 
 /**
- * Trò chuyện kênh chung — thiết kế 2026-11-14.9: nút "Trò chuyện", khung thu gọn (3 tin cuối, không bắt chạm),
- * khung mở rộng + ô nhập sát bàn phím. Gửi xong đóng ô nhập (R-CHAT-3). DOM dựng bằng createElement.
+ * Trò chuyện kênh chung — thiết kế 2026-11-14.9: nút "Trò chuyện", khung mở rộng + ô nhập sát bàn phím. Gửi xong đóng ô nhập (R-CHAT-3). DOM dựng bằng createElement.
  */
 export class ChatPanel {
   private readonly root = h('div');
   private readonly btnWrap = h('div', '', '');
-  private readonly feed = h('div');
   private readonly box = h('section');
   private readonly list = h('ol', 'cx-list');
   private readonly scroller = h('div', 'cx-scroll');
@@ -63,10 +60,8 @@ export class ChatPanel {
   private readonly sendBtn = h('button', 'cx-send');
   private readonly spinner = icon(18, ['M12 3a9 9 0 0 1 8.5 6'], 3);
   private readonly note = h('div', 'cx-note');
-  private lastAt: number | undefined;
   private unread = 0;
   private open = false;
-  private feedShown = false;
   private hiddenNow = false;
   /** bản máy tính màn ngang: Trò chuyện là hình trên thanh công cụ, ô nhập nổi ngay trên hàng hình (R-CHAT-3, V-20261116-77) */
   private inBar = false;
@@ -85,10 +80,6 @@ export class ChatPanel {
     const key = h('kbd', 'key', 'Enter');
     key.setAttribute('aria-hidden', 'true');
     this.btnWrap.append(btn, h('span', 'lbl', 'Trò chuyện'), key);
-
-    // khung thu gọn
-    this.feed.id = 'chatFeed';
-    this.feed.setAttribute('aria-label', 'Kênh chung, 3 tin gần nhất');
 
     // khung mở rộng
     this.box.id = 'chatBox';
@@ -148,7 +139,7 @@ export class ChatPanel {
       this.submit();
     });
 
-    this.root.append(this.btnWrap, this.feed, this.box, this.form);
+    this.root.append(this.btnWrap, this.box, this.form);
     this.box.hidden = true;
     this.form.hidden = true;
     this.renderEmpty();
@@ -185,7 +176,6 @@ export class ChatPanel {
 
   /** Tin mới trên kênh. */
   add(msg: ChatMessage): void {
-    this.lastAt = msg.at;
     const stick = this.atBottom();
     const li = h('li', `cx-msg cx-${msg.speaker.kind}`);
     const top = h('div', 'cx-who');
@@ -198,21 +188,13 @@ export class ChatPanel {
     this.renderEmpty();
     if (stick || !this.open) this.toBottom();
     else this.setUnread(this.unread + 1);
-
-    const line = h('div', `cf-line cf-${msg.speaker.kind}`);
-    line.append(speakerName(msg.speaker), ' ');
-    const text = h('span');
-    fillChatText(text, msg.text);
-    line.append(text);
-    this.feed.append(line);
-    while (this.feed.children.length > 3) this.feed.firstElementChild?.remove();
   }
 
   /**
    * Mỗi khung: `hidden` = bận (bài học, thoại, bàn chơi, bản đồ, màn tải) → ẩn nút + khung, đóng ô nhập.
    * `inBar` = bản máy tính màn ngang, thanh công cụ đang hiện → mở từ hình Trò chuyện, ô nổi trên hàng hình (R-CHAT-3).
    */
-  update(now: number, hidden: boolean, inBar = false): void {
+  update(hidden: boolean, inBar = false): void {
     if (hidden !== this.hiddenNow) {
       this.hiddenNow = hidden;
       this.root.classList.toggle('busy', hidden);
@@ -220,11 +202,6 @@ export class ChatPanel {
     }
     const bar = inBar && !hidden;
     if (bar !== this.inBar) this.setInBar(bar);
-    const feed = !hidden && collapsedVisible(this.lastAt, now);
-    if (feed !== this.feedShown) {
-      this.feedShown = feed;
-      this.feed.classList.toggle('show', feed);
-    }
     if (this.open) {
       this.refreshWait();
       // bàn phím máy: thanh nhập bám mép trên bàn phím (iOS thu nhỏ visualViewport, Android thu nhỏ cửa sổ)
@@ -235,13 +212,11 @@ export class ChatPanel {
       this.root.style.setProperty('--form-sa', kb > 0 ? '0px' : 'var(--sa-bottom)');
     }
   }
-
   private setInBar(bar: boolean): void {
     this.hide(); // đổi chỗ (thanh ẩn — Túi đồ, màn phủ…; xoay màn) → đóng ô đang mở
     this.inBar = bar;
     this.root.classList.toggle('bar', bar);
   }
-
   private submit(): void {
     const r = this.host.send(this.input.value);
     if (r.ok) {
@@ -251,7 +226,6 @@ export class ChatPanel {
     }
     this.refreshInput(r.reason);
   }
-
   private refreshInput(reason?: 'rong' | 'qua-dai' | 'cho'): void {
     const n = chatLength(normalizeChat(this.input.value));
     const tooLong = n > MAX_CHAT_CHARS;
@@ -265,7 +239,6 @@ export class ChatPanel {
     if (reason === 'cho') this.refreshWait();
     this.sendBtn.disabled = n === 0 || tooLong || this.host.waitLeft() > 0;
   }
-
   private refreshWait(): void {
     const waiting = this.host.waitLeft() > 0;
     if (waiting === this.form.classList.contains('wait')) return;
@@ -273,21 +246,17 @@ export class ChatPanel {
     if (waiting && !this.note.classList.contains('bad')) this.note.textContent = 'Chờ chút rồi gửi tiếp…';
     if (!waiting) this.refreshInput();
   }
-
   private renderEmpty(): void {
     this.empty.hidden = this.list.children.length > 0;
   }
-
   private atBottom(): boolean {
     const s = this.scroller;
     return s.scrollHeight - s.scrollTop - s.clientHeight < 8;
   }
-
   private toBottom(): void {
     this.scroller.scrollTop = this.scroller.scrollHeight;
     this.setUnread(0);
   }
-
   private setUnread(n: number): void {
     this.unread = n;
     this.pill.hidden = n === 0;

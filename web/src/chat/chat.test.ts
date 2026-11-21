@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BubbleTimer, bubbleLook, bubbleVisible } from './bubbleTimer';
-import { LocalChannel, collapsedVisible } from './chatChannel';
+import { LocalChannel } from './chatChannel';
 import { checkSend, type ChatMessage, type Speaker } from './chatMessage';
 import { CHATTER_MAX_S, CHATTER_MIN_S, NPC_LINES, NpcChatter } from './npcChatter';
 
@@ -108,13 +108,6 @@ describe('Kênh chung', () => {
     expect(h).toHaveLength(50);
     expect(h[0].text).toBe('2');
     expect(h[49].text).toBe('51');
-  });
-
-  it('R-CHAT-3: khung thu gọn mờ hết sau 10 giây im lặng, tin mới hiện lại', () => {
-    expect(collapsedVisible(undefined, 0)).toBe(false);
-    expect(collapsedVisible(20, 29.9)).toBe(true);
-    expect(collapsedVisible(20, 30)).toBe(false);
-    expect(collapsedVisible(41, 41)).toBe(true);
   });
 
   it('R-CHAT-3: NPC nói cách nhau 40–90 giây, không lặp câu vừa nói', () => {
