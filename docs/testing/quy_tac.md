@@ -28,6 +28,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 |---|---|---|---|
 | VUNG | bài học (vật học trong cảnh) | [quy_tac/VUNG.md](quy_tac/VUNG.md) | 3 |
 | TU | từ vựng (đơn vị học, bài, dạng câu) | [quy_tac/TU.md](quy_tac/TU.md) | 5 |
+| VAT | học từ vựng từ vật xung quanh (bong bóng, thẻ từ, nghe rồi tìm, Sổ từ) | [quy_tac/VAT.md](quy_tac/VAT.md) | 7 |
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 9 |
 | VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 6 |
 | NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 11 |
