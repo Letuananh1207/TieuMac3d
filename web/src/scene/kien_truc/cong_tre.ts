@@ -14,9 +14,9 @@ export const TRE_BEAM = 3.0;
 /** Bán kính cột tre. */
 export const POST_R = 0.16;
 /** Màu tre / mắt tre / rơm / thừng theo ảnh mẫu. */
-const TRE = '#b08a3e';
+const TRE = '#a98236';
 const MAT_TRE = '#8a6a2c';
-const ROM = '#b98e4a';
+const ROM = '#a8793a';
 const THUNG = '#8a6a44';
 const DAN = '#9c7638';
 
@@ -50,7 +50,7 @@ export function treGateParts(o: number, t: number): THREE.Group {
     for (const y of [0.9, 1.9, 2.7]) g.add(band(POST_R + 0.015, 0.03, s * px, y, MAT_TRE));
     for (const y of [TRE_BEAM - 0.12, TRE_BEAM + 0.12]) g.add(band(POST_R + 0.03, 0.06, s * px, y, THUNG));
     // thanh chống chéo cột → xà
-    const brace = pole(0.75, 0.05, s * (px - 0.3), TRE_BEAM - 0.28, 0);
+    const brace = pole(0.95, 0.065, s * (px - 0.36), TRE_BEAM - 0.33, 0);
     brace.rotation.z = Math.PI / 2 + s * 0.75;
     g.add(brace);
     // cánh tre đan mở ra mặt ngoài, bản lề ở cột
@@ -65,9 +65,9 @@ export function treGateParts(o: number, t: number): THREE.Group {
   }
   g.add(pole(2 * px + 0.5, 0.1, 0, TRE_BEAM, 0)); // xà ngang
   g.add(pole(2 * px + 0.7, 0.09, 0, TRE_TOP - 0.02, 0)); // xà đỉnh đỡ mái
-  const roof = new THREE.Mesh(prism(2 * px + 1.1, t + 1.5, 0.8), lambert(ROM));
+  const roof = new THREE.Mesh(prism(2 * px + 1.5, t + 1.9, 0.9), lambert(ROM)); // mái rơm chìa rộng như ảnh mẫu
   roof.position.y = TRE_TOP;
-  g.add(roof, pole(2 * px + 1.2, 0.07, 0, TRE_TOP + 0.8, 0)); // ống tre nóc mái
+  g.add(roof, pole(2 * px + 1.7, 0.08, 0, TRE_TOP + 0.9, 0)); // ống tre nóc mái
   return g;
 }
 

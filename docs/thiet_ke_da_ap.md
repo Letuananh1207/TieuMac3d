@@ -1,4 +1,4 @@
-appliedVersion: 2026-11-21.36
+appliedVersion: 2026-11-21.39
 
 2026-11-11.2: "Cần code" (không gấp — liễu mềm hơn, đảo nổi có cỏ / cây / đá, khe đoạn tường khu thành cổng trăng) chưa làm; để sau mốc 3 — docs/tasks/2026-11-11-phong-cach-trung-hoa.md.
 
@@ -62,3 +62,5 @@ appliedVersion: 2026-11-21.36
 2026-11-21.38 (/lead V-176): dấu từ ở vật xa = icon `dau-tu` (cắt tròn từ ảnh concept), `ui/tuVatBong.ts` + `tuVat.css`; chưa nhặt 36 px, đã nhặt 26 px mờ (R-VAT-2). `appliedVersion` giữ .36 vì .37 (gia viên) chưa áp.
 2026-11-21.39 (/lead V-180): cổng tre mái rơm — kiểu cổng tường mới `tre` (`web/src/scene/kien_truc/cong_tre.ts`, `tuong.ts` `treGate`), đặc tả `design/scene/nha-ta.json` (phiên VS Code làm thay `/canh`): cổng đông `tre` + biển "Nông trại", vòng sáng ra ngoài tường (14,4; −5). Màu tre / rơm trong cảnh sáng ban ngày nhạt hơn ảnh mẫu.
 2026-11-21.40 (/lead V-181): góc nhìn khi ngồi toàn cảnh nghiêng (`input/seatView.ts`, `ngoiMat.ts`, đặc tả `camera.seatView`) + cuộn bảng chọn treo trái (`ui/cuonTreo.ts`, trục cắt từ ảnh mẫu bằng `tool/cat_cuon_treo.py`, bố cục `cuonLayoutTreo` 2 × 2); bỏ tay khối / cuộn trước mắt. Kế hoạch docs/tasks/2026-11-21-goc-ngoi-toan-canh.md.
+2026-11-21.37 (ghi bù, V-183): gia viên mới đã vào code ở V-177 (dfc1dbeb, b450ec7b — `design/scene/nha-ta.json` + code; ảnh `design/screens/GiaVien-moi-*.png`) — chỉ ghi tiến độ.
+2026-11-21.39 (V-183, áp lại + chỉnh): cổng tre mái rơm V-180 giữ, mái rơm chìa rộng hơn (2·cột + 1,5 m, sâu tường + 1,9 m), tre / rơm sẫm hơn, thanh chống chéo to hơn (`kien_truc/cong_tre.ts`); vòng "Nông trại" (14,4; −5) ngoài cổng, chỗ về (9,2; −5) trong sân. Ảnh `design/screens/CongTre-vao.png`, `CongTre-tren.png`, `CongTre-so-concept.png`. Cùng việc (yêu cầu người dùng, không phải mục thiết kế): khối luống gộp 3 × 4 một viền cuội (`LuongGop-*.png`), rào gỗ thấp 0,95 m phía nam sân (`RaoNam-vao.png`), sân còn 2 cây mai (−9,4; −9,2) · (9,8; 6,6). Màu tre / rơm trong cảnh sáng ban ngày vẫn nhạt hơn ảnh mẫu. `appliedVersion` lên .39 (.37 – .39 đã áp).

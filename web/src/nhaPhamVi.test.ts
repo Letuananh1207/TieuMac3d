@@ -9,6 +9,9 @@ import { buildDecorArea } from './scene/decorArea';
 import { DECOR_SHAPES } from './scene/decorItems';
 import { fenceSegments } from './scene/vuonLayout';
 import { plasterWallBoxes } from './scene/kien_truc/tuong';
+import * as THREE from 'three';
+import { Colliders } from './collision/colliders';
+import { addFences } from './scene/lanCan';
 import { inBag, type PlacedDecor } from './zones/decor';
 import { LEGACY_SLOTS, migrateHome } from './zones/decorLegacy';
 import { checkSpot, settleScene, type PlaceArea } from './zones/decorPlace';
@@ -96,6 +99,31 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     }
   });
 
+  it('R-NHA-5 (V-183): rào gỗ thấp ~0,95 m kín hai khoảng phía nam (góc tường tây / đông → hai bên lối trục) — chặn người, chừa đúng lối đá giữa vào từ Bến mây', () => {
+    expect(spec.fenceStyle).toMatchObject({ kind: 'go' });
+    expect(spec.fenceStyle.height).toBeGreaterThanOrEqual(0.9);
+    expect(spec.fenceStyle.height).toBeLessThanOrEqual(1.1);
+    const c = new Colliders();
+    addFences(new THREE.Scene(), c, spec);
+    // hai bên lối, đứng lên đường rào (z 9,6) → bị đẩy ra (rào chặn)
+    for (const x of [-10.8, -7, -3, -2.2, 2.2, 3, 7, 10.8]) {
+      const q = { x, z: 9.6 };
+      c.resolve(q, 0.5);
+      expect(q).not.toEqual({ x, z: 9.6 });
+      const ins = { x, z: 8.4 };
+      c.resolve(ins, 0.5);
+      expect(ins).toEqual({ x, z: 8.4 }); // trong sân sát rào vẫn đứng được
+    }
+    // lối đá giữa (rộng 2,6 m) thông: đi từ Bến mây vào không chạm rào
+    for (const x of [-0.6, 0, 0.6]) {
+      const q = { x, z: 9.6 };
+      c.resolve(q, 0.5);
+      expect(q).toEqual({ x, z: 9.6 });
+    }
+    // rào nối kín vào đầu tường hai bên (x ±11,5, z 8,5) — không khe ở góc
+    for (const sx of [-1, 1]) expect(spec.fences.some((f) => f.from[0] === sx * 11.5 && f.from[1] === 8.5 || f.to[0] === sx * 11.5 && f.to[1] === 8.5)).toBe(true);
+  });
+
   it('R-NHA-1, R-NONG-1: vòng sáng "Nông trại" (14,4; −5) ngoài cổng tre tường đông, cuối lối đất (V-137, dời V-177, V-180) — không cầu, không đảo đông; đi bộ từ sân tới vòng, phẳng; qua vòng tới đảo nông trại đứng cạnh vòng "Về nhà", ra lại đứng cạnh vòng ở sân', () => {
     expect(spec.bridges).toEqual([]);
     expect(spec.terrain.edge.islands.filter((i) => !i.to)).toHaveLength(1); // chỉ đảo nhà (+ doi Bến mây)
@@ -179,9 +207,10 @@ const at = (x: number, z: number, rot = 0) => ({ x, z, rot });
 describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69)', () => {
   const area = homeArea();
 
-  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cỏ trước sân phía đông (5; 9) → được; trong ao koi (6,7; 2,2) / trên bàn trà (−7; 7,4) → "Đè vật khác"; chỗ xuất phát / bãi hạc → "Lối đi"', () => {
+  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cỏ trước sân phía đông (5; 8,2) → được, sát ngoài rào nam (5; 10) → "Ngoài chỗ đặt" (V-183); trong ao koi (6,7; 2,2) / trên bàn trà (−7; 7,4) → "Đè vật khác"; chỗ xuất phát / bãi hạc → "Lối đi"', () => {
     expect(checkSpot(area, [], shapeOf, 'ao-sen', at(0, 0))).toMatchObject({ ok: false, label: 'Lối đi' });
-    expect(checkSpot(area, [], shapeOf, 'mai', at(5, 9)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'mai', at(5, 8.2)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'mai', at(5, 10))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
     expect(checkSpot(area, [], shapeOf, 'mai', at(6.7, 2.2))).toMatchObject({ ok: false, label: 'Đè vật khác' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7, 7.4))).toMatchObject({ ok: false, label: 'Đè vật khác' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0.5, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' });
@@ -194,10 +223,11 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(3.5, 4.5)))).not.toContain('Thùng');
   });
 
-  it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên nền đất vườn giữa hai khối luống (cách ≥ 0,3 m) → được; Bàn trà ở cỏ trước sân phía đông → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
+  it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên khe đất 1 m giữa hai hàng luống của khối luống chung (V-183) → "Luống rau"; cạnh tây khối luống trên cỏ → được; Bàn trà ở cỏ trước sân phía đông → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
     expect(checkSpot(area, [], shapeOf, 'mai', at(0, 1))).toMatchObject({ ok: false, label: 'Lối đi' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-6, -0.9)).ok).toBe(true);
-    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(5.5, 9.3)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-6, -0.7))).toMatchObject({ ok: false, problem: 'vungCam' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-10.3, -0.7)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(5.5, 8.3)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12.5, -10))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
   });
 
