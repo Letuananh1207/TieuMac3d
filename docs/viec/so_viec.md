@@ -155,3 +155,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-152 | Sửa L-?1: bong bóng từ gắn lệch khỏi vật mang nghĩa | loi sua | đang làm — nhánh `viec/tu-vat-lech` | R-VAT-* | thử máy |
 
 | V-20261121-153 | Thẻ từ + ô Sổ từ dùng hình chụp chính vật trong cảnh làm minh hoạ (bỏ phiếu hình Gemini); nút Nhiệm vụ trên thanh công cụ thay bằng Sổ từ | lead | đang làm — nhánh `viec/the-tu-hinh` | R-VAT-*, R-HUD-*, R-NV-* | thử máy |
+| V-20261121-154 | Nông trại: tách vòng truyền tống "Về nhà" + chỗ xuất hiện ra một bến riêng nhô ra biển mây (như Bến mây ở sân nhà) | canh | đang làm — nhánh `viec/ben-nong` | R-NONG-1, R-NHA-1 | duyệt ảnh |
