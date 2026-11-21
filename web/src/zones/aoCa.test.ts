@@ -45,7 +45,7 @@ describe('bảng ao — dữ liệu (R-NONG-9)', () => {
     expect(pondCell(f('ca-chep', 8 * H), t).grow).toBeCloseTo(0.5);
     expect(pondCell(f('ca-vang', 0), t).growText).toBe('còn 24 giờ → cá lớn');
     expect(pondCell(f('ca-diec', 0), t).growText).toBe('còn 10 giờ → cá lớn');
-    expect(pondCell(f('ca-chep', 12 * H, t - 1), t)).toMatchObject({ growText: '', state: '', fed: 'Đói — đổ Thức ăn cá vào thùng', hungry: true }); // (L-?1): đói chỉ một dòng
+    expect(pondCell(f('ca-chep', 12 * H, t - 1), t)).toMatchObject({ growText: '', state: '', fed: 'Đói — đổ Thức ăn cá vào thùng', hungry: true }); // (L-26): đói chỉ một dòng
     expect(pondCell(f('ca-chep', 16 * H), t)).toEqual({
       kind: 'ca-chep',
       big: true,

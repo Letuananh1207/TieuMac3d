@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Colliders } from '../collision/colliders';
 
 /**
- * Thuyền nổi đúng trên mặt nước (L-?5 — thuyền neo ở Chợ Đêm gần như chìm dưới mặt kênh): mọi cảnh có thuyền, đỉnh hộp bao thuyền
+ * Thuyền nổi đúng trên mặt nước (L-30 — thuyền neo ở Chợ Đêm gần như chìm dưới mặt kênh): mọi cảnh có thuyền, đỉnh hộp bao thuyền
  * (= đỉnh mui, cũng là chỗ neo bong bóng 船 — `vatNeo.ts`) cao hơn mặt nước đúng bằng mui trên thân nổi, không thấp hơn.
  */
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
@@ -19,9 +19,9 @@ const { vatKey } = await import('./vatTu');
 /** đỉnh mui cao hơn gốc thuyền (m): mui tâm 0,35 + bán kính 0,72 */
 const CANOPY_TOP = 1.07;
 
-describe('thuyền nổi trên mặt nước (L-?5)', () => {
+describe('thuyền nổi trên mặt nước (L-30)', () => {
   for (const id of ['giang-nam', 'bong-lai', 'rung-truc', 'to-lua', 'truong-thanh', 'tu-cam-thanh']) {
-    it(`(L-?5): ${id} — thuyền nổi, mạn lộ trên mặt nước`, () => {
+    it(`(L-30): ${id} — thuyền nổi, mạn lộ trên mặt nước`, () => {
       const spec = loadScene(id).spec;
       const hf = spec.terrain.enabled ? buildHeightfield(spec.terrain, spec.paths) : null;
       const g = (x: number, z: number): number => {

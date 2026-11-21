@@ -121,7 +121,7 @@ function addBoat(scene: THREE.Scene, b: BoatSpec, groundY: GroundY, water: reado
     s += dt * speed;
     t += dt;
     const p = alongPath(b.path, s);
-    // trên mặt ao / kênh đang chứa thuyền (kênh có kè: lòng kênh là bục thấp — lấy đất tại chỗ − sunk thì chìm hai lần, L-?5);
+    // trên mặt ao / kênh đang chứa thuyền (kênh có kè: lòng kênh là bục thấp — lấy đất tại chỗ − sunk thì chìm hai lần, L-30);
     // ngoài mặt nước khai báo (sông địa hình) → đất − sunk như cũ. Gốc nhô FREEBOARD: đáy ngay dưới mặt nước, mạn lộ rõ.
     const surface = waterSurfaceAt(water, p.x, p.z, groundY);
     const y = surface !== null ? surface + FREEBOARD : groundY(p.x, p.z) - sunk + 0.06;
@@ -179,7 +179,7 @@ function addCaravan(scene: THREE.Scene, c: CaravanSpec, style: SceneSpec['buildi
 export function addFauna(scene: THREE.Scene, spec: Pick<SceneSpec, 'flocks' | 'boats' | 'caravans' | 'buildingStyle' | 'water'>, groundY: GroundY = () => 0): Updater {
   const updaters: Updater[] = [];
   for (const f of spec.flocks) addFlock(scene, f, updaters);
-  spec.boats.forEach((b, i) => vatNeo.mark(vatKey.thuyen(i), addBoat(scene, b, groundY, spec.water, updaters), true)); // thuyền neo mang từ 船 (L-?1)
+  spec.boats.forEach((b, i) => vatNeo.mark(vatKey.thuyen(i), addBoat(scene, b, groundY, spec.water, updaters), true)); // thuyền neo mang từ 船 (L-26)
   for (const c of spec.caravans) addCaravan(scene, c, spec.buildingStyle, groundY, updaters);
   return (dt) => {
     for (const u of updaters) u(dt);

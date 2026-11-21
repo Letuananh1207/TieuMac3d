@@ -44,7 +44,7 @@ export interface LifeCard {
   name: string;
   /** tiến độ 0…1 (1 = có trứng / sữa / cá lớn) */
   grow: number;
-  /** "còn 6 giờ → có trứng" / "Có trứng — nhặt ở ổ rơm"; đói → rỗng (dòng [fed] nói đủ — L-?1) */
+  /** "còn 6 giờ → có trứng" / "Có trứng — nhặt ở ổ rơm"; đói → rỗng (dòng [fed] nói đủ — L-26) */
   growText: string;
   /** đủ mốc */
   done: boolean;

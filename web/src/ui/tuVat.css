@@ -52,7 +52,7 @@
 .tt-co{border:0;background:var(--tv-ngoc);color:#fff;box-shadow:0 2px 0 #3f8a69}
 .tt-chua{border:2px solid var(--tv-line);background:#fff;color:var(--tv-ink)}
 .tt-so{align-self:center;height:28px;padding:0 14px;border:0;border-radius:999px;background:rgba(91,59,38,.08);color:var(--tv-ink);font:inherit;font-size:12px;font-weight:800}
-/* dọc: giữa khoảng trống bên trái cột nút phải (Cửa hàng · Trang trí · Trò chuyện · Tĩnh toạ ≈ 86 px + lề) — không đè cột (L-?3); màn hẹp thẻ co lại */
+/* dọc: giữa khoảng trống bên trái cột nút phải (Cửa hàng · Trang trí · Trò chuyện · Tĩnh toạ ≈ 86 px + lề) — không đè cột (L-28); màn hẹp thẻ co lại */
 @media (orientation:portrait){
   #theTu{left:calc(var(--sa-left) + 12px);right:calc(var(--sa-right) + 100px);margin-inline:auto;width:min(300px,calc(100vw - var(--sa-left) - var(--sa-right) - 112px));
     bottom:calc(var(--sa-bottom) + 150px);padding:12px 12px 10px}
@@ -66,7 +66,7 @@
 #cuonTim{position:fixed;z-index:5;left:calc(var(--sa-left) + 20px);top:calc(var(--sa-top) + 14px + var(--minimap, 96px) + 12px);width:190px;display:flex;flex-direction:column;align-items:stretch;
   filter:drop-shadow(0 6px 12px rgba(36,30,20,.25));user-select:none;-webkit-user-select:none}
 #cuonTim[hidden],#cuonTim [hidden]{display:none}
-/* cuộn đang hiện → ẩn gợi ý "Chạm để mở bản đồ" (ngang: cùng chỗ cạnh bản đồ nhỏ — L-?4) */
+/* cuộn đang hiện → ẩn gợi ý "Chạm để mở bản đồ" (ngang: cùng chỗ cạnh bản đồ nhỏ — L-29) */
 body:has(#cuonTim:not([hidden])) .mm-hint{display:none}
 .ct-truc{height:12px;margin:0 -8px;border-radius:6px;background:linear-gradient(#9B6B47,#6E4529);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
 .ct-giay{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--tv-paper);border-left:2px solid #E3D2BB;border-right:2px solid #E3D2BB}

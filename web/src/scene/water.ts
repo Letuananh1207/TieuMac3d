@@ -22,7 +22,7 @@ function bankY(p: WaterSpec, groundY: GroundY): number {
 
 /**
  * Độ cao mặt nước (m, thế giới) của ao / kênh chứa điểm (x, z) — đúng như `addWater` đặt (kênh có kè: bờ − `sunk`); không nằm
- * trong mặt nước nào → `null`. Thuyền đặt theo số này (fauna.ts — L-?5: lòng kênh là bục thấp, lấy đất tại chỗ thì chìm thêm `sunk`).
+ * trong mặt nước nào → `null`. Thuyền đặt theo số này (fauna.ts — L-30: lòng kênh là bục thấp, lấy đất tại chỗ thì chìm thêm `sunk`).
  */
 export function waterSurfaceAt(list: readonly WaterSpec[], x: number, z: number, groundY: GroundY): number | null {
   for (const p of list) {
