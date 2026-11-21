@@ -3,6 +3,14 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.9 — Hình từ vựng HSK lô 05/31 (V-157)
+
+- Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-05.md`. Ảnh Gemini — **một ảnh lưới** (Claude Desktop làm trên trình duyệt
+  người dùng, 4 ảnh tham chiếu như lô 01) → `cat_luoi.py` cắt → `chot`.
+- 9 hình `design/icons/nguon/tu-*.png` → `xuat/tu-*.webp`: 回 tu-56de · 会 tu-4f1a · 几 tu-51e0 · 家 tu-5bb6 · 叫 tu-53eb · 今天 tu-4eca-5929 · 九 tu-4e5d · 开 tu-5f00 · 看 tu-770b. Dòng mới `design/icons/hinh.json` (nhóm `tu-vung`, đợt `hsk-05`).
+- 9/10 hình; **后面 (tu-540e-9762) chưa có** — bản lưới nghĩa yếu (cây/nhà ở cạnh, không rõ ở sau), vẽ lại riêng bị Gemini lỗi → để vẽ lại sau.
+- Chưa áp vào thẻ từ / Sổ từ — phiên code `/ui-apply`.
+
 ## 2026-11-21.8 — Hình từ vựng HSK lô 04/31 (V-157)
 
 - Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-04.md`. Ảnh Gemini — **một ảnh lưới** (Claude Desktop làm trên trình duyệt
