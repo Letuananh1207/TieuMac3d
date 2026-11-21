@@ -30,6 +30,8 @@ uniform vec2 uC;
 uniform float uR;
 uniform float uTime;
 uniform float uRich;
+uniform vec3 uKoi;
+uniform float uKoiOn;
 uniform vec4 uFish[${MAX_FISH}];
 uniform vec4 uRip[2];
 varying vec3 vWorld;
@@ -64,7 +66,8 @@ void main() {
     float tail = step(0.0, tx) * step(tx, 1.0) * (1.0 - smoothstep(tx * 0.17, tx * 0.17 + 0.04, abs(u.y)));
     sh = max(sh, max(body, tail * 0.85));
   }
-  col *= 1.0 - sh * 0.3; // bóng cá: tối theo màu nước (đêm tự tối theo)
+  // bóng cá: tối theo màu nước (đêm tự tối theo) · cá koi (V-177, ao sân nhà): thân màu uKoi lờ dưới nước
+  col = mix(col * (1.0 - sh * 0.3), mix(col, uKoi, sh * 0.8), uKoiOn);
   // vân sáng lăn tăn
   if (uRich > 0.5) {
     vec2 cp = p * 2.3;
@@ -96,6 +99,8 @@ export interface PondWaterLook {
   sky: THREE.ColorRepresentation;
   /** false = mức đồ hoạ thấp: không vân sáng (R-HIEU-1) */
   rich: boolean;
+  /** màu thân cá koi (V-177 — ao sân nhà); thiếu / rỗng = cá chỉ là bóng tối (như cũ) */
+  koi?: string;
 }
 
 /**
@@ -120,6 +125,8 @@ export function pondWaterMaterial(cx: number, cz: number, r: number, look: PondW
         uC: { value: new THREE.Vector2(cx, cz) },
         uR: { value: r },
         uRich: { value: look.rich ? 1 : 0 },
+        uKoi: { value: shown(look.koi || '#000000') },
+        uKoiOn: { value: look.koi ? 1 : 0 },
       },
     ]),
   });

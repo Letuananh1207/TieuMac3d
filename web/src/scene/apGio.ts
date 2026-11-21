@@ -25,7 +25,8 @@ interface Opts {
 }
 
 type Tinted = THREE.MeshBasicMaterial | THREE.PointsMaterial;
-const WATER_UNIFORMS = ['uShallow', 'uDeep', 'uFoam', 'uSky'] as const;
+/** màu shader nước nhuộm theo đêm; `uKoi` (thân cá koi ao sân nhà — V-177) chỉ ao cá có */
+const WATER_UNIFORMS = ['uShallow', 'uDeep', 'uFoam', 'uSky', 'uKoi'] as const;
 
 /**
  * Ngày đêm trên cảnh (kế hoạch docs/tasks/2026-11-14-ngay-dem.md, NV4 / NV6 / NV7; R-NGAY-2…4). Mọi thứ chỉ đổi số / màu:
@@ -41,7 +42,7 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
   const L = spec.light;
   const seen = new WeakSet<THREE.Material>();
   const tinted: { m: Tinted; base: THREE.Color; far: boolean }[] = [];
-  const water: { m: THREE.ShaderMaterial; base: THREE.Color[] }[] = [];
+  const water: { m: THREE.ShaderMaterial; keys: string[]; base: THREE.Color[] }[] = [];
   const lamps: { m: THREE.MeshLambertMaterial; k: number }[] = [];
   const lampFades: { m: THREE.Material; base: number }[] = [];
   const sunPos = new THREE.Vector3(...L.sunPosition);
@@ -85,9 +86,10 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
       return;
     }
     if (m instanceof THREE.ShaderMaterial && m.uniforms.uShallow) {
-      const base = WATER_UNIFORMS.map((k) => (m.uniforms[k].value as THREE.Color).clone());
-      water.push({ m, base });
-      WATER_UNIFORMS.forEach((k, i) => (m.uniforms[k].value as THREE.Color).copy(base[i]).multiply(wat));
+      const keys = WATER_UNIFORMS.filter((k) => m.uniforms[k]);
+      const base = keys.map((k) => (m.uniforms[k].value as THREE.Color).clone());
+      water.push({ m, keys, base });
+      keys.forEach((k, i) => (m.uniforms[k].value as THREE.Color).copy(base[i]).multiply(wat));
     }
   };
 
@@ -132,7 +134,7 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
       toward(far, dn.hoang.horizon, h * 0.35).lerp(lin(dn.dem.tint.far, tmp), k);
       toward(wat, dn.dem.tint.water, k);
       for (const t of tinted) t.m.color.copy(t.base).multiply(t.far ? far : near);
-      for (const w of water) WATER_UNIFORMS.forEach((u, i) => (w.m.uniforms[u].value as THREE.Color).copy(w.base[i]).multiply(wat));
+      for (const w of water) w.keys.forEach((u, i) => (w.m.uniforms[u].value as THREE.Color).copy(w.base[i]).multiply(wat));
       // đèn + cửa sổ
       den = p.den;
       for (const l of lamps) l.m.emissiveIntensity = l.k * den;

@@ -51,8 +51,8 @@ function run(s: { work: GardenWork; player: PlayerController }, seconds: number,
 const plot = (id: string) => spec.garden.plots.find((p) => p.id === id)!;
 
 describe('chạm luống ở vườn không rào (R-VUON-2, V-82)', () => {
-  it('R-VUON-2: đứng trên lối trục giữa vườn chạm luống 1 → vòng mở ngay, không đi', () => {
-    const s = setup(0, 1);
+  it('R-VUON-2: đứng trên cỏ giữa lối trục và vườn chạm luống 1 → vòng mở ngay, không đi', () => {
+    const s = setup(-1.5, 1);
     run(s, 0.1);
     expect(s.work.picks).toBe(true);
     expect(s.work.tapAt(plot('o-1'))).toBe(true);
@@ -60,15 +60,15 @@ describe('chạm luống ở vườn không rào (R-VUON-2, V-82)', () => {
     expect(s.player.moveTarget).toBeNull();
   });
 
-  it('R-VUON-2: ở chỗ xuất hiện (0; 6,5) chạm luống 11 (−6; −2,6) → tự đi tới mép luống rồi vòng mở', () => {
+  it('R-VUON-2: ở chỗ xuất hiện (0; 6,5) chạm luống 11 (−6; −5 — V-177 khối sau bên trái lối) → tự đi tới mép luống rồi vòng mở', () => {
     const s = setup(0, 6.5);
     run(s, 0.1);
     expect(s.work.inFence).toBe(false);
     expect(s.work.tapAt(plot('o-11'))).toBe(true);
     expect(s.work.ring()).toBeNull(); // chưa mở — đang đi
-    run(s, 6);
+    run(s, 8);
     expect(s.work.ring()?.plot).toBe('o-11');
-    expect(Math.hypot(s.player.position.x + 6, s.player.position.z + 2.6)).toBeLessThan(1.6);
+    expect(Math.hypot(s.player.position.x + 6, s.player.position.z + 5)).toBeLessThan(1.6);
   });
 
   it('R-VUON-2: chạm luống rồi kéo joystick giữa đường → dừng, vòng không mở', () => {
@@ -86,7 +86,7 @@ describe('chạm luống ở vườn không rào (R-VUON-2, V-82)', () => {
     run(far, 0.1);
     expect(far.work.tapAt(plot('o-11'))).toBe(false);
     expect(far.player.moveTarget).toBeNull();
-    const s = setup(0, 1);
+    const s = setup(-1.5, 1);
     run(s, 0.1);
     s.work.tapAt(plot('o-1'));
     expect(s.work.ring()).not.toBeNull();

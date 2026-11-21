@@ -12,22 +12,21 @@ const NHA = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/sc
 const g = NHA.spec.garden;
 
 describe('vườn rau — bố cục "Trục giữa" (R-VUON-1, V-82)', () => {
-  it('R-VUON-1: cảnh mặc định có rào (như cũ); Nhà của ta: vườn không rào, 12 luống o-1 … o-12, 6 mỗi bên lối trục (2 cột × 3 hàng), đặc tả không lỗi', () => {
+  it('R-VUON-1: cảnh mặc định có rào (như cũ); Nhà của ta (V-177 gia viên mới): vườn không rào, 12 luống o-1 … o-12 gom bên trái lối trục, hai khối 3 cột × 2 hàng (khối trước o-1 … o-6 gần chỗ xuất hiện), đặc tả không lỗi', () => {
     expect(DEFAULT_SCENE.garden.enabled).toBe(false);
     expect(DEFAULT_SCENE.garden.layout).toBe('rao');
     expect(NHA.problems).toEqual([]);
     expect(g.enabled).toBe(true);
     expect(g.layout).toBe('mo');
     expect(g.plots.map((p) => p.id)).toEqual(GARDEN_PLOT_IDS);
-    expect(g.plots.filter((p) => p.x < 0)).toHaveLength(6);
-    expect(g.plots.filter((p) => p.x > 0)).toHaveLength(6);
-    expect(new Set(g.plots.map((p) => Math.abs(p.x)))).toEqual(new Set([3.4, 6]));
-    expect(new Set(g.plots.map((p) => p.z))).toEqual(new Set([2.6, 0, -2.6]));
-    // 6 luống mở sẵn = hai cột sát lối trục; ô 7, 8 (mở sau) = hàng gần chỗ xuất hiện, tây rồi đông (R-VUON-8)
-    expect(g.plots.slice(0, 6).every((p) => Math.abs(p.x) === 3.4)).toBe(true);
-    expect([g.plots[6].x < 0, g.plots[6].z, g.plots[7].x > 0, g.plots[7].z]).toEqual([true, 2.6, true, 2.6]);
-    // lối trục rộng 2,4 m (x ±1,2) không đè luống; lối giữa các luống ≥ 1 m
-    for (const p of g.plots) expect(Math.abs(p.x) - g.size / 2).toBeGreaterThanOrEqual(1.2 + 1);
+    expect(g.plots.filter((p) => p.x < 0)).toHaveLength(12);
+    expect(new Set(g.plots.map((p) => p.x))).toEqual(new Set([-3.4, -6, -8.6]));
+    expect(new Set(g.plots.map((p) => p.z))).toEqual(new Set([3.2, 0.6, -2.4, -5]));
+    // khối trước (o-1 … o-6) gần chỗ xuất hiện, khối sau (o-7 … o-12) gần nhà
+    expect(g.plots.slice(0, 6).every((p) => p.z >= 0.6)).toBe(true);
+    expect(g.plots.slice(6).every((p) => p.z <= -2.4)).toBe(true);
+    // lối trục rộng 2,6 m (x ±1,3) không đè luống, chừa ≥ 1 m; lối giữa các luống ≥ 1 m
+    for (const p of g.plots) expect(Math.abs(p.x) - g.size / 2).toBeGreaterThanOrEqual(1.3 + 1);
     expect(fenceSegments(g)).toEqual([]);
     expect(borderBoxes(g)).toHaveLength(2);
   });
@@ -37,7 +36,7 @@ describe('vườn rau — bố cục "Trục giữa" (R-VUON-1, V-82)', () => {
     addGarden(new THREE.Scene(), c, g, NHA.spec.look);
     expect(c.boxes).toHaveLength(0);
     expect('bin' in g).toBe(false);
-    for (const [x, z] of [[2.2, 0], [-3.4, 2.6], [-7.3, 0], [6, -4], [-6, 4.1]]) {
+    for (const [x, z] of [[2.2, 0], [-3.4, 3.2], [-7.3, 0.6], [-6, -0.9], [-6, 4.1]]) {
       const q = { x, z };
       c.resolve(q, 0.4);
       expect(q).toEqual({ x, z });
@@ -48,7 +47,7 @@ describe('vườn rau — bố cục "Trục giữa" (R-VUON-1, V-82)', () => {
   });
 
   it('R-VUON-1: kiểm đặc tả — thiếu luống, luống ngoài viền, hai luống sát (< 1 m) → báo lỗi', () => {
-    const plots = g.plots.slice(2).concat({ id: 'o-1', x: 30, z: 0 }, { id: 'o-2', x: 3.4, z: 1.6 });
+    const plots = g.plots.slice(2).concat({ id: 'o-1', x: 30, z: 0 }, { id: 'o-2', x: -3.4, z: 1.6 });
     const bad = { ...NHA.spec, garden: { ...g, plots: plots.slice(1) } };
     const out = checkGarden(bad);
     expect(out.some((m) => m.includes('cần đủ 12 luống'))).toBe(true);
@@ -57,13 +56,14 @@ describe('vườn rau — bố cục "Trục giữa" (R-VUON-1, V-82)', () => {
     expect(checkGarden({ ...NHA.spec, garden: { ...g, border: [] } }).some((m) => m.includes('garden.border'))).toBe(true);
   });
 
-  it('R-VUON-2: chạm luống — trong vườn (vùng luống nới 3 m) → mở ngay; xa hơn mà ≤ 25 m → tự đi tới rồi mở; > 25 m → không', () => {
+  it('R-VUON-2: chạm luống — trong vườn (vùng luống nới 2,5 m — V-177, chỗ xuất hiện + lối trục ngoài vùng) → mở ngay; xa hơn mà ≤ 25 m → tự đi tới rồi mở; > 25 m → không', () => {
     const z = gardenZone(g);
-    expect([z.x0, z.x1, z.z0, z.z1]).toEqual([-9.8, 9.8, -6.4, 6.4]);
+    for (const [v, want] of [[z.x0, -11.9], [z.x1, -0.1], [z.z0, -8.3], [z.z1, 6.5]]) expect(v).toBeCloseTo(want, 6);
     const o11 = g.plots.find((p) => p.id === 'o-11')!;
     const o2 = g.plots.find((p) => p.id === 'o-2')!;
-    expect([o11.x, o11.z]).toEqual([-6, -2.6]);
-    expect(tapPlan(g, { x: 0, z: 2 }, o11)).toBe('mo-ngay');
+    expect([o11.x, o11.z]).toEqual([-6, -5]);
+    expect(tapPlan(g, { x: -1.5, z: 2 }, o11)).toBe('mo-ngay');
+    expect(tapPlan(g, { x: 0, z: 2 }, o11)).toBe('di-toi'); // trên lối trục
     expect(tapPlan(g, { x: 0, z: 6.5 }, o11)).toBe('di-toi'); // chỗ xuất hiện (ngay ngoài vùng)
     expect(tapPlan(g, { x: 0, z: -7 }, o2)).toBe('di-toi'); // sân trước nhà
     expect(tapPlan(g, { x: 20, z: -20 }, o11)).toBe('khong'); // cách 31 m

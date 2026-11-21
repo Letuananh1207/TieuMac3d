@@ -115,7 +115,7 @@ describe('R-VAT-2 (L-?1): từ theo khu neo vào phần tử thấy được g�
     for (const id of [HOME_SCENE, ...REGION_SCENES]) {
       const spec = loadScene(id).spec;
       for (const s of vatTuSpots(spec)) {
-        if (['rau', 'nuoc', 'ca', 'tra'].includes(s.kind) && !s.key?.startsWith('nha:')) expect(s.khu, `${id} ${s.kind}`).toBeDefined();
+        if (['rau', 'nuoc', 'ca', 'tra'].includes(s.kind) && !s.key?.startsWith('nha:') && !s.key?.startsWith('prop:')) expect(s.khu, `${id} ${s.kind}`).toBeDefined();
         if (s.kind === 'cua') expect(s.key, `${id} cửa`).toBeDefined();
       }
     }

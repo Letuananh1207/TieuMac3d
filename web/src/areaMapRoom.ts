@@ -11,6 +11,7 @@ import { buildAreaMap, type AreaMap } from './zones/areaMap';
 import { BigMapState, miniMapShown, UPPER_FLOOR_MIN, whereAmI, type MapBusy } from './zones/areaMapView';
 import { dailyBoardSpot } from './zones/dailyBoard';
 import { shopDoor } from './zones/shop';
+import { withYardPondWater } from './scene/parts/aoSan';
 
 export interface AreaMapHost {
   spec: SceneSpec;
@@ -49,7 +50,7 @@ export class AreaMapRoom {
     const sceneNames: Record<string, string> = {};
     for (const p of spec.portals) sceneNames[p.scene] ??= loadScene(p.scene).spec.site.name;
     const sign = host.studySign;
-    this.map = buildAreaMap(spec, {
+    this.map = buildAreaMap(withYardPondWater(spec), { // ao cá sân nhà vẽ như nước (V-177)
       seats: host.seats.map((s) => ({ x: s.x, z: s.z, floor: floorOf(s), study: s.study })),
       studySign: sign ? { x: sign.x, z: sign.z, floor: floorOf(sign) } : null,
       shopDoor: shopDoor(spec.buildings),

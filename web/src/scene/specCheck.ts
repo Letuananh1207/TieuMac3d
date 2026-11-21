@@ -37,6 +37,7 @@ import { paveProblem, treesOnPaving } from './cayTrenNen';
 import { checkGarden, gardenFootprints } from './vuonLayout';
 import { landingPad, START_HEADING } from './hacDuong';
 import { checkPortals } from './portals';
+import { VAT_KINDS } from './vatTu';
 import { checkLook } from './look';
 import { checkDayNight } from './ngayDem';
 import { checkTea } from './luongCheLayout';
@@ -417,7 +418,7 @@ const LISTS: Record<string, ItemParser> = {
   ),
   'site.areas': item({ name: '', from: XZ0, to: XZ0 }, { han: '' }),
   water: withSides(item({ x: 0, z: 0 }, { r: 0, w: 0, d: 0, rotY: 0, sunk: 0, shape: 'trang' }, all(waterShape, rot, positive('r', 'w', 'd')))),
-  props: item({ kind: '', x: 0, z: 0 }, { rotY: 0, scale: 0, text: '', y: 0 }, all(oneOf('kind', PROP_KINDS), rot, positive('scale'))),
+  props: item({ kind: '', x: 0, z: 0 }, { rotY: 0, scale: 0, text: '', y: 0, vat: '' }, all(oneOf('kind', PROP_KINDS), rot, positive('scale'), oneOf('vat', VAT_KINDS))),
   channels: withPoints('points', item({}, { width: 0, cups: 0, speed: 0 }, positive('width', 'speed'))),
   bridges: item(
     { kind: '', x: 0, z: 0, length: 0, width: 0 },

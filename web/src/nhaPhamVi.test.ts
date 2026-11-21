@@ -8,6 +8,7 @@ import type { Box } from './collision/colliders';
 import { buildDecorArea } from './scene/decorArea';
 import { DECOR_SHAPES } from './scene/decorItems';
 import { fenceSegments } from './scene/vuonLayout';
+import { plasterWallBoxes } from './scene/kien_truc/tuong';
 import { inBag, type PlacedDecor } from './zones/decor';
 import { LEGACY_SLOTS, migrateHome } from './zones/decorLegacy';
 import { checkSpot, settleScene, type PlaceArea } from './zones/decorPlace';
@@ -49,7 +50,7 @@ const DIRS: [number, number][] = [0, 45, 90, 135, 180, 225, 270, 315].map((a) =>
 describe('Nhà của ta — phạm vi nhà (V-48)', () => {
   it('R-NHA-5: từ 9 chỗ trên đảo nhà + 4 chỗ trên đảo nông trại (cảnh riêng) đi thẳng 8 hướng 60 m → luôn dừng trên đất (ra ngoài mép < 2 m), không rơi xuống vực', () => {
     const cases: [typeof spec, Ground, [number, number][]][] = [
-      [spec, hf, [[0, 6.5], [0, 10], [0, -4], [-11, -4], [11, -4], [-9, 4], [9, 4], [0, 18], [12, -8]]],
+      [spec, hf, [[0, 6.5], [0, 10], [0, -4], [-11, -4], [11, -4], [-9, 4], [9, 4], [0, 18], [12, -5]]],
       [farm, farmHf, [[-17.6, -1.5], [-21, -1.5], [0, -1.5], [8, 6], [0, -11]]],
     ];
     for (const [sc, g, starts] of cases) {
@@ -63,25 +64,45 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     }
   });
 
-  it('R-NHA-5: đảo nhà thu nhỏ (V-128) — từ (0; 0) đi thẳng tây → dừng ở mép x ≈ −16; đi thẳng bắc sau nhà → qua đồi trúc thấp rồi dừng trước z −22', () => {
-    expect(Math.hypot(cx, cz + 3.5) + Math.abs(R - 16)).toBeLessThan(0.01); // đảo nhà tâm (0; −3,5) bán kính 16
+  it('R-NHA-5: đảo nhà (V-128; V-177 nới cho tường bao) — địa hình: từ (0; 0) đi thẳng tây → dừng ở mép x ≈ −18,5; đi thẳng bắc sau nhà → qua đồi trúc thấp rồi dừng trước z −24', () => {
+    expect(Math.hypot(cx, cz + 3.5) + Math.abs(R - 18.5)).toBeLessThan(0.01); // đảo nhà tâm (0; −3,5) bán kính 18,5
     const west = walk(0, 0, -1, 0, 60);
-    expect(west.x).toBeGreaterThan(-19);
-    expect(west.x).toBeLessThan(-14);
+    expect(west.x).toBeGreaterThan(-21.5);
+    expect(west.x).toBeLessThan(-16.5);
     const north = walk(-6, -12, 0, -1, 60); // sau nhà chính, phía tây
-    expect(north.z).toBeGreaterThan(-22);
-    expect(north.z).toBeLessThan(-15.5);
+    expect(north.z).toBeGreaterThan(-24.5);
+    expect(north.z).toBeLessThan(-16.4);
   });
 
-  it('R-NHA-1, R-NONG-1: vòng sáng "Nông trại" (12; −8) cạnh đông sân cuối lối đất (V-137) — không cầu, không đảo đông; đi bộ từ sân tới vòng, phẳng; qua vòng tới đảo nông trại đứng cạnh vòng "Về nhà", ra lại đứng cạnh vòng ở sân', () => {
+  it('R-NHA-5 (V-177 gia viên mới): tường vôi trắng mái ngói xám sau nhà + hai bên sân (trong đảo, trên nền phẳng), cổng trăng phía đông ở vòng "Nông trại", phía nam mở ra Bến mây', () => {
+    expect(spec.walls).toMatchObject({ enabled: false, style: 'voi' });
+    const boxes = plasterWallBoxes(spec.walls, spec.wallSegments);
+    const house = spec.buildings.find((b) => b.id === 'chinh-phong')!;
+    const back = boxes.filter((b) => b.w > 20);
+    expect(back).toHaveLength(1);
+    expect(back[0].z).toBeLessThan(house.z - house.d / 2 - 1.5); // sau nhà, chừa mái model (sâu ≈ 8,5 m)
+    for (const sx of [-1, 1]) expect(boxes.some((b) => Math.sign(b.x) === sx && b.d > 5)).toBe(true);
+    // khe cổng đông phủ tâm vòng "Nông trại": không hộp tường nào chặn lối đi qua
+    const [rx, rz] = ringAt(toFarm);
+    expect(boxes.some((b) => Math.abs(b.x - 11.5) < 1 && Math.abs(b.z - rz) < b.d / 2 + 0.5)).toBe(false);
+    expect(rx).toBeGreaterThan(11);
+    // phía nam không tường: lối trục ra Bến mây thông
+    expect(boxes.every((b) => b.z - b.d / 2 < 9)).toBe(true);
+    for (const b of boxes) {
+      expect(landExcess(spec.terrain, b.x, b.z)).toBeLessThan(-1); // tường trong đảo
+      expect(hf.heightAt(b.x, b.z)).toBeCloseTo(0, 1); // tường vôi không bám đất → nền phẳng
+    }
+  });
+
+  it('R-NHA-1, R-NONG-1: vòng sáng "Nông trại" (12; −5) ở cổng trăng tường đông, cuối lối đất (V-137, dời V-177) — không cầu, không đảo đông; đi bộ từ sân tới vòng, phẳng; qua vòng tới đảo nông trại đứng cạnh vòng "Về nhà", ra lại đứng cạnh vòng ở sân', () => {
     expect(spec.bridges).toEqual([]);
     expect(spec.terrain.edge.islands.filter((i) => !i.to)).toHaveLength(1); // chỉ đảo nhà (+ doi Bến mây)
-    expect(toFarm).toMatchObject({ label: 'Nông trại', arrive: { at: [9.2, -8], rotY: 270 } });
-    expect(ringAt(toFarm)).toEqual([12, -8]);
-    expect(landExcess(spec.terrain, 13.4, -8)).toBeLessThan(-1); // cả vòng trên đảo nhà
+    expect(toFarm).toMatchObject({ label: 'Nông trại', arrive: { at: [9.2, -5], rotY: 270 } });
+    expect(ringAt(toFarm)).toEqual([12, -5]);
+    expect(landExcess(spec.terrain, 13.4, -5)).toBeLessThan(-1); // cả vòng trên đảo nhà
     for (const [x, z] of [ringAt(toFarm), toFarm.arrive.at]) expect(hf.heightAt(x, z)).toBeCloseTo(0, 1);
-    expect(walk(7, -8, 1, 0, 6).x).toBeGreaterThan(12); // từ cạnh đông sân đi thẳng đông theo lối đất → vào vòng
-    expect(walk(7, -8, 1, 0, 30).x).toBeLessThan(R + 2); // đi tiếp → dừng ở mép đảo (không còn cầu)
+    expect(walk(7, -5, 1, 0, 6).x).toBeGreaterThan(12); // từ sân đi thẳng đông theo lối đất qua cổng trăng → vào vòng
+    expect(walk(7, -5, 1, 0, 30).x).toBeLessThan(R + 2); // đi tiếp → dừng ở mép đảo (không còn cầu)
     const back = farm.portals.find((p) => p.scene === 'nha-ta')!;
     expect(farm.portals).toHaveLength(1);
     expect(back).toMatchObject({ label: 'Về nhà', arrive: { at: [-17.6, -1.5], rotY: 90 } });
@@ -143,7 +164,11 @@ function homeArea(): PlaceArea {
   for (const f of fenceSegments(g)) {
     boxes.push({ minX: Math.min(f.from[0], f.to[0]) - 0.1, maxX: Math.max(f.from[0], f.to[0]) + 0.1, minZ: Math.min(f.from[1], f.to[1]) - 0.1, maxZ: Math.max(f.from[1], f.to[1]) + 0.1, h: 0.6 });
   }
-  return buildDecorArea('nha-ta', spec, boxes, [], (x, z) => hf.heightAt(x, z))!;
+  // V-177: tường vôi, bộ bàn trà đặt sẵn (bàn + 4 đôn ≈ 3,1 m vuông), lõi ao koi
+  for (const w of plasterWallBoxes(spec.walls, spec.wallSegments)) boxes.push({ minX: w.x - w.w / 2, maxX: w.x + w.w / 2, minZ: w.z - w.d / 2, maxZ: w.z + w.d / 2, h: w.h });
+  for (const p of spec.props.filter((q) => q.kind === 'ban-tra')) boxes.push({ minX: p.x - 1.55, maxX: p.x + 1.55, minZ: p.z - 1.55, maxZ: p.z + 1.55, h: 1 });
+  const pond = spec.yardPond.pond;
+  return buildDecorArea('nha-ta', spec, boxes, [{ x: pond.x, z: pond.z, r: pond.r }], (x, z) => hf.heightAt(x, z))!;
 }
 const shapeOf = (id: string) => DECOR_SHAPES[id];
 const at = (x: number, z: number, rot = 0) => ({ x, z, rot });
@@ -151,23 +176,26 @@ const at = (x: number, z: number, rot = 0) => ({ x, z, rot });
 describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69)', () => {
   const area = homeArea();
 
-  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cánh cỏ đông cạnh vườn (8; 4) → được; chỗ xuất phát / bãi hạc → "Lối đi"', () => {
+  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cỏ trước sân phía đông (5; 9) → được; trong ao koi (6,7; 2,2) / trên bàn trà (−7; 7,4) → "Đè vật khác"; chỗ xuất phát / bãi hạc → "Lối đi"', () => {
     expect(checkSpot(area, [], shapeOf, 'ao-sen', at(0, 0))).toMatchObject({ ok: false, label: 'Lối đi' });
-    expect(checkSpot(area, [], shapeOf, 'mai', at(8, 4)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'mai', at(5, 9)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'mai', at(6.7, 2.2))).toMatchObject({ ok: false, label: 'Đè vật khác' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7, 7.4))).toMatchObject({ ok: false, label: 'Đè vật khác' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0.5, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(3, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' }); // bãi hạc (2,5; 6,5)
   });
 
   it('R-NHA-7: trước cửa nhà chính → "Cửa nhà"; sát luống → "Luống rau"; chỗ thùng thu mua cũ (V-121 bỏ) → không còn lý do "Thùng thu mua"', () => {
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0, -7))).toMatchObject({ ok: false, label: 'Cửa nhà' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(6, 1.3))).toMatchObject({ ok: false, label: 'Luống rau' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-5, 4.5))).toMatchObject({ ok: false, label: 'Luống rau' });
     expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(3.5, 4.5)))).not.toContain('Thùng');
   });
 
-  it('R-NHA-7: Mai trên lối trục giữa hai bên luống → "Lối đi"; Chậu lan trên nền đất vườn ngoài cột luống tây (cách ≥ 0,3 m) → được; Bàn trà ở cánh cỏ đông → được', () => {
+  it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên nền đất vườn giữa hai khối luống (cách ≥ 0,3 m) → được; Bàn trà ở cỏ trước sân phía đông → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
     expect(checkSpot(area, [], shapeOf, 'mai', at(0, 1))).toMatchObject({ ok: false, label: 'Lối đi' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7.5, 0)).ok).toBe(true);
-    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12, -3)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-6, -0.9)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(5.5, 9.3)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12.5, -10))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
   });
 
   it('R-NHA-7: Mai ngoài đảo / trên Bến mây → không đặt được', () => {
@@ -176,7 +204,7 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     expect(checkSpot(area, [], shapeOf, 'mai', at(-18, 0)).ok).toBe(false); // ngoài đảo nhà thu nhỏ (V-128)
     expect(checkSpot(area, [], shapeOf, 'mai', at(19, -2))).toMatchObject({ label: 'Ngoài chỗ đặt' }); // mây phía đông
     expect(checkSpot(area, [], shapeOf, 'mai', at(46, 1))).toMatchObject({ label: 'Ngoài chỗ đặt' }); // chỗ đảo nông trại cũ (V-137)
-    expect(checkSpot(area, [], shapeOf, 'mai', at(12, -8))).toMatchObject({ ok: false, label: 'Lối đi' }); // vòng "Nông trại"
+    expect(checkSpot(area, [], shapeOf, 'mai', at(9.8, -5))).toMatchObject({ ok: false, label: 'Lối đi' }); // vòng "Nông trại" (cổng đông)
   });
 
   it('R-NHA-3 (V-137): món đặt trên đảo nông trại cũ (nay là cảnh riêng — sân nhà chỗ đó là mây) → tự dời về đảo nhà, đủ món, túi không đổi', () => {
@@ -206,9 +234,9 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     const home = { items, owned };
     expect(yard).toHaveLength(9);
     expect(inBag(home, 'mai')).toBe(0);
-    // vuon-3 (−9; 6) — cánh cỏ tây: Mai đứng đúng chỗ ô (lưới 0,5); san-1 (−19; −3,2) nay ngoài đảo nhà thu nhỏ (V-128) → dời vào
+    // san-3 (−4; 8) — cỏ trước sân giữa bàn trà và lối trục: Mai đứng đúng chỗ ô (lưới 0,5) (vuon-3 (−9; 6) nay sát bộ bàn trà — V-177); san-1 (−19; −3,2) nay ngoài đảo nhà thu nhỏ (V-128) → dời vào
     // mép tây đảo nhà; vuon-4 (19,5; 0) nay là khoảng mây giữa hai đảo → dời sang chỗ hợp lệ gần nhất
-    expect(yard).toContainEqual({ item: 'mai', scene: 'nha-ta', x: -9, z: 6, rot: 0 });
+    expect(yard).toContainEqual({ item: 'mai', scene: 'nha-ta', x: -4, z: 8, rot: 0 });
     expect(yard.some((p) => p.x <= -18)).toBe(false);
     expect(yard.some((p) => p.x > 15 && p.x < 24)).toBe(false);
     for (const p of yard) {
@@ -243,17 +271,19 @@ describe('Nhà của ta — bố cục "Trục giữa": nhà cuối lối trục
   const doorAt = { x: (door.area.from[0] + door.area.to[0]) / 2, z: (door.area.from[1] + door.area.to[1]) / 2 };
   const [sx, sz] = spec.player.start;
 
-  it('R-NHA-5: nhà chính (0; −11,5) kín, nhìn nam, cuối lối trục, lưng dựa đồi trúc; cả nhà trong đảo; một lối lát trục x 0, không lối nhánh, không rào vườn', () => {
+  it('R-NHA-5: nhà chính (0; −11,5) kín, nhìn nam, cuối lối trục, lưng dựa tường + trúc dày sau tường (V-177); cả nhà trong đảo; một lối lát trục x 0, không lối nhánh, không rào vườn', () => {
     expect([house.x, house.z, house.w, house.d, house.kind, house.closed, house.rotY ?? 0]).toEqual([0, -11.5, 10.5, 6, 'nha-o', true, 0]);
     expect(spec.galleries).toEqual([]);
     for (const [ax, az] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
       expect(Math.hypot(house.x + (ax * house.w) / 2 - cx, house.z + (az * house.d) / 2 - cz)).toBeLessThan(R - 3.5);
     }
-    // lưng nhà cách đồi trúc sau nhà (V-128: đồi thấp sát mép bắc đảo nhà, z ≈ −17,5) ≤ 4 m
+    // lưng nhà cách rặng trúc sau tường (V-177: trúc dày sau tường bắc + ngoài tường hai bên, đồi thấp sau cùng) ≤ 4 m
     const trucs = spec.trees.groves.filter((g) => g.kind === 'truc-mao');
-    expect(trucs).toHaveLength(1);
-    expect(house.z - house.d / 2 - trucs[0].z).toBeLessThanOrEqual(4);
-    expect(hf.heightAt(-6, -17.5)).toBeGreaterThan(0.5); // sau nhà là đồi thấp
+    const behind = trucs.reduce((a, b) => (b.z < a.z ? b : a));
+    expect(behind.w).toBeGreaterThan(20);
+    expect(house.z - house.d / 2 - behind.z).toBeLessThanOrEqual(4);
+    expect(trucs.filter((g) => Math.abs(g.x) > 12)).toHaveLength(trucs.length - 1); // còn lại: ngoài tường hai bên
+    expect(hf.heightAt(-6, -20)).toBeGreaterThan(0.5); // sau tường là đồi thấp
     // lối lát (không kể lối đất) nằm trên trục x 0, chạy từ Bến mây tới sân trước nhà; lối đất chỉ nối sân ↔ vòng "Nông trại" (V-137)
     const paved = spec.paths.filter((p) => !p.dirt);
     expect(paved.every((p) => p.from[0] === 0 && p.to[0] === 0)).toBe(true);
@@ -263,10 +293,10 @@ describe('Nhà của ta — bố cục "Trục giữa": nhà cuối lối trục
     expect(fenceSegments(spec.garden)).toEqual([]);
   });
 
-  it('R-NHA-5, R-VUON-1: quãng đi từ chỗ xuất hiện — luống gần ≤ 6 m, luống xa ≤ 14 m, cửa nhà ≤ 16 m đi thẳng không rẽ', () => {
+  it('R-NHA-5, R-VUON-1: quãng đi từ chỗ xuất hiện — luống gần ≤ 6 m, luống xa ≤ 15 m (V-177: gom bên trái lối), cửa nhà ≤ 16 m đi thẳng không rẽ', () => {
     const d = spec.garden.plots.map((p) => Math.hypot(p.x - sx, p.z - sz));
     expect(Math.min(...d)).toBeLessThanOrEqual(6);
-    expect(Math.max(...d)).toBeLessThanOrEqual(14);
+    expect(Math.max(...d)).toBeLessThanOrEqual(15);
     expect(doorAt.x).toBe(sx); // cùng trục: đi thẳng, 0 rẽ
     expect(sz - doorAt.z).toBeLessThanOrEqual(16);
     // đi thẳng bắc từ chỗ xuất hiện tới vòng cửa — địa hình không chặn, cả lối phẳng

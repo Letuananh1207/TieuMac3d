@@ -481,8 +481,9 @@ export interface TerraceSpec {
   rotY?: number;
 }
 
-/** Kiểu chỗ ngồi ngoài trời (`seats`): `dem` đệm cỏ (bồ đoàn rơm) · `da` đá phẳng thấp. */
-export const SEAT_KINDS = ['dem', 'da'] as const;
+/** Kiểu chỗ ngồi ngoài trời (`seats`): `dem` đệm cỏ (bồ đoàn rơm) · `da` đá phẳng thấp · `don` đôn của bàn trà đặt sẵn (vật
+ *  `ban-tra` — không dựng thêm hình, mặt ngồi = mặt đôn, tay cầm chén trà; V-177 sân Nhà của ta). */
+export const SEAT_KINDS = ['dem', 'da', 'don'] as const;
 
 /** Chỗ ngồi ngoài trời (V-66 B3): ngồi được bằng nút "Ngồi" (R-NGOI-1); không chặn người đi. `rotY` độ, tuỳ ý (hướng nhìn). */
 export interface OutdoorSeatSpec {
@@ -625,6 +626,9 @@ export interface PropSpec {
   text?: string;
   /** độ cao gốc tuyệt đối (m) — vật ngoài mép đảo / trên mây; thiếu = mặt đất tại (x, z) */
   y?: number;
+  /** loại vật gắn từ (R-VAT-1, mã `VAT_KINDS` ở `vatTu.ts`) thay loại mặc định của kiểu vật — vd. bàn trà sân Nhà của ta `tra`
+   *  (茶, V-177); thiếu = theo kiểu vật như cũ (bàn trà → 桌子) */
+  vat?: string;
 }
 
 /** NPC đứng tại chỗ (R-NPC-1): mặt trước nhìn về +z khi `rotY` = 0; `rotY` độ, tuỳ ý (không cần bội 90 — không có

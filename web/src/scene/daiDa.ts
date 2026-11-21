@@ -2,11 +2,13 @@
  * Đài đá thấp + chỗ ngồi ngoài trời (V-66 B3 — Khúc Thuỷ Đài ở Trúc Lâm; hồ sơ `docs/tham_khao/lam-lai-vung.md` mục 5).
  * - Đài (`terraces`): khối đá đặc thẳng trục, mặt trên đi được (tấm `Pad` — R-VA-3), viền đá mặt trên sáng hơn thân, gờ
  *   đá chân. Mương / vật / chỗ ngồi trong chân đài đặt lên mặt đài (`onTerraces` bọc `groundY`).
- * - Chỗ ngồi (`seats`): đệm cỏ (bồ đoàn rơm trên chiếu) hoặc đá phẳng thấp; nút "Ngồi" (R-NGOI-1); không chặn người đi.
+ * - Chỗ ngồi (`seats`): đệm cỏ (bồ đoàn rơm trên chiếu), đá phẳng thấp hoặc đôn bàn trà đặt sẵn (không dựng hình — V-177); nút
+ *   "Ngồi" (R-NGOI-1); không chặn người đi.
  * Đứng yên, gộp (`mergeStatic` / `mergeSoft`) — thêm ≈ 0 draw call.
  */
 import * as THREE from 'three';
 import type { Pad } from '../collision/ground';
+import { STOOL_H } from './kien_truc/do_pho';
 import { box } from './kien_truc/hinh';
 import { lambert } from './materials';
 import { mergeVertexColors } from './merge';
@@ -20,7 +22,7 @@ const SINK = 0.4;
 const RIM_H = 0.08;
 const RIM_W = 0.45;
 /** Mặt ngồi cao hơn đất (m) theo kiểu chỗ ngồi. */
-export const SEAT_TOP: Readonly<Record<NonNullable<OutdoorSeatSpec['kind']>, number>> = { dem: 0.14, da: 0.34 };
+export const SEAT_TOP: Readonly<Record<NonNullable<OutdoorSeatSpec['kind']>, number>> = { dem: 0.14, da: 0.34, don: STOOL_H };
 
 /** bồ đoàn rơm, chiếu trúc — cùng màu vật trúc (`vat_truc.ts`) để gộp chung draw call */
 const RUSH = '#b49a6a';
@@ -92,6 +94,8 @@ export function addOutdoorSeats(scene: THREE.Scene, list: readonly OutdoorSeatSp
     const kind = s.kind ?? 'dem';
     const y = groundY(s.x, s.z);
     const rotY = ((s.rotY ?? 0) * Math.PI) / 180;
+    // đôn của bàn trà đặt sẵn (V-177): hình là của vật `ban-tra` — chỉ thêm chỗ ngồi, tay cầm chén trà (R-NGOI-1)
+    if (kind === 'don') return { x: s.x, y: y + SEAT_TOP.don, z: s.z, rotY, hold: 'tra' as const };
     if (kind === 'dem') {
       const m = new THREE.Mesh(mat, lambert(MAT));
       m.position.set(s.x, y + 0.01, s.z);

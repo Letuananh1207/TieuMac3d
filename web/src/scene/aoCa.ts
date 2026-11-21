@@ -330,8 +330,8 @@ export interface Pond3D {
   update(dt: number): void;
 }
 
-/** Ao cá + bến hoặc dãy đệm ngồi câu (R-NONG-1, R-NONG-3). [rich] = mức đồ hoạ đủ (vân sáng nước). */
-export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, rich: boolean): Pond3D {
+/** Ao cá + bến hoặc dãy đệm ngồi câu (R-NONG-1, R-NONG-3). [rich] = mức đồ hoạ đủ (vân sáng nước). [koi] = màu thân cá (ao sân nhà — V-177); thiếu = bóng cá. */
+export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, rich: boolean, koi?: string): Pond3D {
   const p = f.pond;
   const pierAng = Math.atan2(p.pierFrom[1] - p.z, p.pierFrom[0] - p.x);
   const deckY = y + p.deckY;
@@ -341,7 +341,7 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
     scene.add(o);
   };
   // mặt nước (lấn dưới chân đá)
-  const waterMat = pondWaterMaterial(p.x, p.z, p.r - 0.18, { deep: f.colors.water, edge: f.colors.waterEdge, sky: '#d4e8e6', rich });
+  const waterMat = pondWaterMaterial(p.x, p.z, p.r - 0.18, { deep: f.colors.water, edge: f.colors.waterEdge, sky: '#d4e8e6', rich, koi });
   const water = new THREE.Mesh(new THREE.CircleGeometry(p.r + 0.05, 48).rotateX(-Math.PI / 2), waterMat);
   water.position.set(p.x, wy, p.z);
   add(water);
