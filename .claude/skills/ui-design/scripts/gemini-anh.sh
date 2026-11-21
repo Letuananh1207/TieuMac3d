@@ -6,6 +6,7 @@
 #   bash .claude/skills/ui-design/scripts/gemini-anh.sh so <tên>
 #   bash .claude/skills/ui-design/scripts/gemini-anh.sh chot <tên> truoc=2,trai=1,sau=3,phai=lat-trai
 #   bash .claude/skills/ui-design/scripts/gemini-anh.sh sua <tên> <góc> "<lời sửa>" [--tu 2]
+#   bash .claude/skills/ui-design/scripts/gemini-anh.sh cat <tên> [--luoi 5x2] [--so 1] [--ep]   # cắt ảnh lưới nhiều hình (cat_luoi.py)
 #   bash .claude/skills/ui-design/scripts/gemini-anh.sh test                     # test không mạng
 # Hướng dẫn + dạng khối câu lệnh trong phiếu: .claude/skills/ui-design/references/gemini.md
 set -euo pipefail
@@ -42,6 +43,10 @@ if [ ! -x "$PY" ]; then
 fi
 if [ "${1:-}" = "test" ]; then
   shift
-  exec "$PY" -m pytest -q -p no:cacheprovider "$HERE/test_gemini_anh.py" "$@"
+  exec "$PY" -m pytest -q -p no:cacheprovider "$HERE/test_gemini_anh.py" "$HERE/test_cat_luoi.py" "$@"
+fi
+if [ "${1:-}" = "cat" ]; then
+  shift
+  exec "$PY" "$HERE/cat_luoi.py" "$@"
 fi
 exec "$PY" "$HERE/gemini_anh.py" "$@"

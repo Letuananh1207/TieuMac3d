@@ -2,11 +2,19 @@
 
 Người dùng 2026-11-21: hình Gemini cho cả 304 từ HSK 1–2 (`web/src/zones/sach/hsk1.ts`, `hsk2.ts`); thẻ từ / Sổ từ dùng hình này thay ảnh chụp vật. 31 phiếu theo lô 10 từ (lô cuối 4 từ), mỗi phiếu `loai: hinh`, `ten: hinh-tu-hsk-NN`, mã hình `tu-<mã điểm>`.
 
-## Cách chạy (Claude Desktop)
-1. Mỗi lô một chat: "làm ảnh Gemini phiếu 2026-11-21-hinh-tu-hsk-01", rồi 02 … 31 lần lượt (theo `.claude/skills/ui-design/references/gemini.md`, mục "Làm THỦ CÔNG" + "Claude Desktop tự làm trên trình duyệt"; công cụ `C:/ai3d/gemini/venv/Scripts/python.exe .claude/skills/ui-design/scripts/gemini_tay.py <phiếu>`).
-2. Mỗi từ ra vài bản (`tu-…-1.png`…); chọn bản đúng nghĩa, không có chữ / số trong hình, Tiểu Mặc đúng dáng → `chot` vào `design/icons/` như `loai: hinh`.
-3. Báo ngay khi xong mỗi lô.
-4. Đủ ảnh → phiên VS Code nối hình vào code (thẻ từ, Sổ từ, màn bài từ, ôn) thay ảnh chụp vật.
+## Cách chạy (Claude Desktop) — lưới nhiều hình (người dùng 2026-11-21)
+Hình minh hoạ chỉ dùng nhỏ → mỗi lô **một ảnh Gemini chứa cả 10 hình** (lưới 5 cột × 2 hàng; lô 31: 2×2) rồi cắt ra. Phiếu 02–31 có
+`luoi:` trong cấu hình; **lô 01 đã làm cách cũ (từng ảnh) — giữ nguyên**. Chi tiết: `.claude/skills/ui-design/references/gemini.md`
+mục "Lưới nhiều hình".
+1. Mỗi lô một chat: "làm ảnh Gemini phiếu 2026-11-21-hinh-tu-hsk-02", rồi 03 … 31 lần lượt.
+   `C:/ai3d/gemini/venv/Scripts/python.exe .claude/skills/ui-design/scripts/gemini_tay.py <phiếu>` → câu lệnh MỘT ảnh lưới (tỉ lệ 2:1,
+   không được thì 16:9) + đính kèm → Gemini → lưu `C:/ai3d/gemini/ra/hinh-tu-hsk-NN/luoi-1.png` (tạo lại → `luoi-2.png`).
+2. Cắt: `bash .claude/skills/ui-design/scripts/gemini-anh.sh cat hinh-tu-hsk-NN` (`--so 2` cho `luoi-2.png`) → `<mã>-1.png` từng ô
+   + `luoi-so.png`. Báo lỗi số ô → tạo lại ảnh lưới.
+3. Read `luoi-so.png`: ô nào đúng nghĩa, không chữ / số, Tiểu Mặc đúng dáng → giữ trong lệnh `chot` script in sẵn (bỏ ô hỏng, vẽ
+   lại riêng sau) → `chot` vào `design/icons/` như `loai: hinh`.
+4. Báo ngay khi xong mỗi lô.
+5. Đủ ảnh → phiên VS Code nối hình vào code (thẻ từ, Sổ từ, màn bài từ, ôn) thay ảnh chụp vật.
 
 ## Danh sách lô
 | Lô | Từ |

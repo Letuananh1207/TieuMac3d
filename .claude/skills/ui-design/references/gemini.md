@@ -18,6 +18,22 @@ Phiên Claude (VS Code hay thiết kế) tự chạy Gemini thay người dùng 
 mỗi lô một câu lệnh (Image 1…n, cùng một chat để giữ thiết kế), bảng Image → tên file `<góc>-1.png`, thư mục
 `C:/ai3d/gemini/ra/<tên>/`, đính kèm dạng `"địa chỉ" "địa chỉ"` (dán vào ô File name). Người dùng lưu ảnh → `so` / `chot` như dưới.
 Góc `phai` của vật đối xứng: không cần vẽ, `chot … phai=lat-trai`.
+Phiếu có `luoi:` → lô đó ra **một** ảnh lưới (`luoi-1.png`), cắt bằng `cat` (mục "Lưới nhiều hình" dưới).
+
+## Lưới nhiều hình (người dùng 2026-11-21 — V-157)
+
+Hình minh hoạ nhỏ (dùng ≤ 160 px: thẻ từ, Sổ từ, nút) không cần độ phân giải cao → **một ảnh Gemini chứa cả lô** rồi cắt ra,
+nhanh gấp ~10 lần. **Không** dùng cho bộ 4 góc Tripo (cần ảnh to, góc thẳng) hay ảnh concept.
+1. Cấu hình phiếu `loai: hinh` thêm `luoi: 5x2` (cột × hàng; cột × hàng = số khối hình). `gemini_tay.py` soạn câu lệnh "ONE single
+   image … strict grid of 5 columns × 2 rows … cell 1 = …" (khối `chung` áp cho từng ô), tỉ lệ ảnh theo lưới: 5x2 → **2:1** (không
+   được thì 16:9), 2x2 → 1:1, 4x3 → 4:3. Bảng chỉ một dòng: Image 1 → `luoi-1.png` (tạo lại → `luoi-2.png`).
+2. `gemini-anh.sh cat <tên> [--so 2] [--luoi 5x2] [--ep]` (= `cat_luoi.py`): tách nền loang từ mép (màu viền, gần `nen`), tìm khối
+   vật bằng thành phần liên thông, đường cắt = khoảng trống lớn nhất trên hình chiếu (không chia đều cứng), mảnh nhỏ (tim bay, quả
+   rời) nhập vào ô chứa tâm nó, chấm li ti / sao Gemini góc phải dưới bỏ. Ra `<mã>-<so>.png` (vuông, đệm nền) theo thứ tự khối của
+   phiếu, `luoi-so.png` (khung đỏ + "số mã" từng ô), `tao.json`; in sẵn lệnh `chot <tên> <mã>=<so>,…`.
+3. Read `luoi-so.png` soát: mỗi ô đúng nghĩa từ, không chữ / số. Ô hỏng → bỏ khỏi lệnh `chot`, tạo lại lô (hoặc vẽ riêng ô đó cách cũ).
+Lỗi "chỉ thấy N cột / hàng", "ô trống", "khoảng trống gần bằng", "lệch xa lưới đều" = Gemini vẽ dính, thiếu / thừa hình → tạo lại
+(chat mới, nhấn "generous gaps, nothing touching"); đã xem ảnh và lưới đúng (vd. một hình gồm nhiều vật rời cách xa) → `--ep`.
 
 ## Claude Desktop tự làm trên trình duyệt (người dùng 2026-11-21)
 
@@ -109,8 +125,9 @@ dùng `tham-chieu:` trong cấu hình để giữ phong cách. Phiếu cũ chưa
 | `gemini-anh.sh so <tên>` | trang so sánh góc × bản → `C:/ai3d/gemini/ra/<tên>/so.png` (nhãn `góc=số`) |
 | `gemini-anh.sh chot <tên> truoc=2,trai=1,sau=3,phai=lat-trai` | chép + chuẩn hoá vào `design/` (dưới); `lat-<góc>` = lật ngang bản đã chọn của góc kia |
 | `gemini-anh.sh sua <tên> <góc> "<lời sửa>" [--tu 2] [--ban 2]` | gửi bản đang chọn (hoặc `--tu`) + lời sửa → bản mới cùng góc |
+| `gemini-anh.sh cat <tên> [--so 1] [--luoi 5x2] [--ep]` | cắt ảnh lưới `luoi-<so>.png` thành `<mã>-<so>.png` + `luoi-so.png` để duyệt (mục "Lưới nhiều hình") |
 | `gemini-anh.sh kiem` | thử cookie, in trạng thái tài khoản + model |
-| `gemini-anh.sh test` | test không mạng (đọc phiếu, so sánh, chốt + chuẩn hoá ảnh giả) |
+| `gemini-anh.sh test` | test không mạng (đọc phiếu, so sánh, chốt + chuẩn hoá ảnh giả, cắt lưới giả) |
 
 Lỗi: mạng / timeout / Gemini trả chữ không ảnh → tự thử lại 4 lần (nghỉ tăng dần); 429 tạm chặn → nghỉ 2, 4, 6 phút; hết lượt
 gói (`UsageLimitExceeded`) → dừng, ảnh đã tạo giữ nguyên; cookie → mã 3 + hướng dẫn. Đừng chạy song song hai `tao` cùng
