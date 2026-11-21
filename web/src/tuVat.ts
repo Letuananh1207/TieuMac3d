@@ -29,6 +29,8 @@ import { tuTheoMa } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 import { soTuMoi } from './zones/thanhCongCu';
 import { trangTu } from './zones/soTuTrang';
+import { buocChon, capNhatChon, CHUA_CHON, phimBong, type ChonBong } from './zones/phimTu';
+import { dangBanMay } from './input/cheDoNhap';
 
 /** số từ đã nhặt lúc mở Sổ từ lần cuối (chấm son nút Sổ từ — trong máy) */
 const SO_TU_XEM_KEY = 'hocXa.soTuXem';
@@ -92,6 +94,8 @@ export class TuVatRoom {
   private decorItems: readonly DecorHere[] = [];
   private decorT = 0;
   private bubbles: VatPick[] = [];
+  /** bong bóng đang chọn bằng phím (bản máy tính — R-DIEU-9): gần nhất, hoặc chọn bằng Tab */
+  private chon: ChonBong = CHUA_CHON;
   private readonly bong: TuVatBong;
   private readonly the: TheTu;
   private readonly cuon = new CuonTim();
@@ -182,7 +186,8 @@ export class TuVatRoom {
     if (word && !this.the.trenSo && (!show || !bubbles.some((b) => b.word === word))) this.the.close();
     const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
     const left = new Set(luot ? luot.words.filter((w) => !luot.found.includes(w)) : []);
-    this.bong.update(show, bubbles, dots, f.camera, left);
+    this.chon = capNhatChon(this.chon, this.bubbles.map((b) => b.word));
+    this.bong.update(show, bubbles, dots, f.camera, left, dangBanMay() ? this.chon.word : null);
     if (this.cuonXong > 0) this.cuonXong -= f.dt;
     this.cuon.set(luot && (!luot.paid || this.cuonXong > 0) ? luot : null, show, this.anhOf);
   }
@@ -199,6 +204,28 @@ export class TuVatRoom {
       return true;
     }
     return false;
+  }
+
+  /**
+   * Phím học từ trên bản máy tính (R-DIEU-9) — Keyboard hỏi trước phím thường; [key] = `KeyboardEvent.key` (`''` = phím giữ lặp).
+   * Sổ từ mở → phím của sổ; thẻ từ mở → phím của thẻ; còn lại F mở bong bóng đang chọn, Tab / Shift+Tab đổi. Thẻ / sổ mở thì nuốt
+   * phím đi / hành động (cả phím giữ lặp). `true` = đã dùng phím. Ô nhập chat đang gõ: Keyboard không hỏi tới đây.
+   */
+  key(key: string, shift: boolean): boolean {
+    if (!dangBanMay()) return false;
+    const k = key.toLowerCase();
+    if (this.so.isOpen && !this.the.isOpen) return k === '' || this.so.key(k, shift);
+    if (this.the.isOpen) {
+      if (k === '' || this.the.key(k)) return true;
+    }
+    const a = phimBong(k, shift);
+    if (!a || !this.bubbles.length) return false;
+    const words = this.bubbles.map((b) => b.word);
+    if (a === 'mo') {
+      const p = this.bubbles.find((b) => b.word === this.chon.word) ?? this.bubbles[0];
+      void this.pick(p);
+    } else this.chon = buocChon(this.chon, words, a === 'ke' ? 1 : -1);
+    return true;
   }
 
   /** Đóng Sổ từ (bấm lại nút Sổ từ / phím J). */

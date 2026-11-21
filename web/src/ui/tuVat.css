@@ -134,3 +134,19 @@ button.st-o.chua{cursor:pointer}
 /* Sổ từ theo cấp HSK (V-156): tab đang mở nền son (như cũ); tab chưa mở viền màu cấp */
 .bg-tab.st-tab.cap-1:not(.on){box-shadow:inset 3px 0 0 #7FC3A2}
 .bg-tab.st-tab.cap-2:not(.on){box-shadow:inset 3px 0 0 #E39A88}
+
+/* Nói theo dùng chung (ui/noiTheo.ts): thẻ từ + trang từ Sổ từ */
+.nt{align-self:stretch;display:flex;flex-direction:column;gap:8px}
+
+/* ô phím nhỏ bản máy tính (R-DIEU-9, người dùng 2026-11-21 "dùng keyboard") — kiểu ô phím thanh công cụ (.tb-key, toolbarMay.css);
+   cảm ứng / điện thoại không hiện */
+.tv-phim{display:none}
+body.ban-may .tv-phim{display:block;position:absolute;left:-6px;top:-6px;z-index:2;min-width:17px;height:17px;box-sizing:border-box;padding:0 5px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.4);font:700 9.5px/15px var(--ui);text-align:center;white-space:nowrap;color:#fff;background:rgba(36,50,58,.58);pointer-events:none}
+body.ban-may :is(.tv-nghe,.tt-cham button,.tt-so){position:relative}
+/* bong bóng: chỉ bong bóng đang chọn có ô "F" + viền sáng */
+body.ban-may .tv-bong .tv-phim{display:none;left:auto;right:-9px;top:-9px;min-width:20px;height:20px;font-size:11px;line-height:18px;background:rgba(36,50,58,.72)}
+body.ban-may .tv-bong.chon .tv-phim{display:block}
+body.ban-may .tv-bong.chon{border-color:#F2C45A;box-shadow:0 0 0 3px rgba(255,236,170,.9),0 0 14px 4px rgba(255,214,120,.55),0 4px 10px rgba(91,59,38,.22)}
+/* lưới Sổ từ: ô đang chọn bằng mũi tên */
+body.ban-may #soTuPanel .st-o.phim-chon{outline:3px solid #F2C45A;outline-offset:1px;box-shadow:0 0 10px 3px rgba(255,214,120,.6)}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionForKey } from './keyboard';
+import { actionForKey, typingIn } from './keyboard';
 
 /** Phím đã có việc khác (đi, nhảy, chào, ngồi, tương tác, chat, Esc, xoay khi trang trí, đàn cầm, số). */
 const RESERVED = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'f', 'c', 'e', 'enter', 'escape', 'q', 'r', 't', 'delete', 'shift'];
@@ -18,5 +18,15 @@ describe('Keyboard — phím máy tính', () => {
   it('R-THANH-1: phím thanh không trùng phím đang dùng', () => {
     for (const k of ['m', 'h', 'g', 'b', 'j', 'n']) expect(RESERVED, k).not.toContain(k);
     expect([' ', 'f', 'c', 'e', 'enter', 'escape'].map(actionForKey)).toEqual(['jump', 'bow', 'sit', 'seat', 'chat', 'back']);
+  });
+});
+
+describe('R-DIEU-9 / R-CHAT: đang gõ chat thì bỏ qua phím', () => {
+  it('ô nhập / vùng soạn chữ đang gõ → không phím nào tới nhân vật / học từ', () => {
+    expect(typingIn({ tagName: 'INPUT' } as unknown as EventTarget)).toBe(true);
+    expect(typingIn({ tagName: 'TEXTAREA' } as unknown as EventTarget)).toBe(true);
+    expect(typingIn({ tagName: 'DIV', isContentEditable: true } as unknown as EventTarget)).toBe(true);
+    expect(typingIn({ tagName: 'CANVAS', isContentEditable: false } as unknown as EventTarget)).toBe(false);
+    expect(typingIn(null)).toBe(false);
   });
 });

@@ -7,6 +7,18 @@
 export class ThuAm {
   private denied = false;
   private player: HTMLAudioElement | null = null;
+  /** đang thu → gọi để dừng sớm (phím R — R-DIEU-9) */
+  private xongSom: (() => void) | null = null;
+
+  /** Đang thu. */
+  get dangThu(): boolean {
+    return this.xongSom !== null;
+  }
+
+  /** Dừng thu sớm: bản thu tới lúc này vẫn trả về như hết giờ. */
+  dungThu(): void {
+    this.xongSom?.();
+  }
 
   /** Máy có thể thu (có API, chưa bị từ chối trong phiên này). */
   get micOk(): boolean {
@@ -31,7 +43,14 @@ export class ThuAm {
       };
       const stopped = new Promise<void>((done) => (rec.onstop = () => done()));
       rec.start();
-      await new Promise((r) => setTimeout(r, ms));
+      await new Promise<void>((r) => {
+        const het = setTimeout(r, ms);
+        this.xongSom = () => {
+          clearTimeout(het);
+          r();
+        };
+      });
+      this.xongSom = null;
       if (rec.state !== 'inactive') rec.stop();
       await stopped;
       return parts.length ? URL.createObjectURL(new Blob(parts, { type: rec.mimeType || 'audio/webm' })) : null;
@@ -39,6 +58,7 @@ export class ThuAm {
       this.denied = true;
       return null;
     } finally {
+      this.xongSom = null;
       for (const t of stream.getTracks()) t.stop();
     }
   }

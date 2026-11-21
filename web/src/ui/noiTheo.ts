@@ -1,7 +1,8 @@
 /**
  * Thanh **Nói theo** dùng lại (R-VAT-4, R-TU-3 — cùng kiểu nút micro son + "Giống rồi" / "Chưa giống" của thẻ từ, lớp `tt-*` ở
  * `tuVat.css`): thu 3 giây (`ThuAm`) → nghe mình → nghe mẫu → tự chấm; không thu được → cách cũ (mẫu → chờ → mẫu). Bản thu không
- * lưu, bỏ khi `dung()`. Dùng ở trang từ của Sổ từ (R-VAT-6). DOM dựng bằng createElement / textContent.
+ * lưu, bỏ khi `dung()`. Một nguồn cho thẻ từ (R-VAT-3) và trang từ của Sổ từ (R-VAT-6). Bản máy tính: ô phím nhỏ R / 1 / 2 trên nút,
+ * phím gọi `bam()` / `chamPhim()` (R-DIEU-9). DOM dựng bằng createElement / textContent.
  */
 import { CHO_NOI_GIAY, noiTheoCach, THU_GIAY } from '../zones/tuVatView';
 import type { Tu } from '../zones/tuVung/tu';
@@ -14,6 +15,13 @@ import { ICON_DAT, ICON_MIC } from './tuVatIcons';
 /** chờ âm mẫu phát xong (ms) — như thẻ từ */
 const MAU_MS = 1300;
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** Ô phím nhỏ trên nút (chỉ hiện ở bản máy tính `body.ban-may` — kiểu ô phím thanh công cụ; R-DIEU-9). */
+export function phimNho(k: string): HTMLElement {
+  const e = h('kbd', 'tv-phim', k);
+  e.setAttribute('aria-hidden', 'true');
+  return e;
+}
 
 export class NoiTheo {
   readonly el = h('div', 'nt');
@@ -33,11 +41,13 @@ export class NoiTheo {
     const song = h('span', 'tt-song');
     for (let i = 0; i < 12; i++) song.append(h('i'));
     this.dat.append(svgIcon(ICON_DAT, 20, undefined, { ...STROKE, 'stroke-width': '3.2' }));
-    this.mic.append(svgIcon(ICON_MIC, 22, undefined, { ...STROKE, 'stroke-width': '2.2' }), this.micText, song, this.dat);
+    this.mic.append(svgIcon(ICON_MIC, 22, undefined, { ...STROKE, 'stroke-width': '2.2' }), this.micText, song, this.dat, phimNho('R'));
     this.mic.addEventListener('click', () => void this.noi());
     const co = h('button', 'tt-co', 'Giống rồi');
     const chua = h('button', 'tt-chua', 'Chưa giống');
     co.type = chua.type = 'button';
+    co.append(phimNho('1'));
+    chua.append(phimNho('2'));
     co.addEventListener('click', () => this.tuCham(true));
     chua.addEventListener('click', () => this.tuCham(false));
     this.cham.append(co, chua);
@@ -58,6 +68,21 @@ export class NoiTheo {
     this.thuAm.bo(this.ban);
     this.ban = null;
     if (this.tu) this.ready();
+  }
+
+  /** Phím R: sẵn sàng → bắt đầu; đang thu → dừng thu sớm (nghe lại ngay); đang phát → dừng lượt. */
+  bam(): void {
+    if (!this.tu || this.mic.disabled) return;
+    if (!this.mic.classList.contains('dang')) return void this.noi();
+    if (this.thuAm.dangThu) this.thuAm.dungThu();
+    else this.dung();
+  }
+
+  /** Phím 1 / 2: tự chấm khi hai nút đang hiện. `false` = chưa tới lúc chấm. */
+  chamPhim(giong: boolean): boolean {
+    if (this.cham.hidden) return false;
+    this.tuCham(giong);
+    return true;
   }
 
   private ready(): void {

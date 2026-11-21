@@ -24,9 +24,10 @@ export function actionForKey(key: string): KeyAction | null {
   return ACTION_KEYS[key] ?? null;
 }
 
-/** Đang gõ chữ (ô nhập trò chuyện…) → phím không điều khiển nhân vật (R-CHAT, thiết kế 2026-11-14.9). */
-function typingIn(t: EventTarget | null): boolean {
-  return t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
+/** Đang gõ chữ (ô nhập trò chuyện…) → phím không điều khiển nhân vật, không phím học từ (R-CHAT, thiết kế 2026-11-14.9, R-DIEU-9). */
+export function typingIn(t: EventTarget | null): boolean {
+  const e = t as { tagName?: unknown; isContentEditable?: unknown } | null;
+  return !!e && (e.isContentEditable === true || e.tagName === 'INPUT' || e.tagName === 'TEXTAREA');
 }
 
 /** WASD / phím mũi tên (chạy; giữ Shift = đi bộ — R-DIEU-5), Space nhảy, F chào, C ngồi thiền, Enter trò chuyện — thử trên máy tính. */
@@ -36,15 +37,15 @@ export class Keyboard {
   /**
    * `onAction(a, key)`: `key` = phím đã bấm (chữ thường) — cho `tool` / `digit`. `intercept(key)` (chế độ trang trí — R-NHA-6) hỏi
    * trước mọi phím (tên phím gốc `KeyboardEvent.key`, không lặp khi giữ): `true` = đã dùng, không chạy hành động thường (E không ngồi,
-   * Enter không mở trò chuyện, Esc / Q / R / Delete thuộc trang trí).
+   * Enter không mở trò chuyện, Esc / Q / R / Delete thuộc trang trí; thẻ từ / Sổ từ — R-DIEU-9). Phím giữ lặp → `intercept('', e)`.
    */
-  constructor(onAction?: (a: KeyAction, key: string) => void, intercept?: (key: string) => boolean) {
+  constructor(onAction?: (a: KeyAction, key: string) => void, intercept?: (key: string, e: KeyboardEvent) => boolean) {
     window.addEventListener('keydown', (e) => {
       if (typingIn(e.target)) {
         for (const k of Object.keys(this.keys)) this.keys[k] = false; // thả mọi phím đang giữ
         return;
       }
-      if (intercept && (e.repeat ? intercept('') : intercept(e.key))) {
+      if (intercept && intercept(e.repeat ? '' : e.key, e)) {
         e.preventDefault();
         return;
       }

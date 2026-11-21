@@ -2,30 +2,28 @@
  * Thẻ từ (R-VAT-3, R-VAT-4 — thiết kế 2026-11-21.3 `huong-a.png`): giấy kem viền gỗ góc dưới phải (dọc: giữa, trên thanh) — hình
  * vật = hình Gemini của từ (`hinhTu`, 2026-11-21.5) → thiếu thì ảnh chụp nhỏ chính vật (V-153, `anhVat.ts`) → không có thì bỏ, pinyin là chính, **pinyin to**, chữ Hán nhỏ, nghĩa tiếng Việt, nút nghe tròn, thanh **micro Nói theo**
  * (thu 3 giây → nghe mình → nghe mẫu → "Giống rồi" / "Chưa giống"; không thu được → cách cũ R-TU-3), nút "Sổ từ". Đóng: nút ×,
- * chạm cảnh, quay lại (nơi ghép gọi `close`). Bản thu bỏ khi đóng. DOM dựng bằng createElement / textContent.
+ * chạm cảnh, quay lại (nơi ghép gọi `close`). Bản thu bỏ khi đóng. Nói theo dùng chung `ui/noiTheo.ts` với trang từ Sổ từ. Bản máy
+ * tính (R-DIEU-9): ô phím nhỏ trên nút — Space nghe, R Nói theo, 1 / 2 tự chấm, S Sổ từ, Esc / F đóng (`key`). DOM dựng bằng
+ * createElement / textContent.
  */
 import './tuVat.css';
-import { CHO_NOI_GIAY, noiTheoCach, THU_GIAY } from '../zones/tuVatView';
+import { phimThe } from '../zones/phimTu';
 import type { Tu } from '../zones/tuVung/tu';
 import { phatTu } from './amTu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { ICON_CLOSE } from './toolbarIcons';
-import { ThuAm } from './thuAm';
-import { ICON_DAT, ICON_LOA, ICON_MIC } from './tuVatIcons';
+import { NoiTheo, phimNho } from './noiTheo';
+import { ICON_LOA } from './tuVatIcons';
 
 const NET = { ...STROKE, 'stroke-width': '2.2' };
-/** chờ âm mẫu phát xong (ms) — amTu không báo hết bài; từ ngắn ≈ 1 giây */
-const MAU_MS = 1300;
-
-const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-
-/** Nút nghe tròn (thẻ từ, cuộn nhiệm vụ, ô Sổ từ dùng chung). */
-export function ngheButton(t: Tu, size = 30): HTMLButtonElement {
+/** Nút nghe tròn (thẻ từ, cuộn nhiệm vụ, ô Sổ từ dùng chung); [phim] = ô phím nhỏ bản máy tính (R-DIEU-9). */
+export function ngheButton(t: Tu, size = 30, phim?: string): HTMLButtonElement {
   const b = h('button', t.am ? 'tv-nghe' : 'tv-nghe im');
   b.type = 'button';
   b.setAttribute('aria-label', `Nghe ${t.pinyin}`);
   b.append(svgIcon(ICON_LOA, size, undefined, NET));
+  if (phim) b.append(phimNho(phim));
   b.addEventListener('click', (e) => {
     e.stopPropagation();
     phatTu(t);
@@ -55,17 +53,11 @@ export class TheTu {
   private readonly nghia = h('div', 'tt-nghia');
   private readonly ngheHost = h('span');
   private cap: HTMLElement = h('span');
-  private readonly mic = h('button', 'tt-mic');
-  private readonly micText = h('span', 'nhan');
-  private readonly dat = h('span', 'tt-dat');
-  private readonly cham = h('div', 'tt-cham');
-  private readonly thuAm = new ThuAm();
+  private readonly noiTheo: NoiTheo;
   private tu: Tu | null = null;
-  private ban: string | null = null;
-  /** lần mở — việc của lần mở cũ về muộn thì bỏ */
-  private lan = 0;
 
   constructor(private readonly hooks: TheTuHooks) {
+    this.noiTheo = new NoiTheo((t) => hooks.said(t));
     this.root.id = 'theTu';
     this.root.hidden = true;
     this.root.setAttribute('role', 'dialog');
@@ -74,7 +66,7 @@ export class TheTu {
     const dong = h('button', 'tt-dong');
     dong.type = 'button';
     dong.setAttribute('aria-label', 'Đóng thẻ từ');
-    dong.append(svgIcon(ICON_CLOSE, 16, undefined, { ...STROKE, 'stroke-width': '3.4' }));
+    dong.append(svgIcon(ICON_CLOSE, 16, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho('Esc'));
     dong.addEventListener('click', () => this.close());
     const tren = h('div', 'tt-tren');
     const tu = h('div', 'tt-tu');
@@ -83,25 +75,11 @@ export class TheTu {
     this.hinh.alt = '';
     this.hinh.hidden = true;
     tren.append(this.hinh, tu, this.ngheHost);
-    this.mic.type = 'button';
-    const song = h('span', 'tt-song');
-    for (let i = 0; i < 12; i++) song.append(h('i'));
-    this.dat.append(svgIcon(ICON_DAT, 20, undefined, { ...STROKE, 'stroke-width': '3.2' }));
-    this.mic.append(svgIcon(ICON_MIC, 22, undefined, NET), this.micText, song, this.dat);
-    this.mic.addEventListener('click', () => void this.noiTheo());
-    const co = h('button', 'tt-co', 'Giống rồi');
-    const chua = h('button', 'tt-chua', 'Chưa giống');
-    co.type = chua.type = 'button';
-    co.addEventListener('click', () => this.tuCham(true));
-    chua.addEventListener('click', () => this.tuCham(false));
-    this.cham.append(co, chua);
     const so = h('button', 'tt-so', 'Sổ từ');
     so.type = 'button';
-    so.addEventListener('click', () => {
-      this.close();
-      this.hooks.openSoTu();
-    });
-    this.root.append(dong, this.cap, tren, this.nghia, this.mic, this.cham, so);
+    so.append(phimNho('S'));
+    so.addEventListener('click', () => this.moSo());
+    this.root.append(dong, this.cap, tren, this.nghia, this.noiTheo.el, so);
     document.body.append(this.root);
   }
 
@@ -130,102 +108,43 @@ export class TheTu {
   /** Mở thẻ từ [t] ([star] = đã nói được, [anh] = ảnh vật) và phát âm (R-VAT-3); [trenSo] = mở từ ô Sổ từ (R-VAT-6). */
   open(t: Tu, star: boolean, anh: string | null = null, trenSo = false): void {
     this.root.classList.toggle('tren-so', trenSo);
-    this.dropRecording();
-    this.lan++;
     this.tu = t;
     this.py.textContent = t.pinyin;
     this.han.textContent = t.han;
     this.setAnh(t.id, anh);
     this.nghia.textContent = t.meaning;
     this.cap.replaceWith((this.cap = nhanCap(t, 'tv-cap tt-cap')));
-    this.ngheHost.replaceChildren(ngheButton(t, 30));
+    this.ngheHost.replaceChildren(ngheButton(t, 30, 'Space'));
+    this.noiTheo.datTu(t, star);
     this.root.hidden = false;
-    this.showDat(star);
-    this.ready();
     phatTu(t);
   }
 
   close(): void {
     if (!this.isOpen) return;
-    this.lan++;
-    this.dropRecording();
+    this.noiTheo.dung();
     this.root.hidden = true;
     this.hooks.closed();
   }
 
-  /** Nút micro ở trạng thái sẵn sàng theo cách Nói theo hiện có. */
-  private ready(): void {
+  /**
+   * Phím khi thẻ đang mở (bản máy tính — R-DIEU-9; [key] chữ thường): Space nghe lại, R Nói theo, 1 / 2 tự chấm, S Sổ từ, Esc / F
+   * đóng; phím đi / hành động của nhân vật bị nuốt. `true` = đã dùng phím.
+   */
+  key(key: string): boolean {
+    const a = this.isOpen ? phimThe(key) : null;
+    if (!a) return false;
     const t = this.tu;
-    const cach = noiTheoCach(this.thuAm.micOk, !!t?.am);
-    this.mic.classList.remove('dang');
-    this.mic.disabled = cach === 'tat';
-    this.micText.textContent = 'Nói theo';
-    this.cham.hidden = true;
+    if (a === 'nghe' && t) phatTu(t);
+    else if (a === 'noi') this.noiTheo.bam();
+    else if (a === 'giong' || a === 'chua') this.noiTheo.chamPhim(a === 'giong');
+    else if (a === 'so') this.moSo();
+    else if (a === 'dong') this.close();
+    return true;
   }
 
-  private showDat(on: boolean): void {
-    this.dat.hidden = !on;
-  }
-
-  /** Nói theo (R-VAT-4): thu 3 giây → nghe mình → nghe mẫu → tự chấm; không thu được → cách cũ R-TU-3. */
-  private async noiTheo(): Promise<void> {
-    const t = this.tu;
-    if (!t || this.mic.classList.contains('dang')) return;
-    const lan = this.lan;
-    this.dropRecording();
-    this.cham.hidden = true;
-    this.mic.classList.add('dang');
-    if (this.thuAm.micOk) {
-      this.micText.textContent = 'Đang nghe bé nói…';
-      const url = await this.thuAm.thu(THU_GIAY * 1000);
-      if (lan !== this.lan) return void (url && URL.revokeObjectURL(url));
-      if (url) {
-        this.ban = url;
-        this.micText.textContent = 'Nghe lại…';
-        await this.thuAm.nghe(url);
-        if (lan !== this.lan) return;
-        if (phatTu(t)) await wait(MAU_MS);
-        if (lan !== this.lan) return;
-        this.doneRound();
-        return;
-      }
-      // bị từ chối / không thu được → cách cũ ngay lần này
-    }
-    if (!t.am) {
-      this.ready();
-      return;
-    }
-    this.micText.textContent = 'Nghe mẫu…';
-    phatTu(t);
-    await wait(MAU_MS);
-    if (lan !== this.lan) return;
-    this.micText.textContent = 'Bé nói theo nào…';
-    await wait(CHO_NOI_GIAY * 1000);
-    if (lan !== this.lan) return;
-    this.micText.textContent = 'Nghe lại mẫu…';
-    phatTu(t);
-    await wait(MAU_MS);
-    if (lan !== this.lan) return;
-    this.doneRound();
-  }
-
-  private doneRound(): void {
-    this.mic.classList.remove('dang');
-    this.micText.textContent = 'Nói lại';
-    this.cham.hidden = false;
-  }
-
-  private tuCham(giong: boolean): void {
-    this.cham.hidden = true;
-    this.micText.textContent = 'Nói theo';
-    const t = this.tu;
-    if (!giong || !t) return;
-    this.showDat(true);
-    this.hooks.said(t);
-  }
-
-  private dropRecording(): void {
-    this.thuAm.bo(this.ban);
-    this.ban = null;
+  private moSo(): void {
+    this.close();
+    this.hooks.openSoTu();
   }
 }
