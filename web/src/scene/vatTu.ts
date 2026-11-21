@@ -1,7 +1,7 @@
 /**
  * Chỗ gắn từ trên vật (R-VAT-1, V-148): đọc **đặc tả cảnh** (luật 8 — không số vị trí mới) ra danh sách `{ kind, x, z, h, r }`
  * — loại vật (mã ở `VAT_KINDS`, từ do `zones/tuVat.ts` quyết), tâm, độ cao bong bóng trên đất (m), bán kính vật (m). Nguồn: nhà
- * (`kind`), cổng, nước, luống chè, nông trại (ao / chuồng gà / chuồng bò), ao sân nhà (`yardPond`), vườn rau, thuyền neo, đồ bày (mèo, chó, giá sách, bàn
+ * (`kind`), cổng, nước, luống chè, nông trại (ao / chuồng gà / chuồng bò), vườn rau, thuyền neo, đồ bày (mèo, chó, giá sách, bàn
  * trà, lầu thuyền), cửa vào nhà (cổng đi bộ sang cảnh `-trong`), `tuVat.extra`. Đồ trang trí đã đặt (lúc chạy): `decorVat`.
  * Thuần (không three) — độ cao chi tiết của từng loại vật là hình dạng, ở bảng dưới.
  */
@@ -187,9 +187,6 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
     out.push(spot('trung', f.coop.x, f.coop.z, Math.max(f.coop.w, f.coop.d) / 2, LIFT.trung, vatKey.trung));
     out.push(spot('sua', f.cowPen.x, f.cowPen.z, Math.max(f.cowPen.w, f.cowPen.d) / 2, LIFT.sua, vatKey.sua));
   }
-  // ao cá trang trí sân Nhà của ta (V-177): 鱼 giữa mặt ao như ao nông trại
-  const y = spec.yardPond;
-  if (y.enabled) out.push(spot('ca', y.pond.x, y.pond.z, y.pond.r, LIFT.ca, undefined, { loai: 'nuoc', inset: INSET_NUOC, x: y.pond.x, z: y.pond.z, r: y.pond.r }));
   const g = spec.garden;
   if (g.enabled && g.plots.length) {
     const cx = g.plots.reduce((a, p) => a + p.x, 0) / g.plots.length;

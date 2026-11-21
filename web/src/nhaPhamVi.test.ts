@@ -263,11 +263,10 @@ function homeArea(): PlaceArea {
   for (const f of fenceSegments(g)) {
     boxes.push({ minX: Math.min(f.from[0], f.to[0]) - 0.1, maxX: Math.max(f.from[0], f.to[0]) + 0.1, minZ: Math.min(f.from[1], f.to[1]) - 0.1, maxZ: Math.max(f.from[1], f.to[1]) + 0.1, h: 0.6 });
   }
-  // V-177: tường vôi, bộ bàn trà đặt sẵn (bàn + 4 đôn ≈ 3,1 m vuông), lõi ao koi
+  // V-177: tường vôi, bộ bàn trà đặt sẵn (bàn + 4 đôn ≈ 3,1 m vuông); V-216 bỏ ao koi
   for (const w of plasterWallBoxes(spec.walls, spec.wallSegments)) boxes.push({ minX: w.x - w.w / 2, maxX: w.x + w.w / 2, minZ: w.z - w.d / 2, maxZ: w.z + w.d / 2, h: w.h });
   for (const p of spec.props.filter((q) => q.kind === 'ban-tra')) boxes.push({ minX: p.x - 1.55, maxX: p.x + 1.55, minZ: p.z - 1.55, maxZ: p.z + 1.55, h: 1 });
-  const pond = spec.yardPond.pond;
-  return buildDecorArea('nha-ta', spec, boxes, [{ x: pond.x, z: pond.z, r: pond.r }], (x, z) => hf.heightAt(x, z))!;
+  return buildDecorArea('nha-ta', spec, boxes, [], (x, z) => hf.heightAt(x, z))!;
 }
 const shapeOf = (id: string) => DECOR_SHAPES[id];
 const at = (x: number, z: number, rot = 0) => ({ x, z, rot });
@@ -275,12 +274,12 @@ const at = (x: number, z: number, rot = 0) => ({ x, z, rot });
 describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69)', () => {
   const area = homeArea();
 
-  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cỏ trước sân phía đông (5; 8,2) → được, sát trong rào men mép (5; 11) → được, ngoài rào (5; 12,8) → "Ngoài chỗ đặt" (V-183); trong ao koi (6,7; 2,2) / trên bàn trà (−7; 7,4) → "Đè vật khác"; chỗ xuất phát / bãi hạc → "Lối đi"', () => {
+  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cỏ trước sân phía đông (5; 8,2) → được, sát trong rào men mép (5; 11) → được, ngoài rào (5; 12,8) → "Ngoài chỗ đặt" (V-183); chỗ ao koi cũ (6,7; 2,2) → được (V-216 bỏ ao); trên bàn trà (−7; 7,4) → "Đè vật khác"; chỗ xuất phát / bãi hạc → "Lối đi"', () => {
     expect(checkSpot(area, [], shapeOf, 'ao-sen', at(0, 0))).toMatchObject({ ok: false, label: 'Lối đi' });
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 8.2)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 11)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 12.8))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
-    expect(checkSpot(area, [], shapeOf, 'mai', at(6.7, 2.2))).toMatchObject({ ok: false, label: 'Đè vật khác' });
+    expect(checkSpot(area, [], shapeOf, 'mai', at(6.7, 2.2)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7, 7.4))).toMatchObject({ ok: false, label: 'Đè vật khác' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0.5, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(3, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' }); // bãi hạc (2,5; 6,5)

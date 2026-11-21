@@ -8,7 +8,6 @@
       { "name": "Bến mây", "han": "雲渡", "from": [-3, 13], "to": [3, 23] },
       { "name": "Đồi sau", "han": "後山", "from": [-12, -22], "to": [12, -16.7] },
       { "name": "Vườn rau", "from": [-9.75, -5.75], "to": [-2.25, 4.35] },
-      { "name": "Ao cá", "from": [2.6, -1.9], "to": [10.8, 6.3] },
       { "name": "Vườn", "han": "園", "from": [-11.25, -16.1], "to": [11.25, 11] }
     ]
   },
@@ -168,17 +167,6 @@
     { "scene": "nha-ta-trong", "area": { "from": [-0.75, -7.65], "to": [0.75, -6.15] }, "arrive": { "at": [0, -6.1], "rotY": 0 }, "label": "Vào nhà", "marker": false, "via": "nut", "ring": 0.75 }
   ],
   "dayNight": { "enabled": true },
-  "yardPond": {
-    "enabled": true,
-    "pond": {
-      "x": 6.7, "z": 2.2, "r": 3.5, "pier": false, "stone": 0.5, "fish": 6,
-      "lilies": [[1.97, -0.4, 0.42], [1.45, 0.46, 0.36], [1.74, 1.25, 0.55], [0.95, 2.08, 0.4], [-0.9, 1.88, 0.45]],
-      "lotus": [[1.74, 1.25, 1.5], [-0.9, 1.88, 1.0]],
-      "cattails": [[2.74, 0.72], [1.95, 2.13]],
-      "model": { "fit": 9.4, "rotY": -63, "y": -0.6, "sy": 0.8, "rimOnly": true }
-    },
-    "koi": "#f0703c"
-  },
   "garden": {
     "enabled": true,
     "layout": "mo",

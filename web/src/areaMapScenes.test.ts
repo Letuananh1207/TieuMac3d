@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import { legendKinds } from './ui/areaMapPanel';
 import { buildAreaMap } from './zones/areaMap';
-import { withYardPondWater } from './scene/parts/aoSan';
 import { dailyBoardSpot } from './zones/dailyBoard';
 import { shopDoor } from './zones/shop';
 
@@ -11,7 +10,7 @@ const IDS = [HOME_SCENE, ...REGION_SCENES];
 const NAMES = Object.fromEntries(IDS.map((id) => [id, loadScene(id).spec.site.name]));
 const mapOf = (id: string): ReturnType<typeof buildAreaMap> => {
   const spec = loadScene(id).spec;
-  return buildAreaMap(withYardPondWater(spec), { sceneNames: NAMES, shopDoor: shopDoor(spec.buildings), board: dailyBoardSpot(spec.props) });
+  return buildAreaMap(spec, { sceneNames: NAMES, shopDoor: shopDoor(spec.buildings), board: dailyBoardSpot(spec.props) });
 };
 
 describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
@@ -84,8 +83,8 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     ]);
     // V-48: nhà là đảo nhỏ trên biển mây — bản đồ vẽ mép đảo (như Bồng Lai); V-137: bỏ cầu + đảo nông trại (thành cảnh riêng)
     expect(nha.filter((s) => s.kind === 'mep')).toEqual([{ kind: 'mep', x: 0, z: -3.5, r: 18.5 }]);
-    // V-177: ao cá koi sân nhà vẽ như nước; tường vôi sau nhà + hai bên (khe cổng trăng đông)
-    expect(nha.filter((s) => s.kind === 'nuoc')).toEqual([{ kind: 'nuoc', x: 6.7, z: 2.2, r: 3.5 }]);
+    // V-216: bỏ ao cá koi sân nhà → không có nước; V-177: tường vôi sau nhà + hai bên (khe cổng trăng đông)
+    expect(nha.filter((s) => s.kind === 'nuoc')).toEqual([]);
     expect(nha.filter((s) => s.kind === 'tuong').length).toBeGreaterThanOrEqual(4);
     expect(nha.filter((s) => s.kind === 'cau')).toEqual([]);
     const trai = mapOf('nong-trai').shapes;
@@ -94,9 +93,9 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     for (const id of IDS) expect(mapOf(id).shapes.filter((s) => s.kind === 'khu')).toHaveLength(loadScene(id).spec.site.areas.length);
   });
 
-  it('R-BANDO-2: Nhà của ta — 7 khu (có Vườn rau — V-52, Ao cá — V-177), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (11,5; −5) dưới khung cổng tre tường đông (V-137, dời V-177, V-180, V-200, V-208), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nhà của ta — 6 khu (có Vườn rau — V-52; Ao cá V-177 bỏ — V-216), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (11,5; −5) dưới khung cổng tre tường đông (V-137, dời V-177, V-180, V-200, V-208), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nha-ta');
-    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Ao cá', 'Vườn']);
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Vườn']);
     expect(m.icons.find((i) => i.scene === 'nong-trai')).toMatchObject({ kind: 'cong-canh', x: 11.5, z: -5 });
     expect(m.icons.find((i) => i.scene === HOME_SCENE)).toMatchObject({ kind: 'cong-canh', x: 0, z: 21 });
     const door = m.icons.find((i) => i.scene === 'nha-ta-trong')!;

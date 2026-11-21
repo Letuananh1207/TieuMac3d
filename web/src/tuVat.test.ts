@@ -13,8 +13,8 @@ describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
 
   it('R-VAT-1: Khởi Nguyên Trấn, Nhà của ta, Nông trại có từ đúng vật', () => {
     expect(words(HOME_SCENE)).toEqual(['水', '门', '茶', '书', '商店']);
-    // V-177 gia viên mới: ao koi sân nhà 鱼, bàn trà đặt sẵn 茶 (`vat: tra`), cửa 门, nhà 家, luống 菜
-    expect(words('nha-ta')).toEqual(['鱼', '门', '家', '茶', '菜']);
+    // V-177 gia viên mới: bàn trà đặt sẵn 茶 (`vat: tra`), cửa 门, nhà 家, luống 菜; V-216 bỏ ao koi sân nhà (không còn 鱼)
+    expect(words('nha-ta')).toEqual(['门', '家', '茶', '菜']);
     expect(words('nha-ta-trong')).toEqual(['门']);
     expect(words('nong-trai')).toEqual(['鱼', '鸡蛋', '牛奶']);
   });

@@ -30,10 +30,10 @@ describe('R-VA-7 cỏ trang trí chỉ trên mặt cỏ, không trên nền côn
     expect(onBorder).toEqual([]);
   }, 120_000);
 
-  it('mặt nạ có đủ các loại nền: luống, nền nhà, nền khu, ao sân, đôn, bàn trà, vòng sáng', () => {
+  it('mặt nạ có đủ các loại nền: luống, nền nhà, nền khu, đôn, bàn trà, vòng sáng (V-216 bỏ ao sân)', () => {
     const spec = loadScene('nha-ta').spec;
     const what = noGrassZones(spec).map((z) => z.what).join(' | ');
-    for (const k of ['luống o-1', 'nền vườn', 'nhà chinh-phong', 'terrain.floors[0]', 'ao sân', 'chỗ ngồi', 'props[0]', 'portals[0]']) expect(what).toContain(k);
+    for (const k of ['luống o-1', 'nền vườn', 'nhà chinh-phong', 'terrain.floors[0]', 'chỗ ngồi', 'props[0]', 'portals[0]']) expect(what).toContain(k);
   });
 
   it('nông trại: sân gà, chuồng bò, ao cá trong mặt nạ', () => {

@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.8 — Gia viên (sân Nhà của ta): bỏ ao cá koi (V-216)
+
+- Loại: cảnh 3D (bố cục) · luồng/luật. Người dùng 2026-11-22: "loại bỏ ao cá ở gia viên". Phiên VS Code (V-216), việc bớt vật —
+  không cần concept.
+- `design/scene/nha-ta.json`: bỏ khối `yardPond` (ao koi tâm (6,7; 2,2) bán kính 3,5, bờ đá model `ao-ca.glb`, 6 cá koi, lá súng,
+  sen, cỏ nến — V-177) và khu "Ao cá" (2,6; −1,9) … (10,8; 6,3). Chỗ cũ là nền cỏ như quanh đó (cỏ trang trí mọc lại, không vật
+  mới). Mất theo: va chạm ao, mặt nạ cỏ "ao sân", điểm từ 鱼 trên ao (sân còn 门 家 茶 菜), nước trên bản đồ (6 khu). Ao cá Nông
+  trại không đổi. Code: bỏ phần cảnh `yardPond` (`web/src/scene/parts/aoSan*`), chỉ ao này dùng.
+- `scene:check` không lỗi. Luật R-BANDO-2, R-NHA-1, R-NHA-5, R-NHA-7, R-VA-7, R-VAT-1, R-VUON-1 (sổ, chưa chép online). Ảnh:
+  `design/screens/BoAo-giavien-truoc.png`, `BoAo-giavien-sau.png`.
+
 ## 2026-11-22.7 — Vòng sáng cổng: một cỡ chung; "Nông trại" dưới khung cổng tre (V-208)
 
 - Loại: cảnh 3D (bố cục) · luồng/luật. Người dùng 2026-11-22: (1) vòng "Nông trại" "lại quá gần ngoài cái tôi cần là nằm dưới ngay
