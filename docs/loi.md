@@ -19,6 +19,20 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Bong bóng 菜 (vườn rau) vẫn lệch: nổi giữa lối đá / trước cửa nhà, kể cả khi luống trống
+
+- Trạng thái: đang sửa · Mức độ: khó chịu (từ không nằm trên vật mang nghĩa; luống trống mà vẫn hiện "rau") · Phần: học từ vật (`scene/vatNeo.ts`, `scene/vatTu.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-2
+- Báo: 2026-11-21 — "vì sao bạn đã sửa lệch chú thích rồi mà vẫn có những chỗ như này" (2 ảnh: 菜 nổi trên lối đá trục giữa trước cửa nhà, và trên cỏ mép lối cạnh vườn)
+- Các bước: 1. Nhà của ta, đi trên lối trục giữa hai mảnh vườn 2. Nhìn bong bóng 菜.
+- Mong đợi / thực tế: bong bóng trên đúng một luống có rau; luống trống không có từ / nổi giữa lối đi (tâm khu vườn gồm hai mảnh hai bên lối).
+- Bằng chứng: 2 ảnh người dùng 2026-11-21.
+- Nguyên nhân sơ bộ: L-trước (V-152) chỉ neo vật có khối riêng; từ gắn theo **khu** (vườn rau, ao, luống chè, cửa vào nhà) vẫn neo tâm khu.
+
+**Sửa**
+
+**Lịch sử**
+- 2026-11-21: ghi (tái phát dạng khác của lỗi bong bóng lệch).
+
 ### L-26 · Thẻ cá / gà / bò đang đói ghi "Đói" hai dòng
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ (thừa chữ, không sai nghĩa) · Phần: nông trại — thẻ con (`ui/theCon.ts`, `zones/thungThucAn.ts`) · Quy tắc: R-NONG-9, R-NONG-15
