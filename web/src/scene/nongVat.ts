@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { markDynamic, mergeVertexColors } from './merge';
 import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
-import { cowPose, newCow, stepCow, type CowInput, type CowYard } from './boConDi';
+import { cowPose, newCow, stepCow, walkStraight, type CowInput, type CowYard } from './boConDi';
+import { newRoamer, onRoute, pointIn, stepRoamer, type RoamPlan, type XZ } from './raChuong';
 import { legAttribute, legRig } from './boConChan';
 import type { CowRoam } from './nongSpec';
 
@@ -170,13 +171,26 @@ function legSwinger(meshes: THREE.Mesh[]): { value: number } | null {
 export interface CowRoamSetup {
   roam: CowRoam;
   yard: CowYard;
+  /** ngày ra bãi, đêm về (V-196 — R-NONG-18); thiếu = luôn trong chuồng */
+  plan?: RoamPlan | null;
+  /** thứ tự bò (chia bãi) */
+  idx?: number;
 }
 
 /**
  * Bò con: khối tô màu đỉnh; có `design/models/bo-con.glb` (Tripo, V-20261119-118) → nạp model cao `COW_HEIGHT` thay khối.
  * [roam] có → đi lại / gặm / nhìn quanh / ra máng ăn / nhìn người chơi (`boConDi.ts`); không → đứng thở tại chỗ.
  */
-export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY: number, color: string, roam?: CowRoamSetup | null, seed0 = 11): { root: THREE.Group; update(dt: number, input?: CowInput): void } {
+export function addCow(
+  scene: THREE.Scene,
+  x: number,
+  y: number,
+  z: number,
+  rotY: number,
+  color: string,
+  roam?: CowRoamSetup | null,
+  seed0 = 11,
+): { root: THREE.Group; update(dt: number, input?: CowInput): void; cheer(): void } {
   const root = new THREE.Group();
   root.position.set(x, y, z);
   root.rotation.y = rotY;
@@ -212,19 +226,52 @@ export function addCow(scene: THREE.Scene, x: number, y: number, z: number, rotY
   let seed = seed0; // bò thứ hai (R-NONG-13) seed khác → không đi đồng bộ
   const rnd = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const st = roam ? newCow(x, z, rotY) : null;
+  // ngày ra / đêm về (V-196): đi theo đường qua cửa chuồng, ngoài bãi thì ô đứng = bãi cỏ
+  const plan = roam?.plan ?? null;
+  const ro = plan ? newRoamer(plan, 'bo', false, (roam?.idx ?? 0) + 1, rnd) : null;
+  let hourSeen = false;
+  let joy = 0;
+  const yardOf = (): CowYard => {
+    const a = ro?.out ? ro.area : null;
+    if (!a || 'r' in a || !roam) return roam!.yard;
+    const c = { x: (a.x0 + a.x1) / 2, z: (a.z0 + a.z1) / 2 };
+    return { x0: a.x0, z0: a.z0, x1: a.x1, z1: a.z1, eat: c, eatYaw: 0 };
+  };
+  const home = (): XZ => pointIn(roam!.yard, rnd);
+  let leg: XZ | null = null;
   return {
     root,
+    cheer() {
+      joy = 0.9;
+    },
     update(dt, input) {
       t += dt;
+      joy = Math.max(0, joy - dt);
+      const hop = Math.abs(Math.sin(joy * Math.PI * 2.2)) * 0.1 * Math.min(1, joy * 3);
       if (!st || !roam) {
         body.scale.y = 1 + Math.sin(t * 1.6) * 0.012; // thở nhẹ
+        body.position.y = hop;
         return;
       }
-      stepCow(st, Math.min(dt, 0.1), input ?? { hay: false }, roam.roam, roam.yard, rnd);
+      const h = input?.hour;
+      if (ro && plan && typeof h === 'number') {
+        const r = stepRoamer(ro, plan, h, rnd, home, !hourSeen);
+        hourSeen = true;
+        if (r.at) [st.x, st.z] = [r.at.x, r.at.z];
+        if (r.changed) leg = null;
+      }
+      const dtc = Math.min(dt, 0.1);
+      if (ro && (leg || onRoute(ro))) {
+        leg ??= ro.route.shift() ?? null;
+        if (leg && walkStraight(st, leg.x, leg.z, roam.roam, dtc)) {
+          leg = null;
+          if (!onRoute(ro)) st.act = 'idle';
+        }
+      } else stepCow(st, dtc, ro?.out ? { ...(input ?? {}), hay: false } : (input ?? { hay: false }), roam.roam, yardOf(), rnd);
       const pose = cowPose(st, t, roam.roam);
       root.position.set(st.x, y, st.z);
       root.rotation.y = st.yaw;
-      body.position.y = pose.lift;
+      body.position.y = pose.lift + hop;
       body.rotation.z = pose.roll;
       body.scale.y = pose.breath;
       if (legs) legs.value = pose.leg;

@@ -47,6 +47,11 @@ export class NgayDem {
     return !!this.dn;
   }
 
+  /** giờ VN trong game lúc đọc gần nhất (0…24; cảnh tắt ngày đêm → 12 = luôn ngày) — vật nuôi ra / về (R-NONG-18) */
+  get hour(): number {
+    return this.dn ? this.gio : 12;
+  }
+
   /** "21:04 đêm" cho bảng gỡ lỗi; tắt ngày đêm → rỗng */
   get label(): string {
     return this.dn ? `${nhanGio(this.gio)} ${TEN_PHA[phaNgay(this.gio, this.spec.dayNight.moc).pha]}` : '';

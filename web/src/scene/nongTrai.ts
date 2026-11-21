@@ -22,8 +22,14 @@ import type { Bobber } from './aoCaCau';
 import { addFeeder, type Feeder3D } from './thungThucAn';
 import { vatNeo } from './vatNeo';
 import { vatKey } from './vatTu';
+import { roamPlan, type RoamPlan } from './raChuong';
+import { ThuDan } from './thuDan';
+import { TimBay } from './timBay';
+import type { Thu } from '../zones/nongLoai';
 
 export type { FishSpot, Rect, VineLook };
+/** Loài có trong cảnh (thẻ con, vuốt ve). */
+export type AnimalKind = 'ga' | 'bo' | Thu;
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 6);
@@ -43,12 +49,19 @@ export interface Farm3D {
   pads: Pad[];
   /** thùng thức ăn chung (V-145, R-NONG-14); `null` = cảnh không có */
   feeder: Feeder3D | null;
-  /** chỗ đứng từng gà (cùng thứ tự đàn) / từng bò con lúc này + cao thẻ (m) — thẻ con R-NONG-15 */
-  animals(): { ga: readonly { x: number; z: number }[]; bo: readonly { x: number; z: number }[]; y: number };
+  /** chỗ đứng từng con lúc này (cùng thứ tự đàn / `thu`) + y nền (m) — thẻ con R-NONG-15, vuốt ve R-NONG-19 */
+  animals(): Record<AnimalKind, readonly { x: number; z: number }[]> & { y: number };
+  /** y dưới con (nền / mặt nước khi vịt bơi) */
+  baseY(k: AnimalKind, i: number): number;
+  /** vuốt ve (R-NONG-19): con đứng chờ [sec] giây quay về (fx, fz) · vui (nhảy + tim; [big] = lần đầu trong giờ) */
+  hold(k: AnimalKind, i: number, sec: number, fx: number, fz: number): void;
+  pet(k: AnimalKind, i: number, big: boolean): void;
+  /** giờ VN (ngày ra bãi, đêm về — R-NONG-18) */
+  setHour(h: number): void;
   setCoop(grain: boolean, eggs: boolean): void;
   setPen(hay: boolean, milk: boolean): void;
-  /** đàn trong sân / chuồng (R-NONG-13): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (1–2) */
-  setHerd(brownHens: readonly boolean[], cows: number): void;
+  /** đàn trong sân / chuồng (R-NONG-13/17): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (1–2), số vịt / ngỗng / thỏ */
+  setHerd(brownHens: readonly boolean[], cows: number, thu?: Partial<Record<Thu, number>>): void;
   setVine(vine: 'bau' | 'dua-leo', look: VineLook): void;
   /** ao cấm câu (R-NONG-16): dấu khoá trên đệm + thẻ khoá ở biển */
   setPondLock(on: boolean): void;
@@ -152,7 +165,7 @@ export function placeFarmModel(root: THREE.Object3D, cm: FarmModelFit): void {
 }
 
 /** Chuồng gà + sân (R-NONG-1, R-NONG-2). */
-function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number) {
+function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, plan: RoamPlan | null) {
   const g = new THREE.Group();
   const c = f.colors;
   const { x, z, w, d } = f.coop;
@@ -199,8 +212,8 @@ function addCoop(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: numbe
   let seed = 3;
   const rnd = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const grain = toggleMesh(scene, Array.from({ length: 36 }, () => part(BOX, '#e6c25a', [grainAt.x + (rnd() - 0.5) * 1.4, y + 0.02, grainAt.z + (rnd() - 0.5) * 1.0], [0.04, 0.02, 0.04])));
-  const flock = new Flock(scene, f.coop.chickens, r, avoid, y, [c.chicken, c.hen], f.coop.chickenModel); // gà model: V-20261120-133
-  return { rect: r, nest, eggs, grain, grainAt, flock };
+  const flock = new Flock(scene, f.coop.chickens, r, avoid, y, [c.chicken, c.hen], f.coop.chickenModel, plan); // gà model: V-20261120-133
+  return { rect: r, nest, eggs, grain, grainAt, flock, avoid };
 }
 
 /** Thay khối code [g] bằng model `design/models/<id>.glb` đặt theo [fit] ở (x, y, z) khi nạp xong; lỗi → giữ code. */
@@ -222,7 +235,7 @@ function swapInModel(scene: THREE.Scene, g: THREE.Group, id: string, url: string
 }
 
 /** Chuồng bò con (R-NONG-1, R-NONG-4). */
-function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number) {
+function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, plan: RoamPlan | null) {
   const g = new THREE.Group();
   const c = f.colors;
   const { x, z, w, d } = f.cowPen;
@@ -294,16 +307,19 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   const face = pm && url ? Math.atan2(trough.x - cp.x, trough.z - cp.z) : -Math.PI / 2 + th;
   // bò đi lại trong ô `roam.area` (V-20261120-124); không có → đứng yên như cũ
   const roam = f.cowPen.roam;
-  const cow = addCow(scene, cp.x, y, cp.z, face, c.cow, roam ? { roam, yard: cowYard(roam, x, z, trough) } : null);
+  const yard = roam ? cowYard(roam, x, z, trough) : null;
+  const cow = addCow(scene, cp.x, y, cp.z, face, c.cow, roam && yard ? { roam, yard, plan, idx: 0 } : null);
   const out = { x: -cs, z: sn }; // hướng từ trong chuồng ra phía máng cỏ / lối vào
   // bò con thứ hai (mua thả từ Kho nông trại — R-NONG-13): dựng khi cần, cạnh con đầu, đi lại cùng ô
   const cows = [cow];
   const addCalf = (): void => {
     if (cows.length >= 2) return;
     const at = roam ? { x: cp.x + 0.9, z: cp.z + 0.5 } : { x: cp.x + 0.9 * Math.sign(trough.x - cp.x || 1), z: cp.z + 0.8 };
-    cows.push(addCow(scene, at.x, y, at.z, face + 0.6, c.cow, roam ? { roam, yard: cowYard(roam, x, z, trough) } : null, 29));
+    cows.push(addCow(scene, at.x, y, at.z, face + 0.6, c.cow, roam && yard ? { roam, yard, plan, idx: 1 } : null, 29));
   };
-  return { rect: r, trough, hayIn, milk, cows, addCalf, out };
+  // ô thỏ đứng (V-196): ô bò đứng, không có → lòng chuồng chừa rào 0,6 m
+  const inner: Rect = yard ?? { x0: r.x0 + 0.6, x1: r.x1 - 0.6, z0: r.z0 + 0.6, z1: r.z1 - 0.6 };
+  return { rect: r, trough, hayIn, milk, cows, addCalf, out, inner };
 }
 
 /**
@@ -312,12 +328,19 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
  */
 export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, groundY: GroundY, rich = true): Farm3D | null {
   if (!f.enabled) return null;
-  const coop = addCoop(scene, colliders, f, groundY(f.coop.x, f.coop.z));
+  const plan = f.roam ? roamPlan(f.roam, f.pond) : null; // ngày ra bãi, đêm về (V-196)
+  const coop = addCoop(scene, colliders, f, groundY(f.coop.x, f.coop.z), plan);
   const pond = addPond(scene, colliders, f, groundY(f.pond.x, f.pond.z), rich);
-  const pen = addCowPen(scene, colliders, f, groundY(f.cowPen.x, f.cowPen.z));
+  const pen = addCowPen(scene, colliders, f, groundY(f.cowPen.x, f.cowPen.z), plan);
   const tr = f.trellis ? addTrellis(scene, colliders, { ...f, trellis: f.trellis }, groundY) : null;
   const feeder = f.feeder ? addFeeder(scene, colliders, f, groundY(f.feeder.x, f.feeder.z)) : null;
   const yAt = groundY(f.coop.x, f.coop.z);
+  // vịt · ngỗng · thỏ (V-196 — khối tạm), tim vuốt ve (R-NONG-19)
+  const thu = new ThuDan(scene, { coop: coop.rect, avoid: coop.avoid, pen: pen.inner, y: yAt, waterY: groundY(f.pond.x, f.pond.z) + 0.06, pond: f.pond }, plan);
+  const hearts = new TimBay(scene);
+  let hour: number | null = null;
+  const spotsOf = (k: AnimalKind): readonly { x: number; z: number }[] => (k === 'ga' ? coop.flock.spots() : k === 'bo' ? pen.cows.map((c) => c.root.position) : thu.spots(k));
+  const lift: Record<AnimalKind, number> = { ga: 0.55, bo: 1.3, vit: 0.5, ngong: 0.68, tho: 0.42 };
   return {
     coop: { rect: coop.rect, nest: coop.nest },
     pen: { rect: pen.rect, trough: pen.trough, out: pen.out },
@@ -328,7 +351,25 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     pads: pond.pads,
     bobber: pond.bobber,
     feeder,
-    animals: () => ({ ga: coop.flock.spots(), bo: pen.cows.map((c) => c.root.position), y: yAt }),
+    animals: () => ({ ga: spotsOf('ga'), bo: spotsOf('bo'), vit: spotsOf('vit'), ngong: spotsOf('ngong'), tho: spotsOf('tho'), y: yAt }),
+    baseY: (k, i) => (k === 'ga' || k === 'bo' ? yAt : thu.baseY(k, i)),
+    hold(k, i, sec, fx, fz) {
+      if (k === 'ga') coop.flock.hold(i, sec, fx, fz);
+      else if (k !== 'bo') thu.hold(k, i, sec, fx, fz);
+    },
+    pet(k, i, big) {
+      const p = spotsOf(k)[i];
+      if (!p) return;
+      if (k === 'ga') coop.flock.cheer(i);
+      else if (k === 'bo') pen.cows[i]?.cheer();
+      else thu.cheer(k, i);
+      hearts.burst(p.x, (k === 'ga' || k === 'bo' ? yAt : thu.baseY(k, i)) + lift[k], p.z, big);
+    },
+    setHour(h) {
+      hour = h;
+      coop.flock.setHour(h);
+      thu.setHour(h);
+    },
     setCoop(grain, eggs) {
       coop.grain.visible = grain;
       coop.eggs.visible = eggs;
@@ -338,9 +379,10 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
       pen.hayIn.visible = hay;
       pen.milk.visible = milk;
     },
-    setHerd(brownHens, cows) {
+    setHerd(brownHens, cows, n) {
       coop.flock.setFlock(brownHens);
       if (cows >= 2) pen.addCalf();
+      if (n) thu.setCounts(n);
     },
     setVine(vine, look) {
       tr?.vines[vine].set(look);
@@ -349,7 +391,9 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     update(dt, eye, player) {
       tr?.fade(dt, eye);
       coop.flock.update(dt);
-      for (const cow of pen.cows) cow.update(dt, { hay: pen.hayIn.visible, player });
+      for (const cow of pen.cows) cow.update(dt, { hay: pen.hayIn.visible, player, hour });
+      thu.update(dt);
+      hearts.update(dt, eye);
       pond.update(dt);
     },
   };

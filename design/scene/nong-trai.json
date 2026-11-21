@@ -156,6 +156,16 @@
       "roam": { "area": [-0.78, -1.65, 0.7, 1.45], "eat": [-0.78, -0.85], "speed": 0.22, "turn": 0.75, "bow": 0.45,
         "idle": [4, 8], "graze": [6, 11], "look": [1.5, 3], "near": 4, "watch": [3, 6], "legSwing": 0.4 } },
     "feeder": { "x": -1.2, "z": -9, "w": 1.4, "d": 0.6, "h": 0.6, "rotY": 0, "grain": "#e6c25a", "pellet": "#9a6a3e" },
+    "roam": {
+      "outFrom": 6, "outTo": 17.5, "stagger": 20,
+      "coopGate": [5, -3.5, 5, -2.5], "penGate": [7.0, 2.0, 8.2, 2.0], "swim": 0.6,
+      "fields": [
+        { "pen": "ga", "area": [-10, -9.2, -2.6, -3.3], "via": [2.2, -2.5] },
+        { "pen": "ga", "area": [2.9, -2.75, 7.1, -1.55] },
+        { "pen": "bo", "area": [8.6, -8.5, 11, 5.5] },
+        { "pen": "bo", "area": [2.4, 6.3, 8.4, 9.8], "via": [8.4, 6.0] }
+      ]
+    },
     "colors": {
       "bamboo": "#c9a86a", "wood": "#8a6448", "darkWood": "#5a4636", "tile": "#4a5050", "straw": "#e0bf6a", "stone": "#5a564f",
       "water": "#6fa9a0", "leaf": "#55803a", "lily": "#5a8a48", "chicken": "#f6f1e6", "hen": "#c88a52", "cow": "#e2b04a"

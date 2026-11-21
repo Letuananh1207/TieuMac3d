@@ -2,6 +2,7 @@
  * Bầy gà sân chuồng gà (V-114 — R-NONG-1, R-NONG-2): gà khối tô màu instance; có `farm.coop.chickenModel` + `ga.glb` → model
  * Tripo dùng chung cho cả bầy (V-20261120-133 — `gaModel.ts`, dáng `gaDang.ts`). Số con + màu từng con đổi được lúc chạy
  * (`setFlock` — gà mua thả từ Kho nông trại, R-NONG-13): dựng sẵn [FLOCK_MAX] chỗ instance, chỉ vẽ `count` con đầu.
+ * V-196 (R-NONG-18/19): có `farm.roam` → ban ngày ra bãi cỏ qua cửa sân, chiều về (`raChuong.ts`); vuốt ve → đứng chờ, nhảy vui.
  */
 import * as THREE from 'three';
 import { henPose } from './gaDang';
@@ -10,6 +11,7 @@ import { markDynamic } from './merge';
 import type { ChickenModel } from './nongSpec';
 import { BOX, CONE, CYL, joinParts, part, SPHERE, vertexLambert, type Rect } from './nongVat';
 import { loadStaticModel, staticModelUrl } from './staticModel';
+import { newRoamer, nextTarget, onRoute, stepRoamer, type RoamPlan, type Roamer } from './raChuong';
 
 /** Gà (cao ≈ 0,45 m, nhìn +z): thân tròn, đầu, mào đỏ, mỏ vàng, đuôi. Màu thân ở màu instance. */
 function chickenGeometry(): THREE.BufferGeometry {
@@ -40,6 +42,11 @@ interface Hen {
   /** pha bước (rad) / độ đang đi 0…1 — gà model (V-20261120-133) */
   phase: number;
   walk: number;
+  /** ngày ra / đêm về (V-196); `null` = luôn trong sân */
+  ro: Roamer | null;
+  /** giây đứng chờ (vuốt ve) / nhảy vui */
+  hold: number;
+  joy: number;
 }
 
 /**
@@ -64,6 +71,7 @@ export class Flock {
   /** con thứ i là gà nâu */
   private brown: boolean[] = [];
   private readonly colors: [THREE.Color, THREE.Color];
+  private hour: number | null = null;
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -73,10 +81,12 @@ export class Flock {
     private readonly y: number,
     colors: [string, string],
     private readonly look: ChickenModel | null = null,
+    private readonly plan: RoamPlan | null = null,
   ) {
     const cap = Math.max(FLOCK_MAX, n);
     this.colors = [new THREE.Color(colors[0]), new THREE.Color(colors[1])];
     this.mesh = new THREE.InstancedMesh(chickenGeometry(), vertexLambert(), cap);
+    this.mesh.frustumCulled = false; // gà ra bãi cỏ ban ngày (V-196) — khối bao instance tính một lần sẽ cắt nhầm
     markDynamic(this.mesh);
     scene.add(this.mesh);
     this.setFlock(Array.from({ length: n }, (_, i) => i % 2 === 1)); // sẵn có: con lẻ (thứ 2, 4…) gà nâu
@@ -92,7 +102,10 @@ export class Flock {
     const n = Math.min(brown.length, this.mesh.instanceMatrix.count);
     while (this.hens.length < n) {
       const p = this.pick();
-      this.hens.push({ ...p, tx: p.x, tz: p.z, rot: this.rand() * 6.28, wait: this.rand() * 2, peck: 0, phase: this.rand() * 6.28, walk: 0 });
+      const ro = this.plan ? newRoamer(this.plan, 'ga', false, this.hens.length, () => this.rand()) : null;
+      const hen: Hen = { ...p, tx: p.x, tz: p.z, rot: this.rand() * 6.28, wait: this.rand() * 2, peck: 0, phase: this.rand() * 6.28, walk: 0, ro, hold: 0, joy: 0 };
+      this.hens.push(hen);
+      if (ro && this.hour !== null) this.roam(hen, true); // gà mới thả ban ngày → ra bãi luôn
     }
     this.hens.length = n;
     this.brown = brown.slice(0, n);
@@ -143,6 +156,35 @@ export class Flock {
     return this.hens;
   }
 
+  /** Giờ VN (ngày ra, đêm về — R-NONG-18); lần đầu đặt thẳng chỗ đúng giờ. */
+  setHour(h: number): void {
+    const first = this.hour === null;
+    this.hour = h;
+    for (const hen of this.hens) this.roam(hen, first);
+  }
+
+  private roam(h: Hen, jump: boolean): void {
+    if (!h.ro || !this.plan || this.hour === null) return;
+    const r = stepRoamer(h.ro, this.plan, this.hour, () => this.rand(), () => this.pick(), jump);
+    if (!r.changed) return;
+    if (r.at) [h.x, h.z, h.tx, h.tz] = [r.at.x, r.at.z, r.at.x, r.at.z];
+    else ({ x: h.tx, z: h.tz } = nextTarget(h.ro, () => this.rand(), () => this.pick()));
+  }
+
+  /** Đứng yên [sec] giây quay về (fx, fz) — người chơi tới vuốt ve (R-NONG-19). */
+  hold(i: number, sec: number, fx: number, fz: number): void {
+    const h = this.hens[i];
+    if (!h) return;
+    h.hold = sec;
+    h.rot = Math.atan2(fx - h.x, fz - h.z);
+  }
+
+  /** Vui: nhảy nhẹ 2 lần (R-NONG-19). */
+  cheer(i: number): void {
+    const h = this.hens[i];
+    if (h) [h.joy, h.hold] = [0.9, Math.max(h.hold, 1)];
+  }
+
   /** Có thóc rải ở [at] (`null` = hết thóc). */
   setFood(at: { x: number; z: number } | null): void {
     this.food = at;
@@ -152,21 +194,29 @@ export class Flock {
     const hm = this.model;
     const look = this.look;
     this.hens.forEach((h, i) => {
+      if (dt > 0 && h.ro) this.roam(h, false);
       const dx = h.tx - h.x;
       const dz = h.tz - h.z;
       const d = Math.hypot(dx, dz);
-      const moving = d > 0.05;
-      if (moving) {
+      const moving = h.hold <= 0 && d > 0.05;
+      h.joy = Math.max(0, h.joy - dt);
+      const hop = Math.abs(Math.sin(h.joy * Math.PI * 2.2)) * 0.12 * Math.min(1, h.joy * 3);
+      if (h.hold > 0) {
+        h.hold -= dt;
+        h.peck = 0;
+      } else if (moving) {
         const step = Math.min(d, dt * 0.7);
         h.x += (dx / d) * step;
         h.z += (dz / d) * step;
         h.rot = Math.atan2(dx, dz);
         h.peck = 0;
+      } else if (h.ro && onRoute(h.ro)) {
+        ({ x: h.tx, z: h.tz } = nextTarget(h.ro, () => this.rand(), () => this.pick())); // điểm rẽ trên đường ra / về: đi tiếp
       } else if ((h.wait -= dt) <= 0) {
-        // tới đích: đứng mổ một lúc rồi đi chỗ khác (có thóc → quanh đống thóc)
+        // tới đích: đứng mổ một lúc rồi đi chỗ khác (có thóc + đang trong sân → quanh đống thóc; ngoài bãi → điểm khác trong bãi)
         h.wait = 1.5 + this.rand() * 3;
-        const f = this.food;
-        const p = f ? { x: f.x + (this.rand() - 0.5) * 1.4, z: f.z + (this.rand() - 0.5) * 1.0 } : this.pick();
+        const f = h.ro?.out ? null : this.food;
+        const p = f ? { x: f.x + (this.rand() - 0.5) * 1.4, z: f.z + (this.rand() - 0.5) * 1.0 } : h.ro ? nextTarget(h.ro, () => this.rand(), () => this.pick()) : this.pick();
         h.tx = p.x;
         h.tz = p.z;
       } else h.peck += dt;
@@ -177,7 +227,7 @@ export class Flock {
         const pose = henPose(h.phase, h.walk, h.peck, look);
         const pivot = 0.15 * look.height;
         this.q.setFromAxisAngle(this.up, h.rot);
-        this.m.compose(this.pos.set(h.x, this.y + pose.lift, h.z), this.q, this.one);
+        this.m.compose(this.pos.set(h.x, this.y + pose.lift + hop, h.z), this.q, this.one);
         this.m.multiply(this.t.makeTranslation(0, 0, pivot));
         this.m.multiply(this.t.makeRotationAxis(this.side, pose.pitch));
         this.m.multiply(this.t.makeTranslation(0, 0, -pivot));
@@ -189,7 +239,7 @@ export class Flock {
       const bob = h.peck > 0 ? Math.max(0, Math.sin(h.peck * 9)) * 0.35 : 0;
       this.q.setFromAxisAngle(this.up, h.rot);
       const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), bob);
-      this.m.compose(new THREE.Vector3(h.x, this.y, h.z), this.q.clone().multiply(tilt), new THREE.Vector3(1, 1, 1));
+      this.m.compose(new THREE.Vector3(h.x, this.y + hop, h.z), this.q.clone().multiply(tilt), new THREE.Vector3(1, 1, 1));
       this.mesh.setMatrixAt(i, this.m);
     });
     if (hm) {

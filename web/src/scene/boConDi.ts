@@ -51,6 +51,8 @@ export interface CowYard {
 export interface CowInput {
   hay: boolean;
   player?: { x: number; z: number } | null;
+  /** giờ VN (ngày ra bãi, đêm về chuồng — V-196, R-NONG-18); thiếu = không đổi */
+  hour?: number | null;
 }
 
 /** Ô đứng của bò theo tâm chuồng (cx, cz) và máng (trough) — `roam` so với tâm chuồng. */
@@ -73,7 +75,7 @@ export function angleDiff(a: number, b: number): number {
 }
 
 /** Quay [s.yaw] về [goal] tối đa `turn·dt`; trả về góc còn lệch. */
-function turnTo(s: CowState, goal: number, turn: number, dt: number): number {
+export function turnTo(s: CowState, goal: number, turn: number, dt: number): number {
   const d = angleDiff(goal, s.yaw);
   const step = Math.min(Math.abs(d), turn * dt);
   s.yaw = angleDiff(s.yaw + Math.sign(d) * step, 0);
@@ -172,6 +174,28 @@ export function stepCow(s: CowState, dt: number, input: CowInput, roam: CowRoam,
   const down = s.act === 'graze' || s.act === 'eat' ? 1 : 0;
   s.bow += clamp(down - s.bow, -dt * 1.5, dt * 1.5);
   s.legAmp += clamp((s.moving ? 1 : 0) - s.legAmp, -dt * 3, dt * 4);
+}
+
+/**
+ * Đi thẳng tới (x, z) trên đường ra / về chuồng (V-196): quay gần đúng hướng rồi bước, không kẹp vào ô đứng. `true` = đã tới.
+ */
+export function walkStraight(s: CowState, x: number, z: number, roam: CowRoam, dt: number): boolean {
+  const dx = x - s.x;
+  const dz = z - s.z;
+  const d = Math.hypot(dx, dz);
+  s.moving = false;
+  s.act = 'walk';
+  if (d < 0.08) return true;
+  if (turnTo(s, Math.atan2(dx, dz), roam.turn * 1.5, dt) < 0.6) {
+    const step = Math.min(d, roam.speed * 1.6 * dt);
+    s.x += (dx / d) * step;
+    s.z += (dz / d) * step;
+    s.moving = true;
+    s.phase += (step / 0.55) * Math.PI;
+  }
+  s.bow += clamp(-s.bow, -dt * 1.5, dt * 1.5);
+  s.legAmp += clamp((s.moving ? 1 : 0) - s.legAmp, -dt * 3, dt * 4);
+  return false;
 }
 
 /**

@@ -574,6 +574,7 @@ async function boot(): Promise<void> {
   /* ---------- điều khiển ---------- */
   const orbit = new OrbitCamera(spec.camera);
   // Trang trí / Kho nông trại: ẩn người + camera cố định theo khu, fit phần màn không bị dải kho che, ẩn cây che (V-147, V-182, V-191)
+  if (params.has('debug')) Object.assign(window, { __hocXaCam: orbit }); // gỡ lỗi / chụp màn: xoay camera (yaw, pitch, dist)
   const ov = spec.camera.overview;
   const baoQuat = new BaoQuat(character, orbit, (src) => overviewView(spec, src), {
     trees: new CayAn(scene),
@@ -1153,6 +1154,7 @@ async function boot(): Promise<void> {
     baoQuat.update(dt); // giữ cây ẩn + đo phần màn bị dải kho che (V-191)
     const room = roomAt(pos.x, pos.z);
     ngayDem.update(dt, !!room);
+    world.farm?.setHour(ngayDem.hour); // vật nuôi ngày ra bãi, đêm về chuồng (R-NONG-18)
     orbit.viewAspect = camera.aspect;
     if (!riding) orbit.update(tpCam, pos, dt, false, groundAt, room?.floor, sight);
     cayMo.update(dt, headAt.set(pos.x, pos.y + 1.2, pos.z), tpCam.position, !riding && !baoQuat.active && !player.isSitting && !orbit.framed);

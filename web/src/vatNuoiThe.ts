@@ -1,34 +1,40 @@
 /**
- * Thẻ con gà / bò con trong cảnh nông trại (R-NONG-15, V-145): **chạm (điện thoại) / lướt chuột (máy tính) một con** (≤ 48 px quanh con
- * trên màn) → thẻ nhỏ cùng kiểu thẻ cá (`ui/theCon.ts`) đi theo con: tên, tiến độ tới trứng / sữa, No / Đói, "Ăn: …". Chạm chỗ khác /
- * rời chuột / HUD ẩn → thẻ ẩn. File ghép nhỏ — `nongTrai.ts` tạo, đưa trạng thái nông trại (đã tính tới lúc xem trong `animalCard`).
+ * Thẻ con vật trong cảnh nông trại (R-NONG-15, V-145; V-196: cả vịt · ngỗng · thỏ — R-NONG-17): **chạm (điện thoại) / lướt chuột (máy
+ * tính) một con** (≤ 48 px quanh con trên màn) → thẻ nhỏ cùng kiểu thẻ cá (`ui/theCon.ts`) đi theo con: tên, tiến độ tới sản phẩm,
+ * No / Đói, "Ăn: …"; đứng gần một con trên máy tính → thẻ kèm ô phím E (vuốt ve — R-NONG-19, `vuotVe.ts`). Chạm chỗ khác / rời chuột /
+ * HUD ẩn → thẻ ẩn. File ghép nhỏ — `nongTrai.ts` tạo, đưa trạng thái nông trại (đã tính tới lúc xem trong `animalCard`).
  */
 import * as THREE from 'three';
-import type { Farm3D } from './scene/nongTrai';
+import type { AnimalKind, Farm3D } from './scene/nongTrai';
+import { phimNho } from './ui/phimNho';
 import { TheCon } from './ui/theCon';
 import type { NongState } from './zones/nong';
 import { settleNong } from './zones/nongNo';
+import { nhanNut } from './zones/phimNut';
 import { animalCard } from './zones/thungThucAn';
 
 /** Bán kính chạm / lướt quanh con (px). */
 const PICK_PX = 48;
 /** Neo thẻ trên lưng con (m trên nền). */
-const LIFT = { ga: 0.75, bo: 1.6 } as const;
+const LIFT: Record<AnimalKind, number> = { ga: 0.75, bo: 1.6, vit: 0.65, ngong: 0.85, tho: 0.55 };
+const KINDS: readonly AnimalKind[] = ['ga', 'bo', 'vit', 'ngong', 'tho'];
 
-type Pick = { pen: 'ga' | 'bo'; i: number };
+export type AnimalPick = { k: AnimalKind; i: number };
 
 export class VatNuoiThe {
   private readonly card = new TheCon();
-  private at: Pick | null = null;
+  private readonly key = phimNho(nhanNut('hanhDong'), 'tp');
+  private at: AnimalPick | null = null;
   private camera: THREE.Camera | null = null;
   private readonly v = new THREE.Vector3();
-  private key = '';
+  private sig = '';
 
   constructor(
     private readonly farm: Farm3D,
     private readonly state: () => NongState,
   ) {
     this.card.el.id = 'theVatNuoi';
+    this.card.el.classList.add('co-phim');
     document.body.append(this.card.el);
     // máy tính: lướt chuột trên cảnh → thẻ con dưới chuột
     window.addEventListener('pointermove', (e) => {
@@ -37,17 +43,17 @@ export class VatNuoiThe {
   }
 
   /** Con gần điểm màn (x, y) nhất trong [PICK_PX]; không có → `null`. */
-  private pickAt(x: number, y: number): Pick | null {
+  pickAt(x: number, y: number): AnimalPick | null {
     const cam = this.camera;
     if (!cam) return null;
     const a = this.farm.animals();
-    let best: Pick | null = null;
+    let best: AnimalPick | null = null;
     let bd = PICK_PX;
-    for (const pen of ['ga', 'bo'] as const)
-      a[pen].forEach((p, i) => {
-        const s = this.screen(p, a.y + LIFT[pen] * 0.5, cam);
+    for (const k of KINDS)
+      a[k].forEach((p, i) => {
+        const s = this.screen(p, this.farm.baseY(k, i) + LIFT[k] * 0.5, cam);
         const d = s ? Math.hypot(s.x - x, s.y - y) : Infinity;
-        if (d < bd) [best, bd] = [{ pen, i }, d];
+        if (d < bd) [best, bd] = [{ k, i }, d];
       });
     return best;
   }
@@ -58,25 +64,33 @@ export class VatNuoiThe {
     return { x: ((this.v.x + 1) / 2) * innerWidth, y: ((1 - this.v.y) / 2) * innerHeight };
   }
 
-  /** Chạm màn (x, y): trúng một con → hiện thẻ, `true`; trượt → ẩn thẻ, `false`. */
-  tap(x: number, y: number): boolean {
+  /** Chạm màn (x, y): trúng một con → hiện thẻ, trả con đó; trượt → ẩn thẻ, `null`. */
+  tap(x: number, y: number): AnimalPick | null {
     const p = this.pickAt(x, y);
     this.show(p);
-    return !!p;
+    return p;
   }
 
-  /** Hiện thẻ con [i] của chuồng [pen] (thử trên Console — `__hocXaNong.con('ga', 0)`). */
-  showAt(pen: 'ga' | 'bo', i: number): void {
-    this.show({ pen, i });
+  /** Hiện thẻ con [i] loài [k] ([key] = kèm ô phím E — đứng gần, máy tính); thử trên Console — `__hocXaNong.con('vit', 0)`. */
+  showAt(k: AnimalKind, i: number, key = false): void {
+    if (this.at?.k !== k || this.at.i !== i) this.show({ k, i });
+    if (key) this.card.el.append(this.key); // ô phím: gắn / gỡ (CSS ô phím đè thuộc tính hidden)
+    else this.key.remove();
+  }
+
+  /** Con đang hiện thẻ. */
+  get shown(): AnimalPick | null {
+    return this.at;
   }
 
   hide(): void {
     this.show(null);
   }
 
-  private show(p: Pick | null): void {
+  private show(p: AnimalPick | null): void {
     this.at = p;
-    this.key = '';
+    this.sig = '';
+    this.key.remove();
     if (!p) this.card.el.hidden = true;
   }
 
@@ -86,17 +100,16 @@ export class VatNuoiThe {
     const p = this.at;
     if (!p) return;
     if (hidden) return this.hide();
-    const a = this.farm.animals();
-    const pos = a[p.pen][p.i];
-    const c = pos ? animalCard(settleNong(this.state(), now), p.pen, p.i, now) : null;
-    const s = pos && c ? this.screen(pos, a.y + LIFT[p.pen], camera) : null;
+    const pos = this.farm.animals()[p.k][p.i];
+    const c = pos ? animalCard(settleNong(this.state(), now), p.k, p.i, now) : null;
+    const s = pos && c ? this.screen(pos, this.farm.baseY(p.k, p.i) + LIFT[p.k], camera) : null;
     if (!c || !s) {
       this.card.el.hidden = true;
       return;
     }
     const k = JSON.stringify(c);
-    if (k !== this.key) {
-      this.key = k;
+    if (k !== this.sig) {
+      this.sig = k;
       this.card.set(c);
     }
     this.card.el.hidden = false;

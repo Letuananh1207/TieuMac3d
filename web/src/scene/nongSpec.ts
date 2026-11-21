@@ -4,6 +4,10 @@
  * `nongTrai.ts` / `nongVat.ts` dựng. Mặc định **tắt** = cảnh cũ không đổi; số mặc định là chỗ đã chốt ở Nhà của ta.
  */
 
+import type { FarmRoamSpec } from './raChuongSpec';
+
+export type { FarmRoamSpec, RoamField } from './raChuongSpec';
+
 type XZ = [number, number];
 
 export interface FarmSpec {
@@ -18,6 +22,8 @@ export interface FarmSpec {
   trellis?: null | { x: number; z0: number; z1: number; half: number; height: number };
   /** thùng thức ăn chung (V-145, R-NONG-14 — `thungThucAn.ts`); `null` (mặc định) = không có thùng (cảnh cũ) */
   feeder: FeederSpec | null;
+  /** ngày ra bãi cỏ, đêm về chuồng (V-196, R-NONG-18 — `raChuongSpec.ts`); `null` (mặc định) = ở trong chuồng cả ngày như cũ */
+  roam: FarmRoamSpec | null;
   colors: {
     bamboo: string;
     wood: string;
@@ -259,6 +265,7 @@ export const DEFAULT_FARM: FarmSpec = {
   },
   cowPen: { x: 12, z: 8, w: 5, d: 4, rotY: 0, model: null, roam: null },
   feeder: null, // V-145: chỉ cảnh nông trại có thùng
+  roam: null, // V-196: chỉ cảnh nông trại cho vật nuôi ra bãi
   colors: {
     bamboo: '#c9a86a',
     wood: '#8a6448',
