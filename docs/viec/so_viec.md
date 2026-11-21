@@ -168,3 +168,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-163 | Vườn rau: mở sẵn cả 12 ô đất (bỏ luống hoang + "Mở ô" trả tiền) | lead | đang làm — nhánh `viec/mo-het-o` | R-VUON-1/8 | — |
 | V-20261121-164 | Túi đồ phân loại kiểu 摩尔: tab Trang phục (trống, để sẵn) · Đồ dùng (hạt giống + đồ làm vườn + phân + thức ăn nuôi) · Nông sản (rau, trứng, sữa, cá + măng / lâm sản) · Sách; bỏ tab Trang trí (đồ trang trí chỉ ở kho khi Trang trí) | lead | đang làm — nhánh `viec/tui-phan-loai` | R-TUI-1, R-NONG-8 … | hình tab Trang phục (Claude Desktop) |
 | V-20261121-165 | Nút nổi khi đứng trong vòng truyền tống ("Về nhà", "Nông trại", …) đang nổi quá cao, khó với → hạ xuống sát đầu nhân vật | ui-apply | đang làm — nhánh `viec/nut-vong-thap` | R-HANH-4 | thử máy |
+| V-20261121-166 | Thùng thức ăn nông trại chắn giữa lối trước rào gà → dời ra khỏi lối, đặt ở khe giữa chuồng gà và chuồng bò (dùng chung) | canh | đang làm — nhánh `viec/thung-doi` | R-NONG-14 | duyệt ảnh |
