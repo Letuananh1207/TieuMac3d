@@ -6,7 +6,7 @@
 import { HSK1 } from '../sach/hsk1';
 import { HSK2 } from '../sach/hsk2';
 import type { WordRow } from '../sach/word';
-import { AM_CAU, AM_TU } from './am';
+import { coAmCau, coAmTu } from './am';
 import { BAI_HOC, type BaiHoc } from './bai';
 import { thanhCua } from './thanh';
 
@@ -40,8 +40,8 @@ const tuTuHang = ([han, pinyin, meaning, exHan, exPinyin, exMeaning]: WordRow, c
   example: { han: exHan, pinyin: exPinyin, meaning: exMeaning },
   cap,
   bai: baiCua.get(han) ?? '',
-  am: AM_TU.has(han),
-  amCau: AM_CAU.has(han),
+  am: coAmTu(han),
+  amCau: coAmCau(han),
 });
 
 const ALL: Tu[] = [...HSK1.map((r) => tuTuHang(r, 1)), ...HSK2.map((r) => tuTuHang(r, 2))];

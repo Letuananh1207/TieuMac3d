@@ -1,18 +1,22 @@
-﻿/**
- * Âm phát âm đóng gói (R-AM-5) — **chưa có file** (gđ 2 kế hoạch V-80: TTS mã nguồn mở chạy trên máy người dùng, nghe
- * duyệt, đặt `design/am/tu-vung/`, `npm run am` chép sang `web/public/am/` → `app/assets/scene/am/`).
+/**
+ * Âm phát âm đóng gói (R-AM-5): MP3 sinh bằng TTS mã nguồn mở chạy offline trên máy người dùng (Kokoro-82M-v1.1-zh,
+ * Apache-2.0 — `design/am/LICENSES.md`; script `.claude/skills/tai-nguyen/scripts/am-tu.sh`), nguồn duyệt
+ * `design/am/tu-vung/{tu,cau}/`, `npm run am` chép sang `web/public/am/` (→ `dist/am/` → `app/assets/scene/am/`) và ghi
+ * danh sách tệp có âm vào `am.g.ts` (file sinh).
  *
- * Quy cách file: MP3 mono 32 kbps, 22,05 / 24 kHz, đầu / cuối lặng ≤ 0,1 s; giọng chuẩn phổ thông, đọc thanh gốc của từ
- * (câu ví dụ đọc biến điệu tự nhiên). Tên file theo **mã điểm Unicode** của chữ (ASCII, không trùng như pinyin 他 / 她 / 它):
- * `am/tu/670b-53cb.mp3` (朋友), câu ví dụ `am/cau/670b-53cb.mp3`. Danh sách cần đọc: `npm run tu:am-list`.
- *
- * Khi có âm: script `npm run am` sẽ ghi lại hai tập dưới (từ có file). Hiện rỗng → mọi loa mờ, câu nghe đổi sang câu chữ.
+ * Quy cách file: MP3 mono 48 kbps, 24 kHz, đầu / cuối lặng ≈ 0,05 s, âm lượng chuẩn hoá; giọng chuẩn phổ thông, từ đọc
+ * thanh như sổ (sổ đã ghi biến điệu 一 / 不), câu ví dụ đọc biến điệu tự nhiên. Tên file theo **mã điểm Unicode** của chữ
+ * (ASCII, không trùng như pinyin 他 / 她 / 它): `am/tu/670b-53cb.mp3` (朋友), câu ví dụ `am/cau/670b-53cb.mp3`.
+ * Danh sách cần đọc: `npm run tu:am-list`. Không có file → loa mờ, câu nghe đổi sang câu chữ.
  */
+import { AM_TEP_CAU, AM_TEP_TU } from './am.g';
 
-/** mã từ có file âm từ */
-export const AM_TU: ReadonlySet<string> = new Set<string>();
-/** mã từ có file âm câu ví dụ */
-export const AM_CAU: ReadonlySet<string> = new Set<string>();
+const TEP_TU: ReadonlySet<string> = new Set(AM_TEP_TU);
+const TEP_CAU: ReadonlySet<string> = new Set(AM_TEP_CAU);
+
+/** Mã từ [id] có file âm từ / âm câu ví dụ không. */
+export const coAmTu = (id: string): boolean => TEP_TU.has(tenTepAm(id));
+export const coAmCau = (id: string): boolean => TEP_CAU.has(tenTepAm(id));
 
 /** Tên tệp (không thư mục) của một mã từ: mã điểm hex từng chữ Hán, nối "-" ("…" bỏ qua). */
 export function tenTepAm(id: string): string {

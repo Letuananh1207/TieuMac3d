@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_inappwebview: 6.1.5
   shared_preferences: 2.5.3
+  # phát âm từ (R-AM-5) — MP3 đóng gói trong assets/scene/am/, lib/lesson/am_tu.dart
+  audioplayers: 6.7.1
 
 dev_dependencies:
   flutter_test:
@@ -215,6 +217,9 @@ flutter:
     - assets/scene/assets/
     # hình minh hoạ dùng chung với scene web (web/scripts/hinh.mjs → build chép sang) — widget Hinh, AppHinh
     - assets/scene/hinh/
+    # âm phát âm từ vựng (web/scripts/am.mjs → build chép sang) — lib/lesson/am_tu.dart, R-AM-5
+    - assets/scene/am/tu/
+    - assets/scene/am/cau/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

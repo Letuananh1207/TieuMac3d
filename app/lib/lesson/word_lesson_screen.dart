@@ -4,14 +4,16 @@ import '../scene/word_event.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.g.dart';
 import '../theme/app_text_size.dart';
+import 'am_tu.dart';
 import 'lesson_screen.dart';
 import 'reward_overlay.dart';
 
 /// Màn bài từ (native), che toàn bộ cảnh 3D — R-HANH-3, R-TU-1. **Tạm dùng khung "Thẻ học bộ thủ"**
 /// (design/docs/screen_specs.md, artboard `TheBoThu-*`) tới khi có thiết kế màn bài từ (phiếu
 /// `docs/phieu_thiet_ke/2026-11-17-hoc-tu-vung.md` mục 1): mỗi từ một trang — chữ to, pinyin, nghĩa, câu ví dụ; lật
-/// "‹ Trước" / "Tiếp ›"; trang cuối có "Đã lĩnh hội" → [onLearn] (cả bài vào lịch ôn) rồi đóng. Chưa có: loa (R-AM-5),
-/// "Nói theo" (R-TU-3), câu nhanh cuối bài. Bài đã học / mở lại một từ (`learned`) → huy hiệu "Đã học", nút "Xuất định"
+/// "‹ Trước" / "Tiếp ›"; trang cuối có "Đã lĩnh hội" → [onLearn] (cả bài vào lịch ôn) rồi đóng. Có âm thì tự phát âm từ
+/// một lần khi lật tới trang (R-AM-5, `AmTu`); đóng màn / app xuống nền → dừng. Chưa có: nút loa (R-AM-5),
+/// "Nói theo" (R-TU-3), câu nhanh cuối bài — chờ thiết kế. Bài đã học / mở lại một từ (`learned`) → huy hiệu "Đã học", nút "Xuất định"
 /// → đóng, trả `true` (nhân vật đứng dậy). Nút quay lại của máy → đóng, không ghi học (lần sau học lại từ đầu bài).
 class WordLessonScreen extends StatefulWidget {
   const WordLessonScreen({super.key, required this.request, required this.onLearn, this.rewards});
@@ -34,6 +36,31 @@ class WordLessonScreen extends StatefulWidget {
 
 class _WordLessonScreenState extends State<WordLessonScreen> {
   int _page = 0;
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onHide: AmTu.dung);
+    _say();
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    AmTu.dung();
+    super.dispose();
+  }
+
+  /// Tự phát âm từ của trang đang mở một lần (R-AM-5); chưa có âm → im.
+  void _say() {
+    if (_r.words.isNotEmpty) AmTu.phat(_r.words[_page]);
+  }
+
+  void _go(int d) {
+    setState(() => _page += d);
+    _say();
+  }
 
   OpenWordLessonRequest get _r => widget.request;
   bool get _last => _page >= _r.words.length - 1;
@@ -62,8 +89,8 @@ class _WordLessonScreenState extends State<WordLessonScreen> {
       canBack: _page > 0,
       last: _last,
       learned: _r.learned,
-      onBack: () => setState(() => _page--),
-      onNext: () => setState(() => _page++),
+      onBack: () => _go(-1),
+      onNext: () => _go(1),
       onFinish: _finish,
     );
     return Scaffold(

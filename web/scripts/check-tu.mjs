@@ -1,6 +1,7 @@
 // Kiểm dữ liệu từ vựng (R-TU-4): `npm run tu:check` (chạy trong `npm run build`; lỗi → thoát 1).
 // `npm run tu:am-list` (= `--am-list [--ra <file.tsv>]`): danh sách văn bản cần đọc cho file âm (R-AM-5) — mỗi dòng
-// `<loại>\t<tên tệp>\t<chữ>\t<pinyin>` (loại `tu` / `cau`), để chạy TTS ở gđ 2 (kế hoạch V-80).
+// `<loại>\t<tên tệp>\t<chữ>\t<pinyin>\t<âm tiết số thanh>` (loại `tu` / `cau`; cột 5 "xie4 xie5" — `amTietSo`), đọc bởi
+// `.claude/skills/tai-nguyen/scripts/am-tu.sh` (TTS sinh âm — R-AM-5).
 // Logic ở `web/src/zones/tuVung/kiem.ts` (có test vitest); script chỉ nạp bằng esbuild rồi in.
 import { build } from 'esbuild';
 import { writeFileSync } from 'node:fs';
@@ -13,7 +14,8 @@ const out = await build({
     contents:
       "export { kiemTuVung } from './src/zones/tuVung/kiem.ts';\n" +
       "export { TU_VUNG } from './src/zones/tuVung/tu.ts';\n" +
-      "export { tenTepAm } from './src/zones/tuVung/am.ts';\n",
+      "export { tenTepAm } from './src/zones/tuVung/am.ts';\n" +
+      "export { amTietSo } from './src/zones/tuVung/thanh.ts';\n",
     resolveDir: web,
     loader: 'ts',
   },
@@ -29,8 +31,9 @@ const args = process.argv.slice(2);
 if (args.includes('--am-list')) {
   const rows = [];
   for (const t of mod.TU_VUNG) {
-    rows.push(['tu', `${mod.tenTepAm(t.id)}.mp3`, t.han.replace('…', ''), t.pinyin].join('\t'));
-    rows.push(['cau', `${mod.tenTepAm(t.id)}.mp3`, t.example.han, t.example.pinyin].join('\t'));
+    const so = (p) => (mod.amTietSo(p) ?? []).join(' ');
+    rows.push(['tu', `${mod.tenTepAm(t.id)}.mp3`, t.han, t.pinyin, so(t.pinyin)].join('\t'));
+    rows.push(['cau', `${mod.tenTepAm(t.id)}.mp3`, t.example.han, t.example.pinyin, so(t.example.pinyin)].join('\t'));
   }
   const ra = args[args.indexOf('--ra') + 1];
   if (args.includes('--ra') && ra) {

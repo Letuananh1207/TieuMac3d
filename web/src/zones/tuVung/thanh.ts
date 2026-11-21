@@ -80,6 +80,20 @@ export function thanhCua(pinyin: string): number[] | null {
   return tachAmTiet(pinyin)?.map((a) => a.thanh) ?? null;
 }
 
+/**
+ * Âm tiết dạng "số thanh" cho máy đọc (sinh âm R-AM-5 — `tu:am-list` cột 5): chữ thường, không dấu, "ü" viết "v", thanh
+ * 1–4 / 5 = nhẹ, 儿 hoá thêm "r" sau số ("yìdiǎnr" → yi4 dian3r). Không tách được → `null`.
+ */
+export function amTietSo(pinyin: string): string[] | null {
+  const am = tachAmTiet(pinyin);
+  if (!am) return null;
+  const p = [...plain(pinyin)];
+  return am.map((a) => {
+    const core = p.slice(a.start, a.erhua ? a.end - 1 : a.end).join('').replace(/ü/g, 'v');
+    return `${core}${a.thanh || 5}${a.erhua ? 'r' : ''}`;
+  });
+}
+
 /** Số chữ Hán của một từ (bỏ "…" của từ hai phần như 虽然…但是). */
 export function soChu(han: string): number {
   return [...han].filter((c) => /\p{Script=Han}/u.test(c)).length;

@@ -11,6 +11,13 @@ export type DangCau = 'chu-nghia' | 'nghe-nghia' | 'chu-pinyin' | 'nghia-chu' | 
 /** Số phương án mỗi câu (R-TU-2). */
 export const SO_PHUONG_AN = 4;
 
+/**
+ * Câu nghe b / e có giao diện chưa (R-ON-2, R-AM-5): âm đã có (`design/am/tu-vung/`) nhưng màn ôn Flutter chưa có nút
+ * loa / chưa phát âm — câu e (nghe → chữ) còn hiện chính chữ đáp án. Tới khi có thiết kế (phiếu 2026-11-17-hoc-tu-vung)
+ * thì bật; đang tắt → lượt ôn đổi câu nghe sang câu chữ như từ chưa có âm.
+ */
+export const CAU_NGHE = false;
+
 /** Một lượt ôn tối đa chừng này từ (R-ON-4). */
 export const TRAN_LUOT_ON = 20;
 
@@ -119,7 +126,7 @@ export function luotOn(
     if (out.length >= TRAN_LUOT_ON) return;
     const t = tuTheoMa(id) ?? pool.find((x) => x.id === id);
     if (!t) return;
-    const [k1, k2] = dangTheoBac(steps[i] ?? 0, t.am);
+    const [k1, k2] = dangTheoBac(steps[i] ?? 0, t.am && CAU_NGHE);
     out.push({ word: t, questions: [cauHoi(k1, t, known, pool, rand), cauHoi(k2, t, known, pool, rand)] });
   });
   return out;

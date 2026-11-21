@@ -160,6 +160,13 @@ khớp khung cả vật), `model:clean --loai cong-trinh`, ảnh so bằng `xem.
 trình). `--bo-dung` = chỉ làm lại từ bước mịn. Soát thêm góc chếch ¾ (mặt trong cột, đế — chỗ ảnh thẳng không thấy).
 **Không** dùng `--tu-bang` cho công trình (mất vân ngói, đế loang đen). Hỏi người dùng chọn seed như nhân vật.
 
+## Âm phát âm từ vựng (không phải 3D — R-AM-5, V-149)
+
+`bash .claude/skills/tai-nguyen/scripts/am-tu.sh` (cài một lần: `--cai`): danh sách `tu:am-list` → Kokoro-82M-v1.1-zh
+(Apache-2.0, CPU, Python `C:/ai3d/tts/venv`) → MP3 `design/am/tu-vung/{tu,cau}/`; máy đọc chữ bằng misaki rồi **đối chiếu
+pinyin sổ** (khác → đọc theo sổ, ghi `bao-cao.tsv`). `--nghe`: máy nhận dạng giọng soát sơ → `nghe-kiem.tsv`. Sửa một từ:
+sửa pinyin sổ → `--chi <tên tệp> --ghi-de`. Người dùng nghe duyệt theo `design/am/mau-nghe.md`.
+
 ## Dự phòng: chỉ có một ảnh
 
 1. **API**: `node .claude/skills/tai-nguyen/scripts/hunyuan.mjs kiem`. Không chạy → hướng dẫn người dùng: PowerShell trong

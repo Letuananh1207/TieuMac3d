@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { bienThanh, datThanh, khopSoChu, tachAmTiet, thanhCua } from './thanh';
+import { amTietSo, bienThanh, datThanh, khopSoChu, tachAmTiet, thanhCua } from './thanh';
+
+describe('R-AM-5: âm tiết số thanh cho máy đọc (sinh âm)', () => {
+  test('dấu → số, nhẹ = 5, ü → v, 儿 hoá thêm r', () => {
+    expect(amTietSo('xièxie')).toEqual(['xie4', 'xie5']);
+    expect(amTietSo("nǚ'ér")).toEqual(['nv3', 'er2']);
+    expect(amTietSo('yìdiǎnr')).toEqual(['yi4', 'dian3r']);
+    expect(amTietSo('Xièxie nǐ! — Bú kèqi.')).toEqual(['xie4', 'xie5', 'ni3', 'bu2', 'ke4', 'qi5']);
+  });
+});
 
 describe('R-TU-4: pinyin → âm tiết + thanh', () => {
   test('tách âm tiết, thanh nhẹ = 0', () => {

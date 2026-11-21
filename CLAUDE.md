@@ -17,6 +17,7 @@ dev Flutter chưa làm game: mỗi khi chọn thư viện / cách làm, giải t
 | `docs/bridge.md` | tên + dạng mọi thứ trao đổi Flutter ↔ JS; hai phía dùng đúng tên ở đây |
 | `design/` | thiết kế đã chốt từ canvas (đặc tả, token, ảnh, nhật ký) — phiên VS Code chỉ đọc |
 | `design/scene/scene.json` | đặc tả cảnh 3D (bố cục, kích thước, màu, đèn, camera) — code đọc thẳng lúc build; chưa có → mặc định `web/src/scene/spec.ts` |
+| `design/am/tu-vung/` | âm phát âm từ vựng (MP3 từ + câu ví dụ, R-AM-5) — sinh bằng `am-tu.sh`, người dùng nghe duyệt (`design/am/mau-nghe.md`) |
 
 ## Thiết kế trước, code sau (chỉ phần mới)
 
@@ -51,6 +52,7 @@ dev Flutter chưa làm game: mỗi khi chọn thư viện / cách làm, giải t
 | `web/public/hinh/**` (hình minh hoạ chép từ `design/icons/xuat/`, không commit) | `cd web && npm run hinh` (dev / build tự chạy) |
 | `web/src/ui/hinh.g.ts` | `cd web && npm run hinh` (dev / build tự chạy) |
 | `app/lib/theme/app_hinh.g.dart` | `cd web && npm run hinh` (dev / build tự chạy) |
+| `web/public/am/**` (âm từ vựng chép từ `design/am/tu-vung/`, không commit), `web/src/zones/tuVung/am.g.ts` | `cd web && npm run am` (dev / build tự chạy) |
 
 ## Lệnh thường dùng
 
@@ -63,6 +65,7 @@ bash .claude/skills/tai-nguyen/scripts/nhan-vat.sh <tên> <ra> [--seed 1234,7] [
 bash .claude/skills/ui-design/scripts/gemini-anh.sh tao <phiếu.md> [--ban 3] [--goc truoc]  # ảnh Gemini tự động (so / chot / sua / kiem)
 cd web && npm run model:clean -- <file.glb> [--loai nhan-vat|cong-trinh] [--ten <tên>]  # model AI → design/models/
 cd web && npm run model:paint -- <model.glb> <atlas.png> [--ra <file.glb>]  # tô màu model trắng bằng chiếu ảnh
+bash .claude/skills/tai-nguyen/scripts/am-tu.sh [--chi <tệp>] [--ghi-de] [--nghe]  # âm từ vựng: TTS offline → design/am/tu-vung/ (--cai: cài)
 cd web && npx tsc --noEmit     # chỉ kiểm kiểu TS
 cd web && npm test             # test TS (vitest) — luật trò chơi web/src/games/, gamePlay
 cd app && flutter run          # chạy app (build web trước); trình duyệt: flutter run -d chrome

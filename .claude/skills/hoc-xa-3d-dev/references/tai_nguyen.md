@@ -48,6 +48,13 @@ const url = Object.values(MODELS)[0] as string | undefined; // không có file �
 Chữ Hán mới trong bài học / code / đặc tả → `npm run build` tự cắt lại cả hai. Chữ gõ lúc chạy (người dùng nhập) thì
 không có — khi cần, đổi cách (font đầy đủ, nặng).
 
+## Âm phát âm từ vựng (R-AM-5)
+
+Nguồn duyệt `design/am/tu-vung/{tu,cau}/<mã điểm>.mp3` (sinh bằng `.claude/skills/tai-nguyen/scripts/am-tu.sh` — Kokoro
+TTS offline, `design/am/LICENSES.md`). `scripts/am.mjs` (`npm run am`, dev / build tự chạy) chép `web/public/am/` (không
+commit; Vite → `dist/am/` → `app/assets/scene/am/`) + sinh `zones/tuVung/am.g.ts` (tên tệp có âm → `Tu.am` / `amCau`).
+Web phát: `ui/amTu.ts` (`phatTu`); Flutter: `lib/lesson/am_tu.dart` (`audioplayers` ghim, `AssetSource('scene/am/…')`).
+
 ## Hình minh hoạ (HUD web + Flutter)
 
 Thiết kế xuất `design/icons/xuat/<mã>.webp` (160 alpha; cỡ khác `<mã>@<cỡ>.webp`) + bảng `design/icons/hinh.json`.
