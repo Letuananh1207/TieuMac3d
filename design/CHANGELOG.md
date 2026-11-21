@@ -11,6 +11,8 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - 3 con, mỗi con `design/models/anh/<mã>-{truoc,trai,sau,phai,so-co}.png` (bên phải = lật gương bên trái; `so-co` chỉ để duyệt tỉ lệ): Thỏ trắng `tho` (0,35 m) · Ngỗng trắng `ngong` (0,6 m) · Vịt trắng `vit` (0,45 m).
   Người dùng duyệt từng con. Ngỗng: ảnh trước thiếu u mỏ (ảnh bên có), ảnh so cỡ vẽ to hơn — vào game co về 0,6 m. Thỏ xám nâu = code tô lại
   màu thân như gà nâu.
+- Sửa (cùng ngày): ảnh ngỗng / vịt sau `chot` có mảng xám phẳng trên thân (tách nền #DDDDDD loang vào bóng xám của thân trắng) →
+  chuẩn hoá lại không thay điểm ảnh nền: dán nguyên ảnh Gemini (đã xoá sao góc), cùng hệ số / đáy như `chot`. Thỏ, 8 cây không bị.
 - Bước kế (người dùng): Tripo H3.1, texture 2K, Triangle, ~10 000 mặt, **không Rig** (chân / thân cử động trong shader như gà), PBR tắt,
   Remove Lighting tắt — Front `<mã>-truoc` · Back `<mã>-sau` · Left ← `<mã>-phai` · Right ← `<mã>-trai`; xuất `C:\ai3d\tripo\<mã>.glb`
   → báo phiên VS Code "<con> xong Tripo".
