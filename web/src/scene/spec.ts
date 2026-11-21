@@ -156,7 +156,7 @@ export const PHAP_BAO: readonly string[] = ['葫', '扇', '板', '笛', '荷', '
 export const BRIDGE_KINDS = ['vom', 'da', 'treo', 'tau'] as const;
 /** cây trong bồn hoa (`bon-hoa`, prop `text`): tứ quân tử — mai (đông) · lan (xuân) · trúc (hạ) · cúc (thu) */
 export const FLOWER_POTS: readonly string[] = ['梅', '蘭', '竹', '菊'];
-export const TREE_KINDS = ['tan', 'truc', 'tung', 'lieu', 'mai', 'truc-mao', 'dao', 'bui'] as const;
+export const TREE_KINDS = ['tan', 'truc', 'tung', 'lieu', 'mai', 'truc-mao', 'dao', 'bui', 'hoa-dao'] as const;
 export const WALL_STYLES = ['gach', 'voi', 'dat'] as const;
 /** Kiểu cổng trên tường vôi: `trang` = cổng trăng (月洞門, mặc định) · `lau` = cổng mái ngói (門樓): cửa chữ nhật,
  *  khung gỗ, mái ngói nhỏ nhô ra hai mặt tường, biển gỗ dưới mái. */
@@ -1169,6 +1169,24 @@ export interface SceneSpec extends PartSpecs {
     peach: [string, string, string];
     /** bụi lá thu (`bui`, Trường Thành): hai màu lá xen */
     autumn: [string, string];
+    /**
+     * Hoa đào sân nhà (`hoa-dao`, V-187 — ảnh concept `design/concept/gia-vien-moi/san-nha.png`): thân cổ thụ cong nhiều cành,
+     * tán hoa hồng nhiều cụm (`flower`: đáy → giữa → mép sáng), vài nụ đậm (`bud`); cánh rơi lả tả (`petal` hai sắc), cánh
+     * đọng trên cỏ dưới gốc, ánh hồng mờ dưới tán (`glow`) — `hoaDao.ts`. Tán lay bằng gió chung của `softMaterial`.
+     * `petals`: cánh đang rơi / cây (≤ 60; mức Thấp thưa một nửa, không lấp lánh) · `ground`: cánh đọng / cây (≤ 80) ·
+     * `fadeDist`: camera xa cây hơn số này (m) thì tắt cánh rơi + lấp lánh · `drift`: gió đẩy cánh [x, z] (m/s).
+     */
+    blossom: {
+      trunk: string;
+      flower: [string, string, string];
+      bud: string;
+      petal: [string, string];
+      glow: string;
+      petals: number;
+      ground: number;
+      fadeDist: number;
+      drift: XZ;
+    };
     /** lan (bồn hoa 蘭): lá, hoa */
     orchid: [string, string];
     /** cúc (bồn hoa 菊): lá, hoa */
@@ -1403,6 +1421,17 @@ export const DEFAULT_SCENE: SceneSpec = {
     plum: ['#3a2418', '#e88aa4', '#f2b8c6'],
     peach: ['#4a3428', '#f2b8c6', '#f49a7a'],
     autumn: ['#b8462a', '#d8a03a'],
+    blossom: {
+      trunk: '#523427',
+      flower: ['#d9728f', '#f3a6bd', '#ffe6ee'],
+      bud: '#d0507a',
+      petal: ['#f28fae', '#f9c3d3'],
+      glow: '#f7b8ca',
+      petals: 44,
+      ground: 28,
+      fadeDist: 32,
+      drift: [0.22, 0.06],
+    },
     orchid: ['#3f6a34', '#efe6c4'],
     mum: ['#4f7a35', '#e8b23a'],
     yard: [

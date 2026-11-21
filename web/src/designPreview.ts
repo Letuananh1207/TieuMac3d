@@ -30,8 +30,10 @@ import { createStage } from './scene/renderer';
 import { isColorManaged, isSoft, withLookParam } from './scene/look';
 import { addVignette } from './ui/vignette';
 import { signText } from './scene/signAtlas';
+import { TREE_KINDS } from './scene/spec';
 import { buildWorld } from './scene/world';
 import { houseLines, withHouseParam } from './nhaPreview';
+import { withTreeParam } from './scene/hoaDaoCanh';
 import { hourSlider, NgayDem } from './ngayDem';
 import { addTownPreview } from './townPreview';
 import { addTieuNhiPreview } from './tieuNhiPreview';
@@ -72,7 +74,8 @@ async function boot(): Promise<void> {
   const SCENE_FILE = SCENE.file;
   // ?look=cu — xem kiểu nhìn cũ để so (kế hoạch 2026-11-14-canh-dep)
   // &mau-nha=khoi-gop|<mã> · &khoi — nhà kín bằng model / bản khối (nhaPreview.ts, V-88)
-  const spec = withHouseParam(withLookParam(SCENE.spec, query.get('look')), query);
+  // &cay=hoa-dao&cay-so=2 — thử kiểu cây mới trên cây lẻ (V-187, hoaDaoCanh.ts)
+  const spec = withTreeParam(withHouseParam(withLookParam(SCENE.spec, query.get('look')), query), query, TREE_KINDS);
   await Promise.allSettled([
     document.fonts.load('700 72px Lora', `Aa${signText(spec)}`),
     document.fonts.load('700 13px "Be Vietnam Pro"'),

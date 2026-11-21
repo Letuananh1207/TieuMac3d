@@ -34,6 +34,7 @@ import {
 } from './spec';
 import { checkDecorArea, parseDecorArea } from './decorArea';
 import { paveProblem, treesOnPaving } from './cayTrenNen';
+import { MAX_GROUND_PETALS, MAX_PETALS } from './hoaDaoCanh';
 import { checkGarden, gardenFootprints } from './vuonLayout';
 import { landingPad, START_HEADING } from './hacDuong';
 import { checkPortals } from './portals';
@@ -546,6 +547,10 @@ function checkConsistency(s: SceneSpec): string[] {
   if (s.trees.ring.scaleMin > s.trees.ring.scaleMax) out.push('trees.ring: scaleMin phải ≤ scaleMax');
   if (!['cau', 'chum'].includes(s.trees.crown)) out.push(`trees.crown: "cau" | "chum" (đang "${s.trees.crown}")`);
   if (s.trees.lodDistance <= 0) out.push('trees.lodDistance: phải > 0');
+  const bl = s.trees.blossom;
+  if (bl.petals < 0 || bl.petals > MAX_PETALS) out.push(`trees.blossom.petals: 0–${MAX_PETALS} cánh / cây (đang ${bl.petals})`);
+  if (bl.ground < 0 || bl.ground > MAX_GROUND_PETALS) out.push(`trees.blossom.ground: 0–${MAX_GROUND_PETALS} cánh / cây (đang ${bl.ground})`);
+  if (bl.fadeDist <= 0) out.push('trees.blossom.fadeDist: phải > 0');
   if (s.trees.planter.size < 1 || s.trees.planter.height <= 0) out.push('trees.planter: size ≥ 1, height > 0');
   out.push(...treesOnPaving(s).map(paveProblem));
   for (const p of s.props) {

@@ -6,6 +6,7 @@ import { isSoft, type LookSpec } from './look';
 import { addPine, addBush, addPeach, addPlum, addWillow } from './cay_moi';
 import { addTallBamboo } from './trucMao';
 import { addChumTrees, type ChumUpdate } from './cayChum';
+import { addHoaDao } from './hoaDao';
 import { seededRandom } from './random';
 import { groveTrees, TRUNK_SIZE, type Placed } from './cayTrenNen';
 import { addPlanters } from './bonCay';
@@ -91,11 +92,11 @@ export function finish(scene: THREE.Scene, meshes: THREE.InstancedMesh[]): void 
 
 /**
  * Cây lẻ (`yard`, có va chạm), cụm cây (`groves`), vòng cây ngoài tường (`ring`, chỉ trang trí).
- * Kiểu `tan` (mặc định) · `truc` · `tung` · `lieu` · `mai` · `truc-mao` (Rừng trúc, cao 12–18 m, đung đưa); mỗi kiểu dãy ngẫu nhiên riêng nên thêm kiểu không xê dịch
+ * Kiểu `tan` (mặc định) · `truc` · `tung` · `lieu` · `mai` · `truc-mao` (Rừng trúc, cao 12–18 m, đung đưa) · `hoa-dao` (sân nhà, cánh rơi — hoaDao.ts); mỗi kiểu dãy ngẫu nhiên riêng nên thêm kiểu không xê dịch
  * cây `tan` có sẵn. `trees.crown: "chum"`: mọi kiểu (trừ `truc-mao`) dựng bằng tán chùm nổi, LOD 2 bậc (cayChum.ts). Trả về
- * hàm cập nhật (liễu đung đưa; LOD theo nhân vật `focus` + camera `eye`).
+ * hàm cập nhật (liễu đung đưa; LOD theo nhân vật `focus` + camera `eye`). `detail`: mức chi tiết (`quality.ts` `detailOf`).
  */
-export function addTrees(scene: THREE.Scene, colliders: Colliders, spec: SceneSpec['trees'], groundY?: GroundY, look?: LookSpec): ChumUpdate {
+export function addTrees(scene: THREE.Scene, colliders: Colliders, spec: SceneSpec['trees'], groundY?: GroundY, look?: LookSpec, detail = 1): ChumUpdate {
   const rand = seededRandom(spec.seed);
   const { ring } = spec;
   const ringTrees: Placed[] = [];
@@ -105,7 +106,7 @@ export function addTrees(scene: THREE.Scene, colliders: Colliders, spec: SceneSp
     const scale = ring.scaleMin + rand() * (ring.scaleMax - ring.scaleMin);
     ringTrees.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, scale, collide: false });
   }
-  const byKind: Record<NonNullable<TreePlace['kind']>, Placed[]> = { tan: [], truc: [], tung: [], lieu: [], mai: [], 'truc-mao': [], dao: [], bui: [] };
+  const byKind: Record<NonNullable<TreePlace['kind']>, Placed[]> = { tan: [], truc: [], tung: [], lieu: [], mai: [], 'truc-mao': [], dao: [], bui: [], 'hoa-dao': [] };
   const put = (kind: TreePlace['kind'], p: Placed): void => void byKind[kind ?? 'tan'].push(p);
   for (const t of spec.yard) put(t.kind, { ...t, collide: true });
   byKind.tan.push(...ringTrees);
@@ -125,10 +126,13 @@ export function addTrees(scene: THREE.Scene, colliders: Colliders, spec: SceneSp
   }
   const willow = chum ? () => {} : addWillow(scene, spec, byKind.lieu, spec.seed);
   const mao = addTallBamboo(scene, spec, byKind['truc-mao'], spec.seed);
+  // hoa đào sân nhà (V-187): tán chùm riêng + cánh rơi, lấp lánh, ánh hồng — cả cảnh `cau` lẫn `chum`
+  const hoaDao = addHoaDao(scene, spec, byKind['hoa-dao'], look, detail);
   const sway: ChumUpdate = (dt, focus, eye) => {
     willow(dt);
     mao(dt);
     chum?.update(dt, focus, eye);
+    hoaDao?.update(dt, focus, eye);
   };
   // va chạm: thân cây, to nhỏ theo kiểu; bồn cây (R-VA-6) luôn chặn, bằng cỡ bồn (kể cả cụm `collide: false`)
   const pots: { x: number; z: number; y: number; r: number }[] = [];

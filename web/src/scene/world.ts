@@ -301,7 +301,7 @@ function* worldSteps(
   buildParts('do-vat'); // Tháp Sáo Trúc (V-113)
   const outdoorSeats = addOutdoorSeats(scene, spec.seats, style.stone, onTop);
   yield 'do-vat';
-  const trees = addTrees(scene, colliders, spec.trees, groundY, spec.look);
+  const trees = addTrees(scene, colliders, spec.trees, groundY, spec.look, detail);
   const tea = addTeaGarden(scene, colliders, spec, groundY, detail); // Đồi Chè: luống + bướm + sương (V-46)
   // Vườn rau (V-52); cảnh nông trại không luống (V-137) → vườn rỗng để dùng chung HUD vườn (tấm báo, chữ nổi, cửa hàng gia viên)
   const garden = spec.garden.enabled

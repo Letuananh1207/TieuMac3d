@@ -100,7 +100,7 @@ export interface ChumKind {
   assign(focus: XYZ | undefined, eye: XYZ | undefined): number;
 }
 
-function chumKind(scene: THREE.Scene, nearGeo: THREE.BufferGeometry, farGeo: THREE.BufferGeometry, mat: THREE.Material, list: Placed[], seed: number, dist: number, tall = 0.06): ChumKind {
+export function chumKind(scene: THREE.Scene, nearGeo: THREE.BufferGeometry, farGeo: THREE.BufferGeometry, mat: THREE.Material, list: Placed[], seed: number, dist: number, tall = 0.06): ChumKind {
   const rand = seededRandom(seed);
   const near = new THREE.InstancedMesh(nearGeo, mat, list.length);
   const far = new THREE.InstancedMesh(farGeo, mat, list.length);

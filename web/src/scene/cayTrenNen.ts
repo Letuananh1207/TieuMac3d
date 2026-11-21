@@ -21,7 +21,7 @@ export interface Placed {
 }
 
 /** Cạnh hộp va chạm thân cây (m) theo kiểu, nhân `scale`. */
-export const TRUNK_SIZE = { tan: 0.8, truc: 1.2, tung: 0.9, lieu: 0.8, mai: 0.5, 'truc-mao': 1.1, dao: 0.6, bui: 0.9 } as const;
+export const TRUNK_SIZE = { tan: 0.8, truc: 1.2, tung: 0.9, lieu: 0.8, mai: 0.5, 'truc-mao': 1.1, dao: 0.6, bui: 0.9, 'hoa-dao': 0.7 } as const;
 export type TreeKind = keyof typeof TRUNK_SIZE;
 
 /** Cụm cây rải trong hình chữ nhật. Mỗi cụm một dãy ngẫu nhiên riêng: thêm cụm không xê dịch cây có sẵn. */
