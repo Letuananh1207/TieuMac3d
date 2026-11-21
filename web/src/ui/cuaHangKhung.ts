@@ -5,6 +5,7 @@
  * (lớp `ch-*`). Không giữ luật — chữ + số do từng bảng đưa vào. DOM dựng bằng `createElement`.
  */
 import { COIN, STROKE, svgIcon, type SvgNode } from './decorIcons';
+import { ganPhim } from './phimNho';
 import { coinIcon } from './wallet';
 import './cuaHang.css';
 
@@ -64,6 +65,7 @@ export function buildStall(title: string, onClose: () => void): Stall {
   const close = button('ch-close', svgIcon(ICON_X, 26, undefined, { ...STROKE, 'stroke-width': '3.4' }));
   close.setAttribute('aria-label', 'Đóng');
   close.addEventListener('click', onClose);
+  ganPhim(close, 'dong', 'tp');
   const tabs = h('div', 'ch-tabs');
   tabs.setAttribute('role', 'tablist');
   const sub = h('div', 'ch-sub');
@@ -121,6 +123,8 @@ export function pager(p: { page: number; pages: number }, text: string, turn: (d
   next.disabled = p.page >= p.pages - 1;
   prev.addEventListener('click', () => turn(-1));
   next.addEventListener('click', () => turn(1));
+  ganPhim(prev, 'trangTruoc');
+  ganPhim(next, 'trangSau', 'tp');
   wrap.append(prev, h('span', 'ch-pageNo', text), next);
   return wrap;
 }
@@ -163,6 +167,7 @@ export function confirmNodes(c: ConfirmSpec): HTMLElement[] {
   const dl = h('dl');
   for (const [k, val] of c.rows) dl.append(h('dt', '', k), h('dd', '', val));
   const cancel = button('ch-cancel', 'Thôi');
+  ganPhim(cancel, 'huy'); // Esc = Thôi
   cancel.addEventListener('click', c.onCancel);
   const buy = c.blocked ? button('ch-buy short', c.buyText) : button('ch-buy', coinIcon(20), c.buyText);
   if (c.blocked) buy.setAttribute('aria-disabled', 'true');

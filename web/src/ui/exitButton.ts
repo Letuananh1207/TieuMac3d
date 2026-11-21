@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { el } from './dom';
 import { hinhImg, type HinhId } from './hinh';
+import { ganPhim } from './phimNho';
 
 /** nút bám nhân vật: cao hơn chân (m) — ngay trên đầu nhân vật (~2,2 m), dưới nhãn tên (2,5 m); chạm nhãn thì `avoid` dời xuống */
 export const EXIT_ABOVE_PLAYER = 1.95;
@@ -42,6 +43,7 @@ export class ExitButton<T extends ExitSpot> {
 
   constructor(onExit: (spot: T) => void) {
     const btn = el('exitBtn');
+    ganPhim(btn, 'hanhDong'); // phím E (R-DIEU-9)
     btn.prepend(this.img); // hình minh hoạ 28 bên trái nhãn (2026-11-16.3)
     btn.addEventListener('click', () => {
       if (this.spot) onExit(this.spot);

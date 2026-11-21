@@ -10,6 +10,7 @@ import type { NongItem } from '../zones/nong';
 import type { CropId } from '../zones/vuon';
 import { h } from './chatText';
 import { itemPicture } from './nongArt';
+import { ganPhim } from './phimNho';
 
 export interface FarmButtonView {
   /** chữ chính (đậm) */
@@ -35,11 +36,14 @@ export class NongHud {
   private readonly at = new THREE.Vector3();
   private readonly v = new THREE.Vector3();
   private key = '';
+  /** ô phím E trên nút chính (dựng lại nội dung nút thì gắn lại) */
+  private readonly phim: HTMLElement;
 
   constructor(onPress: () => void, onSide: () => void = () => {}) {
     this.wrap.id = 'farmBtn';
     this.wrap.hidden = true;
     this.btn.type = 'button';
+    this.phim = ganPhim(this.btn, 'hanhDong');
     // pointerdown: "Giật cần!" cần nhạy (như nút Nhảy)
     this.btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -77,7 +81,7 @@ export class NongHud {
       kids.push(v.label);
       if (v.sub) kids.push(h('span', 'sub', v.sub));
     }
-    this.btn.replaceChildren(...kids);
+    this.btn.replaceChildren(...kids, this.phim);
     this.side.hidden = !v.side;
     this.side.textContent = v.side ?? '';
     this.btn.setAttribute('aria-label', v.sub ? `${v.label}, ${v.sub}` : v.label);

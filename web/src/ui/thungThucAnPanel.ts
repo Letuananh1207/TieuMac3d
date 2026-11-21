@@ -13,6 +13,7 @@ import { formatCoins } from '../zones/wallet';
 import { h } from './chatText';
 import { goodImg } from './khoNongArt';
 import { itemPicture } from './nongArt';
+import { ganPhim } from './phimNho';
 
 export interface ThungThucAnEvents {
   close(): void;
@@ -59,6 +60,7 @@ export class ThungThucAnPanel {
     close.type = 'button';
     close.setAttribute('aria-label', 'Đóng');
     close.addEventListener('click', () => ev.close());
+    ganPhim(close, 'dong', 'tp');
     stall.append(h('b', 'cn-title', THUNG_TITLE), this.coins, close, this.grid, this.say);
     r.append(stall);
     document.body.append(r);
@@ -149,6 +151,7 @@ export class ThungThucAnPanel {
     });
     const cancel = h('button', 'tt-cancel', 'Huỷ');
     cancel.type = 'button';
+    ganPhim(cancel, 'huy'); // Esc = Huỷ hộp chọn
     cancel.addEventListener('click', () => this.setPick(null));
     card.append(h('span', 'cn-have', 'Chọn số lượng'), pic, h('span', 'cn-name', c.name), row, ok, cancel);
     return card;

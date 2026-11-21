@@ -9,8 +9,9 @@ import * as THREE from 'three';
 import { DAU_XA_PX, type VatPick } from '../zones/tuVatView';
 import { tuTheoMa } from '../zones/tuVung/tu';
 import { h } from './chatText';
+import { nhanNut } from '../zones/phimNut';
 import { hinhImg } from './hinh';
-import { phimNho } from './noiTheo';
+import { phimNho } from './phimNho';
 
 const MAX_BONG = 3;
 const MAX_CHAM = 4;
@@ -51,7 +52,7 @@ export class TuVatBong {
       const han = h('b', 'han');
       han.lang = 'zh';
       const py = h('span', 'tv-py');
-      el.append(han, py, phimNho('F'));
+      el.append(han, py, phimNho(nhanNut('moThe')));
       const slot = { el, py, han, pick: null as VatPick | null, word: null as string | null, w: 0, h: 0 };
       el.addEventListener('click', (e) => {
         e.stopPropagation();

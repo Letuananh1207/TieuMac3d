@@ -27,6 +27,7 @@ import { ICON_CLOSE } from './toolbarIcons';
 import { FERT_BAG } from './vuonIcons';
 import { coinIcon } from './wallet';
 import { ganLatTrang } from './latTrang';
+import { ganPhim } from './phimNho';
 
 /** Chữ riêng của khung sổ (chỉ tiếng Việt — R-HUD-4). Chưa có tên người chơi → dải tên ghi "Đệ tử". */
 const UI_TEXT = { name: 'Đệ tử', prev: 'Trang trước', next: 'Trang sau' } as const;
@@ -199,6 +200,7 @@ export class BagPanel {
     b.type = 'button';
     b.textContent = text;
     b.setAttribute('aria-label', label);
+    ganPhim(b, step < 0 ? 'trangTruoc' : 'trangSau', step < 0 ? 'tl' : 'tp');
     b.addEventListener('click', () => {
       this.page += step;
       this.picked = null;

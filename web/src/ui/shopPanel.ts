@@ -12,6 +12,7 @@ import { cropPicture, SEED_PACK } from './cropArt';
 import { COIN, DECOR_PICTURES, STROKE, svgIcon, type SvgNode } from './decorIcons';
 import { el } from './dom';
 import { FERT_BAG } from './vuonIcons';
+import { ganPhim } from './phimNho';
 import { coinIcon } from './wallet';
 import './shop.css';
 
@@ -172,6 +173,7 @@ export class ShopPanel {
     listWrap.append(this.list, h('div', 'sp-fade'));
 
     const close = button('sp-close', 'Đóng', svgIcon(ICON_CLOSE, 18, undefined, { ...STROKE, 'stroke-width': '2.4' })); // shopClose
+    ganPhim(close, 'dong', 'tp');
     close.addEventListener('click', () => this.close());
 
     const wrap = h('div', 'sp-wrap');

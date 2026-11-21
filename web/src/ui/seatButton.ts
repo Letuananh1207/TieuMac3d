@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { SEAT_LABEL, type SeatSpot } from '../zones/seats';
 import { el } from './dom';
 import { hinhImg } from './hinh';
+import { ganPhim } from './phimNho';
 
 export class SeatButton<T extends SeatSpot> {
   private readonly root = el('seat');
@@ -15,6 +16,7 @@ export class SeatButton<T extends SeatSpot> {
 
   constructor(onSit: (spot: T) => void) {
     const btn = el('seatBtn');
+    ganPhim(btn, 'hanhDong'); // phím E (R-DIEU-9)
     btn.prepend(hinhImg('ngoi', 28)); // hình minh hoạ 28 bên trái nhãn (2026-11-16.3)
     btn.addEventListener('click', () => {
       if (this.spot) onSit(this.spot);

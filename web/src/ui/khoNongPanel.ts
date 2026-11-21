@@ -10,6 +10,7 @@ import type { Animal, NongState } from '../zones/nong';
 import { h } from './chatText';
 import { goodImg } from './khoNongArt';
 import { ganLatTrang } from './latTrang';
+import { ganPhim } from './phimNho';
 
 export interface KhoNongEvents {
   close(): void;
@@ -55,6 +56,9 @@ export class KhoNongPanel {
     close.type = 'button';
     close.setAttribute('aria-label', 'Đóng');
     close.addEventListener('click', () => ev.close());
+    ganPhim(close, 'dong', 'tp');
+    ganPhim(this.prev, 'trangTruoc');
+    ganPhim(this.next, 'trangSau', 'tp');
     this.bar.append(this.grid, this.empty, this.prev, this.next, close);
     ganLatTrang(this.bar, () => this.isOpen, (d) => {
       const b = d < 0 ? this.prev : this.next;

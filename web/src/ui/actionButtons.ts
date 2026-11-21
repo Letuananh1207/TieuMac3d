@@ -1,5 +1,6 @@
 import { el } from './dom';
 import { hinhImg } from './hinh';
+import { ganPhim } from './phimNho';
 
 /** Trạng thái cụm nút mỗi khung (R-DIEU-6/7). */
 export interface ActionState {
@@ -44,6 +45,10 @@ export class ActionButtons {
     this.jump.prepend(hinhImg('nhay-nut', 60));
     this.bow.prepend(hinhImg('chao-nut', 50));
     this.sit.prepend(hinhImg('ngoi-on-nut', 50));
+    // ô phím bản máy tính: Space / F / C (R-DIEU-9)
+    ganPhim(this.jump, 'nhay');
+    ganPhim(this.bow, 'chao');
+    ganPhim(this.sit, 'tinhToa');
     // pointerdown: phản hồi ngay (nhảy cần nhạy); nút nằm trên canvas nên chạm nút không thành kéo xoay camera
     const bind = (b: HTMLButtonElement, f: () => void): void =>
       b.addEventListener('pointerdown', (e) => {

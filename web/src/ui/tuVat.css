@@ -149,9 +149,7 @@ button.st-o.chua{cursor:pointer}
 
 /* ô phím nhỏ bản máy tính (R-DIEU-9, người dùng 2026-11-21 "dùng keyboard") — kiểu ô phím thanh công cụ (.tb-key, toolbarMay.css);
    cảm ứng / điện thoại không hiện */
-.tv-phim{display:none}
-body.ban-may .tv-phim{display:block;position:absolute;left:-6px;top:-6px;z-index:2;min-width:17px;height:17px;box-sizing:border-box;padding:0 5px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.4);font:700 9.5px/15px var(--ui);text-align:center;white-space:nowrap;color:#fff;background:rgba(36,50,58,.58);pointer-events:none}
+/* (chip nền: ui/phimNho.css — component chung) */
 body.ban-may :is(.tv-nghe,.tt-cham button,.tt-so){position:relative}
 /* bong bóng: chỉ bong bóng đang chọn có ô "F" + viền sáng */
 body.ban-may .tv-bong .tv-phim{display:none;left:auto;right:-9px;top:-9px;min-width:20px;height:20px;font-size:11px;line-height:18px;background:rgba(36,50,58,.72)}

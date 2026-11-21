@@ -8,6 +8,7 @@
  */
 import './tuVat.css';
 import { phimThe } from '../zones/phimTu';
+import { nhanNut } from '../zones/phimNut';
 import type { Tu } from '../zones/tuVung/tu';
 import { phatTu } from './amTu';
 import { h } from './chatText';
@@ -66,7 +67,7 @@ export class TheTu {
     const dong = h('button', 'tt-dong');
     dong.type = 'button';
     dong.setAttribute('aria-label', 'Đóng thẻ từ');
-    dong.append(svgIcon(ICON_CLOSE, 16, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho('Esc'));
+    dong.append(svgIcon(ICON_CLOSE, 16, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho(nhanNut('dong')));
     dong.addEventListener('click', () => this.close());
     const tren = h('div', 'tt-tren');
     const tu = h('div', 'tt-tu');
@@ -77,7 +78,7 @@ export class TheTu {
     tren.append(this.hinh, tu, this.ngheHost);
     const so = h('button', 'tt-so', 'Sổ từ');
     so.type = 'button';
-    so.append(phimNho('S'));
+    so.append(phimNho(nhanNut('soTu')));
     so.addEventListener('click', () => this.moSo());
     this.root.append(dong, this.cap, tren, this.nghia, this.noiTheo.el, so);
     document.body.append(this.root);
@@ -115,7 +116,7 @@ export class TheTu {
     this.setAnh(t.id, anh);
     this.nghia.textContent = t.meaning;
     this.cap.replaceWith((this.cap = nhanCap(t, 'tv-cap tt-cap')));
-    this.ngheHost.replaceChildren(ngheButton(t, 30, 'Space'));
+    this.ngheHost.replaceChildren(ngheButton(t, 30, nhanNut('ngheLai')));
     this.noiTheo.datTu(t, star);
     this.root.hidden = false;
     phatTu(t);

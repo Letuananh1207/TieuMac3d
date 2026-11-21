@@ -4,6 +4,7 @@
  */
 import './nong.css';
 import { h } from './chatText';
+import { ganPhim } from './phimNho';
 
 export interface LockAskText {
   title: string;
@@ -27,6 +28,7 @@ export class CamCauHop {
     const yes = h('button', 'yes', t.yes);
     no.type = 'button';
     yes.type = 'button';
+    ganPhim(no, 'huy'); // Esc = Huỷ
     no.addEventListener('click', () => this.close());
     yes.addEventListener('click', () => {
       const f = this.onYes;

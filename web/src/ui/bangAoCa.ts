@@ -15,6 +15,7 @@ import { h } from './chatText';
 import { itemPicture } from './nongArt';
 import { TheCon } from './theCon';
 import { ganLatTrang } from './latTrang';
+import { ganPhim } from './phimNho';
 
 export const AO_HINT = 'Ngồi lên đệm bên ao để câu · phao chìm thì bấm Giật cần';
 export const AO_EMPTY = 'Ao chưa có cá — thả cá giống từ Kho nông trại';
@@ -73,6 +74,9 @@ export class BangAoCa {
     close.type = 'button';
     close.setAttribute('aria-label', 'Đóng');
     close.addEventListener('click', () => ev.close());
+    ganPhim(close, 'dong', 'tp');
+    ganPhim(this.prev, 'trangTruoc');
+    ganPhim(this.next, 'trangSau', 'tp');
 
     const pager = h('div', 'ao-pager');
     for (const [b, d, label] of [[this.prev, -1, 'Trang trước'], [this.next, 1, 'Trang sau']] as const) {

@@ -1,5 +1,6 @@
 import { el } from './dom';
 import { STROKE, svgIcon, ICON_X } from './decorIcons';
+import { ganPhim } from './phimNho';
 import './cuaHang.css'; // `.ch-close`: nút đóng chuẩn của game (vòng son, dấu ×)
 
 /** Bằng thời gian thẻ "sắp mở" tự ẩn (đặc tả "Bản đồ truyền tống": 3 s). */
@@ -26,6 +27,7 @@ export class MapHud {
 
   constructor(onClose: () => void) {
     this.close.append(svgIcon(ICON_X, 26, undefined, { ...STROKE, 'stroke-width': '3.4' }));
+    ganPhim(this.close, 'dong', 'tp'); // Esc đóng bản đồ (R-DIEU-9)
     this.close.addEventListener('click', onClose);
   }
 

@@ -4,11 +4,13 @@
  * lưu, bỏ khi `dung()`. Một nguồn cho thẻ từ (R-VAT-3) và trang từ của Sổ từ (R-VAT-6). Bản máy tính: ô phím nhỏ R / 1 / 2 trên nút,
  * phím gọi `bam()` / `chamPhim()` (R-DIEU-9). DOM dựng bằng createElement / textContent.
  */
+import { nhanNut } from '../zones/phimNut';
 import { CHO_NOI_GIAY, noiTheoCach, THU_GIAY } from '../zones/tuVatView';
 import type { Tu } from '../zones/tuVung/tu';
 import { phatTu } from './amTu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
+import { phimNho } from './phimNho';
 import { ThuAm } from './thuAm';
 import { ICON_DAT, ICON_MIC } from './tuVatIcons';
 
@@ -16,12 +18,8 @@ import { ICON_DAT, ICON_MIC } from './tuVatIcons';
 const MAU_MS = 1300;
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-/** Ô phím nhỏ trên nút (chỉ hiện ở bản máy tính `body.ban-may` — kiểu ô phím thanh công cụ; R-DIEU-9). */
-export function phimNho(k: string): HTMLElement {
-  const e = h('kbd', 'tv-phim', k);
-  e.setAttribute('aria-hidden', 'true');
-  return e;
-}
+/** Ô phím nhỏ: component chung `ui/phimNho.ts` (R-DIEU-9); giữ tên cũ cho thẻ từ / Sổ từ. */
+export { phimNho };
 
 export class NoiTheo {
   readonly el = h('div', 'nt');
@@ -41,13 +39,13 @@ export class NoiTheo {
     const song = h('span', 'tt-song');
     for (let i = 0; i < 12; i++) song.append(h('i'));
     this.dat.append(svgIcon(ICON_DAT, 20, undefined, { ...STROKE, 'stroke-width': '3.2' }));
-    this.mic.append(svgIcon(ICON_MIC, 22, undefined, { ...STROKE, 'stroke-width': '2.2' }), this.micText, song, this.dat, phimNho('R'));
+    this.mic.append(svgIcon(ICON_MIC, 22, undefined, { ...STROKE, 'stroke-width': '2.2' }), this.micText, song, this.dat, phimNho(nhanNut('noiTheo')));
     this.mic.addEventListener('click', () => void this.noi());
     const co = h('button', 'tt-co', 'Giống rồi');
     const chua = h('button', 'tt-chua', 'Chưa giống');
     co.type = chua.type = 'button';
-    co.append(phimNho('1'));
-    chua.append(phimNho('2'));
+    co.append(phimNho(nhanNut('giongRoi')));
+    chua.append(phimNho(nhanNut('chuaGiong')));
     co.addEventListener('click', () => this.tuCham(true));
     chua.addEventListener('click', () => this.tuCham(false));
     this.cham.append(co, chua);

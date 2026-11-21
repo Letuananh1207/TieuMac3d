@@ -16,6 +16,7 @@ import { bangFit } from './bang';
 import { SO_TU_O, SO_TU_O_DOC, doiMat, type OTu, type SoTuView } from '../zones/tuVatView';
 import { chamO, quayLai, type SoTuNav, type TrangTu } from '../zones/soTuTrang';
 import { diO, phimLuoi, phimTrang } from '../zones/phimTu';
+import { nhanNut } from '../zones/phimNut';
 import { vuotLat } from './latTrang';
 import { tuTheoMa, type Tu } from '../zones/tuVung/tu';
 import { phatTu } from './amTu';
@@ -23,6 +24,7 @@ import { ngheButton, nhanCap } from './theTu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { NoiTheo, phimNho } from './noiTheo';
+import { ganPhim } from './phimNho';
 import { ICON_CLOSE } from './toolbarIcons';
 import { ICON_LOA, ICON_SAO } from './tuVatIcons';
 
@@ -96,7 +98,7 @@ export class SoTuPanel {
     const shut = h('button', 'bg-close');
     shut.type = 'button';
     shut.setAttribute('aria-label', 'Đóng Sổ từ');
-    shut.append(svgIcon(ICON_CLOSE, 22, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho('Esc'));
+    shut.append(svgIcon(ICON_CLOSE, 22, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho(nhanNut('dong')));
     shut.addEventListener('click', () => hooks.close());
     book.append(paper, this.dai, this.prev, this.next, shut);
     this.tabs.setAttribute('role', 'tablist');
@@ -266,7 +268,7 @@ export class SoTuPanel {
   private dungTrai(d: TrangTu, t: Tu): void {
     const lai = h('button', 'tt-so st-lai', '‹ Quay lại');
     lai.type = 'button';
-    lai.append(phimNho('⌫'));
+    lai.append(phimNho(nhanNut('quayLai')));
     lai.setAttribute('aria-label', 'Quay lại trang ô từ');
     lai.addEventListener('click', () => this.quayLai());
     const dau = h('div', 'st-tp-dau');
@@ -282,7 +284,7 @@ export class SoTuPanel {
     han.lang = 'zh';
     const am = h('div', 'st-tp-am');
     am.style.setProperty('--n', String(Math.max(1, [...d.pinyin].length)));
-    am.append(h('b', 'st-tp-py', d.pinyin), ngheButton(t, 30, 'Space'));
+    am.append(h('b', 'st-tp-py', d.pinyin), ngheButton(t, 30, nhanNut('ngheLai')));
     this.tpTrai.replaceChildren(dau, ...(url ? [hinhVat(url, 'st-tp-hinh')] : []), han, am, h('div', 'st-tp-nghia', d.meaning));
   }
 
@@ -294,7 +296,7 @@ export class SoTuPanel {
     nghe.type = 'button';
     nghe.setAttribute('aria-label', 'Nghe câu ví dụ');
     nghe.append(svgIcon(ICON_LOA, 26, undefined, { ...STROKE, 'stroke-width': '2.2' }));
-    nghe.append(phimNho('⇧ Space'));
+    nghe.append(phimNho(`⇧ ${nhanNut('ngheLai')}`));
     nghe.addEventListener('click', () => phatTu(t, true));
     const dong = h('div', 'st-tp-dong');
     dong.append(han, nghe);
@@ -308,6 +310,7 @@ export class SoTuPanel {
     b.type = 'button';
     b.textContent = text;
     b.setAttribute('aria-label', label);
+    ganPhim(b, step < 0 ? 'trangTruoc' : 'trangSau', step < 0 ? 'tl' : 'tp');
     b.addEventListener('click', () => this.view && this.hooks.pickPage(this.view.page + step));
   }
 

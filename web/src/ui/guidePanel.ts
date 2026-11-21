@@ -8,6 +8,7 @@ import { trucLamFace } from './trucLamFaces';
 import { boldParts, type GameGuide } from '../zones/gameGuides';
 import { portraitOf } from './dialogBox';
 import { el } from './dom';
+import { ganPhim } from './phimNho';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // mặt NPC chưa có chân dung riêng (thủ thư Thư cô nương — `thu-thu-mat.png`, cắt lấy nửa trên)
@@ -148,6 +149,8 @@ export class GuidePanel {
   private readonly main = el('gpMain');
 
   constructor(private readonly onClose: () => void) {
+    ganPhim(el('gpClose'), 'dong');
+    ganPhim(el('gpCloseTop'), 'dong', 'tp');
     el('gpClose').addEventListener('click', () => this.close());
     el('gpCloseTop').addEventListener('click', () => this.close());
   }
