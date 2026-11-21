@@ -5,6 +5,7 @@ import {
   bagChips,
   capLeftText,
   gardenHudShown,
+  shopBtnShown,
   growingLabel,
   growText,
   harvestToast,
@@ -129,5 +130,13 @@ describe('mở ô + tấm báo (R-VUON-8, R-VUON-6)', () => {
     expect(ripeToast(6).title).toBe('Vườn rau: 6 luống đã chín');
     expect(harvestToast(CROPS[4], 4).title).toBe('+4 Bí đỏ vào kho');
     expect(unlockedToast(7).title).toBe('Đã mở luống 7');
+  });
+});
+
+describe('nút Cửa hàng gia viên (R-VUON-14)', () => {
+  it('sân nhà hiện theo HUD vườn; map Nông trại không hiện', () => {
+    expect(shopBtnShown(true, false)).toBe(true);
+    expect(shopBtnShown(false, false)).toBe(false);
+    expect(shopBtnShown(true, true)).toBe(false);
   });
 });

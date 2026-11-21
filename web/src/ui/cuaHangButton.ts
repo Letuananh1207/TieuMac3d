@@ -31,11 +31,6 @@ export class CuaHangButton {
     this.wrap.hidden = !shown;
   }
 
-  /** Khối nút (map Nông trại xếp vào cột nút nông trại — `KhoNongButtons.dock`, V-141). */
-  get el(): HTMLElement {
-    return this.wrap;
-  }
-
   /** Điểm màn tâm nút (xu bay khi bán lúc bảng đã đóng); ẩn → `null`. */
   get point(): { x: number; y: number } | null {
     const r = this.wrap.getBoundingClientRect();

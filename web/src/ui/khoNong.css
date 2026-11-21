@@ -7,14 +7,11 @@
 #nongBtns[hidden],body.cua-hang-nong-open #nongBtns,body.ao-open #nongBtns{display:none}
 #nongBtns .nb{position:relative;width:92px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 2px 3px rgba(30,40,30,.28))}
 #nongBtns .nb:active{transform:scale(.95)}
-#nongBtns .nb-pic{display:block;width:76px;height:58px;background:url('./khoNong/nut-cua-hang.webp') center bottom/contain no-repeat}
-#nongBtns .kho .nb-pic{height:70px;background-image:url('./khoNong/nut-kho.webp')}
+#nongBtns .nb-pic{display:flex;align-items:flex-end;justify-content:center;width:76px;height:64px}
+#nongBtns .nb-pic .hinh{display:block;width:64px;height:64px;object-fit:contain;pointer-events:none}
 #nongBtns .nb-lbl{position:relative;z-index:1;margin-top:-7px;width:92px;height:34px;box-sizing:border-box;padding:0 13px 4px;display:flex;align-items:center;justify-content:center;text-align:center;
   background:url('./khoNong/nhan.webp') center/100% 100% no-repeat;font:inherit;font-size:10.5px;line-height:1.05;font-weight:800;color:#5a4030}
-/* V-141: nút "Cửa hàng gia viên" (cuaHang.css) xếp hàng cuối cột ở map Nông trại; ẩn khi kho mở (thanh kho + nút đóng chiếm góc dưới) */
-#nongBtns #cuaHangBtn{position:static}
-body.kho-nong-open #nongBtns #cuaHangBtn{display:none}
-/* điện thoại ngang thấp: cột 3 nút thu nhỏ, dưới ví, ở cột nút nhà (Cửa hàng / Trang trí — cuaHang.css right 80) — mép phải để cụm Trò chuyện / Tĩnh toạ / Nhảy */
+/* điện thoại ngang thấp: cột 2 nút thu nhỏ, dưới ví, ở cột nút nhà (Cửa hàng / Trang trí — cuaHang.css right 80) — mép phải để cụm Trò chuyện / Tĩnh toạ / Nhảy */
 @media (orientation:landscape) and (max-height:430px){
   #nongBtns{top:calc(var(--sa-top) + 56px);right:calc(var(--sa-right) + 74px);transform:scale(.8);transform-origin:top right}
 }

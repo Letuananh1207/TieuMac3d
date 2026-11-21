@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: nút Cửa hàng nông trại + Kho nông trại (V-140)
-- Trạng thái: chờ thiết kế (đã có ảnh — phiên code áp xong thì đóng)
+- Trạng thái: đã áp (2026-11-21.2)
 - Đã vẽ: 2026-11-21.2
 - Đợi bởi: V-20261121-140
 

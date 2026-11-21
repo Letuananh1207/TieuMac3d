@@ -82,4 +82,8 @@ abstract final class AppHinh {
   static const ngoiNghi = 'assets/scene/hinh/ngoi-nghi.webp';
   /// Ngồi nghỉ (đợt 2)
   static const ngoiNghiMat = 'assets/scene/hinh/ngoi-nghi-mat.webp';
+  /// Cửa hàng nông trại (đợt 3)
+  static const cuaHangNong = 'assets/scene/hinh/cua-hang-nong.webp';
+  /// Kho nông trại (vật nuôi chờ thả) (đợt 3)
+  static const khoNong = 'assets/scene/hinh/kho-nong.webp';
 }

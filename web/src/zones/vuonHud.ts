@@ -83,6 +83,9 @@ export interface GardenBusy {
 }
 export const gardenHudShown = (b: GardenBusy): boolean => !(b.decorating || b.map || b.talking || b.sitting || b.covered || b.loading);
 
+/** Nút "Cửa hàng gia viên" (R-VUON-14): theo HUD vườn, nhưng **không** ở map Nông trại (gia viên = trồng trọt, nông trại = chăn nuôi). */
+export const shopBtnShown = (hudFree: boolean, onFarm: boolean): boolean => hudFree && !onFarm;
+
 /** Dấu luống trong cảnh thấy trong tầm này (m) — hàng dấu ở `vuonVongHud.ts` `plotBadges`. */
 export const MARK_RANGE = 25;
 

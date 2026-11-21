@@ -34,6 +34,7 @@ import { maNgayVN } from './zones/gioVN';
 import { cropOf, freshGarden, nextOpenPrice, plotOf, plotState, ripeCount, type CropId, type Garden, type GardenAct, type GardenResult } from './zones/vuon';
 import {
   gardenHudShown,
+  shopBtnShown,
   harvestToast,
   lookText,
   MARK_RANGE,
@@ -117,6 +118,7 @@ export class HomeGarden {
   /** cửa hàng gia viên (R-VUON-14) */
   private readonly shop: CuaHangPanel;
   private readonly shopBtn: CuaHangButton;
+  private noShopBtn = false;
   /** điểm màn xu bay ra khi bán (thẻ / nút vừa chạm ở cửa hàng) */
   private sellFrom: { x: number; y: number } | null = null;
   private readonly ring: GardenRing;
@@ -212,9 +214,9 @@ export class HomeGarden {
     this.farm = hooks;
   }
 
-  /** Nút "Cửa hàng gia viên" (R-VUON-14) — map Nông trại đặt nó vào cột nút nông trại (V-141). */
-  get shopButton(): HTMLElement {
-    return this.shopBtn.el;
+  /** Map Nông trại không có nút "Cửa hàng gia viên" (gia viên = trồng trọt, nông trại = chăn nuôi — R-VUON-14). */
+  hideShopButton(): void {
+    this.noShopBtn = true;
   }
 
   /** Tấm báo vườn (dùng chung cho nông trại). */
@@ -325,7 +327,7 @@ export class HomeGarden {
     if (!gardenHudShown(busy) && this.panel.isOpen) this.closePanel();
     if (!gardenHudShown(busy) && this.shop.isOpen) this.shop.close();
     this.busyNow = !gardenHudShown(busy) || this.active;
-    this.shopBtn.set(free); // nút giỏ mép phải (R-VUON-14)
+    this.shopBtn.set(shopBtnShown(free, this.noShopBtn)); // nút giỏ mép phải (R-VUON-14)
     this.sound?.setMuted(busy.covered || busy.loading);
     const ring = free ? this.work.ring() : null;
     const i = ring ? this.d.garden.plots.findIndex((p) => p.id === ring.plot) : -1;
