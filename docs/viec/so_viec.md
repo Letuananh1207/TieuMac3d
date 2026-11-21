@@ -168,9 +168,11 @@ ha-ta-lowpoly.glb` |
 | V-20261121-163 | Vườn rau: mở sẵn cả 12 ô đất (bỏ luống hoang + "Mở ô" trả tiền) | lead | chờ thử máy — đã gộp | R-VUON-1/8 | — |
 | V-20261121-164 | Túi đồ phân loại kiểu 摩尔: tab Trang phục (trống, để sẵn) · Đồ dùng (hạt giống + đồ làm vườn + phân + thức ăn nuôi) · Nông sản (rau, trứng, sữa, cá + măng / lâm sản) · Sách; bỏ tab Trang trí (đồ trang trí chỉ ở kho khi Trang trí) | lead | chờ thử máy — đã gộp; tab Trang phục chờ hình (phiếu 2026-11-21-hinh-tab-trang-phuc) | R-TUI-1, R-NONG-8 … | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-21-hinh-tab-trang-phuc" |
 | V-20261121-165 | Nút nổi khi đứng trong vòng truyền tống ("Về nhà", "Nông trại", …) đang nổi quá cao, khó với → hạ xuống sát đầu nhân vật | ui-apply | chờ thử máy — đã gộp | R-HANH-4 | thử máy |
-| V-20261121-166 | Thùng thức ăn nông trại chắn giữa lối trước rào gà → dời ra khỏi lối, đặt ở khe giữa chuồng gà và chuồng bò (dùng chung) | canh | đang làm — người dùng: thùng xoay ngang, sang bãi cỏ bên trái lối (nhánh `viec/thung-doi`) | R-NONG-14 | duyệt ảnh |
+| V-20261121-166 | Thùng thức ăn nông trại chắn giữa lối trước rào gà → dời ra khỏi lối, đặt ở khe giữa chuồng gà và chuồng bò (dùng chung) | canh | chờ thử máy — người dùng duyệt lượt 3, đã gộp (cạnh gốc tùng) | R-NONG-14 | — |
 
 | V-20261121-167 | Bản máy tính: mở bong bóng từ bằng phím — F mở từ gần nhất (Tab đổi bong bóng); trong thẻ: Space nghe · R nói theo · 1 Giống rồi · 2 Chưa giống · S Sổ từ · Esc/F đóng | lead | đang làm — nhánh `viec/phim-tu` | R-VAT-*, R-DIEU-* | — |
 | V-20261121-168 | Chạm một từ (Sổ từ…) → mở **trang sách** nội dung cụ thể của từ (hình to, chữ Hán, pinyin, nghĩa, câu ví dụ, nghe, nói theo) thay vì chỉ phát âm + ô Sổ từ to hơn, lấp kín trang (đang nhỏ, trống trên dưới) | lead | chờ thử máy — đã gộp | R-VAT-* | — |
 | V-20261121-169 | Bỏ ô tiền (Văn tiền) ở góc trên phải màn | ui-apply | chờ thử máy — đã gộp | R-TIEN-*, R-HUD-* | — |
 | V-20261121-170 | Túi đồ: bỏ nông cụ (tay, xô tưới, bắt sâu, nhổ cỏ — thao tác vòng công cụ) khỏi tab Đồ dùng; chỉ giữ món có số lượng | ui-apply | đang làm — nhánh `viec/tui-bo-cong-cu` | R-TUI-1 | — |
+
+| V-20261121-171 | Cửa hàng nông trại trình bày như cửa hàng gia viên (cùng component: tab, thẻ treo tên trên, hình, dòng giá / thời gian / sản lượng, xu + lật trang dưới; bỏ khung sạp + "Trong kho" + nút Mua riêng) | ui-apply | đang làm — nhánh `viec/ch-nong-gon` | R-NONG-11 | — |
