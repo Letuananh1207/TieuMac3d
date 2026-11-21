@@ -151,6 +151,10 @@ flutter:
       fonts:
         - asset: assets/fonts/han-119.ttf
           weight: 700
+    - family: HanSerif21
+      fonts:
+        - asset: assets/fonts/han-21.ttf
+          weight: 700
     - family: HanSerif24
       fonts:
         - asset: assets/fonts/han-24.ttf
