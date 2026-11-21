@@ -1,5 +1,5 @@
 # Phiếu concept: góc nhìn khi ngồi — bỏ góc nhìn bằng mắt thấy hai tay (V-181)
-- Trạng thái: chờ ảnh (Claude Desktop làm trên Gemini) → người dùng chọn
+- Trạng thái: đã chốt (2026-11-21.40) — C toàn cảnh
 - Đợi bởi: V-20261121-181
 
 Người dùng 2026-11-21: "từ nay trở đi tôi muốn đổi góc nhìn khi ngồi không phải nhìn tay nữa mà là góc nhìn khác không cần tay nhân vật.
@@ -39,3 +39,6 @@ Version B "front view": camera in front of the child, slightly above, the child 
 ```gemini huong-c
 Version C "wide scenic": camera pulled far back at a three-quarter side angle, the small sitting child in the middle of the peaceful courtyard with the pond and blossoms around, lots of breathing space; a vertical paper scroll menu with 3 icon tiles on the left side.
 ```
+
+## Kết quả (2026-11-21)
+- Ảnh `C:/ai3d/gemini/ra/goc-ngoi/huong-{a,b,c}-1.png`; người dùng chọn **C — toàn cảnh** → 2026-11-21.40, `design/concept/goc-ngoi/toan-canh.png`.

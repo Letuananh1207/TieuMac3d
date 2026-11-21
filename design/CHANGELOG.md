@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.40 — Góc nhìn khi ngồi: toàn cảnh nghiêng (bỏ góc mắt thấy hai tay) — ảnh concept chốt (V-181)
+
+- Loại: concept · luồng · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-goc-ngoi.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt người
+  dùng; tham chiếu `design/concept/gia-vien-moi/san-nha.png`, `design/models/anh/nhan-vat-truoc.png`, `design/concept/tui-do-kieu-moly/giay-son.png`).
+- Người dùng chọn **C — toàn cảnh** (bỏ A sau vai, B chính diện): ngồi (Tĩnh toạ, bồ đoàn, án thư / bàn trà / đôn, ghế bàn chơi…) → camera
+  **lùi xa, chếch 3/4 cạnh bên, hơi cao**, thấy **trọn nhân vật ngồi nhỏ giữa không gian** (bàn, ao, hoa quanh), không góc mắt, **không tay
+  nổi**; bảng chọn (Đọc sách · Sổ từ · Nhiệm vụ) là **cuộn giấy treo dọc bên trái màn** (trục gỗ son, 3 ô hình đất sét), HUD khác giữ.
+- File: `design/concept/goc-ngoi/toan-canh.png`. Bản bỏ: `C:/ai3d/gemini/ra/goc-ngoi/huong-{a,b}-1.png`.
+- Đổi luật (phiên code hỏi người dùng rồi sửa sổ): R-DIEU-7 (góc nhìn lúc ngồi từ mắt nhân vật, hai bàn tay cầm cuộn), R-ON-8 (cuộn bảng chọn
+  trong tay), R-NGOI-1 / R-VA-4 / R-GIAO-1 nếu nêu góc mắt. Cần phiếu `/ui-design` cho cuộn bảng chọn treo trái (dọc + ngang) trước khi dựng HUD.
+
 ## 2026-11-21.39 — Cửa ra Nông trại ở tường đông sân nhà: cổng tre mái rơm — ảnh concept chốt (V-180)
 
 - Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-cong-nong-trai.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt người
