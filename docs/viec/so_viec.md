@@ -152,7 +152,7 @@ ha-ta-lowpoly.glb` |
 | V-20261121-149 | Âm đọc từ vựng (V-80 gđ 2): TTS mã nguồn mở chạy offline trên máy người dùng → MP3 304 từ + câu ví dụ, đóng gói | tai-nguyen + lead | chờ thử máy — người dùng nghe duyệt, đã gộp (Kokoro zf_001, 4 MB) | R-AM-*, R-TU-3 | thử Android tắt mạng |
 | V-20261121-150 | Nông trại: xoay chuồng bò + chuồng gà cho lối vào nhìn thấy lúc mới vào; sắp lại vị trí chuồng bò, chuồng gà, ao (đang rối) | canh | chờ thử máy — người dùng duyệt ảnh lượt 2, đã gộp (dãy chuồng cạnh nhau, chữ vòng cỡ cố định) | R-NONG-1/14 | duyệt ảnh |
 | V-20261121-151 | Thẻ từ (học từ vật) + ô Sổ từ hiện cấp HSK của từ (HSK 1 / HSK 2) | ui-apply | chờ thử máy — đã gộp | R-VAT-* | — |
-| V-20261121-152 | Sửa L-?1: bong bóng từ gắn lệch khỏi vật mang nghĩa | loi sua | đang làm — nhánh `viec/tu-vat-lech` | R-VAT-* | thử máy |
+| V-20261121-152 | Sửa L-?1: bong bóng từ gắn lệch khỏi vật mang nghĩa | loi sua | chờ thử máy — đã gộp (neo theo hộp bao vật) | R-VAT-* | thử máy |
 
-| V-20261121-153 | Thẻ từ + ô Sổ từ dùng hình chụp chính vật trong cảnh làm minh hoạ (bỏ phiếu hình Gemini); nút Nhiệm vụ trên thanh công cụ thay bằng Sổ từ | lead | đang làm — nhánh `viec/the-tu-hinh` | R-VAT-*, R-HUD-*, R-NV-* | thử máy |
-| V-20261121-154 | Nông trại: tách vòng truyền tống "Về nhà" + chỗ xuất hiện ra một bến riêng nhô ra biển mây (như Bến mây ở sân nhà) | canh | đang làm — nhánh `viec/ben-nong` | R-NONG-1, R-NHA-1 | duyệt ảnh |
+| V-20261121-153 | Thẻ từ + ô Sổ từ dùng hình chụp chính vật trong cảnh làm minh hoạ (bỏ phiếu hình Gemini); nút Nhiệm vụ trên thanh công cụ thay bằng Sổ từ | lead | chờ thử máy — đã gộp (ảnh chụp vật; nút Sổ từ thay Nhiệm vụ) | R-VAT-*, R-HUD-*, R-NV-* | thử máy |
+| V-20261121-154 | Nông trại: tách vòng truyền tống "Về nhà" + chỗ xuất hiện ra một bến riêng nhô ra biển mây (như Bến mây ở sân nhà) | canh | chờ thử máy — người dùng duyệt ảnh, đã gộp | R-NONG-1, R-NHA-1 | duyệt ảnh |
