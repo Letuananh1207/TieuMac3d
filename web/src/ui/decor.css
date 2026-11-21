@@ -1,16 +1,16 @@
 /* HUD trang trí tự do Nhà của ta — thiết kế 2026-11-15.42 (design/docs/screen_specs.md "Trang trí tự do"); nút "Trang trí" 2026-11-14.13;
    dải kho đáy V-75 (theo người dùng, học bố cục dải kho 摩尔 bản web — lệch ghi docs/testing/gui_thiet_ke_2026-11-16.md) */
-#decorBtn{position:fixed;z-index:5;right:20px;bottom:calc(var(--sa-bottom) + 400px);display:flex;flex-direction:column;align-items:center;gap:3px}
-#decorBtn[hidden]{display:none}
-body:has(#readBook[hidden]) #decorBtn{bottom:calc(var(--sa-bottom) + 336px)}
-#decorBtn button{width:52px;height:52px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:var(--slate);background:rgba(244,247,246,.86);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud);transition:transform .08s;touch-action:manipulation}
-#decorBtn .hinh{width:50px;height:50px;flex:none;margin-top:-8px} /* hình minh hoạ 50 nhô 8 (2026-11-16.2) */
-#decorBtn button:active{transform:scale(.94);background:rgba(214,222,220,.95)}
-#decorBtn .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap}
+:is(#decorBtn,#nongKhoBtn){position:fixed;z-index:5;right:20px;bottom:calc(var(--sa-bottom) + 400px);display:flex;flex-direction:column;align-items:center;gap:3px}
+:is(#decorBtn,#nongKhoBtn)[hidden]{display:none}
+body:has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){bottom:calc(var(--sa-bottom) + 336px)}
+:is(#decorBtn,#nongKhoBtn) button{width:52px;height:52px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:var(--slate);background:rgba(244,247,246,.86);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud);transition:transform .08s;touch-action:manipulation}
+:is(#decorBtn,#nongKhoBtn) .hinh{width:50px;height:50px;flex:none;margin-top:-8px} /* hình minh hoạ 50 nhô 8 (2026-11-16.2) */
+:is(#decorBtn,#nongKhoBtn) button:active{transform:scale(.94);background:rgba(214,222,220,.95)}
+:is(#decorBtn,#nongKhoBtn) .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap}
 
 /* chế độ trang trí: ẩn cần điều khiển, cụm nút, Trò chuyện, khung kênh (thanh công cụ + bản đồ nhỏ tự ẩn); giữ ví */
 body.decorating #joy,body.decorating #joyGhost,body.decorating #actions,body.decorating #chat,body.decorating #readBook,
-body.decorating #decorBtn,body.decorating #talk,body.decorating #board,body.decorating #chatBtn,body.decorating #nameTag{display:none !important}
+body.decorating :is(#decorBtn,#nongKhoBtn),body.decorating #talk,body.decorating #board,body.decorating #chatBtn,body.decorating #nameTag{display:none !important}
 
 /* viên nhắc trên trái */
 #decorHint{position:fixed;z-index:6;left:calc(var(--sa-left) + 16px);top:calc(var(--sa-top) + 10px);min-height:36px;max-width:230px;box-sizing:border-box;padding:6px 14px 6px 6px;border-radius:18px;background:rgba(244,247,246,.86);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud);display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;line-height:1.3;color:var(--slate)}
@@ -99,7 +99,7 @@ body.decor-holding:not(.ban-may) #decorTray{display:none}
 
 /* điện thoại ngang: dải kho thấp hơn (ô 52) */
 @media (orientation:landscape) and (max-height:600px){
-  #decorBtn,body:has(#readBook[hidden]) #decorBtn{right:calc(var(--sa-right) + 80px);bottom:214px}
+  :is(#decorBtn,#nongKhoBtn),body:has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){right:calc(var(--sa-right) + 80px);bottom:214px}
   #decorHint{left:calc(var(--sa-left) + 59px);top:12px;max-width:330px}
   #decorTray{--dk-cell:52px;padding-top:4px;gap:4px}
   #decorTray .dk-tab{height:24px;font-size:11.5px}

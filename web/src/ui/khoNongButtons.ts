@@ -1,38 +1,28 @@
 /**
- * Hai nút mép phải map Nông trại (thiết kế 2026-11-21.1, mẫu `kho.png`): **Cửa hàng nông trại** (thùng gỗ có gà con) trên,
- * **Kho nông trại** (giỏ tre rỗng) dưới; dưới mỗi hình một dải nhãn kem (chữ code). Hình minh hoạ `cua-hang-nong` / `kho-nong` (thiết kế 2026-11-21.2).
- * Chỉ dựng ở cảnh có nông trại (`nongTrai.ts`); ẩn khi HUD vườn ẩn / bảng nông trại mở.
+ * Hai nút mép phải map Nông trại (V-143): dùng lại đúng component nút Cửa hàng gia viên (CuaHangButton — vòng tròn kính sương + hình
+ * minh hoạ + nhãn viên thuốc, cuaHang.css) và đứng đúng chỗ cột nút ở sân nhà: **Cửa hàng nông trại** (cua-hang-nong, nhãn
+ * "Cửa hàng") ở chỗ nút Cửa hàng, **Kho nông trại** (kho-nong, nhãn "Kho") ở chỗ nút Trang trí (id 
+ongShopBtn / 
+ongKhoBtn —
+ * vị trí theo các luật :is(...) trong cuaHang.css / decor.css / toolbarMay.css). Chỉ dựng ở cảnh có nông trại (
+ongTrai.ts);
+ * ẩn khi HUD vườn ẩn / bảng nông trại mở.
  */
 import './khoNong.css';
 import { CUA_HANG_NONG_TITLE, KHO_NONG_TITLE } from '../zones/khoNong';
-import { h } from './chatText';
-import { hinhImg } from './hinh';
-import type { HinhId } from './hinh.g';
+import { CuaHangButton } from './cuaHangButton';
 
 export class KhoNongButtons {
-  private readonly wrap = h('div');
+  private readonly shop: CuaHangButton;
+  private readonly kho: CuaHangButton;
 
   constructor(on: { shop(): void; kho(): void }) {
-    this.wrap.id = 'nongBtns';
-    this.wrap.hidden = true;
-    for (const [cls, label, go, pic] of [
-      ['shop', CUA_HANG_NONG_TITLE, on.shop, 'cua-hang-nong'],
-      ['kho', KHO_NONG_TITLE, on.kho, 'kho-nong'],
-    ] as const) {
-      const b = h('button', `nb ${cls}`);
-      b.type = 'button';
-      b.setAttribute('aria-label', label);
-      const i = h('i', 'nb-pic');
-      i.append(hinhImg(pic as HinhId, 64));
-      b.append(i, h('span', 'nb-lbl', label));
-      b.addEventListener('click', () => go());
-      this.wrap.append(b);
-    }
-    document.body.append(this.wrap);
+    this.shop = new CuaHangButton(on.shop, { id: 'nongShopBtn', hinh: 'cua-hang-nong', label: 'Cửa hàng', title: CUA_HANG_NONG_TITLE });
+    this.kho = new CuaHangButton(on.kho, { id: 'nongKhoBtn', hinh: 'kho-nong', label: 'Kho', title: KHO_NONG_TITLE });
   }
 
   set(shown: boolean): void {
-    if (this.wrap.hidden === !shown) return;
-    this.wrap.hidden = !shown;
+    this.shop.set(shown);
+    this.kho.set(shown);
   }
 }

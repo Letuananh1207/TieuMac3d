@@ -51,6 +51,6 @@
   /* phải không còn hình → cụm hành động cách đáy như thanh; Đọc sách, Trang trí ngay trên cụm */
   body.ban-may #actions{right:calc(var(--sa-right) + var(--tb-edge));bottom:calc(var(--sa-bottom) + var(--tb-floor))}
   body.ban-may:has(#actions):has(#toolbar) #readBook{right:calc(var(--sa-right) + 12px);bottom:calc(var(--sa-bottom) + 200px)}
-  body.ban-may:has(#actions):has(#toolbar) #decorBtn{right:calc(var(--sa-right) + 20px);bottom:calc(var(--sa-bottom) + 264px)}
-  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) #decorBtn{bottom:calc(var(--sa-bottom) + 200px)}
+  body.ban-may:has(#actions):has(#toolbar) :is(#decorBtn,#nongKhoBtn){right:calc(var(--sa-right) + 20px);bottom:calc(var(--sa-bottom) + 264px)}
+  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){bottom:calc(var(--sa-bottom) + 200px)}
 }

@@ -134,30 +134,30 @@
 }
 
 /* nút mở: giỏ rau quả trong đĩa kính sương + nhãn, mép phải dưới ví */
-#cuaHangBtn{position:fixed;z-index:5;right:20px;width:62px;bottom:calc(var(--sa-bottom) + 480px);display:flex;flex-direction:column;align-items:center;gap:3px}
-/* nằm NGAY TRÊN nút Trang trí (decor.css / toolbarMay.css): mỗi luật vị trí của #decorBtn có bản sao +80px */
-body:has(#readBook[hidden]) #cuaHangBtn{bottom:calc(var(--sa-bottom) + 416px)}
-#cuaHangBtn[hidden]{display:none}
-#cuaHangBtn button{width:52px;height:52px;padding:0;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(244,247,246,.86);
+:is(#cuaHangBtn,#nongShopBtn){position:fixed;z-index:5;right:20px;width:62px;bottom:calc(var(--sa-bottom) + 480px);display:flex;flex-direction:column;align-items:center;gap:3px}
+/* nằm NGAY TRÊN nút Trang trí (decor.css / toolbarMay.css): mỗi luật vị trí của :is(#decorBtn,#nongKhoBtn) có bản sao +80px */
+body:has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){bottom:calc(var(--sa-bottom) + 416px)}
+:is(#cuaHangBtn,#nongShopBtn)[hidden]{display:none}
+:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) button{width:52px;height:52px;padding:0;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(244,247,246,.86);
   border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud);touch-action:manipulation}
-#cuaHangBtn .hinh{width:50px;height:50px;flex:none;margin-top:-8px}
-#cuaHangBtn button:active{transform:scale(.94)}
-#cuaHangBtn .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap}
+:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) .hinh{width:50px;height:50px;flex:none;margin-top:-8px}
+:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) button:active{transform:scale(.94)}
+:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap}
 @media (orientation:landscape) and (max-height:600px){
-  #cuaHangBtn,body:has(#readBook[hidden]) #cuaHangBtn{right:calc(var(--sa-right) + 80px);bottom:294px}
+  :is(#cuaHangBtn,#nongShopBtn),body:has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){right:calc(var(--sa-right) + 80px);bottom:294px}
 }
 @media (orientation:landscape){
-  body.ban-may:has(#actions):has(#toolbar) #cuaHangBtn{right:calc(var(--sa-right) + 20px);bottom:calc(var(--sa-bottom) + 344px)}
-  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) #cuaHangBtn{bottom:calc(var(--sa-bottom) + 280px)}
+  body.ban-may:has(#actions):has(#toolbar) :is(#cuaHangBtn,#nongShopBtn){right:calc(var(--sa-right) + 20px);bottom:calc(var(--sa-bottom) + 344px)}
+  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){bottom:calc(var(--sa-bottom) + 280px)}
 }
 /* điện thoại ngang thấp (≤430): Trang trí + cửa hàng hạ sát cụm hành động để cửa hàng không chạm ví; Đọc sách đang hiện → cửa hàng sang trái Trang trí */
 @media (orientation:landscape) and (max-height:430px){
-  html body:has(#readBook[hidden]) #decorBtn{bottom:160px}
-  html #cuaHangBtn,html body:has(#readBook[hidden]) #cuaHangBtn{bottom:240px}
-  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) #decorBtn{bottom:calc(var(--sa-bottom) + 119px)}
-  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) #cuaHangBtn{bottom:calc(var(--sa-bottom) + 199px)}
-  body.ban-may:has(#actions):has(#toolbar):has(#readBook:not([hidden])) #cuaHangBtn{right:calc(var(--sa-right) + 92px);bottom:calc(var(--sa-bottom) + 264px)}
+  html body:has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){bottom:160px}
+  html :is(#cuaHangBtn,#nongShopBtn),html body:has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){bottom:240px}
+  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){bottom:calc(var(--sa-bottom) + 119px)}
+  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){bottom:calc(var(--sa-bottom) + 199px)}
+  body.ban-may:has(#actions):has(#toolbar):has(#readBook:not([hidden])) :is(#cuaHangBtn,#nongShopBtn){right:calc(var(--sa-right) + 92px);bottom:calc(var(--sa-bottom) + 264px)}
 }
-body.cua-hang #cuaHangBtn,body.bag-open #cuaHangBtn,body.covered #cuaHangBtn,body.map-open #cuaHangBtn,body.area-map #cuaHangBtn,body.talking #cuaHangBtn,body.decorating #cuaHangBtn,
-body.cua-hang #joy,body.cua-hang #joyGhost,body.cua-hang #actions,body.cua-hang #decorBtn,body.cua-hang #chatBtn,body.cua-hang #chat,body.cua-hang #gardenLabel,
+body.cua-hang :is(#cuaHangBtn,#nongShopBtn),body.bag-open :is(#cuaHangBtn,#nongShopBtn),body.covered :is(#cuaHangBtn,#nongShopBtn),body.map-open :is(#cuaHangBtn,#nongShopBtn),body.area-map :is(#cuaHangBtn,#nongShopBtn),body.talking :is(#cuaHangBtn,#nongShopBtn),body.decorating :is(#cuaHangBtn,#nongShopBtn),
+body.cua-hang #joy,body.cua-hang #joyGhost,body.cua-hang #actions,body.cua-hang :is(#decorBtn,#nongKhoBtn),body.cua-hang #chatBtn,body.cua-hang #chat,body.cua-hang #gardenLabel,
 body.cua-hang #farmBtn,body.cua-hang #talk,body.cua-hang #seat,body.cua-hang #exit,body.cua-hang #wallet{display:none !important}

@@ -2,19 +2,8 @@
    design/concept/kho-cua-hang-nong-trai/{kho,cua-hang}.png; đồ hoạ cắt từ ảnh mẫu (tool/cat_kho_nong_trai.py → ./khoNong/*.webp).
    Đơn vị --u = 1 điểm ảnh của ảnh mẫu (2730 × 1536): mọi số dưới đây đo trên ảnh mẫu, gốc = góc trên-trái mảnh cắt. */
 
-/* ── nút mép phải ── */
-#nongBtns{position:fixed;z-index:5;right:calc(env(safe-area-inset-right) + 6px);top:max(calc(env(safe-area-inset-top) + 64px),30vh);display:flex;flex-direction:column;align-items:center;gap:8px}
-#nongBtns[hidden],body.cua-hang-nong-open #nongBtns,body.ao-open #nongBtns{display:none}
-#nongBtns .nb{position:relative;width:92px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 2px 3px rgba(30,40,30,.28))}
-#nongBtns .nb:active{transform:scale(.95)}
-#nongBtns .nb-pic{display:flex;align-items:flex-end;justify-content:center;width:76px;height:64px}
-#nongBtns .nb-pic .hinh{display:block;width:64px;height:64px;object-fit:contain;pointer-events:none}
-#nongBtns .nb-lbl{position:relative;z-index:1;margin-top:-7px;width:92px;height:34px;box-sizing:border-box;padding:0 13px 4px;display:flex;align-items:center;justify-content:center;text-align:center;
-  background:url('./khoNong/nhan.webp') center/100% 100% no-repeat;font:inherit;font-size:10.5px;line-height:1.05;font-weight:800;color:#5a4030}
-/* điện thoại ngang thấp: cột 2 nút thu nhỏ, dưới ví, ở cột nút nhà (Cửa hàng / Trang trí — cuaHang.css right 80) — mép phải để cụm Trò chuyện / Tĩnh toạ / Nhảy */
-@media (orientation:landscape) and (max-height:430px){
-  #nongBtns{top:calc(var(--sa-top) + 56px);right:calc(var(--sa-right) + 74px);transform:scale(.8);transform-origin:top right}
-}
+/* ── 2 nút mép phải: dùng lại khung nút Cửa hàng / Trang trí ở nhà (cuaHang.css, decor.css — V-143); chỉ còn luật ẩn ── */
+#nongShopBtn[hidden],#nongKhoBtn[hidden],body.cua-hang-nong-open :is(#nongShopBtn,#nongKhoBtn),body.ao-open :is(#nongShopBtn,#nongKhoBtn),body.bag-open #nongKhoBtn,body.covered #nongKhoBtn,body.map-open #nongKhoBtn,body.area-map #nongKhoBtn,body.talking #nongKhoBtn{display:none}
 
 /* ── Kho nông trại: thanh đáy (mảnh cắt gốc (70; 1160), 2240 × 330) — V-141: cùng khung với dải kho Trang trí (#decorTray, decor.css):
    hết bề ngang, sát đáy, cao (tab + thanh = 76 + 330 điểm mẫu) = cao dải kho: 145 · điện thoại ngang thấp 120 · máy tính 168 (nổi giữa
@@ -60,12 +49,6 @@ body.kho-nong-open #farmBtn,body.kho-nong-open #gardenBtn{display:none !importan
 /* chữ nổi chung hai bảng */
 .kn-say{position:absolute;z-index:3;transform:translate(-50%,6px);max-width:90%;padding:7px 16px;text-align:center;white-space:nowrap;font-size:14px;font-weight:700;color:#fff;background:rgba(70,48,30,.9);border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .kn-say.on{opacity:1;transform:translate(-50%,0)}
-
-/* màn dọc cao: đáy cột ở chỗ nút "Cửa hàng" gia viên đứng ở sân nhà (cuaHang.css — đáy 480 / 416) */
-@media (max-aspect-ratio:1/1) and (min-height:700px){
-  #nongBtns{top:auto;bottom:calc(var(--sa-bottom) + 480px)}
-  body:has(#readBook[hidden]) #nongBtns{bottom:calc(var(--sa-bottom) + 416px)}
-}
 
 /* cùng cỡ dải kho Trang trí theo màn (decor.css) */
 @media (orientation:landscape) and (max-height:600px){
