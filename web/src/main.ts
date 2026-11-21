@@ -1042,7 +1042,7 @@ async function boot(): Promise<void> {
     openSoTu: () => tuVat?.openSoTu(), // ô Sổ từ ở ngăn Sách (R-VAT-6)
   });
   // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
-  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh });
+  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat });
   onMapTap = (x, y) => {
     mapHud.hideCard(); // chạm chỗ khác → ẩn thẻ "sắp mở"
     const hit = scroll.pick(x, y);

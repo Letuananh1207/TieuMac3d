@@ -3,7 +3,7 @@
 :root{--tv-paper:#FBF5EA;--tv-line:#C9A27E;--tv-ink:#5B3B26;--tv-muted:#9A7B62;--tv-son:#E0533B;--tv-son-dark:#B8392A;--tv-ngoc:#5FB58F}
 
 /* bong bóng loa + pinyin trên vật (huong-a.png); chấm loa mờ cho vật xa */
-#tuVatLayer{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#tuVatLayer{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #tuVatLayer[hidden]{display:none}
 .tv-bong{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;box-sizing:border-box;min-height:52px;padding:6px 16px 6px 12px;
   border-radius:18px;border:2.5px solid var(--tv-line);background:var(--tv-paper);color:var(--tv-ink);box-shadow:0 4px 10px rgba(91,59,38,.22);font:inherit;pointer-events:auto;touch-action:manipulation;cursor:pointer}
@@ -82,8 +82,8 @@
 .st-o b{font-size:calc(var(--cell) * .24);font-weight:800;line-height:1.1}
 .st-o .han{font-family:var(--han);font-size:calc(var(--cell) * .15);font-weight:700;color:#8A6A52}
 .st-o .st-hinh{width:56%;height:46%;object-fit:contain}
-.st-o .st-loa{position:absolute;right:4px;bottom:4px;color:#8A6A52}
-.st-o .st-sao{position:absolute;right:-8px;top:-8px;color:var(--tv-ngoc);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.st-o>svg.st-loa{position:absolute;right:5px;bottom:5px;width:18px;height:18px;color:#8A6A52}
+.st-o>svg.st-sao{position:absolute;right:-9px;top:-9px;width:30px;height:30px;color:var(--tv-ngoc);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .st-o.chua{background:#E6DCCD;color:rgba(91,59,38,.45);font-size:calc(var(--cell) * .4);font-weight:800}
 .bg-tab.st-tab{font:inherit;font-size:12px;font-weight:800;color:var(--tv-ink);line-height:1.15;text-align:center;padding:0 4px 0 10px}
 .bg-tab.st-tab.on{color:#fff}
