@@ -132,8 +132,8 @@
   "trees": {
     "crown": "chum",
     "yard": [
-      { "x": -9.4, "z": -9.2, "scale": 1.5, "kind": "mai" },
-      { "x": 9.8, "z": 6.6, "scale": 1.5, "kind": "mai" }
+      { "x": -9.4, "z": -9.2, "scale": 1.5, "kind": "hoa-dao" },
+      { "x": 9.8, "z": 6.6, "scale": 1.5, "kind": "hoa-dao" }
     ],
     "groves": [
       { "kind": "truc-mao", "x": 0, "z": -18.3, "w": 25, "d": 2.6, "count": 16, "collide": false, "scale": 0.7 },
