@@ -88,6 +88,7 @@ import { journeyLine } from './zones/tranSu';
 import { AmbientMusic } from './ui/ambientMusic';
 import { HomeDecor } from './homeDecor';
 import { HomeGarden } from './homeGarden';
+import { BaoQuat } from './baoQuat';
 import { NongTrai } from './nongTrai';
 import { gardenHudShown, gardenSpeed } from './zones/vuonHud';
 import { NgayDem } from './ngayDem';
@@ -561,7 +562,7 @@ async function boot(): Promise<void> {
         onMode: (on) => {
           player.moveTarget = null;
           joystick.end();
-          orbit.decorView(on); // camera nâng ~55° (R-NHA-6, 4B)
+          baoQuat.set('trang-tri', on); // ẩn người + camera nâng ~55° (R-NHA-6, 4B; V-147)
         },
       })
     : null;
@@ -569,6 +570,7 @@ async function boot(): Promise<void> {
 
   /* ---------- điều khiển ---------- */
   const orbit = new OrbitCamera(spec.camera);
+  const baoQuat = new BaoQuat(character, orbit); // Trang trí / Kho nông trại: ẩn người + camera bao quát (V-147)
   const joystick = new Joystick(el('joy'), el('knob'), el('joyGhost'));
   attachCheDoNhap(); // máy tính chuột: ẩn joystick gợi ý, thanh công cụ sang trái (R-DIEU-1, R-THANH-1)
   const picker = new GroundPicker(camera, world.ground);
@@ -809,6 +811,7 @@ async function boot(): Promise<void> {
         trial,
         speed: gardenSpeed(location.search),
         player,
+        overview: (on) => baoQuat.set('kho-nong', on),
         balance: () => trial?.wallet.coins ?? progress?.coins ?? 0,
         coins: (amount, label, balance, from) => {
           walletRoom.gardenCoins(amount, label, balance, from);
@@ -1126,13 +1129,13 @@ async function boot(): Promise<void> {
     // nhập định khi Ngồi ôn (R-ON-8, thiết kế 2026-11-14.10): vòng sáng + cuộn sách trên tay; đứng dậy → tắt / cuộn lại
     nhapDinh.update(dt, pos, character.facing.rotation.y, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
     // ẩn khi bản đồ / màn tải / bài học phủ cảnh (L-11: nhãn HTML luôn đè lên cuộn bản đồ 3D)
-    nameTag.setVisible(!mapOpen && !loading.active && !covered && !ngoiMat.firstPerson); // nhìn từ mắt: không nhãn tên mình
+    nameTag.setVisible(!mapOpen && !loading.active && !covered && !ngoiMat.firstPerson && !baoQuat.active); // nhìn từ mắt: không nhãn tên mình
     // màn Flutter đè cảnh (bảng chọn cuộn sách, thẻ học, màn ôn…) → ẩn cần điều khiển (R-ON-8)
     // cưỡi hạc cũng ẩn cần điều khiển (R-HANH-5)
     const hideHud = covered || riding;
     if (document.body.classList.contains('covered') !== hideHud) document.body.classList.toggle('covered', hideHud);
     if (document.body.classList.contains('scroll-open') !== scrollOpen) document.body.classList.toggle('scroll-open', scrollOpen);
-    chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: ngoiMat.firstPerson, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
+    chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: ngoiMat.firstPerson || baoQuat.active, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
     learn.follow(zones.current ? anchorOf.get(zones.current.id) : undefined, camera);
     // nút "Nói chuyện": NPC gần nhất trong 2,5 m, không đang học / ngồi / bản đồ / thoại / màn tải (R-NPC-2)
     const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(tieuNhi?.canTalk === false ? npcSet.npcs.filter((n) => n !== tieuNhi?.npc) : npcSet.npcs, pos); // tiểu nhị đi / rót: không nút (R-NPC-3)

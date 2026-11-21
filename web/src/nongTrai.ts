@@ -36,6 +36,8 @@ export interface NongTraiDeps {
   /** hệ số lớn nhanh `?vuon=` (chỉ ví thử — giàn) */
   speed: number;
   player: PlayerController;
+  /** kho mở / đóng → ẩn người + camera bao quát (V-147, R-NONG-12) */
+  overview?(on: boolean): void;
   /** số dư Văn tiền hiện tại (thẻ Cửa hàng nông trại) */
   balance(): number;
   coins(amount: number, label: string, balance: number, from?: () => { x: number; y: number } | null): void;
@@ -155,6 +157,7 @@ export class NongTrai {
   update(dt: number, pos: { x: number; z: number }, camera: THREE.Camera, hidden: boolean): void {
     const f = this.d.farm;
     if (!f) return;
+    this.d.overview?.(!!this.kho?.isOpen);
     const fish = f.fishing.map((s) => s.rect);
     const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis?.rect ?? null, trellisX: f.trellis ? (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 : 0, sign: f.pondSign?.rect };
     const panel = this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen;
