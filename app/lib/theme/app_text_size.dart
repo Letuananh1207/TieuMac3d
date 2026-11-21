@@ -13,39 +13,17 @@ abstract final class AppTextSize {
   static const hanExample = 20.0;
   static const caption = 12.0;
 
-  /// bảng nhiệm vụ + màn ôn (thiết kế 2026-11-13.25; tiêu đề tiếng Việt — R-HUD-4): tiêu đề / số chuỗi · bộ thủ câu đố · dòng phụ · câu hỏi
-  static const dailyTitle = 28.0;
-  static const reviewHero = 110.0;
-  static const reviewHeroLandscape = 96.0;
+  /// khung màn bài học (thiết kế 2026-11-13.25; tiêu đề tiếng Việt — R-HUD-4): dòng phụ · việc · số lớn
   static const small = 13.0;
   static const task = 16.0;
-  static const question = 17.0;
   static const countLarge = 28.0;
 
-  /// triện son trên bảng nhiệm vụ: chữ "Xong" · chữ "hôm nay" (chỉ tiếng Việt — R-HUD-4)
+  /// triện son: chữ chính · chữ nhỏ (chỉ tiếng Việt — R-HUD-4)
   static const seal = 15.0;
   static const sealCaption = 9.0;
 
-  /// chữ nhỏ nhất: "简体" trên bìa sách, "HSK n" bìa mini (2026-11-13.28)
-  static const tiny = 9.0;
-
-  /// tiêu đề "Tàng Thư Các" danh mục sách (2026-11-13.28; tiếng Việt — R-HUD-4)
-  static const libTitle = 24.0;
-
-  /// sổ từ (2026-11-13.28): từ 1–2 chữ · 3–4 chữ · hai phần / dài · pinyin · nghĩa · câu ví dụ Hán
-  static const wordShort = 104.0;
-  static const wordMid = 64.0;
-  static const wordLong = 52.0;
-  static const pinyinLarge = 26.0;
-  static const meaning = 20.0;
-  static const exampleHan = 24.0;
-
-  /// Ngồi ôn + Bộ đã học (2026-11-14.10): ấn son "Ôn" · tiêu đề ngang "Bộ đã học" · chữ ô bộ đã học (dọc / ngang)
-  static const studySeal = 15.0;
+  /// tiêu đề gọn khi màn ngang (2026-11-14.10)
   static const titleCompact = 19.0;
-  static const learnedHan = 40.0;
-  static const learnedHanLandscape = 30.0;
-
 }
 
 /// Kích thước cố định theo token `size.*` (design_tokens.json).

@@ -118,7 +118,8 @@ void main() {
 
   testWidgets('R-TIEN-4: nghèo → dải gợi ý cách kiếm; không còn "đã mua hết"', (tester) async {
     await open(tester, balance: 10);
-    expect(find.textContaining('ôn đúng hạn'), findsOneWidget);
+    expect(find.textContaining('Học bài mới'), findsOneWidget);
+    expect(find.textContaining('nhiệm vụ'), findsNothing); // bảng nhiệm vụ đã bỏ (V-206)
   });
 
   testWidgets('R-TIEN-4: có đủ cả 13 vật vẫn mua thêm được — không có dải "Đã có đủ"', (tester) async {

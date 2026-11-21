@@ -1,5 +1,5 @@
 /// Tiến độ học của hành trình (R-HANH-1). Vùng **không khoá** theo tiến độ: mọi vùng đã dựng cảnh đều đi được
-/// (trang 3D tự biết vùng nào có cảnh). Ở đây chỉ còn bài / từ đã học — dùng cho tu luyện (R-HANH-3), ôn, nhiệm vụ.
+/// (trang 3D tự biết vùng nào có cảnh). Ở đây chỉ còn bài / từ đã học — dùng cho tu luyện (R-HANH-3).
 library;
 
 /// Tên hiển thị của các vùng theo mã cảnh (R-HANH-1, V-50). Nguồn là `ten` trong `design/scene/ban-do/ban-do.json`
@@ -17,7 +17,7 @@ const regionNames = <String, String>{
 const firstRegion = 'Thung Trúc Gió Hát';
 
 /// Giáo trình từ vựng (R-TU-1): số bài + số từ — khớp `BAI_HOC` / `TONG_TU` của `web/src/zones/tuVung/` (test
-/// `tu_vung_test.dart` đọc `bai.ts` so số bài). Bảng nhiệm vụ dùng để biết đã học hết bài chưa (R-NV-1).
+/// `tu_vung_test.dart` đọc `bai.ts` so số bài).
 const tuVungLessonCount = 50;
 const tuVungWordCount = 304;
 
@@ -31,3 +31,7 @@ class Progress {
   /// mã từ theo thứ tự đã học
   final List<String> words;
 }
+
+/// Số ngày của [t] theo giờ máy (ngày mới bắt đầu lúc 0 giờ). Hai thời điểm cùng ngày lịch → cùng số; cộng trừ không vướng
+/// giờ mùa hè.
+int dayOf(DateTime t) => DateTime.utc(t.year, t.month, t.day).difference(DateTime.utc(1970)).inDays;

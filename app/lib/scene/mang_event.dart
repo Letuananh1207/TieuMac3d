@@ -3,8 +3,8 @@ library;
 
 import '../journey/mang.dart';
 
-/// Thao tác `mangAct`: `pick` (+ `id`, `right`) · `sell` (+ `kind`, `null` = bán hết). Sai dạng → `null` (trả `bad`).
-typedef MangActArgs = ({String act, String? id, String? kind, bool right});
+/// Thao tác `mangAct`: `pick` (+ `id`; trường `right` của bản cũ bỏ qua) · `sell` (+ `kind`, `null` = bán hết). Sai dạng → `null` (trả `bad`).
+typedef MangActArgs = ({String act, String? id, String? kind});
 
 MangActArgs? mangActArgs(List<dynamic> args) {
   if (args.isEmpty) return null;
@@ -14,7 +14,7 @@ MangActArgs? mangActArgs(List<dynamic> args) {
   if (p is! Map) return null;
   final act = p['act'], id = p['id'], kind = p['kind'];
   if (act is! String) return null;
-  return (act: act, id: id is String ? id : null, kind: kind is String ? kind : null, right: p['right'] == true);
+  return (act: act, id: id is String ? id : null, kind: kind is String ? kind : null);
 }
 
 /// Sự kiện `getMang` (payload rỗng)?

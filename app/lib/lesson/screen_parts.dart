@@ -5,7 +5,7 @@ import '../theme/app_fonts.g.dart';
 import '../theme/app_text_size.dart';
 import 'lesson_screen.dart';
 
-/// Phần dùng chung của các màn native theo khung màn bài học (bảng nhiệm vụ, màn ôn — thiết kế 2026-11-13.25):
+/// Phần dùng chung của các màn native theo khung màn bài học (thiết kế 2026-11-13.25):
 /// nền `mist` + núi, thẻ lụa, nút chính ngọc bích, nút phụ viền.
 
 const uiText = TextStyle(fontFamily: AppFonts.ui, fontFamilyFallback: AppFonts.uiFallback, color: AppColors.slate);
@@ -182,25 +182,3 @@ Widget _label(String label, IconData? icon, IconData? trailing) => Row(
         if (trailing != null) ...[const SizedBox(width: 8), Icon(trailing, size: 18)],
       ],
     );
-
-/// Ô chữ Hán nhỏ 34 × 34 nền giấy (bộ đến hạn trên bảng nhiệm vụ).
-class HanTile extends StatelessWidget {
-  const HanTile(this.han, {super.key});
-
-  final String han;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 34,
-        height: 34,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.mapPaper,
-          border: Border.all(color: AppColors.frostOutline),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        padding: const EdgeInsets.all(3),
-        // từ 2–5 chữ (R-TU-1) thu nhỏ cho vừa ô
-        child: FittedBox(fit: BoxFit.scaleDown, child: Text(han, maxLines: 1, style: hanText.copyWith(fontSize: AppTextSize.hanExample, height: 1))),
-      );
-}

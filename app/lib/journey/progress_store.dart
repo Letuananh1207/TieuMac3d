@@ -4,14 +4,12 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'daily.dart';
 import 'garden.dart' show Garden, GardenDone, GardenError, GardenRefused, GardenResult;
 import 'garden.dart' as vuon;
 import 'home.dart';
 import 'journey.dart';
 import 'mang.dart';
 import 'nong.dart';
-import 'review.dart';
 import 'tu_vat.dart' show TuVatDone, TuVatResult, TuVatState, tuVatPick, tuVatPickAll;
 import 'tu_vat.dart' as tu_vat show tuVatAct;
 import 'wallet.dart';
@@ -20,8 +18,7 @@ import 'wallet.dart' as rules show giveAlms;
 
 /// Lưu tiến độ học trên máy (R-HANH-1: giữ qua những lần mở app sau). Dùng `shared_preferences` — kho khoá–giá trị
 /// nhỏ của nền tảng (Android SharedPreferences, iOS NSUserDefaults, web localStorage).
-/// Kèm bài / từ đã học + lịch ôn từng từ (R-TU-1, R-ON-1…4; tiến độ bộ thủ bản cũ cất, không đọc — R-TU-5), các ngày đã xong nhiệm vụ hằng ngày (R-NV-1, R-NV-2), sổ từ đang mượn ở Tàng
-/// Thư Các và trang đang đọc của từng cuốn (R-SACH-1…4), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
+/// Kèm bài / từ đã học (R-TU-1; tiến độ bộ thủ bản cũ, lịch ôn, nhiệm vụ hằng ngày, sách mượn cất, không đọc — R-TU-5), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
 /// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`).
 class ProgressStore {
   /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày); [random] = số ngẫu nhiên 0…1 (con cá cắn câu — test truyền số cố định).
@@ -29,31 +26,23 @@ class ProgressStore {
       : _clock = clock ?? DateTime.now,
         _random = random ?? Random().nextDouble,
         _lessonDays = _readLessons(_prefs),
-        _words = [...?_prefs.getStringList(_wordsKey)],
-        _cards = _readCards(_prefs),
-        _doneDays = {...?_prefs.getStringList(_doneKey)?.map(int.tryParse).whereType<int>()} {
+        _words = [...?_prefs.getStringList(_wordsKey)] {
     _adoptOwned();
   }
 
-  // Tiến độ bộ thủ bản cũ ('hanh-trinh.chu', 'hanh-trinh.bo-thu', 'on-tap.lich') **cất**, không đọc, không xoá (R-TU-5).
+  // Tiến độ bộ thủ bản cũ ('hanh-trinh.chu', 'hanh-trinh.bo-thu', 'on-tap.lich') và của các luồng học đã bỏ (V-206): lịch ôn
+  // 'tu-vung.lich', thưởng ôn 'tu-vung.thuong-on', nhiệm vụ 'nhiem-vu.ngay-xong', thưởng chuỗi 'tien.chuoi-da-thuong', sách mượn
+  // 'tang-thu.dang-muon' / 'tang-thu.trang' — **cất**, không đọc, không xoá (R-TU-5).
   /// bài đã học: JSON {mã bài: ngày học} theo thứ tự học
   static const _lessonsKey = 'tu-vung.bai';
   /// từ đã học (mã từ) theo thứ tự học
   static const _wordsKey = 'tu-vung.da-hoc';
-  /// lịch ôn từng từ
-  static const _cardsKey = 'tu-vung.lich';
-  /// thưởng ôn đã nhận hôm nay (trần 20 — R-TIEN-2): {day, n}
-  static const _reviewPaidKey = 'tu-vung.thuong-on';
-  static const _doneKey = 'nhiem-vu.ngay-xong';
-  static const _bookKey = 'tang-thu.dang-muon';
-  static const _pagesKey = 'tang-thu.trang';
   static const _homeKey = 'nha.dat';
   static const _ownedKey = 'nha.so-huu';
   static const _countKey = 'nha.so-luong';
   static const _itemsKey = 'nha.do';
   static const _coinsKey = 'tien.so-du';
   static const _gameDayKey = 'tien.tro-ngay';
-  static const _streakPaidKey = 'tien.chuoi-da-thuong';
   static const _almsKey = 'tien.cho-tieu-khat';
   static const _gardenKey = 'vuon.state';
   static const _mangKey = 'mang.state';
@@ -66,8 +55,6 @@ class ProgressStore {
   final double Function() _random;
   final Map<String, int> _lessonDays;
   final List<String> _words;
-  final Map<String, ReviewCard> _cards;
-  final Set<int> _doneDays;
 
   /// Khoản thưởng đã cộng vào ví mà màn Flutter chưa chạy hiệu ứng (R-TIEN-5) — lấy ra bằng [takeRewards].
   final List<Reward> _rewards = [];
@@ -83,30 +70,6 @@ class ProgressStore {
   /// Hôm nay (số ngày theo giờ máy).
   int get today => dayOf(_clock());
 
-  /// Lịch ôn từng từ đã học.
-  Map<String, ReviewCard> get cards => Map.unmodifiable(_cards);
-
-  /// Các từ đến hạn hôm nay theo thứ tự hỏi (R-ON-4) — tổng, chưa cắt 20; thứ tự học = thứ tự giáo trình đã học.
-  List<String> get dueWords => dueOrder(_cards, _words, today);
-
-  /// Bậc của từng từ trong [dueWords] (0 = 1 ngày … 6 = 120 ngày, 7 = đã thuộc) — trang chọn dạng câu (R-ON-2).
-  List<int> get dueSteps => [for (final id in dueWords) _cards[id]!.mastered ? reviewIntervals.length : _cards[id]!.step];
-
-  /// Hai việc hôm nay (R-NV-1).
-  DailyStatus get daily => dailyStatus(_cards, _lessonDays, tuVungLessonCount, today);
-
-  /// Chuỗi ngày và kỷ lục (R-NV-2).
-  ({int current, int best}) get streak => streakOf(_doneDays, today);
-
-  /// Các ngày đã xong cả 2 việc (R-NV-2) — dải 7 ngày của bảng nhiệm vụ.
-  Set<int> get doneDays => Set.unmodifiable(_doneDays);
-
-  /// Bài học mới hôm nay, theo thứ tự đã học (việc Lĩnh hội — R-NV-1).
-  List<String> get learnedToday => [
-        for (final e in _lessonDays.entries)
-          if (e.value == today) e.key,
-      ];
-
   static Map<String, int> _readLessons(SharedPreferences p) {
     final raw = p.getString(_lessonsKey);
     if (raw == null) return {};
@@ -119,23 +82,8 @@ class ProgressStore {
     }
   }
 
-  static Map<String, ReviewCard> _readCards(SharedPreferences p) {
-    final raw = p.getString(_cardsKey);
-    if (raw == null) return {};
-    try {
-      final j = jsonDecode(raw);
-      if (j is! Map) return {};
-      return {
-        for (final e in j.entries)
-          if (e.key is String && ReviewCard.fromJson(e.value) != null) e.key as String: ReviewCard.fromJson(e.value)!,
-      };
-    } on FormatException {
-      return {};
-    }
-  }
-
-  /// "Đã lĩnh hội" bài [id] (R-HANH-3) với các từ [words] (mã từ, thứ tự trang): bài thành đã học, mọi từ chưa có lịch vào
-  /// lịch ôn bậc 1 hạn mai (R-ON-1), tính vào việc Lĩnh hội hôm nay (R-NV-1), thưởng +10 (R-TIEN-2; [title] cho nhãn).
+  /// "Đã lĩnh hội" bài [id] (R-HANH-3) với các từ [words] (mã từ, thứ tự trang): bài thành đã học, từ thành từ đã học,
+  /// thưởng +10 (R-TIEN-2; [title] cho nhãn).
   /// Bài đã học / mã rỗng / không có từ → không đổi, `false`.
   Future<bool> learnLesson(String id, List<String> words, {String? title}) async {
     if (id.isEmpty || words.isEmpty || _lessonDays.containsKey(id)) return false;
@@ -144,57 +92,12 @@ class ProgressStore {
     for (final w in words) {
       if (w.isEmpty || _words.contains(w)) continue;
       _words.add(w);
-      _cards.putIfAbsent(w, () => ReviewCard.learned(today));
     }
     await _prefs.setString(_lessonsKey, jsonEncode(_lessonDays));
     await _prefs.setStringList(_wordsKey, _words);
-    await _saveCards();
     await _saveTuVat(picked); // từ của bài vào Sổ từ, không thưởng (R-VAT-8)
     await _credit([learnReward(title ?? id, words.first)]);
-    await checkDaily();
     return true;
-  }
-
-  /// Thưởng ôn đã nhận hôm nay (R-TIEN-2, trần 20); ngày khác / hỏng → 0.
-  int get reviewPaidToday {
-    final j = _json(_reviewPaidKey);
-    return j is Map && j['day'] == today && j['n'] is int ? j['n'] as int : 0;
-  }
-
-  /// Chấm lượt ôn từ [id] với [correct] câu đúng / 2 (R-ON-2); 2/2 → +1 khi hôm nay chưa đủ 20 thưởng ôn (R-TIEN-2).
-  /// Từ chưa học hoặc chưa đến hạn → không đổi, không thưởng, `false`.
-  Future<bool> reviewWord(String id, int correct) async {
-    final card = _cards[id];
-    if (card == null || !card.isDue(today)) return false;
-    _cards[id] = card.grade(correct, today);
-    await _saveCards();
-    if (correct >= 2) await pickWord(id, 'on'); // ôn đúng 2/2 → Sổ từ (R-VAT-8)
-    final paid = reviewPaidToday;
-    final reward = reviewReward(correct, id, paidToday: paid);
-    if (reward != null) {
-      await _prefs.setString(_reviewPaidKey, jsonEncode({'day': today, 'n': paid + reward.amount}));
-      await _credit([reward]);
-    }
-    await checkDaily();
-    return true;
-  }
-
-  /// Xong cả hai việc hôm nay → ghi ngày này vào chuỗi (R-NV-2), thưởng +20 và +50 khi chuỗi chạm mốc 7, 14… (R-TIEN-2,
-  /// một lần mỗi ngày). Gọi sau mỗi lần học / ôn và khi trang hỏi tiến độ.
-  Future<void> checkDaily() async {
-    final d = today;
-    if (_doneDays.contains(d) || !daily.done) return;
-    _doneDays.add(d);
-    await _prefs.setStringList(_doneKey, [for (final x in _doneDays) '$x']);
-    final paid = {...?_prefs.getStringList(_streakPaidKey)};
-    final rewards = [
-      for (final r in dailyRewards(streak.current))
-        if (r.kind != RewardKind.streak || !paid.contains('$d')) r,
-    ];
-    if (rewards.any((r) => r.kind == RewardKind.streak)) {
-      await _prefs.setStringList(_streakPaidKey, [...paid, '$d']);
-    }
-    await _credit(rewards);
   }
 
   /// Số dư Văn tiền (R-TIEN-1): mới cài / bản cũ → 0; không bao giờ âm.
@@ -280,12 +183,12 @@ class ProgressStore {
     }
   }
 
-  /// Một thao tác măng (docs/bridge.md `mangAct`): `pick` (hái [id], [right] = đúng câu măng chữ) · `sell` ([kind], `null` =
+  /// Một thao tác măng (docs/bridge.md `mangAct`): `pick` (hái [id]; măng to → 2) · `sell` ([kind], `null` =
   /// bán hết). Làm được → ghi ngay măng + số dư.
-  Future<MangResult> mangAct(String act, {String? id, String? kind, bool right = false}) async {
+  Future<MangResult> mangAct(String act, {String? id, String? kind}) async {
     final s = mang;
     final MangResult r = switch ((act, id)) {
-      ('pick', final i?) => pickMang(s, i, _clock(), right: right, learnedAny: _words.isNotEmpty),
+      ('pick', final i?) => pickMang(s, i, _clock()),
       ('sell', _) => sellMang(s, kind),
       _ => const MangRefused(MangError.bad),
     };
@@ -483,44 +386,6 @@ class ProgressStore {
     _prefs.remove(_ownedKey);
   }
 
-  /// Mã sổ từ đang mượn (R-SACH-2); `null` = không mượn.
-  String? get borrowedBook => _prefs.getString(_bookKey);
-
-  /// Mượn cuốn [id] (R-SACH-1). Đang mượn cuốn khác / mã rỗng → không đổi, `false` (trang đã kiểm cuốn đã soạn).
-  Future<bool> borrowBook(String id) async {
-    if (id.isEmpty || borrowedBook != null) return false;
-    await _prefs.setString(_bookKey, id);
-    return true;
-  }
-
-  /// Trả cuốn đang mượn (R-SACH-4); trang đã đọc của cuốn đó vẫn giữ (R-SACH-3). Không mượn → `false`.
-  Future<bool> returnBook() async {
-    if (borrowedBook == null) return false;
-    await _prefs.remove(_bookKey);
-    return true;
-  }
-
-  /// Trang đang đọc (đếm từ 0) của cuốn [id]; chưa đọc → 0 (R-SACH-3).
-  int bookPage(String id) => _pages()[id] ?? 0;
-
-  /// Ghi trang [page] của cuốn [id] khi đóng sổ (R-SACH-3); kẹp trong 0 … [pageCount] − 1.
-  Future<void> setBookPage(String id, int page, int pageCount) async {
-    final pages = _pages()..[id] = page.clamp(0, pageCount > 0 ? pageCount - 1 : 0);
-    await _prefs.setString(_pagesKey, jsonEncode(pages));
-  }
-
-  Map<String, int> _pages() {
-    final raw = _prefs.getString(_pagesKey);
-    if (raw == null) return {};
-    try {
-      final j = jsonDecode(raw);
-      if (j is! Map) return {};
-      return {for (final e in j.entries) if (e.key is String && e.value is int) e.key as String: e.value as int};
-    } on FormatException {
-      return {};
-    }
-  }
-
   /// Dữ liệu ô cũ (trước V-69): mã ô → mã vật; chỉ còn khi trang chưa gửi `setHome` lần nào (R-NHA-3 — trang chuyển).
   Map<String, String> get homePlaced {
     final j = _json(_homeKey);
@@ -557,6 +422,4 @@ class ProgressStore {
     }
   }
 
-  Future<void> _saveCards() =>
-      _prefs.setString(_cardsKey, jsonEncode({for (final e in _cards.entries) e.key: e.value.toJson()}));
 }

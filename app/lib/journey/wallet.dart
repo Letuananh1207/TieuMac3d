@@ -8,16 +8,7 @@ library;
 /// Học 1 bài từ mới (R-TIEN-2).
 const learnCoins = 10;
 
-/// Ôn đúng hạn 1 từ 2/2 (R-TIEN-2); 1/2, 0/2 không có. Thưởng ôn tối đa [reviewDailyCap] / ngày.
-const reviewWordCoins = 1;
-const reviewDailyCap = 20;
-
-/// Xong cả 2 việc nhiệm vụ hằng ngày, một lần / ngày (R-TIEN-2).
-const dailyCoins = 20;
-
-/// Chuỗi ngày đạt bội số của [streakEvery] → [streakCoins], một lần ở ngày đạt mốc (R-TIEN-2).
-const streakCoins = 50;
-const streakEvery = 7;
+// Thưởng ôn (+1 / từ), xong nhiệm vụ ngày (+20) và chuỗi ngày (+50) đã bỏ cùng luồng ôn / bảng nhiệm vụ (V-206).
 
 /// Trò chơi cộng lại tối đa chừng này mỗi ngày (R-TIEN-3).
 const gameDailyCap = 60;
@@ -25,22 +16,19 @@ const gameDailyCap = 60;
 /// Vật sở hữu sẵn khi mới cài app (R-NHA-4): Trúc cảnh, Đèn lồng, Tranh chữ.
 const starterDecor = ['truc-canh', 'den-long', 'tranh-chu'];
 
-enum RewardKind { learn, review, daily, streak, gameWin, gameDraw, gameLose, gameCapped }
+enum RewardKind { learn, gameWin, gameDraw, gameLose, gameCapped }
 
 /// Một khoản thưởng — để màn Flutter chạy hiệu ứng xu bay + nhãn (R-TIEN-5). Số dư đã cộng sẵn trong kho.
 class Reward {
-  const Reward(this.kind, this.amount, {this.char, this.days, this.game, this.title});
+  const Reward(this.kind, this.amount, {this.char, this.game, this.title});
 
   final RewardKind kind;
   final int amount;
 
-  /// chữ khắc mặt sau đồng xu: chữ đầu của từ vừa học / ôn (R-TIEN-2)
+  /// chữ khắc mặt sau đồng xu: chữ đầu của từ vừa học (R-TIEN-2)
   final String? char;
 
-  /// số ngày chuỗi (nhãn "Chuỗi 7 ngày")
-  final int? days;
-
-  /// tên trò ("Đấu chữ", "Cờ caro")
+  /// tên trò ("Cờ caro", "Đàn cầm")
   final String? game;
 
   /// tên bài vừa học ("Học bài Chào hỏi") / từ vừa ôn ("Ôn đúng 朋友") — nhãn R-TIEN-5
@@ -52,15 +40,14 @@ class Reward {
       other.kind == kind &&
       other.amount == amount &&
       other.char == char &&
-      other.days == days &&
       other.game == game &&
       other.title == title;
 
   @override
-  int get hashCode => Object.hash(kind, amount, char, days, game, title);
+  int get hashCode => Object.hash(kind, amount, char, game, title);
 
   @override
-  String toString() => 'Reward($kind, $amount, $char, $days, $game, $title)';
+  String toString() => 'Reward($kind, $amount, $char, $game, $title)';
 }
 
 /// Chữ đầu (chữ Hán đầu tiên) của một từ — khắc mặt sau đồng xu (R-TIEN-2).
@@ -69,26 +56,10 @@ String firstHan(String word) => word.isEmpty ? '' : String.fromCharCode(word.run
 /// Học 1 bài mới [title] (lần đầu "Đã lĩnh hội" — R-HANH-3), [firstWord] = từ đầu bài → +10, xu khắc chữ đầu.
 Reward learnReward(String title, String firstWord) => Reward(RewardKind.learn, learnCoins, char: firstHan(firstWord), title: title);
 
-/// Ôn từ [word] đúng [correct] / 2: 2/2 → +1 nếu hôm nay mới nhận [paidToday] < 20 thưởng ôn; còn lại → `null`.
-Reward? reviewReward(int correct, String word, {int paidToday = 0}) =>
-    correct >= 2 && paidToday < reviewDailyCap ? Reward(RewardKind.review, reviewWordCoins, char: firstHan(word), title: word) : null;
-
-/// Vừa xong nhiệm vụ ngày, chuỗi hiện tại [streak] ngày → +20, và +50 nếu chuỗi chạm mốc 7, 14, 21…
-List<Reward> dailyRewards(int streak) => [
-      const Reward(RewardKind.daily, dailyCoins),
-      if (streak > 0 && streak % streakEvery == 0) Reward(RewardKind.streak, streakCoins, days: streak),
-    ];
-
-/// Thưởng gốc của một ván (chưa tính trần): `game` = `dau-chu` | `co` | `luu-thuong` | `dan-cam`, `outcome` = `thang` | `hoa` |
-/// `thua`; lạ → 0. Lưu Thương như Đấu chữ (R-LUU-5); Đàn cầm theo bài Tri âm / Thanh nhã / Tập đàn 5 / 3 / 1 (R-CAM-4).
+/// Thưởng gốc của một ván (chưa tính trần): `game` = `co` | `dan-cam`, `outcome` = `thang` | `hoa` | `thua`; lạ (kể cả
+/// `dau-chu`, `luu-thuong` đã bỏ — V-206) → 0. Đàn cầm theo bài Tri âm / Thanh nhã / Tập đàn 5 / 3 / 1 (R-CAM-4).
 int gameBase(String game, String outcome) => switch ((game, outcome)) {
-      ('dau-chu', 'thang') => 8,
-      ('dau-chu', 'hoa') => 5,
-      ('dau-chu', 'thua') => 3,
       ('co', 'thang' || 'hoa' || 'thua') => 3,
-      ('luu-thuong', 'thang') => 8,
-      ('luu-thuong', 'hoa') => 5,
-      ('luu-thuong', 'thua') => 3,
       ('dan-cam', 'thang') => 5,
       ('dan-cam', 'hoa') => 3,
       ('dan-cam', 'thua') => 1,
@@ -106,9 +77,7 @@ int gameBase(String game, String outcome) => switch ((game, outcome)) {
 
 /// Tên trò trên nhãn.
 String gameName(String game) => switch (game) {
-      'dau-chu' => 'Đấu chữ',
       'co' => 'Cờ caro',
-      'luu-thuong' => 'Lưu Thương',
       'dan-cam' => camGameName,
       _ => game,
     };
@@ -149,9 +118,6 @@ int coinsToFly(int amount) => amount <= 0 ? 0 : ((amount + 4) ~/ 5).clamp(1, 5);
 /// Nhãn lý do (R-TIEN-5; chuỗi `reward*` ở design/l10n/vi.arb).
 String rewardLabel(Reward r) => switch (r.kind) {
       RewardKind.learn => '+${r.amount} · Học bài ${r.title ?? ''}',
-      RewardKind.review => '+${r.amount} · Ôn đúng ${r.title ?? r.char ?? ''}',
-      RewardKind.daily => '+${r.amount} · Xong nhiệm vụ ngày',
-      RewardKind.streak => '+${r.amount} · Chuỗi ${r.days ?? streakEvery} ngày',
       // Đàn cầm theo bài: nhãn là hạng bài (R-CAM-4, R-TIEN-5) — "+5 · Tri âm"
       RewardKind.gameWin when r.game == camGameName => '+${r.amount} · Tri âm',
       RewardKind.gameDraw when r.game == camGameName => '+${r.amount} · Thanh nhã',

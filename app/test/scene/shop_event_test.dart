@@ -33,7 +33,7 @@ void main() {
   });
 
   test('R-TIEN-3: earnGame — đọc trò + kết quả; trả số vừa cộng, số dư, trò hôm nay, đủ trần', () {
-    expect(earnGameArgs([{'type': 'earnGame', 'payload': {'game': 'dau-chu', 'outcome': 'thang'}}]), (game: 'dau-chu', outcome: 'thang'));
+    expect(earnGameArgs([{'type': 'earnGame', 'payload': {'game': 'co', 'outcome': 'thang'}}]), (game: 'co', outcome: 'thang'));
     expect(earnGameArgs([{'type': 'earnGame', 'payload': {'game': 3}}]), isNull);
     expect(earnGameArgs([{'type': 'openShop', 'payload': {}}]), isNull);
     expect(earnGameReply((amount: 8, balance: 1288, gameToday: 32, capped: false, songDone: false)), {

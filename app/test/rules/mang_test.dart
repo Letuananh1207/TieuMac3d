@@ -49,13 +49,11 @@ void main() {
     });
   });
 
-  group('măng chữ (R-MANG-4)', () {
-    test('R-MANG-4: măng to + đúng câu + đã học → 2 Măng to; sai → 1; chưa học bộ nào → 1', () {
+  group('măng to (R-MANG-3)', () {
+    test('R-MANG-3: măng to → 2 Măng to (không đố — măng chữ đã bỏ, V-206); măng thường → 1', () {
       final s = MangState.fresh(today);
-      expect((pickMang(s, '$today-0-0', vn(10), right: true, learnedAny: true) as MangDone).mang.bag, {'mang-to': 2});
-      expect((pickMang(s, '$today-0-0', vn(10), learnedAny: true) as MangDone).got, 1);
-      expect((pickMang(s, '$today-0-0', vn(10), right: true) as MangDone).got, 1);
-      expect((pickMang(s, '$today-0-2', vn(10), right: true, learnedAny: true) as MangDone).got, 1); // măng thường không ×2
+      expect((pickMang(s, '$today-0-0', vn(10)) as MangDone).mang.bag, {'mang-to': 2});
+      expect((pickMang(s, '$today-0-2', vn(10)) as MangDone).got, 1);
     });
   });
 
@@ -78,10 +76,9 @@ void main() {
       final probe = await ProgressStore.open(clock: () => now);
       SharedPreferences.setMockInitialValues({
         'tien.tro-ngay': '{"day": ${probe.today}, "total": 60}',
-        'tu-vung.da-hoc': ['你'], // đã học ≥ 1 từ (R-MANG-4)
       });
       final store = await ProgressStore.open(clock: () => now);
-      expect(await store.mangAct('pick', id: '$today-0-0', right: true), isA<MangDone>());
+      expect(await store.mangAct('pick', id: '$today-0-0'), isA<MangDone>());
       expect(await store.mangAct('pick', id: '$today-1-1'), isA<MangDone>());
       expect(store.mang.bag, {'mang-to': 2, 'mang': 1});
       final r = await store.mangAct('sell') as MangDone;
@@ -96,7 +93,8 @@ void main() {
 
   group('cầu nối (getMang / mangAct)', () {
     test('R-MANG-3: đọc mangAct, trả lời đủ trường', () {
-      expect(mangActArgs([{'type': 'mangAct', 'payload': {'act': 'pick', 'id': '1-0-0', 'right': true}}]), (act: 'pick', id: '1-0-0', kind: null, right: true));
+      // `right` của bản cũ (măng chữ) bỏ qua
+      expect(mangActArgs([{'type': 'mangAct', 'payload': {'act': 'pick', 'id': '1-0-0', 'right': true}}]), (act: 'pick', id: '1-0-0', kind: null));
       expect(mangActArgs([{'type': 'mangAct', 'payload': {'act': 'sell', 'kind': null}}])?.kind, isNull);
       expect(mangActArgs([{'type': 'mangAct', 'payload': {'act': 3}}]), isNull);
       expect(isGetMang([{'type': 'getMang', 'payload': {}}]), isTrue);

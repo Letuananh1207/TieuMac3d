@@ -18,10 +18,9 @@ void main() {
     await store.learnLesson('bai-02', ['对不起', '没关系', '请', '喂', '叫', '名字']);
     expect(store.progress.words, hasLength(12));
     expect(store.progress.lessons, ['bai-01', 'bai-02']);
-    expect(store.cards.keys, hasLength(12));
   });
 
-  test('R-TU-5: tiến độ bộ thủ cũ cất, không đọc; Văn tiền, chuỗi ngày, sách đang mượn giữ nguyên', () async {
+  test('R-TU-5: tiến độ bộ thủ cũ cất, không đọc; Văn tiền giữ nguyên; lịch ôn, chuỗi ngày, sách mượn (luồng đã bỏ) cất', () async {
     SharedPreferences.setMockInitialValues({
       'hanh-trinh.bo-thu': [for (var i = 0; i < 20; i++) 'bo-$i'],
       'hanh-trinh.chu': ['快'],
@@ -33,13 +32,11 @@ void main() {
     final store = await ProgressStore.open(clock: () => DateTime(2026, 11, 17, 9));
     expect(store.progress.lessons, isEmpty);
     expect(store.progress.words, isEmpty);
-    expect(store.cards, isEmpty);
-    expect(store.dueWords, isEmpty);
     expect(store.coins, 1280);
-    expect(store.doneDays, {20404, 20405});
-    expect(store.borrowedBook, 'hsk1');
     // khoá cũ vẫn nằm trong máy (cất, không xoá)
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getStringList('hanh-trinh.bo-thu'), hasLength(20));
+    expect(prefs.getStringList('nhiem-vu.ngay-xong'), ['20404', '20405']);
+    expect(prefs.getString('tang-thu.dang-muon'), 'hsk1');
   });
 }

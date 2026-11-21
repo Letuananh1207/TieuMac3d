@@ -12,7 +12,7 @@ import 'reward_overlay.dart';
 /// Màn bài từ (native), che toàn bộ cảnh 3D — R-HANH-3, R-TU-1. **Tạm dùng khung "Thẻ học bộ thủ"**
 /// (design/docs/screen_specs.md, artboard `TheBoThu-*`) tới khi có thiết kế màn bài từ (phiếu
 /// `docs/phieu_thiet_ke/2026-11-17-hoc-tu-vung.md` mục 1): mỗi từ một trang — chữ to, pinyin, nghĩa, câu ví dụ; lật
-/// "‹ Trước" / "Tiếp ›"; trang cuối có "Đã lĩnh hội" → [onLearn] (cả bài vào lịch ôn) rồi đóng. Có âm thì tự phát âm từ
+/// "‹ Trước" / "Tiếp ›"; trang cuối có "Đã lĩnh hội" → [onLearn] (bài đã học) rồi đóng. Có âm thì tự phát âm từ
 /// một lần khi lật tới trang (R-AM-5, `AmTu`); đóng màn / app xuống nền → dừng. Chưa có: nút loa (R-AM-5),
 /// "Nói theo" (R-TU-3), câu nhanh cuối bài — chờ thiết kế. Bài đã học / mở lại một từ (`learned`) → huy hiệu "Đã học", nút "Xuất định"
 /// → đóng, trả `true` (nhân vật đứng dậy). Nút quay lại của máy → đóng, không ghi học (lần sau học lại từ đầu bài).

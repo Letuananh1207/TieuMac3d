@@ -105,9 +105,8 @@ class MangRefused extends MangResult {
   String toString() => 'MangRefused($error)';
 }
 
-/// Hái măng [id] lúc [now] (R-MANG-3, R-MANG-4). [right] = trả lời đúng câu măng chữ; [learnedAny] = đã học ≥ 1 bộ
-/// (chưa học → măng to không có chữ, không ×2).
-MangResult pickMang(MangState s, String id, DateTime now, {bool right = false, bool learnedAny = false}) {
+/// Hái măng [id] lúc [now] (R-MANG-3): măng to → 2 Măng to, măng thường → 1 (măng chữ đã bỏ — V-206).
+MangResult pickMang(MangState s, String id, DateTime now) {
   final p = parseMangId(id);
   if (p == null || p.wave >= mangWaves.length) return const MangRefused(MangError.bad);
   final today = vnDay(now);
@@ -118,7 +117,7 @@ MangResult pickMang(MangState s, String id, DateTime now, {bool right = false, b
   if (cur.picked.contains(id)) return const MangRefused(MangError.picked);
   final big = isBigMang(p.index);
   final kind = big ? 'mang-to' : 'mang';
-  final got = big && right && learnedAny ? 2 : 1;
+  final got = big ? 2 : 1;
   return MangDone(
     MangState(day: today, picked: [...cur.picked, id], bag: {...cur.bag, kind: (cur.bag[kind] ?? 0) + got}),
     got: got,

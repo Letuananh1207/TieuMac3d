@@ -63,7 +63,7 @@ Word? parseWord(Object? v) {
 /// Danh sách từ; mục sai dạng bỏ qua.
 List<Word> parseWords(Object? v) => v is List ? [for (final w in v) ?parseWord(w)] : const [];
 
-/// JS nhờ mở màn bài từ (thầy Trúc Lão — R-HANH-3, R-HANH-8; docs/bridge.md `openWordLesson`).
+/// JS nhờ mở màn bài từ (R-HANH-3; docs/bridge.md `openWordLesson`) — dùng lại làm buổi học của lớp (kế hoạch V-206).
 class OpenWordLessonRequest {
   const OpenWordLessonRequest({
     required this.lessonId,

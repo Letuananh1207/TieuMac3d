@@ -24,7 +24,7 @@ void main() {
       await store.learnLesson('bai-01', ['你'], title: 'Chào hỏi');
       final reopened = await ProgressStore.open(); // cùng kho trên máy
       expect(reopened.coins, store.coins);
-      expect(reopened.coins, 30); // +10 học bài, +20 xong nhiệm vụ ngày (không có từ đến hạn)
+      expect(reopened.coins, 10); // +10 học bài (thưởng nhiệm vụ ngày đã bỏ — V-206)
     });
 
     test('R-TIEN-1: đã học 12 bộ thủ ở bản cũ → lên bản mới ví 0, không truy thưởng', () async {
@@ -41,88 +41,54 @@ void main() {
   });
 
   group('thưởng học (R-TIEN-2)', () {
-    test('R-TIEN-2: bảng thưởng — học 1 bài +10 (xu khắc chữ đầu); ôn 2/2 +1, 1/2 và 0/2 không có; tối đa 20 / ngày', () {
+    test('R-TIEN-2: bảng thưởng — học 1 bài +10 (xu khắc chữ đầu); thưởng ôn / nhiệm vụ / chuỗi đã bỏ (V-206)', () {
       expect(learnReward('Chào hỏi', '你'), const Reward(RewardKind.learn, 10, char: '你', title: 'Chào hỏi'));
-      expect(reviewReward(2, '朋友'), const Reward(RewardKind.review, 1, char: '朋', title: '朋友'));
-      expect(reviewReward(1, '朋友'), isNull);
-      expect(reviewReward(0, '朋友'), isNull);
-      expect(reviewReward(2, '朋友', paidToday: 19), isNotNull);
-      expect(reviewReward(2, '朋友', paidToday: 20), isNull);
-    });
-
-    test('R-TIEN-2: xong nhiệm vụ ngày +20; chuỗi đạt 7, 14, 21… thêm +50', () {
-      expect(dailyRewards(1), [const Reward(RewardKind.daily, 20)]);
-      expect(dailyRewards(6), [const Reward(RewardKind.daily, 20)]);
-      expect(dailyRewards(7), [const Reward(RewardKind.daily, 20), const Reward(RewardKind.streak, 50, days: 7)]);
-      expect(dailyRewards(14).last, const Reward(RewardKind.streak, 50, days: 14));
-      expect(dailyRewards(15), hasLength(1));
+      expect(RewardKind.values, [RewardKind.learn, RewardKind.gameWin, RewardKind.gameDraw, RewardKind.gameLose, RewardKind.gameCapped]);
     });
 
     test('R-TIEN-2: học bài Chào hỏi → +10; mở lại → 0', () async {
       final store = await ProgressStore.open();
       expect(await store.learnLesson('bai-01', ['你', '我'], title: 'Chào hỏi'), isTrue);
-      expect(store.takeRewards(), [const Reward(RewardKind.learn, 10, char: '你', title: 'Chào hỏi'), const Reward(RewardKind.daily, 20)]);
+      expect(store.takeRewards(), [const Reward(RewardKind.learn, 10, char: '你', title: 'Chào hỏi')]);
       expect(await store.learnLesson('bai-01', ['你', '我'], title: 'Chào hỏi'), isFalse);
       expect(store.takeRewards(), isEmpty);
-      expect(store.coins, 30);
+      expect(store.coins, 10);
     });
 
-    test('R-TIEN-2: ôn 朋友 đúng 2/2 → +1, 1/2 → 0; từ chưa đến hạn → không thưởng; đủ 20 thưởng ôn / ngày → 0', () async {
-      var now = DateTime(2026, 11, 13, 9);
-      final store = await ProgressStore.open(clock: () => now);
-      await store.learnLesson('bai-x', ['朋友', '老师', ...[for (var i = 0; i < 22; i++) 'w$i']]);
-      store.takeRewards();
-      expect(await store.reviewWord('朋友', 2), isFalse); // hạn ngày mai
-      expect(store.takeRewards(), isEmpty);
-      now = DateTime(2026, 11, 14, 9);
-      expect(await store.reviewWord('朋友', 2), isTrue);
-      expect(store.takeRewards(), contains(const Reward(RewardKind.review, 1, char: '朋', title: '朋友')));
-      expect(await store.reviewWord('老师', 1), isTrue);
-      expect(store.takeRewards(), isEmpty);
-      for (var i = 0; i < 22; i++) {
-        await store.reviewWord('w$i', 2);
-      }
-      expect(store.reviewPaidToday, 20);
-      expect(store.coins, 10 + 20 + 20); // ngày 13: học + xong nhiệm vụ; ngày 14: 20 thưởng ôn, Lĩnh hội 0/1 chưa xong
-    });
-
-    test('R-TIEN-2: ngày thứ 7 liên tiếp xong 2 việc → +20 rồi +50; một lần mỗi ngày', () async {
-      // 6 ngày trước đã xong (chuỗi 6), hôm nay học 1 bài mới → xong ngày thứ 7
-      final today = DateTime(2026, 11, 13, 9);
-      final store0 = await ProgressStore.open(clock: () => today);
-      final t = store0.today;
+    test('R-TU-5: khoá cũ của luồng đã bỏ (lịch ôn, nhiệm vụ, sách mượn) cất — không đọc, không thưởng, không xoá', () async {
       SharedPreferences.setMockInitialValues({
-        'nhiem-vu.ngay-xong': [for (var d = t - 6; d < t; d++) '$d'],
+        'tu-vung.lich': '{"你": {"step": 0, "due": 1}}',
+        'tu-vung.thuong-on': '{"day": 1, "n": 5}',
+        'nhiem-vu.ngay-xong': ['1', '2', '3', '4', '5', '6'],
+        'tien.chuoi-da-thuong': ['6'],
+        'tang-thu.dang-muon': 'hsk1',
+        'tang-thu.trang': '{"hsk1": 3}',
       });
-      final store = await ProgressStore.open(clock: () => today);
+      final store = await ProgressStore.open();
       await store.learnLesson('bai-01', ['你']);
-      final rewards = store.takeRewards();
-      expect(rewards.map((r) => r.amount), [10, 20, 50]);
-      expect(rewards.last, const Reward(RewardKind.streak, 50, days: 7));
-      expect(store.coins, 80);
-      await store.checkDaily();
-      await store.learnLesson('bai-02', ['我']);
-      expect(store.takeRewards().map((r) => r.amount), [10]); // +20 / +50 không lặp trong ngày
+      expect(store.takeRewards().map((r) => r.amount), [10]);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('tang-thu.dang-muon'), 'hsk1');
+      expect(prefs.getStringList('nhiem-vu.ngay-xong'), hasLength(6));
     });
   });
 
   group('thưởng trò chơi (R-TIEN-3)', () {
-    test('R-TIEN-3: Đấu chữ thắng / hoà / thua +8 / +5 / +3; Ngũ Tử Kỳ mọi kết quả +3; lạ → 0', () {
-      expect(gameBase('dau-chu', 'thang'), 8);
-      expect(gameBase('dau-chu', 'hoa'), 5);
-      expect(gameBase('dau-chu', 'thua'), 3);
+    test('R-TIEN-3: Ngũ Tử Kỳ mọi kết quả +3; Đấu chữ / Lưu Thương đã bỏ (V-206) và trò lạ → 0', () {
       for (final o in ['thang', 'hoa', 'thua']) {
         expect(gameBase('co', o), 3);
       }
-      expect(gameBase('dau-chu', 'roi-ban'), 0);
+      expect(gameBase('co', 'roi-ban'), 0);
+      expect(gameBase('dau-chu', 'thang'), 0);
+      expect(gameBase('luu-thuong', 'thang'), 0);
       expect(gameBase('xuc-xac', 'thang'), 0);
     });
 
-    test('R-TIEN-3: trần 60 / ngày — 57 → thắng Đấu chữ +3; ván sau 0 + đủ thưởng', () {
-      expect(gameEarn('dau-chu', 'thang', 0), (amount: 8, capped: false));
-      expect(gameEarn('dau-chu', 'thang', 57), (amount: 3, capped: true));
+    test('R-TIEN-3: trần 60 / ngày — 58 → thắng cờ +2; ván sau 0 + đủ thưởng', () {
+      expect(gameEarn('co', 'thang', 0), (amount: 3, capped: false));
+      expect(gameEarn('co', 'thang', 58), (amount: 2, capped: true));
       expect(gameEarn('co', 'thua', 60), (amount: 0, capped: true));
-      expect(gameEarn('dau-chu', 'roi-ban', 10), (amount: 0, capped: false));
+      expect(gameEarn('co', 'roi-ban', 10), (amount: 0, capped: false));
     });
 
     test('R-TIEN-3: kho — ghi ngay, trần theo ngày, sáng mai lại được', () async {
@@ -130,27 +96,19 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final probe = await ProgressStore.open(clock: () => now);
       SharedPreferences.setMockInitialValues({
-        'tien.tro-ngay': '{"day": ${probe.today}, "total": 57}',
+        'tien.tro-ngay': '{"day": ${probe.today}, "total": 58}',
       });
       final store = await ProgressStore.open(clock: () => now);
-      expect(store.gameCoinsToday, 57);
-      final r1 = await store.earnGame('dau-chu', 'thang');
-      expect(r1, (amount: 3, balance: 3, gameToday: 60, capped: true, songDone: false));
+      expect(store.gameCoinsToday, 58);
+      final r1 = await store.earnGame('co', 'thang');
+      expect(r1, (amount: 2, balance: 2, gameToday: 60, capped: true, songDone: false));
       final r2 = await store.earnGame('co', 'thua');
-      expect(r2, (amount: 0, balance: 3, gameToday: 60, capped: true, songDone: false));
+      expect(r2, (amount: 0, balance: 2, gameToday: 60, capped: true, songDone: false));
       now = DateTime(2026, 11, 14, 8);
       expect(store.gameCoinsToday, 0);
-      final r3 = await store.earnGame('dau-chu', 'hoa');
-      expect(r3, (amount: 5, balance: 8, gameToday: 5, capped: false, songDone: false));
-      expect((await ProgressStore.open(clock: () => now)).coins, 8);
-    });
-
-    test('R-LUU-5: Lưu Thương thắng / hoà / thua +8 / +5 / +3, chung trần 60 (57 → +3)', () {
-      expect(gameBase('luu-thuong', 'thang'), 8);
-      expect(gameBase('luu-thuong', 'hoa'), 5);
-      expect(gameBase('luu-thuong', 'thua'), 3);
-      expect(gameEarn('luu-thuong', 'thang', 57), (amount: 3, capped: true));
-      expect(rewardLabel(gameReward('luu-thuong', 'thang', 8)), '+8 · Thắng Lưu Thương');
+      final r3 = await store.earnGame('co', 'hoa');
+      expect(r3, (amount: 3, balance: 5, gameToday: 3, capped: false, songDone: false));
+      expect((await ProgressStore.open(clock: () => now)).coins, 5);
     });
 
     test('R-CAM-4: Đàn cầm Tri âm / Thanh nhã / Tập đàn +5 / +3 / +1; nhãn theo hạng bài', () {
@@ -220,12 +178,9 @@ void main() {
 
     test('R-TIEN-5: nhãn lý do', () {
       expect(rewardLabel(learnReward('Chào hỏi', '你')), '+10 · Học bài Chào hỏi');
-      expect(rewardLabel(reviewReward(2, '朋友')!), '+1 · Ôn đúng 朋友');
-      expect(rewardLabel(const Reward(RewardKind.daily, 20)), '+20 · Xong nhiệm vụ ngày');
-      expect(rewardLabel(const Reward(RewardKind.streak, 50, days: 7)), '+50 · Chuỗi 7 ngày');
-      expect(rewardLabel(gameReward('dau-chu', 'thang', 8)), '+8 · Thắng Đấu chữ');
+      expect(rewardLabel(gameReward('co', 'thang', 3)), '+3 · Thắng Cờ caro');
       expect(rewardLabel(gameReward('co', 'thua', 3)), '+3 · Thua Cờ caro');
-      expect(rewardLabel(gameReward('dau-chu', 'hoa', 5)), '+5 · Hoà Đấu chữ');
+      expect(rewardLabel(gameReward('co', 'hoa', 3)), '+3 · Hoà Cờ caro');
       expect(rewardLabel(gameReward('co', 'thang', 0)), 'Hôm nay trò chơi đã đủ thưởng');
     });
   });

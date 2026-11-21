@@ -29,7 +29,7 @@ void main() {
   testWidgets('R-TIEN-5: +10 rồi +20 — 2 xu bay rồi nhãn, 4 xu rồi nhãn; ví đếm tới số dư; xong tự gỡ', (tester) async {
     var done = false;
     await tester.pumpWidget(host(RewardOverlay(
-      rewards: const [Reward(RewardKind.learn, 10, char: '你', title: 'Chào hỏi'), Reward(RewardKind.daily, 20)],
+      rewards: const [Reward(RewardKind.learn, 10, char: '你', title: 'Chào hỏi'), Reward(RewardKind.gameWin, 20, game: 'Cờ caro')],
       balance: 130,
       from: const Offset(195, 700),
       onDone: () => done = true,
@@ -49,7 +49,7 @@ void main() {
     await until(() => find.text('+10 · Học bài Chào hỏi').evaluate().isNotEmpty);
     expect(flying, findsNothing); // nhãn hiện sau khi xu đã vào ví
     await until(() => flying.evaluate().length == 4); // khoản 2: +20 → 4 xu
-    await until(() => find.text('+20 · Xong nhiệm vụ ngày').evaluate().isNotEmpty);
+    await until(() => find.text('+20 · Thắng Cờ caro').evaluate().isNotEmpty);
     await tester.pumpAndSettle();
     expect(find.text('130'), findsOneWidget);
     expect(done, isTrue);
@@ -57,7 +57,7 @@ void main() {
 
   testWidgets('R-TIEN-5: giảm chuyển động → không bay, chỉ đếm số + nhãn', (tester) async {
     await tester.pumpWidget(host(
-      const RewardOverlay(rewards: [Reward(RewardKind.streak, 50, days: 7)], balance: 50),
+      const RewardOverlay(rewards: [Reward(RewardKind.gameWin, 50, game: 'Cờ caro')], balance: 50),
       reduce: true,
     ));
     await tester.pump();
@@ -65,17 +65,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
       expect(flying, findsNothing);
     }
-    expect(find.text('+50 · Chuỗi 7 ngày'), findsOneWidget);
+    expect(find.text('+50 · Thắng Cờ caro'), findsOneWidget);
     expect(find.text('50'), findsOneWidget);
     await tester.pumpAndSettle();
   });
 
   testWidgets('R-TIEN-3: đủ trần trò chơi → nhãn mờ, không xu', (tester) async {
-    await tester.pumpWidget(host(Center(child: RewardLabel(reward: gameReward('dau-chu', 'thang', 0)))));
+    await tester.pumpWidget(host(Center(child: RewardLabel(reward: gameReward('co', 'thang', 0)))));
     expect(find.text('Hôm nay trò chơi đã đủ thưởng'), findsOneWidget);
     expect(find.byType(Coin), findsNothing);
-    await tester.pumpWidget(host(Center(child: RewardLabel(reward: gameReward('dau-chu', 'thang', 8)))));
-    expect(find.text('+8 · Thắng Đấu chữ'), findsOneWidget);
+    await tester.pumpWidget(host(Center(child: RewardLabel(reward: gameReward('co', 'thang', 3)))));
+    expect(find.text('+3 · Thắng Cờ caro'), findsOneWidget);
     expect(find.byType(Coin), findsOneWidget);
   });
 

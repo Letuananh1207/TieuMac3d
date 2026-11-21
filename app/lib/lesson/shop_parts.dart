@@ -268,13 +268,9 @@ class ShopBanner extends StatelessWidget {
     const b = TextStyle(fontWeight: FontWeight.w700);
     // shopPoorHint
     const text = TextSpan(children: [
-      TextSpan(text: 'Học bộ mới '),
+      TextSpan(text: 'Học bài mới '),
       TextSpan(text: '+10', style: b),
-      TextSpan(text: ' · ôn đúng hạn '),
-      TextSpan(text: '+5', style: b),
-      TextSpan(text: ' · xong nhiệm vụ ngày '),
-      TextSpan(text: '+20', style: b),
-      TextSpan(text: '.'),
+      TextSpan(text: ' · chơi cờ, gảy đàn cầm, bán nông sản cũng có Văn tiền.'),
     ]);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

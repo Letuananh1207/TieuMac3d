@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hoc_xa_3d/journey/daily.dart';
 import 'package:hoc_xa_3d/journey/home.dart';
 import 'package:hoc_xa_3d/journey/journey.dart';
 import 'package:hoc_xa_3d/scene/scene_event.dart';
@@ -64,24 +63,14 @@ void main() {
     expect(progressReply(const Progress(lessons: ['bai-01'], words: ['你', '我'])), {
       'lessons': ['bai-01'],
       'words': ['你', '我'],
-      'due': <String>[],
-      'dueSteps': <int>[],
-      'daily': {'learned': 0, 'goal': 1, 'due': 0, 'streak': 0, 'best': 0},
-      'book': null,
     });
   });
 
-  test('getProgress: kèm từ đến hạn ôn + bậc + bảng nhiệm vụ hôm nay (docs/bridge.md, R-ON-2, R-ON-4, R-NV-1)', () {
-    final r = progressReply(
-      const Progress(lessons: ['bai-01'], words: ['你', '我']),
-      due: ['我', '你'],
-      dueSteps: [0, 2],
-      daily: const DailyStatus(newToday: 1, dueLeft: 2, allLearned: false),
-      streak: (current: 4, best: 6),
-    );
-    expect(r['due'], ['我', '你']);
-    expect(r['dueSteps'], [0, 2]);
-    expect(r['daily'], {'learned': 1, 'goal': 1, 'due': 2, 'streak': 4, 'best': 6});
+  test('R-TU-5: getProgress không còn gửi trường của luồng đã bỏ (due, dueSteps, daily, book — V-206)', () {
+    final r = progressReply(const Progress(lessons: ['bai-01'], words: ['你']), coins: 5);
+    for (final k in ['due', 'dueSteps', 'daily', 'book']) {
+      expect(r.containsKey(k), isFalse, reason: k);
+    }
   });
 
   test('back: hỏi trang, trả true khi trang đã xử lý (docs/bridge.md)', () {

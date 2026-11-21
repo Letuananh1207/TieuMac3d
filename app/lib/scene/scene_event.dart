@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import '../journey/daily.dart';
 import '../journey/home.dart';
 import '../journey/journey.dart';
 
@@ -60,18 +59,11 @@ String? sceneEventType(List<dynamic> args) {
   return type is String ? type : null;
 }
 
-/// Trả lời `getProgress` (docs/bridge.md): bài + từ đã học (R-TU-1; không khoá vùng — R-HANH-1);
-/// [due] = từ đến hạn ôn theo thứ tự hỏi (R-ON-4, tổng — trang cắt lượt 20), [dueSteps] = bậc tương ứng (R-ON-2);
-/// [daily] + [streak] = bảng nhiệm vụ hôm nay (R-NV-1, R-NV-2); [book] = sổ từ đang mượn (R-SACH-2); [coins] = số dư Văn
-/// tiền, [gameCoinsToday] = Văn tiền trò chơi hôm nay (R-TIEN-1, R-TIEN-3) — [coins] `null` → không gửi (trang ẩn ví);
-/// [alms] = đã cho Tiểu Líu Lo (R-TIEN-8).
+/// Trả lời `getProgress` (docs/bridge.md): bài + từ đã học (R-TU-1; không khoá vùng — R-HANH-1); [coins] = số dư Văn tiền,
+/// [gameCoinsToday] = Văn tiền trò chơi hôm nay (R-TIEN-1, R-TIEN-3) — [coins] `null` → không gửi (trang ẩn ví); [alms] = đã
+/// cho Tiểu Líu Lo (R-TIEN-8). Trường của luồng đã bỏ (`due`, `dueSteps`, `daily`, `book` — V-206) không gửi nữa.
 Map<String, Object?> progressReply(
   Progress p, {
-  List<String> due = const [],
-  List<int> dueSteps = const [],
-  String? book,
-  DailyStatus? daily,
-  ({int current, int best}) streak = (current: 0, best: 0),
   int? coins,
   int gameCoinsToday = 0,
   ({int lastDay, int count})? alms,
@@ -79,29 +71,9 @@ Map<String, Object?> progressReply(
     {
       'lessons': p.lessons,
       'words': p.words,
-      'due': due,
-      'dueSteps': dueSteps,
-      'daily': {
-        'learned': daily?.newToday ?? 0,
-        'goal': dailyNewGoal,
-        'due': daily?.dueLeft ?? due.length,
-        'streak': streak.current,
-        'best': streak.best,
-      },
-      'book': book,
       if (coins != null) ...{'coins': coins, 'gameCoinsToday': gameCoinsToday},
       if (alms != null) 'alms': {'lastDay': alms.lastDay, 'count': alms.count},
     };
-
-/// `id` của sự kiện `borrowBook` (docs/bridge.md, R-SACH-1); sai dạng → `null`.
-String? borrowBookId(List<dynamic> args) {
-  if (args.isEmpty) return null;
-  final e = args.first;
-  if (e is! Map || e['type'] != 'borrowBook') return null;
-  final p = e['payload'];
-  final id = p is Map ? p['id'] : null;
-  return id is String && id.isNotEmpty ? id : null;
-}
 
 /// Trả lời `getHome` (docs/bridge.md, R-NHA-3, R-NHA-4, V-69): [items] = món đang đặt; [owned] = số cái mỗi vật; [placed] =
 /// ô cũ (chỉ gửi khi chưa có danh sách món — trang chuyển ô → món rồi `setHome`).

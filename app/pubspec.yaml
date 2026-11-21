@@ -155,10 +155,6 @@ flutter:
       fonts:
         - asset: assets/fonts/han-21.ttf
           weight: 700
-    - family: HanSerif24
-      fonts:
-        - asset: assets/fonts/han-24.ttf
-          weight: 700
     - family: HanSerif27
       fonts:
         - asset: assets/fonts/han-27.ttf
@@ -170,10 +166,6 @@ flutter:
     - family: HanSerif35
       fonts:
         - asset: assets/fonts/han-35.ttf
-          weight: 700
-    - family: HanSerif36
-      fonts:
-        - asset: assets/fonts/han-36.ttf
           weight: 700
     - family: HanSerif53
       fonts:
