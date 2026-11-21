@@ -9,6 +9,7 @@ import { KHO_EMPTY, KHO_NONG_TITLE, KHO_TABS, khoCells, khoPage, type KhoTab } f
 import type { Animal, NongState } from '../zones/nong';
 import { h } from './chatText';
 import { goodImg } from './khoNongArt';
+import { ganLatTrang } from './latTrang';
 
 export interface KhoNongEvents {
   close(): void;
@@ -55,6 +56,12 @@ export class KhoNongPanel {
     close.setAttribute('aria-label', 'Đóng');
     close.addEventListener('click', () => ev.close());
     this.bar.append(this.grid, this.empty, this.prev, this.next, close);
+    ganLatTrang(this.bar, () => this.isOpen, (d) => {
+      const b = d < 0 ? this.prev : this.next;
+      if (b.disabled) return false;
+      b.click();
+      return true;
+    });
     r.append(this.tabs, this.bar, this.say);
     document.body.append(r);
     window.addEventListener('resize', () => {

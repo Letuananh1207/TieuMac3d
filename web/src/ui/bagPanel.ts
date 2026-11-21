@@ -26,6 +26,7 @@ import { shootIcon } from './trucLamIcons';
 import { ICON_CLOSE } from './toolbarIcons';
 import { FERT_BAG } from './vuonIcons';
 import { coinIcon } from './wallet';
+import { ganLatTrang } from './latTrang';
 
 /** Chữ riêng của khung sổ (chỉ tiếng Việt — R-HUD-4). Chưa có tên người chơi → dải tên ghi "Đệ tử". */
 const UI_TEXT = { name: 'Đệ tử', prev: 'Trang trước', next: 'Trang sau' } as const;
@@ -118,6 +119,12 @@ export class BagPanel {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-label', BAG_TEXT.bagTitle);
     this.root.hidden = true;
+    ganLatTrang(this.grid, () => this.open, (d) => {
+      const b = d < 0 ? this.prev : this.next;
+      if (b.disabled) return false;
+      b.click();
+      return true;
+    }); // ← / → + vuốt lưới = lật trang (chân dung 3D còn dùng vuốt)
 
     // trang trái: thẻ nhân vật
     const left = h('div', 'bg-page bg-left');

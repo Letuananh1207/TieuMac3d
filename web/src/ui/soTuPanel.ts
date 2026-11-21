@@ -6,8 +6,8 @@
  * Ô đã nhặt: hình của từ + pinyin + chữ Hán + nhãn HSK + sao nếu đã nói được — **chạm → lật sang "trang từ"** ngay trong sổ (V-168,
  * không phát âm ngay): trang trái hình to + chữ Hán to + pinyin + nhãn + nghĩa + nút nghe; trang phải câu ví dụ + nghe câu + Nói theo
  * + nơi tìm thấy / bài học; "‹ Quay lại" về đúng mặt lưới. Màn dọc: trang từ là một trang cuộn. Chưa nhặt: ảnh xám / "?" — chạm →
- * dòng gợi ý. Bản máy tính (R-DIEU-9): mũi tên chọn ô (viền sáng), Enter mở, PageUp / PageDown lật, Q / E đổi tab, Esc đóng; trang
- * từ: Space / Shift+Space nghe từ / câu, R Nói theo, 1 / 2 tự chấm, ← / Backspace về lưới (`key`). Dữ liệu dựng sẵn ở `zones/tuVatView.ts` (`soTu`), `zones/soTuTrang.ts` (`trangTu`). DOM: createElement / textContent.
+ * dòng gợi ý. Bản máy tính (R-DIEU-9): ← / → (PageUp / PageDown) lật mặt, ↑ / ↓ chọn ô (viền sáng), Enter mở, Q / E đổi tab, Esc đóng; trang
+ * từ: Space / Shift+Space nghe từ / câu, R Nói theo, 1 / 2 tự chấm, ← / → từ trước / sau, Backspace về lưới (`key`); cảm ứng: vuốt ngang = ← / →. Dữ liệu dựng sẵn ở `zones/tuVatView.ts` (`soTu`), `zones/soTuTrang.ts` (`trangTu`). DOM: createElement / textContent.
  */
 import './bag.css';
 import './tuVat.css';
@@ -16,6 +16,7 @@ import { bangFit } from './bang';
 import { SO_TU_O, SO_TU_O_DOC, doiMat, type OTu, type SoTuView } from '../zones/tuVatView';
 import { chamO, quayLai, type SoTuNav, type TrangTu } from '../zones/soTuTrang';
 import { diO, phimLuoi, phimTrang } from '../zones/phimTu';
+import { vuotLat } from './latTrang';
 import { tuTheoMa, type Tu } from '../zones/tuVung/tu';
 import { phatTu } from './amTu';
 import { ngheButton, nhanCap } from './theTu';
@@ -34,6 +35,8 @@ export interface SoTuHooks {
   pickPage(page: number): void;
   /** dữ liệu trang từ của mã từ */
   trang(word: string): TrangTu | null;
+  /** ← / → ở trang từ: từ đã nhặt kế trong tab ([d] = 1 sau, −1 trước; [per] = ô mỗi mặt) + mặt lưới của nó; hết → `null` */
+  ke(word: string, d: 1 | -1, per: number): { word: string; page: number } | null;
   /** "Giống rồi" trên trang từ → sao (R-VAT-4) */
   said(t: Tu): void;
 }
@@ -100,6 +103,30 @@ export class SoTuPanel {
     this.root.append(book, this.tabs);
     document.body.append(this.dim, this.root);
     window.addEventListener('resize', () => this.isOpen && this.xoay());
+    vuotLat(this.root, (d) => this.lat(d)); // vuốt ngang = lật mặt (lưới) / sang từ trước-sau (trang từ)
+  }
+
+  /** Lật một bước: lưới → mặt trước / sau; trang từ → từ đã nhặt trước / sau trong tab. `true` = đã lật. */
+  private lat(d: -1 | 1): boolean {
+    const v = this.view;
+    if (!this.isOpen || !v) return false;
+    if (!this.nav.tu) {
+      const sang = v.page + d;
+      if (sang < 0 || sang >= v.pages) return false;
+      this.hooks.pickPage(sang);
+      return true;
+    }
+    const k = this.hooks.ke(this.nav.tu, d, this.per);
+    if (!k) return false;
+    if (k.page !== v.page) this.hooks.pickPage(k.page); // render đưa về lưới → mở lại trang từ ngay dưới
+    this.nav = { ...this.nav, tu: k.word, chon: null };
+    const i = this.view?.cells.findIndex((c) => c.word === k.word) ?? -1;
+    if (i >= 0) {
+      this.oPhim = i;
+      this.veOPhim();
+    }
+    this.veTrang();
+    return true;
   }
 
   get isOpen(): boolean {
@@ -161,7 +188,7 @@ export class SoTuPanel {
 
   /**
    * Phím khi sổ đang mở (bản máy tính — R-DIEU-9; [key] chữ thường). Trang từ: Space nghe từ, Shift+Space nghe câu, R Nói theo,
-   * 1 / 2 tự chấm, ← / Backspace về lưới, Esc đóng. Lưới: mũi tên chọn ô, Enter mở, PageUp / PageDown lật, Q / E đổi tab, Esc đóng.
+   * 1 / 2 tự chấm, ← / → từ trước / sau, Backspace về lưới, Esc đóng. Lưới: ← / → (PageUp / PageDown) lật mặt, ↑ / ↓ chọn ô, Enter mở, Q / E đổi tab, Esc đóng.
    * Phím đi / hành động của nhân vật bị nuốt. `true` = đã dùng phím.
    */
   key(key: string, shift: boolean): boolean {
@@ -175,12 +202,13 @@ export class SoTuPanel {
       else if (a === 'noi') this.noiTheo.bam();
       else if (a === 'giong' || a === 'chua') this.noiTheo.chamPhim(a === 'giong');
       else if (a === 'lai') this.quayLai();
+      else if (a === 'truoc' || a === 'sau') this.lat(a === 'sau' ? 1 : -1);
       else if (a === 'dong') this.hooks.close();
       return true;
     }
     const a = phimLuoi(key);
     if (!a) return false;
-    if (a === 'trai' || a === 'phai' || a === 'len' || a === 'xuong') {
+    if (a === 'len' || a === 'xuong') {
       const d = diO(this.oPhim, a, this.per, this.per === SO_TU_O_DOC, this.oEls.length);
       const sang = v.page + d.mat;
       if (d.mat && (sang < 0 || sang >= v.pages)) return true; // mép mặt đầu / cuối: đứng yên
@@ -191,8 +219,7 @@ export class SoTuPanel {
       const c = v.cells[this.oPhim];
       if (c) this.cham(c);
     } else if (a === 'matTruoc' || a === 'matSau') {
-      const sang = v.page + (a === 'matSau' ? 1 : -1);
-      if (sang >= 0 && sang < v.pages) this.hooks.pickPage(sang);
+      this.lat(a === 'matSau' ? 1 : -1);
     } else if (a === 'tabTruoc' || a === 'tabSau') {
       const n = v.tabs.length;
       if (n > 1) this.hooks.pickTab((v.tab + (a === 'tabSau' ? 1 : n - 1)) % n);
@@ -239,7 +266,7 @@ export class SoTuPanel {
   private dungTrai(d: TrangTu, t: Tu): void {
     const lai = h('button', 'tt-so st-lai', '‹ Quay lại');
     lai.type = 'button';
-    lai.append(phimNho('←'));
+    lai.append(phimNho('⌫'));
     lai.setAttribute('aria-label', 'Quay lại trang ô từ');
     lai.addEventListener('click', () => this.quayLai());
     const dau = h('div', 'st-tp-dau');

@@ -14,6 +14,7 @@ import type { PondCell, PondView } from '../zones/aoCa';
 import { h } from './chatText';
 import { itemPicture } from './nongArt';
 import { TheCon } from './theCon';
+import { ganLatTrang } from './latTrang';
 
 export const AO_HINT = 'Ngồi lên đệm bên ao để câu · phao chìm thì bấm Giật cần';
 export const AO_EMPTY = 'Ao chưa có cá — thả cá giống từ Kho nông trại';
@@ -84,6 +85,12 @@ export class BangAoCa {
     this.frame.append(water, this.grid, this.empty, rim, plaque, hint, pager, close, this.tip, this.say);
     r.append(this.frame);
     document.body.append(r);
+    ganLatTrang(this.grid, () => this.isOpen, (d) => {
+      const b = d < 0 ? this.prev : this.next;
+      if (b.disabled) return false;
+      b.click();
+      return true;
+    });
   }
 
   get isOpen(): boolean {

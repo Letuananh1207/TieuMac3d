@@ -28,7 +28,7 @@ import { loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTa
 import { tuTheoMa } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 import { soTuMoi } from './zones/thanhCongCu';
-import { trangTu } from './zones/soTuTrang';
+import { trangTu, tuKe } from './zones/soTuTrang';
 import { buocChon, capNhatChon, CHUA_CHON, phimBong, type ChonBong } from './zones/phimTu';
 import { dangBanMay } from './input/cheDoNhap';
 
@@ -127,6 +127,7 @@ export class TuVatRoom {
       close: () => this.dongSo(),
       pickTab: (i) => this.drawSo(i, 0),
       pickPage: (p) => this.drawSo(this.soTab, p),
+      ke: (w, d, per) => tuKe(this.cur.nhat, this.soTab ?? 0, w, d, per),
       trang: (w) => trangTu(this.cur, w, (this.places ??= allPlaces()), this.h.spec.site.name),
       said: (t) => void this.doAct({ act: 'noi', id: t.id }),
     });

@@ -16,6 +16,7 @@ import { FERT_BAG } from './vuonIcons';
 import { coinIcon } from './wallet';
 import { basketIcon, blanks, buildStall, button, clockIcon, coin, confirmNodes, h, line, moneyChip, pager, showToast, tabButton } from './cuaHangKhung';
 import { bangFit } from './bang';
+import { ganLatTrang } from './latTrang';
 
 /** Tấm "Đã mua" hiện 2,5 s. */
 const BOUGHT_MS = 2500;
@@ -75,6 +76,7 @@ export class CuaHangPanel {
     this.root.append(this.fit);
     document.body.append(this.dim, this.root);
     window.addEventListener('resize', () => this.isOpen && this.scale());
+    ganLatTrang(this.grid, () => this.isOpen, (d) => !this.picked && (this.turn(d), true)); // hộp xác nhận mở: nuốt phím, không lật
   }
 
   get isOpen(): boolean {

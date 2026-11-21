@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chamO, quayLai, trangTu, type SoTuNav } from './soTuTrang';
+import { chamO, quayLai, trangTu, tuKe, type SoTuNav } from './soTuTrang';
 import { soTu } from './tuVatView';
 import { tuTheoMa } from './tuVung/tu';
 import type { TuVatState } from './tuVat';
@@ -49,5 +49,23 @@ describe('Sổ từ — trang từ (R-VAT-6, V-168)', () => {
     expect(yu.nhat).toBe('Nhặt khi chạm vật trong cảnh');
     for (const d of [ni, yu]) for (const line of [d.noi, d.bai, d.nhat]) expect(line).not.toMatch(HAN);
     expect(trangTu(s, 'khong-co', places, '')).toBeNull();
+  });
+});
+
+describe('Sổ từ — ← / → trên trang từ (R-DIEU-9, R-VAT-6)', () => {
+  const tab0 = soTu({ nhat: [], nguon: {}, noi: [], tim: null }, [], '', 0, 0, 1000).cells.map((c) => c.word);
+
+  it('sang từ đã nhặt kế trong cùng tab, bỏ qua ô chưa nhặt, kèm mặt lưới chứa nó', () => {
+    const nhat = [tab0[0], tab0[2], tab0[20]];
+    expect(tuKe(nhat, 0, tab0[0], 1, 18)).toEqual({ word: tab0[2], page: 0 });
+    expect(tuKe(nhat, 0, tab0[2], 1, 18)).toEqual({ word: tab0[20], page: 1 });
+    expect(tuKe(nhat, 0, tab0[20], -1, 18)).toEqual({ word: tab0[2], page: 0 });
+    expect(tuKe(nhat, 0, tab0[2], -1, 12)).toEqual({ word: tab0[0], page: 0 });
+  });
+
+  it('đầu / cuối: đứng yên (không vòng lại)', () => {
+    const nhat = [tab0[3], tab0[5]];
+    expect(tuKe(nhat, 0, tab0[3], -1, 18)).toBeNull();
+    expect(tuKe(nhat, 0, tab0[5], 1, 18)).toBeNull();
   });
 });

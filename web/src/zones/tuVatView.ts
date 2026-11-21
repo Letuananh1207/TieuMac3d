@@ -181,6 +181,14 @@ export function goiYTu(w: string, place: string): string {
   return bai ? `Học ở bài ${bai.ten}` : 'Đọc ở sổ từ Tàng Thư Các';
 }
 
+/** Mã từ của tab [tab] (cấp HSK thứ [tab]) theo thứ tự lưới Sổ từ — cho "từ trước / sau" ở trang từ (R-VAT-6). */
+export function tuCuaTab(tab: number): string[] {
+  const capOf = (w: string): number => tuTheoMa(w)?.cap ?? 0;
+  const caps = [...new Set(SO_TU_WORDS.map(capOf).filter((c) => c > 0))].sort((a, b) => a - b);
+  const c = caps[Math.max(0, Math.min(tab, caps.length - 1))];
+  return c === undefined ? [] : SO_TU_WORDS.filter((w) => capOf(w) === c);
+}
+
 /**
  * Sổ từ (R-VAT-6, V-156, V-161): **mọi từ của sổ HSK**, tab theo **cấp HSK** (`Tu.cap` — thêm HSK 3 vào dữ liệu là có tab).
  * [tab] = chỉ số tab; `null` → cấp thấp nhất còn từ chưa nhặt (nhặt hết → cấp thấp nhất). [page] = mặt sổ; `null` → mặt có ô

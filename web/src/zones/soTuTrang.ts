@@ -4,7 +4,7 @@
  * thấy / bài học); "‹ Quay lại" về đúng mặt lưới trước. Phần tính thuần (không DOM) — test `soTuTrang.test.ts`.
  */
 import type { NguonNhat, TuVatState } from './tuVat';
-import { noiCua, type NoiTu, type OTu } from './tuVatView';
+import { noiCua, tuCuaTab, type NoiTu, type OTu } from './tuVatView';
 import { BAI_HOC } from './tuVung/bai';
 import { tuTheoMa } from './tuVung/tu';
 
@@ -23,6 +23,19 @@ export function chamO(n: SoTuNav, c: OTu): SoTuNav {
 
 /** "‹ Quay lại" / Esc trên trang từ: về đúng mặt lưới trước. */
 export const quayLai = (n: SoTuNav): SoTuNav => ({ ...n, tu: null });
+
+/**
+ * ← / → trên trang từ: từ kế ([d] = 1 sau, −1 trước) trong cùng tab theo thứ tự lưới, **bỏ qua ô chưa nhặt**; mặt lưới [per] ô của từ
+ * đó cũng trả về (để "Quay lại" về đúng mặt). Hết đầu / cuối → `null` (đứng yên, không vòng lại).
+ */
+export function tuKe(nhat: readonly string[], tab: number, word: string, d: 1 | -1, per: number): { word: string; page: number } | null {
+  const words = tuCuaTab(tab);
+  const got = new Set(nhat);
+  for (let i = words.indexOf(word) + d; i >= 0 && i < words.length; i += d) {
+    if (got.has(words[i])) return { word: words[i], page: Math.floor(i / per) };
+  }
+  return null;
+}
 
 /** Lời cho nguồn nhặt đầu tiên (R-VAT-8) — tiếng Việt, không chữ Hán. */
 const NGUON_LOI: Readonly<Record<NguonNhat, string>> = {

@@ -49,23 +49,23 @@ export function phimThe(key: string): PhimThe | null {
   return k ?? (PHIM_NHAN_VAT.has(key) ? 'nuot' : null);
 }
 
-export type PhimTrang = 'ngheTu' | 'ngheCau' | 'noi' | 'giong' | 'chua' | 'lai' | 'dong' | 'nuot';
+export type PhimTrang = 'ngheTu' | 'ngheCau' | 'noi' | 'giong' | 'chua' | 'lai' | 'truoc' | 'sau' | 'dong' | 'nuot';
 
-/** Phím trên trang từ của Sổ từ: Space nghe từ, Shift+Space nghe câu, R Nói theo, 1 / 2 tự chấm, ← / Backspace về lưới, Esc đóng. */
+/** Phím trên trang từ của Sổ từ: Space nghe từ, Shift+Space nghe câu, R Nói theo, 1 / 2 tự chấm, ← / → từ trước / sau, Backspace về lưới, Esc đóng. */
 export function phimTrang(key: string, shift: boolean): PhimTrang | null {
   if (key === ' ') return shift ? 'ngheCau' : 'ngheTu';
-  const k = ({ r: 'noi', '1': 'giong', '2': 'chua', arrowleft: 'lai', backspace: 'lai', escape: 'dong' } as Record<string, PhimTrang>)[key];
+  const k = ({ r: 'noi', '1': 'giong', '2': 'chua', arrowleft: 'truoc', arrowright: 'sau', backspace: 'lai', escape: 'dong' } as Record<string, PhimTrang>)[key];
   return k ?? (PHIM_NHAN_VAT.has(key) ? 'nuot' : null);
 }
 
 export type PhimLuoi = 'trai' | 'phai' | 'len' | 'xuong' | 'mo' | 'matTruoc' | 'matSau' | 'tabTruoc' | 'tabSau' | 'dong' | 'nuot';
 
-/** Phím ở lưới Sổ từ: mũi tên chọn ô, Enter mở, PageUp / PageDown lật mặt, Q / E đổi tab cấp HSK, Esc đóng. */
+/** Phím ở lưới Sổ từ: ← / → (và PageUp / PageDown) lật mặt, ↑ / ↓ chọn ô (qua cuối mặt sang mặt kế), Enter mở, Q / E đổi tab cấp HSK, Esc đóng. */
 export function phimLuoi(key: string): PhimLuoi | null {
   const k = (
     {
-      arrowleft: 'trai',
-      arrowright: 'phai',
+      arrowleft: 'matTruoc',
+      arrowright: 'matSau',
       arrowup: 'len',
       arrowdown: 'xuong',
       enter: 'mo',
@@ -85,6 +85,8 @@ const COT = 3;
 /**
  * Ô chọn bằng mũi tên trên một mặt lưới [per] ô ([doc] = màn dọc một trang; ngang hai trang cạnh nhau, ô 0…per/2−1 trang trái),
  * mặt có [n] ô thật. Sang phải ở cột cuối → mặt sau (`mat` = 1, ô cột đầu cùng hàng); sang trái ở cột đầu → mặt trước (`mat` = −1).
+ * Xuống ở hàng cuối → trang kế (hết mặt → mặt sau, hàng đầu cùng cột); lên ở hàng đầu → trang trước (hết mặt → mặt trước, hàng cuối).
+ * Bàn phím Sổ từ dùng ↑ / ↓ (← / → lật mặt); trái / phải còn lại cho nơi gọi khác.
  */
 export function diO(i: number, huong: 'trai' | 'phai' | 'len' | 'xuong', per: number, doc: boolean, n: number): { i: number; mat: -1 | 0 | 1 } {
   const trang = doc ? per : per / 2;
@@ -104,8 +106,22 @@ export function diO(i: number, huong: 'trai' | 'phai' | 'len' | 'xuong', per: nu
       mat = 1;
       gc = 0;
     } else gc++;
-  } else if (huong === 'len') r = Math.max(0, r - 1);
-  else r = Math.min(hang - 1, r + 1);
+  } else {
+    // ↑ / ↓: hết cột của trang này thì sang trang kế (ngang: trái → phải → mặt sau; dọc: mặt sau) — cùng cột, hàng đầu / cuối
+    const pg = Math.floor(cur / trang);
+    const col = cur % COT;
+    const soTrang = doc ? 1 : 2;
+    if (huong === 'xuong' && r === hang - 1) {
+      if (pg < soTrang - 1) return { i: Math.min((pg + 1) * trang + col, n - 1), mat: 0 };
+      return { i: col, mat: 1 };
+    }
+    if (huong === 'len' && r === 0) {
+      const cuoi = (hang - 1) * COT + col;
+      if (pg > 0) return { i: (pg - 1) * trang + cuoi, mat: 0 };
+      return { i: (soTrang - 1) * trang + cuoi, mat: -1 };
+    }
+    r += huong === 'xuong' ? 1 : -1;
+  }
   const j = Math.floor(gc / COT) * trang + r * COT + (gc % COT);
   return { i: mat ? j : Math.max(0, Math.min(j, n - 1)), mat };
 }

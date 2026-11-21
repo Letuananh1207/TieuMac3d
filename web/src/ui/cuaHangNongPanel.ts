@@ -13,6 +13,7 @@ import { formatCoins } from '../zones/wallet';
 import { bangFit } from './bang';
 import { basketIcon, blanks, buildStall, button, clockIcon, coin, confirmNodes, h, line, moneyChip, pager, showToast, tabButton } from './cuaHangKhung';
 import { goodImg } from './khoNongArt';
+import { ganLatTrang } from './latTrang';
 
 /** Tấm báo hiện 2,5 s (như gia viên). */
 const TOAST_MS = 2500;
@@ -68,6 +69,12 @@ export class CuaHangNongPanel {
       if (this.isOpen && e.key === 'Escape') this.back();
     });
     window.addEventListener('resize', () => this.isOpen && bangFit(this.fit));
+    ganLatTrang(this.grid, () => this.isOpen, (d) => {
+      if (this.picked) return false; // hộp xác nhận mở: nuốt phím, không lật
+      this.page += d;
+      this.render();
+      return true;
+    });
   }
 
   get isOpen(): boolean {
