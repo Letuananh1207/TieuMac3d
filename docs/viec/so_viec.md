@@ -212,3 +212,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-201 | Bỏ dải gợi ý viên thuốc trắng đỉnh màn (gợi ý, báo câu được gì…) → kiểu thông báo chuyên nghiệp khác | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-concept-thong-bao` (Claude Desktop làm ảnh) | — | chọn kiểu từ ảnh Gemini |
 | V-20261122-202 | Gắn hết mọi từ HSK có vật xuất hiện trên các map (học từ vật) | lead | đang làm — kiểm kê + kế hoạch `docs/tasks/2026-11-22-gan-het-tu-vat.md` | R-TU-* | duyệt danh sách |
 | V-20261122-203 | Xoay camera: tường / chướng ngại không được cản — kết hợp: tường, nhà, đá → camera kéo gần; cây, tre, tán lá → mờ | lead | đang làm — nhánh `viec/camera-can` | R-DIEU-* | — |
+| V-20261122-204 | Đồng hồ đá (nhật quỹ quảng trường) phải hiện giờ ở trên đỉnh | lead | đang làm — nhánh `viec/nhat-quy-gio` | R-NPC-7? | — |
