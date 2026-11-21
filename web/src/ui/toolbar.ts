@@ -6,7 +6,7 @@
  * Bản đồ đầu hàng, kế đó Trò chuyện (phím Enter — V-20261116-77, R-CHAT-3; điện thoại ẩn hình này, dùng nút Trò chuyện tròn).
  * Chạm thanh không tới canvas → không thành joystick, không xoay camera (R-DIEU-1). DOM dựng bằng createElement.
  */
-import { HOME_HERE_SECONDS, HOME_HERE_TEXT, THANH_AN_LUU, TOOL_KEYS, TOOL_NAMES, TOOL_ORDER, docThanhAn, luuThanhAn, taiThanh, toolAria, type ToolId, type ToolbarView } from '../zones/thanhCongCu';
+import { HOME_HERE_SECONDS, HOME_HERE_TEXT, THANH_AN_GOI_Y, THANH_AN_LUU, TOOL_KEYS, TOOL_NAMES, TOOL_ORDER, docThanhAn, luuThanhAn, taiThanh, toolAria, type ToolId, type ToolbarView } from '../zones/thanhCongCu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { hinhImg, type HinhId } from './hinh';
@@ -50,6 +50,8 @@ export class Toolbar {
   /** hình thu nhỏ của thanh + nhãn: chỉ hiện khi thu gọn (toolbar.css) để người chơi nhận ra "đây là thanh công cụ" */
   private readonly tabHinh = h('span', 'tb-tabHinh');
   private readonly tabNhan = h('span', 'tb-tabNhan', 'Công cụ');
+  /** nhãn viên thuốc khi rê chuột lên tai — chỉ bản máy tính (R-THANH-4, toolbar.css) */
+  private readonly tabGoi = h('span', 'tb-tabGoi', THANH_AN_GOI_Y);
   private collapsed = docThanhAn(luuAn());
   private badge = 0;
   private toastLeft = 0;
@@ -84,8 +86,9 @@ export class Toolbar {
     this.tabCham.setAttribute('aria-hidden', 'true');
     this.tabHinh.setAttribute('aria-hidden', 'true');
     this.tabNhan.setAttribute('aria-hidden', 'true');
+    this.tabGoi.setAttribute('aria-hidden', 'true');
     this.tabHinh.append(hinhImg('ban-do', 24), hinhImg('tui-do', 24));
-    this.tab.append(this.tabHinh, this.tabMui, this.tabNhan, this.tabCham, phimNho(nhanNut('thanhAn'), 'tp'));
+    this.tab.append(this.tabHinh, this.tabMui, this.tabNhan, this.tabCham, phimNho(nhanNut('thanhAn'), 'tp'), this.tabGoi);
     this.tab.addEventListener('animationend', () => this.tab.classList.remove('tb-tabNhay'));
     this.tab.classList.add('co-phim');
     this.tab.addEventListener('click', () => this.toggleAn());
@@ -161,7 +164,7 @@ export class Toolbar {
     this.nav.classList.toggle('tb-an', this.collapsed);
     this.tabMui.textContent = t.mui;
     this.tab.setAttribute('aria-label', t.aria);
-    this.tab.title = this.collapsed ? 'Mở thanh công cụ' : 'Thu gọn';
+    // không `title`: bản máy tính có nhãn viên thuốc khi rê chuột (R-THANH-4) — tooltip trình duyệt sẽ chồng lên; tên đọc ở aria-label
     this.tab.setAttribute('aria-expanded', String(!this.collapsed));
     this.tabCham.hidden = !t.cham;
     // thu gọn: các nút ngoài màn → khỏi Tab / đọc; tai vẫn bấm được

@@ -141,6 +141,9 @@ export const THANH_AN_KEY = '`';
 /** Khoá `localStorage` (tiện ích riêng người xem, không phải dữ liệu luật). */
 export const THANH_AN_LUU = 'hocxa.thanhCongCu.an';
 
+/** Nhãn gợi ý khi rê chuột lên tai (R-THANH-4, V-20261122-199 — chỉ bản máy tính): dấu ` lạ với nhiều người → kèm "cạnh số 1". */
+export const THANH_AN_GOI_Y = 'Phím ` (cạnh số 1)';
+
 /** Giá trị đã lưu → thu gọn hay không (không có / hỏng → mở). */
 export function docThanhAn(raw: string | null | undefined): boolean {
   return raw === '1';

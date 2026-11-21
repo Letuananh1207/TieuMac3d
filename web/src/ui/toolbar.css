@@ -42,12 +42,17 @@
 .tb-an .tb-tabNhan{display:block;font:700 10px/1.1 var(--ui);color:var(--slate);white-space:nowrap}
 /* ô phím ` nằm vắt mép trên tai, không đè mũi tên */
 body.ban-may .tb-tab .phim-o.phim-tp{left:50%;right:auto;top:-10px;translate:-50% 0}
+body.ban-may .tb-tab .phim-o.phim-dau{top:-15px}
 /* nhịp sáng 1 lần lúc vừa thu gọn */
 @keyframes tb-tabNhay{0%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 0 rgba(255,200,90,.9)}50%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 12px rgba(255,200,90,.35);transform:scale(1.08)}100%{box-shadow:0 4px 12px rgba(36,50,58,.35),0 0 0 22px rgba(255,200,90,0)}}
 .tb-tabNhay{animation:tb-tabNhay .9s ease-out 1}
 /* chấm son: có từ mới ở Sổ từ khi thanh ẩn */
 .tb-tabCham{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--lacquer);border:1.5px solid #fff;box-sizing:border-box}
 .tb-tabCham[hidden]{display:none}
+/* nhãn gợi ý phím khi rê chuột (R-THANH-4): cùng kiểu nhãn tên lướt chuột bản máy tính của vòng công cụ vườn (.gr-name, gardenRing.css) —
+   viên thuốc 24, nền đá đen chữ trắng 12 / 700; nằm bên phải tai (tai thu gọn sát mép trái → không tràn khỏi màn). Cảm ứng không hiện. */
+.tb-tabGoi{display:none}
+body.ban-may .tb-tab:hover .tb-tabGoi{display:flex;position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);height:24px;padding:0 9px;border-radius:999px;background:var(--slate);color:#fff;box-shadow:var(--shadow-hud);font:700 12px/1 var(--ui);white-space:nowrap;align-items:center;pointer-events:none;text-shadow:none}
 
 /* tấm báo "Bạn đang ở Nhà của ta" (R-HANH-7): slate bo 12, nhà 18 + chữ 13/700. Dọc: cạnh bản đồ nhỏ */
 #homeHere{position:fixed;z-index:7;left:calc(var(--sa-left) + 16px + var(--minimap,148px) + 8px);top:calc(var(--sa-top) + 56px);padding:10px 12px;border-radius:12px;background:var(--slate);color:#fff;font-size:13px;font-weight:700;line-height:1.45;box-shadow:0 8px 22px rgba(36,50,58,.35);display:flex;gap:10px;align-items:center;white-space:nowrap;pointer-events:none}

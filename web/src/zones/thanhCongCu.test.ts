@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_HERE_TEXT, THANH_AN_KEY, THANH_AN_LUU, docThanhAn, luuThanhAn, taiThanh, TOOL_NAMES, TOOL_ORDER, soTuMoi, toolAria, toolForKey, toolStep, toolbarView, type ToolContext } from './thanhCongCu';
+import { HOME_HERE_TEXT, THANH_AN_GOI_Y, THANH_AN_KEY, THANH_AN_LUU, docThanhAn, luuThanhAn, taiThanh, TOOL_NAMES, TOOL_ORDER, soTuMoi, toolAria, toolForKey, toolStep, toolbarView, type ToolContext } from './thanhCongCu';
 
 const base: ToolContext = {
   loading: false,
@@ -134,5 +134,13 @@ describe('thu gọn thanh công cụ (R-THANH-3)', () => {
     expect(toolForKey(THANH_AN_KEY)).toBeNull();
     expect(TOOL_ORDER.map((id) => toolForKey(TOOL_KEYS_FOR_TEST[id]))).toEqual([...TOOL_ORDER]);
     expect(toolStep('tuiDo', base)).toBe('now'); // luật nút không có tham số "thu gọn"
+  });
+});
+
+describe('chỉ dẫn phím thu gọn (R-THANH-4)', () => {
+  it('R-THANH-4: nhãn rê chuột ghi rõ phím ` và chỗ của nó (cạnh số 1), chỉ tiếng Việt', () => {
+    expect(THANH_AN_GOI_Y).toBe('Phím ` (cạnh số 1)');
+    expect(THANH_AN_GOI_Y).toContain(THANH_AN_KEY);
+    expect(THANH_AN_GOI_Y).not.toMatch(/\p{Script=Han}/u);
   });
 });

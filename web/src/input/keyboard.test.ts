@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionForKey, typingIn } from './keyboard';
+import { actionForKey, phimHanhDong, typingIn } from './keyboard';
 
 /** Phím đã có việc khác (đi, nhảy, chào, ngồi, tương tác, chat, Esc, xoay khi trang trí, đàn cầm, số). */
 const RESERVED = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'f', 'c', 'e', 'enter', 'escape', 'q', 'r', 't', 'delete', 'shift'];
@@ -13,6 +13,16 @@ describe('Keyboard — phím máy tính', () => {
 
   it('R-THANH-3: dấu ` thu gọn / mở thanh (qua nhóm phím thanh)', () => {
     expect(actionForKey('`')).toBe('tool');
+  });
+
+  it('R-THANH-4: phím cạnh số 1 (code Backquote) luôn là ` — bố cục khác / phím chết vẫn nhận; phím khác theo key chữ thường', () => {
+    expect(phimHanhDong('`', 'Backquote')).toBe('`');
+    expect(phimHanhDong('²', 'Backquote')).toBe('`'); // bàn phím Pháp
+    expect(phimHanhDong('Dead', 'Backquote')).toBe('`'); // phím chết (Đức ^, Tây Ban Nha º…)
+    expect(phimHanhDong('~', 'Backquote')).toBe('`'); // giữ Shift
+    expect(actionForKey(phimHanhDong('²', 'Backquote'))).toBe('tool');
+    expect(phimHanhDong('M', 'KeyM')).toBe('m');
+    expect(phimHanhDong('`', 'IntlBackslash')).toBe('`'); // bố cục đặt ` chỗ khác: vẫn theo key
   });
 
   it('R-BANDO-5: N mở / đóng bản đồ lớn', () => {

@@ -12,7 +12,7 @@ export type GocPhim = 'tl' | 'tp';
 /** Ô phím với chữ [nhan] (đã có sẵn; vd "Esc"). */
 export function phimNho(nhan: string, goc: GocPhim = 'tl'): HTMLElement {
   const e = document.createElement('kbd');
-  e.className = `tv-phim phim-o${goc === 'tp' ? ' phim-tp' : ''}${/^[‹›▲▼]$/u.test(nhan) ? ' phim-mt' : ''}`;
+  e.className = `tv-phim phim-o${goc === 'tp' ? ' phim-tp' : ''}${/^[‹›▲▼]$/u.test(nhan) ? ' phim-mt' : ''}${/^[`´^~]$/u.test(nhan) ? ' phim-dau' : ''}`;
   e.textContent = nhan;
   e.setAttribute('aria-hidden', 'true');
   return e;

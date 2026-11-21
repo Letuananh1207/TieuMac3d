@@ -24,6 +24,14 @@ export function actionForKey(key: string): KeyAction | null {
   return ACTION_KEYS[key] ?? null;
 }
 
+/**
+ * Tên phím dùng cho hành động: `KeyboardEvent.key` chữ thường; riêng phím cạnh số 1 (`code` Backquote) luôn là ` — bàn phím bố cục khác
+ * ra ký tự khác / phím chết ở đó vẫn bật / tắt thanh công cụ (R-THANH-4).
+ */
+export function phimHanhDong(key: string, code: string): string {
+  return code === 'Backquote' ? '`' : key.toLowerCase();
+}
+
 /** Đang gõ chữ (ô nhập trò chuyện…) → phím không điều khiển nhân vật, không phím học từ (R-CHAT, thiết kế 2026-11-14.9, R-DIEU-9). */
 export function typingIn(t: EventTarget | null): boolean {
   const e = t as { tagName?: unknown; isContentEditable?: unknown } | null;
@@ -49,7 +57,7 @@ export class Keyboard {
         e.preventDefault();
         return;
       }
-      const key = e.key.toLowerCase();
+      const key = phimHanhDong(e.key, e.code);
       this.keys[key] = true;
       const act = actionForKey(key);
       if (act && !e.repeat && onAction) {
@@ -58,7 +66,7 @@ export class Keyboard {
       }
     });
     window.addEventListener('keyup', (e) => {
-      this.keys[e.key.toLowerCase()] = false;
+      this.keys[phimHanhDong(e.key, e.code)] = false;
     });
   }
 
