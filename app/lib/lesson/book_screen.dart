@@ -16,16 +16,18 @@ double wordSize(String han, {bool landscape = false}) {
 }
 
 /// Sổ từ — màn đọc (native) — R-SACH-3. Thiết kế: design/docs/screen_specs.md "Sổ từ — màn đọc" (artboard `SoTu-*`). Mở ở
-/// trang [startPage] (đếm từ 0); đóng (× / nút quay lại) → [onClose] ghi trang đang đọc.
+/// trang [startPage] (đếm từ 0); đóng (× / nút quay lại) → [onClose] ghi trang đang đọc. Mỗi trang hiện ra → [onRead] (mã từ
+/// = chữ Hán) — từ vào Sổ từ (R-VAT-8).
 class BookScreen extends StatefulWidget {
-  const BookScreen({super.key, required this.request, required this.startPage, required this.onClose});
+  const BookScreen({super.key, required this.request, required this.startPage, required this.onClose, this.onRead});
 
   final OpenBookRequest request;
   final int startPage;
   final Future<void> Function(int page) onClose;
+  final void Function(String word)? onRead;
 
-  static Route<void> route(OpenBookRequest request, int startPage, Future<void> Function(int page) onClose) =>
-      fadeRoute(BookScreen(request: request, startPage: startPage, onClose: onClose));
+  static Route<void> route(OpenBookRequest request, int startPage, Future<void> Function(int page) onClose, {void Function(String word)? onRead}) =>
+      fadeRoute(BookScreen(request: request, startPage: startPage, onClose: onClose, onRead: onRead));
 
   @override
   State<BookScreen> createState() => _BookScreenState();
@@ -37,7 +39,20 @@ class _BookScreenState extends State<BookScreen> {
 
   int get _count => widget.request.words.length;
 
-  void _go(int p) => setState(() => _page = p.clamp(0, _count - 1));
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  void _go(int p) {
+    setState(() => _page = p.clamp(0, _count - 1));
+    _read();
+  }
+
+  void _read() {
+    if (_count > 0) widget.onRead?.call(widget.request.words[_page].han);
+  }
 
   Future<void> _save() async {
     if (_saved) return;

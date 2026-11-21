@@ -206,6 +206,7 @@ class HocXaApp extends StatelessWidget {
                         request,
                         progress!.bookPage(request.id),
                         (page) => progress!.setBookPage(request.id, page, request.words.length),
+                        onRead: (w) => progress!.pickWord(w, 'sach'), // trang hiện ra → từ vào Sổ từ (R-VAT-8)
                       )),
             )
           : Scaffold(body: SceneErrorView(detail: startError!)),

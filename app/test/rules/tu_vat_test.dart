@@ -59,7 +59,7 @@ void main() {
     final store = await ProgressStore.open(clock: () => vn(10));
     final before = store.coins;
     final r = await store.tuVatAct('nhat', id: '水');
-    expect(tuVatActReply(r, store.coins), {'ok': true, 'tuVat': {'nhat': ['水'], 'noi': [], 'tim': null}, 'balance': before + 2, 'amount': 2});
+    expect(tuVatActReply(r, store.coins), {'ok': true, 'tuVat': {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': [], 'tim': null}, 'balance': before + 2, 'amount': 2});
     await store.tuVatAct('nhan', words: ['水', '书']);
     final again = await ProgressStore.open(clock: () => vn(20));
     expect(again.tuVat.picked, ['水']);
@@ -67,7 +67,7 @@ void main() {
     final next = await ProgressStore.open(clock: () => vn(10, 22));
     expect(next.tuVat.hunt, isNull);
     expect(next.tuVat.picked, ['水']);
-    expect(tuVatReply(next.tuVat, vn(10, 22))['tuVat'], {'nhat': ['水'], 'noi': [], 'tim': null});
+    expect(tuVatReply(next.tuVat, vn(10, 22))['tuVat'], {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': [], 'tim': null});
     expect(tuVatActReply(const TuVatRefused(TuVatError.taken), 5), {'ok': false, 'reason': 'da-nhan', 'balance': 5});
   });
 
@@ -81,7 +81,50 @@ void main() {
     expect(isGetTuVat([
       {'type': 'getTuVat', 'payload': {}}
     ]), isTrue);
-    expect(TuVatState.fromJson({'nhat': ['水', '树'], 'tim': {'day': 1, 'words': []}}).toJson(), {'nhat': ['水'], 'noi': [], 'tim': null});
+    // bản lưu cũ (không có `nguon`) → từ đã nhặt giữ, nguồn vật; mã sai dạng bỏ; lượt chỉ từ gắn vật
+    expect(TuVatState.fromJson({'nhat': ['水', 3, '', '水'], 'tim': {'day': 1, 'words': ['你']}}).toJson(), {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': [], 'tim': null});
+  });
+
+  test('R-VAT-8: luật nhặt chung — idempotent, giữ nguồn đầu tiên; +2 chỉ khi nhặt lần đầu bằng chạm vật', () {
+    final a = tuVatPick(const TuVatState(), '你', 'bai');
+    expect(a.isNew, isTrue);
+    expect(a.state.toJson(), {'nhat': ['你'], 'nguon': {'你': 'bai'}, 'noi': [], 'tim': null});
+    final b = tuVatPick(a.state, '你', 'sach');
+    expect(b.isNew, isFalse);
+    expect(b.state.sources['你'], 'bai');
+    expect(tuVatPickAll(const TuVatState(), ['我', '好', '我'], 'on').picked, ['我', '好']);
+    // đã học bài có 茶 rồi chạm vật 茶 → 0; chạm vật chỉ với từ gắn vật
+    final hoc = tuVatPickAll(const TuVatState(), ['吃', '喝', '茶'], 'bai');
+    expect((tuVatAct(hoc, 'nhat', today, id: '茶') as TuVatDone).amount, 0);
+    expect(tuVatAct(const TuVatState(), 'nhat', today, id: '你'), const TuVatRefused(TuVatError.bad));
+    // thẻ mở từ Sổ từ: "Giống rồi" với từ không gắn vật
+    expect((tuVatAct(const TuVatState(), 'noi', today, id: '你') as TuVatDone).state.said, ['你']);
+  });
+
+  test('R-VAT-8: học xong bài / đọc trang sổ / ôn đúng 2/2 → Sổ từ, không thưởng thêm; từ đã học bản cũ tự vào (nguồn cu)', () async {
+    // bản cũ: đã học 2 từ, Sổ từ có 水 (từ vật)
+    SharedPreferences.setMockInitialValues({
+      'tu-vung.da-hoc': ['朋友', '水'],
+      'tu-vat.state': '{"nhat":["水"],"noi":[],"tim":null}',
+    });
+    final store = await ProgressStore.open(clock: () => vn(10));
+    final coins = store.coins;
+    expect(store.tuVat.picked, ['水', '朋友']);
+    expect(store.tuVat.sources, {'水': 'vat', '朋友': 'cu'});
+    expect(store.coins, coins);
+    await store.learnLesson('bai-01', ['你', '我'], title: 'Chào hỏi');
+    expect(store.tuVat.sources['你'], 'bai');
+    // thưởng chỉ của học bài (R-TIEN-2) — nhặt từ không thêm khoản nào
+    expect(store.takeRewards().where((r) => r.kind == RewardKind.learn).single.amount, learnCoins);
+    final afterLearn = store.coins;
+    await store.pickWord('爱', 'sach');
+    await store.pickWord('爱', 'on');
+    expect(store.tuVat.sources['爱'], 'sach');
+    expect(store.coins, afterLearn);
+    // chạm vật 水 đã có → không thưởng
+    expect((await store.tuVatAct('nhat', id: '水') as TuVatDone).amount, 0);
+    final again = await ProgressStore.open(clock: () => vn(12));
+    expect(again.tuVat.picked, ['水', '朋友', '你', '我', '爱']);
   });
 
   test('R-VAT-4: WebView chỉ được micro, xin kèm camera → từ chối', () {

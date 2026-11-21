@@ -12,7 +12,7 @@ import 'journey.dart';
 import 'mang.dart';
 import 'nong.dart';
 import 'review.dart';
-import 'tu_vat.dart' show TuVatDone, TuVatResult, TuVatState;
+import 'tu_vat.dart' show TuVatDone, TuVatResult, TuVatState, tuVatPick, tuVatPickAll;
 import 'tu_vat.dart' as tu_vat show tuVatAct;
 import 'wallet.dart';
 import 'wallet.dart' as wallet show buyDecor;
@@ -139,6 +139,7 @@ class ProgressStore {
   /// Bài đã học / mã rỗng / không có từ → không đổi, `false`.
   Future<bool> learnLesson(String id, List<String> words, {String? title}) async {
     if (id.isEmpty || words.isEmpty || _lessonDays.containsKey(id)) return false;
+    final picked = tuVatPickAll(tuVat, words, 'bai'); // trước khi vào từ đã học (sẽ thành nguồn `cu`) — R-VAT-8
     _lessonDays[id] = today;
     for (final w in words) {
       if (w.isEmpty || _words.contains(w)) continue;
@@ -148,6 +149,7 @@ class ProgressStore {
     await _prefs.setString(_lessonsKey, jsonEncode(_lessonDays));
     await _prefs.setStringList(_wordsKey, _words);
     await _saveCards();
+    await _saveTuVat(picked); // từ của bài vào Sổ từ, không thưởng (R-VAT-8)
     await _credit([learnReward(title ?? id, words.first)]);
     await checkDaily();
     return true;
@@ -166,6 +168,7 @@ class ProgressStore {
     if (card == null || !card.isDue(today)) return false;
     _cards[id] = card.grade(correct, today);
     await _saveCards();
+    if (correct >= 2) await pickWord(id, 'on'); // ôn đúng 2/2 → Sổ từ (R-VAT-8)
     final paid = reviewPaidToday;
     final reward = reviewReward(correct, id, paidToday: paid);
     if (reward != null) {
@@ -293,22 +296,34 @@ class ProgressStore {
     return r;
   }
 
-  /// Học từ vật (R-VAT-7): từ đã nhặt / nói được + lượt nghe rồi tìm hôm nay (giờ VN); chưa có / hỏng → trống.
+  /// Học từ vật (R-VAT-7): từ đã nhặt / nói được + lượt nghe rồi tìm hôm nay (giờ VN); chưa có / hỏng → trống. Từ **đã học**
+  /// (lịch ôn) luôn có trong từ đã nhặt — bản trước V-161 gộp vào ở đây, nguồn `cu`, không thưởng (R-VAT-8); ghi ở lần ghi kế.
   TuVatState get tuVat {
     final raw = _prefs.getString(_tuVatKey);
-    if (raw == null) return const TuVatState();
-    try {
-      return TuVatState.fromJson(jsonDecode(raw)).on(vnDay(_clock()));
-    } on FormatException {
-      return const TuVatState();
+    var s = const TuVatState();
+    if (raw != null) {
+      try {
+        s = TuVatState.fromJson(jsonDecode(raw)).on(vnDay(_clock()));
+      } on FormatException {
+        s = const TuVatState();
+      }
     }
+    return tuVatPickAll(s, _words, 'cu');
   }
+
+  /// Nhặt từ [id] vào Sổ từ bằng đường [source] (`sach` đọc trang sổ, `on` ôn đúng… — R-VAT-8): đã nhặt → không đổi; không thưởng.
+  Future<void> pickWord(String id, String source) async {
+    final p = tuVatPick(tuVat, id, source);
+    if (p.isNew) await _saveTuVat(p.state);
+  }
+
+  Future<void> _saveTuVat(TuVatState s) => _prefs.setString(_tuVatKey, jsonEncode(s.toJson()));
 
   /// Một thao tác học từ vật (docs/bridge.md `tuVatAct`, R-VAT-3/4/5). Làm được → ghi ngay trạng thái + số dư.
   Future<TuVatResult> tuVatAct(String act, {String? id, List<String>? words}) async {
     final r = tu_vat.tuVatAct(tuVat, act, vnDay(_clock()), id: id, words: words);
     if (r is TuVatDone) {
-      await _prefs.setString(_tuVatKey, jsonEncode(r.state.toJson()));
+      await _saveTuVat(r.state);
       if (r.amount != 0) await _prefs.setInt(_coinsKey, coins + r.amount);
     }
     return r;
