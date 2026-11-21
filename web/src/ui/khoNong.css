@@ -100,9 +100,11 @@ body:is(.cua-hang-nong-open,.thung-open) #farmBtn,body:is(.cua-hang-nong-open,.t
   font-size:max(11px,calc(var(--cu) * 34));font-weight:700;line-height:1.15;color:#7a5a3c}
 #thungThucAn .tt-src b{font-weight:900;color:#5a4030}
 #thungThucAn .cn-buy{font-size:max(10px,calc(var(--cu) * 34));white-space:nowrap}
-#thungThucAn .tt-hint{position:absolute;left:0;right:0;top:calc(var(--u) * 400);text-align:center;font-size:max(11px,calc(var(--u) * 36));font-weight:700;color:#7a5a3c}
+#thungThucAn .cn-pic svg{width:100%;height:100%;pointer-events:none}
+#thungThucAn .cn-grid.tt-one{grid-template-columns:calc(var(--cu) * 350)}
 /* hộp chọn số lượng: một thẻ + hàng ‹ n › thay dòng giá, Xác nhận thay Mua, Huỷ dưới thẻ */
 #thungThucAn .tt-pick .cn-price{gap:calc(var(--cu) * 18)}
+#thungThucAn .tt-pick .cn-buy{left:calc(var(--cu) * 40);width:calc(var(--cu) * 270)}
 #thungThucAn .tt-pick .tt-n{min-width:calc(var(--cu) * 60);text-align:center;font-size:max(13px,calc(var(--cu) * 52))}
 #thungThucAn .tt-arrow{flex:none;width:calc(var(--cu) * 44);height:calc(var(--cu) * 60);padding:0;border:0;background:center/contain no-repeat;cursor:pointer;touch-action:manipulation}
 #thungThucAn .tt-arrow.prev{background-image:url('./khoNong/mui-trai.webp')}
@@ -111,6 +113,10 @@ body:is(.cua-hang-nong-open,.thung-open) #farmBtn,body:is(.cua-hang-nong-open,.t
 #thungThucAn .tt-cancel{position:absolute;left:calc(var(--cu) * 84);top:calc(var(--cu) * 476);width:calc(var(--cu) * 182);height:calc(var(--cu) * 72);padding:0;border:0;border-radius:calc(var(--cu) * 36);
   background:rgba(122,90,60,.16);font:inherit;font-size:max(11px,calc(var(--cu) * 36));font-weight:800;color:#6b4426;cursor:pointer;touch-action:manipulation}
 #thungThucAn .tt-cancel:active{transform:scale(.97)}
+/* màn ngang: 3 thẻ một hàng — thẻ to hơn thẻ cửa hàng (giấy còn rộng) */
+@media (orientation:landscape){
+  #thungThucAn .cn-stall{--cu:calc(var(--u) * 1.25)}
+}
 @media (orientation:portrait){
   #thungThucAn .cn-grid{grid-template-columns:repeat(2,calc(var(--cu) * 350));grid-auto-rows:calc(var(--cu) * 600)}
 }

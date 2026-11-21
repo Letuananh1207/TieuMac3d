@@ -27,4 +27,4 @@ Người dùng duyệt 2026-11-21 (tư liệu `docs/tham_khao/moly/nong-truong.m
 5. Kiểm + ảnh `design/screens/ThungThucAn-*.png`.
 
 ## Trạng thái
-- [ ] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5
+- [x] 1 · [x] 2 · [x] 3 · [x] 4 · [x] 5 — xong 2026-11-21 (chưa chép luật online — phiên chính chép). Ảnh `design/screens/ThungThucAn-*.png`.

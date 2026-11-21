@@ -65,6 +65,11 @@ export class VatNuoiThe {
     return !!p;
   }
 
+  /** Hiện thẻ con [i] của chuồng [pen] (thử trên Console — `__hocXaNong.con('ga', 0)`). */
+  showAt(pen: 'ga' | 'bo', i: number): void {
+    this.show({ pen, i });
+  }
+
   hide(): void {
     this.show(null);
   }

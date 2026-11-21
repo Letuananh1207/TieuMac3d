@@ -90,6 +90,6 @@ export function fishCard(f: Fish, now: number): LifeCard & { state: string } {
     hungry,
     fed: fedText(hungry, FEED_OF.ca),
     food: `Ăn: ${FEED_NAMES[FEED_OF.ca]}`,
-    state: done ? `Đã lớn — câu được ${bigName}` : 'Đang lớn',
+    state: done ? `Đã lớn — câu được ${bigName}` : hungry ? '' : 'Đang lớn', // đói: dòng thời gian đã nói "ngừng lớn"
   };
 }

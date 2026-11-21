@@ -1,5 +1,5 @@
 /**
- * Thùng thức ăn chung của nông trại (V-145, R-NONG-14 — kiểu máng 牧場飼料 của 摩尔): thùng gỗ low-poly 3 ngăn đứng trên 4 chân thấp
+ * Thùng thức ăn chung của nông trại (V-145, R-NONG-14 — kiểu máng ăn chung nông trường của Mole): thùng gỗ low-poly 3 ngăn đứng trên 4 chân thấp
  * (dựng bằng khối, `spec.farm.feeder`); mỗi ngăn có lớp thức ăn bật / tắt theo thùng còn món đó: Thóc (hạt vàng), Cỏ khô (rơm),
  * Thức ăn cá (viên mồi nâu). Chặn đi qua. Vật liệu đỉnh màu Lambert (bóng nướng sẵn — không shadow realtime).
  */

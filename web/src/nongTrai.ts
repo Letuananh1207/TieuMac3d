@@ -112,6 +112,7 @@ export class NongTrai {
         khoNong: () => this.openKho(),
         thung: () => this.thung?.open(),
         doVao: (item: Feed, n: number) => this.thung?.drop(item, n),
+        con: (pen: 'ga' | 'bo', i: number) => this.the?.showAt(pen, i),
         mua: (item: FarmGood) => this.buy(item),
         spot: () => this.spot,
         nut: () => document.querySelector('#farmBtn:not([hidden]) button')?.textContent ?? null,

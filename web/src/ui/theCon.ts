@@ -24,14 +24,14 @@ export class TheCon {
     this.el.setAttribute('role', 'status');
   }
 
-  /** Điền thẻ; [state] = dòng tình trạng (cá — "Đang lớn" / "Đã lớn — …"), không có → ẩn. */
+  /** Điền thẻ; [state] = dòng tình trạng (cá — "Đang lớn" / "Đã lớn — …"), không có / rỗng → ẩn. */
   set(c: LifeCard, state?: string, star = false): void {
     this.name.textContent = star ? `${c.name} ★` : c.name;
     this.fill.style.width = `${Math.round(c.grow * 100)}%`;
     this.grow.textContent = c.growText;
     this.grow.hidden = c.done && state !== undefined; // cá đã lớn: dòng tình trạng nói đủ
     this.state.textContent = state ?? '';
-    this.state.hidden = state === undefined;
+    this.state.hidden = !state;
     this.fed.textContent = c.fed;
     this.fed.classList.toggle('hungry', c.hungry);
     this.food.textContent = c.food;
