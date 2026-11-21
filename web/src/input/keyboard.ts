@@ -4,7 +4,7 @@ import type { MoveInput } from '../player/controller';
 export type KeyAction = 'jump' | 'bow' | 'sit' | 'seat' | 'back' | 'chat' | 'map' | 'tool' | 'digit';
 
 /**
- * N: mở / đóng bản đồ lớn (R-BANDO-5). M / H / G / B / J: 5 nút thanh công cụ (R-THANH-1 — nơi gọi tra nút theo phím).
+ * N: mở / đóng bản đồ lớn (R-BANDO-5). M / H / G / B / J: 5 nút thanh công cụ (R-THANH-1 — nơi gọi tra nút theo phím); `: thu gọn / mở thanh (V-186).
  * 1…9: phím số (G rồi số = chọn biểu cảm trong bảng Biểu cảm — R-BIEU-1).
  */
 const ACTION_KEYS: Record<string, KeyAction> = {
@@ -15,7 +15,7 @@ const ACTION_KEYS: Record<string, KeyAction> = {
   escape: 'back',
   enter: 'chat',
   n: 'map',
-  ...Object.fromEntries([...'mhgbj'].map((k) => [k, 'tool' as const])),
+  ...Object.fromEntries([...'mhgbj`'].map((k) => [k, 'tool' as const])),
   ...Object.fromEntries([...'123456789'].map((k) => [k, 'digit' as const])),
 };
 

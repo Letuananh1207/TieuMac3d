@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_HERE_TEXT, TOOL_NAMES, TOOL_ORDER, soTuMoi, toolAria, toolForKey, toolStep, toolbarView, type ToolContext } from './thanhCongCu';
+import { HOME_HERE_TEXT, THANH_AN_KEY, THANH_AN_LUU, docThanhAn, luuThanhAn, taiThanh, TOOL_NAMES, TOOL_ORDER, soTuMoi, toolAria, toolForKey, toolStep, toolbarView, type ToolContext } from './thanhCongCu';
 
 const base: ToolContext = {
   loading: false,
@@ -109,5 +109,30 @@ describe('Về nhà một chạm (R-HANH-7)', () => {
     expect(HOME_HERE_TEXT).toBe('Bạn đang ở Nhà của ta');
     // các nút khác ở nhà vẫn sáng
     expect(toolbarView(home).on.banDo).toBe(true);
+  });
+});
+
+const TOOL_KEYS_FOR_TEST = { banDo: 'm', veNha: 'h', bieuCam: 'g', tuiDo: 'b', soTu: 'j' } as const;
+
+describe('thu gọn thanh công cụ (R-THANH-3)', () => {
+  it('R-THANH-3: nhớ qua lần mở sau — chỉ "1" là thu gọn, thiếu / hỏng → mở; vòng đọc-ghi khớp', () => {
+    expect(docThanhAn(null)).toBe(false);
+    expect(docThanhAn(undefined)).toBe(false);
+    expect(docThanhAn('abc')).toBe(false);
+    expect(docThanhAn(luuThanhAn(true))).toBe(true);
+    expect(docThanhAn(luuThanhAn(false))).toBe(false);
+    expect(THANH_AN_LUU).toContain('thanhCongCu');
+  });
+
+  it('R-THANH-3: tai ‹ khi mở, › khi thu; chấm son chỉ khi thu + có từ mới; trợ năng nói số từ', () => {
+    expect(taiThanh(false, 3)).toEqual({ mui: '‹', aria: 'Thu gọn thanh công cụ', cham: false });
+    expect(taiThanh(true, 0)).toEqual({ mui: '›', aria: 'Mở thanh công cụ', cham: false });
+    expect(taiThanh(true, 2)).toEqual({ mui: '›', aria: 'Mở thanh công cụ, 2 từ mới', cham: true });
+  });
+
+  it('R-THANH-3: phím bật / tắt là ` — không trùng phím nút nào; thu gọn không đổi luật nút (phím nút vẫn chạy)', () => {
+    expect(toolForKey(THANH_AN_KEY)).toBeNull();
+    expect(TOOL_ORDER.map((id) => toolForKey(TOOL_KEYS_FOR_TEST[id]))).toEqual([...TOOL_ORDER]);
+    expect(toolStep('tuiDo', base)).toBe('now'); // luật nút không có tham số "thu gọn"
   });
 });

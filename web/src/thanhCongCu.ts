@@ -10,7 +10,7 @@ import type { PortraitModel } from './ui/bagPortrait';
 import { EmotePanel } from './ui/emotePanel';
 import { Toolbar } from './ui/toolbar';
 import { emoteByDigit, type Emote } from './zones/bieuCam';
-import { toolbarHidden, toolForKey, toolStep, toolbarView, type ToolContext, type ToolId, type ToolPanel, type ToolbarView } from './zones/thanhCongCu';
+import { THANH_AN_KEY, toolbarHidden, toolForKey, toolStep, toolbarView, type ToolContext, type ToolId, type ToolPanel, type ToolbarView } from './zones/thanhCongCu';
 import { bagView, type BagSource } from './zones/tuiDo';
 
 /** Chờ đứng dậy / chạm đất tối đa (s) — quá thì bỏ việc (phòng kẹt). */
@@ -95,6 +95,10 @@ export class ThanhCongCu {
 
   /** Phím của thanh (M / H / G / B / J) — `true` nếu đã dùng. */
   key(key: string): boolean {
+    if (key === THANH_AN_KEY) {
+      if (this.last?.visible) this.bar.toggleAn(); // thu gọn chỉ là hiển thị; thanh đang ẩn vì màn khác → bỏ qua
+      return true;
+    }
     const id = toolForKey(key);
     if (!id) return false;
     this.press(id);
@@ -196,7 +200,7 @@ export class ThanhCongCu {
     this.panel = p;
     if (p === 'bieuCam') {
       const r = this.bar.cellRect('bieuCam');
-      this.emotes.show(true, r.left + r.width / 2);
+      this.emotes.show(true, this.bar.an ? 30 : r.left + r.width / 2); // thanh thu gọn: ô ngoài màn → mũi nhọn trỏ về mép trái
       return;
     }
     this.bag.show(true);

@@ -42,6 +42,9 @@
   body.ban-may .tb-cell.open .tb-lbl{color:#fff}
   body.ban-may .tb-cell.open .hinh{transform:translateY(-4px);filter:drop-shadow(0 0 4px rgba(255,214,120,.95)) drop-shadow(0 0 10px rgba(255,200,90,.7)) var(--hinh-shadow)}
   body.ban-may .tb-cell.open .tb-lbl::after{content:'';position:absolute;left:-2px;right:-2px;bottom:-6px;height:4px;border-radius:2px;background:var(--gold);box-shadow:0 0 0 1px rgba(90,62,18,.35),0 0 8px rgba(212,166,74,.9)}
+  /* tai thu gọn (R-THANH-3): cuối hàng, thấp ngang hình; thu gọn → bám mép trái, cách đáy như hàng */
+  body.ban-may #toolbar .tb-tab{position:relative;right:auto;top:auto;order:99;flex:none;width:22px;margin:0 0 18px;border-radius:12px}
+  body.ban-may #toolbar.tb-an .tb-tab{position:absolute;left:calc(100% + 24px);bottom:calc(var(--sa-bottom) + var(--tb-floor) + 18px);margin:0;border-radius:0 12px 12px 0}
   /* ô phím tắt: chip tròn tối mờ góc trên trái hình */
   body.ban-may .tb-key{display:block;position:absolute;left:-4px;top:-2px;z-index:2;min-width:17px;height:17px;box-sizing:border-box;padding:0 5px;border-radius:999px;border:1px solid rgba(255,255,255,.4);font:700 9.5px/15px var(--ui);text-align:center;color:#fff;background:rgba(36,50,58,.58);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   /* bảng Biểu cảm nổi trên hàng cách 14, mép trái thẳng hàng; mũi nhọn trỏ giữa hình Biểu cảm (emotePanel.ts) */

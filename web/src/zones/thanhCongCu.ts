@@ -132,6 +132,33 @@ export function toolStep(id: ToolId, c: ToolContext): ToolStep {
   return 'now';
 }
 
+/**
+ * Thu gọn thanh (V-186, người dùng 2026-11-21: "cho phép ẩn thanh công cụ vào trái"): tai nhỏ ở mép phải thanh → thanh trượt sang trái
+ * khỏi màn, chỉ còn tai › sát mép trái. Chỉ là việc hiển thị — phím M / H / G / B / J, Enter vẫn chạy (luật nút không đổi). Phím bật / tắt:
+ * dấu huyền ngược (`) — Tab đã dùng cho bong bóng từ (R-DIEU-9), T cho xoay khi trang trí (R-NHA-6); ` chẳng đụng phím nào.
+ */
+export const THANH_AN_KEY = '`';
+/** Khoá `localStorage` (tiện ích riêng người xem, không phải dữ liệu luật). */
+export const THANH_AN_LUU = 'hocxa.thanhCongCu.an';
+
+/** Giá trị đã lưu → thu gọn hay không (không có / hỏng → mở). */
+export function docThanhAn(raw: string | null | undefined): boolean {
+  return raw === '1';
+}
+
+/** Trạng thái thu gọn → chuỗi lưu. */
+export function luuThanhAn(an: boolean): string {
+  return an ? '1' : '0';
+}
+
+/** Tên đọc của tai (trợ năng) + mũi tên: mở → ‹ "Thu gọn thanh công cụ"; đang thu → › "Mở thanh công cụ" (+ số từ mới khi có chấm). */
+export function taiThanh(an: boolean, badge: number): { mui: string; aria: string; cham: boolean } {
+  const cham = an && badge > 0;
+  return an
+    ? { mui: '›', aria: cham ? `Mở thanh công cụ, ${badge} từ mới` : 'Mở thanh công cụ', cham }
+    : { mui: '‹', aria: 'Thu gọn thanh công cụ', cham: false };
+}
+
 /** Phím → nút (không phân biệt hoa thường); không phải phím của thanh → null. */
 export function toolForKey(key: string): ToolId | null {
   const k = key.toLowerCase();

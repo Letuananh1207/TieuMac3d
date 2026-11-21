@@ -6,10 +6,12 @@
  * Bản đồ đầu hàng, kế đó Trò chuyện (phím Enter — V-20261116-77, R-CHAT-3; điện thoại ẩn hình này, dùng nút Trò chuyện tròn).
  * Chạm thanh không tới canvas → không thành joystick, không xoay camera (R-DIEU-1). DOM dựng bằng createElement.
  */
-import { HOME_HERE_SECONDS, HOME_HERE_TEXT, TOOL_KEYS, TOOL_NAMES, TOOL_ORDER, toolAria, type ToolId, type ToolbarView } from '../zones/thanhCongCu';
+import { HOME_HERE_SECONDS, HOME_HERE_TEXT, THANH_AN_LUU, TOOL_KEYS, TOOL_NAMES, TOOL_ORDER, docThanhAn, luuThanhAn, taiThanh, toolAria, type ToolId, type ToolbarView } from '../zones/thanhCongCu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { hinhImg, type HinhId } from './hinh';
+import { phimNho } from './phimNho';
+import { nhanNut } from '../zones/phimNut';
 import { TOOL_ICONS } from './toolbarIcons';
 import './toolbar.css';
 import './toolbarMay.css';
@@ -27,12 +29,26 @@ interface Cell {
   badge: HTMLSpanElement | null;
 }
 
+function luuAn(): string | null {
+  try {
+    return localStorage.getItem(THANH_AN_LUU);
+  } catch {
+    return null;
+  }
+}
+
 export class Toolbar {
   private readonly nav = h('nav');
   private readonly cells = new Map<ToolId, Cell>();
   /** hình Trò chuyện — chỉ hiện ở bản máy tính màn ngang (toolbarMay.css) */
   private readonly chatBtn = h('button', 'tb-cell tb-troChuyen');
   private readonly toast = h('div');
+  /** tai thu gọn / mở thanh (R-THANH-3): ở mép phải thanh; thu gọn → thanh trượt trái, tai › ở mép trái màn */
+  private readonly tab = h('button', 'tb-tab');
+  private readonly tabMui = h('span', 'tb-tabMui');
+  private readonly tabCham = h('span', 'tb-tabCham');
+  private collapsed = docThanhAn(luuAn());
+  private badge = 0;
   private toastLeft = 0;
   /** khoá trạng thái đã vẽ — chỉ đụng DOM khi đổi */
   private drawn = '';
@@ -61,11 +77,20 @@ export class Toolbar {
       this.nav.append(btn);
       this.cells.set(id, { btn, disc, badge });
     }
+    this.tab.type = 'button';
+    this.tabCham.setAttribute('aria-hidden', 'true');
+    this.tab.append(this.tabMui, this.tabCham, phimNho(nhanNut('thanhAn'), 'tp'));
+    this.tab.classList.add('co-phim');
+    this.tab.addEventListener('click', () => this.toggleAn());
+    this.nav.append(this.tab);
+    this.veAn();
+    window.addEventListener('resize', () => this.veTruot());
     this.toast.id = 'homeHere';
     this.toast.setAttribute('role', 'status');
     this.toast.hidden = true;
     this.toast.append(svgIcon(TOOL_ICONS.veNha, 18, undefined, { ...STROKE, 'stroke-width': '2' }), h('span', '', HOME_HERE_TEXT));
     document.body.append(this.nav, this.toast);
+    this.veTruot();
   }
 
   /** Vẽ trạng thái (mỗi khung; chỉ đổi DOM khi khác). `null` = chưa có ngữ cảnh → ẩn. */
@@ -77,6 +102,8 @@ export class Toolbar {
     const key = v ? `${v.visible}|${v.badge}|${v.active}|${chatOpen}|${TOOL_ORDER.map((id) => +v.on[id]).join('')}` : 'none';
     if (key === this.drawn) return;
     this.drawn = key;
+    this.badge = v ? v.badge : 0;
+    this.veAn();
     const shown = !!v?.visible;
     this.nav.classList.toggle('tb-hidden', !shown);
     this.nav.setAttribute('aria-hidden', String(!shown));
@@ -96,6 +123,41 @@ export class Toolbar {
         c.badge.textContent = String(v.badge);
       }
     }
+  }
+
+  /** Đang thu gọn (trượt khỏi màn)? */
+  get an(): boolean {
+    return this.collapsed;
+  }
+
+  /** Bật / tắt thu gọn (tai hoặc phím `) và nhớ cho lần mở sau — hỏng localStorage thì thôi. */
+  toggleAn(): void {
+    this.collapsed = !this.collapsed;
+    try {
+      localStorage.setItem(THANH_AN_LUU, luuThanhAn(this.collapsed));
+    } catch {
+      /* chặn lưu → chỉ không nhớ */
+    }
+    this.veAn();
+  }
+
+  /** Vẽ trạng thái tai + lớp `tb-an` (chỉ đụng DOM khi cần). */
+  private veAn(): void {
+    this.veTruot();
+    const t = taiThanh(this.collapsed, this.badge);
+    this.nav.classList.toggle('tb-an', this.collapsed);
+    this.tabMui.textContent = t.mui;
+    this.tab.setAttribute('aria-label', t.aria);
+    this.tab.setAttribute('aria-expanded', String(!this.collapsed));
+    this.tabCham.hidden = !t.cham;
+    // thu gọn: các nút ngoài màn → khỏi Tab / đọc; tai vẫn bấm được
+    for (const c of this.cells.values()) c.btn.inert = this.collapsed;
+    this.chatBtn.inert = this.collapsed;
+  }
+
+  /** Quãng trượt sang trái = mép phải thanh + 24 (bóng) — đo lại khi đổi cỡ màn. */
+  private veTruot(): void {
+    if (this.nav.offsetWidth > 0) this.nav.style.setProperty('--tb-truot', `${this.nav.offsetLeft + this.nav.offsetWidth + 24}px`);
   }
 
   /** Hình Trò chuyện (bản máy tính): bấm = mở / đóng ô nhập; nhấn chuột không lấy mất chọn của ô đang gõ (R-CHAT-3). */

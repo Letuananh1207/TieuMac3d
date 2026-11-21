@@ -11,12 +11,16 @@ describe('Keyboard — phím máy tính', () => {
     expect(actionForKey('i')).toBeNull();
   });
 
+  it('R-THANH-3: dấu ` thu gọn / mở thanh (qua nhóm phím thanh)', () => {
+    expect(actionForKey('`')).toBe('tool');
+  });
+
   it('R-BANDO-5: N mở / đóng bản đồ lớn', () => {
     expect(actionForKey('n')).toBe('map');
   });
 
   it('R-THANH-1: phím thanh không trùng phím đang dùng', () => {
-    for (const k of ['m', 'h', 'g', 'b', 'j', 'n']) expect(RESERVED, k).not.toContain(k);
+    for (const k of ['m', 'h', 'g', 'b', 'j', 'n', '`']) expect(RESERVED, k).not.toContain(k);
     expect([' ', 'f', 'c', 'e', 'enter', 'escape'].map(actionForKey)).toEqual(['jump', 'bow', 'sit', 'seat', 'chat', 'back']);
   });
 });

@@ -22,6 +22,7 @@ export type PhimNutId =
   | 'giongRoi' // tự chấm: Giống rồi
   | 'chuaGiong' // tự chấm: Chưa giống
   | 'soTu' //     thẻ từ → Sổ từ
+  | 'thanhAn' //  tai thu gọn thanh công cụ
   | 'quayLai'; // trang từ → lưới
 
 export const PHIM_NUT: Readonly<Record<PhimNutId, string>> = {
@@ -41,6 +42,7 @@ export const PHIM_NUT: Readonly<Record<PhimNutId, string>> = {
   chuaGiong: '2',
   soTu: 's',
   quayLai: 'backspace',
+  thanhAn: '`',
 };
 
 const TEN_PHIM: Readonly<Record<string, string>> = { ' ': 'Space', escape: 'Esc', enter: 'Enter', arrowleft: '‹', arrowright: '›', arrowup: '▲', arrowdown: '▼', delete: 'Delete', backspace: '⌫', tab: 'Tab' };
