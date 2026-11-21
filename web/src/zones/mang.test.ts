@@ -74,7 +74,7 @@ describe('Măng — mưa phùn (R-MANG-2)', () => {
   });
 });
 
-describe('Măng — hái (R-MANG-3, R-MANG-4)', () => {
+describe('Măng — hái (R-MANG-3)', () => {
   it('R-MANG-3: măng gần nhất trong 1,5 m, bỏ măng đã hái', () => {
     const spots = [
       { id: 'a', x: 1, z: 0 },

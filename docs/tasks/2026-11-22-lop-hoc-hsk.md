@@ -96,27 +96,40 @@ cấp đó (không cần học buổi) — đạt thì như học xong. Không g
 ## Phần D — Gỡ các luồng học bị bỏ (cỡ **lớn**, 8 nhiệm vụ; làm được ngay sau khi duyệt, song song phần A)
 Mỗi nhiệm vụ: xoá file + test, gỡ chỗ gọi, chuỗi giao diện, CSS, sự kiện cầu nối (hai phía), dữ liệu đặc tả (qua `/canh`), luật; khoá lưu
 cũ **cất, không đọc**. Kiểm: `tsc`, `npm test`, `flutter analyze`, `flutter test`, `rule_trace` sạch.
-- [ ] D1. **Tàng Thư Các mượn / đọc**: `libraryDesk.ts` (+ test), `zones/library.ts` (+ test), `ui/readBookButton.ts`, `main.ts` (`desk`,
+- [x] D1. **Tàng Thư Các mượn / đọc**: `libraryDesk.ts` (+ test), `zones/library.ts` (+ test), `ui/readBookButton.ts`, `main.ts` (`desk`,
   `readBook`, thoại thủ thư → chào thường); `library_screen.dart`, `book_screen.dart`, `book_cover.dart` + `library_screen_test.dart`;
   sự kiện `openLibrary` `borrowBook` `returnBook` `openBook`; khoá `tang-thu.*`. Chuỗi rác: "Mượn sách", "Trả sách", "Đọc sách", "Đang
   biên soạn" (danh mục). `zones/books.ts` chỉ giữ `bookWords` nếu khoá cần.
-- [ ] D2. **Khu tự học**: `zones/studyGuide.ts` (+ test), biển "Khu tự học" (`lau_sach.ts`, `STUDY_KIND`, `guideButton`), hình `tu-hoc`,
+- [x] D2. **Khu tự học**: `zones/studyGuide.ts` (+ test), biển "Khu tự học" (`lau_sach.ts`, `STUDY_KIND`, `guideButton`), hình `tu-hoc`,
   chuỗi `studyGuide*` (`design/l10n/vi.arb` — ghi vào phiếu C cho phiên thiết kế xoá).
-- [ ] D3. **Trúc Lão**: `trucLao.ts`, `zones/trucLao.ts` (+ test), NPC `truc-lao` (`rung-truc.json`, `GAME_NPC_IDS`), thoại nhắc thầy trong
+- [x] D3. **Trúc Lão**: `trucLao.ts`, `zones/trucLao.ts` (+ test), NPC `truc-lao` (`rung-truc.json`, `GAME_NPC_IDS`), thoại nhắc thầy trong
   `trucLamThoai.ts`, `cuonMuc.ts` `CUON_HINT`.
-- [ ] D4. **Ôn theo lịch + "Ôn ngay"**: `journey/review.dart`, `review_screen.dart`, `review_session.dart` (+ test `review_*`), sự kiện
+- [x] D4. **Ôn theo lịch + "Ôn ngay"**: `journey/review.dart`, `review_screen.dart`, `review_session.dart` (+ test `review_*`), sự kiện
   `openReview`; `due` trong `getProgress`; chấm son nút Tĩnh toạ (R-DIEU-7); khoá `tu-vung.lich`, `tu-vung.thuong-on` cất. Giữ
   `review_parts.dart` (khung câu hỏi) cho C4.
-- [ ] D5. **Bảng nhiệm vụ** (nếu quyết 1 = bỏ): biển + prop `bang` ở Cổng Trấn, `zones/dailyBoard.ts` (+ test), `ui/dailyPanel.ts`,
+- [x] D5. **Bảng nhiệm vụ** (nếu quyết 1 = bỏ): biển + prop `bang` ở Cổng Trấn, `zones/dailyBoard.ts` (+ test), `ui/dailyPanel.ts`,
   `daily_screen.dart`, `daily_parts.dart`, `journey/daily.dart` (+ `daily_test`, `daily_screen_test`), sự kiện `openDaily`, khoá
   `nhiem-vu.ngay-xong`, `tien.chuoi-da-thuong`; thoại Tiểu Mặc "Hôm nay có việc gì?"; cuộn ô "Nhiệm vụ hôm nay".
-- [ ] D6. **Đấu chữ**: `games/charDuel.ts`, `games/duelRound.ts` (+ test), nhánh `dau-chu` trong `gamePlay.ts`, `GAME_KINDS`, bàn
+- [x] D6. **Đấu chữ**: `games/charDuel.ts`, `games/duelRound.ts` (+ test), nhánh `dau-chu` trong `gamePlay.ts`, `GAME_KINDS`, bàn
   `ban-dau-chu` + biển "Đấu chữ" (`scene.json` `gameTables`), bảng cách chơi (`gameGuides.ts`), thưởng `earnGame` Đấu chữ.
-- [ ] D7. **Lưu Thương**: `games/{luuThuong,luuThuongRound,ghepTu}.ts` (+ test), `luuThuong.ts`, `ui/luuHud.ts` + `luuHud.css`, `luu-thuong`
+- [x] D7. **Lưu Thương**: `games/{luuThuong,luuThuongRound,ghepTu}.ts` (+ test), `luuThuong.ts`, `ui/luuHud.ts` + `luuHud.css`, `luu-thuong`
   trong `MINI_GAME_KINDS` / `miniGames` đặc tả, NPC `thi-ong` `tu-tai` `tai-nu` (`rung-truc.json` — Khúc Thuỷ Đài để trống làm cảnh, chén
   trôi trang trí giữ), thưởng `luu-thuong` (`wallet.dart`, `walletRules.ts`), `__hocXaLuu`, bảng cách chơi, `trucLamHudPreview` `&hud=luu`.
-- [ ] D8. **Măng chữ** + nguồn nhặt Sổ từ: bỏ thẻ đố khi hái măng to (`zones/mang.ts` ↔ `journey/mang.dart`, `ui/mangHud.ts`), măng to
+- [x] D8. **Măng chữ** + nguồn nhặt Sổ từ: bỏ thẻ đố khi hái măng to (`zones/mang.ts` ↔ `journey/mang.dart`, `ui/mangHud.ts`), măng to
   luôn được **2 Măng to**; R-VAT-8 bỏ đường nhặt `sach` / `on`, `bai` → "học buổi"; `learnButton.ts` nếu chết.
+
+**Phần D xong (worktree `go-luong-hoc`, 2026-11-22).** Ghi chú khi làm:
+- Đã xoá luật: R-SACH-1…4, R-NV-1…3, R-LUU-1…5 (xoá cả 3 nhóm), R-ON-1…5, R-DAU-1/2, R-HANH-8, R-MANG-4, R-VA-5. Sửa: R-ON-8 (cuộn 4 ô
+  "Sắp có"), R-DIEU-7 (bỏ chấm son), R-VUNG-1/2/3, R-HANH-3 (chỗ mở = lớp học, chưa có), R-GIAO-1/2, R-TIEN-2/3 (+ nhãn R-TIEN-5…7),
+  R-MANG-3 (măng to luôn 2), R-VA-4, R-AM-3/5, R-TU-1/2/3/5, R-VAT-6/8, R-NPC-1/2/4/6/11, R-HUD-4, R-BANDO-2, R-TUI-1, R-THANH-1. Chưa chép
+  online — phiên chính chép một lượt sau khi gộp.
+- A5 làm trước một phần: thưởng ôn / nhiệm vụ / chuỗi ngày đã gỡ (`wallet.dart`, `RewardKind` còn learn + game*); thưởng lớp (+50) là A.
+- `openWordLesson` (cầu nối + màn bài từ Flutter) giữ nguyên cho buổi học (A/C3); `main.ts` không còn chỗ mở (đã gỡ `openWordLesson` phía
+  ghép) — phần B4 thêm lại khi có `lopHoc.ts`. `tuVung/cauHoi.ts` giữ bộ dựng câu (bỏ `luotOn`, `dangTheoBac`); `review_parts.dart` giữ.
+- Chuỗi thiết kế còn trong `design/l10n/vi.arb` (studyGuide*, daily*, library*, book*, review*, scrollTile*, cuộn "Đọc sách / Từ đã
+  học / Nhiệm vụ hôm nay") — phiên thiết kế xoá; dải gợi ý Tạp hoá (`shopPoorHint`) đổi tạm "Học bài mới +10 · chơi cờ, gảy đàn cầm, bán
+  nông sản cũng có Văn tiền." — cần chốt lại ở phiếu C. Ảnh hình `xem-bang`, `doc-sach-nut`, `tu-hoc` trong `design/icons/` không còn dùng.
+- `learnButton` + `zones/zones.ts` (`ZONE_CONTENT` rỗng) còn — dọn chung với `openLesson` cũ (gđ 6 V-80), ngoài phần D.
 
 ## Luật sẽ sửa / xoá / thêm
 - **Thêm**: nhóm LOP R-LOP-1…7.

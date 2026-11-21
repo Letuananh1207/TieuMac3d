@@ -59,15 +59,11 @@ export type VatKhu =
  */
 export const NPC_VAT: Readonly<Record<string, VatKindId>> = {
   'su-phu': 'thay',
-  'truc-lao': 'thay',
   'tieu-nhi': 'phuc-vu',
   'quan-su': 'co-nuong',
-  'tai-nu': 'co-nuong',
   'tieu-mac': 'hoc-sinh',
-  'tu-tai': 'hoc-sinh',
   'go-mo': 'tien-sinh',
   'tran-su': 'tien-sinh',
-  'thi-ong': 'tien-sinh',
   'truc-ong': 'tien-sinh',
 };
 

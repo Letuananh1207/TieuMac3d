@@ -321,7 +321,7 @@ async function boot(): Promise<void> {
     for (let i = 0; i < Math.min(600, Number(params.get('nong-t')) * 30 || 0); i++) world.farm.update(1 / 30);
   }
   if (vuon) el('problems').append(...vuon.lines.map((t) => li(t)));
-  // 3 trò nhỏ Trúc Lâm (V-66 B4): đệm đàn, măng hôm nay, mưa, chén lệnh — `?dang=luu-thuong|hai-mang[&mua]` (trucLamPreview.ts)
+  // trò nhỏ Trúc Lâm (V-66 B4): đệm đàn, măng hôm nay, mưa — `?dang=hai-mang[&mua]` (trucLamPreview.ts)
   const truc = addTrucLamPreview(scene, colliders, spec, world, params);
   if (truc?.lines.length) el('problems').append(...truc.lines.map((t) => li(t)));
   // &hud=… — HUD 3 trò Trúc Lâm dựng bằng lớp HUD của app với dữ liệu mẫu (trucLamHudPreview.ts, thiết kế 2026-11-16.13)

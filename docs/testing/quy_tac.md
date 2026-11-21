@@ -30,27 +30,24 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | TU | từ vựng (đơn vị học, bài, dạng câu) | [quy_tac/TU.md](quy_tac/TU.md) | 5 |
 | VAT | học từ vựng từ vật xung quanh (bong bóng, thẻ từ, nghe rồi tìm, Sổ từ) | [quy_tac/VAT.md](quy_tac/VAT.md) | 8 |
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 10 |
-| VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 7 |
+| VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 6 |
 | NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 11 |
 | MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm) | [quy_tac/MAT.md](quy_tac/MAT.md) | 2 |
-| HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 5 |
-| HANH | hành trình nhiều vùng | [quy_tac/HANH.md](quy_tac/HANH.md) | 10 |
-| NV | nhiệm vụ hằng ngày | [quy_tac/NV.md](quy_tac/NV.md) | 3 |
-| ON | ôn tập theo lịch | [quy_tac/ON.md](quy_tac/ON.md) | 6 |
-| GIAO | khu giao lưu Kỳ Văn Uyển (Ngũ Tử Kỳ, Đấu chữ) | [quy_tac/GIAO.md](quy_tac/GIAO.md) | 7 |
-| LUU | Lưu Thương Lệnh (Khúc Thuỷ Đài, Thung Trúc Gió Hát) | [quy_tac/LUU.md](quy_tac/LUU.md) | 5 |
-| MANG | hái măng sau mưa (rừng trúc Thung Trúc Gió Hát) | [quy_tac/MANG.md](quy_tac/MANG.md) | 5 |
+| HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 6 |
+| HANH | hành trình nhiều vùng | [quy_tac/HANH.md](quy_tac/HANH.md) | 9 |
+| ON | cuộn Tĩnh toạ (ôn theo lịch đã bỏ — V-206) | [quy_tac/ON.md](quy_tac/ON.md) | 1 |
+| GIAO | khu giao lưu Kỳ Văn Uyển (Ngũ Tử Kỳ) | [quy_tac/GIAO.md](quy_tac/GIAO.md) | 5 |
+| MANG | hái măng sau mưa (rừng trúc Thung Trúc Gió Hát) | [quy_tac/MANG.md](quy_tac/MANG.md) | 4 |
 | CAM | đàn cầm ở bãi giữa (Thung Trúc Gió Hát) | [quy_tac/CAM.md](quy_tac/CAM.md) | 4 |
-| SACH | Tàng Thư Các: mượn sách HSK | [quy_tac/SACH.md](quy_tac/SACH.md) | 4 |
 | NHAC | nhạc nền trà lâu | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 3 |
 | CHAT | trò chuyện kênh chung | [quy_tac/CHAT.md](quy_tac/CHAT.md) | 3 |
 | AM | âm thanh trong cảnh | [quy_tac/AM.md](quy_tac/AM.md) | 5 |
 | NHA | nhà của ta: nhà riêng, vườn, trang trí | [quy_tac/NHA.md](quy_tac/NHA.md) | 7 |
 | TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 8 |
-| VUON | vườn rau ở Nhà của ta: gieo, tưới, thu, bán | [quy_tac/VUON.md](quy_tac/VUON.md) | 13 |
+| VUON | vườn rau ở Nhà của ta: gieo, tưới, thu, bán | [quy_tac/VUON.md](quy_tac/VUON.md) | 14 |
 | NONG | nông trại ở Nhà của ta: chuồng gà, ao cá, chuồng bò con, Cửa hàng + Kho nông trại | [quy_tac/NONG.md](quy_tac/NONG.md) | 19 |
 | BANDO | bản đồ vùng: bản đồ nhỏ + bản đồ lớn | [quy_tac/BANDO.md](quy_tac/BANDO.md) | 5 |
-| THANH | thanh công cụ đáy màn | [quy_tac/THANH.md](quy_tac/THANH.md) | 2 |
+| THANH | thanh công cụ đáy màn | [quy_tac/THANH.md](quy_tac/THANH.md) | 4 |
 | BIEU | biểu cảm nhân vật | [quy_tac/BIEU.md](quy_tac/BIEU.md) | 3 |
 | TUI | túi đồ | [quy_tac/TUI.md](quy_tac/TUI.md) | 1 |
 | MAN | màn hình | [quy_tac/MAN.md](quy_tac/MAN.md) | 2 |
