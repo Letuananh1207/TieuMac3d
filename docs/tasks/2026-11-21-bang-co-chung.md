@@ -3,7 +3,7 @@
 - Yêu cầu (người dùng 2026-11-21): "kích thước của các bảng này bạn đang để rất lộn xộn lúc to lúc nhỏ cần có kiểu chung thống nhất
   có tham khảo các bảng của cửa hàng" — chọn: mọi bảng giữa màn cùng khung ngoài với **Cửa hàng gia viên**. Bảng ao: "bỏ hết các
   phần thanh thức ăn … chỉ khi lướt qua từng con cá thì mới hiện tiến độ lớn riêng, tình trạng riêng".
-- Loại: giao diện (khung chung) + bớt chi tiết bảng ao · Cỡ: vừa · Trạng thái: đang làm
+- Loại: giao diện (khung chung) + bớt chi tiết bảng ao · Cỡ: vừa · Trạng thái: xong (chờ gộp, chờ chép luật online)
 
 ## Phạm vi
 - Bảng giữa màn (cùng khung): Cửa hàng gia viên (`cuaHangPanel`), Cửa hàng nông trại (`cuaHangNongPanel`), bảng ao (`bangAoCa`),
