@@ -244,8 +244,9 @@ export interface FirstPersonSpec {
 
 /**
  * Góc toàn cảnh khi ngồi (R-DIEU-7, V-181 — thiết kế 2026-11-21.40 `design/concept/goc-ngoi/toan-canh.png`; thay góc nhìn từ mắt):
- * camera cách điểm ngắm `dist` m, lệch `side` độ khỏi hướng mặt (dương = phía trước bên phải), nhìn xuống `pitch` độ, điểm ngắm
- * cao `lookY` m trên chỗ ngồi. Bàn chơi: `game` — camera sau lưng người ngồi lệch `side` độ, ngắm tâm bàn. Kéo màn xoay quanh
+ * camera sau lưng cách điểm ngắm `dist` m, nhìn cùng hướng mặt nhân vật (V-192 — `side` = lệch khỏi thẳng sau lưng, độ, dương =
+ * sang phải người ngồi; 0 = đúng hướng mặt), nhìn xuống `pitch` độ, điểm ngắm cao `lookY` m trên chỗ ngồi; sau lưng có tường → kéo gần
+ * + nâng cao tới `pitchMax`. Bàn chơi: `game` — camera sau lưng người ngồi lệch `side` độ, ngắm tâm bàn. Kéo màn xoay quanh
  * điểm ngắm ±`yawLimit` độ, góc nhìn xuống trong [`pitchMin`, `pitchMax`] độ, thả tay đứng yên.
  */
 export interface SeatViewSpec {
@@ -1564,7 +1565,7 @@ export const DEFAULT_SCENE: SceneSpec = {
       skin: '#f6d3bd',
     },
     // ngồi: lùi xa chếch 3/4 trước phải, nhìn xuống (V-181, ảnh toan-canh.png); bàn chơi gần hơn để đi quân
-    seatView: { dist: 6, side: 40, pitch: 28, lookY: 0.6, game: { dist: 3.2, side: 20, pitch: 64 }, yawLimit: 90, pitchMin: 12, pitchMax: 60 },
+    seatView: { dist: 6.5, side: 0, pitch: 24, lookY: 1.1, game: { dist: 3.2, side: 20, pitch: 64 }, yawLimit: 90, pitchMin: 12, pitchMax: 60 },
     // tắt: camera sau lưng như cũ (gian trong bật — V-71)
     frame: { enabled: false, center: [0, 0], half: [7, 5], height: 0, yaw: 0, yawLimit: 35, pitchMin: 0.75, pitchMax: 1.15, follow: 0.2, lookY: 1, lock: false },
     // bật: chỉ dùng khi cảnh có vùng đặt / nông trại; cảnh khác không đổi (V-182)

@@ -2,19 +2,20 @@
  * Ghép "ngồi — góc toàn cảnh nghiêng" (R-DIEU-7, R-NGOI-1, R-ON-8, R-GIAO-1, R-VA-4; V-181 — thiết kế 2026-11-21.40
  * `design/concept/goc-ngoi/toan-canh.png`, thay góc nhìn từ mắt + hai tay): mọi kiểu ngồi → camera trượt 0,4 s ra chỗ lùi xa
  * chếch 3/4 trước bên phải, nhìn xuống chỗ ngồi (bàn chơi: sau lưng chếch phải, ngắm tâm bàn — `input/seatView.ts`); thân
- * mình luôn hiện; kéo màn xoay quanh chỗ ngồi có giới hạn, thả tay đứng yên; đứng dậy → trượt về camera ngôi 3 như trước khi ngồi.
+ * mình luôn hiện; ngồi thường: camera sau lưng nhìn cùng hướng nhân vật, sau lưng có tường / mái → kéo gần + nâng cao (V-192, `sight`); kéo màn xoay quanh chỗ ngồi có giới hạn, thả tay đứng yên; đứng dậy → trượt về camera ngôi 3 như trước khi ngồi.
  *
- * Bảng chọn Tĩnh toạ (R-ON-8): cuộn treo dọc mép trái (`ui/cuonTreo.ts`) — giấy vẽ bằng `ui/cuonMucPaint.ts` theo bố cục
+ * Bảng chọn Tĩnh toạ (R-ON-8): cuộn treo dọc mép trái (`ui/cuonTreo.ts`) — giấy vẽ bằng `ui/cuonMucPaint.ts` (nền giấy, ô đất sét,
+ * hình cắt từ concept — V-192) theo bố cục
  * `cuonLayoutTreo` (4 ô 2 × 2), hiện khi ngồi ôn đủ 1 giây, mờ → rõ 0,2 s; chạm ô dùng được → ô nhấn 0,15 s rồi `onPick`.
  * `main.ts` (và Canvas 3D) chỉ: `sit(chỗ)` / `stand()`, chuyển kéo màn vào `drag`, mỗi khung `update` với camera ngôi 3.
  */
 import * as THREE from 'three';
 import { blendCamera, stepBlend, type CamPose } from './input/eyeCamera';
-import { gameAim, SeatOrbit, seatAim } from './input/seatView';
+import { gameAim, orbitPoint, SeatOrbit, seatAim, seatYaw, type SeatSight } from './input/seatView';
 import type { Character } from './player/character';
 import { LAYER_THAN, setLayer, viewLayers } from './scene/layers';
 import type { SceneSpec } from './scene/spec';
-import { CuonA11y, loadCuonFonts, paintCuon, type CuonPaintState } from './ui/cuonMucPaint';
+import { CuonA11y, loadCuonFonts, loadCuonHinh, paintCuon, type CuonPaintState } from './ui/cuonMucPaint';
 import { CuonTreo } from './ui/cuonTreo';
 import { cuonHit, cuonLayoutTreo, cuonUsable, type CuonRowId, type CuonView } from './zones/cuonMuc';
 
@@ -56,6 +57,10 @@ export class NgoiMat {
   private flashT = 0;
   private picked: CuonRowId | null = null;
   private readonly a11y = new CuonA11y((id) => this.pick(id));
+  /** dò tường / nhà / mái giữa điểm ngắm và camera (`Colliders.sightBlock`) — không có thì không tránh tường */
+  sight: SeatSight | undefined;
+  /** ngồi thường: khoảng cách + góc nhìn xuống đang hiện (trượt êm khi tránh tường); null = khung đầu (đặt ngay) */
+  private fit: { dist: number; pitch: number } | null = null;
 
   constructor(
     private readonly character: Character,
@@ -66,6 +71,7 @@ export class NgoiMat {
     this.orbit = new SeatOrbit(cam.seatView);
     this.hud = new CuonTreo(this.paperCanvas, (u, v) => this.tapPaper(u, v));
     void loadCuonFonts().then(() => (this.dirty = true)); // chữ Việt (Lora, Be Vietnam Pro) nạp xong → vẽ lại giấy
+    void loadCuonHinh().then(() => (this.dirty = true)); // giấy / ô / hình cắt từ concept tải xong → vẽ lại (V-192)
   }
 
   /**
@@ -160,6 +166,7 @@ export class NgoiMat {
   sit(place: SitPlace): void {
     this.place = place;
     this.orbit.reset();
+    this.fit = null;
   }
 
   /** Đứng dậy: trượt về camera ngôi 3 (giữ khung toàn cảnh cuối cùng làm điểm đầu). */
@@ -192,6 +199,22 @@ export class NgoiMat {
     this.dirty = true;
   }
 
+  /** Ngồi thường: đặt `aim` sau lưng; tránh tường trượt êm — kéo vào nhanh (12/s), lùi ra chậm (3/s); khung đầu đặt ngay. */
+  private seatPose(dt: number): void {
+    const s = this.cam.seatView;
+    const facing = this.character.facing.rotation.y;
+    const goal = seatAim(s, this.character.root.position, facing, this.orbit, this.aim.position, this.target, this.sight);
+    const f = this.fit;
+    if (!f) {
+      this.fit = { ...goal };
+      return;
+    }
+    const k = 1 - Math.exp(-dt * (goal.dist < f.dist ? 12 : 3));
+    f.dist += (goal.dist - f.dist) * k;
+    f.pitch += (goal.pitch - f.pitch) * k;
+    orbitPoint(this.target, seatYaw(s, facing, this.orbit), f.pitch, f.dist, this.aim.position);
+  }
+
   /**
    * Mỗi khung (sau khi OrbitCamera vẽ vào `third`): đặt `camera` thật — trộn ngôi 3 ↔ góc toàn cảnh; cuộn bảng chọn.
    * `studyT` = giây đã ngồi ôn (cuộn hiện từ 1 s, R-ON-8); `null` = không có cuộn.
@@ -204,7 +227,7 @@ export class NgoiMat {
     this.third.fov = this.cam.fov;
     if (p) {
       if (p.kind === 'ban-choi') gameAim(this.cam.seatView, p.center, p.rotY, this.aim.position, this.target);
-      else seatAim(this.cam.seatView, this.character.root.position, this.character.facing.rotation.y, this.orbit, this.aim.position, this.target);
+      else this.seatPose(dt);
       this.aim.lookAt(this.target);
       this.view.position.copy(this.aim.position);
       this.view.quaternion.copy(this.aim.quaternion);

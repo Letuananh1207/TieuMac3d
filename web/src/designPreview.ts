@@ -400,7 +400,7 @@ async function boot(): Promise<void> {
   const stateNow = (): CharacterState => (pose || fishSit ? poseState : { ...poseState, mps: walkSpeed * WALK_SPEED });
   // ?dang=ngoi: cuộn sách Ngồi ôn mở hết như app (R-ON-8) — xem tay cầm cuộn
   const cuon = pose === 'ngoi' ? new CuonSach(scene) : null;
-  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co|dau] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Ngồi ôn tại chỗ
+  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co|dau][&so=<n>] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Ngồi ôn tại chỗ
   // (cuộn treo trái), bồ đoàn khu tự học, đôn bàn trà trà lâu, ghế lan can tầng 2 trà lâu, bàn cờ, bàn Đấu chữ.
   // ?dang=tieu-nhi&cho=<0…29>[&t=…][&ngoai] — ngồi chỗ trà lâu, tiểu nhị mang trà như app (tieuNhiPreview.ts, R-TRA-1)
   const tn = addTieuNhiPreview(params, world, npcSet.npcs, colliders);
@@ -423,6 +423,7 @@ async function boot(): Promise<void> {
   }
   function ngoiMatPreview(cho: string): MatPreview {
     const ngoi = new NgoiMat(character, spec.camera);
+    ngoi.sight = colliders.sightBlock.bind(colliders); // tránh tường sau lưng như app (V-192)
     let place: SitPlace = { kind: 'on' };
     const seatAt = (x: number, y: number, z: number, rotY: number): void => {
       character.root.position.set(x, y, z);
@@ -430,7 +431,7 @@ async function boot(): Promise<void> {
     };
     if (tn) place = { kind: 'ngoi', hold: tn.seat.hold, rail: tn.seat.rail };
     else if (cho === 'tu-hoc' || cho === 'tra' || cho === 'lan-can') {
-      const s = world.seats.find((q) => (cho === 'tu-hoc' ? q.study : q.hold === cho));
+      const s = world.seats.filter((q) => (cho === 'tu-hoc' ? q.study : q.hold === cho))[Number(params.get('so')) || 0]; // &so=<n> — chỗ thứ n (V-192)
       if (s) seatAt(s.x, s.y, s.z, s.rotY);
       place = cho === 'tu-hoc' ? { kind: 'on' } : { kind: 'ngoi', hold: s?.hold, rail: s?.rail };
     } else if (cho === 'co' || cho === 'dau') {

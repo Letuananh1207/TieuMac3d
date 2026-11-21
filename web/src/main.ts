@@ -1082,6 +1082,7 @@ async function boot(): Promise<void> {
   const input: MoveInput = { x: 0, y: 0 };
   // tường / nhà chắn tầm nhìn → camera kéo lại gần (R-DIEU-4)
   const sight = colliders.sightBlock.bind(colliders);
+  ngoiMat.sight = sight; // ngồi: sau lưng có tường / mái → camera kéo gần + nâng cao (R-DIEU-7, V-192)
   // tới qua cổng: nhìn theo hướng của chỗ đứng (R-HANH-4); về trấn bằng vòng trận giữ hướng mặc định (R-HANH-2)
   if (viaGate) orbit.yaw = viaGate.rotY - Math.PI;
   character.facing.rotation.y = orbit.yaw + Math.PI; // vào game: nhân vật quay lưng về camera, nhìn về phía trước

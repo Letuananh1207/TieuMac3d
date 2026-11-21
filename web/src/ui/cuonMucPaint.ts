@@ -19,6 +19,11 @@ import {
   type CuonView,
 } from '../zones/cuonMuc';
 import { standIcon, tileIcon } from './cuonMucHinh';
+import giaySrc from './cuonTreo/giay.webp';
+import oSrc from './cuonTreo/o.webp';
+import hinhSachSrc from './cuonTreo/hinh-sach.webp';
+import hinhSoSrc from './cuonTreo/hinh-so.webp';
+import hinhCuonSrc from './cuonTreo/hinh-cuon.webp';
 
 /** Bề ngang ảnh giấy (px thật) — 1024 × 576 (giấy 0,48 × 0,27), chữ nghiêng vẫn rõ (mipmap). */
 export const PAPER_PX = 1024;
@@ -73,6 +78,53 @@ export function loadCuonFonts(): Promise<unknown> {
   ]);
 }
 
+/**
+ * Đồ hoạ giấy cắt từ concept `design/concept/goc-ngoi/toan-canh.png` (`tool/cat_cuon_treo.py`, V-192): dải giấy lặp dọc làm
+ * nền, ô đất sét (khung 9 mảnh), hình trong ô theo mục (sách mở · sổ từ · cuộn giấy). Chưa tải xong → vẽ phẳng như cũ.
+ */
+interface CuonHinh {
+  giay: HTMLImageElement;
+  o: HTMLImageElement;
+  muc: Partial<Record<string, HTMLImageElement>>;
+}
+let hinh: CuonHinh | null = null;
+let hinhLoad: Promise<unknown> | null = null;
+
+function image(src: string): HTMLImageElement {
+  const el = new Image();
+  el.decoding = 'async';
+  el.src = src;
+  return el;
+}
+
+/** Tải sẵn đồ hoạ giấy (một lần) — xong thì vẽ lại. */
+export function loadCuonHinh(): Promise<unknown> {
+  if (!hinhLoad) {
+    hinh = { giay: image(giaySrc), o: image(oSrc), muc: { book: image(hinhSachSrc), learned: image(hinhSoSrc), daily: image(hinhCuonSrc) } };
+    const all = [hinh.giay, hinh.o, ...Object.values(hinh.muc)] as HTMLImageElement[];
+    hinhLoad = Promise.allSettled(all.map((el) => el.decode()));
+  }
+  return hinhLoad;
+}
+
+function ready(el: HTMLImageElement | undefined): el is HTMLImageElement {
+  return !!el && el.complete && el.naturalWidth > 0;
+}
+
+/** Ô đất sét co giãn theo hộp: 4 góc giữ tỉ lệ (góc nguồn 40 px → `corner` px), cạnh + giữa kéo giãn. */
+function clayTile(c: Ctx, o: HTMLImageElement, b: CuonBox, corner: number): void {
+  const sw = o.naturalWidth;
+  const sh = o.naturalHeight;
+  const s = 40;
+  const d = Math.min(corner, b.w / 2, b.h / 2);
+  const sx = [0, s, sw - s, sw];
+  const sy = [0, s, sh - s, sh];
+  const dx = [b.x, b.x + d, b.x + b.w - d, b.x + b.w];
+  const dy = [b.y, b.y + d, b.y + b.h - d, b.y + b.h];
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++) c.drawImage(o, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+}
+
 function roundBox(c: Ctx, b: CuonBox, r: number): void {
   c.beginPath();
   c.roundRect(b.x, b.y, b.w, b.h, r);
@@ -93,34 +145,54 @@ function paintTile(c: Ctx, l: CuonLayout, b0: CuonBox, t: CuonTile, st: CuonPain
     roundBox(c, { x: b.x - g, y: b.y - g, w: b.w + g * 2, h: b.h + g * 2 }, 8 + g);
     c.fill();
   }
-  c.fillStyle = PAPER;
-  if (press || flash) {
+  const o = hinh?.o;
+  if (t.look !== 'sap' && ready(o)) {
+    // ô đất sét cắt từ concept (V-192); mờ: nhạt đi · nhấn: viền ngọc · vừa cập nhật: viền vàng
+    c.globalAlpha *= t.look === 'mo' ? 0.55 : 1;
+    if (t.look === 'thuong' && !press) {
+      c.shadowColor = 'rgba(58,36,24,.18)';
+      c.shadowBlur = 4;
+      c.shadowOffsetY = 2;
+    }
+    clayTile(c, o, b, 16 * k);
+    c.shadowColor = 'transparent';
+    c.globalAlpha /= t.look === 'mo' ? 0.55 : 1;
+    if (press || flash) {
+      c.strokeStyle = press ? JADE : GOLD;
+      c.lineWidth = 2;
+      roundBox(c, { x: b.x + 1, y: b.y + 1, w: b.w - 2, h: b.h - 2 }, 10);
+      c.stroke();
+    }
+  } else {
+    c.fillStyle = PAPER;
+    if (press || flash) {
+      roundBox(c, b, 8);
+      c.fill();
+    }
+    c.fillStyle =
+      t.look === 'sap' ? 'transparent' : press ? 'rgba(43,84,70,.14)' : flash ? 'rgba(212,166,74,.16)' : t.look === 'mo' ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.42)';
+    if (t.look === 'thuong' && !press) {
+      c.shadowColor = 'rgba(58,36,24,.12)';
+      c.shadowBlur = 4;
+      c.shadowOffsetY = 2;
+    }
     roundBox(c, b, 8);
     c.fill();
-  }
-  c.fillStyle =
-    t.look === 'sap' ? 'transparent' : press ? 'rgba(43,84,70,.14)' : flash ? 'rgba(212,166,74,.16)' : t.look === 'mo' ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.42)';
-  if (t.look === 'thuong' && !press) {
-    c.shadowColor = 'rgba(58,36,24,.12)';
-    c.shadowBlur = 4;
-    c.shadowOffsetY = 2;
-  }
-  roundBox(c, b, 8);
-  c.fill();
-  c.shadowColor = 'transparent';
-  c.strokeStyle = press ? JADE : flash ? GOLD : t.look === 'thuong' ? 'rgba(58,36,24,.35)' : t.look === 'mo' ? 'rgba(58,48,36,.35)' : 'rgba(58,48,36,.3)';
-  c.lineWidth = press ? 2 : 1.5;
-  c.setLineDash(t.look === 'thuong' || press || flash ? [] : [4, 3]);
-  roundBox(c, { x: b.x + c.lineWidth / 2, y: b.y + c.lineWidth / 2, w: b.w - c.lineWidth, h: b.h - c.lineWidth }, 8);
-  c.stroke();
-  c.setLineDash([]);
-  if (t.look === 'thuong' && !press) {
-    c.strokeStyle = 'rgba(255,255,255,.6)'; // ánh sáng mép trên trong ô
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(b.x + 6, b.y + 2.5);
-    c.lineTo(b.x + b.w - 6, b.y + 2.5);
+    c.shadowColor = 'transparent';
+    c.strokeStyle = press ? JADE : flash ? GOLD : t.look === 'thuong' ? 'rgba(58,36,24,.35)' : t.look === 'mo' ? 'rgba(58,48,36,.35)' : 'rgba(58,48,36,.3)';
+    c.lineWidth = press ? 2 : 1.5;
+    c.setLineDash(t.look === 'thuong' || press || flash ? [] : [4, 3]);
+    roundBox(c, { x: b.x + c.lineWidth / 2, y: b.y + c.lineWidth / 2, w: b.w - c.lineWidth, h: b.h - c.lineWidth }, 8);
     c.stroke();
+    c.setLineDash([]);
+    if (t.look === 'thuong' && !press) {
+      c.strokeStyle = 'rgba(255,255,255,.6)'; // ánh sáng mép trên trong ô
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(b.x + 6, b.y + 2.5);
+      c.lineTo(b.x + b.w - 6, b.y + 2.5);
+      c.stroke();
+    }
   }
 
   // nội dung căn giữa: hình · 4 · tên · 4 · dòng phụ
@@ -133,12 +205,21 @@ function paintTile(c: Ctx, l: CuonLayout, b0: CuonBox, t: CuonTile, st: CuonPain
   const subH = ty.tileSub * 1.25 * k;
   // chật (tên 2 dòng + lý do 2 dòng): hình nhỏ lại cho vừa ô, chữ giữ cỡ
   const textH = names.length * nameH + (subs.length ? 4 * k + subs.length * subH : 0);
-  const icon = Math.min(ty.icon * k, b.h - 8 - 4 * k - textH);
+  const pic = hinh?.muc[t.id];
+  const icon = Math.min((ready(pic) ? ty.icon * 1.35 : ty.icon) * k, b.h - 12 - 4 * k - textH); // hình concept to hơn nét mực
   const gap = 4 * k;
   const total = icon + gap + textH;
   let y = b.y + (b.h - total) / 2;
   const cx = b.x + b.w / 2;
-  tileIcon(c, t, cx - icon / 2, y, icon);
+  if (ready(pic)) {
+    // hình trong ô cắt từ concept (giữ tỉ lệ, vừa ô vuông `icon`); mờ: nhạt
+    const r = Math.min(icon / pic.naturalWidth, icon / pic.naturalHeight);
+    const pw = pic.naturalWidth * r;
+    const ph = pic.naturalHeight * r;
+    c.globalAlpha *= t.look === 'mo' ? 0.45 : 1;
+    c.drawImage(pic, cx - pw / 2, y + (icon - ph) / 2, pw, ph);
+    c.globalAlpha /= t.look === 'mo' ? 0.45 : 1;
+  } else tileIcon(c, t, cx - icon / 2, y, icon);
   y += icon + gap;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
@@ -208,6 +289,12 @@ export function paintCuon(canvas: HTMLCanvasElement, l: CuonLayout, view: CuonVi
   c.globalAlpha = 1;
   c.fillStyle = PAPER;
   c.fillRect(0, 0, W, H);
+  const giay = hinh?.giay;
+  if (ready(giay)) {
+    // nền giấy: dải cắt từ concept lặp dọc, kéo theo bề ngang (V-192)
+    const gh = (giay.naturalHeight * W) / giay.naturalWidth;
+    for (let y = 0; y < H; y += gh) c.drawImage(giay, 0, y, W, gh + 1);
+  }
   c.setTransform(k, 0, 0, k, 0, 0);
   // viền bồi: ngọc 12 % + gỗ 18 %; thớ giấy dọc mờ ở 1/4, 1/2, 3/4
   c.strokeStyle = 'rgba(43,84,70,.12)';
@@ -217,7 +304,7 @@ export function paintCuon(canvas: HTMLCanvasElement, l: CuonLayout, view: CuonVi
   c.lineWidth = 1;
   c.strokeRect(4.5, 4.5, l.w - 9, l.h - 9);
   c.fillStyle = 'rgba(58,36,24,.07)';
-  for (const f of [0.25, 0.5, 0.75]) c.fillRect(l.w * f, 5, 1, l.h - 10);
+  if (!ready(giay)) for (const f of [0.25, 0.5, 0.75]) c.fillRect(l.w * f, 5, 1, l.h - 10);
   c.globalAlpha = Math.max(0, Math.min(1, st.alpha));
   c.textBaseline = 'alphabetic';
   c.textAlign = 'left';
