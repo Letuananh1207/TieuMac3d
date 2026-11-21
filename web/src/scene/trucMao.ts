@@ -139,6 +139,7 @@ export function addTallBamboo(scene: THREE.Scene, spec: SceneSpec['trees'], all:
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
     markDynamic(mesh);
+    mesh.userData.cay = true; // camera bao quát ẩn được (V-191 — cayAn.ts)
     scene.add(mesh);
   }
   return (dt) => {

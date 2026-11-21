@@ -543,6 +543,7 @@ function checkConsistency(s: SceneSpec): string[] {
     if (ov.yawLimit < 0 || ov.yawLimit > 90) out.push('camera.overview.yawLimit: 0–90 (độ)');
     if (ov.zoomIn <= 0 || ov.zoomIn > 1 || ov.zoomOut < 1) out.push('camera.overview: 0 < zoomIn ≤ 1 ≤ zoomOut');
     if (ov.half[0] < 0 || ov.half[1] < 0 || ov.maxDist <= 0) out.push('camera.overview: half ≥ 0 (0 = tự tính), maxDist > 0');
+    if (ov.margin <= 0.3 || ov.margin > 1 || ov.wideSlack < 1 || ov.hideMargin < 0) out.push('camera.overview: 0,3 < margin ≤ 1, wideSlack ≥ 1, hideMargin ≥ 0');
   }
   if (s.trees.ring.scaleMin > s.trees.ring.scaleMax) out.push('trees.ring: scaleMin phải ≤ scaleMax');
   if (!['cau', 'chum'].includes(s.trees.crown)) out.push(`trees.crown: "cau" | "chum" (đang "${s.trees.crown}")`);

@@ -9,6 +9,7 @@ import './style.css';
 import { Colliders } from './collision/colliders';
 import { OrbitCamera } from './input/orbitCamera';
 import { overviewView } from './baoQuat';
+import { CayAn } from './scene/cayAn';
 import { NgoiMat, type SitPlace } from './ngoiMat';
 import { LAYER_THAN } from './scene/layers';
 import { createPlayerCharacter } from './player/playerCharacter';
@@ -218,6 +219,20 @@ async function boot(): Promise<void> {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.maxPolarAngle = Math.PI / 2 - 0.02; // không chui xuống dưới mặt sân
+  const params0 = new URLSearchParams(location.search);
+  const cayAn = new CayAn(scene);
+  requestAnimationFrame(function keepHidden() {
+    cayAn.keep(); // cánh hoa đào tự bật theo giờ — giữ ẩn
+    requestAnimationFrame(keepHidden);
+  });
+  const coverStrips = (top: number, bottom: number): void => {
+    for (const [h, edge] of [[top, 'top'], [bottom, 'bottom']] as const) {
+      if (!(h > 0)) continue;
+      const d = document.createElement('div');
+      d.style.cssText = `position:fixed;left:0;right:0;${edge}:0;height:${h * 100}%;z-index:5;pointer-events:none;background:rgba(120,80,50,.72)`;
+      document.body.append(d);
+    }
+  };
   const playerView = (far: boolean): void => {
     scene.fog = fog;
     const orbit = new OrbitCamera(spec.camera);
@@ -230,8 +245,17 @@ async function boot(): Promise<void> {
     // ?bq=trang-tri | kho-nong: camera bao quát cố định theo khu như app (V-182 — R-NHA-6, R-NONG-12), ẩn nhân vật
     const bq = new URLSearchParams(location.search).get('bq');
     if (!far && (bq === 'trang-tri' || bq === 'kho-nong')) {
-      orbit.decorView(true, overviewView(spec, bq));
+      const v = overviewView(spec, bq);
+      orbit.decorView(true, v);
       character.root.visible = !orbit.overview;
+      // &che=trên,dưới (0–1): phần màn dải kho / gợi ý che như app (V-191) — vẽ dải giả lập để chụp
+      const [top, bottom] = (params0.get('che') ?? '').split(',').map(Number);
+      if (Number.isFinite(top) && Number.isFinite(bottom)) {
+        orbit.overviewCover = { top, bottom };
+        coverStrips(top, bottom);
+      }
+      const ov = spec.camera.overview;
+      if (v && ov.hideTrees && !params0.has('giu-cay')) cayAn.set(v, ov.hideMargin); // ẩn cây che như app (&giu-cay = giữ)
     }
     orbit.update(camera, focus, 0, true, (x, z) => world.surface.heightAt(x, z));
     controls.target.copy(orbit.lookTarget); // đúng điểm ngắm của app (nhân vật ở 1/3 dưới màn)

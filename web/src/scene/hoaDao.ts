@@ -310,6 +310,7 @@ export function addHoaDao(scene: THREE.Scene, trees: SceneSpec['trees'], list: P
   const r0 = seededRandom(trees.seed * 31 + 5);
   for (let i = 0; i < rain.count; i++) petals.setColorAt(i, tint.copy(pc[i % 2]).multiplyScalar(0.94 + r0() * 0.12));
   petals.frustumCulled = false; // cánh bay khỏi khung bao ban đầu — ≤ 120 cánh, không đáng cắt
+  petals.userData.cay = true; // camera bao quát ẩn cùng tán (V-191); ánh hồng dưới gốc giữ
   scene.add(petals);
   meshes.push(petals);
 
@@ -326,6 +327,7 @@ export function addHoaDao(scene: THREE.Scene, trees: SceneSpec['trees'], list: P
       }
     });
     sparkles.frustumCulled = false;
+    sparkles.userData.cay = true;
     scene.add(sparkles);
     meshes.push(sparkles);
   }

@@ -88,7 +88,8 @@ import { journeyLine } from './zones/tranSu';
 import { AmbientMusic } from './ui/ambientMusic';
 import { HomeDecor } from './homeDecor';
 import { HomeGarden } from './homeGarden';
-import { BaoQuat, overviewView } from './baoQuat';
+import { BaoQuat, measureCover, overviewView } from './baoQuat';
+import { CayAn } from './scene/cayAn';
 import { NongTrai } from './nongTrai';
 import { gardenHudShown, gardenSpeed } from './zones/vuonHud';
 import { NgayDem } from './ngayDem';
@@ -570,7 +571,13 @@ async function boot(): Promise<void> {
 
   /* ---------- điều khiển ---------- */
   const orbit = new OrbitCamera(spec.camera);
-  const baoQuat = new BaoQuat(character, orbit, (src) => overviewView(spec, src)); // Trang trí / Kho nông trại: ẩn người + camera cố định theo khu (V-147, V-182)
+  // Trang trí / Kho nông trại: ẩn người + camera cố định theo khu, fit phần màn không bị dải kho che, ẩn cây che (V-147, V-182, V-191)
+  const ov = spec.camera.overview;
+  const baoQuat = new BaoQuat(character, orbit, (src) => overviewView(spec, src), {
+    trees: new CayAn(scene),
+    hideMargin: ov.hideTrees ? ov.hideMargin : -1,
+    cover: () => measureCover(document),
+  });
   const joystick = new Joystick(el('joy'), el('knob'), el('joyGhost'));
   attachCheDoNhap(); // máy tính chuột: ẩn joystick gợi ý, thanh công cụ sang trái (R-DIEU-1, R-THANH-1)
   const picker = new GroundPicker(camera, world.ground);
@@ -1137,6 +1144,7 @@ async function boot(): Promise<void> {
     thanh?.update(dt); // việc chờ đứng dậy / chạm đất (R-THANH-2)
     zones.update(pos);
     world.update(dt, pos, camera.position);
+    baoQuat.update(dt); // giữ cây ẩn + đo phần màn bị dải kho che (V-191)
     const room = roomAt(pos.x, pos.z);
     ngayDem.update(dt, !!room);
     orbit.viewAspect = camera.aspect;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OverviewRig, type OverviewView } from './khungBaoQuat';
+import { OverviewRig, type OverviewView, type ScreenBand } from './khungBaoQuat';
 import { clampFrameYaw, fitDistance, framePoints, placeFrame, type FrameSettings } from './khungPhong';
 
 const MIN_PITCH = 0.12;
@@ -175,6 +175,11 @@ export class OrbitCamera {
   /** Đang dùng camera bao quát cố định theo khu (V-182). */
   get overview(): boolean {
     return this.ov !== null;
+  }
+
+  /** Phần màn bị dải kho đáy / gợi ý trên che (V-191): khung bao quát fit vào phần còn trống. Không bao quát thì bỏ qua. */
+  set overviewCover(cover: ScreenBand) {
+    if (this.ov) this.ov.cover = cover;
   }
 
   /**

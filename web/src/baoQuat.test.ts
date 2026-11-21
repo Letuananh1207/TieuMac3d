@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { BaoQuat } from './baoQuat';
 
 function setup() {
@@ -35,4 +35,24 @@ describe('BaoQuat (V-147): ẩn người + camera bao quát', () => {
     expect(who.root.visible).toBe(true);
     expect(calls).toEqual([true, false]);
   });
+  it('V-191: vào → ẩn cây quanh vùng, đo phần màn bị che đưa camera; ra → trả cây', () => {
+    const who = { root: { visible: true } };
+    const cam: { decorView: (on: boolean) => void; overviewCover?: { top: number; bottom: number } } = { decorView: () => {} };
+    const boxes: unknown[] = [];
+    let kept = 0;
+    const view = { center: [0, 0], half: [5, 5] } as never;
+    const bq = new BaoQuat(who, cam, () => view, {
+      trees: { set: (b) => boxes.push(b), keep: () => kept++ },
+      cover: () => ({ top: 0.1, bottom: 0.2 }),
+    });
+    bq.update(0.016); // chưa bật: không làm gì
+    expect(kept).toBe(0);
+    bq.set('trang-tri', true);
+    bq.update(0.016);
+    expect(cam.overviewCover).toEqual({ top: 0.1, bottom: 0.2 });
+    expect(kept).toBe(1);
+    bq.set('trang-tri', false);
+    expect(boxes).toEqual([view, null]);
+  });
 });
+

@@ -310,6 +310,14 @@ export interface CameraOverviewSpec {
   zoomIn: number;
   zoomOut: number;
   maxDist: number;
+  /** phần khung (0–1) vùng được chiếm trong dải màn còn trống (trừ dải kho đáy / gợi ý trên — V-191) */
+  margin: number;
+  /** màn hẹp (điện thoại dọc): vừa bề sâu, bề ngang lọt không hết thì lùi xa hơn mức vừa bề sâu tối đa bấy nhiêu lần (V-191) */
+  wideSlack: number;
+  /** ẩn cây (tre, tùng, tán đào…) trong / quanh vùng khi bao quát — khỏi che tầm nhìn (V-191) */
+  hideTrees: boolean;
+  /** cây cách hộp vùng trong khoảng này (m) thì ẩn */
+  hideMargin: number;
 }
 
 /**
@@ -1569,7 +1577,7 @@ export const DEFAULT_SCENE: SceneSpec = {
     // tắt: camera sau lưng như cũ (gian trong bật — V-71)
     frame: { enabled: false, center: [0, 0], half: [7, 5], height: 0, yaw: 0, yawLimit: 35, pitchMin: 0.75, pitchMax: 1.15, follow: 0.2, lookY: 1, lock: false },
     // bật: chỉ dùng khi cảnh có vùng đặt / nông trại; cảnh khác không đổi (V-182)
-    overview: { enabled: true, center: [0, 0], half: [0, 0], height: 1.5, autoYaw: true, yaw: 0, pitch: 0.96, yawLimit: 25, pitchMin: 0.75, pitchMax: 1.25, zoomIn: 0.7, zoomOut: 1.3, maxDist: 60 },
+    overview: { enabled: true, center: [0, 0], half: [0, 0], height: 1.5, autoYaw: true, yaw: 0, pitch: 0.92, yawLimit: 25, pitchMin: 0.75, pitchMax: 1.25, zoomIn: 0.6, zoomOut: 1.3, maxDist: 60, margin: 0.96, wideSlack: 1.5, hideTrees: true, hideMargin: 8 },
   },
 };
 

@@ -86,6 +86,7 @@ export function finish(scene: THREE.Scene, meshes: THREE.InstancedMesh[]): void 
   for (const m of meshes) {
     m.instanceMatrix.needsUpdate = true;
     m.computeBoundingSphere(); // để three cắt cả cụm khi ra khỏi khung nhìn
+    m.userData.cay = true; // camera bao quát ẩn được (V-191 — cayAn.ts)
     scene.add(m);
   }
 }
