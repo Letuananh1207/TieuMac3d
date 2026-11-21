@@ -25,7 +25,7 @@ import { vatKey } from './vatTu';
 import { roamPlan, type RoamPlan } from './raChuong';
 import { ThuDan } from './thuDan';
 import { TimBay } from './timBay';
-import type { Thu } from '../zones/nongLoai';
+import type { Thu } from './thuHinh';
 
 export type { FishSpot, Rect, VineLook };
 /** Loài có trong cảnh (thẻ con, vuốt ve). */

@@ -65,3 +65,12 @@ flutter test -r failures-only test/journey · dart tool/rule_trace.dart
 2. **Chuồng chung, ngày ra đêm về** (thay "mỗi loài một chuồng mới"): mọi **gia cầm** (gà, vịt, ngỗng) ở **chung một chuồng** (chuồng gà hiện có — nới nếu chật); các loài cần chuồng khác (thỏ, dê, cừu, heo, ngựa…) ở **chung một chuồng lớn** (chuồng bò hiện có nới rộng / thay bằng chuồng chung). **Ban ngày** vật nuôi **ra ngoài** đi lại trên bãi cỏ nông trại (vịt / ngỗng xuống ao bơi), **ban đêm** (giờ VN, chu kỳ ngày đêm sẵn có) **về chuồng**. Chuồng mới / nới → ảnh concept trước.
 3. **Tương tác làm sớm**: vuốt ve (chạm con vật → tim bay, con vật vui) đưa vào đợt 1; dắt đi dạo cần phiếu giao diện — soạn phiếu ở đợt 1.
 - Trạng thái: đang làm (đợt 1).
+
+## Đợt 1 — đã làm (V-196 + V-195, nhánh `viec/vat-nuoi-1`)
+- [x] Sổ luật: sửa R-NONG-2/4/7/10/11/12/13/15, thêm R-NONG-17 (vịt · ngỗng · thỏ), R-NONG-18 (chuồng chung, ngày ra đêm về), R-NONG-19 (vuốt ve) — **chưa chép online** (phiên chính chép).
+- [x] Từ HSK: 鸭 / 鹅 / 兔 không có trong `zones/sach/hsk1.ts`, `hsk2.ts` → không gắn từ.
+- [x] Lõi TS + Dart (`nongLoai.ts` / `nong_loai.dart`, `thu` trong `NongState`, cá giống từng loài, `ca-giong` cũ → `ca-diec-giong`), test hai phía, `docs/bridge.md`.
+- [x] Cửa hàng 3 tab Vật nuôi · Cá · Thức ăn; kho; nhặt chuồng chung; thẻ con 5 loài. Hình vịt / ngỗng / thỏ + trứng vịt / ngỗng / lông thỏ: **tạm vẽ bằng code** (chờ ảnh).
+- [x] Cảnh: `farm.roam` trong `design/scene/nong-trai.json` (4 bãi cỏ, cửa 2 chuồng, giờ 6:00–17:30), `scene/raChuong.ts`, khối tạm `scene/thuHinh.ts` + `thuDan.ts`, bò / gà ra bãi; vuốt ve `vuotVe.ts` + tim `scene/timBay.ts`. Không nới sân gà (đủ chỗ đêm).
+- [x] Ảnh `design/screens/VatNuoi1-*.png`; phiếu `docs/phieu_thiet_ke/2026-11-22-dat-di-dao.md`.
+- [ ] Model Tripo vịt / ngỗng / thỏ (phiếu ảnh — việc khác). Đo fps máy Android thật (máy tính: 59–60 fps, 30 → 35 draw call khi có đủ 3 loài).

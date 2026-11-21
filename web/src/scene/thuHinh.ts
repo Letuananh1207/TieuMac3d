@@ -4,7 +4,10 @@
  * Kèm trái tim nhỏ cho vuốt ve (R-NONG-19).
  */
 import * as THREE from 'three';
-import type { Thu } from '../zones/nongLoai';
+
+/** Loài mới trong cảnh (cùng mã `zones/nongLoai.ts` `THU` — lớp cảnh không import `zones/`). */
+export const THU_KINDS = ['vit', 'ngong', 'tho'] as const;
+export type Thu = (typeof THU_KINDS)[number];
 import { BOX, CONE, CYL, joinParts, part, SPHERE } from './nongVat';
 
 /** Chiều cao thật (m) — R-NONG-17. */

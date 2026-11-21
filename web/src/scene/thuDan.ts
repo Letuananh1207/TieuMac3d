@@ -5,11 +5,10 @@
  * Đi: vịt / ngỗng lạch bạch (lắc thân), thỏ nhảy cóc. Vuốt ve: đứng chờ ([hold]) rồi nhảy nhẹ 2 lần ([cheer]).
  */
 import * as THREE from 'three';
-import { THU, type Thu } from '../zones/nongLoai';
 import { markDynamic } from './merge';
 import { vertexLambert, type Rect } from './nongVat';
 import { inPond, newRoamer, nextTarget, onRoute, stepRoamer, type RoamPlan, type Roamer, type XZ } from './raChuong';
-import { THU_HEIGHT, thuGeometry } from './thuHinh';
+import { THU_HEIGHT, THU_KINDS as THU, thuGeometry, type Thu } from './thuHinh';
 
 /** Chỗ instance dựng sẵn = sức chứa loài (R-NONG-17 `THU_MAX`). */
 const CAP: Readonly<Record<Thu, number>> = { vit: 6, ngong: 3, tho: 4 };
