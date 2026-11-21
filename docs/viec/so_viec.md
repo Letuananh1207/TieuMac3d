@@ -199,10 +199,12 @@ ha-ta-lowpoly.glb` |
 | V-20261122-189 | Sửa lỗi: ngồi đôn bàn trà sân nhà — nhân vật lún vào đôn, chân xuyên đôn | loi sua | chờ thử máy — đã gộp (giữ độ cao chỗ ngồi; sửa cả đệm cỏ, tảng đá) | R-NGOI-1 | thử máy |
 
 | V-20261122-190 | Thẻ từ (chạm bong bóng) đang ở góc dưới phải đè cột nút → dời chỗ hợp lý (giữa dưới, trên thanh công cụ) | ui-apply | chờ thử máy — đã gộp | R-VAT-3 | — |
-| V-20261122-191 | Góc nhìn Trang trí / Kho quá xa, khó nhìn → gần hơn, chỉ bao vùng đặt; làm mờ / ẩn tre ngoài tường + tán cây che | lead | đang làm — nhánh `viec/bao-quat-gan` | R-NHA-6, R-NONG-12 | duyệt ảnh |
+| V-20261122-191 | Góc nhìn Trang trí / Kho quá xa, khó nhìn → gần hơn, chỉ bao vùng đặt; làm mờ / ẩn tre ngoài tường + tán cây che | lead | chờ thử máy — đã gộp | R-NHA-6, R-NONG-12 | duyệt ảnh |
 | V-20261122-192 | Ngồi: lấy từ bản trùng V-185 (nhánh `viec/goc-ngoi-toan-trung`) — camera tránh tường (chọn bên thoáng) + đồ hoạ cuộn treo trái cắt từ concept | ui-apply | chờ thử máy — đã gộp (camera sau lưng cùng hướng mặt, tránh tường; cuộn cắt từ concept) | R-DIEU-7, R-ON-8 | duyệt ảnh |
-| V-20261122-193 | Sửa lỗi: cỏ dại mọc xuyên lên nền công trình (luống, nền lát, sân, nền nhà) ở mọi map | loi sua | đang làm — nhánh `viec/co-nen` | (luật mới) | thử máy |
+| V-20261122-193 | Sửa lỗi: cỏ dại mọc xuyên lên nền công trình (luống, nền lát, sân, nền nhà) ở mọi map | loi sua | chờ thử máy — đã gộp | (luật mới) | thử máy |
 | V-20261122-194 | Tai đóng / mở thanh công cụ quá nhỏ, khó hiểu → to hơn, rõ nghĩa | ui-apply | chờ thử máy — đã gộp | R-THANH-3 | — |
 | V-20261122-195 | Cá giống cụ thể từng loài khi mua (cá diếc / chép / vàng giống) thay một món "Cá giống" chung | lead | đang làm — gộp vào nhánh `viec/vat-nuoi-1` (cùng cửa hàng / kho) | R-NONG-10/11/13 | — |
 | V-20261122-196 | Lên kế hoạch thêm chủng loại vật nuôi (nông trại) | lead (kế hoạch) | duyệt — đợt 1 vịt + thỏ + ngỗng, chuồng chung ngày ra đêm về, vuốt ve sớm; đang làm (cùng V-195) nhánh `viec/vat-nuoi-1` | R-NONG-* | duyệt kế hoạch |
 | V-20261122-197 | Model Tripo vịt / ngỗng / thỏ | tai-nguyen | chờ người dùng — Claude Desktop ảnh 4 góc (phiếu 2026-11-22-anh-vit/ngong/tho) + Tripo | R-NONG-* | duyệt ảnh + model |
+| V-20261122-198 | Quanh đảo nông trại cũng cần hàng rào (như vườn nhà) | canh | đang làm — nhánh `viec/hang-rao-nong` | — | — |
+| V-20261122-199 | Phím tắt ẩn/hiện thanh công cụ (`) lần đầu không biết là phím nào — giữ phím, làm cho dễ tìm | ui-apply | đang làm — nhánh `viec/phim-thanh` | R-THANH-3 | — |
