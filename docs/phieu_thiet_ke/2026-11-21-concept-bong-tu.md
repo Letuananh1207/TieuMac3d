@@ -1,5 +1,5 @@
 # Phiếu concept: bong bóng từ trên vật — to, dễ nhận ra (V-176)
-- Trạng thái: chờ ảnh — lượt 1–3 người dùng chưa ưng (hỏi lại hướng)
+- Trạng thái: đã chốt (2026-11-21.38) — hình tròn nổi, ruột sách mở
 - Đợi bởi: V-20261121-176
 
 Người dùng 2026-11-21: "hiện nay bong bóng từ đang nhỏ và khó nhận ra bạn có ý tưởng cải thiện nào không hãy vẽ minh họa các đề xuất".
@@ -79,3 +79,13 @@ không chữ), dễ thấy hơn chấm 12 px. Một ảnh 2 × 2, mỗi ô một
 ONE single image split into a 2 x 2 grid of four equal panels separated by thin cream gaps, NO text, NO numbers, NO Chinese characters anywhere. Every panel shows the same WIDE low-poly courtyard view (tea table, fish pond, vegetable bed, a well), the chibi child in a pale-blue hanfu in the near foreground, and the learnable objects FAR away; above every far learnable object floats the SAME small marker symbol (all markers in a panel identical, clearly visible, about the size of a fingertip on a phone screen, gently bobbing). Panel top-left: a round cream paper bubble with a warm-wood rim and a tiny ink brush icon inside. Panel top-right: a small floating jade-green gem pendant with a vermilion tassel and a soft glow. Panel bottom-left: a cream speech bubble with three dark dots. Panel bottom-right: a soft golden four-point sparkle star with a faint halo.
 ```
 - Kết quả lượt 3 (`C:/ai3d/gemini/ra/bong-tu/ky-hieu-1.png`: bút lông · ngọc bội · bong bóng "…" · sao lấp lánh): người dùng "không hài lòng" — chờ người dùng nói rõ muốn ký hiệu kiểu gì.
+
+## Lượt 4 — hình tròn nổi có ký hiệu "từ mới" (người dùng 2026-11-21)
+
+Người dùng: "tôi nghĩ là 1 hình tròn nổi bên trong có ký hiệu gì đó để người dùng biết là từ mới". Cùng một khung tròn (đĩa kem dày
+kiểu đất sét, viền son, bóng nhẹ, cỡ cố định trên màn, nhấp nhô) — 4 kiểu ruột: chấm than · sách mở · sao lấp lánh · dấu cộng.
+
+```gemini tron-moi
+ONE single image split into a 2 x 2 grid of four equal panels separated by thin cream gaps, NO text, NO letters, NO numbers, NO Chinese characters anywhere. Every panel shows the same WIDE low-poly courtyard view (tea table, fish pond, vegetable bed, a well), the chibi child in a pale-blue hanfu in the near foreground, the learnable objects FAR away; above every far learnable object floats the SAME round marker: a thick clay-style cream disc with a vermilion rim and soft drop shadow, clearly visible (about fingertip size on a phone screen), gently bobbing, with a symbol inside meaning "new word here". In the corner of each panel show the same marker enlarged as a close-up. Panel top-left: inside the disc a bold vermilion exclamation mark. Panel top-right: inside the disc a small open book. Panel bottom-left: inside the disc a golden four-point sparkle star. Panel bottom-right: inside the disc a bold jade-green plus sign.
+```
+- Kết quả lượt 4 (`tron-moi-1.png`): người dùng chọn **sách mở** → chốt 2026-11-21.38, ảnh `design/concept/bong-tu/`.

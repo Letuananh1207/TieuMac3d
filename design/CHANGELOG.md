@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.38 — Dấu từ ở vật xa: hình tròn nổi có sách mở — ảnh concept chốt (V-176)
+
+- Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-21-concept-bong-tu.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt người dùng,
+  tham chiếu `design/screens/BongTu-vuon-rau.png`, `PhimTu-bong-ngang.png`, `design/concept/tui-do-kieu-moly/giay-son.png`).
+- Người dùng chọn sau 4 lượt: vấn đề là **vật ở xa** (chấm tròn 12 px khó thấy), chỉ cần **một ký hiệu chung** báo "có từ mới để học",
+  không cần cho biết là từ gì. Chốt: **hình tròn nổi** — đĩa kem dày kiểu đất sét, viền son, bóng đổ nhẹ, đuôi nhọn chỉ xuống vật, ruột
+  là **cuốn sách mở**; mọi vật học được dùng cùng một dấu, cỡ cố định trên màn (~ đầu ngón tay), nhấp nhô nhẹ.
+- File: `design/concept/bong-tu/tron-sach-mo.png` (cảnh), `tron-sach-mo-phong-to.png` (dấu phóng to), `tron-moi-4-kieu.png` (4 kiểu đã so:
+  chấm than · sách mở · sao · dấu cộng). Lượt bỏ: thẻ có hình / đèn lồng / vòng sáng + biển gỗ (khi lại gần), huy hiệu hình / cột sáng /
+  đồng xu chữ (xa), bút lông / ngọc bội / bong bóng "…" / sao.
+- Cần code (phiên `/lead`): thay chấm xa 12 px (V-162/167) bằng dấu tròn sách mở; chưa định: từ đã nhặt thì ẩn dấu hay đổi dấu mờ;
+  khoảng cách đổi dấu xa → bong bóng gần giữ như cũ. Hình dấu cần vẽ thành icon (`/ui-design` phiếu hình) trước khi áp.
+
 ## 2026-11-21.37 — Gia viên (sân Nhà của ta) diện mạo mới: ảnh concept chốt (V-177)
 
 - Loại: concept (cảnh 3D) · Ảnh Gemini (Claude Desktop, từ phiếu `docs/phieu_thiet_ke/2026-11-21-concept-bong-tu.md` bản A) →
