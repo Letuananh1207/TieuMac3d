@@ -1,14 +1,13 @@
 /**
  * Túi đồ (R-TUI-1 — phân loại kiểu 摩尔, V-164): từ số đã lưu (vườn `getGarden`, sách đang mượn `getProgress.book`, số dư,
  * măng `getMang`, nông trại `getNong`) dựng các ngăn **chỉ xem** — 4 tab hình Trang phục (trống; chỉ hiện khi có hình) · Đồ dùng
- * (hạt + vật tư + nông cụ) · Nông sản (vườn + nông trại + lâm sản) · Sách. Không có Trang trí (đồ trang trí ở dải kho — R-NHA-4).
+ * (chỉ món có số lượng: hạt + vật tư) · Nông sản (vườn + nông trại + lâm sản) · Sách. Không có Trang trí (đồ trang trí ở dải kho — R-NHA-4).
  * Thuần (không DOM) — test `tuiDo.test.ts`. Khung sổ: `ui/bagPanel.ts`.
  */
 import type { MangKind } from './mang';
 import { FISH_FOOD, HAY, type NongItem, type NongState } from './nong';
 import { farmBagItems, farmDetail } from './nongHud';
 import { CROPS, type CropId, type Garden } from './vuon';
-import { RING, type SlotId } from './vuonVong';
 
 /** Chuỗi (chỉ tiếng Việt — R-HUD-4), tên khoá như `design/l10n/vi.arb`. */
 export const BAG_TEXT = {
@@ -17,6 +16,7 @@ export const BAG_TEXT = {
   bagOutfitEmpty: 'Chưa có trang phục',
   bagUse: 'Đồ dùng',
   bagUseHint: 'Chỉ xem — gieo ở luống, mua hạt và phân ở cửa hàng gia viên, thức ăn bỏ vào thùng ở nông trại',
+  bagUseEmpty: 'Chưa có đồ dùng',
   bagCrops: 'Nông sản',
   bagCropsEmpty: 'Kho trống — thu hoạch ở vườn Nhà của ta, hái măng ở Thung Trúc Gió Hát',
   bagCropsHint: 'Chỉ xem — bán nông sản ở cửa hàng gia viên, bán măng ở Măng bà bà (Trúc Lư)',
@@ -27,8 +27,6 @@ export const BAG_TEXT = {
   bagClose: 'Đóng',
   bagReadOnly: 'Chỉ xem — đọc sách đang mượn, mở Sổ từ',
   bagRead: 'Đọc',
-  bagToolsSection: 'Nông cụ',
-  bagToolNote: 'Không hao, không có số',
   bagSuppliesSection: 'Vật tư',
   bagFert: 'Phân bón',
   bagSoTu: 'Sổ từ',
@@ -49,11 +47,6 @@ export const BAG_TABS: readonly { tab: BagTab; label: string }[] = [
 export function bagTabs(outfitIcon: boolean): readonly { tab: BagTab; label: string }[] {
   return outfitIcon ? BAG_TABS : BAG_TABS.filter((t) => t.tab !== 'phuc');
 }
-
-/** Nông cụ (không hao, không số): ô của vòng công cụ trừ Hạt giống / Phân bón (V-163: bỏ Mở ô) — theo thứ tự đặc tả. */
-export const BAG_TOOLS: readonly { id: SlotId; name: string }[] = [
-  ...RING.filter((t) => t.id !== 'hat' && t.id !== 'phan').map((t) => ({ id: t.id, name: t.name })),
-];
 
 /** Số đã lưu để dựng túi. `garden` null = chưa có / lỗi (coi như trống). */
 export interface BagSource {
@@ -107,7 +100,7 @@ export interface BagView {
   feed: BagFarm[];
   /** lâm sản (Măng, Măng to — R-MANG-3) cuối ngăn Nông sản */
   forest: { total: number; items: BagForest[] };
-  /** ngăn Đồ dùng: số bao phân (vật tư) — nông cụ cố định `BAG_TOOLS` */
+  /** ngăn Đồ dùng: số bao phân (vật tư); 5 nông cụ của vòng công cụ (R-VUON-2) không vào túi */
   fert: number;
 }
 

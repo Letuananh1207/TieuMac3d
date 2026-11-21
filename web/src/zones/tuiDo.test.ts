@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAG_TABS, BAG_TEXT, BAG_TOOLS, bagTabs, bagView, type BagSource } from './tuiDo';
+import { BAG_TABS, BAG_TEXT, bagTabs, bagView, type BagSource } from './tuiDo';
 import { freshGarden, type Garden } from './vuon';
 
 const garden = (seeds: Garden['seeds'], barn: Garden['barn']): Garden => ({ ...freshGarden(), seeds, barn });
@@ -14,8 +14,8 @@ describe('túi đồ (R-TUI-1)', () => {
     expect(BAG_TEXT.bagOutfitEmpty).toBe('Chưa có trang phục');
   });
 
-  it('R-TUI-1: Đồ dùng = hạt giống + Phân bón × n + nông cụ Tay · Bình tưới · Bắt sâu · Nhổ cỏ', () => {
-    expect(BAG_TOOLS.map((t) => t.name)).toEqual(['Tay', 'Bình tưới', 'Bắt sâu', 'Nhổ cỏ']);
+  it('R-TUI-1: Đồ dùng chỉ có món có số (hạt, phân, thức ăn) — không còn nông cụ', () => {
+    expect(BAG_TEXT.bagUseEmpty).toBe('Chưa có đồ dùng');
     expect(bagView({ garden: freshGarden(), book: null, coins: 0 }).fert).toBe(3);
     expect(bagView({ garden: { ...freshGarden(), fert: 7 }, book: null, coins: 0 }).fert).toBe(7);
     expect(bagView({ garden: null, book: null, coins: 0 }).fert).toBe(0);

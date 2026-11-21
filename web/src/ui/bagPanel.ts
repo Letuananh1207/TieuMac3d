@@ -9,10 +9,9 @@
 import './bag.css';
 import { bangFit } from './bang';
 import { MANG_PRICES } from '../zones/mang';
-import { BAG_TEXT, BAG_TOOLS, bagTabs, type BagTab, type BagView } from '../zones/tuiDo';
+import { BAG_TEXT, bagTabs, type BagTab, type BagView } from '../zones/tuiDo';
 import { cropOf, type CropId } from '../zones/vuon';
 import { growText } from '../zones/vuonHud';
-import type { SlotId } from '../zones/vuonVong';
 import { formatCoins } from '../zones/wallet';
 import { bagPage } from './bagPages';
 import { BagPortrait, type PortraitModel } from './bagPortrait';
@@ -25,7 +24,7 @@ import { COIN, STROKE, svgIcon, type SvgNode } from './decorIcons';
 import { hinhImg, isHinh, type HinhId } from './hinh';
 import { shootIcon } from './trucLamIcons';
 import { ICON_CLOSE } from './toolbarIcons';
-import { BUG_NET, FERT_BAG, HAND, WEED } from './vuonIcons';
+import { FERT_BAG } from './vuonIcons';
 import { coinIcon } from './wallet';
 
 /** Chữ riêng của khung sổ (chỉ tiếng Việt — R-HUD-4). Chưa có tên người chơi → dải tên ghi "Đệ tử". */
@@ -76,13 +75,6 @@ interface Slot {
   art: () => Element;
   n: number | null;
   info: () => (string | Node)[];
-}
-
-/** Hình nông cụ (hình đợt 2 hoặc hình giữ chỗ — `vuonIcons.ts`). */
-function toolArt(id: SlotId, size: number): Element {
-  if (id === 'binh') return hinhImg('tuoi', size);
-  if (id === 'hat') return hinhImg('gieo', size);
-  return svgIcon({ tay: HAND, sau: BUG_NET, co: WEED, phan: FERT_BAG }[id], size, '0 0 48 48');
 }
 
 /** "bán (đồng) n / cái" (gardenSellPrice). */
@@ -261,7 +253,7 @@ export class BagPanel {
   private hint(v: BagView, empty: boolean): HTMLElement[] {
     const text = {
       phuc: BAG_TEXT.bagOutfitEmpty,
-      dung: BAG_TEXT.bagUseHint,
+      dung: empty ? BAG_TEXT.bagUseEmpty : BAG_TEXT.bagUseHint,
       nong: empty ? BAG_TEXT.bagCropsEmpty : BAG_TEXT.bagCropsHint,
       sach: empty ? v.book.empty : BAG_TEXT.bagReadOnly,
     }[this.tab];
@@ -287,7 +279,6 @@ export class BagPanel {
             ? [{ key: 'phan-bon', label: `${BAG_TEXT.bagFert} × ${v.fert}`, art: () => svgIcon(FERT_BAG, ART, '0 0 48 48'), n: v.fert, info: () => [h('b', '', `${BAG_TEXT.bagFert} × ${v.fert}`), h('span', '', BAG_TEXT.bagSuppliesSection)] }]
             : []),
           ...v.feed.map((c) => ({ key: c.item, label: `${c.name} × ${c.n}`, art: () => itemPicture(c.item, ART), n: c.n, info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', c.price)] })),
-          ...BAG_TOOLS.map((t) => ({ key: t.id, label: t.name, art: () => toolArt(t.id, ART), n: null, info: () => [h('b', '', t.name), h('span', '', `${BAG_TEXT.bagToolsSection} · ${BAG_TEXT.bagToolNote}`)] })),
         ];
       case 'nong':
         return [
