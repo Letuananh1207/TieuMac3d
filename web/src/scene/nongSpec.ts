@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Đặc tả nông trại Nhà của ta (V-114, concept `design/concept/nong-trai-nha/`, thiết kế 2026-11-18.11 — R-NONG-1): chuồng gà,
  * ao cá + bến câu, chuồng bò con, giàn bầu bí. Thuần dữ liệu (không three) — `spec.ts` gộp vào `SceneSpec` (`farm`),
  * `nongTrai.ts` / `nongVat.ts` dựng. Mặc định **tắt** = cảnh cũ không đổi; số mặc định là chỗ đã chốt ở Nhà của ta.
@@ -419,6 +419,9 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     const hit = (cx: number, cz: number, hw: number, hd: number): boolean => Math.abs(fd.x - cx) < half[0] + hw && Math.abs(fd.z - cz) < half[1] + hd;
     const pen = penSwap(f.cowPen) ? [f.cowPen.d / 2, f.cowPen.w / 2] : [f.cowPen.w / 2, f.cowPen.d / 2];
     if (hit(f.coop.x, f.coop.z, f.coop.w / 2, f.coop.d / 2) || hit(f.cowPen.x, f.cowPen.z, pen[0], pen[1])) out.push('farm.feeder: không đè sân gà / chuồng bò');
+    // V-166: cách rào sân gà / chuồng bò ≥ 0,6 m (khe giữa hai chuồng vẫn đi lọt)
+    const gap = (cx: number, cz: number, hw: number, hd: number): number => Math.max(Math.abs(fd.x - cx) - half[0] - hw, Math.abs(fd.z - cz) - half[1] - hd);
+    if (gap(f.coop.x, f.coop.z, f.coop.w / 2, f.coop.d / 2) < 0.595 || gap(f.cowPen.x, f.cowPen.z, pen[0], pen[1]) < 0.595) out.push('farm.feeder: cách rào sân gà / chuồng bò ≥ 0,6 m');
     if (Math.hypot(fd.x - f.pond.x, fd.z - f.pond.z) < f.pond.r + 1) out.push('farm.feeder: cách mép ao ≥ 1 m');
   }
   const tr = f.trellis;
