@@ -3,6 +3,14 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.4 — Hình tab Trang phục của Túi đồ (V-164)
+
+- Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tab-trang-phuc.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt,
+  tham chiếu đàn tranh + `tui-do.png` + `thu.png`), 3 lượt: áo gấp (người dùng: vẽ lại — trông như áo choàng tắm) → áo treo giá tre → **bỏ giá**.
+- Chốt **bản 8**: áo hanfu học trò xanh ngọc nhạt, hai tay áo xoè chéo xuống, cổ giao lĩnh lót kem, đai son thắt nơ to — không giá / móc.
+  `design/icons/nguon/trang-phuc.png` → `xuat/trang-phuc.webp` (160); dòng `design/icons/hinh.json` (`trang-phuc`, nhóm `nut-noi`, đợt 3).
+- Áp: phiên code `cd web && npm run hinh` → tab Trang phục tự hiện (`web/src/ui/bagPanel.ts` `OUTFIT`), không cần sửa code.
+
 ## 2026-11-22.3 — Biển tên công trình: hoành phi sơn son chạm mây — ảnh concept chốt (V-188)
 
 - Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-bien-ten.md`. Ảnh Gemini 2 × 2 (Claude Desktop làm trên trình duyệt; tham chiếu

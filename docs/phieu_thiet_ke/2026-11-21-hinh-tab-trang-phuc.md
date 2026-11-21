@@ -1,5 +1,6 @@
 # Phiếu hình minh hoạ: hình tab Trang phục của Túi đồ (V-164)
-- Trạng thái: chờ (Claude Desktop làm ảnh Gemini — "làm ảnh Gemini phiếu hinh-tab-trang-phuc")
+- Trạng thái: đã vẽ (chờ áp — `npm run hinh`)
+- Đã vẽ: 2026-11-22.4
 - Đợi bởi: V-20261121-164 (túi đồ phân loại kiểu 摩尔 — R-TUI-1)
 
 Túi đồ còn 4 tab **Trang phục · Đồ dùng · Nông sản · Sách** (người dùng 2026-11-21: "học cách phân loại của 摩尔"). Tab
