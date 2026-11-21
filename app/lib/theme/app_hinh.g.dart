@@ -87,7 +87,7 @@ abstract final class AppHinh {
   /// Kho nông trại (vật nuôi chờ thả) (đợt 3)
   static const khoNong = 'assets/scene/hinh/kho-nong.webp';
 
-  /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 49 hình) — tra bằng `HinhTu.asset`
+  /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 68 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.
   static const tuVung = <String>{
     'tu-7231', // 爱 ài
@@ -139,5 +139,24 @@ abstract final class AppHinh {
     'tu-4e5d', // 九 jiǔ
     'tu-5f00', // 开 kāi
     'tu-770b', // 看 kàn
+    'tu-770b-89c1', // 看见 kànjiàn
+    'tu-6765', // 来 lái
+    'tu-8001-5e08', // 老师 lǎoshī
+    'tu-4e86', // 了 le
+    'tu-51b7', // 冷 lěng
+    'tu-91cc', // 里 lǐ
+    'tu-516d', // 六 liù
+    'tu-5988-5988', // 妈妈 māma
+    'tu-5417', // 吗 ma
+    'tu-4e70', // 买 mǎi
+    'tu-732b', // 猫 māo
+    'tu-6ca1-5173-7cfb', // 没关系 méi guānxi
+    'tu-6ca1-6709', // 没有 méiyǒu
+    'tu-7c73-996d', // 米饭 mǐfàn
+    'tu-540d-5b57', // 名字 míngzi
+    'tu-660e-5929', // 明天 míngtiān
+    'tu-54ea', // 哪 nǎ
+    'tu-54ea-513f', // 哪儿 nǎr
+    'tu-90a3', // 那 nà
   };
 }
