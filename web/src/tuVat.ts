@@ -12,7 +12,8 @@ import type { TrialStore } from './bridge/browserStore';
 import { getTuVat, type FlutterBridge } from './bridge/flutterBridge';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import type { SceneSpec } from './scene/spec';
-import { boxNeo, spotNeo, type NeoBox } from './scene/vatNeo';
+import { boxNeo, spotGan, spotNeo, type NeoBox, type NeoSource } from './scene/vatNeo';
+import { waterSurfaceAt } from './scene/water';
 import { decorVat, vatTuSpots, type VatTuSpot } from './scene/vatTu';
 import { CuonTim } from './ui/cuonTim';
 import { hinhTuUrl } from './ui/hinh';
@@ -51,8 +52,11 @@ export interface TuVatHost {
   bridge: Pick<FlutterBridge, 'tuVatAct'>;
   /** đồ trang trí đang đặt ở cảnh này (Nhà của ta) */
   decorHere(): readonly DecorHere[];
-  /** hộp bao thế giới vật mang từ theo khoá chỗ gắn (`World.vatNeo` — L-?1); không có dấu → `null` (theo đặc tả) */
-  neo: { get(key: string): NeoBox | null };
+  /**
+   * hộp bao thế giới vật mang từ theo khoá chỗ gắn (`World.vatNeo` — L-?1); không có dấu → `null` (theo đặc tả); `parts` = phần
+   * thấy được lúc chạy của khu (luống đang có rau)
+   */
+  neo: NeoSource;
   /** hộp bao thế giới của món trang trí đang đặt (`DecorLayer.boxOf`) */
   decorBox(it: DecorHere): THREE.Box3 | null;
   /** một câu NPC qua khung thoại */
@@ -76,7 +80,12 @@ export interface TuVatFrame {
 export class TuVatRoom {
   private s: TuVatState = freshTuVat();
   private readonly specSpots: VatTuSpot[];
+  /** từ theo khu (vườn, nước, ao cá, luống chè): neo theo phần tử thấy được gần người chơi mỗi khung (L-?1) */
+  private readonly khuSpots: VatTuSpot[];
+  /** chỗ gắn cố định (vật + đồ trang trí) */
   private spots: VatSpot[];
+  /** mọi chỗ gắn đang có ở khung vừa rồi (cố định + khu có phần thấy được) — từ cho nghe rồi tìm */
+  private here: VatSpot[];
   private decorKey = '';
   private decorSpots: VatTuSpot[] = [];
   private decorItems: readonly DecorHere[] = [];
@@ -98,8 +107,11 @@ export class TuVatRoom {
   private readonly anhOf = (w: string): string | null => hinhTuUrl(w) ?? this.h.anh?.get(w) ?? null;
 
   constructor(private readonly h: TuVatHost) {
-    this.specSpots = vatTuSpots(h.spec);
+    const all = vatTuSpots(h.spec);
+    this.specSpots = all.filter((s) => !s.khu);
+    this.khuSpots = all.filter((s) => !!s.khu);
     this.spots = this.specSpots.map((s) => this.lift(s, this.h.neo));
+    this.here = this.spots;
     this.bong = new TuVatBong((p) => void this.pick(p));
     this.the = new TheTu({
       said: (t) => void this.doAct({ act: 'noi', id: t.id }),
@@ -157,7 +169,8 @@ export class TuVatRoom {
       this.refreshDecor();
     }
     const show = !f.busy && !this.so.isOpen;
-    const { bubbles, dots } = vatQuanh(this.spots, f.player.x, f.player.z, this.h.spec.tuVat);
+    this.here = [...this.spots, ...this.khuAt(f.player)];
+    const { bubbles, dots } = vatQuanh(this.here, f.player.x, f.player.z, this.h.spec.tuVat);
     this.bubbles = show ? bubbles : [];
     // gặp vật lần đầu → chụp ảnh minh hoạ (một lần, ngoài khung — anhVat.ts); từ đã có hình Gemini thì khỏi chụp
     const anh = this.h.anh;
@@ -219,7 +232,7 @@ export class TuVatRoom {
 
   /** "Chơi nghe rồi tìm": giao lượt mới (từ có vật ở cảnh này) / nhắc còn mấy vật / hẹn mai. */
   act(_c: DialogChoice): void {
-    const l = loiTim(tuVatOn(this.s, maNgayVN(Date.now())), tuCoVat(this.spots));
+    const l = loiTim(tuVatOn(this.s, maNgayVN(Date.now())), tuCoVat(this.here));
     this.h.say(MAC_ONG, loiMacOng(l), () => {});
     if (l.kind === 'giao') void this.doAct({ act: 'nhan', words: l.words });
   }
@@ -314,6 +327,18 @@ export class TuVatRoom {
     };
     this.spots = [...this.specSpots.map((s) => this.lift(s, this.h.neo)), ...this.decorSpots.map((s) => this.lift(s, decor))];
   }
+
+  /** Từ theo khu ở chỗ người chơi: phần tử thấy được gần nhất; khu không có gì thấy được (luống trống) → bỏ (R-VAT-2, L-?1). */
+  private khuAt(player: { x: number; z: number }): VatSpot[] {
+    const out: VatSpot[] = [];
+    for (const s of this.khuSpots) {
+      const n = spotGan(s, player, this.h.neo, this.h.groundAt, this.surfaceAt);
+      if (n) out.push(n);
+    }
+    return out;
+  }
+
+  private readonly surfaceAt = (x: number, z: number): number | null => waterSurfaceAt(this.h.spec.water, x, z, this.h.groundAt);
 
   private lift(s: VatTuSpot, neo: { get(key: string): NeoBox | null }): VatSpot {
     return spotNeo(s, s.key ? neo.get(s.key) : null, this.h.groundAt);

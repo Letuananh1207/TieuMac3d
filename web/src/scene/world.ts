@@ -49,7 +49,9 @@ import { addWalls } from './walls';
 import { addWater } from './water';
 import { addWell } from './well';
 import { vatNeo, type VatNeoSet } from './vatNeo';
-import { vatKey } from './vatTu';
+import { RAU_CROPS, vatKey } from './vatTu';
+import { nhaOFront } from './kien_truc/nha_o';
+import { GIAN_TRONG_DOOR_NAME } from './kien_truc/gian_trong';
 // phần cảnh (Chợ Đêm, Rừng Nấm, nông trại… — `parts/`): dựng theo `stage`, thêm phần mới không sửa file này
 import { SCENE_PARTS } from './parts';
 import { PART_APIS, PART_BUILDS } from './parts/dung';
@@ -247,7 +249,13 @@ function* worldSteps(
     if (b.kind === 'nha-o' && b.closed && !use) {
       const at = new THREE.Matrix4().compose(new THREE.Vector3(b.x, base(b.x, b.z), b.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ((b.rotY ?? 0) * Math.PI) / 180), new THREE.Vector3(1, 1, 1));
       closedHouses.push({ id: b.id, box: houseFrame(b, style).applyMatrix4(at) });
+      // 门: cửa bức bàn gian giữa mặt tiền (model co vừa khung bản khối → cửa cùng chỗ) — L-?1
+      const f = nhaOFront(b, style);
+      const dw = f.doorway;
+      vatNeo.markBox(vatKey.cuaVao(b.id), new THREE.Box3(new THREE.Vector3(-f.door / 2, dw.y, dw.z - dw.depth / 2), new THREE.Vector3(f.door / 2, dw.y + dw.h, dw.z + dw.depth / 2)).applyMatrix4(at));
     }
+    const exit = scene.children.slice(n0).map((o) => o.getObjectByName(GIAN_TRONG_DOOR_NAME)).find((o) => !!o);
+    if (exit) vatNeo.mark(vatKey.cuaVao(b.id), exit); // 门 trên hai cánh cửa ra gian trong
     const shut = closedHouses.find((h) => h.id === b.id);
     if (house && shut) vatNeo.markBox(vatKey.nha(b.id), shut.box); // model nạp sau, co vừa khung này
     else vatNeo.mark(vatKey.nha(b.id), scene.children.slice(n0));
@@ -301,6 +309,8 @@ function* worldSteps(
     : spec.farm.enabled
       ? emptyGarden(scene, spec.garden, spec.look)
       : null;
+  // 菜: luống đang có rau (lớp cây đổi theo luật vườn lúc chạy) — L-?1
+  if (garden && spec.garden.enabled) vatNeo.setParts(vatKey.rau, () => garden.crops.plantTops(RAU_CROPS));
   buildParts('vuon'); // nông trại (V-114)
   buildParts('cay'); // Rừng Nấm Tiên (V-109), Đỉnh Hạc Bay (V-111)
   yield 'cay';

@@ -198,6 +198,23 @@ export class CropLayer {
     return (this.mesh.geometry.getAttribute('position')?.count ?? 0) / 3;
   }
 
+  /**
+   * Luống đang có cây thấy được (mầm · đang lớn · chín — không tính vừa gieo / vừa thu) mà cây thuộc [crops]: tâm luống, đỉnh hình
+   * cây (thế giới), nửa cạnh luống — neo bong bóng 菜 (R-VAT-2, L-?1).
+   */
+  plantTops(crops: readonly string[]): { x: number; z: number; top: number; r: number }[] {
+    const out: { x: number; z: number; top: number; r: number }[] = [];
+    this.spots.forEach((spot, i) => {
+      const s = this.last[i];
+      const g = this.plotGeo[i];
+      if (!s || s.stage === 'vua-gieo' || !crops.includes(s.crop) || !g || this.flown.has(i)) return;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const top = spot.y + Math.max(0.1, g.boundingBox?.max.y ?? 0.3);
+      out.push({ x: spot.x, z: spot.z, top, r: spot.size / 2 });
+    });
+    return out;
+  }
+
   show(list: readonly (PlotShow | null)[]): void {
     this.last = list;
     const keys = list.map((s) => (s ? `${s.crop}:${s.stage}` : '-'));

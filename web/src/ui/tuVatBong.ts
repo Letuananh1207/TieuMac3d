@@ -1,15 +1,14 @@
 /**
- * Bong bóng loa + pinyin to trên vật gần và chấm loa mờ cho vật xa (R-VAT-2 — thiết kế 2026-11-21.3 `huong-a.png`). Lớp DOM phủ
- * cảnh, không chặn chạm (trừ chính bong bóng); mỗi khung đặt theo camera. Chọn vật nào hiện do `zones/tuVatView.ts`.
- * DOM dựng bằng createElement / textContent.
+ * Bong bóng từ trên vật gần (R-VAT-2 — thiết kế 2026-11-21.3 `huong-a.png`, sửa theo người dùng 2026-11-21 L-?1): **chữ Hán to
+ * chủ đạo + pinyin nhỏ dưới**, không icon loa ("người dùng khó hiểu") — bong bóng mới hiện thì nảy nhẹ + viền sáng một nhịp để
+ * gợi chạm; chạm vẫn phát âm + mở thẻ từ. Vật xa: chấm tròn nhỏ mờ (không loa). Lớp DOM phủ cảnh, không chặn chạm (trừ chính
+ * bong bóng); mỗi khung đặt theo camera. Chọn vật nào hiện do `zones/tuVatView.ts`. DOM dựng bằng createElement / textContent.
  */
 import './tuVat.css';
 import * as THREE from 'three';
 import type { VatPick } from '../zones/tuVatView';
 import { tuTheoMa } from '../zones/tuVung/tu';
 import { h } from './chatText';
-import { STROKE, svgIcon } from './decorIcons';
-import { ICON_LOA } from './tuVatIcons';
 
 const MAX_BONG = 3;
 const MAX_CHAM = 4;
@@ -19,11 +18,24 @@ const MAX_CHAM = 4;
  */
 const TOP_MIN = 72;
 const TOP_MIN_FRAC = 0.3;
-const LOA = { ...STROKE, 'stroke-width': '2' };
+/** khe ngang giữa hai bong bóng bị đẩy cạnh nhau (px) */
+const GAP_X = 6;
+
+interface Bong {
+  el: HTMLButtonElement;
+  py: HTMLElement;
+  han: HTMLElement;
+  pick: VatPick | null;
+  /** từ đang hiện (đổi → nảy + đo lại cỡ) */
+  word: string | null;
+  /** cỡ bong bóng (px) — tránh chồng nhau */
+  w: number;
+  h: number;
+}
 
 export class TuVatBong {
   private readonly layer = h('div');
-  private readonly bongs: { el: HTMLButtonElement; py: HTMLElement; han: HTMLElement; pick: VatPick | null }[] = [];
+  private readonly bongs: Bong[] = [];
   private readonly chams: HTMLElement[] = [];
   private readonly v = new THREE.Vector3();
   private cam: THREE.Camera | null = null;
@@ -34,13 +46,11 @@ export class TuVatBong {
       const el = h('button', 'tv-bong');
       el.type = 'button';
       el.hidden = true;
-      const py = h('b');
-      const han = h('span', 'han');
+      const han = h('b', 'han');
       han.lang = 'zh';
-      const chu = h('span', 'tv-chu');
-      chu.append(py, han);
-      el.append(svgIcon(ICON_LOA, 24, undefined, LOA), chu);
-      const slot = { el, py, han, pick: null as VatPick | null };
+      const py = h('span', 'tv-py');
+      el.append(han, py);
+      const slot = { el, py, han, pick: null as VatPick | null, word: null as string | null, w: 0, h: 0 };
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         if (slot.pick) onPick(slot.pick);
@@ -52,7 +62,6 @@ export class TuVatBong {
     for (let i = 0; i < MAX_CHAM; i++) {
       const c = h('span', 'tv-cham');
       c.hidden = true;
-      c.append(svgIcon(ICON_LOA, 15, undefined, LOA));
       this.chams.push(c);
       this.layer.append(c);
     }
@@ -64,22 +73,45 @@ export class TuVatBong {
     this.layer.hidden = !show;
     if (!show) return;
     this.cam = camera;
+    const taken: { x: number; y: number; w: number; h: number }[] = [];
+    const shown: { b: Bong; r: number }[] = [];
     this.bongs.forEach((b, i) => {
       const p = bubbles[i];
       b.pick = p ?? null;
       if (!p || !this.place(b.el, p)) {
         b.el.hidden = true;
+        b.word = null;
         return;
       }
       b.el.hidden = false;
       const t = tuTheoMa(p.word);
-      if (b.py.textContent !== t?.pinyin) {
-        b.py.textContent = t?.pinyin ?? '';
+      if (b.word !== p.word) {
+        b.word = p.word;
         b.han.textContent = t?.han ?? '';
-        b.el.setAttribute('aria-label', `Nghe ${t?.pinyin ?? ''}`);
+        b.py.textContent = t?.pinyin ?? '';
+        b.el.setAttribute('aria-label', `Nghe ${t?.han ?? ''} ${t?.pinyin ?? ''}`);
+        // mới hiện / đổi từ → nảy nhẹ + viền sáng một nhịp (gợi chạm, thay icon loa)
+        b.el.classList.remove('moi');
+        void b.el.offsetWidth;
+        b.el.classList.add('moi');
+        b.w = b.el.offsetWidth;
+        b.h = b.el.offsetHeight;
       }
       b.el.classList.toggle('tim', tim.has(p.word));
+      shown.push({ b, r: p.spot.r });
     });
+    // hai vật chiếu trùng chỗ (家 trên mái, 门 trên cửa cùng ghim mép trên) → vật nhỏ giữ chỗ, vật to (nhà) dịch ngang cho khỏi che
+    shown.sort((a, c) => a.r - c.r);
+    for (const { b } of shown) {
+      const x = parseFloat(b.el.style.left);
+      const y = parseFloat(b.el.style.top);
+      let nx = x;
+      for (const r of taken) {
+        if (Math.abs(nx - r.x) < (r.w + b.w) / 2 + GAP_X && Math.abs(y - r.y) < (r.h + b.h) / 2) nx = nx >= r.x ? r.x + (r.w + b.w) / 2 + GAP_X : r.x - (r.w + b.w) / 2 - GAP_X;
+      }
+      if (nx !== x) b.el.style.left = `${nx}px`;
+      taken.push({ x: nx, y, w: b.w, h: b.h });
+    }
     this.chams.forEach((c, i) => {
       const p = dots[i];
       c.hidden = !p || !this.place(c, p);

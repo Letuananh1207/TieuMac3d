@@ -83,6 +83,11 @@ describe('R-VAT-2 (L-?1): neo bong bóng theo hộp bao thế giới của vật
       const world = buildWorld(new THREE.Scene(), new Colliders(), spec);
       for (const s of vatTuSpots(spec)) {
         if (!s.key) continue;
+        if (s.khu) {
+          // khu có phần lúc chạy (luống có rau — L-?1 vatKhu.test.ts): khu đã đăng ký phần
+          expect(world.vatNeo.parts(s.key), `${id} ${s.key}`).not.toBeNull();
+          continue;
+        }
         const n = world.vatNeo.get(s.key);
         // cổng model nạp bất đồng bộ (node không nạp được .glb → bản khối thêm sau) — bỏ qua cổng có model
         if (!n && s.key.startsWith('cong:') && spec.gates.find((g) => `cong:${g.id}` === s.key)?.model) continue;

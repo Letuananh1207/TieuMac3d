@@ -39,6 +39,8 @@ export interface NhaOFront {
   lanterns: [number, number, number][];
   /** hai ô cửa sổ: tâm (x, y), cỡ, mặt ngoài tường trước ở z */
   windows: { x: number; y: number; w: number; h: number; z: number }[];
+  /** cửa bức bàn gian giữa (nhà kín): chân y, cao, tâm tường trước ở z, dày tường — neo bong bóng 门 (L-?1) */
+  doorway: { y: number; h: number; z: number; depth: number };
 }
 
 export function nhaOFront(b: BuildingSpec, style: Style): NhaOFront {
@@ -56,6 +58,7 @@ export function nhaOFront(b: BuildingSpec, style: Style): NhaOFront {
     sign: { y: PLAT + h - 0.55, z: d / 2 + 0.36, scale: Math.min(0.55, w / 7) },
     lanterns: [[-door / 2, PLAT + h - 0.6, d / 2 + 0.5], [door / 2, PLAT + h - 0.6, d / 2 + 0.5]],
     windows: [-1, 1].map((s) => ({ x: s * cx, y: PLAT + 1.5, w: side - 0.3, h: 1.2, z: d / 2 })),
+    doorway: { y: PLAT, h: DOOR_H, z: d / 2 - WALL / 2, depth: WALL },
   };
 }
 

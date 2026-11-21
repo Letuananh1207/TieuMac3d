@@ -21,7 +21,7 @@ Mức độ:
 
 ### L-?1 · Bong bóng 菜 (vườn rau) vẫn lệch: nổi giữa lối đá / trước cửa nhà, kể cả khi luống trống
 
-- Trạng thái: đang sửa · Mức độ: khó chịu (từ không nằm trên vật mang nghĩa; luống trống mà vẫn hiện "rau") · Phần: học từ vật (`scene/vatNeo.ts`, `scene/vatTu.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-2
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (từ không nằm trên vật mang nghĩa; luống trống mà vẫn hiện "rau") · Phần: học từ vật (`scene/vatNeo.ts`, `scene/vatTu.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-2
 - Báo: 2026-11-21 — "vì sao bạn đã sửa lệch chú thích rồi mà vẫn có những chỗ như này" (2 ảnh: 菜 nổi trên lối đá trục giữa trước cửa nhà, và trên cỏ mép lối cạnh vườn)
 - Các bước: 1. Nhà của ta, đi trên lối trục giữa hai mảnh vườn 2. Nhìn bong bóng 菜.
 - Mong đợi / thực tế: bong bóng trên đúng một luống có rau; luống trống không có từ / nổi giữa lối đi (tâm khu vườn gồm hai mảnh hai bên lối).
@@ -29,9 +29,37 @@ Mức độ:
 - Nguyên nhân sơ bộ: L-trước (V-152) chỉ neo vật có khối riêng; từ gắn theo **khu** (vườn rau, ao, luống chè, cửa vào nhà) vẫn neo tâm khu.
 
 **Sửa**
+- Nguyên nhân: V-152 chỉ neo vật có khối riêng; từ gắn theo **khu** lấy tâm khu đặc tả — 菜 = tâm 12 luống (x 0, giữa lối đá
+  trục giữa), không nhìn luống có rau hay không; 水 / 鱼 tâm ao + 1,4–1,6 m; 茶 tâm cả đồi chè; 门 (cửa vào nhà) tâm vùng cổng đi
+  bộ trước bậc, 2,6 m — lơ lửng giữa sân.
+- Code: `scene/vatTu.ts` — chỗ gắn có `khu` (`nuoc` / `cac` / `song`), `nuocGan`, `RAU_CROPS`, `vatKey.rau` / `cuaVao`;
+  `scene/vatNeo.ts` — `setParts` / `parts` (phần lúc chạy), `ganNhat`, `spotGan` (phần tử thấy được gần người chơi nhất; không
+  có → `null` = không hiện); `cayTrong.ts` `plantTops` (luống có cây mầm / lớn / chín, đỉnh hình cây); `world.ts` đăng ký luống
+  rau, dấu cửa: nhà kín `nha-o` = hộp cửa bức bàn gian giữa (`nhaOFront.doorway`, model co vừa khung), gian trong = nhóm cửa ra
+  (`GIAN_TRONG_DOOR_NAME`); `tuVat.ts` tính chỗ gắn khu mỗi khung theo người chơi (nghe rồi tìm chỉ lấy từ khu có phần thấy
+  được). Rà 7 cảnh: 菜 (Nhà của ta sân), 水 (Khởi Nguyên Trấn 3 ao, Thung Trúc 1 ao, Thành Cát 1 ao, Chợ Đêm 4 kênh), 鱼 (Nông
+  trại), 茶 luống chè (Khởi Nguyên Trấn), 门 cửa nhà (sân + gian trong); cổng (门), nhà (家…), đồ bày đã neo hình thật từ V-152. Ao nhỏ (≤ 6 m) neo giữa mặt
+  ao (mép gần thì bong bóng đè đầu nhân vật), kênh dài neo mặt nước ngay phía người chơi.
+  Chọn: 菜 chỉ tính rau màu (cải, củ cải, bí, ngô); lúa, cúc, dưa hấu, trà không phải 菜; vừa gieo (ụ đất) chưa tính.
+- Bong bóng (`ui/tuVatBong.ts`, `tuVat.css`): bỏ icon loa; chữ Hán 30 px chủ đạo, pinyin 12 px dưới; mới hiện / đổi từ → nảy
+  0,55 s + viền sáng 1,4 s (giảm chuyển động: chỉ viền sáng); chấm vật xa → chấm tròn 12 px không loa (giữ — báo còn vật ở xa);
+  hai bong bóng chiếu trùng (家 mái + 门 cửa cùng ghim mép trên) → vật nhỏ giữ chỗ, vật to dịch ngang. Thẻ từ (`ui/theTu.ts`)
+  giữ nguyên pinyin to. Không sửa `zones/tuVat.ts`, `zones/tuVatView.ts`, `ui/soTuPanel.ts` (việc song song).
+- Sổ luật: R-VAT-2 (neo theo khu, kiểu bong bóng, chấm tròn) — chưa chép online.
+- Test: `web/src/scene/vatKhu.test.ts` (7 test): luống trống → không 菜; có cải → 菜 trên luống ≤ 0,3 m, luống gần hơn thắng;
+  vừa gieo / cúc / lúa → không; 门 trên cửa nhà ta + cửa ra gian trong; 水 giữa ao trấn, kênh Chợ Đêm sát bờ phía người chơi;
+  茶 trên đoạn chè gần nhất; 鱼 giữa ao cá; rà mọi map không còn từ khu thiếu `khu` / cửa thiếu khoá. Đỏ trước (6/6 hỏng —
+  chưa có neo khu), xanh sau. `vatNeo.test.ts` sửa phần rà (khu kiểm đã đăng ký phần). `npx vitest run src/scene src/zones
+  src/tuVat.test.ts` 117 file đạt; tsc, `npm run build` đạt.
+- Kiểm: Chrome headless bản build — `design/screens/BongTu-vuon-trong.png` (luống trống, không 菜),
+  `BongTu-vuon-rau.png` (菜 trên luống có cải), `BongTu-cua.png` (门 trên cửa, 家 dịch ngang), `BongTu-ao.png` (水 giữa ao trấn),
+  `BongTu-ao-ca.png` (鱼 giữa ao cá).
+- Thử máy: Nhà của ta, luống trống → đi trên lối giữa không có 菜; gieo cải, chờ lên mầm → 菜 trên luống đó; đứng trước cửa → 门
+  trên cánh cửa; chạm bong bóng → nghe + thẻ từ; bong bóng mới hiện nảy nhẹ.
 
 **Lịch sử**
 - 2026-11-21: ghi (tái phát dạng khác của lỗi bong bóng lệch).
+- 2026-11-21: sửa (V-162) — neo theo phần tử thấy được của khu, bỏ loa, chữ Hán to; chờ thử máy.
 
 ### L-26 · Thẻ cá / gà / bò đang đói ghi "Đói" hai dòng
 

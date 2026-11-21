@@ -52,8 +52,14 @@ function addWindow(g: THREE.Group, style: Style, at: number, wallPos: number, al
   put(ww, 0.04, 0.05, style.timber, at, y, 0.05);
 }
 
+/** Tên nhóm cửa ra trong gian trong — `world.ts` tìm theo tên để neo bong bóng 门 lên đúng hai cánh cửa (L-?1). */
+export const GIAN_TRONG_DOOR_NAME = 'gian-trong:cua-ra';
+
 /** Cửa đóng trên mặt trong hồi tây (`x` = mặt trong tường): khung + lanh tô, hai cánh bức bàn có nẹp ngang, hai núm. */
-function addClosedDoor(g: THREE.Group, style: Style, leaf: string, x: number, z: number): void {
+function addClosedDoor(parent: THREE.Group, style: Style, leaf: string, x: number, z: number): void {
+  const g = new THREE.Group();
+  g.name = GIAN_TRONG_DOOR_NAME;
+  parent.add(g);
   for (const s of [-1, 1]) {
     g.add(box(0.1, DOOR_H + 0.16, 0.14, style.timber, x + 0.05, (DOOR_H + 0.16) / 2, z + s * (DOOR_W / 2 + 0.07)));
     g.add(box(0.06, DOOR_H, DOOR_W / 2 - 0.02, leaf, x + 0.03, DOOR_H / 2, z + (s * DOOR_W) / 4));
