@@ -165,3 +165,4 @@ ha-ta-lowpoly.glb` |
 | V-20261121-160 | Nút đóng bản đồ truyền tống: thay viên "× Đóng bản đồ" góc dưới màn bằng nút X tròn son chuẩn, đặt góc trên phải cuộn | ui-apply | chờ thử máy — đã gộp | R-HANH-2 | — |
 | V-20261121-161 | Sổ từ đủ 304 từ HSK 1–2 (tab cấp, hình Gemini); nhặt bằng: chạm vật, học xong từ ở màn bài, đọc sách Tàng Thư Các, ôn đúng; ô chưa nhặt ghi gợi ý lấy ở đâu | lead | đang làm — nhánh `viec/so-tu-du` | R-VAT-*, R-TU-*, R-SACH-* | thử máy |
 | V-20261121-162 | Bong bóng từ: (1) từ theo khu (vườn rau, ao, luống chè, cửa) neo đúng vật thấy được, luống trống không hiện 菜; (2) bỏ icon loa; (3) chữ Hán to chủ đạo + pinyin nhỏ | loi sua + ui-apply | đang làm — nhánh `viec/bong-tu-2` | R-VAT-2 | thử máy |
+| V-20261121-163 | Vườn rau: mở sẵn cả 12 ô đất (bỏ luống hoang + "Mở ô" trả tiền) | lead | đang làm — nhánh `viec/mo-het-o` | R-VUON-1/8 | — |
