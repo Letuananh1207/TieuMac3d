@@ -1,14 +1,15 @@
 /**
  * Bong bóng từ trên vật gần (R-VAT-2 — thiết kế 2026-11-21.3 `huong-a.png`, sửa theo người dùng 2026-11-21 L-?1): **chữ Hán to
  * chủ đạo + pinyin nhỏ dưới**, không icon loa ("người dùng khó hiểu") — bong bóng mới hiện thì nảy nhẹ + viền sáng một nhịp để
- * gợi chạm; chạm vẫn phát âm + mở thẻ từ. Vật xa: chấm tròn nhỏ mờ (không loa). Lớp DOM phủ cảnh, không chặn chạm (trừ chính
+ * gợi chạm; chạm vẫn phát âm + mở thẻ từ. Vật xa: dấu tròn sách mở (thiết kế 2026-11-21.38; từ đã nhặt nhỏ + mờ). Lớp DOM phủ cảnh, không chặn chạm (trừ chính
  * bong bóng); mỗi khung đặt theo camera. Bản máy tính (R-DIEU-9): bong bóng đang chọn (gần nhất / Tab) viền sáng + ô phím "F". Chọn vật nào hiện do `zones/tuVatView.ts`. DOM dựng bằng createElement / textContent.
  */
 import './tuVat.css';
 import * as THREE from 'three';
-import type { VatPick } from '../zones/tuVatView';
+import { DAU_XA_PX, type VatPick } from '../zones/tuVatView';
 import { tuTheoMa } from '../zones/tuVung/tu';
 import { h } from './chatText';
+import { hinhImg } from './hinh';
 import { phimNho } from './noiTheo';
 
 const MAX_BONG = 3;
@@ -62,6 +63,7 @@ export class TuVatBong {
     }
     for (let i = 0; i < MAX_CHAM; i++) {
       const c = h('span', 'tv-cham');
+      c.append(hinhImg('dau-tu', DAU_XA_PX.moi));
       c.hidden = true;
       this.chams.push(c);
       this.layer.append(c);
@@ -73,7 +75,7 @@ export class TuVatBong {
    * Mỗi khung: [show] = false (bận) → ẩn hết; còn lại đặt bong bóng / chấm theo camera. [tim] = từ còn trong lượt nghe rồi tìm;
    * [chon] = từ của bong bóng đang chọn bằng phím (bản máy tính; `null` = không chọn).
    */
-  update(show: boolean, bubbles: readonly VatPick[], dots: readonly VatPick[], camera: THREE.Camera, tim: ReadonlySet<string>, chon: string | null = null): void {
+  update(show: boolean, bubbles: readonly VatPick[], dots: readonly { pick: VatPick; da: boolean }[], camera: THREE.Camera, tim: ReadonlySet<string>, chon: string | null = null): void {
     this.layer.hidden = !show;
     if (!show) return;
     this.cam = camera;
@@ -118,8 +120,9 @@ export class TuVatBong {
       taken.push({ x: nx, y, w: b.w, h: b.h });
     }
     this.chams.forEach((c, i) => {
-      const p = dots[i];
-      c.hidden = !p || !this.place(c, p);
+      const d = dots[i];
+      c.hidden = !d || !this.place(c, d.pick);
+      if (d) c.classList.toggle('da', d.da);
     });
   }
 

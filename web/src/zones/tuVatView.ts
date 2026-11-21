@@ -63,6 +63,14 @@ export function vatQuanh(spots: readonly VatSpot[], x: number, z: number, r: Vat
   return { bubbles, dots };
 }
 
+/** Cỡ dấu tròn sách mở ở vật xa trên màn (px, R-VAT-2 — thiết kế 2026-11-21.38): từ chưa nhặt / đã nhặt (nhỏ hơn + mờ). */
+export const DAU_XA_PX = { moi: 36, da: 26 } as const;
+
+/** Dấu ở vật xa (R-VAT-2): `da` = từ đã nhặt vào Sổ từ ([nhat]) → dấu nhỏ mờ; còn lại dấu rõ. */
+export function dauXa(dots: readonly VatPick[], nhat: ReadonlySet<string>): { pick: VatPick; da: boolean }[] {
+  return dots.map((pick) => ({ pick, da: nhat.has(pick.word) }));
+}
+
 /** Chạm đất ở (x, z): bong bóng nào có vật chứa điểm đó (trong bán kính + lề 1 m) — chạm vật = chạm bong bóng (R-VAT-3). */
 export function vatTaiDiem(bubbles: readonly VatPick[], x: number, z: number, margin = 1): VatPick | null {
   let best: VatPick | null = null;

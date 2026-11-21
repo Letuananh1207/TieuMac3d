@@ -6,7 +6,7 @@ import { newTrial, parseTrial, tuVatTrialAct } from './walletRules';
 import { checkDialog, DIALOGS } from './dialogs';
 import { BAI_HOC } from './tuVung/bai';
 import { TU_SO, tuTheoMa } from './tuVung/tu';
-import { chonTuTim, doiMat, goiYTu, MAC_ONG, SO_TU_O, SO_TU_O_DOC, macOngCoTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, type VatSpot } from './tuVatView';
+import { chonTuTim, doiMat, goiYTu, MAC_ONG, SO_TU_O, SO_TU_O_DOC, macOngCoTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, dauXa, DAU_XA_PX, type VatSpot } from './tuVatView';
 
 const RANGE = { near: 3, far: 12, bubbles: 3, dots: 4 };
 const sp = (kind: string, x: number, z: number, r = 0.5): VatSpot => ({ kind, x, z, y: 1, r });
@@ -23,7 +23,7 @@ describe('học từ vật', () => {
     expect(tuCuaVat('cay')).toBeUndefined();
   });
 
-  it('R-VAT-2: ≤ 3 m → bong bóng (gần nhất, tối đa 3, trùng từ một); xa ≤ 12 m → chấm tối đa 4', () => {
+  it('R-VAT-2: ≤ 3 m → bong bóng (gần nhất, tối đa 3, trùng từ một); xa ≤ 12 m → dấu xa tối đa 4', () => {
     const spots = [sp('nuoc', 2, 0), sp('nuoc', 2.5, 0), sp('sach', -3, 0), sp('cua', 0, 3), sp('tra', 0, -3.4), sp('nha', 8, 0), sp('meo', 30, 0), sp('cay', 1, 0)];
     const { bubbles, dots } = vatQuanh(spots, 0, 0, RANGE);
     expect(bubbles.map((b) => b.word)).toEqual(['水', '书', '门']);
@@ -31,6 +31,17 @@ describe('học từ vật', () => {
     // ao trấn: tâm cách 7 m, bán kính 5 → mép 2 m → bong bóng
     expect(vatQuanh([sp('nuoc', 7, 0, 5)], 0, 0, RANGE).bubbles[0].word).toBe('水');
     expect(vatQuanh([sp('nuoc', 11, 0, 5)], 0, 0, RANGE)).toMatchObject({ bubbles: [], dots: [{ word: '水' }] });
+  });
+
+  it('R-VAT-2: vật xa có dấu tròn sách mở — từ chưa nhặt dấu rõ 36 px, đã nhặt dấu nhỏ 26 px mờ (thiết kế 2026-11-21.38)', () => {
+    const { dots } = vatQuanh([sp('tra', 0, -5), sp('nuoc', 7, 0)], 0, 0, RANGE);
+    expect(dauXa(dots, new Set(['水']))).toEqual([
+      { pick: dots[0], da: false },
+      { pick: dots[1], da: true },
+    ]);
+    expect(dots.map((d) => d.word)).toEqual(['茶', '水']);
+    expect(DAU_XA_PX.da).toBeLessThan(DAU_XA_PX.moi);
+    expect(DAU_XA_PX).toEqual({ moi: 36, da: 26 });
   });
 
   it('R-VAT-3: chạm vật đang có bong bóng = chạm bong bóng', () => {

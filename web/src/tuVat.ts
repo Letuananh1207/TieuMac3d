@@ -24,7 +24,7 @@ import { DECOR_ITEMS } from './zones/decor';
 import type { Dialog, DialogChoice } from './zones/dialogs';
 import { maNgayVN } from './zones/gioVN';
 import { freshTuVat, nhatLabel, timLabel, tuVatOn, type TuVatAct, type TuVatState } from './zones/tuVat';
-import { loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTaiDiem, type NoiTu, type VatPick, type VatSpot } from './zones/tuVatView';
+import { dauXa, loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTaiDiem, type NoiTu, type VatPick, type VatSpot } from './zones/tuVatView';
 import { tuTheoMa } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 import { soTuMoi } from './zones/thanhCongCu';
@@ -138,6 +138,18 @@ export class TuVatRoom {
   }
 
   /** Trạng thái mới nhất (ví thử: bài HTML vừa học đã nhặt từ thẳng vào ví — R-VAT-8). */
+  private nhatDs: readonly string[] | null = null;
+  private nhatS: ReadonlySet<string> = new Set();
+  /** Từ đã nhặt (dấu xa mờ — R-VAT-2); dựng lại chỉ khi danh sách đổi. */
+  private nhatSet(): ReadonlySet<string> {
+    const ds = this.cur.nhat;
+    if (ds !== this.nhatDs) {
+      this.nhatDs = ds;
+      this.nhatS = new Set(ds);
+    }
+    return this.nhatS;
+  }
+
   private get cur(): TuVatState {
     return this.h.trial?.wallet.tuVat ?? this.s;
   }
@@ -188,7 +200,7 @@ export class TuVatRoom {
     const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
     const left = new Set(luot ? luot.words.filter((w) => !luot.found.includes(w)) : []);
     this.chon = capNhatChon(this.chon, this.bubbles.map((b) => b.word));
-    this.bong.update(show, bubbles, dots, f.camera, left, dangBanMay() ? this.chon.word : null);
+    this.bong.update(show, bubbles, dauXa(dots, this.nhatSet()), f.camera, left, dangBanMay() ? this.chon.word : null);
     if (this.cuonXong > 0) this.cuonXong -= f.dt;
     this.cuon.set(luot && (!luot.paid || this.cuonXong > 0) ? luot : null, show, this.anhOf);
   }

@@ -86,6 +86,8 @@ abstract final class AppHinh {
   static const cuaHangNong = 'assets/scene/hinh/cua-hang-nong.webp';
   /// Kho nông trại (vật nuôi chờ thả) (đợt 3)
   static const khoNong = 'assets/scene/hinh/kho-nong.webp';
+  /// Dấu 'có từ mới để học' trên vật xa (R-VAT-2) (đợt 3)
+  static const dauTu = 'assets/scene/hinh/dau-tu.webp';
 
   /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 304 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.

@@ -3,7 +3,7 @@
    (L-?1, người dùng 2026-11-21): chữ Hán to, pinyin nhỏ, không loa. Chữ giao diện tiếng Việt. */
 :root{--tv-paper:#FBF5EA;--tv-line:#C9A27E;--tv-ink:#5B3B26;--tv-muted:#9A7B62;--tv-son:#E0533B;--tv-son-dark:#B8392A;--tv-ngoc:#5FB58F}
 
-/* bong bóng chữ Hán to + pinyin nhỏ trên vật (huong-a.png, bỏ loa — L-?1); chấm tròn mờ cho vật xa */
+/* bong bóng chữ Hán to + pinyin nhỏ trên vật (huong-a.png, bỏ loa — L-?1); dấu tròn sách mở cho vật xa */
 #tuVatLayer{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #tuVatLayer[hidden]{display:none}
 .tv-bong{position:absolute;left:0;top:0;transform:translate(-50%,-100%);transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-sizing:border-box;min-width:58px;min-height:58px;padding:4px 14px 5px;line-height:1.05;
@@ -20,8 +20,17 @@
 @keyframes tv-nay{from{transform:translate(-50%,-100%) scale(.6)}to{transform:translate(-50%,-100%) scale(1)}}
 @keyframes tv-sang{0%,100%{box-shadow:0 4px 10px rgba(91,59,38,.22)}35%{box-shadow:0 0 0 4px rgba(255,236,170,.95),0 0 16px 6px rgba(255,214,120,.65),0 4px 10px rgba(91,59,38,.22)}}
 @media (prefers-reduced-motion:reduce){.tv-bong.moi{animation:tv-sang 1.4s ease-out}}
-.tv-cham{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:rgba(251,245,234,.7);
-  border:2px solid rgba(201,162,126,.75);box-shadow:0 1px 3px rgba(91,59,38,.2)}
+/* dấu vật xa (R-VAT-2, thiết kế 2026-11-21.38 design/concept/bong-tu/): đĩa sách mở cắt từ ảnh mẫu + đuôi son chỉ xuống vật;
+   chưa nhặt 36 px rõ, đã nhặt 26 px mờ (DAU_XA_PX); nhấp nhô nhẹ */
+.tv-cham{position:absolute;left:0;top:0;width:36px;height:36px;transform:translate(-50%,calc(-100% - 6px));pointer-events:none;
+  filter:drop-shadow(0 2px 3px rgba(91,59,38,.35));animation:tv-nhap 1.8s ease-in-out infinite alternate}
+.tv-cham::after{content:"";position:absolute;left:50%;bottom:-6px;width:0;height:0;transform:translateX(-50%);
+  border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--tv-son)}
+.tv-cham .hinh{display:block;width:100%;height:100%}
+.tv-cham.da{width:26px;height:26px;opacity:.55}
+.tv-cham.da::after{border-left-width:4px;border-right-width:4px;border-top-width:5px;bottom:-5px}
+@keyframes tv-nhap{from{margin-top:0}to{margin-top:-4px}}
+@media (prefers-reduced-motion:reduce){.tv-cham{animation:none}}
 
 /* thẻ từ (huong-a.png góc dưới phải): giấy kem viền gỗ — hình / pinyin to / chữ Hán nhỏ / nút nghe tròn, nghĩa, thanh micro son */
 #theTu{position:fixed;z-index:6;right:calc(var(--sa-right) + 16px);bottom:calc(var(--sa-bottom) + 92px);width:300px;box-sizing:border-box;padding:14px 16px 12px;
