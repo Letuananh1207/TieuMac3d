@@ -1,6 +1,7 @@
 /**
  * Hình khối low-poly **tạm** của vật nuôi mới (V-196 — R-NONG-17): vịt (cao ≈ 0,45 m), ngỗng (≈ 0,6 m), thỏ (≈ 0,35 m) — mỗi con
- * một hình tô màu đỉnh (gộp mảnh như gà khối `gaBay.ts`), nhìn +z, chân ở y 0. Thay bằng model Tripo khi có (việc khác soạn phiếu ảnh).
+ * một hình tô màu đỉnh (gộp mảnh như gà khối `gaBay.ts`), nhìn +z, chân ở y 0. Nay chỉ là **dự phòng**: có model Tripo
+ * `design/models/{vit,ngong,tho}.glb` thì `thuDan.ts` nạp model thay (V-20261122-197).
  * Kèm trái tim nhỏ cho vuốt ve (R-NONG-19).
  */
 import * as THREE from 'three';

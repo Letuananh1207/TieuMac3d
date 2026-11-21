@@ -1,6 +1,8 @@
 /**
- * Đàn vịt · ngỗng · thỏ trong cảnh nông trại (V-196 — R-NONG-17/18/19): mỗi loài một InstancedMesh khối tạm (`thuHinh.ts`, +1 draw
- * call / loài dù bao nhiêu con). Đêm: vịt / ngỗng đi lại trong sân gà (tránh chòi), thỏ trong ô bò đứng ở chuồng bò; ngày (có
+ * Đàn vịt · ngỗng · thỏ trong cảnh nông trại (V-196 — R-NONG-17/18/19): mỗi loài dùng chung một hình qua InstancedMesh (+1 draw
+ * call / loài dù bao nhiêu con). Có `design/models/{vit,ngong,tho}.glb` (Tripo, tĩnh không xương, không-sáng — V-20261122-197)
+ * → nạp một lần thay khối dự phòng `thuHinh.ts` (co theo khung bao cho đúng chiều cao `THU_HEIGHT`; file nhìn +z = mặt trước,
+ * không quay như gà `gaModel.ts`); thiếu file / nạp lỗi → giữ khối. Đêm: vịt / ngỗng đi lại trong sân gà (tránh chòi), thỏ trong ô bò đứng ở chuồng bò; ngày (có
  * `farm.roam`): ra bãi cỏ qua cửa chuồng, vịt / ngỗng xuống ao bơi (nổi trên mặt nước, thỉnh thoảng ngụp đầu) — `raChuong.ts`.
  * Đi: vịt / ngỗng lạch bạch (lắc thân), thỏ nhảy cóc. Vuốt ve: đứng chờ ([hold]) rồi nhảy nhẹ 2 lần ([cheer]).
  */
@@ -8,6 +10,7 @@ import * as THREE from 'three';
 import { markDynamic } from './merge';
 import { vertexLambert, type Rect } from './nongVat';
 import { inPond, newRoamer, nextTarget, onRoute, stepRoamer, type RoamPlan, type Roamer, type XZ } from './raChuong';
+import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { THU_HEIGHT, THU_KINDS as THU, thuGeometry, type Thu } from './thuHinh';
 
 /** Chỗ instance dựng sẵn = sức chứa loài (R-NONG-17 `THU_MAX`). */
@@ -43,8 +46,28 @@ export interface ThuHome {
   pond: { x: number; z: number; r: number };
 }
 
+/**
+ * Lưới instance của loài từ model đã nạp (`loadStaticModel`): co cao [height] m theo khung bao, giữ hướng file (+z = mặt trước),
+ * mỗi lưới con một InstancedMesh sức chứa [cap] dùng vật liệu gốc của model (không-sáng). Chưa thêm vào cảnh.
+ */
+export function buildThuModel(model: THREE.Group, height: number, cap: number): THREE.InstancedMesh[] {
+  const h = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y || 1;
+  model.scale.setScalar(height / h);
+  const wrap = new THREE.Group();
+  wrap.add(model);
+  return bakeTransforms(wrap).map((m) => {
+    const im = new THREE.InstancedMesh(m.geometry, m.material, Math.max(1, cap));
+    im.count = 0;
+    im.frustumCulled = false; // con đi khắp nông trại — khối bao instance tính lúc 0 con sẽ cắt nhầm
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    markDynamic(im);
+    return im;
+  });
+}
+
 export class ThuDan {
-  private readonly mesh = {} as Record<Thu, THREE.InstancedMesh>;
+  /** lưới từng loài: khối dự phòng (1 lưới) hoặc model (1 lưới / vật liệu) — cùng ma trận instance */
+  private readonly mesh = {} as Record<Thu, THREE.InstancedMesh[]>;
   private readonly herd: Record<Thu, Beast[]> = { vit: [], ngong: [], tho: [] };
   private seed = 13;
   private hour: number | null = null;
@@ -65,8 +88,28 @@ export class ThuDan {
       im.frustumCulled = false; // con đi khắp nông trại — khối bao instance tính lúc 0 con sẽ cắt nhầm
       markDynamic(im);
       scene.add(im);
-      this.mesh[k] = im;
+      this.mesh[k] = [im];
+      const url = staticModelUrl(k);
+      if (url)
+        loadStaticModel(url)
+          .then((g) => this.useModel(scene, k, buildThuModel(g, THU_HEIGHT[k], CAP[k])))
+          .catch((e: unknown) => console.warn(`${k}.glb nạp lỗi — giữ khối tạm`, e));
     }
+  }
+
+  /** Thay khối dự phòng của loài [k] bằng lưới model [parts]. */
+  private useModel(scene: THREE.Scene, k: Thu, parts: THREE.InstancedMesh[]): void {
+    if (!parts.length) return;
+    for (const old of this.mesh[k]) {
+      old.removeFromParent();
+      old.geometry.dispose();
+    }
+    for (const im of parts) {
+      im.count = this.herd[k].length;
+      scene.add(im);
+    }
+    this.mesh[k] = parts;
+    this.update(0);
   }
 
   private rand(): number {
@@ -100,7 +143,7 @@ export class ThuDan {
         if (ro && this.hour !== null) this.roam(k, herd[i], true); // con mới thả ban ngày → ra bãi luôn
       }
       herd.length = want;
-      this.mesh[k].count = want;
+      for (const im of this.mesh[k]) im.count = want;
     }
     this.update(0);
   }
@@ -190,9 +233,9 @@ export class ThuDan {
         this.e.set(pitch, b.rot, roll);
         this.q.setFromEuler(this.e);
         this.m.compose(this.p.set(b.x, (swim ? this.home.waterY : this.home.y) + lift, b.z), this.q, this.s);
-        this.mesh[k].setMatrixAt(i, this.m);
+        for (const im of this.mesh[k]) im.setMatrixAt(i, this.m);
       });
-      this.mesh[k].instanceMatrix.needsUpdate = true;
+      for (const im of this.mesh[k]) im.instanceMatrix.needsUpdate = true;
     }
   }
 }

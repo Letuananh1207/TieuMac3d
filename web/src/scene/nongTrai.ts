@@ -335,7 +335,7 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
   const tr = f.trellis ? addTrellis(scene, colliders, { ...f, trellis: f.trellis }, groundY) : null;
   const feeder = f.feeder ? addFeeder(scene, colliders, f, groundY(f.feeder.x, f.feeder.z)) : null;
   const yAt = groundY(f.coop.x, f.coop.z);
-  // vịt · ngỗng · thỏ (V-196 — khối tạm), tim vuốt ve (R-NONG-19)
+  // vịt · ngỗng · thỏ (V-196; model Tripo V-20261122-197, thiếu file → khối tạm), tim vuốt ve (R-NONG-19)
   const thu = new ThuDan(scene, { coop: coop.rect, avoid: coop.avoid, pen: pen.inner, y: yAt, waterY: groundY(f.pond.x, f.pond.z) + 0.06, pond: f.pond }, plan);
   const hearts = new TimBay(scene);
   let hour: number | null = null;
