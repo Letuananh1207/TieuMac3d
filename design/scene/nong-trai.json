@@ -7,6 +7,7 @@
       { "name": "Chuồng gà", "from": [2, -10.5], "to": [8, -3.1] },
       { "name": "Chuồng bò", "from": [2, -1.1], "to": [8, 5.8] },
       { "name": "Ao cá", "from": [-9.2, 0.3], "to": [0.8, 11.6] },
+      { "name": "Bến mây", "from": [-24, -5], "to": [-13, 2] },
       { "name": "Nông trại", "from": [-16, -16], "to": [16, 16] }
     ]
   },
@@ -24,14 +25,19 @@
   "terrain": {
     "enabled": true,
     "center": [0, 0],
-    "size": 54,
+    "size": 66,
     "cell": 1.5,
     "plateaus": [
-      { "from": [-13, -10.5], "to": [12, 10.5], "y": 0, "pave": false, "blend": 3 }
+      { "from": [-13, -10.5], "to": [12, 10.5], "y": 0, "pave": false, "blend": 3 },
+      { "from": [-23, -4.5], "to": [-13, 1.5], "y": 0, "pave": true, "blend": 1 }
     ],
     "peaks": [],
     "noise": { "seed": 7, "amp": 0.4, "scale": 14 },
-    "edge": { "radius": 15.5, "width": 5, "y": -30, "wobble": 1.2, "islands": [] },
+    "edge": { "radius": 15.5, "width": 5, "y": -30, "wobble": 1.2,
+      "islands": [
+        { "x": 0, "z": 0, "r": 15.5 },
+        { "x": -12, "z": -1.5, "r": 3.6, "to": [-22.6, -1.5] }
+      ] },
     "blend": 4,
     "colors": { "grass": ["#8dbf5a", "#a6cc66", "#79ad52"], "dirt": "#b98a6a", "rock": "#9a8f84", "highRock": "#b5aca0", "highFrom": 6 },
     "slopeDirt": 20,
@@ -53,10 +59,15 @@
   "cloudSea": { "radius": 220, "y": -12, "color": "#f4f1ea" },
   "walls": { "enabled": false, "style": "voi", "color": "#eeebe2", "capColor": "#3b3f44", "height": 2.8, "thickness": 0.5, "windows": 0 },
   "wallSegments": [],
-  "fences": [],
+  "fences": [
+    { "from": [-16.2, -4.3], "to": [-22.8, -4.3] },
+    { "from": [-16.2, 1.3], "to": [-22.8, 1.3] },
+    { "from": [-22.8, -4.3], "to": [-22.8, 1.3] }
+  ],
+  "fenceStyle": { "kind": "go", "height": 0.8, "postEvery": 1.6, "color": "#5a4636", "cap": "#7a5e44" },
   "galleries": [],
   "paths": [
-    { "from": [-10.6, -1.5], "to": [0.9, -1.5], "width": 1.8, "dirt": true },
+    { "from": [-13, -1.5], "to": [0.9, -1.5], "width": 1.8, "dirt": true },
     { "from": [0.9, -7.3], "to": [0.9, 2.2], "width": 1.6, "dirt": true },
     { "from": [-4, -1.5], "to": [-4, 0.6], "width": 1.6, "dirt": true }
   ],
@@ -91,12 +102,12 @@
   },
   "well": { "enabled": false },
   "floating": { "islands": [], "clouds": { "count": 0, "height": 26, "radius": 60, "speed": 0.6, "color": "#d9dce8" } },
-  "player": { "start": [-9.4, -1.5] },
+  "player": { "start": [-17.6, -1.5] },
   "npcs": [],
   "camera": { "fov": 55, "minDist": 3, "maxDist": 20, "near": { "dist": 4.2, "pitch": 0.32 }, "far": { "dist": 16, "pitch": 0.72 } },
   "lessons": { "radicals": false },
   "portals": [
-    { "scene": "nha-ta", "area": { "from": [-13.4, -2.9], "to": [-10.6, -0.1] }, "arrive": { "at": [-9.4, -1.5], "rotY": 90 }, "label": "Về nhà" }
+    { "scene": "nha-ta", "area": { "from": [-22.5, -3.3], "to": [-19.5, 0.3] }, "arrive": { "at": [-17.6, -1.5], "rotY": 90 }, "label": "Về nhà" }
   ],
   "dayNight": { "enabled": true },
   "farm": {

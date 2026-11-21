@@ -50,7 +50,7 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
   it('R-NHA-5: từ 9 chỗ trên đảo nhà + 4 chỗ trên đảo nông trại (cảnh riêng) đi thẳng 8 hướng 60 m → luôn dừng trên đất (ra ngoài mép < 2 m), không rơi xuống vực', () => {
     const cases: [typeof spec, Ground, [number, number][]][] = [
       [spec, hf, [[0, 6.5], [0, 10], [0, -4], [-11, -4], [11, -4], [-9, 4], [9, 4], [0, 18], [12, -8]]],
-      [farm, farmHf, [[-9.4, -1.5], [0, -1.5], [8, 6], [0, -11]]],
+      [farm, farmHf, [[-17.6, -1.5], [-21, -1.5], [0, -1.5], [8, 6], [0, -11]]],
     ];
     for (const [sc, g, starts] of cases) {
       for (const [sx, sz] of starts) {
@@ -84,7 +84,7 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     expect(walk(7, -8, 1, 0, 30).x).toBeLessThan(R + 2); // đi tiếp → dừng ở mép đảo (không còn cầu)
     const back = farm.portals.find((p) => p.scene === 'nha-ta')!;
     expect(farm.portals).toHaveLength(1);
-    expect(back).toMatchObject({ label: 'Về nhà', arrive: { at: [-9.4, -1.5], rotY: 90 } });
+    expect(back).toMatchObject({ label: 'Về nhà', arrive: { at: [-17.6, -1.5], rotY: 90 } });
     expect(farm.player.start).toEqual(back.arrive.at);
     for (const [x, z] of [ringAt(back), back.arrive.at]) expect(farmHf.heightAt(x, z)).toBeCloseTo(0, 1);
     expect(farm.site).toMatchObject({ name: 'Nhà của ta', loadName: 'Nông trại' });
@@ -100,6 +100,20 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     }
     const end = walk(0, 18, 0, 1, 20);
     expect(end.z).toBeLessThan(27);
+  });
+
+  it('R-NONG-1 (V-154): vòng "Về nhà" + chỗ xuất hiện ở Bến mây nhô khỏi mép tây đảo nông trại — doi hẹp (không rơi), lan can gỗ ba mặt, phẳng y 0, lối đất nối vào', () => {
+    const back = farm.portals.find((p) => p.scene === 'nha-ta')!;
+    expect(farm.fences).toHaveLength(3);
+    expect(farm.site.areas.some((a) => a.name === 'Bến mây')).toBe(true);
+    expect(landExcess(farm.terrain, ...ringAt(back))).toBeLessThan(-0.5);
+    for (const [x, z] of [[-17.6, -1.5], [-21, -1.5], [-14, -1.5]] as [number, number][]) expect(farmHf.heightAt(x, z)).toBeCloseTo(0, 1);
+    for (const x of [-18, -20, -22]) {
+      expect(walk(x, -1.5, 0, 1, 10, farmHf).z).toBeLessThan(2.2); // mép doi (lan can nam x ở lớp va chạm — R-VA-1)
+      expect(walk(x, -1.5, 0, -1, 10, farmHf).z).toBeGreaterThan(-5.2); // mép doi bắc
+    }
+    expect(walk(-17.6, -1.5, -1, 0, 10, farmHf).x).toBeGreaterThan(-26.3); // cuối bến dừng trước mép (lan can cuối x −22,8 chặn ở va chạm)
+    expect(walk(-17.6, -1.5, 1, 0, 14, farmHf).x).toBeGreaterThan(-4); // từ bến đi thẳng đông vào nông trại theo lối đất
   });
 
   it('R-NHA-1, R-HANH-4: chỗ tới (0; 10) đi bộ, chỗ xuất phát (0; 6,5), vòng sáng về trấn trên Bến mây — đều phẳng ở y 0', () => {

@@ -12,7 +12,7 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(nongTrai.problems).toEqual([]);
     expect(f.enabled).toBe(true);
     // V-128 bố cục đảo nông trại, V-137 dời về quanh gốc (−37,5; +3), V-139 bỏ giàn bầu bí; V-150: chuồng gà + chuồng bò thành
-    // một dãy chăn nuôi cuối lối (phía đông), cửa / máng quay về chỗ xuất hiện (−9,4; −1,5); ao riêng phía nam lối
+    // một dãy chăn nuôi cuối lối (phía đông), cửa / máng quay về chỗ xuất hiện (−17,6; −1,5 — trên Bến mây); ao riêng phía nam lối
     expect([f.coop.x, f.coop.z, f.pond.x, f.pond.z, f.cowPen.x, f.cowPen.z]).toEqual([5, -6.5, -4, 6.5, 5, 2.05]);
     const [island] = nongTrai.spec.terrain.edge.islands.length ? nongTrai.spec.terrain.edge.islands : [{ x: 0, z: 0, r: nongTrai.spec.terrain.edge.radius }];
     for (const [x, z] of [[f.coop.x, f.coop.z], [f.pond.x, f.pond.z], [f.cowPen.x, f.cowPen.z]]) {
