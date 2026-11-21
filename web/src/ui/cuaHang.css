@@ -154,7 +154,8 @@ body:has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){bottom:calc(var(--sa-b
 @media (orientation:landscape) and (max-height:430px){
   html body:has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){bottom:160px}
   html :is(#cuaHangBtn,#nongShopBtn),html body:has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){bottom:240px}
-  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){bottom:calc(var(--sa-bottom) + 119px)}
+  /* bản máy tính: cột phải không đủ cao cho Cửa hàng · Trang trí / Kho · Tĩnh toạ (L-?2 — Kho đè Tĩnh toạ) → Trang trí / Kho sang trái Tĩnh toạ, cùng hàng */
+  body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) :is(#decorBtn,#nongKhoBtn){right:calc(var(--sa-right) + 100px);bottom:calc(var(--sa-bottom) + 116px)}
   body.ban-may:has(#actions):has(#toolbar):has(#readBook[hidden]) :is(#cuaHangBtn,#nongShopBtn){bottom:calc(var(--sa-bottom) + 199px)}
   body.ban-may:has(#actions):has(#toolbar):has(#readBook:not([hidden])) :is(#cuaHangBtn,#nongShopBtn){right:calc(var(--sa-right) + 92px);bottom:calc(var(--sa-bottom) + 264px)}
 }

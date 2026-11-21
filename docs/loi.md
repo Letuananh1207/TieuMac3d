@@ -19,6 +19,82 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Thẻ cá / gà / bò đang đói ghi "Đói" hai dòng
+
+- Trạng thái: chờ thử máy · Mức độ: nhỏ (thừa chữ, không sai nghĩa) · Phần: nông trại — thẻ con (`ui/theCon.ts`, `zones/thungThucAn.ts`) · Quy tắc: R-NONG-9, R-NONG-15
+- Báo: 2026-11-21 — thẻ cá đói hiện "Đói — ngừng lớn" + "Đói — đổ Thức ăn cá vào thùng"
+- Các bước: 1. Nông trại, thùng hết Thức ăn cá, cá hết no 2. Mở bảng ao, chạm một con.
+- Mong đợi / thực tế: một dòng tình trạng "Đói — đổ Thức ăn cá vào thùng", vạch tiến độ giữ / hai dòng "Đói".
+- Bằng chứng: người dùng mô tả (V-155).
+
+**Sửa**
+- Nguyên nhân: `fishCard` / `animalCard` đói thì dòng thời gian thành "Đói — ngừng lớn" / "Đói — ngừng ra trứng|sữa", cạnh dòng No / Đói.
+- Code: đói → `growText` rỗng, `TheCon` ẩn dòng thời gian rỗng (cá, gà, bò cùng thẻ). Sổ luật NONG R-NONG-9, R-NONG-15 sửa theo.
+- Test: `zones/aoCa.test.ts`, `zones/thungThucAn.test.ts` (đỏ trước, xanh sau).
+- Thử máy: thùng hết món → chạm cá / gà đói → chỉ một dòng "Đói — đổ … vào thùng" + vạch.
+
+### L-?2 · Nút Kho (nông trại) / Trang trí (sân nhà) đè nút Tĩnh toạ ở màn ngang thấp
+
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (bấm nhầm nút) · Phần: HUD cột nút phải (`ui/cuaHang.css`, `decor.css`, `toolbarMay.css`) · Quy tắc: chưa có
+- Báo: 2026-11-21 — Kho / Trang trí đè Tĩnh toạ ở 844×390, 915×412
+- Các bước: 1. Màn ngang thấp, bản máy tính (chuột) 2. Vào Nông trại hoặc Nhà của ta.
+- Mong đợi / thực tế: các nút không chồng / Kho, Trang trí nằm lên Tĩnh toạ.
+- Bằng chứng: `design/screens/SuaNho-kho-ngang-truoc.png`, `SuaNho-trang-tri-ngang-truoc.png`.
+
+**Sửa**
+- Nguyên nhân: bản máy tính, ngang ≤ 430 px, không có Đọc sách: Trang trí / Kho hạ xuống đáy + 119 px — trùng chỗ Tĩnh toạ (đáy + 116 … 188).
+  Bản cảm ứng không dính (Trang trí / Kho đã ở cột trái Tĩnh toạ).
+- Code: `cuaHang.css` — trường hợp đó Trang trí / Kho sang trái Tĩnh toạ, cùng hàng (như bản cảm ứng); Cửa hàng giữ trên Tĩnh toạ.
+- Test: chưa khoá được bằng test (CSS) — ảnh trước / sau `design/screens/SuaNho-kho-ngang-*.png`, `SuaNho-trang-tri-ngang-*.png`;
+  đã chụp thêm dọc 390×844, 1280×720, cảm ứng 844×390 / 915×412 — không chồng.
+- Thử máy: máy tính, cửa sổ ngang thấp → Nông trại / Nhà của ta → Kho / Trang trí nằm trái Tĩnh toạ, không chồng.
+
+### L-?3 · Thẻ từ ở màn dọc hơi to, đè cột nút phải
+
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (che Trang trí / Trò chuyện / Tĩnh toạ) · Phần: học từ vật — thẻ từ (`ui/tuVat.css`) · Quy tắc: R-VAT-3
+- Báo: 2026-11-21 — thẻ từ màn dọc đè cột nút phải
+- Các bước: 1. Màn dọc 390×844 2. Chạm bong bóng từ (vd. 菜 ở Nhà của ta).
+- Mong đợi / thực tế: thẻ nằm trong khoảng trống bên trái cột nút / thẻ 300 px giữa màn trùm lên cột nút.
+- Bằng chứng: `design/screens/SuaNho-the-tu-doc-truoc.png`.
+
+**Sửa**
+- Nguyên nhân: màn dọc thẻ rộng cố định 300 px canh giữa màn — 390 px thì mép phải thẻ vào cột nút (≈ 86 px).
+- Code: `tuVat.css` dọc — thẻ canh giữa khoảng từ lề trái tới trước cột nút (chừa 100 px), rộng ≤ 300 px (màn hẹp co lại), hình 60,
+  pinyin 34, nút nghe 48.
+- Test: chưa khoá được bằng test (CSS) — ảnh `SuaNho-the-tu-doc-*.png`; đã chụp 360×740, 768×1024.
+- Thử máy: điện thoại dọc → chạm bong bóng từ → thẻ không che nút bên phải.
+
+### L-?4 · Gợi ý "‹ Chạm để mở bản đồ" đè cuộn "nghe rồi tìm"
+
+- Trạng thái: chờ thử máy · Mức độ: nhỏ (gợi ý chỉ hiện 2 lần đầu, 4 s) · Phần: bản đồ nhỏ + cuộn nghe rồi tìm (`ui/tuVat.css`) · Quy tắc: R-BANDO-1, R-VAT-5
+- Báo: 2026-11-21 — gợi ý bản đồ đè cuộn nghe rồi tìm
+- Các bước: 1. Màn ngang 2. Nhận lượt "nghe rồi tìm" của Mặc Ông, vào cảnh lúc gợi ý bản đồ còn hiện.
+- Mong đợi / thực tế: không chồng / viên gợi ý nằm đè dòng thứ hai của cuộn.
+- Bằng chứng: `design/screens/SuaNho-cuon-tim-ngang-truoc.png`.
+
+**Sửa**
+- Nguyên nhân: màn ngang cuộn đặt ngay phải bản đồ nhỏ — đúng chỗ viên gợi ý (giữa cạnh phải bản đồ). Màn dọc cuộn dưới bản đồ, không dính.
+- Code: `tuVat.css` — cuộn đang hiện thì ẩn gợi ý (`body:has(#cuonTim:not([hidden])) .mm-hint`).
+- Test: chưa khoá được bằng test (CSS) — ảnh `SuaNho-cuon-tim-ngang-*.png`.
+- Thử máy: xoá dữ liệu trang (gợi ý hiện lại), có lượt nghe rồi tìm → vào cảnh ngang → chỉ thấy cuộn.
+
+### L-?5 · Thuyền neo ở Chợ Đêm gần như chìm dưới mặt kênh
+
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (thuyền mang từ 船 gần như không thấy) · Phần: cảnh Giang Nam — thuyền (`scene/fauna.ts`) · Quy tắc: R-VA-1
+- Báo: 2026-11-21 — thuyền neo ở Chợ Đêm chìm dưới mặt kênh
+- Các bước: 1. Vào Chợ Đêm (`giang-nam`) 2. Nhìn thuyền neo cạnh bến.
+- Mong đợi / thực tế: thân thuyền nổi, mạn lộ rõ / chỉ thấy đỉnh mui ngang mặt nước.
+- Bằng chứng: `design/screens/SuaNho-thuyen-ngang-truoc.png`.
+
+**Sửa**
+- Nguyên nhân: thuyền đặt ở "đất tại chỗ − sunk + 0,06"; lòng kênh có kè đã là bục thấp (đất tại chỗ = bờ − 1 m) nên thuyền `sunk: 1`
+  chìm hai lần (đỉnh mui ≈ mặt nước). Thuyền chạy (không `sunk`) thì đúng mặt nước nhưng mạn thấp.
+- Code: `scene/water.ts` `waterSurfaceAt` (mặt nước của ao / kênh chứa điểm, đúng như `addWater`); `fauna.ts` — thuyền trong mặt
+  nước khai báo đặt ở mặt nước + 0,08 m (đáy ≈ 0,2 m dưới nước, mạn ≈ 0,47 m trên); ngoài mặt nước khai báo giữ cách cũ. Bong bóng 船
+  neo hộp bao thuyền (động) nên theo.
+- Test: `web/src/scene/fauna.test.ts` — `'(L-?5): <cảnh> — thuyền nổi…'` cho 6 cảnh có thuyền (đỏ ở giang-nam trước khi sửa).
+- Thử máy: Chợ Đêm → thuyền neo cạnh bến nổi, thấy thân gỗ, bong bóng 船 trên mui.
+
 ### L-?1 · Bong bóng từ (học từ vật) gắn lệch khỏi vật mang nghĩa
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (bé chạm / nghe từ mà không biết từ thuộc vật nào — sai nghĩa) · Phần: học từ vật (`web/src/scene/vatTu.ts`, `web/src/tuVatView.ts`, `ui/tuVatBong.ts`) · Quy tắc: R-VAT-2

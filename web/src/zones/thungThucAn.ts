@@ -44,7 +44,7 @@ export interface LifeCard {
   name: string;
   /** tiến độ 0…1 (1 = có trứng / sữa / cá lớn) */
   grow: number;
-  /** "còn 6 giờ → có trứng" / "Có trứng — nhặt ở ổ rơm" / "Đói — ngừng ra trứng" */
+  /** "còn 6 giờ → có trứng" / "Có trứng — nhặt ở ổ rơm"; đói → rỗng (dòng [fed] nói đủ — L-?1) */
   growText: string;
   /** đủ mốc */
   done: boolean;
@@ -68,7 +68,7 @@ export function animalCard(s: NongState, pen: 'ga' | 'bo', i: number, now: numbe
   return {
     name: pen === 'bo' ? 'Bò con' : s.ga[i] === 'nau' ? 'Gà nâu' : 'Gà trắng',
     grow: Math.min(1, l.p / PRODUCE_MS),
-    growText: done ? (pen === 'ga' ? 'Có trứng — nhặt ở ổ rơm' : 'Có sữa — lấy ở chuồng bò') : hungry ? `Đói — ngừng ra ${what}` : `còn ${remainText(lifeLeft(l, PRODUCE_MS))} → có ${what}`,
+    growText: done ? (pen === 'ga' ? 'Có trứng — nhặt ở ổ rơm' : 'Có sữa — lấy ở chuồng bò') : hungry ? '' : `còn ${remainText(lifeLeft(l, PRODUCE_MS))} → có ${what}`,
     done,
     hungry,
     fed: fedText(hungry, feed),
@@ -85,11 +85,11 @@ export function fishCard(f: Fish, now: number): LifeCard & { state: string } {
   return {
     name: done ? bigName : NONG_NAMES[f.k],
     grow: Math.min(1, f.p / cap),
-    growText: done ? 'Đã lớn' : hungry ? 'Đói — ngừng lớn' : `còn ${remainText(lifeLeft(f, cap))} → cá lớn`,
+    growText: done ? 'Đã lớn' : hungry ? '' : `còn ${remainText(lifeLeft(f, cap))} → cá lớn`,
     done,
     hungry,
     fed: fedText(hungry, FEED_OF.ca),
     food: `Ăn: ${FEED_NAMES[FEED_OF.ca]}`,
-    state: done ? `Đã lớn — câu được ${bigName}` : hungry ? '' : 'Đang lớn', // đói: dòng thời gian đã nói "ngừng lớn"
+    state: done ? `Đã lớn — câu được ${bigName}` : hungry ? '' : 'Đang lớn', // đói: chỉ dòng "Đói — đổ … vào thùng"
   };
 }

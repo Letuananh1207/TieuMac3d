@@ -29,7 +29,7 @@ export class TheCon {
     this.name.textContent = star ? `${c.name} ★` : c.name;
     this.fill.style.width = `${Math.round(c.grow * 100)}%`;
     this.grow.textContent = c.growText;
-    this.grow.hidden = c.done && state !== undefined; // cá đã lớn: dòng tình trạng nói đủ
+    this.grow.hidden = !c.growText || (c.done && state !== undefined); // đói: dòng No / Đói nói đủ; cá đã lớn: dòng tình trạng nói đủ
     this.state.textContent = state ?? '';
     this.state.hidden = !state;
     this.fed.textContent = c.fed;

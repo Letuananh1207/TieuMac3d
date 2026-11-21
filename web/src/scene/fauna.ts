@@ -8,9 +8,10 @@ import * as THREE from 'three';
 import { flapAngle } from './hac';
 import { lambert } from './materials';
 import { markDynamic, mergeVertexColors } from './merge';
-import type { BoatSpec, CaravanSpec, FlockSpec, SceneSpec, XZ } from './spec';
+import type { BoatSpec, CaravanSpec, FlockSpec, SceneSpec, WaterSpec, XZ } from './spec';
 import { lacDa } from './vat_vung';
 import type { GroundY } from './terrainHeight';
+import { waterSurfaceAt } from './water';
 
 type Updater = (dt: number) => void;
 
@@ -93,8 +94,11 @@ function addFlock(scene: THREE.Scene, f: FlockSpec, updaters: Updater[]): void {
   });
 }
 
+/** gốc thuyền cao hơn mặt nước (m): thân cao 0,68 tâm +0,05 → đáy ≈ 0,2 m dưới nước, mạn ≈ 0,47 m trên nước */
+const FREEBOARD = 0.08;
+
 /** Thuyền ô bồng (烏篷船): thân gỗ thon hai đầu, mui tre đen cong giữa thuyền. Mũi nhìn +z. */
-function addBoat(scene: THREE.Scene, b: BoatSpec, groundY: GroundY, updaters: Updater[]): THREE.Group {
+function addBoat(scene: THREE.Scene, b: BoatSpec, groundY: GroundY, water: readonly WaterSpec[], updaters: Updater[]): THREE.Group {
   const g = new THREE.Group();
   const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.4, 8, 1).rotateX(Math.PI / 2).scale(1, 0.45, 1), lambert('#6a4a30'));
   hull.position.y = 0.05;
@@ -117,7 +121,11 @@ function addBoat(scene: THREE.Scene, b: BoatSpec, groundY: GroundY, updaters: Up
     s += dt * speed;
     t += dt;
     const p = alongPath(b.path, s);
-    g.position.set(p.x, groundY(p.x, p.z) - sunk + 0.06 + Math.sin(t * 1.6) * 0.03, p.z);
+    // trên mặt ao / kênh đang chứa thuyền (kênh có kè: lòng kênh là bục thấp — lấy đất tại chỗ − sunk thì chìm hai lần, L-?5);
+    // ngoài mặt nước khai báo (sông địa hình) → đất − sunk như cũ. Gốc nhô FREEBOARD: đáy ngay dưới mặt nước, mạn lộ rõ.
+    const surface = waterSurfaceAt(water, p.x, p.z, groundY);
+    const y = surface !== null ? surface + FREEBOARD : groundY(p.x, p.z) - sunk + 0.06;
+    g.position.set(p.x, y + Math.sin(t * 1.6) * 0.03, p.z);
     g.rotation.set(Math.sin(t * 1.1) * 0.03, p.heading, Math.sin(t * 0.8) * 0.02);
   });
   updaters[updaters.length - 1](0); // đặt thuyền vào chỗ ngay (neo bong bóng 船 đọc vị trí trước khung đầu)
@@ -168,10 +176,10 @@ function addCaravan(scene: THREE.Scene, c: CaravanSpec, style: SceneSpec['buildi
 }
 
 /** Dựng đàn hạc + thuyền + đoàn lạc đà của cảnh; trả về hàm cập nhật mỗi khung hình. */
-export function addFauna(scene: THREE.Scene, spec: Pick<SceneSpec, 'flocks' | 'boats' | 'caravans' | 'buildingStyle'>, groundY: GroundY = () => 0): Updater {
+export function addFauna(scene: THREE.Scene, spec: Pick<SceneSpec, 'flocks' | 'boats' | 'caravans' | 'buildingStyle' | 'water'>, groundY: GroundY = () => 0): Updater {
   const updaters: Updater[] = [];
   for (const f of spec.flocks) addFlock(scene, f, updaters);
-  spec.boats.forEach((b, i) => vatNeo.mark(vatKey.thuyen(i), addBoat(scene, b, groundY, updaters), true)); // thuyền neo mang từ 船 (L-?1)
+  spec.boats.forEach((b, i) => vatNeo.mark(vatKey.thuyen(i), addBoat(scene, b, groundY, spec.water, updaters), true)); // thuyền neo mang từ 船 (L-?1)
   for (const c of spec.caravans) addCaravan(scene, c, spec.buildingStyle, groundY, updaters);
   return (dt) => {
     for (const u of updaters) u(dt);

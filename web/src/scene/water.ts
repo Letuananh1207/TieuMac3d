@@ -20,6 +20,29 @@ function bankY(p: WaterSpec, groundY: GroundY): number {
   return Math.max(groundY(p.x + hw, p.z), groundY(p.x - hw, p.z), groundY(p.x, p.z + hd), groundY(p.x, p.z - hd));
 }
 
+/**
+ * Độ cao mặt nước (m, thế giới) của ao / kênh chứa điểm (x, z) — đúng như `addWater` đặt (kênh có kè: bờ − `sunk`); không nằm
+ * trong mặt nước nào → `null`. Thuyền đặt theo số này (fauna.ts — L-?5: lòng kênh là bục thấp, lấy đất tại chỗ thì chìm thêm `sunk`).
+ */
+export function waterSurfaceAt(list: readonly WaterSpec[], x: number, z: number, groundY: GroundY): number | null {
+  for (const p of list) {
+    let inside: boolean;
+    if (p.r !== undefined) inside = Math.hypot(x - p.x, z - p.z) <= p.r;
+    else {
+      const a = ((p.rotY ?? 0) * Math.PI) / 180;
+      const dx = x - p.x;
+      const dz = z - p.z;
+      const lx = dx * Math.cos(a) - dz * Math.sin(a);
+      const lz = dx * Math.sin(a) + dz * Math.cos(a);
+      inside = Math.abs(lx) <= (p.w ?? 0) / 2 && Math.abs(lz) <= (p.d ?? 0) / 2;
+    }
+    if (!inside) continue;
+    const sunk = p.shape === 'trang' ? 0 : (p.sunk ?? 0);
+    return ((p.sunk ?? 0) > 0 ? bankY(p, groundY) : groundY(p.x, p.z)) + 0.06 - sunk;
+  }
+  return null;
+}
+
 /** Hình lưỡi liềm trong mặt xy: đường tròn ngoài R tâm gốc trừ đường tròn trong 0,85 R lệch +0,45 R theo y. */
 const IN_K = 0.85;
 const IN_C = 0.45;

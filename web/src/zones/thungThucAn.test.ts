@@ -33,9 +33,9 @@ describe('thẻ con gà / bò (R-NONG-15)', () => {
     expect(animalCard(s, 'ga', 0, t)).toEqual({ name: 'Gà trắng', grow: 0.75, growText: 'còn 6 giờ → có trứng', done: false, hungry: false, fed: 'No', food: 'Ăn: Thóc' });
   });
 
-  it('R-NONG-15: thùng 0 Thóc, gà hết no → Đói — ngừng ra trứng, Đói — đổ Thóc vào thùng; có trứng → nhặt ở ổ rơm', () => {
+  it('R-NONG-15: thùng 0 Thóc, gà hết no → một dòng Đói — đổ Thóc vào thùng (L-?1); có trứng → nhặt ở ổ rơm', () => {
     const s = settleNong(settleNong({ ...freshNong() }, t), t + 13 * H);
-    expect(animalCard(s, 'ga', 1, t + 13 * H)).toMatchObject({ name: 'Gà nâu', growText: 'Đói — ngừng ra trứng', fed: 'Đói — đổ Thóc vào thùng', hungry: true });
+    expect(animalCard(s, 'ga', 1, t + 13 * H)).toMatchObject({ name: 'Gà nâu', growText: '', fed: 'Đói — đổ Thóc vào thùng', hungry: true });
     const ready = { ...s, gaLife: s.gaLife.map((l) => ({ ...l, p: PRODUCE_MS })), boLife: [{ no: t + 20 * H, p: PRODUCE_MS }] };
     expect(animalCard(ready, 'ga', 0, t + 13 * H)?.growText).toBe('Có trứng — nhặt ở ổ rơm');
     expect(animalCard(ready, 'bo', 0, t + 13 * H)).toMatchObject({ name: 'Bò con', growText: 'Có sữa — lấy ở chuồng bò', fed: 'No', food: 'Ăn: Cỏ khô' });
