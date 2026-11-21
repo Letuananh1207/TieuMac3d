@@ -30,6 +30,9 @@ void main() {
   });
 
   testWidgets('R-AM-5: màn bài từ tự phát âm một lần khi lật tới trang; chưa có âm → im', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final played = <String>[];
     AmTu.phatThu = (a) async => played.add(a);
     const req = OpenWordLessonRequest(

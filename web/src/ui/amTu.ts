@@ -1,7 +1,7 @@
 /**
- * Phát âm từ trong trang (R-AM-5) — **chuẩn bị cho gđ 2 kế hoạch V-80**: chưa có file âm nên `am` của mọi từ đang `false`
- * → hàm im lặng, không tải gì. Khi có âm (`npm run am` ghi `zones/tuVung/am.ts`), file nằm ở `am/tu/<mã điểm>.mp3` cạnh
- * `index.html` (Flutter phục vụ qua localhost server / web nạp thẳng asset — offline).
+ * Phát âm từ trong trang (R-AM-5): file âm đóng gói (V-149 — `design/am/tu-vung/`, `npm run am` chép + ghi
+ * `zones/tuVung/am.g.ts`) nằm ở `am/tu/<mã điểm>.mp3`, `am/cau/<mã điểm>.mp3` cạnh `index.html` (Flutter phục vụ qua
+ * localhost server / web nạp thẳng asset — offline). Từ chưa có âm (`am` false) → im lặng, không tải gì.
  *
  * Một `<audio>` dùng lại: phát âm mới → âm đang phát dừng (mỗi lúc một âm). WebView chặn tiếng khi chưa chạm → giữ âm chờ,
  * phát ở lần chạm kế tiếp (như tiếng mõ R-AM-1). App xuống nền → `dungAm()`.
@@ -20,6 +20,7 @@ export function amCuaTu(t: Pick<Tu, 'id' | 'am' | 'amCau'>, cau = false): string
 }
 
 function play(src: string): void {
+  if (typeof Audio === 'undefined') return; // môi trường không có âm thanh (test node) → im
   audio ??= new Audio();
   audio.pause();
   audio.src = src;

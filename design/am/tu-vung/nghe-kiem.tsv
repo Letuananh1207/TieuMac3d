@@ -1,0 +1,610 @@
+# Máy nghe soát (sherpa-onnx Paraformer-zh) — lọc sơ, người dùng nghe duyệt mới chốt. Sinh bởi am-tu.sh --nghe
+mức	loại	tệp	chữ	pinyin sổ	máy nghe	pinyin máy nghe
+khac	tu	4e00-8d77.mp3	一起	yìqǐ	威起	wei1 qi3
+khac	tu	4e00.mp3	一	yī	立	li4
+khac	tu	4e03.mp3	七	qī	请	qing3
+khac	tu	4e09.mp3	三	sān	三女	san1 nv3
+khac	tu	4e0a.mp3	上	shàng	上午	shang4 wu3
+khac	tu	4e0b-96e8.mp3	下雨	xià yǔ	项羽	xiang4 yu3
+khac	tu	4e0b.mp3	下	xià	一下	yi1 xia4
+khac	tu	4e0d.mp3	不	bù	不行	bu4 xing2
+khac	tu	4e5d.mp3	九	jiǔ	有	you3
+khac	tu	4e5f.mp3	也	yě	 yes	
+khac	tu	4e70.mp3	买	mǎi	每	mei3
+khac	tu	4e86.mp3	了	le	 look	
+khac	tu	4e8b-60c5.mp3	事情	shìqing	日经	ri4 jing1
+khac	tu	4e8c.mp3	二	èr	额尔	e2 er3
+khac	tu	4e9b.mp3	些	xiē	姐	jie3
+khac	tu	4ef6.mp3	件	jiàn	见了	jian4 le
+khac	tu	513f-5b50.mp3	儿子	érzi	我儿子	wo3 er2 zi
+khac	tu	516c-53f8.mp3	公司	gōngsī	公子	gong1 zi3
+khac	tu	516d.mp3	六	liù	六个	liu4 ge4
+khac	tu	5199.mp3	写	xiě	行	xing2
+khac	tu	5230.mp3	到	dào	斗	dou4
+khac	tu	5341.mp3	十	shí	说	shuo1
+khac	tu	5343.mp3	千	qiān	先	xian1
+khac	tu	5356.mp3	卖	mài	妹	mei4
+khac	tu	53eb.mp3	叫	jiào	有	you3
+khac	tu	53ef-80fd.mp3	可能	kěnéng	肯能	ken3 neng2
+khac	tu	53f7.mp3	号	hào	后	hou4
+khac	tu	5403.mp3	吃	chī	之	zhi1
+khac	tu	5417.mp3	吗	ma	 my	
+khac	tu	5462.mp3	呢	ne	 no	
+khac	tu	5496-5561.mp3	咖啡	kāfēi	 coffee	
+khac	tu	5757.mp3	块	kuài	喂	wei4
+khac	tu	5916.mp3	外	wài	喂	wei4
+khac	tu	5927.mp3	大	dà	但	dan4
+khac	tu	597d-5403.mp3	好吃	hǎochī	后志	hou4 zhi4
+khac	tu	5b57.mp3	字	zì	母子	mu3 zi3
+khac	tu	5b8c.mp3	完	wán	文	wen2
+khac	tu	5bb6.mp3	家	jiā	讲	jiang3
+khac	tu	5c0f-65f6.mp3	小时	xiǎoshí	小之	xiao3 zhi1
+khac	tu	5c11.mp3	少	shǎo	绕	rao4
+khac	tu	5c81.mp3	岁	suì	醉	zui4
+khac	tu	5e74.mp3	年	nián	您	nin2
+khac	tu	5f00-59cb.mp3	开始	kāishǐ	快直	kuai4 zhi2
+khac	tu	5f80.mp3	往	wǎng	 one	
+khac	tu	5f97.mp3	得	de	等	deng3
+khac	tu	5fd9.mp3	忙	máng	蒙	meng2
+khac	tu	5feb.mp3	快	kuài	喂	wei4
+khac	tu	6253-7bee-7403.mp3	打篮球	dǎ lánqiú	大篮酒	da4 lan2 jiu3
+khac	tu	627e.mp3	找	zhǎo	揉	rou2
+khac	tu	65b0.mp3	新	xīn	先	xian1
+khac	tu	65e5.mp3	日	rì	日吧	ri4 ba
+khac	tu	65e9-4e0a.mp3	早上	zǎoshang	走上	zou3 shang4
+khac	tu	661f-671f.mp3	星期	xīngqī	生气	sheng1 qi4
+khac	tu	665a-4e0a.mp3	晚上	wǎnshang	问声	wen4 sheng1
+khac	tu	6709.mp3	有	yǒu	 you	
+khac	tu	684c-5b50.mp3	桌子	zhuōzi	柱子	zhu4 zi
+khac	tu	6b21.mp3	次	cì	醉	zui4
+khac	tu	6bcf.mp3	每	měi	 may	
+khac	tu	6bd4.mp3	比	bǐ	厉害	li4 hai
+khac	tu	6d17.mp3	洗	xǐ	请	qing3
+khac	tu	732b.mp3	猫	māo	某	mou3
+khac	tu	73a9.mp3	玩	wán	文	wen2
+khac	tu	7684.mp3	的	de	等	deng3
+khac	tu	771f.mp3	真	zhēn	人	ren2
+khac	tu	7740.mp3	着	zhe	一哲	yi1 zhe2
+khac	tu	7968.mp3	票	piào	跳	tiao4
+khac	tu	79bb.mp3	离	lí	李刚	li3 gang1
+khac	tu	7a7f.mp3	穿	chuān	春	chun1
+khac	tu	7b11.mp3	笑	xiào	有	you3
+khac	tu	7b2c-4e00.mp3	第一	dì-yī	烈业	lie4 ye4
+khac	tu	7ed9.mp3	给	gěi	龟	gui1
+khac	tu	8239.mp3	船	chuán	转	zhuan3
+khac	tu	8336.mp3	茶	chá	找	zhao3
+khac	tu	836f.mp3	药	yào	哟	yo1
+khac	tu	8863-670d.mp3	衣服	yīfu	 if	
+khac	tu	897f-74dc.mp3	西瓜	xīguā	你习惯	ni3 xi2 guan4
+khac	tu	8981.mp3	要	yào	哟	yo1
+khac	tu	8dd1-6b65.mp3	跑步	pǎobù	头不	tou2 bu4
+khac	tu	90a3-513f.mp3	那儿	nàr	 nor	
+khac	tu	94c5-7b14.mp3	铅笔	qiānbǐ	相比	xiang1 bi3
+khac	tu	957f.mp3	长	cháng	成	cheng2
+khac	tu	9634.mp3	阴	yīn	燕	yan4
+khac	tu	96ea.mp3	雪	xuě	子轩	zi xuan1
+khac	tu	9898.mp3	题	tí	七	qi1
+khac	tu	9ad8.mp3	高	gāo	 go	
+khac	tu	9c7c.mp3	鱼	yú	约	yue1
+khac	cau	4e3a-4ec0-4e48.mp3	你为什么不去？	Nǐ wèi shénme bú qù?	你为什么不去啊	ni3 wei4 shen2 me bu4 qu4 a
+khac	cau	5148-751f.mp3	王先生在吗？	Wáng xiānsheng zài ma?	汪先生在忙	wang1 xian1 sheng zai4 mang2
+khac	cau	53ef-80fd.mp3	明天可能下雨。	Míngtiān kěnéng xià yǔ.	明天肯能下雨	ming2 tian1 ken3 neng2 xia4 yu3
+khac	cau	5496-5561.mp3	你喝咖啡吗？	Nǐ hē kāfēi ma?	你喝咖啡芒了	ni3 he1 ka1 fei1 mang2 le
+khac	cau	592a.mp3	太好了！	Tài hǎo le!	你太好了	ni3 tai4 hao3 le
+khac	cau	5bf9.mp3	你说得对。	Nǐ shuō de duì.	你说的对呀	ni3 shuo1 de dui4 ya
+khac	cau	5c11.mp3	这儿人很少。	Zhèr rén hěn shǎo.	这人很少	zhe4 ren2 hen3 shao3
+khac	cau	5f88.mp3	今天很热。	Jīntiān hěn rè.	今天很热哦	jin1 tian1 hen3 re4 o2
+khac	cau	65e9-4e0a.mp3	早上好！	Zǎoshang hǎo!	走绳猴	zou3 sheng2 hou2
+khac	cau	73b0-5728.mp3	现在几点？	Xiànzài jǐ diǎn?	现在几点了	xian4 zai4 ji3 dian3 le
+khac	cau	7a7f.mp3	今天很冷，多穿点儿衣服。	Jīntiān hěn lěng, duō chuān diǎnr yīfu.	今天很冷多穿点衣服	jin1 tian1 hen3 leng3 duo1 chuan1 dian3 yi1 fu2
+khac	cau	7b49.mp3	请等一下。	Qǐng děng yíxià.	请等一下哦	qing3 deng3 yi2 xia4 o2
+khac	cau	8336.mp3	请喝茶。	Qǐng hē chá.	提醒喝茶	ti2 xing3 he1 cha2
+khac	cau	8ba9.mp3	妈妈让我早点儿睡觉。	Māma ràng wǒ zǎo diǎnr shuìjiào.	妈妈让我早点睡觉	ma1 ma rang4 wo3 zao3 dian3 shui4 jiao4
+khac	cau	8bf7.mp3	请喝水。	Qǐng hē shuǐ.	你请喝水	ni3 qing3 he1 shui3
+khac	cau	8c22-8c22.mp3	谢谢你！	Xièxie nǐ!	不谢谢你	bu4 xie4 xie4 ni3
+khac	cau	8fd9-513f.mp3	请坐这儿。	Qǐng zuò zhèr.	你请坐这儿	ni3 qing3 zuo4 zhe4 er2
+khac	cau	8fdb.mp3	请进！	Qǐng jìn!	我且勇见	wo3 qie3 yong3 jian4
+khac	cau	95e8.mp3	请开门。	Qǐng kāi mén.	即请开门	ji2 qing3 kai1 men2
+khac	cau	9634.mp3	今天是阴天。	Jīntiān shì yīntiān.	今天是阴天了	jin1 tian1 shi4 yin1 tian1 le
+khac	cau	975e-5e38.mp3	今天非常热。	Jīntiān fēicháng rè.	今天非常热哦	jin1 tian1 fei1 chang2 re4 o2
+khac	cau	9ad8.mp3	他很高。	Tā hěn gāo.	比他很高	bi3 ta1 hen3 gao1
+khac	cau	9ed1.mp3	天黑了。	Tiān hēi le.	一片黑了	yi1 pian4 hei1 le
+sai-thanh	tu	516b.mp3	八	bā	把	ba3
+sai-thanh	tu	516c-65a4.mp3	公斤	gōngjīn	共进	gong4 jin4
+sai-thanh	tu	51e0.mp3	几	jǐ	记	ji4
+sai-thanh	tu	51fa.mp3	出	chū	处	chu4
+sai-thanh	tu	5206-949f.mp3	分钟	fēnzhōng	分众	fen1 zhong4
+sai-thanh	tu	5427.mp3	吧	ba	把	ba3
+sai-thanh	tu	542c.mp3	听	tīng	停	ting2
+sai-thanh	tu	54ea-513f.mp3	哪儿	nǎr	那儿	na4 er
+sai-thanh	tu	54ea.mp3	哪	nǎ	那	na4
+sai-thanh	tu	559c-6b22.mp3	喜欢	xǐhuan	喜环	xi3 huan2
+sai-thanh	tu	559d.mp3	喝	hē	和	he2
+sai-thanh	tu	591a-5c11.mp3	多少	duōshao	舵少	duo4 shao3
+sai-thanh	tu	59d3.mp3	姓	xìng	行	xing2
+sai-thanh	tu	5df2-7ecf.mp3	已经	yǐjīng	意境	yi4 jing4
+sai-thanh	tu	623f-95f4.mp3	房间	fángjiān	房建	fang2 jian4
+sai-thanh	tu	65c5-6e38.mp3	旅游	lǚyóu	驴游	lv2 you2
+sai-thanh	tu	65f6-95f4.mp3	时间	shíjiān	实践	shi2 jian4
+sai-thanh	tu	6674.mp3	晴	qíng	请	qing3
+sai-thanh	tu	676f-5b50.mp3	杯子	bēizi	被子	bei4 zi
+sai-thanh	tu	6c34.mp3	水	shuǐ	睡	shui4
+sai-thanh	tu	7231.mp3	爱	ài	哎	ai1
+sai-thanh	tu	767d.mp3	白	bái	拜	bai4
+sai-thanh	tu	767e.mp3	百	bǎi	拜	bai4
+sai-thanh	tu	773c-775b.mp3	眼睛	yǎnjing	燕睛	yan4 jing1
+sai-thanh	tu	8d35.mp3	贵	guì	鬼	gui3
+sai-thanh	tu	8fd0-52a8.mp3	运动	yùndòng	晕冻	yun1 dong4
+sai-thanh	tu	8fdc.mp3	远	yuǎn	愿	yuan4
+sai-thanh	tu	98de-673a.mp3	飞机	fēijī	费记	fei4 ji4
+sai-thanh	cau	5973-513f.mp3	她女儿很漂亮。	Tā nǚ'ér hěn piàoliang.	他女儿很漂亮	ta1 nv3 er2 hen3 piao4 liang4
+sai-thanh	cau	5b83.mp3	这是我的狗，它叫白白。	Zhè shì wǒ de gǒu, tā jiào Báibai.	这是我的狗他叫白白	zhe4 shi4 wo3 de gou3 ta1 jiao4 bai2 bai2
+sai-thanh	cau	9762-6761.mp3	我中午吃面条。	Wǒ zhōngwǔ chī miàntiáo.	握中午吃面条	wo4 zhong1 wu3 chi1 mian4 tiao2
+dong-am	tu	518d.mp3	再	zài	在	zai4
+dong-am	tu	5750.mp3	坐	zuò	做	zuo4
+dong-am	tu	5979.mp3	她	tā	他	ta1
+dong-am	tu	5b83.mp3	它	tā	他	ta1
+dong-am	tu	6700.mp3	最	zuì	醉	zui4
+dong-am	tu	8fd1.mp3	近	jìn	进	jin4
+dong-am	tu	9001.mp3	送	sòng	宋	song4
+dong-am	tu	91cc.mp3	里	lǐ	李	li3
+dong-am	cau	533b-751f.mp3	她是医生。	Tā shì yīshēng.	他是医生	ta1 shi4 yi1 sheng1
+dong-am	cau	5531-6b4c.mp3	她很喜欢唱歌。	Tā hěn xǐhuan chàng gē.	他很喜欢唱歌	ta1 hen3 xi3 huan chang4 ge1
+dong-am	cau	5979.mp3	她是我的老师。	Tā shì wǒ de lǎoshī.	他是我的老师	ta1 shi4 wo3 de lao3 shi1
+dong-am	cau	5de5-4f5c.mp3	她在医院工作。	Tā zài yīyuàn gōngzuò.	他在医院工作	ta1 zai4 yi1 yuan4 gong1 zuo4
+dong-am	cau	5feb.mp3	他走得很快。	Tā zǒu de hěn kuài.	他走的很快	ta1 zou3 de hen3 kuai4
+dong-am	cau	773c-775b.mp3	她的眼睛很大。	Tā de yǎnjing hěn dà.	他的眼睛很大	ta1 de yan3 jing hen3 da4
+dong-am	cau	7b11.mp3	她笑得很高兴。	Tā xiào de hěn gāoxìng.	他笑得很高兴	ta1 xiao4 de hen3 gao1 xing4
+dong-am	cau	8df3-821e.mp3	她跳舞跳得很好。	Tā tiàowǔ tiào de hěn hǎo.	他跳舞跳的很好	ta1 tiao4 wu3 tiao4 de hen3 hao3
+dung	tu	4e00-4e0b.mp3	一下	yíxià	一下	yi1 xia4
+dung	tu	4e00-70b9-513f.mp3	一点儿	yìdiǎnr	一点儿	yi1 dian3 er
+dung	tu	4e08-592b.mp3	丈夫	zhàngfu	丈夫	zhang4 fu1
+dung	tu	4e0a-5348.mp3	上午	shàngwǔ	上午	shang4 wu3
+dung	tu	4e0a-73ed.mp3	上班	shàngbān	上班	shang4 ban1
+dung	tu	4e0b-5348.mp3	下午	xiàwǔ	下午	xia4 wu3
+dung	tu	4e0d-5ba2-6c14.mp3	不客气	bú kèqi	不客气	bu2 ke4 qi4
+dung	tu	4e1c-897f.mp3	东西	dōngxi	东西	dong1 xi1
+dung	tu	4e24.mp3	两	liǎng	两	liang3
+dung	tu	4e2a.mp3	个	gè	个	ge4
+dung	tu	4e2d-5348.mp3	中午	zhōngwǔ	中午	zhong1 wu3
+dung	tu	4e2d-56fd.mp3	中国	Zhōngguó	中国	zhong1 guo2
+dung	tu	4e3a-4ec0-4e48.mp3	为什么	wèi shénme	为什么	wei4 shen2 me
+dung	tu	4e66.mp3	书	shū	书	shu1
+dung	tu	4e94.mp3	五	wǔ	五	wu3
+dung	tu	4eba.mp3	人	rén	人	ren2
+dung	tu	4ec0-4e48.mp3	什么	shénme	什么	shen2 me
+dung	tu	4eca-5929.mp3	今天	jīntiān	今天	jin1 tian1
+dung	tu	4ecb-7ecd.mp3	介绍	jièshào	介绍	jie4 shao4
+dung	tu	4ece.mp3	从	cóng	从	cong2
+dung	tu	4ed6.mp3	他	tā	他	ta1
+dung	tu	4f11-606f.mp3	休息	xiūxi	休息	xiu1 xi1
+dung	tu	4f1a.mp3	会	huì	会	hui4
+dung	tu	4f4f.mp3	住	zhù	住	zhu4
+dung	tu	4f60.mp3	你	nǐ	你	ni3
+dung	tu	4fbf-5b9c.mp3	便宜	piányi	便宜	pian2 yi
+dung	tu	505a.mp3	做	zuò	做	zuo4
+dung	tu	5148-751f.mp3	先生	xiānsheng	先生	xian1 sheng
+dung	tu	516c-5171-6c7d-8f66.mp3	公共汽车	gōnggòng qìchē	公共汽车	gong1 gong4 qi4 che1
+dung	tu	518d-89c1.mp3	再见	zàijiàn	再见	zai4 jian4
+dung	tu	51b7.mp3	冷	lěng	冷	leng3
+dung	tu	51c6-5907.mp3	准备	zhǔnbèi	准备	zhun3 bei4
+dung	tu	51fa-79df-8f66.mp3	出租车	chūzūchē	出租车	chu1 zu1 che1
+dung	tu	522b.mp3	别	bié	别	bie2
+dung	tu	524d-9762.mp3	前面	qiánmiàn	前面	qian2 mian4
+dung	tu	5317-4eac.mp3	北京	Běijīng	北京	bei3 jing1
+dung	tu	533b-751f.mp3	医生	yīshēng	医生	yi1 sheng1
+dung	tu	533b-9662.mp3	医院	yīyuàn	医院	yi1 yuan4
+dung	tu	53bb-5e74.mp3	去年	qùnián	去年	qu4 nian2
+dung	tu	53bb.mp3	去	qù	去	qu4
+dung	tu	53ef-4ee5.mp3	可以	kěyǐ	可以	ke3 yi3
+dung	tu	53f3-8fb9.mp3	右边	yòubian	右边	you4 bian
+dung	tu	540c-5b66.mp3	同学	tóngxué	同学	tong2 xue2
+dung	tu	540d-5b57.mp3	名字	míngzi	名字	ming2 zi
+dung	tu	540e-9762.mp3	后面	hòumiàn	后面	hou4 mian4
+dung	tu	544a-8bc9.mp3	告诉	gàosu	告诉	gao4 su4
+dung	tu	548c.mp3	和	hé	和	he2
+dung	tu	54e5-54e5.mp3	哥哥	gēge	哥哥	ge1 ge
+dung	tu	5531-6b4c.mp3	唱歌	chàng gē	唱歌	chang4 ge1
+dung	tu	5546-5e97.mp3	商店	shāngdiàn	商店	shang1 dian4
+dung	tu	5582.mp3	喂	wèi	喂	wei4
+dung	tu	56db.mp3	四	sì	四	si4
+dung	tu	56de-7b54.mp3	回答	huídá	回答	hui2 da2
+dung	tu	56de.mp3	回	huí	回	hui2
+dung	tu	56e0-4e3a-6240-4ee5.mp3	因为…所以	yīnwèi … suǒyǐ	因为所以	yin1 wei4 suo3 yi3
+dung	tu	5728.mp3	在	zài	在	zai4
+dung	tu	591a.mp3	多	duō	多	duo1
+dung	tu	5927-5bb6.mp3	大家	dàjiā	大家	da4 jia1
+dung	tu	5929-6c14.mp3	天气	tiānqì	天气	tian1 qi4
+dung	tu	592a.mp3	太	tài	太	tai4
+dung	tu	5973-513f.mp3	女儿	nǚ'ér	女儿	nv3 er2
+dung	tu	5973.mp3	女	nǚ	女	nv3
+dung	tu	597d.mp3	好	hǎo	好	hao3
+dung	tu	5988-5988.mp3	妈妈	māma	妈妈	ma1 ma
+dung	tu	59b9-59b9.mp3	妹妹	mèimei	妹妹	mei4 mei
+dung	tu	59bb-5b50.mp3	妻子	qīzi	妻子	qi1 zi3
+dung	tu	59d0-59d0.mp3	姐姐	jiějie	姐姐	jie3 jie
+dung	tu	5b66-4e60.mp3	学习	xuéxí	学习	xue2 xi2
+dung	tu	5b66-6821.mp3	学校	xuéxiào	学校	xue2 xiao4
+dung	tu	5b66-751f.mp3	学生	xuésheng	学生	xue2 sheng
+dung	tu	5b69-5b50.mp3	孩子	háizi	孩子	hai2 zi
+dung	tu	5bbe-9986.mp3	宾馆	bīnguǎn	宾馆	bin1 guan3
+dung	tu	5bf9-4e0d-8d77.mp3	对不起	duìbuqǐ	对不起	dui4 bu4 qi3
+dung	tu	5bf9.mp3	对	duì	对	dui4
+dung	tu	5c0f-59d0.mp3	小姐	xiǎojiě	小姐	xiao3 jie
+dung	tu	5c0f.mp3	小	xiǎo	小	xiao3
+dung	tu	5c31.mp3	就	jiù	就	jiu4
+dung	tu	5de5-4f5c.mp3	工作	gōngzuò	工作	gong1 zuo4
+dung	tu	5de6-8fb9.mp3	左边	zuǒbian	左边	zuo3 bian
+dung	tu	5e0c-671b.mp3	希望	xīwàng	希望	xi1 wang4
+dung	tu	5e2e-52a9.mp3	帮助	bāngzhù	帮助	bang1 zhu4
+dung	tu	5f00.mp3	开	kāi	开	kai1
+dung	tu	5f1f-5f1f.mp3	弟弟	dìdi	弟弟	di4 di4
+dung	tu	5f88.mp3	很	hěn	很	hen3
+dung	tu	5feb-4e50.mp3	快乐	kuàilè	快乐	kuai4 le4
+dung	tu	600e-4e48-6837.mp3	怎么样	zěnmeyàng	怎么样	zen3 me yang4
+dung	tu	600e-4e48.mp3	怎么	zěnme	怎么	zen3 me
+dung	tu	60a8.mp3	您	nín	您	nin2
+dung	tu	60f3.mp3	想	xiǎng	想	xiang3
+dung	tu	610f-601d.mp3	意思	yìsi	意思	yi4 si1
+dung	tu	6162.mp3	慢	màn	慢	man4
+dung	tu	61c2.mp3	懂	dǒng	懂	dong3
+dung	tu	6211-4eec.mp3	我们	wǒmen	我们	wo3 men
+dung	tu	6211.mp3	我	wǒ	我	wo3
+dung	tu	624b-673a.mp3	手机	shǒujī	手机	shou3 ji1
+dung	tu	624b-8868.mp3	手表	shǒubiǎo	手表	shou3 biao3
+dung	tu	6253-7535-8bdd.mp3	打电话	dǎ diànhuà	打电话	da3 dian4 hua4
+dung	tu	62a5-7eb8.mp3	报纸	bàozhǐ	报纸	bao4 zhi3
+dung	tu	6559-5ba4.mp3	教室	jiàoshì	教室	jiao4 shi4
+dung	tu	65c1-8fb9.mp3	旁边	pángbiān	旁边	pang2 bian1
+dung	tu	65f6-5019.mp3	时候	shíhou	时候	shi2 hou
+dung	tu	660e-5929.mp3	明天	míngtiān	明天	ming2 tian1
+dung	tu	6628-5929.mp3	昨天	zuótiān	昨天	zuo2 tian1
+dung	tu	662f.mp3	是	shì	是	shi4
+dung	tu	6708.mp3	月	yuè	月	yue4
+dung	tu	670b-53cb.mp3	朋友	péngyou	朋友	peng2 you
+dung	tu	670d-52a1-5458.mp3	服务员	fúwùyuán	服务员	fu2 wu4 yuan2
+dung	tu	672c.mp3	本	běn	本	ben3
+dung	tu	673a-573a.mp3	机场	jīchǎng	机场	ji1 chang3
+dung	tu	6765.mp3	来	lái	来	lai2
+dung	tu	6905-5b50.mp3	椅子	yǐzi	椅子	yi3 zi
+dung	tu	6b22-8fce.mp3	欢迎	huānyíng	欢迎	huan1 ying2
+dung	tu	6b63-5728.mp3	正在	zhèngzài	正在	zheng4 zai4
+dung	tu	6c34-679c.mp3	水果	shuǐguǒ	水果	shui3 guo3
+dung	tu	6c49-8bed.mp3	汉语	Hànyǔ	汉语	han4 yu3
+dung	tu	6ca1-5173-7cfb.mp3	没关系	méi guānxi	没关系	mei2 guan1 xi4
+dung	tu	6ca1-6709.mp3	没有	méiyǒu	没有	mei2 you3
+dung	tu	6e38-6cf3.mp3	游泳	yóuyǒng	游泳	you2 yong3
+dung	tu	6f02-4eae.mp3	漂亮	piàoliang	漂亮	piao4 liang4
+dung	tu	70b9.mp3	点	diǎn	点	dian3
+dung	tu	70ed.mp3	热	rè	热	re4
+dung	tu	7238-7238.mp3	爸爸	bàba	爸爸	ba4 ba
+dung	tu	725b-5976.mp3	牛奶	niúnǎi	牛奶	niu2 nai3
+dung	tu	72d7.mp3	狗	gǒu	狗	gou3
+dung	tu	73b0-5728.mp3	现在	xiànzài	现在	xian4 zai4
+dung	tu	751f-65e5.mp3	生日	shēngrì	生日	sheng1 ri4
+dung	tu	751f-75c5.mp3	生病	shēngbìng	生病	sheng1 bing4
+dung	tu	7535-5f71.mp3	电影	diànyǐng	电影	dian4 ying3
+dung	tu	7535-8111.mp3	电脑	diànnǎo	电脑	dian4 nao3
+dung	tu	7535-89c6.mp3	电视	diànshì	电视	dian4 shi4
+dung	tu	7537.mp3	男	nán	男	nan2
+dung	tu	770b-89c1.mp3	看见	kànjiàn	看见	kan4 jian4
+dung	tu	770b.mp3	看	kàn	看	kan4
+dung	tu	7761-89c9.mp3	睡觉	shuìjiào	睡觉	shui4 jiao4
+dung	tu	77e5-9053.mp3	知道	zhīdào	知道	zhi1 dao4
+dung	tu	7b49.mp3	等	děng	等	deng3
+dung	tu	7c73-996d.mp3	米饭	mǐfàn	米饭	mi3 fan4
+dung	tu	7d2f.mp3	累	lèi	累	lei4
+dung	tu	7ea2.mp3	红	hóng	红	hong2
+dung	tu	7f8a-8089.mp3	羊肉	yángròu	羊肉	yang2 rou4
+dung	tu	8001-5e08.mp3	老师	lǎoshī	老师	lao3 shi1
+dung	tu	8003-8bd5.mp3	考试	kǎoshì	考试	kao3 shi4
+dung	tu	80fd.mp3	能	néng	能	neng2
+dung	tu	82f9-679c.mp3	苹果	píngguǒ	苹果	ping2 guo3
+dung	tu	83dc.mp3	菜	cài	菜	cai4
+dung	tu	867d-7136-4f46-662f.mp3	虽然…但是	suīrán … dànshì	虽然但是	sui1 ran2 dan4 shi4
+dung	tu	89c9-5f97.mp3	觉得	juéde	觉得	jue2 de
+dung	tu	8ba4-8bc6.mp3	认识	rènshi	认识	ren4 shi2
+dung	tu	8ba9.mp3	让	ràng	让	rang4
+dung	tu	8bf4-8bdd.mp3	说话	shuōhuà	说话	shuo1 hua4
+dung	tu	8bf4.mp3	说	shuō	说	shuo1
+dung	tu	8bf7.mp3	请	qǐng	请	qing3
+dung	tu	8bfb.mp3	读	dú	读	du2
+dung	tu	8bfe.mp3	课	kè	课	ke4
+dung	tu	8c01.mp3	谁	shéi	谁	shui2
+dung	tu	8c22-8c22.mp3	谢谢	xièxie	谢谢	xie4 xie
+dung	tu	8d70.mp3	走	zǒu	走	zou3
+dung	tu	8d77-5e8a.mp3	起床	qǐchuáng	起床	qi3 chuang2
+dung	tu	8def.mp3	路	lù	路	lu4
+dung	tu	8df3-821e.mp3	跳舞	tiàowǔ	跳舞	tiao4 wu3
+dung	tu	8e22-8db3-7403.mp3	踢足球	tī zúqiú	踢足球	ti1 zu2 qiu2
+dung	tu	8eab-4f53.mp3	身体	shēntǐ	身体	shen1 ti3
+dung	tu	8fc7.mp3	过	guo	过	guo4
+dung	tu	8fd8.mp3	还	hái	还	hai2
+dung	tu	8fd9-513f.mp3	这儿	zhèr	这儿	zhe4 er
+dung	tu	8fd9.mp3	这	zhè	这	zhe4
+dung	tu	8fdb.mp3	进	jìn	进	jin4
+dung	tu	90a3.mp3	那	nà	那	na4
+dung	tu	90fd.mp3	都	dōu	都	dou1
+dung	tu	94b1.mp3	钱	qián	钱	qian2
+dung	tu	9519.mp3	错	cuò	错	cuo4
+dung	tu	95e8.mp3	门	mén	门	men2
+dung	tu	95ee-9898.mp3	问题	wèntí	问题	wen4 ti2
+dung	tu	95ee.mp3	问	wèn	问	wen4
+dung	tu	96f6.mp3	零	líng	零	ling2
+dung	tu	975e-5e38.mp3	非常	fēicháng	非常	fei1 chang2
+dung	tu	9762-6761.mp3	面条	miàntiáo	面条	mian4 tiao2
+dung	tu	989c-8272.mp3	颜色	yánsè	颜色	yan2 se4
+dung	tu	996d-5e97.mp3	饭店	fàndiàn	饭店	fan4 dian4
+dung	tu	9ad8-5174.mp3	高兴	gāoxìng	高兴	gao1 xing4
+dung	tu	9e21-86cb.mp3	鸡蛋	jīdàn	鸡蛋	ji1 dan4
+dung	tu	9ed1.mp3	黑	hēi	黑	hei1
+dung	cau	4e00-4e0b.mp3	你看一下这本书。	Nǐ kàn yíxià zhè běn shū.	你看一下这本书	ni3 kan4 yi1 xia4 zhe4 ben3 shu1
+dung	cau	4e00-70b9-513f.mp3	我会说一点儿汉语。	Wǒ huì shuō yìdiǎnr Hànyǔ.	我会说一点儿汉语	wo3 hui4 shuo1 yi1 dian3 er han4 yu3
+dung	cau	4e00-8d77.mp3	我们一起去吧。	Wǒmen yìqǐ qù ba.	我们一起去吧	wo3 men yi4 qi3 qu4 ba
+dung	cau	4e00.mp3	我有一个女儿。	Wǒ yǒu yí gè nǚ'ér.	我有一个女儿	wo3 you3 yi2 ge4 nv3 er2
+dung	cau	4e03.mp3	一个星期有七天。	Yí gè xīngqī yǒu qī tiān.	一个星期有七天	yi2 ge4 xing1 qi1 you3 qi1 tian1
+dung	cau	4e08-592b.mp3	她丈夫是老师。	Tā zhàngfu shì lǎoshī.	她丈夫是老师	ta1 zhang4 fu1 shi4 lao3 shi1
+dung	cau	4e09.mp3	我有三个朋友。	Wǒ yǒu sān gè péngyou.	我有三个朋友	wo3 you3 san1 ge4 peng2 you
+dung	cau	4e0a-5348.mp3	我上午去学校。	Wǒ shàngwǔ qù xuéxiào.	我上午去学校	wo3 shang4 wu3 qu4 xue2 xiao4
+dung	cau	4e0a-73ed.mp3	爸爸八点上班。	Bàba bā diǎn shàngbān.	爸爸八点上班	ba4 ba ba1 dian3 shang4 ban1
+dung	cau	4e0a.mp3	书在桌子上。	Shū zài zhuōzi shang.	书在桌子上	shu1 zai4 zhuo1 zi shang4
+dung	cau	4e0b-5348.mp3	下午我去商店。	Xiàwǔ wǒ qù shāngdiàn.	下午我去商店	xia4 wu3 wo3 qu4 shang1 dian4
+dung	cau	4e0b-96e8.mp3	今天下雨了。	Jīntiān xià yǔ le.	今天下雨了	jin1 tian1 xia4 yu3 le
+dung	cau	4e0b.mp3	下个星期我去北京。	Xià gè xīngqī wǒ qù Běijīng.	下个星期我去北京	xia4 ge4 xing1 qi1 wo3 qu4 bei3 jing1
+dung	cau	4e0d-5ba2-6c14.mp3	谢谢你！——不客气。	Xièxie nǐ! — Bú kèqi.	谢谢你不客气	xie4 xie ni3 bu2 ke4 qi4
+dung	cau	4e0d.mp3	我不喝茶。	Wǒ bù hē chá.	我不喝茶	wo3 bu4 he1 cha2
+dung	cau	4e1c-897f.mp3	你买什么东西？	Nǐ mǎi shénme dōngxi?	你买什么东西	ni3 mai3 shen2 me dong1 xi1
+dung	cau	4e24.mp3	我有两个哥哥。	Wǒ yǒu liǎng gè gēge.	我有两个哥哥	wo3 you3 liang3 ge4 ge1 ge
+dung	cau	4e2a.mp3	我有一个朋友。	Wǒ yǒu yí gè péngyou.	我有一个朋友	wo3 you3 yi2 ge4 peng2 you
+dung	cau	4e2d-5348.mp3	中午我们去饭店吃饭。	Zhōngwǔ wǒmen qù fàndiàn chīfàn.	中午我们去饭店吃饭	zhong1 wu3 wo3 men qu4 fan4 dian4 chi1 fan4
+dung	cau	4e2d-56fd.mp3	中国很大。	Zhōngguó hěn dà.	中国很大	zhong1 guo2 hen3 da4
+dung	cau	4e5d.mp3	现在九点。	Xiànzài jiǔ diǎn.	现在九点	xian4 zai4 jiu3 dian3
+dung	cau	4e5f.mp3	我也是学生。	Wǒ yě shì xuésheng.	我也是学生	wo3 ye3 shi4 xue2 sheng
+dung	cau	4e66.mp3	这本书很好。	Zhè běn shū hěn hǎo.	这本书很好	zhe4 ben3 shu1 hen3 hao3
+dung	cau	4e70.mp3	我想买一个杯子。	Wǒ xiǎng mǎi yí gè bēizi.	我想买一个杯子	wo3 xiang3 mai3 yi2 ge4 bei1 zi
+dung	cau	4e86.mp3	我吃饭了。	Wǒ chīfàn le.	我吃饭了	wo3 chi1 fan4 le
+dung	cau	4e8b-60c5.mp3	我有一件事情想问你。	Wǒ yǒu yí jiàn shìqing xiǎng wèn nǐ.	我有一件事情想问你	wo3 you3 yi1 jian4 shi4 qing xiang3 wen4 ni3
+dung	cau	4e8c.mp3	今天是二月二号。	Jīntiān shì èr yuè èr hào.	今天是二月二号	jin1 tian1 shi4 er4 yue4 er4 hao4
+dung	cau	4e94.mp3	我五点回家。	Wǒ wǔ diǎn huí jiā.	我五点回家	wo3 wu3 dian3 hui2 jia1
+dung	cau	4e9b.mp3	这些书是我的。	Zhèxiē shū shì wǒ de.	这些书是我的	zhe4 xie1 shu1 shi4 wo3 de
+dung	cau	4eba.mp3	他是中国人。	Tā shì Zhōngguó rén.	他是中国人	ta1 shi4 zhong1 guo2 ren2
+dung	cau	4ec0-4e48.mp3	这是什么？	Zhè shì shénme?	这是什么	zhe4 shi4 shen2 me
+dung	cau	4eca-5929.mp3	今天星期一。	Jīntiān xīngqīyī.	今天星期一	jin1 tian1 xing1 qi1 yi1
+dung	cau	4ecb-7ecd.mp3	我来介绍一下，这是王老师。	Wǒ lái jièshào yíxià, zhè shì Wáng lǎoshī.	我来介绍一下这是王老师	wo3 lai2 jie4 shao4 yi1 xia4 zhe4 shi4 wang2 lao3 shi1
+dung	cau	4ece.mp3	他从中国来。	Tā cóng Zhōngguó lái.	他从中国来	ta1 cong2 zhong1 guo2 lai2
+dung	cau	4ed6.mp3	他是我爸爸。	Tā shì wǒ bàba.	他是我爸爸	ta1 shi4 wo3 ba4 ba
+dung	cau	4ef6.mp3	我买了一件衣服。	Wǒ mǎile yí jiàn yīfu.	我买了一件衣服	wo3 mai3 le yi1 jian4 yi1 fu2
+dung	cau	4f11-606f.mp3	你累了，休息一下吧。	Nǐ lèi le, xiūxi yíxià ba.	你累了休息一下吧	ni3 lei4 le xiu1 xi1 yi1 xia4 ba
+dung	cau	4f1a.mp3	我会说汉语。	Wǒ huì shuō Hànyǔ.	我会说汉语	wo3 hui4 shuo1 han4 yu3
+dung	cau	4f4f.mp3	你住在哪儿？	Nǐ zhù zài nǎr?	你住在哪儿	ni3 zhu4 zai4 na3 er
+dung	cau	4f60.mp3	你好吗？	Nǐ hǎo ma?	你好吗	ni3 hao3 ma
+dung	cau	4fbf-5b9c.mp3	这儿的水果很便宜。	Zhèr de shuǐguǒ hěn piányi.	这儿的水果很便宜	zhe4 er de shui3 guo3 hen3 bian4 yi2
+dung	cau	505a.mp3	你在做什么？	Nǐ zài zuò shénme?	你在做什么	ni3 zai4 zuo4 shi2 mo3
+dung	cau	513f-5b50.mp3	他儿子三岁了。	Tā érzi sān suì le.	他儿子三岁了	ta1 er2 zi san1 sui4 le
+dung	cau	516b.mp3	我有八本书。	Wǒ yǒu bā běn shū.	我有八本书	wo3 you3 ba1 ben3 shu1
+dung	cau	516c-5171-6c7d-8f66.mp3	我坐公共汽车去上班。	Wǒ zuò gōnggòng qìchē qù shàngbān.	我坐公共汽车去上班	wo3 zuo4 gong1 gong4 qi4 che1 qu4 shang4 ban1
+dung	cau	516c-53f8.mp3	他在一家公司工作。	Tā zài yì jiā gōngsī gōngzuò.	他在一家公司工作	ta1 zai4 yi1 jia1 gong1 si1 gong1 zuo4
+dung	cau	516c-65a4.mp3	这些苹果两公斤。	Zhèxiē píngguǒ liǎng gōngjīn.	这些苹果两公斤	zhe4 xie1 ping2 guo3 liang3 gong1 jin1
+dung	cau	516d.mp3	他六点回家。	Tā liù diǎn huí jiā.	他六点回家	ta1 liu4 dian3 hui2 jia1
+dung	cau	518d-89c1.mp3	老师，再见！	Lǎoshī, zàijiàn!	老师再见	lao3 shi1 zai4 jian4
+dung	cau	518d.mp3	请再说一次。	Qǐng zài shuō yí cì.	请再说一次	qing3 zai4 shuo1 yi1 ci4
+dung	cau	5199.mp3	我会写这个字。	Wǒ huì xiě zhège zì.	我会写这个字	wo3 hui4 xie3 zhe4 ge4 zi4
+dung	cau	51b7.mp3	今天很冷。	Jīntiān hěn lěng.	今天很冷	jin1 tian1 hen3 leng3
+dung	cau	51c6-5907.mp3	我在准备考试。	Wǒ zài zhǔnbèi kǎoshì.	我在准备考试	wo3 zai4 zhun3 bei4 kao3 shi4
+dung	cau	51e0.mp3	你家有几个人？	Nǐ jiā yǒu jǐ gè rén?	你家有几个人	ni3 jia1 you3 ji3 ge4 ren2
+dung	cau	51fa-79df-8f66.mp3	我坐出租车去医院。	Wǒ zuò chūzūchē qù yīyuàn.	我坐出租车去医院	wo3 zuo4 chu1 zu1 che1 qu4 yi1 yuan4
+dung	cau	51fa.mp3	他出去了。	Tā chūqu le.	他出去了	ta1 chu1 qu4 le
+dung	cau	5206-949f.mp3	他看了十分钟书。	Tā kànle shí fēnzhōng shū.	他看了十分钟书	ta1 kan4 le shi2 fen1 zhong1 shu1
+dung	cau	522b.mp3	别说话！	Bié shuōhuà!	别说话	bie2 shuo1 hua4
+dung	cau	5230.mp3	我到学校了。	Wǒ dào xuéxiào le.	我到学校了	wo3 dao4 xue2 xiao4 le
+dung	cau	524d-9762.mp3	前面是我们学校。	Qiánmiàn shì wǒmen xuéxiào.	前面是我们学校	qian2 mian4 shi4 wo3 men xue2 xiao4
+dung	cau	5317-4eac.mp3	我住在北京。	Wǒ zhù zài Běijīng.	我住在北京	wo3 zhu4 zai4 bei3 jing1
+dung	cau	533b-9662.mp3	医院在学校后面。	Yīyuàn zài xuéxiào hòumiàn.	医院在学校后面	yi1 yuan4 zai4 xue2 xiao4 hou4 mian4
+dung	cau	5341.mp3	我儿子十岁了。	Wǒ érzi shí suì le.	我儿子十岁了	wo3 er2 zi shi2 sui4 le
+dung	cau	5343.mp3	这个手机三千块。	Zhège shǒujī sānqiān kuài.	这个手机三千块	zhe4 ge4 shou3 ji1 san1 qian1 kuai4
+dung	cau	5356.mp3	这个商店卖水果。	Zhège shāngdiàn mài shuǐguǒ.	这个商店卖水果	zhe4 ge4 shang1 dian4 mai4 shui3 guo3
+dung	cau	53bb-5e74.mp3	我去年来中国。	Wǒ qùnián lái Zhōngguó.	我去年来中国	wo3 qu4 nian2 lai2 zhong1 guo2
+dung	cau	53bb.mp3	我去商店。	Wǒ qù shāngdiàn.	我去商店	wo3 qu4 shang1 dian4
+dung	cau	53eb.mp3	我叫小明。	Wǒ jiào Xiǎo Míng.	我叫小明	wo3 jiao4 xiao3 ming2
+dung	cau	53ef-4ee5.mp3	我可以坐这儿吗？	Wǒ kěyǐ zuò zhèr ma?	我可以坐这儿吗	wo3 ke3 yi3 zuo4 zhe4 er ma
+dung	cau	53f3-8fb9.mp3	我的右边是我的同学。	Wǒ de yòubian shì wǒ de tóngxué.	我的右边是我的同学	wo3 de you4 bian shi4 wo3 de tong2 xue2
+dung	cau	53f7.mp3	今天几号？	Jīntiān jǐ hào?	今天几号	jin1 tian1 ji3 hao4
+dung	cau	5403.mp3	你吃米饭吗？	Nǐ chī mǐfàn ma?	你吃米饭吗	ni3 chi1 mi3 fan4 ma
+dung	cau	540c-5b66.mp3	他是我的同学。	Tā shì wǒ de tóngxué.	他是我的同学	ta1 shi4 wo3 de tong2 xue2
+dung	cau	540d-5b57.mp3	你叫什么名字？	Nǐ jiào shénme míngzi?	你叫什么名字	ni3 jiao4 shen2 me ming2 zi
+dung	cau	540e-9762.mp3	学校后面有一个商店。	Xuéxiào hòumiàn yǒu yí gè shāngdiàn.	学校后面有一个商店	xue2 xiao4 hou4 mian4 you3 yi2 ge4 shang1 dian4
+dung	cau	5417.mp3	你是老师吗？	Nǐ shì lǎoshī ma?	你是老师吗	ni3 shi4 lao3 shi1 ma
+dung	cau	5427.mp3	我们走吧！	Wǒmen zǒu ba!	我们走吧	wo3 men zou3 ba
+dung	cau	542c.mp3	我喜欢听老师说汉语。	Wǒ xǐhuan tīng lǎoshī shuō Hànyǔ.	我喜欢听老师说汉语	wo3 xi3 huan ting1 lao3 shi1 shuo1 han4 yu3
+dung	cau	544a-8bc9.mp3	请告诉我你的名字。	Qǐng gàosu wǒ nǐ de míngzi.	请告诉我你的名字	qing3 gao4 su4 wo3 ni3 de ming2 zi
+dung	cau	5462.mp3	我很好，你呢？	Wǒ hěn hǎo, nǐ ne?	我很好你呢	wo3 hen3 hao3 ni3 ne
+dung	cau	548c.mp3	我和你都是学生。	Wǒ hé nǐ dōu shì xuésheng.	我和你都是学生	wo3 he2 ni3 dou1 shi4 xue2 sheng
+dung	cau	54e5-54e5.mp3	我哥哥是老师。	Wǒ gēge shì lǎoshī.	我哥哥是老师	wo3 ge1 ge shi4 lao3 shi1
+dung	cau	54ea-513f.mp3	你去哪儿？	Nǐ qù nǎr?	你去哪儿	ni3 qu4 na3 er
+dung	cau	54ea.mp3	你是哪国人？	Nǐ shì nǎ guó rén?	你是哪国人	ni3 shi4 na3 guo2 ren2
+dung	cau	5546-5e97.mp3	商店里有很多东西。	Shāngdiàn lǐ yǒu hěn duō dōngxi.	商店里有很多东西	shang1 dian4 li3 you3 hen3 duo1 dong1 xi1
+dung	cau	5582.mp3	喂，你好！	Wèi, nǐ hǎo!	喂你好	wei4 ni3 hao3
+dung	cau	559c-6b22.mp3	我喜欢喝茶。	Wǒ xǐhuan hē chá.	我喜欢喝茶	wo3 xi3 huan he1 cha2
+dung	cau	559d.mp3	你想喝什么？	Nǐ xiǎng hē shénme?	你想喝什么	ni3 xiang3 he1 shen2 me
+dung	cau	56db.mp3	我家有四个人。	Wǒ jiā yǒu sì gè rén.	我家有四个人	wo3 jia1 you3 si4 ge4 ren2
+dung	cau	56de-7b54.mp3	请回答我的问题。	Qǐng huídá wǒ de wèntí.	请回答我的问题	qing3 hui2 da2 wo3 de wen4 ti2
+dung	cau	56de.mp3	我想回家。	Wǒ xiǎng huí jiā.	我想回家	wo3 xiang3 hui2 jia1
+dung	cau	56e0-4e3a-6240-4ee5.mp3	因为下雨，所以我没去。	Yīnwèi xià yǔ, suǒyǐ wǒ méi qù.	因为下雨所以我没去	yin1 wei4 xia4 yu3 suo3 yi3 wo3 mei2 qu4
+dung	cau	5728.mp3	我在家。	Wǒ zài jiā.	我在家	wo3 zai4 jia1
+dung	cau	5750.mp3	我们坐飞机去。	Wǒmen zuò fēijī qù.	我们坐飞机去	wo3 men zuo4 fei1 ji1 qu4
+dung	cau	5757.mp3	这个苹果三块钱。	Zhège píngguǒ sān kuài qián.	这个苹果三块钱	zhe4 ge4 ping2 guo3 san1 kuai4 qian2
+dung	cau	5916.mp3	外面下雨了。	Wàimiàn xià yǔ le.	外面下雨了	wai4 mian4 xia4 yu3 le
+dung	cau	591a-5c11.mp3	这个杯子多少钱？	Zhège bēizi duōshao qián?	这个杯子多少钱	zhe4 ge4 bei1 zi duo1 shao3 qian2
+dung	cau	591a.mp3	这儿人很多。	Zhèr rén hěn duō.	这儿人很多	zhe4 er ren2 hen3 duo1
+dung	cau	5927-5bb6.mp3	大家好！	Dàjiā hǎo!	大家好	da4 jia1 hao3
+dung	cau	5927.mp3	这个苹果很大。	Zhège píngguǒ hěn dà.	这个苹果很大	zhe4 ge4 ping2 guo3 hen3 da4
+dung	cau	5929-6c14.mp3	明天天气怎么样？	Míngtiān tiānqì zěnmeyàng?	明天天气怎么样	ming2 tian1 tian1 qi4 zen3 me yang4
+dung	cau	5973.mp3	我们的老师是女的。	Wǒmen de lǎoshī shì nǚ de.	我们的老师是女的	wo3 men de lao3 shi1 shi4 nv3 de
+dung	cau	597d-5403.mp3	中国菜很好吃。	Zhōngguó cài hěn hǎochī.	中国菜很好吃	zhong1 guo2 cai4 hen3 hao3 chi1
+dung	cau	597d.mp3	你好！	Nǐ hǎo!	你好	ni3 hao3
+dung	cau	5988-5988.mp3	妈妈在做饭。	Māma zài zuò fàn.	妈妈在做饭	ma1 ma zai4 zuo4 fan4
+dung	cau	59b9-59b9.mp3	我妹妹喜欢唱歌。	Wǒ mèimei xǐhuan chàng gē.	我妹妹喜欢唱歌	wo3 mei4 mei xi3 huan chang4 ge1
+dung	cau	59bb-5b50.mp3	他妻子是医生。	Tā qīzi shì yīshēng.	他妻子是医生	ta1 qi1 zi3 shi4 yi1 sheng1
+dung	cau	59d0-59d0.mp3	我姐姐在医院工作。	Wǒ jiějie zài yīyuàn gōngzuò.	我姐姐在医院工作	wo3 jie3 jie zai4 yi1 yuan4 gong1 zuo4
+dung	cau	59d3.mp3	您贵姓？——我姓王。	Nín guìxìng? — Wǒ xìng Wáng.	您贵姓我姓王	nin2 gui4 xing4 wo3 xing4 wang2
+dung	cau	5b57.mp3	这个字我不认识。	Zhège zì wǒ bú rènshi.	这个字我不认识	zhe4 ge4 zi4 wo3 bu4 ren4 shi2
+dung	cau	5b66-4e60.mp3	我在中国学习汉语。	Wǒ zài Zhōngguó xuéxí Hànyǔ.	我在中国学习汉语	wo3 zai4 zhong1 guo2 xue2 xi2 han4 yu3
+dung	cau	5b66-6821.mp3	我去学校。	Wǒ qù xuéxiào.	我去学校	wo3 qu4 xue2 xiao4
+dung	cau	5b66-751f.mp3	我们学校有很多学生。	Wǒmen xuéxiào yǒu hěn duō xuésheng.	我们学校有很多学生	wo3 men xue2 xiao4 you3 hen3 duo1 xue2 sheng
+dung	cau	5b69-5b50.mp3	这个孩子很漂亮。	Zhège háizi hěn piàoliang.	这个孩子很漂亮	zhe4 ge4 hai2 zi hen3 piao4 liang4
+dung	cau	5b8c.mp3	我看完这本书了。	Wǒ kànwán zhè běn shū le.	我看完这本书了	wo3 kan4 wan2 zhe4 ben3 shu1 le
+dung	cau	5bb6.mp3	我家在北京。	Wǒ jiā zài Běijīng.	我家在北京	wo3 jia1 zai4 bei3 jing1
+dung	cau	5bbe-9986.mp3	我们住在宾馆。	Wǒmen zhù zài bīnguǎn.	我们住在宾馆	wo3 men zhu4 zai4 bin1 guan3
+dung	cau	5bf9-4e0d-8d77.mp3	对不起，我不认识他。	Duìbuqǐ, wǒ bú rènshi tā.	对不起我不认识他	dui4 bu4 qi3 wo3 bu4 ren4 shi2 ta1
+dung	cau	5c0f-59d0.mp3	李小姐是我的同学。	Lǐ xiǎojiě shì wǒ de tóngxué.	李小姐是我的同学	li3 xiao3 jie shi4 wo3 de tong2 xue2
+dung	cau	5c0f-65f6.mp3	我每天学习两个小时。	Wǒ měi tiān xuéxí liǎng gè xiǎoshí.	我每天学习两个小时	wo3 mei3 tian1 xue2 xi2 liang3 ge4 xiao3 shi2
+dung	cau	5c0f.mp3	我的猫很小。	Wǒ de māo hěn xiǎo.	我的猫很小	wo3 de mao1 hen3 xiao3
+dung	cau	5c31.mp3	我马上就来。	Wǒ mǎshàng jiù lái.	我马上就来	wo3 ma3 shang4 jiu4 lai2
+dung	cau	5c81.mp3	你几岁了？	Nǐ jǐ suì le?	你几岁了	ni3 ji3 sui4 le
+dung	cau	5de6-8fb9.mp3	商店在医院左边。	Shāngdiàn zài yīyuàn zuǒbian.	商店在医院左边	shang1 dian4 zai4 yi1 yuan4 zuo3 bian
+dung	cau	5df2-7ecf.mp3	他已经回家了。	Tā yǐjīng huí jiā le.	他已经回家了	ta1 yi3 jing1 hui2 jia1 le
+dung	cau	5e0c-671b.mp3	我希望明天是晴天。	Wǒ xīwàng míngtiān shì qíngtiān.	我希望明天是晴天	wo3 xi1 wang4 ming2 tian1 shi4 qing2 tian1
+dung	cau	5e2e-52a9.mp3	谢谢你帮助我。	Xièxie nǐ bāngzhù wǒ.	谢谢你帮助我	xie4 xie ni3 bang1 zhu4 wo3
+dung	cau	5e74.mp3	我学了一年汉语。	Wǒ xuéle yì nián Hànyǔ.	我学了一年汉语	wo3 xue2 le yi1 nian2 han4 yu3
+dung	cau	5f00-59cb.mp3	我们开始上课吧。	Wǒmen kāishǐ shàngkè ba.	我们开始上课吧	wo3 men kai1 shi3 shang4 ke4 ba
+dung	cau	5f00.mp3	他会开出租车。	Tā huì kāi chūzūchē.	他会开出租车	ta1 hui4 kai1 chu1 zu1 che1
+dung	cau	5f1f-5f1f.mp3	我弟弟八岁。	Wǒ dìdi bā suì.	我弟弟八岁	wo3 di4 di4 ba1 sui4
+dung	cau	5f80.mp3	往前走，医院就在右边。	Wǎng qián zǒu, yīyuàn jiù zài yòubian.	往前走医院就在右边	wang3 qian2 zou3 yi1 yuan4 jiu4 zai4 you4 bian
+dung	cau	5f97.mp3	他跑得很快。	Tā pǎo de hěn kuài.	他跑得很快	ta1 pao3 de hen3 kuai4
+dung	cau	5fd9.mp3	你最近忙吗？	Nǐ zuìjìn máng ma?	你最近忙吗	ni3 zui4 jin4 mang2 ma
+dung	cau	5feb-4e50.mp3	生日快乐！	Shēngrì kuàilè!	生日快乐	sheng1 ri4 kuai4 le4
+dung	cau	600e-4e48-6837.mp3	这个电影怎么样？	Zhège diànyǐng zěnmeyàng?	这个电影怎么样	zhe4 ge4 dian4 ying3 zen3 me yang4
+dung	cau	600e-4e48.mp3	这个字怎么读？	Zhège zì zěnme dú?	这个字怎么读	zhe4 ge4 zi4 zen3 me du2
+dung	cau	60a8.mp3	您好！	Nín hǎo!	您好	nin2 hao3
+dung	cau	60f3.mp3	我想去中国。	Wǒ xiǎng qù Zhōngguó.	我想去中国	wo3 xiang3 qu4 zhong1 guo2
+dung	cau	610f-601d.mp3	这个字是什么意思？	Zhège zì shì shénme yìsi?	这个字是什么意思	zhe4 ge4 zi4 shi4 shen2 me yi4 si1
+dung	cau	6162.mp3	请说慢一点儿。	Qǐng shuō màn yìdiǎnr.	请说慢一点儿	qing3 shuo1 man4 yi1 dian3 er
+dung	cau	61c2.mp3	你懂我的意思吗？	Nǐ dǒng wǒ de yìsi ma?	你懂我的意思吗	ni3 dong3 wo3 de yi4 si1 ma
+dung	cau	6211-4eec.mp3	我们是朋友。	Wǒmen shì péngyou.	我们是朋友	wo3 men shi4 peng2 you
+dung	cau	6211.mp3	我是老师。	Wǒ shì lǎoshī.	我是老师	wo3 shi4 lao3 shi1
+dung	cau	623f-95f4.mp3	我的房间很小。	Wǒ de fángjiān hěn xiǎo.	我的房间很小	wo3 de fang2 jian1 hen3 xiao3
+dung	cau	624b-673a.mp3	我的手机在哪儿？	Wǒ de shǒujī zài nǎr?	我的手机在哪儿	wo3 de shou3 ji1 zai4 na3 er
+dung	cau	624b-8868.mp3	这块手表很贵。	Zhè kuài shǒubiǎo hěn guì.	这块手表很贵	zhe4 kuai4 shou3 biao3 hen3 gui4
+dung	cau	6253-7535-8bdd.mp3	他在打电话。	Tā zài dǎ diànhuà.	他在打电话	ta1 zai4 da3 dian4 hua4
+dung	cau	6253-7bee-7403.mp3	我们下午去打篮球。	Wǒmen xiàwǔ qù dǎ lánqiú.	我们下午去打篮球	wo3 men xia4 wu3 qu4 da3 lan2 qiu2
+dung	cau	627e.mp3	你在找什么？	Nǐ zài zhǎo shénme?	你在找什么	ni3 zai4 zhao3 shen2 me
+dung	cau	62a5-7eb8.mp3	爸爸每天看报纸。	Bàba měi tiān kàn bàozhǐ.	爸爸每天看报纸	ba4 ba mei3 tian1 kan4 bao4 zhi3
+dung	cau	6559-5ba4.mp3	学生们在教室里学习。	Xuéshengmen zài jiàoshì lǐ xuéxí.	学生们在教室里学习	xue2 sheng men zai4 jiao4 shi4 li3 xue2 xi2
+dung	cau	65b0.mp3	这是我的新手机。	Zhè shì wǒ de xīn shǒujī.	这是我的新手机	zhe4 shi4 wo3 de xin1 shou3 ji1
+dung	cau	65c1-8fb9.mp3	商店在学校旁边。	Shāngdiàn zài xuéxiào pángbiān.	商店在学校旁边	shang1 dian4 zai4 xue2 xiao4 pang2 bian1
+dung	cau	65c5-6e38.mp3	我想去中国旅游。	Wǒ xiǎng qù Zhōngguó lǚyóu.	我想去中国旅游	wo3 xiang3 qu4 zhong1 guo2 lv3 you2
+dung	cau	65e5.mp3	五月一日是我的生日。	Wǔ yuè yī rì shì wǒ de shēngrì.	五月一日是我的生日	wu3 yue4 yi1 ri4 shi4 wo3 de sheng1 ri4
+dung	cau	65f6-5019.mp3	你什么时候回家？	Nǐ shénme shíhou huí jiā?	你什么时候回家	ni3 shen2 me shi2 hou4 hui2 jia1
+dung	cau	65f6-95f4.mp3	你有时间吗？	Nǐ yǒu shíjiān ma?	你有时间吗	ni3 you3 shi2 jian1 ma
+dung	cau	660e-5929.mp3	明天我去北京。	Míngtiān wǒ qù Běijīng.	明天我去北京	ming2 tian1 wo3 qu4 bei3 jing1
+dung	cau	661f-671f.mp3	今天星期几？	Jīntiān xīngqī jǐ?	今天星期几	jin1 tian1 xing1 qi1 ji3
+dung	cau	6628-5929.mp3	昨天我去看电影了。	Zuótiān wǒ qù kàn diànyǐng le.	昨天我去看电影了	zuo2 tian1 wo3 qu4 kan4 dian4 ying3 le
+dung	cau	662f.mp3	我是学生。	Wǒ shì xuésheng.	我是学生	wo3 shi4 xue2 sheng
+dung	cau	665a-4e0a.mp3	晚上我们去看电影吧。	Wǎnshang wǒmen qù kàn diànyǐng ba.	晚上我们去看电影吧	wan3 shang wo3 men qu4 kan4 dian4 ying3 ba
+dung	cau	6674.mp3	今天是晴天。	Jīntiān shì qíngtiān.	今天是晴天	jin1 tian1 shi4 qing2 tian1
+dung	cau	6700.mp3	我最喜欢吃苹果。	Wǒ zuì xǐhuan chī píngguǒ.	我最喜欢吃苹果	wo3 zui4 xi3 huan chi1 ping2 guo3
+dung	cau	6708.mp3	我七月去北京。	Wǒ qī yuè qù Běijīng.	我七月去北京	wo3 qi1 yue4 qu4 bei3 jing1
+dung	cau	6709.mp3	我有一本书。	Wǒ yǒu yì běn shū.	我有一本书	wo3 you3 yi1 ben3 shu1
+dung	cau	670b-53cb.mp3	他是我的好朋友。	Tā shì wǒ de hǎo péngyou.	他是我的好朋友	ta1 shi4 wo3 de hao3 peng2 you
+dung	cau	670d-52a1-5458.mp3	服务员，请给我一杯茶。	Fúwùyuán, qǐng gěi wǒ yì bēi chá.	服务员请给我一杯茶	fu2 wu4 yuan2 qing3 gei3 wo3 yi1 bei1 cha2
+dung	cau	672c.mp3	我买了一本书。	Wǒ mǎile yì běn shū.	我买了一本书	wo3 mai3 le yi1 ben3 shu1
+dung	cau	673a-573a.mp3	我去机场接朋友。	Wǒ qù jīchǎng jiē péngyou.	我去机场接朋友	wo3 qu4 ji1 chang3 jie1 peng2 you
+dung	cau	6765.mp3	你什么时候来？	Nǐ shénme shíhou lái?	你什么时候来	ni3 shen2 me shi2 hou4 lai2
+dung	cau	676f-5b50.mp3	这个杯子很漂亮。	Zhège bēizi hěn piàoliang.	这个杯子很漂亮	zhe4 ge4 bei1 zi hen3 piao4 liang4
+dung	cau	684c-5b50.mp3	桌子上有一本书。	Zhuōzi shang yǒu yì běn shū.	桌子上有一本书	zhuo1 zi shang4 you3 yi1 ben3 shu1
+dung	cau	6905-5b50.mp3	椅子在桌子后面。	Yǐzi zài zhuōzi hòumiàn.	椅子在桌子后面	yi3 zi zai4 zhuo1 zi hou4 mian4
+dung	cau	6b21.mp3	我去过北京两次。	Wǒ qùguo Běijīng liǎng cì.	我去过北京两次	wo3 qu4 guo4 bei3 jing1 liang3 ci4
+dung	cau	6b22-8fce.mp3	欢迎你来我家！	Huānyíng nǐ lái wǒ jiā!	欢迎你来我家	huan1 ying2 ni3 lai2 wo3 jia1
+dung	cau	6b63-5728.mp3	我正在吃饭。	Wǒ zhèngzài chīfàn.	我正在吃饭	wo3 zheng4 zai4 chi1 fan4
+dung	cau	6bcf.mp3	我每天早上跑步。	Wǒ měi tiān zǎoshang pǎobù.	我每天早上跑步	wo3 mei3 tian1 zao3 shang4 pao3 bu4
+dung	cau	6bd4.mp3	哥哥比我高。	Gēge bǐ wǒ gāo.	哥哥比我高	ge1 ge bi3 wo3 gao1
+dung	cau	6c34-679c.mp3	你喜欢吃什么水果？	Nǐ xǐhuan chī shénme shuǐguǒ?	你喜欢吃什么水果	ni3 xi3 huan chi1 shen2 me shui3 guo3
+dung	cau	6c34.mp3	我想喝水。	Wǒ xiǎng hē shuǐ.	我想喝水	wo3 xiang3 he1 shui3
+dung	cau	6c49-8bed.mp3	我学习汉语。	Wǒ xuéxí Hànyǔ.	我学习汉语	wo3 xue2 xi2 han4 yu3
+dung	cau	6ca1-5173-7cfb.mp3	没关系，我不冷。	Méi guānxi, wǒ bù lěng.	没关系我不冷	mei2 guan1 xi4 wo3 bu4 leng3
+dung	cau	6ca1-6709.mp3	我没有钱。	Wǒ méiyǒu qián.	我没有钱	wo3 mei2 you3 qian2
+dung	cau	6d17.mp3	吃饭前要洗手。	Chīfàn qián yào xǐ shǒu.	吃饭前要洗手	chi1 fan4 qian2 yao4 xi3 shou3
+dung	cau	6e38-6cf3.mp3	我会游泳。	Wǒ huì yóuyǒng.	我会游泳	wo3 hui4 you2 yong3
+dung	cau	6f02-4eae.mp3	你的衣服很漂亮。	Nǐ de yīfu hěn piàoliang.	你的衣服很漂亮	ni3 de yi1 fu2 hen3 piao4 liang4
+dung	cau	70b9.mp3	现在三点。	Xiànzài sān diǎn.	现在三点	xian4 zai4 san1 dian3
+dung	cau	70ed.mp3	今天天气很热。	Jīntiān tiānqì hěn rè.	今天天气很热	jin1 tian1 tian1 qi4 hen3 re4
+dung	cau	7231.mp3	我爱妈妈。	Wǒ ài māma.	我爱妈妈	wo3 ai4 ma1 ma
+dung	cau	7238-7238.mp3	我爸爸是医生。	Wǒ bàba shì yīshēng.	我爸爸是医生	wo3 ba4 ba shi4 yi1 sheng1
+dung	cau	725b-5976.mp3	我每天喝牛奶。	Wǒ měi tiān hē niúnǎi.	我每天喝牛奶	wo3 mei3 tian1 he1 niu2 nai3
+dung	cau	72d7.mp3	我喜欢狗。	Wǒ xǐhuan gǒu.	我喜欢狗	wo3 xi3 huan gou3
+dung	cau	732b.mp3	我的猫很漂亮。	Wǒ de māo hěn piàoliang.	我的猫很漂亮	wo3 de mao1 hen3 piao4 liang4
+dung	cau	73a9.mp3	孩子们在外面玩。	Háizimen zài wàimiàn wán.	孩子们在外面玩	hai2 zi men zai4 wai4 mian4 wan2
+dung	cau	751f-65e5.mp3	今天是我的生日。	Jīntiān shì wǒ de shēngrì.	今天是我的生日	jin1 tian1 shi4 wo3 de sheng1 ri4
+dung	cau	751f-75c5.mp3	他生病了，没来上课。	Tā shēngbìng le, méi lái shàngkè.	他生病了没来上课	ta1 sheng1 bing4 le mei2 lai2 shang4 ke4
+dung	cau	7535-5f71.mp3	我们去看电影。	Wǒmen qù kàn diànyǐng.	我们去看电影	wo3 men qu4 kan4 dian4 ying3
+dung	cau	7535-8111.mp3	我的电脑很小。	Wǒ de diànnǎo hěn xiǎo.	我的电脑很小	wo3 de dian4 nao3 hen3 xiao3
+dung	cau	7535-89c6.mp3	爸爸在看电视。	Bàba zài kàn diànshì.	爸爸在看电视	ba4 ba zai4 kan4 dian4 shi4
+dung	cau	7537.mp3	那个男孩子是我弟弟。	Nàge nán háizi shì wǒ dìdi.	那个男孩子是我弟弟	na4 ge4 nan2 hai2 zi shi4 wo3 di4 di4
+dung	cau	767d.mp3	我的猫是白的。	Wǒ de māo shì bái de.	我的猫是白的	wo3 de mao1 shi4 bai2 de
+dung	cau	767e.mp3	这本书一百块钱。	Zhè běn shū yìbǎi kuài qián.	这本书一百块钱	zhe4 ben3 shu1 yi4 bai3 kuai4 qian2
+dung	cau	7684.mp3	这是我的书。	Zhè shì wǒ de shū.	这是我的书	zhe4 shi4 wo3 de shu1
+dung	cau	770b-89c1.mp3	你看见我的猫了吗？	Nǐ kànjiàn wǒ de māo le ma?	你看见我的猫了吗	ni3 kan4 jian4 wo3 de mao1 le ma
+dung	cau	770b.mp3	我喜欢看书。	Wǒ xǐhuan kàn shū.	我喜欢看书	wo3 xi3 huan kan4 shu1
+dung	cau	771f.mp3	你的汉语真好！	Nǐ de Hànyǔ zhēn hǎo!	你的汉语真好	ni3 de han4 yu3 zhen1 hao3
+dung	cau	7740.mp3	门开着。	Mén kāizhe.	门开着	men2 kai1 zhe
+dung	cau	7761-89c9.mp3	我十点睡觉。	Wǒ shí diǎn shuìjiào.	我十点睡觉	wo3 shi2 dian3 shui4 jiao4
+dung	cau	77e5-9053.mp3	我不知道他的名字。	Wǒ bù zhīdào tā de míngzi.	我不知道他的名字	wo3 bu4 zhi1 dao4 ta1 de ming2 zi
+dung	cau	7968.mp3	我买了两张电影票。	Wǒ mǎile liǎng zhāng diànyǐng piào.	我买了两张电影票	wo3 mai3 le liang3 zhang1 dian4 ying3 piao4
+dung	cau	79bb.mp3	学校离我家不远。	Xuéxiào lí wǒ jiā bù yuǎn.	学校离我家不远	xue2 xiao4 li2 wo3 jia1 bu4 yuan3
+dung	cau	7b2c-4e00.mp3	这是我第一次来中国。	Zhè shì wǒ dì-yī cì lái Zhōngguó.	这是我第一次来中国	zhe4 shi4 wo3 di4 yi1 ci4 lai2 zhong1 guo2
+dung	cau	7c73-996d.mp3	我想吃米饭。	Wǒ xiǎng chī mǐfàn.	我想吃米饭	wo3 xiang3 chi1 mi3 fan4
+dung	cau	7d2f.mp3	我今天很累。	Wǒ jīntiān hěn lèi.	我今天很累	wo3 jin1 tian1 hen3 lei4
+dung	cau	7ea2.mp3	我喜欢红色。	Wǒ xǐhuan hóngsè.	我喜欢红色	wo3 xi3 huan hong2 se4
+dung	cau	7ed9.mp3	妈妈给我一个苹果。	Māma gěi wǒ yí gè píngguǒ.	妈妈给我一个苹果	ma1 ma gei3 wo3 yi2 ge4 ping2 guo3
+dung	cau	7f8a-8089.mp3	我不吃羊肉。	Wǒ bù chī yángròu.	我不吃羊肉	wo3 bu4 chi1 yang2 rou4
+dung	cau	8001-5e08.mp3	王老师是中国人。	Wáng lǎoshī shì Zhōngguó rén.	王老师是中国人	wang2 lao3 shi1 shi4 zhong1 guo2 ren2
+dung	cau	8003-8bd5.mp3	明天有汉语考试。	Míngtiān yǒu Hànyǔ kǎoshì.	明天有汉语考试	ming2 tian1 you3 han4 yu3 kao3 shi4
+dung	cau	80fd.mp3	你能来吗？	Nǐ néng lái ma?	你能来吗	ni3 neng2 lai2 ma
+dung	cau	8239.mp3	我们坐船去。	Wǒmen zuò chuán qù.	我们坐船去	wo3 men zuo4 chuan2 qu4
+dung	cau	82f9-679c.mp3	我想吃苹果。	Wǒ xiǎng chī píngguǒ.	我想吃苹果	wo3 xiang3 chi1 ping2 guo3
+dung	cau	836f.mp3	你生病了，要吃药。	Nǐ shēngbìng le, yào chī yào.	你生病了要吃药	ni3 sheng1 bing4 le yao4 chi1 yao4
+dung	cau	83dc.mp3	我喜欢吃中国菜。	Wǒ xǐhuan chī Zhōngguó cài.	我喜欢吃中国菜	wo3 xi3 huan chi1 zhong1 guo2 cai4
+dung	cau	867d-7136-4f46-662f.mp3	虽然很累，但是我很高兴。	Suīrán hěn lèi, dànshì wǒ hěn gāoxìng.	虽然很累但是我很高兴	sui1 ran2 hen3 lei4 dan4 shi4 wo3 hen3 gao1 xing1
+dung	cau	8863-670d.mp3	我想买衣服。	Wǒ xiǎng mǎi yīfu.	我想买衣服	wo3 xiang3 mai3 yi1 fu2
+dung	cau	897f-74dc.mp3	夏天我喜欢吃西瓜。	Xiàtiān wǒ xǐhuan chī xīguā.	夏天我喜欢吃西瓜	xia4 tian1 wo3 xi3 huan chi1 xi1 gua1
+dung	cau	8981.mp3	我要一杯咖啡。	Wǒ yào yì bēi kāfēi.	我要一杯咖啡	wo3 yao4 yi1 bei1 ka1 fei1
+dung	cau	89c9-5f97.mp3	我觉得这本书很好。	Wǒ juéde zhè běn shū hěn hǎo.	我觉得这本书很好	wo3 jue2 de zhe4 ben3 shu1 hen3 hao3
+dung	cau	8ba4-8bc6.mp3	我认识他。	Wǒ rènshi tā.	我认识他	wo3 ren4 shi2 ta1
+dung	cau	8bf4-8bdd.mp3	上课的时候别说话。	Shàngkè de shíhou bié shuōhuà.	上课的时候别说话	shang4 ke4 de shi2 hou bie2 shuo1 hua4
+dung	cau	8bf4.mp3	他会说汉语。	Tā huì shuō Hànyǔ.	他会说汉语	ta1 hui4 shuo1 han4 yu3
+dung	cau	8bfb.mp3	我在读书。	Wǒ zài dú shū.	我在读书	wo3 zai4 du2 shu1
+dung	cau	8bfe.mp3	今天我们有三节课。	Jīntiān wǒmen yǒu sān jié kè.	今天我们有三节课	jin1 tian1 wo3 men you3 san1 jie2 ke4
+dung	cau	8c01.mp3	他是谁？	Tā shì shéi?	他是谁	ta1 shi4 shui2
+dung	cau	8d35.mp3	这件衣服太贵了。	Zhè jiàn yīfu tài guì le.	这件衣服太贵了	zhe4 jian4 yi1 fu2 tai4 gui4 le
+dung	cau	8d70.mp3	我们走路去学校。	Wǒmen zǒulù qù xuéxiào.	我们走路去学校	wo3 men zou3 lu4 qu4 xue2 xiao4
+dung	cau	8d77-5e8a.mp3	我每天六点起床。	Wǒ měi tiān liù diǎn qǐchuáng.	我每天六点起床	wo3 mei3 tian1 liu4 dian3 qi3 chuang2
+dung	cau	8dd1-6b65.mp3	他喜欢跑步。	Tā xǐhuan pǎobù.	他喜欢跑步	ta1 xi3 huan pao3 bu4
+dung	cau	8def.mp3	这条路很近。	Zhè tiáo lù hěn jìn.	这条路很近	zhe4 tiao2 lu4 hen3 jin4
+dung	cau	8e22-8db3-7403.mp3	男孩子们在踢足球。	Nán háizimen zài tī zúqiú.	男孩子们在踢足球	nan2 hai2 zi men zai4 ti1 zu2 qiu2
+dung	cau	8eab-4f53.mp3	你身体好吗？	Nǐ shēntǐ hǎo ma?	你身体好吗	ni3 shen1 ti3 hao3 ma
+dung	cau	8fc7.mp3	我去过北京。	Wǒ qùguo Běijīng.	我去过北京	wo3 qu4 guo4 bei3 jing1
+dung	cau	8fd0-52a8.mp3	你喜欢什么运动？	Nǐ xǐhuan shénme yùndòng?	你喜欢什么运动	ni3 xi3 huan shen2 me yun4 dong4
+dung	cau	8fd1.mp3	我家离学校很近。	Wǒ jiā lí xuéxiào hěn jìn.	我家离学校很近	wo3 jia1 li2 xue2 xiao4 hen3 jin4
+dung	cau	8fd8.mp3	他还在睡觉。	Tā hái zài shuìjiào.	他还在睡觉	ta1 hai2 zai4 shui4 jiao4
+dung	cau	8fd9.mp3	这是我妈妈。	Zhè shì wǒ māma.	这是我妈妈	zhe4 shi4 wo3 ma1 ma
+dung	cau	8fdc.mp3	机场离这儿很远。	Jīchǎng lí zhèr hěn yuǎn.	机场离这儿很远	ji1 chang3 li2 zhe4 er hen3 yuan3
+dung	cau	9001.mp3	我送你一本书。	Wǒ sòng nǐ yì běn shū.	我送你一本书	wo3 song4 ni3 yi1 ben3 shu1
+dung	cau	90a3-513f.mp3	他住在那儿。	Tā zhù zài nàr.	他住在那儿	ta1 zhu4 zai4 na er
+dung	cau	90a3.mp3	那是我的书。	Nà shì wǒ de shū.	那是我的书	na4 shi wo3 de shu1
+dung	cau	90fd.mp3	我们都是学生。	Wǒmen dōu shì xuésheng.	我们都是学生	wo3 men dou1 shi4 xue2 sheng
+dung	cau	91cc.mp3	杯子里有水。	Bēizi lǐ yǒu shuǐ.	杯子里有水	bei1 zi li3 you3 shui3
+dung	cau	94b1.mp3	你有多少钱？	Nǐ yǒu duōshao qián?	你有多少钱	ni3 you3 duo1 shao3 qian2
+dung	cau	94c5-7b14.mp3	我可以用你的铅笔吗？	Wǒ kěyǐ yòng nǐ de qiānbǐ ma?	我可以用你的铅笔吗	wo3 ke3 yi3 yong4 ni3 de qian1 bi3 ma
+dung	cau	9519.mp3	对不起，我写错了。	Duìbuqǐ, wǒ xiěcuò le.	对不起我写错了	dui4 bu4 qi3 wo3 xie3 cuo4 le
+dung	cau	957f.mp3	这条路很长。	Zhè tiáo lù hěn cháng.	这条路很长	zhe4 tiao2 lu4 hen3 zhang3
+dung	cau	95ee-9898.mp3	没问题！	Méi wèntí!	没问题	mei2 wen4 ti2
+dung	cau	95ee.mp3	我可以问你一个问题吗？	Wǒ kěyǐ wèn nǐ yí gè wèntí ma?	我可以问你一个问题吗	wo3 ke3 yi3 wen4 ni3 yi2 ge4 wen4 ti2 ma
+dung	cau	96ea.mp3	北京下雪了。	Běijīng xià xuě le.	北京下雪了	bei3 jing1 xia4 xue3 le
+dung	cau	96f6.mp3	今天零度。	Jīntiān líng dù.	今天零度	jin1 tian1 ling2 du4
+dung	cau	9898.mp3	这个题很难。	Zhège tí hěn nán.	这个题很难	zhe4 ge4 ti2 hen3 nan2
+dung	cau	989c-8272.mp3	你喜欢什么颜色？	Nǐ xǐhuan shénme yánsè?	你喜欢什么颜色	ni3 xi3 huan shen2 me yan2 se4
+dung	cau	98de-673a.mp3	我坐飞机去北京。	Wǒ zuò fēijī qù Běijīng.	我坐飞机去北京	wo3 zuo4 fei1 ji1 qu4 bei3 jing1
+dung	cau	996d-5e97.mp3	我们去饭店吃饭。	Wǒmen qù fàndiàn chīfàn.	我们去饭店吃饭	wo3 men qu4 fan4 dian4 chi1 fan4
+dung	cau	9ad8-5174.mp3	认识你很高兴。	Rènshi nǐ hěn gāoxìng.	认识你很高兴	ren4 shi2 ni3 hen3 gao1 xing1
+dung	cau	9c7c.mp3	我喜欢吃鱼。	Wǒ xǐhuan chī yú.	我喜欢吃鱼	wo3 xi3 huan chi1 yu2
+dung	cau	9e21-86cb.mp3	我早上吃了两个鸡蛋。	Wǒ zǎoshang chīle liǎng gè jīdàn.	我早上吃了两个鸡蛋	wo3 zao3 shang4 chi1 le liang3 ge4 ji1 dan4

@@ -37,7 +37,12 @@ for (const loai of ['tu', 'cau']) {
   }
 }
 
-const list = (a) => (a.length ? `\n${a.map((t) => `  '${t}',`).join('\n')}\n` : '');
+/** Mảng chuỗi, 6 tên mỗi dòng (file sinh ngắn, khỏi cảnh báo W-DAI). */
+const list = (a) => {
+  const rows = [];
+  for (let i = 0; i < a.length; i += 6) rows.push(`  ${a.slice(i, i + 6).map((t) => `'${t}',`).join(' ')}`);
+  return rows.length ? `\n${rows.join('\n')}\n` : '';
+};
 ghi(
   TS,
   `// Sinh bởi web/scripts/am.mjs từ design/am/tu-vung/ — không sửa tay (\`npm run am\`).

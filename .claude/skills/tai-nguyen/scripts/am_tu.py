@@ -161,16 +161,16 @@ def main() -> None:
     t0, made = time.time(), 0
     tmp = tempfile.mkdtemp(prefix='am-tu-')
     for loai, tep, han, pinyin, so in rows:
-        if a.loai and loai != a.loai:
-            continue
-        if chi and tep.removesuffix('.mp3') not in chi:
-            continue
         out = os.path.join(a.ra, loai, tep)
         text = han.replace('…', '，').replace('——', '，')
         ps, _ = g2p(text)
         ps2, notes = doi_chieu(ps, so.split())
-        for n in notes:
+        for n in notes:  # báo cáo luôn đủ cả danh sách, kể cả khi chỉ sinh vài tệp
             bao.append('\t'.join([loai, tep, han, pinyin, n]))
+        if a.loai and loai != a.loai:
+            continue
+        if chi and tep.removesuffix('.mp3') not in chi:
+            continue
         if os.path.exists(out) and not a.ghi_de:
             continue
         speed = a.toc_tu if loai == 'tu' else a.toc_cau

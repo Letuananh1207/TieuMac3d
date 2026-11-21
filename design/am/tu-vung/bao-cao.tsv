@@ -1,0 +1,41 @@
+# Chỗ máy đọc chữ khác pinyin sổ → đã đọc theo pinyin sổ (sinh bởi am-tu.sh — nghe soát)
+loại	tệp	chữ	pinyin	sửa
+cau	4e00.mp3	我有一个女儿。	Wǒ yǒu yí gè nǚ'ér.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	4e09.mp3	我有三个朋友。	Wǒ yǒu sān gè péngyou.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	56db.mp3	我家有四个人。	Wǒ jiā yǒu sì gè rén.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	4e03.mp3	一个星期有七天。	Yí gè xīngqī yǒu qī tiān.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	51e0.mp3	你家有几个人？	Nǐ jiā yǒu jǐ gè rén?	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+tu	8c01.mp3	谁	shéi	shei2: máy ㄕ为2 → sổ ㄕㄟ2
+cau	8c01.mp3	他是谁？	Tā shì shéi?	shei2: máy ㄕ为2 → sổ ㄕㄟ2
+tu	5c0f-59d0.mp3	小姐	xiǎojiě	jie3: máy ㄐㄝ5 → sổ ㄐㄝ3
+cau	5c0f-59d0.mp3	李小姐是我的同学。	Lǐ xiǎojiě shì wǒ de tóngxué.	jie3: máy ㄐㄝ5 → sổ ㄐㄝ3
+cau	4e70.mp3	我想买一个杯子。	Wǒ xiǎng mǎi yí gè bēizi.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+tu	4e2a.mp3	个	gè	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	4e2a.mp3	我有一个朋友。	Wǒ yǒu yí gè péngyou.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+tu	8fd9-513f.mp3	这儿	zhèr	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+cau	8fd9-513f.mp3	请坐这儿。	Qǐng zuò zhèr.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+cau	4e0a.mp3	书在桌子上。	Shū zài zhuōzi shang.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
+cau	540e-9762.mp3	学校后面有一个商店。	Xuéxiào hòumiàn yǒu yí gè shāngdiàn.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	684c-5b50.mp3	桌子上有一本书。	Zhuōzi shang yǒu yì běn shū.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
+cau	591a.mp3	这儿人很多。	Zhèr rén hěn duō.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+cau	5c11.mp3	这儿人很少。	Zhèr rén hěn shǎo.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+tu	4ecb-7ecd.mp3	介绍	jièshào	shao4: máy ㄕㄠ5 → sổ ㄕㄠ4
+cau	4ecb-7ecd.mp3	我来介绍一下，这是王老师。	Wǒ lái jièshào yíxià, zhè shì Wáng lǎoshī.	shao4: máy ㄕㄠ5 → sổ ㄕㄠ4
+cau	4e24.mp3	我有两个哥哥。	Wǒ yǒu liǎng gè gēge.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	6b21.mp3	我去过北京两次。	Wǒ qùguo Běijīng liǎng cì.	guo5: máy ㄍ我4 → sổ ㄍ我5
+cau	5c0f-65f6.mp3	我每天学习两个小时。	Wǒ měi tiān xuéxí liǎng gè xiǎoshí.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	6bcf.mp3	我每天早上跑步。	Wǒ měi tiān zǎoshang pǎobù.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
+tu	65e9-4e0a.mp3	早上	zǎoshang	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
+cau	65e9-4e0a.mp3	早上好！	Zǎoshang hǎo!	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
+cau	65e5.mp3	五月一日是我的生日。	Wǔ yuè yī rì shì wǒ de shēngrì.	yi1: máy ㄧ2 → sổ ㄧ1
+cau	9e21-86cb.mp3	我早上吃了两个鸡蛋。	Wǒ zǎoshang chīle liǎng gè jīdàn.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
+cau	9e21-86cb.mp3	我早上吃了两个鸡蛋。	Wǒ zǎoshang chīle liǎng gè jīdàn.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	4fbf-5b9c.mp3	这儿的水果很便宜。	Zhèr de shuǐguǒ hěn piányi.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+cau	7ed9.mp3	妈妈给我一个苹果。	Māma gěi wǒ yí gè píngguǒ.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+tu	957f.mp3	长	cháng	chang2: máy ㄓㄤ3 → sổ ㄔㄤ2
+cau	957f.mp3	这条路很长。	Zhè tiáo lù hěn cháng.	hen3: máy ㄏㄣ2 → sổ ㄏㄣ3
+cau	957f.mp3	这条路很长。	Zhè tiáo lù hěn cháng.	chang2: máy ㄓㄤ3 → sổ ㄔㄤ2
+cau	8fdc.mp3	机场离这儿很远。	Jīchǎng lí zhèr hěn yuǎn.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+cau	95ee.mp3	我可以问你一个问题吗？	Wǒ kěyǐ wèn nǐ yí gè wèntí ma?	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	53ef-4ee5.mp3	我可以坐这儿吗？	Wǒ kěyǐ zuò zhèr ma?	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+cau	8fc7.mp3	我去过北京。	Wǒ qùguo Běijīng.	guo5: máy ㄍ我4 → sổ ㄍ我5

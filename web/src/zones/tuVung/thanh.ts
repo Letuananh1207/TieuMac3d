@@ -56,6 +56,8 @@ export function tachAmTiet(pinyin: string): AmTiet[] | null {
       for (const fin of FINALS) {
         if (p.slice(j, j + fin.length).join('') !== fin) continue;
         if (ini === '' && !/^[aoe]/.test(fin)) continue; // âm không phụ âm đầu chỉ bắt đầu a / o / e (i, u, ü viết y / w)
+        // a / o / e mở âm tiết giữa chữ phải có "'" (xī'ān) → liền chữ trước thì không phải đầu âm tiết (kěnéng = kě + néng)
+        if (ini === '' && i > 0 && isLetter(p[i - 1])) continue;
         if (ini !== '' && fin === 'er') continue; // "er" chỉ đứng một mình (zhèr = zhè + r 儿 hoá)
         const end = j + fin.length;
         let thanh = 0;

@@ -25,7 +25,7 @@ describe('R-AM-5: file âm từ vựng đóng gói', () => {
 
   test('mã lạ → không âm (loa mờ)', () => {
     expect(coAmTu('谢谢')).toBe(true);
-    expect(coAmTu('猿')).toBe(false);
-    expect(coAmCau('猿')).toBe(false);
+    expect(coAmTu('猫猫')).toBe(false);
+    expect(coAmCau('猫猫')).toBe(false);
   });
 });

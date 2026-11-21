@@ -6,6 +6,7 @@ describe('R-AM-5: âm tiết số thanh cho máy đọc (sinh âm)', () => {
     expect(amTietSo('xièxie')).toEqual(['xie4', 'xie5']);
     expect(amTietSo("nǚ'ér")).toEqual(['nv3', 'er2']);
     expect(amTietSo('yìdiǎnr')).toEqual(['yi4', 'dian3r']);
+    expect(amTietSo('kěnéng')).toEqual(['ke3', 'neng2']); // không tách kěn + éng (a / o / e giữa chữ cần "'")
     expect(amTietSo('Xièxie nǐ! — Bú kèqi.')).toEqual(['xie4', 'xie5', 'ni3', 'bu2', 'ke4', 'qi5']);
   });
 });
