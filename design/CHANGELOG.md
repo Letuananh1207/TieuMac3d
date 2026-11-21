@@ -3,6 +3,12 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-21.20 — Hình từ vựng HSK: vẽ bù 4 hình (lô 05, 06) (V-157)
+
+- Loại: hình minh hoạ (dữ liệu). Một ảnh lưới 2×2 Gemini (Claude Desktop) cho 4 hình còn nợ: 后面 tu-540e-9762 (lô 05 — bản cũ nghĩa yếu),
+  块 tu-5757 (bản cũ có chữ Hán khắc trên xu), 了 tu-4e86 / 吗 tu-5417 (bản cũ đĩa / bong bóng trắng bị tách nền ăn mất → vẽ lại đĩa xanh nhạt,
+  bong bóng cam). 了 tách nền ngưỡng chặt để giữ dấu tích. Nay lô 01–15 đủ 150/150 hình.
+
 ## 2026-11-21.19 — Hình từ vựng HSK lô 15/31 (V-157)
 
 - Loại: hình minh hoạ (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tu-hsk-15.md`. Ảnh Gemini — **một ảnh lưới** (Claude Desktop làm trên trình duyệt
