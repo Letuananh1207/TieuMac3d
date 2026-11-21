@@ -205,3 +205,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-194 | Tai đóng / mở thanh công cụ quá nhỏ, khó hiểu → to hơn, rõ nghĩa | ui-apply | chờ thử máy — đã gộp | R-THANH-3 | — |
 | V-20261122-195 | Cá giống cụ thể từng loài khi mua (cá diếc / chép / vàng giống) thay một món "Cá giống" chung | lead | đang làm — gộp vào nhánh `viec/vat-nuoi-1` (cùng cửa hàng / kho) | R-NONG-10/11/13 | — |
 | V-20261122-196 | Lên kế hoạch thêm chủng loại vật nuôi (nông trại) | lead (kế hoạch) | duyệt — đợt 1 vịt + thỏ + ngỗng, chuồng chung ngày ra đêm về, vuốt ve sớm; đang làm (cùng V-195) nhánh `viec/vat-nuoi-1` | R-NONG-* | duyệt kế hoạch |
+| V-20261122-197 | Model Tripo vịt / ngỗng / thỏ | tai-nguyen | chờ người dùng — Claude Desktop ảnh 4 góc (phiếu 2026-11-22-anh-vit/ngong/tho) + Tripo | R-NONG-* | duyệt ảnh + model |
