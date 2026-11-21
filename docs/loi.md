@@ -21,16 +21,21 @@ Mức độ:
 
 ### L-?1 · Cỏ dại mọc xuyên lên nền công trình (luống vườn, nền lát, sân…)
 
-- Trạng thái: đang sửa · Mức độ: khó chịu (nhìn vô lý, lặp ở nhiều nơi) · Phần: cảnh 3D — rải cỏ trang trí (`web/src/scene/` cỏ / grass scatter) · Quy tắc: chưa có (gần V-63 "cây không đứng trên nền lát")
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (nhìn vô lý, lặp ở nhiều nơi) · Phần: cảnh 3D — rải cỏ trang trí (`web/src/scene/grass.ts`, `coHoa.ts`, mặt nạ `coLoaiTru.ts`) · Quy tắc: R-VA-7
 - Báo: 2026-11-22 — "hiện nay ở các kiến trúc ở phần nền đang có cỏ mọc lên rất vô lý ví dụ ở ruộng này" (ảnh: khối luống sân nhà, vài bụi cỏ cao mọc giữa đất luống và trên ô luống)
 - Các bước: 1. Nhà của ta, nhìn khối luống rau 2. Nhìn các nền lát / sân / nền nhà ở map khác.
 - Mong đợi / thực tế: cỏ chỉ trên mặt cỏ tự nhiên / cỏ mọc cả trên đất luống, nền lát, nền công trình.
 - Bằng chứng: ảnh người dùng 2026-11-22.
 
 **Sửa**
+- Nguyên nhân: cỏ / hoa / đá trang trí rải ngẫu nhiên trên địa hình (`scene/grass.ts`, `coHoa.ts`) chỉ tránh bục lát + lối + bậc (`onBuilt`) và một danh sách vá lẻ ở `world.ts` (luống chè, đài đá, nền đình / nhà tranh, đế tháp, ao sân); luống vườn, nền nhà khác, nền khu (`terrain.floors`), ao, chuồng, đồ trang trí, vòng sáng… không có trong danh sách. Cỏ cứng (`addGrassAndRocks`, Nhà của ta / Nông trại) còn bỏ qua cả danh sách đó (chỉ đá xét).
+- Code: mặt nạ loại trừ chung `web/src/scene/coLoaiTru.ts` (`noGrassZones` / `grassBlocked`) dựng từ đặc tả — luống + nền đất nện vườn, luống chè, sân lát / nền khu / lối / bậc, nền + bậc mọi nhà, cổng, ao + bờ, kênh, cầu, hành lang, lan can, đài đá, chỗ ngồi, props, bàn chơi, giếng, đài truyền tống, sân đá, vòng sáng `portals`, đế phần cảnh (`ScenePart.grassFree` — nay ở phần thuần: ao sân, tháp sáo, nông trại sân gà / chuồng bò / ao cá / bến / đệm câu / thùng, chợ đêm cây đèn / sạp / bến); lề 0,3 m. `world.ts` truyền một hàm chặn cho cả cỏ cứng (thêm xét, búi bị chặn bỏ không dời), cỏ mềm, hoa, đá. `scene:check` dựng từng cảnh, báo lỗi khi có búi / bông trong vùng loại trừ (`grassOnBuilt`). Luật mới R-VA-7.
+- Test: `web/src/scene/coLoaiTru.test.ts` (đỏ trước: 3 búi trên luống Nhà của ta, + nền nhà) — luống + nền vườn 0 búi; mặt nạ đủ loại nền; 7 cảnh có cỏ: 0 búi trong vùng loại trừ. Trước sửa (không mặt nạ): Nhà của ta 13, Khởi Nguyên Trấn 130 (trà lâu, tạp hoá, ao, luống chè, đèn đá, bia…), Giang Nam 116 (ao), Thung Trúc 45, Nông trại 11, Đỉnh Hạc 6, Rừng Nấm 5.
+- Kiểm: tsc, vitest toàn bộ (211 file) đạt, `scene:check` mọi cảnh "không cụm nào trên nền công trình", `npm run build`; ảnh `design/screens/CoNen-luong-truoc.png` / `-sau.png` (khối luống sân nhà), `CoNen-tran-truoc.png` / `-sau.png` (nền tiệm Tạp hoá, Khởi Nguyên Trấn).
 
 **Lịch sử**
 - 2026-11-22: ghi.
+- 2026-11-22: sửa (mặt nạ loại trừ cỏ chung, R-VA-7) — chờ thử máy.
 
 ### L-?1 · Ngồi đôn bàn trà ở sân nhà: nhân vật lún vào trong đôn, chân xuyên đôn
 

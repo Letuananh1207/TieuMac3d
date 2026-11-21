@@ -45,7 +45,5 @@ export interface PartBuilder {
   stage: PartStage;
   /** nền đứng TRƯỚC nền đài / nhà trong `LayeredGround` (mặt thấp chọn cái đầu tiên chứa điểm) — mặc định sau cùng */
   padsFirst?: boolean;
-  /** chữ nhật (tâm + cỡ, m) cỏ / hoa không mọc xuyên (đế, nền) */
-  grassFree?(spec: SceneSpec): { x: number; z: number; w: number; d: number }[];
   build(ctx: PartCtx): PartBuilt;
 }

@@ -5,7 +5,7 @@ import { addMirages } from './vat_bong_lai';
 import { addRamparts } from './thanh_luy';
 import { addPlateauRails } from './cung_dien';
 import { addFauna } from './fauna';
-import { addOutdoorSeats, addTerraces, onTerraces, terraceRect } from './daiDa';
+import { addOutdoorSeats, addTerraces, onTerraces } from './daiDa';
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import { LayeredGround, type Ground, type Pad } from '../collision/ground';
@@ -15,10 +15,10 @@ import { addCloudSea, addFarMountains, viewDistance } from './farMountains';
 import { addGate, addGateModel } from './gate';
 import { staticModelUrl } from './staticModel';
 import { addGrassAndRocks } from './grass';
+import { grassBlocked } from './coLoaiTru';
 import { addSoftGrassAndFlowers } from './coHoa';
 import { addGarden, emptyGarden, type Garden3D } from './vuonLuong';
 import { addTeaGarden } from './doiChe';
-import { insideTea } from './luongCheLayout';
 import { mergeSoft, mergeStatic } from './merge';
 import { setLampGlow, setLampMode, tickWind } from './materials';
 import { isColorManaged, isSoft } from './look';
@@ -190,21 +190,12 @@ function* worldSteps(
     addStairs(scene, spec.terrain, style);
     addRockyKe(scene, spec.terrain, spec.paths, groundY, spec.trees.seed, spec.terrain.colors.rock); // kè đá khối (V-66)
     const soft = isSoft(spec.look);
-    // luống chè (V-46): cỏ / hoa / đá không mọc trong luống
-    // + đài đá, nền đình / nhà tranh (V-66 B3): cỏ không mọc xuyên mặt đài, nền nhà
-    const teaAt = spec.teaRows.length ? (x: number, z: number): boolean => insideTea(spec.teaRows, spec.teaStyle, x, z, 0.2) : undefined;
-    const rects = [
-      ...spec.terraces.map(terraceRect),
-      ...spec.buildings.filter((b) => b.kind === 'dinh' || b.kind === 'nha-tranh').map((b) => terraceRect({ ...b, h: 0 })),
-      ...parts.flatMap((p) => p.def.grassFree?.(spec) ?? []).map((r) => terraceRect({ ...r, h: 0 })), // đế phần cảnh (Tháp Sáo Trúc — V-113)
-    ];
-    const inTea =
-      teaAt || rects.length
-        ? (x: number, z: number): boolean => !!teaAt?.(x, z) || rects.some((r) => x >= r.minX - 0.3 && x <= r.maxX + 0.3 && z >= r.minZ - 0.3 && z <= r.maxZ + 0.3)
-        : undefined;
-    addGrassAndRocks(scene, spec.terrain, hf, spec.paths, !soft, inTea);
+    // cỏ / hoa / đá trang trí chỉ trên mặt cỏ (R-VA-7): mặt nạ chung mọi nền công trình — luống vườn / chè, sân lát, nền nhà,
+    // ao, chuồng, đồ trang trí, vòng sáng… (`coLoaiTru.ts`)
+    const noGrass = grassBlocked(spec);
+    addGrassAndRocks(scene, spec.terrain, hf, spec.paths, !soft, noGrass);
     yield 'co-da';
-    if (soft) addSoftGrassAndFlowers(scene, spec.terrain, hf, spec.paths, spec.look, detail, inTea, spec.trees.crown === 'chum');
+    if (soft) addSoftGrassAndFlowers(scene, spec.terrain, hf, spec.paths, spec.look, detail, noGrass, spec.trees.crown === 'chum');
     yield 'co-hoa';
     waterways = addWaterways(scene, spec.terrain, style, groundY);
   }

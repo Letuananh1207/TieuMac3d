@@ -4,7 +4,7 @@
  * câu, không biển, không bảng ao (câu cá ở cảnh Nông trại — R-NONG-1). Mặc định tắt = cảnh cũ không đổi.
  */
 import { DEFAULT_FARM, type PondSpec } from '../nongSpec';
-import { definePart } from '../sceneParts';
+import { definePart, type NoGrassZone } from '../sceneParts';
 
 export interface YardPondSpec {
   enabled: boolean;
@@ -43,5 +43,7 @@ export function withYardPondWater<S extends { yardPond: YardPondSpec; water: rea
 export const yardPondPart = definePart({
   key: 'yardPond',
   defaults: { yardPond: DEFAULT_YARD_POND as YardPondSpec },
+  // lòng ao + vòng đá bờ (R-VA-7)
+  grassFree: ({ yardPond: y }): NoGrassZone[] => (y.enabled ? [{ what: 'ao sân', shape: { kind: 'circle', x: y.pond.x, z: y.pond.z, r: y.pond.r + y.pond.stone } }] : []),
   check: (s): string[] => checkYardPond(s.yardPond),
 });

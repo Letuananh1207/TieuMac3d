@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Heightfield } from '../collision/heightfield';
+import { GRASS_MESH } from './coLoaiTru';
 import { finish } from './trees';
 import { seededRandom } from './random';
 import type { PathSpec, SceneSpec } from './spec';
@@ -60,7 +61,7 @@ export function onBuilt(t: Terrain, paths: PathSpec[], x: number, z: number): bo
  * Cỏ búi + đá rải trên địa hình (`terrain.grass`, `terrain.rocks`), rải ngẫu nhiên có hạt giống trong mép cao nguyên.
  * Không va chạm. Mỗi loại một InstancedMesh (màu từng búi / tảng khác nhau nhẹ).
  */
-/** `withGrass`: false = chỉ rải đá (cảnh mềm rải cỏ + hoa riêng ở `coHoa.ts`). */
+/** `withGrass`: false = chỉ rải đá (cảnh mềm rải cỏ + hoa riêng ở `coHoa.ts`). `blocked`: mặt nạ nền công trình (`coLoaiTru.ts`). */
 export function addGrassAndRocks(scene: THREE.Scene, t: Terrain, hf: Heightfield, paths: PathSpec[], withGrass = true, blocked?: (x: number, z: number) => boolean): void {
   const land = landSampler(t, 2); // đất các đảo, lùi 2 m khỏi mép (V-128)
   const area = land.area;
@@ -79,6 +80,7 @@ export function addGrassAndRocks(scene: THREE.Scene, t: Terrain, hf: Heightfield
     const colors = t.grass.colors.map((c) => new THREE.Color(c));
     const tint = new THREE.Color();
     let n = 0;
+    let placed = 0;
     const tries0 = want * (t.grass.clump > 0 ? 14 : 6);
     for (let tries = 0; tries < tries0 && n < want; tries++) {
       const [x, z] = sample(rand);
@@ -87,12 +89,15 @@ export function addGrassAndRocks(scene: THREE.Scene, t: Terrain, hf: Heightfield
       if (!Number.isFinite(y) || y < -1 || hf.slopeAt(x, z) > GRASS_SLOPE || onBuilt(t, paths, x, z)) continue;
       const s = 0.7 + rand() * 0.7;
       m.compose(pos.set(x, y - 0.02, z), q.setFromEuler(e.set(0, rand() * Math.PI * 2, 0)), size.set(s, s * (0.8 + rand() * 0.5), s));
-      mesh.setMatrixAt(n, m);
-      mesh.setColorAt(n, tint.copy(colors[n % colors.length]).lerp(colors[(n + 1) % colors.length], rand() * 0.4));
+      tint.copy(colors[n % colors.length]).lerp(colors[(n + 1) % colors.length], rand() * 0.4);
       n++;
+      if (blocked?.(x, z)) continue; // trên nền công trình (R-VA-7): bỏ, không dời — búi nơi khác giữ nguyên
+      mesh.setMatrixAt(placed, m);
+      mesh.setColorAt(placed++, tint);
     }
-    mesh.count = n;
-    if (n) finish(scene, [mesh]);
+    mesh.count = placed;
+    mesh.name = GRASS_MESH;
+    if (placed) finish(scene, [mesh]);
   }
 
   if (t.rocks.density > 0) {
@@ -119,7 +124,7 @@ export function addGrassAndRocks(scene: THREE.Scene, t: Terrain, hf: Heightfield
       );
       const k = 0.85 + rand() * 0.3;
       n++;
-      if (blocked?.(x, z)) continue; // trong luống chè (V-46): bỏ, không dời — đá nơi khác giữ nguyên
+      if (blocked?.(x, z)) continue; // trên nền công trình (luống chè V-46, R-VA-7): bỏ, không dời — đá nơi khác giữ nguyên
       mesh.setMatrixAt(placed, m);
       mesh.setColorAt(placed++, tint.copy(base).multiplyScalar(k));
     }

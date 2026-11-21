@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Heightfield } from '../collision/heightfield';
+import { FLOWER_MESH, GRASS_MESH } from './coLoaiTru';
 import { onBuilt } from './grass';
 import type { LookSpec } from './look';
 import { softMaterial } from './materials';
@@ -117,7 +118,7 @@ export function addSoftGrassAndFlowers(
   paths: PathSpec[],
   look: LookSpec,
   detail: number,
-  /** chỗ có vật trồng (luống chè — V-46): búi / bông rơi vào đó bị bỏ (không dời chỗ khác — cỏ nơi khác giữ nguyên) */
+  /** nền công trình (mặt nạ `coLoaiTru.ts` — luống chè V-46, R-VA-7): búi / bông rơi vào đó bị bỏ (không dời — cỏ nơi khác giữ nguyên) */
   blocked?: (x: number, z: number) => boolean,
   /** cây `chum` (`trees.crown`, V-60): hoa chén nghiêng, gốc búi theo màu đất tại chỗ */
   chum = false,
@@ -168,6 +169,7 @@ export function addSoftGrassAndFlowers(
     }
     const meshes = [...tiles.values()].map((list) => {
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+      mesh.name = GRASS_MESH;
       list.forEach((it, i) => {
         mesh.setMatrixAt(i, it.m);
         mesh.setColorAt(i, it.c);
@@ -207,6 +209,7 @@ export function addSoftGrassAndFlowers(
       }
     }
     mesh.count = placed;
+    mesh.name = FLOWER_MESH;
     if (placed) finish(scene, [mesh]);
   }
 }

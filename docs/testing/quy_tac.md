@@ -30,7 +30,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | TU | từ vựng (đơn vị học, bài, dạng câu) | [quy_tac/TU.md](quy_tac/TU.md) | 5 |
 | VAT | học từ vựng từ vật xung quanh (bong bóng, thẻ từ, nghe rồi tìm, Sổ từ) | [quy_tac/VAT.md](quy_tac/VAT.md) | 8 |
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 10 |
-| VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 6 |
+| VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 7 |
 | NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 11 |
 | MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm) | [quy_tac/MAT.md](quy_tac/MAT.md) | 2 |
 | HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 5 |

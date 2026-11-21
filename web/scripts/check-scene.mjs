@@ -38,7 +38,8 @@ const out = await build({
       "export { mangOfDay, MANG_WAVES } from './src/zones/mang.ts';\n" +
       "export { GAME_NPC_IDS } from './src/scene/spec.ts';\n" +
       "export { checkPlaceNames, checkPortalLabels } from './src/scene/placeNames.ts';\n" +
-      "export { portalVia, portalButtonText } from './src/scene/portals.ts';\n",
+      "export { portalVia, portalButtonText } from './src/scene/portals.ts';\n" +
+      "export { grassOnBuilt, grassSpots, noGrassZones } from './src/scene/coLoaiTru.ts';\n",
     resolveDir: web,
     loader: 'ts',
   },
@@ -50,7 +51,7 @@ const out = await build({
   define: { 'import.meta.glob': 'globalThis.__viteGlob' },
   loader: { '.png': 'empty', '.jpg': 'empty', '.glb': 'empty', '.css': 'empty', '.woff2': 'empty' },
 });
-const { checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, placeZones, ZONE_CONTENT, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, BAI_HOC, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
+const { grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, placeZones, ZONE_CONTENT, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, BAI_HOC, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
   `data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`
 );
 
@@ -176,6 +177,23 @@ function checkNpcRoutes(spec) {
   return out;
 }
 
+/**
+ * Cỏ trang trí chỉ trên mặt cỏ (R-VA-7): dựng cảnh, đọc gốc mọi búi cỏ / bông hoa đã rải, báo cụm nằm trong mặt nạ nền công
+ * trình (`scene/coLoaiTru.ts` — luống, sân lát, nền nhà, ao, chuồng, đồ trang trí, vòng sáng…). Trả danh sách lỗi.
+ */
+function checkGrass(spec) {
+  if (!spec.terrain.enabled) return [];
+  const scene = new Scene();
+  buildWorld(scene, new Colliders(), spec);
+  const spots = grassSpots(scene).length;
+  if (!spots) return [];
+  const hits = grassOnBuilt(spec, scene);
+  const by = new Map();
+  for (const h of hits) by.set(h.what, [...(by.get(h.what) ?? []), h]);
+  console.log(`Cỏ trang trí: ${spots} búi / bông · ${noGrassZones(spec).length} vùng loại trừ — ${hits.length ? `${hits.length} RƠI VÀO NỀN` : 'không cụm nào trên nền công trình'}`);
+  return [...by].map(([what, l]) => `cỏ trang trí: ${l.length} búi / bông trên ${what}, vd. (${n(l[0].x.toFixed(1))}; ${n(l[0].z.toFixed(1))}) — thêm nền đó vào mặt nạ scene/coLoaiTru.ts (R-VA-7)`);
+}
+
 /** In bố cục một cảnh; trả số lỗi. */
 /**
  * Hái măng (R-MANG-1, V-66 B4): dựng cảnh lấy vật cản thật, tính chỗ mọc 7 ngày liền — mỗi ngày phải đủ 8 + 6 măng (vùng
@@ -274,6 +292,7 @@ function checkScene(rel, raw, opt = {}) {
   }
   all.push(...checkNpcRoutes(spec));
   all.push(...checkMang(spec));
+  all.push(...checkGrass(spec));
   // bàn chơi khu giao lưu (R-GIAO-1): NPC bàn cũng cần model
   for (const t of spec.gameTables) {
     const has = existsSync(resolve(web, '..', 'design', 'models', `${t.npc}.glb`));

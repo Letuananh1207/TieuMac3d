@@ -1,6 +1,6 @@
 /** Nông trại Nhà của ta (V-114 — `nongSpec.ts`): chuồng gà, ao cá, chuồng bò, giàn bầu bí — tắt = không có (như cũ). */
 import { checkFarm, DEFAULT_FARM, type FarmSpec } from '../nongSpec';
-import { definePart } from '../sceneParts';
+import { definePart, type NoGrassZone } from '../sceneParts';
 
 export const farmPart = definePart({
   key: 'farm',
@@ -15,5 +15,25 @@ export const farmPart = definePart({
     // bò con đi lại (V-20261120-124)
     'farm.cowPen.roam': t.item({ area: [0, 0, 0, 0], eat: [0, 0], speed: 0, turn: 0, bow: 0, idle: [0, 0], graze: [0, 0], look: [0, 0], near: 0, watch: [0, 0] }, { legSwing: 0 }),
   }),
+  grassFree: (s): NoGrassZone[] => farmGrassFree(s.farm), // sân gà, chuồng bò, ao cá + bến / đệm câu, thùng thức ăn (R-VA-7)
   check: (s): string[] => checkFarm(s.farm),
 });
+
+/** Nền nông trại cỏ trang trí không mọc lên (R-VA-7): sân gà (trong rào), chuồng bò, ao + vòng đá, bến, đệm câu, thùng thức ăn. */
+function farmGrassFree(f: FarmSpec): NoGrassZone[] {
+  if (!f.enabled) return [];
+  const p = f.pond;
+  const out: NoGrassZone[] = [
+    { what: 'sân gà', shape: { kind: 'box', x: f.coop.x, z: f.coop.z, w: f.coop.w, d: f.coop.d } },
+    { what: 'chuồng bò', shape: { kind: 'box', x: f.cowPen.x, z: f.cowPen.z, w: f.cowPen.w, d: f.cowPen.d, rotY: f.cowPen.rotY } },
+    { what: 'ao cá', shape: { kind: 'circle', x: p.x, z: p.z, r: p.r + p.stone } },
+  ];
+  if (p.pier) out.push({ what: 'bến câu', shape: { kind: 'line', from: p.pierFrom, to: p.pierEnd, width: p.pierWidth } });
+  for (const s of p.seats) {
+    const a = (s.angle * Math.PI) / 180;
+    out.push({ what: 'đệm câu', shape: { kind: 'circle', x: p.x + Math.cos(a) * p.seatDist, z: p.z + Math.sin(a) * p.seatDist, r: p.seatSize } });
+  }
+  const fd = f.feeder;
+  if (fd) out.push({ what: 'thùng thức ăn', shape: { kind: 'box', x: fd.x, z: fd.z, w: fd.w, d: fd.d, rotY: fd.rotY } });
+  return out;
+}
