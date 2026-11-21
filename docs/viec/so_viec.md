@@ -219,3 +219,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-208 | Vòng sáng: vòng Nông trại ngay dưới khung cổng tre; vòng "Về nhà" ở nông trại về cuối cầu thang; mọi vòng chung một cỡ | canh | đang làm — nhánh `viec/vong-cong-2` | R-NHA-1, R-NONG-1 | — |
 | V-20261122-209 | Model rau củ Tripo (7 file ở Downloads) vào luống | tai-nguyen | đang làm — nhánh `viec/model-rau` | — | — |
 | V-20261122-210 | Nông trại quá nhiều cây → bớt | canh | đang làm — nhánh `viec/bot-cay-nong` | — | — |
+| V-20261122-214 | Hình minh hoạ vịt / ngỗng / thỏ (+ trứng vịt, trứng ngỗng, lông thỏ) trong cửa hàng xấu hơn gà / bò → ảnh Gemini cùng phong cách | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-hinh-vit-ngong-tho` (Claude Desktop) | — | làm ảnh Gemini |
