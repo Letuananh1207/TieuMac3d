@@ -203,7 +203,8 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
 
   it('R-NONG-1 (V-154): vòng "Về nhà" + chỗ xuất hiện ở Bến mây nhô khỏi mép tây đảo nông trại — doi hẹp (không rơi), lan can gỗ ba mặt, phẳng y 0, lối đất nối vào', () => {
     const back = farm.portals.find((p) => p.scene === 'nha-ta')!;
-    expect(farm.fences).toHaveLength(3);
+    // lan can ba mặt bến (V-198: thêm rào quanh đảo — nongRao.test.ts)
+    expect(farm.fences.slice(0, 3).map((f) => [f.from, f.to])).toEqual([[[-16.2, -4.3], [-22.8, -4.3]], [[-16.2, 1.3], [-22.8, 1.3]], [[-22.8, -4.3], [-22.8, 1.3]]]);
     expect(farm.site.areas.some((a) => a.name === 'Bến mây')).toBe(true);
     expect(landExcess(farm.terrain, ...ringAt(back))).toBeLessThan(-0.5);
     for (const [x, z] of [[-17.6, -1.5], [-21, -1.5], [-14, -1.5]] as [number, number][]) expect(farmHf.heightAt(x, z)).toBeCloseTo(0, 1);
