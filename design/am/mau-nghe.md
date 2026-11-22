@@ -54,3 +54,43 @@ Máy nghe là Paraformer-zh offline; đó chỉ là lọc sơ. Đường cao đ�
 Điều khoản `edge-tts`: gói (LGPL-3.0) gọi dịch vụ đọc trực tuyến của trình duyệt Edge, không phải API có hợp đồng.
 Dùng thương mại hoặc phát hành âm trong app thì nên mua **Azure AI Speech** (cùng giọng neural, có điều khoản cho phép).
 Chỉ gửi chữ Hán từ vựng lên mạng lúc sinh; app vẫn offline.
+
+## Giọng giảng tiếng Việt — so nguồn 2026-11-22
+
+**Chờ người dùng nghe chọn** (V-20261122-248). Lý do: khoá Azure của người dùng không dùng được → `web/scripts/am-giang.mjs`
+(518 câu HSK 1, ~20 nghìn ký tự) chưa sinh được. Bộ âm giảng **chưa đổi**. Trang nghe: **`C:/ai3d/tts/so-viet/index.html`** (5 câu
+đầu của bài 1; cột: edge-tts NamMinh, VieNeu Hải Đăng, VieNeu Thiện Minh; MP3 nằm cạnh, ngoài repo). Claude chưa tự nghe được —
+chất lượng bên dưới là theo tài liệu công khai, **người dùng nghe quyết**.
+
+| Nguồn | Chất lượng (theo công bố) | Việt / Trung | ~600 câu (~25k ký tự) | Thương mại | Đăng ký | API / tải file |
+|---|---|---|---|---|---|---|
+| **VieNeu-TTS v3 Turbo** (chạy máy) | Tự nhiên, 48 kHz, 24 giọng có sẵn (nam Bắc: Hải Đăng, Thiện Minh, Quốc Tuấn…) | Việt + Anh; **không** Trung | 0 đ; **đã chạy thử trên CPU máy này, ~1–3 s / câu** (`pip install vieneu`, ONNX, không cần GPU) | **Apache-2.0** mã + trọng số + giọng có sẵn; thẻ model ghi cho phép dùng thương mại, không phí thêm. Lưu ý: dữ liệu huấn luyện không công khai (chưa kiểm được) | Không cần tài khoản | MP3 / WAV cục bộ |
+| **edge-tts** NamMinh (chạy máy, gọi dịch vụ Edge) | Tốt, ổn định, giọng Azure | Việt + Trung | 0 đ; hay lỗi "No audio" rồi chạy lại được | **Không có hợp đồng** — gói LGPL chỉ là cầu nối tới dịch vụ trình duyệt Edge; không nên đóng gói thương mại | Không | MP3 cục bộ |
+| **Google Cloud TTS** (vi-VN, cmn-CN) | Neural2 / Chirp 3 HD tự nhiên; có vi-VN và cmn-CN | Cả hai | Gói miễn phí hằng tháng: Standard/WaveNet 4 triệu, Neural2 1 triệu, Chirp 3 HD 1 triệu ký tự → **0 đ** (ngoài ra $4–$30 / triệu ký tự) | Có điều khoản thương mại, được lưu âm | **Cần thẻ quốc tế** bật thanh toán (cùng vướng mắc như Azure) | REST + khoá API / tài khoản dịch vụ |
+| **ElevenLabs** | Rất tự nhiên, nhiều ngôn ngữ | Cả hai | Gói Free 10k credit/tháng; Starter $6/tháng 30k credit → 1–2 tháng | Chỉ từ Starter trở lên có giấy phép thương mại | Email; trả phí cần thẻ quốc tế | API + tải MP3 |
+| **Vbee** (vbee.vn) | Giọng Việt thương mại, nhiều giọng Bắc / Nam (chưa thấy danh sách chính thức) | Việt (+ đa ngôn ngữ) | Trang chính thức **không niêm yết giá** (gói "linh hoạt", báo giá); nguồn thứ ba: ~$42/năm = 6 triệu credit — **chưa xác nhận** | Trang điều khoản chưa đọc được; hỏi hợp đồng bản quyền âm trước khi dùng | Có nút dùng thử miễn phí; điều kiện (thẻ / SĐT) **chưa xác nhận** — người dùng bấm đăng ký xem | API HTTPS (callback) + web tải MP3 |
+| **FPT.AI TTS** | Giọng Việt nhiều vùng | Việt | Tài liệu ghi "liên hệ báo giá" | Chưa rõ | Hotline 1900 638 399 / support@fpt.ai | API + Voice Maker tải MP3 |
+| **Zalo AI TTS** | Có giọng nam Bắc / Nam | Việt | Không tìm được giá chính thức | Chưa rõ | Cần API key developer | `api.zalo.ai/v1/tts/synthesize` |
+| **Viettel AI TTS** | 95% tự nhiên (tự công bố); có 2 nữ + 1 nam miền Bắc | Việt | Không niêm yết giá | Chưa rõ | Đăng nhập viettelai.vn | API + web |
+| **viXTTS** (XTTS-v2 tinh chỉnh) | Giọng nhái tốt | Việt | 0 đ | **Coqui Public Model License — chỉ phi thương mại**; Coqui đã đóng | Không | cục bộ — **loại** |
+| **F5-TTS tiếng Việt** | Giọng nhái | Việt | 0 đ | Mã MIT nhưng trọng số chính thức hay CC-BY-NC (chưa tự kiểm từng bản) — **loại nếu không kiểm được** | Không | cục bộ |
+| **CosyVoice 2** (`C:/ai3d/tts/cosyvoice/`) | Tự nhiên nhất cho tiếng Trung | Trung, Anh…; **không có tiếng Việt** (Fun-CosyVoice 3 cũng chỉ 9 ngôn ngữ, không Việt) | — | Apache-2.0 | — | Dùng cho từ Trung, không cho giảng Việt |
+
+Những ô "chưa xác nhận / không niêm yết" là chỗ trang chính thức không đưa số; người dùng hỏi nhà cung cấp, đừng tin con số bên thứ ba.
+
+**Đề xuất**
+- **Chính: VieNeu-TTS v3 Turbo, giọng nam Bắc (Hải Đăng hoặc Thiện Minh — nghe chọn).** Miễn phí, Apache-2.0, không tài khoản, không
+  thẻ, không mạng, chạy được trên CPU máy này; 518 câu mất cỡ 10–20 phút. Sẽ thêm cờ `--nguon vieneu` vào `am-giang.mjs` sau khi duyệt giọng.
+  Rủi ro: chất lượng chỉ chắc khi người dùng nghe được; dữ liệu huấn luyện không công khai.
+- **Dự phòng: Google Cloud TTS (vi-VN Neural2 / Chirp 3 HD)** — ~25k ký tự nằm trọn trong gói miễn phí, có điều khoản thương mại rõ.
+  Cần thẻ quốc tế; nếu thẻ cũng là vướng mắc của Azure thì chuyển sang **Vbee** (đăng ký thử, hỏi bằng email về giấy phép dùng trong app).
+- Giọng đọc từ Trung (304 từ): giữ kết quả so 2026-11-22 — Microsoft chuẩn thanh nhất nhưng thiếu điều khoản; CosyVoice 2 (Apache-2.0) là
+  đường hợp lệ miễn phí.
+
+**Việc người dùng phải làm**
+1. Nghe `C:/ai3d/tts/so-viet/index.html`, báo cột nào dùng được (hoặc tên giọng khác trong 24 giọng VieNeu).
+2. Nếu chọn dự phòng: đăng ký (Google Cloud: bật Text-to-Speech API + tạo khoá API; Vbee: dùng thử trên vbee.vn, lấy khoá API) rồi lưu khoá
+   **ngoài repo**, ví dụ `C:/ai3d/tts/google.env` (`GOOGLE_TTS_KEY=…`) hoặc `C:/ai3d/tts/vbee.env` (`VBEE_TOKEN=…`, `VBEE_APP_ID=…`).
+   Không dán khoá vào chat / repo.
+
+Công cụ mẫu (ngoài repo): `C:/ai3d/tts/vieneu-venv/` (VieNeu 3.8.5), `C:/ai3d/tts/so-viet/vn.py`.
