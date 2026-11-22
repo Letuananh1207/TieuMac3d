@@ -241,3 +241,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-231 | Lớp học C: thiết kế màn chọn cấp / lộ trình / buổi học / kiểm tra / chứng chỉ (phiên VS Code vẽ, người dùng duyệt) | ui-design | đang làm | — | duyệt ảnh màn |
 | V-20261122-232 | Giảng đường model Tripo: phiếu ảnh 4 góc → model | ui-apply phieu + tai-nguyen | xong — `design/models/giang-duong.glb` (2026-11-22.20); thay khối tạm ở V-229 | — | — |
 
+| V-20261122-239 | Phiếu tư liệu Moly: cơ chế mua trang phục + gia cụ (chuẩn bị xây) | tu-lieu | chờ người dùng — Claude Desktop chạy phiếu `docs/tham_khao/moly/phieu-2026-11-22-trang-phuc-gia-cu.md` | — | chạy /tu-lieu |
