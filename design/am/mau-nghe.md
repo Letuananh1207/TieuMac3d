@@ -94,3 +94,8 @@ Những ô "chưa xác nhận / không niêm yết" là chỗ trang chính thứ
    Không dán khoá vào chat / repo.
 
 Công cụ mẫu (ngoài repo): `C:/ai3d/tts/vieneu-venv/` (VieNeu 3.8.5), `C:/ai3d/tts/so-viet/vn.py`.
+
+**V-248 — nguồn Google Cloud TTS (người dùng đã chọn, thay Azure)**
+- Khoá: bật Cloud Text-to-Speech API, tạo API key, lưu một dòng `GOOGLE_TTS_API_KEY=…` vào `C:/ai3d/tts/google.env` (ngoài repo, không dán vào chat).
+- Nghe thử 5 câu (không đụng `design/`): `cd web && npm run am:giang -- --thu 5` → `C:/ai3d/tts/so-viet/google/`. Đổi giọng: `--giong vi-VN-Chirp3-HD-<tên>`.
+- Tạo cả HSK 1 sau khi duyệt: `cd web && npm run am:giang` (mặc định `--nguon google`; `--nguon azure` giữ cho sau) rồi `npm run am`.
