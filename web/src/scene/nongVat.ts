@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { markDynamic, mergeVertexColors } from './merge';
 import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { cowPose, newCow, stepCow, walkStraight, type CowInput, type CowYard } from './boConDi';
-import { newRoamer, onRoute, pointIn, stepRoamer, type RoamPlan, type XZ } from './raChuong';
+import { newRoamer, onRoute, pointIn, stepRoamer, veLai, type Lead, type RoamPlan, type XZ } from './raChuong';
 import { legAttribute, legRig } from './boConChan';
 import type { CowRoam } from './nongSpec';
 
@@ -190,7 +190,7 @@ export function addCow(
   color: string,
   roam?: CowRoamSetup | null,
   seed0 = 11,
-): { root: THREE.Group; update(dt: number, input?: CowInput): void; cheer(): void } {
+): { root: THREE.Group; update(dt: number, input?: CowInput): void; cheer(): void; lead(to: Lead | null, snap?: boolean): void } {
   const root = new THREE.Group();
   root.position.set(x, y, z);
   root.rotation.y = rotY;
@@ -239,10 +239,27 @@ export function addCow(
   };
   const home = (): XZ => pointIn(roam!.yard, rnd);
   let leg: XZ | null = null;
+  /** dắt đi dạo (R-NONG-20): đích + tốc độ mỗi khung; giờ gần nhất (thôi dắt → về bãi / chuồng theo giờ) */
+  let led: Lead | null = null;
+  let hourNow: number | null = null;
   return {
     root,
     cheer() {
       joy = 0.9;
+    },
+    lead(to, snap = false) {
+      if (!st) return;
+      if (to) {
+        led = to;
+        if (snap) [st.x, st.z] = [to.x, to.z];
+        return;
+      }
+      if (!led) return;
+      led = null;
+      leg = null;
+      st.act = 'idle';
+      st.left = 0;
+      if (ro && plan) veLai(ro, plan, hourNow, rnd, home);
     },
     update(dt, input) {
       t += dt;
@@ -254,14 +271,18 @@ export function addCow(
         return;
       }
       const h = input?.hour;
-      if (ro && plan && typeof h === 'number') {
+      if (typeof h === 'number') hourNow = h;
+      if (ro && plan && typeof h === 'number' && !led) {
         const r = stepRoamer(ro, plan, h, rnd, home, !hourSeen);
         hourSeen = true;
         if (r.at) [st.x, st.z] = [r.at.x, r.at.z];
         if (r.changed) leg = null;
       }
       const dtc = Math.min(dt, 0.1);
-      if (ro && (leg || onRoute(ro))) {
+      if (led) {
+        // đang theo người: quay rồi bước tới đích với tốc độ người dắt đặt; tới nơi → đứng, chân về nghỉ
+        if (walkStraight(st, led.x, led.z, roam.roam, dtc, led.speed)) st.legAmp = Math.max(0, st.legAmp - dtc * 3);
+      } else if (ro && (leg || onRoute(ro))) {
         leg ??= ro.route.shift() ?? null;
         if (leg && walkStraight(st, leg.x, leg.z, roam.roam, dtc)) {
           leg = null;

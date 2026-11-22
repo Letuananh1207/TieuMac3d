@@ -5,10 +5,13 @@ import { actionForKey, phimHanhDong, typingIn } from './keyboard';
 const RESERVED = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'f', 'c', 'e', 'enter', 'escape', 'q', 'r', 't', 'delete', 'shift'];
 
 describe('Keyboard — phím máy tính', () => {
-  it('R-THANH-1: M H G B J là 5 nút thanh công cụ; T / I cũ không còn', () => {
+  it('R-THANH-1: M H G B J là 5 nút thanh công cụ; T / I cũ không còn ở thanh', () => {
     expect(['m', 'h', 'g', 'b', 'j'].map(actionForKey)).toEqual(['tool', 'tool', 'tool', 'tool', 'tool']);
-    expect(actionForKey('t')).toBeNull();
     expect(actionForKey('i')).toBeNull();
+  });
+
+  it('R-NONG-20: T = dắt đi dạo / thả về (chỉ có tác dụng ở map Nông trại — đàn cầm dùng T riêng ở trấn, không cùng map)', () => {
+    expect(actionForKey('t')).toBe('walk');
   });
 
   it('R-THANH-3: dấu ` thu gọn / mở thanh (qua nhóm phím thanh)', () => {

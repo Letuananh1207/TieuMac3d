@@ -6,6 +6,8 @@
 import type { FarmRoamSpec } from './raChuongSpec';
 
 export type XZ = { x: number; z: number };
+/** Con đang được dắt (R-NONG-20): đích khung này + tốc độ (m/s). */
+export type Lead = XZ & { speed: number };
 /** Vùng đi lại: ô chữ nhật (bãi cỏ / trong chuồng) hoặc vòng tròn (mặt ao). */
 export type Area = { x0: number; z0: number; x1: number; z1: number } | { x: number; z: number; r: number };
 
@@ -109,3 +111,21 @@ export const onRoute = (r: Roamer): boolean => r.route.length > 0;
 /** Điểm (x, z) trong mặt ao bơi (vịt / ngỗng nổi trên nước). */
 export const inPond = (plan: RoamPlan, pond: { x: number; z: number; r: number } | null, x: number, z: number): boolean =>
   !!pond && !!plan.swim && Math.hypot(x - pond.x, z - pond.z) < pond.r - 0.15;
+
+/**
+ * Con vừa thôi đi theo người (dắt đi dạo — R-NONG-20) ở đâu đó trong nông trại: đặt lại đường theo giờ [hour] — đang giờ ra bãi → qua
+ * `via` tới một điểm trong bãi; ngoài giờ (chạng vạng / đêm) → `via` → cửa ngoài → cửa trong → [home](). Bên dựng bước theo [nextTarget].
+ */
+export function veLai(r: Roamer, plan: RoamPlan, hour: number | null, rnd: () => number, home: () => XZ): void {
+  const f = fieldOf(plan, r);
+  const out = hour !== null && wantsOut(plan, hour, r.offset) && !!f;
+  r.out = out;
+  if (out && f) {
+    r.area = f.area;
+    r.route = [...(f.via ? [f.via] : []), pointIn(f.area, rnd)];
+    return;
+  }
+  const g = plan.gate[r.pen];
+  r.area = null;
+  r.route = [...(f?.via ? [f.via] : []), g.out, g.inn, home()];
+}

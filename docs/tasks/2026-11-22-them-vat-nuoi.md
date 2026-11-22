@@ -73,4 +73,5 @@ flutter test -r failures-only test/journey · dart tool/rule_trace.dart
 - [x] Cửa hàng 3 tab Vật nuôi · Cá · Thức ăn; kho; nhặt chuồng chung; thẻ con 5 loài. Hình vịt / ngỗng / thỏ + trứng vịt / ngỗng / lông thỏ: **tạm vẽ bằng code** (chờ ảnh).
 - [x] Cảnh: `farm.roam` trong `design/scene/nong-trai.json` (4 bãi cỏ, cửa 2 chuồng, giờ 6:00–17:30), `scene/raChuong.ts`, khối tạm `scene/thuHinh.ts` + `thuDan.ts`, bò / gà ra bãi; vuốt ve `vuotVe.ts` + tim `scene/timBay.ts`. Không nới sân gà (đủ chỗ đêm).
 - [x] Ảnh `design/screens/VatNuoi1-*.png`; phiếu `docs/phieu_thiet_ke/2026-11-22-dat-di-dao.md`.
+- [x] Dắt đi dạo (thiết kế 2026-11-22.14 → V-20261122-225, R-NONG-20): `web/src/datDiDao.ts`, `ui/datDiDaoHud.ts`, `zones/datDiDao.ts`, `player/theoSau.ts`.
 - [ ] Model Tripo vịt / ngỗng / thỏ (phiếu ảnh — việc khác). Đo fps máy Android thật (máy tính: 59–60 fps, 30 → 35 draw call khi có đủ 3 loài).

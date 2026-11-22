@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { markDynamic } from './merge';
 import { vertexLambert, type Rect } from './nongVat';
-import { inPond, newRoamer, nextTarget, onRoute, stepRoamer, type RoamPlan, type Roamer, type XZ } from './raChuong';
+import { inPond, newRoamer, nextTarget, onRoute, stepRoamer, veLai, type Lead, type RoamPlan, type Roamer, type XZ } from './raChuong';
 import { bakeTransforms, loadStaticModel, staticModelUrl } from './staticModel';
 import { THU_HEIGHT, THU_KINDS as THU, thuGeometry, type Thu } from './thuHinh';
 
@@ -32,6 +32,8 @@ interface Beast {
   joy: number;
   dip: number;
   ro: Roamer | null;
+  /** đang được dắt đi dạo (R-NONG-20) — đích + tốc độ mỗi khung; `null` = theo đàn */
+  lead: Lead | null;
 }
 
 export interface ThuHome {
@@ -139,7 +141,7 @@ export class ThuDan {
         const at = this.pickHome(k);
         const i = herd.length;
         const ro = this.plan ? newRoamer(this.plan, k === 'tho' ? 'bo' : 'ga', k !== 'tho', i + (k === 'ngong' ? 1 : 0), () => this.rand()) : null;
-        herd.push({ ...at, tx: at.x, tz: at.z, rot: this.rand() * 6.28, wait: this.rand() * 2, phase: 0, walk: 0, hold: 0, joy: 0, dip: 0, ro });
+        herd.push({ ...at, tx: at.x, tz: at.z, rot: this.rand() * 6.28, wait: this.rand() * 2, phase: 0, walk: 0, hold: 0, joy: 0, dip: 0, ro, lead: null });
         if (ro && this.hour !== null) this.roam(k, herd[i], true); // con mới thả ban ngày → ra bãi luôn
       }
       herd.length = want;
@@ -192,6 +194,21 @@ export class ThuDan {
     b.rot = Math.atan2(fx - b.x, fz - b.z);
   }
 
+  /** Dắt đi dạo (R-NONG-20): như `Flock.lead` — [to] đích + tốc độ khung này, [snap] đặt thẳng; `null` = thôi dắt, về bãi / chuồng. */
+  lead(k: Thu, i: number, to: Lead | null, snap = false): void {
+    const b = this.herd[k][i];
+    if (!b) return;
+    if (to) {
+      b.lead = to;
+      if (snap) [b.x, b.z] = [to.x, to.z];
+      return;
+    }
+    if (!b.lead) return;
+    b.lead = null;
+    if (b.ro && this.plan) veLai(b.ro, this.plan, this.hour, () => this.rand(), () => this.pickHome(k));
+    this.retarget(k, b);
+  }
+
   /** Vui: nhảy nhẹ 2 lần (R-NONG-19). */
   cheer(k: Thu, i: number): void {
     const b = this.herd[k][i];
@@ -202,25 +219,27 @@ export class ThuDan {
     for (const k of THU) {
       const h = THU_HEIGHT[k];
       this.herd[k].forEach((b, i) => {
-        if (dt > 0 && b.ro && this.hour !== null) this.roam(k, b, false);
+        if (b.lead) [b.tx, b.tz] = [b.lead.x, b.lead.z];
+        else if (dt > 0 && b.ro && this.hour !== null) this.roam(k, b, false);
         const dx = b.tx - b.x;
         const dz = b.tz - b.z;
         const d = Math.hypot(dx, dz);
         const moving = b.hold <= 0 && d > 0.05;
         if (b.hold > 0) b.hold -= dt;
         else if (moving) {
-          const step = Math.min(d, dt * SPEED[k]);
+          const step = Math.min(d, dt * (b.lead?.speed || SPEED[k]));
           b.x += (dx / d) * step;
           b.z += (dz / d) * step;
           b.rot = Math.atan2(dx, dz);
-        } else if (b.ro && onRoute(b.ro)) this.retarget(k, b);
+        } else if (b.lead) b.wait = 0.5; // đang theo người: đứng chờ
+        else if (b.ro && onRoute(b.ro)) this.retarget(k, b);
         else if ((b.wait -= dt) <= 0) {
           b.wait = 2 + this.rand() * 4;
           this.retarget(k, b);
           if (k !== 'tho' && this.swimming(b) && this.rand() < 0.5) b.dip = 1.2; // ngụp đầu
         }
         b.walk = Math.min(1, Math.max(0, b.walk + (moving ? dt : -dt) * 5));
-        if (b.walk > 0) b.phase += dt * (k === 'tho' ? 11 : 12);
+        if (b.walk > 0) b.phase += dt * (k === 'tho' ? 11 : 12) * Math.min(2.5, Math.max(1, (b.lead?.speed ?? 0) / SPEED[k])); // bị bỏ xa: bước nhanh hơn
         b.dip = Math.max(0, b.dip - dt);
         b.joy = Math.max(0, b.joy - dt);
         const swim = k !== 'tho' && this.swimming(b);

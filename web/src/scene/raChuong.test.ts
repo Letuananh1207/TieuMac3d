@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inPond, newRoamer, nextTarget, onRoute, pointIn, roamPlan, stepRoamer, wantsOut } from './raChuong';
+import { inPond, newRoamer, nextTarget, onRoute, pointIn, roamPlan, stepRoamer, veLai, wantsOut } from './raChuong';
 import { checkFarmRoam, type FarmRoamSpec } from './raChuongSpec';
 import { readFileSync } from 'node:fs';
 import { resolveSceneSpec } from './specCheck';
@@ -70,5 +70,18 @@ describe('ngày ra, đêm về (R-NONG-18)', () => {
     expect(checkFarmRoam(bad, f, paths, groves).join(' ')).toMatch(/đè lối đất/);
     const wet = { ...ro, fields: [{ pen: 'bo' as const, area: [-6, 5, -2, 8] as [number, number, number, number] }, ...ro.fields] };
     expect(checkFarmRoam(wet, f, paths, groves).join(' ')).toMatch(/cách mép ao/);
+  });
+});
+
+describe('thôi dắt đi dạo — về bãi / chuồng (R-NONG-20)', () => {
+  it('R-NONG-20: thả giữa ngày → qua via về bãi; 17:30 chạng vạng → via → cửa ngoài → cửa trong → chỗ trong chuồng', () => {
+    const r = newRoamer(plan, 'ga', false, 0, () => 0);
+    veLai(r, plan, 10, () => 0.5, home);
+    expect(r.out).toBe(true);
+    expect(r.route[0]).toEqual({ x: 2.2, z: -2.5 });
+    expect(r.route).toHaveLength(2);
+    veLai(r, plan, 17.5, () => 0.5, home);
+    expect(r.out).toBe(false);
+    expect(r.route).toEqual([{ x: 2.2, z: -2.5 }, { x: 5, z: -2.5 }, { x: 5, z: -3.5 }, home()]);
   });
 });

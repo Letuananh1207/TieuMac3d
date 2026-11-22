@@ -1,0 +1,48 @@
+/* Dắt đi dạo (R-NONG-20 — thiết kế 2026-11-22.14, design/source/DatDiDao-*.dc.html; ui/datDiDaoHud.ts) */
+
+/* hàng nút ở đáy thẻ con (.ao-tip): viên cao 32, rộng ≥ 132, đệm 0 14 0 11, cách 4; dấu chân / nhà 16 + chữ 13/700.
+   Thẻ không nhận chạm (pointer-events:none) — nút là phần duy nhất nhận chạm (chạm con vật vẫn là vuốt ve — R-NONG-19).
+   Tiền tố #nongShopBtn: bóng nằm trong khung nút Cửa hàng — thắng luật `:is(#…ShopBtn) button` (nút tròn 52) của cuaHang.css. */
+:is(.ao-tip,#nongShopBtn .dat-bong) .dat-nut{position:relative;margin-top:4px;height:32px;min-width:132px;box-sizing:border-box;padding:0 14px 0 11px;border-radius:999px;border:0;
+  display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;
+  background:var(--jade);color:var(--on-jade);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);pointer-events:auto;cursor:pointer;touch-action:manipulation}
+:is(.ao-tip,#nongShopBtn .dat-bong) .dat-nut:active{transform:scale(.96);background:var(--jade-press)}
+:is(.ao-tip,#nongShopBtn .dat-bong) .dat-nut.tha{background:#fff;color:var(--jade);border:1.5px solid var(--jade);box-shadow:none}
+:is(.ao-tip,#nongShopBtn .dat-bong) .dat-nut.tha:active{background:rgba(214,222,220,.95)}
+:is(.ao-tip,#nongShopBtn .dat-bong) .dat-nut[hidden]{display:none}
+:is(.ao-tip,#nongShopBtn .dat-bong) .dat-nut svg{flex:none;display:block}
+/* ô phím T: góc trên-trái nút (trái −7, trên −8) */
+body.ban-may .dat-nut .phim-o{left:-7px;top:-8px}
+
+/* chỉ báo đang dắt — con của #nongShopBtn (cuaHang.css: cột phải, mọi luật vị trí dọc / ngang / máy tính): đứng ngay trên Cửa hàng,
+   cùng cỡ nút tròn cột (52) + nhãn viên thuốc = tên con; quầng ngọc 22 % 4 px, huy hiệu dấu chân đĩa ngọc 22 viền trắng 2 góc dưới phải */
+.dat-chibao{position:absolute;left:0;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .2s,opacity .2s}
+.dat-chibao[hidden]{display:none}
+/* điện thoại ngang thấp: cột sát đỉnh màn → chỉ báo sát Cửa hàng hơn để vòng quầng không chạm mép trên */
+@media (orientation:landscape) and (max-height:430px){.dat-chibao{bottom:calc(100% + 2px)}}
+.dat-chibao.di{transform:scale(.2);opacity:0;pointer-events:none}
+#nongShopBtn .dat-tron{position:relative;width:52px;height:52px;padding:0;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  background:#fff;border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:0 0 0 4px rgba(43,84,70,.22),var(--shadow-hud);
+  cursor:pointer;touch-action:manipulation}
+#nongShopBtn .dat-tron:active{transform:scale(.94)}
+#nongShopBtn .dat-tron .dat-anh{width:44px;height:44px;object-fit:contain;display:block;pointer-events:none}
+#nongShopBtn .dat-tron .dat-anh.kn-hinh{transform:scale(1.18)}
+.dat-huy{position:absolute;right:-5px;bottom:-3px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--jade);border:2px solid #fff;
+  color:#fff;display:flex;align-items:center;justify-content:center}
+.dat-chibao .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap;
+  max-width:96px;overflow:hidden;text-overflow:ellipsis}
+
+/* bóng kính sương bên trái nút (mũi 9 × 16 trỏ nút): "dấu chân · Đang dắt {Tên}" 12/600 + tên 14/800, dưới là Thả về cao 34 */
+.dat-bong{position:absolute;right:calc(100% + 2px);top:0;box-sizing:border-box;padding:9px 12px 10px;border-radius:14px;background:rgba(244,247,246,.95);
+  border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:0 4px 14px rgba(36,50,58,.18);display:flex;flex-direction:column;gap:7px;min-width:168px}
+.dat-bong[hidden]{display:none}
+.dat-bong-dau{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--slate-muted);white-space:nowrap}
+.dat-bong-dau svg{color:var(--jade);flex:none}
+.dat-bong-dau b{font-size:14px;font-weight:800;color:var(--slate)}
+#nongShopBtn .dat-bong .dat-nut{margin:0;height:34px;width:100%}
+.dat-mui{position:absolute;right:-9px;top:18px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:9px solid rgba(244,247,246,.95)}
+
+/* dấu chân trên đầu con đang dắt: đĩa trắng 24 + dấu chân ngọc 15 */
+.dat-dau{position:fixed;z-index:4;width:24px;height:24px;margin:-24px 0 0 -12px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 6px rgba(36,50,58,.3);
+  color:var(--jade);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.dat-dau[hidden],body:is(.covered,.talking,.map-open,.area-map,.kho-nong-open) .dat-dau{display:none}

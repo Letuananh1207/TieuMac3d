@@ -11,7 +11,7 @@ import { markDynamic } from './merge';
 import type { ChickenModel } from './nongSpec';
 import { BOX, CONE, CYL, joinParts, part, SPHERE, vertexLambert, type Rect } from './nongVat';
 import { loadStaticModel, staticModelUrl } from './staticModel';
-import { newRoamer, nextTarget, onRoute, stepRoamer, type RoamPlan, type Roamer } from './raChuong';
+import { newRoamer, nextTarget, onRoute, stepRoamer, veLai, type Lead, type RoamPlan, type Roamer } from './raChuong';
 
 /** Gà (cao ≈ 0,45 m, nhìn +z): thân tròn, đầu, mào đỏ, mỏ vàng, đuôi. Màu thân ở màu instance. */
 function chickenGeometry(): THREE.BufferGeometry {
@@ -47,6 +47,8 @@ interface Hen {
   /** giây đứng chờ (vuốt ve) / nhảy vui */
   hold: number;
   joy: number;
+  /** đang được dắt đi dạo (R-NONG-20): đích + tốc độ do người dắt đặt mỗi khung; `null` = đi theo đàn */
+  lead: Lead | null;
 }
 
 /**
@@ -103,7 +105,7 @@ export class Flock {
     while (this.hens.length < n) {
       const p = this.pick();
       const ro = this.plan ? newRoamer(this.plan, 'ga', false, this.hens.length, () => this.rand()) : null;
-      const hen: Hen = { ...p, tx: p.x, tz: p.z, rot: this.rand() * 6.28, wait: this.rand() * 2, peck: 0, phase: this.rand() * 6.28, walk: 0, ro, hold: 0, joy: 0 };
+      const hen: Hen = { ...p, tx: p.x, tz: p.z, rot: this.rand() * 6.28, wait: this.rand() * 2, peck: 0, phase: this.rand() * 6.28, walk: 0, ro, hold: 0, joy: 0, lead: null };
       this.hens.push(hen);
       if (ro && this.hour !== null) this.roam(hen, true); // gà mới thả ban ngày → ra bãi luôn
     }
@@ -179,6 +181,27 @@ export class Flock {
     h.rot = Math.atan2(fx - h.x, fz - h.z);
   }
 
+  /**
+   * Dắt đi dạo (R-NONG-20): [to] = đích + tốc độ khung này (con rời đàn, không ra / về theo giờ); [snap] = đặt thẳng tới đích;
+   * `null` = thôi dắt → đi về bãi / chuồng theo giờ ([veLai]).
+   */
+  lead(i: number, to: Lead | null, snap = false): void {
+    const h = this.hens[i];
+    if (!h) return;
+    if (to) {
+      h.lead = to;
+      if (snap) [h.x, h.z] = [to.x, to.z];
+      return;
+    }
+    if (!h.lead) return;
+    h.lead = null;
+    h.wait = 0;
+    if (h.ro && this.plan) {
+      veLai(h.ro, this.plan, this.hour, () => this.rand(), () => this.pick());
+      ({ x: h.tx, z: h.tz } = nextTarget(h.ro, () => this.rand(), () => this.pick()));
+    } else ({ x: h.tx, z: h.tz } = this.pick());
+  }
+
   /** Vui: nhảy nhẹ 2 lần (R-NONG-19). */
   cheer(i: number): void {
     const h = this.hens[i];
@@ -194,7 +217,8 @@ export class Flock {
     const hm = this.model;
     const look = this.look;
     this.hens.forEach((h, i) => {
-      if (dt > 0 && h.ro) this.roam(h, false);
+      if (h.lead) [h.tx, h.tz] = [h.lead.x, h.lead.z];
+      else if (dt > 0 && h.ro) this.roam(h, false);
       const dx = h.tx - h.x;
       const dz = h.tz - h.z;
       const d = Math.hypot(dx, dz);
@@ -205,11 +229,13 @@ export class Flock {
         h.hold -= dt;
         h.peck = 0;
       } else if (moving) {
-        const step = Math.min(d, dt * 0.7);
+        const step = Math.min(d, dt * (h.lead?.speed || 0.7));
         h.x += (dx / d) * step;
         h.z += (dz / d) * step;
         h.rot = Math.atan2(dx, dz);
         h.peck = 0;
+      } else if (h.lead) {
+        h.peck = 0; // đang theo người: đứng chờ, không mổ / đi chỗ khác
       } else if (h.ro && onRoute(h.ro)) {
         ({ x: h.tx, z: h.tz } = nextTarget(h.ro, () => this.rand(), () => this.pick())); // điểm rẽ trên đường ra / về: đi tiếp
       } else if ((h.wait -= dt) <= 0) {
@@ -223,7 +249,7 @@ export class Flock {
       if (hm && look) {
         // gà model: nhấp nhô + lắc theo bước, cúi mổ quanh mũi chân, chân bước trong shader
         h.walk = Math.min(1, Math.max(0, h.walk + (moving ? dt : -dt) * 6));
-        if (h.walk > 0) h.phase += dt * 14;
+        if (h.walk > 0) h.phase += dt * 14 * Math.min(2.5, Math.max(1, (h.lead?.speed ?? 0) / 0.7)); // bị bỏ xa: bước nhanh hơn
         const pose = henPose(h.phase, h.walk, h.peck, look);
         const pivot = 0.15 * look.height;
         this.q.setFromAxisAngle(this.up, h.rot);

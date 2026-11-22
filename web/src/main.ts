@@ -506,6 +506,7 @@ async function boot(): Promise<void> {
       if (!gamePlay.active) chat.open(); // Enter: mở ô nhập (gửi do ô nhập tự lo)
       return;
     }
+    if (a === 'walk') return void nong?.walkKey(); // T: dắt đi dạo / thả về (R-NONG-20)
     if (a === 'jump') player.jump();
     else if (a === 'bow') player.bow();
     else if (a === 'seat') {
@@ -688,6 +689,7 @@ async function boot(): Promise<void> {
         speed: gardenSpeed(location.search),
         player,
         overview: (on) => baoQuat.set('kho-nong', on),
+        cam: orbit,
         balance: () => trial?.wallet.coins ?? progress?.coins ?? 0,
         coins: (amount, label, balance, from) => {
           walletRoom.gardenCoins(amount, label, balance, from);
@@ -849,6 +851,7 @@ async function boot(): Promise<void> {
   const travel = (to: string, how: TravelHow = 'vong'): void => {
     if (travelling) return;
     travelling = true;
+    nong?.leaving(); // đang dắt con vật → nơi đến báo "{Tên} về chuồng rồi" (R-NONG-20)
     player.moveTarget = null;
     // giữ tham số thử trên trình duyệt
     const next = travelParams(to, SCENE.id, how, HOME_SCENE, params, ['debug', 'nhan-vat', 'muc', 'look', 'gio', 'toc', 'hac', 'vuon']);

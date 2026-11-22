@@ -34,6 +34,11 @@ export class CuaHangButton {
     document.body.append(this.wrap);
   }
 
+  /** Khung nút (nút + nhãn) — gắn thêm phần tử đi theo vị trí nút (chỉ báo dắt đi dạo — R-NONG-20). */
+  get el(): HTMLElement {
+    return this.wrap;
+  }
+
   /** Hiện khi đi lại bình thường ở nhà và bảng cửa hàng đóng. */
   set(shown: boolean): void {
     if (this.wrap.hidden === !shown) return;

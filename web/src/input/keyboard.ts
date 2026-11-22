@@ -1,11 +1,11 @@
 import type { MoveInput } from '../player/controller';
 
 /** Hành động bằng phím (R-DIEU-6, R-DIEU-7) — trên điện thoại là nút (chờ thiết kế). */
-export type KeyAction = 'jump' | 'bow' | 'sit' | 'seat' | 'back' | 'chat' | 'map' | 'tool' | 'digit';
+export type KeyAction = 'jump' | 'bow' | 'sit' | 'seat' | 'back' | 'chat' | 'map' | 'tool' | 'digit' | 'walk';
 
 /**
  * N: mở / đóng bản đồ lớn (R-BANDO-5). M / H / G / B / J: 5 nút thanh công cụ (R-THANH-1 — nơi gọi tra nút theo phím); `: thu gọn / mở thanh (V-186).
- * 1…9: phím số (G rồi số = chọn biểu cảm trong bảng Biểu cảm — R-BIEU-1).
+ * T: dắt đi dạo / thả về con vật nông trại (R-NONG-20). 1…9: phím số (G rồi số = chọn biểu cảm trong bảng Biểu cảm — R-BIEU-1).
  */
 const ACTION_KEYS: Record<string, KeyAction> = {
   ' ': 'jump',
@@ -15,6 +15,7 @@ const ACTION_KEYS: Record<string, KeyAction> = {
   escape: 'back',
   enter: 'chat',
   n: 'map',
+  t: 'walk',
   ...Object.fromEntries([...'mhgbj`'].map((k) => [k, 'tool' as const])),
   ...Object.fromEntries([...'123456789'].map((k) => [k, 'digit' as const])),
 };

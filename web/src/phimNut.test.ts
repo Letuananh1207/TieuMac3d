@@ -16,7 +16,7 @@ describe('ô phím trên nút (R-DIEU-9)', () => {
   });
 
   it('phím của nút khớp bảng phím thật (input/keyboard.ts)', () => {
-    const khop: Partial<Record<PhimNutId, string>> = { nhay: 'jump', chao: 'bow', tinhToa: 'sit', hanhDong: 'seat', dong: 'back', xacNhan: 'chat' };
+    const khop: Partial<Record<PhimNutId, string>> = { nhay: 'jump', chao: 'bow', tinhToa: 'sit', hanhDong: 'seat', dong: 'back', xacNhan: 'chat', datDiDao: 'walk' };
     for (const [id, act] of Object.entries(khop)) {
       if (id === 'xacNhan') continue; // Enter của hộp xác nhận ≠ Enter trò chuyện (ngữ cảnh khác); chỉ kiểm tên phím ở trên
       expect(actionForKey(PHIM_NUT[id as PhimNutId]), id).toBe(act);

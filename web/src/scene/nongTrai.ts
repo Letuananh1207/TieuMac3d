@@ -22,7 +22,7 @@ import type { Bobber } from './aoCaCau';
 import { addFeeder, type Feeder3D } from './thungThucAn';
 import { vatNeo } from './vatNeo';
 import { vatKey } from './vatTu';
-import { roamPlan, type RoamPlan } from './raChuong';
+import { roamPlan, type Lead, type RoamPlan } from './raChuong';
 import { ThuDan } from './thuDan';
 import { TimBay } from './timBay';
 import type { Thu } from './thuHinh';
@@ -56,6 +56,11 @@ export interface Farm3D {
   /** vuốt ve (R-NONG-19): con đứng chờ [sec] giây quay về (fx, fz) · vui (nhảy + tim; [big] = lần đầu trong giờ) */
   hold(k: AnimalKind, i: number, sec: number, fx: number, fz: number): void;
   pet(k: AnimalKind, i: number, big: boolean): void;
+  /** dắt đi dạo (R-NONG-20): con rời đàn, bước tới [to] (đích + tốc độ khung này; [snap] = đặt thẳng); `null` = thôi dắt, về bãi / chuồng */
+  lead(k: AnimalKind, i: number, to: Lead | null, snap?: boolean): void;
+  /** giờ VN đã đặt (`null` = chưa) + giờ ra bãi [from, to) của kế hoạch (`null` = cảnh không có ra / về) — R-NONG-18/20 */
+  hour(): number | null;
+  roamHours: { from: number; to: number } | null;
   /** giờ VN (ngày ra bãi, đêm về — R-NONG-18) */
   setHour(h: number): void;
   setCoop(grain: boolean, eggs: boolean): void;
@@ -365,6 +370,13 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
       else thu.cheer(k, i);
       hearts.burst(p.x, (k === 'ga' || k === 'bo' ? yAt : thu.baseY(k, i)) + lift[k], p.z, big);
     },
+    lead(k, i, to, snap) {
+      if (k === 'ga') coop.flock.lead(i, to, snap);
+      else if (k === 'bo') pen.cows[i]?.lead(to, snap);
+      else thu.lead(k, i, to, snap);
+    },
+    hour: () => hour,
+    roamHours: plan ? { from: plan.outFrom, to: plan.outTo } : null,
     setHour(h) {
       hour = h;
       coop.flock.setHour(h);

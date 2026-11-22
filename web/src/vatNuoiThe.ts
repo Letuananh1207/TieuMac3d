@@ -2,7 +2,8 @@
  * Thẻ con vật trong cảnh nông trại (R-NONG-15, V-145; V-196: cả vịt · ngỗng · thỏ — R-NONG-17): **chạm (điện thoại) / lướt chuột (máy
  * tính) một con** (≤ 48 px quanh con trên màn) → thẻ nhỏ cùng kiểu thẻ cá (`ui/theCon.ts`) đi theo con: tên, tiến độ tới sản phẩm,
  * No / Đói, "Ăn: …"; đứng gần một con trên máy tính → thẻ kèm ô phím E (vuốt ve — R-NONG-19, `vuotVe.ts`). Chạm chỗ khác / rời chuột /
- * HUD ẩn → thẻ ẩn. File ghép nhỏ — `nongTrai.ts` tạo, đưa trạng thái nông trại (đã tính tới lúc xem trong `animalCard`).
+ * HUD ẩn → thẻ ẩn. Máy tính: chuột rời con → thẻ ở lại [LINGER_MS] (và khi chuột trên thẻ) để kịp bấm hàng nút dắt đi dạo (R-NONG-20 —
+ * `datDiDao.ts` gắn bằng [addRow]). File ghép nhỏ — `nongTrai.ts` tạo, đưa trạng thái nông trại (đã tính tới lúc xem trong `animalCard`).
  */
 import * as THREE from 'three';
 import type { AnimalKind, Farm3D } from './scene/nongTrai';
@@ -18,6 +19,8 @@ const PICK_PX = 48;
 /** Neo thẻ trên lưng con (m trên nền). */
 const LIFT: Record<AnimalKind, number> = { ga: 0.75, bo: 1.6, vit: 0.65, ngong: 0.85, tho: 0.55 };
 const KINDS: readonly AnimalKind[] = ['ga', 'bo', 'vit', 'ngong', 'tho'];
+/** Máy tính: thẻ ở lại sau khi chuột rời con (ms — thiết kế 2026-11-22.14). */
+const LINGER_MS = 600;
 
 export type AnimalPick = { k: AnimalKind; i: number };
 
@@ -28,6 +31,7 @@ export class VatNuoiThe {
   private camera: THREE.Camera | null = null;
   private readonly v = new THREE.Vector3();
   private sig = '';
+  private linger = 0;
 
   constructor(
     private readonly farm: Farm3D,
@@ -38,8 +42,25 @@ export class VatNuoiThe {
     document.body.append(this.card.el);
     // máy tính: lướt chuột trên cảnh → thẻ con dưới chuột
     window.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse' && e.target instanceof HTMLCanvasElement) this.show(this.pickAt(e.clientX, e.clientY));
+      if (e.pointerType !== 'mouse') return;
+      if (e.target instanceof Node && this.card.el.contains(e.target)) return this.stay(); // chuột trên thẻ (nút) → giữ thẻ
+      if (!(e.target instanceof HTMLCanvasElement)) return;
+      const p = this.pickAt(e.clientX, e.clientY);
+      if (p) {
+        this.stay();
+        this.show(p);
+      } else if (this.at && !this.linger) this.linger = window.setTimeout(() => this.hide(), LINGER_MS);
     });
+  }
+
+  private stay(): void {
+    clearTimeout(this.linger);
+    this.linger = 0;
+  }
+
+  /** Thêm một hàng vào đáy thẻ (nút dắt đi dạo — R-NONG-20). */
+  addRow(el: HTMLElement): void {
+    this.card.el.append(el);
   }
 
   /** Con gần điểm màn (x, y) nhất trong [PICK_PX]; không có → `null`. */
@@ -88,6 +109,7 @@ export class VatNuoiThe {
   }
 
   private show(p: AnimalPick | null): void {
+    if (!p) this.stay();
     this.at = p;
     this.sig = '';
     this.key.remove();

@@ -177,9 +177,10 @@ export function stepCow(s: CowState, dt: number, input: CowInput, roam: CowRoam,
 }
 
 /**
- * Đi thẳng tới (x, z) trên đường ra / về chuồng (V-196): quay gần đúng hướng rồi bước, không kẹp vào ô đứng. `true` = đã tới.
+ * Đi thẳng tới (x, z) trên đường ra / về chuồng (V-196) / theo người dắt ([speed] — R-NONG-20): quay gần đúng hướng rồi bước, không kẹp
+ * vào ô đứng. `true` = đã tới.
  */
-export function walkStraight(s: CowState, x: number, z: number, roam: CowRoam, dt: number): boolean {
+export function walkStraight(s: CowState, x: number, z: number, roam: CowRoam, dt: number, speed = roam.speed * 1.6): boolean {
   const dx = x - s.x;
   const dz = z - s.z;
   const d = Math.hypot(dx, dz);
@@ -187,7 +188,7 @@ export function walkStraight(s: CowState, x: number, z: number, roam: CowRoam, d
   s.act = 'walk';
   if (d < 0.08) return true;
   if (turnTo(s, Math.atan2(dx, dz), roam.turn * 1.5, dt) < 0.6) {
-    const step = Math.min(d, roam.speed * 1.6 * dt);
+    const step = Math.min(d, speed * dt);
     s.x += (dx / d) * step;
     s.z += (dz / d) * step;
     s.moving = true;

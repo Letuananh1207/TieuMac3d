@@ -24,6 +24,7 @@ import { NongHud } from './ui/nongHud';
 import { ThungThucAn } from './thungThucAn';
 import { VatNuoiThe } from './vatNuoiThe';
 import { VuotVe } from './vuotVe';
+import { chaoVe, DatDiDao } from './datDiDao';
 import { boughtText, farmBuyLabel, releasedText, releaseRefusedText, shortText } from './zones/khoNong';
 import { addHay, freshNong, penReady, penReadyCount, vineStage, type Animal, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
 import { FEEDS, justAte, settleNong, type Feed } from './zones/nongNo';
@@ -46,6 +47,8 @@ export interface NongTraiDeps {
   /** số dư Văn tiền hiện tại (thẻ Cửa hàng nông trại) */
   balance(): number;
   coins(amount: number, label: string, balance: number, from?: () => { x: number; y: number } | null): void;
+  /** camera bám nhân vật (dắt đi dạo: chạm chỉ báo → camera quay về con — R-NONG-20) */
+  cam?: { yaw: number };
 }
 
 const ANCHOR_Y = 1.6;
@@ -78,6 +81,8 @@ export class NongTrai {
   private readonly the: VatNuoiThe | null = null;
   /** vuốt ve con vật (R-NONG-19 — V-196) */
   private readonly vuot: VuotVe | null = null;
+  /** dắt đi dạo (R-NONG-20 — V-225) */
+  private readonly dat: DatDiDao | null = null;
   private herdKey = '';
 
   constructor(private readonly d: NongTraiDeps) {
@@ -102,6 +107,7 @@ export class NongTrai {
     this.thung = new ThungThucAn({ state: () => this.s, garden: d.garden, balance: d.balance, act: (a) => this.act(a), beforeOpen });
     this.the = new VatNuoiThe(f, () => this.s);
     this.vuot = new VuotVe({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at) });
+    this.dat = new DatDiDao({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at), column: () => this.btns?.shopEl ?? null, cam: d.cam });
     d.garden.hideShopButton(); // map Nông trại không có nút Cửa hàng gia viên (R-VUON-14)
     const to: Partial<Record<FarmSpot, [number, number]>> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
@@ -121,6 +127,7 @@ export class NongTrai {
         doVao: (item: Feed, n: number) => this.thung?.drop(item, n),
         con: (k: AnimalKind, i: number) => this.the?.showAt(k, i),
         vuot: (k: AnimalKind, i: number) => this.vuot?.go({ k, i }),
+        dat: (k?: AnimalKind, i = 0) => (k ? this.dat?.set({ k, i }) : this.dat?.walking),
         mua: (item: FarmGood, n = 1) => this.buy(item, n),
         spot: () => this.spot,
         nut: () => document.querySelector('#farmBtn:not([hidden]) button')?.textContent ?? null,
@@ -164,6 +171,18 @@ export class NongTrai {
       this.s = s ?? freshNong();
     }
     this.sync();
+    // vừa rời Nông trại lúc đang dắt (R-NONG-20): chữ nổi trên đầu nhân vật khi màn tải đã tan
+    if (!this.d.farm) setTimeout(() => chaoVe((text) => this.d.garden.floatAt({ text, sub: null }, this.anchor.copy(this.d.player.position).setY(this.d.player.position.y + 2.2))), 1500);
+  }
+
+  /** Phím T: dắt đi dạo / thả về (R-NONG-20). `true` = đã dùng phím. */
+  walkKey(): boolean {
+    return !!this.dat?.key();
+  }
+
+  /** Sắp rời map (qua vòng / bản đồ): đang dắt → nơi đến báo "{Tên} về chuồng rồi" (R-NONG-20). */
+  leaving(): void {
+    this.dat?.leaving();
   }
 
   /** Vật trong cảnh theo trạng thái: thóc / cỏ khi có con vừa ăn, trứng / sữa chờ, lớp thức ăn trong thùng, dây giàn (R-NONG-15). */
@@ -197,6 +216,7 @@ export class NongTrai {
     this.btns?.set(!hidden && !this.ao.isOpen && !this.shop?.isOpen && !this.thung?.isOpen); // kho mở vẫn thấy 2 nút (như mẫu kho.png)
     this.the?.update(camera, this.now, hidden || panel);
     this.vuot?.update(hidden || panel || !!this.spot || this.fish.kind !== 'idle'); // đứng gần con → thẻ + ô phím E (R-NONG-19)
+    this.dat?.update(dt, camera, hidden || panel); // con đang dắt theo sau, nút trên thẻ, dấu chân (R-NONG-20)
     if (this.ao.isOpen && (this.aoClock += dt) >= 1) this.paintAo(); // tiến độ lớn từng con (thẻ cá) theo phút
     this.near = this.spot === 'ben' ? fishSpotAt(pos, fish) : -1;
     // rời chỗ câu / đứng dậy khỏi đệm (joystick) / bị che giữa lúc câu → thu cần, không tính (R-NONG-3)

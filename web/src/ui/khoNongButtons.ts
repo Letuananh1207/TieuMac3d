@@ -21,6 +21,11 @@ export class KhoNongButtons {
     this.kho = new CuaHangButton(on.kho, { id: 'nongKhoBtn', hinh: 'kho-nong', label: 'Kho', title: KHO_NONG_TITLE });
   }
 
+  /** Khung nút Cửa hàng nông trại (cột phải) — chỉ báo dắt đi dạo đứng ngay trên (R-NONG-20). */
+  get shopEl(): HTMLElement {
+    return this.shop.el;
+  }
+
   set(shown: boolean): void {
     this.shop.set(shown);
     this.kho.set(shown);
