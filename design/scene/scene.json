@@ -363,7 +363,9 @@
       "rotY": 0,
       "title": "Tổ Sư Đường",
       "roofColor": "#3a3e46",
-      "model": "giang-duong"
+      "model": "giang-duong",
+      "closed": true,
+      "porch": 2
     },
     {
       "id": "hoc-duong",
@@ -2813,6 +2815,28 @@
         "rotY": 270
       },
       "label": "Thung Trúc Gió Hát"
+    },
+    {
+      "scene": "to-su-duong",
+      "area": {
+        "from": [
+          -1,
+          -63.2
+        ],
+        "to": [
+          1,
+          -61.2
+        ]
+      },
+      "arrive": {
+        "at": [
+          0,
+          -61.1
+        ],
+        "rotY": 0
+      },
+      "label": "Tổ Sư Đường",
+      "via": "nut"
     }
   ],
   "look": {

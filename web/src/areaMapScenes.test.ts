@@ -13,9 +13,10 @@ const mapOf = (id: string): ReturnType<typeof buildAreaMap> => {
 };
 
 describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
-  it('R-BANDO-2: có đủ 8 cảnh (trấn, Nhà của ta, 6 vùng)', () => {
+  it('R-BANDO-2: có đủ 8 cảnh (trấn, Nhà của ta, 6 vùng) + cảnh trong (gian trong, nông trại, Tổ Sư Đường — V-257)', () => {
     expect(IDS.length).toBeGreaterThanOrEqual(8);
     expect(IDS).toContain('nha-ta');
+    expect(IDS).toContain('to-su-duong');
   });
 
   for (const id of IDS) {
@@ -70,7 +71,9 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(ben).toBeDefined();
     // V-57: vòng "Trúc Lâm" cuối trục đông – tây (41,2; 4), khe hàng trúc mép đông
     expect(gates.find((g) => g.scene === 'rung-truc')).toMatchObject({ x: 41.2, z: 4 });
-    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nhà của ta', 'Thung Trúc Gió Hát']);
+    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nhà của ta', 'Thung Trúc Gió Hát', 'Tổ Sư Đường']);
+    // V-257: dấu cổng "Tổ Sư Đường" trên hiên trước cửa (cùng nơi — ghi nhãn cửa, không ghi tên nơi)
+    expect(gates.find((g) => g.scene === 'to-su-duong')).toMatchObject({ x: 0, z: -62.2 });
     expect(m.icons.find((i) => i.kind === 'ban-co')).toMatchObject({ x: -30.5, z: 7.5 });
     expect(m.icons.some((i) => i.kind === 'tap-hoa')).toBe(true);    // V-206 B5: nhà Học Đường + bậc đá gấp khúc lên đài (vẽ như lối lát)
     // V-255: chân Học Đường (gian giảng) trên bãi cỏ bên kia lan can bắc Quảng Trường, cạnh Thiên Bậc; nhãn "Tổ Sư Đường" trên núi (nhãn nhà trùng chỗ nhãn khu → nhường khu)
@@ -135,6 +138,15 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.shapes.filter((s) => s.kind === 'nha')).toHaveLength(1);
     expect(m.icons).toEqual([expect.objectContaining({ kind: 'cong-canh', x: -6, z: 2.6, scene: 'nha-ta' })]); // cửa hồi tây (V-71)
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text)).toEqual(['Ra sân']);
+  });
+
+  it('R-BANDO-2: Tổ Sư Đường (cảnh riêng — V-257) — khu "Tổ Sư Đường", chân gian thờ, cửa "Ra ngoài" sát cửa, không vòng trận', () => {
+    const m = mapOf('to-su-duong');
+    expect(m.name).toBe('Khởi Nguyên Trấn');
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Tổ Sư Đường']);
+    expect(m.shapes.filter((s) => s.kind === 'nha')).toHaveLength(1);
+    expect(m.icons).toEqual([expect.objectContaining({ kind: 'cong-canh', x: 0, z: 3, scene: HOME_SCENE })]);
+    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text)).toEqual(['Ra ngoài']);
   });
 
   it('R-BANDO-2: Thung Trúc Gió Hát — vòng "Khởi Nguyên Trấn" (−47,5; 4) đầu lối tây, vòng "Chợ Đêm Đèn Hoa" (47,5; 4) cuối quan đạo đông, vòng "Đỉnh Hạc Bay" (0; −47) trên đèo bắc (V-66 B2)', () => {

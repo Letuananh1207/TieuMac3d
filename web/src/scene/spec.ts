@@ -208,6 +208,11 @@ export interface BuildingSpec {
    * cảnh gian trong (`portals`, R-HANH-4). Thiếu / `false` = nhà vào được như cũ.
    */
   closed?: boolean;
+  /**
+   * Giảng đường (`hoc-duong`, `to-su-duong`): nền đá trước nới thêm bấy nhiêu mét (hiên sâu hơn, bậc + lan can trước dời ra
+   * theo) — đủ chỗ đặt vòng sáng sát cửa (Tổ Sư Đường kín — V-257). Thiếu / 0 = như cũ (hiên ≈ 1,4 m).
+   */
+  porch?: number;
   /** đình: số tầng mái (1 mặc định · 2 = mái chồng 重檐 — tầng trên nhỏ hơn trên cổ gỗ, làm mốc cao — V-66 B3) */
   eaves?: number;
   /** đình: cao cột (m; thiếu = 2,6 × `buildingStyle.heightScale` như cũ) */

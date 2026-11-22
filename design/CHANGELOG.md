@@ -36,6 +36,26 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
   162k → 162k; cả cảnh trên xuống 167 → 166 (vượt 150 từ trước); trong lớp 80 → 65 · 175k → 139k (lớp không còn nhìn ra Quảng Trường). Không thêm mesh.
 - Cần code: không (chỉ đặc tả + chữ chỉ đường `zones/dialogs.ts`).
 - Ảnh (ghi đè): `design/screens/HocDuongMoi-ngoai.png` (đứng trong Quảng Trường thấy mặt tiền qua lan can), `HocDuongMoi-tren.png`, `HocDuongMoi-trong.png`.
+## 2026-11-23.1 — Tổ Sư Đường vào qua vòng sáng: cửa đóng + hiên nới + cảnh riêng gian thờ (cảnh 3D — bố cục, V-257)
+
+- Loại: cảnh 3D — **bố cục** · luồng/luật. Phiên VS Code làm thay `/canh` theo kế hoạch đã duyệt `docs/tasks/2026-11-23-to-su-duong-vong-sang.md`
+  (người dùng 2026-11-23: "không vào bên trong như hiện tại mà vào qua 1 vòng sáng"; Q1 vòng **trên hiên sát cửa**, nới nền hiên; Q2 vòng ra
+  sát cửa, không chữ, nút "Ra ngoài"). Không cần ảnh concept mới (nội thất có sẵn `concept/hoc-duong-moi/to-su-trong.png`).
+- `scene.json` nhà `to-su-duong`: thêm `closed: true` (cửa gian giữa đóng, không nội thất, mái không mờ; model `giang-duong` giữ) và **trường mới
+  `porch: 2`** (nền trước nới 2 m: mép nền z −63 → −61, bậc thềm dời theo, chân bậc z −58,75; hiên ≈ 1,4 → 3,3 m). Cổng mới cuối `portals`:
+  `to-su-duong` vòng cỡ chung tâm (0; −62,2) trên hiên ngay đầu bậc, nhãn "Tổ Sư Đường" (chữ nổi), `via: "nut"` → nút "Vào Tổ Sư Đường";
+  về đứng (0; −61,1) nhìn nam.
+- File mới `design/scene/to-su-duong.json`: cảnh gian thờ (mã `to-su-duong`, `site.name` "Khởi Nguyên Trấn", `loadName` "Tổ Sư Đường", một khu
+  "Tổ Sư Đường"), một nhà `kind: "to-su-duong"` ở (0; 0) 17 × 9 không model (vỏ khối, không mái / mặt trước — khung phòng), nền tối ấm
+  `interior.backdrop` như `nha-ta-trong`, camera khung khoá; `player.start` (0; 1,9) nhìn bàn thờ; cổng ra vòng nhỏ `ring` 0,75 tâm (0; 3)
+  sát cửa, `marker: false`, nhãn "Ra ngoài".
+- Luật: R-HANH-4 (cặp cổng mới, câu Tổ Sư Đường), R-HANH-6/7 (ví dụ trong Tổ Sư Đường), R-VA-3 (Tổ Sư Đường không vào được ở trấn), R-BANDO-2
+  (dấu cổng trấn + bản đồ cảnh trong), R-LOP-1. Sân trước Tổ Sư Đường hẹp lại: trước chân bậc còn ≈ 1,75 m tới lan can sân (đi qua được).
+- `scene:check`: không lỗi (11 cặp cổng). Hiệu năng (Canvas 3D): trấn đứng trước hiên 42 draw call · 95,8k tam giác (nội thất thờ không còn dựng ở
+  trấn); cảnh trong 36 draw call · 18,4k tam giác.
+- Ảnh: `design/screens/ToSuDuong-vong-hien.png` (vòng trên hiên), `design/screens/ToSuDuong-trong.png` (gian thờ, vòng "Ra ngoài").
+- Code (cùng việc V-257): `porch` / cửa đóng ở `kien_truc/dien.ts` + `hoc_duong.ts` `hallShell`, `to_su_duong.ts`, `world.ts` (model cho nhà kín,
+  vòng sáng đặt trên nền nhà), `placeNames.ts` (`INNER_SCENES`, `parentPlace`), `portals.ts`, `main.ts`.
 
 ## 2026-11-22.37 — Màn Chọn đệ tử Nam / Nữ (lần đầu vào game) — dựng theo ảnh mẫu A (V-251)
 

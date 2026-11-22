@@ -440,8 +440,8 @@ const SIGNS0 = { bac: '', nam: '', dong: '', tay: '' };
 const LISTS: Record<string, ItemParser> = {
   buildings: item(
     { id: '', x: 0, z: 0, w: 0, d: 0, title: '', roofColor: '#000000' },
-    { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, eaves: 0, pillarH: 0, benches: false, model: '', plaque: true, vat: '', court: { ...COURT_DEFAULTS } },
-    all(rot, buildingModelOk, courtOk, oneOf('vat', VAT_KINDS), oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6)),
+    { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, porch: 0, eaves: 0, pillarH: 0, benches: false, model: '', plaque: true, vat: '', court: { ...COURT_DEFAULTS } },
+    all(rot, buildingModelOk, courtOk, oneOf('vat', VAT_KINDS), oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6), range('porch', 0, 4)),
   ),
   'walls.gates': item({ side: '', at: 0, width: 0 }, { kind: '', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false, blockShift: 0 }, all(oneOf('side', SIDES), positive('width'), gateLook)),
   wallSegments: item(
@@ -691,8 +691,10 @@ export function craneProblems(s: SceneSpec): string[] {
   const [px, pz] = landingPad(s.player.start, START_HEADING, c.padOffset);
   const r = CRANE_CLEAR * c.scale;
   const where = `crane: bãi đáp (${px.toFixed(1)}; ${pz.toFixed(1)})`;
+  // cảnh trong nhà (nền trơn `interior.backdrop` — gian trong V-68, Tổ Sư Đường V-257): không có trên bản đồ truyền tống, hạc
+  // không bao giờ đáp ở đây (đi khỏi bằng màn tải — R-HANH-5)
+  if (s.interior.backdrop) return out;
   for (const b of s.buildings) {
-    // gian trong (cảnh "Trong nhà" — V-68): không có trên bản đồ truyền tống, hạc không bao giờ đáp ở đây
     if (b.kind === 'gian-trong') continue;
     const [w, d] = (b.rotY ?? 0) % 180 !== 0 ? [b.d, b.w] : [b.w, b.d];
     if (Math.abs(px - b.x) < w / 2 + r && Math.abs(pz - b.z) < d / 2 + r) out.push(`${where} nằm trong nhà "${b.id}" — đổi crane.padOffset hoặc dời player.start`);

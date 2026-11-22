@@ -5,6 +5,9 @@
  * "Tổ Sư Đường" + đôi câu đối trống (chữ Việt / trống — R-HUD-4), bàn thờ sơn đỏ (lư đồng, đôi nến, đĩa quả), đôi đèn đá, chiếu
  * cói + bồ đoàn ngồi được (R-VA-3). Chỉ ngắm: không NPC, không học. Va chạm: tường / lan can như Học Đường (`hallShell`), vách đá,
  * bục, bàn thờ, đèn đá.
+ * - `closed` (ở trấn — V-257): chỉ vỏ ngoài, cửa gian giữa đóng (chặn), không nội thất; hiên nới (`porch`) có vòng sáng sang cảnh
+ *   riêng `design/scene/to-su-duong.json` (R-HANH-4), nơi nhà dựng đủ nội thất (không `closed`; cửa giữa vẫn đóng — ra bằng
+ *   vòng sáng sát cửa phía trong).
  */
 import * as THREE from 'three';
 import type { BuildingSpec } from '../spec';
@@ -118,7 +121,13 @@ function stoneLantern(g: THREE.Group, x: number, z: number, floor: number, style
 export function toSuDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: THREE.Group): Shell {
   const k = hk(style);
   fade.name = HOC_DUONG_OUTER; // model `giang-duong` thay hình ngoài như Học Đường cũ (`hocDuongModel.ts`)
-  giangDuong(g, b, style, { roof: fade, front: fade });
+  // cửa gian giữa luôn đóng (V-257): ở trấn chặn lối vào; trong cảnh riêng chặn lối ra (ra bằng vòng sáng sát cửa — R-HANH-4)
+  const shut = { ...b, closed: true };
+  giangDuong(g, shut, style, { roof: fade, front: fade });
+  const base = hallShell(shut, style);
+  if (b.closed) return { ...base, seats: [] }; // ở trấn: vỏ kín, nội thất ở cảnh riêng (V-257)
+  // cảnh riêng (V-257): khung phòng nhìn từ trên (camera khoá — như gian trong V-71) → bỏ hẳn mái + mặt trước, không để mờ che phòng
+  fade.visible = false;
   const floor = hallFloor(style);
   const zi = -(b.d - 0.8) / 2 + 0.25;
   const xi = (b.w - 0.8) / 2 - 0.25;
@@ -155,7 +164,6 @@ export function toSuDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: T
   g.add(box(2.6, 0.02, 1.6, MAT, 0, floor + 0.09, sz));
   g.add(column(0.32, 0.16, CUSHION, 0, floor + 0.08, sz, 10));
 
-  const base = hallShell(b, style);
   return {
     boxes: [...base.boxes, ...boxes],
     circles: [...base.circles, ...[-1, 1].map((sx) => ({ x: sx * lx, z: lz, r: 0.35 }))],

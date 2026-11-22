@@ -142,24 +142,29 @@ export function hallShell(b: BuildingSpec, style: Style): Pick<Shell, 'boxes' | 
   const iw = b.w - 0.8;
   const id = b.d - 0.8;
   const run = stepCount(style) * STEP_DEPTH;
+  // nền trước nới thêm (`porch`, V-257): lan can hai bên dài ra, lan can trước + bậc dời ra theo
+  const porch = b.porch ?? 0;
+  const front = pd / 2 + porch;
   return {
     boxes: [
       // lan can quanh nền, chừa khe trước cho bậc
       { x: 0, z: -pd / 2 + 0.15, w: pw, d: 0.3 },
-      { x: -pw / 2 + 0.15, z: 0, w: 0.3, d: pd },
-      { x: pw / 2 - 0.15, z: 0, w: 0.3, d: pd },
-      ...[-1, 1].map((s) => ({ x: (s * (pw / 2 + RAIL_GAP / 2)) / 2, z: pd / 2 - 0.15, w: pw / 2 - RAIL_GAP / 2, d: 0.3 })),
+      { x: -pw / 2 + 0.15, z: porch / 2, w: 0.3, d: pd + porch },
+      { x: pw / 2 - 0.15, z: porch / 2, w: 0.3, d: pd + porch },
+      ...[-1, 1].map((s) => ({ x: (s * (pw / 2 + RAIL_GAP / 2)) / 2, z: front - 0.15, w: pw / 2 - RAIL_GAP / 2, d: 0.3 })),
       // thành hai bên bậc thềm suốt dọc bậc (L-36): bước ngang vào hông bậc cao không lọt vào khối bậc; chỉ chặn từ sân tới
       // nền nhà (minY / maxY) — người ở hốc Truyền Tống Đài phía dưới không vướng
-      ...[-1, 1].map((s) => ({ x: s * (STEP_WIDTH / 2 + STEP_WALL / 2), z: pd / 2 + run / 2, w: STEP_WALL, d: run, minY: -1, maxY: floor + 0.5 })),
+      ...[-1, 1].map((s) => ({ x: s * (STEP_WIDTH / 2 + STEP_WALL / 2), z: front + run / 2, w: STEP_WALL, d: run, minY: -1, maxY: floor + 0.5 })),
       // tường sau, hai tường bên, tường trước hai bên cửa — che tầm nhìn camera (R-DIEU-4)
       { x: 0, z: -id / 2 + 0.125, w: iw, d: 0.3, h: Infinity },
       { x: -iw / 2 + 0.125, z: 0, w: 0.3, d: id, h: Infinity },
       { x: iw / 2 - 0.125, z: 0, w: 0.3, d: id, h: Infinity },
       ...[-1, 1].map((s) => ({ x: (s * (iw / 2 + DOOR / 2)) / 2, z: id / 2, w: iw / 2 - DOOR / 2, d: 0.3, h: Infinity })),
+      // nhà kín (`closed` — Tổ Sư Đường, V-257): cửa gian giữa đóng, chặn như tường
+      ...(b.closed ? [{ x: 0, z: id / 2, w: DOOR, d: 0.3, h: Infinity }] : []),
     ],
     circles: columnXs(b.w, 2.5).map((x) => ({ x, z: b.d / 2 - 0.3, r: 0.25 })),
-    pads: [{ x: 0, z: 0, w: pw, d: pd, y: floor }, frontRamp(STEP_WIDTH, pd / 2, run, floor)],
+    pads: [{ x: 0, z: porch / 2, w: pw, d: pd + porch, y: floor }, frontRamp(STEP_WIDTH, front, run, floor)],
     floor: { x: 0, z: 0, w: iw - 0.3, d: id - 0.3 },
   };
 }

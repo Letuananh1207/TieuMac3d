@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPlaceNames, checkPortalLabels, HOME_FARM, HOME_INSIDE, isHomeScene, mapPlaceId } from './placeNames';
+import { checkPlaceNames, checkPortalLabels, HOME_FARM, HOME_INSIDE, isDoorPair, isHomeScene, mapPlaceId, parentPlace, TO_SU_INSIDE } from './placeNames';
 
 const places = [
   { id: 'van-uyen', ten: 'Khởi Nguyên Trấn' },
@@ -58,5 +58,24 @@ describe('Nhà của ta: sân + gian trong + nông trại là một nơi (V-68, 
       [HOME_INSIDE, [{ scene: 'nha-ta', label: 'Ra sân' }]],
     ]);
     expect(checkPortalLabels(portals, [{ id: 'nha-ta', ten: 'Nhà của ta' }])).toEqual([]);
+  });
+});
+
+describe('cảnh trong một nhà → nơi cha (V-68, V-257)', () => {
+  it('R-HANH-6: gian trong / nông trại → Nhà của ta, Tổ Sư Đường → Khởi Nguyên Trấn ("Bạn đang ở đây"); nơi khác giữ nguyên', () => {
+    expect([parentPlace(HOME_INSIDE), parentPlace(HOME_FARM), parentPlace(TO_SU_INSIDE), parentPlace('rung-truc'), parentPlace('tong-mon')]).toEqual(['nha-ta', 'nha-ta', 'tong-mon', 'rung-truc', 'tong-mon']);
+    expect(isHomeScene(TO_SU_INSIDE)).toBe(false); // Về nhà vẫn đi được (R-HANH-7)
+    expect([isDoorPair('tong-mon', TO_SU_INSIDE), isDoorPair(TO_SU_INSIDE, 'tong-mon'), isDoorPair('tong-mon', 'rung-truc')]).toEqual([true, true, false]);
+  });
+
+  it('R-HANH-4: cửa Tổ Sư Đường ghi nhãn cửa ("Tổ Sư Đường" / "Ra ngoài") — không bắt bằng tên nơi; site.name cảnh trong = tên nơi cha', () => {
+    const map = [{ id: 'van-uyen', ten: 'Khởi Nguyên Trấn' }];
+    const portals = new Map([
+      ['tong-mon', [{ scene: TO_SU_INSIDE, label: 'Tổ Sư Đường' }]],
+      [TO_SU_INSIDE, [{ scene: 'tong-mon', label: 'Ra ngoài' }]],
+    ]);
+    expect(checkPortalLabels(portals, map)).toEqual([]);
+    expect(checkPlaceNames(new Map([[TO_SU_INSIDE, 'Khởi Nguyên Trấn']]), map)).toEqual([]);
+    expect(checkPlaceNames(new Map([[TO_SU_INSIDE, 'Tổ Sư Đường']]), map)).toHaveLength(1);
   });
 });

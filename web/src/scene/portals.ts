@@ -3,7 +3,7 @@
  * (`specCheck.ts`, `scripts/check-scene.mjs`) và `main.ts` (chỗ đứng khi tới qua cổng: `?qua=<cảnh vừa rời>`).
  */
 import { PORTAL_RING, type PORTAL_VIAS, type PortalSpec, type SceneSpec, type XZ } from './spec';
-import { HOME_FARM } from './placeNames';
+import { HOME_FARM, INNER_SCENES } from './placeNames';
 import { ringTrigger } from './teleportLayout';
 
 /** Chỗ đứng phải cách mép vùng chạm ít nhất bấy nhiêu mét (vừa tới không chạm lại ngay). */
@@ -148,13 +148,14 @@ const TOWN = 'tong-mon';
 
 /**
  * Chữ trên nút nổi của cổng bấm nút (R-HANH-4, V-81): nhãn đã là lời mời ("Về nhà", "Vào nhà", "Ra sân") → giữ; cổng về trấn →
- * "Về <nhãn>" ("Về Khởi Nguyên Trấn"); cổng sang nông trại của nhà (V-137) → "Vào <nhãn>" ("Vào Nông trại"); còn lại "Đi <nhãn>"
+ * "Về <nhãn>" ("Về Khởi Nguyên Trấn"); cổng sang nông trại của nhà (V-137) hay vào cảnh trong một nhà (V-257) → "Vào <nhãn>"
+ * ("Vào Nông trại", "Vào Tổ Sư Đường"); còn lại "Đi <nhãn>"
  * ("Đi Trúc Lâm"). Thuần.
  */
 export function portalButtonText(p: Pick<PortalSpec, 'label' | 'scene'>): string {
   const label = (p.label ?? '').trim();
   if (!label || VERB.test(label)) return label;
-  return `${p.scene === TOWN ? 'Về' : p.scene === HOME_FARM ? 'Vào' : 'Đi'} ${label}`;
+  return `${p.scene === TOWN ? 'Về' : p.scene === HOME_FARM || INNER_SCENES[p.scene] ? 'Vào' : 'Đi'} ${label}`;
 }
 
 /** Cổng bấm nút (`portalVia` = `nut`, V-71 / V-81) mà (x, z) đang đứng trong vùng (trong vòng nếu có `ring` — V-96, hoặc vòng cỡ chung `common` — V-208) — nút nổi hiện khi có. Thuần. */

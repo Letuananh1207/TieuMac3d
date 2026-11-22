@@ -238,7 +238,12 @@ function* worldSteps(
       closedPads.push(...house.pads);
       houses.push(house.ready);
     } else if (use) rooms.push(addRoomBuilding(scene, colliders, b, style, use, base(b.x, b.z), softLook));
-    else if (walkIn && b.closed) closedPads.push(...addWalkIn(scene, colliders, b, style, walkIn, base(b.x, b.z), softLook).pads);
+    else if (walkIn && b.closed) {
+      const shut = addWalkIn(scene, colliders, b, style, walkIn, base(b.x, b.z), softLook);
+      closedPads.push(...shut.pads);
+      // Tổ Sư Đường kín ở trấn (V-257): vẫn model ngoài, không có "ở trong" (vào bằng vòng sáng sang cảnh riêng)
+      if (b.kind === 'to-su-duong' && b.model) void addHocDuongModel(scene, b, style, scene.children[n0], undefined, base(b.x, b.z));
+    }
     else if (walkIn) {
       const room = addWalkIn(scene, colliders, b, style, walkIn, base(b.x, b.z), softLook);
       rooms.push(room);
@@ -343,9 +348,10 @@ function* worldSteps(
   if (spec.stoneYard.enabled) addStoneYard(scene, spec.stoneYard, groundY);
   addBounds(colliders, spec.bounds); // ranh đi được của vùng (V-66)
   // vòng sáng + nhãn ở cổng đi bộ có `label` (R-HANH-4, V-39)
-  // vòng nằm trên mặt đi được: bến ván / cầu / bậc có tấm (V-223 — vòng "Về nhà" trên bến gỗ giữa biển mây), ngoài đó mặt đất
-  const deckGround = new LayeredGround(hf, [...stepPads, ...bridgePads]);
-  const portalMarks = addPortalMarkers(scene, spec.portals, spec.teleport.colors, hf ? (x, z) => deckGround.heightAt(x, z) : groundY, spec.portalRing);
+  // vòng nằm trên mặt đi được: bến ván / cầu / bậc có tấm (V-223 — vòng "Về nhà" trên bến gỗ giữa biển mây), nền nhà (vòng trên
+  // hiên Tổ Sư Đường, vòng sát cửa trong gian thờ — V-257), ngoài đó mặt đất
+  const deckGround = new LayeredGround(hf, [...stepPads, ...bridgePads, ...closedPads, ...rooms.flatMap((r) => r.pads)]);
+  const portalMarks = addPortalMarkers(scene, spec.portals, spec.teleport.colors, (x, z) => deckGround.heightAt(x, z), spec.portalRing);
   const floating = addFloating(scene, spec.floating, style, spec.trees.leaves[1], spec.trees.seed, spec.look);
   yield 'den-vong';
   // dựng xong mới gộp: khối đứng yên cùng vật liệu → một draw call (scene/merge.ts). Đã thử gộp theo ô (2026-11-14):

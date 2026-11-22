@@ -26,9 +26,9 @@ export const MODEL_SIGN = { y: 0.449, z: 0.342, scale: 1.2 };
 
 /**
  * Gắn model cho Học Đường `b` (nhóm nhà `house` đã dựng — `addWalkIn`). Trả về lời hứa xong (true = đã thay bằng model).
- * `room.update` được bọc để ẩn model khi người chơi ở trong.
+ * `room.update` được bọc để ẩn model khi người chơi ở trong; nhà kín (Tổ Sư Đường ở trấn — V-257) không có `room`: model luôn hiện.
  */
-export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, style: Style, house: THREE.Object3D, room: Room, y0: number): Promise<boolean> {
+export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, style: Style, house: THREE.Object3D, room: Room | undefined, y0: number): Promise<boolean> {
   const url = b.model ? staticModelUrl(b.model) : null;
   if (!url) return false;
   let model: THREE.Group;
@@ -51,6 +51,7 @@ export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, styl
   scene.add(model);
   const outer = house.getObjectByName(HOC_DUONG_OUTER);
   if (outer) outer.visible = false;
+  if (!room) return true;
   const update = room.update.bind(room);
   room.update = (dt, inside, y, eye) => {
     update(dt, inside, y, eye);

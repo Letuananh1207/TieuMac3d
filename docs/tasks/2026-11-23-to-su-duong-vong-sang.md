@@ -1,7 +1,7 @@
 # Tổ Sư Đường vào qua vòng sáng (V-257)
 - Yêu cầu: "tổ sư đường không vào bên trong như hiện tại mà vào qua 1 vòng sáng" — người dùng chọn: bước vào vòng sáng
   trước cửa → **sang cảnh riêng** (nội thất thờ là một cảnh, có màn tải — như vòng "Vào nhà" sang gian trong Nhà của ta).
-- Loại: sửa hành vi + cảnh mới (nội thất có sẵn) · Cỡ: vừa · Trạng thái: đã duyệt — chờ V-255 gộp
+- Loại: sửa hành vi + cảnh mới (nội thất có sẵn) · Cỡ: vừa · Trạng thái: xong (chờ gộp + thử máy)
 - Làm **sau khi V-255 (dời Học Đường) gộp** — chỉ đụng phần Tổ Sư Đường trong `design/scene/scene.json`.
 
 ## Mẫu đang có (làm y như vậy)
@@ -66,21 +66,21 @@ khác ≥ 3 m — vòng trận (0; −57,5) ở hốc dưới y 5,5, vòng mới
   (đứng ở cổng trấn (0; 48), R-HANH-2). Vòng ngoài có chữ nổi "Tổ Sư Đường" (người dùng nêu nhãn), khác cửa nhà.
 
 ## Nhiệm vụ
-- [ ] 0. Chờ V-255 gộp; `EnterWorktree to-su-duong-vong` + `dart tool/viec.dart chuan-bi`.
-- [ ] 1. Sổ luật: sửa R-HANH-4, R-VA-3, R-BANDO-2, R-LOP-1 (câu trên) — chép online để phiên chính làm sau gộp. (docs ·
+- [x] 0. Chờ V-255 gộp; `EnterWorktree to-su-duong-vong` + `dart tool/viec.dart chuan-bi`.
+- [x] 1. Sổ luật: sửa R-HANH-4, R-VA-3, R-BANDO-2, R-LOP-1 (câu trên) — chép online để phiên chính làm sau gộp. (docs ·
   xong khi `rule_trace --pending` liệt kê đủ.)
-- [ ] 2. Test đỏ trước: `web/src/toSuDuong.test.ts` — R-VA-3 cũ (đi qua cửa vào trong) → "ở trấn: cửa đóng, đi thẳng dừng ở
+- [x] 2. Test đỏ trước: `web/src/toSuDuong.test.ts` — R-VA-3 cũ (đi qua cửa vào trong) → "ở trấn: cửa đóng, đi thẳng dừng ở
   cửa; cảnh `to-su-duong`: đi thẳng dừng trước bàn thờ, bồ đoàn ngồi được"; R-HANH-4: cặp cổng hai chiều, nút "Vào Tổ Sư
   Đường" / "Ra ngoài", tới nơi đứng ngoài vòng, quay mặt vào trong; `areaMapScenes.test.ts`: "đủ 9 cảnh", dấu cổng ở trấn,
   bản đồ cảnh trong; `placeNames` test: cảnh trong → nơi cha. `hocDuongVaCham.test.ts` (bậc, lan can sân) giữ nguyên — phải
   vẫn xanh. (vitest)
-- [ ] 3. `placeNames.ts` + `portals.ts` (bảng cảnh trong → nơi cha, nhãn nút "Vào …", miễn kiểm nhãn). (scene · thuần)
-- [ ] 4. `dien.ts` + `to_su_duong.ts`: cửa giữa đóng + hộp chặn khi `closed`; `closed` bỏ nội thất. (scene/kien_truc)
-- [ ] 5. `world.ts`: nhánh kín gắn model `giang-duong`. (scene · xong khi Canvas 3D trấn thấy model, cửa đóng, không mờ mái)
-- [ ] 6. Đặc tả: `scene.json` (`closed`, cổng) + `design/scene/to-su-duong.json` mới; `npm run scene:check` sạch; chụp Canvas 3D
+- [x] 3. `placeNames.ts` + `portals.ts` (bảng cảnh trong → nơi cha, nhãn nút "Vào …", miễn kiểm nhãn). (scene · thuần)
+- [x] 4. `dien.ts` + `to_su_duong.ts`: cửa giữa đóng + hộp chặn khi `closed`; `closed` bỏ nội thất. (scene/kien_truc)
+- [x] 5. `world.ts`: nhánh kín gắn model `giang-duong`. (scene · xong khi Canvas 3D trấn thấy model, cửa đóng, không mờ mái)
+- [x] 6. Đặc tả: `scene.json` (`closed`, cổng) + `design/scene/to-su-duong.json` mới; `npm run scene:check` sạch; chụp Canvas 3D
   (trấn: vòng trước cửa; `?vung=to-su-duong`: gian thờ khung khoá) cho người dùng xem. (design / spec)
-- [ ] 7. `main.ts`: ở `to-su-duong` "Bạn đang ở đây" = trấn, Về nhà / Bản đồ → màn tải; chip khu "Tổ Sư Đường". (ghép)
-- [ ] 8. Đo fps / draw call trước – sau (Canvas 3D trấn đứng sân Tổ Sư Đường; cảnh trong). Ước tính: trấn **giảm** (bỏ
+- [x] 7. `main.ts`: ở `to-su-duong` "Bạn đang ở đây" = trấn, Về nhà / Bản đồ → màn tải; chip khu "Tổ Sư Đường". (ghép)
+- [x] 8. Đo fps / draw call trước – sau (Canvas 3D trấn đứng sân Tổ Sư Đường; cảnh trong). Ước tính: trấn **giảm** (bỏ
   ≈ 35 khối nội thất, hoặc vài draw call nếu đã gộp) **+2** (vòng sáng + chữ nổi); cảnh trong ≈ cỡ nhà walk-in hiện nay
   + 1 vòng — dưới xa ngân sách. `npm run build`. (build)
 
@@ -93,3 +93,10 @@ tải → ngồi bồ đoàn → "Ra ngoài" → đứng trước cửa ở tr�
 - Q1: vòng vào đặt **trên hiên, sát cửa** (nới nền hiên cho đủ chỗ đứng vòng — hiên hiện sâu ≈ 1,4 m).
 - Q2: vòng ra sát cửa, không chữ nổi, nút "Ra ngoài" (đề xuất).
 - Duyệt kế hoạch; làm sau khi V-255 (dời Học Đường ra bãi cỏ) gộp.
+
+## Kết quả (2026-11-23)
+- Vòng ngoài: tâm (0; −62,2) (không phải −63: mép hiên model `giang-duong` cao hơn nền khối, che nửa sau vòng) — nền nới `porch: 2`;
+  về đứng (0; −61,1) ở đầu bậc nhìn nam. Vòng trong: `ring` 0,75 tâm (0; 3), đứng tới (0; 1,9) nhìn bàn thờ.
+- Cảnh trong: cửa giữa vẫn đóng (chặn lối ra — ra bằng vòng), mái + mặt trước ẩn (khung phòng như gian trong).
+- Vòng sáng cổng giờ đặt trên nền nhà (`world.ts` `deckGround` thêm nền nhà kín / nhà vào được) — các vòng cũ không đổi độ cao.
+- Không đo được fps trước – sau (headless); draw call sau: trấn trước hiên 42, cảnh trong 36.

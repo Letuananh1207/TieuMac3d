@@ -25,14 +25,30 @@ export interface RoomParts {
 /** Độ cao nền đá giảng đường (sàn trong nhà) theo hệ số chiều cao: 0,6 m × hệ số. */
 export const hallFloor = (style: Style): number => 0.6 * hk(style);
 
-/** Nền + thân một tầng (cột, cửa, tường, xà). `room` = nhà rỗng có cửa giữa. Trả về độ cao đỉnh dải xà. */
-function hallBody(g: THREE.Group, b: BuildingSpec, style: Style, plat: number, margin: number, colH: number, room?: RoomParts): number {
+/** Tuỳ chọn thân giảng đường: `porch` = nền trước nới thêm (m — `BuildingSpec.porch`), `shut` = cửa gian giữa đóng (nhà kín). */
+interface HallOpts {
+  porch?: number;
+  shut?: boolean;
+}
+
+/**
+ * Nền + thân một tầng (cột, cửa, tường, xà). `room` = nhà rỗng có cửa giữa (`shut` → cửa giữa vẫn đóng — V-257). Trả về độ cao
+ * đỉnh dải xà.
+ */
+function hallBody(g: THREE.Group, b: BuildingSpec, style: Style, plat: number, margin: number, colH: number, room?: RoomParts, opts: HallOpts = {}): number {
   const { w, d } = b;
   const pw = w + 2 * margin;
   const pd = d + 2 * margin;
-  g.add(box(pw, plat, pd, style.base, 0, plat / 2, 0));
-  addSteps(g, 4, pd / 2, plat, style, stepCount(style));
-  addRailing(g, pw, pd, plat, 4.4, style);
+  const porch = opts.porch ?? 0;
+  g.add(box(pw, plat, pd + porch, style.base, 0, plat / 2, porch / 2));
+  addSteps(g, 4, pd / 2 + porch, plat, style, stepCount(style));
+  // lan can quanh nền (nền nới trước thì dời theo — dựng ở gốc rồi dịch nửa phần nới)
+  const rail = new THREE.Group();
+  addRailing(rail, pw, pd + porch, plat, 4.4, style);
+  for (const m of [...rail.children]) {
+    m.position.z += porch / 2;
+    g.add(m);
+  }
   const iw = w - 0.8;
   const id = d - 0.8;
   if (!room) g.add(box(iw, colH, id, style.wall, 0, plat + colH / 2, 0));
@@ -48,7 +64,7 @@ function hallBody(g: THREE.Group, b: BuildingSpec, style: Style, plat: number, m
     // nhà vào được: hàng cột trước mờ cùng tường trước (không che camera trong nhà)
     for (const z of [-d / 2 + 0.3, d / 2 - 0.3]) (room && z > 0 ? room.front : g).add(column(0.2, colH, style.pillar, x, plat, z));
   }
-  const open = room ? Math.floor((xs.length - 1) / 2) : -1;
+  const open = room && !opts.shut ? Math.floor((xs.length - 1) / 2) : -1;
   addDoors(room ? room.front : g, xs, plat, colH, (d - 0.8) / 2 + 0.07, style, 3, open);
   addBeamBand(room ? room.roof : g, w, d, plat + colH, style);
   return plat + colH + 0.5;
@@ -56,7 +72,7 @@ function hallBody(g: THREE.Group, b: BuildingSpec, style: Style, plat: number, m
 
 export function giangDuong(g: THREE.Group, b: BuildingSpec, style: Style, room?: RoomParts): void {
   const k = hk(style);
-  const y = hallBody(g, b, style, hallFloor(style), 1, 3.2 * k, room);
+  const y = hallBody(g, b, style, hallFloor(style), 1, 3.2 * k, room, { porch: b.porch, shut: b.closed });
   const top = room ? room.roof : g;
   gableHipRoof(top, { y, w: b.w, d: b.d, over: 1.8, h: 2.6 * k, color: b.roofColor, ridgeColor: style.ridge });
   addSign(top, b.title, y - 1.05, b.d / 2 - 0.05, 1, style);
