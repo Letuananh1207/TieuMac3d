@@ -250,3 +250,7 @@ ha-ta-lowpoly.glb` |
 | V-20261122-238 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-240 | Mua trang phục (đợt 1: sách mẫu trang phục + mặc / cởi, nhân vật tách phần rời; Văn tiền; tiệm mới ở trấn) | lead + concept | đang làm — lập kế hoạch + phiếu concept tiệm | — | duyệt kế hoạch + chọn dáng tiệm |
 | V-20261122-241 | (tiếp) Nghiên cứu hiệu ứng rê chuột bản đồ 摩尔 | tu-lieu | chờ người dùng — Claude Desktop chạy phiếu ban-do-hover | R-BANDO-7 | chạy /tu-lieu |
+| V-20261122-248 | Giọng giảng tiếng Việt thay Azure (Google Cloud TTS) | lead | chờ thử máy — đã gộp: giọng Charon (người dùng chọn), 518 câu ở design/am/giang | R-AM-6 | nghe buổi giảng trong lớp |
+| V-20261122-250 | Gỡ "Nghe rồi tìm" + luồng học cũ | lead | chờ thử máy — đã gộp, luật đã chép online | R-VAT-5 xoá, R-VAT-7/8, R-LOP-2, R-TU-1, R-VUNG-2/3, R-TIEN-7 | quyết cuộn Tĩnh toạ; giữ / gỡ màn bài từ Flutter |
+| V-20261122-249 | Bản đồ: vùng nhấn qua map quá nhỏ | lead | đang làm (worktree nhan-vung-ban-do) | — | — |
+| V-20261122-207 | Âm từ vựng tốt hơn (CosyVoice 2) | tai-nguyen | đang làm (worktree am-cosy) | R-AM-5 | — |
