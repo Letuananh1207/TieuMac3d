@@ -21,10 +21,10 @@ NongDone done(NongResult r) {
   return r as NongDone;
 }
 
-/// Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-?1 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13).
+/// Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-32 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13).
 final farm4 = NongState.fresh.copyWith(ga: const ['trang', 'nau', 'trang', 'nau'], bo: 1);
 
-/// Ao mẫu 2 diếc + 1 chép vừa thả lúc [t] (trước L-?1 là ao tặng sẵn); có ao rồi → giữ.
+/// Ao mẫu 2 diếc + 1 chép vừa thả lúc [t] (trước L-32 là ao tặng sẵn); có ao rồi → giữ.
 NongState pond3(NongState s, int t) => s.pond != null ? s : s.copyWith(pond: [for (final k in ['ca-diec', 'ca-diec', 'ca-chep']) Fish(k, t, Life.fresh(t))]);
 
 void main() {
@@ -209,7 +209,7 @@ void main() {
       expect([nongPrices['ca-diec-lon'], nongPrices['ca-chep-lon'], nongPrices['ca-vang-lon']], [6, 12, 24]);
     });
 
-    test('R-NONG-10 (L-?1): chưa có ao → ao trống, không tặng cá; đã có ao → giữ nguyên', () {
+    test('R-NONG-10 (L-32): chưa có ao → ao trống, không tặng cá; đã có ao → giữ nguyên', () {
       expect(withStarterPond(farm4, t8).pond, isEmpty);
       final empty = pond([]);
       expect(identical(withStarterPond(empty, t8), empty), isTrue);
@@ -264,7 +264,7 @@ void main() {
       expect(NongState.fromJson({'nuoi': {'ca-giong': 2, 'ca-diec-giong': 1, 'ca-vang-giong': 1}}).nuoi, {'ca-diec-giong': 3, 'ca-vang-giong': 1});
     });
 
-    test('R-NONG-13, R-NONG-15 (L-?1): lưu đàn + đời từng con + thùng qua JSON; bản cũ thiếu → 0 gà + 0 bò (không con tặng)', () {
+    test('R-NONG-13, R-NONG-15 (L-32): lưu đàn + đời từng con + thùng qua JSON; bản cũ thiếu → 0 gà + 0 bò (không con tặng)', () {
       final old = NongState.fromJson({'gaFed': -1, 'boFed': -1, 'kho': {}});
       expect([old.ga, old.bo, old.nuoi, old.thung, old.at], [[], 0, {}, {}, 0]);
       final s = settleNong(farm4.copyWith(ga: ['trang', 'nau', 'nau'], bo: 2, nuoi: {'ca-chep-giong': 3}, thu: {'vit': [Life.fresh(t8)]}, thung: {'thoc': 2, 'co-kho': 1}), t8)
@@ -363,7 +363,7 @@ void main() {
       expect(await store.nongAct('feed', pen: 'ga'), const NongRefused(NongError.bad)); // bỏ rắc thóc (V-145)
     });
 
-    test('R-NONG-10 (L-?1): mở kho lần đầu (chưa có ao) → ao trống, không tặng; thả cá giống mới có; câu qua nongAct rút 1 con', () async {
+    test('R-NONG-10 (L-32): mở kho lần đầu (chưa có ao) → ao trống, không tặng; thả cá giống mới có; câu qua nongAct rút 1 con', () async {
       SharedPreferences.setMockInitialValues({'nong.state': '{"gaFed":-1,"fishDay":20775,"fishN":5,"kho":{"trung":1}}', 'tien.so-du': 10});
       var store = await ProgressStore.open(clock: () => vn(9), random: () => 0.95);
       expect([store.nong.fish.length, store.nong.ga.length, store.nong.bo], [0, 0, 0]);
@@ -439,7 +439,7 @@ void main() {
     });
   });
 
-  group('vật nuôi thật — không con tặng sẵn (R-NONG-13, L-?1)', () {
+  group('vật nuôi thật — không con tặng sẵn (R-NONG-13, L-32)', () {
     Map<String, int> count(NongState s) => {
           'gaTrang': s.ga.where((c) => c == 'trang').length,
           'gaNau': s.ga.where((c) => c == 'nau').length,
@@ -451,14 +451,14 @@ void main() {
         };
     const none = {'gaTrang': 0, 'gaNau': 0, 'vit': 0, 'ngong': 0, 'tho': 0, 'bo': 0, 'ca': 0};
 
-    test('R-NONG-13 (L-?1): chưa thả con nào → 0 gà trắng, 0 gà nâu, 0 vịt, 0 ngỗng, 0 thỏ, 0 bò con, 0 cá', () async {
+    test('R-NONG-13 (L-32): chưa thả con nào → 0 gà trắng, 0 gà nâu, 0 vịt, 0 ngỗng, 0 thỏ, 0 bò con, 0 cá', () async {
       expect(count(NongState.fresh), none);
       expect(count(NongState.fromJson(const <String, Object?>{})), none);
       final store = await ProgressStore.open(clock: () => vn(9));
       expect(count(store.nong), none);
     });
 
-    test('R-NONG-13 (L-?1): thả từ Kho → đúng số con mỗi loài đã thả; lưu / đọc lại giữ đúng', () {
+    test('R-NONG-13 (L-32): thả từ Kho → đúng số con mỗi loài đã thả; lưu / đọc lại giữ đúng', () {
       var s = NongState.fresh.copyWith(at: t8, nuoi: {'ga-nau': 1, 'ga-trang': 2, 'vit': 1, 'ngong': 1, 'tho': 1, 'bo-con': 1, 'ca-chep-giong': 1});
       for (final item in ['ga-nau', 'ga-trang', 'ga-trang', 'vit', 'ngong', 'tho', 'bo-con', 'ca-chep-giong']) {
         s = done(releaseAnimal(s, item, t8)).nong;
@@ -468,7 +468,7 @@ void main() {
       expect(count(NongState.fromJson(s.toJson())), want);
     });
 
-    test('R-NONG-13 (L-?1): bản lưu trước L-?1 (chưa dấu `that`) → bỏ 4 gà + 1 bò + 3 cá tặng, giữ con đã thả; có dấu → giữ nguyên', () {
+    test('R-NONG-13 (L-32): bản lưu trước L-32 (chưa dấu `that`) → bỏ 4 gà + 1 bò + 3 cá tặng, giữ con đã thả; có dấu → giữ nguyên', () {
       final life = {'no': t8, 'p': 0};
       final old = <String, Object?>{
         'ga': ['trang', 'nau', 'trang', 'nau', 'nau'],

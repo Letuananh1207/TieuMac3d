@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   addHay,
   buyNong,
@@ -33,9 +33,9 @@ import { FULL_MS, newLife, PRODUCE_MS, settleNong } from './nongNo';
 import { freshGarden, parseGarden, type Garden } from './vuon';
 import { nongTrialAct, nongTrialStart, newTrial } from './walletRules';
 
-/** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-?1 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
+/** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-32 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
 const farm4 = (): NongState => ({ ...freshNong(), ga: ['trang', 'nau', 'trang', 'nau'], bo: 1 });
-/** Ao mẫu 2 diếc + 1 chép vừa thả lúc [t] (trước L-?1 là ao tặng sẵn); có ao rồi → giữ. */
+/** Ao mẫu 2 diếc + 1 chép vừa thả lúc [t] (trước L-32 là ao tặng sẵn); có ao rồi → giữ. */
 const pond3 = (s: NongState, t: number): NongState => (s.pond ? s : { ...s, pond: (['ca-diec', 'ca-diec', 'ca-chep'] as const).map((k) => ({ k, t: Math.floor(t), ...newLife(t) })) });
 
 
@@ -205,7 +205,7 @@ describe('ao cá — câu, lớn theo loài, mua, thả (R-NONG-3, R-NONG-10, R-
     expect([NONG_PRICES['ca-diec-lon'], NONG_PRICES['ca-chep-lon'], NONG_PRICES['ca-vang-lon']]).toEqual([6, 12, 24]);
   });
 
-  it('R-NONG-10 (L-?1): chưa có ao → ao trống, không tặng cá; đã có ao → giữ nguyên', () => {
+  it('R-NONG-10 (L-32): chưa có ao → ao trống, không tặng cá; đã có ao → giữ nguyên', () => {
     expect(withStarterPond(farm4(), t8).pond).toEqual([]);
     const empty = pond([]);
     expect(withStarterPond(empty, t8)).toBe(empty);
@@ -262,7 +262,7 @@ describe('ao cá — câu, lớn theo loài, mua, thả (R-NONG-3, R-NONG-10, R-
     expect(parseNong({ nuoi: { 'ca-giong': 2, 'ca-diec-giong': 1, 'ca-vang-giong': 1 } }).nuoi).toEqual({ 'ca-diec-giong': 3, 'ca-vang-giong': 1 });
   });
 
-  it('R-NONG-13, R-NONG-15 (L-?1): lưu đàn + đời từng con + thùng qua JSON; bản cũ thiếu → 0 gà + 0 bò (không con tặng)', () => {
+  it('R-NONG-13, R-NONG-15 (L-32): lưu đàn + đời từng con + thùng qua JSON; bản cũ thiếu → 0 gà + 0 bò (không con tặng)', () => {
     const old = parseNong({ gaFed: -1, boFed: -1, kho: {} });
     expect([old.ga, old.bo, old.nuoi, old.thung, old.at]).toEqual([[], 0, {}, {}, 0]);
     const s = { ...at8({ thoc: 2, 'co-kho': 1 }, { ga: ['trang', 'nau', 'nau'], bo: 2, nuoi: { 'ca-chep-giong': 3 }, thu: { vit: [newLife(t8)] } }), pond: [f('ca-vang', 5)] };
@@ -335,7 +335,7 @@ describe('bán + lưu (R-NONG-7, R-NONG-8)', () => {
     expect(b.wallet.coins).toBe(w.coins + 12);
   });
 
-  it('R-NONG-11, R-NONG-13: ví thử — mua cá giống trừ ví vào kho, thả → ao +1; câu rút con trong ao; ví thử chưa có ao → ao trống (L-?1)', () => {
+  it('R-NONG-11, R-NONG-13: ví thử — mua cá giống trừ ví vào kho, thả → ao +1; câu rút con trong ao; ví thử chưa có ao → ao trống (L-32)', () => {
     const w = nongTrialStart({ ...newTrial(), coins: 10 }, vn(9));
     expect(w.nong.pond).toEqual([]);
     expect(nongTrialStart(w, vn(10))).toBe(w);

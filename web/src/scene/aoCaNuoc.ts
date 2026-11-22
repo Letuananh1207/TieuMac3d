@@ -156,7 +156,7 @@ export class FishSchool {
   private readonly fish: Fish[] = [];
   private seed: number;
   private t = 0;
-  /** số con đang hiện (L-?1: = số cá thật trong ao, tối đa [n] dựng sẵn) */
+  /** số con đang hiện (L-32: = số cá thật trong ao, tối đa [n] dựng sẵn) */
   private shown: number;
 
   constructor(
@@ -199,7 +199,7 @@ export class FishSchool {
     return { x: this.cx + (x - this.cx) * k, z: this.cz + (z - this.cz) * k };
   }
 
-  /** Hiện đúng [n] con (số cá trong ao — R-NONG-10, L-?1); con dư tắt (cỡ 0 = không có cá). */
+  /** Hiện đúng [n] con (số cá trong ao — R-NONG-10, L-32); con dư tắt (cỡ 0 = không có cá). */
   setCount(n: number): void {
     this.shown = Math.max(0, Math.min(n, this.fish.length));
     for (let i = this.shown; i < this.out.length; i++) this.out[i].w = 0;

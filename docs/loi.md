@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Nông trại hiện vật nuôi "ảo" (gà nâu, bò con, cá) dù người chơi chưa thả con nào
+### L-32 · Nông trại hiện vật nuôi "ảo" (gà nâu, bò con, cá) dù người chơi chưa thả con nào
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (số vật nuôi sai với dữ liệu, người chơi không biết con nào là của mình) · Phần: nông trại (`app/lib/journey/nong.dart`, `web/src/zones/nong.ts`, `web/src/nongTrai.ts`, `web/src/scene/nongTrai.ts`) · Quy tắc: R-NONG-4, R-NONG-10, R-NONG-13
 - Báo: 2026-11-22 — "hiện nay nông trại của tôi đang có những con vật ảo cũ ví dụ gà nâu mặc dù tôi chưa thả mà vẫn hiện, hãy trả về con số thật"
@@ -30,7 +30,7 @@ Mức độ:
 **Sửa**
 - Nguyên nhân: không phải cảnh trang trí, mà **luật dữ liệu tặng sẵn** (R-NONG-13 cũ "vật nuôi sẵn có 4 gà trắng, nâu, trắng, nâu + 1 bò con", R-NONG-10 "ao khởi đầu tặng 3 cá"): `freshNong` / `NongState.fresh` và bản lưu thiếu `ga` / `bo` cho 4 gà + 1 bò, lần nạp đầu `withStarterPond` thả 2 diếc + 1 chép — cả Flutter (`nong.dart`, ghi vào `nong.state`) lẫn ví thử trình duyệt (`zones/nong.ts`). Cảnh còn luôn dựng 1 bò con (`addCowPen` chỉ thêm, không bớt), đàn gà mẫu `farm.coop.chickens` và 6 bóng cá `pond.fish` của đặc tả hiện tới khi nạp xong (bóng cá luôn hiện).
 - Hành vi mới (sổ sửa trước): R-NONG-13 / R-NONG-10 / R-NONG-4 — không con tặng; chỉ con đã thả. Bản lưu cũ chuyển một lần (dấu `that`): bỏ 4 gà đầu đúng màu tặng + bò đầu + nhóm cá thả sớm nhất ≤ 2 diếc + ≤ 1 chép, giữ con đã thả. Cầu nối `getNong` ghi `that` + mặc định 0 (`docs/bridge.md`).
-- Test: `web/src/nongThat.test.ts` (đỏ trước: 4 gà / 1 bò / 3 cá) — `'R-NONG-13 (L-?1): chưa thả con nào → 0 gà trắng, 0 gà nâu, 0 vịt, 0 ngỗng, 0 thỏ, 0 bò con, 0 cá …'`, thả đúng số, chuyển bản cũ, cảnh `setHerd` 0 ↔ 1 ↔ 2 bò / gà / vịt / ngỗng / thỏ, bóng cá đúng số; `app/test/rules/nong_test.dart` nhóm "vật nuôi thật" (cùng ví dụ). Test cũ dùng đàn mẫu tường minh (`farm4` / `pond3`).
+- Test: `web/src/nongThat.test.ts` (đỏ trước: 4 gà / 1 bò / 3 cá) — `'R-NONG-13 (L-32): chưa thả con nào → 0 gà trắng, 0 gà nâu, 0 vịt, 0 ngỗng, 0 thỏ, 0 bò con, 0 cá …'`, thả đúng số, chuyển bản cũ, cảnh `setHerd` 0 ↔ 1 ↔ 2 bò / gà / vịt / ngỗng / thỏ, bóng cá đúng số; `app/test/rules/nong_test.dart` nhóm "vật nuôi thật" (cùng ví dụ). Test cũ dùng đàn mẫu tường minh (`farm4` / `pond3`).
 - Code: `app/lib/journey/nong.dart`, `web/src/zones/nong.ts` (mặc định 0, `_gifts` / `dropGifts`, `withStarterPond` → ao trống), `web/src/scene/nongTrai.ts` (`setCows` 0…2, `setPondFish`), `scene/aoCa.ts` + `aoCaNuoc.ts` (`FishSchool.setCount`), `web/src/nongTrai.ts` (đặt đàn ngay khi tạo + khi số con / cá đổi). Đặc tả `chickens` / `pond.fish` nay chỉ là đàn mẫu Canvas 3D.
 - Kiểm: tsc, vitest 213 file đạt, `npm run build`, `flutter analyze`, `flutter test test/journey test/rules` (nông trại đạt; `vuon_cham_test` R-VUON-11 đỏ sẵn, không liên quan); trình duyệt headless `?vung=nong-trai`: ví thử mới 0 con mọi loài; ví thử cũ (4 gà tặng + 1 gà nâu thả + 1 bò + 3 cá tặng) → chỉ 1 gà nâu.
 - Thử máy: 1. `npm run build` → mở app → vào Nông trại: sân gà / chuồng bò / ao trống nếu chưa thả (bản cũ: chỉ còn con đã thả) 2. Cửa hàng nông trại mua 1 Gà nâu → Kho chạm thả → gà nâu hiện ngay; tương tự bò con, cá giống (bóng cá +1) 3. Câu 1 cá → bóng cá −1. Còn sai → ảnh + log `chrome://inspect` (`__hocXaNong.state()`, `__hocXaNong.vat()`).

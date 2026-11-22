@@ -4,7 +4,7 @@ import { PRODUCE_MS, settleNong } from './nongNo';
 import { animalCard, bagText, droppedText, emptyBagText, feedCards, inThungText, pickCount } from './thungThucAn';
 import { freshGarden } from './vuon';
 
-/** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-?1 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
+/** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-32 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
 const farm4 = (): NongState => ({ ...freshNong(), ga: ['trang', 'nau', 'trang', 'nau'], bo: 1 });
 
 

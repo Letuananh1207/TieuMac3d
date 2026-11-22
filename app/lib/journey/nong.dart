@@ -66,7 +66,7 @@ const farmGoods = {
   fishFood: fishFoodPrice,
 };
 
-/// 4 gà tặng sẵn của bản lưu trước L-?1 (đứng đầu bầy) — chỉ để bỏ khi chuyển bản ([NongState.fromJson]); không có gà sẵn
+/// 4 gà tặng sẵn của bản lưu trước L-32 (đứng đầu bầy) — chỉ để bỏ khi chuyển bản ([NongState.fromJson]); không có gà sẵn
 /// (R-NONG-13). Sức chứa sân gà 8, chuồng bò 2.
 const gaGift = ['trang', 'nau', 'trang', 'nau'];
 const gaMax = 8;
@@ -120,10 +120,10 @@ class NongState {
     this.kho = const {},
   });
 
-  /// Mới: không vật nuôi (L-?1), chưa có ao (lần nạp đầu → ao trống — [withStarterPond]), thùng trống, giàn trống, kho trống; mọi con vừa no lúc tính đầu.
+  /// Mới: không vật nuôi (L-32), chưa có ao (lần nạp đầu → ao trống — [withStarterPond]), thùng trống, giàn trống, kho trống; mọi con vừa no lúc tính đầu.
   static const fresh = NongState();
 
-  /// Đàn gà trong sân theo thứ tự (`trang` / `nau`) — R-NONG-13; chỉ con đã thả (L-?1), bản lưu thiếu = không có.
+  /// Đàn gà trong sân theo thứ tự (`trang` / `nau`) — R-NONG-13; chỉ con đã thả (L-32), bản lưu thiếu = không có.
   final List<String> ga;
 
   /// No / tiến độ trứng từng gà (cùng thứ tự [ga]) — R-NONG-15; thiếu con = chưa biết ([settleNong] cho vừa no).
@@ -211,11 +211,11 @@ class NongState {
         if (camCau) 'camCau': true,
         'vines': vines,
         'kho': {for (final e in kho.entries) if (e.value > 0) e.key: e.value},
-        'that': true, // dấu "số thật" (L-?1): đã bỏ con tặng của bản cũ
+        'that': true, // dấu "số thật" (L-32): đã bỏ con tặng của bản cũ
       };
 
   /// Đọc bản đã lưu; sai dạng → mặc định; mã lạ / số ≤ 0 bỏ; ao quá 18 con cắt bớt; `fishDay` / `fishN` / `food` / `foodAt` bản cũ bỏ
-  /// qua; thiếu `ga` / `bo` → 0 gà / 0 bò; chưa dấu `that` (bản trước L-?1) → bỏ con tặng ([_gifts]); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có
+  /// qua; thiếu `ga` / `bo` → 0 gà / 0 bò; chưa dấu `that` (bản trước L-32) → bỏ con tặng ([_gifts]); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có
   /// sẵn 1 trứng / sữa); `thu` (vịt / ngỗng / thỏ) ≤ sức chứa loài; Kho `ca-giong` cũ → `ca-diec-giong` (V-195).
   factory NongState.fromJson(Object? j) {
     if (j is! Map) return fresh;
@@ -390,10 +390,10 @@ NongResult takePen(NongState s0, String pen, int now) {
   return NongDone(next.copyWith(thu: thu, kho: kho), got: n);
 }
 
-/// Chưa có ao → ao trống (R-NONG-10 — L-?1: bỏ tặng 3 cá; [now] giữ cho chữ ký cũ); đã có ao → giữ nguyên.
+/// Chưa có ao → ao trống (R-NONG-10 — L-32: bỏ tặng 3 cá; [now] giữ cho chữ ký cũ); đã có ao → giữ nguyên.
 NongState withStarterPond(NongState s, int now) => s.pond != null ? s : s.copyWith(pond: const []);
 
-/// Con tặng sẵn của bản lưu trước L-?1 (R-NONG-13): 4 gà đầu bầy đúng [gaGift], bò con đầu, nhóm cá thả sớm nhất nếu chỉ diếc /
+/// Con tặng sẵn của bản lưu trước L-32 (R-NONG-13): 4 gà đầu bầy đúng [gaGift], bò con đầu, nhóm cá thả sớm nhất nếu chỉ diếc /
 /// chép (≤ 2 diếc + ≤ 1 chép — 3 cá tặng, có thể đã câu bớt). Như `dropGifts` của `web/src/zones/nong.ts`.
 ({int ga, int bo, Set<int> drop}) _gifts(List<String> ga, int bo, List<Fish>? pond) {
   final drop = <int>{};

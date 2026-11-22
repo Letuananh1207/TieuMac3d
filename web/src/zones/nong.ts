@@ -70,9 +70,9 @@ export const FARM_GOODS: readonly { item: FarmGood; name: string; price: number 
   { item: 'ca-vang-giong', name: 'Cá vàng giống', price: 20 },
   { item: FISH_FOOD, name: 'Thức ăn cá', price: FISH_FOOD_PRICE },
 ];
-/** Màu gà trong sân (thứ tự = thứ tự con trong bầy) — R-NONG-13; không có gà sẵn (L-?1). */
+/** Màu gà trong sân (thứ tự = thứ tự con trong bầy) — R-NONG-13; không có gà sẵn (L-32). */
 export type GaColor = 'trang' | 'nau';
-/** 4 gà tặng sẵn của bản lưu trước L-?1 (đứng đầu bầy) — chỉ để bỏ khi chuyển bản ([parseNong]). */
+/** 4 gà tặng sẵn của bản lưu trước L-32 (đứng đầu bầy) — chỉ để bỏ khi chuyển bản ([parseNong]). */
 export const GA_GIFT: readonly GaColor[] = ['trang', 'nau', 'trang', 'nau'];
 /** Sức chứa (R-NONG-13): sân gà 8 con, chuồng bò 2 con (ao 18 — [POND_MAX]). */
 export const GA_MAX = 8;
@@ -116,7 +116,7 @@ export const NONG_WORDS: Partial<Record<NongItem, string>> = {
 };
 
 export interface NongState {
-  /** đàn gà trong sân theo thứ tự (R-NONG-13) — chỉ con đã thả (L-?1); thiếu trong bản lưu = không có */
+  /** đàn gà trong sân theo thứ tự (R-NONG-13) — chỉ con đã thả (L-32); thiếu trong bản lưu = không có */
   ga: GaColor[];
   /** số bò con trong chuồng (0…2) — thiếu = 0 */
   bo: number;
@@ -138,7 +138,7 @@ export interface NongState {
   camCau?: boolean;
   vines: Partial<Record<Vine, number>>;
   kho: Partial<Record<NongItem, number>>;
-  /** dấu "số thật" (L-?1): đã bỏ gà / bò / cá tặng của bản lưu cũ — thiếu = bản trước L-?1, [parseNong] chuyển một lần */
+  /** dấu "số thật" (L-32): đã bỏ gà / bò / cá tặng của bản lưu cũ — thiếu = bản trước L-32, [parseNong] chuyển một lần */
   that?: true;
 }
 
@@ -151,7 +151,7 @@ const isFishKind = (k: unknown): k is FishKind => (FISH_KINDS as readonly unknow
 
 /**
  * Đọc bản đã lưu (Flutter gửi / ví thử); sai dạng → trống; mã lạ / số ≤ 0 bỏ; ao ≤ 18 con; `fishDay` / `fishN` / `food` / `foodAt` cũ bỏ;
- * thiếu `ga` / `bo` → 0 gà / 0 bò; chưa dấu `that` (bản trước L-?1) → bỏ con tặng ([dropGifts]); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có sẵn 1 trứng / sữa);
+ * thiếu `ga` / `bo` → 0 gà / 0 bò; chưa dấu `that` (bản trước L-32) → bỏ con tặng ([dropGifts]); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có sẵn 1 trứng / sữa);
  * `thu` (vịt / ngỗng / thỏ) ≤ sức chứa loài; Kho `ca-giong` cũ → `ca-diec-giong` (V-195). Như `NongState.fromJson`.
  */
 export function parseNong(v: unknown): NongState {
@@ -207,7 +207,7 @@ export function parseNong(v: unknown): NongState {
 }
 
 /**
- * Con tặng sẵn của bản lưu trước L-?1 (R-NONG-13): 4 gà đầu bầy đúng [GA_GIFT], bò con đầu, nhóm cá thả sớm nhất nếu chỉ diếc /
+ * Con tặng sẵn của bản lưu trước L-32 (R-NONG-13): 4 gà đầu bầy đúng [GA_GIFT], bò con đầu, nhóm cá thả sớm nhất nếu chỉ diếc /
  * chép (≤ 2 diếc + ≤ 1 chép — 3 cá tặng, có thể đã câu bớt). Như `_dropGifts` của `nong.dart`.
  */
 function dropGifts(ga: readonly GaColor[], bo: number, pond: readonly Fish[] | undefined): { ga: number; bo: number; drop: Set<number> } {
@@ -290,7 +290,7 @@ export function dropFeed(s0: NongState, g: Garden, item: string, count: number, 
 /** Cá trong ao (chưa có ao = trống). */
 export const pondFish = (s: NongState): Fish[] => s.pond ?? [];
 
-/** Chưa có ao → ao trống (R-NONG-10 — L-?1: bỏ tặng 3 cá; [now] giữ cho chữ ký cũ); có rồi → chính [s]. */
+/** Chưa có ao → ao trống (R-NONG-10 — L-32: bỏ tặng 3 cá; [now] giữ cho chữ ký cũ); có rồi → chính [s]. */
 export const withStarterPond = (s: NongState, _now?: number): NongState => (s.pond ? s : { ...s, pond: [] });
 
 /** Thứ tự câu: diếc → chép → vàng, cùng loại con thả trước đứng trước (R-NONG-3). */

@@ -109,7 +109,7 @@ export class NongTrai {
     this.vuot = new VuotVe({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at) });
     this.dat = new DatDiDao({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at), column: () => this.btns?.shopEl ?? null, cam: d.cam });
     d.garden.hideShopButton(); // map Nông trại không có nút Cửa hàng gia viên (R-VUON-14)
-    this.sync(); // bỏ đàn mẫu của đặc tả (Canvas 3D) ngay — chưa nạp xong = trống, không con ảo (L-?1)
+    this.sync(); // bỏ đàn mẫu của đặc tả (Canvas 3D) ngay — chưa nạp xong = trống, không con ảo (L-32)
     const to: Partial<Record<FarmSpot, [number, number]>> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
@@ -200,7 +200,7 @@ export class NongTrai {
     const ca = this.s.pond?.length ?? 0;
     const herd = `${this.s.ga.join(',')}|${this.s.bo}|${thu.vit},${thu.ngong},${thu.tho}|${ca}`;
     if (herd !== this.herdKey) {
-      this.herdKey = herd; // con mới thả / câu / bán hiện ngay (R-NONG-13/17); đúng số thật, 0 = trống (L-?1)
+      this.herdKey = herd; // con mới thả / câu / bán hiện ngay (R-NONG-13/17); đúng số thật, 0 = trống (L-32)
       f.setHerd(this.s.ga.map((c) => c === 'nau'), this.s.bo, thu);
       f.setPondFish(ca);
     }

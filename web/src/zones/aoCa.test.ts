@@ -3,9 +3,9 @@ import { POND_PER_PAGE, pondCell, pondView } from './aoCa';
 import { freshNong, type Fish, type NongState } from './nong';
 import { newLife } from './nongNo';
 
-/** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-?1 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
+/** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-32 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
 const farm4 = (): NongState => ({ ...freshNong(), ga: ['trang', 'nau', 'trang', 'nau'], bo: 1 });
-/** Ao mẫu 2 diếc + 1 chép vừa thả lúc [t] (trước L-?1 là ao tặng sẵn); có ao rồi → giữ. */
+/** Ao mẫu 2 diếc + 1 chép vừa thả lúc [t] (trước L-32 là ao tặng sẵn); có ao rồi → giữ. */
 const pond3 = (s: NongState, t: number): NongState => (s.pond ? s : { ...s, pond: (['ca-diec', 'ca-diec', 'ca-chep'] as const).map((k) => ({ k, t: Math.floor(t), ...newLife(t) })) });
 
 

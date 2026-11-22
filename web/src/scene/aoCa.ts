@@ -327,7 +327,7 @@ export interface Pond3D {
   bobber: Bobber;
   /** dấu khoá trên đệm + thẻ khoá ở biển khi ao cấm câu (R-NONG-16) */
   setLock(on: boolean): void;
-  /** số cá trong ao (R-NONG-10, L-?1): bóng cá hiện đúng số đó, tối đa `pond.fish` dựng sẵn */
+  /** số cá trong ao (R-NONG-10, L-32): bóng cá hiện đúng số đó, tối đa `pond.fish` dựng sẵn */
   setFish(n: number): void;
   update(dt: number): void;
 }

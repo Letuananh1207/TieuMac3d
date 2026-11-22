@@ -66,12 +66,12 @@ export interface Farm3D {
   setHour(h: number): void;
   setCoop(grain: boolean, eggs: boolean): void;
   setPen(hay: boolean, milk: boolean): void;
-  /** đàn trong sân / chuồng (R-NONG-13/17): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (0–2 — L-?1: đúng số đã thả, 0 = chuồng trống), số vịt / ngỗng / thỏ */
+  /** đàn trong sân / chuồng (R-NONG-13/17): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (0–2 — L-32: đúng số đã thả, 0 = chuồng trống), số vịt / ngỗng / thỏ */
   setHerd(brownHens: readonly boolean[], cows: number, thu?: Partial<Record<Thu, number>>): void;
   setVine(vine: 'bau' | 'dua-leo', look: VineLook): void;
   /** ao cấm câu (R-NONG-16): dấu khoá trên đệm + thẻ khoá ở biển */
   setPondLock(on: boolean): void;
-  /** số cá trong ao (R-NONG-10, L-?1): bóng cá trong nước hiện đúng số đó */
+  /** số cá trong ao (R-NONG-10, L-32): bóng cá trong nước hiện đúng số đó */
   setPondFish(n: number): void;
   bobber: Bobber;
   /** [eye] = vị trí camera (giàn mờ khi camera dưới vòm); [player] = chỗ người chơi (bò quay nhìn khi lại gần) */
@@ -320,7 +320,7 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   const out = { x: -cs, z: sn }; // hướng từ trong chuồng ra phía máng cỏ / lối vào
   // bò con thứ hai (mua thả từ Kho nông trại — R-NONG-13): dựng khi cần, cạnh con đầu, đi lại cùng ô
   const all = [cow];
-  const cows: typeof all = [cow]; // bò đang có (L-?1: đúng số đã thả — 0…2); con dư ẩn
+  const cows: typeof all = [cow]; // bò đang có (L-32: đúng số đã thả — 0…2); con dư ẩn
   const setCows = (n: number): void => {
     if (n >= 2 && all.length < 2) {
       const at = roam ? { x: cp.x + 0.9, z: cp.z + 0.5 } : { x: cp.x + 0.9 * Math.sign(trough.x - cp.x || 1), z: cp.z + 0.8 };

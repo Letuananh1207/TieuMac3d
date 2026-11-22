@@ -297,7 +297,7 @@ class ProgressStore {
   }
 
   /// Nông trại đã lưu (R-NONG-1…15), **tính tới giờ máy** (con hết no ăn từ thùng, tiến độ — R-NONG-15) và ghi lại ngay; chưa có /
-  /// hỏng → trống. Chưa có ao (người mới / bản cũ) → ao trống (R-NONG-10); không có vật nuôi tặng sẵn (L-?1).
+  /// hỏng → trống. Chưa có ao (người mới / bản cũ) → ao trống (R-NONG-10); không có vật nuôi tặng sẵn (L-32).
   NongState get nong {
     final j = _json(_nongKey);
     final now = _clock().millisecondsSinceEpoch;

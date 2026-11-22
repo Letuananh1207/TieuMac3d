@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Đặc tả nông trại Nhà của ta (V-114, concept `design/concept/nong-trai-nha/`, thiết kế 2026-11-18.11 — R-NONG-1): chuồng gà,
  * ao cá + bến câu, chuồng bò con, giàn bầu bí. Thuần dữ liệu (không three) — `spec.ts` gộp vào `SceneSpec` (`farm`),
  * `nongTrai.ts` / `nongVat.ts` dựng. Mặc định **tắt** = cảnh cũ không đổi; số mặc định là chỗ đã chốt ở Nhà của ta.
@@ -101,7 +101,7 @@ export interface PondSpec {
   deckY: number;
   /** bán kính ngang trung bình một hòn đá cuội bờ (m) */
   stone: number;
-  /** số bóng cá dựng sẵn (0–6): trong game hiện đúng số cá trong ao (tối đa số này — L-?1); Canvas 3D (không dữ liệu) hiện đủ */
+  /** số bóng cá dựng sẵn (0–6): trong game hiện đúng số cá trong ao (tối đa số này — L-32); Canvas 3D (không dữ liệu) hiện đủ */
   fish: number;
   /** lá súng [dx, dz, bán kính]; lá cuối có gợn tròn nhẹ */
   lilies: [number, number, number][];
@@ -124,7 +124,7 @@ export interface CoopSpec {
   z: number;
   w: number;
   d: number;
-  /** đàn gà mẫu chỉ cho Canvas 3D (không dữ liệu); trong game sân gà hiện đúng số gà đã thả — `NongTrai` đặt lại ngay (L-?1) */
+  /** đàn gà mẫu chỉ cho Canvas 3D (không dữ liệu); trong game sân gà hiện đúng số gà đã thả — `NongTrai` đặt lại ngay (L-32) */
   chickens: number;
   /**
    * `design/models/chuong-ga.glb` (V-118 — Tripo: chòi tre mái ngói + cầu thang + ổ rơm + sân rào + bát nước + máng). `null` /
