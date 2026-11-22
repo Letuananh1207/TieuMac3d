@@ -1534,3 +1534,29 @@ Mẫu một mục:
 
 - Chuỗi: khoá `outfit*` + `bagOutfitFilter` trong `l10n/vi.arb`. Ảnh: `screens/SachMau-*.png` (12), `screens/TuiTrangPhuc-*.png` (6). Nguồn
   `source/SachMau-*.dc.html`, `source/TuiTrangPhuc-*.dc.html` + ảnh `source/sach-mau/` (chưa đưa lên canvas).
+
+## Chọn đệ tử Nam / Nữ (lần đầu vào game, toàn màn) · artboard `ChonDeTu-{doc,chon-doc,xac-nhan-doc,vao-doc,ngang,chon-ngang,xac-nhan-ngang}.dc.html` · từ mục 2026-11-22.37 (phiếu `docs/phieu_thiet_ke/2026-11-22-chon-gioi-tinh.md`, V-251)
+
+- Mục đích: máy chưa có dữ liệu → trước khi vào cảnh chọn đệ tử **Nam / Nữ**, có xác nhận, chọn một lần (R-NV-1/2/3). Không có nút đóng / bỏ qua.
+- **Dựng theo ảnh mẫu** `concept/chon-de-tu/mau-a.png` (người dùng chọn A trong 3 mẫu Gemini — B tranh cuộn `mau-b.jpg`, C vòng ngọc mây `mau-c.jpg`;
+  bản CSS phẳng trước đó bị loại: "tẻ nhạt, không chuyên nghiệp như game"). Mọi đồ hoạ **cắt từ mẫu** — `icons/chon-de-tu/`: nền `nen-doc.jpg`
+  (780 × 1386) / `nen-ngang.jpg` (1688 × 949, `object-fit:cover`), `tieu-de.png` (biển sơn đỏ + băng giấy, tỉ lệ 2,985), `the.png` / `the-chon.png`
+  (thẻ giấy viền gỗ thường / vầng sáng vàng — bản chọn to hơn 1,127 × 1,095 lần, đặt giữa thẻ thường, lệch lên 55 % phần dư), `be.png` / `be-chon.png`
+  (bệ đá xám / bệ ngọc phát sáng 1,063 × 1,328 lần, canh đáy), `nhan.png` (nhãn tên 2,72), `nut.png` / `nut-mo.png` (nút ngọc / nút đá 3,08),
+  `dau.png` (huy hiệu tích xanh). Nhân vật = ảnh 4 góc thật cắt nền `icons/chon-de-tu/nhan-vat-{nam,nu}.png` (tỉ lệ 0,583). Chỉ chữ do code.
+- **Dọc 390 × 844**: biển tiêu đề rộng 300 tâm x 195, đỉnh y 52 — "Chọn đệ tử" 24/800 kem #FFF3D6 bóng #7A2416 trong 62 % trên; băng giấy
+  "Con muốn là đệ tử nào?" 11,5/700 #5B3B26. Hai thẻ rộng 160 (cao 228) ở x 22 và 208, đỉnh y 226; bệ rộng = thẻ, đỉnh bệ = đáy thẻ − 28 % cao bệ;
+  nhân vật cao 0,9 × thẻ, chân ở 32 % cao bệ; nhãn tên rộng 74 % thẻ ngay dưới bệ (+4), chữ "Nam" / "Nữ" 42 % cao nhãn /800. Nút rộng 236 tâm x 195,
+  đỉnh y 604, chữ "Vào Học Xá" 20/800 trắng bóng #1E6B3C. Dòng "Chọn một lần — sau này không đổi được." 12,5/700 trắng bóng đen, y 690.
+- **Ngang 844 × 390**: biển rộng 264 tâm 422, đỉnh 8 (chữ 21 / 10,5); thẻ rộng 116 ở x 290 và 438, đỉnh 112; nút rộng 176 tâm x 694, đỉnh 280
+  (16/800); dòng ghi 10,5 dưới nút (y 338). Trong vùng an toàn hai bên 47, đáy 21.
+- **Trạng thái**: chưa chọn — hai thẻ + bệ đá thường, nút `nut-mo` chữ #7A7066 (không bấm) · chạm một bên — bên đó `the-chon` + `be-chon` + `dau`
+  (góc trên phải, 27 % rộng thẻ), bên kia mờ (`brightness .9 saturate .75`, chữ nhãn mờ .7), nút sáng · bấm "Vào Học Xá" — màn tối `rgba(30,24,16,.5)`,
+  hộp = `the.png` rộng 270 (ngang 228) giữa màn, biển nhỏ "Nhập môn" đè mép trên, ảnh đệ tử đã chọn (40 % cao hộp), "Chọn đệ tử nữ?" / "nam?"
+  /800, "Sau này không đổi được." /600 #8A6A52, nút "Quay lại" (`nut-mo`, chữ #5B3B26, bấm được) + "Chọn" (`nut`) · Chọn → màn tải: nền + phủ sáng
+  .35, biển "Khởi Nguyên Trấn" / "Đang vào Học Xá…", đệ tử đã chọn trên `be-chon` giữa màn, thanh tiến trình trong `nhan.png` rộng 240 (ngọc
+  #7CD39C → #3E9B62).
+- Chạm bên kia khi đã chọn = đổi lựa chọn (chưa lưu tới khi bấm "Chọn" trong hộp). Hình động (gợi ý): bên được chọn nhún nhẹ một lần, vầng sáng bệ
+  ngọc thở chậm 2 s.
+- Chuỗi: khoá `chonDeTu*` trong `l10n/vi.arb`. Ảnh `screens/ChonDeTu-*.png` (7, 2×). Nguồn `source/ChonDeTu-*.dc.html` (ảnh `/_blob/` trên canvas
+  = các tệp `icons/chon-de-tu/`). Luật: R-NV-1/2/3, R-HUD-4, R-MAN-1.

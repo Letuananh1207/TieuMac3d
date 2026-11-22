@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.37 — Màn Chọn đệ tử Nam / Nữ (lần đầu vào game) — dựng theo ảnh mẫu A (V-251)
+
+- Loại: giao diện · chuỗi · Phiếu `docs/phieu_thiet_ke/2026-11-22-chon-gioi-tinh.md`. Màn mới (toàn màn, trước khi vào cảnh), 7 artboard
+  `ChonDeTu-{doc,chon-doc,xac-nhan-doc,vao-doc,ngang,chon-ngang,xac-nhan-ngang}` trên canvas.
+- Bản đầu (giấy + CSS phẳng) người dùng loại: "tẻ nhạt, cảm giác do AI tạo, không chuyên nghiệp như game" → 3 ảnh mẫu Gemini (tham chiếu phong cách
+  UI `concept/kho-cua-hang-nong-trai/kho.png`, ảnh 4 góc nam / nữ, nền Học Đường mới): **A bệ đá trước cổng học xá** (chọn) · B tranh cuộn treo ·
+  C vòng ngọc trên bệ mây → `design/concept/chon-de-tu/mau-a.png`, `mau-b.jpg`, `mau-c.jpg`. Từ mẫu A, Gemini tách nền sạch dọc / ngang + bảng 9 món
+  đồ hoạ trên nền hồng → cắt nền trong suốt → `design/icons/chon-de-tu/` (nền, biển tiêu đề, thẻ thường / chọn, bệ đá / bệ ngọc, nhãn, nút ngọc /
+  mờ, huy hiệu tích) + nhân vật thật cắt nền từ `models/anh/nhan-vat{,-nu}-truoc.png`. Chữ do code (tiếng Việt, R-HUD-4).
+- Hình nhân vật là **ảnh tĩnh** (trả lời câu hỏi phiếu: không nạp 2 model 3D lúc mở app lần đầu).
+- Đặc tả `design/docs/screen_specs.md` mục "Chọn đệ tử Nam / Nữ"; chuỗi `chonDeTu*` (13) trong `design/l10n/vi.arb`; ảnh `design/screens/ChonDeTu-*.png`;
+  nguồn `design/source/ChonDeTu-*.dc.html`. Luật R-NV-1/2/3 (không đổi), R-HUD-4, R-MAN-1. Không có nút đóng / bỏ qua (mẫu A vẽ nút X — bỏ theo R-NV-1).
+- Bước kế: phiên code `/ui-apply` (kế hoạch `docs/tasks/2026-11-22-gioi-tinh.md` phần C, nhiệm vụ 8–9) — chép `design/icons/chon-de-tu/` vào web.
+
 ## 2026-11-22.36 — Model Tripo hai NPC cửa hàng: chưởng quỹ Tạp hoá + Tô đại nương Tiệm May (V-252)
 
 - Loại: dữ liệu (model 3D) + dáng NPC · Ảnh 4 góc mục 2026-11-22.34, concept 2026-11-22.33. Người dùng chạy Tripo (H3.1, Multiview, Triangle 16000,

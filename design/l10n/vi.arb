@@ -2322,5 +2322,57 @@
   "outfitItemQuatTron": "Quạt tròn",
   "@outfitItemQuatTron": {
     "description": "Tên món — 2026-11-22.28 (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "chonDeTuTitle": "Chọn đệ tử",
+  "@chonDeTuTitle": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuHoi": "Con muốn là đệ tử nào?",
+  "@chonDeTuHoi": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuNam": "Nam",
+  "@chonDeTuNam": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuNu": "Nữ",
+  "@chonDeTuNu": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuVao": "Vào Học Xá",
+  "@chonDeTuVao": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuGhi": "Chọn một lần — sau này không đổi được.",
+  "@chonDeTuGhi": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuXacNhanTieuDe": "Nhập môn",
+  "@chonDeTuXacNhanTieuDe": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuXacNhanNam": "Chọn đệ tử nam?",
+  "@chonDeTuXacNhanNam": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuXacNhanNu": "Chọn đệ tử nữ?",
+  "@chonDeTuXacNhanNu": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuXacNhanGhi": "Sau này không đổi được.",
+  "@chonDeTuXacNhanGhi": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuChon": "Chọn",
+  "@chonDeTuChon": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuQuayLai": "Quay lại",
+  "@chonDeTuQuayLai": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "chonDeTuDangVao": "Đang vào Học Xá…",
+  "@chonDeTuDangVao": {
+    "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
   }
 }
