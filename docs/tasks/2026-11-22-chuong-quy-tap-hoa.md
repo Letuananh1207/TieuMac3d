@@ -1,7 +1,7 @@
 # Chưởng quỹ Tạp hoá (V-20261122-253)
 - Yêu cầu: "Tạp hoá ở Khởi Nguyên Trấn chưa có người bán. Thêm NPC ông chưởng quỹ trung niên đứng sau quầy; bấm
   'Nói chuyện' với ông → lời chào + nút mở cửa hàng Văn tiền. Model chưa có (V-252) → thế bằng khối như Tô đại nương."
-- Loại: thêm + sửa hành vi (cách mở Tạp hoá) · Cỡ: vừa · Trạng thái: chờ duyệt
+- Loại: thêm + sửa hành vi (cách mở Tạp hoá) · Cỡ: vừa · Trạng thái: đang làm
 
 ## Hiện nay mở Tạp hoá thế nào
 - R-TIEN-6: đứng cách **cửa** tiệm (`zones/shop.ts` `shopDoor` — giữa mặt tiền, (−8; 30)) dưới 2,5 m **hoặc** đứng trong
@@ -103,3 +103,9 @@
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build (PowerShell) · cd app && flutter
 analyze · dart tool/rule_trace.dart · thử máy: vào Tạp hoá, nói chuyện, mở / đóng cửa hàng (app + trình duyệt).
+
+## Người dùng duyệt (2026-11-22)
+- Bỏ hẳn nút "Vào tiệm" — chỉ mở Tạp hoá qua chưởng quỹ.
+- Gọi người chơi "công tử" / "tiểu thư" qua `{Goi}` (ngoại lệ chủ tiệm ở R-NPC-11).
+- Tên: Phúc đại thúc.
+- Duyệt kế hoạch, làm luôn.
