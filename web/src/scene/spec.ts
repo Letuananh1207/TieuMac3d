@@ -588,7 +588,40 @@ export interface AlcoveSpec {
   back?: number;
   /** màu đá, thiếu = `#7a7d74` */
   color?: string;
+  /** đá tự nhiên (V-246): có → vách / trần / mép phủ mặt đá nhiều mặt lệch, cửa vòm đá chạm mây ở mép mái, thạch nhũ, rêu + dây
+   *  leo ở miệng hốc, đèn đá treo vách tự sáng; thiếu = khối phẳng như V-244. Chỉ đổi hình — vật cản / tấm đi y như cũ. */
+  rocky?: AlcoveRockySpec;
 }
+
+/** Đá tự nhiên của hốc núi (V-246). Thiếu trường nào lấy theo `DEFAULT_ALCOVE_ROCKY`. */
+export interface AlcoveRockySpec {
+  /** 4 tông đá xám ấm (mảng ~2,5 m) */
+  tones: [string, string, string, string];
+  /** 2 màu rêu / dây leo */
+  moss: [string, string];
+  /** đá cổng (trụ, xà) */
+  gate: string;
+  /** đường chạm mây trên xà */
+  carve: string;
+  /** lòng đèn đá trong hốc (tự sáng, không đèn thật) */
+  lamp: string;
+  /** ánh ấm pha vào đá trong lòng hốc */
+  warm: string;
+  /** độ gồ của mặt đá (m) — ≤ 0,45 để vách không lấn vào người (bán kính 0,5) */
+  amp: number;
+  seed: number;
+}
+
+export const DEFAULT_ALCOVE_ROCKY: AlcoveRockySpec = {
+  tones: ['#6e6f66', '#7b776b', '#65675f', '#857f72'],
+  moss: ['#7d9658', '#64804a'],
+  gate: '#9a9384',
+  carve: '#b3ab9a',
+  lamp: '#f5b062',
+  warm: '#a08466',
+  amp: 0.4,
+  seed: 7,
+};
 
 /** Khe lan can bục (`terrain.plateaus[].rail`, V-245): đoạn lan can có trung điểm trong chữ nhật này không dựng (lối đi). */
 export interface RailGapSpec {

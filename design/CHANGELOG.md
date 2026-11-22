@@ -22,6 +22,23 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
   tạo sẵn), R-HANH-3, camera nghe giảng (DIEU).
 - File: `design/source/BuoiGiang-*.dc.html` (12; nền giữ chỗ = concept `concept/lop-hoc/trong-lop.png`, chưa đưa lên canvas),
   `design/screens/BuoiGiang-*.png` (12), `design/docs/screen_specs.md` (mục "Buổi giảng"), `design/l10n/vi.arb` (`lecture*` HUD + `board*` chữ phấn, 45 khoá).
+## 2026-11-22.25 — Hốc Truyền Tống Đài thành vách đá tự nhiên + cửa vòm đá (V-20261122-246)
+
+- Loại: cảnh 3D — **ngoại hình**. Phiên code (subagent `/canh`); người dùng duyệt hốc V-244 nhưng muốn "hốc đẹp hơn": đá tự nhiên gồ ghề,
+  miệng hốc là cửa vòm đá chạm mây (không chữ), thạch nhũ, rêu / dây leo, ánh ấm trong hốc. Sửa dáng một công trình đã duyệt, không đổi bố cục
+  → làm thẳng, ảnh để duyệt.
+- `scene.json`: `alcoves[0].rocky` mới — tông đá `#6e6f66 #7b776b #65675f #857f72`, rêu `#7d9658 #64804a`, đá cổng `#9a9384`, chạm `#b3ab9a`,
+  lòng đèn `#f5b062`, ánh ấm `#a08466` (pha 30 % vào đá lòng hốc), độ gồ 0,4 m, seed 7.
+- Code (trường mới, thiếu = khối phẳng V-244): `spec.ts` `AlcoveRockySpec` / `DEFAULT_ALCOVE_ROCKY`, `specCheck` · `scene/hocNuiDa.ts`: mặt đá lưới
+  ô 1,3 m (mép giữ sát khối — liền mặt núi, đỉnh trong nổi 20–100 % độ gồ, ≤ 0,45 m < bán kính người) trên vách trong / sau / trần / mặt trước mái /
+  mặt trước + ngoài + đỉnh hai vách, loang 4 tông theo mảng 2,5 m, rêu ở mặt ngửa + mép trên miệng hốc; đá tảng bo hai cạnh đứng + mép đỉnh miệng
+  hốc; 17 thạch nhũ + 7 đá rủ ở trần; cửa vòm ở mép mái (2 trụ nửa nổi 0,45 m trên vách, góc vòm cung R 1,8, xà 1,7 m chạm 4 cụm mây + ô trơn
+  giữa, chỉ viền, gờ mái); dây leo ở gờ, mặt trước vách, mặt trước mái; 4 đèn đá treo vách (cao 3,4 m trên sàn) lòng tự sáng. Hộp lõi + vật cản +
+  tấm mái (y 18) giữ nguyên.
+- Luật: không chạm (vật cản 433 → 433, lối đi / lan can / hai thang như cũ). Test `thangDoiXung`, `hocDuong`, `thienBac`, `stoneYard`,
+  `areaMapScenes`, test cảnh: đạt.
+- `scene:check`: Không có lỗi. Draw call (trên xuống) 140 → **141** (+1: lòng đèn tự sáng; đá / rêu gộp chung khối mềm), tam giác 247 041 → 251 179.
+- Ảnh: `design/screens/HocDep-xa.png` (cùng góc `DaiVaoNui-sau.png`), `HocDep-can.png` (cận cửa hốc).
 
 ## 2026-11-22.24 — Lan can đá quanh bề Truyền Tống Đài (V-20261122-245)
 

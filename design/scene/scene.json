@@ -2302,7 +2302,17 @@
       "roofTo": -57,
       "wall": 2.8,
       "back": 3.2,
-      "color": "#676a62"
+      "color": "#676a62",
+      "rocky": {
+        "tones": ["#6e6f66", "#7b776b", "#65675f", "#857f72"],
+        "moss": ["#7d9658", "#64804a"],
+        "gate": "#9a9384",
+        "carve": "#b3ab9a",
+        "lamp": "#f5b062",
+        "warm": "#a08466",
+        "amp": 0.4,
+        "seed": 7
+      }
     }
   ],
   "railGaps": [

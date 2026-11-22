@@ -2,12 +2,14 @@
  * Hốc núi (V-244, `alcoves`): khoét vào chân vách — Truyền Tống Đài lùi vào dưới sân Học Đường. Sàn là một bục phẳng khai
  * riêng trong `terrain.plateaus` (lưới độ cao không có mái hắt); ở đây dựng vách đá hai bên + vách sau + mái đá che phần
  * lưới độ cao bị hạ, mặt mái thành tấm tầng trên (`upper`) cho sân phía trên. Hình suy từ `alcoveLayout` (thuần, dùng chung
- * với vật cản, lan can bục, mặt nạ cỏ). Ngân sách: hộp đá một màu đứng yên → `mergeStatic` gộp 1 draw call.
+ * với vật cản, lan can bục, mặt nạ cỏ). Ngân sách: hộp đá một màu đứng yên → `mergeStatic` gộp 1 draw call. `rocky` (V-246): phủ đá
+ * tự nhiên + cửa vòm đá (`hocNuiDa.ts`), hộp lõi vẫn dựng để kín khối.
  */
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { box } from './kien_truc/hinh';
+import { addRockyAlcove } from './hocNuiDa';
 import type { AlcoveSpec } from './spec';
 
 const WALL = 2.4;
@@ -76,6 +78,15 @@ export function addAlcoves(scene: THREE.Scene, colliders: Colliders, alcoves: Al
       scene.add(box(w, h, d, color, (k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, (k.z0 + k.z1) / 2));
       if (k.block) colliders.add((k.x0 + k.x1) / 2, (k.z0 + k.z1) / 2, w, d, 0, { maxY: a.ceilY - 0.5 });
     }
+    const r = L.roof;
+    pads.push({ minX: r.x0, maxX: r.x1, minZ: r.z0, maxZ: r.z1, y: a.topY, upper: true });
+    if (a.rocky) {
+      // đá tự nhiên + cửa vòm (V-246): chỉ thêm hình, vật cản / tấm như trên
+      const g = new THREE.Group();
+      addRockyAlcove(g, a, L);
+      scene.add(g);
+      continue;
+    }
     // mép mái lởm chởm: mấy khối đá rủ xuống dưới đáy mái (cùng màu → cùng draw call)
     const { x0, x1 } = L.inner;
     const n = Math.max(3, Math.round((x1 - x0) / 3));
@@ -86,8 +97,6 @@ export function addAlcoves(scene: THREE.Scene, colliders: Colliders, alcoves: Al
       m.rotation.z = Math.sin(i * 1.7) * 0.12;
       scene.add(m);
     }
-    const r = L.roof;
-    pads.push({ minX: r.x0, maxX: r.x1, minZ: r.z0, maxZ: r.z1, y: a.topY, upper: true });
   }
   return pads;
 }

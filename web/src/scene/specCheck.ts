@@ -7,6 +7,7 @@ import {
   BUILDING_KINDS,
   GOODS_KINDS,
   DEFAULT_SCENE,
+  DEFAULT_ALCOVE_ROCKY,
   NPC_IDS,
   NPC_POSES,
   GAME_KINDS,
@@ -460,7 +461,7 @@ const LISTS: Record<string, ItemParser> = {
   // đài đá thấp (V-66 B3): mặt trên bước lên được (≤ 0,6 m — R-VA-3)
   terraces: item({ x: 0, z: 0, w: 0, d: 0, h: 0 }, { rotY: 0 }, all(rot, positive('w', 'd'), range('h', 0.1, 0.6))),
   // hốc núi (V-244): đáy mái trên sàn, mặt mái trên đáy mái, mép mái trong chiều sâu hốc
-  alcoves: item({ from: XZ0, to: XZ0, floorY: 0, ceilY: 0, topY: 0, roofTo: 0 }, { wall: 0, back: 0, color: '#000000' }, all(positive('wall', 'back'), alcoveOk)),
+  alcoves: item({ from: XZ0, to: XZ0, floorY: 0, ceilY: 0, topY: 0, roofTo: 0 }, { wall: 0, back: 0, color: '#000000', rocky: DEFAULT_ALCOVE_ROCKY }, all(positive('wall', 'back'), alcoveOk)),
   railGaps: item({ from: XZ0, to: XZ0 }, {}), // khe lan can bục (V-245)
   seats: item({ x: 0, z: 0 }, { rotY: 0, kind: '' }, oneOf('kind', SEAT_KINDS)),
   // trò nhỏ Trúc Lâm (V-66 B4) — mỗi loại một dạng: miniGameCheck.ts
