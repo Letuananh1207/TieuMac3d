@@ -19,9 +19,19 @@ Mức độ:
 
 ## Đang mở
 
+### L-36 · Bậc thềm lên Học Đường bị đi xuyên
+
+- Trạng thái: mới · Mức độ: khó chịu (va chạm xuyên vật) · Phần: va chạm / mặt đất — bậc thềm trắng giữa sân trước Học Đường (`web/src/scene/cung_dien.ts`, `web/src/collision/{ground,colliders,heightfield}.ts`, `design/scene/scene.json` building "hoc-duong")
+- Báo: 2026-11-22 — "đã đi qua được nhưng bậc thang lên học đường đang bị đi xuyên" (ngay sau khi sửa L-34 / L-35, commit 89896452 — có thể hồi quy từ `railRuns` / minY-maxY vật cản tròn, hoặc lỗi có từ trước).
+- Các bước: 1. Vào sân trước Học Đường 2. Đi vào bậc thềm trắng lên nền Học Đường.
+- Mong đợi / thực tế: nhân vật bước lên từng bậc (hoặc bị chặn ở thành bậc) / nhân vật đi xuyên qua khối bậc.
+
+**Lịch sử**
+- 2026-11-22: ghi.
+
 ### L-34 · Sân trước Học Đường có tường vô hình — đi ngang sân bị chặn
 
-- Trạng thái: chờ thử máy · Mức độ: chặn dùng (kẹt, không đi qua được) · Phần: va chạm — sân Học Đường (`web/src/collision/colliders.ts`, `web/src/scene/{hocNui,hocNuiDa,lanCan,truyenTongDai,hocDuongModel}.ts`, `design/scene/scene.json`) · Quy tắc: R-VA-1
+- Trạng thái: xong · Mức độ: chặn dùng (kẹt, không đi qua được) · Phần: va chạm — sân Học Đường (`web/src/collision/colliders.ts`, `web/src/scene/{hocNui,hocNuiDa,lanCan,truyenTongDai,hocDuongModel}.ts`, `design/scene/scene.json`) · Quy tắc: R-VA-1
 - Báo: 2026-11-22 — "tôi đang bị lỗi ở đây không đi qua được"; đi ngang trên nền gạch xám của sân thì vướng tường vô hình (trình duyệt, `npm run dev`).
 - Các bước: 1. Lên sân trước Học Đường (sân lát gạch xám, bậc thềm trắng giữa, lan can trắng hai bên) 2. Đi ngang sân, đứng cạnh lan can bên trái.
 - Mong đợi / thực tế: đi tự do trên toàn sân / bị chặn giữa sân dù không thấy vật gì.
@@ -44,6 +54,7 @@ Mức độ:
 **Lịch sử**
 - 2026-11-22: ghi.
 - 2026-11-22: sửa (V-20261122-247) → chờ thử máy.
+- 2026-11-22: người dùng thử trình duyệt — đi qua được → xong.
 
 ### L-35 · Lan can Học Đường và đường lên Học Đường bị hổng từng đoạn
 
