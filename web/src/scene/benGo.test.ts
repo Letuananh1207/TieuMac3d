@@ -35,9 +35,9 @@ describe('bến ván chân bậc cổng nam (V-223)', () => {
     expect(c.z + PORTAL_RING).toBeLessThan(pier.z + pier.length / 2 - RAIL);
     expect(c.z - PORTAL_RING - stair.to[1]).toBeLessThan(2); // ngay dưới bậc cuối
     const [ax, az] = home.arrive.at;
-    expect(az).toBeGreaterThan(stair.to[1]);
+    expect(az).toBeLessThan(town.gates[0].z); // V-235: về trấn đứng trong chân cổng đá, phía trong trấn
     expect(Math.hypot(ax - c.x, az - c.z)).toBeGreaterThan(PORTAL_RING); // ngoài vòng: vừa tới không hiện nút
-    expect(home.arrive.rotY).toBe(180); // nhìn bắc lên bậc về trấn
+    expect(home.arrive.rotY).toBe(180); // nhìn bắc vào trấn
   });
 
   it('R-VA-2: đi từ chiếu nghỉ xuống bậc ra ván liền mặt (không hụt xuống mây — lưới ô 2 m cắt hụt chỗ bậc dừng)', () => {
@@ -52,7 +52,6 @@ describe('bến ván chân bậc cổng nam (V-223)', () => {
       prev = y;
     }
     expect(g.heightAt(0, portalCenter(home).z)).toBe(-7);
-    expect(g.heightAt(...home.arrive.at)).toBe(-7);
   });
 
   it('R-VA-1: lan can hai bên + cuối bến chặn — không bước xuống mây', () => {

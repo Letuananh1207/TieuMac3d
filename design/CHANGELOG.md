@@ -20,6 +20,11 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Đổi luật (phiên code hỏi người dùng rồi sửa sổ): **R-TIEN-5** (viết lại theo Văn tiền = món), R-VUON-6 (tấm báo "vào kho" → sự kiện bay Túi
   đồ), R-NONG-3 (tấm báo từ chối → lỗi), R-NHA-6 (gợi ý trên dải kho), R-DIEU-9 (ô phím chung thêm biến thể hàng), luật bản đồ nhỏ (bỏ viên gợi ý).
 - Phiên code đối chiếu phím thật khi đang ngồi câu (`E` Giật cần · `Esc` Đóng là giả định). Tiếp: `/ui-apply`.
+## 2026-11-22.21 — Về Khởi Nguyên Trấn từ Nhà của ta: đứng ngay trong chân cổng đá (V-235)
+
+- Loại: cảnh 3D (đặc tả) · Người dùng 2026-11-22: "lúc từ gia viên về lại khởi nguyên trấn thì bắt đầu ở dưới chân cổng".
+- `scene.json` portal `nha-ta` `arrive.at` (0; 71,4) → (0; 49,2), rotY 180 giữ nguyên (nhìn bắc vào trấn, camera sau lưng): phía trong cổng `cong-xuong-nui` (z 51, rộng 5), cách trụ ~1,2 m, ngoài mọi vòng sáng, không kẹt va chạm. Vòng "Về nhà" vẫn ở bến ván (0; 73).
+- Luật R-HANH-4, R-NHA-1 sửa chỗ về trấn; test `vongCong.test.ts` theo. Ảnh: `design/screens/VeTran-chan-cong.png`.
 
 ## 2026-11-22.20 — Model giảng đường lớp học HSK (Tripo, V-232)
 

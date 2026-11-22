@@ -134,7 +134,7 @@ describe('chỗ xuất phát luôn ở cổng trấn (`player.arriveAtStart`, V-
     const gate = town.gates.find((g) => g.id === 'cong-xuong-nui')!;
     expect([gate.z, gate.height]).toEqual([51, 8]);
     // về từ Nhà ta đi bộ (cổng) thì đứng trên bến ván chân bậc cạnh vòng "Về nhà", nhìn bắc lên bậc về trấn (V-223)
-    expect(town.portals[0]).toMatchObject({ arrive: { at: [0, 71.4], rotY: 180 }, label: 'Về nhà' });
+    expect(town.portals[0]).toMatchObject({ arrive: { at: [0, 49.2], rotY: 180 }, label: 'Về nhà' });
   });
 });
 
