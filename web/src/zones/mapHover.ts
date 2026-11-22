@@ -124,17 +124,27 @@ export function placeCard(name: string, state: PlaceState, info: SceneHighlights
 }
 
 /**
- * Góc trên trái của thẻ `w` × `h` px cạnh con trỏ (px, py) trong màn `vw` × `vh`: mặc định dưới phải con trỏ cách
- * `gap`; tràn phải → sang trái con trỏ, tràn dưới → lên trên; luôn cách mép ít nhất `margin`.
+ * Góc trên trái của thẻ `w` × `h` px **bên phải** con trỏ (px, py) trong màn `vw` × `vh` (như bản đồ 摩尔 — V-241): cách
+ * `gap`, mép trên ngang con trỏ lùi lên `lift`; tràn phải → lật sang trái con trỏ; tràn dưới → đẩy lên, sát mép trên →
+ * đẩy xuống; luôn cách mép ít nhất `margin`.
  */
-export function cardPosition(px: number, py: number, w: number, h: number, vw: number, vh: number, gap = 18, margin = 8): { x: number; y: number } {
+export function cardPosition(px: number, py: number, w: number, h: number, vw: number, vh: number, gap = 22, margin = 8, lift = 24): { x: number; y: number } {
   let x = px + gap;
-  let y = py + gap;
   if (x + w > vw - margin) x = px - gap - w;
-  if (y + h > vh - margin) y = py - gap - h;
   x = Math.min(Math.max(margin, x), Math.max(margin, vw - margin - w));
-  y = Math.min(Math.max(margin, y), Math.max(margin, vh - margin - h));
+  const y = Math.min(Math.max(margin, py - lift), Math.max(margin, vh - margin - h));
   return { x, y };
+}
+
+/**
+ * Góc trên trái của nhãn tên viên `w` × `h` px ngay dưới con trỏ (V-241, như 摩尔): lệch về phía không có thẻ — thẻ bên
+ * phải (`cardLeft` false) → nhãn kéo sang trái (mép phải nhãn quá con trỏ `over` px); thẻ lật trái → nhãn sang phải.
+ */
+export function pillPosition(px: number, py: number, w: number, h: number, vw: number, vh: number, cardLeft: boolean, below = 22, over = 14, margin = 8): { x: number; y: number } {
+  const x0 = cardLeft ? px - over : px + over - w;
+  let y = py + below;
+  if (y + h > vh - margin) y = py - below - h;
+  return { x: Math.min(Math.max(margin, x0), Math.max(margin, vw - margin - w)), y: Math.max(margin, y) };
 }
 
 /** Chạm (không chuột) trên bản đồ lớn: chạm khu khác → chọn khu đó; chạm lại khu đang chọn / ra ngoài khu → bỏ chọn. */

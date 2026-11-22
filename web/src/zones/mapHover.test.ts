@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildAreaMap, type AreaMapSource } from './areaMap';
-import { areaAt, areaCard, cardPosition, CARD_LINES, npcDisplayName, placeCard, sceneHighlights, tapSelect } from './mapHover';
+import { hoverBandStrokes } from './hoverBand';
+import { areaAt, areaCard, cardPosition, CARD_LINES, pillPosition, npcDisplayName, placeCard, sceneHighlights, tapSelect } from './mapHover';
 
 /** Cảnh nhỏ kiểu Khởi Nguyên Trấn: Quảng Trường giữa, Cổng Trấn phía nam (chung mép z 17), Tàng Thư Các phía tây. */
 function town(): AreaMapSource {
@@ -84,8 +85,12 @@ describe('trỏ vào bản đồ lớn (R-BANDO-6)', () => {
   });
 
   it('R-BANDO-6: thẻ cạnh con trỏ — dưới phải; sát mép phải / dưới thì lật sang trái / lên trên, không tràn màn', () => {
-    expect(cardPosition(100, 100, 200, 120, 1280, 800)).toEqual({ x: 118, y: 118 });
-    expect(cardPosition(1200, 760, 200, 120, 1280, 800)).toEqual({ x: 982, y: 622 });
+    // bên phải con trỏ, mép trên lùi lên 24 px (V-241)
+    expect(cardPosition(100, 100, 200, 120, 1280, 800)).toEqual({ x: 122, y: 76 });
+    // sát mép phải → lật trái; sát mép dưới → đẩy lên
+    expect(cardPosition(1200, 760, 200, 120, 1280, 800)).toEqual({ x: 978, y: 672 });
+    // sát mép trên → đẩy xuống
+    expect(cardPosition(100, 10, 200, 120, 1280, 800).y).toBe(8);
     const p = cardPosition(5, 5, 400, 300, 390, 280);
     expect(p.x).toBeGreaterThanOrEqual(8);
     expect(p.y).toBeGreaterThanOrEqual(8);
@@ -116,5 +121,22 @@ describe('trỏ vào bản đồ truyền tống (R-BANDO-7)', () => {
     expect(placeCard('Khởi Nguyên Trấn', 'mo', info, false).hint).toBe('Chạm để đi tới');
     expect(placeCard('Khởi Nguyên Trấn', 'oDay', info).hint).toBe('Bạn đang ở đây');
     expect(placeCard('Rừng Nấm Tiên', 'sapMo', null)).toEqual({ title: 'Rừng Nấm Tiên', lines: [], hint: 'Sắp mở' });
+  });
+});
+
+describe('nhãn tên viên + dải viền khi trỏ (R-BANDO-6/7, V-241)', () => {
+  it('nhãn dưới con trỏ, lệch về phía không có thẻ, không tràn màn', () => {
+    expect(pillPosition(500, 300, 120, 30, 1280, 800, false)).toEqual({ x: 394, y: 322 });
+    expect(pillPosition(500, 300, 120, 30, 1280, 800, true)).toEqual({ x: 486, y: 322 });
+    expect(pillPosition(500, 790, 120, 30, 1280, 800, false).y).toBe(738);
+    expect(pillPosition(20, 300, 120, 30, 1280, 800, false).x).toBe(8);
+  });
+  it('dải viền: ngoài cùng cam đỏ #F07A0D rộng 2×band, hẹp dần vào vàng; vệt trong mờ', () => {
+    const s = hoverBandStrokes(10);
+    const out = s.filter((x) => !x.inside);
+    expect(out[0]).toEqual({ w: 20, color: 'rgba(240,122,13,1.00)', inside: false });
+    for (let i = 1; i < out.length; i++) expect(out[i].w).toBeLessThan(out[i - 1].w);
+    expect(out[out.length - 1].color).toBe('rgba(245,249,36,0.55)');
+    expect(s.filter((x) => x.inside).every((x) => x.w < 20)).toBe(true);
   });
 });

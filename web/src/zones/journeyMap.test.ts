@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JOURNEY_MAP, placeAt, placeName, placeScene, placeStates, type MapPlace } from './journeyMap';
+import { insidePolygon, JOURNEY_MAP, PLACE_OUTLINES, placeAt, placeName, placeScene, placeStates, type MapPlace } from './journeyMap';
 
 const at = (id: string): MapPlace => ({ id, han: '', ten: id, x: 0, y: 0, r: 1 });
 const places = ['van-uyen', 'rung-truc', 'giang-nam', 'bong-lai'].map(at);
@@ -86,5 +86,27 @@ describe('tên vùng một nguồn (R-HANH-1, V-50)', () => {
     const all = JSON.stringify(DIALOGS);
     for (const old of ['Rừng trúc', 'Giang Nam', 'Con đường tơ lụa']) expect(all).not.toContain(old);
     expect(all).toContain('Thung Trúc Gió Hát');
+  });
+});
+
+describe('đường bao vùng khi trỏ (R-BANDO-7, V-241)', () => {
+  it('mỗi nơi có đường bao khép kín chứa tâm biểu tượng của nơi đó, nằm trong tranh', () => {
+    for (const p of JOURNEY_MAP.places) {
+      const poly = PLACE_OUTLINES[p.id];
+      expect(poly, p.id).toBeDefined();
+      expect(poly.length).toBeGreaterThanOrEqual(8);
+      expect(insidePolygon(poly, p.x, p.y), p.id).toBe(true);
+      for (const [x, y] of poly) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(JOURNEY_MAP.width);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(y).toBeLessThanOrEqual(JOURNEY_MAP.height);
+      }
+    }
+  });
+  it('insidePolygon: trong / ngoài hình vuông', () => {
+    const sq = [[0, 0], [10, 0], [10, 10], [0, 10]] as const;
+    expect(insidePolygon(sq, 5, 5)).toBe(true);
+    expect(insidePolygon(sq, 15, 5)).toBe(false);
   });
 });

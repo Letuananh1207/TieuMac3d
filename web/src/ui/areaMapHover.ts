@@ -1,15 +1,13 @@
 /**
- * Trỏ vào khu trên bản đồ lớn (R-BANDO-6): khu dưới con trỏ sáng quầng vàng ấm theo đúng hình khu, nhô nhẹ (bóng dưới,
- * mặt khu nhấc 2 px), thẻ thông tin cạnh con trỏ. Chuột: di = hiện, ra ngoài khu / rời bản đồ = ẩn. Chạm: chạm khu =
+ * Trỏ vào khu trên bản đồ lớn (R-BANDO-6): khu dưới con trỏ có viền gradient cam → vàng sát ngoài mép khu (V-241, như
+ * bản đồ 摩尔 — không phủ, không nhấc), nhãn tên viên + thẻ thông tin cạnh con trỏ. Chuột: di = hiện, ra ngoài khu / rời bản đồ = ẩn. Chạm: chạm khu =
  * hiện, chạm lại khu đó / ra ngoài khu = ẩn (bản đồ lớn không đưa đi đâu — R-BANDO-5). Vẽ trên một canvas phủ riêng —
  * không vẽ lại mặt bằng.
  */
 import type { AreaMap, Bounds } from '../zones/areaMap';
+import { hoverBandStrokes } from '../zones/hoverBand';
 import { areaAt, areaCard, areaRect, tapSelect, type HoverNpc } from '../zones/mapHover';
 import type { MapHoverCard } from './mapHoverCard';
-
-/** Mặt khu nhấc lên (px) khi được trỏ. */
-const LIFT = 2;
 
 export interface HoverView {
   map: AreaMap;
@@ -93,7 +91,7 @@ export class AreaMapHover {
     this.card.show(c, cx, cy);
   }
 
-  /** Quầng vàng ấm theo hình khu: bóng dưới, mặt khu nhấc [LIFT] px phủ vàng nhạt, viền vàng cam toả sáng. */
+  /** Viền gradient cam → vàng sát ngoài mép khu (V-241, như bản đồ 摩尔): dải ≈ 1 % bề rộng bản đồ, không phủ / nhấc / quầng. */
   private glow(index: number): void {
     const v = this.view;
     const g = this.canvas.getContext('2d');
@@ -105,31 +103,23 @@ export class AreaMapHover {
     const y = (r.z - r.d / 2 - v.bounds.minZ) * v.scale;
     const w = r.w * v.scale;
     const h = r.d * v.scale;
-    const rad = Math.min(8, w / 6, h / 6);
-    const path = (dy: number): void => {
-      g.beginPath();
-      g.roundRect(x, y + dy, w, h, rad);
-    };
-    g.save();
-    // bóng dưới: khu như nhấc khỏi giấy
-    path(LIFT + 1);
-    g.fillStyle = 'rgba(91,59,38,.22)';
-    g.fill();
-    // mặt khu: phủ vàng nhạt
-    path(-LIFT);
-    g.fillStyle = 'rgba(255,214,120,.30)';
-    g.fill();
-    // quầng: viền vàng cam toả sáng (hai lượt: quầng rộng mờ + nét đậm)
-    g.shadowColor = 'rgba(255,170,40,.95)';
-    g.shadowBlur = 14;
+    const area = new Path2D();
+    area.roundRect(x, y, w, h, Math.min(8, w / 6, h / 6));
+    const outside = new Path2D();
+    outside.rect(0, 0, v.w, v.h);
+    outside.addPath(area);
     g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(255,196,80,.75)';
-    g.lineWidth = 7;
-    g.stroke();
-    g.shadowBlur = 4;
-    g.strokeStyle = '#E8962A';
-    g.lineWidth = 2.6;
-    g.stroke();
-    g.restore();
+    for (const inside of [false, true]) {
+      g.save();
+      if (inside) g.clip(area);
+      else g.clip(outside, 'evenodd');
+      for (const s of hoverBandStrokes(Math.max(4, 0.01 * v.w))) {
+        if (s.inside !== inside) continue;
+        g.lineWidth = s.w;
+        g.strokeStyle = s.color;
+        g.stroke(area);
+      }
+      g.restore();
+    }
   }
 }
