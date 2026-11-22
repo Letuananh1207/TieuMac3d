@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.34 — Ảnh 4 góc hai NPC cửa hàng cho Tripo: chưởng quỹ Tạp hoá + Tô đại nương (V-252)
+
+- Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-4-goc-npc-cua-hang.md` (từ concept 2026-11-22.33). Ảnh Gemini (Claude Desktop
+  trên trình duyệt, mỗi góc một chat; khung / cỡ theo `thu-thu-*.png`).
+- Tệp `design/models/anh/chuong-quy-{truoc,trai,sau,phai}.png`, `to-dai-nuong-{truoc,trai,sau,phai}.png` + `-so-co.png` mỗi NPC (đứng cạnh đệ tử, chỉ để
+  duyệt tỉ lệ). `gemini-anh.sh chot`, vuông 1024, nền #DDDDDD. `-trai` = bên trái của chính nhân vật (mặt chỉ sang TRÁI ảnh), `-phai` ảnh riêng.
+- Tô đại nương: dải nơ lụa ở ảnh sau buông xuống gáy dài hơn bản concept — người dùng chấp nhận.
+- Bước kế (người dùng): Tripo — Left ← `-trai`, Right ← `-phai`, H3.1 Best, Triangle 16000, 2K, PBR tắt, Rig Humanoid Mixamo → `C:/ai3d/tripo/<npc>-lowpoly.glb`
+  → báo phiên VS Code (`tripo.sh`, `model:clean --ten <npc>`). Đồ cầm tay (bàn tính, kéo) dễ dính tay khi rig.
+
 ## 2026-11-22.33 — Concept hai NPC cửa hàng: Tô đại nương (Tiệm May, vẽ lại) + chưởng quỹ Tạp hoá (V-252)
 
 - Loại: concept nhân vật · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-npc-cua-hang.md`. Ảnh Gemini (Claude Desktop trên trình duyệt; tham chiếu

@@ -1,5 +1,5 @@
 # Phiếu concept: hai NPC cửa hàng — Tô đại nương (Tiệm May, vẽ lại) và Chưởng quỹ Tạp hoá (mới) — chọn dáng (V-20261122-252)
-- Trạng thái: đã chốt (2026-11-22.33) — chưởng quỹ A, Tô đại nương B (bản vẽ lại trẻ hơn); chờ phiếu 4 góc
+- Trạng thái: đã chốt (2026-11-22.33) — chưởng quỹ A, Tô đại nương B (bản vẽ lại trẻ hơn); 4 góc chốt 2026-11-22.34 (phiếu `2026-11-22-anh-4-goc-npc-cua-hang.md`)
 - Nơi lưu: `design/concept/npc-cua-hang/` (nháp `C:/ai3d/gemini/ra/npc-cua-hang/`; chốt → `design/concept/npc-cua-hang/<to-dai-nuong|chuong-quy>/chot.png`)
 - Bước sau (phiếu khác, chỉ lập khi người dùng đã chọn): ảnh 4 góc `truoc` `trai` `sau` `phai` + `so-co` cho từng NPC → `design/models/anh/<npc>-*.png` → Tripo.
 
