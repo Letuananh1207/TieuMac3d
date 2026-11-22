@@ -24,3 +24,10 @@ Mỗi tính năng đã tìm ra một dòng; game đổi → sửa dòng. Ảnh m
 | Thẻ vật nuôi (cừu, niên thú…) | map nông trại | **bấm vào con vật** đang đi (lướt không hiện) → thẻ: thời gian tới thu hoạch, tâm trạng, sản lượng, thức ăn, dấu 餓 | `moly-nong-truong-1-the-cuu.png` | 2026-11-21 |
 | Trứng ấp (火雞蛋) | map nông trại | ổ rơm giữa sân: **lướt** = thẻ số lần ấp; **bấm = ấp thật 1 lần** (đừng bấm) | — | 2026-11-21 |
 | Máng ăn chung (牧場飼料) | map nông trại | bấm **máng gỗ** góc trên trái → kệ 6 × 3 thức ăn (số = lượng trong máng); bấm ô → chọn số lượng → Xác nhận (đổ thật) | `moly-nong-truong-5-may-an.png` | 2026-11-21 |
+| Cửa hàng quần áo (服裝店) | mọi map | bản đồ → ô tìm gõ 服裝 → 服裝店 → 馬上就去; trong phòng: quyển xanh **摩爾時尚** trên quầy = catalogue đổi đồ (lật bằng góc trang) | `moly-trang-phuc-cua-hang-ngoai.png` | 2026-11-22 |
+| Thu đồ cũ (大頭鞋) | 服裝店 | bấm NPC giày ở quầy → 馬上看看 → bảng bán (馬上成交 / 討價還價) | `moly-trang-phuc-ban-lai.png` | 2026-11-22 |
+| Máy bắn bi kiếm điểm (時尚彈珠台) | catalogue 摩爾時尚 | nút 獲得積分 ở trang hàng; đóng X góc trên phải | `moly-trang-phuc-tien-te.png` | 2026-11-22 |
+| Sách sự kiện chấm sao (2008 經典回顧) | 服裝店 | sách xanh lá trên giá → bấm linh vật cam để mở; **không có nút đóng** — X hỏi 提交打分 / 我要修改 | `moly-trang-phuc-su-kien.png` | 2026-11-22 |
+| Phố mua sắm (淘淘樂街) | 服裝店 | cửa lớn NEW (rê: 進入淘淘樂街); tiệm mái sọc = 服裝店, biển H = 道具店 | `moly-trang-phuc-pho-mua-sam.png` | 2026-11-22 |
+| Lưu bộ phối (形象選) | túi 背包 | ô lọc 形象選 ▾ → bộ đã lưu (bấm = mặc); đĩa mềm ở thẻ nhân vật = lưu bộ đang mặc | `moly-trang-phuc-bo-phoi.png` | 2026-11-22 |
+| Thăm nhà người khác | sân nhà mình | biển "我的家居 + số" trong sân → sang nhà người đó; về = nút 家園 | `moly-gia-cu-nha-ban.png` | 2026-11-22 |
