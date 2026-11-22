@@ -2330,6 +2330,20 @@
       "w": 1280,
       "h": 720,
       "title": "Lớp học · bài kiểm tra · máy tính (ô phím 1–4, Enter, Esc)"
+    },
+    "LopHoc-tui-do-doc.dc.html": {
+      "x": 6580,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · chứng chỉ trong Túi đồ (tab Sách) · dọc"
+    },
+    "LopHoc-treo-nha-doc.dc.html": {
+      "x": 7050,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · chứng chỉ treo vách ở gian trong Nhà của ta · dọc"
     }
   },
   "createdOnFiles": {

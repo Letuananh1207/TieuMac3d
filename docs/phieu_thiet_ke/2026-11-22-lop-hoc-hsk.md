@@ -1,7 +1,7 @@
 # Phiếu: Lớp học HSK — chọn cấp / đăng ký, lộ trình, buổi học, bài kiểm tra, chứng chỉ
-- Trạng thái: chờ thiết kế — **đã vẽ, chờ người dùng duyệt** (chưa chốt, chưa có mục CHANGELOG)
+- Trạng thái: đã chốt (2026-11-22.19) — chờ áp (`/ui-apply`)
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần C (C1–C5), V-20261122-206 / việc V-20261122-231
-- Đã vẽ (chờ duyệt): 23 artboard `LopHoc-*` trên canvas (hàng "Lớp học HSK … CHỜ DUYỆT"), ảnh `design/screens/LopHoc-{chon-cap,lo-trinh,buoi,kiem-tra,ket-qua,chung-chi,xac-nhan}-*.png`
+- Đã vẽ: 2026-11-22.19 (25 artboard `LopHoc-*`, ảnh `design/screens/LopHoc-*.png`; người dùng duyệt 2026-11-22)
 
 ## Dán vào canvas
 
@@ -49,9 +49,9 @@ bộ dựng câu `web/src/zones/tuVung/cauHoi.ts`. Chưa có màn nào của l�
 
 **Dọn chuỗi cũ (từ phần D, việc của phiên thiết kế)**: `design/l10n/vi.arb` còn `studyGuide*`, `daily*`, `library*`, `book*`, `review*`,
 `scrollTile*`, cuộn "Đọc sách / Từ đã học / Nhiệm vụ hôm nay"; dòng gợi ý Tạp hoá `shopPoorHint` đổi tạm "Học bài mới +10 · …" cần chốt lại.
-Xoá / sửa khi chốt phiếu này (chưa làm — chờ duyệt).
+Đã xoá khi chốt (2026-11-22.19): 146 khoá; `bagBooksEmpty` đổi cho tab Sách giữ chứng chỉ. `shopPoorHint` chưa đổi (ngoài phiếu).
 
-## Thiết kế đã vẽ (chờ duyệt) — tóm tắt
+## Thiết kế đã chốt — tóm tắt
 
 - Khung: **sổ Giấy + son** của Sổ từ / túi đồ (khung bảng chung R-HUD-5), dải son trên đầu, nút đóng son góc, **cột tab HSK 1…6** mép phải
   (tab chọn = nền son; nhãn phụ "Chưa học / Đang học / Đã đạt / Khoá / Đang soạn"; đã đạt có dấu son ✓; khoá có ổ khoá; đang soạn mờ).
@@ -59,3 +59,9 @@ Xoá / sửa khi chốt phiếu này (chưa làm — chờ duyệt).
 - Mặc Ông hiện bằng ảnh tròn cắt từ concept nội thất + bóng lời (giấy `paper-2`), trên mọi màn cần lời thầy.
 - Nền giữ chỗ: ảnh concept nội thất lớp (sẽ là cảnh 3D thật).
 - Chi tiết số đo: `design/docs/screen_specs.md` mục "Lớp học HSK".
+
+## Người dùng trả lời khi duyệt (2026-11-22)
+1. Khung sổ như Sổ từ — đồng ý. 2. Buổi học dùng trang từ Sổ từ — đồng ý. 3. Bài kiểm tra **chỉ chấm khi nộp**.
+4. Chứng chỉ xem lại ở **cả ba nơi**: tab cấp trong lớp + **Túi đồ (tab Sách)** + **treo vách ở gian trong Nhà của ta** (vẽ thêm `LopHoc-tui-do-doc`,
+   `LopHoc-treo-nha-doc`). 5. Tên lớp **"Học Đường"**; tên người học = tên nhân vật người chơi (biến). 6. Ô kiểm tra khoá tới khi xong 25 buổi, thi sớm
+   bằng "Thi vượt cấp" — đồng ý.

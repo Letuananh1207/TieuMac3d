@@ -227,7 +227,7 @@ Một chất liệu: kính mờ `frost*` + viền `frost-line` / `frost-outline`
 | Hàng nút ở đáy thẻ con (`.ao-tip`) — viên cao 32: Dắt đi dạo / Dắt con này (`jade`), Thả về (trắng viền `jade`) | `DatDiDao-*` | `jade` |
 | Chỉ báo đang dắt — nút tròn cột phải (cùng kiểu Cửa hàng / Kho) + ảnh con + huy hiệu dấu chân + bóng "Đang dắt {Tên}" · Thả về | `DatDiDao-dang-dat-*` | `jade`, kính sương |
 
-## Thêm ở phiếu 2026-11-22-lop-hoc-hsk (CHỜ DUYỆT — chưa chốt)
+## Thêm ở 2026-11-22.19
 
 | Thành phần | Artboard | Token |
 |---|---|---|
@@ -238,3 +238,5 @@ Một chất liệu: kính mờ `frost*` + viền `frost-line` / `frost-outline`
 | Phương án câu hỏi bài kiểm tra (vòng A–D, chọn viền son, không báo đúng / sai) + vạch 30 đoạn | `LopHoc-kiem-tra-*` | son, jade |
 | Ô điểm + ấn son "Đạt" / dấu xám "Chưa đạt" · ấn son "Xong" cuối buổi | `LopHoc-ket-qua-*`, `LopHoc-buoi-xong-*` | son, jade |
 | Giấy chứng nhận cổ trang (viền chỉ son / vàng, góc hoa văn, ấn son "MẶC / ÔNG") + chứng chỉ mini trong ô thưởng | `LopHoc-chung-chi-*` | son, gold, wood |
+| Ô chứng chỉ trong Túi đồ tab Sách (chứng chỉ mini + chip cấp, dòng chi tiết + "Xem") | `LopHoc-tui-do-doc` | son, slot |
+| Chứng chỉ treo vách (khung gỗ + dây, giấy thu nhỏ, ấn son) — đồ trong nhà tự có khi đạt | `LopHoc-treo-nha-doc` | wood, son, jade |

@@ -3,6 +3,26 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.19 — Lớp học HSK: chọn cấp / đăng ký, lộ trình, buổi học, bài kiểm tra, chứng chỉ (V-231)
+
+- Loại: giao diện · chuỗi · luồng/luật. Phiếu `docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md` (kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần C,
+  C1–C5). Vẽ trong phiên VS Code theo vai thiết kế; người dùng **duyệt** 2026-11-22. Mã .19: .17 / .18 đã có.
+- 25 artboard `LopHoc-*`: chọn cấp (mở / khoá → thi vượt cấp / đang biên soạn) + xác nhận thi vượt cấp · lộ trình 25 buổi (dọc, ngang, máy tính, học
+  xong → mở kiểm tra) · đầu + cuối buổi · bài kiểm tra (câu, nộp, dừng; ngang, máy tính ô phím 1–4 / ‹ / Enter / Esc) · kết quả đạt / chưa đạt ·
+  chứng chỉ (dọc, ngang) · chứng chỉ trong Túi đồ tab Sách · chứng chỉ treo vách gian trong Nhà của ta.
+- Khung: **sổ Giấy + son của Sổ từ / túi đồ** (khung bảng chung R-HUD-5), cột tab bên phải thành **HSK 1…6** (nhãn phụ Chưa học / Đang học / Đã đạt /
+  Khoá / Đang soạn) — tab là chỗ chọn cấp. Mặc Ông = ảnh tròn cắt từ concept nội thất + bóng lời. Nền giữ chỗ = ảnh concept nội thất.
+- Người dùng chốt: buổi học dùng **trang từ Sổ từ** (thay khung tạm "Thẻ học bộ thủ" của màn bài từ Flutter) · bài kiểm tra **chỉ chấm khi nộp** · ô
+  kiểm tra khoá tới khi xong 25 buổi, thi sớm bằng "Thi vượt cấp" · chứng chỉ xem lại ở **tab cấp trong lớp + Túi đồ (tab Sách) + treo vách ở Nhà
+  của ta** · tên lớp **"Học Đường"** ("HỌC ĐƯỜNG KHỞI NGUYÊN TRẤN" trên giấy), tên người học = tên nhân vật (biến). Ấn son chữ Việt "Xong", "Đạt",
+  "MẶC / ÔNG" (R-HUD-4).
+- Luật (phiên code ghi vào sổ LOP / sửa trước khi code): R-LOP-4 chấm khi nộp, không báo đúng / sai giữa bài, dừng giữa bài không tính lượt; R-LOP-5
+  chứng chỉ ba chỗ xem lại (thêm vào R-TUI-1 tab Sách: chứng chỉ thay "sách mượn"; trang trí gian trong: đồ "Chứng chỉ HSK n" tự có khi đạt, treo vách);
+  R-HANH-3 màn bài từ đổi khung sang trang từ Sổ từ.
+- Chuỗi: thêm 93 khoá `course*`; sửa `bagBooksEmpty`; **xoá 146 khoá** của luồng đã bỏ ở phần D (`daily*`, `review*`, `duel*`, `lib*`, `book*`,
+  `readBook*`, `studyGuide*`, `luu*`, `guideDuel*`, `scrollDaily*`, `scrollBook*`, `hintGoForest`, `mapLegendDuel/Study/Board`, `bagBookProgress`).
+- File: `source/LopHoc-*.dc.html` + `source/canvas.json`, `screens/LopHoc-*.png` (25), `docs/screen_specs.md`, `docs/components.md`, `l10n/vi.arb`.
+
 ## 2026-11-22.18 — Giảng đường lớp học HSK cho Tripo: bộ ảnh 4 góc (V-232)
 
 - Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-giang-duong.md` (concept 2026-11-22.16 `design/concept/lop-hoc/a-giang-duong-tua-vach.png`).
