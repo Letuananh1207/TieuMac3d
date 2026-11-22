@@ -5,8 +5,9 @@ import type { XZ } from './scene/spec';
 
 /**
  * Hai cầu thang đối xứng lên Học Đường (V-237) + Truyền Tống Đài lùi vào hốc núi (V-244, người dùng 2026-11-22: "chuyển
- * truyền tống trận xuống lùi vào trong núi để tránh vướng"): đài trong hốc dưới sân Học Đường, chỉ còn lối bậc nam;
- * sân trước núi trống, đi thẳng tới chân hai thang. Đi bộ có va chạm.
+ * truyền tống trận xuống lùi vào trong núi để tránh vướng") + lan can quanh bề đài (V-245): đài trong hốc dưới sân Học Đường,
+ * chỉ còn lối bậc nam; sân trước núi trống, đi thẳng tới chân hai thang; mép hở của bục có lan can đá, chừa đầu Thiên Bậc,
+ * chân hai thang, miệng hốc, bậc chè trên cùng. Đi bộ có va chạm.
  */
 // canvas 2D giả (biển, vôi, ngói vẽ bằng canvas): mọi lệnh vẽ trả lại chính nó
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
@@ -106,6 +107,25 @@ describe('Hai thang đối xứng lên Học Đường (V-237)', () => {
     const { pos, stuck } = walk(toRing);
     expect(stuck, `kẹt trước điểm ${JSON.stringify(stuck)} — đứng ở (${pos.x.toFixed(2)}; ${pos.z.toFixed(2)})`).toBeNull();
     expect(pos.y).toBeCloseTo(6.5, 1);
+  });
+
+  it('R-VA-2: lan can bề đài (V-245) — đi ra mép đông / tây / nam ngoài khe thì dừng trên bục, không rơi; khe bậc chè vẫn sang được', () => {
+    for (const [from, to] of [
+      [[6, -40], [14, -40]],
+      [[-6, -40], [-14, -40]],
+      [[-6, -44], [-14, -44]],
+      [[7, -37], [7, -30]],
+      [[-7, -37], [-7, -30]],
+    ] as [XZ, XZ][]) {
+      const { pos } = walk([from, to]);
+      expect(pos.y, `${JSON.stringify(from)} → ${JSON.stringify(to)}`).toBeCloseTo(5.5, 1);
+      expect(Math.abs(pos.x)).toBeLessThan(10);
+      expect(pos.z).toBeLessThan(-35);
+    }
+    // khe bậc chè trên cùng (z −49 … −46,5): qua mép bục, xuống bậc chè (luống chè chặn tiếp phía trong)
+    const tea = walk([[6, -48], [14, -48]]);
+    expect(tea.pos.x).toBeGreaterThan(10.5);
+    expect(tea.pos.y).toBeLessThan(5.2);
   });
 
   for (const [s, name] of [[1, 'đông'], [-1, 'tây']] as const) {

@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.24 — Lan can đá quanh bề Truyền Tống Đài (V-20261122-245)
+
+- Loại: cảnh 3D — **bố cục** · luồng/luật. Phiên code (subagent `/canh`, cùng nhánh V-244); người dùng 2026-11-22 (ảnh từ Thiên Bậc nhìn
+  lên sân trước đài): "quanh bề đài truyền tống nên thêm hàng rào". Thêm vật lặp có sẵn → miễn concept.
+- `scene.json`: bục sân trước núi (x −10…10, z −53…−35, y 5,5) `rail: true` — lan can đá trắng như sân lớp / chiếu nghỉ, chạy mép tây, nam,
+  đông; tự chừa bậc đá (đầu Thiên Bậc x −4…4, chân hai thang z −53…−49) · `railGaps` mới: miệng hốc đài (x −8…8 quanh z −53) và bậc chè trên
+  cùng (x 10, z −49,2…−46,4 — bước xuống chè như cũ). Vật cản mỗi đoạn chặn rơi khỏi mép.
+- Code: `railGaps` (`spec.ts` `RailGapSpec`, mặc định rỗng — lan can bục chỉ chừa bậc như cũ), `cung_dien.ts` `inRailGap`.
+- Luật: R-VA-2 (ví dụ: đi ra mép tây / nam / đông dừng ở lan can, z −48 qua khe xuống chè), R-LOP-1 (lan can + khe). Test: `thangDoiXung.test.ts`
+  (đi ra 5 mép dừng ở 5,5 m; khe chè qua được; hai thang + vào hốc không bị chặn).
+- `scene:check`: Không có lỗi. Draw call không đổi (lan can gộp chung vật liệu đá trắng).
+- Ảnh: `design/screens/RaoBeDai.png`.
+
 ## 2026-11-22.23 — Truyền Tống Đài lùi vào hốc núi dưới sân Học Đường (V-20261122-244)
 
 - Loại: cảnh 3D — **bố cục** · luồng/luật. Phiên code (subagent `/canh`); người dùng 2026-11-22: "chuyển truyền tống trận xuống lùi vào trong
