@@ -103,7 +103,7 @@ cấp đó (không cần học buổi) — đạt thì như học xong. Không g
 - [x] B4. Mặc Ông (`su-phu`) dời vào lớp (`npcs`), ghép `web/src/lopHoc.ts` (thoại A2; `main.ts` vài dòng). (test thoại R-LOP-1/2)
 - [x] B5. Bản đồ vùng: nơi mới + đường bậc (`zones/areaMap.ts`), chip khu (`areaTracker`).
 
-**Phần B xong (worktree `lop-hoc-canh`, V-20261122-229, design 2026-11-22.17).** Ghi chú:
+**Phần B xong (worktree `lop-hoc-canh`, V-20261122-229, design 2026-11-22.21).** Ghi chú:
 - Đài x −12…12, z −75…−57, y 18 (nới từ 18 × 10 cho sân trước + khớp lưới 2 m); bậc lên **phía đông** gấp khúc qua chiếu nghỉ y 11,75 (trục
   giữa chỉ còn 4 m, chênh 12,5 m). Nhà kiểu mới `hoc-duong` (`kien_truc/hoc_duong.ts`) = khối tạm + `model: "giang-duong"` (thả
   `design/models/giang-duong.glb` là thay — V-232, `scene/hocDuongModel.ts`). Biển "Học Đường".

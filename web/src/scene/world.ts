@@ -238,7 +238,7 @@ function* worldSteps(
       const room = addWalkIn(scene, colliders, b, style, walkIn, base(b.x, b.z), softLook);
       rooms.push(room);
       // Học Đường: model AI thay hình ngoài khi có file (V-206 B2); chưa có → khối tạm
-      if (b.kind === 'hoc-duong' && b.model) void addHocDuongModel(scene, b, scene.children[n0], room, base(b.x, b.z));
+      if (b.kind === 'hoc-duong' && b.model) void addHocDuongModel(scene, b, style, scene.children[n0], room, base(b.x, b.z));
     }
     else {
       const extra = addBuilding(scene, colliders, b, style, base(b.x, b.z));

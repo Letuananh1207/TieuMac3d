@@ -5,6 +5,7 @@
  * mái mờ R-HUD-2). Thiếu file / nạp lỗi → khối tạm như cũ.
  */
 import * as THREE from 'three';
+import { addSign, type Style } from './kien_truc/chi_tiet';
 import { HOC_DUONG_OUTER } from './kien_truc/hoc_duong';
 import type { Room } from './rooms';
 import type { BuildingSpec } from './spec';
@@ -14,10 +15,16 @@ import { loadStaticModel, staticModelUrl } from './staticModel';
 export const modelWidth = (b: Pick<BuildingSpec, 'w'>): number => b.w + 2;
 
 /**
+ * Hoành phi trên model (biển trống — chữ của code, tiếng Việt R-HUD-4): tâm ở `y` × cao model, mặt trước `z` × sâu model tính từ
+ * tâm (đo trên `giang-duong.glb` Tripo V-232 — model khác thì chỉnh).
+ */
+export const MODEL_SIGN = { y: 0.465, z: 0.37, scale: 1.15 };
+
+/**
  * Gắn model cho Học Đường `b` (nhóm nhà `house` đã dựng — `addWalkIn`). Trả về lời hứa xong (true = đã thay bằng model).
  * `room.update` được bọc để ẩn model khi người chơi ở trong.
  */
-export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, house: THREE.Object3D, room: Room, y0: number): Promise<boolean> {
+export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, style: Style, house: THREE.Object3D, room: Room, y0: number): Promise<boolean> {
   const url = b.model ? staticModelUrl(b.model) : null;
   if (!url) return false;
   let model: THREE.Group;
@@ -31,6 +38,12 @@ export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, hous
   model.scale.setScalar(size.x > 0 ? modelWidth(b) / size.x : 1);
   model.position.set(b.x, y0, b.z);
   model.rotation.y = ((b.rotY ?? 0) * Math.PI) / 180;
+  // hoành phi tên nhà (khối có biển riêng trong nhóm ngoài — ẩn cùng khối)
+  const k = model.scale.x;
+  const sign = new THREE.Group();
+  addSign(sign, b.title, size.y * k * MODEL_SIGN.y, size.z * k * MODEL_SIGN.z, MODEL_SIGN.scale, style);
+  model.add(sign);
+  sign.scale.setScalar(1 / k);
   scene.add(model);
   const outer = house.getObjectByName(HOC_DUONG_OUTER);
   if (outer) outer.visible = false;
