@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.14 — Dắt vật nuôi đi dạo: nút trên thẻ con, chỉ báo đang dắt, về chuồng (V-196)
+
+- Loại: giao diện · chuỗi · luồng. Màn: HUD map Nông trại. Phiếu `docs/phieu_thiet_ke/2026-11-22-dat-di-dao.md` (kế hoạch
+  `docs/tasks/2026-11-22-them-vat-nuoi.md`). Vẽ trong phiên VS Code theo vai thiết kế; người dùng duyệt "Ổn, chốt". Mã .14: .12 / .13 đã có ở nhánh khác.
+- 12 artboard `DatDiDao-*`: thẻ ngắn + dài có nút Dắt đi dạo · đang dắt (con theo sau, dấu trên đầu, chỉ báo) · thẻ con đang dắt = Thả về · bóng chỉ
+  báo · đổi con (Dắt con này) · về chuồng lúc chạng vạng · ngang × 2 · máy tính × 2 trên ảnh chụp game thật (phím T).
+- Người dùng sửa: **không có dây dắt** — con tự theo sau; biểu tượng đổi sang dấu chân.
+- Thiết kế tự chọn: thẻ con giữ nguyên, chỉ thêm hàng nút · chỉ báo là nút tròn cùng cột phải (không dải đỉnh màn) · báo về chuồng bằng chữ nổi
+  trên con (chờ V-201 cho tấm báo chung) · phím T · thẻ máy tính ở lại 0,6 s.
+- Luật: thêm hành vi dắt (chưa có trong sổ) — phiên code ghi luật mới vào nhóm NONG (dắt một con, tự về lúc 17:30 / rời map, phím T) trước khi code.
+- Chuỗi mới: `petWalk`, `petWalkRelease`, `petWalkSwap`, `petWalking`, `petWalkHome` (`l10n/vi.arb`).
+- File: `source/` + `screens/` 12 artboard; `docs/screen_specs.md`, `docs/components.md`, `l10n/vi.arb`.
+
 ## 2026-11-22.11 — Hình minh hoạ vật nuôi: vịt, ngỗng, thỏ + trứng vịt, trứng ngỗng, lông thỏ (V-20261122-214)
 
 - Loại: giao diện (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-22-hinh-vit-ngong-tho.md`. Ảnh Gemini một lưới 3 × 2 (Claude Desktop làm trên

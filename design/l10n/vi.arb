@@ -1823,5 +1823,25 @@
   "camSongRewarded": "Bài này hôm nay đã thưởng",
   "camPause": "Tạm dừng",
   "guideTrucLam": "Trúc Lâm · Cách chơi",
-  "guideHelp": "Cách chơi"
+  "guideHelp": "Cách chơi",
+  "petWalk": "Dắt đi dạo",
+  "@petWalk": {
+    "description": "Thẻ con vật nuôi — nút dắt"
+  },
+  "petWalkRelease": "Thả về",
+  "@petWalkRelease": {
+    "description": "Thẻ con đang dắt / bóng chỉ báo — thôi dắt"
+  },
+  "petWalkSwap": "Dắt con này",
+  "@petWalkSwap": {
+    "description": "Thẻ con khác khi đang dắt — đổi con"
+  },
+  "petWalking": "Đang dắt {name}",
+  "@petWalking": {
+    "description": "Bóng chỉ báo đang dắt"
+  },
+  "petWalkHome": "{name} về chuồng rồi",
+  "@petWalkHome": {
+    "description": "Chữ nổi khi con tự về chuồng / rời map"
+  }
 }

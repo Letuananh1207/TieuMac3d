@@ -219,3 +219,10 @@ Một chất liệu: kính mờ `frost*` + viền `frost-line` / `frost-outline`
 | Bảng bán măng (dòng + Bán hết) | `BanMang-*` | jade, map-paper |
 | Tab Túi đồ "Lâm sản" | `TuiDo-lam-san-*` | jade, slate |
 | Tấm chọn đàn, danh sách bài, bàn dây 10 phím, làn nốt rơi, thẻ kết quả bài | `DanCam-*` | qin-lacquer, size.qin-key, gold, jade |
+
+## Thêm ở 2026-11-22.14
+
+| Thành phần | Artboard | Token |
+|---|---|---|
+| Hàng nút ở đáy thẻ con (`.ao-tip`) — viên cao 32: Dắt đi dạo / Dắt con này (`jade`), Thả về (trắng viền `jade`) | `DatDiDao-*` | `jade` |
+| Chỉ báo đang dắt — nút tròn cột phải (cùng kiểu Cửa hàng / Kho) + ảnh con + huy hiệu dấu chân + bóng "Đang dắt {Tên}" · Thả về | `DatDiDao-dang-dat-*` | `jade`, kính sương |

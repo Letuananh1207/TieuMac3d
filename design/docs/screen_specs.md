@@ -1203,3 +1203,28 @@ Mẫu một mục:
 - Chuỗi: `luu*`, `mang*`, `cam*`, `npc{ThiOng,TuTai,TaiNu,TrucOng}`, `trucOng*`, `bagTabForest`, `bagForest*`, `rewardCoins`, `guideTrucLam`, `guideHelp`.
 - Ảnh: chưa có ảnh. Nền giữ chỗ: Canvas 3D `Canh-truc-lam-b4-luu-thuong` / `-b4-mang-mua`; Trúc Lư + tảng đá đàn tạm dùng ảnh bãi hạc; chân dung 4 NPC
   vẽ giữ chỗ (chưa có model).
+
+## Dắt vật nuôi đi dạo — nút trên thẻ con, chỉ báo đang dắt, về chuồng (HUD Nông trại) · artboard `DatDiDao-{trang-thai,the-doc,the-doi-doc,dang-dat-doc,dang-dat-the-doc,dang-dat-mo-doc,doi-con-doc,ve-chuong-doc,dang-dat-ngang,dang-dat-mo-ngang,may,may-dang-dat}.dc.html` · từ mục 2026-11-22.14
+
+- Mục đích: phiếu `2026-11-22-dat-di-dao` (V-196). Dắt một con vật nuôi (gà, vịt, ngỗng, thỏ, bò con) đi theo nhân vật trong map Nông trại.
+  Luật R-NONG-15 (thẻ con), R-NONG-18 (ngày ra / đêm về), R-NONG-19 (chạm = vuốt ve), R-HUD-4, R-DIEU-9 (ô phím).
+- **Thẻ con giữ nguyên** (`.ao-tip`: tên, vạch, dòng thời gian, No / Đói, Ăn). Thêm **một hàng nút** ở đáy thẻ, cách 4: viên cao 32, bo tròn, rộng
+  tối thiểu 132, đệm 0 14 0 11, biểu tượng **dấu chân** 16 + chữ 13/700.
+  - **Dắt đi dạo** (con chưa dắt) · **Dắt con này** (đang dắt con khác — thay con cũ): nền `jade`, chữ trắng, bóng trong `inset 0 -2px 0` đen 18 %.
+  - **Thả về** (thẻ của chính con đang dắt): nền trắng, viền `jade` 1,5, chữ + biểu tượng nhà `jade`.
+  - Nút là phần **duy nhất** của thẻ nhận chạm (`pointer-events` riêng); chạm con vật vẫn là vuốt ve (R-NONG-19). Con đói vẫn dắt được.
+  - Không có nút: cá (thẻ cá trong bảng ao giữ nguyên); ban đêm (con ở chuồng).
+- **Máy tính**: thẻ hiện khi lướt con, **ở lại 0,6 s** sau khi chuột rời con và trong lúc chuột ở trên thẻ (để bấm kịp). Phím **T** (mới — thêm
+  vào `phimNut.ts`): thẻ đang hiện → làm đúng nút trên thẻ; không thẻ mà đang dắt → Thả về. Ô phím nhỏ chung góc trên trái nút (trái −7, trên −8).
+- **Chỉ báo đang dắt**: nút tròn **cùng kiểu cột phải** (trắng, cỡ như Cửa hàng / Kho — dọc 50, ngang 46, máy 54) đứng **trên Cửa hàng**, ảnh con
+  + huy hiệu dấu chân (đĩa `jade` 22 viền trắng 2, góc dưới phải) + quầng `jade` 22 % 4 px; nhãn viên thuốc = **tên con**. Cột đẩy lên khi có; không
+  đè bản đồ nhỏ, ví. Máy tính: ô phím T. **Không** dùng dải chữ đỉnh màn.
+  - Chạm → camera quay về con + **bóng** kính sương bên trái nút (mũi 9 × 16 trỏ nút): "dấu chân · Đang dắt **{Tên}**" 12/600 + tên 14/800, dưới là
+    nút **Thả về** cao 34 (kiểu trắng viền `jade`). Chạm ngoài / chạm lại → đóng. Thả về → con đi về bãi / chuồng, chỉ báo thu nhỏ rồi biến 0,2 s.
+- **Trong cảnh** (code vẽ): **không có dây** (người dùng 2026-11-22). Con tự đi theo sau nhân vật 1,2–2 m, dừng khi nhân vật dừng; trên đầu con
+  một đĩa trắng 24 có dấu chân `jade` 15 để biết con đang theo mình.
+- **Tự thôi dắt**: chạng vạng 17:30 (R-NONG-18) hoặc rời map Nông trại → con chào rồi về chuồng; **chữ nổi** trên con "{Tên} về chuồng rồi" (15/800
+  trắng viền `slate`, 1,6 s); rời map → chữ nổi trên đầu nhân vật. Chỉ báo mờ dần. Kiểu tấm báo chung sẽ theo phiếu V-201 khi chốt.
+- Chỉ dắt một con một lúc.
+- Chuỗi: `petWalk`, `petWalkRelease`, `petWalkSwap`, `petWalking`, `petWalkHome`.
+- Ảnh: `screens/DatDiDao-*.png` (dọc / ngang: cảnh giữ chỗ dựng bằng hình đã chốt; máy tính: ảnh chụp game thật `VatNuoi1-vuot-ve*.png`).
