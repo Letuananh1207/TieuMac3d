@@ -195,7 +195,7 @@ ha-ta-lowpoly.glb` |
 | V-20261121-186 | Thanh công cụ thu gọn được: trượt ẩn sang trái, còn tai nhỏ để mở lại; nhớ trạng thái | ui-apply | chờ thử máy — đã gộp (phím `) | R-THANH-* | — |
 
 | V-20261122-187 | Gia viên: bớt cây đào còn 1–2 cây thật đẹp + hiệu ứng (cánh hoa rơi, lay gió, lấp lánh) — kiểu cây đào mới dựng riêng, ghép vào cảnh sau V-183 | canh + lead | chờ thử máy — người dùng duyệt, đã gộp (đo fps Android) | R-NHA-5 | duyệt ảnh |
-| V-20261122-188 | Biển tên trong game xấu (khối phẳng nâu + chữ vàng) → 4 kiểu A hoành phi chạm mây · B bảng gỗ treo dây hoa đào · C biển có mái ngói nhỏ · D cuộn giấy — ảnh minh hoạ rồi chọn | ui-design → canh | chờ người dùng — phiếu `2026-11-22-concept-bien-ten.md` (Claude Desktop) | R-HUD-4 | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-22-concept-bien-ten" |
+| V-20261122-188 | Biển tên trong game xấu (khối phẳng nâu + chữ vàng) → 4 kiểu A hoành phi chạm mây · B bảng gỗ treo dây hoa đào · C biển có mái ngói nhỏ · D cuộn giấy — ảnh minh hoạ rồi chọn | ui-design → canh | chờ thử máy — đã gộp | R-HUD-4 | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-22-concept-bien-ten" |
 | V-20261122-189 | Sửa lỗi: ngồi đôn bàn trà sân nhà — nhân vật lún vào đôn, chân xuyên đôn | loi sua | chờ thử máy — đã gộp (giữ độ cao chỗ ngồi; sửa cả đệm cỏ, tảng đá) | R-NGOI-1 | thử máy |
 
 | V-20261122-190 | Thẻ từ (chạm bong bóng) đang ở góc dưới phải đè cột nút → dời chỗ hợp lý (giữa dưới, trên thanh công cụ) | ui-apply | chờ thử máy — đã gộp | R-VAT-3 | — |
@@ -205,26 +205,34 @@ ha-ta-lowpoly.glb` |
 | V-20261122-194 | Tai đóng / mở thanh công cụ quá nhỏ, khó hiểu → to hơn, rõ nghĩa | ui-apply | chờ thử máy — đã gộp | R-THANH-3 | — |
 | V-20261122-195 | Cá giống cụ thể từng loài khi mua (cá diếc / chép / vàng giống) thay một món "Cá giống" chung | lead | chờ thử máy — đã gộp | R-NONG-10/11/13 | — |
 | V-20261122-196 | Lên kế hoạch thêm chủng loại vật nuôi (nông trại) | lead (kế hoạch) | duyệt — đợt 1 vịt + thỏ + ngỗng, chuồng chung ngày ra đêm về, vuốt ve sớm; đang làm (cùng V-195) nhánh `viec/vat-nuoi-1` | R-NONG-* | duyệt kế hoạch |
-| V-20261122-197 | Model Tripo vịt / ngỗng / thỏ | tai-nguyen | chờ người dùng — Claude Desktop ảnh 4 góc (phiếu 2026-11-22-anh-vit/ngong/tho) + Tripo | R-NONG-* | duyệt ảnh + model |
+| V-20261122-197 | Model Tripo vịt / ngỗng / thỏ | tai-nguyen | chờ thử máy — đã gộp | R-NONG-* | duyệt ảnh + model |
 | V-20261122-198 | Quanh đảo nông trại cũng cần hàng rào (như vườn nhà) | canh | chờ thử máy — đã gộp | — | — |
 | V-20261122-199 | Phím tắt ẩn/hiện thanh công cụ (`) lần đầu không biết là phím nào — giữ phím, làm cho dễ tìm | ui-apply | chờ thử máy — đã gộp | R-THANH-3 | — |
 | V-20261122-200 | Vòng sáng vào Nông trại phải ở trước cổng tre (trong sân), không cho đi qua cổng ra ngoài | canh | thay bởi V-208 — đã gộp | R-NHA-* | — |
 | V-20261122-201 | Bỏ dải gợi ý viên thuốc trắng đỉnh màn (gợi ý, báo câu được gì…) → kiểu thông báo chuyên nghiệp khác | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-concept-thong-bao` (Claude Desktop làm ảnh) | — | chọn kiểu từ ảnh Gemini |
-| V-20261122-202 | Gắn hết mọi từ HSK có vật xuất hiện trên các map (học từ vật) | lead | đang làm — kiểm kê + kế hoạch `docs/tasks/2026-11-22-gan-het-tu-vat.md` | R-TU-* | duyệt danh sách |
+| V-20261122-202 | Gắn hết mọi từ HSK có vật xuất hiện trên các map (học từ vật) | lead | chờ thử máy — đã gộp | R-TU-* | duyệt danh sách |
 | V-20261122-203 | Xoay camera: tường / chướng ngại không được cản — kết hợp: tường, nhà, đá → camera kéo gần; cây, tre, tán lá → mờ | lead | chờ thử máy — đã gộp (cả rừng trúc mờ cùng lúc — xem có chấp nhận) | R-DIEU-* | — |
 | V-20261122-204 | Đồng hồ đá (nhật quỹ quảng trường) phải hiện giờ ở trên đỉnh | lead | chờ thử máy — đã gộp | R-NPC-7? | — |
-| V-20261122-206 | Lớp học ở Khởi Nguyên Trấn: đăng ký khoá HSK theo cấp; bỏ mọi luồng học khác trên các map — chỉ còn 2 nguồn: lớp chính + từ gắn vật | lead + concept | đang làm — lập kế hoạch + phiếu concept (chỗ đặt 2–3 phương án) | — | duyệt kế hoạch + chọn chỗ / dáng nhà |
+| V-20261122-206 | Lớp học ở Khởi Nguyên Trấn: đăng ký khoá HSK theo cấp; bỏ mọi luồng học khác trên các map — chỉ còn 2 nguồn: lớp chính + từ gắn vật | lead + concept | phần D đã gộp; A/B/C chờ concept lớp học (`concept-lop-hoc`) | — | duyệt kế hoạch + chọn chỗ / dáng nhà |
 | V-20261122-205 | Tin nhắn kênh chung nổi góc trái đặt không hợp lý → chọn B: chỉ bong bóng trên đầu | ui-apply | chờ thử máy — đã gộp | R-CHAT-* | — |
-| V-20261122-207 | Âm từ vựng rất tệ (giọng máy, sai thanh điệu) → thử 3 nguồn (Microsoft, CosyVoice 2, Kokoro), trang nghe so | tai-nguyen | nhận — xếp hàng | R-AM-5 | chọn nguồn âm |
+| V-20261122-207 | Âm từ vựng rất tệ (giọng máy, sai thanh điệu) → thử 3 nguồn (Microsoft, CosyVoice 2, Kokoro), trang nghe so | tai-nguyen | chờ người dùng — chọn Microsoft qua Azure; chờ khoá `C:i3d	tszure.env` | R-AM-5 | chọn nguồn âm |
 | V-20261122-208 | Vòng sáng: vòng Nông trại ngay dưới khung cổng tre; vòng "Về nhà" ở nông trại về cuối cầu thang; mọi vòng chung một cỡ | canh | chờ thử máy — đã gộp (vòng "Về nhà" trấn chờ concept chân bậc `2026-11-22-concept-chan-bac-tran`) | R-NHA-1, R-NONG-1 | — |
 | V-20261122-209 | Model rau củ Tripo (7 file ở Downloads) vào luống | tai-nguyen | chờ thử máy — đã gộp (đo fps máy thật) | — | — |
 | V-20261122-210 | Nông trại quá nhiều cây → bớt | canh | chờ thử máy — đã gộp | — | — |
 | V-20261122-214 | Hình minh hoạ vịt / ngỗng / thỏ (+ trứng vịt, trứng ngỗng, lông thỏ) trong cửa hàng xấu hơn gà / bò → ảnh Gemini cùng phong cách | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-hinh-vit-ngong-tho` (Claude Desktop) | — | làm ảnh Gemini |
-| V-20261122-215 | Mở thẻ từ bằng phím số 1, 2, 3… (bong bóng gần nhất = 1) thay phím F | lead | đang làm — gộp vào nhánh `viec/gan-tu-vat` (cùng tính năng V-202) | R-TU-* | — |
+| V-20261122-215 | Mở thẻ từ bằng phím số 1, 2, 3… (bong bóng gần nhất = 1) thay phím F | lead | chờ thử máy — đã gộp | R-TU-* | — |
 | V-20261122-197 | (tiếp) Model vịt / ngỗng / thỏ duyệt → thay khối tạm | tai-nguyen | đang làm — nhánh `viec/model-vat-nuoi` | — | — |
-| V-20261122-216 | Loại bỏ ao cá ở gia viên (sân Nhà của ta) | canh | đang làm — nhánh `viec/bo-ao-gia-vien` | R-NHA-* | — |
-| V-20261122-217 | Dời bàn trà (+ đôn) ở gia viên sang dưới gốc cây đào | canh | đang làm — nhánh `viec/ban-tra-dao` | R-NHA-* | — |
-| V-20261122-218 | Vòng công cụ khi nhấn luống vườn đang thấp (đè cây) → cao lên | ui-apply | đang làm — nhánh `viec/vong-vuon-cao` | R-VUON-* | — |
-| V-20261122-223 | /ui-apply 2026-11-22.9: cầu tàu gỗ chân bậc cổng nam trấn + dời vòng "Về nhà" xuống đó (V-208 phần 2) | ui-apply | đang làm — nhánh `viec/ben-may-tran` | R-HANH-4, R-BANDO-2 | — |
-| V-20261122-224 | /ui-apply 2026-11-22.10: nhật quỹ giờ số khắc trên bệ, bỏ nhãn nổi (V-212) | ui-apply | đang làm — nhánh `viec/gio-khac-be` | R-HUD-6 | — |
-| V-20261122-225 | /ui-apply 2026-11-22.14: dắt vật nuôi đi dạo (V-196 F) | ui-apply | đang làm — nhánh `viec/dat-di-dao` | R-NONG-* mới | — |
+| V-20261122-216 | Loại bỏ ao cá ở gia viên (sân Nhà của ta) | canh | chờ thử máy — đã gộp | R-NHA-* | — |
+| V-20261122-217 | Dời bàn trà (+ đôn) ở gia viên sang dưới gốc cây đào | canh | chờ thử máy — đã gộp | R-NHA-* | — |
+| V-20261122-218 | Vòng công cụ khi nhấn luống vườn đang thấp (đè cây) → cao lên | ui-apply | chờ thử máy — đã gộp | R-VUON-* | — |
+| V-20261122-223 | /ui-apply 2026-11-22.9: cầu tàu gỗ chân bậc cổng nam trấn + dời vòng "Về nhà" xuống đó (V-208 phần 2) | ui-apply | chờ thử máy — đã gộp | R-HANH-4, R-BANDO-2 | — |
+| V-20261122-224 | /ui-apply 2026-11-22.10: nhật quỹ giờ số khắc trên bệ, bỏ nhãn nổi (V-212) | ui-apply | chờ thử máy — đã gộp | R-HUD-6 | — |
+| V-20261122-225 | /ui-apply 2026-11-22.14: dắt vật nuôi đi dạo (V-196 F) | ui-apply | chờ thử máy — đã gộp | R-NONG-* mới | — |
+
+| V-20261122-219 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-220 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-221 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-222 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-226 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-227 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-228 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
