@@ -31,3 +31,5 @@ Mỗi tính năng đã tìm ra một dòng; game đổi → sửa dòng. Ảnh m
 | Phố mua sắm (淘淘樂街) | 服裝店 | cửa lớn NEW (rê: 進入淘淘樂街); tiệm mái sọc = 服裝店, biển H = 道具店 | `moly-trang-phuc-pho-mua-sam.png` | 2026-11-22 |
 | Lưu bộ phối (形象選) | túi 背包 | ô lọc 形象選 ▾ → bộ đã lưu (bấm = mặc); đĩa mềm ở thẻ nhân vật = lưu bộ đang mặc | `moly-trang-phuc-bo-phoi.png` | 2026-11-22 |
 | Thăm nhà người khác | sân nhà mình | biển "我的家居 + số" trong sân → sang nhà người đó; về = nút 家園 | `moly-gia-cu-nha-ban.png` | 2026-11-22 |
+| Cửa hàng trang trí nhà (道具店 → 摩爾裝潢) | mọi map | bản đồ → tìm "淘淘" → 淘淘樂街 → toà biển "H" (道具店) → quyển sách bìa đỏ bên trái = catalogue 摩爾裝潢; lật bằng góc trang | `moly-gia-cu-cua-hang.png` | 2026-11-22 |
+| Trong nhà (摩天輪小屋) | sân nhà mình | bấm cửa nhà đu quay → phòng tròn; cột phải 倉庫 = sửa nhà trong phòng (tab 電器 / 傢俱), thoát 保存 | `moly-gia-cu-trong-nha.png` | 2026-11-22 |

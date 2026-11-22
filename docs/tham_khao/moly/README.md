@@ -9,4 +9,4 @@ Hồ sơ bố cục + cơ chế từng tính năng của 摩尔, khai thác từ
 | kham-pha | Vòng khám phá: bản đồ, túi, nhiệm vụ, nhà + cửa hàng + kho, 摩靈, lãnh địa, bạn bè, bản tin | 2026-11-21 | 10 |
 | nong-truong | Quy luật nông trường: thẻ vật nuôi, thanh đói từng con cá, trứng ấp, máng ăn chung (phiếu V-145) | 2026-11-21 | 7 |
 | trang-phuc | Trang phục: 服裝店, catalogue 摩爾時尚 (điểm), máy bắn bi, túi lọc vị trí, lưu bộ phối, thu đồ cũ | 2026-11-22 | 11 |
-| gia-cu | Gia cụ (một phần): kho sửa nhà theo tab, nền sân, thăm nhà; **chưa tìm thấy cửa hàng nội thất** | 2026-11-22 | 4 |
+| gia-cu | Gia cụ: 道具店 → catalogue 摩爾裝潢 (giá đậu), kho sửa nhà theo tab (sân + trong nhà), nền, thăm nhà | 2026-11-22 | 10 |

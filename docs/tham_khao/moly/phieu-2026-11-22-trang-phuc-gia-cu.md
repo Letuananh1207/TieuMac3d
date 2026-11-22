@@ -1,5 +1,5 @@
 # Phiếu tư liệu: mua trang phục (服装) và gia cụ / đồ nội thất (家具) của 摩尔 — cho Claude Desktop `/tu-lieu`
-- Trạng thái: đã khai thác một phần (2026-11-22) — A xong (trừ A5 hộp xác nhận, A11); B còn thiếu cửa hàng nội thất, nhấc/xoay đồ, cấp nhà — xem `trang-phuc.md`, `gia-cu.md`
+- Trạng thái: đã khai thác (2026-11-22) — còn thiếu: hộp xác nhận mua (A5, B3), nhấc / xoay / xếp chồng (B6), giới hạn + cấp nhà (B8–B9), hồ sơ (A11) — xem `trang-phuc.md`, `gia-cu.md`
 - Đợi bởi: V-20261122-239 (chuẩn bị xây cơ chế mua trang phục + gia cụ)
 - Ra: hồ sơ `docs/tham_khao/moly/trang-phuc.md` + `docs/tham_khao/moly/gia-cu.md`, ảnh `C:/ai3d/gemini/ref/moly-<tên>.png`; dòng mới trong `duong-di.md`
 
