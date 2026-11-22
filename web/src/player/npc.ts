@@ -5,7 +5,7 @@ import { GAME_NPC_IDS, type NpcSpec } from '../scene/spec';
 import { autoRig, type RigShape } from './autoRig';
 import type { Character, CharacterState } from './character';
 import { createDiscipleCharacter, type DiscipleColors } from './discipleCharacter';
-import { DongTac, lookYaw, TINH, type TinhId } from './dongTac';
+import { DongTac, lookYaw, TINH, type Joint, type TinhId } from './dongTac';
 import { GLB_HEIGHT, loadGlbCharacter, loadGlbModel } from './glbCharacter';
 import { mixamoRig } from './mixamoRig';
 import { createMiMat, type MiMat } from './miMat';
@@ -50,6 +50,13 @@ export const NPC_TINH: Readonly<Record<string, TinhId>> = {
 
 /** NPC ngồi xin (R-NPC-6): model cầm sẵn bát + gậy → dáng tay `xinDang.ts` khi ngồi. */
 const NPC_XIN: readonly string[] = ['khat-nhi'];
+
+/**
+ * NPC đứng cầm đồ bằng tay (R-NPC-1 ngoại lệ, V-252): model Tripo nặn sẵn dáng tay cầm (bàn tính hai tay, kéo + chống hông) —
+ * giữ nguyên tay như model, không hạ / đung đưa (hạ tay kéo méo đồ cầm vì đồ bám xương bàn tay).
+ */
+export const NPC_GIU_TAY: readonly string[] = ['chuong-quy', 'tho-may'];
+const TAY: readonly Joint[] = ['armL', 'armR', 'foreL', 'foreR', 'handL', 'handR'];
 
 export interface Npc {
   /** mã NPC (đặc tả cảnh `npcs[].id`) — dùng tra hội thoại */
@@ -184,6 +191,7 @@ function standingMixamoNpc(
   const seed = spec.x * 0.37 + spec.z * 0.11;
   const dong = new DongTac(TINH[NPC_TINH[spec.id] ?? 'diem-tinh'], seed);
   const chop = new ChopMat(seed); // mắt (R-MAT-1): chớp lệch nhịp theo vị trí
+  const giuTay = NPC_GIU_TAY.includes(spec.id);
   let look: number | null = null;
   let lastLine: string | null = null;
   return {
@@ -200,6 +208,7 @@ function standingMixamoNpc(
     },
     update(dt) {
       const pose = dong.update(dt, { mps: 0, look });
+      if (giuTay) for (const k of TAY) pose.j[k].fill(0);
       mx.apply(pose);
       bob.position.y = pose.lift;
       if (mi) {
@@ -216,8 +225,8 @@ function standingMixamoNpc(
  */
 export const BLOCK_NPC_COLORS: Readonly<Record<string, DiscipleColors>> = {
   'truc-ong': { robe: '#8a6a48', trim: '#4f3b28', hair: '#bdb6aa', jade: '#6f8a4a' },
-  // Tô đại nương (Tiệm may, V-240 — concept trong-tiem.png): áo tím mận, viền kem (tạp dề), tóc đen búi
-  'tho-may': { robe: '#7d4a6b', trim: '#e8dcc0', hair: '#2a2420', jade: '#c9a24a' },
+  // Tô đại nương (Tiệm may — concept B 2026-11-22.33): áo khoác hồng san hô, viền ngà, tóc đen búi
+  'tho-may': { robe: '#e27d72', trim: '#efe3cc', hair: '#2a2420', jade: '#c9a24a' },
   // Phúc đại thúc (Tạp hoá, V-253 — concept B phiếu 2026-11-22-concept-npc-cua-hang): áo nâu vàng, viền nâu sẫm, tóc đen
   'chuong-quy': { robe: '#9a7440', trim: '#4f3b28', hair: '#2a2420', jade: '#c9a24a' },
 };

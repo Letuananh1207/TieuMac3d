@@ -76,6 +76,7 @@ export interface MatChinh {
 export const MAT_CHINH: Readonly<Record<string, MatChinh>> = {
   'su-phu': { tat: 'mắt vẽ sẵn nhắm cười (^^) — không có mắt mở để chớp' },
   'go-mo': { tat: 'mắt vẽ sẵn nhắm cười (^^) — không có mắt mở để chớp' },
+  'chuong-quy': { tat: 'mắt vẽ sẵn nhắm cười (^^) — không có mắt mở để chớp' },
 };
 
 export const luma = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b;

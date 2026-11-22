@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.36 — Model Tripo hai NPC cửa hàng: chưởng quỹ Tạp hoá + Tô đại nương Tiệm May (V-252)
+
+- Loại: dữ liệu (model 3D) + dáng NPC · Ảnh 4 góc mục 2026-11-22.34, concept 2026-11-22.33. Người dùng chạy Tripo (H3.1, Multiview, Triangle 16000,
+  2K, Rig Mixamo); phiên code `tripo.sh` → `model:clean --khong-sang`.
+- `design/models/chuong-quy.glb` (Phúc đại thúc, từ `C:/ai3d/tripo/chuong-quy-lowpoly.glb`): 15 403 tam giác, texture 1024, 291 KB.
+  `design/models/tho-may.glb` (Tô đại nương — **ánh xạ tên**: file Tripo / ảnh `to-dai-nuong` → mã NPC `tho-may`, code nạp theo mã): 14 942 tam giác, 297 KB.
+- Không xoá mắt sau lưng: Tripo không chiếu mắt ra lưng hai model này; bước `--xoa-mat-sau` lại để đốm sáng trên tóc sau gáy Tô đại nương → dùng bản gốc.
+- Mắt (R-MAT-1): Tô đại nương chớp (`mat.json`); chưởng quỹ mắt vẽ sẵn nhắm cười (^^) → `MAT_CHINH` tắt chớp như sư phụ / Lão Canh.
+- Dáng (R-NPC-1 ngoại lệ mới): NPC cầm đồ (`NPC_GIU_TAY` trong `web/src/player/npc.ts`) giữ nguyên tay như model — hạ tay kiểu chữ A làm bàn tính méo
+  (đồ bám xương bàn tay). Thân vẫn thở / nhìn / gật (R-NPC-10).
+- Khối dự phòng `tho-may` (thiếu model) đổi màu theo dáng mới: áo hồng san hô `#e27d72`, viền ngà `#efe3cc` (cũ: tím mận / kem).
+- Ảnh: `design/screens/Model-chuong-quy-so-thiet-ke.png`, `Model-tho-may-so-thiet-ke.png` (4 góc model cạnh ảnh thiết kế),
+  `Model-chuong-quy-trong-canh.png`, `Model-tho-may-trong-canh.png` (Canvas 3D, sau quầy). Còn thiếu: ảnh cận mặt khung thoại (R-NPC-2) cho hai NPC.
+
 ## 2026-11-22.35 — Concept Học Đường mới (góc Quảng Trường) + Tổ Sư Đường bên trong (V-255)
 
 - Loại: concept kiến trúc · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-hoc-duong-moi.md`. Ảnh Gemini (Claude Desktop trên trình duyệt; tham chiếu phong cách
