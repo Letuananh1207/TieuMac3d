@@ -20,7 +20,7 @@ export const PLAYER_MODEL_NU_URL = Object.values(MODELS_NU)[0] as string | undef
 export type PlayerGender = 'nam' | 'nu';
 
 /** Model mặc định theo giới (R-NV-4): nữ chưa có file → model nam. Thuần — test truyền [nu] / [nam]. */
-export function genderModelUrl(gender: PlayerGender, nam = PLAYER_MODEL_URL, nu = PLAYER_MODEL_NU_URL): string | undefined {
+export function genderModelUrl(gender: PlayerGender, nam = PLAYER_MODEL_URL, nu: string | null | undefined = PLAYER_MODEL_NU_URL): string | undefined {
   return gender === 'nu' ? (nu ?? nam) : nam;
 }
 

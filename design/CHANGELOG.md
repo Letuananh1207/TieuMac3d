@@ -30,6 +30,17 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Khối dự phòng `tho-may` (thiếu model) đổi màu theo dáng mới: áo hồng san hô `#e27d72`, viền ngà `#efe3cc` (cũ: tím mận / kem).
 - Ảnh: `design/screens/Model-chuong-quy-so-thiet-ke.png`, `Model-tho-may-so-thiet-ke.png` (4 góc model cạnh ảnh thiết kế),
   `Model-chuong-quy-trong-canh.png`, `Model-tho-may-trong-canh.png` (Canvas 3D, sau quầy). Còn thiếu: ảnh cận mặt khung thoại (R-NPC-2) cho hai NPC.
+## 2026-11-22.37 — Model nhân vật chính nữ `nhan-vat-nu.glb` (Tripo) + soát nón lá trên búi nữ (V-251)
+
+- Loại: model (dữ liệu) · Kế hoạch `docs/tasks/2026-11-22-gioi-tinh.md` nhiệm vụ 11–12. Ảnh vào: mục 2026-11-22.31.
+- Tripo (người dùng chạy, Rig Mixamo) → `tripo.sh nhan-vat-nu --dat` → `design/models/nhan-vat-nu.glb`: **15 104 tam giác · 53 xương · 275 KB**
+  (nam 15 970 · 263 KB), một vật liệu không-sáng, ảnh màu 1024. Không có mắt chiếu ra lưng (không cần `--xoa-mat-sau`). Mắt chớp: mục `nhan-vat-nu`
+  trong `design/models/mat.json` (elip ôm đúng hai mắt).
+- Vùng xương (`model:tach --soat-vung`): Tay 3 091 · Thân 5 782 · Đầu 3 708 · Chân 2 523; mức Chân 0,091. Khung Đầu nữ (cổ 0,585 → đỉnh búi 0,98, ngang
+  0,314) gần trùng nam (0,582 → 0,98, 0,313) → **`GAN_CUNG` dùng chung**, không cần bản nữ: nón lá trùm hết búi + trâm ở 4 góc, đi / chạy theo đầu.
+- Ảnh: `design/screens/Model-nhan-vat-nu-so-thiet-ke.png` (hàng trên ảnh thiết kế, dưới model tư thế gốc), `TrangPhuc-nu-non-la-4goc.png` (Canvas 3D
+  `?dang=trang-phuc&gioi=nu&mac=non-la`), `TrangPhuc-nu-non-la-trong-game.png` (`?gioi=nu`).
+- Nhân vật nữ mặc người nhập môn (R-TP-6 / Q3): món lưới (áo giao lĩnh…) chưa có bản nữ → ẩn; đồ lưới bản nữ = nhiệm vụ 13 (chưa làm).
 
 ## 2026-11-22.35 — Concept Học Đường mới (góc Quảng Trường) + Tổ Sư Đường bên trong (V-255)
 

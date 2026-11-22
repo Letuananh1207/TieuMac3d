@@ -117,6 +117,20 @@ if (!cung) {
   const dem = THU_TU_VUNG.map((_, i) => vung.filter((v) => v === i).length);
   console.log(`Mức Chân ${chanY.toFixed(3)} (cổ chân ${rest.footY.toFixed(3)} · gối ${rest.kneeY.toFixed(3)}) · vùng ${THU_TU_VUNG.map((v, i) => `${v} ${dem[i]}`).join(' · ')} = ${dem.reduce((a, b) => a + b, 0)}`);
   if (soatVung) {
+    // khung bao từng vùng (tư thế gốc) — thước cho GAN_CUNG (player/trangPhucRig.ts)
+    for (const [i, ten] of THU_TU_VUNG.entries()) {
+      const lo = [Infinity, Infinity, Infinity];
+      const hi = [-Infinity, -Infinity, -Infinity];
+      vung.forEach((r, t) => {
+        if (r !== i) return;
+        for (let k = 0; k < 3; k++) for (let a = 0; a < 3; a++) {
+          const c = rest.pos[index[t * 3 + k] * 3 + a];
+          lo[a] = Math.min(lo[a], c);
+          hi[a] = Math.max(hi[a], c);
+        }
+      });
+      console.log(`  ${ten}: x ${lo[0].toFixed(3)}…${hi[0].toFixed(3)} · y ${lo[1].toFixed(3)}…${hi[1].toFixed(3)} · z ${lo[2].toFixed(3)}…${hi[2].toFixed(3)}`);
+    }
     const file = join(anhDir, `${basename(input, '.glb')}-vung.png`);
     await anhSoat(file, rest.pos, index, await texRaw(), prim.getAttribute('TEXCOORD_0'), (t) => VUNG_MAU[THU_TU_VUNG[vung[t]]], chanY);
     console.log(`Ảnh soát vùng: ${file} (cam Tay · xanh lá Thân · xanh dương Đầu · hồng Chân; vạch đỏ = mức Chân)`);
