@@ -200,7 +200,7 @@ html.hac body > :not(#stage):not(#loading):not(#crane){visibility:hidden !import
 #actions .act-sit button.on + .lbl{color:var(--jade)}
 #actions .badge{position:absolute;right:-6px;top:-6px;min-width:var(--count-badge);height:var(--count-badge);box-sizing:border-box;padding:0 6px;border-radius:999px;background:var(--lacquer);color:#fff;border:2px solid #fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 2px 6px rgba(36,50,58,.3)}
 #actions .badge[hidden]{display:none}
-#actions[hidden]{display:none}
+#actions[hidden],body.ban-may #actions{display:none}/* bản máy tính ẩn cụm nút: phím Space / F / C vẫn chạy (V-20261122-228) */
 /* nút "Nói chuyện" bám trên NPC — kiểu nút học nổi */
 #talk,#seat,#exit,#guide,#shop{position:fixed;z-index:6;transform:translate(-50%,calc(-100% - 10px));display:flex;flex-direction:column;align-items:center}
 #talk[hidden],#seat[hidden],#exit[hidden],#guide[hidden],#shop[hidden]{display:none}
