@@ -254,3 +254,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-250 | Gỡ "Nghe rồi tìm" + luồng học cũ | lead | chờ thử máy — đã gộp, luật đã chép online | R-VAT-5 xoá, R-VAT-7/8, R-LOP-2, R-TU-1, R-VUNG-2/3, R-TIEN-7 | quyết cuộn Tĩnh toạ; giữ / gỡ màn bài từ Flutter |
 | V-20261122-249 | Bản đồ: vùng nhấn qua map quá nhỏ | lead | đang làm (worktree nhan-vung-ban-do) | — | — |
 | V-20261122-207 | Âm từ vựng tốt hơn (CosyVoice 2) | tai-nguyen | đang làm (worktree am-cosy) | R-AM-5 | — |
+| V-20261122-251 | Chọn giới tính nam / nữ lúc mới vào (hiện mặc định nam) | lead + concept + tai-nguyen | đang lập kế hoạch — người dùng chốt: chọn ở màn đầu một lần (người chơi cũ giữ Nam); model nữ: concept Gemini → Tripo; đồ cứng chung + đồ mặc làm dần hai bản | — | duyệt kế hoạch |
