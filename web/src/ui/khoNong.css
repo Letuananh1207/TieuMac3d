@@ -76,6 +76,8 @@ body:is(.cua-hang-nong-open,.thung-open) #farmBtn,body:is(.cua-hang-nong-open,.t
 #thungThucAn .cn-have{position:absolute;left:calc(var(--cu) * 66);right:calc(var(--cu) * 54);top:calc(var(--cu) * 52);height:calc(var(--cu) * 44);display:grid;place-items:center;font-size:max(8px,calc(var(--cu) * 28));font-weight:700;letter-spacing:-.01em;color:#7a5a3c;white-space:nowrap}
 #thungThucAn .cn-pic{position:absolute;left:calc(var(--cu) * 101);top:calc(var(--cu) * 120);width:calc(var(--cu) * 149);height:calc(var(--cu) * 144)}
 #thungThucAn .cn-pic img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* hình minh hoạ vịt / ngỗng / thỏ (2026-11-22.11) chừa lề 8 % mỗi phía — phóng cho cùng cỡ hình gà / bê cắt sát mép */
+img.kn-hinh{transform:scale(1.18)}
 #thungThucAn .cn-name{position:absolute;left:calc(var(--cu) * 72);right:calc(var(--cu) * 72);top:calc(var(--cu) * 284);height:calc(var(--cu) * 46);display:grid;place-items:center;font-size:max(11px,calc(var(--cu) * 40));font-weight:900;color:#5a4030;white-space:nowrap}
 #thungThucAn .cn-price{position:absolute;left:0;right:0;top:calc(var(--cu) * 338);height:calc(var(--cu) * 44);display:flex;align-items:center;justify-content:center;gap:calc(var(--cu) * 10);font-size:max(12px,calc(var(--cu) * 46));font-weight:900;font-variant-numeric:tabular-nums;color:#6b4426}
 #thungThucAn .cn-xu{width:calc(var(--cu) * 38);height:calc(var(--cu) * 38);background:url('./khoNong/xu.webp') center/contain no-repeat}

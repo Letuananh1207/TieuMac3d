@@ -2,13 +2,15 @@
  * Hình phẳng sản phẩm nông trại (R-NONG-7/8): trứng gà, 3 loại cá (+ cá lớn), sữa bò, bầu, dưa leo, cỏ khô, thức ăn cá — cùng khung và cách vẽ với
  * hình cây vườn (`cropArt.ts`, khung `-24 -44 48 48`), dùng ở bảng kho, túi đồ, tấm báo, nút nổi. Vẽ cùng kiểu (elip + chữ
  * nhật) vì chưa có artboard riêng — dựng bằng `createElementNS` qua `svgIcon`. Cá: hình cắt từ ảnh mẫu bảng ao (`aoArt.ts`, V-136),
- * nhúng `<image>` trong cùng khung để mọi nơi (bảng ao, kho, túi, cửa hàng) cùng một hình.
+ * nhúng `<image>` trong cùng khung để mọi nơi (bảng ao, kho, túi, cửa hàng) cùng một hình. Trứng vịt / trứng ngỗng / lông thỏ: hình
+ * minh hoạ thiết kế 2026-11-22.11 (V-214), nhúng cùng cách.
  */
 import type { FishKind, NongItem } from '../zones/nong';
 import { cropOf, type CropId } from '../zones/vuon';
 import { cropPicture, shapeNode, type CropShape } from './cropArt';
 import { FISH_IMG } from './aoArt';
 import { svgIcon } from './decorIcons';
+import { hinhUrl, type HinhId } from './hinh.g';
 
 /** Cá → [loài, cỡ trong khung 48]: cá lớn (R-NONG-10) cùng hình, to hơn. */
 const FISH_PIC: Partial<Record<NongItem, readonly [FishKind, number]>> = {
@@ -39,21 +41,10 @@ export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
     { r: [-9, -18, 18, 6], fill: '#7FA0C8' },
     { r: [-6, -38, 12, 3], fill: '#B07A52' },
   ],
-  // V-196 (R-NONG-17): trứng vịt xanh ngọc nhạt · trứng ngỗng to trắng · lông thỏ bông
-  'trung-vit': [
-    { e: [-6, -12, 8, 10.5, -8], fill: '#DCEDE4', stroke: '#A9C4B6' },
-    { e: [7, -11, 7.5, 9.5, 10], fill: '#E6F1EA', stroke: '#A9C4B6' },
-    { e: [0, -4, 14, 3, 0], fill: '#D8B860' },
-  ],
-  'trung-ngong': [
-    { e: [0, -16, 11, 14, -6], fill: '#FBF8F0', stroke: '#D9C9A8' },
-    { e: [0, -4, 15, 3, 0], fill: '#D8B860' },
-  ],
-  'long-tho': [
-    { e: [-7, -14, 8, 8, 0], fill: '#F2ECE4', stroke: '#CBB9A6' },
-    { e: [6, -16, 9, 9, 0], fill: '#EDE4D8', stroke: '#CBB9A6' },
-    { e: [0, -8, 8, 8, 0], fill: '#F7F2EA', stroke: '#CBB9A6' },
-  ],
+  // V-196 (R-NONG-17) trứng vịt · trứng ngỗng · lông thỏ: ảnh (HINH_PIC)
+  'trung-vit': [],
+  'trung-ngong': [],
+  'long-tho': [],
   bau: [
     { e: [0, -11, 11, 10, 0], fill: '#A9C46A', stroke: '#7E9A48' },
     { e: [0, -27, 6.5, 7.5, 0], fill: '#A9C46A', stroke: '#7E9A48' },
@@ -82,16 +73,21 @@ export const NONG_ART: Readonly<Record<NongItem, readonly CropShape[]>> = {
   ],
 };
 
+/** Sản phẩm vịt / ngỗng / thỏ → hình minh hoạ thiết kế 2026-11-22.11 (V-214, `hinh.json`), cỡ trong khung 48. */
+const HINH_PIC: Partial<Record<NongItem, HinhId>> = { 'trung-vit': 'trung-vit', 'trung-ngong': 'trung-ngong', 'long-tho': 'long-tho' };
+
 export const isNongItem = (id: string): id is NongItem => id in NONG_ART;
+
+/** Ảnh [href] cạnh [d] giữa khung `-24 -44 48 48` (tâm y −20). */
+const imagePicture = (href: string, d: number, size: number): SVGElement =>
+  svgIcon([['image', { href, x: String(-d / 2), y: String(-20 - d / 2), width: String(d), height: String(d), preserveAspectRatio: 'xMidYMid meet' }]], size, '-24 -44 48 48');
 
 /** Hình một vật trong kho: nông sản vườn hoặc sản phẩm nông trại. */
 export function itemPicture(id: CropId | NongItem, size: number): SVGElement {
   const fish = FISH_PIC[id as NongItem];
-  if (fish) {
-    const [kind, d] = fish;
-    const at = { href: FISH_IMG[kind], x: String(-d / 2), y: String(-20 - d / 2), width: String(d), height: String(d), preserveAspectRatio: 'xMidYMid meet' };
-    return svgIcon([['image', at]], size, '-24 -44 48 48');
-  }
+  if (fish) return imagePicture(FISH_IMG[fish[0]], fish[1], size);
+  const hinh = HINH_PIC[id as NongItem];
+  if (hinh) return imagePicture(hinhUrl(hinh), 46, size);
   if (isNongItem(id)) return svgIcon(NONG_ART[id].map(shapeNode), size, '-24 -44 48 48');
   return cropOf(id) ? cropPicture(id, size) : svgIcon([], size);
 }

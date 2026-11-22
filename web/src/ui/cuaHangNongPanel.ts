@@ -29,7 +29,7 @@ const TAB_ICON: Readonly<Record<NongShopTab, FarmGood>> = { 'vat-nuoi': 'ga-tran
 
 const goodArt = (item: FarmGood, name: string): HTMLImageElement => {
   const img = goodImg(item, name);
-  img.className = 'ch-img';
+  img.classList.add('ch-img');
   return img;
 };
 

@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: vịt, ngỗng, thỏ + trứng vịt, trứng ngỗng, lông thỏ (V-20261122-214)
-- Trạng thái: đã vẽ (2026-11-22.11) — chờ áp (`/ui-apply`)
+- Trạng thái: đã áp (2026-11-22.11)
 - Đợi bởi: V-20261122-214
 
 Người dùng 2026-11-22 (Cửa hàng nông trại, tab Vật nuôi): hình minh hoạ vịt, ngỗng, thỏ đang xấu hơn các con vật khác. Gà trắng / gà nâu / bò con là hình cắt từ ảnh mẫu Gemini `design/concept/kho-cua-hang-nong-trai/cua-hang.png` (`tool/cat_kho_nong_trai.py` → `web/src/ui/khoNong/*.webp`); vịt / ngỗng / thỏ hiện là hình vẽ tạm bằng code (`web/src/ui/vatNuoiArt.ts`), cùng hình sản phẩm tạm trứng vịt / trứng ngỗng / lông thỏ. Cần 6 hình **cùng phong cách** gà / bò con trong ảnh mẫu.
