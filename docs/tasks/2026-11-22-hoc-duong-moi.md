@@ -160,3 +160,13 @@ Thử trên máy: đi qua cổng → nói chuyện Mặc Ông → "Vào lớp" �
 
 ## Người dùng sửa (2026-11-23)
 - "học đường bạn đang hiểu nhầm ý tôi ý tôi là nó phải ngược với hướng hiện tại và ngoài ra nằm ở vùng đất trống cạnh cầu thang" → xác nhận: Học Đường dời ra **bãi cỏ bên kia lan can** (chỗ biển "Vườn Bia", ≈ x −16,5…−4,5; z −19…−32 — chỗ 2 trong phiếu concept), sát Thiên Bậc; **cổng quay về Quảng Trường** (nhìn +z), từ quảng trường thấy mặt tiền; mở lối qua lan can + vài bậc; dời biển Vườn Bia + lối đá cũ; góc tây nam Quảng Trường **trả lại như cũ** (tùng bồn (−12,5; −12,5), tuyến Lão Canh x −8). Sân trong nông hơn cho vừa bãi ≈ 12 × 13.
+
+### Đợt 3 — làm lại chỗ đặt (người dùng sửa 2026-11-23, nhánh `viec/hoc-duong-bai-co`)
+- [x] 11. **Đặc tả (`/canh`)**: `hoc-duong` → (−11; −27,5) `rotY` 0 (cổng nhìn +z về Quảng Trường), `court.d` 3,5 (gian giảng giữ 8,6 — 3 hàng án vừa);
+  bục y 0 cho bãi + sân lát sân trong; khe lan can bắc x −12,6…−9,4; bỏ lối đá chéo (−5; −21,5)→(−20; −35,6) + biển "Vườn Bia" (gộp vào biển
+  "Thư viện · Vườn Bia" khe tây); chậu sen / mai / Mặc Ông theo nhà mới; khu "Học Đường" khung mới. (· xong khi `scene:check` + `--thu-npc` sạch.)
+- [x] 12. **Trả góc Quảng Trường**: tùng bồn (−12,5; −12,5), Lão Canh làn x −8 (`scene.json` + `scene/npcDraft.ts` khôi phục bản trước V-255).
+- [x] 13. **Chữ + sổ luật**: thoại Tiểu Mặc / thủ thư chỉ "cạnh chân Thiên Bậc"; chú thích `lopHoc.ts`, `tuVatView.ts`, `hoc_duong.ts`; R-LOP-1, R-VA-1, R-VA-3,
+  R-VUNG-1, R-BANDO-2 (chờ đồng bộ — phiên chính chép); Bản đồ tính năng `lead/SKILL.md`.
+- [x] 14. **Test + đo**: `hocDuong.test.ts` (chỗ mới, khe lan can, nền phẳng, trả góc Quảng Trường), `thienBac.test.ts`, `areaMapScenes.test.ts`; draw call trước → sau
+  (Canvas 3D): Quảng Trường 83 → 83, trên cao 77 → 76, trong lớp 80 → 65; ảnh `design/screens/HocDuongMoi-{ngoai,tren,trong}.png`; CHANGELOG 2026-11-22.38.

@@ -3,6 +3,27 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.38 — Học Đường dời ra bãi cỏ cạnh Thiên Bậc, cổng quay về Quảng Trường (cảnh 3D — bố cục, V-255 làm lại)
+
+- Loại: cảnh 3D — **bố cục**. Phiên VS Code làm thay vai thiết kế (`/canh`); người dùng sửa 2026-11-23 ("nó phải ngược với hướng hiện tại và nằm ở
+  vùng đất trống cạnh cầu thang") — chỗ 2 trong phiếu `docs/phieu_thiet_ke/2026-11-22-concept-hoc-duong-moi.md`, người dùng đã xác nhận chỗ.
+- `buildings.hoc-duong`: (−11; −4,3) `rotY` 180 → **(−11; −27,5) `rotY` 0** (cửa gian giảng + cổng sân trong nhìn +z về Quảng Trường); `court.d` 4,4 → **3,5**
+  (sân nông cho vừa bãi; gian giảng giữ 8,5 × 8,6 — **vẫn 3 hàng án**) → cả khu x −16,25 … −5,75, z −32,8 … −18,7; dải trước cổng 1,7 m tới lan can.
+- `terrain.plateaus`: thêm bục **y 0** (−17; −33,2)…(−5,5; −18) blend 2 (đất vốn ≈ phẳng 0…0,3 — bục giữ phẳng) + sân lát (−16,25; −22,2)…(−5,75; −18)
+  (sân trong + dải trước cổng). Không cần bậc: bãi cùng mặt Quảng Trường. Lưng gian giảng tựa chân dốc bục Truyền Tống Đài (z −35, có lan can).
+- `fences`: lan can bắc (−16,6; −17)→(−6,1; −17) tách hai đoạn, **khe x −12,6 … −9,4** trước cổng.
+- `paths`: bỏ lối đá chéo (−5; −21,5)→(−20; −35,6) (cắt ngang khu, không còn chỗ vòng — tường Tàng Thư Các x −17 / vai Thiên Bậc). `props`: bỏ biển gỗ
+  "Vườn Bia" (−14,5; −27,5); biển "Thư viện" ở khe lan can tây (−19; −9,4) → **"Thư viện · Vườn Bia"** (Vườn Bia vào qua cổng trăng sau Tàng Thư Các).
+- Chậu sen (−13,9; −10,7) → (−13,85; −20,9), mai bồn (−8,1; −10,7) → (−8,15; −20,9) — hai bên bậc trong sân. `npcs.su-phu` (−8,6; −9,1) `rotY` 180 →
+  **(−13,4; −22,7) `rotY` 0** (hiên gian giảng). Không chắn Thiên Bậc / Trận sư (−8,2; −35,7 trên đài).
+- **Trả góc Quảng Trường như trước V-255**: tùng bồn (−15; −15,6) → **(−12,5; −12,5)**; `npcs.go-mo.route` làn tây x −3,5 → **x −8** (`scene/npcDraft.ts` cùng
+  số; `check-scene --thu-npc` hợp lệ, 176,3 m / 160 s). `site.areas` "Học Đường" → (−16,5; −33)…(−5,75; −18) (vẫn trước "Thiên Bậc").
+- Luật chạm: R-LOP-1, R-VA-1 (khe lan can bắc), R-VA-3, R-VUNG-1, R-BANDO-2 (đã sửa sổ — chờ đồng bộ online). `scene:check`: không có lỗi.
+- Draw call / tam giác (Canvas 3D, swiftshader) trước → sau: góc chơi Quảng Trường nhìn về Học Đường 83 → 83 · 191k → 191k; trên cao gần khu 77 → 76 ·
+  162k → 162k; cả cảnh trên xuống 167 → 166 (vượt 150 từ trước); trong lớp 80 → 65 · 175k → 139k (lớp không còn nhìn ra Quảng Trường). Không thêm mesh.
+- Cần code: không (chỉ đặc tả + chữ chỉ đường `zones/dialogs.ts`).
+- Ảnh (ghi đè): `design/screens/HocDuongMoi-ngoai.png` (đứng trong Quảng Trường thấy mặt tiền qua lan can), `HocDuongMoi-tren.png`, `HocDuongMoi-trong.png`.
+
 ## 2026-11-22.37 — Màn Chọn đệ tử Nam / Nữ (lần đầu vào game) — dựng theo ảnh mẫu A (V-251)
 
 - Loại: giao diện · chuỗi · Phiếu `docs/phieu_thiet_ke/2026-11-22-chon-gioi-tinh.md`. Màn mới (toàn màn, trước khi vào cảnh), 7 artboard

@@ -2,7 +2,7 @@
  * Học Đường (`hoc-duong`): giảng đường một tầng vào được — nền đá trắng + bậc + lan can, cột son, cửa bức bàn, mái yết sơn ngói
  * xám, hoành phi tên (`giangDuong` ở `dien.ts`). Trong: nội thất lớp học (`noi_that.ts` `lop-hoc`: bảng đen trống, bục giảng, ba
  * hàng án thấp + đệm đỏ). Mái + mặt trước mờ khi đứng trong (R-HUD-2), va chạm theo phần (R-VA-3).
- * - Có `b.court` (V-255, góc Quảng Trường — concept `design/concept/hoc-duong-moi/`): gian giảng cuối sân trong (`san_trong.ts`),
+ * - Có `b.court` (V-255, bãi cỏ cạnh chân Thiên Bậc — concept `design/concept/hoc-duong-moi/`): gian giảng cuối sân trong (`san_trong.ts`),
  *   kệ cuộn / sách hai vách phía bục, không vách đá.
  * - Không có (kiểu cũ V-206 — concept `design/concept/lop-hoc/`): vách sau đá có thác nhỏ ở góc trái, kệ sát tường trái.
  * Hình ngoài có thể thay bằng model Tripo (`buildings[].model`, `scene/hocDuongModel.ts`).

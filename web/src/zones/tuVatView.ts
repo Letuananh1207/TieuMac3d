@@ -216,5 +216,5 @@ export function noiTheoCach(micOk: boolean, hasAudio: boolean): 'thu' | 'cu' | '
   return hasAudio ? 'cu' : 'tat';
 }
 
-/** Mặc Ông — ông thầy già đứng ở hiên Học Đường (góc tây nam Quảng Trường — V-255), Khởi Nguyên Trấn; dạy lớp học (R-LOP-2). */
+/** Mặc Ông — ông thầy già đứng ở hiên Học Đường (bãi cỏ cạnh chân Thiên Bậc, cổng quay về Quảng Trường — V-255), Khởi Nguyên Trấn; dạy lớp học (R-LOP-2). */
 export const MAC_ONG = 'su-phu';

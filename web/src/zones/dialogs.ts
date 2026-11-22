@@ -65,7 +65,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'tu-chu',
-        text: 'Sư phụ Mặc Ông dạy ở Học Đường, góc tây nam Quảng Trường đó! Cổng quay về phía Truyền Tống Đài, qua cổng là sân trong, thầy chỉ cho cách tu chữ.',
+        text: 'Sư phụ Mặc Ông dạy ở Học Đường, ngay cạnh chân Thiên Bậc, sau lan can Quảng Trường đó! Cổng quay về Quảng Trường, qua khe lan can là tới cổng, vào trong là sân, thầy chỉ cho cách tu chữ.',
         choices: [{ text: 'Hôm nay Tiểu Mặc thế nào?', next: 'hom-nay' }, OTHER, BYE],
       },
       {
@@ -212,7 +212,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'sach',
-        text: 'Kinh sử, thơ phú, sổ chữ của bao đời đệ tử. Muốn học chữ thì tới lớp của Mặc Ông — Học Đường ở góc Quảng Trường ấy.',
+        text: 'Kinh sử, thơ phú, sổ chữ của bao đời đệ tử. Muốn học chữ thì tới lớp của Mặc Ông — Học Đường cạnh chân Thiên Bậc ấy.',
         choices: [OTHER, BYE],
       },
     ],

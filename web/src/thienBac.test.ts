@@ -44,7 +44,7 @@ describe('Thiên Bậc → Truyền Tống Đài (V-41)', () => {
     expect(hf.heightAt(0, -36)).toBeLessThanOrEqual(6);
   });
 
-  it('R-HANH-2: vòng trận (0; −57,5) trong hốc núi (V-244), sàn hốc + sân trước đài + hai đèn đá đầu bậc phẳng 5,5 m; Mặc Ông ở Học Đường góc Quảng Trường (V-255), không ở đài', () => {
+  it('R-HANH-2: vòng trận (0; −57,5) trong hốc núi (V-244), sàn hốc + sân trước đài + hai đèn đá đầu bậc phẳng 5,5 m; Mặc Ông ở Học Đường bãi cỏ cạnh Thiên Bậc (V-255), không ở đài', () => {
     expect(spec.teleport.center).toEqual([0, -57.5]);
     const pts: [number, number][] = [[0, -57.5], [-6.5, -60], [6.5, -60], [0, -63.5], [0, -44.5], [-7.5, -44.5], [7.5, -44.5], [-3.95, -36], [3.95, -36]];
     for (const [x, z] of pts) {
@@ -52,7 +52,8 @@ describe('Thiên Bậc → Truyền Tống Đài (V-41)', () => {
       expect(hf.slopeAt(x, z)).toBeLessThan(1);
     }
     const npc = spec.npcs.find((n) => n.id === 'su-phu')!;
-    expect(npc.z).toBeGreaterThan(-17); // Học Đường góc tây nam Quảng Trường (hocDuong.test.ts)
+    expect(npc.z).toBeGreaterThan(-33); // Học Đường dưới chân Thiên Bậc, trước mép đài z −35 (hocDuong.test.ts)
+    expect(npc.x).toBeLessThan(-5); // bãi cỏ phía tây Thiên Bậc, không đứng trên bậc
   });
 
   it('R-VA-2: mép đông bục đài là vách xuống hai bậc chè dưới (cao 0,9 / 2,7) — đi về đông thì dừng ở mép; bậc chè trên cùng (4,5 m) liền bục → đi sang được', () => {

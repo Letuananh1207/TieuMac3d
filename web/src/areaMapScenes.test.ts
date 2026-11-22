@@ -42,7 +42,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     });
   }
 
-  it('R-BANDO-2: Khởi Nguyên Trấn — 14 khu (Học Đường góc Quảng Trường + Tổ Sư Đường trên núi — V-255, Tiệm May — V-240), vòng trận (0; −57,5) trong hốc núi sau sân đầu Thiên Bậc (V-244), vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
+  it('R-BANDO-2: Khởi Nguyên Trấn — 14 khu (Học Đường bãi cỏ cạnh Thiên Bậc +Tổ Sư Đường trên núi — V-255, Tiệm May — V-240), vòng trận (0; −57,5) trong hốc núi sau sân đầu Thiên Bậc (V-244), vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
     const m = mapOf(HOME_SCENE);
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual([
       'Sân Cổ Thụ',
@@ -73,8 +73,8 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nhà của ta', 'Thung Trúc Gió Hát']);
     expect(m.icons.find((i) => i.kind === 'ban-co')).toMatchObject({ x: -30.5, z: 7.5 });
     expect(m.icons.some((i) => i.kind === 'tap-hoa')).toBe(true);    // V-206 B5: nhà Học Đường + bậc đá gấp khúc lên đài (vẽ như lối lát)
-    // V-255: chân Học Đường (gian giảng) góc tây nam Quảng Trường; nhãn "Tổ Sư Đường" trên núi (nhãn nhà trùng chỗ nhãn khu → nhường khu)
-    expect(m.shapes.find((s) => s.kind === 'nha' && s.id === 'hoc-duong')).toMatchObject({ x: -11, z: -4.3 });
+    // V-255: chân Học Đường (gian giảng) trên bãi cỏ bên kia lan can bắc Quảng Trường, cạnh Thiên Bậc; nhãn "Tổ Sư Đường" trên núi (nhãn nhà trùng chỗ nhãn khu → nhường khu)
+    expect(m.shapes.find((s) => s.kind === 'nha' && s.id === 'hoc-duong')).toMatchObject({ x: -11, z: -27.5 });
     expect(m.shapes.find((s) => s.kind === 'nha' && s.id === 'to-su-duong')).toMatchObject({ x: 0, z: -68.5 });
     // V-240: chân Tiệm May bờ đông Phố Cổng Trấn (nhãn nhà trùng chỗ nhãn khu → nhường khu — R-BANDO-2)
     expect(m.shapes.find((s) => s.kind === 'nha' && s.id === 'tiem-may')).toMatchObject({ x: 11.5, z: 30 });

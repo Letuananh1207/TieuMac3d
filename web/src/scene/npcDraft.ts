@@ -21,9 +21,8 @@ export const DRAFT_GO_MO: NpcSpec = {
     [2.5, 44],
     [-2.5, 44],
     [-2.5, 18],
-    // làn tây: x −3,5 (V-255 — khu Học Đường mới chiếm góc tây nam Quảng Trường x −16,5 … −5,5)
-    [-3.5, 10],
-    [-3.5, -8],
+    [-8, 10],
+    [-8, -8],
     [-2.5, -14],
     [-2.5, -19],
     // đầu bắc: quay đầu ở đỉnh Thiên Bậc, mép bục Truyền Tống Đài (V-41: bậc z −20 … −36, bục từ z −35)
