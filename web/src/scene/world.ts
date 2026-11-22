@@ -311,7 +311,7 @@ function* worldSteps(
   if (spec.terrain.enabled) addPlateauRails(scene, colliders, spec.terrain, spec.railGaps, spec.alcoves);
   const alcovePads = hf ? addAlcoves(scene, colliders, spec.alcoves) : []; // hốc núi (V-244)
   yield 'nuoc-cau';
-  const props = addProps(scene, colliders, spec.props, style, spec.trees, onTop);
+  const props = addProps(scene, colliders, spec.props, style, spec.trees, onTop, spec.sundialZodiac);
   buildParts('do-vat'); // Tháp Sáo Trúc (V-113)
   const outdoorSeats = addOutdoorSeats(scene, spec.seats, style.stone, onTop);
   yield 'do-vat';

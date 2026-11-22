@@ -5,7 +5,8 @@ import type { Colliders } from '../collision/colliders';
 import type { Style } from './buildings';
 import { lambert, lampMaterial } from './materials';
 import { markDynamic } from './merge';
-import { rotateXZ, type PropSpec, type SceneSpec } from './spec';
+import { DEFAULT_SUNDIAL_ZODIAC, rotateXZ, type PropSpec, type SceneSpec, type SundialZodiacSpec } from './spec';
+import { hinhConGiap } from './conGiapSprite';
 import type { GroundY } from './terrainHeight';
 import { banner, gameSign, honorBoard, teaTable, umbrellaStall } from './kien_truc/do_pho';
 import { signMesh } from './signAtlas';
@@ -181,7 +182,7 @@ function shade(hex: string, k: number): string {
  * Nhật quỹ 日晷: bệ đá tu-di vuông 1,4 m cao 1,1 m (hai tầng, thắt eo), trụ đỡ, đĩa đá Ø 1,5 nghiêng ngửa về bắc, mặt
  * khắc 12 giờ (ảnh biển chung — không thêm draw call), kim đồng xuyên tâm vuông góc mặt đĩa. Trả về cạnh bệ (va chạm hộp).
  */
-function nhatQuy(g: THREE.Group, style: Style): { w: number; gio: NhatQuyGio } {
+function nhatQuy(g: THREE.Group, style: Style, zodiac: SundialZodiacSpec, updaters: Updater[]): { w: number; gio: NhatQuyGio } {
   const stone = lambert(style.stone);
   const dark = lambert(shade(style.stone, -0.18));
   const light = shade(style.stone, 0.4);
@@ -236,6 +237,7 @@ function nhatQuy(g: THREE.Group, style: Style): { w: number; gio: NhatQuyGio } {
     dial.add(m);
   }
   const khac = oKhacGio(g, shade(style.stone, -0.65));
+  const conGiap = hinhConGiap(g, zodiac, updaters);
   let [so, canh, o] = ['', '', -1];
   const gio: NhatQuyGio = {
     datGio(t, c) {
@@ -247,6 +249,7 @@ function nhatQuy(g: THREE.Group, style: Style): { w: number; gio: NhatQuyGio } {
         o = c;
         // mặt sau lật quanh trục z của đĩa: chữ đối xứng qua mặt phẳng yz → quay ngược chiều
         chi.forEach((m, i) => (m.rotation.y = ((i ? c : -c) * Math.PI) / 6));
+        conGiap(c); // cùng chỉ số với ô sáng + dòng "Giờ <canh>" (R-HUD-6)
       }
     },
   };
@@ -425,6 +428,7 @@ export function addProps(
   style: Style,
   flora: Flora,
   groundY: GroundY = () => 0,
+  zodiac: SundialZodiacSpec = DEFAULT_SUNDIAL_ZODIAC,
 ): Updater & NhatQuyGio & { seats: Seat[] } {
   const updaters: Updater[] = [];
   const seats: Seat[] = []; // chỗ ngồi của vật (xích đu — R-NHA-8)
@@ -462,7 +466,7 @@ export function addProps(
         colliders.addCircle(p.x, p.z, bonHoa(g, style, flora, p.text ?? '梅') * s);
         break;
       case 'nhat-quy': {
-        const { w, gio: q } = nhatQuy(g, style);
+        const { w, gio: q } = nhatQuy(g, style, zodiac, updaters);
         box(w, w);
         gio.push(q);
         break;

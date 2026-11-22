@@ -1430,6 +1430,8 @@ export interface SceneSpec extends PartSpecs {
   look: LookSpec;
   /** ngày đêm theo giờ Việt Nam (`enabled: false` = luôn ban ngày như cũ) — `scene/ngayDem.ts`, R-NGAY-1…4 */
   dayNight: DayNightSpec;
+  /** hình con giáp lơ lửng trên đỉnh nhật quỹ (`nhat-quy`, R-HUD-6, V-256) — `scene/conGiap.ts`, `scene/props.ts` */
+  sundialZodiac: SundialZodiacSpec;
   /** dây đèn lồng giăng trên sân (vd. khu giao lưu) — chỉ ngắm, cột hai đầu có va chạm */
   lanternStrings: LanternString[];
   /** dây đèn lồng: `height` đỉnh cột / chỗ buộc dây, `sag` độ võng giữa dây, `spacing` khoảng hai đèn (m);
@@ -1507,6 +1509,28 @@ export interface LectureSpec {
   /** màn ngang / máy tính: bảng chiếm `fit` chiều cao, tâm bảng ở `centerY` */
   landscape: { fit: number; centerY: number };
 }
+
+/**
+ * Hình con giáp trên đỉnh nhật quỹ (R-HUD-6, thiết kế 2026-11-23.1): sprite quay về camera, hoà trộn cộng. Số đo theo mét
+ * trong hệ của nhật quỹ (trước `scale` của prop — đĩa ở 1,75, đầu kim ≈ 2,2).
+ */
+export interface SundialZodiacSpec {
+  /** `false` = nhật quỹ không có hình con giáp */
+  enabled: boolean;
+  /** tâm hình cao hơn gốc nhật quỹ (m) */
+  height: number;
+  /** cạnh hình vuông (m) */
+  size: number;
+  /** biên độ nhấp nhô lên xuống (m) · chu kỳ một nhịp (giây, ≤ 0 = đứng yên) */
+  bob: number;
+  bobPeriod: number;
+  /** độ sáng 0…1 (nhân alpha của ảnh) */
+  opacity: number;
+  /** cỡ ảnh nạp (px, cỡ có trong `hinh.json` nhóm `con-giap`) */
+  imageSize: number;
+}
+
+export const DEFAULT_SUNDIAL_ZODIAC: SundialZodiacSpec = { enabled: true, height: 2.7, size: 1.1, bob: 0.08, bobPeriod: 3.2, opacity: 1, imageSize: 256 };
 
 export const DEFAULT_SCENE: SceneSpec = {
   ...PART_DEFAULTS, // phần cảnh (`parts/`): tắt / rỗng — cảnh cũ không đổi
@@ -1684,6 +1708,7 @@ export const DEFAULT_SCENE: SceneSpec = {
   portalRing: PORTAL_RING,
   look: DEFAULT_LOOK, // kiểu cũ — cảnh không đổi
   dayNight: DEFAULT_DAY_NIGHT, // tắt — cảnh luôn ban ngày như cũ
+  sundialZodiac: DEFAULT_SUNDIAL_ZODIAC, // chỉ hiện ở cảnh có nhật quỹ
   lanternStrings: [],
   lanternStyle: {
     height: 4.6,
