@@ -19,6 +19,20 @@ Mức độ:
 
 ## Đang mở
 
+### L-38 · Tham số thử `?phuc=<món>` không mặc được đồ lên nhân vật
+
+- Trạng thái: mới · Mức độ: nhỏ (chỉ ảnh hưởng tham số thử trên trình duyệt; mặc qua túi đồ / `__hocXaPhuc.wear` vẫn được) · Phần: trang phục (`web/src/trangPhuc.ts`) · Quy tắc: R-TP-6
+- Báo: 2026-11-22 — trợ lý V-251 D phát hiện khi thử `index.html?phuc=non-la` (cả `?gioi=nu` lẫn nam)
+- Các bước: 1. `cd web && npm run dev` 2. mở `/?phuc=non-la` (hoặc `?gioi=nu&phuc=non-la`)
+- Mong đợi / thực tế: nhân vật đội nón lá / không đội gì
+- Bằng chứng: chưa có ảnh; nghi đồ đã lưu (R-TP-6) được áp lại sau `tai()` ghi đè `?phuc=`
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-11-22: ghi sổ.
+
 ### L-37 · Bản đồ truyền tống: phải bấm trúng chỗ nhỏ mới sang map
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (sang map được nhưng hay bấm hụt) · Phần: truyền tống / bản đồ · Quy tắc: R-HANH-2, R-BANDO-7
