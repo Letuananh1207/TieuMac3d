@@ -9,8 +9,7 @@ import { rotateXZ, type PropSpec, type SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
 import { banner, gameSign, honorBoard, teaTable, umbrellaStall } from './kien_truc/do_pho';
 import { signMesh } from './signAtlas';
-import { makeLabelSprite } from './vongCong';
-import { drawSundial } from './textures';
+import { drawSundial, makeCanvasTex, SIGN_FONT } from './textures';
 import { hacDong, hang, lacDa, ruaDong } from './vat_vung';
 import { trucProp } from './vat_truc';
 import { giangNamProp } from './vat_giang_nam';
@@ -180,7 +179,7 @@ function shade(hex: string, k: number): string {
  * Nhật quỹ 日晷: bệ đá tu-di vuông 1,4 m cao 1,1 m (hai tầng, thắt eo), trụ đỡ, đĩa đá Ø 1,5 nghiêng ngửa về bắc, mặt
  * khắc 12 giờ (ảnh biển chung — không thêm draw call), kim đồng xuyên tâm vuông góc mặt đĩa. Trả về cạnh bệ (va chạm hộp).
  */
-function nhatQuy(g: THREE.Group, style: Style): { w: number; chi: THREE.Object3D[] } {
+function nhatQuy(g: THREE.Group, style: Style): { w: number; gio: NhatQuyGio } {
   const stone = lambert(style.stone);
   const dark = lambert(shade(style.stone, -0.18));
   const light = shade(style.stone, 0.4);
@@ -234,40 +233,107 @@ function nhatQuy(g: THREE.Group, style: Style): { w: number; chi: THREE.Object3D
     markDynamic(m);
     dial.add(m);
   }
-  return { w: 1.4, chi };
-}
-
-/** Nhãn giờ nhật quỹ (R-HUD-6) trên cảnh: chữ + ô sáng + tầm hiện; `datGio` do main đẩy mỗi khung (đổi khi chữ / ô đổi). */
-export interface NhatQuyGio {
-  datGio(nhan: string, chi: number, player?: { x: number; z: number }): void;
-}
-
-/** Nhãn mặc định: cao so với gốc (m, nhân `scale`) và tầm hiện (m). */
-const GIO_CAO = 2.5;
-const GIO_TAM = 20;
-
-function nhanNhatQuy(scene: THREE.Scene, p: PropSpec, y0: number, chi: THREE.Object3D[]): NhatQuyGio {
-  const { sprite, setText } = makeLabelSprite('Giờ');
-  sprite.position.set(p.x, y0 + (p.gioCao ?? GIO_CAO) * (p.scale ?? 1), p.z);
-  sprite.renderOrder = 2;
-  markDynamic(sprite);
-  scene.add(sprite);
-  const tam2 = (p.gioTam ?? GIO_TAM) ** 2;
-  let [nhan, o] = ['', -1];
-  return {
-    datGio(n, c, player) {
-      if (n !== nhan) {
-        nhan = n;
-        setText(n);
+  const khac = oKhacGio(g, shade(style.stone, -0.65));
+  let [so, canh, o] = ['', '', -1];
+  const gio: NhatQuyGio = {
+    datGio(t, c) {
+      if (t.so !== so || t.canh !== canh) {
+        [so, canh] = [t.so, t.canh];
+        khac(so, canh);
       }
       if (c !== o) {
         o = c;
         // mặt sau lật quanh trục z của đĩa: chữ đối xứng qua mặt phẳng yz → quay ngược chiều
         chi.forEach((m, i) => (m.rotation.y = ((i ? c : -c) * Math.PI) / 6));
       }
-      sprite.visible = !player || (player.x - p.x) ** 2 + (player.z - p.z) ** 2 < tam2;
     },
   };
+  return { w: 1.4, gio };
+}
+
+/** Ô khắc trên mặt eo bệ (eo 1,0 × 0,4 m, đáy 0,34 m): rộng / cao / tâm y (m, trước `scale`). */
+const KHAC_W = 0.92;
+const KHAC_H = 0.37;
+const KHAC_Y = 0.54;
+/** hồi văn góc ô khắc (px ảnh từ góc trong): móc ngang + móc dọc đối xứng qua đường chéo */
+const MOC_NGANG = [[34, 0], [34, 22], [12, 22], [12, 10], [24, 10]] as const;
+const MOC_DOC = MOC_NGANG.map(([x, y]) => [y, x] as const);
+/** số giờ khắc tô vàng ấm hơi sáng */
+const KHAC_VANG = '#ffd27a';
+
+/**
+ * Ô khắc giờ trên mặt eo bệ nhật quỹ (R-HUD-6, thiết kế 2026-11-22.10): viền chìm + hoa văn góc, giờ:phút to tô vàng, dòng
+ * "Giờ <canh>" nhỏ bên dưới. Ảnh nền trong suốt dán sát mặt đá — mặt nam (+z, hướng người chơi vào quảng trường) và mặt bắc,
+ * chung một vật liệu tự sáng (không theo đèn), 2 draw call. Trả hàm vẽ lại — chỉ gọi khi chữ đổi (mỗi phút).
+ */
+function oKhacGio(g: THREE.Group, ink: string): (so: string, canh: string) => void {
+  const W = 400;
+  const H = Math.round((W * KHAC_H) / KHAC_W);
+  let chu: [string, string] = ['', ''];
+  const ve = (c: CanvasRenderingContext2D, w: number, h: number): void => {
+    c.clearRect(0, 0, w, h);
+    // viền khắc chìm: nét tối + nét sáng lệch 1 px (gờ đá bắt sáng)
+    const khung = (inset: number, lw: number): void => {
+      c.lineWidth = lw;
+      c.strokeStyle = 'rgba(255,255,255,0.35)';
+      c.strokeRect(inset + 1.5, inset + 1.5, w - 2 * inset, h - 2 * inset);
+      c.strokeStyle = ink;
+      c.strokeRect(inset, inset, w - 2 * inset, h - 2 * inset);
+    };
+    khung(6, 4);
+    khung(15, 2);
+    // hoa văn góc kiểu hồi văn: móc vuông lồng nhau ở bốn góc, đối xứng
+    c.strokeStyle = ink;
+    c.lineWidth = 3;
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      const [x0, y0] = [sx > 0 ? 15 : w - 15, sy > 0 ? 15 : h - 15];
+      for (const net of [MOC_NGANG, MOC_DOC]) {
+        c.beginPath();
+        net.forEach(([dx, dy], i) => (i ? c.lineTo(x0 + sx * dx, y0 + sy * dy) : c.moveTo(x0 + sx * dx, y0 + sy * dy)));
+        c.stroke();
+      }
+    }
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const khacChu = (text: string, font: string, y: number, glow: number): void => {
+      c.font = font;
+      c.shadowBlur = 0;
+      c.fillStyle = ink; // rãnh khắc: bóng tối lệch xuống
+      c.fillText(text, w / 2 + 2, y + 3);
+      c.shadowColor = 'rgba(255,190,80,0.9)';
+      c.shadowBlur = glow;
+      c.fillStyle = KHAC_VANG;
+      c.fillText(text, w / 2, y);
+    };
+    khacChu(chu[0], `700 ${Math.round(h * 0.58)}px ${SIGN_FONT}`, h * 0.42, 16);
+    khacChu(chu[1], `700 ${Math.round(h * 0.2)}px ${SIGN_FONT}`, h * 0.8, 6);
+    c.shadowBlur = 0;
+  };
+  const tex = makeCanvasTex(W, H, ve);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const geo = new THREE.PlaneGeometry(KHAC_W, KHAC_H);
+  for (const s of [1, -1]) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(0, KHAC_Y, s * 0.503);
+    m.rotation.y = s > 0 ? 0 : Math.PI;
+    markDynamic(m);
+    g.add(m);
+  }
+  const ctx = (tex.image as HTMLCanvasElement).getContext('2d')!;
+  const veLai = (): void => {
+    ve(ctx, W, H);
+    tex.needsUpdate = true;
+  };
+  void document.fonts?.ready.then(veLai); // Lora nạp sau lần vẽ đầu → vẽ lại một lần, khỏi chờ sang phút
+  return (so, canh) => {
+    chu = [so, canh];
+    veLai();
+  };
+}
+
+/** Giờ nhật quỹ (R-HUD-6): giờ khắc trên bệ + ô canh sáng trên đĩa; main đẩy mỗi khung, chỉ vẽ lại khi chữ / ô đổi. */
+export interface NhatQuyGio {
+  datGio(gio: { so: string; canh: string }, chi: number): void;
 }
 
 /** Màu cây tứ quân tử trong bồn hoa (lấy từ `trees` của đặc tả). */
@@ -393,9 +459,9 @@ export function addProps(
         colliders.addCircle(p.x, p.z, bonHoa(g, style, flora, p.text ?? '梅') * s);
         break;
       case 'nhat-quy': {
-        const { w, chi } = nhatQuy(g, style);
+        const { w, gio: q } = nhatQuy(g, style);
         box(w, w);
-        gio.push(nhanNhatQuy(scene, p, g.position.y, chi));
+        gio.push(q);
         break;
       }
       case 'ban-tra': {
@@ -473,5 +539,5 @@ export function addProps(
   const update: Updater = (dt) => {
     for (const u of updaters) u(dt);
   };
-  return Object.assign(update, { datGio: ((n, c, pl) => gio.forEach((x) => x.datGio(n, c, pl))) as NhatQuyGio['datGio'] });
+  return Object.assign(update, { datGio: ((t, c) => gio.forEach((x) => x.datGio(t, c))) as NhatQuyGio['datGio'] });
 }

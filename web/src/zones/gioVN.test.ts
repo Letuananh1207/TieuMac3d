@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canhDem, canhGio, chiSoCanhGio, cauHoiGio, cauRao, cauRaoHaiDong, gioNoi, giayTrongNgayVN, lechGioThu, maNgayVN, nhanGioNhatQuy, soTiengMo } from './gioVN';
+import { canhDem, canhGio, chiSoCanhGio, cauHoiGio, cauRao, cauRaoHaiDong, gioNoi, giayTrongNgayVN, lechGioThu, maNgayVN, gioKhacNhatQuy, soTiengMo } from './gioVN';
 
 /** Mốc UTC của giờ VN `y-m-d h:mi` (GMT+7). */
 const vn = (y: number, mo: number, d: number, h: number, mi = 0, s = 0): number => Date.UTC(y, mo - 1, d, h - 7, mi, s);
@@ -85,17 +85,21 @@ describe('Báo giờ Lão Canh', () => {
   });
 });
 
-describe('Nhãn giờ nhật quỹ (R-HUD-4, R-HUD-6)', () => {
-  const nhan = (h: number, mi: number): string => nhanGioNhatQuy(vn(2026, 11, 22, h, mi));
-  it('ghi canh giờ + giờ:phút VN', () => {
-    expect(nhan(18, 42)).toBe('Giờ Dậu · 18:42');
-    expect(nhan(7, 5)).toBe('Giờ Thìn · 07:05');
+describe('Giờ khắc trên bệ nhật quỹ (R-HUD-4, R-HUD-6)', () => {
+  const nhan = (h: number, mi: number): string => {
+    const { so, canh } = gioKhacNhatQuy(vn(2026, 11, 22, h, mi));
+    return `${so} | ${canh}`;
+  };
+  it('giờ:phút VN to + dòng canh giờ', () => {
+    expect(nhan(18, 42)).toBe('18:42 | Giờ Dậu');
+    expect(nhan(7, 5)).toBe('07:05 | Giờ Thìn');
+    expect(nhan(2, 1)).toBe('02:01 | Giờ Sửu');
   });
   it('mốc biên: 23:00 → Tý, 00:59 → Tý, 01:00 → Sửu, 22:59 → Hợi', () => {
-    expect(nhan(23, 0)).toBe('Giờ Tý · 23:00');
-    expect(nhan(0, 59)).toBe('Giờ Tý · 00:59');
-    expect(nhan(1, 0)).toBe('Giờ Sửu · 01:00');
-    expect(nhan(22, 59)).toBe('Giờ Hợi · 22:59');
+    expect(nhan(23, 0)).toBe('23:00 | Giờ Tý');
+    expect(nhan(0, 59)).toBe('00:59 | Giờ Tý');
+    expect(nhan(1, 0)).toBe('01:00 | Giờ Sửu');
+    expect(nhan(22, 59)).toBe('22:59 | Giờ Hợi');
   });
   it('chỉ số ô sáng trên đĩa: Tý 0 … Hợi 11', () => {
     expect([23, 0, 1, 3, 11, 12, 13, 21, 22].map(chiSoCanhGio)).toEqual([0, 0, 1, 2, 6, 6, 7, 11, 11]);

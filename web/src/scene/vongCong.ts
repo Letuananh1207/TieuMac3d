@@ -95,7 +95,7 @@ function labelTex(text: string): { tex: THREE.CanvasTexture; aspect: number } {
 }
 
 /**
- * Nhãn chữ nổi cỡ **cố định trên màn** (`LABEL_PX`) luôn quay về camera — dùng chung cho vòng cổng và nhãn giờ nhật quỹ.
+ * Nhãn chữ nổi cỡ **cố định trên màn** (`LABEL_PX`) luôn quay về camera — dùng cho vòng cổng.
  * `setText` đổi chữ (vẽ lại ảnh, giải phóng ảnh cũ).
  */
 export function makeLabelSprite(text: string): { sprite: THREE.Sprite; setText: (t: string) => void } {

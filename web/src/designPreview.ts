@@ -47,6 +47,7 @@ import { addDongTacPreview } from './dongTacPreview';
 import { inRect } from './scene/rooms';
 import { el } from './ui/dom';
 import { placeZones, ZONE_CONTENT } from './zones/zones';
+import { chiSoCanhGio, giayTrongNgayVN, gioKhacNhatQuy } from './zones/gioVN';
 import { emotePreview } from './bieuCamPreview';
 import { addCranePreview } from './hacPreview';
 import { addMatPreview } from './matPreview';
@@ -502,6 +503,7 @@ async function boot(): Promise<void> {
       mat.ngoi.update(step, camera, mat.third, sat + 2); // cuộn hiện ngay (như đã ngồi > 1 s)
     } else controls.update();
     world.update(dt, character.root.position, camera.position);
+    world.datGioNhatQuy(gioKhacNhatQuy(Date.now()), chiSoCanhGio(Math.floor(giayTrongNgayVN(Date.now()) / 3600))); // R-HUD-6 như app
     const p = character.root.position;
     ngayDem.update(dt, world.rooms.some((r) => inRect(r.floor, p.x, p.z)));
     if (bieuCam) {

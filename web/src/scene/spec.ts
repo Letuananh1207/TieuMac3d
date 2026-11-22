@@ -710,10 +710,6 @@ export interface PropSpec {
   /** loại vật gắn từ (R-VAT-1, mã `VAT_KINDS` ở `vatTu.ts`) thay loại mặc định của kiểu vật — vd. bàn trà sân Nhà của ta `tra`
    *  (茶, V-177); thiếu = theo kiểu vật như cũ (bàn trà → 桌子) */
   vat?: string;
-  /** nhật quỹ (`nhat-quy`): độ cao nhãn giờ trên gốc, **tính theo `scale`** (m); thiếu = 2,5 (R-HUD-6) */
-  gioCao?: number;
-  /** nhật quỹ: nhân vật cách dưới bấy nhiêu mét thì hiện nhãn giờ; thiếu = 20 */
-  gioTam?: number;
 }
 
 /** NPC đứng tại chỗ (R-NPC-1): mặt trước nhìn về +z khi `rotY` = 0; `rotY` độ, tuỳ ý (không cần bội 90 — không có
