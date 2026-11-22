@@ -1,5 +1,5 @@
 # Phiếu: Giảng đường lớp học HSK (model Tripo) — bộ ảnh 4 góc (V-232)
-- Trạng thái: chờ ảnh (Claude Desktop)
+- Trạng thái: đã chốt ảnh (2026-11-22.18) — chờ người dùng chạy Tripo
 - Đợi bởi: V-20261122-232 (từ kế hoạch lớp học HSK `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần B; code lớp học V-229 sẽ có trường `model` để thả vào)
 - Concept đã chốt: `design/CHANGELOG.md` mục 2026-11-22.16, ảnh `design/concept/lop-hoc/a-giang-duong-tua-vach.png` (ô 1 "giảng đường tựa vách").
 - **Thước: nhân vật cao ≈ 2,1 m** (`GLB_HEIGHT`). Điện rộng ≈ 16–18 m ngang, sâu ≈ 9–10 m, một tầng, cao tới nóc mái ≈ 8–9 m (tỉ lệ so với em bé: cửa chính cao ≈ 3 m).
@@ -49,3 +49,6 @@ tham-chieu: design/models/anh/nhan-vat-truoc.png
 mau: truoc
 SIZE CHECK view (this image ONLY): the same lecture hall seen from the front, camera at eye level and slightly right, with ONE small chibi child (the player character: big round head, black hair in a top bun with a small dark-blue ribbon, light-blue hanfu robe, dark shoes) standing in front of the central door facing the camera, drawn at TRUE scale: the child is 2.1 m tall, the hall is about 17 m wide and one storey (the door about 3 m high, so the child's head reaches about two-thirds of the door height). Same plain light-grey background, no cliff, no trees.
 ```
+
+## Kết quả (2026-11-22)
+- `C:/ai3d/gemini/ra/giang-duong/`: truoc-1 (3 gian — hẹp, bỏ), **truoc-2** (vẽ lại 7 gian 8 cột, chọn), trai-1, sau-1, so-co-1. Người dùng "Chốt" → 2026-11-22.18.

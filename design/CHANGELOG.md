@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.18 — Giảng đường lớp học HSK cho Tripo: bộ ảnh 4 góc (V-232)
+
+- Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-giang-duong.md` (concept 2026-11-22.16 `design/concept/lop-hoc/a-giang-duong-tua-vach.png`).
+  Ảnh Gemini (Claude Desktop làm trên trình duyệt, một chat; tham chiếu concept giảng đường + `design/concept/bien-ten/a-hoanh-phi.png` + `nhan-vat-truoc.png`).
+- `design/models/anh/giang-duong-{truoc,trai,sau,phai,so-co}.png` — chỉ công trình (không vách núi / cây / lan can / sân): điện một tầng ≈ 17 m
+  ngang, **8 cột đỏ** dọc hiên trước, cửa gỗ đôi gian giữa, **biển hoành phi trống** (code viết chữ Việt — R-HUD-4), song cửa giấy kem, mái ngói xám
+  hiên cong, nền đá thấp + bậc giữa; lưng tường vữa khung gỗ, không cửa. `-trai` = bên trái của chính công trình (hiên trước chỉ sang TRÁI ảnh);
+  `-phai` = lật gương `-trai`. Ảnh trước vẽ lại một lượt (bản đầu chỉ 3 gian, hẹp hơn ảnh sau / so cỡ) — người dùng chọn bản 7 gian.
+- Bước kế (người dùng): Tripo theo phiếu (H3.1, 2K, Triangle, ~18 000 mặt, không Rig) — Front `giang-duong-truoc` · Back `giang-duong-sau` · **Left ←
+  `giang-duong-trai` · Right ← `giang-duong-phai`** → `tripo.sh giang-duong --loai cong-trinh` → `design/models/giang-duong.glb` (code lớp học V-229).
+
 ## 2026-11-22.16 — Lớp học HSK trên núi (Khởi Nguyên Trấn): ảnh concept chốt — chỗ 1, giảng đường tựa vách + nội thất lớp (V-206)
 
 - Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-lop-hoc.md` (kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần B). Ảnh Gemini
