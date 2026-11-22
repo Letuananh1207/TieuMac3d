@@ -157,3 +157,6 @@ Thử trên máy: đi qua cổng → nói chuyện Mặc Ông → "Vào lớp" �
   149k → 183k; trong lớp 76 → 80 · 144k → 148k; trong Tổ Sư Đường 29 → 30 · 110k → 97k. Tam giác thêm ở Quảng Trường phần lớn là **Mặc Ông (model) dời xuống
   Quảng Trường** (ẩn từ 35 m) — vượt ngân sách 150k ở góc nhìn trên cao.
 - Còn: mái hành lang không mờ khi đứng dưới (R-HUD-2 chưa áp cho sân); model `.glb` Học Đường mới; thử máy (fps Quảng Trường, vào lớp một buổi).
+
+## Người dùng sửa (2026-11-23)
+- "học đường bạn đang hiểu nhầm ý tôi ý tôi là nó phải ngược với hướng hiện tại và ngoài ra nằm ở vùng đất trống cạnh cầu thang" → xác nhận: Học Đường dời ra **bãi cỏ bên kia lan can** (chỗ biển "Vườn Bia", ≈ x −16,5…−4,5; z −19…−32 — chỗ 2 trong phiếu concept), sát Thiên Bậc; **cổng quay về Quảng Trường** (nhìn +z), từ quảng trường thấy mặt tiền; mở lối qua lan can + vài bậc; dời biển Vườn Bia + lối đá cũ; góc tây nam Quảng Trường **trả lại như cũ** (tùng bồn (−12,5; −12,5), tuyến Lão Canh x −8). Sân trong nông hơn cho vừa bãi ≈ 12 × 13.
