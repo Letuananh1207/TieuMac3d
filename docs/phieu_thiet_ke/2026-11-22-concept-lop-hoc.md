@@ -1,5 +1,5 @@
 # Phiếu concept: lớp học HSK trên núi ở Khởi Nguyên Trấn (V-206)
-- Trạng thái: chờ thiết kế — người dùng chọn **chỗ đặt** (1 / 2 / 3) rồi tạo ảnh Gemini, chốt vào `design/concept/lop-hoc/`
+- Trạng thái: đã chốt (2026-11-22.16) — chỗ **1**, dáng **ô 1 giảng đường tựa vách**; ảnh `design/concept/lop-hoc/`
 - Đợi bởi: `docs/tasks/2026-11-22-lop-hoc-hsk.md` (phần B)
 
 Người dùng 2026-11-22: "Bây giờ ở khởi nguyên trấn tôi cần thêm 1 lớp học ở nơi nào đó nhằm mục đích là nơi để người học đăng ký học
@@ -55,3 +55,4 @@ Interior of the mountain academy classroom, same soft low-poly clay style: a war
 - Lượt 1 (bãi bằng A / B / C, ảnh `design/screens/LopHoc-cho-dat-{tren,a}.png`): người dùng không chọn.
 - Lượt 2: chờ người dùng chọn chỗ 1 / 2 / 3 → `kieu-4` + `trong-lop` → chọn ô → sửa `kieu-chon` → chốt `design/concept/lop-hoc/<kieu>.png`,
   `design/concept/lop-hoc/trong-lop.png` + mục `design/CHANGELOG.md`.
+- Lượt 2 (2026-11-22): người dùng chọn **chỗ 1** → lưới 4 kiểu → chọn **ô 1** → bản to + nội thất → "Ổn, chốt" (2026-11-22.16).

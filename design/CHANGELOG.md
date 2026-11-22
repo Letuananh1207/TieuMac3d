@@ -3,6 +3,24 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.16 — Lớp học HSK trên núi (Khởi Nguyên Trấn): ảnh concept chốt — chỗ 1, giảng đường tựa vách + nội thất lớp (V-206)
+
+- Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-lop-hoc.md` (kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần B). Ảnh Gemini
+  (Claude Desktop lái Gemini trên Chrome của người dùng; tham chiếu `design/concept/gia-vien-moi/san-nha.png`, `design/concept/bien-ten/a-hoanh-phi.png`,
+  `design/screens/LopHoc-cho-dat-nui-1.png`). Lượt 1 (bãi bằng A / B / C) người dùng không chọn; lượt 2 nền khoét sườn núi.
+- **Chỗ đặt: 1** — đài bắc sau Truyền Tống Đài, trên trục chính bắc–nam: tâm **(0; −64)**, nền ≈ **18 × 10 m** (x −9…9, z −69…−59) ở **y ≈ 18 m**,
+  sau lưng là vách núi (35–42 m); bậc đá nối tiếp Thiên Bậc từ mép bắc đài (y 5,5; z −53) lên ≈ 12 m, gấp khúc, chiếu nghỉ có đèn đá. Phải bớt
+  một phần cây rừng tùng (`groves`) sau đài.
+- **Dáng nhà: ô 1 "giảng đường tựa vách"** trong lưới 4 kiểu (`lop-hoc/luoi-4kieu.png`; bỏ: học viện hai tầng, lầu trên cột, sân trong khoét đá) →
+  bản to `lop-hoc/a-giang-duong-tua-vach.png` (đất sét 3D): một điện rộng một tầng ≈ 16–18 m, mái ngói xám hiết sơn cong vểnh, cột đỏ, cửa bức
+  bàn, lưng sát vách đá, hai cây tùng cổ hai góc sân, lan can đá trước sân nhìn xuống trấn, biển hoành phi đỏ **để trống** (chữ do code viết, tiếng
+  Việt — R-HUD-4).
+- **Nội thất** `lop-hoc/trong-lop.png`: ba hàng án thấp + đệm đỏ, bục giảng + án thầy, Mặc Ông (áo ngà viền chàm) cạnh bảng đen trống trên giá gỗ,
+  kệ cuộn sách tường bên, **vách sau là đá núi** có thác nhỏ + rêu, cửa song giấy nhìn ra thung lũng. Bảng / cuộn không chữ.
+- Ghi chú: lưới 4 kiểu ra nét vẽ tay (lệch chất), bản to và nội thất đúng chất đất sét. Ảnh còn dấu sao Gemini góc phải dưới (ảnh tham khảo).
+- Việc sau (phiên `/canh` + `/lead`): bục `terrain.plateaus` ở chỗ 1, bậc đá, công trình theo ảnh, nội thất, NPC Mặc Ông; luồng đăng ký học theo cấp
+  (kế hoạch phần B).
+
 ## 2026-11-22.15 — Cây trồng đặt cỡ theo chiều cao thật so với nhân vật (V-20261122-226)
 
 - Loại: cảnh 3D (ngoại hình) · luồng/luật. Người dùng: "cây trà và cây lúa đang nhỏ, tỉ lệ kích thước của các cây trồng chưa đúng thực tế".
