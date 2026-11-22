@@ -27,6 +27,8 @@ const DOOR = 2.4;
 /** Bậc lên nền rộng 4 m; lan can chừa khe 4,4 m (`dien.ts` `hallBody`). */
 const STEP_WIDTH = 4;
 const RAIL_GAP = 4.4;
+/** Thành bậc hai bên (L-36): lấp khe giữa mép bậc và đầu lan can nền — chỉ lên bậc được từ phía trước. */
+const STEP_WALL = (RAIL_GAP - STEP_WIDTH) / 2;
 
 /** Cỡ bảng Học Đường mặc định (đặc tả `camera.lecture.board` — V-243). */
 const BOARD: BoardSize = DEFAULT_SCENE.camera.lecture.board;
@@ -131,12 +133,16 @@ export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: TH
   const pd = b.d + 2;
   const iw = b.w - 0.8;
   const id = b.d - 0.8;
+  const run = stepCount(style) * STEP_DEPTH;
   const boxes: LocalBox[] = [
     // lan can quanh nền, chừa khe trước cho bậc
     { x: 0, z: -pd / 2 + 0.15, w: pw, d: 0.3 },
     { x: -pw / 2 + 0.15, z: 0, w: 0.3, d: pd },
     { x: pw / 2 - 0.15, z: 0, w: 0.3, d: pd },
     ...[-1, 1].map((s) => ({ x: (s * (pw / 2 + RAIL_GAP / 2)) / 2, z: pd / 2 - 0.15, w: pw / 2 - RAIL_GAP / 2, d: 0.3 })),
+    // thành hai bên bậc thềm suốt dọc bậc (L-36): bước ngang vào hông bậc cao không lọt vào khối bậc; chỉ chặn từ sân tới
+    // nền nhà (minY / maxY) — người ở hốc Truyền Tống Đài phía dưới không vướng
+    ...[-1, 1].map((s) => ({ x: s * (STEP_WIDTH / 2 + STEP_WALL / 2), z: pd / 2 + run / 2, w: STEP_WALL, d: run, minY: -1, maxY: floor + 0.5 })),
     // tường sau, hai tường bên, tường trước hai bên cửa — che tầm nhìn camera (R-DIEU-4)
     { x: 0, z: -id / 2 + 0.125, w: iw, d: 0.3, h: Infinity },
     { x: -iw / 2 + 0.125, z: 0, w: 0.3, d: id, h: Infinity },
@@ -147,7 +153,6 @@ export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: TH
     { x: -xi + 0.225, z: 0.6, w: 0.45, d: shelfLen },
   ];
   const t = teacherSpot(b, style, board);
-  const run = stepCount(style) * STEP_DEPTH;
   return {
     boxes,
     circles: columnXs(b.w, 2.5).map((x) => ({ x, z: b.d / 2 - 0.3, r: 0.25 })),

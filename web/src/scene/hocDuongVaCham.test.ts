@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Colliders } from '../collision/colliders';
 import { railRuns } from './cung_dien';
+import { STEP_DEPTH, stepCount } from './kien_truc/chi_tiet';
 
 // canvas 2D giả (biển, vôi, ngói vẽ bằng canvas): mọi lệnh vẽ trả lại chính nó
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
@@ -16,10 +17,34 @@ const colliders = new Colliders();
 const world = buildWorld(new THREE.Scene(), colliders, spec);
 const SAN_Y = 18; // sân trước Học Đường (`terrain.plateaus` y 18)
 const R = 0.5; // bán kính nhân vật (R-VA-1)
+const HALL = spec.buildings.find((b) => b.id === 'hoc-duong')!;
+/** Mép trước nền Học Đường (z) và chiều dài bậc thềm (`hoc_duong.ts`: nền rộng hơn thân 1 m mỗi bên, bậc 4 m). */
+const STEP_Z0 = HALL.z + (HALL.d + 2) / 2;
+const STEP_RUN = stepCount(spec.buildingStyle) * STEP_DEPTH;
+/** Chân thành bậc hai bên (L-36): x ±2…±2,2 quanh trục nhà, dọc suốt bậc. */
+const STEP_WALLS = [-1, 1].map((s) => ({ minX: HALL.x + (s < 0 ? -2.2 : 2), maxX: HALL.x + (s < 0 ? -2 : 2.2), minZ: STEP_Z0, maxZ: STEP_Z0 + STEP_RUN }));
+/** Chân tròn bán kính R tâm (x, z) chạm chân thành bậc. */
+const nearStepWall = (x: number, z: number): boolean =>
+  STEP_WALLS.some((w) => Math.hypot(x - Math.min(Math.max(x, w.minX), w.maxX), z - Math.min(Math.max(z, w.minZ), w.maxZ)) < R + 1e-6);
+
+/** Đi từ (x, z) tới (tx, tz) từng bước 0,1 m: chân theo mặt đất, vật cản đẩy ra. Trả về chỗ dừng + độ cao chân. */
+function walk(x: number, z: number, tx: number, tz: number): { x: number; z: number; y: number } {
+  const g = world.surface;
+  const p = { x, z };
+  let y = g.heightAt(x, z, SAN_Y);
+  const n = Math.ceil(Math.hypot(tx - x, tz - z) / 0.1);
+  for (let i = 1; i <= n; i++) {
+    p.x += (tx - x) / n;
+    p.z += (tz - z) / n;
+    colliders.resolve(p, R, y);
+    y = g.heightAt(p.x, p.z, y);
+  }
+  return { ...p, y };
+}
 
 describe('Bậc thềm lên nền Học Đường (L-36)', () => {
   it('R-VA-2 (L-36): đi thẳng từ sân lên bậc thềm — chân cao dần theo bậc tới nền giảng đường, không đi xuyên bậc', () => {
-    const hall = spec.buildings.find((b) => b.id === 'hoc-duong')!;
+    const hall = HALL;
     const g = world.surface;
     let y = g.heightAt(0, -58, SAN_Y);
     expect(y).toBeCloseTo(SAN_Y);
@@ -48,8 +73,11 @@ function pushed(x: number, z: number, y: number): boolean {
 describe('Sân trước Học Đường — va chạm (L-34)', () => {
   it('R-VA-1 (L-34): đi ngang sân (giữa bậc thềm và mép trước) không vướng tường vô hình — đài Truyền Tống dưới hốc không chặn sân trên', () => {
     const blocked: string[] = [];
-    for (let z = -62.5; z <= -58; z += 0.5) for (let x = -11; x <= 11; x += 0.25) if (pushed(x, z, SAN_Y)) blocked.push(`(${x}; ${z})`);
+    // trừ đúng chân thành hai bên bậc thềm (L-36 — vật cản thật), còn lại toàn sân phải thông
+    for (let z = -62.5; z <= -58; z += 0.5) for (let x = -11; x <= 11; x += 0.25) if (!nearStepWall(x, z) && pushed(x, z, SAN_Y)) blocked.push(`(${x}; ${z})`);
     expect(blocked).toEqual([]);
+    // thành bậc chỉ chặn sát chân thành: bước 0,25 m ngoài vùng chạm đã thông
+    expect(pushed(HALL.x + 2.2 + R + 0.05, -62, SAN_Y)).toBe(false);
   });
 
   it('R-VA-1 (L-34): lối hai bên nền Học Đường (giữa lan can nền và lan can sân) thông — cây không đứng giữa lối', () => {
@@ -62,6 +90,38 @@ describe('Sân trước Học Đường — va chạm (L-34)', () => {
     expect(pushed(-11.8, -66, SAN_Y)).toBe(true); // lan can sân bên trái
     expect(pushed(0, -74.8, SAN_Y)).toBe(true); // lan can sân phía sau
     expect(pushed(3.96, -61.46, 5.5)).toBe(true); // trụ phù văn đài, người dưới hốc
+  });
+});
+
+describe('Thành hông bậc thềm Học Đường (L-36)', () => {
+  it('R-VA-1 (L-36): có vật cản khớp chân thành hai bên bậc, chỉ chặn từ sân tới nền nhà — không chặn hốc Truyền Tống Đài dưới', () => {
+    for (const w of STEP_WALLS) {
+      const b = colliders.boxes.find((o) => Math.abs(o.minX - w.minX) < 1e-6 && Math.abs(o.maxX - w.maxX) < 1e-6 && Math.abs(o.minZ - w.minZ) < 1e-6 && Math.abs(o.maxZ - w.maxZ) < 1e-6);
+      expect(b).toBeDefined();
+      expect(b!.minY).toBeGreaterThan(7); // sàn hốc Truyền Tống Đài (~ y 6,5) thấp hơn → người dưới hốc không vướng
+      expect(b!.minY).toBeLessThan(SAN_Y);
+      expect(b!.maxY).toBeGreaterThan(world.surface.heightAt(HALL.x, HALL.z)); // tới cả nền nhà
+    }
+  });
+
+  it('R-VA-1 (L-36): đi ngang từ sân vào hông bậc bị chặn ở thành bậc — không lọt vào khối bậc', () => {
+    for (const z of [-62.8, -62.4, -61.5, -61]) {
+      for (const s of [-1, 1]) {
+        const end = walk(HALL.x + s * 6, z, HALL.x, z);
+        expect(Math.abs(end.x - HALL.x)).toBeGreaterThanOrEqual(2.2 + R - 0.05); // dừng ngoài thành
+        expect(end.y).toBeCloseTo(SAN_Y); // vẫn ở mặt sân
+      }
+    }
+  });
+
+  it('R-VA-2 (L-36): đi thẳng từ sân lên bậc vẫn lên tới nền nhà (cả lệch trục tới sát mép bậc)', () => {
+    const floorY = world.surface.heightAt(HALL.x, HALL.z);
+    for (const dx of [0, -1.4, 1.4]) {
+      const end = walk(HALL.x + dx, -58, HALL.x + dx, STEP_Z0 - 0.3); // lên nền, trước tường cửa
+      expect(end.x).toBeCloseTo(HALL.x + dx); // thành bậc không đẩy ngang
+      expect(end.z).toBeCloseTo(STEP_Z0 - 0.3);
+      expect(end.y).toBeCloseTo(floorY);
+    }
   });
 });
 
