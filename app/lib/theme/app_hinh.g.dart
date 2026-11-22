@@ -90,6 +90,18 @@ abstract final class AppHinh {
   static const dauTu = 'assets/scene/hinh/dau-tu.webp';
   /// Tab Trang phục túi đồ (R-TUI-1, V-164) (đợt 3)
   static const trangPhuc = 'assets/scene/hinh/trang-phuc.webp';
+  /// Vịt trắng mỏ cam (tab Vật nuôi, Cửa hàng nông trại) (đợt 3)
+  static const vit = 'assets/scene/hinh/vit.webp';
+  /// Ngỗng trắng cổ dài mỏ cam (tab Vật nuôi) (đợt 3)
+  static const ngong = 'assets/scene/hinh/ngong.webp';
+  /// Thỏ trắng kem tai hồng (tab Vật nuôi) (đợt 3)
+  static const tho = 'assets/scene/hinh/tho.webp';
+  /// Trứng vịt xanh nhạt trong giỏ tre (sản phẩm vịt) (đợt 3)
+  static const trungVit = 'assets/scene/hinh/trung-vit.webp';
+  /// Trứng ngỗng to trắng ngà trong giỏ tre (sản phẩm ngỗng) (đợt 3)
+  static const trungNgong = 'assets/scene/hinh/trung-ngong.webp';
+  /// Cuộn len lông thỏ trắng (sản phẩm thỏ) (đợt 3)
+  static const longTho = 'assets/scene/hinh/long-tho.webp';
 
   /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 304 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.
