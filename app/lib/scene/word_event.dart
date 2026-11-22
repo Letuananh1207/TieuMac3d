@@ -1,6 +1,6 @@
 import '../journey/journey.dart';
 
-/// Từ vựng qua cầu nối (docs/bridge.md `openWordLesson`, `openReview`, `openLearned`) — cùng dạng kiểu `Tu` của web
+/// Từ vựng qua cầu nối (docs/bridge.md `openWordLesson`; `openReview` / `openLearned` đã bỏ — V-206) — cùng dạng kiểu `Tu` của web
 /// (`web/src/zones/tuVung/tu.ts`, R-TU-1). Dữ liệu từ (một nguồn) ở trang; Flutter chỉ hiện + lưu tiến độ theo mã.
 
 /// Một từ: chữ giản thể, pinyin dấu thanh, thanh từng âm tiết, nghĩa Việt, câu ví dụ, có âm hay không (R-AM-5).
@@ -92,7 +92,7 @@ class OpenWordLessonRequest {
   final bool learned;
   final String region;
 
-  /// Sai dạng / bài không có từ → `null` (Flutter trả `false`, trang mở bảng HTML).
+  /// Sai dạng / bài không có từ → `null` (Flutter trả `false`).
   static OpenWordLessonRequest? parse(List<dynamic> args) {
     if (args.isEmpty) return null;
     final e = args.first;

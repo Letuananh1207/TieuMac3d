@@ -373,6 +373,6 @@ export function hinhVat(url: string, cls: string): HTMLImageElement {
   i.alt = '';
   i.draggable = false;
   i.decoding = 'async';
-  i.src = url; // hình từ vựng không nạp sẵn — chỉ tải khi ô / thẻ / cuộn tạo <img>
+  i.src = url; // hình từ vựng không nạp sẵn — chỉ tải khi ô / thẻ tạo <img>
   return i;
 }

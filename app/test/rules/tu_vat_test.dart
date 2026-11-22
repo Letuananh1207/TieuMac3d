@@ -12,7 +12,6 @@ DateTime vn(int h, [int day = 21]) => DateTime.utc(2026, 11, day, h).subtract(co
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  final today = vnDay(vn(10));
 
   test('R-VAT-1: 27 từ HSK gắn vật (V-202) + 27 từ sổ "Quanh ta" (ngoài HSK: gà, cây, hoa, núi, đèn…)', () {
     expect(tuVatWords.length, 27 + 27);
@@ -26,100 +25,80 @@ void main() {
   });
 
   test('R-VAT-1, R-VAT-8: chạm vật mang từ ngoài HSK (鸡) → nhặt lần đầu +2 như từ HSK', () {
-    final r = tuVatAct(const TuVatState(), 'nhat', today, id: '鸡');
+    final r = tuVatAct(const TuVatState(), 'nhat', id: '鸡');
     expect(r, isA<TuVatDone>());
     final d = r as TuVatDone;
     expect(d.state.picked, ['鸡']);
     expect(d.amount, tuVatPickReward);
   });
 
-  test('R-VAT-1, R-VAT-5 (V-202): từ trên NPC nhặt được và vào lượt nghe rồi tìm được', () {
-    final r = tuVatAct(const TuVatState(), 'nhat', today, id: '老师');
+  test('R-VAT-1 (V-202): từ trên NPC nhặt được', () {
+    final r = tuVatAct(const TuVatState(), 'nhat', id: '老师');
     expect(r, isA<TuVatDone>());
     expect((r as TuVatDone).amount, tuVatPickReward);
-    final h = tuVatAct(const TuVatState(), 'nhan', today, words: ['老师', '服务员', '西瓜']);
-    expect(h, isA<TuVatDone>());
-    expect((h as TuVatDone).state.hunt?.words, ['老师', '服务员', '西瓜']);
   });
 
   test('R-VAT-3: nhặt lần đầu +2, lần sau 0; mã lạ → bad', () {
-    final r = tuVatAct(const TuVatState(), 'nhat', today, id: '鱼');
+    final r = tuVatAct(const TuVatState(), 'nhat', id: '鱼');
     expect(r, isA<TuVatDone>());
     r as TuVatDone;
     expect(r.amount, tuVatPickReward);
     expect(r.state.picked, ['鱼']);
-    expect((tuVatAct(r.state, 'nhat', today, id: '鱼') as TuVatDone).amount, 0);
-    expect(tuVatAct(r.state, 'nhat', today, id: '龙'), const TuVatRefused(TuVatError.bad));
+    expect((tuVatAct(r.state, 'nhat', id: '鱼') as TuVatDone).amount, 0);
+    expect(tuVatAct(r.state, 'nhat', id: '龙'), const TuVatRefused(TuVatError.bad));
   });
 
   test('R-VAT-4: "Giống rồi" → sao, chưa nhặt thì nhặt luôn, không thưởng', () {
-    final r = tuVatAct(const TuVatState(), 'noi', today, id: '水') as TuVatDone;
+    final r = tuVatAct(const TuVatState(), 'noi', id: '水') as TuVatDone;
     expect(r.state.picked, ['水']);
     expect(r.state.said, ['水']);
     expect(r.amount, 0);
   });
 
-  test('R-VAT-5: một lượt / ngày VN, tìm đủ +10 một lần; sang ngày lượt bỏ', () {
-    var s = (tuVatAct(const TuVatState(), 'nhan', today, words: ['水', '书', '门']) as TuVatDone).state;
-    expect(tuVatAct(s, 'nhan', today, words: ['水']), const TuVatRefused(TuVatError.taken));
-    expect(tuVatAct(s, 'tim', today, id: '茶'), const TuVatRefused(TuVatError.notInHunt));
-    expect(tuVatAct(const TuVatState(), 'nhan', today, words: ['水', '水']), const TuVatRefused(TuVatError.bad));
-    var paid = 0;
-    for (final w in ['水', '书', '门']) {
-      final r = tuVatAct(s, 'tim', today, id: w) as TuVatDone;
-      s = r.state;
-      paid += r.amount;
-    }
-    expect(paid, tuVatHuntReward);
-    expect((tuVatAct(s, 'tim', today, id: '水') as TuVatDone).amount, 0);
-    expect(s.on(today + 1).hunt, isNull);
-    expect(tuVatAct(s, 'nhan', today + 1, words: ['鱼']), isA<TuVatDone>());
+  test('R-VAT-7: thao tác nghe rồi tìm cũ (nhan / tim — bỏ V-250) bị từ chối, trạng thái không có lượt', () {
+    expect(tuVatAct(const TuVatState(), 'nhan', id: '水'), const TuVatRefused(TuVatError.bad));
+    expect(tuVatAct(const TuVatState(), 'tim', id: '水'), const TuVatRefused(TuVatError.bad));
+    expect(const TuVatState().toJson().containsKey('tim'), isFalse);
   });
 
   test('R-VAT-7: lưu qua lần mở sau, cộng ví; cầu nối trả trạng thái + số dư', () async {
     final store = await ProgressStore.open(clock: () => vn(10));
     final before = store.coins;
     final r = await store.tuVatAct('nhat', id: '水');
-    expect(tuVatActReply(r, store.coins), {'ok': true, 'tuVat': {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': [], 'tim': null}, 'balance': before + 2, 'amount': 2});
-    await store.tuVatAct('nhan', words: ['水', '书']);
-    final again = await ProgressStore.open(clock: () => vn(20));
-    expect(again.tuVat.picked, ['水']);
-    expect(again.tuVat.hunt?.words, ['水', '书']);
+    expect(tuVatActReply(r, store.coins), {'ok': true, 'tuVat': {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': []}, 'balance': before + 2, 'amount': 2});
     final next = await ProgressStore.open(clock: () => vn(10, 22));
-    expect(next.tuVat.hunt, isNull);
     expect(next.tuVat.picked, ['水']);
-    expect(tuVatReply(next.tuVat, vn(10, 22))['tuVat'], {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': [], 'tim': null});
-    expect(tuVatActReply(const TuVatRefused(TuVatError.taken), 5), {'ok': false, 'reason': 'da-nhan', 'balance': 5});
+    expect(tuVatReply(next.tuVat, vn(10, 22))['tuVat'], {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': []});
+    expect(tuVatActReply(const TuVatRefused(TuVatError.bad), 5), {'ok': false, 'reason': 'bad', 'balance': 5});
   });
 
   test('R-VAT-7: đọc sự kiện cầu nối; bản lưu hỏng → trống', () {
     final a = tuVatActArgs([
-      {'type': 'tuVatAct', 'payload': {'act': 'nhan', 'words': ['水', 3]}}
+      {'type': 'tuVatAct', 'payload': {'act': 'nhat', 'id': 3}}
     ])!;
-    expect(a.act, 'nhan');
+    expect(a.act, 'nhat');
     expect(a.id, isNull);
-    expect(a.words, ['水']);
     expect(isGetTuVat([
       {'type': 'getTuVat', 'payload': {}}
     ]), isTrue);
-    // bản lưu cũ (không có `nguon`) → từ đã nhặt giữ, nguồn vật; mã sai dạng bỏ; lượt chỉ từ gắn vật
-    expect(TuVatState.fromJson({'nhat': ['水', 3, '', '水'], 'tim': {'day': 1, 'words': ['你']}}).toJson(), {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': [], 'tim': null});
+    // bản lưu cũ (không có `nguon`, còn lượt nghe rồi tìm `tim`) → từ đã nhặt giữ, nguồn vật; mã sai dạng bỏ; `tim` bỏ qua
+    expect(TuVatState.fromJson({'nhat': ['水', 3, '', '水'], 'tim': {'day': 1, 'words': ['水'], 'found': [], 'paid': false}}).toJson(), {'nhat': ['水'], 'nguon': {'水': 'vat'}, 'noi': []});
   });
 
   test('R-VAT-8: luật nhặt chung — idempotent, giữ nguồn đầu tiên; +2 chỉ khi nhặt lần đầu bằng chạm vật', () {
     final a = tuVatPick(const TuVatState(), '你', 'bai');
     expect(a.isNew, isTrue);
-    expect(a.state.toJson(), {'nhat': ['你'], 'nguon': {'你': 'bai'}, 'noi': [], 'tim': null});
+    expect(a.state.toJson(), {'nhat': ['你'], 'nguon': {'你': 'bai'}, 'noi': []});
     final b = tuVatPick(a.state, '你', 'sach');
     expect(b.isNew, isFalse);
     expect(b.state.sources['你'], 'bai');
     expect(tuVatPickAll(const TuVatState(), ['我', '好', '我'], 'on').picked, ['我', '好']);
     // đã học bài có 茶 rồi chạm vật 茶 → 0; chạm vật chỉ với từ gắn vật
     final hoc = tuVatPickAll(const TuVatState(), ['吃', '喝', '茶'], 'bai');
-    expect((tuVatAct(hoc, 'nhat', today, id: '茶') as TuVatDone).amount, 0);
-    expect(tuVatAct(const TuVatState(), 'nhat', today, id: '你'), const TuVatRefused(TuVatError.bad));
+    expect((tuVatAct(hoc, 'nhat', id: '茶') as TuVatDone).amount, 0);
+    expect(tuVatAct(const TuVatState(), 'nhat', id: '你'), const TuVatRefused(TuVatError.bad));
     // thẻ mở từ Sổ từ: "Giống rồi" với từ không gắn vật
-    expect((tuVatAct(const TuVatState(), 'noi', today, id: '你') as TuVatDone).state.said, ['你']);
+    expect((tuVatAct(const TuVatState(), 'noi', id: '你') as TuVatDone).state.said, ['你']);
   });
 
   test('R-VAT-8: học xong bài / đọc trang sổ / ôn đúng 2/2 → Sổ từ, không thưởng thêm; từ đã học bản cũ tự vào (nguồn cu)', () async {

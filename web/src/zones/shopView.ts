@@ -126,9 +126,9 @@ export function shopBanner(items: readonly ShopEntry[], balance: number): 'poor'
   return decor.length > 0 && decor.every((i) => balance < i.price) ? 'poor' : null;
 }
 
-/** Chữ dải nghèo (`shopPoorHint`) chia phần thường / đậm. */
+/** Chữ dải nghèo (`shopPoorHint`) chia phần thường / đậm — trùng `shop_parts.dart` (ôn / nhiệm vụ ngày đã bỏ — V-206). */
 export const POOR_HINT: readonly [string, boolean][] = [
-  ['Học bài mới ', false], ['+10', true], [' · ôn đúng 1 từ ', false], ['+1', true], [' · xong nhiệm vụ ngày ', false], ['+20', true], ['.', false],
+  ['Học bài mới ', false], ['+10', true], [' · chơi cờ, gảy đàn cầm, bán nông sản cũng có Văn tiền.', false],
 ];
 
 

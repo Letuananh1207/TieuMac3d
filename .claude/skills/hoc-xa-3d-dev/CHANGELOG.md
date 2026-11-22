@@ -23,3 +23,4 @@
 - 2026-11-14 — Ngày đêm (V-20261114-27): web_scene.md thêm dòng `dayNight` / `apGio` / `dayNightTag` (vật Basic giữ màu ban đêm).
 - 2026-11-16 — Nhà bằng model (V-88): tai_nguyen.md thêm `buildings[].model` → `scene/nhaModel.ts` (va chạm / biển / đèn của code, model co ba trục khớp khung khối, tấm sáng cửa sổ đêm, màn tải chờ ≤ 2 s); `tripo.sh --loai cong-trinh`.
 - 2026-11-16 — Mắt nhân vật (V-93): web_scene.md thêm mí bằng code (`miMat`, `chopMat`, dựng lúc nạp); tai_nguyen.md thêm `npm run model:mat` → file sinh `design/models/mat.json` (`MAT_CHINH`).
+- 2026-11-22 — Bỏ luồng học cũ (V-250): bỏ nút học nổi / bảng bài HTML / `zones/zones.ts` / `openLesson` / màn bài một chữ Flutter; SKILL.md, architecture.md, web_scene.md theo hai nguồn học (lớp học + từ trên vật).

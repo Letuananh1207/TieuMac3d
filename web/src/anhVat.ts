@@ -51,7 +51,7 @@ export class AnhVat {
     return this.anh.get(word) ?? null;
   }
 
-  /** Báo khi có ảnh mới (thẻ / cuộn / Sổ từ đang mở vẽ lại). */
+  /** Báo khi có ảnh mới (thẻ / Sổ từ đang mở vẽ lại). */
   onChange(f: (word: string) => void): void {
     this.listeners.push(f);
   }

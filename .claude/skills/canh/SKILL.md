@@ -37,7 +37,7 @@ Giao diện 2D (HUD, màn, thẻ) → `/ui-design`. Model AI (.glb) → `/tai-ng
 | các trường + ví dụ | `references/truong-dac-ta.md` (kiểu + chú thích đầy đủ: `web/src/scene/spec.ts`; khuôn mặc định: `web/dist-design/scene.default.json` sau `build:design`) |
 | hồ sơ khảo cứu chủ đề | `docs/tham_khao/` |
 | luật bố cục | `docs/testing/quy_tac/{VA,VUNG,HUD}.md` — `R-VA-1/2/3`, `R-VUNG-1`, `R-HUD-1/3` (đọc ví dụ) |
-| nội dung vùng học (chỉ đọc) | `web/src/zones/zones.ts` (`ZONE_CONTENT`: `lop-hsk3`, `thu-vien`) |
+| nội dung vùng học | không còn (vùng bài học trong nhà bỏ — V-250; học chỉ ở lớp học + từ trên vật) |
 
 ## Sửa cảnh
 

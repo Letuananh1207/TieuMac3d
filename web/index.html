@@ -55,11 +55,6 @@
 
   <!-- ví Văn tiền 文錢 góc trên phải (R-TIEN-1), canvas VanTien-HUD-doc / -ngang; phần trong do JS dựng -->
 
-  <!-- nút học nổi trên vật học trong nhà (R-VUNG-1), canvas TrongNha-doc / TrongNha-ngang -->
-  <button class="learn" id="learn" type="button" hidden>
-    <span id="learnText"></span><span class="han" id="learnHan" lang="zh"></span>
-  </button>
-
   <!-- cụm nút hành động (R-DIEU-6/7), canvas HUD-hanh-dong-doc / -ngang, NutHanhDong-trang-thai; hình minh hoạ do ui/actionButtons.ts chèn -->
   <div id="actions">
     <div class="act act-jump"><button id="actJump" type="button" aria-label="Nhảy"></button><span class="lbl">Nhảy</span></div>
@@ -138,17 +133,6 @@
 
   <!-- Tạp hoá 雜貨 bản web (R-TIEN-4/6/7) khi không có Flutter; canvas CuaHang-doc… / CuaHang-ngang; nội dung do JS dựng -->
   <div id="shopPanel" role="dialog" aria-label="Tạp hoá" hidden></div>
-
-  <!-- Mốc 1 còn giữ bảng bài học HTML; mốc 3 thay bằng màn Flutter -->
-  <div id="lesson" hidden>
-    <div class="board">
-      <div class="big" id="lsHan"></div>
-      <div class="py" id="lsPy"></div>
-      <p id="lsMean"></p>
-      <dl id="lsInfo"></dl>
-      <button id="lsClose" type="button">Ra sân</button>
-    </div>
-  </div>
 
   <!-- màn tải (R-MAN-2), canvas ManTai-doc / ManTai-ngang; chữ do JS điền từ đặc tả cảnh -->
   <div id="loading">

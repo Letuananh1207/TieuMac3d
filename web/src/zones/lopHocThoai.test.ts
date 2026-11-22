@@ -9,16 +9,16 @@ const texts = (k: KhoaLuu, lessons: string[] = [], day = DAY) =>
   teacherDialog(courseState(k, lessons, day)).lines[0].choices.map((c) => c.text);
 
 describe('R-LOP-2: thoại Mặc Ông theo tiến độ', () => {
-  test('người mới: đăng ký · thi vượt cấp · nghe rồi tìm · tạm biệt', () => {
+  test('người mới: đăng ký · thi vượt cấp · tạm biệt (không còn nghe rồi tìm — V-250)', () => {
     const d = teacherDialog(courseState(freshKhoa(), [], DAY));
     expect(d.npc).toBe('su-phu');
     expect(d.name).toBe('Mặc Ông');
-    expect(d.lines[0].choices.map((c) => c.text)).toEqual(['Đăng ký khoá học', 'Thi vượt cấp', 'Chơi nghe rồi tìm', 'Tạm biệt']);
-    expect(d.lines[0].choices.map((c) => c.lop ?? c.action ?? null)).toEqual(['dang-ky', 'vuot-cap', 'vat', null]);
+    expect(d.lines[0].choices.map((c) => c.text)).toEqual(['Đăng ký khoá học', 'Thi vượt cấp', 'Tạm biệt']);
+    expect(d.lines[0].choices.map((c) => c.lop ?? c.action ?? null)).toEqual(['dang-ky', 'vuot-cap', null]);
   });
 
   test('đang học: "Vào lớp — Buổi n · <chủ đề>" (R-LOP-2, V-243)', () => {
-    expect(texts({ registered: [1], exams: {} })).toEqual(['Vào lớp — Buổi 1 · Chào hỏi', 'Thi vượt cấp', 'Chơi nghe rồi tìm', 'Tạm biệt']);
+    expect(texts({ registered: [1], exams: {} })).toEqual(['Vào lớp — Buổi 1 · Chào hỏi', 'Thi vượt cấp', 'Tạm biệt']);
     expect(texts(freshKhoa(), all1.slice(0, 1))[0]).toBe('Vào lớp — Buổi 2 · Lễ phép');
   });
 
@@ -32,9 +32,9 @@ describe('R-LOP-2: thoại Mặc Ông theo tiến độ', () => {
 
   test('đạt HSK 1 → đăng ký HSK 2; có cả hai chứng chỉ → không còn thi vượt cấp', () => {
     const d1: KhoaLuu = { registered: [1], exams: { '1': { passDay: DAY, best: 26, failDay: -1 } } };
-    expect(texts(d1, all1)).toEqual(['Đăng ký khoá học', 'Thi vượt cấp', 'Chơi nghe rồi tìm', 'Tạm biệt']);
+    expect(texts(d1, all1)).toEqual(['Đăng ký khoá học', 'Thi vượt cấp', 'Tạm biệt']);
     const d2: KhoaLuu = { registered: [], exams: { '1': { passDay: DAY, best: 26, failDay: -1 }, '2': { passDay: DAY, best: 27, failDay: -1 } } };
-    expect(texts(d2)).toEqual(['Chơi nghe rồi tìm', 'Tạm biệt']);
+    expect(texts(d2)).toEqual(['Tạm biệt']);
   });
 
   test('chữ chỉ tiếng Việt (R-HUD-4)', () => {

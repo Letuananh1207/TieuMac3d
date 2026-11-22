@@ -1,7 +1,7 @@
 /**
  * Ghép học từ vựng từ vật xung quanh (R-VAT-1…7, V-148 — thiết kế 2026-11-21.3, kế hoạch `docs/tasks/2026-11-21-hoc-tu-vat.md`):
  * chỗ gắn từ theo đặc tả (`scene/vatTu.ts`) + đồ trang trí đang đặt → bong bóng / chấm loa (`ui/tuVatBong.ts`), thẻ từ + Nói theo
- * (`ui/theTu.ts`), "nghe rồi tìm" với Mặc Ông (`ui/cuonTim.ts`), Sổ từ (`ui/soTuPanel.ts`). Lưu: Flutter (`getTuVat` / `tuVatAct`)
+ * (`ui/theTu.ts`), Sổ từ (`ui/soTuPanel.ts`). Lưu: Flutter (`getTuVat` / `tuVatAct`)
  * hoặc ví thử (R-TIEN-7). Hình minh hoạ = hình Gemini của từ (`ui/hinh.ts` `hinhTu`, thiết kế 2026-11-21.5) → thiếu thì ảnh chụp
  * chính vật (`anhVat.ts`, V-153) → không có thì pinyin. Nút Sổ từ trên thanh công cụ: chấm son = từ mới
  * nhặt chưa xem (`moi`). Tách khỏi main.ts như walletRoom.ts — main chỉ gọi vài dòng.
@@ -16,16 +16,13 @@ import type { SceneSpec } from './scene/spec';
 import { boxNeo, spotGan, spotNeo, type NeoBox, type NeoSource } from './scene/vatNeo';
 import { waterSurfaceAt } from './scene/water';
 import { decorVat, vatTuSpots, type VatTuSpot } from './scene/vatTu';
-import { CuonTim } from './ui/cuonTim';
 import { hinhTuUrl } from './ui/hinh';
 import { SoTuPanel } from './ui/soTuPanel';
 import { TheTu } from './ui/theTu';
 import { TuVatBong } from './ui/tuVatBong';
 import { DECOR_ITEMS } from './zones/decor';
-import type { Dialog, DialogChoice } from './zones/dialogs';
-import { maNgayVN } from './zones/gioVN';
-import { freshTuVat, nhatLabel, timLabel, tuVatOn, type TuVatAct, type TuVatState } from './zones/tuVat';
-import { dauXa, loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTaiDiem, type NoiTu, type VatPick, type VatSpot } from './zones/tuVatView';
+import { freshTuVat, nhatLabel, type TuVatAct, type TuVatState } from './zones/tuVat';
+import { dauXa, soTu, tuCoVat, vatQuanh, vatTaiDiem, type NoiTu, type VatPick, type VatSpot } from './zones/tuVatView';
 import { tuTheoMa, type Tu } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 import { soTuMoi } from './zones/thanhCongCu';
@@ -38,8 +35,6 @@ const SO_TU_XEM_KEY = 'hocXa.soTuXem';
 
 /** Đồ trang trí dời / đặt, model nạp xong, thuyền dập dềnh → tính lại chỗ gắn từ sau mỗi bấy nhiêu giây. */
 const DECOR_REFRESH = 0.5;
-/** Xong lượt nghe rồi tìm: cuộn còn hiện bấy nhiêu giây (dấu son cuối) rồi cuộn lại. */
-const CUON_XONG_GIAY = 3;
 
 /** Món trang trí đang đặt (`PlacedDecor`). */
 export interface DecorHere {
@@ -63,8 +58,6 @@ export interface TuVatHost {
   neo: NeoSource;
   /** hộp bao thế giới của món trang trí đang đặt (`DecorLayer.boxOf`) */
   decorBox(it: DecorHere): THREE.Box3 | null;
-  /** một câu NPC qua khung thoại */
-  say(npc: string, text: string, onClose: () => void): void;
   /** xu to "+n Văn tiền" giữa màn (V-201) — [balance] số dư mới */
   coins(amount: number, label: string, balance: number): void;
   /** Sổ từ mở: dừng đi */
@@ -97,8 +90,6 @@ export class TuVatRoom {
   private readonly khuSpots: VatTuSpot[];
   /** chỗ gắn cố định (vật + đồ trang trí) */
   private spots: VatSpot[];
-  /** mọi chỗ gắn đang có ở khung vừa rồi (cố định + khu có phần thấy được) — từ cho nghe rồi tìm */
-  private here: VatSpot[];
   private decorKey = '';
   private decorSpots: VatTuSpot[] = [];
   private decorItems: readonly DecorHere[] = [];
@@ -108,11 +99,8 @@ export class TuVatRoom {
   private thuTu: string[] = [];
   private readonly bong: TuVatBong;
   private readonly the: TheTu;
-  private readonly cuon = new CuonTim();
   private readonly so: SoTuPanel;
   private places: NoiTu[] | null = null;
-  /** giây còn hiện cuộn sau khi xong lượt */
-  private cuonXong = 0;
   /** tab + mặt Sổ từ đang mở (vẽ lại khi có ảnh mới / sao mới) */
   private soTab: number | null = null;
   private soPage: number | null = null;
@@ -126,7 +114,6 @@ export class TuVatRoom {
     this.specSpots = all.filter((s) => !s.khu);
     this.khuSpots = all.filter((s) => !!s.khu);
     this.spots = this.specSpots.map((s) => this.lift(s, this.h.neo));
-    this.here = this.spots;
     this.bong = new TuVatBong((p) => void this.pick(p));
     this.the = new TheTu({
       said: (t) => void this.doAct({ act: 'noi', id: t.id }),
@@ -208,8 +195,8 @@ export class TuVatRoom {
       this.refreshDecor();
     }
     const show = !f.busy && !this.so.isOpen;
-    this.here = [...this.spots, ...this.khuAt(f.player)];
-    const { bubbles, dots } = vatQuanh(this.here, f.player.x, f.player.z, this.h.spec.tuVat);
+    const here = [...this.spots, ...this.khuAt(f.player)];
+    const { bubbles, dots } = vatQuanh(here, f.player.x, f.player.z, this.h.spec.tuVat);
     this.thuTu = show ? danhSo(this.thuTu, bubbles) : [];
     const xep = this.thuTu.flatMap((w) => bubbles.filter((b) => b.word === w));
     this.bubbles = xep;
@@ -219,11 +206,7 @@ export class TuVatRoom {
     // thẻ đóng khi bận hoặc đi xa khỏi vật (R-VAT-3) — trừ thẻ mở từ Sổ từ (không gắn vật, R-VAT-6)
     const word = this.the.word;
     if (word && !this.the.trenSo && (!show || !bubbles.some((b) => b.word === word))) this.the.close();
-    const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
-    const left = new Set(luot ? luot.words.filter((w) => !luot.found.includes(w)) : []);
-    this.bong.update(show, xep, dauXa(dots, this.nhatSet()), f.camera, left, dangBanMay());
-    if (this.cuonXong > 0) this.cuonXong -= f.dt;
-    this.cuon.set(luot && (!luot.paid || this.cuonXong > 0) ? luot : null, show, this.anhOf);
+    this.bong.update(show, xep, dauXa(dots, this.nhatSet()), f.camera, dangBanMay());
   }
 
   /** Chạm cảnh ở điểm đất [ground]: trúng vật đang có bong bóng → như chạm bong bóng; thẻ đang mở → đóng. `true` = đã dùng chạm. */
@@ -282,22 +265,6 @@ export class TuVatRoom {
     return false;
   }
 
-  /** Thoại Mặc Ông thêm "Chơi nghe rồi tìm" (R-VAT-5); NPC khác → `undefined`. */
-  dialog(npcId: string, base: Dialog | undefined): Dialog | undefined {
-    return npcId === MAC_ONG && base ? macOngCoTim(base) : undefined;
-  }
-
-  handles(c: DialogChoice | undefined): boolean {
-    return c?.action === 'vat';
-  }
-
-  /** "Chơi nghe rồi tìm": giao lượt mới (từ có vật ở cảnh này) / nhắc còn mấy vật / hẹn mai. */
-  act(_c: DialogChoice): void {
-    const l = loiTim(tuVatOn(this.s, maNgayVN(Date.now())), tuCoVat(this.here));
-    this.h.say(MAC_ONG, loiMacOng(l), () => {});
-    if (l.kind === 'giao') void this.doAct({ act: 'nhan', words: l.words });
-  }
-
   /** Mở Sổ từ (R-VAT-6) — cấp thấp nhất còn từ chưa nhặt, mặt có ô chưa nhặt đầu tiên. Đang mở (nút "Sổ từ" trên thẻ) → giữ trang. */
   openSoTu(): void {
     this.the.close();
@@ -331,14 +298,12 @@ export class TuVatRoom {
     }
   }
 
-  /** Chạm bong bóng / vật: phát âm + thẻ từ; lần đầu nhặt (+2); thuộc lượt nghe rồi tìm → đóng dấu (R-VAT-3, R-VAT-5). */
+  /** Chạm bong bóng / vật: phát âm + thẻ từ; lần đầu nhặt (+2) (R-VAT-3). */
   private async pick(p: VatPick): Promise<void> {
     const t = tuTheoMa(p.word);
     if (!t) return;
     this.the.open(t, this.s.noi.includes(t.id), this.anhOf(t.id));
     if (!this.s.nhat.includes(t.id)) await this.doAct({ act: 'nhat', id: t.id });
-    const luot = tuVatOn(this.s, maNgayVN(Date.now())).tim;
-    if (luot && luot.words.includes(t.id) && !luot.found.includes(t.id)) await this.doAct({ act: 'tim', id: t.id });
   }
 
   /** Một thao tác: ví thử tự tính; có Flutter → `tuVatAct`. Thưởng → ví HUD. */
@@ -347,7 +312,7 @@ export class TuVatRoom {
     let res: { ok: true; tuVat: TuVatState; amount: number } | { ok: false } | null;
     let balance = 0;
     if (t) {
-      const r = tuVatTrialAct(t.wallet, a, Date.now());
+      const r = tuVatTrialAct(t.wallet, a);
       t.update(() => r.wallet);
       res = r.result;
       balance = r.wallet.coins;
@@ -359,8 +324,7 @@ export class TuVatRoom {
     if (!res?.ok) return;
     this.s = res.tuVat;
     if (this.so.isOpen) this.drawSo(this.soTab, this.soPage); // sao mới trên ô / trang từ
-    if (a.act === 'tim' && res.tuVat.tim?.paid && res.amount > 0) this.cuonXong = CUON_XONG_GIAY;
-    if (res.amount > 0) this.h.coins(res.amount, a.act === 'tim' ? timLabel(res.amount) : nhatLabel(res.amount), balance);
+    if (res.amount > 0) this.h.coins(res.amount, nhatLabel(res.amount), balance);
   }
 
   /** Chỗ gắn theo hình thật: vật cảnh (model nạp xong / thuyền động) + món trang trí (dời / xoay / đặt / cất). */

@@ -42,9 +42,7 @@ import { CraneFlight, CraneRide, cameraPose, clearCraneParam, craneArrives, cran
 import { NHAP_DINH_OPEN_AT, NhapDinh } from './scene/nhapDinh';
 import { NgoiMat, type SitPlace } from './ngoiMat';
 import { el } from './ui/dom';
-import { LearnButton } from './ui/learnButton';
 import { FpsCounter, NameTag } from './ui/hud';
-import { LessonBoard } from './ui/lessonBoard';
 import { MapHud } from './ui/mapHud';
 import { JourneyHover } from './banDoHover';
 import { ActionButtons } from './ui/actionButtons';
@@ -60,7 +58,6 @@ import { seatInRange, type SeatSpot } from './zones/seats';
 import { addSeatGlow } from './scene/seatGlow';
 import { LoadingScreen, nextPaint } from './ui/loadingScreen';
 import { HINH_HUD, preloadHinh } from './ui/hinh';
-import { ZoneTracker } from './zones/zoneTracker';
 import { JOURNEY_MAP, placeAt, placeScene, placeStates, type PlaceState } from './zones/journeyMap';
 import { RingCharge } from './zones/ringCharge';
 import { travelParams, type TravelHow } from './zones/cuoiHac';
@@ -73,7 +70,6 @@ import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
 import { cuonView, type CuonRowId } from './zones/cuonMuc';
 import { BAI_HOC } from './zones/tuVung/bai';
 import { TU_VUNG } from './zones/tuVung/tu';
-import { placeZones, ZONE_CONTENT, type Zone } from './zones/zones';
 import { musicVolume, TRACKS } from './zones/music';
 import { journeyLine } from './zones/tranSu';
 import { AmbientMusic } from './ui/ambientMusic';
@@ -149,9 +145,8 @@ async function boot(): Promise<void> {
     void characterAsk.then((c) => flight.setRider(c));
   }
   // Biển hiệu, bảng phấn vẽ chữ lên canvas, nên phải nạp font trước khi dựng cảnh.
-  // từ vựng ở vùng có bài học (R-HANH-3) — bảng HTML dự phòng vẽ chữ bằng font này
   // biển / tên nơi chỉ tiếng Việt (R-HUD-4) — chữ Hán chỉ còn ở nội dung học
-  const hanText = [...(spec.lessons.radicals ? TU_VUNG.map((t) => t.han) : []), ...ZONE_CONTENT.map((c) => c.lesson.han), signText(spec)].join('');
+  const hanText = [...(spec.lessons.radicals ? TU_VUNG.map((t) => t.han) : []), signText(spec)].join('');
   await Promise.allSettled([
     // nạp đủ các mặt chữ Lora (Latin + tiếng Việt) theo chữ thật trên biển
     document.fonts.load('700 72px Lora', `Aa${signText(spec)}`),
@@ -168,21 +163,17 @@ async function boot(): Promise<void> {
 
   const clock = new THREE.Clock();
   const colliders = new Colliders();
-  // nhà nào có nội thất: theo nội dung bài (lớp học / thư viện), chữ phấn trên bảng = chữ của bài
-  const interiors = Object.fromEntries(ZONE_CONTENT.map((c) => [c.id, { kind: c.interior, han: c.lesson.han }]));
   const steps: StepTimes = new Map();
   // đang bay: dựng chia bước, nhường khung cho cảnh bay (R-HANH-5); thường: một mạch dưới màn tải như cũ
   const world = flight
-    ? await buildWorldStepped([scene, colliders, spec, interiors, detailOf(tier)], () => new Promise((r) => requestAnimationFrame(() => r())), 10, steps, (k) => flight.progress(k * 0.7))
-    : buildWorld(scene, colliders, spec, interiors, detailOf(tier), steps);
+    ? await buildWorldStepped([scene, colliders, spec, {}, detailOf(tier)], () => new Promise((r) => requestAnimationFrame(() => r())), 10, steps, (k) => flight.progress(k * 0.7))
+    : buildWorld(scene, colliders, spec, {}, detailOf(tier), steps);
   lap('canh');
   // tối nhẹ mép màn (CSS); mức Thấp bỏ — trình duyệt vẫn phải ghép thêm một lớp phủ cả màn (R-HIEU-1)
   const vignette = isSoft(spec.look) && detailOf(tier) >= 1 ? addVignette(canvas, spec.look.vignette, spec.look.vignetteColor) : null;
   // ngày đêm theo giờ VN (R-NGAY-1…3); ?gio=21 ép giờ, ?gio=17&toc=60 tua nhanh
   const ngayDem = new NgayDem(world.dayNight, spec, params, vignette);
-  const placed = placeZones(ZONE_CONTENT, world.zoneAnchors);
-  // bài học chỉ ở tông môn → cảnh vùng không báo thiếu vùng học
-  const problems = [...SCENE.problems, ...(isHome ? placed.problems : [])];
+  const problems = SCENE.problems;
   if (problems.length) console.warn(`Đặc tả cảnh (${SCENE_FILE}):\n- ${problems.join('\n- ')}`);
   loading.progress(80);
 
@@ -233,14 +224,11 @@ async function boot(): Promise<void> {
   let houseDoor: HouseDoor | null = null; // chạm nhà chính để vào (R-NHA-1, V-96) — vaoNha.ts, dựng ở phần cổng
   let ride: CraneRide | null = null; // cưỡi hạc: cất cánh (trang cũ) / hạ cánh (trang mới) — R-HANH-5
   let thanh: ThanhCongCu | null = null; // thanh công cụ (R-THANH-1/2) — thanhCongCu.ts, dựng ở phần truyền tống
-  const zoneById = new Map(placed.zones.map((z) => [z.id, z]));
-  const anchorOf = new Map(world.rooms.map((r) => [r.zoneId, r.anchor]));
   let covered = false; // màn bài học Flutter đang che cảnh → ngừng vẽ (docs/bridge.md)
   let scrollOpen = false; // cuộn Tĩnh toạ đang mở (R-ON-8) — đóng màn Flutter thì vẫn ngồi
   const closeLesson = (): void => {
     paused = scrollOpen;
     covered = false;
-    learn.suspend(scrollOpen);
     void getProgress().then((p) => {
       if (p) {
         progress = p;
@@ -249,11 +237,10 @@ async function boot(): Promise<void> {
       }
       void garden?.load(false); // Tạp hoá có thể vừa bán hạt vào túi (R-VUON-9); không báo lại luống chín
       void nong?.load(); // nông trại: qua ngày khi app ở nền (R-NONG-2)
-      void tuVat?.load(); // học từ vật: sang ngày lượt nghe rồi tìm mới (R-VAT-5)
+      void tuVat?.load(); // học từ vật: buổi học / app vừa nhặt thêm từ (R-VAT-7)
       void lopHoc.load(); // khoá học: sang ngày thi lại (R-LOP-4)
     });
   };
-  const lesson = new LessonBoard(closeLesson);
   // bảng gỡ lỗi: ?debug (trình duyệt) hoặc Flutter gửi `debug` (bản debug của app)
   const fps = new FpsCounter(new URLSearchParams(location.search).has('debug'));
   // `?debug`: cho công cụ đo (`npm run bench -- --tam-giac`) đọc cảnh — chỉ gỡ lỗi, không dùng trong app
@@ -304,18 +291,6 @@ async function boot(): Promise<void> {
     onDebug: (on) => fps.setEnabled(on),
     onBack: (): boolean => !!buoiGiang?.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
-  const openLesson = (zone: Zone): void => {
-    if (paused) return; // đang mở rồi (chạm hai lần khi chờ Flutter trả lời)
-    paused = true;
-    learn.suspend(true);
-    player.moveTarget = null;
-    // trong app: Flutter mở màn native; không có Flutter / Flutter chưa có màn → bảng HTML
-    void bridge.openLesson(zone.id, zone.lesson).then((native) => {
-      if (native) covered = true;
-      else lesson.open(zone.lesson);
-    });
-  };
-  const learn = new LearnButton(openLesson);
 
   /* ---------- tĩnh toạ: ngồi 1 giây → cuộn Tĩnh toạ (R-ON-8) ---------- */
   // Bài học là lớp riêng của người học (theo tiến độ của họ) — cảnh không đổi theo tiến độ (R-VUNG-1).
@@ -348,7 +323,6 @@ async function boot(): Promise<void> {
         scrollOpen = false; // đứng dậy (Xuất định / phím) khi cuộn còn mở
         ngoiMat.setMenu(null);
         paused = false;
-        learn.suspend(false);
       }
       sitTime = 0;
       sitOpened = false;
@@ -383,7 +357,6 @@ async function boot(): Promise<void> {
   const study = (): void => {
     scrollOpen = true;
     paused = true;
-    learn.suspend(true);
     player.moveTarget = null;
     joystick.end();
     showScroll();
@@ -396,7 +369,6 @@ async function boot(): Promise<void> {
     scrollOpen = false;
     ngoiMat.setMenu(null);
     paused = false;
-    learn.suspend(false);
     nhapDinh.rollUpThen(() => player.isSitting && player.toggleSit());
   };
   const nhapDinh = new NhapDinh(scene);
@@ -404,7 +376,6 @@ async function boot(): Promise<void> {
   const ngoiMat = new NgoiMat(character, spec.camera);
   /** camera phụ: OrbitCamera (ngôi 3) và bàn chơi vẽ vào đây, `ngoiMat` trộn ra camera thật */
   const tpCam = new THREE.PerspectiveCamera(spec.camera.fov, 1, 0.1, 10);
-  const zones = new ZoneTracker(placed.zones, (z) => learn.setZone(z));
 
   /* ---------- chỗ ngồi (R-NGOI-1): nút nổi "Ngồi" / "Vào bàn"; nút Ngồi ôn ngồi tại chỗ ---------- */
   type SeatPick = TableSeat | SeatSpot;
@@ -572,14 +543,6 @@ async function boot(): Promise<void> {
         gamePlay.takePlayed();
         return; // đang ngồi chơi: chạm vào bàn, không đi (R-GIAO-1)
       }
-      // đang trong nhà: chạm trúng vật học của nhà → mở bài (R-VUNG-2)
-      const room = roomAt(player.position.x, player.position.z);
-      const hit = room ? picker.pickObject(x, y, room.hits) : null;
-      const zone = hit ? zoneById.get(hit.userData.zoneId as string) : undefined;
-      if (zone) {
-        openLesson(zone);
-        return;
-      }
       // chạm nhà chính (mái / tường / cửa): trong vòng sáng → vào; xa → tự đi tới vòng rồi vào (R-NHA-1, V-96)
       if (houseDoor && tapHitsHouse(picker.hitsBox(x, y, houseDoor.box), picker.pick(x, y)?.distanceTo(camera.position) ?? null) && houseDoor.tapHouse()) return;
       if (tuVat?.tap(picker.pick(x, y))) return; // chạm vật có bong bóng → thẻ từ; thẻ mở → đóng (R-VAT-3)
@@ -602,7 +565,6 @@ async function boot(): Promise<void> {
       if (c?.action === 'journey') afterSay = () => say('tran-su', journeyLine(progress && { words: progress.words.length, lessons: progress.lessons.length }, JOURNEY_MAP.places, REGION_SCENES), () => {}); // R-NPC-5
       if (town?.handles(c)) afterSay = () => town?.act(c); // cho Tiểu Líu Lo, hỏi giờ Lão Canh (R-NPC-6, R-NPC-7)
       if (mini?.handles(c)) afterSay = () => mini?.act(c); // bán măng, cách chơi (R-MANG-5)
-      if (c && tuVat?.handles(c)) afterSay = () => tuVat?.act(c); // nghe rồi tìm với Mặc Ông (R-VAT-5)
       if (c && lopHoc.handles(c)) afterSay = () => lopHoc.act(c); // lớp học: chọn cấp / buổi / kiểm tra (R-LOP-2)
       return runner?.choose(i) ?? null;
     },
@@ -687,7 +649,7 @@ async function boot(): Promise<void> {
       : null;
   const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
   const dialogFor = (npcId: string): Dialog | undefined =>
-    town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, baseDialog(npcId)) ?? baseDialog(npcId);
+    town?.dialog(npcId) ?? mini?.dialog(npcId) ?? baseDialog(npcId);
 
   /* ---------- khu giao lưu (R-GIAO-1, R-CO-1..3): bàn cờ — gamePlay.ts ---------- */
   let afterSay: (() => void) | null = null;
@@ -722,7 +684,6 @@ async function boot(): Promise<void> {
     cover: () => {
       paused = true;
       covered = true;
-      learn.suspend(true);
       player.moveTarget = null;
     },
     uncover: closeLesson, // Tạp hoá bản web đóng ("Đóng" / Esc)
@@ -772,7 +733,7 @@ async function boot(): Promise<void> {
       })
     : null;
   await nong?.load();
-  // học từ vựng từ vật: bong bóng, thẻ từ, nghe rồi tìm, Sổ từ (R-VAT-1…7, V-148) — tuVat.ts
+  // học từ vựng từ vật: bong bóng, thẻ từ, Sổ từ (R-VAT-1…8, V-148) — tuVat.ts
   const vat = new TuVatRoom({
     spec,
     groundAt,
@@ -781,7 +742,6 @@ async function boot(): Promise<void> {
     decorHere: () => decor?.placedHere ?? [],
     neo: world.vatNeo, // neo bong bóng theo hình thật của vật (L-?1)
     decorBox: (it) => decor?.decorLayer.boxOf(it.item, it.x, it.z, it.rot) ?? null,
-    say,
     coins: (amount, label, balance) => {
       walletRoom.gardenCoins(amount, label, balance);
       if (progress) progress = { ...progress, coins: balance };
@@ -1103,7 +1063,6 @@ async function boot(): Promise<void> {
     scroll.update(dt);
     if (mapOpen) mapHud.placeClose(scroll.closeAnchor());
     thanh?.update(dt); // việc chờ đứng dậy / chạm đất (R-THANH-2)
-    zones.update(pos);
     world.update(dt, pos, camera.position);
     followSwing(); // ngồi xích đu: theo ván (R-NHA-8)
     world.datGioNhatQuy(gioKhacNhatQuy(Date.now()), chiSoCanhGio(Math.floor(giayTrongNgayVN(Date.now()) / 3600))); // R-HUD-6
@@ -1133,7 +1092,6 @@ async function boot(): Promise<void> {
     if (document.body.classList.contains('covered') !== hideHud) document.body.classList.toggle('covered', hideHud);
     if (document.body.classList.contains('scroll-open') !== scrollOpen) document.body.classList.toggle('scroll-open', scrollOpen);
     chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: baoQuat.active, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
-    learn.follow(zones.current ? anchorOf.get(zones.current.id) : undefined, camera);
     // nút "Nói chuyện": NPC gần nhất trong 2,5 m, không đang học / ngồi / bản đồ / thoại / màn tải (R-NPC-2)
     const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(npcSet.npcs.filter((n) => !(tieuNhi?.canTalk === false && n === tieuNhi.npc) && !(thayGiang?.ban && n === thayGiang.npc)), pos); // tiểu nhị đi / rót: không nút (R-NPC-3)
     const seatFree = !(paused || covered || loading.active || mapOpen || talking || player.isSitting || player.state.air);

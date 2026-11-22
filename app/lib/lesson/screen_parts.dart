@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.g.dart';
 import '../theme/app_text_size.dart';
-import 'lesson_screen.dart';
 
 /// Phần dùng chung của các màn native theo khung màn bài học (thiết kế 2026-11-13.25):
 /// nền `mist` + núi, thẻ lụa, nút chính ngọc bích, nút phụ viền.
@@ -182,3 +181,86 @@ Widget _label(String label, IconData? icon, IconData? trailing) => Row(
         if (trailing != null) ...[const SizedBox(width: 8), Icon(trailing, size: 18)],
       ],
     );
+
+/// Vạch kẻ mảnh có chấm vàng ở giữa (như màn tải) — dùng chung với thẻ bộ thủ.
+class GoldRule extends StatelessWidget {
+  const GoldRule({super.key, required this.vertical});
+
+  final bool vertical;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = vertical
+        ? const Expanded(child: SizedBox(width: 1, child: ColoredBox(color: AppColors.divider)))
+        : const Expanded(child: SizedBox(height: 1, child: ColoredBox(color: AppColors.divider)));
+    final dot = Container(
+      width: 5,
+      height: 5,
+      margin: vertical ? const EdgeInsets.symmetric(vertical: 8) : const EdgeInsets.symmetric(horizontal: 8),
+      decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
+    );
+    final children = [line, dot, line];
+    return ExcludeSemantics(
+      child: vertical
+          ? SizedBox(height: 200, child: Column(children: children))
+          : Row(children: children),
+    );
+  }
+}
+
+/// Hai lớp núi mờ ở chân màn (như màn tải) — dùng chung với thẻ bộ thủ.
+class LessonMountains extends StatelessWidget {
+  const LessonMountains({super.key, required this.landscape});
+
+  final bool landscape;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth;
+          final h = landscape ? 160.0 : w * 300 / 390;
+          return CustomPaint(size: Size(w, h), painter: _MountainPainter(landscape));
+        },
+      ),
+    );
+  }
+}
+
+class _MountainPainter extends CustomPainter {
+  _MountainPainter(this.landscape);
+
+  final bool landscape;
+
+  // cùng đường viền với artboard (viewBox 390 × 300 dọc, 844 × 160 ngang)
+  static const _far = <double>[0, 150, 40, 110, 78, 132, 130, 70, 170, 112, 205, 92, 250, 128, 300, 64, 350, 118, 390, 96];
+  static const _near = <double>[0, 210, 50, 172, 96, 196, 150, 150, 200, 190, 240, 168, 292, 206, 340, 176, 390, 200];
+  static const _farWide = <double>[0, 80, 70, 50, 140, 70, 230, 20, 310, 62, 380, 44, 470, 74, 560, 18, 650, 66, 740, 40, 844, 60];
+  static const _nearWide = <double>[0, 120, 90, 96, 180, 114, 280, 82, 370, 110, 450, 96, 550, 124, 640, 100, 740, 118, 844, 104];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final vw = landscape ? 844.0 : 390.0;
+    final vh = landscape ? 160.0 : 300.0;
+    final sx = size.width / vw;
+    final sy = size.height / vh;
+    void ridge(List<double> pts, Color color) {
+      final path = Path()..moveTo(pts[0] * sx, pts[1] * sy);
+      for (var i = 2; i < pts.length; i += 2) {
+        path.lineTo(pts[i] * sx, pts[i + 1] * sy);
+      }
+      path
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
+        ..close();
+      canvas.drawPath(path, Paint()..color = color);
+    }
+
+    ridge(landscape ? _farWide : _far, AppColors.mistFar);
+    ridge(landscape ? _nearWide : _near, AppColors.mistNear);
+  }
+
+  @override
+  bool shouldRepaint(_MountainPainter old) => old.landscape != landscape;
+}

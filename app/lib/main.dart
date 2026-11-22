@@ -7,7 +7,6 @@ import 'journey/home.dart' show placedCounts;
 import 'journey/journey.dart';
 import 'journey/progress_store.dart';
 import 'journey/wallet.dart' show vnDay;
-import 'lesson/lesson_screen.dart';
 import 'lesson/reward_overlay.dart';
 import 'lesson/shop_screen.dart';
 import 'lesson/word_lesson_screen.dart';
@@ -83,9 +82,6 @@ class HocXaApp extends StatelessWidget {
       home: startError == null
           ? SceneView(
               url: server.url,
-              // trang gửi openLesson → mở màn bài học native; đóng màn → SceneView gửi resume (docs/bridge.md)
-              // (openLesson: bài học một chữ cũ — trang không còn gửi, xoá ở gđ 6 kế hoạch V-80)
-              onOpenLesson: (context, request) => Navigator.of(context).push(LessonScreen.route(request.lesson)),
               // màn bài từ (tạm khung thẻ cũ — chờ thiết kế): "Đã lĩnh hội" → bài đã học; "Xuất định" → đứng dậy
               // lần đầu "Đã lĩnh hội" → +10 Văn tiền, hiệu ứng trên lớp phủ (R-HANH-3, R-TIEN-2, R-TIEN-5)
               onOpenWordLesson: (context, request) => Navigator.of(context).push(
@@ -134,11 +130,11 @@ class HocXaApp extends StatelessWidget {
                       final r = await progress!.gardenAct(a.act, plot: a.plot, crop: a.crop, item: a.item, count: a.count, sellCount: a.sellCount);
                       return gardenActReply(r, progress!.coins);
                     },
-              // học từ vật: từ đã nhặt / nói được, lượt nghe rồi tìm — giữ qua tắt app (R-VAT-7)
+              // học từ vật: từ đã nhặt / nói được — giữ qua tắt app (R-VAT-7)
               onGetTuVat: progress == null ? null : () => tuVatReply(progress!.tuVat, progress!.now),
               onTuVatAct: progress == null
                   ? null
-                  : (a) async => tuVatActReply(await progress!.tuVatAct(a.act, id: a.id, words: a.words), progress!.coins),
+                  : (a) async => tuVatActReply(await progress!.tuVatAct(a.act, id: a.id), progress!.coins),
               // măng Trúc Lâm: hái / bán cho Măng bà bà, giữ qua tắt app (R-MANG-1…5)
               onGetMang: progress == null ? null : () => mangReply(progress!.mang, progress!.now),
               onMangAct: progress == null

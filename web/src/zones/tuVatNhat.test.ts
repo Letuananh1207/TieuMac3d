@@ -15,9 +15,9 @@ describe('R-VAT-8: nhặt từ bằng nhiều đường', () => {
   });
 
   it('+2 chỉ khi nhặt lần đầu bằng chạm vật; đã nhặt bằng đường khác rồi chạm vật → 0', () => {
-    expect(tuVatAct(freshTuVat(), { act: 'nhat', id: '茶' }, 1)).toMatchObject({ ok: true, amount: NHAT_THUONG });
+    expect(tuVatAct(freshTuVat(), { act: 'nhat', id: '茶' })).toMatchObject({ ok: true, amount: NHAT_THUONG });
     const hoc = nhatNhieu(freshTuVat(), BAI_HOC.find((b) => b.ten === 'Ăn uống')!.tu, 'bai');
-    const r = tuVatAct(hoc, { act: 'nhat', id: '茶' }, 1);
+    const r = tuVatAct(hoc, { act: 'nhat', id: '茶' });
     expect(r).toMatchObject({ ok: true, amount: 0 });
     if (r.ok) expect(r.tuVat.nguon['茶']).toBe('bai');
   });

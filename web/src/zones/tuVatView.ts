@@ -1,9 +1,7 @@
 /**
- * Phần tính của giao diện học từ vật (R-VAT-2/5/6): chọn bong bóng / chấm loa quanh người chơi, chọn từ cho lượt nghe rồi tìm,
- * lời Mặc Ông, dữ liệu Sổ từ theo nơi. Thuần (không three, không DOM) — test `tuVat.test.ts`.
+ * Phần tính của giao diện học từ vật (R-VAT-2/6): chọn bong bóng / chấm loa quanh người chơi, dữ liệu Sổ từ theo nơi. Thuần (không three, không DOM) — test `tuVat.test.ts`.
  */
-import type { Dialog } from './dialogs';
-import { TIM_SO_TU, tuCuaVat, VAT_WORDS, type TuVatState } from './tuVat';
+import { tuCuaVat, VAT_WORDS, type TuVatState } from './tuVat';
 import { BAI_HOC } from './tuVung/bai';
 import { CAP_QUANH_TA, TU_SO, TU_VUNG, tenCap, tuTheoMa } from './tuVung/tu';
 
@@ -89,38 +87,6 @@ export function vatTaiDiem(bubbles: readonly VatPick[], x: number, z: number, ma
 export function tuCoVat(spots: readonly { kind: string }[]): string[] {
   const have = new Set(spots.map((s) => tuCuaVat(s.kind)?.id).filter((w): w is string => !!w));
   return VAT_WORDS.filter((w) => have.has(w));
-}
-
-/** Chọn 1…3 từ khác nhau ngẫu nhiên trong [pool] cho lượt nghe rồi tìm (R-VAT-5); [rng] 0…1. */
-export function chonTuTim(pool: readonly string[], rng: () => number = Math.random): string[] {
-  const left = [...new Set(pool)];
-  const out: string[] = [];
-  while (out.length < TIM_SO_TU && left.length) out.push(left.splice(Math.floor(rng() * left.length) % left.length, 1)[0]);
-  return out;
-}
-
-/** Việc Mặc Ông nói khi chọn "Chơi nghe rồi tìm" (R-VAT-5). */
-export type LoiTim = { kind: 'giao'; words: string[] } | { kind: 'con'; left: number } | { kind: 'xong' } | { kind: 'khong-vat' };
-
-export function loiTim(s: TuVatState, pool: readonly string[], rng?: () => number): LoiTim {
-  const t = s.tim;
-  if (t) return t.found.length >= t.words.length ? { kind: 'xong' } : { kind: 'con', left: t.words.length - t.found.length };
-  const words = chonTuTim(pool, rng);
-  return words.length ? { kind: 'giao', words } : { kind: 'khong-vat' };
-}
-
-/** Câu Mặc Ông (xưng "lão", gọi "cháu" — R-NPC-11). */
-export function loiMacOng(l: LoiTim): string {
-  switch (l.kind) {
-    case 'giao':
-      return `Lão đọc ${l.words.length} tiếng, cháu đi tìm vật ấy quanh đây rồi chạm vào nhé. Chạm loa trên cuộn để nghe lại. Tìm đủ, lão thưởng.`;
-    case 'con':
-      return `Cháu còn ${l.left} vật chưa tìm. Chạm loa trên cuộn mà nghe cho kỹ.`;
-    case 'xong':
-      return 'Hôm nay cháu tìm đủ rồi, giỏi lắm. Mai lại chơi với lão nhé.';
-    case 'khong-vat':
-      return 'Quanh đây chẳng có vật nào lão đọc được. Ra chỗ khác rồi chơi nhé.';
-  }
 }
 
 /** Một nơi trong Sổ từ: tên nơi (`site.name`) + các từ có vật ở đó. */
@@ -250,18 +216,5 @@ export function noiTheoCach(micOk: boolean, hasAudio: boolean): 'thu' | 'cu' | '
   return hasAudio ? 'cu' : 'tat';
 }
 
-/** NPC giao "nghe rồi tìm" (R-VAT-5): Mặc Ông — ông thầy già đứng cạnh bảng trong Học Đường (sau Truyền Tống Đài), Khởi Nguyên Trấn. */
+/** Mặc Ông — ông thầy già đứng cạnh bảng trong Học Đường (sau Truyền Tống Đài), Khởi Nguyên Trấn; dạy lớp học (R-LOP-2). */
 export const MAC_ONG = 'su-phu';
-
-/**
- * Thoại Mặc Ông có thêm "Chơi nghe rồi tìm" (R-VAT-5): thay lựa chọn "học thế nào" ở câu chào (câu học vẫn tới được qua "đi thế
- * nào" → "đi được những đâu") — giữ tối đa 3 lựa chọn mỗi câu.
- */
-export function macOngCoTim(d: Dialog): Dialog {
-  return {
-    ...d,
-    lines: d.lines.map((l) =>
-      l.id === d.start ? { ...l, choices: l.choices.map((c) => (c.next === 'hoc' ? { text: 'Chơi nghe rồi tìm', next: null, action: 'vat' as const } : c)) } : l,
-    ),
-  };
-}

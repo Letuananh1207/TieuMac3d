@@ -1,9 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_SCENE, loadScene } from './scene/loadSpec';
 import { cuonView } from './zones/cuonMuc';
 import { DIALOGS } from './zones/dialogs';
 import { gameGuide } from './zones/gameGuides';
-import { ZONE_CONTENT } from './zones/zones';
 
 // V-206 (người dùng 2026-11-22): chỉ còn hai nguồn học — lớp học ở trấn (đang dựng) + từ gắn vào vật. Mọi luồng học ở các map bỏ.
 describe('Hai nguồn học (R-VUNG-1, R-VUNG-2)', () => {
@@ -21,8 +21,9 @@ describe('Hai nguồn học (R-VUNG-1, R-VUNG-2)', () => {
     expect(texts).not.toMatch(/Mượn sách|Học bài mới|Ôn từ|Hôm nay có việc gì|Dự tiệc/);
   });
 
-  it('R-VUNG-2: chạm cảnh không mở bài học — không còn vùng bài học trong cảnh, không bảng cách chơi trò đố từ', () => {
-    expect(ZONE_CONTENT).toHaveLength(0);
+  it('R-VUNG-2: chạm cảnh không mở bài học — không còn nút học nổi / bảng bài HTML (V-250), không bảng cách chơi trò đố từ', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(html).not.toMatch(/id="learn"|id="lesson"/);
     expect(gameGuide('dau-chu')).toBeNull();
     expect(gameGuide('luu-thuong')).toBeNull();
   });

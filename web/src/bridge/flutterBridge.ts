@@ -7,7 +7,6 @@ import { parseMang, parseMangReply, type MangAct, type MangState } from '../zone
 import { parseNong, parseNongReply, type NongAct, type NongState } from '../zones/nong';
 import { parseTuVat, parseTuVatReply, type TuVatAct, type TuVatState } from '../zones/tuVat';
 import { parseAlms, type AlmsRecord, type AlmsResult } from '../zones/walletRules';
-import type { Lesson } from '../zones/zones';
 
 /** Sự kiện qua cầu nối — hợp đồng ở `docs/bridge.md`. */
 export interface SceneEvent {
@@ -197,7 +196,7 @@ export function shopPayload(items: readonly DecorItem[]): Record<string, unknown
 
 /**
  * Cầu nối JS ↔ Flutter. Không có Flutter (trình duyệt thường, Canvas 3D) thì mọi yêu cầu trả `false` để trang tự
- * lo (bảng bài học HTML).
+ * lo (ví thử — R-TIEN-7).
  */
 export class FlutterBridge {
   constructor(private readonly on: BridgeHandlers) {
@@ -205,23 +204,8 @@ export class FlutterBridge {
   }
 
   /**
-   * Nhờ Flutter mở màn bài học native. `true` = Flutter đã mở (trang ngừng vẽ, chờ `resume`);
-   * `false` = không có Flutter / Flutter chưa có màn → trang mở bảng HTML.
-   */
-  async openLesson(zoneId: string, lesson: Lesson): Promise<boolean> {
-    const host = window.flutter_inappwebview;
-    if (!host || typeof host.callHandler !== 'function') return false;
-    const event: SceneEvent = { type: 'openLesson', payload: { zoneId, lesson } };
-    try {
-      return (await host.callHandler(HANDLER, event)) === true;
-    } catch {
-      return false; // handler chưa đăng ký / lỗi phía Flutter → vẫn học được bằng bảng HTML
-    }
-  }
-
-  /**
    * Nhờ Flutter mở **màn bài từ** của bài `b` (R-HANH-3, docs/bridge.md `openWordLesson`). "Đã lĩnh hội" → Flutter ghi bài đã
-   * học rồi `resume`. `false` = không có Flutter → trang mở bảng HTML liệt kê từ của bài.
+   * học rồi `resume`. `false` = không có Flutter. Trang chưa gọi — giữ làm nền buổi học của lớp (kế hoạch V-206 A/C3).
    */
   openWordLesson(b: BaiHoc, index: number, total: number, words: Tu[], learned: boolean, region: string): Promise<boolean> {
     return this.ask({ type: 'openWordLesson', payload: { lesson: { id: b.id, title: b.ten, index, total }, words, learned, region } });
@@ -265,7 +249,7 @@ export class FlutterBridge {
   }
 
   /**
-   * Một thao tác học từ vật (`tuVatAct` — R-VAT-3/4/5): Flutter tính theo `tu_vat.dart` và ghi ngay. `null` = không có Flutter /
+   * Một thao tác học từ vật (`tuVatAct` — R-VAT-3/4): Flutter tính theo `tu_vat.dart` và ghi ngay. `null` = không có Flutter /
    * lỗi / bản cũ → không làm gì.
    */
   async tuVatAct(a: TuVatAct): Promise<ReturnType<typeof parseTuVatReply>> {

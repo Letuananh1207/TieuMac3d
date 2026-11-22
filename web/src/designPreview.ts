@@ -47,7 +47,6 @@ import { addTrucLamHudPreview } from './trucLamHudPreview';
 import { addDongTacPreview } from './dongTacPreview';
 import { inRect } from './scene/rooms';
 import { el } from './ui/dom';
-import { placeZones, ZONE_CONTENT } from './zones/zones';
 import { chiSoCanhGio, giayTrongNgayVN, gioKhacNhatQuy } from './zones/gioVN';
 import { emotePreview } from './bieuCamPreview';
 import { addCranePreview } from './hacPreview';
@@ -92,9 +91,7 @@ async function boot(): Promise<void> {
     colorManaged: isColorManaged(spec.look),
   });
   const colliders = new Colliders();
-  // nội thất như app: theo nội dung bài (main.ts)
-  const interiors = Object.fromEntries(ZONE_CONTENT.map((c) => [c.id, { kind: c.interior, han: c.lesson.han }]));
-  const world = buildWorld(scene, colliders, spec, interiors);
+  const world = buildWorld(scene, colliders, spec);
   const houseInfo = await houseLines(world.ready, query); // model nhà nạp xong trước khung đầu (đo draw call có model)
   const vignette = isSoft(spec.look) ? addVignette(canvas, spec.look.vignette, spec.look.vignetteColor) : null; // như app (main.ts)
   // ngày đêm như app: ?gio=21 ép giờ, ?gio=17&toc=60 tua nhanh; thanh trượt giờ ở bảng (R-NGAY-1)
@@ -110,7 +107,6 @@ async function boot(): Promise<void> {
     scene.add(t.root);
     mergeStatic(t.root, new Set()); // như main.ts: thầy đứng yên, gộp khối theo màu
   }
-  const placed = placeZones(ZONE_CONTENT, world.zoneAnchors);
   // vòng trận: ?nap=0..1 — xem hiệu ứng nạp (vòng sáng, cột sáng) để chụp (R-HANH-2)
   const nap = Number(new URLSearchParams(location.search).get('nap') ?? 0);
   world.teleport?.setCharge(Number.isFinite(nap) ? nap : 0);
@@ -150,8 +146,7 @@ async function boot(): Promise<void> {
   el('source').textContent = SCENE.fromFile
     ? `Đọc từ ${SCENE_FILE}`
     : `Chưa có ${SCENE_FILE} — đang xem cảnh mặc định trong code (web/src/scene/spec.ts)`;
-  // bài học chỉ ở tông môn → cảnh vùng không báo thiếu vùng học
-  const problems = [...SCENE.problems, ...(SCENE.id === HOME_SCENE ? placed.problems : []), ...npcSet.problems];
+  const problems = [...SCENE.problems, ...npcSet.problems];
   const box = el('problems');
   if (problems.length === 0) {
     const ok = document.createElement('div');
@@ -164,7 +159,7 @@ async function boot(): Promise<void> {
     box.replaceChildren(ul);
   }
   el('zones').replaceChildren(
-    ...placed.zones.map((z) => li(`${z.id}: tâm (${fmt(z.x)}; ${fmt(z.z)}), bán kính ${fmt(z.r)}`)),
+    ...world.zoneAnchors.map((z) => li(`${z.id}: tâm (${fmt(z.x)}; ${fmt(z.z)}), bán kính ${fmt(z.r)}`)),
   );
   const panel = el('panel');
   el('collapse').addEventListener('click', (e) => {
@@ -189,7 +184,7 @@ async function boot(): Promise<void> {
   }
   const zoneLayer = new THREE.Group();
   const zoneMat = new THREE.MeshBasicMaterial({ color: 0xe0ae4c, side: THREE.DoubleSide });
-  for (const z of placed.zones) {
+  for (const z of world.zoneAnchors) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(z.r - 0.1, z.r, 48), zoneMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(z.x, 0.04, z.z);

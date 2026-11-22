@@ -26,7 +26,7 @@
 | dốc | `MAX_SLOPE` 35° + `canStep` (R-VA-2) trong `player/controller.ts`; camera không chui xuống đất (`orbit.update(…, groundAt)`) | |
 | chiều cao kiến trúc | `buildingStyle.heightScale` qua `hk(style)` (`kien_truc/chi_tiet.ts`): nhân nền, cột, tường thân, cửa, mái, tầng tháp, cổng sơn môn; **giữ cỡ người**: bậc (thêm bậc — `stepCount`), lan can, biển, đèn lồng, cửa sổ tròn, đồ đạc. Sàn nhà vào được `hallFloor(style)`. Nội thất đặt theo kích thước phòng (phòng to → thêm án / kệ); cổng trăng thu bán kính cho vừa tường (`moonRadius`) | `kien_truc/` |
 | tiện ích vào được (2026-11-13.13) | `hi-dai` · `tra-lau` · `lau-sach` · `cua-hang`: hàm dựng `kien_truc/<kiểu>.ts` trả `Shell` (`kien_truc/vao_trong.ts`: hộp / tròn va chạm, `pads` nền + dốc, `floor`) → `rooms.ts` `addWalkIn` (bảng `WALK_IN`) → `Room` không vật học; nhóm `fade` gộp **màu theo đỉnh** (`mergeVertexColors`) → ~3 draw call / nhà dù nhiều màu. Đồ phố chợ `kien_truc/do_pho.ts` (bàn trà, sạp ô, cờ, bảng) | `world.ts` |
-| nhà vào được | nhà kiểu giảng đường có `zone` mà `ZONE_CONTENT` cho `interior` (`lop-hoc` · `thu-vien`) → `scene/rooms.ts`: thân rỗng, gian giữa mặt trước để trống làm cửa, nội thất `kien_truc/noi_that.ts`; va chạm theo lan can + tường + đồ đạc (R-VA-3); nền + dốc bậc là `Pad` trong `collision/ground.ts` (`LayeredGround`, `World.surface`); mái + tường trước + hàng cột trước gộp riêng rồi mờ 15 % / 0,3 s khi đứng trên sàn (R-HUD-2); hộp bắt chạm vô hình `markDynamic` (R-VUNG-2). Vùng học = điểm học trong nhà (`interiorSpot`, R-VUNG-1) | `world.ts` `buildWorld(…, interiors)` |
+| nhà vào được | nhà kiểu giảng đường có `zone` mà `interiors` (tham số `buildWorld`, app truyền `{}` — vùng bài học cũ bỏ V-250) cho `interior` (`lop-hoc` · `thu-vien`) → `scene/rooms.ts`: thân rỗng, gian giữa mặt trước để trống làm cửa, nội thất `kien_truc/noi_that.ts`; va chạm theo lan can + tường + đồ đạc (R-VA-3); nền + dốc bậc là `Pad` trong `collision/ground.ts` (`LayeredGround`, `World.surface`); mái + tường trước + hàng cột trước gộp riêng rồi mờ 15 % / 0,3 s khi đứng trên sàn (R-HUD-2); hộp bắt chạm vô hình `markDynamic` (R-VUNG-2). Vùng học = điểm học trong nhà (`interiorSpot`, R-VUNG-1) | `world.ts` `buildWorld(…, interiors)` |
 | bậc đá, cỏ, đá rải | `terrain.stairs` ép dải dốc trong `terrainHeight.ts` (`stairEnds`), khối bậc ở `scene/stairs.ts`; cỏ búi + đá rải `scene/grass.ts` (mỗi loại 1 `InstancedMesh`, `setColorAt`, tối đa 3000 / 400) | `world.ts` khi có địa hình |
 | ngày đêm | `dayNight` (`scene/ngayDem.ts` thuần: giờ VN → pha) → `scene/apGio.ts` chỉ đổi số / màu (trời, sương, hemi, nắng → trăng, nhân màu vật Basic theo `material.userData.ngayDem` `xa` / `bo`, đèn `userData.lamp` qua `lampMaterial` / `windowMaterial`), sao + trăng `troiDem.ts`; ghép `web/src/ngayDem.ts`. Vật Basic mới cần giữ màu ban đêm (vòng sáng, lửa) → `dayNightTag(mat, 'bo')` | `world.dayNight` |
 | núi xa, biển mây | `scene/farMountains.ts`: không chịu sương, tự pha màu; far plane = `viewDistance(spec)` | `renderer.ts` nhận `far` |
@@ -87,9 +87,8 @@ Hằng số có tên ở đầu file; đổi hằng là đổi quy tắc `R-DIEU
 
 ## Vùng và HUD
 
-- Nội dung vùng/bài học: `ZONE_CONTENT` (`zones/zones.ts`); vị trí do đặc tả cảnh quyết. Tiêu đề thẻ tách `before / han / after`, không HTML thô.
-- `ZoneTracker` chỉ báo khi đổi vùng → nút học nổi `ui/learnButton.ts` (bám vật học, R-VUNG-1/2); mở bài: `main.ts`
-  hỏi Flutter qua cầu nối (`bridge/`), không có Flutter → bảng HTML `ui/lessonBoard.ts` (R-VUNG-3). Không còn thẻ mời.
+- Chỉ hai nguồn học (R-VUNG-1): lớp học Học Đường (`lopHoc.ts`, `zones/lopHoc*.ts`) và từ trên vật (`tuVat.ts`). Vùng bài học
+  trong nhà, nút học nổi, bảng bài HTML, `openLesson` đã bỏ (V-250) — không dựng lại luồng học ở map.
 - DOM HUD viết sẵn trong `web/index.html`, lấy bằng `el<T>(id)` (`ui/dom.ts`, thiếu id thì ném lỗi ngay).
 - Dựng nội dung bằng `textContent` / `createElement` / `replaceChildren`, không `innerHTML`.
 - Ẩn/hiện bằng thuộc tính `hidden`; CSS có `[hidden]{display:none !important}` (prototype từng bị

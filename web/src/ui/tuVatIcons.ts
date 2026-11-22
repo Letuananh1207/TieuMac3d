@@ -1,9 +1,9 @@
-/** Hình nét của học từ vật (R-VAT-2…6): loa, micro, sao "đã nói được", dấu ✓ — khung 24, vẽ bằng `svgIcon` (decorIcons.ts). */
+/** Hình nét của học từ vật (R-VAT-2/3/4/6): loa, micro, sao "đã nói được", dấu ✓ — khung 24, vẽ bằng `svgIcon` (decorIcons.ts). */
 import type { SvgNode } from './decorIcons';
 
 const path = (d: string): SvgNode => ['path', { d }];
 
-/** loa có sóng (bong bóng, nút nghe, dòng cuộn nhiệm vụ) — tô đặc thân loa */
+/** loa có sóng (bong bóng, nút nghe) — tô đặc thân loa */
 export const ICON_LOA: readonly SvgNode[] = [
   ['path', { d: 'M4 9.5h3.2L12 5.5v13l-4.8-4H4z', fill: 'currentColor', stroke: 'none' }],
   path('M15.2 9.2a4 4 0 0 1 0 5.6'),

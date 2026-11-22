@@ -23,16 +23,15 @@ three: chỉ scene, player, input, ui
 ```
 
 Muốn lớp A dùng thứ của lớp B mà bảng không cho → truyền qua `main.ts` (callback / tham số), như
-`EventCard` nhận `onGo` thay vì tự gọi `LessonBoard`:
+`TuVatRoom` nhận `coins` / `halt` thay vì tự gọi ví / điều khiển:
 
 ```ts
 // web/src/main.ts
-const lesson = new LessonBoard(() => (paused = false));
-const card = new EventCard((zone) => {
-  paused = true;
-  lesson.open(zone.lesson);
+const vat = new TuVatRoom({
+  coins: (amount, label, balance) => walletRoom.gardenCoins(amount, label, balance),
+  halt: () => { player.moveTarget = null; joystick.end(); },
+  // …
 });
-const zones = new ZoneTracker(ZONES, (z) => card.setZone(z));
 ```
 
 ## File mới đặt ở đâu
@@ -42,7 +41,7 @@ const zones = new ZoneTracker(ZONES, (z) => card.setZone(z));
 | vật dựng trong sân | `scene/<vật>.ts` xuất `add<Vật>(scene, colliders)`, gọi trong `scene/world.ts` |
 | kiểu điều khiển mới | `input/<tên>.ts`, nối trong `input/pointers.ts` hoặc `main.ts` |
 | nhân vật khác (vd. model .glb mốc 5) | `player/<tên>Character.ts` trả về `Character` |
-| vùng / bài học mới | thêm phần tử vào `ZONES` ở `zones/zones.ts` |
+| bài học mới | chỉ hai nguồn học (R-VUNG-1): lớp học (`zones/lopHoc*.ts`, `lopHoc.ts`) · từ trên vật (`zones/tuVat*.ts`, `tuVat.ts`) |
 | phần tử HUD | DOM trong `web/index.html` + CSS `style.css` + class trong `ui/` |
 | tính năng ghép nhiều lớp (scene + ui + zones…) | file ghép ở gốc `web/src/<tên>.ts` (như `gamePlay.ts`, `chatRoom.ts`, `libraryDesk.ts`); `main.ts` chỉ tạo + gọi `update` vài dòng — nhiều việc song song ít đụng cùng đoạn `main.ts` |
 | cầu nối Flutter ↔ JS (mốc 3) | `web/src/bridge/` + `docs/bridge.md` + bảng ở decisions/0001 + `LAYERS` trong `tool/check.dart` |

@@ -16,7 +16,7 @@ import { DECOR_ITEMS, placedCount, SHOP_ITEMS } from './zones/decor';
 import { SHOP_ID, shopButtonShown, shopDoor, type BuildingLike } from './zones/shop';
 import { DECOR_ENTRIES } from './zones/shopView';
 import { gameResultLine, gameRewardLabel, type GameEarning, type GameKind, type GameOutcome } from './zones/wallet';
-import { buyTrial, dayKey, earnTrialGame, gameTodayOn, learnOnce, learnRewardLabel, type BuyResult } from './zones/walletRules';
+import { buyTrial, dayKey, earnTrialGame, gameTodayOn, type BuyResult } from './zones/walletRules';
 
 export interface WalletRoomHost {
   bridge: Pick<FlutterBridge, 'earnGame' | 'openShop'>;
@@ -110,19 +110,6 @@ export class WalletRoom {
     } else e = await this.host.bridge.earnGame(game, outcome, song);
     if (e) this.wallet.push({ amount: e.amount, label: gameRewardLabel(game, outcome, e.amount, e.songDone)}, e.balance, e.gameToday);
     return e;
-  }
-
-  /**
-   * Bài từ HTML vừa mở (không có Flutter): chế độ thử → lần đầu +10 "Học bài Chào hỏi" (R-TIEN-2, R-TIEN-7), xu to báo khi đóng
-   * thẻ (ví hiện lại); mở lại → 0. Có Flutter thì Flutter tự thưởng — không làm gì.
-   */
-  learned(b: { id: string; ten: string }): void {
-    const trial = this.host.trial;
-    if (!trial) return;
-    const { wallet: w, amount } = learnOnce(trial.wallet, b.id);
-    if (amount <= 0) return;
-    trial.update(() => w);
-    this.wallet.push({ amount, label: learnRewardLabel(b.ten, amount)}, w.coins, gameTodayOn(w, dayKey(new Date())));
   }
 
   /** Vừa trừ tiền ngoài Tạp hoá (cho Tiểu Líu Lo — R-TIEN-8): ví HUD "−n" + nhãn khi ví hiện lại; [balance] = số dư mới. */

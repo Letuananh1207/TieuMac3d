@@ -1,4 +1,4 @@
-// Kiểm mọi đặc tả cảnh design/scene/*.json (scene.json = tông môn, <mã vùng>.json = vùng) bằng đúng code của app (scene/spec.ts + zones/zones.ts).
+// Kiểm mọi đặc tả cảnh design/scene/*.json (scene.json = tông môn, <mã vùng>.json = vùng) bằng đúng code của app (scene/spec.ts).
 // In lỗi, vùng sự kiện và bố cục; có lỗi → thoát 1 (chặn `npm run build` của app).
 // Dùng: cd web && npm run scene:check   (xem decisions/0002-thiet-ke-3d.md)
 //       npm run scene:check -- --thu-npc   thêm bản thử Tiểu Líu Lo + Lão Canh (scene/npcDraft.ts) vào tông môn để kiểm đường đi
@@ -27,7 +27,6 @@ const out = await build({
       "export { Scene } from 'three';\n" +
       "export { roomKinds, zoneAnchors } from './src/scene/spec.ts';\n" +
       "export { resolveSceneSpec } from './src/scene/specCheck.ts';\n" +
-      "export { placeZones, ZONE_CONTENT } from './src/zones/zones.ts';\n" +
       "export { moonRadius, gateOpening, lauClearHeight, lauTop } from './src/scene/kien_truc/tuong.ts';\n" +
       "export { wallGates } from './src/scene/walls.ts';\n" +
       "export { ringTrigger, arrivalSpot, daisLayout } from './src/scene/teleportLayout.ts';\n" +
@@ -52,7 +51,7 @@ const out = await build({
   define: { 'import.meta.glob': 'globalThis.__viteGlob' },
   loader: { '.png': 'empty', '.jpg': 'empty', '.glb': 'empty', '.css': 'empty', '.woff2': 'empty' },
 });
-const { vatTuSpots, VAT_TU, grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, triggerRadius, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, placeZones, ZONE_CONTENT, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
+const { vatTuSpots, VAT_TU, grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, triggerRadius, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
   `data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`
 );
 
@@ -231,12 +230,11 @@ function checkScene(rel, raw, opt = {}) {
     }
     console.log(`Bản thử NPC (--thu-npc): ${[...drafts].join(', ') || 'đã có trong đặc tả'}`);
   }
-  // nhà vào được (nội thất theo nội dung bài): vùng học nằm trong nhà, như app
-  const rooms = roomKinds(spec.buildings, Object.fromEntries(ZONE_CONTENT.map((c) => [c.id, { kind: c.interior }])));
-  const placed = placeZones(ZONE_CONTENT, zoneAnchors(spec.buildings, rooms));
-  // bài học (快, 書) chỉ ở tông môn; cảnh vùng không có nhà học → không đòi vùng học
+  // nhà vào được + vùng neo theo nhà (như app — vùng bài học cũ / nút học bỏ, V-250)
+  const rooms = roomKinds(spec.buildings, {});
+  const anchors = zoneAnchors(spec.buildings, rooms);
   if (!opt.home) portalsOf.set(home ? 'tong-mon' : rel.slice(rel.lastIndexOf('/') + 1, -'.json'.length), spec.portals);
-  const all = [...problems, ...(home ? placed.problems : [])];
+  const all = [...problems];
 
   console.log(`Hệ số chiều cao kiến trúc: ${n(spec.buildingStyle.heightScale)}`);
   console.log(`Kiểu nhìn: ${spec.look.style === 'mem' ? `mềm (đường màu ${spec.look.colorPipeline === 'cu' ? 'cũ' : 'chuẩn'}, wrap ${n(spec.look.wrap)}, bóng ${n(spec.look.ao)}, hoa ${n(spec.look.flowers.density)}/100 m², vignette ${n(spec.look.vignette)})` : 'cũ'}`);
@@ -256,7 +254,7 @@ function checkScene(rel, raw, opt = {}) {
     const model = !b.model ? '' : hasModel ? ` · model ${b.model}` : ` · model ${b.model} — chưa có design/models/${b.model}.glb, app dựng bản khối`;
     console.log(`Nhà ${b.id} (${b.kind ?? 'giang-duong'}): tâm (${n(b.x)}; ${n(b.z)}) ${n(b.w)}×${n(b.d)} quay ${b.rotY ?? 0}°${model}`);
   }
-  for (const z of placed.zones) console.log(`Vùng ${z.id}: tâm (${n(z.x)}; ${n(z.z)}) bán kính ${n(z.r)}${rooms[z.id] ? ` · trong nhà (${rooms[z.id]})` : ""}`);
+  for (const z of anchors) console.log(`Vùng ${z.id}: tâm (${n(z.x)}; ${n(z.z)}) bán kính ${n(z.r)}${rooms[z.id] ? ` · trong nhà (${rooms[z.id]})` : ""}`);
   console.log(`Cây lẻ: ${spec.trees.yard.length} · cụm cây: ${spec.trees.groves.length} ${spec.well.enabled ? ` · giếng (${n(spec.well.x)}; ${n(spec.well.z)})` : ''}`);
   for (const s of spec.wallSegments) {
     const extra = [s.height !== undefined ? `cao ${n(s.height)}` : '', s.thickness !== undefined ? `dày ${n(s.thickness)}` : ''].filter(Boolean).join(' ');

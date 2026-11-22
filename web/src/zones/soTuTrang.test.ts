@@ -8,7 +8,7 @@ const HAN = /\p{Script=Han}/u;
 
 describe('Sổ từ — trang từ (R-VAT-6, V-168)', () => {
   const places = [{ name: 'Nhà của ta', words: ['鱼', '门'] }];
-  const s: TuVatState = { nhat: ['你', '好', '鱼'], nguon: { 你: 'bai', 好: 'bai', 鱼: 'vat' }, noi: ['好'], tim: null };
+  const s: TuVatState = { nhat: ['你', '好', '鱼'], nguon: { 你: 'bai', 好: 'bai', 鱼: 'vat' }, noi: ['好'] };
 
   it('R-VAT-6: chạm ô đã nhặt → trang từ đúng từ (không đổi tab / mặt); quay lại → về đúng mặt lưới trước', () => {
     const v = soTu(s, places, 'Nhà của ta', 0, 0);
@@ -53,7 +53,7 @@ describe('Sổ từ — trang từ (R-VAT-6, V-168)', () => {
 });
 
 describe('Sổ từ — ← / → trên trang từ (R-DIEU-9, R-VAT-6)', () => {
-  const tab0 = soTu({ nhat: [], nguon: {}, noi: [], tim: null }, [], '', 0, 0, 1000).cells.map((c) => c.word);
+  const tab0 = soTu({ nhat: [], nguon: {}, noi: [] }, [], '', 0, 0, 1000).cells.map((c) => c.word);
 
   it('sang từ đã nhặt kế trong cùng tab, bỏ qua ô chưa nhặt, kèm mặt lưới chứa nó', () => {
     const nhat = [tab0[0], tab0[2], tab0[20]];

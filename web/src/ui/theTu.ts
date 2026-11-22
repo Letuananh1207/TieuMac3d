@@ -18,7 +18,7 @@ import { NoiTheo, phimNho } from './noiTheo';
 import { ICON_LOA } from './tuVatIcons';
 
 const NET = { ...STROKE, 'stroke-width': '2.2' };
-/** Nút nghe tròn (thẻ từ, cuộn nhiệm vụ, ô Sổ từ dùng chung); [phim] = ô phím nhỏ bản máy tính (R-DIEU-9). */
+/** Nút nghe tròn (thẻ từ, ô Sổ từ dùng chung); [phim] = ô phím nhỏ bản máy tính (R-DIEU-9). */
 export function ngheButton(t: Tu, size = 30, phim?: string): HTMLButtonElement {
   const b = h('button', t.am ? 'tv-nghe' : 'tv-nghe im');
   b.type = 'button';

@@ -1,6 +1,6 @@
 /**
  * Thoại Mặc Ông ở lớp học (R-LOP-2): lựa chọn theo tiến độ khoá học — "Đăng ký khoá học" · "Vào lớp — Buổi n · <chủ đề>" (V-243) ·
- * "Làm bài kiểm tra HSK n" · "Thi vượt cấp" · "Chơi nghe rồi tìm" (R-VAT-5) · "Tạm biệt". Mặc Ông xưng "lão", gọi "cháu"
+ * "Làm bài kiểm tra HSK n" · "Thi vượt cấp" · "Tạm biệt". Mặc Ông xưng "lão", gọi "cháu"
  * (R-NPC-11); chữ chỉ tiếng Việt (R-HUD-4). Thuần — không three, không DOM; ghép ở `web/src/lopHoc.ts` (phần B).
 
  * Ghép ở `web/src/lopHoc.ts` (`LopHoc.dialog`); lựa chọn `action: 'lop'` mở màn lớp học (thiết kế 2026-11-22.19).
@@ -10,8 +10,6 @@ import { DIEM_DAT, khoaDangHoc, SO_CAU_THI, tenCap, type CapView } from './lopHo
 import { MAC_ONG } from './tuVatView';
 
 const BYE: DialogChoice = { text: 'Tạm biệt', next: null };
-/** "Chơi nghe rồi tìm" — `tuVat.ts` đón `action: 'vat'` (R-VAT-5). */
-const TIM: DialogChoice = { text: 'Chơi nghe rồi tìm', next: null, action: 'vat' };
 
 /**
  * Khung thoại Mặc Ông theo các cấp [views] (`courseState`). [again] = mở lại sau khi đóng buổi học / bài kiểm tra → câu
@@ -27,7 +25,6 @@ export function teacherDialog(views: readonly CapView[], again = false): Dialog 
     ...(dangHoc?.next ? [lop(`Vào lớp — Buổi ${dangHoc.next.index} · ${dangHoc.next.lesson.ten}`, 'hoc-buoi')] : []),
     ...(dangHoc?.canExam ? [lop(`Làm bài kiểm tra ${dangHoc.name}`, 'thi')] : []),
     ...(vuot ? [lop('Thi vượt cấp', 'vuot-cap')] : []),
-    TIM,
     BYE,
   ];
   return { npc: MAC_ONG, name: 'Mặc Ông', start: 'chao', lines: [{ id: 'chao', text: loiChao(views, dangHoc, again), choices }] };

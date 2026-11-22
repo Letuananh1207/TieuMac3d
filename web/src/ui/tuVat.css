@@ -14,7 +14,6 @@
 .tv-bong[hidden],.tv-cham[hidden]{display:none}
 .tv-bong .han{font-family:var(--han);font-size:30px;font-weight:700;line-height:1.1;color:var(--tv-ink);white-space:nowrap}
 .tv-bong .tv-py{font-size:12px;font-weight:700;color:var(--tv-muted);letter-spacing:.01em;white-space:nowrap}
-.tv-bong.tim{border-color:var(--tv-son)}
 /* mới hiện: nảy nhẹ + viền sáng một nhịp (gợi chạm — không icon); giảm chuyển động → chỉ viền sáng */
 .tv-bong.moi{animation:tv-nay .55s cubic-bezier(.3,1.5,.5,1) backwards,tv-sang 1.4s ease-out}
 @keyframes tv-nay{from{transform:translate(-50%,-100%) scale(.6)}to{transform:translate(-50%,-100%) scale(1)}}
@@ -79,29 +78,9 @@ body:has(#toolbar.tb-an) #theTu,body:has(#toolbar.tb-hidden) #theTu{bottom:calc(
   #theTu .tv-nghe{width:48px;height:48px}
 }
 
-/* cuộn giấy nhiệm vụ "nghe rồi tìm" (huong-c.png): góc trên trái dưới bản đồ nhỏ — hai trục gỗ, 3 dòng loa + bóng + ô dấu */
-#cuonTim{position:fixed;z-index:5;left:calc(var(--sa-left) + 20px);top:calc(var(--sa-top) + 14px + var(--minimap, 96px) + 12px);width:190px;display:flex;flex-direction:column;align-items:stretch;
-  filter:drop-shadow(0 6px 12px rgba(36,30,20,.25));user-select:none;-webkit-user-select:none}
-#cuonTim[hidden],#cuonTim [hidden]{display:none}
-.ct-truc{height:12px;margin:0 -8px;border-radius:6px;background:linear-gradient(#9B6B47,#6E4529);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
-.ct-giay{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--tv-paper);border-left:2px solid #E3D2BB;border-right:2px solid #E3D2BB}
-.ct-dong{display:flex;align-items:center;gap:8px;height:52px;box-sizing:border-box;padding:0 8px;border-radius:12px;border:2px solid #E3D2BB;background:#F7EEDF}
-.ct-dong .tv-nghe{width:38px;height:38px;border-width:2px}
-.ct-bong{flex:1;min-width:0;height:40px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:var(--tv-ink)}
-.ct-bong.an{background:rgba(91,59,38,.1);color:rgba(91,59,38,.5);font-size:20px;font-weight:800}
-.ct-bong b{font-size:16px;font-weight:800}
-.ct-bong .han{font-family:var(--han);font-size:12px;font-weight:700;color:var(--tv-muted)}
-.ct-bong.goi b{color:var(--tv-muted)}
-.ct-chu{display:flex;flex-direction:column;align-items:center;line-height:1.05}
-/* ảnh chụp chính vật (V-153): chưa tìm / chưa nhặt → tô xám thành bóng; tìm được → màu */
-.ct-bong.co-hinh{flex-direction:row;gap:6px;background:none}
-.ct-hinh{flex:none;height:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
-.ct-hinh.xam,.st-hinh.xam{filter:grayscale(1) brightness(.55) contrast(.9);opacity:.55}
+/* ảnh chụp chính vật (V-153): chưa nhặt → tô xám thành bóng */
+.st-hinh.xam{filter:grayscale(1) brightness(.55) contrast(.9);opacity:.55}
 .tt-hinh{border-radius:14px;background:radial-gradient(circle at 50% 60%,#F3E6D4 0 60%,transparent 72%)}
-.ct-dau{flex:none;width:36px;height:36px;box-sizing:border-box;border-radius:50%;border:2px dashed rgba(91,59,38,.3);display:flex;align-items:center;justify-content:center}
-.ct-dau.co{border:3px solid var(--tv-son);color:var(--tv-son);transform:rotate(-8deg);animation:ct-dong-dau .35s ease-out}
-@media (orientation:landscape){#cuonTim{left:calc(var(--sa-left) + 20px + var(--minimap, 128px) + 12px);top:calc(var(--sa-top) + 14px)}.ct-dong{height:44px}.ct-bong{height:34px}}
-@keyframes ct-dong-dau{from{transform:scale(1.8) rotate(-8deg);opacity:0}}
 
 /* Sổ từ (so-tu.png): dùng nguyên khung + giấy + tab + nút đóng của túi đồ (bag.css, khung bảng chung R-HUD-5) — thêm dải "n/N" và ô từ */
 .st-dai{position:absolute;z-index:2;left:50%;top:-6px;transform:translateX(-50%);min-width:150px;height:44px;padding:0 34px;box-sizing:border-box;

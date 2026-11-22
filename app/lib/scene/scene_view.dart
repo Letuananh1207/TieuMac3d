@@ -22,7 +22,6 @@ class SceneView extends StatefulWidget {
   const SceneView({
     super.key,
     required this.url,
-    this.onOpenLesson,
     this.onOpenWordLesson,
     this.onGetProgress,
     this.onGetHome,
@@ -47,12 +46,8 @@ class SceneView extends StatefulWidget {
 
   final WebUri url;
 
-  /// Mở màn bài học native; Future xong khi người chơi đóng màn → gửi `resume` cho trang.
-  /// `null` (chưa có màn — phiếu 2026-11-10-man-bai-hoc chờ thiết kế) → trả `false`, trang tự mở bảng HTML.
-  final Future<void> Function(BuildContext context, OpenLessonRequest request)? onOpenLesson;
-
-  /// Mở màn bài từ native (`openWordLesson` — R-HANH-3); Future xong khi đóng → gửi `resume`. `null` → trả `false`, trang
-  /// dùng bảng HTML. Kết quả `true` = đóng bằng "Xuất định" → `resume {stand: true}` (nhân vật đứng dậy).
+  /// Mở màn bài từ native (`openWordLesson` — R-HANH-3); Future xong khi đóng → gửi `resume`. `null` → trả `false`. Kết quả
+  /// `true` = đóng bằng "Xuất định" → `resume {stand: true}` (nhân vật đứng dậy).
   final Future<bool?> Function(BuildContext context, OpenWordLessonRequest request)? onOpenWordLesson;
 
   /// Trả lời `getProgress` (vùng đã mở — R-HANH-1). `null` → trang dùng mặc định (chỉ Rừng trúc).
@@ -262,12 +257,7 @@ class _SceneViewState extends State<SceneView> {
       );
       return true;
     }
-    final open = widget.onOpenLesson;
-    final request = OpenLessonRequest.parse(args);
-    if (open == null || request == null) return false;
-    // mở màn native; trang ngừng vẽ tới khi nhận resume
-    open(context, request).whenComplete(() => _controller?.evaluateJavascript(source: resumeScript()));
-    return true;
+    return false; // loại lạ (cả `openLesson` bài một chữ cũ — bỏ V-250) → trang tự lo
   }
 
   /// Nút quay lại của máy: hỏi trang trước (đóng bản đồ truyền tống — docs/bridge.md `back`); trang không xử lý → thoát.

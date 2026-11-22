@@ -103,13 +103,6 @@ body.ban-may #joyGhost{display:none}
 #joy::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(36,50,58,.35)}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;box-sizing:border-box;border-radius:50%;background:var(--jade);border:1px solid var(--frost-line);box-shadow:0 4px 12px rgba(43,84,70,.4)}
 
-/* nút học nổi trên vật trong nhà (mục "Trong nhà"): ngọc lục, chấm vàng, mũi nhọn chỉ xuống vật;
-   JS đặt left/top = điểm treo chiếu lên màn */
-.learn{position:fixed;z-index:6;transform:translate(-50%,calc(-100% - 10px));height:48px;box-sizing:border-box;padding:0 20px 0 10px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;color:var(--on-jade);background:var(--jade);border:1px solid var(--frost-line);border-radius:999px;box-shadow:var(--shadow-primary),0 6px 16px rgba(36,50,58,.3)}
-.learn::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid var(--jade)}
-.learn .han{font-family:var(--han);font-size:20px;font-weight:700}
-/* hình minh hoạ "vao-hoc" 28 bên trái nhãn thay chấm vàng (2026-11-16.3) */
-.learn .hinh{width:28px;height:28px;flex:none}
 
 /* hai chấm vàng giữa hai vạch — dùng ở thẻ tên khu và màn tải */
 .rule{display:flex;align-items:center;gap:8px}
@@ -177,16 +170,6 @@ html.hac body > :not(#stage):not(#loading):not(#crane){visibility:hidden !import
 .hc-dots i:nth-child(3){animation-delay:.8s}
 @keyframes hc-cham{0%,100%{opacity:1}33%{opacity:.6}66%{opacity:.3}}
 
-/* bảng bài học (mốc 3 thay bằng màn Flutter — chưa có thiết kế, giữ kiểu cũ) */
-#lesson{position:fixed;inset:0;z-index:10;background:rgba(14,10,7,.88);display:grid;place-items:center;padding-left:max(16px,var(--sa-left));padding-right:max(16px,var(--sa-right));padding-top:var(--sa-top);padding-bottom:var(--sa-bottom);overflow-y:auto;color:var(--paper)}
-.board{width:min(380px,100%);box-sizing:border-box;background:#2f3a2c;border:10px solid #5a3b22;border-radius:6px;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.board .big{font-family:var(--han);font-size:min(34vw,140px);line-height:1;color:#f5f1e3}
-.board .py{font-family:var(--display);font-size:22px;color:var(--gold);margin-top:6px}
-.board p{margin:10px 0 18px;color:#dfe6d6;font-size:15px;line-height:1.5}
-.board dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;text-align:left;font-size:14px;margin:0 0 18px;color:#dfe6d6}
-.board dt{color:var(--gold);font-weight:700}
-.board dd{margin:0}
-.board button{font-size:15px;border-radius:999px;padding:10px 18px;background:var(--lacquer);border:1px solid var(--lacquer);color:#fff}
 
 
 /* cụm nút hành động (R-DIEU-6/7) — canvas HUD-hanh-dong-doc / -ngang, NutHanhDong-trang-thai, mục 2026-11-13.9; dọc nâng lên
@@ -247,7 +230,7 @@ body.talking #dialogDim{display:block}
 #dialog .choices .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
 #dialog .choices button.bye{background:transparent;border-color:rgba(36,50,58,.3);box-shadow:none}
 #dialog .choices .x{font-size:18px;line-height:1;width:16px;text-align:center;flex:none}
-body.talking #joy,body.talking #joyGhost,body.talking .learn,body.talking #actions,body.talking #talk,body.talking #seat,body.talking #exit{display:none}
+body.talking #joy,body.talking #joyGhost,body.talking #actions,body.talking #talk,body.talking #seat,body.talking #exit{display:none}
 body.covered #joy,body.covered #joyGhost{display:none}
 body.map-open #actions,body.map-open #talk,body.map-open #seat,body.map-open #exit{display:none}
 @media (orientation:landscape){
@@ -269,7 +252,7 @@ body.map-open #actions,body.map-open #talk,body.map-open #seat,body.map-open #ex
 .map-card .l1 .han{font-family:var(--han)}
 .map-card .l2{font-size:13px}
 #mapClose{--son:#E0533B;--son-dark:#B8392A;position:absolute;left:0;top:0;right:auto;visibility:hidden;pointer-events:auto} /* vị trí do MapHud.placeClose (góc trên phải cuộn) */
-body.map-open #joy,body.map-open #joyGhost,body.map-open .learn{display:none}
+body.map-open #joy,body.map-open #joyGhost{display:none}
 @media (orientation:landscape){
   #mapHint{display:none}
   .map-card{left:var(--edge-left);right:auto;top:auto;bottom:calc(var(--sa-bottom) + 12px);max-width:calc(50% - var(--edge-left))}
@@ -282,7 +265,6 @@ body.map-open #joy,body.map-open #joyGhost,body.map-open .learn{display:none}
 @media (max-height:520px){
   #joyGhost{left:calc(var(--sa-left) + 28px);bottom:calc(var(--sa-bottom) + 12px);width:100px;height:100px}
   #joyGhost .knob{width:36px;height:36px}
-  .learn{height:44px;padding:0 18px 0 8px}
   #loading svg{height:170px}
   #loading .mt-doc{display:none}
   #loading .mt-ngang{display:block}
@@ -294,12 +276,6 @@ body.map-open #joy,body.map-open #joyGhost,body.map-open .learn{display:none}
   .hc-name{font-size:22px}
   .hc-bar{margin-top:6px}
   .hc-hint{bottom:calc(var(--sa-bottom) + 14px)}
-  .board{padding:12px 16px;border-width:8px}
-  .board .big{font-size:min(34vw,140px,24vh)}
-  .board .py{margin-top:2px;font-size:20px}
-  .board p{margin:4px 0 8px}
-  .board dl{margin:0 0 10px;font-size:13px}
-  .board button{padding:8px 16px}
 }
 
 /* ---------- bảng cách chơi Kỳ Văn Uyển (R-GIAO-2) — canvas CachChoi-doc-* / CachChoi-ngang, 2026-11-13.35 ---------- */
@@ -372,7 +348,7 @@ body.map-open #joy,body.map-open #joyGhost,body.map-open .learn{display:none}
 
 /* ---------- HUD trò chơi Kỳ Văn Uyển (R-GIAO-1, R-CO-3) — canvas Co-*, 2026-11-13.27 ---------- */
 /* ngồi chơi: ẩn joystick + cụm nút hành động + nút nổi — cả màn là bàn */
-body.at-table #joy,body.at-table #joyGhost,body.at-table #actions,body.at-table .learn,body.at-table #talk,body.at-table #seat,body.at-table #exit,body.at-table #guide,body.at-table #shop{display:none}
+body.at-table #joy,body.at-table #joyGhost,body.at-table #actions,body.at-table #talk,body.at-table #seat,body.at-table #exit,body.at-table #guide,body.at-table #shop{display:none}
 #game{position:fixed;inset:0;z-index:7;pointer-events:none;color:var(--slate);--gx-l:max(16px,calc(var(--sa-left) + 12px));--gx-r:max(16px,calc(var(--sa-right) + 12px));--gy-t:calc(var(--sa-top) + 8px);--gy-b:calc(var(--sa-bottom) + 12px)}
 #game[hidden]{display:none}
 #game>*{pointer-events:auto}

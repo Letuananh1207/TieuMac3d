@@ -3,8 +3,8 @@ library;
 
 import '../journey/tu_vat.dart';
 
-/// Thao tác `tuVatAct`: `nhat` / `noi` / `tim` (+ `id`) · `nhan` (+ `words`). Sai dạng → `null` (trả `null`).
-typedef TuVatActArgs = ({String act, String? id, List<String>? words});
+/// Thao tác `tuVatAct`: `nhat` / `noi` (+ `id`). Sai dạng → `null` (trả `null`).
+typedef TuVatActArgs = ({String act, String? id});
 
 TuVatActArgs? tuVatActArgs(List<dynamic> args) {
   if (args.isEmpty) return null;
@@ -12,13 +12,9 @@ TuVatActArgs? tuVatActArgs(List<dynamic> args) {
   if (e is! Map || e['type'] != 'tuVatAct') return null;
   final p = e['payload'];
   if (p is! Map) return null;
-  final act = p['act'], id = p['id'], words = p['words'];
+  final act = p['act'], id = p['id'];
   if (act is! String) return null;
-  return (
-    act: act,
-    id: id is String ? id : null,
-    words: words is List ? [for (final w in words) if (w is String) w] : null,
-  );
+  return (act: act, id: id is String ? id : null);
 }
 
 /// Sự kiện `getTuVat` (payload rỗng)?

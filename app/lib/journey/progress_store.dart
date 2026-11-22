@@ -246,14 +246,14 @@ class ProgressStore {
     return r;
   }
 
-  /// Học từ vật (R-VAT-7): từ đã nhặt / nói được + lượt nghe rồi tìm hôm nay (giờ VN); chưa có / hỏng → trống. Từ **đã học**
+  /// Học từ vật (R-VAT-7): từ đã nhặt / nói được; chưa có / hỏng → trống. Từ **đã học**
   /// (lịch ôn) luôn có trong từ đã nhặt — bản trước V-161 gộp vào ở đây, nguồn `cu`, không thưởng (R-VAT-8); ghi ở lần ghi kế.
   TuVatState get tuVat {
     final raw = _prefs.getString(_tuVatKey);
     var s = const TuVatState();
     if (raw != null) {
       try {
-        s = TuVatState.fromJson(jsonDecode(raw)).on(vnDay(_clock()));
+        s = TuVatState.fromJson(jsonDecode(raw));
       } on FormatException {
         s = const TuVatState();
       }
@@ -269,9 +269,9 @@ class ProgressStore {
 
   Future<void> _saveTuVat(TuVatState s) => _prefs.setString(_tuVatKey, jsonEncode(s.toJson()));
 
-  /// Một thao tác học từ vật (docs/bridge.md `tuVatAct`, R-VAT-3/4/5). Làm được → ghi ngay trạng thái + số dư.
-  Future<TuVatResult> tuVatAct(String act, {String? id, List<String>? words}) async {
-    final r = tu_vat.tuVatAct(tuVat, act, vnDay(_clock()), id: id, words: words);
+  /// Một thao tác học từ vật (docs/bridge.md `tuVatAct`, R-VAT-3/4). Làm được → ghi ngay trạng thái + số dư.
+  Future<TuVatResult> tuVatAct(String act, {String? id}) async {
+    final r = tu_vat.tuVatAct(tuVat, act, id: id);
     if (r is TuVatDone) {
       await _saveTuVat(r.state);
       if (r.amount != 0) await _prefs.setInt(_coinsKey, coins + r.amount);

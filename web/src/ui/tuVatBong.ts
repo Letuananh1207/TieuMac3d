@@ -73,10 +73,10 @@ export class TuVatBong {
   }
 
   /**
-   * Mỗi khung: [show] = false (bận) → ẩn hết; còn lại đặt bong bóng / chấm theo camera. [tim] = từ còn trong lượt nghe rồi tìm;
-   * [so] = hiện ô phím số 1, 2, 3… theo thứ tự [bubbles] (bản máy tính — V-215).
+   * Mỗi khung: [show] = false (bận) → ẩn hết; còn lại đặt bong bóng / chấm theo camera. [so] = hiện ô phím số 1, 2, 3… theo
+   * thứ tự [bubbles] (bản máy tính — V-215).
    */
-  update(show: boolean, bubbles: readonly VatPick[], dots: readonly { pick: VatPick; da: boolean }[], camera: THREE.Camera, tim: ReadonlySet<string>, so = false): void {
+  update(show: boolean, bubbles: readonly VatPick[], dots: readonly { pick: VatPick; da: boolean }[], camera: THREE.Camera, so = false): void {
     this.layer.hidden = !show;
     if (!show) return;
     this.cam = camera;
@@ -104,7 +104,6 @@ export class TuVatBong {
         b.w = b.el.offsetWidth;
         b.h = b.el.offsetHeight;
       }
-      b.el.classList.toggle('tim', tim.has(p.word));
       b.el.classList.toggle('so', so);
       shown.push({ b, r: p.spot.r });
     });

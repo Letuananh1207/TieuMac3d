@@ -103,7 +103,7 @@ export interface TrialWallet {
   cam: CamRecord;
   /** nông trại Nhà của ta (R-NONG-1…8) */
   nong: NongState;
-  /** học từ vật: từ đã nhặt / nói được, lượt nghe rồi tìm (R-VAT-7) */
+  /** học từ vật: từ đã nhặt / nói được (R-VAT-7) */
   tuVat: TuVatState;
   /** khoá học ở lớp: cấp đã đăng ký + kết quả thi (R-LOP-7) */
   course: KhoaLuu;
@@ -190,13 +190,13 @@ export function mangTrialAct(w: TrialWallet, a: MangAct, nowMs: number): { walle
   return { wallet: result.ok ? { ...w, coins: w.coins + result.amount, mang: result.mang } : w, result };
 }
 
-/** Một thao tác học từ vật ở chế độ thử (R-VAT-3/4/5, R-TIEN-7) — cùng luật `tuVatAct` của Flutter; ngày giờ VN. */
-export function tuVatTrialAct(w: TrialWallet, a: TuVatAct, nowMs: number): { wallet: TrialWallet; result: TuVatResult } {
-  const result = tuVatAct(w.tuVat, a, maNgayVN(nowMs));
+/** Một thao tác học từ vật ở chế độ thử (R-VAT-3/4, R-TIEN-7) — cùng luật `tuVatAct` của Flutter. */
+export function tuVatTrialAct(w: TrialWallet, a: TuVatAct): { wallet: TrialWallet; result: TuVatResult } {
+  const result = tuVatAct(w.tuVat, a);
   return { wallet: result.ok ? { ...w, coins: w.coins + result.amount, tuVat: result.tuVat } : w, result };
 }
 
-/** Mở bài từ trên bảng HTML: lần đầu +10, đã mở rồi → 0 (R-TIEN-2, R-TIEN-7); từ của bài vào Sổ từ, không thưởng (R-VAT-8). */
+/** Học xong một bài (buổi học của lớp, ví thử): lần đầu +10, đã học rồi → 0 (R-TIEN-2, R-TIEN-7); từ của bài vào Sổ từ, không thưởng (R-VAT-8). */
 export function learnOnce(w: TrialWallet, lessonId: string): { wallet: TrialWallet; amount: number } {
   if (!lessonId || w.lessons.includes(lessonId)) return { wallet: w, amount: 0 };
   const tuVat = nhatNhieu(w.tuVat, tuCuaBaiDaHoc([lessonId]), 'bai');

@@ -1,6 +1,6 @@
 /// Học từ vựng từ vật xung quanh (R-VAT-3…8, V-148, V-161): từ đã nhặt (mọi từ của sổ HSK, kèm nguồn nhặt đầu tiên), đã nói
-/// được, lượt "nghe rồi tìm" của ngày giờ VN và luật nhặt (chung mọi đường) / nói / nhận / tìm + thưởng. **Một nguồn luật** — bản TS chép ở `web/src/zones/tuVat.ts` (ví thử trình duyệt); đổi
-/// luật → sửa cả hai, test hai phía cùng ví dụ sổ. Chọn từ cho lượt + chỗ gắn từ trên vật tính ở trang (cần cảnh).
+/// được và luật nhặt (chung mọi đường) / nói + thưởng. **Một nguồn luật** — bản TS chép ở `web/src/zones/tuVat.ts` (ví thử trình duyệt); đổi
+/// luật → sửa cả hai, test hai phía cùng ví dụ sổ. Chỗ gắn từ trên vật tính ở trang (cần cảnh).
 /// Thuần Dart, không lưu (lưu: `progress_store.dart` khoá `tu-vat.state`).
 library;
 
@@ -23,27 +23,11 @@ const List<String> tuVatSources = ['vat', 'bai', 'sach', 'on', 'noi', 'cu'];
 /// Mã từ hợp dạng (Dart không có sổ 304 từ — trang kiểm theo sổ; ở đây chỉ chặn rác): chuỗi 1…12 ký tự.
 bool tuVatIsWordId(Object? w) => w is String && w.isNotEmpty && w.length <= 12;
 
-/// Thưởng nhặt từ lần đầu bằng chạm vật (R-VAT-3), xong lượt nghe rồi tìm (R-VAT-5) — Văn tiền, không tính trần trò chơi.
+/// Thưởng nhặt từ lần đầu bằng chạm vật (R-VAT-3) — Văn tiền, không tính trần trò chơi.
 const tuVatPickReward = 2;
-const tuVatHuntReward = 10;
-
-/// Số từ tối đa một lượt (R-VAT-5).
-const tuVatHuntSize = 3;
-
-/// Lượt nghe rồi tìm của ngày giờ VN [day].
-class TuVatHunt {
-  const TuVatHunt({required this.day, required this.words, this.found = const [], this.paid = false});
-
-  final int day;
-  final List<String> words;
-  final List<String> found;
-  final bool paid;
-
-  Map<String, Object?> toJson() => {'day': day, 'words': words, 'found': found, 'paid': paid};
-}
 
 class TuVatState {
-  const TuVatState({this.picked = const [], this.sources = const {}, this.said = const [], this.hunt});
+  const TuVatState({this.picked = const [], this.sources = const {}, this.said = const []});
 
   /// Từ đã nhặt (thứ tự nhặt) — `nhat` trên cầu nối; mọi từ của sổ HSK (V-161).
   final List<String> picked;
@@ -54,43 +38,23 @@ class TuVatState {
   /// Từ đã "Giống rồi" (sao) — `noi`.
   final List<String> said;
 
-  /// Lượt nghe rồi tìm (chỉ của hôm nay) — `tim`.
-  final TuVatHunt? hunt;
+  TuVatState _with({List<String>? picked, Map<String, String>? sources, List<String>? said}) =>
+      TuVatState(picked: picked ?? this.picked, sources: sources ?? this.sources, said: said ?? this.said);
 
-  /// Sang ngày [today]: lượt của ngày khác bỏ.
-  TuVatState on(int today) => hunt != null && hunt!.day != today ? TuVatState(picked: picked, sources: sources, said: said) : this;
+  Map<String, Object?> toJson() => {'nhat': picked, 'nguon': sources, 'noi': said};
 
-  TuVatState _with({List<String>? picked, Map<String, String>? sources, List<String>? said, TuVatHunt? hunt}) =>
-      TuVatState(picked: picked ?? this.picked, sources: sources ?? this.sources, said: said ?? this.said, hunt: hunt ?? this.hunt);
-
-  Map<String, Object?> toJson() => {'nhat': picked, 'nguon': sources, 'noi': said, 'tim': hunt?.toJson()};
-
-  /// Đọc bản đã lưu; sai dạng → trống; mã lạ bỏ.
+  /// Đọc bản đã lưu; sai dạng → trống; mã lạ bỏ. Trường `tim` của bản cũ (nghe rồi tìm — bỏ V-250) bỏ qua.
   factory TuVatState.fromJson(Object? j) {
     if (j is! Map) return const TuVatState();
-    List<String> ids(Object? v, bool Function(Object?) ok) => [
+    List<String> ids(Object? v) => [
           for (final w in {...(v is List ? v : const [])})
-            if (ok(w)) w as String,
+            if (tuVatIsWordId(w)) w as String,
         ];
-    List<String> words(Object? v) => ids(v, (w) => w is String && tuVatWords.contains(w));
-    TuVatHunt? hunt;
-    final t = j['tim'];
-    if (t is Map && t['day'] is int) {
-      final w = words(t['words']).take(tuVatHuntSize).toList();
-      if (w.isNotEmpty) {
-        hunt = TuVatHunt(
-          day: t['day'] as int,
-          words: w,
-          found: [for (final f in words(t['found'])) if (w.contains(f)) f],
-          paid: t['paid'] == true,
-        );
-      }
-    }
-    final picked = ids(j['nhat'], tuVatIsWordId);
+    final picked = ids(j['nhat']);
     final raw = j['nguon'] is Map ? j['nguon'] as Map : const {};
     // bản lưu trước V-161 không có nguồn → từ đã nhặt lúc đó chỉ có thể từ vật
     final sources = {for (final w in picked) w: tuVatSources.contains(raw[w]) ? raw[w] as String : 'vat'};
-    return TuVatState(picked: picked, sources: sources, said: ids(j['noi'], tuVatIsWordId), hunt: hunt);
+    return TuVatState(picked: picked, sources: sources, said: ids(j['noi']));
   }
 }
 
@@ -112,8 +76,6 @@ TuVatState tuVatPickAll(TuVatState s, Iterable<String> ids, String source) {
 
 /// Lỗi — `wire` là `reason` trên cầu nối `tuVatAct` (docs/bridge.md).
 enum TuVatError {
-  taken('da-nhan'),
-  notInHunt('khong-co'),
   bad('bad');
 
   const TuVatError(this.wire);
@@ -148,11 +110,10 @@ class TuVatRefused extends TuVatResult {
   String toString() => 'TuVatRefused($error)';
 }
 
-/// Một thao tác lúc ngày VN [today]: `nhat` ([id] — chạm vật, chỉ từ gắn vật) nhặt lần đầu +2, đã nhặt bằng đường khác → 0 ·
-/// `noi` ([id] — mọi từ) sao (chưa nhặt thì nhặt luôn, không thưởng) ·
-/// `nhan` ([words] 1…3 từ khác nhau; có lượt hôm nay → [TuVatError.taken]) · `tim` ([id] thuộc lượt; đủ cả → +10 một lần).
-TuVatResult tuVatAct(TuVatState s0, String act, int today, {String? id, List<String>? words}) {
-  final s = s0.on(today);
+/// Một thao tác: `nhat` ([id] — chạm vật, chỉ từ gắn vật) nhặt lần đầu +2, đã nhặt bằng đường khác → 0 ·
+/// `noi` ([id] — mọi từ) sao (chưa nhặt thì nhặt luôn, không thưởng). Thao tác khác (cả `nhan` / `tim` của nghe rồi tìm đã bỏ —
+/// V-250) → [TuVatError.bad].
+TuVatResult tuVatAct(TuVatState s, String act, {String? id}) {
   switch (act) {
     case 'nhat':
       if (id == null || !tuVatWords.contains(id)) return const TuVatRefused(TuVatError.bad);
@@ -162,23 +123,6 @@ TuVatResult tuVatAct(TuVatState s0, String act, int today, {String? id, List<Str
       if (id == null || !tuVatIsWordId(id)) return const TuVatRefused(TuVatError.bad);
       final p = tuVatPick(s, id, 'noi').state;
       return TuVatDone(p.said.contains(id) ? p : p._with(said: [...p.said, id]));
-    case 'nhan':
-      final w = words ?? const <String>[];
-      if (w.isEmpty || w.length > tuVatHuntSize || w.toSet().length != w.length || !w.every(tuVatWords.contains)) {
-        return const TuVatRefused(TuVatError.bad);
-      }
-      if (s.hunt != null) return const TuVatRefused(TuVatError.taken);
-      return TuVatDone(s._with(hunt: TuVatHunt(day: today, words: w)));
-    case 'tim':
-      final h = s.hunt;
-      if (h == null || id == null || !h.words.contains(id)) return const TuVatRefused(TuVatError.notInHunt);
-      if (h.found.contains(id)) return TuVatDone(s);
-      final found = [...h.found, id];
-      final done = found.length == h.words.length && !h.paid;
-      return TuVatDone(
-        s._with(hunt: TuVatHunt(day: h.day, words: h.words, found: found, paid: h.paid || done)),
-        amount: done ? tuVatHuntReward : 0,
-      );
   }
   return const TuVatRefused(TuVatError.bad);
 }

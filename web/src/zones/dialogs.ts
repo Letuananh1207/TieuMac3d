@@ -13,9 +13,9 @@ export interface DialogChoice {
   text: string;
   next: string | null;
   /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `alms` = cho
-   *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `vat` = "nghe rồi
-   *  tìm" với Mặc Ông (R-VAT-5 — `web/src/tuVat.ts`); `lop` = việc của lớp học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'vat' | 'lop';
+   *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
+   *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop';
   /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · thi vượt cấp (R-LOP-2) */
   lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'vuot-cap';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
@@ -107,7 +107,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'hoc',
-        text: 'Học ở lớp này, từng buổi với lão — lớp đang chuẩn bị khoá HSK, sắp mở. Còn bây giờ, cứ nhìn đồ vật quanh mình: vật nào có chữ thì chạm vào mà nghe, mà nhớ.',
+        text: 'Học ở lớp này với lão — đăng ký khoá HSK rồi học từng buổi. Ngoài lớp, cứ nhìn đồ vật quanh mình: vật nào có chữ thì chạm vào mà nghe, mà nhớ.',
         choices: [{ text: 'Cháu nhớ rồi ạ', next: 'nho' }, OTHER, BYE],
       },
       {
@@ -212,7 +212,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'sach',
-        text: 'Kinh sử, thơ phú, sổ chữ của bao đời đệ tử. Muốn học chữ thì Mặc Ông sắp mở lớp trên núi — tỷ nghe nói vậy.',
+        text: 'Kinh sử, thơ phú, sổ chữ của bao đời đệ tử. Muốn học chữ thì lên lớp của Mặc Ông trên núi — Học Đường sau Truyền Tống Đài ấy.',
         choices: [OTHER, BYE],
       },
     ],

@@ -87,10 +87,6 @@ flutter:
       fonts:
         - asset: assets/fonts/lora-vietnamese-700.ttf
           weight: 700
-    - family: HanSerif100
-      fonts:
-        - asset: assets/fonts/han-100.ttf
-          weight: 700
     - family: HanSerif103
       fonts:
         - asset: assets/fonts/han-103.ttf
@@ -182,10 +178,6 @@ flutter:
     - family: HanSerif61
       fonts:
         - asset: assets/fonts/han-61.ttf
-          weight: 700
-    - family: HanSerif70
-      fonts:
-        - asset: assets/fonts/han-70.ttf
           weight: 700
     - family: HanSerif83
       fonts:

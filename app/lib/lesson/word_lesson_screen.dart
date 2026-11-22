@@ -6,8 +6,8 @@ import '../theme/app_fonts.g.dart';
 import '../theme/app_text_size.dart';
 import 'am_tu.dart';
 import 'hinh_tu.dart';
-import 'lesson_screen.dart';
 import 'reward_overlay.dart';
+import 'screen_parts.dart';
 
 /// Màn bài từ (native), che toàn bộ cảnh 3D — R-HANH-3, R-TU-1. **Tạm dùng khung "Thẻ học bộ thủ"**
 /// (design/docs/screen_specs.md, artboard `TheBoThu-*`) tới khi có thiết kế màn bài từ (phiếu
