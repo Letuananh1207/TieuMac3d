@@ -79,6 +79,7 @@ STRICT SIDE PROFILE of the character's RIGHT side, orthographic, exactly perpend
 ```
 
 ## 2. `ao-vai-tho` — Áo ngắn vải thô (lưới, vị trí Thân)
+- **Người dùng chốt 2026-11-22**: áo ngắn **kèm quần ống rộng nâu thô** tới mắt cá, cắt chung một món Thân (`--vung than,tay` + phần đùi); kiểm mối nối đùi ↔ giày khi tách.
 
 Điểm kiểm khi duyệt: áo ngắn tới ngang đùi, cổ chéo (vạt trái đè phải), tay ngắn rộng tới khuỷu, vải thô khaki #C9B48E đường may #8C7550, dây thừng
 buộc eo; phần dưới là quần ống rộng nâu thô tới mắt cá + giày gốc (không còn áo dài); đầu / tóc / mặt / dáng / tỉ lệ / nền y ảnh gốc; không hoạ tiết.
