@@ -17,9 +17,7 @@
 .gm-d{width:22px;height:22px;margin-top:-26px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 5px rgba(36,50,58,.3);display:flex;align-items:center;justify-content:center}
 .gm-d svg{display:block}
 .gm-d.kho svg{animation:gm-bob 1.6s ease-in-out infinite}
-.gm-d.chin svg{animation:gm-blink 2.4s ease-in-out infinite;animation-delay:var(--phase,0s)}
 @keyframes gm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes gm-blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
 @media (prefers-reduced-motion:reduce){.gm-d svg{animation:none !important}}
 @media (orientation:landscape) and (max-height:600px){.gm-d{width:18px;height:18px;margin-top:-22px}.gm-d svg{width:15px;height:15px}}
 

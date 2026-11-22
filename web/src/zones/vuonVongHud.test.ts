@@ -60,7 +60,7 @@ describe('dấu trạng thái luống (R-VUON-5/10/11)', () => {
     expect(plotBadges(look({ soil: 'kho', bug: true, weeds: 2 }), false)).toEqual(['sau', 'co', 'kho']);
     expect(plotBadges(look({ soil: 'kho', bug: true, weeds: 2 }), false, true)).toEqual(['sau', 'co', 'kho']);
     expect(plotBadges(look({ soil: 'kho' }), false, true)).toEqual(['kho', 'bon']);
-    expect(plotBadges(look({ bug: true }), true)).toEqual(['chin']);
+    expect(plotBadges(look({ bug: true }), true)).toEqual([]);
     expect(plotBadges(look(), false)).toEqual([]);
   });
 

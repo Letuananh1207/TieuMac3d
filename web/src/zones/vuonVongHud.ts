@@ -38,15 +38,15 @@ export function suggestSlot(v: RingView): SlotId | null {
   return null;
 }
 
-/** Dấu trên luống: khô (giọt) · sâu · cỏ · bón được · chín (lấp lánh). */
-export type PlotBadge = 'kho' | 'sau' | 'co' | 'bon' | 'chin';
+/** Dấu trên luống: khô (giọt) · sâu · cỏ · bón được. Cây chín không có dấu. */
+export type PlotBadge = 'kho' | 'sau' | 'co' | 'bon';
 
 /**
- * Hàng dấu của luống (≤ 25 m): chín đứng một mình; còn lại thứ tự **sâu · cỏ · khô**, rồi "bón được" chỉ khi vòng của luống này
+ * Hàng dấu của luống (≤ 25 m): cây chín không hiện dấu nào; thứ tự **sâu · cỏ · khô**, rồi "bón được" chỉ khi vòng của luống này
  * đang mở và ô Phân bón sáng ([fertLit]); tối đa 3. [crowded] (xa / đông) → chỉ dấu đầu.
  */
 export function plotBadges(look: PlotLook, ripe: boolean, fertLit = false, crowded = false): PlotBadge[] {
-  if (ripe) return ['chin'];
+  if (ripe) return [];
   const out: PlotBadge[] = [];
   if (look.bug) out.push('sau');
   if (look.weeds > 0) out.push('co');

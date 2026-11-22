@@ -1,7 +1,7 @@
 /**
  * HUD nổi Vườn rau (thiết kế 2026-11-15.29 `VuonRau-*` + 2026-11-16.4 `VuonMole-*`; V-121 bỏ nút "Bán" ở thùng thu mua — bán
  * ở cửa hàng gia viên `cuaHangPanel.ts`): nhãn luống đang lớn khi vòng đóng (kính sương + vạch 96 × 3), hàng dấu trên luống
- * (≤ 3 đĩa trắng — sâu · cỏ · khô, bón được, chín — thấy ≤ 25 m), tấm báo `slate` cạnh bản đồ nhỏ (3 s, nối nhau, không chặn
+ * (≤ 3 đĩa trắng — sâu · cỏ · khô, bón được — thấy ≤ 25 m), tấm báo `slate` cạnh bản đồ nhỏ (3 s, nối nhau, không chặn
  * bấm). Luống làm qua vòng công cụ (`gardenRing.ts`) — không còn nút nổi Gieo / Tưới / Thu / Mở ô. DOM dựng bằng
  * `createElement`; chọn việc ở `zones/vuonHud.ts`, ghép ở `homeGarden.ts`. Hộp mở ô ở `gardenPanel.ts`.
  */
@@ -36,7 +36,6 @@ export interface MarkAt {
 /** Hình trong đĩa dấu (22; giọt / sao theo khung riêng). */
 function badgeArt(b: PlotBadge): SVGElement {
   if (b === 'kho') return svgIcon(DROP, 17, '-8 -11 16 21');
-  if (b === 'chin') return svgIcon(SPARKLE, 20, '-10 -10 20 20');
   if (b === 'sau') return svgIcon(BUG, 18, MARK_VIEW.sau);
   if (b === 'co') return svgIcon(WEED, 18, MARK_VIEW.co);
   return svgIcon(FERT_BAG, 18, MARK_VIEW.bon);
@@ -67,7 +66,6 @@ export class GardenHud {
     for (let i = 0; i < plotCount; i++) {
       const m = h('span', 'gm');
       m.hidden = true;
-      m.style.setProperty('--phase', `${-((i * 0.37) % 1) * 2.4}s`); // lấp lánh lệch pha từng luống
       this.marks.push(m);
       this.marksLayer.append(m);
     }
