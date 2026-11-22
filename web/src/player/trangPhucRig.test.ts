@@ -143,6 +143,21 @@ describe('gắn trang phục lên bộ xương nhân vật (R-TP-3, R-TP-6 — t
     expect(non.visible).toBe(true);
   });
 
+  it('V-254: chỗ chạm → vị trí món — trúng món gắn (cả con của nó) → vị trí đó; trúng lưới gốc Thân / Tay → than, Chân → chan, Đầu → không', async () => {
+    const { model, skin } = nhanVat();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    const trung = (object: THREE.Object3D, faceIndex?: number): THREE.Intersection => ({ object, faceIndex, distance: 1, point: new THREE.Vector3() });
+    // bộ chỉ số đã xếp theo vùng: Tay 1 · Thân 2 · Đầu 2 · Chân 1 tam giác
+    expect([0, 1, 2, 3, 4, 5].map((f) => rig.slotAt(trung(skin, f)))).toEqual(['than', 'than', 'than', null, null, 'chan']);
+    await rig.wear('dau', NON);
+    await rig.wear('than', AO);
+    let conNon: THREE.Object3D | null = null;
+    model.getObjectByName('do-non')!.traverse((o) => void ((o as THREE.Mesh).isMesh && (conNon = o)));
+    expect(rig.slotAt(trung(conNon!, 0))).toBe('dau');
+    expect(rig.slotAt(trung(model.getObjectByName('do-ao')!, 0))).toBe('than');
+    expect(rig.slotAt(trung(new THREE.Mesh(), 0))).toBeNull();
+  });
+
   it('lượt sau đè lượt đang nạp; file lỗi / không có lưới gốc → false, không đổi gì', async () => {
     const { model } = nhanVat();
     const rig = new TrangPhucRig(model, napGia().nap);

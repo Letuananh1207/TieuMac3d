@@ -4,14 +4,14 @@
  * chỉ vẽ khi túi mở), huy hiệu ngọc góc, dòng tiền đồng + số Văn tiền. Trang phải = lưới ô giấy 3×4 (hình món + số góc dưới
  * phải; chạm → ô viền son + dòng chi tiết dưới lưới), lật trang "‹ 1/1 ›" (`bagPages.ts`). Cột tab chỉ hình dọc mép phải (tab
  * chọn nền son) — 4 ngăn `bagTabs` phân loại kiểu 摩尔 (V-164; Trang phục chỉ hiện khi đã có hình `trang-phuc`). Nút đóng tròn son góc trên phải. Màn dọc: thẻ nhân vật thu gọn một hàng trên lưới (CSS).
- * Tab Trang phục (R-TP-3, thiết kế 2026-11-22.28): lọc vị trí + Mặc / Cởi — `ui/bagOutfit.ts`; ngăn khác **chỉ xem**. Đóng: nút đóng, chạm cảnh, nút quay lại. Dữ liệu dựng sẵn ở `zones/tuiDo.ts`. DOM dựng bằng createElement.
+ * Tab Trang phục (R-TP-3, thiết kế 2026-11-22.28): lọc vị trí + Mặc — `ui/bagOutfit.ts`; cởi = chạm món trên người ở thẻ nhân vật (V-254); ngăn khác **chỉ xem**. Đóng: nút đóng, chạm cảnh, nút quay lại. Dữ liệu dựng sẵn ở `zones/tuiDo.ts`. DOM dựng bằng createElement.
  */
 import './bag.css';
 import { bangFit } from './bang';
 import { MANG_PRICES } from '../zones/mang';
-import { BAG_TEXT, bagTabs, slotEmpty, type BagTab, type BagView, type OutfitFilter } from '../zones/tuiDo';
+import { BAG_TEXT, bagTabs, chamTrenNguoi, slotEmpty, type BagTab, type BagView, type OutfitFilter } from '../zones/tuiDo';
 import type { OutfitAct, OutfitState } from '../zones/trangPhuc';
-import { OutfitFilterBar, ganEnter, outfitSlots, wornBadge } from './bagOutfit';
+import { NhanMon, OutfitFilterBar, ganEnter, outfitSlots } from './bagOutfit';
 import { cropOf, type CropId } from '../zones/vuon';
 import { growText } from '../zones/vuonHud';
 import { formatCoins } from '../zones/wallet';
@@ -87,8 +87,7 @@ interface Slot {
   art: () => Element;
   n: number | null;
   info: () => (string | Node)[];
-  /** tab Trang phục: đang mặc (✓), ô mờ, "có/tổng" (R-TP-3) */
-  worn?: boolean;
+  /** tab Trang phục: ô mờ, "có/tổng" (R-TP-3) */
   dim?: boolean;
   corner?: string;
 }
@@ -112,6 +111,8 @@ export class BagPanel {
   private readonly next = h('button', 'bg-turn');
   private readonly tabs = h('div', 'bg-tabs');
   private readonly portrait: BagPortrait | null;
+  /** nhãn tên món vừa chạm trên người (R-TP-3, V-254) */
+  private readonly tag = new NhanMon();
   private open = false;
   private tab: BagTab = TABS[0]!.tab;
   private view: BagView | null = null;
@@ -156,9 +157,9 @@ export class BagPanel {
     const left = h('div', 'bg-page bg-left');
     const badge = svgIcon(STAR, 40, '0 0 48 48');
     badge.classList.add('bg-badge');
-    this.portrait = model ? new BagPortrait(model) : null;
+    this.portrait = model ? new BagPortrait(model, (slot) => void this.tapWorn(slot)) : null;
     if (this.portrait) this.frame.append(this.portrait.host);
-    this.frame.append(badge);
+    this.frame.append(badge, this.tag.el);
     const side = h('div', 'bg-side');
     side.append(h('div', 'bg-name', UI_TEXT.name), this.coins);
     left.append(this.frame, side);
@@ -199,6 +200,7 @@ export class BagPanel {
     this.page = 0;
     this.filter = 'all';
     this.loc.toggle(false);
+    this.tag.show(null);
     if (on) this.tab = TABS[0]!.tab; // mở túi → tab đầu (R-TUI-1)
     document.body.classList.toggle('bag-open', on);
     if (on) this.portrait?.start();
@@ -281,7 +283,6 @@ export class BagPanel {
     b.setAttribute('aria-label', s.label);
     b.setAttribute('aria-pressed', String(on));
     b.append(s.art());
-    if (s.worn) b.append(wornBadge());
     if (s.dim) b.classList.add('mo');
     if (s.corner) b.append(h('span', 'bo-corner', s.corner));
     if (s.n !== null) b.append(h('span', s.n > 0 ? 'bg-num' : 'bg-num zero', String(s.n)));
@@ -363,7 +364,16 @@ export class BagPanel {
     }
   }
 
-  /** Mặc / Cởi / Mặc cả bộ → vẽ lại với đồ mới (ô đang chọn giữ nguyên; ✓ chuyển ô). */
+  /** Chạm món trên người ở thẻ nhân vật (R-TP-3, V-254): nhãn tên; món thường → cởi (về lưới), đồ nhập môn → chỉ tên. Mọi tab. */
+  private async tapWorn(slot: string): Promise<void> {
+    const v = this.view;
+    const c = v && chamTrenNguoi(v.outfit, slot);
+    if (!c) return;
+    this.tag.show(c.ten);
+    if (c.coi) await this.doWear(c.coi);
+  }
+
+  /** Mặc / Cởi / Mặc cả bộ → vẽ lại với đồ mới (món mặc rời lưới, món cởi về lưới). */
   private async doWear(a: OutfitAct): Promise<void> {
     const s = await this.wear(a);
     if (s && this.view) this.view = { ...this.view, outfit: s };

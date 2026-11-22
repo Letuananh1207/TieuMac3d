@@ -1,7 +1,7 @@
 /**
  * Túi đồ — tab Trang phục (R-TP-3, thiết kế 2026-11-22.28 `TuiTrangPhuc-*`): viên thả xuống "Vị trí: {lọc} {số} ▾" trên lưới (9 mục + số
- * món; mục 0 mờ vẫn chọn được), ô món + huy hiệu ✓ ngọc khi đang mặc, dòng chi tiết **Mặc** (son) / **Cởi** (trắng viền) — món nhập môn đang
- * mặc không có Cởi; lọc **Cả bộ**: mỗi bộ một ô (người mẫu thu nhỏ + "có/tổng"), **Mặc cả bộ**. Chỉ dựng DOM + gọi `wear` (thao tác
+ * món đang ở lưới; mục 0 mờ vẫn chọn được), ô món **chưa mặc** (món đang mặc rời lưới — V-254; cởi = chạm món trên người ở thẻ nhân vật,
+ * `bagPanel.ts`), dòng chi tiết **Mặc** (son); lọc **Cả bộ**: mỗi bộ một ô (người mẫu thu nhỏ + "có/tổng"), **Mặc cả bộ**. Chỉ dựng DOM + gọi `wear` (thao tác
  * `outfitAct` qua `sachMauGhep.ts`); luật lọc / ô ở `zones/tuiDo.ts`. DOM bằng createElement.
  */
 import './bagOutfit.css';
@@ -17,8 +17,6 @@ export interface OutfitSlotView {
   art: () => Element;
   n: null;
   info: () => (string | Node)[];
-  /** đang mặc → huy hiệu ✓ ngọc */
-  worn?: boolean;
   /** bộ chưa có món nào → ô mờ .5 */
   dim?: boolean;
   /** "có/tổng" góc dưới phải (ô Cả bộ) */
@@ -57,24 +55,11 @@ export function outfitSlots(s: OutfitState, f: OutfitFilter, wear: WearFn, sets?
   }
   return outfitCells(s, f).map((c) => ({
     key: `phuc-${c.item.id}`,
-    label: c.worn ? `${c.item.ten} — đang mặc` : c.item.ten,
+    label: c.item.ten,
     art: () => monHinh(c.item.id, 52),
     n: null,
-    worn: c.worn,
-    info: () =>
-      infoLine(
-        c.item.ten,
-        c.button === null ? OUTFIT_TEXT.outfitBaseWorn : c.info,
-        c.button === 'wear' ? pill(OUTFIT_TEXT.outfitWear, 'bo-mac', () => wear({ act: 'wear', item: c.item.id })) : c.button === 'off' ? pill(OUTFIT_TEXT.outfitTakeOff, 'bo-coi', () => wear({ act: 'off', slot: c.item.slot })) : null,
-      ),
+    info: () => infoLine(c.item.ten, c.info, pill(OUTFIT_TEXT.outfitWear, 'bo-mac', () => wear({ act: 'wear', item: c.item.id }))),
   }));
-}
-
-/** Huy hiệu tròn ngọc ✓ góc trên phải ô đang mặc. */
-export function wornBadge(): HTMLElement {
-  const b = h('span', 'bo-worn', '✓');
-  b.setAttribute('aria-hidden', 'true');
-  return b;
 }
 
 /**
@@ -126,7 +111,29 @@ export class OutfitFilterBar {
   }
 }
 
-/** Máy: Enter = nút của dòng chi tiết [info] (Mặc / Cởi / Mặc cả bộ / Xem / Mở) khi [mo]() — nghe ở pha bắt, nuốt phím. */
+/** Nhãn tên món vừa chạm trên người hiện bao lâu (ms). */
+const NHAN_MS = 1600;
+
+/** Nhãn tên món vừa chạm trên người ở thẻ nhân vật (R-TP-3, V-254): kiểu dải tên `.bg-name` của thẻ, nổi mép trên khung, tự ẩn. */
+export class NhanMon {
+  readonly el = h('div', 'bg-name bg-tag');
+  private timer = 0;
+
+  constructor() {
+    this.el.hidden = true;
+    this.el.setAttribute('role', 'status');
+  }
+
+  /** Hiện [ten] ~1,6 s; `null` = ẩn ngay. */
+  show(ten: string | null): void {
+    clearTimeout(this.timer);
+    this.el.hidden = ten === null;
+    this.el.textContent = ten ?? '';
+    if (ten !== null) this.timer = window.setTimeout(() => (this.el.hidden = true), NHAN_MS);
+  }
+}
+
+/** Máy: Enter = nút của dòng chi tiết [info] (Mặc / Mặc cả bộ / Xem / Mở) khi [mo]() — nghe ở pha bắt, nuốt phím. */
 export function ganEnter(info: HTMLElement, mo: () => boolean): void {
   window.addEventListener(
     'keydown',

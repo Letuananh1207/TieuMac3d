@@ -80,6 +80,7 @@ export function mixamoCharacter(
     mi,
     toolTip: (out, dir) => props?.tip(out, dir) ?? false,
     wear: (slot, item) => phuc?.wear(slot, item) ?? Promise.resolve(false),
+    slotAt: (hit) => phuc?.slotAt(hit) ?? null,
     get worn() {
       return phuc?.mac ?? new Map<string, string>();
     },

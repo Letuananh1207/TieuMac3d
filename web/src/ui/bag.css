@@ -28,6 +28,9 @@
 .bg-3d:active{cursor:grabbing}
 .bg-3d canvas{display:block;width:100%;height:100%}
 .bg-badge{position:absolute;right:-16px;bottom:-16px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));pointer-events:none}
+/* nhãn tên món vừa chạm trên người (R-TP-3, V-254): kiểu dải tên .bg-name, nổi giữa mép trên khung */
+.bg-tag{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 16px);pointer-events:none}
+.bg-tag[hidden]{display:none}
 .bg-coins{order:3;display:flex;align-items:center;margin:0 6px}
 .bg-coins[hidden]{display:none}
 .bg-coins svg{position:relative;z-index:1;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
@@ -72,6 +75,7 @@ button.bg-cell:active{transform:scale(.95)}
   .bg-left{width:auto;flex-direction:row;align-items:stretch;gap:12px;padding-bottom:12px;border-bottom:2px dashed rgba(126,79,49,.2);margin:0 14px;padding-left:0;padding-right:0}
   .bg-frame{order:0;flex:none;width:calc(var(--cell) * 1.3);height:calc(var(--cell) * 1.6);min-height:0;border-width:4px}
   .bg-badge{width:30px;height:30px;right:-10px;bottom:-10px}
+  .bg-tag{top:4px;height:26px;padding:0 8px;font-size:12px}
   .bg-side{order:1;display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:12px}
   .bg-coins span{font-size:18px}
   .bg-tabs{margin-top:24px}

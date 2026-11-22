@@ -87,6 +87,8 @@ export interface MacDo {
   wear(slot: string, item: DoMac | null): Promise<boolean>;
   /** vị trí → mã món đang mặc */
   readonly worn: ReadonlyMap<string, string>;
+  /** vị trí của món ở chỗ tia trúng (chạm món trên người ở thẻ nhân vật — R-TP-3, V-254); không phải món → `null` */
+  slotAt(hit: THREE.Intersection): string | null;
 }
 
 export const canWear = (c: Character): c is Character & MacDo => typeof (c as Partial<MacDo>).wear === 'function';

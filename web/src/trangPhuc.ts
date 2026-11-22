@@ -38,6 +38,8 @@ export async function apDo(c: Character, mac: Mac, g: Gender = 'nam'): Promise<v
 
 export class TrangPhuc {
   private mac: Mac = { ...DEFAULT_WORN };
+  /** nhân vật thứ hai (thẻ nhân vật trong túi) — mặc / cởi đổi theo ngay (R-TP-3) */
+  private readonly phu = new Set<Character>();
 
   constructor(
     private readonly character: Character,
@@ -55,14 +57,15 @@ export class TrangPhuc {
     if (thu) await this.ap({ ...this.mac, ...Object.fromEntries(thu.split(/[+ ,]/).flatMap((id) => (outfitItem(id) ? [[outfitItem(id)!.slot, id]] : [])) as [OutfitSlot, string][]) });
   }
 
-  /** Áp bộ [mac] lên nhân vật chính (sau `outfitAct` thành công — HUD đợt sau). */
-  ap(mac: Mac): Promise<void> {
+  /** Áp bộ [mac] lên nhân vật chính + nhân vật thẻ túi (sau `outfitAct` thành công — mặc ở lưới, cởi ở thẻ nhân vật). */
+  async ap(mac: Mac): Promise<void> {
     this.mac = { ...mac };
-    return apDo(this.character, this.mac, this.gioi);
+    await Promise.all([this.character, ...this.phu].map((c) => apDo(c, this.mac, this.gioi)));
   }
 
-  /** Nhân vật thứ hai (thẻ nhân vật trong túi — R-TUI-1) mặc đúng bộ đang mặc. */
+  /** Nhân vật thứ hai (thẻ nhân vật trong túi — R-TUI-1) mặc đúng bộ đang mặc, và đổi theo mỗi lần `ap`. */
   async macCho<C extends Character>(c: C): Promise<C> {
+    this.phu.add(c);
     await apDo(c, this.mac, this.gioi);
     return c;
   }

@@ -12,9 +12,7 @@
 .bo-it small{font-size:12px;font-weight:700;opacity:.8}
 .bo-it.on{background:var(--son);color:#fff}
 .bo-it.zero{color:#B59A82}
-.bo-worn{position:absolute;right:-7px;top:-7px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:var(--ngoc,#7CC7A6);border:2.5px solid #fff;
-  box-shadow:0 0 0 1.5px #3E8F6E,0 2px 3px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900;line-height:1;pointer-events:none}
-.bg-cell.mo>:not(.bo-worn){opacity:.5}
+.bg-cell.mo>*{opacity:.5}
 .bo-corner{position:absolute;right:6px;bottom:2px;font-size:calc(var(--cell) * .17 + 2px);font-weight:800;color:var(--ink);text-shadow:0 0 2px var(--slot),0 0 2px var(--slot)}
 /* ô Cả bộ: người mẫu thu nhỏ (giữ chỗ — trangPhucArt.ts) */
 .bg-cell>.sm-mau.bo-mini{position:absolute;inset:8% 14% 12%}
@@ -32,4 +30,3 @@
 .bo-tx b{font-size:14px;font-weight:800;color:var(--ink)}
 .bo-tx span{font-size:12px;font-weight:600;color:#8A6A52}
 .bg-read.bo-mac{flex:none;height:32px}
-.bg-read.bo-coi{flex:none;height:32px;background:#fff;color:var(--son-dark);border:2px solid #E0A08F;box-shadow:none}

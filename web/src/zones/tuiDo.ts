@@ -1,6 +1,6 @@
 /**
  * Túi đồ (R-TUI-1 — phân loại kiểu 摩尔, V-164): từ số đã lưu (vườn `getGarden`, số dư,
- * măng `getMang`, nông trại `getNong`, trang phục `getOutfit`) dựng các ngăn — 4 tab hình Trang phục (lọc vị trí, Mặc / Cởi — R-TP-3; chỉ hiện khi có hình) · Đồ dùng
+ * măng `getMang`, nông trại `getNong`, trang phục `getOutfit`) dựng các ngăn — 4 tab hình Trang phục (lọc vị trí, Mặc; món đang mặc không ở lưới, cởi ở thẻ nhân vật — R-TP-3; chỉ hiện khi có hình) · Đồ dùng
  * (chỉ món có số lượng: hạt + vật tư) · Nông sản (vườn + nông trại + lâm sản) · Sách. Không có Trang trí (đồ trang trí ở dải kho — R-NHA-4).
  * Thuần (không DOM) — test `tuiDo.test.ts`. Khung sổ: `ui/bagPanel.ts`.
  */
@@ -10,7 +10,7 @@ import type { MangKind } from './mang';
 import { FISH_FOOD, HAY, type NongItem, type NongState } from './nong';
 import { farmBagItems, farmDetail } from './nongHud';
 import { CROPS, type CropId, type Garden } from './vuon';
-import { BASE_SET, OUTFIT_ITEMS, OUTFIT_SETS, OUTFIT_SLOTS, SLOT_NAMES, freshOutfit, outfitItem, owns, type OutfitItem, type OutfitSet, type OutfitSlot, type OutfitState } from './trangPhuc';
+import { BASE_SET, OUTFIT_ITEMS, OUTFIT_SETS, OUTFIT_SLOTS, SLOT_NAMES, freshOutfit, outfitItem, owns, type OutfitAct, type OutfitItem, type OutfitSet, type OutfitSlot, type OutfitState } from './trangPhuc';
 
 /** Chuỗi (chỉ tiếng Việt — R-HUD-4), tên khoá như `design/l10n/vi.arb`. */
 export const BAG_TEXT = {
@@ -169,53 +169,58 @@ export const OUTFIT_FILTERS: readonly OutfitFilter[] = ['all', 'set', ...OUTFIT_
 /** Chuỗi tab Trang phục (khoá `outfit*`, `bagOutfit*` trong `vi.arb`). */
 export const OUTFIT_TEXT = {
   outfitWear: 'Mặc',
-  outfitTakeOff: 'Cởi',
   outfitWearSet: 'Mặc cả bộ',
-  outfitBaseWorn: 'Đồ nhập môn — mặc món khác để thay',
+  bagOutfitBagEmpty: 'Túi chưa có đồ — mua ở tiệm may Khởi Nguyên Trấn',
   outfitSetFull: 'Đủ bộ',
   outfitSetNone: 'Chưa có món nào — mua ở tiệm may Khởi Nguyên Trấn',
 } as const;
 
 export const filterName = (f: OutfitFilter): string => (f === 'all' ? 'Tất cả' : f === 'set' ? 'Cả bộ' : SLOT_NAMES[f]); // outfitSlot*
 export const filterLabel = (f: OutfitFilter): string => `Vị trí: ${filterName(f)}`; // bagOutfitFilter
-export const slotEmpty = (f: OutfitFilter): string => `Chưa có đồ ${filterName(f)} — mua ở tiệm may Khởi Nguyên Trấn`; // bagOutfitSlotEmpty
+/** Lưới trống: Tất cả → "Túi chưa có đồ …" (đồ đang mặc ở trên người — V-254), vị trí → "Chưa có đồ {vị trí} …". */
+export const slotEmpty = (f: OutfitFilter): string => (f === 'all' ? OUTFIT_TEXT.bagOutfitBagEmpty : `Chưa có đồ ${filterName(f)} — mua ở tiệm may Khởi Nguyên Trấn`); // bagOutfitSlotEmpty
 
-/** Đồ đã có theo thứ tự ô "Tất cả": đồ nhập môn trước, rồi theo thứ tự mua. */
+/** Đồ đã có theo thứ tự "Tất cả": đồ nhập môn trước, rồi theo thứ tự mua (cả món đang mặc). */
 export function outfitOwned(s: OutfitState): OutfitItem[] {
   const base = OUTFIT_ITEMS.filter((i) => i.bo === BASE_SET);
   return [...base, ...s.co.map((id) => outfitItem(id)).filter((i): i is OutfitItem => !!i && i.bo !== BASE_SET)];
 }
 
-/** Số món mỗi mục lọc (Cả bộ = số bộ — Bộ nhập môn luôn có ô). */
+/** Đồ đang ở lưới (R-TP-3, V-254): đã có, **không đang mặc** — mặc → rời lưới, cởi → về lưới. */
+export function outfitInBag(s: OutfitState): OutfitItem[] {
+  return outfitOwned(s).filter((i) => s.mac[i.slot] !== i.id);
+}
+
+/** Số món đang ở lưới mỗi mục lọc (Cả bộ = số bộ — Bộ nhập môn luôn có ô). */
 export function outfitCounts(s: OutfitState, sets: readonly OutfitSet[] = OUTFIT_SETS): Record<OutfitFilter, number> {
-  const own = outfitOwned(s);
+  const own = outfitInBag(s);
   const out = { all: own.length, set: sets.length } as Record<OutfitFilter, number>;
   for (const slot of OUTFIT_SLOTS) out[slot] = own.filter((i) => i.slot === slot).length;
   return out;
 }
 
-/** Ô một món: đang mặc → huy hiệu ✓; dòng chi tiết "{vị trí} · {bộ}" (+ " · đang mặc"); nút Mặc / Cởi / không nút (nhập môn đang mặc). */
+/** Ô một món ở lưới (chưa mặc): dòng chi tiết "{vị trí} · {bộ}" + nút "Mặc". */
 export interface OutfitCell {
   item: OutfitItem;
-  worn: boolean;
   info: string;
-  button: 'wear' | 'off' | null;
+  button: 'wear';
 }
 
 const setTen = (bo: string): string => OUTFIT_SETS.find((x) => x.id === bo)?.ten ?? bo;
 
 export function outfitCells(s: OutfitState, f: Exclude<OutfitFilter, 'set'>): OutfitCell[] {
-  return outfitOwned(s)
+  return outfitInBag(s)
     .filter((i) => f === 'all' || i.slot === f)
-    .map((item) => {
-      const worn = s.mac[item.slot] === item.id;
-      return {
-        item,
-        worn,
-        info: `${SLOT_NAMES[item.slot]} · ${setTen(item.bo)}${worn ? ' · đang mặc' : ''}`, // outfitItemInfo + outfitWornSuffix
-        button: worn ? (item.bo === BASE_SET ? null : 'off') : 'wear',
-      };
-    });
+    .map((item) => ({ item, info: `${SLOT_NAMES[item.slot]} · ${setTen(item.bo)}`, button: 'wear' as const })); // outfitItemInfo
+}
+
+/** Chạm món trên người ở thẻ nhân vật (R-TP-3 / R-TUI-1, V-254): tên món đang mặc ở [slot] + thao tác cởi (đồ nhập môn → chỉ tên,
+ *  `coi: null`); vị trí trống / lạ / không trúng món → `null`. */
+export function chamTrenNguoi(s: OutfitState, slot: string | null): { ten: string; coi: OutfitAct | null } | null {
+  const id = slot ? s.mac[slot as OutfitSlot] : undefined;
+  const item = id ? outfitItem(id) : undefined;
+  if (!item || item.slot !== slot) return null;
+  return { ten: item.ten, coi: item.bo === BASE_SET ? null : { act: 'off', slot: item.slot } };
 }
 
 /** Ô "Cả bộ": có / tổng, món thiếu; chưa có món nào → ô mờ, không nút. */

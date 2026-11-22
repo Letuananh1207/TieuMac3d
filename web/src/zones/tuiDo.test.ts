@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAG_TABS, BAG_TEXT, OUTFIT_FILTERS, bagTabs, bagView, filterLabel, filterName, outfitCells, outfitCounts, outfitSetCells, slotEmpty, type BagSource } from './tuiDo';
+import { BAG_TABS, BAG_TEXT, OUTFIT_FILTERS, bagTabs, bagView, chamTrenNguoi, filterLabel, filterName, outfitCells, outfitCounts, outfitSetCells, slotEmpty, type BagSource } from './tuiDo';
 import type { OutfitState } from './trangPhuc';
 import { freshGarden, type Garden } from './vuon';
 
@@ -99,25 +99,33 @@ describe('túi đồ — tab Trang phục (R-TP-3, thiết kế 2026-11-22.28)',
   // ví dụ thiết kế `TuiTrangPhuc-loc-doc`: đã mua Khăn vuông, Áo giao lĩnh, Túi sách, Nón lá; mặc Áo giao lĩnh + Khăn vuông + Túi sách
   const s: OutfitState = { co: ['khan-vuong', 'ao-giao-linh', 'tui-sach', 'non-la'], mac: { dau: 'khan-vuong', than: 'ao-giao-linh', chan: 'giay-nhap-mon', 'trang-tri': 'tui-sach' } };
 
-  it('R-TP-3: lọc 9 mục theo thứ tự, số món mỗi mục (đồ nhập môn tính vào), mở túi → Tất cả', () => {
+  it('R-TP-3: lọc 9 mục theo thứ tự, số món đang ở lưới mỗi mục (món đang mặc không tính), mở túi → Tất cả', () => {
     expect(OUTFIT_FILTERS.map(filterName)).toEqual(['Tất cả', 'Cả bộ', 'Đầu', 'Mặt', 'Cổ', 'Tay', 'Thân', 'Chân', 'Trang trí']);
-    expect(outfitCounts(s)).toEqual({ all: 6, set: 4, dau: 2, mat: 0, co: 0, tay: 0, than: 2, chan: 1, 'trang-tri': 1 });
+    expect(outfitCounts(s)).toEqual({ all: 2, set: 4, dau: 1, mat: 0, co: 0, tay: 0, than: 1, chan: 0, 'trang-tri': 0 });
     expect(filterLabel('all')).toBe('Vị trí: Tất cả');
     expect(slotEmpty('mat')).toBe('Chưa có đồ Mặt — mua ở tiệm may Khởi Nguyên Trấn');
+    expect(slotEmpty('all')).toBe('Túi chưa có đồ — mua ở tiệm may Khởi Nguyên Trấn');
   });
 
-  it('R-TP-3: Tất cả = đồ nhập môn trước rồi theo thứ tự mua; đang mặc có dấu; Mặc / Cởi; nhập môn đang mặc không có Cởi', () => {
+  it('R-TP-3 (V-254): món đang mặc không ở lưới — kể cả đồ nhập môn; ô còn lại chỉ có "Mặc"', () => {
     const cells = outfitCells(s, 'all');
-    expect(cells.map((c) => c.item.id)).toEqual(['ao-nhap-mon', 'giay-nhap-mon', 'khan-vuong', 'ao-giao-linh', 'tui-sach', 'non-la']);
-    expect(cells.filter((c) => c.worn).map((c) => c.item.id)).toEqual(['giay-nhap-mon', 'khan-vuong', 'ao-giao-linh', 'tui-sach']);
-    const ao = cells.find((c) => c.item.id === 'ao-giao-linh')!;
-    expect(ao.info).toBe('Thân · Thư sinh · đang mặc');
-    expect(ao.button).toBe('off');
-    expect(cells.find((c) => c.item.id === 'non-la')!.button).toBe('wear');
-    expect(cells.find((c) => c.item.id === 'giay-nhap-mon')!.button).toBeNull(); // "Đồ nhập môn — mặc món khác để thay"
-    expect(cells.find((c) => c.item.id === 'ao-nhap-mon')!.button).toBe('wear');
-    expect(outfitCells(s, 'than').map((c) => c.item.id)).toEqual(['ao-nhap-mon', 'ao-giao-linh']);
+    expect(cells.map((c) => c.item.id)).toEqual(['ao-nhap-mon', 'non-la']);
+    expect(cells.every((c) => c.button === 'wear')).toBe(true);
+    expect(cells[0]!.info).toBe('Thân · Bộ nhập môn');
+    expect(outfitCells(s, 'than').map((c) => c.item.id)).toEqual(['ao-nhap-mon']);
     expect(outfitCells(s, 'mat')).toEqual([]);
+    // cởi Áo giao lĩnh → về Áo nhập môn: Áo giao lĩnh về lưới, Áo nhập môn rời lưới
+    const coi: OutfitState = { ...s, mac: { ...s.mac, than: 'ao-nhap-mon' } };
+    expect(outfitCells(coi, 'than').map((c) => c.item.id)).toEqual(['ao-giao-linh']);
+  });
+
+  it('R-TP-3 / R-TUI-1 (V-254): chạm món trên người ở thẻ nhân vật → tên + cởi; đồ nhập môn chỉ hiện tên; chỗ trống → không gì', () => {
+    expect(chamTrenNguoi(s, 'than')).toEqual({ ten: 'Áo giao lĩnh xanh trúc', coi: { act: 'off', slot: 'than' } });
+    expect(chamTrenNguoi(s, 'dau')).toEqual({ ten: 'Khăn vuông thư sinh', coi: { act: 'off', slot: 'dau' } });
+    expect(chamTrenNguoi(s, 'chan')).toEqual({ ten: 'Giày nhập môn', coi: null });
+    expect(chamTrenNguoi(s, 'mat')).toBeNull();
+    expect(chamTrenNguoi(s, null)).toBeNull();
+    expect(chamTrenNguoi(s, 'la')).toBeNull();
   });
 
   it('R-TP-3: Cả bộ — Bộ nhập môn đầu, "có/tổng", món thiếu; chưa có món nào → không mặc được', () => {
@@ -135,11 +143,9 @@ describe('túi đồ — tab Trang phục (R-TP-3, thiết kế 2026-11-22.28)',
     expect(sets[3]!.sub).toBe('Chưa có món nào — mua ở tiệm may Khởi Nguyên Trấn');
   });
 
-  it('R-TP-3: túi chưa có dữ liệu trang phục → chỉ Bộ nhập môn (đang mặc), tab không trống', () => {
+  it('R-TP-3: túi chưa có dữ liệu trang phục → đang mặc Bộ nhập môn, lưới trống, ô Cả bộ vẫn có Bộ nhập môn', () => {
     const v = bagView(empty);
-    expect(outfitCells(v.outfit, 'all').map((c) => [c.item.id, c.worn])).toEqual([
-      ['ao-nhap-mon', true],
-      ['giay-nhap-mon', true],
-    ]);
+    expect(outfitCells(v.outfit, 'all')).toEqual([]);
+    expect(outfitSetCells(v.outfit)[0]!.set.id).toBe('nhap-mon');
   });
 });

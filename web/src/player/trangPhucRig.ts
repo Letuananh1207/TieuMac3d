@@ -184,6 +184,20 @@ export class TrangPhucRig {
     return true;
   }
 
+  /**
+   * Vị trí của món ở chỗ tia trúng [hit] (chạm món trên người ở thẻ nhân vật — R-TP-3 / R-TUI-1, V-254): trúng món đang gắn
+   * (`do-<mã>` hoặc con của nó) → vị trí món đó; trúng lưới gốc → theo vùng tam giác (Thân / Tay → `than`, Chân → `chan` — đồ nhập
+   * môn), Đầu → `null`. Không trúng nhân vật này → `null`.
+   */
+  slotAt(hit: THREE.Intersection): string | null {
+    for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
+      for (const [slot, g] of this.worn) if (g.obj === o) return slot;
+    }
+    if (!this.skin || hit.object !== this.skin || hit.faceIndex == null) return null;
+    const r = THU_TU_VUNG[regionAt(this.dem, hit.faceIndex)];
+    return r === 'than' || r === 'tay' ? 'than' : r === 'chan' ? 'chan' : null;
+  }
+
   /** Ẩn / hiện tạm món ở [slot] (vật cứng Tay khi cầm nông cụ — R-TP-6). */
   an(slot: string, hidden: boolean): void {
     if (hidden === this.anSlot.has(slot)) return;
