@@ -1,5 +1,5 @@
 # Phiếu concept: hai NPC cửa hàng — Tô đại nương (Tiệm May, vẽ lại) và Chưởng quỹ Tạp hoá (mới) — chọn dáng (V-20261122-252)
-- Trạng thái: chờ ảnh (Claude Desktop: "làm ảnh Gemini phiếu npc-cua-hang")
+- Trạng thái: đã chốt (2026-11-22.33) — chưởng quỹ A, Tô đại nương B (bản vẽ lại trẻ hơn); chờ phiếu 4 góc
 - Nơi lưu: `design/concept/npc-cua-hang/` (nháp `C:/ai3d/gemini/ra/npc-cua-hang/`; chốt → `design/concept/npc-cua-hang/<to-dai-nuong|chuong-quy>/chot.png`)
 - Bước sau (phiếu khác, chỉ lập khi người dùng đã chọn): ảnh 4 góc `truoc` `trai` `sau` `phai` + `so-co` cho từng NPC → `design/models/anh/<npc>-*.png` → Tripo.
 
@@ -70,3 +70,6 @@ ONE single wide image (aspect 3:2), split into THREE equal panels side by side s
 - Chờ Claude Desktop làm hai lưới `to-dai-nuong`, `chuong-quy` → `C:/ai3d/gemini/ra/npc-cua-hang/` → người dùng chọn A / B / C từng NPC
   (có thể trộn: "mũ B + áo A") → bản to ô đã chọn → **chốt** `design/concept/npc-cua-hang/<npc>/chot.png` + mục `design/CHANGELOG.md`
   → lập phiếu 4 góc + `so-co` cho từng NPC → Tripo.
+- 2026-11-22.33: chưởng quỹ **A** → `design/concept/npc-cua-hang/chuong-quy/chot.png`. Tô đại nương: lưới theo phiếu người dùng không chọn ("trẻ hơn, đẹp hơn,
+  sành điệu hơn") → lưới mới ~30–35 tuổi (A xanh ngọc tóc xoã vai · B hồng san hô búi cao cầm kéo · C tím oải hương tóc tết) → **B** →
+  `design/concept/npc-cua-hang/to-dai-nuong/chot.png`. Ảnh gốc `C:/ai3d/gemini/ra/npc-cua-hang/`.

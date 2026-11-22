@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.33 — Concept hai NPC cửa hàng: Tô đại nương (Tiệm May, vẽ lại) + chưởng quỹ Tạp hoá (V-252)
+
+- Loại: concept nhân vật · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-npc-cua-hang.md`. Ảnh Gemini (Claude Desktop trên trình duyệt; tham chiếu
+  `design/models/anh/nhan-vat-truoc.png` + `thu-thu-truoc.png` cho tỉ lệ người lớn ≈ 1,1 lần đệ tử).
+- **Chưởng quỹ Tạp hoá** (Phúc đại thúc, mục .32) — chọn **A**: mũ vải vuông chàm, áo dài giao lĩnh nâu đậm viền be, đai nâu sáng, ria mép ngắn, hai tay
+  bưng bàn tính gỗ ngang trước bụng (bàn tính chỉ hạt, không chữ). Tệp `design/concept/npc-cua-hang/chuong-quy/chot.png` (bản to), `luoi-3.png` (A · B · C).
+- **Tô đại nương** — lưới đầu (bà trung niên 45–50) người dùng không chọn: muốn **trẻ hơn, đẹp hơn, sành điệu hơn** → lưới mới ~30–35 tuổi, chọn **B**:
+  áo khoác dài (bối tử) hồng san hô viền ngà ngoài áo trong trắng, váy dài xám bồ câu, búi cao buộc nơ lụa san hô ngắn + trâm ngọc trai, trang điểm nhẹ;
+  tay phải cầm kéo bạc tách thân, tay trái chống hông. Thay dáng áo tím mận cũ trong `design/concept/tiem-may/trong-tiem.png` (ảnh nội thất giữ nguyên,
+  chỉ là ý cảnh). Tệp `design/concept/npc-cua-hang/to-dai-nuong/chot.png`, `luoi-3.png`.
+- Bước kế: phiếu ảnh 4 góc `truoc` `trai` `sau` `phai` + `so-co` cho từng NPC → `design/models/anh/<npc>-*.png` → Tripo (chưa lập). Lưu ý model: kéo /
+  bàn tính cầm tay → Tripo dễ dính tay; nơ lụa đuôi ngắn.
+
 ## 2026-11-22.31 — Nhân vật chính nữ (nữ đệ tử nhập môn): concept + ảnh 4 góc cho Tripo (V-251)
 
 - Loại: concept + ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-nhan-vat-nu.md` (kế hoạch `docs/tasks/2026-11-22-gioi-tinh.md` phần D).
