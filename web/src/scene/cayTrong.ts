@@ -222,6 +222,11 @@ export class CropLayer {
         .catch((e: unknown) => console.warn('vườn rau: nạp model cây design/models/cay-*.glb lỗi — giữ hình code', e));
   }
 
+  /** Chiều cao (m trên mặt luống) cây model đang hiện ở luống [i]; không có model → 0. */
+  topOf(i: number): number {
+    return this.plotModel[i]?.top ?? 0;
+  }
+
   /** Lưới instance model cây (đo / kiểm). */
   get modelMeshes(): THREE.InstancedMesh[] {
     return [...this.models.values()].flatMap((m) => m.meshes);

@@ -48,7 +48,7 @@ import {
   type GardenSpot,
 } from './zones/vuonHud';
 import { fertLabel } from './zones/vuonCham';
-import { plotBadges } from './zones/vuonVongHud';
+import { plotBadges, RING_GAP_PX, ringLiftM, RING_SIZES } from './zones/vuonVongHud';
 import { dangBanMay } from './input/cheDoNhap';
 import { gardenTrialAct } from './zones/walletRules';
 
@@ -321,7 +321,8 @@ export class HomeGarden {
     this.ring.render(
       {
         view: ring ? { ...ring, grid: ring.grid ? seedCards(this.g) : null } : null,
-        anchor: ring ? this.screenOf(i, 0) : null,
+        anchor: ring ? this.ringAnchor(i) : null,
+        target: ring ? this.screenOf(i, 0) : null,
         corners: ring ? this.cornersOf(i, camera) : null,
         hint: free && !ring && this.work.inFence && dangBanMay(),
       },
@@ -392,6 +393,12 @@ export class HomeGarden {
     const i = garden.plots.findIndex((p) => p.id === s.plot);
     const p = garden.plots[i];
     return this.anchor.set(p.x, garden.beds.topY(i) + PLOT_ANCHOR_Y, p.z);
+  }
+
+  /** Tâm vòng: đỉnh cây (≥ 0,6 m trên mặt luống) rồi dịch lên một bán kính vòng → vòng nổi trên cây, không che cây / người. */
+  private ringAnchor(i: number): { x: number; y: number } | null {
+    const p = this.screenOf(i, ringLiftM(this.d.garden.crops.topOf(i)));
+    return p && { x: p.x, y: p.y - RING_SIZES.outer - RING_GAP_PX };
   }
 
   /** Điểm màn của tâm mặt luống [i] (+ [up] m); ra sau camera → `null`. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshGarden, type Garden, type Plot } from './vuon';
 import { ringView } from './vuonVong';
-import { plotBadges, ringPlace, RING_SIZES, slotXY, suggestSlot } from './vuonVongHud';
+import { plotBadges, ringLiftM, RING_MIN_UP, ringPlace, RING_SIZES, slotXY, suggestSlot } from './vuonVongHud';
 
 const vn = (d: number, h: number, m = 0): number => Date.UTC(2026, 10, d, h - 7, m);
 const t0 = vn(14, 8);
@@ -66,5 +66,14 @@ describe('dấu trạng thái luống (R-VUON-5/10/11)', () => {
 
   it('R-VUON-5: xa / đông → chỉ dấu đầu', () => {
     expect(plotBadges(look({ soil: 'kho', weeds: 3 }), false, false, true)).toEqual(['co']);
+  });
+});
+
+describe('độ cao neo vòng trên luống (R-VUON-2)', () => {
+  it('luống trống / chưa có model → 0,6 m; cây cao hơn → neo trên đỉnh cây', () => {
+    expect(ringLiftM(0)).toBe(RING_MIN_UP);
+    expect(ringLiftM(0.3)).toBe(0.6);
+    expect(ringLiftM(1.3)).toBe(1.3);
+    expect(ringLiftM(Number.NaN)).toBe(RING_MIN_UP);
   });
 });

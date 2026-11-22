@@ -35,6 +35,8 @@ export interface RingFrame {
   view: (RingView & { grid: readonly SeedCard[] | null }) | null;
   /** điểm màn tâm mặt luống; `null` = ra sau camera */
   anchor: { x: number; y: number } | null;
+  /** điểm màn tâm mặt luống (đích mũi chỉ khi vòng nổi cao hơn luống); thiếu = [anchor] */
+  target?: { x: number; y: number } | null;
   /** 4 góc mặt luống trên màn (viền vàng) */
   corners: readonly { x: number; y: number }[] | null;
   /** máy tính, trong rào, vòng đóng → viên nhắc "Click luống · E …" */
@@ -276,7 +278,7 @@ export class GardenRing {
     const pts = f.corners?.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') ?? '';
     this.glow.setAttribute('points', pts);
     this.edge.setAttribute('points', pts);
-    const a = f.anchor;
+    const a = f.target ?? f.anchor;
     const show = at.pointer && !!a;
     this.line.style.display = show ? '' : 'none';
     this.head.style.display = show ? '' : 'none';

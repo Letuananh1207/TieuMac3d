@@ -13,6 +13,15 @@ export const POINTER_SLACK = 14;
 /** Khoảng cách tối thiểu tới phần HUD khác (px). */
 export const HUD_GAP = 8;
 
+/** Vòng nổi cao hơn đỉnh cây: luống trống / cây thấp tính tối thiểu [RING_MIN_UP] m trên mặt luống; chừa thêm [RING_GAP_PX] px dưới vòng. */
+export const RING_MIN_UP = 0.6;
+export const RING_GAP_PX = 8;
+
+/** Độ cao (m trên mặt luống) của điểm đỉnh cây mà đáy vòng phải nằm trên: cây cao [cropTop] m (≤ 0 / lạ = luống trống). */
+export function ringLiftM(cropTop: number): number {
+  return Math.max(RING_MIN_UP, Number.isFinite(cropTop) ? cropTop : 0);
+}
+
 /** Toạ độ màn (px) của ô có góc [at] (độ, chiều kim đồng hồ từ đỉnh) so với tâm vòng; `null` = ô giữa. */
 export function slotXY(at: number | null, r: number = RING_SIZES.radius): { x: number; y: number } {
   if (at === null) return { x: 0, y: 0 };
