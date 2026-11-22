@@ -1,0 +1,18 @@
+/* Thẻ trỏ bản đồ (R-BANDO-6/7) — chất liệu hộp xác nhận Cửa hàng gia viên (.ch-confirm, cuaHang.css): giấy kem, viền gỗ 4,
+   chữ mực nâu, dòng gợi ý son. Mẫu ý tưởng: docs/tham_khao/moly/ban-do-hover.png. Không nhận chạm. */
+.bdh-card{--wood:#A8714A;--wood-dark:#7E4F31;--paper:#FBF5EA;--paper-2:#F3E9D8;--line:#D6BC9C;--ink:#5B3B26;--muted:#8A6A52;--son:#E0533B;
+  position:fixed;z-index:40;left:0;top:0;min-width:168px;max-width:240px;box-sizing:border-box;padding:0 0 8px;border-radius:14px;
+  background:var(--paper);border:4px solid var(--wood);box-shadow:0 0 0 1px var(--wood-dark),0 10px 22px rgba(36,30,20,.32);
+  color:var(--ink);font-family:var(--ui);pointer-events:none;user-select:none;-webkit-user-select:none;animation:bdh-in .12s ease-out}
+.bdh-card[hidden]{display:none}
+@keyframes bdh-in{from{opacity:0}to{opacity:1}}
+.bdh-title{margin:0 0 4px;padding:6px 12px 5px;border-radius:9px 9px 0 0;background:var(--paper-2);border-bottom:1px solid var(--line);
+  font-family:var(--display);font-size:15px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdh-list{margin:0;padding:0 12px;list-style:none;display:flex;flex-direction:column;gap:2px}
+.bdh-list[hidden],.bdh-hint[hidden]{display:none}
+.bdh-list li{position:relative;padding-left:12px;font-size:13px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdh-list li::before{content:"";position:absolute;left:1px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--line)}
+.bdh-list li.bdh-npc{font-weight:700}
+.bdh-list li.bdh-npc::before{background:var(--wood)}
+.bdh-hint{margin:6px 12px 0;padding-top:5px;border-top:1px dashed var(--line);font-size:12px;font-weight:700;color:var(--son);text-align:center}
+.bdh-list[hidden]+.bdh-hint{margin-top:2px;border-top:0;padding-top:0}

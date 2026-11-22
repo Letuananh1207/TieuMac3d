@@ -8,6 +8,9 @@ import type { AreaMap, IconKind, MapLabel, MapShape } from '../zones/areaMap';
 import { bigArrow, placeLabels, toMap, type Box } from '../zones/areaMapView';
 import { drawMapIcon, drawMe, legendIcon, MAP_PAPER } from './areaMapIcons';
 import { paintAreaMap } from './areaMapPaint';
+import { AreaMapHover } from './areaMapHover';
+import { MapHoverCard } from './mapHoverCard';
+import type { HoverNpc } from '../zones/mapHover';
 
 /** Đệm quanh cảnh trong khung (m). */
 const FIT_PAD = 6;
@@ -77,6 +80,8 @@ export class AreaMapPanel {
   private open = false;
   /** mục chú giải (hai bản: dưới giấy + cột phải) — ẩn loại không có trên bản đồ */
   private readonly legendItems: { kind: IconKind; el: HTMLElement }[] = [];
+  /** trỏ / chạm khu: quầng vàng + thẻ thông tin (R-BANDO-6) */
+  private readonly hover = new AreaMapHover(this.frame, new MapHoverCard());
 
   constructor(onClose: () => void) {
     this.root.hidden = true;
@@ -132,6 +137,11 @@ export class AreaMapPanel {
     this.canvas.setAttribute('aria-label', `Bản đồ ${map.name}`);
   }
 
+  /** NPC của cảnh (tên + chỗ đứng) — thẻ khu liệt kê NPC trong khu (R-BANDO-6). */
+  setNpcs(npcs: readonly HoverNpc[]): void {
+    this.hover.setNpcs(npcs);
+  }
+
   get isOpen(): boolean {
     return this.open;
   }
@@ -140,6 +150,7 @@ export class AreaMapPanel {
     this.open = on;
     this.root.hidden = !on;
     document.body.classList.toggle('area-map', on);
+    if (!on) this.hover.clear();
     if (on && f) {
       this.lastFrame = f;
       this.paint(f);
@@ -165,6 +176,7 @@ export class AreaMapPanel {
     };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     paintAreaMap(this.canvas, view, { scale, dpr, big: true, here: f.building });
+    this.hover.setView({ map, bounds: view.bounds, scale, dpr, w: fw, h: fh, me: { x: f.x, z: f.z } });
     const c = this.canvas.getContext('2d');
     if (!c) return;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);

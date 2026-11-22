@@ -5,6 +5,7 @@
  * vàng. Mở: bay lên từ vòng trận rồi trải ra trước camera (dọc: rộng 97 % màn, tâm ở 40 % chiều cao; ngang: cao 76 %).
  * Vẽ đè lên cảnh (không so độ sâu) + một tấm tối 28 % phía sau. Khi mở: +4 draw call (tối, giấy, trục, đầu trục).
  */
+import { drawHoverGlow } from './banDoGlow';
 import * as THREE from 'three';
 import { dayNightTag, lambert } from './materials';
 import { markDynamic } from './merge';
@@ -80,6 +81,8 @@ export interface MapScroll {
   close(): void;
   /** viền huy hiệu đồng hồ của nơi sắp mở vừa chạm nhấp nháy son */
   flash(placeId: string): void;
+  /** nơi đang được trỏ (R-BANDO-7): quầng vàng ấm quanh vùng chạm của nơi; `null` = bỏ */
+  hover(placeId: string | null): void;
   /** chạm ở (clientX, clientY) trúng giấy ở toạ độ px nào (đã mở xong); không trúng → `null` */
   pick(clientX: number, clientY: number): { px: number; py: number } | null;
   /** góc trên phải của cuộn đã trải (px màn) — chỗ đặt nút đóng; chưa trải xong → `null` */
@@ -166,6 +169,7 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
 
   let states: Record<string, ScrollPlaceState> = {};
   let flashId: string | null = null;
+  let hoverId: string | null = null;
   let flashT = 0;
   const flashDur = num(map.style, ['vuaCham', 'nhapNhay', 'giay'], 0.6);
   const flashTimes = num(map.style, ['vuaCham', 'nhapNhay', 'lan'], 2);
@@ -190,6 +194,9 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
       g.fillStyle = '#F2EADA'; // map-paper khi chưa nạp xong ảnh
       g.fillRect(0, 0, map.width, map.height);
     }
+    // nơi đang trỏ (R-BANDO-7): quầng vàng ấm dưới lớp trạng thái
+    const hp = map.places.find((p) => p.id === hoverId);
+    if (hp) drawHoverGlow(g, hp.x, hp.y, hp.r);
     // thiết kế 2026-11-14.2: không vòng tròn quanh nơi nào; `mo` không vẽ gì
     for (const p of map.places) {
       const st = states[p.id] ?? 'sapMo';
@@ -316,6 +323,7 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
     open(start, st) {
       states = st;
       flashId = null;
+      hoverId = null;
       redraw();
       from.copy(start).add(new THREE.Vector3(0, 0.6, 0));
       phase = 'bay';
@@ -332,6 +340,11 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
     flash(id) {
       flashId = id;
       flashT = flashDur;
+      redraw();
+    },
+    hover(id) {
+      if (id === hoverId) return;
+      hoverId = id;
       redraw();
     },
     pick(x, y) {

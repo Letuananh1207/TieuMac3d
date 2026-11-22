@@ -46,6 +46,7 @@ import { LearnButton } from './ui/learnButton';
 import { FpsCounter, NameTag } from './ui/hud';
 import { LessonBoard } from './ui/lessonBoard';
 import { MapHud } from './ui/mapHud';
+import { JourneyHover } from './banDoHover';
 import { ActionButtons } from './ui/actionButtons';
 import { DialogBox, TalkButton } from './ui/dialogBox';
 import { SeatButton } from './ui/seatButton';
@@ -823,10 +824,13 @@ async function boot(): Promise<void> {
     mapOpen = false;
     scroll.close();
     mapHud.show(false);
+    journeyHover.clear();
     ring?.rearm(); // đứng yên trong vòng không mở lại — phải ra rồi vào
     return true;
   };
   const mapHud = new MapHud(closeMap);
+  // trỏ chuột vào nơi: quầng vàng + thẻ thông tin (R-BANDO-7) — banDoHover.ts
+  const journeyHover = new JourneyHover({ canvas, scroll, places: JOURNEY_MAP.places, active: () => mapOpen && !travelling, states: () => states });
   // nút quay lại: đóng bảng cách chơi / khung thoại trước, rồi bản đồ (docs/bridge.md `back`)
   mapBack = (): boolean => {
     // đang cưỡi hạc: nút quay lại = bỏ qua (R-HANH-5)
@@ -939,6 +943,7 @@ async function boot(): Promise<void> {
   if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat });
   onMapTap = (x, y) => {
     mapHud.hideCard(); // chạm chỗ khác → ẩn thẻ "sắp mở"
+    journeyHover.clear();
     const hit = scroll.pick(x, y);
     const place = hit ? placeAt(JOURNEY_MAP.places, hit.px, hit.py) : null;
     if (!place || travelling) return;

@@ -10,6 +10,7 @@ import { MiniMap } from './ui/miniMap';
 import { buildAreaMap, type AreaMap } from './zones/areaMap';
 import { BigMapState, miniMapShown, UPPER_FLOOR_MIN, whereAmI, type MapBusy } from './zones/areaMapView';
 import { shopDoor } from './zones/shop';
+import { npcDisplayName } from './zones/mapHover';
 
 export interface AreaMapHost {
   spec: SceneSpec;
@@ -54,6 +55,11 @@ export class AreaMapRoom {
     this.panel = new AreaMapPanel(() => this.back());
     this.mini.setMap(this.map);
     this.panel.setMap(this.map);
+    // thẻ khu khi trỏ (R-BANDO-6): NPC đứng trong khu — tên từ lời thoại
+    this.panel.setNpcs(spec.npcs.flatMap((n) => {
+      const name = npcDisplayName(n.id);
+      return name ? [{ name, x: n.x, z: n.z }] : [];
+    }));
   }
 
   /** Bản đồ lớn đang mở: nhân vật đứng yên, joystick + cụm nút ẩn, kéo màn không xoay camera (R-BANDO-5). */
