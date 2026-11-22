@@ -160,7 +160,7 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
   it('R-NHA-1, R-NONG-1: vòng sáng "Nông trại" (11,5; −5) ngay dưới khung cổng tre tường đông, trên lối đất (V-137, dời V-177, V-180, V-200, V-208) — không cầu, không đảo đông; đi bộ từ sân vào giữa vòng, phẳng; đi tiếp bị chặn ngay sau vòng (không ra ngoài); qua vòng tới đảo nông trại đứng cạnh vòng "Về nhà", ra lại đứng cạnh vòng ở sân (không kẹt va chạm)', () => {
     expect(spec.bridges).toEqual([]);
     expect(spec.terrain.edge.islands.filter((i) => !i.to)).toHaveLength(1); // chỉ đảo nhà (+ doi Bến mây)
-    expect(toFarm).toMatchObject({ label: 'Nông trại', arrive: { at: [9.2, -5], rotY: 270 } });
+    expect(toFarm).toMatchObject({ label: 'Nông trại', arrive: { at: [0, 10], rotY: 180 } });
     const [fx, fz] = ringAt(toFarm);
     expect([fx, fz].map((v) => +v.toFixed(2))).toEqual([11.5, -5]);
     for (const [x, z] of [ringAt(toFarm), toFarm.arrive.at]) expect(hf.heightAt(x, z)).toBeCloseTo(0, 1);
@@ -390,7 +390,7 @@ describe('Nhà của ta — bố cục "Trục giữa": nhà cuối lối trục
     const paved = spec.paths.filter((p) => !p.dirt);
     expect(paved.every((p) => p.from[0] === 0 && p.to[0] === 0)).toBe(true);
     expect(Math.min(...paved.flatMap((p) => [p.from[1], p.to[1]]))).toBeLessThanOrEqual(house.z + house.d / 2 + 3);
-    expect(spec.paths.filter((p) => p.dirt).every((p) => p.from[1] === toFarm.arrive.at[1] && p.to[1] === toFarm.arrive.at[1])).toBe(true);
+    expect(spec.paths.filter((p) => p.dirt).every((p) => p.from[1] === ringAt(toFarm)[1] && p.to[1] === ringAt(toFarm)[1])).toBe(true);
     expect(spec.garden.layout).toBe('mo');
     expect(fenceSegments(spec.garden)).toEqual([]);
   });

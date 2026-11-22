@@ -3990,3 +3990,10 @@ Mục cũ hơn 2026-11-17: `design/CHANGELOG-luu-tru-2026-11.md`.
 - Loại: cảnh 3D (đặc tả) · Người dùng 2026-11-22: "xóa biển nhà của ta và nông trại".
 - `nha-ta.json`: ngôi nhà chính thêm `"plaque": false`, cổng tre tường đông bỏ `signs.tay`. Biển ở nơi khác giữ; nhãn nổi trên vòng sáng "Nông trại" và tên nơi không đổi.
 - Code: `nha_o.ts` tôn trọng `plaque` như `nha_thap.ts`. Luật R-NHA-1 sửa phần cổng tre.
+
+
+## 2026-11-22.17 — Về sân nhà từ Nông trại: xuất hiện như về từ Khởi Nguyên Trấn (V-233)
+
+- Loại: cảnh 3D (đặc tả) · Người dùng 2026-11-22: ra từ nông trại không đứng quay hướng ở lối vào nông trại mà xuất phát hướng như khi mới về gia viên.
+- `nha-ta.json`: portal `nong-trai` `arrive` (9,2; −5) rotY 270 → (0; 10) rotY 180 — giống portal `tong-mon` (lối trục, nhìn nam, camera sau lưng). Ngoài vòng, không kẹt va chạm.
+- Kiểm `portals.ts` (R-HANH-4): chỉ báo "nhìn về phía vòng" khi chỗ đứng cách tâm vòng ≤ 8 m (chỗ mới cách ≈ 19 m).

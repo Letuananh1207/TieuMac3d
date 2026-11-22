@@ -101,8 +101,11 @@ export function checkPortals(s: Pick<SceneSpec, 'portals' | 'teleport'> & Partia
       out.push(`${name}: chỗ đứng (arrive) cách vùng ${gap.toFixed(1)} m — dời ra ngoài${minGap ? ` (≥ ${minGap} m)` : ''}`);
     // hướng nhìn (rotY 0 = +z) phải ra xa tâm vòng: vừa tới thấy cảnh, không thấy ngay vòng vừa bước ra
     const a = (p.arrive.rotY * Math.PI) / 180;
-    const away = Math.sin(a) * (ax - (r.minX + r.maxX) / 2) + Math.cos(a) * (az - (r.minZ + r.maxZ) / 2);
-    if (gap >= minGap && gap > 0 && away <= 0) out.push(`${name}: chỗ đứng nhìn về phía vòng (arrive.rotY ${p.arrive.rotY}°) — quay vào trong cảnh`);
+    const dxr = ax - (r.minX + r.maxX) / 2;
+    const dzr = az - (r.minZ + r.maxZ) / 2;
+    const away = Math.sin(a) * dxr + Math.cos(a) * dzr;
+    // chỉ soi khi vòng còn gần (≤ 8 m, V-233): chỗ đứng xa vòng thì vòng đã nhỏ ở rìa tầm nhìn, hướng tuỳ ý (vd. về nhà từ nông trại như về từ trấn)
+    if (gap >= minGap && gap > 0 && away <= 0 && Math.hypot(dxr, dzr) <= 8) out.push(`${name}: chỗ đứng nhìn về phía vòng (arrive.rotY ${p.arrive.rotY}°) — quay vào trong cảnh`);
     const tp = s.teleport;
     if (tp.enabled && gapTo(p, ...tp.center) < ringTrigger(tp)) out.push(`${name}: vùng chạm chồng lên vòng trận — dời cổng hoặc vòng`);
     s.portals.forEach((q, j) => {
