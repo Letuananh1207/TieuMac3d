@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { insidePolygon, JOURNEY_MAP, PLACE_OUTLINES, placeAt, placeName, placeScene, placeStates, type MapPlace } from './journeyMap';
+﻿import { describe, expect, it } from 'vitest';
+import { insidePolygon, JOURNEY_MAP, PLACE_LABELS, PLACE_OUTLINES, placeAt, placeName, placeScene, placeStates, type MapPlace } from './journeyMap';
 
 const at = (id: string): MapPlace => ({ id, han: '', ten: id, x: 0, y: 0, r: 1 });
 const places = ['van-uyen', 'rung-truc', 'giang-nam', 'bong-lai'].map(at);
@@ -119,5 +119,26 @@ describe('đường bao vùng khi trỏ (R-BANDO-7, V-241)', () => {
     const sq = [[0, 0], [10, 0], [10, 10], [0, 10]] as const;
     expect(insidePolygon(sq, 5, 5)).toBe(true);
     expect(insidePolygon(sq, 15, 5)).toBe(false);
+  });
+});
+
+describe('chạm / nhấp bất cứ đâu trong vùng hay trên nhãn tên (R-HANH-2, R-BANDO-7, L-?1)', () => {
+  const at = (x: number, y: number): string | undefined => placeAt(JOURNEY_MAP.places, x, y)?.id;
+  it('R-HANH-2 (L-?1): giữa nhãn tên in trên tranh → đúng nơi của nhãn, cả chữ tràn sang vùng bên cạnh', () => {
+    for (const p of JOURNEY_MAP.places) {
+      const [x0, y0, x1, y1] = PLACE_LABELS[p.id];
+      for (const x of [x0 + 8, (x0 + x1) / 2, x1 - 8]) expect(at(x, (y0 + y1) / 2), `${p.id} @${x}`).toBe(p.id);
+    }
+    expect(at(1215, 860)).toBe('giang-nam'); // "Chợ" nằm trên đồng xanh Thung Trúc
+    expect(at(1570, 680)).toBe('bong-lai'); // "Cung" nằm trên vùng Chợ Đêm
+    expect(at(110, 1045)).toBe('nha-ta'); // "Nhà" ngoài đường bao đảo
+  });
+  it('R-HANH-2 (L-?1): tâm biểu tượng và mép vùng xa biểu tượng → đúng nơi', () => {
+    for (const p of JOURNEY_MAP.places) expect(at(p.x, p.y), p.id).toBe(p.id);
+    const mep: Array<[number, number, string]> = [
+      [20, 420, 'to-lua'], [1120, 400, 'truong-thanh'], [1700, 130, 'tu-cam-thanh'], [1180, 540, 'rung-truc'],
+      [1500, 1060, 'giang-nam'], [2030, 620, 'bong-lai'], [40, 860, 'van-uyen'], [275, 960, 'nha-ta'],
+    ];
+    for (const [x, y, id] of mep) expect(at(x, y), `${x},${y}`).toBe(id);
   });
 });

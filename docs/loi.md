@@ -19,6 +19,35 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Bản đồ truyền tống: phải bấm trúng chỗ nhỏ mới sang map
+
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (sang map được nhưng hay bấm hụt) · Phần: truyền tống / bản đồ · Quy tắc: R-HANH-2, R-BANDO-7
+- Báo: 2026-11-22 — "hiện nay mỗi khi click vào map thì phải nhấn vào 1 vị trí nhỏ thì mới qua map làm khó khăn" (V-20261122-249)
+- Các bước: 1. Mở bản đồ truyền tống (nút Bản đồ / M). 2. Bấm / chạm vào một nơi — vào nhãn tên, mép vùng, hoặc chạm hơi chậm.
+- Mong đợi / thực tế: bấm / chạm bất cứ đâu trong vùng đất hay trên nhãn tên là sang nơi đó / nhiều lần bấm không có gì xảy ra.
+- Bằng chứng: chưa có (tái hiện trên Chrome headless qua CDP).
+
+**Sửa**
+- Nguyên nhân: (1) đường bao V-241 đã đúng cho rê + nhấp, nhưng chạm / nhấp chỉ được tính khi ngón dời < 8 px **và** nhả trong
+  0,3 s (ngưỡng phân biệt chạm với kéo xoay camera) — áp cả khi bản đồ mở, dù lúc đó không kéo gì được: chạm chậm (0,45 s) hay ngón
+  rung 12 px trên 844×390 → 0 / 21 lần đi; (2) vài nhãn tên in trên tranh tràn ra ngoài đường bao của nơi đó: "Chợ" (Chợ Đêm Đèn
+  Hoa) nằm trên đồng Thung Trúc → đi nhầm Thung Trúc; "Cung" (Cung Ngọc Đáy Biển) trên vùng Chợ Đêm; "Nhà" / "ta" (Nhà của ta)
+  ngoài đảo → không gì; (3) nơi được chọn lấy theo chỗ **nhả** ngón chứ không chỗ chạm xuống — ngón trượt lúc nhả ở gần mép vùng
+  chọn nhầm / ra ngoài (390×844: chạm Chợ Đêm, nhả lệch 12 px → không gì). Hover / nhấp / chạm cùng đi `scroll.pick` →
+  `placeAt` (không còn vòng `r` nào dùng: 8 / 8 nơi có đường bao).
+- Test: `web/src/input/pointers.test.ts` — `'R-HANH-2 (L-?1): bản đồ mở (chỉ-chạm) — chạm chậm / ngón rung nhẹ…'`;
+  `web/src/zones/journeyMap.test.ts` — `'R-HANH-2 (L-?1): giữa nhãn tên…'`, `'R-HANH-2 (L-?1): tâm biểu tượng và mép vùng…'` (đỏ trên code cũ). Ý (3) (chỗ chạm xuống) chưa khoá được bằng test (trình
+  xử lý DOM) — kiểm bằng Chrome headless + CDP chạm giả lập.
+- Code: `web/src/input/pointers.ts` (`isTap`: chỉ-chạm → dời < 24 px, giữ < 1,5 s; ngoài bản đồ giữ 8 px / 0,3 s; chạm tính
+  ở chỗ chạm xuống),
+  `web/src/zones/journeyMap.ts` (`PLACE_LABELS` khung nhãn tên, `placeAt` xét nhãn trước đường bao — rê sáng cùng nơi).
+- Thử máy: điện thoại, mở bản đồ → chạm chậm / hơi trượt ngón vào giữa vùng, mép vùng, chữ "Chợ" của Chợ Đêm Đèn Hoa, chữ "Nhà"
+  của Nhà của ta → đi đúng nơi (Chợ Đêm / Nhà của ta). Máy tính: nhấp giữ lâu vẫn đi. Còn lỗi → quay màn chỗ chạm.
+- Commit: …
+
+**Lịch sử**
+- 2026-11-22: ghi + sửa (V-20261122-249).
+
 ### L-36 · Bậc thềm lên Học Đường bị đi xuyên
 
 - Trạng thái: xong · Mức độ: khó chịu (va chạm xuyên vật) · Phần: va chạm / mặt đất — bậc thềm trắng giữa sân trước Học Đường (`web/src/scene/cung_dien.ts`, `web/src/collision/{ground,colliders,heightfield}.ts`, `design/scene/scene.json` building "hoc-duong")

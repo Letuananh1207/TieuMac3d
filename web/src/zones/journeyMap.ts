@@ -14,6 +14,8 @@ export interface MapPlace {
   r: number;
   /** đường bao vùng đất của nơi trên tranh (px tranh) — viền khi trỏ (R-BANDO-7) */
   vung?: ReadonlyArray<readonly [number, number]>;
+  /** khung nhãn tên in trên tranh [x0, y0, x1, y1] px — chạm nhãn luôn ra nơi này (đứng trước `vung`) */
+  nhan?: readonly [number, number, number, number];
 }
 
 /** `mo` đi được · `oDay` đang ở đây · `sapMo` chưa có cảnh. Không khoá vùng theo tiến độ (R-HANH-1). */
@@ -53,12 +55,28 @@ export const PLACE_OUTLINES: Readonly<Record<string, ReadonlyArray<readonly [num
   'nha-ta': [[155, 905], [200, 890], [265, 900], [285, 935], [292, 980], [275, 1010], [310, 1030], [312, 1075], [220, 1082], [140, 1075], [135, 1030], [165, 1005], [150, 960]],
 };
 
+/**
+ * Khung nhãn tên in trên tranh (px tranh [x0, y0, x1, y1], đo theo `ban-do-nen.webp`, L-?1): chạm / nhấp vào nhãn tên luôn
+ * ra nơi đó, đứng trước đường bao — vài nhãn tràn sang vùng đất bên cạnh ("Chợ" của Chợ Đêm Đèn Hoa nằm trên đồng xanh
+ * Thung Trúc, "Cung" của Cung Ngọc Đáy Biển trên vùng Chợ Đêm) hoặc ra ngoài đường bao (Nhà của ta). Đổi tranh → đo lại.
+ */
+export const PLACE_LABELS: Readonly<Record<string, readonly [number, number, number, number]>> = {
+  'to-lua': [80, 325, 570, 385],
+  'truong-thanh': [765, 275, 1090, 330],
+  'tu-cam-thanh': [1250, 335, 1615, 395],
+  'rung-truc': [635, 780, 1090, 840],
+  'giang-nam': [1185, 830, 1620, 890],
+  'bong-lai': [1545, 650, 2030, 712],
+  'van-uyen': [225, 840, 645, 900],
+  'nha-ta': [95, 1015, 355, 1075],
+};
+
 export const JOURNEY_MAP: JourneyMapData = {
   width: raw?.rong ?? 2048,
   height: raw?.cao ?? 1152,
   places: (raw?.noi ?? [])
     .filter((p) => typeof p.id === 'string' && [p.x, p.y, p.r].every((v) => typeof v === 'number') && typeof p.ten === 'string')
-    .map((p) => ({ ...p, vung: PLACE_OUTLINES[p.id] })),
+    .map((p) => ({ ...p, vung: PLACE_OUTLINES[p.id], nhan: PLACE_LABELS[p.id] })),
   style: raw?.trangThai ?? {},
   hoverBand: hoverBandStrokes(0.01 * (raw?.rong ?? 2048)),
 };
@@ -111,9 +129,12 @@ export function insidePolygon(poly: ReadonlyArray<readonly [number, number]>, x:
 
 /**
  * Nơi dưới điểm (px, py) của giấy (rê + nhấp — R-HANH-2, R-BANDO-7): nơi có đường bao `vung` → trong đa giác đó; chưa có
- * đường bao → trong vòng tròn `r` (dự phòng). Nhiều nơi chồng nhau thì lấy nơi gần tâm nhất.
+ * đường bao → trong vòng tròn `r` (dự phòng). Nhiều nơi chồng nhau thì lấy nơi gần tâm nhất. Trúng khung nhãn tên `nhan`
+ * của nơi nào thì ra nơi đó trước (L-?1).
  */
 export function placeAt(places: MapPlace[], px: number, py: number): MapPlace | null {
+  const label = places.find((p) => p.nhan && px >= p.nhan[0] && px <= p.nhan[2] && py >= p.nhan[1] && py <= p.nhan[3]);
+  if (label) return label;
   let best: MapPlace | null = null;
   let bestD = Infinity;
   for (const p of places) {
