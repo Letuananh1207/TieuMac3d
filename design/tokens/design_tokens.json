@@ -201,6 +201,16 @@
       "note": "trục cuộn bản đồ (đầu trục jade viền gold) — 2026-11-13.9",
       "code": "chưa có"
     },
+    "book-indigo": {
+      "value": "#2A4361",
+      "note": "bìa vải chàm Sách mẫu trang phục (gradient #3F5F82 → #2A4361 + sợi vải mờ; nẹp góc gold, ấn kỳ lacquer) — 2026-11-22.28, V-240. Lý do: bìa sách mẫu cần màu vải nhuộm chàm cổ, khác gỗ / giấy của sổ túi đồ",
+      "code": "chưa có"
+    },
+    "book-indigo-light": {
+      "value": "#3F5F82",
+      "note": "đầu sáng gradient bìa vải chàm (tâm trên) — 2026-11-22.28",
+      "code": "chưa có"
+    },
     "aura-light": {
       "value": "rgba(255,236,190,.75)",
       "note": "lõi vòng sáng nhập định / đốm linh tự (viền gold .85) — hiệu ứng trong cảnh, không dùng cho chữ — 2026-11-13.19",

@@ -3,6 +3,28 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.28 — Sách mẫu trang phục + Túi đồ tab Trang phục (V-240 phần C)
+
+- Loại: giao diện · chuỗi · token · luồng/luật. Phiên VS Code thiết kế thay (skill `ui-design`, người dùng nhờ); người dùng **duyệt** 2026-11-22.
+  Phiếu `docs/phieu_thiet_ke/2026-11-22-sach-mau-trang-phuc.md`, kế hoạch `docs/tasks/2026-11-22-trang-phuc.md` phần C (nhiệm vụ 12–13).
+- Màn: **Sách mẫu trang phục** — 12 artboard `SachMau-{bia,trang,trang-cuoi,xac-nhan,vua-mua}-{doc,ngang}`, `SachMau-{trang,xac-nhan}-may`: bìa vải chàm
+  (nhãn "Sách mẫu trang phục", ấn son "Kỳ Xuân", 2 người mẫu, viên ngọc lật); trang hàng = người mẫu mặc cả bộ giữa, thẻ món (ô hình · tên · giá ·
+  nút **Mua** jade / **Đã có** / **Thiếu n Văn** mờ); lật ‹ n/N › + mép gấp + vuốt + ← / →; **hộp xác nhận** khung gỗ (Đang có / Giá / Còn lại ·
+  Thôi / Mua · n); vừa mua → thông báo sự kiện trên bảng "Đã mua {món}" + "Mặc ở Túi đồ" (không bay). Không "Mặc thử", không "Mua cả bộ".
+  **Túi đồ tab Trang phục** — 6 artboard `TuiTrangPhuc-{doc,ngang,may,loc-doc,ca-bo-doc,ca-bo-ngang}`: lọc vị trí, ô món + huy hiệu đang mặc (✓ ngọc),
+  dòng chi tiết **Mặc** / **Cởi**, lọc Cả bộ (ô người mẫu thu nhỏ + "có/tổng", **Mặc cả bộ**). Khung bảng chung R-HUD-5 + khung sổ túi đồ.
+- Người dùng quyết: (1) lọc = **nút thả xuống "Vị trí: Tất cả ▾"** (9 mục, số món, mục 0 mờ); (2) người mẫu = **ảnh chụp model 3D nhân vật mặc
+  bộ thật** (phiên code chụp khi có model đồ), hình món = **hình đất sét Gemini** (phiếu lưới `docs/phieu_thiet_ke/2026-11-22-hinh-trang-phuc.md`);
+  (3) **ngang điện thoại: 1 bộ / lần lật** (thẻ món nằm ngang, chữ to — khung co 0,579), máy tính 2 bộ / trải, dọc 2 bộ / trang; (4) token mới
+  `book-indigo` #2A4361 + `book-indigo-light` #3F5F82 (bìa vải chàm); (5) máy: phím **1–7** trên nút Mua, **Enter** Mặc / Cởi / Mua (hộp), Esc, ← / →;
+  (6) sách **không** hiện "đang mặc" (chỉ "Đã có").
+- Luật cần đổi (phiên code sửa sổ `TP.md`): **R-TP-1** — "mỗi trang 2 bộ" thêm ngoại lệ ngang điện thoại 1 bộ / lần lật; hộp xác nhận đã đúng
+  (Đang có · Giá · Còn lại, "Mua · n"). R-TP-3: lọc bằng nút thả xuống; món nhập môn đang mặc không có nút Cởi.
+- Ảnh món / người mẫu trong artboard là **giữ chỗ** (`design/source/sach-mau/` — ảnh PoC tách nền + SVG phẳng), không đưa vào app.
+- File: `design/source/SachMau-*.dc.html` (12), `TuiTrangPhuc-*.dc.html` (6), `design/source/sach-mau/`, `design/screens/SachMau-*.png`,
+  `TuiTrangPhuc-*.png`, `design/docs/screen_specs.md` (mục "Sách mẫu trang phục + Túi đồ tab Trang phục"), `design/docs/components.md`,
+  `design/tokens/design_tokens.json` (`book-indigo*`), `design/l10n/vi.arb` (57 khoá `outfit*`, `bagOutfitFilter`, `bagOutfitSlotEmpty`). Chưa đưa lên canvas.
+
 ## 2026-11-22.27 — Tiệm may Khởi Nguyên Trấn: chỗ 1 Phố Cổng Trấn, dáng A mặt tiền gỗ cổ + nội thất — ảnh concept chốt (V-240)
 
 - Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-tiem-may.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt, một chat; tham chiếu

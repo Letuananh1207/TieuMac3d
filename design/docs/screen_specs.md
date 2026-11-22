@@ -1447,7 +1447,7 @@ Mẫu một mục:
 - Chuỗi: khoá `lecture*` (HUD) + `board*` (chữ phấn) trong `l10n/vi.arb` (45 khoá). "Nói theo" bỏ khỏi buổi giảng. Ảnh: `screens/BuoiGiang-*.png` (12). Nguồn
   `source/BuoiGiang-*.dc.html` (nền ảnh concept + hình từ `icons/xuat/`; chưa đưa lên canvas).
 
-## Sách mẫu trang phục + Túi đồ tab Trang phục (bảng giữa màn) · artboard `SachMau-{bia-doc,bia-ngang,trang-doc,trang-ngang,trang-may,trang-cuoi-doc,trang-cuoi-ngang,xac-nhan-doc,xac-nhan-ngang,xac-nhan-may,vua-mua-doc,vua-mua-ngang}.dc.html`, `TuiTrangPhuc-{doc,ngang,may,loc-doc,ca-bo-doc,ca-bo-ngang}.dc.html` · **chưa chốt** (phiên VS Code vẽ thay 2026-11-22, chờ người dùng duyệt — phiếu `docs/phieu_thiet_ke/2026-11-22-sach-mau-trang-phuc.md`, V-240 phần C)
+## Sách mẫu trang phục + Túi đồ tab Trang phục (bảng giữa màn) · artboard `SachMau-{bia-doc,bia-ngang,trang-doc,trang-ngang,trang-may,trang-cuoi-doc,trang-cuoi-ngang,xac-nhan-doc,xac-nhan-ngang,xac-nhan-may,vua-mua-doc,vua-mua-ngang}.dc.html`, `TuiTrangPhuc-{doc,ngang,may,loc-doc,ca-bo-doc,ca-bo-ngang}.dc.html` · từ mục 2026-11-22.28 (phiên VS Code vẽ thay, người dùng duyệt 2026-11-22 — phiếu `docs/phieu_thiet_ke/2026-11-22-sach-mau-trang-phuc.md`, V-240 phần C)
 
 - Mục đích: mua trang phục bằng **Văn tiền** ở tiệm may (sách mẫu trên quầy — concept `concept/tiem-may/trong-tiem.png`), mặc / cởi ở Túi đồ.
   Luật R-TP-1/2/3/6, R-TUI-1, R-HUD-4 (chữ chỉ tiếng Việt), R-HUD-5 (khung bảng chung). Người dùng đã quyết: chỉ Văn tiền, **có hộp xác nhận**,
@@ -1458,16 +1458,22 @@ Mẫu một mục:
 - Nền giữ chỗ: ảnh concept trong tiệm; màn mờ `rgba(36,50,58,.22)` như túi đồ.
 
 ### Bìa (`SachMau-bia-*`)
-- Bìa vải chàm: gradient #3F5F82→#2A4361 + sợi vải (sọc 2 px mờ), viền gỗ 10 bo 24; 4 góc nẹp vàng `gold` 56 nét 4.
+- Bìa vải chàm: gradient `book-indigo-light` #3F5F82 → `book-indigo` #2A4361 + sợi vải (sọc 2 px mờ), viền gỗ 10 bo 24; 4 góc nẹp vàng `gold` 56 nét 4.
 - Nhãn tên giấy `paper` viền `gold` 3 + vành `coin-rim`: "Sách mẫu trang phục" Lora 700 30/1,15 `scroll-wood`; dòng "TIỆM MAY KHỞI NGUYÊN TRẤN"
   13/700 #8A5A3A giãn chữ .04em.
 - **Ấn kỳ** son `lacquer` 74 × 74 bo 12, xoay −6°: "Kỳ / Xuân" 15/800 chữ `paper` (thay ngày phát hành của 摩尔; chỉ tiếng Việt).
 - Ô cửa vòm (giấy + cỏ, viền `gold` 5): **2 người mẫu** mặc bộ mới (ngang: bên phải; dọc: dưới nhãn).
 - "3 bộ mới · mua lẻ từng món bằng Văn tiền" 14–15/700 `paper` mờ .9. Góc dưới phải: "Mở sách" + **viên ngọc** 44 (ngọc #7CC7A6 viền `gold`) =
-  lật sang trang hàng; góc dưới trái số trang "1/3". Lật: chạm viên ngọc / mép phải / vuốt trái / phím →.
+  lật sang trang hàng; góc dưới trái số trang "1/n" (n = tổng trang theo kiểu trải, dưới). Lật: chạm viên ngọc / mép phải / vuốt trái / phím →.
 
 ### Trang hàng (`SachMau-trang-*`, `-trang-cuoi-*`)
-- **Ngang / máy**: hai trang, **mỗi trang 1 bộ** (= 2 bộ mỗi trải, R-TP-1). Đầu trang: **băng son** tên bộ (180 × 40, chữ trắng 20/800, đuôi cắt
+- **Ba kiểu trải** (người dùng 2026-11-22): **máy tính** (khung k ≥ 0,75) — 2 bộ / trải; **dọc** — 2 bộ / trang; **ngang điện thoại** (khung co
+  k < 0,75, vd. 844×390 → 0,579) — **1 bộ / lần lật** cho chữ đủ to (`SachMau-{trang,trang-cuoi,xac-nhan,vua-mua}-ngang`). Tổng trang = bìa + số trải
+  (3 bộ: máy / dọc "1/3…3/3", ngang điện thoại "1/4…4/4").
+- **Ngang điện thoại — 1 bộ**: trang trái = băng son 220 × 50 (chữ 26/800) + "{n} món · mua lẻ từng món" 17/600 + người mẫu to (cao ≈ 420, đĩa cỏ);
+  trang phải = **danh sách thẻ món nằm ngang** (rộng 352, cao 122, cách 8, căn giữa dọc): ô hình 110 · tên 21/800 (≤ 2 dòng) · giá xu 24 + 22/800 ·
+  nút cao 46, rộng 150 (Thiếu: 170), chữ 20/800 (Thiếu 18). Chân trang như dưới, "‹ n/4 ›" 26/800. Hộp xác nhận phóng 1,35× (rộng 594 cỡ gốc).
+- **Máy tính**: hai trang, **mỗi trang 1 bộ** (= 2 bộ mỗi trải, R-TP-1). Đầu trang: **băng son** tên bộ (180 × 40, chữ trắng 20/800, đuôi cắt
   chữ V, bóng `--son-dark`) + dòng "{n} món · mua lẻ từng món" 12/600 #8A6A52. Giữa: **người mẫu mặc cả bộ** (cao ≈ 280, đứng trên đĩa cỏ
   #8DBF62). Hai cột thẻ món rộng 112: cột trái 2 món đầu, cột phải các món còn lại (1 món → giữa cột). Thứ tự món = thứ tự danh mục
   (`trangPhuc.ts` `OUTFIT_SETS`).
@@ -1481,7 +1487,7 @@ Mẫu một mục:
   - Không có trạng thái "đang mặc" trên sách (chỉ "Đã có") — mặc / xem đồ đang mặc ở Túi đồ.
 - **Chân trang**: số dư — xu 34 + viên `--slot` số 18/800 (góc dưới trái, cách mép 64 để chừa mép gấp) · "‹ 2/3 ›" giữa (22/800, mũi 34, mũi tắt mờ
   .3 ở trang đầu / cuối) · **mép trang gấp** 46 × 46 ở hai góc dưới (giấy gấp + gỗ lộ) = chạm để lật lui / tới.
-- **Trang cuối bộ lẻ** (`-trang-cuoi-*`): ngang — trang phải chỉ có chữ "Kỳ sau có bộ mới — hỏi bà thợ may nhé" 14/600 #8A6A52; dọc — dải dưới cùng chữ.
+- **Trang cuối bộ lẻ** (`-trang-cuoi-doc`; máy tính tương tự): trang / dải còn trống chỉ có chữ "Kỳ sau có bộ mới — hỏi bà thợ may nhé" 14/600 #8A6A52. Ngang điện thoại (`-trang-cuoi-ngang`) = bộ cuối như mọi trang.
 - Lật: ‹ › · mép gấp · **vuốt ngang** trên trang · phím ← / → (máy). Bìa = trang 1, trang hàng 2…n (3 bộ → "1/3" … "3/3"). Hiệu ứng: trang trượt
   + mép cuộn nhẹ 240 ms (giảm chuyển động: mờ chéo 120 ms).
 - Đóng: nút đóng son · chạm ngoài sổ · Esc / nút quay lại → về cảnh (đứng trước quầy).
@@ -1519,11 +1525,12 @@ Mẫu một mục:
 - Mặc / cởi → nhân vật trong thẻ + trong cảnh đổi ngay; huy hiệu ✓ chuyển ô. Máy: Enter = nút dòng chi tiết, ← / → lật trang, Esc đóng.
 - Vật phẩm bay khi đang mở túi: bay vào ô món (như ThongBao (a)).
 
-### Hình món + người mẫu (cần quyết)
-- Trong artboard là **ảnh giữ chỗ** (`source/sach-mau/`): người mẫu = ảnh 4 góc PoC (`models/anh/ao-giao-linh-truoc.png`, `non-la-so-co.png`,
-  `nhan-vat-truoc.png`) tách nền + món cứng vẽ phẳng đè lên; hình món = `icons/xuat/trang-phuc.webp` đổi màu (áo), ảnh nón lá PoC, các món khác SVG phẳng.
-- Đề xuất: **người mẫu = ảnh chụp model 3D** nhân vật mặc cả bộ (Canvas 3D `?chup`, đứng chính diện, nền trong) — tự đúng khi đổi model;
-  **hình món = hình minh hoạ đất sét Gemini** (neo ảnh đàn tranh, chính diện, nền trong — như bộ hình đã duyệt), webp 160, `icons/xuat/do-<mã>.webp`.
+### Hình món + người mẫu (người dùng quyết 2026-11-22)
+- Trong artboard là **ảnh giữ chỗ** (`source/sach-mau/`: ảnh 4 góc PoC tách nền + món cứng vẽ phẳng; hình món đổi màu / SVG phẳng) — không dùng trong app.
+- **Người mẫu = ảnh chụp model 3D** nhân vật mặc bộ thật (Canvas 3D `?chup`, đứng chính diện, nền trong) — phiên code chụp khi có model đồ (phần A / E);
+  ô "Cả bộ" trong túi dùng cùng ảnh thu nhỏ. Chưa có model đồ → sách mẫu chưa mở (chờ tiệm + đồ).
+- **Hình món = hình minh hoạ đất sét Gemini** (cùng bộ hình đã duyệt, neo ảnh đàn tranh + hình tab `trang-phuc`), phiếu lưới 5×2
+  `docs/phieu_thiet_ke/2026-11-22-hinh-trang-phuc.md` → `icons/xuat/tp-*.webp`.
 
 - Chuỗi: khoá `outfit*` + `bagOutfitFilter` trong `l10n/vi.arb`. Ảnh: `screens/SachMau-*.png` (12), `screens/TuiTrangPhuc-*.png` (6). Nguồn
   `source/SachMau-*.dc.html`, `source/TuiTrangPhuc-*.dc.html` + ảnh `source/sach-mau/` (chưa đưa lên canvas).
