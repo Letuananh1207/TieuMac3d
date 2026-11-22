@@ -120,12 +120,12 @@ describe('lưu đồ đang mặc (R-TP-6)', () => {
 describe('trang phục theo giới (R-TP-1, R-TP-6, V-251)', () => {
   const ids = (g: 'nam' | 'nu'): Record<string, readonly string[]> => Object.fromEntries(setsForGender(g).map((b) => [b.id, b.mon]));
 
-  test('R-TP-1: người chơi nữ — món Thân / Chân chưa có bản nữ ẩn; đồ cứng + đồ nhập môn giữ; Nam đủ', () => {
+  test('R-TP-1: người chơi nữ — món Thân / Chân chưa có bản nữ ẩn; Trâm hoa đào + Khăn vuông tạm ẩn; đồ cứng khác + đồ nhập môn giữ; Nam đủ', () => {
     expect(ids('nu')).toEqual({
       'nhap-mon': ['ao-nhap-mon', 'giay-nhap-mon'],
-      'thu-sinh': ['khan-vuong', 'tui-sach'],
+      'thu-sinh': ['tui-sach'],
       'nong-gia': ['non-la'],
-      'du-xuan': ['tram-hoa-dao', 'khan-lua', 'quat-tron'],
+      'du-xuan': ['khan-lua', 'quat-tron'],
     });
     expect(setsForGender('nam')).toEqual(OUTFIT_SETS);
   });
@@ -135,5 +135,11 @@ describe('trang phục theo giới (R-TP-1, R-TP-6, V-251)', () => {
     expect(outfitForGender(s, 'nu')).toEqual({ co: ['non-la'], mac: { dau: 'non-la', than: 'ao-nhap-mon', chan: 'giay-nhap-mon' } });
     expect(outfitForGender(s, 'nam')).toEqual(s);
     expect(s.co).toEqual(['ao-giao-linh', 'non-la']);
+  });
+
+  test('R-TP-6: nữ đã mua + đang đội Trâm hoa đào → không hiện trên người / túi; Nam hiện lại', () => {
+    const s = parseOutfit({ co: ['tram-hoa-dao', 'khan-vuong', 'khan-lua'], mac: { dau: 'tram-hoa-dao', co: 'khan-lua' } });
+    expect(outfitForGender(s, 'nu')).toEqual({ co: ['khan-lua'], mac: { co: 'khan-lua', than: 'ao-nhap-mon', chan: 'giay-nhap-mon' } });
+    expect(outfitForGender(s, 'nam').mac.dau).toBe('tram-hoa-dao');
   });
 });

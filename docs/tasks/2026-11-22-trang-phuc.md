@@ -200,6 +200,19 @@ Claude Desktop làm Gemini) → người dùng chạy Tripo (Multiview + Rig Mix
   Thư sinh 19 027 / 6 · Nông gia 15 511 / 5 · Du xuân 19 730 / 5 (ước theo số tam giác vùng gốc + file món). **Còn**: mặc đủ 4 vật cứng + 2 lưới (Đầu + Cổ + Tay + Trang trí) = 8 draw
   call > 6; quạt / túi chạm tay khi vung; trâm + khăn vuông trên model nữ chưa soát (nữ có trâm sẵn); fps Android thật chưa đo.
 
+**Sau bộ đầu tiên (người dùng 2026-11-23)**
+- [x] 19. Trâm hoa đào + Khăn vuông **tạm ẩn với nữ** (model nữ có trâm sẵn trên búi → hai trâm; khăn vuông chưa soát trên búi nữ): sổ
+  R-TP-1 / R-TP-6 trước (Xác nhận "chờ", phiên chính chép online), `AN_NU` ở `zones/trangPhuc.ts` → `fitsGender` (sách mẫu, túi đồ, mặc
+  lên người cùng ẩn — như món lưới chưa có bản nữ); Dart không có luật giới (chỉ TS). Test `zones/trangPhuc.test.ts`.
+- [x] 20. **Gộp vật cứng một draw call**: `player/gopCung.ts` — mọi vật cứng đang mặc + đang hiện thành một `SkinnedMesh` `do-cung`
+  (xương cứng: mỗi đỉnh trọn một xương = xương gắn của món, đỉnh tính sẵn trong khung xương, `boneInverses` đơn vị); một vật liệu với
+  tờ ảnh canvas ghép ảnh màu các món (viền đệm 8 px, dùng chung nhân vật chính + thẻ túi đồ, đếm tham chiếu, trả khi tháo); dựng lại
+  mỗi lần mặc / cởi / ẩn tạm (Tay khi cầm nông cụ). Chạm để cởi (V-254): `slotAt` tra món theo khoảng tam giác trong lưới gộp.
+  Đo Canvas 3D `?dang=trang-phuc` (draw call nhân vật gồm bóng giả, trước → sau): **Thư sinh 6 → 5 · Du xuân 5 → 3 · đủ 4 vật cứng +
+  2 lưới 8 → 5** (≤ 6 đạt); cả cảnh 144 → 138; tam giác không đổi (19 027 · 19 730 · 21 875). Ảnh headless trước / sau (góc chéo
+  Thư sinh, Du xuân, sau lưng bộ đủ): món giống hệt điểm ảnh, chỉ khác nền động (cỏ, NPC). Test `player/trangPhucRig.test.ts`.
+  **Còn**: mỗi lần cầm / cất nông cụ dựng lại tờ ảnh (vài ms); fps Android thật chưa đo.
+
 Phụ thuộc: 1 → 2 → 3 → 5; 4 cần 1 (biết vùng cắt) và người dùng chạy Tripo; 17–18 cần PoC đạt (5); 12–13 cần thiết kế + B; 15–16 cần
 concept; 11 cần 3 + 10. B (7–10) độc lập với A, làm song song được (tối đa 2 worktree: `trang-phuc-nhan-vat`, `trang-phuc-luat`).
 

@@ -134,9 +134,15 @@ export function parseOutfit(v: unknown): OutfitState {
 /** Món lưới (Thân / Chân) **đã có bản nữ** — file `do/<mã>-nu.glb`. Đợt đầu chưa có món nào (chờ model nữ — kế hoạch V-251 phần D). */
 export const BAN_NU: ReadonlySet<string> = new Set<string>();
 
-/** Món hợp giới [g] (R-TP-1): đồ cứng + đồ nhập môn (lưới gốc của model mỗi giới) dùng chung; món lưới chỉ khi có bản của giới. */
+/** Đồ cứng **tạm ẩn** với nữ (R-TP-1, người dùng 2026-11-23): model nữ đã có trâm hoa đào trên búi (→ hai trâm); khăn vuông chưa soát
+ *  trên búi nữ. Soát xong / có chỗ gắn riêng cho nữ → bỏ khỏi đây. */
+export const AN_NU: ReadonlySet<string> = new Set(['tram-hoa-dao', 'khan-vuong']);
+
+/** Món hợp giới [g] (R-TP-1): đồ cứng (trừ `AN_NU` với nữ) + đồ nhập môn (lưới gốc của model mỗi giới) dùng chung; món lưới chỉ
+ *  khi có bản của giới. */
 export function fitsGender(item: OutfitItem, g: Gender): boolean {
-  return g === 'nam' || item.kieu === 'cung' || item.bo === BASE_SET || BAN_NU.has(item.id);
+  if (g === 'nam' || item.bo === BASE_SET) return true;
+  return item.kieu === 'cung' ? !AN_NU.has(item.id) : BAN_NU.has(item.id);
 }
 
 /** Mã [id] là món hợp giới [g]? Mã lạ → không. */

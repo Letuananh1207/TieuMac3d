@@ -4,14 +4,16 @@
  * - **lưới** (`luoi` — Thân, Chân): lưới có xương cắt từ một model Tripo đủ người. Gắn vào **bộ xương nhân vật chính theo tên
  *   xương**, giữ `boneInverses` + `bindMatrix` của món → món theo đúng dáng xương nhân vật chính (tỉ lệ lệch nhẹ tự khớp). Vùng
  *   lưới gốc bị món thay (`che`) ẩn bằng khoảng vẽ của bộ chỉ số đã xếp theo vùng (`vungXuong.ts`) — không thêm draw call.
- * - **vật cứng** (`cung` — Đầu, Mặt, Cổ, Tay, Trang trí): con của một xương (như đồ làm vườn `doLamVuon.ts`), chỗ đặt theo
- *   khung bao vùng gốc ở tư thế gốc (`GAN_CUNG`), co theo bề ngang vùng → hợp mọi model nhân vật xương chuẩn.
+ * - **vật cứng** (`cung` — Đầu, Mặt, Cổ, Tay, Trang trí): đặt trong khung một xương, chỗ đặt theo khung bao vùng gốc ở tư thế gốc
+ *   (`GAN_CUNG`), co theo bề ngang vùng → hợp mọi model nhân vật xương chuẩn. Mọi vật cứng đang mặc (trừ món ẩn tạm) **gộp một
+ *   lưới, một draw call** (`gopCung.ts` — xương cứng mỗi đỉnh, chung một tờ ảnh), dựng lại mỗi lần mặc / cởi / ẩn.
  * Dựng **lúc model còn tư thế gốc** (ngay khi nạp — `mixamoCharacter`): đo vùng + xương gốc. Món lưới được sửa trọng số nách /
  * eo như lưới gốc (`suaNach`, L-19 / L-21). Món mới nhận lớp vẽ của lưới gốc (ngôi 1 — `scene/layers.ts`).
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { gopCung, slotOfTri, tachManh, type LuoiGop, type PhanCung } from './gopCung';
 import { boneBaseName, suaNach } from './mixamoRig';
 import { chiaVung, khoangVe, mucChan, THU_TU_VUNG, xepVung, type Vung } from './vungXuong';
 
@@ -70,11 +72,12 @@ export function napMon(url: string): Promise<MonNap> {
   return p;
 }
 
-/** Món đang gắn: lưới (+ bộ xương riêng phải giải phóng) hoặc vật cứng. */
+/** Món đang gắn: lưới (`obj` + bộ xương riêng phải giải phóng) hoặc vật cứng (`cung` — vào lưới gộp). */
 interface Gan {
   id: string;
-  obj: THREE.Object3D;
+  obj?: THREE.SkinnedMesh;
   skeleton?: THREE.Skeleton;
+  cung?: PhanCung;
   che: readonly Vung[];
 }
 
@@ -95,6 +98,8 @@ export class TrangPhucRig {
   /** lượt mặc mới nhất mỗi vị trí — món nạp xong muộn hơn lượt sau thì bỏ */
   private readonly luot = new Map<string, number>();
   private readonly anSlot = new Set<string>();
+  /** lưới gộp các vật cứng đang hiện */
+  private gop: LuoiGop | null = null;
 
   constructor(
     model: THREE.Object3D,
@@ -159,7 +164,12 @@ export class TrangPhucRig {
   /** Số draw call của nhân vật (lưới gốc theo khoảng vẽ + mỗi món) — để đo / test. */
   get drawCalls(): number {
     const g = this.skin?.geometry;
-    return (g ? Math.max(1, g.groups.length) : 0) + [...this.worn.values()].filter((w) => w.obj.visible).length;
+    return (g ? Math.max(1, g.groups.length) : 0) + [...this.worn.values()].filter((w) => w.obj?.visible).length + (this.gop ? 1 : 0);
+  }
+
+  /** Lưới gộp vật cứng (`do-cung`) — `null` khi không mặc vật cứng nào đang hiện. */
+  get luoiCung(): THREE.SkinnedMesh | null {
+    return this.gop?.mesh ?? null;
   }
 
   /**
@@ -184,23 +194,26 @@ export class TrangPhucRig {
     if (this.luot.get(slot) !== luot) return false;
     const gan = item.kieu === 'luoi' ? this.ganLuoi(item, mon) : this.ganCung(item, mon);
     if (!gan) return false;
-    this.go(slot);
+    this.go(slot, false);
+    if (gan.cung) gan.cung.slot = slot;
     this.worn.set(slot, gan);
-    gan.obj.visible = !this.anSlot.has(slot);
-    gan.obj.traverse((o) => (o.layers.mask = this.skin!.layers.mask));
+    if (gan.obj) {
+      gan.obj.visible = !this.anSlot.has(slot);
+      gan.obj.layers.mask = this.skin.layers.mask;
+    }
     this.apVung();
+    this.gopLai();
     return true;
   }
 
   /**
-   * Vị trí của món ở chỗ tia trúng [hit] (chạm món trên người ở thẻ nhân vật — R-TP-3 / R-TUI-1, V-254): trúng món đang gắn
-   * (`do-<mã>` hoặc con của nó) → vị trí món đó; trúng lưới gốc → theo vùng tam giác (Thân / Tay → `than`, Chân → `chan` — đồ nhập
+   * Vị trí của món ở chỗ tia trúng [hit] (chạm món trên người ở thẻ nhân vật — R-TP-3 / R-TUI-1, V-254): trúng món lưới
+   * (`do-<mã>`) → vị trí món đó; trúng lưới gộp vật cứng (`do-cung`) → vị trí theo khoảng tam giác của từng món; trúng lưới gốc → theo vùng tam giác (Thân / Tay → `than`, Chân → `chan` — đồ nhập
    * môn), Đầu → `null`. Không trúng nhân vật này → `null`.
    */
   slotAt(hit: THREE.Intersection): string | null {
-    for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
-      for (const [slot, g] of this.worn) if (g.obj === o) return slot;
-    }
+    if (this.gop && hit.object === this.gop.mesh) return hit.faceIndex == null ? null : slotOfTri(this.gop.khoang, hit.faceIndex);
+    for (const [slot, g] of this.worn) if (g.obj && g.obj === hit.object) return slot;
     if (!this.skin || hit.object !== this.skin || hit.faceIndex == null) return null;
     const r = THU_TU_VUNG[regionAt(this.dem, hit.faceIndex)];
     return r === 'than' || r === 'tay' ? 'than' : r === 'chan' ? 'chan' : null;
@@ -212,21 +225,52 @@ export class TrangPhucRig {
     if (hidden) this.anSlot.add(slot);
     else this.anSlot.delete(slot);
     const g = this.worn.get(slot);
-    if (g) g.obj.visible = !hidden;
+    if (g?.obj) g.obj.visible = !hidden;
+    if (g?.cung) this.gopLai();
   }
 
   /** Tháo hết món (giải phóng bộ xương riêng; file món giữ trong bộ đệm dùng chung). */
   dispose(): void {
-    for (const slot of [...this.worn.keys()]) this.go(slot);
+    for (const slot of [...this.worn.keys()]) this.go(slot, false);
+    this.gop?.tra();
+    this.gop = null;
   }
 
-  private go(slot: string): void {
+  /** Tháo món ở [slot]; [gop] = dựng lại lưới gộp ngay (lượt mặc thay món tự dựng sau khi gắn món mới). */
+  private go(slot: string, gop = true): void {
     const g = this.worn.get(slot);
     if (!g) return;
-    g.obj.removeFromParent();
+    g.obj?.removeFromParent();
     g.skeleton?.dispose();
     this.worn.delete(slot);
     this.apVung();
+    if (g.cung && gop) this.gopLai();
+  }
+
+  /** Dựng lại lưới gộp từ các vật cứng đang mặc + đang hiện (thứ tự vị trí cố định → tờ ảnh dùng chung giữa các nhân vật). */
+  private gopLai(): void {
+    this.gop?.tra();
+    this.gop = null;
+    const skin = this.skin;
+    if (!skin) return;
+    const phan = [...this.worn]
+      .filter(([slot, g]) => g.cung && !this.anSlot.has(slot))
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([, g]) => g.cung!);
+    const gop = gopCung(phan);
+    if (!gop) return;
+    const m = gop.mesh;
+    m.position.copy(skin.position);
+    m.quaternion.copy(skin.quaternion);
+    m.scale.copy(skin.scale);
+    m.layers.mask = skin.layers.mask;
+    m.frustumCulled = skin.frustumCulled;
+    skin.parent?.add(m);
+    // khung cầu (cắt khung nhìn, tia dò): khung lưới gốc (đã nới — mixamoRig) gộp với khung món ở dáng hiện tại
+    m.updateMatrixWorld(true);
+    m.computeBoundingSphere();
+    if (skin.boundingSphere) m.boundingSphere!.union(skin.boundingSphere);
+    this.gop = gop;
   }
 
   /** Khoảng vẽ lưới gốc theo vùng bị che: một khoảng liền → `drawRange`; rời → nhóm (mỗi nhóm một draw call). */
@@ -291,18 +335,12 @@ export class TrangPhucRig {
       console.warn(`Trang phục: ${item.id} chưa có chỗ gắn (GAN_CUNG) hoặc thiếu xương ${cfg?.xuong}`);
       return null;
     }
-    // món: đáy giữa về gốc, co theo bề ngang
-    const inner = mon.scene.clone();
-    inner.updateMatrixWorld(true);
-    const b = new THREE.Box3().setFromObject(inner);
+    // món: đáy giữa về gốc, co theo bề ngang → chỗ đặt trong khung model (tư thế gốc) → khung xương; đỉnh tính sẵn vào khung xương
+    mon.scene.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(mon.scene);
     const size = b.getSize(new THREE.Vector3());
     const vs = box.getSize(new THREE.Vector3());
     const k = (cfg.rong * vs.x) / Math.max(size.x, size.z, 1e-6);
-    inner.position.sub(new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2));
-    const wrap = new THREE.Group();
-    wrap.add(inner);
-    wrap.scale.setScalar(k);
-    // chỗ đặt trong khung model (tư thế gốc) → khung xương
     const c = box.getCenter(new THREE.Vector3());
     const [dx, dy, dz] = cfg.lech ?? [0, 0, 0];
     const place = new THREE.Matrix4().compose(
@@ -310,12 +348,18 @@ export class TrangPhucRig {
       new THREE.Quaternion().setFromEuler(new THREE.Euler(...(cfg.xoay ?? [0, 0, 0]))),
       new THREE.Vector3(1, 1, 1),
     );
-    const obj = new THREE.Group();
-    obj.name = `do-${item.id}`;
-    obj.add(wrap);
-    rest.clone().invert().multiply(place).decompose(obj.position, obj.quaternion, obj.scale);
-    bone.add(obj);
-    return { id: item.id, obj, che: [] };
+    const base = rest
+      .clone()
+      .invert()
+      .multiply(place)
+      .multiply(new THREE.Matrix4().makeScale(k, k, k))
+      .multiply(new THREE.Matrix4().makeTranslation(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2));
+    const manh = tachManh(mon.scene, base);
+    if (manh.length === 0) {
+      console.warn(`Trang phục: ${item.id} không có lưới`);
+      return null;
+    }
+    return { id: item.id, cung: { slot: '', xuong: bone, manh }, che: [] };
   }
 }
 

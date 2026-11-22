@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { soToAnh } from './gopCung';
 import { TrangPhucRig, type DoMac, type MonNap } from './trangPhucRig';
 
 /** Bộ xương giả kiểu Mixamo: Hips → Spine2 → (Head, LeftArm), Hips → LeftLeg → LeftFoot; toạ độ khung model (cao ~1). */
@@ -54,6 +55,19 @@ function nhanVat(): { model: THREE.Group; skin: THREE.SkinnedMesh } {
 
 const AO: DoMac = { id: 'ao', kieu: 'luoi', url: 'ao.glb', che: ['than', 'tay'] };
 const NON: DoMac = { id: 'non', kieu: 'cung', url: 'non.glb', gan: { xuong: 'Head', vung: 'dau', cao: 0.5, rong: 2 } };
+const QUAT: DoMac = { id: 'quat', kieu: 'cung', url: 'quat.glb', gan: { xuong: 'LeftArm', vung: 'tay', cao: 0, rong: 1 } };
+
+/** Khung bao các đỉnh lưới có xương ở dáng hiện tại (khung thế giới), chỉ tam giác [from, to). */
+function hopDinh(m: THREE.SkinnedMesh, from = 0, to = Infinity): THREE.Box3 {
+  let root: THREE.Object3D = m;
+  while (root.parent) root = root.parent;
+  root.updateMatrixWorld(true); // cả xương (con của lưới gốc)
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  const idx = m.geometry.index!;
+  for (let i = from * 3; i < Math.min(to * 3, idx.count); i++) box.expandByPoint(m.getVertexPosition(idx.getX(i), v).applyMatrix4(m.matrixWorld));
+  return box;
+}
 
 function napGia(): { nap: (url: string) => Promise<MonNap>; dem: Record<string, number> } {
   const dem: Record<string, number> = {};
@@ -66,6 +80,11 @@ function napGia(): { nap: (url: string) => Promise<MonNap>; dem: Record<string, 
     'non.glb': () => {
       const s = new THREE.Group();
       s.add(new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.3), new THREE.MeshBasicMaterial()));
+      return s;
+    },
+    'quat.glb': () => {
+      const s = new THREE.Group();
+      s.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.05), new THREE.MeshBasicMaterial({ color: 0xff0000 })));
       return s;
     },
   };
@@ -124,23 +143,54 @@ describe('gắn trang phục lên bộ xương nhân vật (R-TP-3, R-TP-6 — t
     expect(rig.drawCalls).toBe(1);
   });
 
-  it('vật cứng: con của xương Head, đặt trên vùng đầu; ẩn tạm (cầm nông cụ) rồi hiện lại', async () => {
+  it('vật cứng: lưới gộp gắn cứng xương Head, đặt trên vùng đầu; ẩn tạm (cầm nông cụ) rồi hiện lại', async () => {
     const { model, skin } = nhanVat();
     const rig = new TrangPhucRig(model, napGia().nap);
     expect(await rig.wear('dau', NON)).toBe(true);
-    const non = model.getObjectByName('do-non')!;
-    expect(non.parent).toBe(skin.skeleton.bones[HEAD]);
-    model.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(non);
+    const non = model.getObjectByName('do-cung') as THREE.SkinnedMesh;
+    expect(non.isSkinnedMesh).toBe(true);
+    expect(non.skeleton.bones).toEqual([skin.skeleton.bones[HEAD]]);
+    const box = hopDinh(non);
     // đáy nón ở giữa vùng đầu (0,7 → 0,82): 0,7 + 0,5 × 0,12; ngang = 2 × bề ngang vùng (0,1); tâm ngang trên tâm vùng
     expect(box.min.y).toBeCloseTo(0.76, 4);
     expect(box.max.x - box.min.x).toBeCloseTo(0.2, 4);
     expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 4);
     expect(skin.geometry.drawRange.count).toBe(18); // vật cứng không ẩn lưới gốc
+    expect(rig.drawCalls).toBe(2);
     rig.an('dau', true);
-    expect(non.visible).toBe(false);
+    expect(model.getObjectByName('do-cung')).toBeUndefined();
+    expect(rig.drawCalls).toBe(1);
     rig.an('dau', false);
-    expect(non.visible).toBe(true);
+    expect(hopDinh(rig.luoiCung!).min.y).toBeCloseTo(0.76, 4);
+    expect(rig.drawCalls).toBe(2);
+  });
+
+  it('nhiệm vụ 19: nhiều vật cứng trên nhiều xương → MỘT lưới / một draw call, mỗi món theo đúng xương của nó; cởi → dựng lại; tờ ảnh trả khi tháo', async () => {
+    const { model, skin } = nhanVat();
+    const anh0 = soToAnh();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    await rig.wear('than', AO);
+    await rig.wear('dau', NON);
+    await rig.wear('tay', QUAT);
+    expect(model.children.filter((o) => o.name === 'do-cung')).toHaveLength(1);
+    expect(rig.drawCalls).toBe(3); // gốc 1 · áo 1 · vật cứng gộp 1
+    const gop = rig.luoiCung!;
+    const nNon = new THREE.ConeGeometry(0.5, 0.3).index!.count / 3;
+    // thứ tự gộp theo tên vị trí: dau (nón) rồi tay (quạt)
+    const quat0 = hopDinh(gop, nNon);
+    const non0 = hopDinh(gop, 0, nNon);
+    skin.skeleton.bones[ARM].rotation.z = 1;
+    const quat1 = hopDinh(gop, nNon);
+    const non1 = hopDinh(gop, 0, nNon);
+    expect(quat1.min.distanceTo(quat0.min)).toBeGreaterThan(0.01); // quạt theo xương tay
+    expect(non1.min.distanceTo(non0.min)).toBeLessThan(1e-6); // nón không theo tay
+    await rig.wear('tay', null);
+    expect(rig.luoiCung).not.toBe(gop);
+    expect(rig.luoiCung!.skeleton.bones).toEqual([skin.skeleton.bones[HEAD]]);
+    expect(rig.drawCalls).toBe(3);
+    rig.dispose();
+    expect(model.getObjectByName('do-cung')).toBeUndefined();
+    expect(soToAnh()).toBe(anh0);
   });
 
   it('V-254: chỗ chạm → vị trí món — trúng món gắn (cả con của nó) → vị trí đó; trúng lưới gốc Thân / Tay → than, Chân → chan, Đầu → không', async () => {
@@ -151,9 +201,13 @@ describe('gắn trang phục lên bộ xương nhân vật (R-TP-3, R-TP-6 — t
     expect([0, 1, 2, 3, 4, 5].map((f) => rig.slotAt(trung(skin, f)))).toEqual(['than', 'than', 'than', null, null, 'chan']);
     await rig.wear('dau', NON);
     await rig.wear('than', AO);
-    let conNon: THREE.Object3D | null = null;
-    model.getObjectByName('do-non')!.traverse((o) => void ((o as THREE.Mesh).isMesh && (conNon = o)));
-    expect(rig.slotAt(trung(conNon!, 0))).toBe('dau');
+    await rig.wear('tay', QUAT);
+    const gop = model.getObjectByName('do-cung')!;
+    const nNon = new THREE.ConeGeometry(0.5, 0.3).index!.count / 3;
+    expect(rig.slotAt(trung(gop, 0))).toBe('dau');
+    expect(rig.slotAt(trung(gop, nNon - 1))).toBe('dau');
+    expect(rig.slotAt(trung(gop, nNon))).toBe('tay');
+    expect(rig.slotAt(trung(gop))).toBeNull();
     expect(rig.slotAt(trung(model.getObjectByName('do-ao')!, 0))).toBe('than');
     expect(rig.slotAt(trung(new THREE.Mesh(), 0))).toBeNull();
   });
@@ -179,7 +233,7 @@ describe('gắn trang phục lên bộ xương nhân vật (R-TP-3, R-TP-6 — t
     await rig.wear('dau', NON);
     rig.dispose();
     expect(model.getObjectByName('do-ao')).toBeUndefined();
-    expect(model.getObjectByName('do-non')).toBeUndefined();
+    expect(model.getObjectByName('do-cung')).toBeUndefined();
     expect(rig.mac.size).toBe(0);
     expect(skin.geometry.drawRange.count).toBe(18);
   });
