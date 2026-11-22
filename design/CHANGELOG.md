@@ -3,6 +3,31 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.10 — Nhật quỹ: giờ dạng số khắc trên mặt bệ đá, bỏ nhãn viên đen nổi — ảnh concept chốt (V-212)
+
+- Loại: concept · luồng/luật (cách hiện giờ) · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-gio-nhat-quy.md`. Ảnh Gemini 2 × 2, hai vòng
+  (Claude Desktop làm trên trình duyệt; tham chiếu `design/screens/NhatQuy-gio.png`, `NhatQuy-hien-trang.png`, `design/concept/bien-ten/a-hoanh-phi.png`).
+- Vòng 1 (giờ bằng chữ "Giờ Sửu": biển son / bia đá / không chữ / đèn lồng đêm) — người dùng không chọn: **"tôi muốn phần hiển thị là giờ dạng số để
+  dễ hiểu"**. Vòng 2 cùng bốn chỗ gắn, giờ là số "02:01".
+- Người dùng chọn **B — khắc trên bệ**: mặt trước bệ đá dưới đĩa có một ô khắc viền hoa văn góc; **số giờ:phút to** ("02:01") khắc, tô vàng ấm,
+  hơi sáng; dòng nhỏ **"Giờ Sửu"** bên dưới (canh giờ hiện tại, tiếng Việt — R-HUD-4). Đĩa 12 canh giữ như cũ (ô canh đang tới sáng vàng,
+  kim đồng). **Bỏ nhãn viên đen chữ kem nổi** phía trên (V-204). Bỏ A biển son trên đĩa, C huy hiệu đồng giữa đĩa, D thẻ gỗ treo.
+- Khi dựng (phiên code): chữ số + "Giờ <canh>" vẽ vào mặt trước bệ (cập nhật theo phút), phông số rõ, đủ to đọc được từ chỗ đứng xem; giờ lấy như
+  hiện tại. Cần đổi mô tả luật hiện giờ của nhật quỹ (nhãn nổi → khắc trên bệ, hiện cả giờ:phút) — phiên code hỏi người dùng rồi sửa sổ.
+- File: `design/concept/gio-nhat-quy/b-khac-be.png` (ô chọn), `luoi-so-4kieu.png` (vòng 2), `luoi-chu-4kieu.png` (vòng 1).
+
+## 2026-11-22.9 — Chân bậc cổng nam Khởi Nguyên Trấn: cầu tàu gỗ giữa biển mây cho vòng "Về nhà" — ảnh concept chốt (V-20261122-213)
+
+- Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-chan-bac-tran.md` (đợi bởi V-20261122-208, yêu cầu (2) "di chuyển vòng sáng về
+  nhà về cuối cầu thang"). Ảnh Gemini 2 × 2 (Claude Desktop làm trên trình duyệt; tham chiếu `design/screens/VongCong2-ve-nha.png`,
+  `VongCong2-cong.png`, `Canh-cong-tran-vong-ve-nha.png`).
+- Người dùng chọn **B — cầu tàu gỗ**: bậc đá đi xuống nối vào một bến ván gỗ nhô ra biển mây (kiểu bến thuyền mây), cột gỗ + lan can dây
+  thừng hai bên, cuối bến **hai cột treo đèn lồng giấy**; vòng sáng "Về nhà" ∅ 2 m (cỡ chung 2026-11-22.7) nằm trọn trên mặt ván, ngay
+  dưới chân bậc. Bỏ A đài đá tròn lan can, C đài sen đá, D sân vuông hai trụ.
+- Khi dựng (phiên code, V-208): nền ván phẳng ở cao độ chân bậc, nổi trên biển mây (y −8) — cột chống chìm vào mây; đèn lồng không chữ;
+  biển / chữ nổi "Về nhà" do code viết (R-HUD-4). Gần giống bến nông trại (`VongCong2-ben.png`) — dùng lại cách dựng bến nếu có.
+- File: `design/concept/chan-bac-tran/b-cau-tau.png` (ô chọn), `luoi-4kieu.png` (cả 4 kiểu).
+
 ## 2026-11-22.8 — Gia viên (sân Nhà của ta): bỏ ao cá koi (V-216)
 
 - Loại: cảnh 3D (bố cục) · luồng/luật. Người dùng 2026-11-22: "loại bỏ ao cá ở gia viên". Phiên VS Code (V-216), việc bớt vật —

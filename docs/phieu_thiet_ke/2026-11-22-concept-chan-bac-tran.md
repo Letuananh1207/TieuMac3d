@@ -1,5 +1,5 @@
 # Phiếu concept: chân bậc thang cổng nam — nền phẳng cho vòng "Về nhà" (V-20261122-213)
-- Trạng thái: chờ ảnh (Claude Desktop)
+- Trạng thái: đã chốt (2026-11-22.9) — B cầu tàu gỗ
 - Đợi bởi: V-20261122-208
 
 Người dùng 2026-11-22: dời vòng sáng "Về nhà" ở cổng nam Khởi Nguyên Trấn (hiện tâm (0; 54) trên chiếu nghỉ lát đá đầu bậc) về **cuối
@@ -28,3 +28,4 @@ ONE single image split into a 2 x 2 grid of four equal panels separated by thin 
 ## Kết quả
 
 Chờ `C:/ai3d/gemini/ra/chan-bac-tran/luoi-1.png` (Claude Desktop làm trên Gemini) → người dùng chọn A / B / C / D → chốt vào `design/concept/chan-bac-tran/` → sửa đặc tả cảnh (dời vòng, thêm nền).
+- Ảnh `C:/ai3d/gemini/ra/chan-bac-tran/luoi-1.png`. Người dùng chọn **B — cầu tàu gỗ** → 2026-11-22.9.

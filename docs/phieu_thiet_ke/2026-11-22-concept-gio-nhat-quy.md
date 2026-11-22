@@ -1,5 +1,5 @@
 # Phiếu concept: cách hiện giờ trên nhật quỹ — gắn liền cổ vật, bỏ nhãn nổi (V-212)
-- Trạng thái: chờ ảnh (Claude Desktop)
+- Trạng thái: đã chốt (2026-11-22.10) — B giờ dạng số khắc trên bệ
 - Đợi bởi: V-20261122-212
 
 Người dùng 2026-11-22: "tôi không thích cách dòng chữ hiện giờ như này vì xấu".
@@ -34,3 +34,8 @@ Game concept art, for a cozy children's game in a gentle ancient-Chinese fairy-t
 ```gemini luoi
 ONE single image split into a 2 x 2 grid of four equal panels separated by thin cream gaps. Every panel shows the same low-poly stone sundial on its plinth in the plaza, seen from the same 3/4 angle, with the glowing gold slot for the current hour, but each panel shows the current hour in a different way. Panel top-left (daytime): a small vermilion-lacquered horizontal plaque with gold carved Vietnamese lettering mounted on top of the dial's rim, like a miniature hanging signboard. Panel top-right (daytime): a small low gray stone stele standing beside the plinth, with Vietnamese lettering carved into it and filled with vermilion paint. Panel bottom-left (daytime): NO text at all; a bronze gnomon needle casting a clear shadow exactly onto the glowing time-slot, and that slot has a softly glowing cloud pattern. Panel bottom-right (night): a round paper lantern hanging from a short wooden post beside the sundial, glowing warm, with Vietnamese hour lettering on it; the dial slot glows gold in the dark blue night.
 ```
+
+## Kết quả (2026-11-22)
+- Vòng 1 `C:/ai3d/gemini/ra/gio-nhat-quy/luoi-1.png` (giờ bằng chữ) — người dùng: "tôi muốn phần hiển thị là giờ dạng số để dễ hiểu".
+- Vòng 2 `luoi-2.png`: cùng 4 chỗ gắn, giờ "02:01" + "Giờ Sửu" nhỏ (câu lệnh: thay đoạn chữ bằng "show the CURRENT TIME AS DIGITS … exactly 02:01";
+  ô: biển son trên đĩa / dải đá khắc mặt trước bệ / huy hiệu đồng tâm đĩa / thẻ gỗ treo dây đỏ). Người dùng chọn **B — khắc trên bệ** → 2026-11-22.10.
