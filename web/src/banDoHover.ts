@@ -1,13 +1,22 @@
 /**
- * Trỏ chuột vào bản đồ truyền tống (R-BANDO-7): nơi dưới con trỏ sáng quầng vàng (`scene/banDo.ts` `hover`) + thẻ thông
+ * Trỏ chuột vào bản đồ truyền tống (R-BANDO-7): nơi dưới con trỏ có hiệu ứng (`scene/banDoHoverFx.ts`) + thẻ thông
  * tin cạnh con trỏ (tên nơi, NPC / nhà ở đó, gợi ý theo trạng thái). Chỉ chuột — cảm ứng giữ nguyên chạm là đi
  * (R-HANH-2). Tách khỏi main.ts: main tạo một lần, gọi `clear()` khi đóng bản đồ / bắt đầu đi.
  */
 import type { MapScroll } from './scene/banDo';
+import type { MapHoverStyle } from './scene/banDoHoverFx';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import { MapHoverCard } from './ui/mapHoverCard';
 import { placeAt, placeScene, type MapPlace, type PlaceState } from './zones/journeyMap';
 import { npcDisplayName, placeCard, sceneHighlights, type SceneHighlights } from './zones/mapHover';
+
+/**
+ * Phương án hiệu ứng trỏ (V-241, chờ người dùng chọn — xem `scene/banDoHoverFx.ts`): mặc định A; thử phương án khác
+ * bằng `?hover=a|b|c|d`.
+ */
+const HOVER_STYLES: readonly MapHoverStyle[] = ['a', 'b', 'c', 'd'];
+const asked = new URLSearchParams(location.search).get('hover') as MapHoverStyle | null;
+export const HOVER_STYLE: MapHoverStyle = asked && HOVER_STYLES.includes(asked) ? asked : 'a';
 
 export interface JourneyHoverHost {
   canvas: HTMLElement;
@@ -43,7 +52,7 @@ export class JourneyHover {
     if (!p) return this.clear();
     if (p.id === this.place) return this.card.move(x, y);
     this.place = p.id;
-    this.host.scroll.hover(p.id);
+    this.host.scroll.hover(p.id, HOVER_STYLE);
     const state = this.host.states()[p.id] ?? 'sapMo';
     this.card.show(placeCard(p.ten, state, this.highlights(p.id)), x, y);
   }
