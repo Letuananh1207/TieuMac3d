@@ -1,7 +1,7 @@
 /**
  * Đài tròn nhiều tầng dưới vòng trận Truyền Tống Đài (kế hoạch docs/tasks/2026-11-13-truyen-tong-dai-nhieu-tang.md):
- * tầng đá trụ tròn có gờ đá trắng, lan can quanh mép tầng (chừa 4 lối bậc), 4 lối bậc, trụ đá khắc phù văn sáng theo độ
- * nạp. Hình suy từ `teleportLayout.ts` (dùng chung với vật cản, mặt đất đi được, `scene:check`).
+ * tầng đá trụ tròn có gờ đá trắng, lan can quanh mép tầng (chừa khe lối bậc), lối bậc theo `dais.stairs` (mặc định 4
+ * hướng — V-237), trụ đá khắc phù văn sáng theo độ nạp. Hình suy từ `teleportLayout.ts` (dùng chung với vật cản, mặt đất đi được, `scene:check`).
  * Ngân sách: tầng + gờ + bậc (đá) · lan can (đá trắng) · thân trụ — đứng yên, `mergeStatic` gộp theo màu ≈ 3 draw call;
  * phù văn 1 `InstancedMesh` (đổi màu khi nạp) = 1.
  */
@@ -12,7 +12,7 @@ import { box } from './kien_truc/hinh';
 import { dayNightTag, lambert } from './materials';
 import { markDynamic } from './merge';
 import type { TeleportSpec } from './spec';
-import { daisLayout, daisPads, pillarSpots, railPosts, STAIR_DIRS } from './teleportLayout';
+import { daisLayout, daisPads, daisStairDirs, pillarSpots, railPosts } from './teleportLayout';
 
 /** Cao một bậc (m) — cỡ người bước. */
 const RISER = 0.2;
@@ -66,7 +66,7 @@ export function addDais(scene: THREE.Scene, colliders: Colliders, tp: TeleportSp
   const run = L.stairEnd - topR;
   const steps = Math.max(2, Math.round(L.height / RISER));
   const depth = run / steps;
-  for (const [dx, dz] of STAIR_DIRS) {
+  for (const [dx, dz] of daisStairDirs(dais)) {
     const s = new THREE.Group();
     s.rotation.y = Math.atan2(dx, dz);
     for (let i = 0; i < steps; i++) {

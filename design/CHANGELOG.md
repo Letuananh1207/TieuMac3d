@@ -12,6 +12,25 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - `scene:check`: Không có lỗi. Draw call (trên xuống): 55 → 57, tam giác 50.504 → 50.672, vật cản 129 → 131.
 - Ảnh: `design/screens/XichDu-truoc.png`, `XichDu-sau.png` (trên cao), `XichDu-can.png` (cận xích đu).
 
+## 2026-11-22.22 — Hai thang đối xứng lên Học Đường + lối đá vòng quanh Truyền Tống Đài (V-20261122-237)
+
+- Loại: cảnh 3D — **bố cục** · luồng/luật. Phiên code (subagent `/canh`); người dùng 2026-11-22: "tạo thêm 1 cầu thang đối xứng lên lớp học…
+  truyền tống trận đang hơi vướng lối đi lên lớp học" — chốt **đài ở giữa, 2 thang ôm hai bên**. Việc nhỏ (thêm vật lặp có sẵn) → miễn ảnh concept.
+- `scene.json`: bậc tây đối xứng qua x = 0 — (−10; −51,5) → (−22; −51,5) rộng 3 rồi (−22; −59) → (−12; −59) rộng 4,4 · chiếu nghỉ tây
+  **x −26,5…−22, z −61…−50, y 11,75** (lát, lan can) + 2 đèn đá (−25,6; −51,2), (−25,6; −59,8) · bục Truyền Tống Đài x −9…9 → **−10…10**
+  (lưới địa hình ô 2 m: mép phẳng cũ thực tế chỉ tới x 8) và chân bậc đông (8,5; −51,5) → **(10; −51,5)** (dốc ≈ 25° → ≈ 28°) · đài
+  `teleport.dais.stairs` **["nam", "bac"]** (bỏ lối bậc đông / tây của đài, lan can liền — giữ bệ, vòng, 4 trụ) · lối đá chữ U màu `#9a9183`
+  (`terrain.floors`, y 5,5): trước (±3,6…±10; −38,7…−36,2), hai bên (±6,5…±10; −53…−38,7) — lối hai bên rộng 3,5 m (từ lan can đài 2,65 m
+  tới vật cản gần nhất ≥ 1,25 m mỗi phía tâm) · đèn đá đầu Thiên Bậc (±4,6; −37,2) → (±3,95; −35,45) · La đại thúc (`tran-su`)
+  (−7; −39,2) 65° → (−8,2; −35,7) 110° (góc bục, ngoài lối) · khu "Truyền Tống Đài" x ±10, "Học Đường" từ x −26,5.
+- Code (trường mới, mặc định giữ cảnh cũ): `DaisSpec.stairs` (`spec.ts` — mặc định 4 hướng), `teleportLayout.ts` `daisStairDirs` + lan can
+  cung liền qua hướng không bậc, `truyenTongDai.ts`, `specCheck.ts` (mảng chữ chọn trong tập `WORD_LISTS`).
+- Luật: R-LOP-1 (hai thang đối xứng, lối ≥ 2,5 m), R-BANDO-2 (ví dụ toạ độ bậc ±). Test: `thangDoiXung.test.ts` (đi bộ có va chạm
+  `buildWorld` + `PlayerController` từ Quảng Trường (0; −12) vòng đài lên cả hai thang tới sân y 18; lối ≥ 2,5 m), `scene/teleportLayout.test.ts`,
+  `areaMapScenes.test.ts` (bản đồ vẽ 4 đoạn bậc). Cây / đá: không cây nào đè thang tây (`scene:check` sạch). Từ 路 vẫn ×3.
+- `scene:check`: không lỗi (10 cảnh). Draw call: trên xuống 151 → 151 (248 263 → 249 849 tam giác; 151 có từ trước — vượt ngân sách 1),
+  trên đài 54 → 51.
+- Ảnh: `design/screens/ThangDoiXung-{truoc,sau,tren}.png`.
 ## 2026-11-22.21 — Thông báo kiểu "vật phẩm bay": sự kiện, lỗi, thông tin, gợi ý phím đáy (V-201)
 
 - Loại: giao diện · token · chuỗi · luồng/luật · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-thong-bao.md` (concept 2026-11-22.2). Phiên VS Code

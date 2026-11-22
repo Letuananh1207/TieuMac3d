@@ -3,7 +3,7 @@
  * (`truyenTong.ts`), kiểm đặc tả (`specCheck.ts`) và `main.ts`.
  */
 import type { Pad } from '../collision/ground';
-import type { DaisSpec, TeleportSpec, XZ } from './spec';
+import type { DaisSpec, DaisStair, TeleportSpec, XZ } from './spec';
 
 /** Ở trong vòng bấy nhiêu giây thì truyền tống (vòng sáng dần trong lúc đó). */
 export const CHARGE_SECONDS = 1.2;
@@ -59,6 +59,13 @@ export const STAIR_DIRS: readonly XZ[] = [
   [0, -1],
 ];
 
+const DIR_OF: Record<DaisStair, XZ> = { dong: [1, 0], tay: [-1, 0], nam: [0, 1], bac: [0, -1] };
+
+/** Hướng (cos, sin) các lối bậc đài có (`dais.stairs`, V-237) — thứ tự như `STAIR_DIRS`. */
+export function daisStairDirs(dais: Pick<DaisSpec, 'stairs'>): XZ[] {
+  return STAIR_DIRS.filter(([x, z]) => dais.stairs.some((k) => DIR_OF[k][0] === x && DIR_OF[k][1] === z));
+}
+
 /**
  * Mặt đất đi được của đài (toạ độ cảnh, `y0` = mặt đất tại tâm): 4 dốc bậc trước (thắng khi chồng), rồi mặt các tầng từ
  * trên xuống. Lên đài chỉ qua bậc vì mép tầng có lan can (`railPosts`).
@@ -69,7 +76,7 @@ export function daisPads(tp: Pick<TeleportSpec, 'center' | 'ringRadius'> & { dai
   const top = L.radii[L.radii.length - 1];
   const hw = tp.dais.stairWidth / 2;
   const pads: Pad[] = [];
-  for (const [dx, dz] of STAIR_DIRS) {
+  for (const [dx, dz] of daisStairDirs(tp.dais)) {
     const lo = Math.min(top * (dx + dz), L.stairEnd * (dx + dz));
     const hi = Math.max(top * (dx + dz), L.stairEnd * (dx + dz));
     const ramp = { axis: (dx ? 'x' : 'z') as 'x' | 'z', at0: (dx ? cx : cz) + top * (dx + dz), at1: (dx ? cx : cz) + L.stairEnd * (dx + dz), y1: y0 };
@@ -97,18 +104,22 @@ export function railPosts(tp: Pick<TeleportSpec, 'ringRadius'> & { dais: DaisSpe
   const L = daisLayout(tp);
   const out: { x: number; z: number; tier: number }[] = [];
   const gap = tp.dais.stairWidth / 2 + 0.2;
+  // góc các lối bậc (tăng dần); cung lan can chạy giữa hai khe liền nhau (V-237: hướng không có bậc thì cung liền qua)
+  const open = daisStairDirs(tp.dais)
+    .map(([x, z]) => (Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2))
+    .sort((a, b) => a - b);
   L.radii.forEach((r0, tier) => {
     const r = r0 - 0.15;
-    const half = Math.asin(Math.min(1, gap / r)); // nửa góc khe ở mỗi hướng chính
-    for (let q = 0; q < 4; q++) {
-      const a0 = (q * Math.PI) / 2 + half;
-      const a1 = ((q + 1) * Math.PI) / 2 - half;
+    const half = Math.asin(Math.min(1, gap / r)); // nửa góc khe ở mỗi lối bậc
+    open.forEach((a, k) => {
+      const a0 = a + half;
+      const a1 = (k + 1 < open.length ? open[k + 1] : open[0] + Math.PI * 2) - half;
       const n = Math.max(1, Math.ceil(((a1 - a0) * r) / POST_STEP));
       for (let i = 0; i <= n; i++) {
-        const a = a0 + ((a1 - a0) * i) / n;
-        out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, tier });
+        const t = a0 + ((a1 - a0) * i) / n;
+        out.push({ x: Math.cos(t) * r, z: Math.sin(t) * r, tier });
       }
-    }
+    });
   });
   return out;
 }

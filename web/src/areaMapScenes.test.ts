@@ -73,8 +73,11 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.icons.some((i) => i.kind === 'tap-hoa')).toBe(true);    // V-206 B5: nhà Học Đường + bậc đá gấp khúc lên đài (vẽ như lối lát)
     expect(m.labels.find((l) => l.kind === 'nha' && l.text === 'Học Đường')).toBeDefined();
     const loi = m.shapes.filter((s) => s.kind === 'loi');
-    expect(loi).toContainEqual({ kind: 'loi', from: [8.5, -51.5], to: [22, -51.5], width: 3 });
-    expect(loi).toContainEqual({ kind: 'loi', from: [22, -59], to: [12, -59], width: 4.4 });
+    // V-237: hai thang đối xứng đông / tây (chân thang ở mép bục x ±10)
+    for (const s of [1, -1]) {
+      expect(loi).toContainEqual({ kind: 'loi', from: [10 * s, -51.5], to: [22 * s, -51.5], width: 3 });
+      expect(loi).toContainEqual({ kind: 'loi', from: [22 * s, -59], to: [12 * s, -59], width: 4.4 });
+    }
   });
 
   it('R-BANDO-2: đất = các bục cao từ −1 m (trấn; Nhà của ta — đảo nhà + Bến mây; Nông trại — một đảo, mép tròn)', () => {

@@ -1053,6 +1053,10 @@ export interface StoneYardSpec {
   colors: { floor: string; rim: string };
 }
 
+/** Hướng lối bậc của đài truyền tống (`DaisSpec.stairs`). */
+export const DAIS_STAIRS = ['dong', 'tay', 'nam', 'bac'] as const;
+export type DaisStair = (typeof DAIS_STAIRS)[number];
+
 /**
  * Đài tròn kiểu đàn tế: `tiers` tầng trụ tròn, mỗi tầng cao `tierHeight`, rộng ra `tierWidth` so với tầng trên (tầng
  * trên cùng ôm vòng trận: bán kính `ringRadius + 0,9`); lan can đá quanh mép mỗi tầng, chừa 4 lối bậc rộng `stairWidth`
@@ -1063,6 +1067,11 @@ export interface DaisSpec {
   tierHeight: number;
   tierWidth: number;
   stairWidth: number;
+  /**
+   * hướng có lối bậc (V-237): `dong` +x · `tay` −x · `nam` +z · `bac` −z; hướng không có thì lan can liền kín, chân đài gọn
+   * — chừa lối đi vòng quanh đài. Mặc định đủ 4 hướng (như cũ). Phải có ít nhất một hướng.
+   */
+  stairs: DaisStair[];
   pillars: number;
   /** đá tầng + bậc, lan can (đá trắng), thân trụ */
   colors: { stone: string; rail: string; pillar: string };
@@ -1537,6 +1546,7 @@ export const DEFAULT_SCENE: SceneSpec = {
       tierHeight: 0.5,
       tierWidth: 1.4,
       stairWidth: 2.4,
+      stairs: ['dong', 'tay', 'nam', 'bac'],
       pillars: 4,
       colors: { stone: '#c9c3b6', rail: '#ece8de', pillar: '#8d877f' },
     },

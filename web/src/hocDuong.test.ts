@@ -50,7 +50,7 @@ describe('Học Đường trên núi (V-206 B)', () => {
   });
 
   it('R-VA-2: từ mép bắc Truyền Tống Đài theo bậc đông lên chiếu nghỉ rồi rẽ tây vào sân Học Đường, dốc ≤ 35°', () => {
-    const a = walk(6, -51.5, 1, 0, 18); // bậc 1: về đông tới chiếu nghỉ
+    const a = walk(6, -51.5, 1, 0, 18); // bậc 1: về đông tới chiếu nghỉ (chân bậc ở mép bục x 10 — V-237; bậc tây: thangDoiXung.test.ts)
     expect(a.x).toBeGreaterThan(24);
     expect(a.y).toBeCloseTo(11.75, 1);
     expect(a.maxSlope).toBeLessThanOrEqual(35);

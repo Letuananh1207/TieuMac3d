@@ -31,6 +31,7 @@ import {
   rotateXZ,
   type BridgeSpec,
   PORTAL_VIAS,
+  DAIS_STAIRS,
 } from './spec';
 import { checkDecorArea, parseDecorArea } from './decorArea';
 import { paveProblem, treesOnPaving } from './cayTrenNen';
@@ -71,6 +72,11 @@ const NULLABLE: Record<string, (raw: unknown, path: string, out: string[]) => un
   },
 };
 
+/** Mảng chữ chọn trong một tập (dài ngắn tuỳ ý, ≥ 1, không lặp): đường dẫn → các giá trị được phép. */
+const WORD_LISTS: Record<string, readonly string[]> = {
+  'teleport.dais.stairs': DAIS_STAIRS,
+};
+
 function isObj(v: unknown): v is Obj {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -101,6 +107,13 @@ function merge(def: unknown, raw: unknown, path: string, out: string[]): unknown
     return raw;
   }
   if (Array.isArray(def)) {
+    const words = WORD_LISTS[path];
+    if (words) {
+      const ok = Array.isArray(raw) && raw.length > 0 && raw.every((w, i) => typeof w === 'string' && words.includes(w) && raw.indexOf(w) === i);
+      if (ok) return raw;
+      out.push(`${path}: cần 1–${words.length} giá trị khác nhau trong ${words.join(' / ')}`);
+      return def;
+    }
     const list = LISTS[path];
     if (list) return parseList(raw, def, path, out, list);
     // mảng không có trong LISTS = bộ cố định số phần tử (toạ độ, 3 màu lá…)
