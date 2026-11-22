@@ -1,5 +1,5 @@
 # Phiếu concept: tiệm may (trang phục) ở Khởi Nguyên Trấn (V-20261122-240)
-- Trạng thái: chờ ảnh (Claude Desktop) — rồi người dùng chọn chỗ + dáng, chốt vào `design/concept/tiem-may/`
+- Trạng thái: đã chốt (2026-11-22.27) — chỗ 1 Phố Cổng Trấn, dáng A mặt tiền gỗ cổ
 - Đợi bởi: V-20261122-240 (cửa hàng trang phục)
 
 Người dùng 2026-11-22: thêm **tiệm trang phục** ở Khởi Nguyên Trấn. Công trình mới → ảnh concept trước (`decisions/0006`).
@@ -49,3 +49,4 @@ Interior of the old-style tailor shop, same soft low-poly clay style: a warm woo
 - Chờ Claude Desktop làm: `kieu-4` (lưới 2×2) + `trong-tiem` — "làm ảnh Gemini phiếu tiem-may" → `C:/ai3d/gemini/ra/tiem-may/`.
 - Sau đó: người dùng chọn **chỗ 1 / 2** + **ô** → chụp Canvas 3D đánh dấu chỗ (`design/screens/TiemMay-cho-dat-1.png`, `-2.png`; `npm run build:design`)
   → `kieu-chon` → chốt `design/concept/tiem-may/<kieu>.png`, `trong-tiem.png` + mục `design/CHANGELOG.md` → mới sửa đặc tả / code.
+- 2026-11-22: ảnh `C:/ai3d/gemini/ra/tiem-may/kieu-4-1.png` (4 dáng), `trong-tiem-1.png`, `kieu-chon-1.png` (bản to dáng A). Người dùng chọn **chỗ 1 + dáng A** → 2026-11-22.27.

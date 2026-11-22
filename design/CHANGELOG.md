@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.27 — Tiệm may Khởi Nguyên Trấn: chỗ 1 Phố Cổng Trấn, dáng A mặt tiền gỗ cổ + nội thất — ảnh concept chốt (V-240)
+
+- Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-tiem-may.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt, một chat; tham chiếu
+  `design/concept/gia-vien-moi/san-nha.png`, `bien-ten/a-hoanh-phi.png`, `lop-hoc/a-giang-duong-tua-vach.png`).
+- **Chỗ đặt (người dùng chọn 1):** Phố Cổng Trấn, bờ đông đối diện Tạp hoá — tâm (11; 30), nền ≈ 8 × 10 m (x 7…15, z 25…35), quay 270° (cửa nhìn
+  tây ra đường chính), y = 0 → thành dãy phố mua sắm hai bên. Cần thêm bục y 0 bờ đông; cây tùng (11; 22), (11; 38) giữ được nếu nhà ≤ 10 m.
+- **Dáng (người dùng chọn A — mặt tiền gỗ cổ):** tiệm một tầng ≈ 8–10 m ngang, nóc ≈ 5 m, đối xứng: cột đỏ, hai bên cửa là song cửa giấy chạm,
+  cửa giữa mở có **rèm vải chàm** ba mảnh, **biển hoành phi trống** trên cửa (code viết chữ Việt — R-HUD-4), mái ngói xám hiên cong, nền đá thấp +
+  bậc; trước cửa **hai sào áo** treo hanfu nhiều màu và **một ma-nơ-canh** áo vàng đất bên trái, đèn đá. Bỏ B chái phòng thử, C kệ vải cuộn, D hiên cao mái xanh.
+- **Nội thất** (`trong-tiem.png`): quầy gỗ dài giữa phòng, **sách mẫu mở** trên quầy (chỗ chọn đồ — sách mẫu trang phục, phiếu
+  `2026-11-22-sach-mau-trang-phuc.md`) + bàn tính + thước dây + ấm trà; **gương đứng** khung gỗ chạm bên phải; **rèm phòng thử** đỏ son góc trái sau; kệ
+  vải gấp bên trái; ma-nơ-canh; sào áo treo; NPC **bà thợ may** (búi tóc trâm gỗ, áo tím mận, tạp dề kem, thước dây quàng cổ) sau quầy.
+- File: `design/concept/tiem-may/a-mat-tien-go.png` (dáng chọn, bản to), `luoi-4kieu.png` (4 dáng), `trong-tiem.png`.
+
 ## 2026-11-22.26 — PoC trang phục: Tiểu Mặc mặc áo giao lĩnh xanh trúc + nón lá tre — bộ ảnh 4 góc cho Tripo (V-240)
 
 - Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-poc-ao-giao-linh.md`, `2026-11-22-anh-poc-non-la.md` (kế hoạch
