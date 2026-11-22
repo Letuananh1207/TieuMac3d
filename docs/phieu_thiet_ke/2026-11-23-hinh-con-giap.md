@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: 12 con giáp Việt Nam trên đỉnh nhật quỹ (V-20261123-256)
-- Trạng thái: chờ ảnh
+- Trạng thái: đã chốt (2026-11-23.1) — kiểu nét sáng hổ phách, không huy hiệu (người dùng đổi)
 - Đợi bởi: việc code sprite con giáp lơ lửng trên đỉnh đồng hồ đá (Quảng Trường Khởi Nguyên Trấn) — cần 12 hình theo giờ
 
 Người dùng 2026-11-23: "trên đầu của đồng hồ đá hiện ảnh biểu tượng con vật đúng theo giờ". Chọn: ảnh **nổi lơ lửng trên đỉnh nhật quỹ,
@@ -93,3 +93,6 @@ A cute chibi pig, soft rosy-pink skin, round snout with two nostrils, small flop
 2. `chot` ghi `design/icons/nguon/cg-*.png` (PNG alpha, vật 84 % khung 512) + `design/icons/xuat/cg-*.webp` (160, WebP q80; thêm `--256` để có `@256`, nên lấy vì sprite 3D có thể to hơn 160 px khi lại gần) + dòng `design/icons/hinh.json` (nhóm `con-giap`).
 3. Chép / đổi tên bản nguồn sang `design/icons/con-giap/<ty|suu|dan|mao|thin|ty-ran|ngo|mui|than|dau|tuat|hoi>.png` (không dấu; Tý = `ty`, Tỵ = `ty-ran`); mã hình trong `hinh.json` giữ `cg-<tên>`.
 4. Soát viền sáng của huy hiệu không bị cắt mất khi tách nền (nền xám #DDDDDD gần màu kem): nếu loang vào, chỉnh `--ep` hoặc vẽ lại ô đó.
+
+## Kết quả
+- 2026-11-23.1: lượt 3 chốt (`C:/ai3d/gemini/ra/hinh-con-giap/luoi-3.png`); lượt 1 huy hiệu đất sét và lượt 2 xu đá khắc bị loại.

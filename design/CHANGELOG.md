@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-23.1 — Hình 12 con giáp trên đỉnh nhật quỹ — biểu tượng nét sáng hổ phách (V-20261123-256)
+
+- Loại: giao diện (hình minh hoạ / sprite) · Phiếu `docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md`. Ảnh Gemini (Claude Desktop trên trình duyệt),
+  một lưới 4 × 3, 12 con giáp **Việt Nam** đúng thứ tự Tý → Hợi (Sửu = trâu, Mão = **mèo**, Hợi = lợn).
+- Ba lượt: (1) huy hiệu đất sét màu theo phiếu — người dùng: "muốn kiểu cổ và màu giống như đèn led màu của cách hiển thị giờ hiện tại" (số giờ khắc
+  sáng trên bệ, `concept/gio-nhat-quy/b-khac-be.png`); (2) huy hiệu đá khắc phát sáng — người dùng: "không muốn nền hình xu đá mà chỉ là biểu tượng";
+  (3) **chốt**: chỉ nét vẽ con vật dễ thương bằng ánh sáng hổ phách (lõi vàng trắng, nét cam vàng, quầng sáng), không nền, không chữ.
+- Tách nền đen theo độ sáng → PNG alpha (alpha = độ sáng, màu bỏ nhân trước) — hợp **hoà trộn cộng** (additive) cho sprite phát sáng trên trời
+  ngày / đêm. Tệp: `design/icons/nguon/cg-*.png` (512, vật 84 %) + `design/icons/xuat/cg-*.webp` (160) và `cg-*@256.webp`; bản đặt tên theo giờ
+  `design/icons/con-giap/<ty|suu|dan|mao|thin|ty-ran|ngo|mui|than|dau|tuat|hoi>.png`; `design/icons/hinh.json` nhóm `con-giap` (12 dòng).
+- Khác phiếu: bỏ "huy hiệu tròn viền kem" (người dùng). Không đổi luật.
+- Bước kế: phiên code — sprite con giáp lơ lửng trên đỉnh nhật quỹ theo giờ (V-256).
+
 ## 2026-11-22.38 — Học Đường dời ra bãi cỏ cạnh Thiên Bậc, cổng quay về Quảng Trường (cảnh 3D — bố cục, V-255 làm lại)
 
 - Loại: cảnh 3D — **bố cục**. Phiên VS Code làm thay vai thiết kế (`/canh`); người dùng sửa 2026-11-23 ("nó phải ngược với hướng hiện tại và nằm ở
