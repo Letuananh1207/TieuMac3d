@@ -1,5 +1,5 @@
 /**
- * Ghép Học Đường (lớp học trên núi — V-206): thoại Mặc Ông theo tiến độ khoá học (`zones/lopHocThoai.ts` `teacherDialog` —
+ * Ghép Học Đường (lớp học — V-206; góc tây nam Quảng Trường từ V-255): thoại Mặc Ông theo tiến độ khoá học (`zones/lopHocThoai.ts` `teacherDialog` —
  * R-LOP-2) + màn lớp học (`ui/lopHocPanel.ts`, thiết kế 2026-11-22.19 — V-231: chọn cấp / lộ trình / chứng chỉ). Buổi học + bài kiểm
  * tra **vào lớp ngồi án, chữ trên bảng đen 3D** (V-243 — `buoiGiang.ts`, qua `host.vaoLop`); ở đây giữ phần lưu + thưởng: Flutter
  * `getCourse` / `courseAct` (docs/bridge.md, dạng không đổi), không có Flutter → ví thử (R-LOP-7). `main.ts` chỉ gọi `dialog`,

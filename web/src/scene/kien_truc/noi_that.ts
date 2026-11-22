@@ -99,9 +99,9 @@ function lopHoc(g: THREE.Group, b: BuildingSpec, floor: number, han: string, k: 
     chalk.position.set(0, by, zi + 0.125);
     g.add(chalk);
   }
-  // bục giảng rộng 6 m (× hệ số), sâu 1, cao 0,2
+  // bục giảng rộng 6 m (× hệ số), sâu 1, cao 0,2; phòng hẹp (Học Đường sân trong — V-255) thì chừa 0,5 m mỗi vách cho kệ
   const podiumZ = zi + 0.7;
-  const pw = 6 * k;
+  const pw = Math.min(6 * k, 2 * xi - 1);
   g.add(box(pw, 0.2, 1, PODIUM, 0, floor + 0.1, podiumZ));
   boxes.push({ x: 0, z: podiumZ, w: pw, d: 1 });
   // án thư 1,6 × 0,6 xếp đầy phòng (nhà gốc 13 × 7: 2 hàng × 2), lối giữa; bồ đoàn phía cửa

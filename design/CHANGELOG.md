@@ -50,6 +50,24 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Chỗ gắn vật cứng: `GAN_CUNG` (`web/src/player/trangPhucRig.ts`) — khăn vuông / trâm → `Head`, khăn lụa → `Spine2`, quạt → `RightHand`, túi → `Hips` (hông trái lệch sau).
 - Soát Canvas 3D `?dang=trang-phuc`: `design/screens/TrangPhuc-{bo-truoc,bo-sau,bo-di,bo-chao,giay-co,tui-sach,du-xuan,khan-vuong}.png` (trái gốc, rồi Thư sinh · Nông gia · Du xuân).
 - Giấy phép: `design/models/LICENSES.md` (8 dòng `do/…`).
+## 2026-11-22.36 — Học Đường mới ở góc Quảng Trường + Tổ Sư Đường (cảnh 3D — bố cục, V-255)
+
+- Loại: cảnh 3D — **bố cục**. Phiên VS Code làm thay vai thiết kế (`/canh`, kế hoạch `docs/tasks/2026-11-22-hoc-duong-moi.md` người dùng đã duyệt;
+  concept 2026-11-22.35 `design/concept/hoc-duong-moi/` — ảnh chỉ quyết dáng, cổng quay về lan can bắc Quảng Trường).
+- `buildings`: nhà cũ (0; −68,5) `hoc-duong` → **`to-su-duong`** kind `to-su-duong`, title "Tổ Sư Đường" (giữ cỡ, model `giang-duong`); thêm **`hoc-duong`**
+  (−11; −4,3) gian giảng 8,5 × 8,6 (3 gian — cửa gian giữa đúng tâm), `rotY` 180 (cửa nhìn −z ra sân), trường mới **`court`** `{ d 4,4 · wallH 2,2 ·
+  corridor 1,4 · gate 2,4 }` (sân trong: tường vôi mái ngói, cổng mái cong + hoành phi "Học Đường", hai hành lang) → cả khu x −16,25 … −5,75,
+  z −14,1 … +1; sân trước cổng 2,9 m tới lan can z −17.
+- `npcs.su-phu` (−2,4; −63,7) → **(−8,6; −9,1)** hiên gian giảng, `rotY` 0 → 180. `npcs.go-mo.route` làn tây (−8; 10) → (−8; −8) → **x −3,5**
+  (`scene/npcDraft.ts` cùng số; `check-scene --thu-npc` hợp lệ).
+- `trees.yard`: tùng bồn (−12,5; −12,5) → **(−15; −15,6)** sân trước; thêm **mai** bồn (−8,1; −10,7) trong sân. `props`: thêm **chậu sen** (−13,9; −10,7).
+- `site.areas`: khu cũ "Học Đường" (−26,5; −75)…(26,5; −55) → **"Tổ Sư Đường"**; thêm **"Học Đường"** (−16,5; −14,1)…(−5,5; 1) trước "Quảng Trường"
+  (14 khu).
+- Luật chạm: R-LOP-1, R-VA-3, R-VA-2, R-VUNG-1, R-HANH-2, R-BANDO-2 (đã sửa sổ — chờ đồng bộ online). `scene:check`: không có lỗi.
+- Draw call / tam giác (Canvas 3D, GPU máy tính) trước → sau: góc chơi Quảng Trường 83 → 92 · 147k → 166k; trên cao góc tây nam 85 → 95 · 149k → 183k
+  (phần lớn tam giác thêm là Mặc Ông model đứng trong Quảng Trường); trong lớp 76 → 80; trong Tổ Sư Đường 29 → 30 · 110k → 97k.
+- Cần code: đã làm cùng việc (kind `to-su-duong`, `BuildingSpec.court`, `kien_truc/san_trong.ts`, `kien_truc/to_su_duong.ts`).
+- Ảnh: `design/screens/HocDuongMoi-ngoai.png`, `HocDuongMoi-tren.png`, `HocDuongMoi-trong.png`, `ToSuDuong-trong.png`.
 
 ## 2026-11-22.35 — Concept Học Đường mới (góc Quảng Trường) + Tổ Sư Đường bên trong (V-255)
 

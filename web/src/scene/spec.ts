@@ -12,7 +12,7 @@ import { PART_DEFAULTS, type PartSpecs } from './parts';
 
 export type XZ = [number, number];
 
-export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh', 'hoc-duong', 'tiem-may'] as const;
+export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh', 'hoc-duong', 'tiem-may', 'to-su-duong'] as const;
 /** Hàng bày trong cửa hàng (`cua-hang`): bút mực · vải · bùa giấy · thuốc · thùng gỗ. */
 export const GOODS_KINDS = ['but', 'vai', 'bua', 'thuoc', 'thung'] as const;
 export const ROOF_KINDS = ['chop', 'cong'] as const;
@@ -229,7 +229,27 @@ export interface BuildingSpec {
    * Chợ Đêm `tra`, quán mì `mi`, tiệm vải `vai`); thiếu = theo `kind` như cũ
    */
   vat?: string;
+  /**
+   * Học Đường kiểu thư viện sân trong (V-255, concept `design/concept/hoc-duong-moi/`): sân trong trước gian giảng (toạ độ nhà,
+   * phía +z trước nền nhà) — tường vôi thấp mái ngói hai bên + tường cổng, cổng mái cong + hoành phi tên nhà, hai hành lang có
+   * mái dọc tường bên (`kien_truc/san_trong.ts`). Có sân thì gian giảng không có vách đá. Thiếu = không có sân (như cũ).
+   */
+  court?: CourtSpec;
 }
+
+/** Sân trong Học Đường (`BuildingSpec.court`, m): bề ngang = nền nhà (`w` + 2). Trường thiếu lấy `COURT_DEFAULTS`. */
+export interface CourtSpec {
+  /** sâu sân tính từ mép trước nền nhà tới mặt ngoài tường cổng (gồm cả bậc lên nền) */
+  d: number;
+  /** cao tường sân (chưa kể mái ngói chụp) */
+  wallH: number;
+  /** bề ngang hành lang có mái dọc mỗi tường bên (0 = không có) */
+  corridor: number;
+  /** bề ngang lòng cổng */
+  gate: number;
+}
+
+export const COURT_DEFAULTS: CourtSpec = { d: 4.4, wallH: 2.2, corridor: 1.4, gate: 2.4 };
 
 /**
  * Góc nhìn từ mắt khi ngồi (R-DIEU-7). Góc độ (°), thời gian giây, độ dài mét, màu "#rrggbb".

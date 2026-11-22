@@ -5,6 +5,7 @@
 import { checkBounds } from './ranhDi';
 import {
   BUILDING_KINDS,
+  COURT_DEFAULTS,
   GOODS_KINDS,
   DEFAULT_SCENE,
   DEFAULT_ALCOVE_ROCKY,
@@ -26,6 +27,7 @@ import {
   TREE_KINDS,
   WALL_STYLES,
   type BuildingSpec,
+  type CourtSpec,
   type SceneSpec,
   type XZ,
   bridgeRise,
@@ -293,8 +295,21 @@ const rot = oneOf('rotY', ROTATIONS);
 const buildingModelOk = (o: Obj, path: string): string[] => {
   if (o.model === undefined) return [];
   if (!/^[a-z0-9-]+$/.test(o.model as string)) return [`${path}.model: mã file chữ thường không dấu, số, gạch nối (vd. "nha-ta")`];
-  if (o.kind === 'hoc-duong') return [];
-  return o.kind === 'nha-o' && o.closed === true ? [] : [`${path}.model: chỉ nhà kín (kind "nha-o", closed true) hoặc Học Đường ("hoc-duong") dùng model`];
+  if (o.kind === 'hoc-duong' || o.kind === 'to-su-duong') return [];
+  return o.kind === 'nha-o' && o.closed === true ? [] : [`${path}.model: chỉ nhà kín (kind "nha-o", closed true), Học Đường ("hoc-duong") hoặc Tổ Sư Đường ("to-su-duong") dùng model`];
+};
+
+/** Sân trong Học Đường (`buildings[].court`, V-255): chỉ nhà `hoc-duong`; đủ chỗ cho bậc + một khoảng sân, cổng lọt người. */
+const courtOk = (o: Obj, path: string): string[] => {
+  if (o.court === undefined) return [];
+  if (o.kind !== 'hoc-duong') return [`${path}.court: chỉ dùng với kind "hoc-duong"`];
+  const c = o.court as CourtSpec;
+  const out: string[] = [];
+  if (c.d < 3) out.push(`${path}.court.d: sân sâu ít nhất 3 m (đang ${c.d})`);
+  if (c.gate < 2 || c.gate > (o.w as number) - 1) out.push(`${path}.court.gate: lòng cổng 2 m … w − 1 (đang ${c.gate})`);
+  if (c.wallH < 1.6 || c.wallH > 4) out.push(`${path}.court.wallH: 1,6–4 m (đang ${c.wallH})`);
+  if (c.corridor < 0 || c.corridor > 2.5) out.push(`${path}.court.corridor: 0–2,5 m (đang ${c.corridor})`);
+  return out;
 };
 
 /** Cổng cỡ người (`gates[].height`): 6–12 m — thấp hơn 6 thì lòng cổng dưới 3 m, camera gần chạm xà. */
@@ -425,8 +440,8 @@ const SIGNS0 = { bac: '', nam: '', dong: '', tay: '' };
 const LISTS: Record<string, ItemParser> = {
   buildings: item(
     { id: '', x: 0, z: 0, w: 0, d: 0, title: '', roofColor: '#000000' },
-    { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, eaves: 0, pillarH: 0, benches: false, model: '', plaque: true, vat: '' },
-    all(rot, buildingModelOk, oneOf('vat', VAT_KINDS), oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6)),
+    { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, eaves: 0, pillarH: 0, benches: false, model: '', plaque: true, vat: '', court: { ...COURT_DEFAULTS } },
+    all(rot, buildingModelOk, courtOk, oneOf('vat', VAT_KINDS), oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6)),
   ),
   'walls.gates': item({ side: '', at: 0, width: 0 }, { kind: '', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false, blockShift: 0 }, all(oneOf('side', SIDES), positive('width'), gateLook)),
   wallSegments: item(

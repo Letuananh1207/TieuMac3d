@@ -1,7 +1,7 @@
 # Học Đường mới ở Quảng Trường + Tổ Sư Đường (V-20261122-255)
 - Yêu cầu: "học đường hiện tại chuyển thành tổ sư đường, còn ở đối diện chỗ tôi gửi ảnh hãy tạo ra học đường mới, thiết kế cũng mới"
   (người dùng 2026-11-22; quyết định đã chốt: `design/CHANGELOG.md` mục 2026-11-22.35, phiếu `docs/phieu_thiet_ke/2026-11-22-concept-hoc-duong-moi.md`)
-- Loại: thêm công trình + sửa hành vi (dời lớp học) · Cỡ: lớn · Trạng thái: đang làm
+- Loại: thêm công trình + sửa hành vi (dời lớp học) · Cỡ: lớn · Trạng thái: xong (chờ gộp + thử máy)
 - Concept đã chốt: `design/concept/hoc-duong-moi/a-ngoai.png` (A thư viện sân trong), `a-trong.png` (lớp), `to-su-trong.png` (Tổ Sư Đường bên trong).
   Ảnh A đặt cổng quay ra camera — dựng **giữ hướng cửa theo chỗ 1** (cửa / cổng nhìn −z về lan can), ảnh chỉ quyết dáng.
 
@@ -103,39 +103,39 @@ Không có màn / HUD mới: chỉ biển 3D (hoành phi "Học Đường", "T�
 
 ## Nhiệm vụ
 ### Đợt 1 — dời lớp + Học Đường mới bằng khối
-- [ ] 1. **Sổ luật**: sửa R-LOP-1, R-VA-3, R-VUNG-1, R-VA-2, R-HANH-2, R-BANDO-2 như trên; trạng thái "chờ". (`docs/testing/quy_tac/{LOP,VA,VUNG,HANH,BANDO}.md`
+- [x] 1. **Sổ luật**: sửa R-LOP-1, R-VA-3, R-VUNG-1, R-VA-2, R-HANH-2, R-BANDO-2 như trên; trạng thái "chờ". (`docs/testing/quy_tac/{LOP,VA,VUNG,HANH,BANDO}.md`
   · sổ · xong khi `rule_trace.dart --pending` liệt kê đủ; phiên chính `/dong-bo-quy-tac` sau gộp.)
-- [ ] 2. **Đặc tả (kiểu)**: `BUILDING_KINDS` + `to-su-duong`; `BuildingSpec.court?: CourtSpec` + giá trị mặc định khi có `court` mà thiếu trường; specCheck
+- [x] 2. **Đặc tả (kiểu)**: `BUILDING_KINDS` + `to-su-duong`; `BuildingSpec.court?: CourtSpec` + giá trị mặc định khi có `court` mà thiếu trường; specCheck
   (model cho `to-su-duong`, `court` hợp lệ, chữ biển không Hán). (`scene/spec.ts`, `scene/specCheck.ts` · cảnh · test `specCheck` trong
   `toSuDuong.test.ts` · xong khi `scene:check` cảnh hiện tại không đổi kết quả.)
-- [ ] 3. **Dựng**: `kien_truc/san_trong.ts` (sân trong — tường, cổng + hoành phi, hành lang, giếng, chậu sen, mai, va chạm); `hoc_duong.ts` khi có
+- [x] 3. **Dựng**: `kien_truc/san_trong.ts` (sân trong — tường, cổng + hoành phi, hành lang, giếng, chậu sen, mai, va chạm); `hoc_duong.ts` khi có
   `court` bỏ `rockCorner`, kệ hai vách, gọi `sanTrong`; `kien_truc/to_su_duong.ts` (vỏ + vách đá rêu, đợt 1 sàn trống); `rooms.ts` `WALK_IN`,
   `world.ts` + `hocDuongModel.ts` model cho `to-su-duong`. (cảnh `scene/` · test va chạm `hocDuong.test.ts`: cổng thông, sân đi được, tường /
   giếng / mai chặn · xong khi Canvas 3D `?vung=hoc-duong` thấy sân trong đúng dáng `a-ngoai.png`, cửa nhìn −z.)
-- [ ] 4. **`/canh` — sửa `design/scene/scene.json`** (vai thiết kế; trong worktree việc này, cho người dùng xem ảnh Canvas 3D trước khi chốt):
+- [x] 4. **`/canh` — sửa `design/scene/scene.json`** (vai thiết kế; trong worktree việc này, cho người dùng xem ảnh Canvas 3D trước khi chốt):
   `buildings`: nhà cũ → `id/kind "to-su-duong"`, `title "Tổ Sư Đường"` (giữ x, z, w, d, model); thêm `hoc-duong` (kind `hoc-duong`, ≈ (−11; −4,3),
   w 11, d 8,6, rotY 180, title "Học Đường", `court {…}`); `npcs.su-phu` → hiên gian giảng mới (rotY nhìn ra sân); `trees.yard[7]` tùng bồn dời;
   `npcs.go-mo.route` (−8; 10) → (−8; −8) dời về x ≈ −3,5 (giữ trong Quảng Trường, ngoài lối Thiên Bậc nếu được); `site.areas`: khu cũ → "Tổ Sư
   Đường", thêm "Học Đường" (khung khu mới) **trước** "Quảng Trường". (· xong khi `npm run scene:check` + `check-scene --thu-npc` sạch; ảnh so
   concept `design/screens/HocDuongMoi-dung.png`.)
-- [ ] 5. **Chữ / dữ liệu**: `dialogs.ts` (Tiểu Mặc chỉ đường "Học Đường ở góc Quảng Trường, cổng quay về phía Truyền Tống Đài"; Mặc Ông "Cháu tới
+- [x] 5. **Chữ / dữ liệu**: `dialogs.ts` (Tiểu Mặc chỉ đường "Học Đường ở góc Quảng Trường, cổng quay về phía Truyền Tống Đài"; Mặc Ông "Cháu tới
   Học Đường rồi đấy à…"; thủ thư "…lớp của Mặc Ông ở Học Đường góc Quảng Trường"); `lopHoc.ts`, `tuVatView.ts`, `areaMap.ts` chú thích. (zones ·
   test `hocDuong.test.ts` R-NPC-11 · xong khi grep "trên núi" chỉ còn ở Tổ Sư Đường.)
-- [ ] 6. **Ghép** — dự kiến không sửa `main.ts`; kiểm `ThayGiang` + buổi giảng với rotY 180 (thầy hiên → bục, trò cổng/hiên → án ≤ 6 s, đứng dậy
+- [x] 6. **Ghép** — dự kiến không sửa `main.ts`; kiểm `ThayGiang` + buổi giảng với rotY 180 (thầy hiên → bục, trò cổng/hiên → án ≤ 6 s, đứng dậy
   thầy ra hiên). (`main.ts`, `buoiGiang*.ts` · test `hocDuong.test.ts` "tự đi ≤ 6 s", "đường thầy không cắt án" chạy trên nhà mới.)
-- [ ] 7. **Test**: viết lại `hocDuong.test.ts` (R-LOP-1 chỗ mới: trong Quảng Trường, cửa −z, sân trước ≥ 2,5 m tới lan can, mái ≤ 9 m, title "Học
+- [x] 7. **Test**: viết lại `hocDuong.test.ts` (R-LOP-1 chỗ mới: trong Quảng Trường, cửa −z, sân trước ≥ 2,5 m tới lan can, mái ≤ 9 m, title "Học
   Đường"); `hocDuongVaCham.test.ts` → `to-su-duong`; `thienBac.test.ts` (bỏ `su-phu z < −60`); `areaMapScenes.test.ts` (14 khu, nhãn "Học Đường" +
   "Tổ Sư Đường"); `routeCheck.test.ts` tuyến mới đạt. (xong khi `npm test` xanh.)
-- [ ] 8. **Hiệu năng + build**: đo fps / draw call trước–sau (Canvas 3D `?muc=` + điện thoại), ghi số vào kế hoạch; `npm run build`.
+- [x] 8. **Hiệu năng + build**: đo fps / draw call trước–sau (Canvas 3D `?muc=` + điện thoại), ghi số vào kế hoạch; `npm run build`.
 
 ### Đợt 2 — nội thất Tổ Sư Đường (sau khi đợt 1 gộp)
-- [ ] 9. **Nội thất `tho-to`** (`noi_that.ts` hoặc `to_su_duong.ts`, theo `to-su-trong.png`): bàn thờ sơn đỏ dài; bục + **tượng tổ sư ngồi** bằng
+- [x] 9. **Nội thất `tho-to`** (`noi_that.ts` hoặc `to_su_duong.ts`, theo `to-su-trong.png`): bàn thờ sơn đỏ dài; bục + **tượng tổ sư ngồi** bằng
   khối (thân áo rộng hình thang, tay chắp, đầu tròn, mũ nho, râu; màu trầm, không thếp vàng); hàng 5–7 **bài vị** gỗ trống; lư đồng (hình
   `dinh-dong` thu nhỏ) + khói mảnh (`khoiMem` nếu nhẹ); đôi nến đỏ (+ quầng đèn đêm `quangDen`); đĩa đào / bánh; hoành phi "Tổ Sư Đường" trong +
   đôi câu đối **trống** (R-HUD-4); rèm lụa vàng buộc hai bên; đôi đèn đá; **bồ đoàn** = `Shell.seats` (ngồi được). Va chạm bàn thờ / bục / đèn.
   (cảnh · test `toSuDuong.test.ts`: vào cửa giữa tới trước bàn thờ, bàn thờ chặn, bồ đoàn ngồi được, không chữ Hán · xong khi ảnh so
   `to-su-trong.png` duyệt.)
-- [ ] 10. Đo fps + `npm run build`; `docs/thiet_ke_da_ap.md` mục 2026-11-22.35; Bản đồ tính năng trong `.claude/skills/lead/SKILL.md`.
+- [x] 10. Đo fps + `npm run build`; `docs/thiet_ke_da_ap.md` mục 2026-11-22.35; Bản đồ tính năng trong `.claude/skills/lead/SKILL.md`.
 
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm run scene:check && npm test && npm run build · cd app && flutter analyze ·
@@ -146,3 +146,14 @@ Thử trên máy: đi qua cổng → nói chuyện Mặc Ông → "Vào lớp" �
 - Cỡ khu 11 × 15 m (z −14 … +1), lớp 3 hàng án; chấp nhận lối sang Kỳ Văn Uyển còn ≈ 9 m.
 - Tổ Sư Đường: chỉ vào ngắm + bồ đoàn ngồi được, không thưởng (bái / thắp nhang có thưởng để /y-tuong sau).
 - Duyệt kế hoạch, làm cả đợt 1 + đợt 2 trong một nhánh.
+
+## Kết quả (2026-11-23, nhánh `viec/hoc-duong-moi`)
+- Số chốt: gian giảng `hoc-duong` (−11; −4,3) **8,5 × 8,6** (không phải 11 — `columnXs` cần số gian lẻ để cửa gian giữa đúng tâm; nền 10,5 m vừa khung 11),
+  `rotY` 180, `court { d 4,4, wallH 2,2, corridor 1,4, gate 2,4 }` → khu x −16,25 … −5,75, z −14,1 … +1. Bục giảng co theo phòng (`min(6k, 2·xi − 1)`),
+  kệ hai vách phía bục. Chậu sen / mai trong sân là `props` / `trees.yard` của đặc tả (không là trường của `court`); không làm giếng.
+- Tổ Sư Đường: nội thất (đợt 2) trong `to_su_duong.ts` (không thêm `InteriorKind`); bồ đoàn = `Shell.seats`; nến + ô đèn đá dùng `lampMaterial` (sáng ban đêm), chưa
+  thêm quầng `quangDen`.
+- Draw call / tam giác (Canvas 3D `web/dist-design`, GPU máy tính) trước → sau: góc chơi Quảng Trường 83 → 92 · 147k → 166k; trên cao góc tây nam 85 → 95 ·
+  149k → 183k; trong lớp 76 → 80 · 144k → 148k; trong Tổ Sư Đường 29 → 30 · 110k → 97k. Tam giác thêm ở Quảng Trường phần lớn là **Mặc Ông (model) dời xuống
+  Quảng Trường** (ẩn từ 35 m) — vượt ngân sách 150k ở góc nhìn trên cao.
+- Còn: mái hành lang không mờ khi đứng dưới (R-HUD-2 chưa áp cho sân); model `.glb` Học Đường mới; thử máy (fps Quảng Trường, vào lớp một buổi).

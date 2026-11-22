@@ -365,16 +365,33 @@
       "roofColor": "#2f3236"
     },
     {
-      "id": "hoc-duong",
-      "kind": "hoc-duong",
+      "id": "to-su-duong",
+      "kind": "to-su-duong",
       "x": 0,
       "z": -68.5,
       "w": 17,
       "d": 9,
       "rotY": 0,
-      "title": "Học Đường",
+      "title": "Tổ Sư Đường",
       "roofColor": "#3a3e46",
       "model": "giang-duong"
+    },
+    {
+      "id": "hoc-duong",
+      "kind": "hoc-duong",
+      "x": -11,
+      "z": -4.3,
+      "w": 8.5,
+      "d": 8.6,
+      "rotY": 180,
+      "title": "Học Đường",
+      "roofColor": "#3a3e46",
+      "court": {
+        "d": 4.4,
+        "wallH": 2.2,
+        "corridor": 1.4,
+        "gate": 2.4
+      }
     }
   ],
   "gates": [
@@ -411,6 +428,11 @@
     }
   ],
   "props": [
+    {
+      "kind": "chau-sen",
+      "x": -13.9,
+      "z": -10.7
+    },
     {
       "kind": "co",
       "x": 30,
@@ -803,9 +825,16 @@
       },
       {
         "kind": "tung",
-        "x": -12.5,
-        "z": -12.5,
+        "x": -15,
+        "z": -15.6,
         "scale": 1.1,
+        "planter": true
+      },
+      {
+        "kind": "mai",
+        "x": -8.1,
+        "z": -10.7,
+        "scale": 0.9,
         "planter": true
       },
       {
@@ -1175,9 +1204,9 @@
     },
     {
       "id": "su-phu",
-      "x": -2.4,
-      "z": -63.7,
-      "rotY": 0
+      "x": -8.6,
+      "z": -9.1,
+      "rotY": 180
     },
     {
       "id": "thu-thu",
@@ -1235,11 +1264,11 @@
           18
         ],
         [
-          -8,
+          -3.5,
           10
         ],
         [
-          -8,
+          -3.5,
           -8
         ],
         [
@@ -1337,6 +1366,17 @@
         ]
       },
       {
+        "name": "Học Đường",
+        "from": [
+          -16.5,
+          -14.1
+        ],
+        "to": [
+          -5.5,
+          1
+        ]
+      },
+      {
         "name": "Quảng Trường",
         "from": [
           -17,
@@ -1385,7 +1425,7 @@
         ]
       },
       {
-        "name": "Học Đường",
+        "name": "Tổ Sư Đường",
         "from": [
           -26.5,
           -75

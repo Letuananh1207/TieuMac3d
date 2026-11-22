@@ -1,5 +1,5 @@
 /**
- * Học Đường bằng model AI (V-206 B2 → V-232: Tripo `design/models/<model>.glb`, `/tai-nguyen`): model thay hình ngoài của khối
+ * Học Đường / Tổ Sư Đường (V-255 — nhà Học Đường cũ trên đài) bằng model AI (V-206 B2 → V-232: Tripo `design/models/<model>.glb`, `/tai-nguyen`): model thay hình ngoài của khối
  * tạm — mái + mặt trước khối (`HOC_DUONG_OUTER`) ẩn, model co đều cho bề ngang khớp nền nhà (rộng `w` + 2), đáy ở mặt đất.
  * Va chạm, nền, bậc, nội thất, hoành phi khối vẫn của code. Đứng trong lớp (`inside`) → model ẩn, thấy nội thất khối (thay cho
  * mái mờ R-HUD-2). Thiếu file / nạp lỗi → khối tạm như cũ.
