@@ -192,7 +192,7 @@ Claude Desktop làm Gemini) → người dùng chạy Tripo (Multiview + Rig Mix
 - [x] 16. Lối mở sách mẫu ở quầy + biển tên tiếng Việt + `scene:check` — xong 2026-11-22: lựa chọn thoại Tô đại nương "Cho cháu xem sách mẫu" mở sách (R-TP-7); chạm quyển sách trên quầy chưa làm (tuỳ chọn).
 
 **E — bộ đồ đầu tiên (lớn về tài nguyên, 2 nhiệm vụ — sau PoC đạt)**
-- [ ] 17. Phiếu ảnh Gemini 10 món (lưới: 4 góc đổi đồ từ ảnh gốc; cứng: món riêng) — Claude Desktop làm ảnh, người dùng duyệt.
+- [ ] 17. Phiếu ảnh Gemini 10 món (lưới: 4 góc đổi đồ từ ảnh gốc; cứng: món riêng) — Claude Desktop làm ảnh, người dùng duyệt. — **phiếu soạn xong — chờ Claude Desktop làm ảnh** (`docs/phieu_thiet_ke/2026-11-22-anh-4-goc-trang-phuc.md`: 8 món, trừ áo giao lĩnh + nón lá đã có model).
 - [ ] 18. Tripo + `model:tach` / `model:clean` từng món → `design/models/do/`, danh mục `trangPhuc.ts` + `outfit.dart`, LICENSES.
 
 Phụ thuộc: 1 → 2 → 3 → 5; 4 cần 1 (biết vùng cắt) và người dùng chạy Tripo; 17–18 cần PoC đạt (5); 12–13 cần thiết kế + B; 15–16 cần
