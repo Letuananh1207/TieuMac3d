@@ -1397,50 +1397,52 @@ Mẫu một mục:
 - Ảnh: `screens/ThongBao-*.png` (17; nền = ảnh chụp cảnh thật, HUD vẽ giản lược; hình món tạm: cá chép bảng ao, cải từ ảnh Tripo
   `source/thong-bao/cai.png`; xu to `source/thong-bao/xu-to.svg`).
 
-## Buổi giảng — Mặc Ông giảng trên bảng, nhân vật ngồi nghe (cảnh 3D + HUD) · artboard `BuoiGiang-{mo-dau-doc,giang-doc,giang-ngang,giang-may,cau-hoi-doc,cau-hoi-ngang,cau-hoi-dung-doc,ket-thuc-doc,ket-thuc-ngang}.dc.html` · **chờ duyệt** (V-20261122-243, chưa có mục CHANGELOG)
+## Buổi giảng — Mặc Ông viết bảng + giảng bằng tiếng nói, nhân vật ngồi án (cảnh 3D, HUD tối thiểu) · artboard `BuoiGiang-{giang-doc,giang-ngang,giang-may,tam-dung-doc,cau-hoi-doc,cau-hoi-ngang,cau-hoi-may,sai-doc,het-buoi-doc,het-buoi-ngang,kiem-tra-doc,kiem-tra-ngang}.dc.html` · **chờ duyệt** (V-20261122-243 bản 2, chưa có mục CHANGELOG)
 
-- Mục đích: thay **thân buổi học** của màn lớp (`LopHoc-buoi-*` — trang từ Sổ từ) bằng **buổi giảng trong cảnh**: Mặc Ông viết từng từ lên
-  **bảng đen 3D** của lớp, đọc to, giảng nghĩa + câu ví dụ bằng bong bóng thoại, hỏi xen câu nhanh; nhân vật ngồi án nghe. Kế hoạch
-  `docs/tasks/2026-11-22-buoi-giang.md`. Luật: R-LOP-1/2/3 (đề xuất sửa), R-NGOI-1, R-AM-5, R-TU-2, R-TIEN-2, R-HUD-4, R-DIEU-9, R-CHAT (bong bóng NPC).
-- **Không bảng giữa màn**, không dải viên thuốc đỉnh màn: cảnh 3D chiếm cả màn; HUD chỉ có tiêu đề chữ trên cảnh, nút đóng, bong bóng thầy, khay
-  điều khiển (hoặc thẻ câu hỏi / thẻ kết thúc). Thanh công cụ đáy, bản đồ nhỏ, ví, chat **ẩn** trong buổi. Nền ảnh = giữ chỗ (concept
-  `concept/lop-hoc/trong-lop.png` + bảng vẽ đè); cảnh thật là 3D.
-- **Camera ngồi nhìn bảng**: sau lưng – trên đầu nhân vật đang ngồi án hàng trước lối giữa, nhìn lên bảng; khung hình: bảng chiếm ≈ 45 % cao
-  (dọc, bảng ở nửa trên) / ≈ 55 % cao (ngang, máy — bảng lệch trái), Mặc Ông đứng mép phải bảng trên bục, đầu nhân vật thấp ở đáy giữa. Không xoay
-  / zoom trong buổi (chạm cảnh không làm gì).
-- **Bảng đen 3D** (canvas texture vẽ lại mỗi bước, chữ phấn `chalk` #F6F3EA, pinyin phấn vàng #EBD38A): **đang giảng** = hình minh hoạ của từ
-  (ghim giấy, nghiêng −4°, góc trên trái) + chữ Hán to (≈ 33 % cao bảng) + pinyin Lora 700 (≈ 12 %) + gạch chân phấn; hàng từ đã giảng mờ 45 % ở đáy
-  bảng. **Mở đầu** = "Buổi n" (Lora nghiêng, vàng) + tên chủ đề Lora nghiêng to + "k từ mới". **Câu hỏi** = chữ hỏi + "?" vàng (dạng nghĩa → chữ: nghĩa
-  tiếng Việt + "?"); đúng → khoanh tròn phấn + hiện pinyin. **Kết thúc** = tên chủ đề + lưới k từ (Hán + pinyin), 4 cột. Chữ Hán trên bảng = nội
-  dung học (R-HUD-4); chữ trang trí trên bảng chỉ tiếng Việt.
-- **Tiêu đề trên cảnh** (góc trên trái, cách vùng an toàn 16 / 9 ngang): "Buổi n · <chủ đề>" 17/800 + "HSK 1 · Mặc Ông giảng" 13/700, chữ trắng viền
-  `notice-outline` (kiểu chữ thông báo, không khung). **Nút đóng** tròn son 44 (dọc) / 40 (ngang) / 48 (máy, ô phím **Esc**) góc trên phải →
-  hộp "Dừng buổi giảng?" (hộp `.ch-confirm` có sẵn) "Nghe tiếp" / "Đứng dậy" — dừng giữa buổi = chưa học (R-LOP-3 giữ).
-- **Bong bóng thầy** = bong bóng NPC (R-CHAT: `map-paper` viền `gold` 1,5, bo 14, đệm 9 12 11, bóng 0 6 16), tên "Mặc Ông" 12/800 son đậm, đuôi
-  chỉ về miệng thầy. Dọc: dưới bảng bên trái, rộng 262 (x 14, y ≈ 406), đuôi phải. Ngang: phải thầy, rộng 203 (x 594), đuôi trái; câu hỏi / kết thúc:
-  dưới bảng (x 132, rộng 300). Máy: phải thầy, rộng 300. Nội dung giảng: dòng 1 "<Hán 19> <pinyin Lora 14> — nghĩa là **<nghĩa>**." · vạch `#D6BC9C` ·
-  câu ví dụ Hán 16 + pinyin Lora nghiêng 12,5 muted + nghĩa 12,5 muted + loa tròn 28 (chạm = đọc câu ví dụ).
-- **Khay điều khiển** (đáy giữa; khung gỗ đệm 5 bo 20 + giấy bo 15 — khung bảng chung thu nhỏ): dọc 366 × 82 (x 12, đáy cách vùng an toàn 0);
-  ngang 380 × 72 giữa đáy; máy 420 × 82. Trái: "Từ i / k" 15/800 + chấm (đã giảng ngọc, đang son 18 × 8, chưa mờ). Phải: **"Nghe lại"** nút giấy 48
-  (biểu tượng vòng lại; ô phím **R**) — thầy đọc lại từ + câu ví dụ, bong bóng hiện lại; **"Tiếp ›"** nút son 48 (ô phím **Enter**, Space cũng được) —
-  sang từ / bước kế, bấm được cả khi thầy đang nói (cắt âm). Mở đầu: khay "Buổi n / 25" + "k từ · q câu hỏi" + nút son "Bắt đầu ›".
-- **Nhịp một từ** (gợi ý cho phiên code): Tiếp → thầy quay vào bảng, động tác **viết** ≈ 1,2 s (chữ hiện dần trên bảng theo nét / mờ dần) → quay ra,
-  động tác **chỉ tay** vào bảng + **đọc từ** (âm R-AM-5) → bong bóng giảng nghĩa → đọc câu ví dụ → chờ Tiếp. Không tự sang từ.
-- **Câu hỏi xen** (`cau-hoi-*`): sau mỗi 2–3 từ (buổi 6–7 từ → 2–3 câu; câu hỏi từ vừa giảng, dạng a chữ → nghĩa / d nghĩa → chữ xen kẽ — R-TU-2);
-  khay thay bằng **thẻ câu hỏi** cùng khung gỗ + giấy: đầu "Câu hỏi của thầy · i / q" 15/800 (ngang: "Câu hỏi · i / q") + dòng phụ 12,5; 4 phương án
-  cao 42–46 bo 12 (nền trắng viền `#E2D3BC`, vòng chữ A–D 28; máy: ô phím **1–4**). Chọn → chấm tại chỗ: **đúng** = viền ngọc 2 + nền `jadeBg` + ✓,
-  các phương án khác mờ .5, dòng phụ "Đúng rồi!" ngọc, nút son "Tiếp ›" hiện ở đầu thẻ; bảng khoanh chữ + hiện pinyin; thầy khen. **Sai** = phương
-  án chọn viền son + ✗, đáp án đúng viền ngọc, thầy giảng lại ("Chưa đúng đâu — … Cháu nhớ nhé."), không trừ gì. Dọc: thẻ 366 × 264 đáy màn; ngang:
-  thẻ 225 × 310 bên phải; máy: như ngang, rộng 300.
-- **Kết thúc buổi** (`ket-thuc-*`): thầy nói câu kết, bảng hiện lưới cả buổi; **thẻ kết thúc** (khung gỗ + giấy): ấn son tròn "Xong" 56 nghiêng −10
-  + "HẾT BUỔI GIẢNG" 11/800 son giãn .12em + "Buổi n · <chủ đề>" 18/800 + dòng xu "+10 Văn tiền · buổi mới" (chỉ lần đầu; xu cũng bay vào Túi đồ theo
-  hệ thông báo V-201) → "k từ mới vào Sổ từ" + "Câu hỏi: đúng a / q" → chip từ (Hán 13) → nút son "Học tiếp: Buổi n+1 · <chủ đề>" (ngồi lại, buổi kế
-  bắt đầu ngay; ô phím Enter) → hai nút giấy "Xem Sổ từ" (S) · "Đứng dậy" (Esc). Đứng dậy → nhân vật đứng, thầy đi ra sân (R-LOP-1 đề xuất).
-  Buổi xem lại (đã học) → không dòng xu, "ÔN LẠI · BUỔI n" (nhãn thay "HẾT BUỔI GIẢNG").
-- **Vào lớp** (không vẽ — dùng thoại có sẵn): Mặc Ông đứng sân trước Học Đường; thoại → "Đăng ký khoá học" (màn chọn cấp V-231 giữ) / "Vào lớp —
-  Buổi n · <chủ đề>" → màn thoại đóng, thầy đi vào bục, nhân vật tự đi tới án (camera theo sau lưng), chữ trên cảnh "Chạm để bỏ qua" ở đáy (kiểu gợi ý
-  thao tác V-201) → ngồi xong → mở đầu buổi.
-- Bỏ: thân `LopHoc-buoi-dau-*` / `LopHoc-buoi-xong-*` (trang từ Sổ từ + câu nhanh trong sổ). Lộ trình (`LopHoc-lo-trinh-*`) giữ: chạm ô buổi →
-  đóng màn lớp → buổi giảng (đang trong lớp thì ngồi luôn).
-- Chuỗi: khoá `lecture*` trong `l10n/vi.arb` (36 khoá, chờ duyệt).
-- Ảnh: `screens/BuoiGiang-*.png` (9). Nguồn: `source/BuoiGiang-*.dc.html` (nền ảnh concept + hình từ `icons/xuat/`; chưa đưa lên canvas).
+- Mục đích: buổi học như lớp thật — **không bong bóng thoại, không thẻ / bảng nổi**. Mọi chữ (từ Hán, pinyin, nghĩa, câu ví dụ, câu hỏi, đáp án,
+  câu hỏi học tiếp, bài kiểm tra) **viết trên bảng đen 3D**; thầy **giảng bằng tiếng nói** (giọng nam tiếng Việt tạo sẵn + âm tiếng Trung từ vựng
+  R-AM-5). Thay thân buổi học `LopHoc-buoi-*` **và** bài kiểm tra `LopHoc-kiem-tra-*` / `-ket-qua-*` (bài kiểm tra cũng ngồi án, đề trên bảng).
+  Chọn cấp / lộ trình / chứng chỉ (V-231) giữ, mở khi nói chuyện với thầy ở sân. Kế hoạch `docs/tasks/2026-11-22-buoi-giang.md`.
+  Luật: R-LOP-* (sửa + R-LOP-8/9 mới), R-NGOI-1, R-AM-5 (+ âm giảng R-AM-6 mới), R-TU-2, R-TIEN-2, R-HUD-4, R-DIEU-9.
+- **Cảnh**: camera cố định sau – trên đầu nhân vật ngồi án đầu lối giữa, nhìn bảng; bảng chiếm gần hết bề ngang (dọc: 372 / 390, nửa trên) hoặc
+  ≈ 76 % cao (ngang, máy). Mặc Ông đứng **bên trái bảng** trên bục (khớp `noi_that.ts` `teacher`), đầu học trò thấp ở đáy. Không xoay / zoom.
+  Thanh công cụ, bản đồ nhỏ, ví, chat, joystick **ẩn**. Nền ảnh = giữ chỗ (concept `trong-lop.png`, thầy cắt dời sang trái bảng, que chỉ vẽ tạm).
+- **Bảng đen 3D** — tỉ lệ **≈ 1,48 : 1** (đề xuất bảng 4,6 × 3,1 m thay 4 × 1,6 m để đủ chỗ chữ khi màn dọc); mặt chữ = canvas, phấn trắng
+  `#F6F3EA`, phấn vàng `#EBD38A` (pinyin, nhãn), phấn xanh `#A8E0B8` (đúng), phấn hồng `#F4A6A0` (sai). Bố cục ở hệ 356 × 240 (đơn vị bảng):
+  - **Giảng từ** (`giang-*`): hình minh hoạ ghim giấy 62 góc trên trái · chữ Hán 60 · pinyin Lora 22 vàng + "— <nghĩa>" Lora nghiêng 19 · góc trên
+    phải: từ đã giảng mờ 45 % (Hán 15 + pinyin 10) · vạch ngang · "Ví dụ" 11 vàng · câu Hán 22 (từ đang học gạch chân vàng) · pinyin Lora nghiêng 14
+    vàng · nghĩa Lora nghiêng 14. **Đang đọc phần nào** → gạch chân / mũi tên phấn vàng ở phần đó (thay phụ đề). Thầy chỉ tay vào bảng.
+  - **Câu hỏi xen** (`cau-hoi-*`): "Câu hỏi i / q" 12 vàng · đề (Hán 40 + "nghĩa là gì?" Lora nghiêng 21; dạng nghĩa → chữ: "Chữ nào nghĩa là
+    “…”?") · **4 ô đáp án viết phấn** 2 × 2 (164 × 44, viền phấn 1,6, vòng số 1–4 + chữ 15/700 hoặc Hán 22) — **chạm / nhấp thẳng vào ô trên bảng**
+    (tia chọn vào mặt bảng), máy tính phím 1–4 (số đã viết trên ô) · dòng mờ "Chạm vào đáp án trên bảng" / "Bấm phím 1 – 4 hoặc nhấp vào đáp án".
+    **Đúng** = ô phấn xanh + ✓, thầy khen, đi tiếp. **Sai** (`sai-doc`) = ô chọn phấn hồng + ✗, ô đúng phấn xanh + ✓, thầy viết thêm dòng vàng
+    "<Hán> <pinyin> = <nghĩa>" + gạch chân, giảng lại đáp án, rồi đi tiếp (không trừ gì).
+  - **Hết buổi** (`het-buoi-*`): "Hết buổi n · <chủ đề>" Lora nghiêng 22 vàng giữa · "k từ mới:" + các từ Hán 22 · cột phải "+10 Văn tiền / buổi mới"
+    (chỉ lần đầu; xu cũng bay vào Túi đồ theo hệ thông báo V-201) + "Câu hỏi: đúng a / q" · vạch · "Học tiếp buổi n+1 · <chủ đề>?" + 2 ô phấn
+    "1 Học tiếp" · "2 Đứng dậy". Học tiếp → ngồi nguyên, thầy xoá bảng, giảng buổi kế; Đứng dậy → nhân vật đứng, thầy đi ra sân. Buổi 25 xong
+    → ô 1 "Làm bài kiểm tra".
+  - **Bài kiểm tra** (`kiem-tra-*`): "Kiểm tra HSK n" vàng + "Câu i / 30 · đã làm k" phải · vạch 30 đoạn (đã làm xanh, đang vàng) · đề Lora nghiêng 21
+    · 4 ô đáp án (ô chọn = viền vàng 2,5 + nền vàng 12 %, **không báo đúng / sai** — R-LOP-4) · 2 ô phấn nhỏ "‹ Câu trước" · "Câu sau ›" (câu 30:
+    "Nộp bài ›"). Nộp → bảng hỏi "Nộp bài? Đã làm x / 30" + ô "1 Xem lại" · "2 Nộp bài" → bảng kết quả (số câu đúng to, "Đạt" phấn xanh khoanh
+    tròn / "Chưa đạt" + "Thi lại từ ngày mai (dd/mm)" + từ làm sai) + ô "1 Xem chứng chỉ" / "Về" — giấy chứng nhận V-231 giữ. Thầy chỉ đọc đề
+    (nút "Nghe đề"), không giảng, không gợi ý.
+- **HUD tối thiểu** (mép màn, không che bảng):
+  - **Chữ trên cảnh** (trắng viền `notice-outline`, không khung): "Buổi n · <chủ đề>" 15/800 + dòng 12,5/700 có biểu tượng sóng âm: "Từ i / k ·
+    đang giảng" · "Câu hỏi i / q · thầy đang hỏi" · "… · thầy giảng lại" · "Hết buổi · thầy hỏi học tiếp" · "Từ i / k · đã tạm dừng". Dọc: trên
+    trái (dưới tai thỏ); ngang / máy: dưới trái.
+  - **Nút tròn trắng 52 + nhãn viên thuốc** (dùng lại cụm nút hành động `#actions`): **"Tạm dừng"** (II) ↔ **"Tiếp tục"** (▶, trạng thái `on`: nền
+    ngọc viền vàng) · **"Nghe lại"** (vòng lại — thầy nói lại **từ vừa giảng** từ đầu; câu hỏi = đọc lại đề; kiểm tra = "Nghe đề"). Dọc: đáy trái,
+    hàng ngang; ngang / máy: cột phải dưới. Máy tính: ô phím **Space** (tạm dừng / tiếp tục), **R** (nghe lại), **1–4** (đáp án), **← / →** (câu
+    trước / sau khi kiểm tra), **Esc** (đóng).
+  - Tạm dừng (`tam-dung-doc`): âm dừng, thầy đứng yên, bảng giữ nguyên; chữ trên cảnh "Thầy đang chờ — chạm Tiếp tục để nghe tiếp" trên nút.
+  - **Nút đóng** tròn son 40 (48 máy, ô phím Esc) góc trên phải → bảng viết "Dừng buổi học?" + ô "1 Nghe tiếp" · "2 Đứng dậy" (dừng giữa buổi =
+    chưa học; giữa bài kiểm tra = không tính lượt — R-LOP-4).
+- **Nhịp một từ** (liền mạch, không chờ bấm): thầy quay vào bảng **viết** (chữ hiện dần ≈ 1,2 s, kèm hình) → quay ra **chỉ tay** + **đọc từ** (âm
+  Trung) → giọng Việt "… đọc là …, nghĩa là …" → viết + đọc câu ví dụ (âm Trung) → giọng Việt giảng nghĩa câu → nghỉ 1 s → từ sau. Sau từ 2, 4, 6
+  (≤ 3 câu / buổi): câu hỏi — thầy viết đề + 4 ô, đọc đề, **chờ người học chọn** (không tự qua). Chưa có âm giảng tiếng Việt (chưa tạo / thiếu
+  khoá Azure) → chỉ âm Trung, phần Việt im lặng nhưng vẫn viết trên bảng, nghỉ theo độ dài chữ.
+- **Vào lớp** (không vẽ): thoại thầy ở sân → "Vào lớp — Buổi n · <chủ đề>" / "Làm bài kiểm tra HSK n" → thầy đi vào bục, nhân vật tự đi tới án,
+  chữ trên cảnh "Chạm để bỏ qua" đáy giữa → ngồi → buổi bắt đầu.
+- Bỏ khi chốt: `LopHoc-buoi-dau-*`, `LopHoc-buoi-xong-*`, `LopHoc-kiem-tra-*`, `LopHoc-ket-qua-*` (thân bảng giữa màn).
+- Chuỗi: khoá `lecture*` (HUD) + `board*` (chữ phấn) trong `l10n/vi.arb` (chờ duyệt). Ảnh: `screens/BuoiGiang-*.png` (12). Nguồn
+  `source/BuoiGiang-*.dc.html` (nền ảnh concept + hình từ `icons/xuat/`; chưa đưa lên canvas).

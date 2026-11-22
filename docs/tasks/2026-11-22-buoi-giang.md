@@ -1,99 +1,108 @@
-# Buổi giảng — Mặc Ông giảng trên bảng, nhân vật ngồi nghe (V-20261122-243)
+# Buổi giảng — Mặc Ông viết bảng + giảng bằng tiếng nói, nhân vật ngồi nghe (V-20261122-243)
 - Yêu cầu: "ban đầu Mặc Ông sẽ ở ngoài lớp, sau đó nói chuyện đăng ký lớp, rồi từ đó vào học, nhưng việc học không phải như bây giờ mà là
-  học nghĩa là Mặc Ông sẽ giảng trên bảng còn nhân vật sẽ ngồi nghe".
-- Đã hỏi, chốt (người dùng 2026-11-22):
-  1. Mặc Ông **đứng sân trước giảng đường**; nói chuyện → đăng ký (màn chọn cấp V-231C giữ) → **"Vào lớp"**: thầy đi vào đứng bục giảng,
-     **nhân vật tự đi vào ngồi án**, bắt đầu giảng; học xong thầy ra lại sân.
-  2. Buổi học = **giảng từng từ, có câu hỏi xen**: camera ngồi nhìn lên bảng; thầy viết từng từ lên **bảng đen 3D** (chữ Hán + pinyin + hình
-     minh hoạ), đọc to (âm R-AM-5), giảng nghĩa + câu ví dụ bằng bong bóng thoại, chỉ tay vào bảng; sau vài từ hỏi 1 câu nhanh (chọn đáp án);
-     nút **Tiếp / Nghe lại** (máy tính có ô phím).
-  3. **Thay hẳn** màn trang từ kiểu Sổ từ của buổi học (V-231C) bằng buổi giảng; xem lại từ thì mở Sổ từ như thường.
-- Loại: sửa hành vi + giao diện mới + cảnh (động tác NPC, bảng động) · Cỡ: **lớn** · Trạng thái: **chờ duyệt** (kế hoạch + thiết kế
-  `design/screens/BuoiGiang-*.png` chưa chốt)
-- Thiết kế (chờ duyệt): `design/docs/screen_specs.md` mục "Buổi giảng", 9 artboard `design/source/BuoiGiang-*.dc.html`, chuỗi `lecture*` (`design/l10n/vi.arb`).
-  Không cần ảnh concept (không có công trình / khu mới — nội thất `lop-hoc` + bảng đen sẵn có, decisions/0006 miễn).
+  học nghĩa là Mặc Ông sẽ giảng trên bảng còn nhân vật sẽ ngồi nghe" · lượt 2: "Tôi không muốn có bất cứ hình thoại nào mà tất cả phải được
+  viết ở trên bảng và âm thanh giảng bài, nói chung giống như buổi học ngoài thực tế".
+- Đã chốt (người dùng 2026-11-22):
+  1. Mặc Ông **đứng sân trước giảng đường**; nói chuyện → đăng ký / lộ trình / chứng chỉ (màn V-231C giữ) → **"Vào lớp"**: thầy đi vào bục,
+     **nhân vật tự đi vào ngồi án**; học xong, đứng dậy → thầy ra lại sân.
+  2. **Không bong bóng thoại, không thẻ nổi**: mọi chữ (Hán, pinyin, nghĩa tiếng Việt, câu ví dụ, câu hỏi, đáp án) **viết trên bảng đen 3D**;
+     thầy **giảng bằng tiếng nói** — giọng nam tiếng Việt Microsoft qua Azure (vd. `vi-VN-NamMinhNeural`, cùng khoá Azure của V-207), file âm
+     **tạo sẵn theo bài**; phần tiếng Trung dùng âm từ vựng sẵn có (R-AM-5). Chưa có khoá → chỉ âm Trung, phần Việt im lặng (chữ vẫn trên bảng).
+  3. **Giảng liền mạch** (viết → đọc → giảng → tự sang từ sau); người học có **Tạm dừng / Nghe lại từ vừa rồi** (HUD tối thiểu ở mép, máy tính
+     có ô phím).
+  4. Vài từ một lần thầy **viết câu hỏi lên bảng**, người học **chọn ngay trên bảng** (chạm / phím số); sai → thầy giảng lại đáp án rồi đi tiếp.
+  5. Hết buổi thầy hỏi học tiếp (viết + nói) — học tiếp ngồi tại chỗ; đứng dậy thì thầy ra sân. **Bài kiểm tra cuối cấp cũng làm ngồi tại án,
+     đề trên bảng.**
+- Loại: sửa hành vi + giao diện mới + cảnh (bảng động, động tác NPC) + âm (tạo âm giảng) · Cỡ: **lớn** · Trạng thái: **chờ duyệt**
+  (kế hoạch + thiết kế bản 2 `design/screens/BuoiGiang-*.png`, chưa chốt).
+- Thiết kế (chờ duyệt): `design/docs/screen_specs.md` mục "Buổi giảng", 12 artboard `design/source/BuoiGiang-*.dc.html`, chuỗi `lecture*` + `board*`
+  (`design/l10n/vi.arb`). Không cần ảnh concept (nội thất `lop-hoc` sẵn có; đổi cỡ bảng = việc nhỏ, decisions/0006 miễn).
 
 ## Phạm vi
 **Sẽ sửa**
-- `docs/testing/quy_tac/LOP.md` — R-LOP-1 (chỗ đứng thầy: sân ↔ bục), R-LOP-2 (lựa chọn "Vào lớp"), R-LOP-3 (nội dung buổi = buổi giảng), thêm
-  R-LOP-8 (buổi giảng: nhịp, câu hỏi xen, Tiếp / Nghe lại, dừng giữa chừng); `HANH.md` R-HANH-3 (màn bài từ không còn là buổi học), `DIEU.md`
-  (camera ngồi nghe giảng — ngoại lệ R-DIEU-7 / R-NGOI-1).
-- `web/src/zones/lopHocBuoi.ts` — máy trạng thái buổi viết lại thành buổi giảng (mở đầu → từ i (viết · đọc · giảng) → câu hỏi xen → … → kết
-  thúc); thuần, vitest.
-- `web/src/zones/lopHocThoai.ts` — lựa chọn "Vào lớp — Buổi n · <chủ đề>" thay "Học buổi tiếp"; thoại giảng (mở đầu, khen, sửa, kết) mới
-  `web/src/zones/lopHocGiang.ts` (thuần).
-- `web/src/scene/kien_truc/noi_that.ts` — bảng đen `lop-hoc` thêm mặt chữ động (canvas texture) + trả mốc: chỗ thầy viết / chỉ, chỗ ngồi án
-  "học trò" (án hàng đầu, lối giữa); vẽ bảng mới `web/src/scene/bangDen.ts` (canvas 1024 × 512, vẽ lại khi đổi bước).
-- `web/src/player/` — động tác thầy **viết bảng** / **chỉ bảng** (dáng tay như `lamVuonDang.ts` / `bieuCamDang.ts`), đi giữa sân ↔ bục
-  (`npcRoute.ts` `RouteWalker` hoặc `collision/gridPath.ts` như tiểu nhị).
-- Ghép mới `web/src/buoiGiang.ts` (dẫn vào lớp, ngồi, camera, nhịp, âm, gọi `courseAct`), `web/src/lopHoc.ts` (mở buổi giảng thay trang từ),
-  `main.ts` vài dòng (camera / phím / Esc / back).
-- HUD mới `web/src/ui/buoiGiangHud.ts` + `buoiGiang.css` (tiêu đề trên cảnh, bong bóng thầy, khay Tiếp / Nghe lại, thẻ câu hỏi, thẻ kết thúc,
-  hộp dừng) — dùng lại `phimNho`, `amTu.ts` (`phatTu`), khung gỗ + giấy `lopHoc.css`, hộp `.ch-confirm`, `thongBao` (xu bay).
-- Gỡ: thân buổi trong `web/src/ui/lopHocHoc.ts` (trang từ, câu nhanh, cuối buổi), CSS `.lh-b-*` trong `lopHoc.css`, test tương ứng.
-- Đặc tả `design/scene/scene.json` — Mặc Ông (`su-phu`) dời ra sân trước giảng đường (việc `/canh`, nhỏ — miễn concept); `NpcSpec` thêm chỗ
-  đứng bục nếu cần (`spec.ts` mặc định giữ cảnh cũ).
+- Sổ luật `docs/testing/quy_tac/LOP.md` (R-LOP-1 chỗ thầy sân ↔ bục; R-LOP-2 "Vào lớp"; R-LOP-3 buổi = buổi giảng; R-LOP-4 bài kiểm tra trên
+  bảng; mới **R-LOP-8** buổi giảng, **R-LOP-9** dẫn vào lớp / ra sân), `AM.md` (mới **R-AM-6** âm giảng tiếng Việt tạo sẵn), `HANH.md` R-HANH-3,
+  `DIEU.md` (camera nghe giảng, ngoại lệ R-DIEU-4 / R-DIEU-7).
+- Kịch bản giảng thuần `web/src/zones/lopHocGiang.ts` (mới) — sinh từ dữ liệu từ (`zones/sach/hsk*.ts`: Hán, pinyin, nghĩa, câu ví dụ) + giáo trình
+  `zones/tuVung/bai.ts`: danh sách bước (viết · âm Trung · lời Việt · nghỉ), câu hỏi xen, lời khen / sửa, lời kết; **cùng nguồn** cho công cụ tạo âm.
+- Máy trạng thái `web/src/zones/lopHocBuoi.ts` (viết lại: chạy theo đồng hồ + tạm dừng / nghe lại / chọn / dừng), `lopHocThi.ts` (giữ luật, thêm
+  trạng thái "hỏi nộp", "kết quả" để vẽ bảng), `lopHocThoai.ts` ("Vào lớp — Buổi n", "Làm bài kiểm tra" → vào lớp).
+- Âm: công cụ tạo âm giảng `web/scripts/am-giang.mjs` (+ `npm run am:giang`, theo mẫu `am-tu.sh` / `am.mjs` V-207) → `design/am/giang/<bài>/*.mp3`
+  (người dùng nghe duyệt) → chép `web/public/am/giang/**` + bảng sinh `web/src/zones/lopHocGiang.g.ts` (file sinh — ghi vào bảng CLAUDE.md).
+- Cảnh: bảng đen `web/src/scene/kien_truc/noi_that.ts` `lop-hoc` (cỡ bảng theo đặc tả, mặt chữ động, mốc thầy viết / chỉ, án học trò, chỗ đứng
+  sân) + vẽ bảng `web/src/scene/bangDen.ts` (mới: canvas → `CanvasTexture`, chọn ô bằng toạ độ UV), `SceneSpec` (cỡ bảng, `camera.lecture`;
+  mặc định giữ cảnh cũ), `design/scene/scene.json` (Mặc Ông ra sân — `/canh`).
+- NPC: động tác **viết / chỉ / quay** (`web/src/player/` theo `lamVuonDang.ts`), đi sân ↔ bục (`collision/gridPath.ts` như tiểu nhị).
+- Ghép mới `web/src/buoiGiang.ts` (vào lớp, ngồi, camera, chạy kịch bản, âm, chạm bảng, gọi `courseAct`), `web/src/lopHoc.ts` (mở buổi / kiểm tra
+  qua buổi giảng), `main.ts` vài dòng (camera, phím, Esc, back).
+- HUD `web/src/ui/buoiGiangHud.ts` + `.css` (chữ trên cảnh, nút tròn Tạm dừng / Tiếp tục / Nghe lại, nút đóng; dùng lại `#actions` style, `phimNho`).
+- Gỡ: thân buổi + bài kiểm tra + kết quả trong `web/src/ui/lopHocHoc.ts`, CSS `.lh-b-*` / kiểm tra trong `lopHoc.css`, test tương ứng.
 
-**Cần kiểm tra** — `web/src/bridge/courseBridge.ts` + `docs/bridge.md` (`courseAct` "học xong buổi" giữ nguyên dạng → **không đổi cầu nối**),
-`app/lib/journey/course.dart` (luật lưu + thưởng không đổi), `ngoiMat.ts` / `gamePlay.ts` `tableCamera` (mẫu camera ngồi), `townNpcs.ts`
-(NPC đi), `tieuNhi.ts` (đường lưới trong nhà), `thanhCongCu` (ẩn thanh khi giảng), `chatRoom.ts` (bong bóng NPC), `hocDuong.test.ts`,
-`lopHocView.test.ts`, `lopHocBuoi.test.ts`, Canvas 3D (`designPreview.ts`).
+**Cần kiểm tra** — `bridge/courseBridge.ts` + `docs/bridge.md` (`courseAct` học xong buổi / nộp bài **giữ nguyên dạng** → không đổi cầu nối),
+`app/lib/journey/course.dart`, `ui/amTu.ts` (`phatTu`), `zones/tuVung/am.g.ts`, `web/scripts/am.mjs`, `.claude/skills/tai-nguyen/scripts/am-tu.sh`
+(khoá Azure V-207), `ngoiMat.ts` / `gamePlay.ts` `tableCamera`, `tieuNhi.ts`, `thanhCongCu` (ẩn thanh), `thongBao` (xu bay), `hocDuong.test.ts`,
+`lopHocView.test.ts`, `lopHocThi.test.ts`, Canvas 3D `designPreview.ts`, font chữ Hán (`fonts:han` phải có đủ chữ câu ví dụ để vẽ canvas).
 
-**Không đụng** — màn chọn cấp / lộ trình / bài kiểm tra / kết quả / chứng chỉ (V-231C), luật lưu Flutter, Sổ từ, từ gắn vật (R-VAT-*), Nói theo
-ở thẻ từ gắn vật.
+**Không đụng** — chọn cấp / lộ trình / chứng chỉ / Túi đồ / treo nhà (V-231C), luật lưu + thưởng Flutter, Sổ từ, từ gắn vật (R-VAT-*).
 
 ## Giả định / cần quyết định
-1. **"Nói theo"** (ghi âm so giọng ở trang từ cũ) — bỏ khỏi buổi giảng (đề xuất; vẫn có ở thẻ từ gắn vật / Sổ từ) hay thêm nút "Nói theo" trên khay?
-2. **Câu hỏi xen**: mỗi 2–3 từ một câu (buổi 6–7 từ → 2–3 câu), câu về từ vừa giảng, sai không trừ gì, thầy giảng lại. Có muốn **bắt trả lời lại
-   tới khi đúng** không? (đề xuất: không — chỉ đếm "đúng a / q" cho vui, thưởng +10 không phụ thuộc.)
-3. **Tiếp** chỉ bằng tay (đề xuất) hay có chế độ thầy tự giảng tiếp sau ≈ 3 s?
-4. **Đang ở trong lớp** mà mở buổi (ví dụ "Học tiếp: Buổi n+1" ở thẻ kết thúc, hay từ lộ trình): ngồi luôn, thầy ở bục — đề xuất có. Thầy ra sân
-   khi nhân vật **đứng dậy** hoặc rời lớp.
-5. Màn lớp (chọn cấp / lộ trình / thi) vẫn mở bằng thoại ở **sân** (thầy ngoài lớp) — đề xuất; "Làm bài kiểm tra" giữ dạng bảng giữa màn (không
-   ngồi án).
-6. Ngồi án **thường** (R-NGOI-1) trong lớp khi không có buổi: giữ như cũ (camera ngồi toàn cảnh).
+1. **Cỡ bảng đen**: 4 × 1,6 m hiện tại quá dẹt để viết đủ chữ khi màn dọc → đề xuất **4,6 × 3,1 m** (tỉ lệ 1,48, chiếm gần hết vách sau 13 m,
+   mép dưới ≈ 0,9 m trên bục). Thiết kế vẽ theo tỉ lệ này.
+2. **Câu hỏi xen**: sau từ 2, 4, 6 (≤ 3 câu / buổi), hỏi từ vừa giảng, dạng a / d xen kẽ; chọn sai → giảng lại rồi đi tiếp, không bắt chọn lại.
+3. **"Nói theo"** (ghi âm so giọng) — bỏ khỏi buổi giảng (vẫn có ở từ gắn vật / Sổ từ).
+4. **Lời giảng tiếng Việt**: theo mẫu cố định sinh từ dữ liệu ("<từ> — đọc là <pinyin>, nghĩa là <nghĩa>. Ví dụ: … nghĩa là …") — không viết tay
+   từng bài; câu dẫn / khen / sửa / kết có vài biến thể. Pinyin trong lời Việt đọc bằng âm Trung của từ (không để giọng Việt đọc pinyin).
+5. **Khoá Azure**: dùng khoá của V-207 trên máy người dùng (biến môi trường, không commit); chưa có → bỏ qua, chạy chế độ im lặng phần Việt.
+6. Ngồi án thường (R-NGOI-1) trong lớp khi không có buổi: giữ như cũ.
 
 ## Nhiệm vụ
-Lớp dưới lên. Cỡ: S ≤ 1 file nhỏ · M vài file · L nhiều file / cần thử máy.
+Cỡ: S ≤ 1 file nhỏ · M vài file · L nhiều file / cần thử máy.
 
-- [ ] 1. **Sổ luật** (S) — sửa R-LOP-1/2/3, R-HANH-3, thêm R-LOP-8 + camera nghe giảng (DIEU); `/dong-bo-quy-tac` chép online. Xong khi:
+- [ ] 1. **Sổ luật** (S) — sửa R-LOP-1/2/3/4, R-HANH-3, thêm R-LOP-8/9, R-AM-6, camera nghe giảng (DIEU); `/dong-bo-quy-tac`. Xong khi:
       `dart tool/rule_trace.dart` sạch, sổ online khớp.
-- [ ] 2. **Luật buổi giảng thuần** (M · `zones/`) — `lopHocBuoi.ts` viết lại: bước `mo-dau | tu(i, pha: viet·doc·giang) | hoi(j) | xong`,
-      lịch câu hỏi (sau từ 2, 4, 6…; ≤ 3 câu), `tiep`, `ngheLai`, `chon`, `soDung`; thoại `lopHocGiang.ts` (mở đầu, câu giảng, khen / sửa, kết — R-HUD-4).
-      Test vitest `lopHocBuoi.test.ts` (đổi), `lopHocGiang.test.ts`. Xong khi: `npm test` xanh, đủ nhánh câu hỏi đúng / sai / dừng giữa.
-- [ ] 3. **Vị trí thầy + dẫn vào lớp** (M · `scene/`, `player/`, ghép) — `su-phu` đứng sân trước cửa (đặc tả, `/canh`); "Vào lớp" → thầy đi
-      theo đường (cửa → lối giữa → bục, `gridPath` như tiểu nhị), nhân vật tự đi tới án học trò (đi như chạm-để-đi, khoá điều khiển), "Chạm để
-      bỏ qua" → dịch chuyển tức thì; kết thúc → thầy đi ra sân. Test: `hocDuong.test.ts` (mốc bục / án / sân trong phòng, đường không chạm va chạm).
-      Xong khi: thử trình duyệt đi vào / ra không kẹt, ≤ 6 s.
-- [ ] 4. **Ngồi án + camera nhìn bảng** (M · `input/` / ghép) — dáng ngồi án (R-NGOI-1 sẵn có), camera cố định sau – trên đầu nhân vật nhìn tâm
-      bảng (khung theo `screen_specs` — dọc bảng nửa trên, ngang lệch trái), số camera trong `SceneSpec` (`camera.lecture`, mặc định), khoá xoay /
-      zoom, R-DIEU-4 không áp. Xong khi: ảnh chụp 3 tỉ lệ khớp `BuoiGiang-giang-*`.
-- [ ] 5. **Bảng đen vẽ chữ động** (M · `scene/`) — `bangDen.ts`: canvas 1024 × 512 → `CanvasTexture` trên mặt bảng (`MeshBasicMaterial`, 1 draw
-      call, thay lớp chữ phấn cũ), vẽ: mở đầu / từ (hình `hinh.g.ts` + Hán font `Han Serif` + pinyin) / câu hỏi / tổng kết; hiện dần (viết) bằng mặt
-      nạ quét trái → phải 1,2 s; vẽ lại chỉ khi đổi bước (`needsUpdate`). Font chữ Hán: bảo đảm subset `fonts:han` có đủ chữ của giáo trình.
-      Xong khi: Canvas 3D `?dang=buoi-giang` hiện đủ 4 trạng thái.
-- [ ] 6. **Động tác thầy viết / chỉ** (M · `player/`) — dáng "viết" (tay phải giơ chạm bảng, lắc nhẹ theo nét) + "chỉ" (tay duỗi về chữ, đầu nhìn
-      người học) + quay người giữa bảng ↔ lớp; dùng xương chuẩn như `lamVuonDang.ts`. Xong khi: phòng thử `?dang=dong-tac` có hai dáng, không
-      xuyên thân.
-- [ ] 7. **Nhịp giảng + âm** (M · ghép `buoiGiang.ts`) — mỗi từ: viết → chỉ + đọc từ (`phatTu`) → bong bóng giảng → đọc câu ví dụ → chờ Tiếp; Tiếp
-      khi đang nói = cắt âm sang bước kế; Nghe lại = đọc lại từ + câu. Không có âm → chỉ bong bóng (R-AM-5). Xong khi: thử máy nghe đủ, không chồng âm.
-- [ ] 8. **HUD buổi giảng** (M · `ui/`) — theo `BuoiGiang-*`: tiêu đề chữ trên cảnh, nút đóng + hộp "Dừng buổi giảng?", bong bóng thầy (neo đầu
-      thầy chiếu màn hình, kẹp trong vùng an toàn), khay "Từ i / k" + Nghe lại + Tiếp, thẻ câu hỏi 4 phương án, thẻ kết thúc; ô phím R · Enter /
-      Space · 1–4 · S · Esc (R-DIEU-9); ẩn thanh công cụ / bản đồ nhỏ / chat trong buổi. Test DOM nhẹ (vitest jsdom nếu có sẵn) hoặc ảnh so.
-- [ ] 9. **Câu hỏi xen** (S · ghép + HUD) — bảng chuyển chữ hỏi; chọn → chấm tại chỗ, thầy khen / sửa, bảng khoanh + pinyin; Tiếp.
-- [ ] 10. **Kết thúc + thưởng** (S) — `courseAct` hoàn thành buổi như cũ (+10 lần đầu, bài vào Sổ từ — R-LOP-3 / R-VAT-8), xu bay hệ thông báo
-      V-201; "Học tiếp" → buổi kế tại chỗ; "Xem Sổ từ" → mở Sổ từ (nhân vật đứng dậy); "Đứng dậy" → thầy ra sân. Dừng giữa → không gửi gì.
-- [ ] 11. **Gỡ màn trang từ cũ** (S) — xoá thân buổi trong `ui/lopHocHoc.ts` (`dauBuoi`, trang từ, câu nhanh, cuối buổi), CSS `.lh-b-*`, chuỗi
-      không dùng; lộ trình chạm ô buổi → buổi giảng. Liệt kê rác: `LopHoc-buoi-dau-*`, `LopHoc-buoi-xong-*` (đánh dấu "thay bởi BuoiGiang" khi chốt).
-- [ ] 12. **Canvas 3D + build** (S) — `?dang=buoi-giang&buoc=mo-dau|tu|hoi|xong`; `npm run build`; đo fps trước / sau trong lớp.
+- [ ] 2. **Kịch bản giảng mỗi bài** (M · `zones/`) — `lopHocGiang.ts`: từ dữ liệu từ + bài sinh danh sách bước `{viet: phần bảng, am: 'zh:<id>' |
+      'vi:<mã câu>', nghi: s}` + câu hỏi xen (R-TU-2) + lời khen / sửa / kết; mã câu Việt ổn định (băm nội dung) để công cụ âm dùng chung. Test vitest
+      `lopHocGiang.test.ts` (mỗi bài HSK 1–2 sinh đủ bước, không thiếu nghĩa / ví dụ, câu hỏi đúng vị trí). Xong khi: `npm test` xanh.
+- [ ] 3. **Tạo âm giảng tiếng Việt qua Azure** (M · `web/scripts/`, skill `tai-nguyen`) — `am-giang.mjs`: đọc kịch bản (task 2) → gọi Azure TTS
+      `vi-VN-NamMinhNeural` (SSML, tốc độ chậm −10 %), lưu `design/am/giang/<bài>/<mã>.mp3`, bỏ qua file đã có, `--chi <bài>`, `--nghe`; chép +
+      sinh `lopHocGiang.g.ts` (danh sách mã có âm) trong `npm run am`. Không khoá → báo + thoát 0. Ghi giấy phép / nguồn âm (`design/am/`). Người
+      dùng nghe duyệt bài 01–03 trước rồi tạo hết 50 bài. Xong khi: bài 01 phát đủ, build nhận âm, kích thước ghi lại (ước ≈ 25 câu × 50 bài × 15 KB
+      ≈ 19 MB — cần duyệt nếu lớn).
+- [ ] 4. **Máy trạng thái buổi giảng** (M · `zones/`) — `lopHocBuoi.ts` viết lại: chạy bước theo thời lượng âm (hoặc độ dài chữ khi im lặng),
+      `tamDung`, `tiepTuc`, `ngheLai` (về đầu từ đang / vừa giảng), `chon(i)` ở câu hỏi (đúng → khen; sai → bước giảng lại), cuối buổi (học tiếp /
+      đứng dậy / làm bài kiểm tra), dừng giữa (chưa học). Bài kiểm tra: `lopHocThi.ts` thêm bước hỏi nộp + kết quả. Test vitest đủ nhánh.
+- [ ] 5. **Vị trí thầy + dẫn vào lớp / ra sân** (M · `scene/`, `player/`, ghép) — `su-phu` đứng sân trước cửa (đặc tả, `/canh`); "Vào lớp" / "Làm bài
+      kiểm tra" → thầy đi cửa → lối giữa → bục (`gridPath`), nhân vật tự đi tới án học trò (khoá điều khiển), "Chạm để bỏ qua" → dịch tức thì;
+      đứng dậy → thầy đi ra sân. Test `hocDuong.test.ts` (mốc bục / án / sân, đường không chạm va chạm). Xong khi: đi vào / ra ≤ 6 s, không kẹt.
+- [ ] 6. **Ngồi án + camera nhìn bảng** (M · ghép, `SceneSpec`) — camera cố định sau – trên đầu nhìn tâm bảng, khung theo `BuoiGiang-*` (dọc: bảng
+      gần hết bề ngang, nửa trên; ngang / máy: bảng ≈ 76 % cao); `camera.lecture` trong đặc tả (mặc định); khoá xoay / zoom; R-DIEU-4 không áp.
+- [ ] 7. **Bảng đen vẽ chữ động + chọn trên bảng** (L · `scene/`) — cỡ bảng mới (quyết định 1); `bangDen.ts`: canvas 1024 × 690 → `CanvasTexture`
+      (1 mặt, `MeshBasicMaterial`, thay lớp chữ phấn cũ); vẽ các trạng thái: giảng từ (hình `hinh.g.ts`, Hán, pinyin, nghĩa, ví dụ, gạch chân phần
+      đang đọc), câu hỏi + 4 ô, đúng / sai + dòng giảng lại, hết buổi + 2 ô, hỏi dừng, bài kiểm tra (vạch 30, ô chọn, ‹ ›), hỏi nộp, kết quả;
+      "viết dần" = mặt nạ quét 1,2 s; `hitBoard(uv)` → ô nào (tia chọn từ `tapToMove` `pickObject`). Xong khi: Canvas 3D `?dang=buoi-giang&buoc=…`
+      khớp 12 ảnh thiết kế; chạm đúng ô trên điện thoại.
+- [ ] 8. **Động tác thầy viết / chỉ / quay** (M · `player/`) — dáng viết (tay phải chạm bảng, rung nhẹ theo nét), chỉ (tay duỗi về phần đang đọc,
+      đầu nhìn học trò), quay người bảng ↔ lớp; phòng thử `?dang=dong-tac`. Xong khi: không xuyên thân, khớp nhịp task 4.
+- [ ] 9. **Ghép âm + nhịp** (M · `buoiGiang.ts`) — phát nối tiếp âm Trung (`phatTu`) + âm Việt (task 3) theo bước; tạm dừng = pause âm + đồng hồ;
+      nghe lại = cắt âm, chạy lại từ; một kênh, không chồng âm; app xuống nền → tạm dừng. Thử máy: Android + iOS + trình duyệt.
+- [ ] 10. **HUD tối thiểu** (S · `ui/`) — chữ trên cảnh (tiêu đề + trạng thái), nút tròn Tạm dừng ↔ Tiếp tục / Nghe lại (Nghe đề) + nhãn viên thuốc,
+      nút đóng; ô phím Space · R · 1–4 · ← → · Esc (R-DIEU-9); ẩn thanh công cụ / bản đồ nhỏ / ví / chat / joystick trong buổi.
+- [ ] 11. **Kết thúc + thưởng + bài kiểm tra** (S) — `courseAct` hoàn thành buổi như cũ (+10 lần đầu, bài vào Sổ từ — R-LOP-3 / R-VAT-8), xu bay
+      V-201; học tiếp → buổi kế tại chỗ; sau buổi 25 → "Làm bài kiểm tra" tại chỗ; nộp bài → `courseAct` thi như cũ → kết quả trên bảng → "Xem
+      chứng chỉ" mở giấy V-231 (đứng dậy).
+- [ ] 12. **Gỡ màn cũ** (S) — xoá thân buổi / kiểm tra / kết quả trong `ui/lopHocHoc.ts`, CSS, chuỗi, test thừa; lộ trình chạm ô buổi / ô kiểm tra →
+      đóng màn lớp → vào lớp. Rác: `LopHoc-buoi-*`, `LopHoc-kiem-tra-*`, `LopHoc-ket-qua-*` (đánh dấu "thay bởi BuoiGiang" khi chốt).
+- [ ] 13. **Canvas 3D + build + đo** (S) — `?dang=buoi-giang&buoc=giang|tam-dung|hoi|sai|het|thi`; `npm run build`; đo fps trong lớp trước / sau.
 
-## Rủi ro hiệu năng
-- Bảng: thay 1 mặt phẳng chữ phấn (đã có khi `han` khác rỗng) bằng 1 mặt `CanvasTexture` 1024 × 512 (≈ 2 MB VRAM) → **+0–1 draw call**; vẽ lại
-  canvas chỉ khi đổi bước (≈ 10–20 lần / buổi), hiệu ứng "viết" quét 1,2 s = cập nhật texture mỗi khung trong 1,2 s → giới hạn 20 lần / s.
-- Thầy đi trong lớp: dùng model có sẵn, không thêm đèn / bóng (quy tắc 4). Camera cố định → giảm việc R-DIEU-4.
-- Hình minh hoạ vẽ vào canvas: ảnh webp ≤ 10 KB đã nạp cho Sổ từ, không tải thêm.
-- Âm: một kênh `phatTu`, dừng âm cũ trước khi phát.
+## Rủi ro
+- **Hiệu năng**: bảng = 1 mặt `CanvasTexture` 1024 × 690 (≈ 2,8 MB VRAM), +0–1 draw call (thay lớp chữ phấn cũ); vẽ lại khi đổi bước, "viết dần"
+  cập nhật texture ≤ 20 lần / s trong 1,2 s. Thầy đi: model có sẵn, không đèn / bóng mới. Camera cố định → bớt việc R-DIEU-4.
+- **Đọc chữ trên bảng 3D ở màn dọc**: chữ nhỏ nhất (pinyin câu ví dụ) ≈ 14 px; mờ nếu texture nhỏ / mipmap → canvas đủ lớn, `anisotropy`, chữ phấn
+  không viền mảnh. Kiểm trên Android tầm trung.
+- **Âm**: dung lượng gói app (ước ≈ 20 MB cho 50 bài) — có thể chỉ đóng gói HSK 1 trước; giọng Azure là dịch vụ trả phí ngoài máy (chỉ lúc tạo, app
+  chạy offline). Chưa có khoá → chế độ im lặng phần Việt vẫn chạy.
+- **Chạm trên bảng**: ô đáp án ≥ 44 px trên màn dọc (thiết kế: ô 164 × 44 đơn vị bảng ≈ 171 × 46 px) — đạt.
 
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build · cd app && flutter analyze ·
-flutter test -r failures-only test/rules · dart tool/rule_trace.dart · thử máy: Android tầm trung fps trong lớp ≥ 30, dọc + ngang, máy tính phím.
+flutter test -r failures-only test/rules · dart tool/rule_trace.dart · thử máy: Android tầm trung fps trong lớp ≥ 30, dọc + ngang, máy tính phím, âm.
