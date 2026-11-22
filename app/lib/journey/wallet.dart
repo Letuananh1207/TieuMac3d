@@ -16,7 +16,7 @@ const gameDailyCap = 60;
 /// Vật sở hữu sẵn khi mới cài app (R-NHA-4): Trúc cảnh, Đèn lồng, Tranh chữ.
 const starterDecor = ['truc-canh', 'den-long', 'tranh-chu'];
 
-enum RewardKind { learn, gameWin, gameDraw, gameLose, gameCapped }
+enum RewardKind { learn, gameWin, gameDraw, gameLose, gameCapped, certificate }
 
 /// Một khoản thưởng — để màn Flutter chạy hiệu ứng xu bay + nhãn (R-TIEN-5). Số dư đã cộng sẵn trong kho.
 class Reward {
@@ -31,7 +31,7 @@ class Reward {
   /// tên trò ("Cờ caro", "Đàn cầm")
   final String? game;
 
-  /// tên bài vừa học ("Học bài Chào hỏi") / từ vừa ôn ("Ôn đúng 朋友") — nhãn R-TIEN-5
+  /// tên bài vừa học ("Chào hỏi") / tên chứng chỉ ("Chứng chỉ HSK 1") — nhãn R-TIEN-5
   final String? title;
 
   @override
@@ -55,6 +55,9 @@ String firstHan(String word) => word.isEmpty ? '' : String.fromCharCode(word.run
 
 /// Học 1 bài mới [title] (lần đầu "Đã lĩnh hội" — R-HANH-3), [firstWord] = từ đầu bài → +10, xu khắc chữ đầu.
 Reward learnReward(String title, String firstWord) => Reward(RewardKind.learn, learnCoins, char: firstHan(firstWord), title: title);
+
+/// Đạt bài kiểm tra cuối cấp (R-LOP-5, R-TIEN-2): [title] = "Chứng chỉ HSK 1", [amount] = 50 (`certificateCoins` ở `course.dart`).
+Reward certificateReward(String title, int amount) => Reward(RewardKind.certificate, amount, title: title);
 
 /// Thưởng gốc của một ván (chưa tính trần): `game` = `co` | `dan-cam`, `outcome` = `thang` | `hoa` | `thua`; lạ (kể cả
 /// `dau-chu`, `luu-thuong` đã bỏ — V-206) → 0. Đàn cầm theo bài Tri âm / Thanh nhã / Tập đàn 5 / 3 / 1 (R-CAM-4).
@@ -118,6 +121,7 @@ int coinsToFly(int amount) => amount <= 0 ? 0 : ((amount + 4) ~/ 5).clamp(1, 5);
 /// Nhãn lý do (R-TIEN-5; chuỗi `reward*` ở design/l10n/vi.arb).
 String rewardLabel(Reward r) => switch (r.kind) {
       RewardKind.learn => '+${r.amount} · Học bài ${r.title ?? ''}',
+      RewardKind.certificate => '+${r.amount} · ${r.title ?? ''}',
       // Đàn cầm theo bài: nhãn là hạng bài (R-CAM-4, R-TIEN-5) — "+5 · Tri âm"
       RewardKind.gameWin when r.game == camGameName => '+${r.amount} · Tri âm',
       RewardKind.gameDraw when r.game == camGameName => '+${r.amount} · Thanh nhã',

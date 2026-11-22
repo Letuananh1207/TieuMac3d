@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../theme/app_colors.dart';
+import 'course_event.dart';
 import 'garden_event.dart';
 import 'mang_event.dart';
 import 'micro.dart';
@@ -36,6 +37,9 @@ class SceneView extends StatefulWidget {
     this.onNongAct,
     this.onGetTuVat,
     this.onTuVatAct,
+    this.onGetCourse,
+    this.onCourseAct,
+    this.onOpenCourse,
   });
 
   final WebUri url;
@@ -91,6 +95,15 @@ class SceneView extends StatefulWidget {
 
   /// Một thao tác nông trại (`nongAct`): Flutter tính + ghi, trả `nongActReply`. `null` → trả `null` (không làm gì).
   final Future<Map<String, Object?>> Function(NongActArgs args)? onNongAct;
+
+  /// Trả lời `getCourse` — khoá học đã lưu (R-LOP-6). `null` → trả `null`, trang dùng ví thử / chỉ xem.
+  final Map<String, Object?> Function()? onGetCourse;
+
+  /// Một thao tác khoá học (`courseAct` — R-LOP-2…5): Flutter tính + ghi, trả `courseActReply`. `null` → trả `null`.
+  final Future<Map<String, Object?>> Function(CourseActArgs args)? onCourseAct;
+
+  /// Mở màn lớp học (`openCourse`); đóng → `resume`. `null` (màn chờ thiết kế — V-231) → trả `false`, trang tự xử lý.
+  final Future<void> Function(BuildContext context, OpenCourseRequest request)? onOpenCourse;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -181,6 +194,19 @@ class _SceneViewState extends State<SceneView> {
       final a = tuVatActArgs(args);
       final act = widget.onTuVatAct;
       return act != null && a != null ? act(a) : null;
+    }
+    if (type == 'getCourse' && isGetCourse(args)) return widget.onGetCourse?.call();
+    if (type == 'courseAct') {
+      final a = courseActArgs(args);
+      final act = widget.onCourseAct;
+      return act != null && a != null ? act(a) : null;
+    }
+    if (type == 'openCourse') {
+      final f = widget.onOpenCourse;
+      final req = OpenCourseRequest.parse(args);
+      if (f == null || req == null) return false;
+      f(context, req).whenComplete(() => _controller?.evaluateJavascript(source: resumeScript()));
+      return true;
     }
     if (type == 'getMang' && isGetMang(args)) return widget.onGetMang?.call();
     if (type == 'mangAct') {

@@ -1,0 +1,257 @@
+/**
+ * Lớp học HSK (R-LOP-2…7): khoá = cấp HSK, buổi = bài giáo trình (`tuVung/bai.ts`), bài kiểm tra cuối cấp, chứng chỉ.
+ * **Bản TS chép luật của `app/lib/journey/course.dart`** (một nguồn khi có Flutter — trang chỉ hiện; chế độ thử trình duyệt
+ * R-LOP-7 thì chạy bản này) — đổi luật: sửa sổ `docs/testing/quy_tac/LOP.md` → sửa cả hai file, test hai phía cùng ví dụ sổ
+ * (`lopHoc.test.ts` ↔ `app/test/rules/lop_hoc_test.dart`). Thuần — không three, không DOM, không lưu.
+ */
+import { BAI_HOC, type BaiHoc } from './tuVung/bai';
+
+/** Các cấp HSK của lớp (R-LOP-2). */
+export const CAP_HSK = [1, 2, 3, 4, 5, 6] as const;
+
+/** Bài của từng cấp có bài: [bài đầu, bài cuối] (số thứ tự bài) — `courseRanges` ở Dart; test kiểm khớp `BAI_HOC`. */
+export const KHOA_PHAM_VI: Readonly<Record<number, readonly [number, number]>> = { 1: [1, 25], 2: [26, 50] };
+
+/** Số câu bài kiểm tra · số câu đúng để đạt (R-LOP-4) · thưởng chứng chỉ (R-LOP-5) — `examSize`, `examPass`, `certificateCoins` ở Dart. */
+export const SO_CAU_THI = 30;
+export const DIEM_DAT = 24;
+export const THUONG_CHUNG_CHI = 50;
+
+/** Một lần thi của một cấp (ngày = mã ngày giờ VN `maNgayVN`; −1 = chưa). */
+export interface ThiCap {
+  /** ngày đạt (có chứng chỉ) */
+  passDay: number;
+  /** điểm cao nhất (câu đúng / 30) */
+  best: number;
+  /** ngày trượt gần nhất — thi lại từ ngày sau */
+  failDay: number;
+}
+
+/** Khoá học đã lưu (R-LOP-6): cấp đã đăng ký + kết quả thi theo cấp (khoá `'1'`, `'2'`…). */
+export interface KhoaLuu {
+  registered: number[];
+  exams: Record<string, ThiCap>;
+}
+
+export const freshKhoa = (): KhoaLuu => ({ registered: [], exams: {} });
+
+/** Trạng thái một cấp: chưa có bài · chưa mở · mở (chưa đăng ký) · đang học · học đủ buổi, chờ thi · có chứng chỉ. */
+export type TrangThaiCap = 'bien-soan' | 'khoa' | 'mo' | 'dang-hoc' | 'cho-thi' | 'dat';
+
+/** Một cấp như trang / màn hiện (R-LOP-2/3/4/5). */
+export interface CapView {
+  cap: number;
+  /** "HSK 1" */
+  name: string;
+  status: TrangThaiCap;
+  registered: boolean;
+  /** số buổi đã học / tổng (0 / 0 khi đang biên soạn) */
+  done: number;
+  total: number;
+  /** buổi kế (buổi chưa học đầu tiên) + số thứ tự trong cấp; học hết → `null` */
+  next: { lesson: BaiHoc; index: number } | null;
+  /** vào thi thường được ngay (đăng ký + đủ buổi + chưa đạt + đã tới ngày) */
+  canExam: boolean;
+  /** thi vượt cấp được ngay (có bài, chưa đạt, đã tới ngày) */
+  canSkip: boolean;
+  /** trượt hôm nay → ngày được thi lại; khác → −1 */
+  retakeDay: number;
+  best: number;
+  passDay: number;
+}
+
+const NO_THI: ThiCap = { passDay: -1, best: 0, failDay: -1 };
+
+/** Bài (buổi) của cấp [cap] theo thứ tự; cấp chưa có bài → rỗng. */
+export function buoiCua(cap: number, pool: readonly BaiHoc[] = BAI_HOC): BaiHoc[] {
+  const r = KHOA_PHAM_VI[cap];
+  return r ? pool.slice(r[0] - 1, r[1]) : [];
+}
+
+/** Cấp của bài [lessonId] (`bai-07` → 1); lạ → 0. */
+export function capCuaBai(lessonId: string): number {
+  const n = /^bai-(\d+)$/.exec(lessonId)?.[1];
+  if (!n) return 0;
+  const i = Number(n);
+  for (const [cap, [a, b]] of Object.entries(KHOA_PHAM_VI)) if (i >= a && i <= b) return Number(cap);
+  return 0;
+}
+
+export const tenCap = (cap: number): string => `HSK ${cap}`;
+/** "Chứng chỉ HSK 1" (R-LOP-5, chữ Việt — R-HUD-4). */
+export const tenChungChi = (cap: number): string => `Chứng chỉ ${tenCap(cap)}`;
+
+const coBai = (cap: number) => KHOA_PHAM_VI[cap] !== undefined;
+const thiCua = (k: KhoaLuu, cap: number): ThiCap => k.exams[String(cap)] ?? NO_THI;
+const dat = (k: KhoaLuu, cap: number) => thiCua(k, cap).passDay >= 0;
+
+/** Cấp đã đăng ký: đã lưu + cấp có bài đã học (người cũ — R-LOP-6). */
+export function daDangKy(k: KhoaLuu, lessons: readonly string[]): Set<number> {
+  return new Set([...k.registered, ...lessons.map(capCuaBai).filter((c) => c > 0)]);
+}
+
+/** Cấp mở chưa (R-LOP-2): HSK 1 mở sẵn, HSK n+1 mở khi có chứng chỉ HSK n. */
+export const capMo = (k: KhoaLuu, cap: number): boolean => cap === 1 || dat(k, cap - 1);
+
+/** Đã tới ngày thi (chưa trượt hôm nay hay sau đó — R-LOP-4). */
+const toiNgay = (k: KhoaLuu, cap: number, today: number) => thiCua(k, cap).failDay < today;
+
+/** Các cấp như trang hiện (R-LOP-2…5), theo `CAP_HSK`. [today] = mã ngày giờ VN. */
+export function courseState(k: KhoaLuu, lessons: readonly string[], today: number): CapView[] {
+  const reg = daDangKy(k, lessons);
+  const known = new Set(lessons);
+  return CAP_HSK.map((cap) => {
+    const buoi = buoiCua(cap);
+    const t = thiCua(k, cap);
+    const done = buoi.filter((b) => known.has(b.id)).length;
+    const i = buoi.findIndex((b) => !known.has(b.id));
+    const registered = reg.has(cap);
+    const hasCert = t.passDay >= 0;
+    const status: TrangThaiCap = !coBai(cap)
+      ? 'bien-soan'
+      : hasCert
+        ? 'dat'
+        : registered
+          ? done >= buoi.length
+            ? 'cho-thi'
+            : 'dang-hoc'
+          : capMo(k, cap)
+            ? 'mo'
+            : 'khoa';
+    const ngay = toiNgay(k, cap, today);
+    return {
+      cap,
+      name: tenCap(cap),
+      status,
+      registered,
+      done,
+      total: buoi.length,
+      next: i >= 0 ? { lesson: buoi[i], index: i + 1 } : null,
+      canExam: status === 'cho-thi' && ngay,
+      canSkip: coBai(cap) && !hasCert && ngay,
+      retakeDay: ngay ? -1 : t.failDay + 1,
+      best: t.best,
+      passDay: t.passDay,
+    };
+  });
+}
+
+/** Khoá đang học: cấp nhỏ nhất đã đăng ký, có bài, chưa có chứng chỉ (R-LOP-2); không có → `null`. */
+export const khoaDangHoc = (v: readonly CapView[]): CapView | null =>
+  v.find((c) => c.status === 'dang-hoc' || c.status === 'cho-thi') ?? null;
+
+/* ---------- thao tác (`courseAct` — docs/bridge.md) — cùng luật `course.dart` ---------- */
+
+export type CourseAct =
+  | { act: 'dang-ky'; cap: number }
+  /** [words] = mã từ của bài theo trang, [title] = chủ đề — Flutter cần để ghi từ đã học + nhãn thưởng (dữ liệu từ chỉ ở trang) */
+  | { act: 'hoc-buoi'; lesson: string; words?: string[]; title?: string }
+  | { act: 'thi'; cap: number; correct: number; total: number; vuot?: boolean };
+
+/** Lý do không làm được (`reason` trên cầu nối). */
+export type CourseError = 'bad' | 'bien-soan' | 'khoa' | 'da-dang-ky' | 'dat' | 'chua-dang-ky' | 'chua-den' | 'chua-xong' | 'chua-den-ngay';
+
+export type CourseResult =
+  | { ok: true; khoa: KhoaLuu; amount: number; lesson?: string; passed?: boolean }
+  | { ok: false; reason: CourseError };
+
+const no = (reason: CourseError): CourseResult => ({ ok: false, reason });
+
+/** Đăng ký cấp [cap] (R-LOP-2). */
+export function dangKy(k: KhoaLuu, lessons: readonly string[], cap: number): CourseResult {
+  if (!(CAP_HSK as readonly number[]).includes(cap)) return no('bad');
+  if (!coBai(cap)) return no('bien-soan');
+  if (dat(k, cap)) return no('dat');
+  if (daDangKy(k, lessons).has(cap)) return no('da-dang-ky');
+  if (!capMo(k, cap)) return no('khoa');
+  return { ok: true, khoa: { ...k, registered: [...k.registered, cap].sort((a, b) => a - b) }, amount: 0 };
+}
+
+/**
+ * Học buổi [lessonId] (R-LOP-3): cấp đã đăng ký (hoặc có chứng chỉ); buổi phải là buổi kế hoặc đã học. Được → `lesson` = bài
+ * mới học (người gọi ghi bài + từ, +10 — R-TIEN-2) hay không có (xem lại, 0). Khoá đã lưu không đổi.
+ */
+export function hocBuoi(k: KhoaLuu, lessons: readonly string[], lessonId: string, learnCoins: number): CourseResult {
+  const cap = capCuaBai(lessonId);
+  if (cap === 0) return no('bad');
+  if (lessons.includes(lessonId)) return { ok: true, khoa: k, amount: 0 };
+  const hasCert = dat(k, cap);
+  if (!hasCert && !daDangKy(k, lessons).has(cap)) return no('chua-dang-ky');
+  const next = buoiCua(cap).find((b) => !lessons.includes(b.id));
+  if (!hasCert && next?.id !== lessonId) return no('chua-den');
+  return { ok: true, khoa: k, amount: learnCoins, lesson: lessonId };
+}
+
+/**
+ * Nộp bài kiểm tra cấp [cap] (R-LOP-4/5): [correct] câu đúng / [total] (phải = 30). Thi thường cần đăng ký + đủ buổi; [vuot]
+ * thì không. Trượt hôm nay → thi lại từ ngày sau. Đạt → chứng chỉ + 50.
+ */
+export function nopThi(k: KhoaLuu, lessons: readonly string[], a: { cap: number; correct: number; total: number; vuot?: boolean }, today: number): CourseResult {
+  const { cap, correct, total } = a;
+  if (!(CAP_HSK as readonly number[]).includes(cap) || total !== SO_CAU_THI || !Number.isInteger(correct) || correct < 0 || correct > total) return no('bad');
+  if (!coBai(cap)) return no('bien-soan');
+  if (dat(k, cap)) return no('dat');
+  if (!a.vuot) {
+    const v = courseState(k, lessons, today).find((c) => c.cap === cap);
+    if (v?.status !== 'cho-thi') return no(v?.registered ? 'chua-xong' : 'chua-dang-ky');
+  }
+  if (!toiNgay(k, cap, today)) return no('chua-den-ngay');
+  const t = thiCua(k, cap);
+  const passed = correct >= DIEM_DAT;
+  const next: ThiCap = { passDay: passed ? today : -1, best: Math.max(t.best, correct), failDay: passed ? t.failDay : today };
+  return { ok: true, khoa: { ...k, exams: { ...k.exams, [String(cap)]: next } }, amount: passed ? THUONG_CHUNG_CHI : 0, passed };
+}
+
+/** Một thao tác khoá học (như `courseAct` của Dart); [learnCoins] = thưởng 1 bài mới (R-TIEN-2). */
+export function applyCourseAct(k: KhoaLuu, lessons: readonly string[], a: CourseAct, today: number, learnCoins: number): CourseResult {
+  switch (a.act) {
+    case 'dang-ky':
+      return dangKy(k, lessons, a.cap);
+    case 'hoc-buoi':
+      return hocBuoi(k, lessons, a.lesson, learnCoins);
+    case 'thi':
+      return nopThi(k, lessons, a, today);
+    default:
+      return no('bad');
+  }
+}
+
+/* ---------- đọc dữ liệu (lưu / cầu nối) ---------- */
+
+const int = (v: unknown, d: number): number => (typeof v === 'number' && Number.isInteger(v) ? v : d);
+
+/** Đọc khoá học đã lưu / Flutter gửi; hỏng / lạ → chưa đăng ký, chưa thi (R-LOP-6). */
+export function parseKhoa(v: unknown): KhoaLuu {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return freshKhoa();
+  const o = v as Record<string, unknown>;
+  const registered = Array.isArray(o.registered)
+    ? [...new Set(o.registered.filter((c): c is number => typeof c === 'number' && coBai(c)))].sort((a, b) => a - b)
+    : [];
+  const exams: Record<string, ThiCap> = {};
+  if (o.exams && typeof o.exams === 'object' && !Array.isArray(o.exams)) {
+    for (const [cap, e] of Object.entries(o.exams as Record<string, unknown>)) {
+      if (!coBai(Number(cap)) || !e || typeof e !== 'object') continue;
+      const x = e as Record<string, unknown>;
+      exams[cap] = { passDay: int(x.passDay, -1), best: Math.min(SO_CAU_THI, Math.max(0, int(x.best, 0))), failDay: int(x.failDay, -1) };
+    }
+  }
+  return { registered, exams };
+}
+
+/** Câu trả lời `courseAct` của Flutter; sai dạng → `null`. */
+export function parseCourseReply(v: unknown): (CourseResult & { balance: number }) | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o.balance !== 'number') return null;
+  if (o.ok === true) {
+    return {
+      ok: true,
+      khoa: parseKhoa(o.course),
+      amount: int(o.amount, 0),
+      ...(typeof o.lesson === 'string' ? { lesson: o.lesson } : {}),
+      ...(typeof o.passed === 'boolean' ? { passed: o.passed } : {}),
+      balance: o.balance,
+    };
+  }
+  return { ok: false, reason: (typeof o.reason === 'string' ? o.reason : 'bad') as CourseError, balance: o.balance };
+}

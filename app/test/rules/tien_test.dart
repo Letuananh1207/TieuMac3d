@@ -43,7 +43,9 @@ void main() {
   group('thưởng học (R-TIEN-2)', () {
     test('R-TIEN-2: bảng thưởng — học 1 bài +10 (xu khắc chữ đầu); thưởng ôn / nhiệm vụ / chuỗi đã bỏ (V-206)', () {
       expect(learnReward('Chào hỏi', '你'), const Reward(RewardKind.learn, 10, char: '你', title: 'Chào hỏi'));
-      expect(RewardKind.values, [RewardKind.learn, RewardKind.gameWin, RewardKind.gameDraw, RewardKind.gameLose, RewardKind.gameCapped]);
+      expect(RewardKind.values, [RewardKind.learn, RewardKind.gameWin, RewardKind.gameDraw, RewardKind.gameLose, RewardKind.gameCapped, RewardKind.certificate]);
+      // đạt kiểm tra cuối cấp +50 (R-LOP-5)
+      expect(rewardLabel(certificateReward('Chứng chỉ HSK 1', 50)), '+50 · Chứng chỉ HSK 1');
     });
 
     test('R-TIEN-2: học bài Chào hỏi → +10; mở lại → 0', () async {

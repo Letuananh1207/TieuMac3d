@@ -10,6 +10,7 @@ import { applyAct, freshGarden, parseGarden, type Garden, type GardenAct, type G
 import { addHay, applyNongAct, freshNong, parseNong, withStarterPond, type NongAct, type NongResult, type NongState } from './nong';
 import { freshMang, parseMang, pickMang, sellMang, type MangAct, type MangResult, type MangState } from './mang';
 import { freshTuVat, nhatNhieu, parseTuVat, tuVatAct, type TuVatAct, type TuVatResult, type TuVatState } from './tuVat';
+import { applyCourseAct, freshKhoa, parseKhoa, type CourseAct, type CourseResult, type KhoaLuu } from './lopHoc';
 import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
 import type { GameEarning } from './wallet';
@@ -103,11 +104,13 @@ export interface TrialWallet {
   nong: NongState;
   /** học từ vật: từ đã nhặt / nói được, lượt nghe rồi tìm (R-VAT-7) */
   tuVat: TuVatState;
+  /** khoá học ở lớp: cấp đã đăng ký + kết quả thi (R-LOP-7) */
+  course: KhoaLuu;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat() };
+  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa() };
 }
 
 function parseCam(v: unknown): CamRecord {
@@ -142,6 +145,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     cam: parseCam(o.cam),
     nong: parseNong(o.nong),
     tuVat: nhatNhieu(parseTuVat(o.tuVat), tuCuaBaiDaHoc(strings(o.lessons)), 'cu'), // từ đã học trước V-161 → Sổ từ (R-VAT-8)
+    course: parseKhoa(o.course),
   };
 }
 
@@ -193,6 +197,17 @@ export function learnOnce(w: TrialWallet, lessonId: string): { wallet: TrialWall
   if (!lessonId || w.lessons.includes(lessonId)) return { wallet: w, amount: 0 };
   const tuVat = nhatNhieu(w.tuVat, tuCuaBaiDaHoc([lessonId]), 'bai');
   return { wallet: { ...w, coins: w.coins + LEARN_COINS, lessons: [...w.lessons, lessonId], tuVat }, amount: LEARN_COINS };
+}
+
+/**
+ * Một thao tác khoá học ở chế độ thử (R-LOP-7) — cùng luật `courseAct` của Flutter (`lopHoc.ts` ↔ `course.dart`): học buổi mới
+ * → như `learnOnce` (+10, từ vào Sổ từ); đạt kiểm tra → +50. Không được → ví giữ nguyên.
+ */
+export function courseTrialAct(w: TrialWallet, a: CourseAct, nowMs: number): { wallet: TrialWallet; result: CourseResult } {
+  const result = applyCourseAct(w.course, w.lessons, a, maNgayVN(nowMs), LEARN_COINS);
+  if (!result.ok) return { wallet: w, result };
+  const learned = result.lesson ? learnOnce(w, result.lesson).wallet : w;
+  return { wallet: { ...learned, coins: learned.coins + (result.lesson ? 0 : result.amount), course: result.khoa }, result };
 }
 
 /** Mua vật [itemId] ở Tạp hoá bản web (giá từ `decor.ts`); không mua được → ví giữ nguyên. */

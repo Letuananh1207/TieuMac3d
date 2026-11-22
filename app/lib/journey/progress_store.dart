@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'course.dart' as lop;
 import 'garden.dart' show Garden, GardenDone, GardenError, GardenRefused, GardenResult;
 import 'garden.dart' as vuon;
 import 'home.dart';
@@ -49,6 +50,9 @@ class ProgressStore {
   static const _nongKey = 'nong.state';
   static const _camKey = 'tien.dan-cam';
   static const _tuVatKey = 'tu-vat.state';
+  /// lớp học (R-LOP-6): cấp đã đăng ký (JSON danh sách) · kết quả thi theo cấp (JSON {cấp: {passDay, best, failDay}})
+  static const _courseRegKey = 'lop-hoc.dang-ky';
+  static const _courseExamKey = 'lop-hoc.thi';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
@@ -98,6 +102,23 @@ class ProgressStore {
     await _saveTuVat(picked); // từ của bài vào Sổ từ, không thưởng (R-VAT-8)
     await _credit([learnReward(title ?? id, words.first)]);
     return true;
+  }
+
+  /// Khoá học ở lớp (R-LOP-6); chưa có / hỏng → chưa đăng ký, chưa thi. Buổi đã học = [progress] `lessons`.
+  lop.CourseState get course => lop.CourseState.fromJson(_json(_courseRegKey), _json(_courseExamKey));
+
+  /// Một thao tác khoá học (docs/bridge.md `courseAct`, R-LOP-2…5) — ngày giờ VN. Buổi mới → như [learnLesson] ([words] = từ
+  /// của bài, thiếu → `bad`; [title] = chủ đề); đạt kiểm tra → +50 (R-LOP-5). Làm được → ghi ngay.
+  Future<lop.CourseResult> courseAct(String act, {int? level, String? lesson, List<String>? words, String? title, int? correct, int? total, bool skip = false}) async {
+    final s = course;
+    final r = lop.courseAct(s, _lessonDays.keys.toList(), act, vnDay(_clock()),
+        level: level, lesson: lesson, correct: correct, total: total, skip: skip, learnCoins: learnCoins);
+    if (r is! lop.CourseDone) return r;
+    if (r.lesson != null && !await learnLesson(r.lesson!, words ?? const [], title: title)) return const lop.CourseRefused(lop.CourseError.bad);
+    await _prefs.setString(_courseRegKey, jsonEncode(r.state.registered));
+    await _prefs.setString(_courseExamKey, jsonEncode(r.state.toJson()['exams']));
+    if (r.passed == true && level != null) await _credit([certificateReward(lop.certificateName(level), r.amount)]);
+    return r;
   }
 
   /// Số dư Văn tiền (R-TIEN-1): mới cài / bản cũ → 0; không bao giờ âm.

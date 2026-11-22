@@ -21,6 +21,7 @@ import {
   learnOnce,
   learnRewardLabel,
   newTrial,
+  courseTrialAct,
   parseTrial,
   setTrialHome,
   TRIAL_START_COINS,
@@ -96,7 +97,7 @@ describe('chế độ thử trên trình duyệt (R-TIEN-7)', () => {
 
   it('R-TIEN-7: đọc lại ví đã lưu; ví thử bản có ô (`owned` mảng) → số cái như Flutter (vật ở nhiều ô → số ô); thiếu `owned` → khởi đầu', () => {
     const w = parseTrial({ coins: 240, gameDay: '2026-11-14', gameToday: 8, owned: ['truc-canh', 'mai', 'rong-vang', 7], placed: { 'vuon-1': 'mai', 'vuon-2': 'mai', 'x': 3 }, learned: ['truc'], lessons: ['bai-01', 9] });
-    expect(w).toEqual({ coins: 240, gameDay: '2026-11-14', gameToday: 8, owned: { 'truc-canh': 1, mai: 2 }, items: [], placed: { 'vuon-1': 'mai', 'vuon-2': 'mai' }, lessons: ['bai-01'], alms: { lastDay: -1, count: 0 }, garden: freshGarden(), mang: freshMang(), cam: { day: -1, songs: [] }, nong: freshNong(), tuVat: nhatNhieu(freshTuVat(), BAI_HOC[0].tu, 'cu') }); // từ bài đã học → Sổ từ (R-VAT-8)
+    expect(w).toEqual({ coins: 240, gameDay: '2026-11-14', gameToday: 8, owned: { 'truc-canh': 1, mai: 2 }, items: [], placed: { 'vuon-1': 'mai', 'vuon-2': 'mai' }, lessons: ['bai-01'], alms: { lastDay: -1, count: 0 }, garden: freshGarden(), mang: freshMang(), cam: { day: -1, songs: [] }, nong: freshNong(), tuVat: nhatNhieu(freshTuVat(), BAI_HOC[0].tu, 'cu'), course: { registered: [], exams: {} } }); // từ bài đã học → Sổ từ (R-VAT-8)
     expect(parseTrial({ coins: 10 }).owned).toEqual(STARTER_COUNTS);
     const now = parseTrial({ coins: 10, owned: { mai: 2 }, items: [{ item: 'mai', scene: 'nha-ta', x: 8, z: 4, rot: 45 }] });
     expect(now.items).toEqual([{ item: 'mai', scene: 'nha-ta', x: 8, z: 4, rot: 45 }]);
@@ -178,5 +179,32 @@ describe('chế độ thử trên trình duyệt (R-TIEN-7)', () => {
     expect(a.items).toEqual(items);
     expect(a.placed).toEqual({});
     expect(parseTrial(JSON.parse(JSON.stringify(a))).items).toEqual(items);
+  });
+});
+
+describe('R-LOP-7: khoá học ở ví thử', () => {
+  const t0 = Date.UTC(2025, 10, 14, 3); // 10 giờ sáng giờ VN
+  it('đăng ký, học buổi (+10, từ vào Sổ từ), giữ qua đọc lại', () => {
+    let w = newTrial();
+    expect(w.course).toEqual({ registered: [], exams: {} });
+    w = courseTrialAct(w, { act: 'dang-ky', cap: 1 }, t0).wallet;
+    const r = courseTrialAct(w, { act: 'hoc-buoi', lesson: 'bai-01' }, t0);
+    expect(r.result).toMatchObject({ ok: true, amount: LEARN_COINS, lesson: 'bai-01' });
+    expect(r.wallet.coins).toBe(w.coins + LEARN_COINS);
+    expect(r.wallet.lessons).toEqual(['bai-01']);
+    expect(r.wallet.tuVat.nhat).toContain('你');
+    const back = parseTrial(JSON.parse(JSON.stringify(r.wallet)));
+    expect(back.course.registered).toEqual([1]);
+    expect(courseTrialAct(back, { act: 'hoc-buoi', lesson: 'bai-03' }, t0).result).toEqual({ ok: false, reason: 'chua-den' });
+  });
+
+  it('đạt kiểm tra (vượt cấp) → +50; trượt → ví giữ, thi lại ngày sau', () => {
+    const w = newTrial();
+    const pass = courseTrialAct(w, { act: 'thi', cap: 1, correct: 25, total: 30, vuot: true }, t0);
+    expect(pass.wallet.coins).toBe(w.coins + 50);
+    const fail = courseTrialAct(w, { act: 'thi', cap: 1, correct: 10, total: 30, vuot: true }, t0);
+    expect(fail.wallet.coins).toBe(w.coins);
+    expect(courseTrialAct(fail.wallet, { act: 'thi', cap: 1, correct: 30, total: 30, vuot: true }, t0).result).toEqual({ ok: false, reason: 'chua-den-ngay' });
+    expect(courseTrialAct(fail.wallet, { act: 'thi', cap: 1, correct: 30, total: 30, vuot: true }, t0 + 86_400_000).result).toMatchObject({ ok: true, passed: true });
   });
 });

@@ -14,8 +14,10 @@ export interface DialogChoice {
   next: string | null;
   /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `alms` = cho
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `vat` = "nghe rồi
-   *  tìm" với Mặc Ông (R-VAT-5 — `web/src/tuVat.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'vat';
+   *  tìm" với Mặc Ông (R-VAT-5 — `web/src/tuVat.ts`); `lop` = việc của lớp học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'vat' | 'lop';
+  /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · thi vượt cấp (R-LOP-2) */
+  lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'vuot-cap';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
    *  `mang-cach` cách chơi hái măng */
   mini?: 'mang-ban' | 'mang-cach';

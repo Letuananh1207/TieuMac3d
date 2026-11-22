@@ -10,7 +10,7 @@
   - "**Bỏ hết** vì tôi sẽ dùng cơ chế khác, và **Mặc Ông mới là thầy**" → bỏ mọi luồng học / ôn / đố từ ở các map (Tàng Thư Các, Trúc
     Lão, ôn theo lịch kể cả "Ôn ngay", Đấu chữ, Lưu Thương, Măng chữ). Thầy ở lớp = **Mặc Ông**.
   - Không giới hạn buổi / ngày; HSK 2 mở khi đạt kiểm tra HSK 1; có "Thi vượt cấp".
-- Loại: thêm tính năng + xoá tính năng + công trình mới · Cỡ: **lớn** (4 phần) · Trạng thái: **đang làm** (phần D — worktree `go-luong-hoc`)
+- Loại: thêm tính năng + xoá tính năng + công trình mới · Cỡ: **lớn** (4 phần) · Trạng thái: **đang làm** (phần D, A xong; B, C chờ)
 - Phiếu concept: `docs/phieu_thiet_ke/2026-11-22-concept-lop-hoc.md` · ảnh chỗ đặt `design/screens/LopHoc-cho-dat-nui-tren.png`
   (trên xuống) + `LopHoc-cho-dat-nui-{1,2,3}.png` (từng chỗ). Ảnh A / B / C cũ (`LopHoc-cho-dat-{tren,a}.png`) — đã loại.
 - Phiếu giao diện (soạn khi duyệt kế hoạch): `docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md`.
@@ -65,16 +65,33 @@ Buổi học = màn bài từ hiện có (trang từ, Nói theo, câu nhanh) —
 **chứng chỉ** "Chứng chỉ HSK 1" (chữ Việt, R-HUD-4) + mở cấp sau + thưởng (đề xuất +50 Văn). **Thi vượt cấp**: làm ngay bài kiểm tra
 cấp đó (không cần học buổi) — đạt thì như học xong. Không giới hạn buổi / ngày. HSK 3–6: "Đang biên soạn". Bài đã học (`tu-vung.bai`)
 = buổi đã học — người cũ không mất gì.
-- [ ] A1. Sổ luật nhóm mới **LOP** (`docs/testing/quy_tac/LOP.md` + dòng mục lục): R-LOP-1 lớp trên núi + bậc + Mặc Ông · R-LOP-2 đăng ký
+- [x] A1. Sổ luật nhóm mới **LOP** (`docs/testing/quy_tac/LOP.md` + dòng mục lục): R-LOP-1 lớp trên núi + bậc + Mặc Ông · R-LOP-2 đăng ký
   / chọn cấp (mở cấp, Đang biên soạn, thi vượt cấp) · R-LOP-3 buổi học (nội dung R-HANH-3 chuyển sang, bỏ phần lịch ôn) · R-LOP-4 bài
   kiểm tra · R-LOP-5 chứng chỉ · R-LOP-6 lưu + tiến độ cũ · R-LOP-7 chạy trình duyệt. Sửa / xoá luật ở mục dưới → `/dong-bo-quy-tac`.
-- [ ] A2. Luật thuần `web/src/zones/lopHoc.ts` (+ test): `COURSES`, `courseState`, `examQuestions(cap, seed)` (dùng `tuVung/cauHoi.ts`),
+- [x] A2. Luật thuần `web/src/zones/lopHoc.ts` (+ test): `COURSES`, `courseState`, `examQuestions(cap, seed)` (dùng `tuVung/cauHoi.ts`),
   `gradeExam`, `canRetake(day)`, `teacherDialog` (Mặc Ông: "Đăng ký khoá học" · "Học buổi tiếp — <chủ đề>" · "Làm bài kiểm tra HSK n" ·
   "Thi vượt cấp" · "Chơi nghe rồi tìm" (R-VAT-5) · "Tạm biệt"). (zones · vitest R-LOP-2/3/4)
-- [ ] A3. Dart một nguồn `app/lib/journey/course.dart` + khoá `lop-hoc.dang-ky`, `lop-hoc.thi` trong `progress_store.dart`. (Flutter · test R-LOP-4/6)
-- [ ] A4. Cầu nối `docs/bridge.md` trước: `getCourse`, `openCourse`, `courseAct` (`dang-ky`, `hoc-buoi`, `thi`); bản thử trình duyệt
+- [x] A3. Dart một nguồn `app/lib/journey/course.dart` + khoá `lop-hoc.dang-ky`, `lop-hoc.thi` trong `progress_store.dart`. (Flutter · test R-LOP-4/6)
+- [x] A4. Cầu nối `docs/bridge.md` trước: `getCourse`, `openCourse`, `courseAct` (`dang-ky`, `hoc-buoi`, `thi`); bản thử trình duyệt
   `browserStore.ts`. (bridge · test hai phía)
-- [ ] A5. Thưởng (R-TIEN-2): học 1 buổi mới +10 (giữ), đạt kiểm tra cấp +50; bỏ thưởng ôn, nhiệm vụ, chuỗi ngày. `wallet.dart` ↔ `walletRules.ts`.
+- [x] A5. Thưởng (R-TIEN-2): học 1 buổi mới +10 (giữ), đạt kiểm tra cấp +50; bỏ thưởng ôn, nhiệm vụ, chuỗi ngày. `wallet.dart` ↔ `walletRules.ts`.
+
+**Phần A xong (worktree `lop-hoc-du-lieu`, V-230, 2026-11-22).** Ghi chú cho B / C (V-229, V-231):
+- Luật thuần web: `zones/lopHoc.ts` (`KHOA_PHAM_VI`, `courseState` → `CapView[]` trạng thái `bien-soan|khoa|mo|dang-hoc|cho-thi|dat`,
+  `khoaDangHoc`, `applyCourseAct`, `parseKhoa`), `zones/lopHocThi.ts` (`examQuestions(cap, seed)` 30 câu, `gradeExam`), `zones/lopHocThoai.ts`
+  (`teacherDialog(views, again)` — lựa chọn `action: 'lop'` + `lop: 'dang-ky'|'hoc-buoi'|'thi'|'vuot-cap'`, đã có sẵn "Chơi nghe rồi tìm"
+  `action: 'vat'`); `DialogChoice` thêm `action 'lop'` + trường `lop` (`zones/dialogs.ts`).
+- Dart một nguồn `journey/course.dart` (chỉ mã bài `bai-NN`, giáo trình chép dải 1–25 / 26–50 — test hai phía); lưu `ProgressStore.course`,
+  `ProgressStore.courseAct(act, …)` (khoá `lop-hoc.dang-ky`, `lop-hoc.thi`; buổi mới đi qua `learnLesson`), thưởng `RewardKind.certificate`
+  "+50 · Chứng chỉ HSK n" (`wallet.dart` `certificateReward`).
+- Cầu nối `getCourse` · `courseAct` · `openCourse` (docs/bridge.md; web `bridge/courseBridge.ts` `getCourse` `courseAct` `openCourse`
+  `coursePayload`; Flutter `scene/course_event.dart`, `SceneView.onGetCourse/onCourseAct/onOpenCourse`). `main.dart` nối `getCourse` +
+  `courseAct`; **`onOpenCourse` chưa nối** (màn — V-231) → trang nhận `false`.
+- Ví thử: `TrialWallet.course` + `courseTrialAct` (`zones/walletRules.ts`).
+- Chọn an toàn (chưa hỏi người dùng): thi vượt cấp được mọi cấp có bài chưa có chứng chỉ (kể cả cấp chưa mở); đạt vượt cấp không tự ghi
+  các buổi là đã học (buổi mở hết, lần đầu học vẫn +10); cấp có bài đã học (người cũ) coi như đã đăng ký; bỏ dở bài kiểm tra không tính.
+- Buổi học trong app hiện vẫn mở bằng `openWordLesson` → "Đã lĩnh hội" ghi qua `learnLesson` (không qua kiểm buổi kế) — trang phải chỉ mở
+  buổi kế / buổi đã học (`CapView.next`).
 
 ## Phần B — Lớp học trên núi (cỡ **lớn**, 5 nhiệm vụ; **chờ thiết kế (concept lop-hoc)**)
 - [ ] B1. `/canh`: thêm vào `scene.json` nền khoét (`terrain.plateaus` mới ở độ cao chỗ đã chọn, `blend` nhỏ để có vách), bậc đá
