@@ -12,7 +12,9 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Mã (nhóm mới `trang-phuc` trong `design/icons/hinh.json`, `nguon/*.png` 512 + `xuat/*.webp` 160): `tp-khan-vuong`, `tp-ao-giao-linh`, `tp-giay-vai`, `tp-tui-sach`
   (bộ Thư sinh) · `tp-non-la`, `tp-ao-ngan`, `tp-giay-co` (bộ Nông gia) · `tp-tram-hoa-dao`, `tp-khan-lua`, `tp-quat-tron` (bộ Du xuân). Đất sét mờ, chính diện, đồ
   học trò / dân làng thời Tống, không chữ.
-- Dùng ở: ô món trang sách mẫu + ô Túi đồ tab Trang phục (canvas `SachMau-*`, `TuiDo-trang-phuc-*` — đã thay hình tạm).
+- Dùng ở: ô món trang sách mẫu + ô Túi đồ tab Trang phục theo thiết kế 2026-11-22.28 (`SachMau-*`, `TuiTrangPhuc-*` — các artboard đó còn hình tạm
+  `sach-mau/trang-phuc.webp` / `mon-non-la.png`; phiên code `/ui-apply` dùng hình `tp-*` này thay vào). Canvas: bản .28 đã đưa lên (dưới tiêu đề "Sách mẫu
+  trang phục … đã chốt 2026-11-22.28"); bản vẽ lại thứ hai trong phiên này người dùng không chọn, đã gỡ.
 
 ## 2026-11-22.28 — Sách mẫu trang phục + Túi đồ tab Trang phục (V-240 phần C)
 
