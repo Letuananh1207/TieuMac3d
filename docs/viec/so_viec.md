@@ -252,6 +252,8 @@ ha-ta-lowpoly.glb` |
 | V-20261122-241 | (tiếp) Nghiên cứu hiệu ứng rê chuột bản đồ 摩尔 | tu-lieu | chờ người dùng — Claude Desktop chạy phiếu ban-do-hover | R-BANDO-7 | chạy /tu-lieu |
 | V-20261122-248 | Giọng giảng tiếng Việt thay Azure (Google Cloud TTS) | lead | chờ thử máy — đã gộp: giọng Charon (người dùng chọn), 518 câu ở design/am/giang | R-AM-6 | nghe buổi giảng trong lớp |
 | V-20261122-250 | Gỡ "Nghe rồi tìm" + luồng học cũ | lead | chờ thử máy — đã gộp, luật đã chép online | R-VAT-5 xoá, R-VAT-7/8, R-LOP-2, R-TU-1, R-VUNG-2/3, R-TIEN-7 | quyết cuộn Tĩnh toạ; giữ / gỡ màn bài từ Flutter |
-| V-20261122-249 | Bản đồ: vùng nhấn qua map quá nhỏ | lead | đang làm (worktree nhan-vung-ban-do) | — | — |
+| V-20261122-249 | Bản đồ: vùng nhấn qua map quá nhỏ | lead | chờ thử máy — đã gộp | L-37 | bấm nhãn khu trên bản đồ trên điện thoại |
 | V-20261122-207 | Âm từ vựng tốt hơn (CosyVoice 2) | tai-nguyen | chờ người dùng nghe — đã gộp; 614/662 tệp CosyVoice (máy chấm đạt), 48 tệp giữ Kokoro (`design/am/mau-nghe.md`) | R-AM-5 | nghe `C:/ai3d/tts/so/cosy-moi.html`; quyền giọng mẫu (tự thu `--mau`?) |
 | V-20261122-251 | Chọn giới tính nam / nữ lúc mới vào (hiện mặc định nam) | lead + concept + tai-nguyen | A, B, E đã gộp (nữ tạm model nam, thử `?gioi=nu`); C chờ thiết kế màn chọn; D chờ concept nữ (Claude Desktop: phiếu 2026-11-22-concept-nhan-vat-nu) | R-NV-1..4, R-NPC-11, R-TIEN-7, R-TUI-1, R-TP-1, R-TP-6 | chọn dáng nữ từ lưới ảnh; vẽ màn chọn (/ui-design phiếu 2026-11-22-chon-gioi-tinh) |
+| V-20261122-252 | Nhân vật Tiệm May (Tô đại nương, vẽ lại) + chưởng quỹ Tạp hoá: ảnh chọn dáng → 4 góc → Tripo | ui-design (phiếu) + tai-nguyen | chờ người dùng — phiếu ảnh chọn dáng đã soạn | phiếu 2026-11-22-concept-npc-cua-hang | Claude Desktop: "làm ảnh Gemini phiếu 2026-11-22-concept-npc-cua-hang" → chọn A/B/C mỗi người |
+| V-20261122-253 | Chưởng quỹ Tạp hoá: đứng quầy, "Nói chuyện" → mở cửa hàng | lead | nhận — lập kế hoạch | — | — |
