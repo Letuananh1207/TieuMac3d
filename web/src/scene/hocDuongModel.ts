@@ -20,7 +20,7 @@ const MODEL_ANISOTROPY = 8;
 /**
  * Hoành phi trên model (chữ của code, tiếng Việt R-HUD-4): tâm ở `y` × cao model, mặt sau biển ở `z` × sâu model tính từ tâm.
  * Đè kín biển bát giác gốc của model (đo trên `giang-duong.glb` Tripo V-242: tâm 0,446 × cao, rộng ±0,08 × ngang, mặt trước
- * 0,336 × sâu) — sát ngay trước mặt biển gốc, to hơn một chút để không lộ viền biển gốc (L-?1). Model khác thì đo lại.
+ * 0,336 × sâu) — sát ngay trước mặt biển gốc, to hơn một chút để không lộ viền biển gốc (L-33). Model khác thì đo lại.
  */
 export const MODEL_SIGN = { y: 0.449, z: 0.342, scale: 1.2 };
 

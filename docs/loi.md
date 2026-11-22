@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Học Đường (model) nhìn từ sân trước bị nhoè + hai biển chồng nhau
+### L-33 · Học Đường (model) nhìn từ sân trước bị nhoè + hai biển chồng nhau
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ (đồ hoạ, không chặn chơi) · Phần: cảnh — Học Đường (`web/src/scene/hocDuongModel.ts`, `web/src/scene/staticModel.ts`, `design/models/giang-duong.glb`, `.claude/skills/tai-nguyen/scripts/tripo.sh`, `web/scripts/model-clean.mjs`) · Quy tắc: R-HUD-4 (biển tiếng Việt)
 - Báo: 2026-11-22 — "mô hình học đường khi nhìn ngoài đang bị nhoè" (ảnh từ sân trước nhìn cửa: mái ngói, cột đỏ, cửa song, đấu củng mờ; biển hoành phi gốc khắc vàng của model lộ sau tấm biển "Học Đường" của code).
