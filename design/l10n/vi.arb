@@ -1914,5 +1914,149 @@
   "noticeCoinSpend": "−{n} Văn tiền · {reason}",
   "@noticeCoinSpend": {
     "description": "Khoản trừ ngoài cửa hàng: dòng thông tin có xu 26 — 2026-11-22.21 (ThongBao-*, V-201)"
+  },
+  "lectureTitle": "Buổi {n} · {topic}",
+  "@lectureTitle": {
+    "description": "Tiêu đề trên cảnh (chữ thông báo, không khung) góc trên trái — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureSubtitle": "{level} · Mặc Ông giảng",
+  "@lectureSubtitle": {
+    "description": "Dòng phụ dưới tiêu đề — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureStartInfo": "{k} từ · {q} câu hỏi",
+  "@lectureStartInfo": {
+    "description": "Khay mở đầu buổi: số từ + số câu hỏi xen — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureStart": "Bắt đầu ›",
+  "@lectureStart": {
+    "description": "Nút son mở đầu buổi giảng — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureBoardWords": "{k} từ mới",
+  "@lectureBoardWords": {
+    "description": "Chữ phấn trên bảng lúc mở đầu (dưới tên chủ đề) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureProgress": "Từ {i} / {k}",
+  "@lectureProgress": {
+    "description": "Khay điều khiển: từ đang giảng — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureReplay": "Nghe lại",
+  "@lectureReplay": {
+    "description": "Nút giấy: thầy đọc + giảng lại từ đang ở (máy tính: phím R) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureNext": "Tiếp ›",
+  "@lectureNext": {
+    "description": "Nút son: sang từ / bước kế (máy tính: Enter / Space) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureMeaning": "{han} {pinyin} — nghĩa là {meaning}.",
+  "@lectureMeaning": {
+    "description": "Bong bóng thầy: câu giảng nghĩa (chữ Hán + pinyin là nội dung học) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureIntro": "Hôm nay lão giảng {k} từ về {topic}. Cháu ngồi ngay ngắn, nghe kỹ — giữa chừng lão hỏi vài câu đấy.",
+  "@lectureIntro": {
+    "description": "Bong bóng thầy mở đầu buổi — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureAsk": "Nào, lão hỏi cháu một câu: chữ lão vừa viết nghĩa là gì?",
+  "@lectureAsk": {
+    "description": "Bong bóng thầy khi hỏi (dạng chữ → nghĩa) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureAskMeaningToHan": "Chữ nào nghĩa là “{meaning}”?",
+  "@lectureAskMeaningToHan": {
+    "description": "Bong bóng thầy khi hỏi (dạng nghĩa → chữ) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureQuizTitle": "Câu hỏi của thầy · {i} / {q}",
+  "@lectureQuizTitle": {
+    "description": "Thẻ câu hỏi xen (dọc, máy tính) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureQuizTitleShort": "Câu hỏi · {i} / {q}",
+  "@lectureQuizTitleShort": {
+    "description": "Thẻ câu hỏi xen (điện thoại ngang) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureQuizPrompt": "Chữ trên bảng nghĩa là gì?",
+  "@lectureQuizPrompt": {
+    "description": "Dòng phụ thẻ câu hỏi (dạng chữ → nghĩa) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureQuizRight": "Đúng rồi!",
+  "@lectureQuizRight": {
+    "description": "Dòng phụ thẻ câu hỏi sau khi chọn đúng — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureQuizWrong": "Chưa đúng",
+  "@lectureQuizWrong": {
+    "description": "Dòng phụ thẻ câu hỏi sau khi chọn sai — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lecturePraise": "Đúng rồi! {han} {pinyin} là {meaning}. Giỏi lắm.",
+  "@lecturePraise": {
+    "description": "Bong bóng thầy khi trả lời đúng — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureCorrect": "Chưa đúng đâu — {han} {pinyin} là {meaning}. Cháu nhớ nhé.",
+  "@lectureCorrect": {
+    "description": "Bong bóng thầy khi trả lời sai (không trừ gì) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndBubble": "Hôm nay đến đây thôi. {k} từ này cháu nhớ ôn trong Sổ từ nhé.",
+  "@lectureEndBubble": {
+    "description": "Bong bóng thầy cuối buổi — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndKicker": "HẾT BUỔI GIẢNG",
+  "@lectureEndKicker": {
+    "description": "Nhãn nhỏ son trên thẻ kết thúc — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndStamp": "Xong",
+  "@lectureEndStamp": {
+    "description": "Ấn son tròn trên thẻ kết thúc — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndNewWords": "{k} từ mới vào Sổ từ",
+  "@lectureEndNewWords": {
+    "description": "Thẻ kết thúc: nhãn hàng chip từ — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndQuiz": "Câu hỏi: đúng {a} / {q}",
+  "@lectureEndQuiz": {
+    "description": "Thẻ kết thúc: kết quả câu hỏi xen — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndCoins": "+10 Văn tiền",
+  "@lectureEndCoins": {
+    "description": "Thẻ kết thúc: thưởng buổi mới (chỉ lần đầu) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndCoinsNote": "· buổi mới",
+  "@lectureEndCoinsNote": {
+    "description": "Thẻ kết thúc: ghi chú thưởng — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureNextLesson": "Học tiếp: Buổi {n} · {topic}",
+  "@lectureNextLesson": {
+    "description": "Nút son thẻ kết thúc: ngồi lại học buổi kế — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureOpenWordbook": "Xem Sổ từ",
+  "@lectureOpenWordbook": {
+    "description": "Nút giấy thẻ kết thúc: mở Sổ từ (máy tính: phím S) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureStandUp": "Đứng dậy",
+  "@lectureStandUp": {
+    "description": "Nút giấy thẻ kết thúc: đứng dậy, thầy ra sân (máy tính: Esc) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureStopTitle": "Dừng buổi giảng?",
+  "@lectureStopTitle": {
+    "description": "Hộp xác nhận khi đóng giữa buổi — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureStopBody": "Buổi này chưa tính là đã học. Lần sau thầy giảng lại từ đầu.",
+  "@lectureStopBody": {
+    "description": "Thân hộp xác nhận dừng — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureStopKeep": "Nghe tiếp",
+  "@lectureStopKeep": {
+    "description": "Nút hộp dừng: ở lại — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureStopLeave": "Đứng dậy",
+  "@lectureStopLeave": {
+    "description": "Nút hộp dừng: rời buổi — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureGoIn": "Vào lớp",
+  "@lectureGoIn": {
+    "description": "Lựa chọn thoại Mặc Ông ở sân sau khi đăng ký / khi còn buổi kế (thay \"Học buổi tiếp\") — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureWalkSkip": "Chạm để bỏ qua",
+  "@lectureWalkSkip": {
+    "description": "Gợi ý trên cảnh lúc thầy và nhân vật đi vào lớp — chờ duyệt (V-20261122-243, BuoiGiang-*)"
+  },
+  "lectureEndReview": "ÔN LẠI · BUỔI {n}",
+  "@lectureEndReview": {
+    "description": "Nhãn nhỏ thẻ kết thúc khi buổi xem lại (không thưởng) — chờ duyệt (V-20261122-243, BuoiGiang-*)"
   }
 }
