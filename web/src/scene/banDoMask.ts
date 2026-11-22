@@ -168,7 +168,16 @@ const DIRS = [
  * Đường bao mảng vùng đất quanh nơi (cx, cy) bán kính r: màu nền = màu nhiều nhất trong vành r..1,5r, loang những điểm
  * gần màu đó (độ phân giải 1/4), đóng lỗ nhỏ, dò đường bao ngoài (Moore) → làm mượt. Không tìm được → `null`.
  */
-export function regionOutline(px: Pixels, cx: number, cy: number, r: number, tol = 70): Array<[number, number]> | null {
+export function regionOutline(px: Pixels, cx: number, cy: number, r: number): Array<[number, number]> | null {
+  // màu các vùng trên tranh gần nhau (phấn nhạt): thử chặt trước, nới dần; mảng phải 2–30 % tranh
+  for (const tol of [30, 40]) {
+    const poly = outlineAt(px, cx, cy, r, tol);
+    if (poly) return poly;
+  }
+  return null;
+}
+
+function outlineAt(px: Pixels, cx: number, cy: number, r: number, tol: number): Array<[number, number]> | null {
   const S = 4;
   const w = Math.floor(px.w / S);
   const h = Math.floor(px.h / S);
@@ -226,7 +235,7 @@ export function regionOutline(px: Pixels, cx: number, cy: number, r: number, tol
       queue[qn++] = n;
     }
   }
-  if (qn < 40 || qn > w * h * 0.45) return null; // quá nhỏ / tràn cả bản đồ → bỏ
+  if (qn < w * h * 0.02 || qn > w * h * 0.3) return null; // quá nhỏ / tràn sang vùng khác → bỏ
   // dò đường bao ngoài (Moore) từ điểm trên cùng bên trái
   const isIn = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && comp[y * w + x] === 1;
   const sx = top % w;

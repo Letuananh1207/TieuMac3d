@@ -12,9 +12,9 @@ import { npcDisplayName, placeCard, sceneHighlights, type SceneHighlights } from
 
 /**
  * Phương án hiệu ứng trỏ (V-241, chờ người dùng chọn — xem `scene/banDoHoverFx.ts`): mặc định A; thử phương án khác
- * bằng `?hover=a|b|c|d`.
+ * bằng `?hover=a|b|e|f`.
  */
-const HOVER_STYLES: readonly MapHoverStyle[] = ['a', 'b', 'c', 'd'];
+const HOVER_STYLES: readonly MapHoverStyle[] = ['a', 'b', 'e', 'f'];
 const asked = new URLSearchParams(location.search).get('hover') as MapHoverStyle | null;
 export const HOVER_STYLE: MapHoverStyle = asked && HOVER_STYLES.includes(asked) ? asked : 'a';
 

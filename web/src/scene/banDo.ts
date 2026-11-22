@@ -348,7 +348,7 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
     },
     hover(id, style = 'a') {
       if (id === hoverId && style === hoverStyle) return;
-      const paperFx = style === 'b' || hoverStyle === 'b';
+      const paperFx = [style, hoverStyle].some((x) => x === 'b' || x === 'f');
       hoverId = id;
       hoverStyle = style;
       fx.set(map.places.find((p) => p.id === id) ?? null, style);
