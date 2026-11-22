@@ -1917,182 +1917,182 @@
   },
   "lectureHudTitle": "Buổi {n} · {topic}",
   "@lectureHudTitle": {
-    "description": "HUD chữ trên cảnh: dòng 1 — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 1 — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudTeaching": "Từ {i} / {k} · đang giảng",
   "@lectureHudTeaching": {
-    "description": "HUD chữ trên cảnh: dòng 2 khi giảng — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 2 khi giảng — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudPaused": "Từ {i} / {k} · đã tạm dừng",
   "@lectureHudPaused": {
-    "description": "HUD chữ trên cảnh: dòng 2 khi tạm dừng — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 2 khi tạm dừng — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudAsking": "Câu hỏi {i} / {q} · thầy đang hỏi",
   "@lectureHudAsking": {
-    "description": "HUD chữ trên cảnh: dòng 2 khi hỏi — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 2 khi hỏi — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudReteach": "Câu hỏi {i} / {q} · thầy giảng lại",
   "@lectureHudReteach": {
-    "description": "HUD chữ trên cảnh: dòng 2 khi sai — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 2 khi sai — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudEnd": "Hết buổi · thầy hỏi học tiếp",
   "@lectureHudEnd": {
-    "description": "HUD chữ trên cảnh: dòng 2 cuối buổi — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 2 cuối buổi — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudExam": "Bài kiểm tra {level}",
   "@lectureHudExam": {
-    "description": "HUD chữ trên cảnh: dòng 1 bài kiểm tra — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 1 bài kiểm tra — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudExamLine": "Câu {i} / 30 · cần đúng 24",
   "@lectureHudExamLine": {
-    "description": "HUD chữ trên cảnh: dòng 2 bài kiểm tra — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh: dòng 2 bài kiểm tra — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureHudWaiting": "Thầy đang chờ — chạm Tiếp tục để nghe tiếp",
   "@lectureHudWaiting": {
-    "description": "HUD chữ trên cảnh khi tạm dừng — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh khi tạm dừng — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lecturePause": "Tạm dừng",
   "@lecturePause": {
-    "description": "HUD nhãn nút tròn (máy: Space) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD nhãn nút tròn (máy: Space) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureResume": "Tiếp tục",
   "@lectureResume": {
-    "description": "HUD nhãn nút tròn khi đang dừng — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD nhãn nút tròn khi đang dừng — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureReplay": "Nghe lại",
   "@lectureReplay": {
-    "description": "HUD nhãn nút tròn: nghe lại từ vừa giảng (máy: R) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD nhãn nút tròn: nghe lại từ vừa giảng (máy: R) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureReplayQuestion": "Nghe đề",
   "@lectureReplayQuestion": {
-    "description": "HUD nhãn nút tròn trong bài kiểm tra — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD nhãn nút tròn trong bài kiểm tra — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureWalkSkip": "Chạm để bỏ qua",
   "@lectureWalkSkip": {
-    "description": "HUD chữ trên cảnh lúc thầy và nhân vật đi vào lớp — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "HUD chữ trên cảnh lúc thầy và nhân vật đi vào lớp — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "lectureGoIn": "Vào lớp — Buổi {n} · {topic}",
   "@lectureGoIn": {
-    "description": "Lựa chọn thoại Mặc Ông ở sân (thay \"Học buổi tiếp\") — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Lựa chọn thoại Mặc Ông ở sân (thay \"Học buổi tiếp\") — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExample": "Ví dụ",
   "@boardExample": {
-    "description": "Bảng: nhãn câu ví dụ — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: nhãn câu ví dụ — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardQuizTitle": "Câu hỏi {i} / {q}",
   "@boardQuizTitle": {
-    "description": "Bảng: nhãn câu hỏi xen — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: nhãn câu hỏi xen — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardAskMeaning": "nghĩa là gì?",
   "@boardAskMeaning": {
-    "description": "Bảng: đề dạng chữ → nghĩa (sau chữ Hán) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: đề dạng chữ → nghĩa (sau chữ Hán) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardAskHan": "Chữ nào nghĩa là “{meaning}”?",
   "@boardAskHan": {
-    "description": "Bảng: đề dạng nghĩa → chữ — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: đề dạng nghĩa → chữ — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardTapHint": "Chạm vào đáp án trên bảng",
   "@boardTapHint": {
-    "description": "Bảng: dòng mờ dưới đáp án (cảm ứng) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: dòng mờ dưới đáp án (cảm ứng) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardKeyHint": "Bấm phím 1 – 4 hoặc nhấp vào đáp án",
   "@boardKeyHint": {
-    "description": "Bảng: dòng mờ dưới đáp án (máy tính) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: dòng mờ dưới đáp án (máy tính) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardAnswerLine": "{han} {pinyin} = {meaning}",
   "@boardAnswerLine": {
-    "description": "Bảng: dòng vàng thầy viết khi chọn sai — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: dòng vàng thầy viết khi chọn sai — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndTitle": "Hết buổi {n} · {topic}",
   "@boardEndTitle": {
-    "description": "Bảng cuối buổi: tiêu đề — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng cuối buổi: tiêu đề — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndNewWords": "{k} từ mới:",
   "@boardEndNewWords": {
-    "description": "Bảng cuối buổi — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng cuối buổi — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndCoins": "+10 Văn tiền",
   "@boardEndCoins": {
-    "description": "Bảng cuối buổi (chỉ lần đầu) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng cuối buổi (chỉ lần đầu) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndCoinsNote": "buổi mới",
   "@boardEndCoinsNote": {
-    "description": "Bảng cuối buổi — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng cuối buổi — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndQuiz": "Câu hỏi: đúng {a} / {q}",
   "@boardEndQuiz": {
-    "description": "Bảng cuối buổi — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng cuối buổi — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndAsk": "Học tiếp buổi {n} · {topic}?",
   "@boardEndAsk": {
-    "description": "Bảng cuối buổi: câu hỏi học tiếp — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng cuối buổi: câu hỏi học tiếp — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndContinue": "Học tiếp",
   "@boardEndContinue": {
-    "description": "Bảng: ô 1 cuối buổi — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: ô 1 cuối buổi — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardEndExam": "Làm bài kiểm tra",
   "@boardEndExam": {
-    "description": "Bảng: ô 1 sau buổi 25 — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: ô 1 sau buổi 25 — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardStandUp": "Đứng dậy",
   "@boardStandUp": {
-    "description": "Bảng: ô 2 cuối buổi / hỏi dừng — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: ô 2 cuối buổi / hỏi dừng — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardStopAsk": "Dừng buổi học?",
   "@boardStopAsk": {
-    "description": "Bảng: khi bấm nút đóng giữa buổi — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: khi bấm nút đóng giữa buổi — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardStopKeep": "Nghe tiếp",
   "@boardStopKeep": {
-    "description": "Bảng: ô 1 hỏi dừng — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng: ô 1 hỏi dừng — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamTitle": "Kiểm tra {level}",
   "@boardExamTitle": {
-    "description": "Bảng bài kiểm tra: nhãn — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng bài kiểm tra: nhãn — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamProgress": "Câu {i} / 30 · đã làm {k}",
   "@boardExamProgress": {
-    "description": "Bảng bài kiểm tra: tiến độ — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng bài kiểm tra: tiến độ — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamPrev": "Câu trước",
   "@boardExamPrev": {
-    "description": "Bảng bài kiểm tra: ô ‹ (máy: ←) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng bài kiểm tra: ô ‹ (máy: ←) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamNext": "Câu sau",
   "@boardExamNext": {
-    "description": "Bảng bài kiểm tra: ô › (máy: →) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng bài kiểm tra: ô › (máy: →) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamSubmit": "Nộp bài",
   "@boardExamSubmit": {
-    "description": "Bảng bài kiểm tra: ô › ở câu 30 — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng bài kiểm tra: ô › ở câu 30 — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamSubmitAsk": "Nộp bài? Đã làm {x} / 30",
   "@boardExamSubmitAsk": {
-    "description": "Bảng bài kiểm tra: hỏi nộp — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng bài kiểm tra: hỏi nộp — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamReview": "Xem lại",
   "@boardExamReview": {
-    "description": "Bảng bài kiểm tra: ô 1 hỏi nộp — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng bài kiểm tra: ô 1 hỏi nộp — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamPass": "Đạt",
   "@boardExamPass": {
-    "description": "Bảng kết quả: phấn xanh khoanh tròn — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng kết quả: phấn xanh khoanh tròn — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamFail": "Chưa đạt",
   "@boardExamFail": {
-    "description": "Bảng kết quả — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng kết quả — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamRetry": "Thi lại từ ngày mai ({date})",
   "@boardExamRetry": {
-    "description": "Bảng kết quả chưa đạt — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng kết quả chưa đạt — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamCert": "Xem chứng chỉ",
   "@boardExamCert": {
-    "description": "Bảng kết quả đạt: ô 1 — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng kết quả đạt: ô 1 — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   },
   "boardExamBack": "Về",
   "@boardExamBack": {
-    "description": "Bảng kết quả: ô cuối (đứng dậy) — chờ duyệt (V-20261122-243 bản 2, BuoiGiang-*)"
+    "description": "Bảng kết quả: ô cuối (đứng dậy) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
   }
 }

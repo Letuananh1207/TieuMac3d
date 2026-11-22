@@ -3,6 +3,26 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.25 — Buổi giảng: Mặc Ông viết bảng + giảng bằng tiếng nói, nhân vật ngồi án (V-20261122-243)
+
+- Loại: giao diện · luồng/luật · chuỗi · cảnh 3D (cỡ bảng). Phiên VS Code thiết kế thay (skill `ui-design`, người dùng nhờ); người dùng duyệt
+  2026-11-22: "Tôi không muốn có bất cứ hình thoại nào mà tất cả phải được viết ở trên bảng và âm thanh giảng bài, nói chung giống như buổi học
+  ngoài thực tế". Kế hoạch `docs/tasks/2026-11-22-buoi-giang.md`.
+- Màn: **Buổi giảng** — 12 artboard `BuoiGiang-{giang-doc,giang-ngang,giang-may,tam-dung-doc,cau-hoi-doc,cau-hoi-ngang,cau-hoi-may,sai-doc,
+  het-buoi-doc,het-buoi-ngang,kiem-tra-doc,kiem-tra-ngang}`: không bong bóng / thẻ nổi; mọi chữ (Hán, pinyin, nghĩa, ví dụ, câu hỏi, đáp án,
+  hỏi học tiếp, bài kiểm tra) viết trên **bảng đen 3D**, chọn đáp án **chạm thẳng ô phấn trên bảng** (máy: 1–4); thầy giảng liền mạch bằng
+  tiếng nói; HUD tối thiểu: chữ tiến độ trên cảnh + nút tròn trắng Tạm dừng ↔ Tiếp tục / Nghe lại (Nghe đề) + nút đóng (Space · R · ← → · Esc).
+- Người dùng duyệt cả 5 điểm: (1) bảng đen **≈ 4,6 × 3,1 m** (tỉ lệ 1,48) thay 4 × 1,6 m · (2) câu hỏi xen **sau từ 2, 4, 6**, sai → thầy giảng
+  lại đáp án rồi đi tiếp · (3) **bỏ "Nói theo"** khỏi buổi giảng · (4) lời giảng tiếng Việt **sinh tự động theo câu mẫu** · (5) âm giảng (Azure
+  `vi-VN-NamMinhNeural`) **HSK 1 trước**.
+- Thay: thân `LopHoc-buoi-dau-*`, `LopHoc-buoi-xong-*`, `LopHoc-kiem-tra-*`, `LopHoc-ket-qua-*` (mục 2026-11-22.19) — bài kiểm tra cuối cấp cũng
+  làm ngồi án, đề trên bảng. Giữ: chọn cấp, lộ trình, chứng chỉ, Túi đồ, treo nhà (mở khi nói chuyện với Mặc Ông ở sân).
+- Luật cần đổi (phiên code sửa sổ — kế hoạch nhiệm vụ 1): R-LOP-1 (Mặc Ông đứng sân, vào lớp lên bục), R-LOP-2 ("Vào lớp — Buổi n"), R-LOP-3
+  (buổi = buổi giảng), R-LOP-4 (bài kiểm tra trên bảng), mới R-LOP-8 (buổi giảng) / R-LOP-9 (dẫn vào lớp, ra sân), R-AM-6 (âm giảng tiếng Việt
+  tạo sẵn), R-HANH-3, camera nghe giảng (DIEU).
+- File: `design/source/BuoiGiang-*.dc.html` (12; nền giữ chỗ = concept `concept/lop-hoc/trong-lop.png`, chưa đưa lên canvas),
+  `design/screens/BuoiGiang-*.png` (12), `design/docs/screen_specs.md` (mục "Buổi giảng"), `design/l10n/vi.arb` (`lecture*` HUD + `board*` chữ phấn, 45 khoá).
+
 ## 2026-11-22.24 — Lan can đá quanh bề Truyền Tống Đài (V-20261122-245)
 
 - Loại: cảnh 3D — **bố cục** · luồng/luật. Phiên code (subagent `/canh`, cùng nhánh V-244); người dùng 2026-11-22 (ảnh từ Thiên Bậc nhìn

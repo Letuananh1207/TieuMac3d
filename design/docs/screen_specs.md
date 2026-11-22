@@ -1397,7 +1397,7 @@ Mẫu một mục:
 - Ảnh: `screens/ThongBao-*.png` (17; nền = ảnh chụp cảnh thật, HUD vẽ giản lược; hình món tạm: cá chép bảng ao, cải từ ảnh Tripo
   `source/thong-bao/cai.png`; xu to `source/thong-bao/xu-to.svg`).
 
-## Buổi giảng — Mặc Ông viết bảng + giảng bằng tiếng nói, nhân vật ngồi án (cảnh 3D, HUD tối thiểu) · artboard `BuoiGiang-{giang-doc,giang-ngang,giang-may,tam-dung-doc,cau-hoi-doc,cau-hoi-ngang,cau-hoi-may,sai-doc,het-buoi-doc,het-buoi-ngang,kiem-tra-doc,kiem-tra-ngang}.dc.html` · **chờ duyệt** (V-20261122-243 bản 2, chưa có mục CHANGELOG)
+## Buổi giảng — Mặc Ông viết bảng + giảng bằng tiếng nói, nhân vật ngồi án (cảnh 3D, HUD tối thiểu) · artboard `BuoiGiang-{giang-doc,giang-ngang,giang-may,tam-dung-doc,cau-hoi-doc,cau-hoi-ngang,cau-hoi-may,sai-doc,het-buoi-doc,het-buoi-ngang,kiem-tra-doc,kiem-tra-ngang}.dc.html` · từ mục 2026-11-22.25 (V-20261122-243)
 
 - Mục đích: buổi học như lớp thật — **không bong bóng thoại, không thẻ / bảng nổi**. Mọi chữ (từ Hán, pinyin, nghĩa, câu ví dụ, câu hỏi, đáp án,
   câu hỏi học tiếp, bài kiểm tra) **viết trên bảng đen 3D**; thầy **giảng bằng tiếng nói** (giọng nam tiếng Việt tạo sẵn + âm tiếng Trung từ vựng
@@ -1407,7 +1407,7 @@ Mẫu một mục:
 - **Cảnh**: camera cố định sau – trên đầu nhân vật ngồi án đầu lối giữa, nhìn bảng; bảng chiếm gần hết bề ngang (dọc: 372 / 390, nửa trên) hoặc
   ≈ 76 % cao (ngang, máy). Mặc Ông đứng **bên trái bảng** trên bục (khớp `noi_that.ts` `teacher`), đầu học trò thấp ở đáy. Không xoay / zoom.
   Thanh công cụ, bản đồ nhỏ, ví, chat, joystick **ẩn**. Nền ảnh = giữ chỗ (concept `trong-lop.png`, thầy cắt dời sang trái bảng, que chỉ vẽ tạm).
-- **Bảng đen 3D** — tỉ lệ **≈ 1,48 : 1** (đề xuất bảng 4,6 × 3,1 m thay 4 × 1,6 m để đủ chỗ chữ khi màn dọc); mặt chữ = canvas, phấn trắng
+- **Bảng đen 3D** — tỉ lệ **≈ 1,48 : 1** (bảng **4,6 × 3,1 m** thay 4 × 1,6 m — người dùng duyệt); mặt chữ = canvas, phấn trắng
   `#F6F3EA`, phấn vàng `#EBD38A` (pinyin, nhãn), phấn xanh `#A8E0B8` (đúng), phấn hồng `#F4A6A0` (sai). Bố cục ở hệ 356 × 240 (đơn vị bảng):
   - **Giảng từ** (`giang-*`): hình minh hoạ ghim giấy 62 góc trên trái · chữ Hán 60 · pinyin Lora 22 vàng + "— <nghĩa>" Lora nghiêng 19 · góc trên
     phải: từ đã giảng mờ 45 % (Hán 15 + pinyin 10) · vạch ngang · "Ví dụ" 11 vàng · câu Hán 22 (từ đang học gạch chân vàng) · pinyin Lora nghiêng 14
@@ -1443,6 +1443,6 @@ Mẫu một mục:
   khoá Azure) → chỉ âm Trung, phần Việt im lặng nhưng vẫn viết trên bảng, nghỉ theo độ dài chữ.
 - **Vào lớp** (không vẽ): thoại thầy ở sân → "Vào lớp — Buổi n · <chủ đề>" / "Làm bài kiểm tra HSK n" → thầy đi vào bục, nhân vật tự đi tới án,
   chữ trên cảnh "Chạm để bỏ qua" đáy giữa → ngồi → buổi bắt đầu.
-- Bỏ khi chốt: `LopHoc-buoi-dau-*`, `LopHoc-buoi-xong-*`, `LopHoc-kiem-tra-*`, `LopHoc-ket-qua-*` (thân bảng giữa màn).
-- Chuỗi: khoá `lecture*` (HUD) + `board*` (chữ phấn) trong `l10n/vi.arb` (chờ duyệt). Ảnh: `screens/BuoiGiang-*.png` (12). Nguồn
+- Thay (mục 2026-11-22.25): `LopHoc-buoi-dau-*`, `LopHoc-buoi-xong-*`, `LopHoc-kiem-tra-*`, `LopHoc-ket-qua-*` (thân bảng giữa màn).
+- Chuỗi: khoá `lecture*` (HUD) + `board*` (chữ phấn) trong `l10n/vi.arb` (45 khoá). "Nói theo" bỏ khỏi buổi giảng. Ảnh: `screens/BuoiGiang-*.png` (12). Nguồn
   `source/BuoiGiang-*.dc.html` (nền ảnh concept + hình từ `icons/xuat/`; chưa đưa lên canvas).

@@ -13,9 +13,8 @@
   4. Vài từ một lần thầy **viết câu hỏi lên bảng**, người học **chọn ngay trên bảng** (chạm / phím số); sai → thầy giảng lại đáp án rồi đi tiếp.
   5. Hết buổi thầy hỏi học tiếp (viết + nói) — học tiếp ngồi tại chỗ; đứng dậy thì thầy ra sân. **Bài kiểm tra cuối cấp cũng làm ngồi tại án,
      đề trên bảng.**
-- Loại: sửa hành vi + giao diện mới + cảnh (bảng động, động tác NPC) + âm (tạo âm giảng) · Cỡ: **lớn** · Trạng thái: **chờ duyệt**
-  (kế hoạch + thiết kế bản 2 `design/screens/BuoiGiang-*.png`, chưa chốt).
-- Thiết kế (chờ duyệt): `design/docs/screen_specs.md` mục "Buổi giảng", 12 artboard `design/source/BuoiGiang-*.dc.html`, chuỗi `lecture*` + `board*`
+- Loại: sửa hành vi + giao diện mới + cảnh (bảng động, động tác NPC) + âm (tạo âm giảng) · Cỡ: **lớn** · Trạng thái: **đã duyệt — chờ làm code** (thiết kế chốt mục 2026-11-22.25).
+- Thiết kế (chốt 2026-11-22.25): `design/docs/screen_specs.md` mục "Buổi giảng", 12 artboard `design/source/BuoiGiang-*.dc.html`, chuỗi `lecture*` + `board*`
   (`design/l10n/vi.arb`). Không cần ảnh concept (nội thất `lop-hoc` sẵn có; đổi cỡ bảng = việc nhỏ, decisions/0006 miễn).
 
 ## Phạm vi
@@ -54,6 +53,10 @@
    từng bài; câu dẫn / khen / sửa / kết có vài biến thể. Pinyin trong lời Việt đọc bằng âm Trung của từ (không để giọng Việt đọc pinyin).
 5. **Khoá Azure**: dùng khoá của V-207 trên máy người dùng (biến môi trường, không commit); chưa có → bỏ qua, chạy chế độ im lặng phần Việt.
 6. Ngồi án thường (R-NGOI-1) trong lớp khi không có buổi: giữ như cũ.
+
+**Người dùng duyệt (2026-11-22):** thiết kế bản 2 (12 ảnh `BuoiGiang-*`) **duyệt**; cả 5 điểm theo đề xuất — (1) bảng **4,6 × 3,1 m** ·
+(2) câu hỏi sau từ 2, 4, 6, sai → thầy giảng lại rồi đi tiếp, không bắt chọn lại · (3) **bỏ "Nói theo"** · (4) lời giảng tiếng Việt **sinh tự động
+theo câu mẫu** · (5) âm giảng **HSK 1 trước** (đóng gói HSK 1; HSK 2 sau). Thiết kế chốt: `design/CHANGELOG.md` mục 2026-11-22.25.
 
 ## Nhiệm vụ
 Cỡ: S ≤ 1 file nhỏ · M vài file · L nhiều file / cần thử máy.
