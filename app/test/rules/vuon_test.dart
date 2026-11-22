@@ -18,20 +18,20 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('vườn rau (R-VUON-1)', () {
-    test('R-VUON-1: mới cài → 12 luống, cả 12 mở sẵn, trống (V-163)', () {
+    test('R-VUON-1: mới cài → 8 luống (V-219), cả 8 mở sẵn, trống (V-163)', () {
       final g = Garden.fresh();
-      expect(g.plots.length, 12);
-      expect(g.open, 12);
-      expect([for (var i = 1; i <= 12; i++) plotState(g, plotId(i), 0)], [for (var i = 1; i <= 12; i++) PlotState.empty]);
+      expect(g.plots.length, 8);
+      expect(g.open, 8);
+      expect([for (final i in plotNums) plotState(g, plotId(i), 0)], [for (final _ in plotNums) PlotState.empty]);
     });
 
-    test('R-VUON-1/8: vườn lưu hỏng / thiếu → vườn mới; bản lưu cũ (open 6) → mở hết 12 ô, cây giữ, mã cây lạ bỏ', () {
-      expect(Garden.fromJson('x').open, 12);
+    test('R-VUON-1/8: vườn lưu hỏng / thiếu → vườn mới; bản lưu cũ (open 6) → mở hết 8 ô, cây giữ, mã cây lạ bỏ', () {
+      expect(Garden.fromJson('x').open, 8);
       final g = Garden.fromJson({
         'open': 6,
         'plots': {'o-7': {'crop': 'cai', 'plantedAt': 1, 'watered': 0}, 'o-1': {'crop': 'la-lung', 'plantedAt': 1}},
       });
-      expect(g.open, 12);
+      expect(g.open, 8);
       expect(g.plot('o-7').crop, 'cai');
       expect(g.plot('o-1').crop, isNull);
     });
@@ -47,12 +47,12 @@ void main() {
       expect(r.amount, 0); // không trừ tiền lúc gieo
     });
 
-    test('R-VUON-3: gieo hết 3 hạt → luống 4 "Túi hạt trống" (no-seed); luống đang có cây → busy', () {
+    test('R-VUON-3: gieo hết 3 hạt → luống o-5 "Túi hạt trống" (no-seed); luống đang có cây → busy', () {
       var g = Garden.fresh();
-      for (final p in ['o-1', 'o-2', 'o-3']) {
+      for (final p in ['o-1', 'o-2', 'o-4']) {
         g = done(sow(g, p, 'cai', 0));
       }
-      expect(sow(g, 'o-4', 'cai', 0), const GardenRefused(GardenError.noSeed));
+      expect(sow(g, 'o-5', 'cai', 0), const GardenRefused(GardenError.noSeed));
       expect(sow(g, 'o-1', 'cai', 0), const GardenRefused(GardenError.busy));
       expect(sow(Garden.fresh(), 'o-7', 'cai', 0), isA<GardenDone>()); // trước là ô hoang
       expect(sow(Garden.fresh(), 'o-13', 'cai', 0), const GardenRefused(GardenError.bad));
@@ -110,7 +110,7 @@ void main() {
 
     test('R-VUON-6: 3 ngày sau 6 luống chín vẫn còn → "6 luống đã chín"', () {
       var g = Garden.fresh();
-      for (var i = 1; i <= 6; i++) {
+      for (final i in plotNums.take(6)) {
         g = withPlot(g, plotId(i), Plot(crop: 'tra', plantedAt: vn(14, 8)));
       }
       expect(ripeCount(g, vn(17, 8)), 6);

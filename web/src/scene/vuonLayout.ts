@@ -5,7 +5,7 @@
 import type { GardenSpec, SceneSpec, XZ } from './spec';
 
 /** 12 mã luống theo thứ tự mở (luật `zones/vuon.ts`). */
-export const GARDEN_PLOT_IDS: readonly string[] = Array.from({ length: 12 }, (_, i) => `o-${i + 1}`);
+export const GARDEN_PLOT_IDS: readonly string[] = [1, 2, 4, 5, 7, 8, 10, 11].map((n) => `o-${n}`);
 
 export interface FenceSeg {
   from: XZ;
@@ -85,7 +85,7 @@ export function checkGarden(s: SceneSpec): string[] {
   const out: string[] = [];
   const ids = g.plots.map((p) => p.id);
   if (ids.length !== GARDEN_PLOT_IDS.length || GARDEN_PLOT_IDS.some((id) => ids.filter((x) => x === id).length !== 1)) {
-    out.push(`garden.plots: cần đủ 12 luống mã ${GARDEN_PLOT_IDS[0]} … ${GARDEN_PLOT_IDS[11]}, mỗi mã một lần (đang: ${ids.join(', ')})`);
+    out.push(`garden.plots: cần đủ ${GARDEN_PLOT_IDS.length} luống mã ${GARDEN_PLOT_IDS.join(', ')}, mỗi mã một lần (đang: ${ids.join(', ')})`);
   }
   if (!(g.size >= 0.8 && g.size <= 3)) out.push(`garden.size: 0,8 … 3 m (đang ${g.size})`);
   if (!(g.height > 0 && g.height <= 0.35)) out.push(`garden.height: 0 … 0,35 m — luống thấp, không chặn người (đang ${g.height})`);

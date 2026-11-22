@@ -53,13 +53,13 @@ describe('sâu ăn lá (R-VUON-10)', () => {
 });
 
 describe('cỏ dại (R-VUON-11)', () => {
-  it('R-VUON-11: Lúa o-3 gieo 8:00 → 10:04 chưa, 10:05 có 2 bụi cỏ; nhổ → sạch', () => {
-    const g = lua('o-3');
-    expect(weedsOf(g.plots['o-3'], 'o-3', vn(14, 10, 4))).toBe(0);
-    expect(weedsOf(g.plots['o-3'], 'o-3', vn(14, 10, 5))).toBe(2);
-    expect(pullWeed(g, 'o-3', vn(14, 10, 4))).toMatchObject({ reason: 'no-weed' });
-    const after = ok(pullWeed(g, 'o-3', vn(14, 10, 5))).garden;
-    expect(weedsOf(after.plots['o-3'], 'o-3', vn(14, 12))).toBe(0);
+  it('R-VUON-11: Lúa o-4 gieo 8:00 → 10:08 chưa, 10:09 có 3 bụi cỏ; nhổ → sạch', () => {
+    const g = lua('o-4');
+    expect(weedsOf(g.plots['o-4'], 'o-4', vn(14, 10, 8))).toBe(0);
+    expect(weedsOf(g.plots['o-4'], 'o-4', vn(14, 10, 9))).toBe(3);
+    expect(pullWeed(g, 'o-4', vn(14, 10, 8))).toMatchObject({ reason: 'no-weed' });
+    const after = ok(pullWeed(g, 'o-4', vn(14, 10, 9))).garden;
+    expect(weedsOf(after.plots['o-4'], 'o-4', vn(14, 12))).toBe(0);
   });
 });
 

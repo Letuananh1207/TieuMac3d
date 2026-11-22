@@ -434,13 +434,13 @@ export interface TeaStyle {
 }
 
 /**
- * Vườn rau ở Nhà của ta (R-VUON-1 — `scene/vuonLuong.ts`, cây `scene/cayTrong.ts`, kiểm `scene/vuonLayout.ts`): 12 luống đất
- * (thứ tự mở `o-1` … `o-12` theo luật `zones/vuon.ts`), rào tre thấp có khe cổng ở cạnh tây. Luống không chặn người; rào
+ * Vườn rau ở Nhà của ta (R-VUON-1 — `scene/vuonLuong.ts`, cây `scene/cayTrong.ts`, kiểm `scene/vuonLayout.ts`): 8 luống đất
+ * (thứ tự mở `o-1` … `o-11` theo luật `zones/vuon.ts`), rào tre thấp có khe cổng ở cạnh tây. Luống không chặn người; rào
  * chặn. `enabled: false` = không có vườn (như cũ). Không còn thùng thu mua (V-121 — bán ở cửa hàng gia viên, R-VUON-14).
  */
 export interface GardenSpec {
   enabled: boolean;
-  /** tâm 12 luống, mã `o-1` … `o-12` */
+  /** tâm 8 luống, mã `o-1 o-2 o-4 o-5 o-7 o-8 o-10 o-11` (V-219) */
   plots: { id: string; x: number; z: number }[];
   /** cạnh luống vuông, cao mặt luống (m) */
   size: number;

@@ -140,8 +140,8 @@ describe('R-VUON-5/13: đất khô / ẩm, nảy, quả bay', () => {
     garden.beds.setSoil(0, 'thuong');
     beds.getColorAt(0, c);
     expect(c.getHex()).toBe(0xffffff);
-    garden.beds.setSoil(8, 'kho'); // o-9 cũng mở sẵn: đổi màu ngay
-    beds.getColorAt(8, c);
+    garden.beds.setSoil(7, 'kho'); // o-11 cũng mở sẵn: đổi màu ngay
+    beds.getColorAt(7, c);
     expect(c.getHex()).toBe(soilTint(g.colors.soil, g.fx.dry).getHex());
     expect(scene.children.length).toBe(before);
   });

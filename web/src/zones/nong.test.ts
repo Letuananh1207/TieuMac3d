@@ -316,7 +316,7 @@ describe('bán + lưu (R-NONG-7, R-NONG-8)', () => {
     expect(parseNongReply({ ok: false, reason: 'short', short: 3, balance: 1 }, parseGarden)).toEqual({ ok: false, reason: 'short', short: 3, balance: 1 });
     const r = parseNongReply({ ok: true, nong: {}, garden: { open: 6 }, balance: 9, amount: 0, got: 1, item: 'ca-chep' }, parseGarden);
     expect(r && r.ok && r.item).toBe('ca-chep');
-    expect(r && r.ok && r.garden?.open).toBe(12);
+    expect(r && r.ok && r.garden?.open).toBe(8);
   });
 
   it('R-NONG-8, R-NONG-14: ví thử — đổ Thóc trừ Lúa trong vườn ví thử, bán cộng ví', () => {

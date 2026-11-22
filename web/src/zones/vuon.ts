@@ -42,8 +42,10 @@ export function cropOf(id: unknown): Crop | undefined {
   return typeof id === 'string' ? BY_ID.get(id) : undefined;
 }
 
-export const PLOT_COUNT = 12;
-/** Cả 12 ô mở sẵn (V-163; trước đây 6 ô + mở dần bằng Văn tiền). `Garden.open` luôn = 12, giữ trong dữ liệu cho bản lưu cũ. */
+/** Số thứ tự các luống còn dùng (V-219: bỏ cột trái o-3 · o-6 · o-9 · o-12 — mã giữ nguyên, bản lưu cũ không lệch; ô bị bỏ thì bỏ qua). */
+export const PLOT_NUMS: readonly number[] = [1, 2, 4, 5, 7, 8, 10, 11];
+export const PLOT_COUNT = PLOT_NUMS.length;
+/** Mọi ô mở sẵn (V-163; trước đây 6 ô + mở dần bằng Văn tiền). `Garden.open` luôn = [PLOT_COUNT], giữ trong dữ liệu cho bản lưu cũ. */
 export const START_OPEN = PLOT_COUNT;
 export const SELL_DAILY_CAP = 60;
 export const BASE_YIELD = 2;
@@ -86,7 +88,7 @@ export interface Garden {
 /** Vườn mới: 12 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12). */
 export function freshGarden(): Garden {
   const plots: Record<string, Plot> = {};
-  for (let i = 1; i <= PLOT_COUNT; i++) plots[plotId(i)] = { ...EMPTY_PLOT };
+  for (const i of PLOT_NUMS) plots[plotId(i)] = { ...EMPTY_PLOT };
   return { open: START_OPEN, plots, seeds: { ...STARTER_SEEDS }, barn: {}, sellDay: -1, soldToday: 0, fert: STARTER_FERT };
 }
 
@@ -129,7 +131,7 @@ export function parseGarden(v: unknown): Garden {
   const o = v as Record<string, unknown>;
   const raw = o.plots && typeof o.plots === 'object' ? (o.plots as Record<string, unknown>) : {};
   const plots: Record<string, Plot> = {};
-  for (let i = 1; i <= PLOT_COUNT; i++) plots[plotId(i)] = parsePlot(raw[plotId(i)]);
+  for (const i of PLOT_NUMS) plots[plotId(i)] = parsePlot(raw[plotId(i)]);
   const sold = num(o.soldToday);
   const fert = num(o.fert);
   return {
@@ -209,7 +211,7 @@ export type GardenResult =
 const done = (garden: Garden, amount = 0, got = 0): GardenResult => ({ ok: true, garden, amount, got });
 const no = (reason: GardenReason, short = 0): GardenResult => ({ ok: false, reason, short });
 const withPlot = (g: Garden, id: string, p: Plot): Garden => ({ ...g, plots: { ...g.plots, [id]: p } });
-const badPlot = (id: string): boolean => plotIndex(id) < 1 || plotIndex(id) > PLOT_COUNT;
+const badPlot = (id: string): boolean => !PLOT_NUMS.includes(plotIndex(id));
 
 /** Gieo (R-VUON-3): dùng 1 hạt trong túi, không trừ tiền. */
 export function sow(g: Garden, id: string, cropId: string, now: number): GardenResult {
@@ -322,7 +324,7 @@ export function buySeed(g: Garden, cropId: string, balance: number, count = 1): 
 
 export function ripeCount(g: Garden, now: number, speed = 1): number {
   let n = 0;
-  for (let i = 1; i <= PLOT_COUNT; i++) if (plotState(g, plotId(i), now, speed) === 'chin') n++;
+  for (const i of PLOT_NUMS) if (plotState(g, plotId(i), now, speed) === 'chin') n++;
   return n;
 }
 

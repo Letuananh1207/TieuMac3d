@@ -9,6 +9,7 @@ import {
   parseActReply,
   parseGarden,
   plotId,
+  PLOT_NUMS,
   plotState,
   remainingMs,
   ripeCount,
@@ -36,16 +37,16 @@ const ok = (r: GardenResult): Extract<GardenResult, { ok: true }> => {
 };
 
 describe('vườn rau (R-VUON-1)', () => {
-  it('R-VUON-1: mới cài → 12 luống, cả 12 mở sẵn, trống (V-163)', () => {
+  it('R-VUON-1: mới cài → 8 luống (V-219), cả 8 mở sẵn, trống (V-163)', () => {
     const g = freshGarden();
-    expect(g.open).toBe(12);
-    expect(Array.from({ length: 12 }, (_, i) => plotState(g, plotId(i + 1), 0))).toEqual(Array(12).fill('trong'));
+    expect(g.open).toBe(8);
+    expect(PLOT_NUMS.map((i) => plotState(g, plotId(i), 0))).toEqual(Array(8).fill('trong'));
   });
 
-  it('R-VUON-1/8: vườn hỏng / thiếu → vườn mới; bản lưu cũ (open 6) → mở hết 12 ô, cây giữ, mã cây lạ bỏ', () => {
-    expect(parseGarden('x').open).toBe(12);
+  it('R-VUON-1/8: vườn hỏng / thiếu → vườn mới; bản lưu cũ (open 6) → mở hết 8 ô, cây giữ, mã cây lạ bỏ', () => {
+    expect(parseGarden('x').open).toBe(8);
     const g = parseGarden({ open: 6, plots: { 'o-7': { crop: 'cai', plantedAt: 1 }, 'o-1': { crop: 'la-lung', plantedAt: 1 } } });
-    expect(g.open).toBe(12);
+    expect(g.open).toBe(8);
     expect(g.plots['o-7'].crop).toBe('cai');
     expect(g.plots['o-1'].crop).toBeNull();
   });
@@ -83,8 +84,8 @@ describe('gieo từ túi hạt (R-VUON-3)', () => {
 
   it('R-VUON-3: gieo hết 3 hạt → no-seed; luống đang có cây → busy; o-7 (trước là hoang) gieo được', () => {
     let g = freshGarden();
-    for (const p of ['o-1', 'o-2', 'o-3']) g = ok(sow(g, p, 'cai', 0)).garden;
-    expect(sow(g, 'o-4', 'cai', 0)).toEqual({ ok: false, reason: 'no-seed', short: 0 });
+    for (const p of ['o-1', 'o-2', 'o-4']) g = ok(sow(g, p, 'cai', 0)).garden;
+    expect(sow(g, 'o-5', 'cai', 0)).toEqual({ ok: false, reason: 'no-seed', short: 0 });
     expect(sow(g, 'o-1', 'cai', 0)).toMatchObject({ reason: 'busy' });
     expect(sow(freshGarden(), 'o-7', 'cai', 0)).toMatchObject({ ok: true });
     expect(sow(freshGarden(), 'o-13', 'cai', 0)).toMatchObject({ reason: 'bad' });
@@ -146,7 +147,7 @@ describe('thu hoạch (R-VUON-6)', () => {
 
   it('R-VUON-6: 3 ngày sau 6 luống chín vẫn còn → 6 luống đã chín', () => {
     let g = freshGarden();
-    for (let i = 1; i <= 6; i++) g = withPlot(g, plotId(i), { crop: 'tra', plantedAt: vn(14, 8), watered: 0, boost: 0, bug: 0, weed: 0 });
+    for (const i of PLOT_NUMS.slice(0, 6)) g = withPlot(g, plotId(i), { crop: 'tra', plantedAt: vn(14, 8), watered: 0, boost: 0, bug: 0, weed: 0 });
     expect(ripeCount(g, vn(17, 8))).toBe(6);
   });
 });
@@ -214,10 +215,10 @@ describe('mua hạt (R-VUON-9)', () => {
 describe('ví thử + cầu nối (R-TIEN-7, R-VUON-1)', () => {
   it('R-TIEN-7: ví thử mới có vườn mới; vườn giữ qua đọc lại; không còn thao tác mở ô', () => {
     const w = newTrial();
-    expect(w.garden.open).toBe(12);
-    const r = gardenTrialAct(w, { act: 'sow', plot: 'o-12', crop: 'cai' }, 0);
+    expect(w.garden.open).toBe(8);
+    const r = gardenTrialAct(w, { act: 'sow', plot: 'o-11', crop: 'cai' }, 0);
     expect(r.result.ok).toBe(true);
-    expect(parseTrial(JSON.parse(JSON.stringify(r.wallet))).garden.plots['o-12'].crop).toBe('cai');
+    expect(parseTrial(JSON.parse(JSON.stringify(r.wallet))).garden.plots['o-11'].crop).toBe('cai');
   });
 
   it('R-VUON-1: đọc câu trả lời gardenAct; sai dạng → null', () => {

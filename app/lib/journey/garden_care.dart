@@ -84,7 +84,7 @@ int weedsOf(Plot p, String id, int now) {
 
 /// Luống có cây để chăm: mã sai → `bad`, trống → `empty`; được → `null`.
 GardenRefused? _careRefuse(Garden g, String id) {
-  if (plotIndex(id) < 1 || plotIndex(id) > plotCount) return const GardenRefused(GardenError.bad);
+  if (!plotNums.contains(plotIndex(id))) return const GardenRefused(GardenError.bad);
   if (g.plot(id).crop == null) return const GardenRefused(GardenError.empty);
   return null;
 }

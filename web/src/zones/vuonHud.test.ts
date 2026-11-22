@@ -60,7 +60,7 @@ describe('nhãn luống + nút Bán khi vòng đóng (R-VUON-2)', () => {
     expect(plotLook(withPlot(g, 'o-1', { crop: 'cai', plantedAt: t0, watered: 1, boost: 0, bug: 0, weed: 0 }), 'o-1', t0 + 10 * MIN).soil).toBe('am');
     expect(plotLook(g, 'o-1', t0 + 30 * MIN).soil).toBe('thuong');
     expect(plotLook(g, 'o-2', t0).soil).toBe('thuong');
-    expect(plotLook(g, 'o-9', t0).soil).toBe('thuong');
+    expect(plotLook(g, 'o-8', t0).soil).toBe('thuong');
   });
 
   it('R-VUON-4: thời gian còn lại dưới 1 phút / giờ + phút', () => {

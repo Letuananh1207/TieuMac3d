@@ -48,7 +48,9 @@ Crop? cropOf(String? id) {
 }
 
 /// Số luống (R-VUON-1); cả 12 mở sẵn (V-163 — bỏ luống hoang + mở ô, R-VUON-8). `Garden.open` luôn = 12, giữ trong dữ liệu cho bản lưu cũ.
-const plotCount = 12;
+/// Số thứ tự các luống còn dùng (V-219: bỏ cột trái o-3 · o-6 · o-9 · o-12; mã giữ nguyên).
+const plotNums = [1, 2, 4, 5, 7, 8, 10, 11];
+const plotCount = 8;
 const startOpen = plotCount;
 
 /// Trần bán nông sản mỗi ngày giờ VN (R-VUON-7).
@@ -124,7 +126,7 @@ class Garden {
   const Garden({required this.open, required this.plots, required this.seeds, required this.barn, this.sellDay = -1, this.soldToday = 0, this.fert = starterFert});
 
   /// Vườn khi mới cài: 12 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12).
-  factory Garden.fresh() => Garden(open: startOpen, plots: {for (var i = 1; i <= plotCount; i++) plotId(i): Plot.empty}, seeds: {...starterSeeds}, barn: const {});
+  factory Garden.fresh() => Garden(open: startOpen, plots: {for (final i in plotNums) plotId(i): Plot.empty}, seeds: {...starterSeeds}, barn: const {});
 
   /// luôn 12 (V-163) — giữ trong dữ liệu cho bản lưu cũ / cầu nối
   final int open;
@@ -160,7 +162,7 @@ class Garden {
 
   Map<String, Object?> toJson() => {
         'open': open,
-        'plots': {for (var i = 1; i <= plotCount; i++) plotId(i): plot(plotId(i)).toJson()},
+        'plots': {for (final i in plotNums) plotId(i): plot(plotId(i)).toJson()},
         'seeds': {for (final e in seeds.entries) if (e.value > 0) e.key: e.value},
         'barn': {for (final e in barn.entries) if (e.value > 0) e.key: e.value},
         'sellDay': sellDay,
@@ -174,7 +176,7 @@ class Garden {
     if (j is! Map) return Garden.fresh();
     final raw = j['plots'];
     final plots = <String, Plot>{
-      for (var i = 1; i <= plotCount; i++) plotId(i): raw is Map ? Plot.fromJson(raw[plotId(i)]) : Plot.empty,
+      for (final i in plotNums) plotId(i): raw is Map ? Plot.fromJson(raw[plotId(i)]) : Plot.empty,
     };
     final day = j['sellDay'], sold = j['soldToday'], fert = j['fert'];
     return Garden(
@@ -305,7 +307,7 @@ Map<String, Plot> withPlot(Garden g, String id, Plot p) => {...g.plots, id: p};
 
 /// Gieo [crop] vào luống [id] lúc [now] (R-VUON-3): dùng 1 hạt trong túi, không trừ tiền.
 GardenResult sow(Garden g, String id, String crop, int now) {
-  if (plotIndex(id) < 1 || plotIndex(id) > plotCount || cropOf(crop) == null) return const GardenRefused(GardenError.bad);
+  if (!plotNums.contains(plotIndex(id)) || cropOf(crop) == null) return const GardenRefused(GardenError.bad);
   if (g.plot(id).crop != null) return const GardenRefused(GardenError.busy);
   final have = g.seeds[crop] ?? 0;
   if (have <= 0) return const GardenRefused(GardenError.noSeed);
@@ -314,7 +316,7 @@ GardenResult sow(Garden g, String id, String crop, int now) {
 
 /// Tưới luống [id] (R-VUON-5): +1 lượt nếu tới lượt.
 GardenResult water(Garden g, String id, int now) {
-  if (plotIndex(id) < 1 || plotIndex(id) > plotCount) return const GardenRefused(GardenError.bad);
+  if (!plotNums.contains(plotIndex(id))) return const GardenRefused(GardenError.bad);
   final p = g.plot(id);
   if (p.crop == null) return const GardenRefused(GardenError.empty);
   if (!canWater(p, now)) return const GardenRefused(GardenError.dry);
@@ -323,7 +325,7 @@ GardenResult water(Garden g, String id, int now) {
 
 /// Thu luống chín [id] (R-VUON-6): 2 + lượt tưới − sâu / cỏ còn vào kho, luống trống lại.
 GardenResult harvest(Garden g, String id, int now) {
-  if (plotIndex(id) < 1 || plotIndex(id) > plotCount) return const GardenRefused(GardenError.bad);
+  if (!plotNums.contains(plotIndex(id))) return const GardenRefused(GardenError.bad);
   final p = g.plot(id);
   final crop = p.crop;
   if (crop == null) return const GardenRefused(GardenError.empty);
@@ -375,7 +377,7 @@ GardenResult buySeed(Garden g, String crop, int balance, {int count = 1}) {
 }
 
 /// Số luống đã chín (tấm báo "Vườn rau: n luống đã chín" — R-VUON-6).
-int ripeCount(Garden g, int now) => [for (var i = 1; i <= plotCount; i++) if (plotState(g, plotId(i), now) == PlotState.ripe) i].length;
+int ripeCount(Garden g, int now) => [for (final i in plotNums) if (plotState(g, plotId(i), now) == PlotState.ripe) i].length;
 
 /// Nhãn ví (R-TIEN-5): "−4 · Hạt Cải ngọt", "+39 · Bán nông sản" (dấu trừ U+2212).
 String seedLabel(Crop c, [int count = 1]) => '−${c.seed * count} · Hạt ${c.name}';
