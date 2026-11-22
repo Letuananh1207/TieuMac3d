@@ -13,6 +13,7 @@ import { CayAn } from './scene/cayAn';
 import { NgoiMat, type SitPlace } from './ngoiMat';
 import { LAYER_THAN } from './scene/layers';
 import { createPlayerCharacter } from './player/playerCharacter';
+import { genderFromUrl } from './zones/gioiTinh';
 import { createDiscipleCharacter } from './player/discipleCharacter';
 import { placeNpcs } from './player/npc';
 import { buoiGiangPreview } from './buoiGiangPreview';
@@ -128,7 +129,8 @@ async function boot(): Promise<void> {
   }
 
   // ?nhan-vat= như app: mặc định model AI .glb; =chibi, =tieu-mac, =khoi (đệ tử khối), =gau; nút ở bảng đổi
-  const character = await createPlayerCharacter(new URLSearchParams(location.search).get('nhan-vat'));
+  // `&gioi=nu` — nhân vật chính nữ (R-NV-4; chưa có model nữ → model nam)
+  const character = await createPlayerCharacter(new URLSearchParams(location.search).get('nhan-vat'), genderFromUrl(location.search) ?? 'nam');
   // ?nv=x,z[,y] — đặt nhân vật chỗ khác (vd. trong giảng đường để xem nội thất, mái mờ); y = chân ở độ cao nào (tầng 2)
   const nv = (new URLSearchParams(location.search).get('nv') ?? '').split(',').map(Number);
   const nvOk = (nv.length === 2 || nv.length === 3) && nv.every(Number.isFinite);

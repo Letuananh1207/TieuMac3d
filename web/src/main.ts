@@ -66,6 +66,9 @@ import { ThanhCongCu } from './thanhCongCu';
 import { MiniGames } from './miniGames';
 import { PortalTrigger } from './zones/portal';
 import { DIALOGS, DialogRunner, type Dialog } from './zones/dialogs';
+import { xungHo, xungHoDialog } from './zones/xungHo';
+import { outfitForGender, setsForGender } from './zones/trangPhuc';
+import { gioiLucVao } from './gioiTinh';
 import { LopHoc } from './lopHoc';
 import { SachMauGhep } from './sachMauGhep';
 import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
@@ -115,6 +118,9 @@ async function boot(): Promise<void> {
   // tiến độ học: Flutter giữ; không khoá vùng (R-HANH-1). Hỏi song song với nạp font.
   const progressAsk = getProgress();
   const flutterAsk = hasFlutter(); // không có Flutter → Văn tiền chế độ thử trong trình duyệt (R-TIEN-7)
+  const trialAsk = flutterAsk.then((f) => (f ? null : openTrialStore()));
+  // giới tính nhân vật chính (R-NV-1…4): `?gioi=` ép · đã lưu · chưa có → Nam (màn chọn chờ thiết kế) — gioiTinh.ts
+  const genderAsk = gioiLucVao(location.search, progressAsk, trialAsk);
   // màn tải che tới khung hình đầu (R-MAN-2); tiến độ theo các bước dựng thật
   const loading = new LoadingScreen(spec.site);
   loading.progress(10);
@@ -122,7 +128,7 @@ async function boot(): Promise<void> {
   const laps: [string, number][] = [['bat-dau', performance.now()]];
   const lap = (name: string): void => void laps.push([name, performance.now()]);
   // model nhân vật nạp song song với font (cưỡi hạc: nhân vật ngồi trên hạc ngay khi bay)
-  const characterAsk = createPlayerCharacter(params.get('nhan-vat'));
+  const characterAsk = genderAsk.then((g) => createPlayerCharacter(params.get('nhan-vat'), g));
 
   const canvas = el<HTMLCanvasElement>('stage');
   // mức đồ hoạ theo máy + độ nét động (R-HIEU-1): chọn trước khi tạo WebGL (khử răng cưa chỉ đặt được lúc tạo)
@@ -158,7 +164,8 @@ async function boot(): Promise<void> {
     preloadHinh(HINH_HUD), // hình minh hoạ HUD đợt 1 (2026-11-16.2) giải mã sẵn dưới màn tải — nút hiện hình ngay
   ]);
   let progress = await progressAsk;
-  const trial = (await flutterAsk) ? null : openTrialStore();
+  const trial = await trialAsk;
+  const gioi = await genderAsk;
   loading.progress(30);
   lap('font');
   await nextPaint();
@@ -194,7 +201,7 @@ async function boot(): Promise<void> {
   character.root.position.set(sx, 0, sz);
   scene.add(character.root);
   // trang phục đang mặc (R-TP-6): đọc lúc khởi động, sau `resume` (trangPhuc.ts)
-  const phuc = new TrangPhuc(character, trial);
+  const phuc = new TrangPhuc(character, trial, gioi);
   void phuc.tai();
   const player = new PlayerController(character, colliders, world.surface);
   player.snapToGround();
@@ -606,7 +613,7 @@ async function boot(): Promise<void> {
     paused = true;
     player.moveTarget = null;
     joystick.end();
-    guidePanel.open(g, dialogOf.get(g.tipBy)?.name ?? g.tipBy);
+    guidePanel.open({ ...g, tip: xungHo(g.tip, gioi) }, dialogOf.get(g.tipBy)?.name ?? g.tipBy);
   };
   const guideButton = signs.length ? new GuideButton(openGuide) : null;
   // Học Đường (V-206): Mặc Ông ở lớp — thoại theo khoá học + màn lớp học HTML (lopHoc.ts, thiết kế 2026-11-22.19 — V-231)
@@ -632,6 +639,7 @@ async function boot(): Promise<void> {
   // Sách mẫu trang phục + mặc / cởi ở túi đồ (R-TP-1/2/3, V-240 C — thiết kế 2026-11-22.28) — sachMauGhep.ts
   const sachMau = new SachMauGhep({
     trial,
+    gioi, // sách chỉ hiện món hợp giới (R-TP-1)
     halt: () => {
       player.moveTarget = null;
       joystick.end();
@@ -670,15 +678,19 @@ async function boot(): Promise<void> {
         })
       : null;
   const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
-  const dialogFor = (npcId: string): Dialog | undefined =>
-    town?.dialog(npcId) ?? mini?.dialog(npcId) ?? baseDialog(npcId);
+  // lời NPC gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — R-NPC-11)
+  const dialogFor = (npcId: string): Dialog | undefined => {
+    const d = town?.dialog(npcId) ?? mini?.dialog(npcId) ?? baseDialog(npcId);
+    return d && xungHoDialog(d, gioi);
+  };
+  const npcSay = (id: string, text: string): void => chat.npcSay(id, xungHo(text, gioi));
 
   /* ---------- khu giao lưu (R-GIAO-1, R-CO-1..3): bàn cờ — gamePlay.ts ---------- */
   let afterSay: (() => void) | null = null;
   /** Một câu NPC nói qua khung thoại có sẵn; đóng khung → `onClose`. */
   const say = (npcId: string, text: string, onClose: () => void, choice = 'Vâng'): void => {
     const base = dialogFor(npcId);
-    const d: Dialog = { npc: npcId, name: base?.name ?? npcId, han: base?.han, start: 'loi', lines: [{ id: 'loi', text, choices: [{ text: choice, next: null }] }] };
+    const d: Dialog = { npc: npcId, name: base?.name ?? npcId, han: base?.han, start: 'loi', lines: [{ id: 'loi', text: xungHo(text, gioi), choices: [{ text: choice, next: null }] }] };
     runner = new DialogRunner(d);
     talking = true;
     joystick.end();
@@ -696,6 +708,7 @@ async function boot(): Promise<void> {
     groundAt,
     npcInfo: (id) => dialogFor(id),
     ended: (game, outcome, result) => walletRoom.gameEnded(game, outcome, result), // R-TIEN-3
+    xungHo: (t) => xungHo(t, gioi),
   });
   // Văn tiền (R-TIEN-1..7): ví HUD, thưởng trò, nút "Vào tiệm" Tạp hoá — walletRoom.ts
   const walletRoom = new WalletRoom({
@@ -794,7 +807,7 @@ async function boot(): Promise<void> {
     progress: () => progress,
     groundAt,
     say: (id, text) => say(id, text, () => {}),
-    chatSay: (id, text) => chat.npcSay(id, text),
+    chatSay: npcSay,
     spent: (amount, label, balance, gameToday) => walletRoom.spent(amount, label, balance, gameToday),
     almsSaved: (coins, alms) => {
       if (progress) progress = { ...progress, coins, alms };
@@ -804,7 +817,7 @@ async function boot(): Promise<void> {
   tieuNhi = TieuNhi.create(npcSet.npcs, world.rooms.flatMap((r) => (r.service ? [r.service] : [])), {
     heightAt: (x, z, y) => world.surface.heightAt(x, z, y),
     colliders,
-    chatSay: (id, text) => chat.npcSay(id, text),
+    chatSay: npcSay,
   });
   // trò nhỏ Trúc Lâm (V-66 B4): hái măng, đàn cầm — miniGames.ts; chỉ khi đặc tả có `miniGames`
   if (spec.miniGames.length) {
@@ -823,7 +836,7 @@ async function boot(): Promise<void> {
         progress: () => progress,
         lowTier: tier === 'thap',
         say: (id, text, then) => say(id, text, then ?? (() => {})),
-        chatSay: (id, text) => chat.npcSay(id, text),
+        chatSay: npcSay,
         openGuide: (kind) => openGuide({ kind, npc: '', x: 0, z: 0, han: '', name: '' }),
         sit: sitMini,
         earn: (game, outcome, song) => walletRoom.miniEarn(game, outcome, song),
@@ -979,10 +992,10 @@ async function boot(): Promise<void> {
       const w = trial?.wallet;
       const [garden, mang, farm] = w ? [w.garden, w.mang, w.nong] : await Promise.all([getGarden(), getMang(), getNong()]);
       // + măng (getMang — R-TUI-1) + nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
-      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa), outfit: sachMau.outfit };
+      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa), outfit: outfitForGender(sachMau.outfit, gioi), outfitSets: setsForGender(gioi) }; // món chưa có bản của giới ẩn (R-TP-1)
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
-    portrait: () => createPlayerCharacter(params.get('nhan-vat')).then((c) => phuc.macCho(c)), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13), mặc đúng đồ (R-TP-6)
+    portrait: () => createPlayerCharacter(params.get('nhan-vat'), gioi).then((c) => phuc.macCho(c)), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13), mặc đúng đồ (R-TP-6), đúng giới (R-NV-4)
     outfitAct: async (a) => {
       const r = await sachMau.thaoTac(a); // Mặc / Cởi ở tab Trang phục (R-TP-3)
       return r?.ok ? r.outfit : null;

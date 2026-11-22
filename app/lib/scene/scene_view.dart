@@ -7,6 +7,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../theme/app_colors.dart';
 import 'course_event.dart';
 import 'garden_event.dart';
+import 'gender_event.dart';
 import 'mang_event.dart';
 import 'micro.dart';
 import 'tu_vat_event.dart';
@@ -42,6 +43,7 @@ class SceneView extends StatefulWidget {
     this.onOpenCourse,
     this.onGetOutfit,
     this.onOutfitAct,
+    this.onSetGender,
   });
 
   final WebUri url;
@@ -108,6 +110,9 @@ class SceneView extends StatefulWidget {
 
   /// Một thao tác trang phục (`outfitAct` — R-TP-2/3): Flutter tính + ghi, trả `outfitActReply`. `null` → trả `null`.
   final Future<Map<String, Object?>> Function(OutfitActArgs args)? onOutfitAct;
+
+  /// Chọn giới tính lần đầu (`setGender` — R-NV-1/2; giá trị thô, kho kiểm): Flutter ghi, trả `setGenderReply`. `null` → trả `null`.
+  final Future<Map<String, Object?>> Function(Object? gender)? onSetGender;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -217,6 +222,11 @@ class _SceneViewState extends State<SceneView> {
       final a = outfitActArgs(args);
       final act = widget.onOutfitAct;
       return act != null && a != null ? act(a) : null;
+    }
+    if (type == 'setGender') {
+      final a = setGenderArg(args);
+      final set = widget.onSetGender;
+      return set != null && a != null ? set(a) : null;
     }
     if (type == 'getMang' && isGetMang(args)) return widget.onGetMang?.call();
     if (type == 'mangAct') {

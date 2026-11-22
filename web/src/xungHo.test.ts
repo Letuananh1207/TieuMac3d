@@ -1,6 +1,6 @@
 /**
  * Chặn tái phạm V-106 (R-NPC-11): lời mọi NPC xưng hô theo tuổi — không gọi người chơi "đạo hữu", không từ thô / xa cách,
- * không còn tên NPC cũ đã đổi. Gom mọi chuỗi NPC nói (khung thoại, bong bóng, kênh chung, thẻ kết quả, mẹo bảng cách chơi).
+ * không còn tên NPC cũ đã đổi; gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — V-251, bỏ "thiếu hiệp"). Gom mọi chuỗi NPC nói (khung thoại, bong bóng, kênh chung, thẻ kết quả, mẹo bảng cách chơi).
  */
 import { describe, expect, it } from 'vitest';
 import { NPC_LINES } from './chat/npcChatter';
@@ -15,6 +15,7 @@ import { TIN_DON } from './zones/tinDon';
 import { journeyLine } from './zones/tranSu';
 import { trucOngDialog } from './zones/trucLamThoai';
 import { NO_ALMS } from './zones/walletRules';
+import { xungHo, xungHoDialog } from './zones/xungHo';
 
 const DAY = 20771;
 
@@ -54,7 +55,7 @@ function npcLines(): string[] {
 }
 
 const OLD_NAMES = ['Điển Thư', 'Trận sư', 'Tú Tài', 'Tài Nữ', 'Trúc Ông', 'Tiểu Khất'];
-const BANNED = /đạo hữu|ngươi|tiểu tử|lão phu|tại hạ|bần đạo|tiểu nhân|khách quan|tiểu khất|tiểu sinh/i;
+const BANNED = /đạo hữu|thiếu hiệp|ngươi|tiểu tử|lão phu|tại hạ|bần đạo|tiểu nhân|khách quan|tiểu khất|tiểu sinh/i;
 
 describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
   it('R-NPC-11: không lời NPC nào gọi người chơi "đạo hữu" hay dùng từ thô / xa cách', () => {
@@ -78,17 +79,35 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
     expect(name('khat-nhi')).toBe('Tiểu Líu Lo');
   });
 
-  it('R-NPC-11: bé gọi "thiếu hiệp", già / trung niên gọi "cháu", thanh niên gọi "em"', () => {
-    const start = (id: string): string => {
-      const d = allDialogs().find((x) => x.npc === id)!;
+  it('R-NPC-11: bé gọi theo giới (nam "công tử", nữ "tiểu thư"), già / trung niên gọi "cháu", thanh niên gọi "em"', () => {
+    const start = (id: string, g: 'nam' | 'nu' = 'nam'): string => {
+      const d = xungHoDialog(allDialogs().find((x) => x.npc === id)!, g);
       return d.lines.find((l) => l.id === d.start)!.text;
     };
-    expect(start('tieu-mac')).toContain('Thiếu hiệp');
-    expect(start('tieu-nhi')).toContain('Thiếu hiệp');
+    expect(start('tieu-mac')).toContain('Công tử mới đến Khởi Nguyên Trấn à?');
+    expect(start('tieu-mac', 'nu')).toContain('Tiểu thư mới đến Khởi Nguyên Trấn à?');
+    expect(start('tieu-nhi')).toContain('Công tử mời vào!');
+    expect(start('tieu-nhi', 'nu')).toContain('tiểu thư muốn ngồi dưới này');
     expect(start('su-phu')).toContain('Cháu');
     expect(start('go-mo')).toContain('cháu');
     expect(start('quan-su')).toContain('Em');
     expect(trucOngDialog({ mang: 1 }).lines[0].text).toContain('bà mua');
     expect(start('thu-thu')).toContain('Em');
+  });
+
+  it('R-NPC-11: thay cách gọi xong không còn chỗ giữ `{goi}`; thua cờ → "Công tử / Tiểu thư cao tay quá!"; tiểu nhị, Líu Lo theo giới', () => {
+    for (const g of ['nam', 'nu'] as const) {
+      const lines = [...npcLines().map((t) => xungHo(t, g)), ...allDialogs().flatMap((d) => xungHoDialog(d, g).lines.flatMap((l) => [l.text, ...l.choices.map((c) => c.text)]))];
+      expect(lines.filter((t) => /\{goi\}|\{Goi\}/i.test(t))).toEqual([]);
+      expect(lines.filter((t) => BANNED.test(t))).toEqual([]);
+    }
+    expect(xungHo(GAME_LINES.coThua, 'nam')).toBe('Công tử cao tay quá!');
+    expect(xungHo(GAME_LINES.coThua, 'nu')).toBe('Tiểu thư cao tay quá!');
+    expect(xungHo(TEA_SAY, 'nu')).toBe('Có ngay, tiểu thư đợi chút!');
+    expect(xungHo(almsThanks(DAY), 'nu').startsWith('Đa tạ tiểu thư!')).toBe(true);
+  });
+
+  it('R-NPC-11: kênh chung (nói với mọi người) không gọi theo giới', () => {
+    expect(Object.values(NPC_LINES).flat().filter((t) => /\{goi\}/i.test(t))).toEqual([]);
   });
 });

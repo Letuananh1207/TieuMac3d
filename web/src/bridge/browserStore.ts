@@ -4,6 +4,7 @@
  * bị chặn (ẩn danh, chặn dữ liệu trang) → giữ trong bộ nhớ, trang vẫn chạy. Tách hẳn dữ liệu app (`ProgressStore` của
  * Flutter) — không chép qua lại. `?tien=xoa` xoá kho thử. Luật: `zones/walletRules.ts`.
  */
+import { chooseGender, type GenderResult } from '../zones/gioiTinh';
 import { newTrial, parseTrial, type TrialWallet } from '../zones/walletRules';
 
 /** Khoá lưu (đổi dạng dữ liệu → đổi số phiên bản). */
@@ -48,6 +49,13 @@ export class TrialStore {
       // bị chặn / đầy → chỉ giữ trong bộ nhớ trang
     }
     return this.w;
+  }
+
+  /** Chọn giới tính lần đầu ở ví thử (R-NV-1/2 — như `setGender` của Flutter): chỉ ghi khi chưa có. */
+  setGender(want: unknown): GenderResult {
+    const r = chooseGender(this.w.gioi, want);
+    if (r.ok) this.update((w) => ({ ...w, gioi: r.gender }));
+    return r;
   }
 
   /** Xoá sạch dữ liệu thử → ví mới (300). */

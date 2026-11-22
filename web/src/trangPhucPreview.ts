@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import type { CharacterState } from './player/character';
 import { RUN_SPEED, WALK_SPEED } from './player/controller';
 import { loadGlbCharacter } from './player/glbCharacter';
-import { PLAYER_MODEL_URL } from './player/playerCharacter';
+import { genderModelUrl } from './player/playerCharacter';
+import { genderFromUrl } from './zones/gioiTinh';
 import { WORK_LEN, isWork } from './player/lamVuonDang';
 import type { SceneSpec } from './scene/spec';
 import { apDo } from './trangPhuc';
@@ -52,7 +53,8 @@ export async function addTrangPhucPreview(
 ): Promise<{ lines: string[] } | null> {
   if (params.get('dang') !== 'trang-phuc') return null;
   const lines: string[] = [];
-  const url = PLAYER_MODEL_URL;
+  const gioi = genderFromUrl(`?${params}`) ?? 'nam'; // `&gioi=nu` — người chơi nữ (R-NV-4; chưa có model nữ → model nam)
+  const url = genderModelUrl(gioi);
   if (!url) return { lines: ['trang-phuc: thiếu design/models/nhan-vat.glb'] };
   const bo = [[], ...(params.get('mac') ?? 'ao-giao-linh+non-la,ao-giao-linh,non-la').split(',').map((g) => g.split('+').filter((id) => outfitItem(id)))];
   // chỗ trống trước cổng trấn (lệch khỏi nhân vật chính của Canvas 3D ở `player.start`)
@@ -66,7 +68,7 @@ export async function addTrangPhucPreview(
       scene.add(c.root);
       const mac: Partial<Record<OutfitSlot, string>> = {};
       for (const id of bo[i]) mac[outfitItem(id)!.slot] = id;
-      return apDo(c, mac);
+      return apDo(c, mac, gioi);
     }),
   );
   chars.forEach((c, i) => {

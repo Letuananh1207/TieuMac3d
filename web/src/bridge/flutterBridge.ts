@@ -1,4 +1,5 @@
 import type { DecorItem, PlacedDecor } from '../zones/decor';
+import { parseGender, type Gender } from '../zones/gioiTinh';
 import type { BaiHoc } from '../zones/tuVung/bai';
 import type { Tu } from '../zones/tuVung/tu';
 import { parseGameEarning, type GameEarning, type GameKind, type GameOutcome } from '../zones/wallet';
@@ -57,6 +58,8 @@ export interface JourneyProgress {
   gameCoinsToday: number;
   /** đã cho Tiểu Líu Lo (R-NPC-6, R-TIEN-8); Flutter bản cũ không gửi → chưa cho lần nào */
   alms: AlmsRecord;
+  /** giới tính nhân vật chính (R-NV-1…3): `null` = máy mới chưa chọn; Flutter bản cũ không gửi → `'nam'` */
+  gender: Gender | null;
 }
 
 /** Cầu nối có sẵn chưa; chưa thì đợi sự kiện `flutterInAppWebViewPlatformReady` (tối đa `READY_WAIT_MS`). */
@@ -178,7 +181,7 @@ export async function getHome(): Promise<unknown> {
 export function parseProgress(v: unknown): JourneyProgress | null {
   if (typeof v !== 'object' || v === null) return null;
   // trường của luồng đã bỏ (`due`, `dueSteps`, `daily`, `book` — V-206) Flutter bản cũ còn gửi: bỏ qua
-  const { lessons, words, coins, gameCoinsToday, alms } = v as Record<string, unknown>;
+  const { lessons, words, coins, gameCoinsToday, alms, gender } = v as Record<string, unknown>;
   const strs = (a: unknown): string[] => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []);
   return {
     lessons: strs(lessons),
@@ -186,6 +189,7 @@ export function parseProgress(v: unknown): JourneyProgress | null {
     coins: typeof coins === 'number' && Number.isFinite(coins) ? Math.max(0, coins) : null,
     gameCoinsToday: typeof gameCoinsToday === 'number' && gameCoinsToday > 0 ? gameCoinsToday : 0,
     alms: parseAlms(alms),
+    gender: 'gender' in v ? parseGender(gender) : 'nam',
   };
 }
 

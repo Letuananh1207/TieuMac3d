@@ -9,9 +9,11 @@ import type { TrialStore } from './bridge/browserStore';
 import { getOutfit, outfitAct } from './bridge/outfitBridge';
 import type { DialogChoice } from './zones/dialogs';
 import { boughtText, refusalText, SACH_TEXT } from './zones/sachMau';
-import { freshOutfit, outfitItem, type OutfitAct, type OutfitItem, type OutfitResult, type OutfitSlot, type OutfitState } from './zones/trangPhuc';
+import { freshOutfit, outfitItem, setsForGender, type OutfitAct, type OutfitItem, type OutfitResult, type OutfitSlot, type OutfitState } from './zones/trangPhuc';
 import { outfitTrialAct } from './zones/walletRules';
+import type { Gender } from './zones/gioiTinh';
 import { SachMauPanel } from './ui/sachMau';
+import type { TrangData } from './ui/sachMauTrang';
 import { baoLoi, baoNhan } from './ui/thongBao';
 import { monHinh } from './ui/trangPhucArt';
 
@@ -23,6 +25,8 @@ export interface SachMauHost {
   balance(): number;
   /** Văn tiền vừa đổi → ví HUD (R-TIEN-5) */
   coins(amount: number, label: string, balance: number): void;
+  /** giới tính nhân vật chính — sách chỉ hiện món hợp giới (R-TP-1, R-NV-4); không có → Nam */
+  gioi?: Gender;
 }
 
 /** Đồ đang mặc (vị trí → mã) — đối số của người nghe `onOutfitChange`. */
@@ -81,7 +85,7 @@ export class SachMauGhep {
     this.host.halt();
     this.panel ??= new SachMauPanel({ close: () => this.close(), buy: (it) => this.buy(it) });
     this.panel.show(true);
-    this.panel.render({ outfit: this.state, balance: this.balance });
+    this.panel.render(this.trang);
   }
 
   close(): void {
@@ -141,6 +145,11 @@ export class SachMauGhep {
     return r;
   }
 
+  /** Dữ liệu trang sách: đồ + số dư + bộ hợp giới (R-TP-1). */
+  private get trang(): TrangData {
+    return { outfit: this.state, balance: this.balance, sets: setsForGender(this.host.gioi ?? 'nam') };
+  }
+
   private get balance(): number {
     return this.host.trial ? this.host.trial.wallet.coins : this.bal || this.host.balance();
   }
@@ -149,7 +158,7 @@ export class SachMauGhep {
     const doi = !sameWorn(s.mac, this.state.mac);
     this.state = s;
     this.bal = balance;
-    this.panel?.render({ outfit: s, balance: this.balance });
+    this.panel?.render(this.trang);
     if (doi) for (const f of this.nghe) f(s.mac, s);
   }
 
@@ -159,6 +168,6 @@ export class SachMauGhep {
     const ve = (size: number): Element => monHinh(it.id, size);
     if (r?.ok) baoNhan({ id: `mua-${it.id}`, ten: it.ten, chu: boughtText(it.ten), lyDo: SACH_TEXT.outfitBoughtHint, ve, taiCho: true });
     else baoLoi(r ? refusalText(r.reason, it, r.short) : refusalText('bad', it), null, ve);
-    this.panel?.render({ outfit: this.state, balance: this.balance });
+    this.panel?.render(this.trang);
   }
 }

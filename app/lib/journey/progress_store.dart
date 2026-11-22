@@ -10,6 +10,7 @@ import 'garden.dart' as vuon;
 import 'home.dart';
 import 'journey.dart';
 import 'mang.dart';
+import 'nhan_vat.dart';
 import 'nong.dart';
 import 'outfit.dart';
 import 'tu_vat.dart' show TuVatDone, TuVatResult, TuVatState, tuVatPick, tuVatPickAll;
@@ -21,14 +22,17 @@ import 'wallet.dart' as rules show giveAlms;
 /// Lưu tiến độ học trên máy (R-HANH-1: giữ qua những lần mở app sau). Dùng `shared_preferences` — kho khoá–giá trị
 /// nhỏ của nền tảng (Android SharedPreferences, iOS NSUserDefaults, web localStorage).
 /// Kèm bài / từ đã học (R-TU-1; tiến độ bộ thủ bản cũ, lịch ôn, nhiệm vụ hằng ngày, sách mượn cất, không đọc — R-TU-5), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
-/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`), trang phục (R-TP-2/6, khoá `phuc.*`).
+/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`), trang phục (R-TP-2/6, khoá `phuc.*`), giới tính nhân vật
+/// (R-NV-1…3, khoá `nv.gioi-tinh`).
 class ProgressStore {
   /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày); [random] = số ngẫu nhiên 0…1 (con cá cắn câu — test truyền số cố định).
   ProgressStore(this._prefs, {DateTime Function()? clock, double Function()? random})
       : _clock = clock ?? DateTime.now,
         _random = random ?? Random().nextDouble,
         _lessonDays = _readLessons(_prefs),
-        _words = [...?_prefs.getStringList(_wordsKey)] {
+        _words = [...?_prefs.getStringList(_wordsKey)],
+        // đọc trước `_adoptOwned` (kho tự ghi `nha.so-luong` cả trên máy mới)
+        _hadData = _prefs.getKeys().any((k) => k != _genderKey && k != _countKey) {
     _adoptOwned();
   }
 
@@ -57,12 +61,17 @@ class ProgressStore {
   /// trang phục (R-TP-2, R-TP-6): món đã mua (JSON danh sách) · đang mặc (JSON {vị trí: mã})
   static const _outfitOwnedKey = 'phuc.co';
   static const _outfitWornKey = 'phuc.mac';
+  /// giới tính nhân vật chính (R-NV-1…3): `'nam'` / `'nu'`; chưa có = chưa chọn
+  static const _genderKey = 'nv.gioi-tinh';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
   final double Function() _random;
   final Map<String, int> _lessonDays;
   final List<String> _words;
+
+  /// Máy đã có dữ liệu app lúc mở kho (người chơi cũ — R-NV-3)? Không tính khoá giới tính và `nha.so-luong` (kho tự ghi khi mở).
+  final bool _hadData;
 
   /// Khoản thưởng đã cộng vào ví mà màn Flutter chưa chạy hiệu ứng (R-TIEN-5) — lấy ra bằng [takeRewards].
   final List<Reward> _rewards = [];
@@ -144,6 +153,22 @@ class ProgressStore {
       await _prefs.setString(_outfitWornKey, jsonEncode(r.outfit.worn));
       if (r.amount != 0) await _prefs.setInt(_coinsKey, coins + r.amount);
     }
+    return r;
+  }
+
+  /// Giới tính nhân vật chính (R-NV-1, R-NV-3): đã chọn → giới đó; chưa có mà máy đã có dữ liệu (người chơi cũ) → **Nam**, ghi
+  /// luôn; máy mới → `null` (màn chọn).
+  Gender? get gender {
+    final saved = _prefs.get(_genderKey);
+    final g = pickGender(saved, hasOldData: _hadData);
+    if (g != null && Gender.parse(saved) == null) unawaited(_prefs.setString(_genderKey, g.wire)); // bộ nhớ đệm đổi ngay
+    return g;
+  }
+
+  /// Chọn giới tính (`setGender` — R-NV-1/2): chỉ ghi khi chưa có; đã có / lạ → từ chối, giữ nguyên.
+  Future<GenderResult> setGender(Object? want) async {
+    final r = chooseGender(gender, want);
+    if (r.error == null) await _prefs.setString(_genderKey, r.gender!.wire);
     return r;
   }
 

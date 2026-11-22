@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
   bookPages,
+  outfitForGender,
+  setsForGender,
   freshOutfit,
   OUTFIT_ITEMS,
   OUTFIT_SETS,
@@ -112,5 +114,26 @@ describe('lưu đồ đang mặc (R-TP-6)', () => {
     expect(o.mac).toEqual({ dau: 'khan-vuong', than: 'ao-nhap-mon', chan: 'giay-nhap-mon' });
     expect(parseOutfit(3)).toEqual(freshOutfit());
     expect(parseTrial({ coins: 10 }).outfit).toEqual(freshOutfit()); // ví thử bản cũ chưa có trang phục
+  });
+});
+
+describe('trang phục theo giới (R-TP-1, R-TP-6, V-251)', () => {
+  const ids = (g: 'nam' | 'nu'): Record<string, readonly string[]> => Object.fromEntries(setsForGender(g).map((b) => [b.id, b.mon]));
+
+  test('R-TP-1: người chơi nữ — món Thân / Chân chưa có bản nữ ẩn; đồ cứng + đồ nhập môn giữ; Nam đủ', () => {
+    expect(ids('nu')).toEqual({
+      'nhap-mon': ['ao-nhap-mon', 'giay-nhap-mon'],
+      'thu-sinh': ['khan-vuong', 'tui-sach'],
+      'nong-gia': ['non-la'],
+      'du-xuan': ['tram-hoa-dao', 'khan-lua', 'quat-tron'],
+    });
+    expect(setsForGender('nam')).toEqual(OUTFIT_SETS);
+  });
+
+  test('R-TP-6: nữ đang mặc món chưa có bản nữ → hiện đồ nhập môn, dữ liệu giữ nguyên; món cứng vẫn mặc', () => {
+    const s = parseOutfit({ co: ['ao-giao-linh', 'non-la'], mac: { than: 'ao-giao-linh', dau: 'non-la' } });
+    expect(outfitForGender(s, 'nu')).toEqual({ co: ['non-la'], mac: { dau: 'non-la', than: 'ao-nhap-mon', chan: 'giay-nhap-mon' } });
+    expect(outfitForGender(s, 'nam')).toEqual(s);
+    expect(s.co).toEqual(['ao-giao-linh', 'non-la']);
   });
 });

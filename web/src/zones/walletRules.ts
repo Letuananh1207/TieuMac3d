@@ -12,6 +12,7 @@ import { freshMang, parseMang, pickMang, sellMang, type MangAct, type MangResult
 import { freshTuVat, nhatNhieu, parseTuVat, tuVatAct, type TuVatAct, type TuVatResult, type TuVatState } from './tuVat';
 import { applyCourseAct, freshKhoa, parseKhoa, type CourseAct, type CourseResult, type KhoaLuu } from './lopHoc';
 import { freshOutfit, outfitItem, owns, parseOutfit, takeOffOutfit, wearOutfit, wearOutfitSet, type OutfitAct, type OutfitResult, type OutfitState } from './trangPhuc';
+import { pickGender, type Gender } from './gioiTinh';
 import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
 import type { GameEarning } from './wallet';
@@ -109,11 +110,13 @@ export interface TrialWallet {
   course: KhoaLuu;
   /** trang phục đã mua + đang mặc (R-TP-2, R-TP-6) */
   outfit: OutfitState;
+  /** giới tính nhân vật chính (R-NV-1…3); `null` = chưa chọn */
+  gioi: Gender | null;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit() };
+  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null };
 }
 
 function parseCam(v: unknown): CamRecord {
@@ -150,6 +153,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     tuVat: nhatNhieu(parseTuVat(o.tuVat), tuCuaBaiDaHoc(strings(o.lessons)), 'cu'), // từ đã học trước V-161 → Sổ từ (R-VAT-8)
     course: parseKhoa(o.course),
     outfit: parseOutfit(o.outfit),
+    gioi: pickGender(o.gioi, true), // ví thử đã có dữ liệu mà chưa có giới tính → Nam (R-NV-3)
   };
 }
 

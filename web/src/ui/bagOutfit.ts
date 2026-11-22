@@ -8,7 +8,7 @@ import './bagOutfit.css';
 import { h } from './chatText';
 import { monHinh, nguoiMau } from './trangPhucArt';
 import { OUTFIT_FILTERS, OUTFIT_TEXT, filterLabel, filterName, outfitCells, outfitCounts, outfitSetCells, type OutfitFilter } from '../zones/tuiDo';
-import type { OutfitAct, OutfitState } from '../zones/trangPhuc';
+import type { OutfitAct, OutfitSet, OutfitState } from '../zones/trangPhuc';
 
 /** Một ô lưới tab Trang phục (cùng dạng ô túi đồ ở `bagPanel.ts`). */
 export interface OutfitSlotView {
@@ -43,9 +43,9 @@ function infoLine(title: string, sub: string, btn: HTMLButtonElement | null): (s
 }
 
 /** Các ô của lọc [f]. */
-export function outfitSlots(s: OutfitState, f: OutfitFilter, wear: WearFn): OutfitSlotView[] {
+export function outfitSlots(s: OutfitState, f: OutfitFilter, wear: WearFn, sets?: readonly OutfitSet[]): OutfitSlotView[] {
   if (f === 'set') {
-    return outfitSetCells(s).map((c) => ({
+    return outfitSetCells(s, sets).map((c) => ({
       key: `bo-${c.set.id}`,
       label: `${c.info}`,
       art: () => nguoiMau(c.set, 'bo-mini'),
@@ -105,8 +105,8 @@ export class OutfitFilterBar {
     this.btn.setAttribute('aria-expanded', String(on));
   }
 
-  render(s: OutfitState, f: OutfitFilter): void {
-    const n = outfitCounts(s);
+  render(s: OutfitState, f: OutfitFilter, sets?: readonly OutfitSet[]): void {
+    const n = outfitCounts(s, sets);
     this.btn.replaceChildren(h('span', '', filterLabel(f)), h('small', '', String(n[f])), h('i', 'bo-mui', '▾'));
     this.btn.setAttribute('aria-label', `${filterLabel(f)}, ${n[f]} món`);
     this.menu.replaceChildren(

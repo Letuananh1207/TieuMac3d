@@ -4,6 +4,7 @@
  * không có Flutter (R-TIEN-7, `walletRules.ts` `outfitTrialAct`). **Đổi luật → sửa cả hai**, test cùng ví dụ sổ `TP.md`.
  * Thuần — không DOM, không three.
  */
+import type { Gender } from './gioiTinh';
 
 /** 7 vị trí (như 摩尔, bỏ "Nền") theo thứ tự lọc của túi đồ (R-TP-3). */
 export const OUTFIT_SLOTS = ['dau', 'mat', 'co', 'tay', 'than', 'chan', 'trang-tri'] as const;
@@ -126,6 +127,40 @@ export function parseOutfit(v: unknown): OutfitState {
     }
   }
   return { co, mac: withBase(mac) };
+}
+
+/* ---------- theo giới tính (R-TP-1, R-TP-6, V-251) ---------- */
+
+/** Món lưới (Thân / Chân) **đã có bản nữ** — file `do/<mã>-nu.glb`. Đợt đầu chưa có món nào (chờ model nữ — kế hoạch V-251 phần D). */
+export const BAN_NU: ReadonlySet<string> = new Set<string>();
+
+/** Món hợp giới [g] (R-TP-1): đồ cứng + đồ nhập môn (lưới gốc của model mỗi giới) dùng chung; món lưới chỉ khi có bản của giới. */
+export function fitsGender(item: OutfitItem, g: Gender): boolean {
+  return g === 'nam' || item.kieu === 'cung' || item.bo === BASE_SET || BAN_NU.has(item.id);
+}
+
+/** Mã [id] là món hợp giới [g]? Mã lạ → không. */
+function fitsId(id: string | undefined, g: Gender): boolean {
+  const i = id ? outfitItem(id) : undefined;
+  return !!i && fitsGender(i, g);
+}
+
+/** File món theo giới: nữ + món lưới có bản nữ → `do/<mã>-nu.glb`; còn lại → file chung. */
+export function modelFor(item: OutfitItem, g: Gender): string | undefined {
+  return g === 'nu' && item.kieu === 'luoi' && BAN_NU.has(item.id) ? `do/${item.id}-nu.glb` : item.model;
+}
+
+/** Bộ hiện cho giới [g] (sách mẫu, ô "Cả bộ" — R-TP-1, R-TUI-1): bỏ món chưa có bản của giới, bộ hết món → bỏ bộ. */
+export function setsForGender(g: Gender, sets: readonly OutfitSet[] = OUTFIT_SETS): OutfitSet[] {
+  return sets.map((s) => ({ ...s, mon: s.mon.filter((id) => fitsId(id, g)) })).filter((s) => s.mon.length > 0);
+}
+
+/** Đồ **hiện** cho giới [g] (túi đồ, áp lên nhân vật — R-TP-6): món chưa có bản của giới ẩn khỏi đã có / đang mặc (Thân / Chân về đồ
+ *  nhập môn). Chỉ để xem — dữ liệu lưu giữ nguyên. */
+export function outfitForGender(s: OutfitState, g: Gender): OutfitState {
+  const mac: Partial<Record<string, string>> = {};
+  for (const [k, id] of Object.entries(s.mac)) if (fitsId(id, g)) mac[k] = id;
+  return { co: s.co.filter((id) => fitsId(id, g)), mac: withBase(mac) };
 }
 
 /** Lý do từ chối — như `OutfitError.wire` ở Dart. */

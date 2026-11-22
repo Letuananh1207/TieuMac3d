@@ -23,6 +23,7 @@ void main() {
     expect(progressReply(const Progress(lessons: ['bai-01'], words: ['你', '我'])), {
       'lessons': ['bai-01'],
       'words': ['你', '我'],
+      'gender': null, // máy mới chưa chọn giới tính (R-NV-1)
     });
   });
 

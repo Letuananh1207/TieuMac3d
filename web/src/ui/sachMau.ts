@@ -15,7 +15,7 @@ import { ICON_CLOSE } from './toolbarIcons';
 import { bia, chanTrang, trangHang, type TrangData } from './sachMauTrang';
 import { monHinh } from './trangPhucArt';
 import { coinIcon } from './wallet';
-import { bookMode, bookSpreads, buyFor, buyKeys, buyState, confirmView, SACH_TEXT, type BookMode } from '../zones/sachMau';
+import { bookMode, bookSpreads, buyFor, buyKeys, buyState, confirmView, saleSets, SACH_TEXT, type BookMode } from '../zones/sachMau';
 import { freshOutfit, outfitItem, type OutfitItem } from '../zones/trangPhuc';
 import { formatCoins } from '../zones/wallet';
 
@@ -105,7 +105,7 @@ export class SachMauPanel {
     }
     const n = /^[1-9]$/.test(key) ? Number(key) : 0;
     if (!n || this.hop || this.page === 0) return false;
-    const spread = bookSpreads(this.mode)[this.page - 1] ?? [];
+    const spread = bookSpreads(this.mode, this.data.sets)[this.page - 1] ?? [];
     for (const [id, k] of buyKeys(spread, this.data.outfit, this.data.balance)) if (k === n) this.confirm(outfitItem(id)!);
     return true;
   }
@@ -121,7 +121,7 @@ export class SachMauPanel {
   }
 
   private get total(): number {
-    return bookSpreads(this.mode).length + 1;
+    return bookSpreads(this.mode, this.data.sets).length + 1;
   }
 
   private fit(): void {
@@ -130,9 +130,9 @@ export class SachMauPanel {
     const mode = bookMode(portrait, k);
     if (mode !== this.mode) {
       // đổi kiểu trải (xoay máy): giữ bộ đầu của trải đang xem
-      const first = bookSpreads(this.mode)[this.page - 1]?.[0]?.id;
+      const first = bookSpreads(this.mode, this.data.sets)[this.page - 1]?.[0]?.id;
       this.mode = mode;
-      if (first) this.page = bookSpreads(mode).findIndex((sp) => sp.some((s) => s.id === first)) + 1;
+      if (first) this.page = bookSpreads(mode, this.data.sets).findIndex((sp) => sp.some((s) => s.id === first)) + 1;
     }
     this.draw();
   }
@@ -150,11 +150,11 @@ export class SachMauPanel {
     if (!this.open) return;
     this.page = Math.min(this.total - 1, Math.max(0, this.page));
     const kids: HTMLElement[] = [];
-    if (this.page === 0) kids.push(bia(this.mode, this.total, () => this.turn(1)));
+    if (this.page === 0) kids.push(bia(this.mode, this.total, () => this.turn(1), saleSets(this.data.sets)));
     else {
       const book = h('div', 'sm-book');
       const paper = h('div', this.mode === 'doc' ? 'sm-paper' : 'sm-paper gay');
-      const spread = bookSpreads(this.mode)[this.page - 1] ?? [];
+      const spread = bookSpreads(this.mode, this.data.sets)[this.page - 1] ?? [];
       paper.append(...trangHang(this.mode, spread, this.data, (it) => this.confirm(it)), ...chanTrang(this.mode, this.data.balance, this.pager()), this.curl(-1), this.curl(1));
       book.append(paper);
       kids.push(book);

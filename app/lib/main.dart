@@ -12,6 +12,7 @@ import 'lesson/shop_screen.dart';
 import 'lesson/word_lesson_screen.dart';
 import 'scene/course_event.dart';
 import 'scene/garden_event.dart';
+import 'scene/gender_event.dart';
 import 'scene/mang_event.dart';
 import 'scene/tu_vat_event.dart';
 import 'scene/nong_event.dart';
@@ -96,7 +97,7 @@ class HocXaApp extends StatelessWidget {
               onGetProgress: () {
                 final store = progress;
                 if (store == null) return progressReply(const Progress());
-                return progressReply(store.progress, coins: store.coins, gameCoinsToday: store.gameCoinsToday, alms: store.alms);
+                return progressReply(store.progress, coins: store.coins, gameCoinsToday: store.gameCoinsToday, alms: store.alms, gender: store.gender);
               },
               // nhà của ta: món đang đặt + số cái mỗi vật, giữ qua tắt app (R-NHA-2…4); ô cũ chỉ gửi khi chưa chuyển (V-69)
               onGetHome: progress == null
@@ -161,6 +162,8 @@ class HocXaApp extends StatelessWidget {
               onOutfitAct: progress == null
                   ? null
                   : (a) async => outfitActReply(await progress!.outfitAct(a.act, item: a.item, slot: a.slot, set: a.set), progress!.coins),
+              // giới tính nhân vật chính: chọn một lần ở màn đầu (R-NV-1/2 — màn chọn chờ thiết kế)
+              onSetGender: progress == null ? null : (g) async => setGenderReply(await progress!.setGender(g)),
               onSetHome: (items) async => await progress?.setHomeItems(items) ?? false,
             )
           : Scaffold(body: SceneErrorView(detail: startError!)),

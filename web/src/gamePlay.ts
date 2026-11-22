@@ -21,7 +21,7 @@ export interface TableSeat extends SeatSpot {
 
 /** Lời NPC (R-CO-3). `coThua` = NPC thua (người thắng). */
 export const GAME_LINES = {
-  coThua: 'Thiếu hiệp cao tay quá!',
+  coThua: '{Goi} cao tay quá!',
   coThang: 'Ha, lần này đệ thắng rồi!',
   coHoa: 'Ngang tài ngang sức!',
 } as const;
@@ -45,6 +45,8 @@ export interface GamePlayHost {
   npcInfo?(npcId: string): { name: string; han?: string } | undefined;
   /** hết một ván (R-TIEN-3): trò + kết quả phía người chơi; thẻ kết quả [result] nhận dòng thưởng qua `setReward` */
   ended?(game: 'co', outcome: GameResult['outcome'], result: GameResult): void;
+  /** thay cách gọi người chơi theo giới trong lời NPC (`{goi}` — R-NPC-11, `zones/xungHo.ts`); không có → giữ nguyên */
+  xungHo?(text: string): string;
 }
 
 interface Seated {
@@ -243,7 +245,8 @@ export class GamePlay {
     if (w === BLACK) s.wins.you++;
     else if (w === WHITE) s.wins.npc++;
     const outcome = w === BLACK ? 'thang' : w === WHITE ? 'thua' : 'hoa';
-    const line = w === BLACK ? GAME_LINES.coThua : w === WHITE ? GAME_LINES.coThang : GAME_LINES.coHoa;
+    const raw = w === BLACK ? GAME_LINES.coThua : w === WHITE ? GAME_LINES.coThang : GAME_LINES.coHoa;
+    const line = this.host.xungHo?.(raw) ?? raw;
     s.result = { outcome, you: s.wins.you, npc: s.wins.npc, line };
     this.host.ended?.('co', outcome, s.result);
   }

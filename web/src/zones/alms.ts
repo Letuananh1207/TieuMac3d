@@ -1,6 +1,6 @@
 /**
  * Tiểu Líu Lo — bé đưa tin (mã `khat-nhi`, tên cũ Tiểu Khất) xin vài văn rồi kể tin (R-NPC-6, R-TIEN-8); xưng tên mình,
- * gọi "thiếu hiệp" (R-NPC-11): trạng thái thoại theo ví + bản ghi đã cho, câu chào theo số lần đã cho, câu cảm ơn
+ * gọi người chơi theo giới (`{goi}` — `zones/xungHo.ts`) (R-NPC-11): trạng thái thoại theo ví + bản ghi đã cho, câu chào theo số lần đã cho, câu cảm ơn
  * kèm tin đồn của ngày. Luật trừ tiền ở `walletRules.ts` (`giveAlms`; Dart `giveAlms` là nguồn thật khi có Flutter).
  * Thuần (không DOM, không three).
  */
@@ -23,16 +23,16 @@ export const ALMS_LOYAL = 10;
 
 /** Câu chào đầu của Tiểu Líu Lo theo trạng thái + số lần đã cho. */
 export function almsGreeting(state: AlmsState, count: number): string {
-  if (state === 'da-cho') return 'Hôm nay thiếu hiệp cho rồi, mai ghé nhé! Líu Lo ở đây cả ngày mà.';
+  if (state === 'da-cho') return 'Hôm nay {goi} cho rồi, mai ghé nhé! Líu Lo ở đây cả ngày mà.';
   const ask = 'cho Líu Lo xin vài văn mua bánh, Líu Lo kể tin nóng cho nghe nhé?';
-  const loyal = count >= ALMS_LOYAL ? ' Líu Lo nhớ ơn thiếu hiệp mãi.' : '';
+  const loyal = count >= ALMS_LOYAL ? ' Líu Lo nhớ ơn {goi} mãi.' : '';
   if (count >= ALMS_FRIEND) return `Ân nhân lại tới!${loyal} Hôm nay ân nhân ${ask}`;
-  return `Thiếu hiệp ơi, ${ask}`;
+  return `{Goi} ơi, ${ask}`;
 }
 
 /** Câu sau khi cho được: cảm ơn + tin đồn của ngày (R-NPC-6). */
 export function almsThanks(today: number): string {
-  return `Đa tạ thiếu hiệp! ${tinDonCuaNgay(today).text}`;
+  return `Đa tạ {goi}! ${tinDonCuaNgay(today).text}`;
 }
 
 /** "Nhắc lại tin hôm nay" (đã cho hôm nay). */
@@ -41,7 +41,7 @@ export function almsRepeat(today: number): string {
 }
 
 /** Không cho: câu vui vẻ, không có tin. */
-export const ALMS_DECLINED = 'Không sao, không sao! Mai thiếu hiệp có tiền lẻ thì nhớ tới Líu Lo nhé.';
+export const ALMS_DECLINED = 'Không sao, không sao! Mai {goi} có tiền lẻ thì nhớ tới Líu Lo nhé.';
 
 /** Lựa chọn thay "Cho 5 văn" khi ví dưới 5 (R-TIEN-8). */
 export function almsShortChoice(balance: number): string {
@@ -49,7 +49,7 @@ export function almsShortChoice(balance: number): string {
 }
 
 /** Tiểu Líu Lo trả lời khi người chơi chỉ còn ít tiền. */
-export const ALMS_SHORT_REPLY = 'Ôi, thiếu hiệp cũng hết tiền lẻ à? Giữ lại mà mua bánh. Đi học chữ kiếm thêm văn nhé!';
+export const ALMS_SHORT_REPLY = 'Ôi, {goi} cũng hết tiền lẻ à? Giữ lại mà mua bánh. Đi học chữ kiếm thêm văn nhé!';
 
 /** Mã NPC Tiểu Líu Lo (giữ mã cũ — đặc tả cảnh `npcs[].id`). */
 export const KHAT_NHI = 'khat-nhi';

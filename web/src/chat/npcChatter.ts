@@ -11,10 +11,10 @@ export const CHATTER_MAX_S = 90;
 /** Câu có sẵn theo mã NPC (đặc tả cảnh `npcs[].id`). */
 export const NPC_LINES: Record<string, readonly string[]> = {
   'tieu-mac': [
-    'Thiếu hiệp nào mới tới thì ghé cổng trấn chào Tiểu Mặc nhé!',
+    'Ai mới tới thì ghé cổng trấn chào Tiểu Mặc nhé!',
     'Hôm nay Tiểu Mặc thuộc thêm ba chữ rồi, 好!',
     'Ai rảnh ra Kỳ Văn Uyển đánh một ván Ngũ Tử Kỳ không?',
-    'Học một chữ, thêm một phần tu vi — cố lên các thiếu hiệp!',
+    'Học một chữ, thêm một phần tu vi — cố lên mọi người!',
   ],
   'su-phu': [
     'Học mà không ôn, như nước đổ lá khoai.',

@@ -44,23 +44,23 @@ describe('Cho Tiểu Líu Lo (R-TIEN-8)', () => {
 });
 
 describe('Thoại Tiểu Líu Lo (R-NPC-6)', () => {
-  it('R-NPC-6: chưa cho → xin tiền; đã cho hôm nay → "Hôm nay thiếu hiệp cho rồi, mai ghé nhé!"', () => {
+  it('R-NPC-6: chưa cho → xin tiền; đã cho hôm nay → "Hôm nay {goi} cho rồi, mai ghé nhé!"', () => {
     expect(almsState(NO_ALMS, day14, 12)).toBe('chua-cho');
-    expect(almsGreeting('chua-cho', 0).startsWith('Thiếu hiệp ơi, cho Líu Lo xin vài văn mua bánh')).toBe(true);
+    expect(almsGreeting('chua-cho', 0).startsWith('{Goi} ơi, cho Líu Lo xin vài văn mua bánh')).toBe(true);
     const given = { lastDay: day14, count: 1 };
     expect(almsState(given, day14, 7)).toBe('da-cho');
-    expect(almsGreeting('da-cho', 1).startsWith('Hôm nay thiếu hiệp cho rồi, mai ghé nhé!')).toBe(true);
+    expect(almsGreeting('da-cho', 1).startsWith('Hôm nay {goi} cho rồi, mai ghé nhé!')).toBe(true);
   });
 
-  it('R-NPC-6: đủ 3 lần → "Ân nhân lại tới!"; đủ 10 lần → thêm "Líu Lo nhớ ơn thiếu hiệp mãi."', () => {
+  it('R-NPC-6: đủ 3 lần → "Ân nhân lại tới!"; đủ 10 lần → thêm "Líu Lo nhớ ơn {goi} mãi."', () => {
     expect(almsGreeting('chua-cho', 2).includes('Ân nhân')).toBe(false);
     expect(almsGreeting('chua-cho', 3).startsWith('Ân nhân lại tới!')).toBe(true);
     expect(almsGreeting('chua-cho', 9).includes('nhớ ơn')).toBe(false);
-    expect(almsGreeting('chua-cho', 10)).toContain('Líu Lo nhớ ơn thiếu hiệp mãi.');
+    expect(almsGreeting('chua-cho', 10)).toContain('Líu Lo nhớ ơn {goi} mãi.');
   });
 
-  it('R-NPC-6: cho xong → "Đa tạ thiếu hiệp!" + tin đồn của ngày; tin đổi mỗi ngày theo lượt, hết thì quay lại', () => {
-    expect(almsThanks(day14)).toBe(`Đa tạ thiếu hiệp! ${tinDonCuaNgay(day14).text}`);
+  it('R-NPC-6: cho xong → "Đa tạ {goi}!" + tin đồn của ngày; tin đổi mỗi ngày theo lượt, hết thì quay lại', () => {
+    expect(almsThanks(day14)).toBe(`Đa tạ {goi}! ${tinDonCuaNgay(day14).text}`);
     const n = TIN_DON.length;
     const seen = new Set(Array.from({ length: n }, (_, i) => tinDonCuaNgay(day14 + i).text));
     expect(seen.size).toBe(n);

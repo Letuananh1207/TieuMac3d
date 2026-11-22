@@ -44,7 +44,7 @@ const BYE: DialogChoice = { text: 'Tạm biệt', next: null };
 const OTHER: DialogChoice = { text: 'Hỏi chuyện khác', next: 'chao' };
 
 /**
- * Lời thoại các NPC — xưng hô theo tuổi NPC (R-NPC-11): bé xưng tên / đệ / muội, gọi "thiếu hiệp"; già / trung niên xưng
+ * Lời thoại các NPC — xưng hô theo tuổi NPC (R-NPC-11): bé xưng tên / đệ / muội, gọi người chơi theo giới (`{goi}` — `zones/xungHo.ts`); già / trung niên xưng
  * lão / bà / ta, gọi "cháu"; thanh niên xưng huynh / tỷ, gọi "em". Tiểu Mặc: vui vẻ, hiếu động, tự xưng bằng tên.
  */
 export const DIALOGS: Dialog[] = [
@@ -55,12 +55,12 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Thiếu hiệp mới đến Khởi Nguyên Trấn à? Ai cũng bắt đầu từ đây đó! Hôm nay Tiểu Mặc được giao đón khách ở cổng trấn.',
+        text: '{Goi} mới đến Khởi Nguyên Trấn à? Ai cũng bắt đầu từ đây đó! Hôm nay Tiểu Mặc được giao đón khách ở cổng trấn.',
         choices: [{ text: 'Tiểu Mặc đứng đây làm gì?', next: 'don-khach' }, BYE],
       },
       {
         id: 'don-khach',
-        text: 'Đón người mới chứ sao! Ai bước qua cổng trấn kia là bắt đầu đường tu chữ — học thêm một chữ, thêm một phần tu vi. Đồ vật quanh trấn cũng có chữ đấy, thiếu hiệp để ý nha.',
+        text: 'Đón người mới chứ sao! Ai bước qua cổng trấn kia là bắt đầu đường tu chữ — học thêm một chữ, thêm một phần tu vi. Đồ vật quanh trấn cũng có chữ đấy, {goi} để ý nha.',
         choices: [{ text: 'Tu chữ ở đâu?', next: 'tu-chu' }, OTHER, BYE],
       },
       {
@@ -70,12 +70,12 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'hom-nay',
-        text: 'Vui lắm! Sáng nay Tiểu Mặc luyện kiếm xong còn thuộc thêm ba chữ mới. Thiếu hiệp cũng cố lên nha!',
+        text: 'Vui lắm! Sáng nay Tiểu Mặc luyện kiếm xong còn thuộc thêm ba chữ mới. {Goi} cũng cố lên nha!',
         choices: [{ text: 'Tiểu Mặc giỏi quá!', next: 'khen' }, OTHER, BYE],
       },
       {
         id: 'khen',
-        text: 'Hì hì, thiếu hiệp khen làm Tiểu Mặc đỏ mặt mất. Mau đi tu kẻo Tiểu Mặc bỏ xa đấy!',
+        text: 'Hì hì, {goi} khen làm Tiểu Mặc đỏ mặt mất. Mau đi tu kẻo Tiểu Mặc bỏ xa đấy!',
         choices: [OTHER, BYE],
       },
     ],
@@ -122,7 +122,7 @@ export const DIALOGS: Dialog[] = [
       },
     ],
   },
-  // Tiểu nhị trà lâu (R-NPC-3): lanh lợi, xưng "đệ", gọi "thiếu hiệp" (R-NPC-11).
+  // Tiểu nhị trà lâu (R-NPC-3): lanh lợi, xưng "đệ", gọi người chơi theo giới (`{goi}` — `zones/xungHo.ts`) (R-NPC-11).
   {
     npc: 'tieu-nhi',
     name: 'Tiểu nhị',
@@ -130,7 +130,7 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Thiếu hiệp mời vào! Phẩm Minh Các có trà ngon, có đàn hay — thiếu hiệp muốn ngồi dưới này hay lên lầu ạ?',
+        text: '{Goi} mời vào! Phẩm Minh Các có trà ngon, có đàn hay — {goi} muốn ngồi dưới này hay lên lầu ạ?',
         choices: [
           { text: 'Quán có trà gì?', next: 'tra' },
           { text: 'Lên lầu ngồi thế nào?', next: 'lau' },
@@ -139,7 +139,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'tra',
-        text: 'Long Tỉnh Tây Hồ thơm cốm non, Bích La Xuân xoăn như ốc, Thiết Quan Âm đậm vị, còn Phổ Nhĩ để lâu năm thì càng uống càng êm. Thiếu hiệp cứ chọn chỗ ngồi, đệ mang trà tới tận nơi!',
+        text: 'Long Tỉnh Tây Hồ thơm cốm non, Bích La Xuân xoăn như ốc, Thiết Quan Âm đậm vị, còn Phổ Nhĩ để lâu năm thì càng uống càng êm. {Goi} cứ chọn chỗ ngồi, đệ mang trà tới tận nơi!',
         choices: [{ text: 'Tiếng nhạc ở đâu ra vậy?', next: 'nhac' }, { text: 'Hỏi chuyện khác', next: 'chao' }, BYE],
       },
       {
@@ -149,7 +149,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'lau',
-        text: 'Thang ở ngoài hồi bên phải, thiếu hiệp đi thẳng lên là tới. Trên lầu có sập trà ngồi đôi, ghế sát lan can ngắm núi, bàn dài cho cả hội. Dưới này thì ngồi đôn quanh bàn trà — đến gần chỗ nào ưng thì bấm Ngồi.',
+        text: 'Thang ở ngoài hồi bên phải, {goi} đi thẳng lên là tới. Trên lầu có sập trà ngồi đôi, ghế sát lan can ngắm núi, bàn dài cho cả hội. Dưới này thì ngồi đôn quanh bàn trà — đến gần chỗ nào ưng thì bấm Ngồi.',
         choices: [{ text: 'Quán có trà gì?', next: 'tra' }, { text: 'Hỏi chuyện khác', next: 'chao' }, BYE],
       },
     ],

@@ -15,6 +15,8 @@ import { coinIcon } from './wallet';
 export interface TrangData {
   outfit: OutfitState;
   balance: number;
+  /** bộ hiện trong sách theo giới đang chơi (`setsForGender` — R-TP-1); không có → mọi bộ */
+  sets?: readonly OutfitSet[];
 }
 
 /** Bấm "Mua" món [item]. */
@@ -151,7 +153,7 @@ export function chanTrang(mode: BookMode, balance: number, pager: HTMLElement): 
 }
 
 /** Bìa vải chàm (artboard `SachMau-bia-*`): nhãn tên, ấn "Kỳ Xuân", ô vòm 2 người mẫu, dòng "n bộ mới…", "Mở sách" + viên ngọc, "1/n". */
-export function bia(mode: BookMode, total: number, moSach: () => void): HTMLElement {
+export function bia(mode: BookMode, total: number, moSach: () => void, sets: readonly OutfitSet[] = saleSets()): HTMLElement {
   const doc = mode === 'doc';
   const cover = h('div', 'sm-cover');
   const cloth = h('div', 'sm-cloth');
@@ -176,7 +178,6 @@ export function bia(mode: BookMode, total: number, moSach: () => void): HTMLElem
   label.append(t1, h('div', 'sm-t2', SACH_TEXT.outfitBookShop));
   const seal = doc ? at(h('div', 'sm-seal'), 330, 36) : at(h('div', 'sm-seal'), 300, 110);
   seal.append(SACH_TEXT.outfitBookIssue[0], h('br'), SACH_TEXT.outfitBookIssue[1]);
-  const sets = saleSets();
   const win = doc ? at(h('div', 'sm-window'), 62, 252, 320, 430) : at(h('div', 'sm-window'), 404, 58, 330, 470);
   const ww = doc ? 320 : 330;
   const wh = doc ? 430 : 470;

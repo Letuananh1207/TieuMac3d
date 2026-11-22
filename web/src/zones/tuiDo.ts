@@ -68,6 +68,8 @@ export interface BagSource {
   certs?: readonly ChungChiCo[];
   /** đồ đã có + đang mặc (`getOutfit` — R-TP-3); thiếu = chỉ Bộ nhập môn */
   outfit?: OutfitState | null;
+  /** bộ hiện ở ô "Cả bộ" theo giới đang chơi (`setsForGender` — R-TUI-1, R-TP-1); không có → mọi bộ */
+  outfitSets?: readonly OutfitSet[];
 }
 
 /** Một món nông trại (R-NONG-8): sản phẩm ở ngăn Nông sản, Cỏ khô / Thức ăn cá ở ngăn Đồ dùng — tên, số, giá / công dụng, từ đã học. */
@@ -110,6 +112,8 @@ export interface BagView {
   fert: number;
   /** tab Trang phục (R-TP-3) */
   outfit: OutfitState;
+  /** bộ của ô "Cả bộ" (theo giới — R-TP-1) */
+  outfitSets: readonly OutfitSet[];
 }
 
 /** Một chứng chỉ trong ngăn Sách (R-TUI-1, R-LOP-5). */
@@ -152,6 +156,7 @@ export function bagView(s: BagSource): BagView {
     forest: { total: sum(forest), items: forest },
     fert: Math.max(0, Math.floor(s.garden?.fert ?? 0)),
     outfit: s.outfit ?? freshOutfit(),
+    outfitSets: s.outfitSets ?? OUTFIT_SETS,
   };
 }
 
@@ -182,9 +187,9 @@ export function outfitOwned(s: OutfitState): OutfitItem[] {
 }
 
 /** Số món mỗi mục lọc (Cả bộ = số bộ — Bộ nhập môn luôn có ô). */
-export function outfitCounts(s: OutfitState): Record<OutfitFilter, number> {
+export function outfitCounts(s: OutfitState, sets: readonly OutfitSet[] = OUTFIT_SETS): Record<OutfitFilter, number> {
   const own = outfitOwned(s);
-  const out = { all: own.length, set: OUTFIT_SETS.length } as Record<OutfitFilter, number>;
+  const out = { all: own.length, set: sets.length } as Record<OutfitFilter, number>;
   for (const slot of OUTFIT_SLOTS) out[slot] = own.filter((i) => i.slot === slot).length;
   return out;
 }
@@ -223,8 +228,8 @@ export interface OutfitSetCell {
   canWear: boolean;
 }
 
-export function outfitSetCells(s: OutfitState): OutfitSetCell[] {
-  return OUTFIT_SETS.map((set) => {
+export function outfitSetCells(s: OutfitState, sets: readonly OutfitSet[] = OUTFIT_SETS): OutfitSetCell[] {
+  return sets.map((set) => {
     const have = set.mon.filter((id) => owns(s, id));
     const miss = set.mon.filter((id) => !owns(s, id)).map((id) => outfitItem(id)?.ten ?? id);
     const ten = /^Bộ /.test(set.ten) ? set.ten : `Bộ ${set.ten}`;

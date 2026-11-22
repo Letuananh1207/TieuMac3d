@@ -112,8 +112,8 @@ describe('Ghép NPC trấn (townNpcs.ts)', () => {
     await Promise.resolve();
     expect(trial.wallet.coins).toBe(295);
     expect(h.spentLog).toEqual(['−5 · Cho Tiểu Líu Lo → 295']);
-    expect(h.said[0].startsWith('Đa tạ thiếu hiệp!')).toBe(true);
-    expect(town.dialog('khat-nhi')!.lines[0].text.startsWith('Hôm nay thiếu hiệp cho rồi')).toBe(true);
+    expect(h.said[0].startsWith('Đa tạ {goi}!')).toBe(true);
+    expect(town.dialog('khat-nhi')!.lines[0].text.startsWith('Hôm nay {goi} cho rồi')).toBe(true);
     expect(town.dialog('tieu-mac')).toBeUndefined();
   });
 

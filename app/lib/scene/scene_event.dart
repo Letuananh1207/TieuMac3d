@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../journey/home.dart';
 import '../journey/journey.dart';
+import '../journey/nhan_vat.dart';
 
 /// Sự kiện qua cầu nối Flutter ↔ scene web. Hợp đồng (tên, dạng): docs/bridge.md.
 /// Tên handler JS gọi sang: `window.flutter_inappwebview.callHandler('sceneEvent', {type, payload})`.
@@ -18,18 +19,20 @@ String? sceneEventType(List<dynamic> args) {
 
 /// Trả lời `getProgress` (docs/bridge.md): bài + từ đã học (R-TU-1; không khoá vùng — R-HANH-1); [coins] = số dư Văn tiền,
 /// [gameCoinsToday] = Văn tiền trò chơi hôm nay (R-TIEN-1, R-TIEN-3) — [coins] `null` → không gửi (trang ẩn ví); [alms] = đã
-/// cho Tiểu Líu Lo (R-TIEN-8). Trường của luồng đã bỏ (`due`, `dueSteps`, `daily`, `book` — V-206) không gửi nữa.
+/// cho Tiểu Líu Lo (R-TIEN-8); [gender] = giới tính nhân vật chính (R-NV-1…3 — `null` = máy mới chưa chọn). Trường của luồng đã bỏ (`due`, `dueSteps`, `daily`, `book` — V-206) không gửi nữa.
 Map<String, Object?> progressReply(
   Progress p, {
   int? coins,
   int gameCoinsToday = 0,
   ({int lastDay, int count})? alms,
+  Gender? gender,
 }) =>
     {
       'lessons': p.lessons,
       'words': p.words,
       if (coins != null) ...{'coins': coins, 'gameCoinsToday': gameCoinsToday},
       if (alms != null) 'alms': {'lastDay': alms.lastDay, 'count': alms.count},
+      'gender': gender?.wire,
     };
 
 /// Trả lời `getHome` (docs/bridge.md, R-NHA-3, R-NHA-4, V-69): [items] = món đang đặt; [owned] = số cái mỗi vật; [placed] =

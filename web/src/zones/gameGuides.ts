@@ -84,7 +84,7 @@ const GUIDES: Record<string, GameGuide> = {
       SEAT,
     ],
     tipBy: 'tieu-mac',
-    tip: 'Hàng 4 của thiếu hiệp, đệ luôn chặn! Muốn thắng phải mở **hai đường** cùng lúc.',
+    tip: 'Hàng 4 của {goi}, đệ luôn chặn! Muốn thắng phải mở **hai đường** cùng lúc.',
   },
 };
 

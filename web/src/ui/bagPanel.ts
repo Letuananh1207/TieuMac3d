@@ -241,7 +241,7 @@ export class BagPanel {
     if (!v || !this.open) return;
     this.tabs.replaceChildren(...TABS.map(({ tab, label }) => this.tabButton(tab, label)));
     this.loc.el.hidden = this.tab !== 'phuc';
-    if (this.tab === 'phuc') this.loc.render(v.outfit, this.filter);
+    if (this.tab === 'phuc') this.loc.render(v.outfit, this.filter, v.outfitSets);
     const all = this.slots(v);
     const pg = bagPage(all, this.page);
     this.page = pg.page;
@@ -307,7 +307,7 @@ export class BagPanel {
   private slots(v: BagView): Slot[] {
     switch (this.tab) {
       case 'phuc':
-        return outfitSlots(v.outfit, this.filter, (a) => void this.doWear(a));
+        return outfitSlots(v.outfit, this.filter, (a) => void this.doWear(a), v.outfitSets);
       case 'dung':
         return [
           ...v.seeds.items.map((c) => ({

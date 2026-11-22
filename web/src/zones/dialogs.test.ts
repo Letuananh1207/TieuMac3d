@@ -30,10 +30,10 @@ describe('Hội thoại NPC công trình', () => {
   const of = (id: string) => DIALOGS.find((d) => d.npc === id);
   const texts = (id: string): string[] => of(id)!.lines.flatMap((l) => l.choices.map((c) => c.text));
 
-  it('R-NPC-3: Tiểu nhị chào "thiếu hiệp", hỏi được về trà, nhạc, chỗ ngồi / lên lầu', () => {
+  it('R-NPC-3: Tiểu nhị chào người chơi theo giới ({Goi}), hỏi được về trà, nhạc, chỗ ngồi / lên lầu', () => {
     const d = of('tieu-nhi')!;
     expect(d.han).toBeUndefined(); // tên nhân vật không kèm chữ Hán (người dùng 2026-11-14)
-    expect(d.lines.find((l) => l.id === d.start)!.text).toContain('Thiếu hiệp mời vào!');
+    expect(d.lines.find((l) => l.id === d.start)!.text).toContain('{Goi} mời vào!');
     const all = texts('tieu-nhi').join(' | ');
     expect(all).toContain('trà');
     expect(all).toContain('nhạc');
