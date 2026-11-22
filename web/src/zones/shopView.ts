@@ -3,7 +3,7 @@
  * xác nhận + tấm "Đã mua". Bản TS của phần logic `app/lib/lesson/shop_screen.dart` / `shop_parts.dart` / `shop_confirm.dart`;
  * chuỗi `shop*` `slot*` chép đúng `design/l10n/vi.arb`. Thuần — không DOM (dựng: `ui/shopPanel.ts`).
  */
-import { DECOR_ITEMS, type DecorCounts, type DecorWhere } from './decor';
+import { SHOP_ITEMS, type DecorCounts, type DecorWhere } from './decor';
 import { CROPS, cropOf, SEED_COUNTS, type Crop, type CropId } from './vuon';
 import { FERT_ITEM, FERT_PRICE } from './vuonCham';
 import { growText } from './vuonHud';
@@ -27,7 +27,7 @@ export const SLOT_NAME: Readonly<Record<ShopKind, string>> = { ngoai: 'Ngoài tr
 const KINDS: readonly ShopKind[] = ['ngoai', 'trong', 'hat'];
 
 /** Thẻ đồ trang trí từ danh mục (một nguồn giá — `decor.ts`). */
-export const DECOR_ENTRIES: readonly ShopEntry[] = DECOR_ITEMS.map((i) => ({ id: i.id, name: i.name, slot: i.where, price: i.price }));
+export const DECOR_ENTRIES: readonly ShopEntry[] = SHOP_ITEMS.map((i) => ({ id: i.id, name: i.name, slot: i.where, price: i.price }));
 
 /** Thẻ hạt giống (R-VUON-9): mã `hat-<cây>`, giá 1 hạt — như `seedShopItems` ở Dart. */
 export const FERT_ENTRY: ShopEntry = { id: FERT_ITEM, name: 'Phân bón', slot: 'hat', price: FERT_PRICE };

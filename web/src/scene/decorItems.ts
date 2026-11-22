@@ -11,6 +11,7 @@ import type { SceneSpec } from './spec';
 import { makeCanvasTex } from './textures';
 import { box, column } from './kien_truc/hinh';
 import { shelf } from './kien_truc/noi_that';
+import { chungChi, CHUNG_CHI_SHAPE } from './decorChungChi';
 
 /** Khung bao một vật (m, khi `rotY` = 0): rộng `w` theo x, sâu `d` theo z, cao `h`; `round` = va chạm tròn đường kính `w`. */
 export interface DecorShape {
@@ -35,6 +36,8 @@ export const DECOR_SHAPES: Readonly<Record<string, DecorShape>> = {
   'ke-sach': { w: 1.4, d: 0.45, h: 2.3 },
   'an-doc': { w: 1.2, d: 0.6, h: 0.9 },
   'binh-phong': { w: 1.7, d: 0.46, h: 1.75 },
+  'chung-chi-1': CHUNG_CHI_SHAPE,
+  'chung-chi-2': CHUNG_CHI_SHAPE,
 };
 
 /** Khung bao thẳng trục trên mặt sân khi quay `rotY` độ (bội 45): 90 / 270 đổi rộng ↔ sâu; 45° → khung bao của hình xoay. Mã lạ → `undefined`. */
@@ -367,6 +370,8 @@ const BUILDERS: Readonly<Record<string, Builder>> = {
   'ke-sach': keSach,
   'an-doc': anDoc,
   'binh-phong': binhPhong,
+  'chung-chi-1': chungChi(1),
+  'chung-chi-2': chungChi(2),
 };
 
 /** Mã vật có hình (để kiểm khớp danh mục). */

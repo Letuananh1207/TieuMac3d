@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DECOR_ITEMS } from '../zones/decor';
+import { SHOP_ITEMS } from '../zones/decor';
 import { parseAlmsReply, parseProgress, shopPayload } from './flutterBridge';
 
 describe('getProgress (docs/bridge.md)', () => {
@@ -29,7 +29,7 @@ describe('Văn tiền (docs/bridge.md)', () => {
   });
 
   it('R-TIEN-4: openShop gửi đủ 13 vật với giá + số chữ Hán (một nguồn giá decor.ts)', () => {
-    const items = shopPayload(DECOR_ITEMS);
+    const items = shopPayload(SHOP_ITEMS);
     expect(items).toHaveLength(13);
     expect(items.find((i) => i.id === 'da-thai-ho')).toEqual({ id: 'da-thai-ho', name: 'Đá Thái Hồ', where: 'ngoai', price: 160 });
   });

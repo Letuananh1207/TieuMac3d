@@ -12,7 +12,7 @@ import type { GameResult } from './ui/gameView';
 import { ShopButton } from './ui/shopButton';
 import { ShopPanel } from './ui/shopPanel';
 import { WalletHud } from './ui/wallet';
-import { DECOR_ITEMS, placedCount } from './zones/decor';
+import { DECOR_ITEMS, placedCount, SHOP_ITEMS } from './zones/decor';
 import { SHOP_ID, shopButtonShown, shopDoor, type BuildingLike } from './zones/shop';
 import { DECOR_ENTRIES } from './zones/shopView';
 import { gameResultLine, gameRewardLabel, type GameEarning, type GameKind, type GameOutcome } from './zones/wallet';
@@ -172,7 +172,7 @@ export class WalletRoom {
       return;
     }
     this.opening = true;
-    void this.host.bridge.openShop(DECOR_ITEMS).then((native) => {
+    void this.host.bridge.openShop(SHOP_ITEMS).then((native) => {
       this.opening = false;
       if (native) this.host.cover(); // "Đóng" → resume → main hỏi lại getProgress → sync → "−n"
     });

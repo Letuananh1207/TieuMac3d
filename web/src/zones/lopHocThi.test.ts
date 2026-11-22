@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { examQuestions, gradeExam, tuCuaCap } from './lopHocThi';
+import { batDauThi, cauCuoi, chonThi, examQuestions, gradeExam, sangCau, soDaLam, tuCuaCap, tuLamSai } from './lopHocThi';
 import { CAU_NGHE } from './tuVung/cauHoi';
 
 describe('R-LOP-4: đề 30 câu', () => {
@@ -42,5 +42,35 @@ describe('R-LOP-4: đề 30 câu', () => {
     expect(gradeExam(qs, sai(6))).toEqual({ correct: 24, total: 30, passed: true });
     expect(gradeExam(qs, sai(7))).toEqual({ correct: 23, total: 30, passed: false });
     expect(gradeExam(qs, right.slice(0, 23))).toMatchObject({ correct: 23, passed: false });
+  });
+});
+
+describe('R-LOP-4: làm bài — chấm khi nộp (thiết kế 2026-11-22.19)', () => {
+  test('chọn chỉ đánh dấu, đổi được; câu trước / sau kẹp trong đề; đếm câu đã làm; câu 30 là câu cuối', () => {
+    const qs = examQuestions(1, 9);
+    let r = batDauThi(1, false, qs);
+    expect(soDaLam(r)).toBe(0);
+    r = chonThi(r, 2);
+    r = chonThi(r, 1);
+    expect(r.answers[0]).toBe(1);
+    expect(soDaLam(r)).toBe(1);
+    expect(sangCau(r, -1).at).toBe(0);
+    expect(cauCuoi(r)).toBe(false);
+    for (let i = 0; i < 40; i++) r = sangCau(r, 1);
+    expect(r.at).toBe(29);
+    expect(cauCuoi(r)).toBe(true);
+    expect(chonThi(r, 7)).toBe(r);
+  });
+
+  test('nộp: điểm = câu đúng, bỏ trống tính sai; từ làm sai liệt kê đủ', () => {
+    const qs = examQuestions(1, 3);
+    let r = batDauThi(1, true, qs);
+    for (let i = 0; i < 30; i++) {
+      if (i >= 25) r = chonThi(r, (qs[i].answer + 1) % 4);
+      else if (i < 24) r = chonThi(r, qs[i].answer);
+      r = sangCau(r, 1);
+    }
+    expect(gradeExam(r.qs, r.answers)).toEqual({ correct: 24, total: 30, passed: true });
+    expect(tuLamSai(r).map((t) => t.id)).toEqual(qs.slice(24).map((q) => q.word.id));
   });
 });

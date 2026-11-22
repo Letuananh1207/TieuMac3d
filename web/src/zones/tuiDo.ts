@@ -4,6 +4,8 @@
  * (chỉ món có số lượng: hạt + vật tư) · Nông sản (vườn + nông trại + lâm sản) · Sách. Không có Trang trí (đồ trang trí ở dải kho — R-NHA-4).
  * Thuần (không DOM) — test `tuiDo.test.ts`. Khung sổ: `ui/bagPanel.ts`.
  */
+import { chiTietChungChi, type ChungChiCo } from './lopHocView';
+import { tenChungChi } from './lopHoc';
 import type { MangKind } from './mang';
 import { FISH_FOOD, HAY, type NongItem, type NongState } from './nong';
 import { farmBagItems, farmDetail } from './nongHud';
@@ -21,7 +23,8 @@ export const BAG_TEXT = {
   bagCropsEmpty: 'Kho trống — thu hoạch ở vườn Nhà của ta, hái măng ở Thung Trúc Gió Hát',
   bagCropsHint: 'Chỉ xem — bán nông sản ở cửa hàng gia viên, bán măng ở Măng bà bà (Trúc Lư)',
   bagBooks: 'Sách',
-  bagBooksEmpty: 'Chưa có sách',
+  bagBooksEmpty: 'Chưa có chứng chỉ — đạt kiểm tra ở Học Đường sẽ cất ở đây',
+  bagCertView: 'Xem',
   bagSeedsEmpty: 'Chưa có hạt — mua ở cửa hàng gia viên (Nhà của ta)',
   bagForestWhere: 'Hái ở Thung Trúc Gió Hát · bán cho Măng bà bà',
   bagClose: 'Đóng',
@@ -60,6 +63,8 @@ export interface BagSource {
   learned?: ReadonlySet<string>;
   /** dải "n/N" của Sổ từ (R-VAT-6) — ô "Sổ từ" ở ngăn Sách; thiếu = không có ô */
   soTu?: string | null;
+  /** chứng chỉ lớp học đã có (R-LOP-5) — ô đầu ngăn Sách; thiếu = không có */
+  certs?: readonly ChungChiCo[];
 }
 
 /** Một món nông trại (R-NONG-8): sản phẩm ở ngăn Nông sản, Cỏ khô / Thức ăn cá ở ngăn Đồ dùng — tên, số, giá / công dụng, từ đã học. */
@@ -90,7 +95,8 @@ export interface BagView {
   seeds: { total: number; items: BagCrop[]; empty: string };
   /** nông sản vườn — đầu ngăn Nông sản; `total` tính cả nông trại + lâm sản */
   crops: { total: number; items: BagCrop[]; empty: string };
-  book: { title: string; empty: string; soTu: string | null };
+  /** ngăn Sách: chứng chỉ (tên + "điểm/30 · ngày") rồi ô Sổ từ (R-TUI-1) */
+  book: { title: string; empty: string; soTu: string | null; certs: BagCert[] };
   /** sản phẩm nông trại sau nông sản vườn trong ngăn Nông sản (R-NONG-8) */
   farm: BagFarm[];
   /** thức ăn nông trại (Cỏ khô, Thức ăn cá) — vật tư ngăn Đồ dùng sau Phân bón */
@@ -99,6 +105,13 @@ export interface BagView {
   forest: { total: number; items: BagForest[] };
   /** ngăn Đồ dùng: số bao phân (vật tư); 5 nông cụ của vòng công cụ (R-VUON-2) không vào túi */
   fert: number;
+}
+
+/** Một chứng chỉ trong ngăn Sách (R-TUI-1, R-LOP-5). */
+export interface BagCert {
+  cap: number;
+  name: string;
+  detail: string;
 }
 
 const FOREST_NAME: Record<MangKind, string> = { mang: 'Măng', 'mang-to': 'Măng to' };
@@ -128,7 +141,7 @@ export function bagView(s: BagSource): BagView {
     coins: s.coins === null ? null : Math.max(0, Math.floor(s.coins)),
     seeds: { total: sum(seeds), items: seeds, empty: BAG_TEXT.bagSeedsEmpty },
     crops: { total: sum(crops) + sum(farm) + sum(forest), items: crops, empty: BAG_TEXT.bagCropsEmpty },
-    book: { title: BAG_TEXT.bagBooks, empty: BAG_TEXT.bagBooksEmpty, soTu: s.soTu ?? null },
+    book: { title: BAG_TEXT.bagBooks, empty: BAG_TEXT.bagBooksEmpty, soTu: s.soTu ?? null, certs: (s.certs ?? []).map((c) => ({ cap: c.cap, name: tenChungChi(c.cap), detail: chiTietChungChi(c) })) },
     farm,
     feed: all.filter(isFeed),
     forest: { total: sum(forest), items: forest },

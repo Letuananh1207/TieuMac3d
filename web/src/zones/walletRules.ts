@@ -212,7 +212,7 @@ export function courseTrialAct(w: TrialWallet, a: CourseAct, nowMs: number): { w
 
 /** Mua vật [itemId] ở Tạp hoá bản web (giá từ `decor.ts`); không mua được → ví giữ nguyên. */
 export function buyTrial(w: TrialWallet, itemId: string): { wallet: TrialWallet; result: BuyResult } {
-  const it = decorItem(itemId);
+  const it = decorItem(itemId)?.price ? decorItem(itemId) : undefined; // chứng chỉ (giá 0) không bán — R-LOP-5
   const result = buyDecor({ balance: w.coins, owned: w.owned, item: it ? it.id : '', price: it?.price ?? 0 });
   return { wallet: result.ok ? { ...w, coins: result.balance, owned: result.owned } : w, result };
 }

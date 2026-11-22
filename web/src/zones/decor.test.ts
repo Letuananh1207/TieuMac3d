@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { bagCards, cleanHome, DECOR_ITEMS, inBag, migrateOwnedCounts, NEW_HOME, normRot, placedCount, STARTER_COUNTS, STARTER_DECOR, type HomeState, type PlacedDecor } from './decor';
+import { bagCards, cleanHome, DECOR_ITEMS, SHOP_ITEMS, inBag, migrateOwnedCounts, NEW_HOME, normRot, placedCount, STARTER_COUNTS, STARTER_DECOR, type HomeState, type PlacedDecor } from './decor';
 
 const mon = (item: string, x: number, z: number, rot = 0, scene = 'nha-ta'): PlacedDecor => ({ item, scene, x, z, rot });
 
 describe('Danh mục + sở hữu theo cái (R-NHA-4)', () => {
   it('R-NHA-4: 13 vật — 9 ngoài trời, 4 trong nhà; mới cài 1 Trúc cảnh, 1 Đèn lồng, 1 Tranh chữ trong túi, chưa món nào', () => {
-    expect(DECOR_ITEMS).toHaveLength(13);
-    expect(DECOR_ITEMS.filter((i) => i.where === 'ngoai').map((i) => i.name)).toEqual(['Trúc cảnh', 'Mai', 'Tùng', 'Đá Thái Hồ', 'Ao sen', 'Đèn lồng', 'Bàn trà', 'Chậu lan', 'Lư hương']);
-    expect(DECOR_ITEMS.filter((i) => i.where === 'trong').map((i) => i.name)).toEqual(['Tranh chữ', 'Kệ sách', 'Án đọc', 'Bình phong']);
+    expect(SHOP_ITEMS).toHaveLength(13);
+    expect(SHOP_ITEMS.filter((i) => i.where === 'ngoai').map((i) => i.name)).toEqual(['Trúc cảnh', 'Mai', 'Tùng', 'Đá Thái Hồ', 'Ao sen', 'Đèn lồng', 'Bàn trà', 'Chậu lan', 'Lư hương']);
+    expect(SHOP_ITEMS.filter((i) => i.where === 'trong').map((i) => i.name)).toEqual(['Tranh chữ', 'Kệ sách', 'Án đọc', 'Bình phong']);
+    // ngoài danh mục mua: chứng chỉ lớp học (R-LOP-5) — giá 0, trong nhà
+    expect(DECOR_ITEMS.filter((i) => !SHOP_ITEMS.includes(i)).map((i) => `${i.id}:${i.where}:${i.price}`)).toEqual(['chung-chi-1:trong:0', 'chung-chi-2:trong:0']);
     expect(NEW_HOME.items).toEqual([]);
     expect(NEW_HOME.owned).toEqual({ 'truc-canh': 1, 'den-long': 1, 'tranh-chu': 1 });
     for (const id of STARTER_DECOR) expect(inBag(NEW_HOME, id)).toBe(1);

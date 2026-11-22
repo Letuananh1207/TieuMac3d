@@ -30,6 +30,8 @@ export const GROUP_OF: Readonly<Record<string, DecorGroup>> = {
   'den-long': 'vat-nho',
   'lu-huong': 'vat-nho',
   'tranh-chu': 'vat-nho',
+  'chung-chi-1': 'vat-nho',
+  'chung-chi-2': 'vat-nho',
 };
 
 /** Một ô trong dải kho: vật còn trong túi (> 0) + số đang đặt (mọi nơi). */

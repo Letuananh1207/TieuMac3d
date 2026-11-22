@@ -43,6 +43,39 @@ export function examQuestions(cap: number, seed: number, pool: readonly Tu[] = T
   return chon.map((word, i) => ({ word, ...cauHoi(doiNghe(dang[i]), word, ids, pool, rand) }));
 }
 
+/* ---------- làm bài (màn kiểm tra — thiết kế 2026-11-22.19): chọn chỉ đánh dấu, chấm khi nộp ---------- */
+
+/** Bài đang làm: đề, phương án đã chọn từng câu (−1 = chưa), câu đang xem. */
+export interface ExamRun {
+  cap: number;
+  vuot: boolean;
+  qs: CauThi[];
+  answers: number[];
+  at: number;
+}
+
+export const batDauThi = (cap: number, vuot: boolean, qs: CauThi[]): ExamRun => ({ cap, vuot, qs, answers: qs.map(() => -1), at: 0 });
+
+/** Chọn / đổi phương án câu đang xem — **không báo đúng sai** (R-LOP-4). */
+export function chonThi(r: ExamRun, i: number): ExamRun {
+  if (i < 0 || i >= (r.qs[r.at]?.options.length ?? 0)) return r;
+  const answers = [...r.answers];
+  answers[r.at] = i;
+  return { ...r, answers };
+}
+
+/** Sang câu trước / sau (kẹp trong đề). */
+export const sangCau = (r: ExamRun, d: -1 | 1): ExamRun => ({ ...r, at: Math.max(0, Math.min(r.qs.length - 1, r.at + d)) });
+
+/** Số câu đã chọn phương án. */
+export const soDaLam = (r: ExamRun): number => r.answers.filter((a) => a >= 0).length;
+
+/** Câu đang xem là câu cuối (nút "Nộp bài"). */
+export const cauCuoi = (r: ExamRun): boolean => r.at >= r.qs.length - 1;
+
+/** Từ làm sai (kể cả bỏ trống) sau khi nộp — trang kết quả "Từ làm sai (n)". */
+export const tuLamSai = (r: ExamRun): Tu[] => r.qs.filter((q, i) => r.answers[i] !== q.answer).map((q) => q.word);
+
 /** Chấm (R-LOP-4): [answers][i] = chỉ số phương án đã chọn câu i (thiếu / −1 = bỏ trống, tính sai). */
 export function gradeExam(qs: readonly CauHoi[], answers: readonly number[]): { correct: number; total: number; passed: boolean } {
   const correct = qs.filter((q, i) => answers[i] === q.answer).length;

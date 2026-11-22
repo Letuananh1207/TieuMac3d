@@ -23,8 +23,8 @@ function stats(g: THREE.Object3D): { calls: number; tris: number } {
 }
 
 describe('Hình đồ trang trí', () => {
-  it('13 vật đều có hình và khung bao; khung ≤ 1,8 m', () => {
-    expect(DECOR_BUILT_IDS).toHaveLength(13);
+  it('13 vật + 2 chứng chỉ (R-LOP-5) đều có hình và khung bao; khung ≤ 1,8 m', () => {
+    expect(DECOR_BUILT_IDS).toHaveLength(15);
     expect([...DECOR_BUILT_IDS].sort()).toEqual(Object.keys(DECOR_SHAPES).sort());
     for (const s of Object.values(DECOR_SHAPES)) {
       expect(s.w).toBeLessThanOrEqual(MAX_SIDE);

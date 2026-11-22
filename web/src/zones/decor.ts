@@ -36,7 +36,26 @@ export const DECOR_ITEMS: readonly DecorItem[] = [
   item('ke-sach', 'Kệ sách', 'trong', 120, true),
   item('an-doc', 'Án đọc', 'trong', 90),
   item('binh-phong', 'Bình phong', 'trong', 150, true),
+  // chứng chỉ lớp học (R-LOP-5): không bán (giá 0), tự có 1 cái khi đạt kiểm tra cấp đó — treo ở gian trong
+  item('chung-chi-1', 'Chứng chỉ HSK 1', 'trong', 0),
+  item('chung-chi-2', 'Chứng chỉ HSK 2', 'trong', 0),
 ];
+
+/** Vật bán ở Tạp hoá (R-TIEN-4): 13 vật có giá — chứng chỉ không bán. */
+export const SHOP_ITEMS: readonly DecorItem[] = DECOR_ITEMS.filter((i) => i.price > 0);
+
+/** Mã đồ trang trí "Chứng chỉ HSK n" (R-LOP-5) — trùng `certificateDecor` ở Dart `course.dart`. */
+export const certDecorId = (cap: number): string => `chung-chi-${cap}`;
+
+/** Cấp của đồ chứng chỉ (`chung-chi-2` → 2); vật khác → 0. */
+export const capCuaDecor = (id: string): number => Number(/^chung-chi-(\d+)$/.exec(id)?.[1] ?? 0);
+
+/** Số cái đồ chứng chỉ theo các cấp đã đạt [caps] (mỗi cấp 1 cái, chỉ cấp có trong danh mục). */
+export function certCounts(caps: Iterable<number>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const c of caps) if (BY_ID.has(certDecorId(c))) out[certDecorId(c)] = 1;
+  return out;
+}
 
 /** Vật có sẵn khi mới cài app, mỗi vật 1 cái (R-NHA-4) — trùng `starterDecor` ở Dart `wallet.dart`. */
 export const STARTER_DECOR: readonly string[] = ['truc-canh', 'den-long', 'tranh-chu'];
@@ -116,7 +135,9 @@ export function bagCards(home: HomeState, where: DecorWhere, held?: { item: stri
     const state: BagCardState = bag > 0 ? 'bag' : placed > 0 || (held?.item === it.id) ? 'soldOut' : 'locked';
     return { item: it, inBag: bag, placed, state };
   });
-  return [...cards.filter((c) => c.state === 'bag'), ...cards.filter((c) => c.state !== 'bag').sort((a, b) => a.item.price - b.item.price)];
+  // chứng chỉ chưa đạt (R-LOP-5) không phải đồ mua được → không có thẻ khoá
+  const shown = cards.filter((c) => c.item.price > 0 || c.state !== 'locked');
+  return [...shown.filter((c) => c.state === 'bag'), ...shown.filter((c) => c.state !== 'bag').sort((a, b) => a.item.price - b.item.price)];
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);

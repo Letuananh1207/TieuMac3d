@@ -113,11 +113,15 @@ cấp đó (không cần học buổi) — đạt thì như học xong. Không g
   R-BANDO-2 (12 khu, bậc đá vẽ như lối). Chưa chép online.
 
 ## Phần C — Giao diện (cỡ **lớn**, 5 nhiệm vụ; **chờ thiết kế (`docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md`)**)
-- [ ] C1. Đăng ký / chọn cấp (HSK 1…6: mở / khoá / Đang biên soạn / đã có chứng chỉ; "Đăng ký", "Thi vượt cấp").
-- [ ] C2. Lộ trình khoá: 25 buổi (đã học / buổi kế / chưa mở), %, ô "Bài kiểm tra cuối cấp".
-- [ ] C3. Buổi học: dùng lại màn bài từ — tiêu đề "Buổi n / 25 · <chủ đề>", nút cuối "Hoàn thành buổi".
-- [ ] C4. Bài kiểm tra 30 câu + kết quả (điểm, đạt / trượt, ngày thi lại).
-- [ ] C5. Chứng chỉ (giấy son có ấn, chữ Việt) — xem lại ở đâu (Túi đồ / treo nhà) hỏi trong phiếu.
+- [x] C1. Đăng ký / chọn cấp (HSK 1…6: mở / khoá / Đang biên soạn / đã có chứng chỉ; "Đăng ký", "Thi vượt cấp").
+- [x] C2. Lộ trình khoá: 25 buổi (đã học / buổi kế / chưa mở), %, ô "Bài kiểm tra cuối cấp".
+- [x] C3. Buổi học: dùng lại màn bài từ — tiêu đề "Buổi n / 25 · <chủ đề>", nút cuối "Hoàn thành buổi".
+- [x] C4. Bài kiểm tra 30 câu + kết quả (điểm, đạt / trượt, ngày thi lại).
+- [x] C5. Chứng chỉ (giấy son có ấn, chữ Việt) — xem lại ở đâu (Túi đồ / treo nhà) hỏi trong phiếu.
+
+**Phần C xong (worktree `lop-hoc-giao-dien`, V-20261122-231, design 2026-11-22.19).** Màn HTML trên cảnh (`web/src/lopHoc.ts`, `ui/lopHocPanel.ts`); chứng chỉ ở tab cấp
++ Túi đồ tab Sách + đồ trang trí gian trong `chung-chi-n` (giá đứng như Tranh chữ — chưa có ô vách). Luật R-LOP-2…5, R-TUI-1, R-HANH-3, R-NHA-4 sửa sổ, chưa chép online.
+Ghi chú áp: `docs/thiet_ke_da_ap.md` mục 2026-11-22.19.
 
 ## Phần D — Gỡ các luồng học bị bỏ (cỡ **lớn**, 8 nhiệm vụ; làm được ngay sau khi duyệt, song song phần A)
 Mỗi nhiệm vụ: xoá file + test, gỡ chỗ gọi, chuỗi giao diện, CSS, sự kiện cầu nối (hai phía), dữ liệu đặc tả (qua `/canh`), luật; khoá lưu

@@ -32,6 +32,8 @@ export interface ThanhDeps {
   /** Sổ từ đang mở → bấm lại nút / J thì đóng */
   soTuOpen(): boolean;
   closeSoTu(): void;
+  /** "Xem" ở ô chứng chỉ của túi (R-LOP-5) → giấy chứng nhận */
+  openCert?(cap: number): void;
   /** diễn biểu cảm (R-BIEU-2) */
   emote(e: Emote): void;
   /** bong bóng hình trên đầu (R-BIEU-1/3) */
@@ -73,6 +75,10 @@ export class ThanhCongCu {
       () => {
         this.closePanel();
         this.deps.openSoTu();
+      },
+      (cap) => {
+        this.closePanel();
+        this.deps.openCert?.(cap);
       },
     );
   }

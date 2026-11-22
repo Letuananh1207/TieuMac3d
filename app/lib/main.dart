@@ -152,11 +152,13 @@ class HocXaApp extends StatelessWidget {
               onGetCourse: progress == null ? null : () => courseReply(progress!.course, progress!.progress.lessons, vnDay(progress!.now)),
               onCourseAct: progress == null
                   ? null
-                  : (a) async => courseActReply(
-                        await progress!.courseAct(a.act,
-                            level: a.level, lesson: a.lesson, words: a.words, title: a.title, correct: a.correct, total: a.total, skip: a.skip),
-                        progress!.coins,
-                      ),
+                  : (a) async {
+                      final r = await progress!.courseAct(a.act,
+                          level: a.level, lesson: a.lesson, words: a.words, title: a.title, correct: a.correct, total: a.total, skip: a.skip);
+                      // màn lớp học là bảng HTML (V-231): trang tự cho xu bay vào ví → bỏ khoản thưởng chờ màn Flutter (R-TIEN-5)
+                      progress!.takeRewards();
+                      return courseActReply(r, progress!.coins);
+                    },
               onSetHome: (items) async => await progress?.setHomeItems(items) ?? false,
             )
           : Scaffold(body: SceneErrorView(detail: startError!)),

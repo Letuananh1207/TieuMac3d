@@ -53,6 +53,18 @@ export const COIN: readonly SvgNode[] = [
   ['rect', { x: '41', y: '41', width: '18', height: '18', fill: '#F4F0E6' }],
 ];
 
+/** Chứng chỉ lớp học treo vách (R-LOP-5): dây treo, khung gỗ, giấy kem viền son, vạch chữ, ấn son. */
+const CERT_PICTURE: readonly SvgNode[] = [
+  ['path', { d: 'M20 22L32 8l12 14', stroke: '#5A3A28', 'stroke-width': '1.6', fill: 'none' }],
+  ['circle', { cx: '32', cy: '8', r: '2', fill: '#5A3A28' }],
+  ['rect', { x: '8', y: '20', width: '48', height: '36', rx: '2', fill: '#8A5A3A' }],
+  ['rect', { x: '12', y: '24', width: '40', height: '28', fill: '#FFF9EC', stroke: '#E0533B', 'stroke-width': '1.2' }],
+  ['rect', { x: '20', y: '29', width: '24', height: '3', rx: '1.5', fill: '#E0533B' }],
+  ['rect', { x: '18', y: '36', width: '22', height: '2', rx: '1', fill: '#D6BC9C' }],
+  ['rect', { x: '18', y: '41', width: '16', height: '2', rx: '1', fill: '#D6BC9C' }],
+  ['rect', { x: '41', y: '41', width: '7', height: '7', fill: '#C8402C', transform: 'rotate(-8 44.5 44.5)' }],
+];
+
 /** Hình phẳng 64 × 64 từng vật (mã `DECOR_ITEMS`). */
 export const DECOR_PICTURES: Readonly<Record<string, readonly SvgNode[]>> = {
   'truc-canh': [['path', { d: 'M22 54V14M32 54V8M42 54V18', stroke: '#4E7A44', 'stroke-width': '4' }], ['path', { d: 'M22 26h0M32 20h0M42 30h0', stroke: '#2F5A2A', 'stroke-width': '5' }], ['path', { d: 'M32 16q10-6 16 0M22 22q-10-6-14 2M42 26q8-4 12 4', stroke: '#6E9A5E', 'stroke-width': '3', fill: 'none' }], ['rect', { x: '16', y: '52', width: '32', height: '8', rx: '2', fill: '#8A5A3A' }]],
@@ -67,5 +79,7 @@ export const DECOR_PICTURES: Readonly<Record<string, readonly SvgNode[]>> = {
   'tranh-chu': [['rect', { x: '16', y: '6', width: '32', height: '4', rx: '2', fill: '#3A2418' }], ['rect', { x: '18', y: '10', width: '28', height: '44', fill: '#F2EADA', stroke: '#2B5446', 'stroke-width': '2' }], ['text', { x: '32', y: '37', 'text-anchor': 'middle', 'font-size': '12', 'font-family': 'Lora, Georgia, serif', 'font-weight': '700', fill: '#24323A' }, 'Học'], ['rect', { x: '16', y: '54', width: '32', height: '4', rx: '2', fill: '#3A2418' }]],
   'ke-sach': [['rect', { x: '12', y: '8', width: '40', height: '50', fill: '#8A5A3A' }], ['rect', { x: '16', y: '12', width: '32', height: '12', fill: '#5A3A28' }], ['rect', { x: '16', y: '28', width: '32', height: '12', fill: '#5A3A28' }], ['rect', { x: '16', y: '44', width: '32', height: '10', fill: '#5A3A28' }], ['g', { fill: '#C9B07A' }, [['rect', { x: '18', y: '14', width: '5', height: '10' }], ['rect', { x: '24', y: '15', width: '4', height: '9' }], ['rect', { x: '34', y: '30', width: '6', height: '10' }], ['rect', { x: '20', y: '46', width: '10', height: '4' }]]]],
   'an-doc': [['rect', { x: '8', y: '26', width: '48', height: '6', rx: '2', fill: '#8A5A3A' }], ['path', { d: 'M12 32v18M52 32v18', stroke: '#5A3A28', 'stroke-width': '4' }], ['path', { d: 'M8 26q-2-4 2-4M56 26q2-4-2-4', stroke: '#8A5A3A', 'stroke-width': '3', fill: 'none' }], ['rect', { x: '22', y: '20', width: '20', height: '6', fill: '#F2EADA', stroke: '#5A3A28' }]],
+  'chung-chi-1': CERT_PICTURE,
+  'chung-chi-2': CERT_PICTURE,
   'binh-phong': [['g', { stroke: '#5A3A28', 'stroke-width': '2' }, [['rect', { x: '8', y: '10', width: '15', height: '44', fill: '#F2EADA' }], ['rect', { x: '24.5', y: '10', width: '15', height: '44', fill: '#E8DEC6' }], ['rect', { x: '41', y: '10', width: '15', height: '44', fill: '#F2EADA' }]]], ['path', { d: 'M12 40q6-10 10-6M28 30q6-10 10-4M44 44q6-12 10-8', stroke: '#5F8F52', 'stroke-width': '2', fill: 'none' }]],
 };

@@ -1,5 +1,5 @@
 # Phiếu: Lớp học HSK — chọn cấp / đăng ký, lộ trình, buổi học, bài kiểm tra, chứng chỉ
-- Trạng thái: đã chốt (2026-11-22.19) — chờ áp (`/ui-apply`)
+- Trạng thái: đã áp (2026-11-22.19) — V-20261122-231
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần C (C1–C5), V-20261122-206 / việc V-20261122-231
 - Đã vẽ: 2026-11-22.19 (25 artboard `LopHoc-*`, ảnh `design/screens/LopHoc-*.png`; người dùng duyệt 2026-11-22)
 

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import type { TrialStore } from './bridge/browserStore';
 import { getHome } from './bridge/flutterBridge';
+import { chungChiDaCo } from './zones/lopHocView';
 import type { Colliders } from './collision/colliders';
 import { buildDecorArea } from './scene/decorArea';
 import { DECOR_SHAPES } from './scene/decorItems';
@@ -17,7 +18,7 @@ import type { GroundY } from './scene/terrainHeight';
 import { DecorHud, isDesktop } from './ui/decorHud';
 import { decorPicture, DecorTray } from './ui/decorPanel';
 import { baoLoi, baoTin } from './ui/thongBao';
-import { cleanHome, decorItem, NEW_HOME, type HomeState, type PlacedDecor } from './zones/decor';
+import { certCounts, cleanHome, decorItem, NEW_HOME, type HomeState, type PlacedDecor } from './zones/decor';
 import { bagStock } from './zones/decorStock';
 import { bagLeft, editStep, keyVerb, VERB_ROT, type EditAction, type EditState } from './zones/decorEdit';
 import { migrateHome } from './zones/decorLegacy';
@@ -111,7 +112,8 @@ export class HomeDecor {
    */
   async load(raw?: unknown): Promise<void> {
     const w = this.d.trial?.wallet;
-    const data = raw !== undefined ? raw : w ? { items: w.items, owned: w.owned, placed: w.placed } : await getHome();
+    // ví thử: chứng chỉ lớp học đã đạt = 1 đồ trang trí mỗi cấp (R-LOP-5; có Flutter thì `getHome.owned` đã gồm)
+    const data = raw !== undefined ? raw : w ? { items: w.items, owned: { ...w.owned, ...certCounts(chungChiDaCo(w.course).map((c) => c.cap)) }, placed: w.placed } : await getHome();
     const clean = cleanHome(data);
     let items: PlacedDecor[] = [...clean.items];
     let changed = false;

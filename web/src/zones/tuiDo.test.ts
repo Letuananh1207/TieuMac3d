@@ -85,4 +85,11 @@ describe('túi đồ — nông trại (R-NONG-8)', () => {
     expect(v.book.soTu).toBe('2/15');
     expect(bagView({ garden: null, coins: 0 }).book.soTu).toBeNull();
   });
+
+  it('R-TUI-1 / R-LOP-5: ngăn Sách có ô chứng chỉ (tên + "điểm/30 · ngày"); chưa có → dòng chỉ chỗ lấy ở Học Đường', () => {
+    const v = bagView({ garden: null, coins: 0, soTu: '2/15', certs: [{ cap: 1, best: 26, passDay: 20414 }] });
+    expect(v.book.certs).toEqual([{ cap: 1, name: 'Chứng chỉ HSK 1', detail: '26/30 · 22/11/2025' }]);
+    expect(bagView({ garden: null, coins: 0 }).book.certs).toEqual([]);
+    expect(v.book.empty).toBe('Chưa có chứng chỉ — đạt kiểm tra ở Học Đường sẽ cất ở đây');
+  });
 });

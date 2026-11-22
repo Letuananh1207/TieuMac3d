@@ -69,6 +69,7 @@ import { MiniGames } from './miniGames';
 import { PortalTrigger } from './zones/portal';
 import { DIALOGS, DialogRunner, type Dialog } from './zones/dialogs';
 import { LopHoc } from './lopHoc';
+import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
 import { cuonView, type CuonRowId } from './zones/cuonMuc';
 import { BAI_HOC } from './zones/tuVung/bai';
 import { TU_VUNG } from './zones/tuVung/tu';
@@ -245,6 +246,7 @@ async function boot(): Promise<void> {
       void garden?.load(false); // Tạp hoá có thể vừa bán hạt vào túi (R-VUON-9); không báo lại luống chín
       void nong?.load(); // nông trại: qua ngày khi app ở nền (R-NONG-2)
       void tuVat?.load(); // học từ vật: sang ngày lượt nghe rồi tìm mới (R-VAT-5)
+      void lopHoc.load(); // khoá học: sang ngày thi lại (R-LOP-4)
     });
   };
   const lesson = new LessonBoard(closeLesson);
@@ -295,7 +297,7 @@ async function boot(): Promise<void> {
       setRunning();
     },
     onDebug: (on) => fps.setEnabled(on),
-    onBack: (): boolean => !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
+    onBack: (): boolean => lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
   const openLesson = (zone: Zone): void => {
     if (paused) return; // đang mở rồi (chạm hai lần khi chờ Flutter trả lời)
@@ -502,7 +504,7 @@ async function boot(): Promise<void> {
   // Space nhảy, F chào, C ngồi ôn (R-DIEU-6, R-DIEU-7); đang học / màn tải thì bỏ qua
   const keyboard = new Keyboard((a, key) => {
     if (a === 'back') {
-      if (!tuVat?.back() && !mapBack() && !decor?.back() && !garden?.back() && !mini?.back()) gamePlay.stand(); // Esc: đóng bảng / thoại / bản đồ, không có thì rời bàn / tiệc / đàn (R-GIAO-1)
+      if (!lopHoc.back() && !tuVat?.back() && !mapBack() && !decor?.back() && !garden?.back() && !mini?.back()) gamePlay.stand(); // Esc: đóng bảng / thoại / bản đồ, không có thì rời bàn / tiệc / đàn (R-GIAO-1)
       return;
     }
     // M / H / G / B / J: thanh công cụ (R-THANH-1; luật ẩn / ngồi / nhảy ở zones/thanhCongCu.ts); G rồi 1…8: biểu cảm.
@@ -533,7 +535,7 @@ async function boot(): Promise<void> {
       if (spot) sitAt(spot); // phím E = nút nổi Ngồi (R-NGOI-1)
       else exitAction(); // không có chỗ ngồi: E = nút nổi ra cửa (V-71)
     } else player.toggleSit(); // C: ngồi ôn tại chỗ (R-DIEU-7)
-  }, (key, e) => !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
+  }, (key, e) => lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
   attachPointerInput(canvas, {
     joystick,
     orbit,
@@ -594,6 +596,7 @@ async function boot(): Promise<void> {
       if (town?.handles(c)) afterSay = () => town?.act(c); // cho Tiểu Líu Lo, hỏi giờ Lão Canh (R-NPC-6, R-NPC-7)
       if (mini?.handles(c)) afterSay = () => mini?.act(c); // bán măng, cách chơi (R-MANG-5)
       if (c && tuVat?.handles(c)) afterSay = () => tuVat?.act(c); // nghe rồi tìm với Mặc Ông (R-VAT-5)
+      if (c && lopHoc.handles(c)) afterSay = () => lopHoc.act(c); // lớp học: chọn cấp / buổi / kiểm tra (R-LOP-2)
       return runner?.choose(i) ?? null;
     },
     () => {
@@ -629,8 +632,27 @@ async function boot(): Promise<void> {
     guidePanel.open(g, dialogOf.get(g.tipBy)?.name ?? g.tipBy);
   };
   const guideButton = signs.length ? new GuideButton(openGuide) : null;
-  // Học Đường (V-206 B4): Mặc Ông ở lớp — thoại thêm phần lớp học (lopHoc.ts)
-  const lopHoc = new LopHoc();
+  // Học Đường (V-206): Mặc Ông ở lớp — thoại theo khoá học + màn lớp học HTML (lopHoc.ts, thiết kế 2026-11-22.19 — V-231)
+  const lopHoc = new LopHoc({
+    trial,
+    halt: () => {
+      player.moveTarget = null;
+      joystick.end();
+    },
+    coins: (amount, label, balance) => {
+      walletRoom.gardenCoins(amount, label, balance);
+      if (progress) progress = { ...progress, coins: balance };
+    },
+    learned: (lessons) => {
+      learnedLessons = new Set(lessons);
+      if (progress) progress = { ...progress, lessons: [...lessons] };
+      void tuVat?.load(); // từ của buổi vào Sổ từ (R-VAT-8)
+    },
+    said: (t) => tuVat?.noiDuoc(t),
+    anh: (w) => tuVat?.anhTu(w) ?? null,
+    name: () => TEN_MAC_DINH,
+    closed: () => {},
+  });
   const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
   const dialogFor = (npcId: string): Dialog | undefined =>
     town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, baseDialog(npcId)) ?? baseDialog(npcId);
@@ -743,6 +765,7 @@ async function boot(): Promise<void> {
   });
   await vat.load();
   tuVat = vat;
+  await lopHoc.load(); // khoá học đã lưu — thoại Mặc Ông, chứng chỉ (R-LOP-6)
   // Tiểu Líu Lo + Lão Canh (R-NPC-6/7/8, R-AM-1) — townNpcs.ts; chỉ khi cảnh có hai NPC này (có model)
   town = new TownNpcs(npcSet.npcs, {
     bridge,
@@ -900,7 +923,7 @@ async function boot(): Promise<void> {
     context: () => ({
       loading: loading.active || travelling,
       crane: !!ride?.owns,
-      covered: covered || (paused && !scrollOpen), // cuộn sách Ngồi ôn mở: thanh vẫn hiện (đứng dậy rồi làm — R-THANH-2)
+      covered: covered || (paused && !scrollOpen) || lopHoc.isOpen, // cuộn sách Ngồi ôn mở: thanh vẫn hiện (đứng dậy rồi làm — R-THANH-2)
       travelMap: mapOpen,
       areaMap: areaMap.open,
       talking,
@@ -927,6 +950,7 @@ async function boot(): Promise<void> {
     openSoTu: () => tuVat?.openSoTu(),
     soTuOpen: () => !!tuVat?.soTuOpen,
     closeSoTu: () => tuVat?.closeSoTu(),
+    openCert: (cap) => lopHoc.xemChungChi(cap), // chứng chỉ trong túi → giấy chứng nhận (R-LOP-5)
     emote: (e) => (e.asBow ? player.bow() : void player.emote(e.id, e.seconds, e.sits)),
     bubble: (e) => chat.emote(e.id),
     // túi đồ ở mọi cảnh: số đã lưu (getGarden — docs/bridge.md; chế độ thử: ví thử R-TIEN-7); đồ trang trí không ở túi (V-164)
@@ -934,13 +958,13 @@ async function boot(): Promise<void> {
       const w = trial?.wallet;
       const [garden, mang, farm] = w ? [w.garden, w.mang, w.nong] : await Promise.all([getGarden(), getMang(), getNong()]);
       // + măng (getMang — R-TUI-1) + nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
-      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null };
+      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa) };
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
     portrait: () => createPlayerCharacter(params.get('nhan-vat')), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13)
   });
   // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
-  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat });
+  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc });
   onMapTap = (x, y) => {
     mapHud.hideCard(); // chạm chỗ khác → ẩn thẻ "sắp mở"
     journeyHover.clear();
@@ -1013,7 +1037,7 @@ async function boot(): Promise<void> {
     // hướng đi khoá khi giữ joystick cùng hướng → camera tự xoay không làm nhân vật đi vòng (R-DIEU-3)
     // cưỡi hạc: hoạt cảnh giữ nhân vật + camera (không đi, camera không bám)
     const riding = !!ride?.owns;
-    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen);
+    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen);
     const pos = player.position;
     // camera bám êm: dây kéo + tự về sau lưng chậm (R-DIEU-3)
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);

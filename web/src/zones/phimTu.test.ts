@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { danhSo, diO, phimLuoi, phimSo, phimThe, phimTrang, SO_TOI_DA } from './phimTu';
+import { danhSo, diO, phimLop, phimLuoi, phimSo, phimThe, phimTrang, SO_TOI_DA } from './phimTu';
 
 const b = (word: string, dist: number): { word: string; dist: number } => ({ word, dist });
 
@@ -95,5 +95,14 @@ describe('R-DIEU-9 / R-VAT-6: phím Sổ từ', () => {
     expect(diO(9, 'xuong', 12, true, 12)).toEqual({ i: 0, mat: 1 }); // hàng cuối → mặt sau, hàng đầu cùng cột
     expect(diO(2, 'phai', 12, true, 12)).toEqual({ i: 0, mat: 1 });
     expect(diO(3, 'xuong', 12, true, 5)).toEqual({ i: 4, mat: 0 });
+  });
+});
+
+describe('R-DIEU-9: phím màn lớp học (thiết kế 2026-11-22.19)', () => {
+  it('Esc đóng · Enter nút son · Q / E đổi tab · ← câu trước · ⌫ về lộ trình · 1–4 chọn phương án; phím khác không có', () => {
+    expect(['escape', 'enter', 'q', 'e', 'arrowleft', 'backspace'].map(phimLop)).toEqual(['dong', 'chinh', 'tabTruoc', 'tabSau', 'truoc', 'lai']);
+    expect(['1', '2', '3', '4'].map(phimLop)).toEqual([0, 1, 2, 3]);
+    expect(phimLop('5')).toBeNull();
+    expect(phimLop('w')).toBeNull();
   });
 });

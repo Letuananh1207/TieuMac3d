@@ -8,8 +8,7 @@ import { hocDuong, teacherSpot } from './scene/kien_truc/hoc_duong';
 import { hallFloor } from './scene/kien_truc/dien';
 import { LayeredGround } from './collision/ground';
 import { buildHeightfield } from './scene/terrainHeight';
-import { DIALOGS, checkDialog } from './zones/dialogs';
-import { CAU_CHO, DANG_KY, LOI_CHO, thoaiLopHoc } from './zones/lopHocThoai';
+import { DIALOGS } from './zones/dialogs';
 import { LopHoc } from './lopHoc';
 
 /**
@@ -90,17 +89,12 @@ describe('Học Đường trên núi (V-206 B)', () => {
 describe('Thoại Mặc Ông ở lớp (V-206 B4)', () => {
   const base = DIALOGS.find((d) => d.npc === 'su-phu')!;
 
-  it('R-LOP-1: câu mở có "Đăng ký khoá học" → câu tạm "Lớp đang chuẩn bị khoá HSK"; thoại vẫn hợp lệ (R-NPC-2)', () => {
-    const d = thoaiLopHoc(base);
-    expect(checkDialog(d)).toEqual([]);
+  it('R-LOP-1/2: Mặc Ông ở lớp nói thoại lớp học (teacherDialog) — người mới: "Đăng ký khoá học" mở màn lớp', () => {
+    const d = new LopHoc().dialog('su-phu', base)!;
     const start = d.lines.find((l) => l.id === d.start)!;
-    expect(start.choices[0]).toEqual({ text: DANG_KY, next: CAU_CHO });
-    const cho = d.lines.find((l) => l.id === CAU_CHO)!;
-    expect(cho.text).toBe(LOI_CHO);
-    expect(cho.text).toMatch(/^Lớp đang chuẩn bị khoá HSK/);
-    expect(cho.text).not.toMatch(/\p{Script=Han}/u);
-    // lựa chọn bị thay ở câu mở vẫn tới được từ câu tạm
-    expect(cho.choices.map((c) => c.next)).toContain(base.lines.find((l) => l.id === base.start)!.choices[0].next);
+    expect(start.choices[0]).toMatchObject({ text: 'Đăng ký khoá học', action: 'lop', lop: 'dang-ky' });
+    expect(start.choices[start.choices.length - 1]).toEqual({ text: 'Tạm biệt', next: null });
+    expect(start.text).not.toMatch(/\p{Script=Han}/u);
   });
 
   it('R-NPC-11: Mặc Ông xưng "lão", gọi "cháu", nói mình ở Học Đường (không còn giữ Truyền Tống Đài)', () => {
@@ -111,12 +105,12 @@ describe('Thoại Mặc Ông ở lớp (V-206 B4)', () => {
     expect(start.text).not.toMatch(/giữ Truyền Tống Đài/);
   });
 
-  it('LopHoc chỉ đổi thoại Mặc Ông; NPC khác giữ nguyên; thêm hai lần không nhân đôi', () => {
+  it('LopHoc chỉ đổi thoại Mặc Ông; NPC khác giữ nguyên; gọi lại vẫn một bộ lựa chọn', () => {
     const lop = new LopHoc();
     const other = DIALOGS.find((d) => d.npc === 'tieu-mac')!;
     expect(lop.dialog('tieu-mac', other)).toBe(other);
     const once = lop.dialog('su-phu', base)!;
-    expect(lop.dialog('su-phu', once)).toBe(once);
+    expect(lop.dialog('su-phu', once)).toEqual(once);
     expect(lop.dialog('su-phu', undefined)).toBeUndefined();
   });
 });

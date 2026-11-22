@@ -123,3 +123,12 @@ export function diO(i: number, huong: 'trai' | 'phai' | 'len' | 'xuong', per: nu
   return { i: mat ? j : Math.max(0, Math.min(j, n - 1)), mat };
 }
 
+
+/** Phím ở màn lớp học (R-DIEU-9, thiết kế 2026-11-22.19): Esc đóng · Enter nút son chính · Q / E đổi tab cấp · ← câu trước · ⌫ về lộ trình · 1–4 chọn phương án (0…3). */
+export type PhimLop = 'dong' | 'chinh' | 'tabTruoc' | 'tabSau' | 'truoc' | 'lai' | 0 | 1 | 2 | 3;
+
+export function phimLop(key: string): PhimLop | null {
+  const so = ['1', '2', '3', '4'].indexOf(key);
+  if (so >= 0) return so as 0 | 1 | 2 | 3;
+  return ({ escape: 'dong', enter: 'chinh', q: 'tabTruoc', e: 'tabSau', arrowleft: 'truoc', backspace: 'lai' } as Record<string, PhimLop>)[key] ?? null;
+}

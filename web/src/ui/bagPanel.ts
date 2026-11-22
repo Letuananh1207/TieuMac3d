@@ -28,12 +28,20 @@ import { FERT_BAG } from './vuonIcons';
 import { coinIcon } from './wallet';
 import { ganLatTrang } from './latTrang';
 import { ganPhim } from './phimNho';
+import { chipCap, chungChiMini } from './lopHocTrang';
 
 /** Chữ riêng của khung sổ (chỉ tiếng Việt — R-HUD-4). Chưa có tên người chơi → dải tên ghi "Đệ tử". */
 const UI_TEXT = { name: 'Đệ tử', prev: 'Trang trước', next: 'Trang sau' } as const;
 
 /** Cỡ hình gốc trong ô (px) — CSS co theo cỡ ô. */
 const ART = 52;
+
+/** Ô chứng chỉ (R-TUI-1): giấy mini + nhãn cấp góc trên trái (thiết kế 2026-11-22.19 `LopHoc-tui-do-doc`). */
+function certArt(cap: number): HTMLElement {
+  const box = h('span', 'bg-cert');
+  box.append(chungChiMini('bg-cert-mini'), chipCap(cap, 'bg-cert-cap'));
+  return box;
+}
 
 /** Hình tab (V-164): Đồ dùng = bình tưới, Nông sản = giỏ thu hoạch (hình đợt 2); Sách = cuốn sách nét bên dưới. */
 const TAB_HINH: Readonly<Record<'dung' | 'nong', HinhId>> = { dung: 'tuoi', nong: 'thu' };
@@ -111,6 +119,8 @@ export class BagPanel {
     model?: () => Promise<PortraitModel>,
     /** "Mở" ở ô Sổ từ (R-VAT-6) */
     private readonly openSoTu: () => void = () => {},
+    /** "Xem" ở ô chứng chỉ → giấy chứng nhận (R-LOP-5) */
+    private readonly openCert: (cap: number) => void = () => {},
   ) {
     this.dim.id = 'bagDim';
     this.dim.hidden = true;
@@ -263,7 +273,7 @@ export class BagPanel {
       phuc: BAG_TEXT.bagOutfitEmpty,
       dung: empty ? BAG_TEXT.bagUseEmpty : BAG_TEXT.bagUseHint,
       nong: empty ? BAG_TEXT.bagCropsEmpty : BAG_TEXT.bagCropsHint,
-      sach: empty ? v.book.empty : BAG_TEXT.bagReadOnly,
+      sach: v.book.certs.length ? BAG_TEXT.bagReadOnly : v.book.empty,
     }[this.tab];
     return [h('span', '', text)];
   }
@@ -311,6 +321,14 @@ export class BagPanel {
       case 'sach': {
         const soTu = v.book.soTu;
         return [
+          // chứng chỉ lớp học (R-LOP-5, thiết kế 2026-11-22.19 `LopHoc-tui-do-doc`): giấy mini + nhãn cấp, "Xem" → giấy chứng nhận
+          ...v.book.certs.map((c) => ({
+            key: `chung-chi-${c.cap}`,
+            label: c.name,
+            art: () => certArt(c.cap),
+            n: null,
+            info: () => [h('b', '', c.name), h('span', '', c.detail), this.certButton(c.cap)],
+          })),
           // Sổ từ (R-VAT-6, R-TUI-1): bộ sưu tập từ nhặt ở vật — nút "Mở"
           ...(soTu !== null
             ? [{ key: 'so-tu', label: `${BAG_TEXT.bagSoTu} ${soTu}`, art: () => bookIcon(ART), n: null, info: () => [h('b', '', BAG_TEXT.bagSoTu), h('span', '', `${soTu} ${BAG_TEXT.bagSoTuNote}`), this.soTuButton()] }]
@@ -318,6 +336,14 @@ export class BagPanel {
         ];
       }
     }
+  }
+
+  private certButton(cap: number): HTMLButtonElement {
+    const btn = h('button', 'bg-read', BAG_TEXT.bagCertView);
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `${BAG_TEXT.bagCertView} chứng chỉ HSK ${cap}`);
+    btn.addEventListener('click', () => this.openCert(cap));
+    return btn;
   }
 
   private soTuButton(): HTMLButtonElement {

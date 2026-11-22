@@ -26,7 +26,7 @@ import type { Dialog, DialogChoice } from './zones/dialogs';
 import { maNgayVN } from './zones/gioVN';
 import { freshTuVat, nhatLabel, timLabel, tuVatOn, type TuVatAct, type TuVatState } from './zones/tuVat';
 import { dauXa, loiMacOng, loiTim, MAC_ONG, macOngCoTim, soTu, tuCoVat, vatQuanh, vatTaiDiem, type NoiTu, type VatPick, type VatSpot } from './zones/tuVatView';
-import { tuTheoMa } from './zones/tuVung/tu';
+import { tuTheoMa, type Tu } from './zones/tuVung/tu';
 import { tuVatTrialAct } from './zones/walletRules';
 import { soTuMoi } from './zones/thanhCongCu';
 import { trangTu, tuKe } from './zones/soTuTrang';
@@ -162,6 +162,16 @@ export class TuVatRoom {
 
   private get cur(): TuVatState {
     return this.h.trial?.wallet.tuVat ?? this.s;
+  }
+
+  /** Hình của từ (như Sổ từ) — trang từ của buổi học (R-HANH-3). */
+  anhTu(word: string): string | null {
+    return this.anhOf(word);
+  }
+
+  /** "Giống rồi" ở Nói theo ngoài Sổ từ (buổi học) → sao (R-VAT-4). */
+  noiDuoc(t: Tu): void {
+    void this.doAct({ act: 'noi', id: t.id });
   }
 
   /** Sổ từ đang mở (thanh công cụ ẩn như túi đồ — R-THANH-1). */

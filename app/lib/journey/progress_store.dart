@@ -382,11 +382,14 @@ class ProgressStore {
     };
   }
 
-  /// Số cái sở hữu mỗi vật trang trí (R-NHA-4 — đang đặt + trong túi).
+  /// Số cái sở hữu mỗi vật trang trí (R-NHA-4 — đang đặt + trong túi) + chứng chỉ lớp học đã đạt (1 cái mỗi cấp — R-LOP-5,
+  /// tính từ khoá học, không lưu riêng).
   Map<String, int> get ownedDecor {
     final j = _json(_countKey);
-    if (j is! Map) return {};
-    return {for (final e in j.entries) if (e.key is String && e.value is int && (e.value as int) > 0) e.key as String: e.value as int};
+    final bought = j is! Map
+        ? <String, int>{}
+        : {for (final e in j.entries) if (e.key is String && e.value is int && (e.value as int) > 0) e.key as String: e.value as int};
+    return {...bought, ...lop.certificateDecorCounts(course)};
   }
 
   /// Mua 1 cái [item] giá [price] ở Tạp hoá (R-TIEN-4): đủ tiền → trừ ví + số cái + 1 (giữ qua tắt app).
@@ -394,7 +397,8 @@ class ProgressStore {
     final r = wallet.buyDecor(balance: coins, owned: ownedDecor, item: item, price: price);
     if (r is Bought) {
       await _prefs.setInt(_coinsKey, r.balance);
-      await _prefs.setString(_countKey, jsonEncode(r.owned));
+      final certs = lop.certificateDecorCounts(course);
+      await _prefs.setString(_countKey, jsonEncode({...r.owned}..removeWhere((k, _) => certs.containsKey(k)))); // chứng chỉ tính từ khoá học
     }
     return r;
   }

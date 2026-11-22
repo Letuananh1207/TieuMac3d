@@ -18,6 +18,15 @@ const certificateCoins = 50;
 /// "Chứng chỉ HSK 1" (R-LOP-5, chữ Việt — R-HUD-4).
 String certificateName(int level) => 'Chứng chỉ HSK $level';
 
+/// Mã đồ trang trí "Chứng chỉ HSK n" (R-LOP-5) — tự có 1 cái khi đạt, treo ở gian trong; trùng `certDecorId` ở web `zones/decor.ts`.
+String certificateDecor(int level) => 'chung-chi-$level';
+
+/// Số cái đồ chứng chỉ theo khoá học [s]: mỗi cấp đã đạt 1 cái (R-LOP-5).
+Map<String, int> certificateDecorCounts(CourseState s) => {
+      for (final e in s.exams.entries)
+        if (e.value.passed) certificateDecor(e.key): 1,
+    };
+
 /// Mã bài các buổi của cấp [level] theo thứ tự; chưa có bài → rỗng.
 List<String> courseLessons(int level) {
   final r = courseRanges[level];

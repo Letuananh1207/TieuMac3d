@@ -108,6 +108,12 @@ void main() {
     expect(await store.courseAct('thi', level: 2, correct: 25, total: 30, skip: true), isA<CourseDone>());
     expect(store.coins, 65);
     expect(store.takeRewards(), [const Reward(RewardKind.certificate, 50, title: 'Chứng chỉ HSK 2')]);
+    // R-LOP-5: chứng chỉ thành đồ trang trí gian trong — tự có 1 cái, đặt được (setHome), không ghi vào số cái đã mua
+    expect(store.ownedDecor[certificateDecor(2)], 1);
+    expect(store.ownedDecor.containsKey(certificateDecor(1)), isFalse);
+    final cert = {'item': certificateDecor(2), 'scene': 'gian-trong', 'x': 0, 'z': -2, 'rot': 0};
+    expect(await store.setHomeItems([cert]), isTrue);
+    expect(await store.setHomeItems([cert, cert]), isFalse);
     store = await ProgressStore.open(clock: clock);
     expect(store.course.exam(2), ExamRecord(passDay: vnDay(clock()), best: 25));
     final prefs = await SharedPreferences.getInstance();
