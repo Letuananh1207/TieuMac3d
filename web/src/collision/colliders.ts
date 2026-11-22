@@ -36,6 +36,14 @@ export interface Circle {
   r: number;
   /** cao bao nhiêu thì che tầm nhìn camera (m, từ mặt đất) — đá Thái Hồ (V-203); thiếu / 0 = không che (R-DIEU-4) */
   h?: number;
+  /** khoảng cao chân nhân vật mà vật chặn (như `Box.minY` / `maxY`) — đài dưới hốc núi không chặn sân phía trên (L-34) */
+  minY?: number;
+  maxY?: number;
+}
+
+/** Chân ở độ cao `y` nằm ngoài khoảng cao vật chặn (thiếu `y` = mọi độ cao đều chặn). */
+function outOfRange(o: YRange, y?: number): boolean {
+  return y !== undefined && ((o.minY !== undefined && y < o.minY) || (o.maxY !== undefined && y > o.maxY));
 }
 
 export class Colliders {
@@ -95,8 +103,8 @@ export class Colliders {
   }
 
   /** Thêm vật cản tròn tâm (x, z), bán kính r; `h` > 0: vật cao che tầm nhìn camera (đá Thái Hồ — V-203). */
-  addCircle(x: number, z: number, r: number, h = 0): Circle {
-    const c: Circle = h > 0 ? { x, z, r, h } : { x, z, r };
+  addCircle(x: number, z: number, r: number, h = 0, range?: YRange): Circle {
+    const c: Circle = h > 0 ? { x, z, r, h, ...range } : { x, z, r, ...range };
     this.circles.push(c);
     return c;
   }
@@ -107,7 +115,7 @@ export class Colliders {
    */
   resolve(pos: PointXZ, r: number, y?: number): void {
     for (const c of this.boxes) {
-      if (y !== undefined && ((c.minY !== undefined && y < c.minY) || (c.maxY !== undefined && y > c.maxY))) continue;
+      if (outOfRange(c, y)) continue;
       const cx = Math.max(c.minX, Math.min(pos.x, c.maxX));
       const cz = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
       const dx = pos.x - cx;
@@ -123,6 +131,7 @@ export class Colliders {
       }
     }
     for (const c of this.circles) {
+      if (outOfRange(c, y)) continue;
       const dx = pos.x - c.x;
       const dz = pos.z - c.z;
       const d = Math.hypot(dx, dz);

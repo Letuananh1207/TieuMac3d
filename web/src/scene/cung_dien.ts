@@ -24,25 +24,67 @@ function put(g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, 
   return m;
 }
 
-/** Điểm (x, z) có nằm trong hành lang của một bậc đá (dải rộng `width` dọc đoạn from → to, nới 0,4 m) không. Thuần. */
-export function inStairCorridor(x: number, z: number, stairs: SceneSpec['terrain']['stairs']): boolean {
-  return stairs.some((s) => {
-    const [ax, az] = s.from;
-    const [bx, bz] = s.to;
-    const dx = bx - ax;
-    const dz = bz - az;
-    const L2 = dx * dx + dz * dz || 1;
-    const t = ((x - ax) * dx + (z - az) * dz) / L2;
-    if (t < -0.1 || t > 1.1) return false;
-    const px = ax + t * dx;
-    const pz = az + t * dz;
-    return Math.hypot(x - px, z - pz) <= s.width / 2 + 0.4;
-  });
-}
+/** Lối bậc mở rộng mỗi bên bao nhiêu ngoài bề rộng bậc (m) — tới mép ngoài gờ đá hai bên (`stairs.ts`: gờ 0,35 m sát mép). */
+const STAIR_SIDE = 0.35;
+/** Bậc dừng cách mép bục tới bao nhiêu (m) vẫn tính là cắt qua mép đó. */
+const STAIR_REACH = 1.5;
+/** Dày hộp va chạm lan can bục (m). */
+const RAIL_HIT = 0.35;
+/** Đoạn lan can ngắn hơn (m) thì bỏ — mẩu vụn giữa hai lối mở. */
+const MIN_RUN = 1;
 
-/** Điểm (x, z) có trong một khe lan can (`railGaps`, V-245) không. Thuần. */
-export function inRailGap(x: number, z: number, gaps: RailGapSpec[]): boolean {
-  return gaps.some((g) => x >= Math.min(g.from[0], g.to[0]) && x <= Math.max(g.from[0], g.to[0]) && z >= Math.min(g.from[1], g.to[1]) && z <= Math.max(g.from[1], g.to[1]));
+type Span = [number, number];
+
+/**
+ * Các đoạn lan can liền dọc bốn mép bục `p` (L-35): mép trừ đi lối bậc đá CẮT QUA mép đó (bậc song song mép không mở mép —
+ * trước đây nới 10 % chiều dài bậc làm hổng góc bục) và khe `railGaps`. Mỗi đoạn [đầu, cuối] trên mép, toạ độ cảnh. Thuần.
+ */
+export function railRuns(p: { from: XZ; to: XZ }, stairs: SceneSpec['terrain']['stairs'], gaps: RailGapSpec[] = []): [XZ, XZ][] {
+  const [x0, x1] = [Math.min(p.from[0], p.to[0]), Math.max(p.from[0], p.to[0])];
+  const [z0, z1] = [Math.min(p.from[1], p.to[1]), Math.max(p.from[1], p.to[1])];
+  const edges: [XZ, XZ][] = [
+    [[x0, z0], [x1, z0]],
+    [[x0, z1], [x1, z1]],
+    [[x0, z0], [x0, z1]],
+    [[x1, z0], [x1, z1]],
+  ];
+  const out: [XZ, XZ][] = [];
+  for (const [a, b] of edges) {
+    const alongX = a[1] === b[1];
+    const len = alongX ? b[0] - a[0] : b[1] - a[1];
+    const open: Span[] = [];
+    for (const s of stairs) {
+      const [sx, sz] = s.from;
+      const dx = s.to[0] - sx;
+      const dz = s.to[1] - sz;
+      const sl = Math.hypot(dx, dz);
+      if (sl < 1e-6) continue;
+      // thành phần hướng bậc vuông góc mép: ~0 = bậc chạy song song mép, không cắt
+      const dn = (alongX ? dz : dx) / sl;
+      if (Math.abs(dn) < 0.3) continue;
+      const v = (alongX ? a[1] - sz : a[0] - sx) / dn; // quãng dọc bậc (m) tới đường mép
+      if (v < -STAIR_REACH || v > sl + STAIR_REACH) continue;
+      const hit = (alongX ? sx + (dx / sl) * v : sz + (dz / sl) * v) - (alongX ? a[0] : a[1]);
+      const half = (s.width / 2 + STAIR_SIDE) / Math.abs(dn);
+      open.push([hit - half, hit + half]);
+    }
+    for (const g of gaps) {
+      const [gx0, gx1] = [Math.min(g.from[0], g.to[0]), Math.max(g.from[0], g.to[0])];
+      const [gz0, gz1] = [Math.min(g.from[1], g.to[1]), Math.max(g.from[1], g.to[1])];
+      if (alongX ? a[1] < gz0 || a[1] > gz1 : a[0] < gx0 || a[0] > gx1) continue;
+      open.push(alongX ? [gx0 - a[0], gx1 - a[0]] : [gz0 - a[1], gz1 - a[1]]);
+    }
+    open.sort((m, n) => m[0] - n[0]);
+    let t = 0;
+    const at = (u: number): XZ => (alongX ? [a[0] + u, a[1]] : [a[0], a[1] + u]);
+    for (const [o0, o1] of [...open, [len, len] as Span]) {
+      const end = Math.min(o0, len);
+      if (end - t >= MIN_RUN) out.push([at(t), at(end)]);
+      t = Math.max(t, o1);
+      if (t >= len) break;
+    }
+  }
+  return out;
 }
 
 /**
@@ -54,34 +96,32 @@ export function addPlateauRails(scene: THREE.Scene, colliders: Colliders, terrai
   const marble = lambert(MARBLE);
   const post = new THREE.BoxGeometry(0.28, 1.0, 0.28);
   const cap = new THREE.SphereGeometry(0.17, 6, 4);
+  const posts: XZ[] = [];
   for (const p of terrain.plateaus) {
     if (!p.rail) continue;
-    const [x0, x1] = [Math.min(p.from[0], p.to[0]), Math.max(p.from[0], p.to[0])];
-    const [z0, z1] = [Math.min(p.from[1], p.to[1]), Math.max(p.from[1], p.to[1])];
-    const edges: [XZ, XZ][] = [
-      [[x0, z0], [x1, z0]],
-      [[x0, z1], [x1, z1]],
-      [[x0, z0], [x0, z1]],
-      [[x1, z0], [x1, z1]],
-    ];
-    for (const [a, b] of edges) {
+    for (const [a, b] of railRuns(p, terrain.stairs, gaps)) {
+      // đoạn lan can liền: trụ ở cả hai đầu (góc bục, mép lối bậc / khe) + chia đều ~2 m (L-35)
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const n = Math.max(1, Math.round(len / POST_EVERY));
-      for (let i = 0; i < n; i++) {
-        const t0 = i / n;
-        const t1 = (i + 1) / n;
-        const mx = a[0] + (b[0] - a[0]) * ((t0 + t1) / 2);
-        const mz = a[1] + (b[1] - a[1]) * ((t0 + t1) / 2);
-        if (inStairCorridor(mx, mz, terrain.stairs) || inRailGap(mx, mz, gaps)) continue;
-        const sx = a[0] + (b[0] - a[0]) * t0;
-        const sz = a[1] + (b[1] - a[1]) * t0;
-        put(scene, post, marble, sx, p.y + 0.5, sz);
-        put(scene, cap, marble, sx, p.y + 1.1, sz);
-        const seg = len / n;
-        const along = a[1] === b[1];
+      const along = a[1] === b[1];
+      const seg = len / n;
+      for (let i = 0; i <= n; i++) {
+        const sx = a[0] + ((b[0] - a[0]) * i) / n;
+        const sz = a[1] + ((b[1] - a[1]) * i) / n;
+        if (!posts.some(([px, pz]) => Math.abs(px - sx) < 0.05 && Math.abs(pz - sz) < 0.05)) {
+          posts.push([sx, sz]);
+          put(scene, post, marble, sx, p.y + 0.5, sz);
+          put(scene, cap, marble, sx, p.y + 1.1, sz);
+        }
+        if (i === n) break;
+        const mx = a[0] + ((b[0] - a[0]) * (i + 0.5)) / n;
+        const mz = a[1] + ((b[1] - a[1]) * (i + 0.5)) / n;
         put(scene, new THREE.BoxGeometry(along ? seg : 0.16, 0.16, along ? 0.16 : seg), marble, mx, p.y + 0.85, mz);
         put(scene, new THREE.BoxGeometry(along ? seg : 0.12, 0.5, along ? 0.12 : seg), marble, mx, p.y + 0.35, mz);
-        colliders.add(mx, mz, along ? seg : 0.35, along ? 0.35 : seg, 0, underAlcoveRoof(alcoves, mx, mz) ? { minY: p.y - 1 } : undefined);
+        // hộp va chạm kéo dài nửa cạnh trụ mỗi đầu → kín góc
+        const hx = along ? seg + RAIL_HIT : RAIL_HIT;
+        const hz = along ? RAIL_HIT : seg + RAIL_HIT;
+        colliders.add(mx, mz, hx, hz, 0, underAlcoveRoof(alcoves, mx, mz) ? { minY: p.y - 1 } : undefined);
       }
     }
   }

@@ -1024,17 +1024,15 @@
       },
       {
         "kind": "tung",
-        "x": -10.4,
-        "z": -63.5,
-        "scale": 1.4,
-        "planter": true
+        "x": -13.2,
+        "z": -73,
+        "scale": 1.4
       },
       {
         "kind": "tung",
-        "x": 10.4,
-        "z": -63.5,
-        "scale": 1.4,
-        "planter": true
+        "x": 13.6,
+        "z": -73.5,
+        "scale": 1.4
       }
     ],
     "groves": [

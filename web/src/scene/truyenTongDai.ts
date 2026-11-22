@@ -29,6 +29,8 @@ const PILLAR_HIT = 0.5;
 /** Dải phù văn trên thân trụ: cao, từ chân lên tâm dải (m). */
 const RUNE_H = 1.8;
 const RUNE_Y = 1.7;
+/** Vật cản đài chặn chân tới bao nhiêu m trên mặt tầng cao nhất; cao hơn = tầng khác phía trên, không chặn (L-34). */
+const HIT_ABOVE = 2;
 
 export interface Dais {
   /** độ cao mặt tầng trên cùng (toạ độ cảnh) — vòng trận đặt ở đây */
@@ -46,6 +48,9 @@ export function addDais(scene: THREE.Scene, colliders: Colliders, tp: TeleportSp
   const { dais } = tp;
   const { stone, rail, pillar } = dais.colors;
   const L = daisLayout(tp);
+  // vật cản chỉ chặn người đứng quanh đài (tới trên mặt tầng cao nhất) — đài lùi vào hốc dưới sân Học Đường (V-244) thì
+  // lan can / trụ không thành tường vô hình cho người đi trên sân phía trên (L-34)
+  const range = { maxY: y0 + L.height + HIT_ABOVE };
   const [cx, cz] = tp.center;
   const g = new THREE.Group();
   g.position.set(cx, y0, cz);
@@ -88,7 +93,7 @@ export function addDais(scene: THREE.Scene, colliders: Colliders, tp: TeleportSp
   posts.forEach((p, i) => {
     const y = (p.tier + 1) * dais.tierHeight;
     g.add(box(POST, RAIL_H, POST, rail, p.x, y + RAIL_H / 2, p.z));
-    colliders.add(cx + p.x, cz + p.z, POST_HIT, POST_HIT);
+    colliders.add(cx + p.x, cz + p.z, POST_HIT, POST_HIT, 0, range);
     const next = posts[i + 1];
     if (!next || next.tier !== p.tier) return;
     const len = Math.hypot(next.x - p.x, next.z - p.z);
@@ -109,7 +114,7 @@ export function addDais(scene: THREE.Scene, colliders: Colliders, tp: TeleportSp
     g.add(box(PILLAR_W + 0.2, 0.3, PILLAR_W + 0.2, pillar, p.x, p.y + 0.15, p.z));
     g.add(box(PILLAR_W, PILLAR_H, PILLAR_W, pillar, p.x, p.y + PILLAR_H / 2, p.z));
     g.add(box(PILLAR_W + 0.25, 0.25, PILLAR_W + 0.25, rail, p.x, p.y + PILLAR_H + 0.12, p.z));
-    colliders.addCircle(cx + p.x, cz + p.z, PILLAR_HIT);
+    colliders.addCircle(cx + p.x, cz + p.z, PILLAR_HIT, 0, range);
     for (let k = 0; k < 2; k++) {
       q.setFromAxisAngle(up, (k * Math.PI) / 2);
       runes.setMatrixAt(i * 2 + k, m.compose(new THREE.Vector3(p.x, p.y + RUNE_Y, p.z), q, new THREE.Vector3(1, 1, 1)));

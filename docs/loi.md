@@ -21,25 +21,51 @@ Mức độ:
 
 ### L-34 · Sân trước Học Đường có tường vô hình — đi ngang sân bị chặn
 
-- Trạng thái: mới · Mức độ: chặn dùng (kẹt, không đi qua được) · Phần: va chạm — sân Học Đường (`web/src/collision/colliders.ts`, `web/src/scene/{hocNui,hocNuiDa,lanCan,truyenTongDai,hocDuongModel}.ts`, `design/scene/scene.json`)
+- Trạng thái: chờ thử máy · Mức độ: chặn dùng (kẹt, không đi qua được) · Phần: va chạm — sân Học Đường (`web/src/collision/colliders.ts`, `web/src/scene/{hocNui,hocNuiDa,lanCan,truyenTongDai,hocDuongModel}.ts`, `design/scene/scene.json`) · Quy tắc: R-VA-1
 - Báo: 2026-11-22 — "tôi đang bị lỗi ở đây không đi qua được"; đi ngang trên nền gạch xám của sân thì vướng tường vô hình (trình duyệt, `npm run dev`).
 - Các bước: 1. Lên sân trước Học Đường (sân lát gạch xám, bậc thềm trắng giữa, lan can trắng hai bên) 2. Đi ngang sân, đứng cạnh lan can bên trái.
 - Mong đợi / thực tế: đi tự do trên toàn sân / bị chặn giữa sân dù không thấy vật gì.
 - Nghi: collider cũ còn sót sau V-244…246 (Truyền Tống Đài lùi vào hốc dưới sân, lan can quanh bề, hốc vách đá) hoặc khối tạm giảng đường.
 - Bằng chứng: `design/screens/Loi-hoc-duong-tuong-vo-hinh.png`.
 
+**Sửa**
+- Nguyên nhân: Truyền Tống Đài lùi vào hốc dưới sân (V-244) nhưng vật cản của đài (trụ lan can 0,4 m quanh hai tầng — hai cung bán kính ~4,7 / 6,2 m
+  tâm (0; −57,5) — và 4 trụ phù văn) chặn ở **mọi độ cao**; nửa phía bắc (z < −57) nằm ngay dưới sân (y 18) → hai vòng cung tường vô hình trên
+  sân trước, giữa bậc thềm và mép sân (x ≈ ±4,5…6,3). Thêm: hai cây tùng có bồn (±10,4; −63,5) bịt kín lối hai bên nền Học Đường (người dùng
+  báo thêm: "cây chắn lối vào ngách").
+- Code: `collision/colliders.ts` — vật cản tròn có khoảng cao `minY`/`maxY` như hộp; `scene/truyenTongDai.ts` — lan can + trụ đài chỉ chặn chân
+  tới mặt tầng trên cùng + 2 m. Đặc tả: hai cây tùng dời lên sườn núi ngoài lan can sân (design 2026-11-22.26).
+- Test: `web/src/scene/hocDuongVaCham.test.ts` — `'R-VA-1 (L-34): đi ngang sân … không vướng tường vô hình'`, `'… lối hai bên nền Học Đường … thông'`,
+  `'… lan can thật vẫn chặn'` (đỏ trước sửa, xanh sau).
+- Thử máy: `npm run dev` (hoặc app sau `npm run build`) → lên sân Học Đường, đi ngang sân sát lan can trái / phải và giữa sân trước bậc thềm, rồi
+  đi dọc lối hẹp hai bên nền Học Đường ra sau → không bị chặn; lan can mép sân vẫn chặn; xuống hốc Truyền Tống Đài, đài vẫn chặn. Còn lỗi: ảnh
+  chỗ bị chặn + toạ độ (Canvas 3D bật "Khung va chạm").
+
 **Lịch sử**
 - 2026-11-22: ghi.
+- 2026-11-22: sửa (V-20261122-247) → chờ thử máy.
 
 ### L-35 · Lan can Học Đường và đường lên Học Đường bị hổng từng đoạn
 
-- Trạng thái: mới · Mức độ: nhỏ (đồ hoạ) · Phần: cảnh — `web/src/scene/lanCan.ts`, lan can sân / lối lên Học Đường trong `design/scene/scene.json`
+- Trạng thái: chờ thử máy · Mức độ: nhỏ (đồ hoạ) · Phần: cảnh — `web/src/scene/lanCan.ts`, lan can sân / lối lên Học Đường trong `design/scene/scene.json` · Quy tắc: R-VA-1
 - Báo: 2026-11-22 — "ở lan can ở học đường và đường lên học đường có những chỗ bị hổng" (ảnh nhìn từ trên xuống lối đá lát xám lên Học Đường: tường / lan can trắng đứt quãng, hở chỗ góc và chỗ nối).
 - Các bước: 1. Đi trên đường lên Học Đường và quanh sân 2. Nhìn dọc lan can.
 - Mong đợi / thực tế: lan can liền mạch (chỉ hở ở lối vào / bậc) / hở từng khúc ở góc / chỗ nối đoạn.
 
+**Sửa**
+- Nguyên nhân: lan can bục (`terrain.plateaus[].rail`, `scene/cung_dien.ts` `addPlateauRails`) chia mép thành khúc ~2 m và bỏ **cả khúc** khi điểm
+  giữa rơi vào "hành lang bậc" — hành lang nới 10 % chiều dài bậc + 0,4 m, nên cả bậc chạy song song mép cũng khoét mép (góc trước sân x ±10…12,
+  mép chiếu nghỉ đường lên z −50 / −61 x ±22…24); trụ chỉ dựng ở đầu khúc → góc cuối mép và mép lối mở thiếu trụ.
+- Code: `scene/cung_dien.ts` — `railRuns` (thuần): mép trừ đúng lối bậc **cắt qua** mép (bề rộng bậc + gờ 0,35 m mỗi bên) và khe `railGaps`, phần
+  còn lại thành đoạn liền; trụ ở cả hai đầu đoạn (góc chung một trụ); hộp va chạm khớp đoạn, nối kín góc. Khúc vụn < 1 m bỏ.
+- Test: `web/src/scene/hocDuongVaCham.test.ts` — `'R-VA-1 (L-35): góc / chỗ nối không hổng …'`, `'(L-35): lối bậc vẫn mở …'`, `'(L-35): bậc chạy song
+  song mép bục không mở mép đó …'`. Ảnh sau: `design/screens/Canh-hoc-duong-{san-tren,chieu-nghi,loi-ben}.png`.
+- Thử máy: đi đường lên Học Đường (bậc từ sân Truyền Tống → chiếu nghỉ → bậc lên sân) và quanh sân, nhìn lan can ở góc / chỗ nối → liền, chỉ hở ở
+  miệng bậc. Còn lỗi: ảnh chỗ hổng.
+
 **Lịch sử**
 - 2026-11-22: ghi.
+- 2026-11-22: sửa (V-20261122-247) → chờ thử máy.
 
 ### L-33 · Học Đường (model) nhìn từ sân trước bị nhoè + hai biển chồng nhau
 

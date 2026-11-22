@@ -14,6 +14,14 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - **Nón lá** `design/models/anh/non-la-{truoc,trai,sau,phai,so-co}.png`: côn thấp vành rộng (≈ 1,05 × 0,32 m), nan tre vàng rơm, vành tre nâu, quai vải
   nâu; `so-co` đội trên đầu Tiểu Mặc (vừa búi tóc, vành rộng hơn đầu) — chỉ để duyệt. Ảnh trước quai võng thành vòng to phía trước (người dùng vẫn chốt).
   Tripo kiểu công trình, không Rig → `model:clean --loai cong-trinh --tam-giac 1500`, gắn xương `Head`.
+## 2026-11-22.26 — Hai cây tùng bên Học Đường lên sườn núi, thông lối hai bên nền (V-20261122-247)
+
+- Loại: cảnh 3D — **bố cục** (việc nhỏ: dời vật, miễn ảnh concept). Phiên code (subagent `/loi` L-34/L-35); người dùng 2026-11-22: "dịch
+  chuyển 2 cây mọc bên học đường sang mọc lên từ vách núi để không vướng lối vào ngách" (ảnh `design/screens/Loi-hoc-duong-cay-chan-ngach.png`).
+- `scene.json` `trees.yard[46..47]` (tùng, scale 1,4): (−10,4; −63,5) bồn → (−13,2; −73) không bồn · (10,4; −63,5) bồn → (13,6; −73,5) không bồn —
+  gốc trên sườn đất ngoài lan can sân (cao ~21–23 m, sân 18 m), tán trên đầu lối; lối giữa lan can nền và lan can sân (x ±9,5 … ±12) thông.
+- Kèm code (L-35): lan can bục liền góc / chỗ nối, chỉ hở ở lối bậc cắt qua mép và `railGaps`.
+- `scene:check`: không lỗi. Ảnh: `design/screens/Canh-hoc-duong-{loi-ben,san-tren,chieu-nghi}.png`.
 
 ## 2026-11-22.25 — Buổi giảng: Mặc Ông viết bảng + giảng bằng tiếng nói, nhân vật ngồi án (V-20261122-243)
 
