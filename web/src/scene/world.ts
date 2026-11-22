@@ -33,6 +33,7 @@ import type { Seat } from './seat';
 import { addLanternStrings } from './dayDenLong';
 import { addFences } from './lanCan';
 import { addGameSign, addGameTable, type GameTable } from './gameTable';
+import { addHocDuongModel } from './hocDuongModel';
 import { addRoomBuilding, addWalkIn, inRect, WALK_IN, type InteriorUse, type Room } from './rooms';
 import { addHouseModel, houseFrame, type HouseReport } from './nhaModel';
 import { addStairs, stairPads } from './stairs';
@@ -233,7 +234,12 @@ function* worldSteps(
       houses.push(house.ready);
     } else if (use) rooms.push(addRoomBuilding(scene, colliders, b, style, use, base(b.x, b.z), softLook));
     else if (walkIn && b.closed) closedPads.push(...addWalkIn(scene, colliders, b, style, walkIn, base(b.x, b.z), softLook).pads);
-    else if (walkIn) rooms.push(addWalkIn(scene, colliders, b, style, walkIn, base(b.x, b.z), softLook));
+    else if (walkIn) {
+      const room = addWalkIn(scene, colliders, b, style, walkIn, base(b.x, b.z), softLook);
+      rooms.push(room);
+      // Học Đường: model AI thay hình ngoài khi có file (V-206 B2); chưa có → khối tạm
+      if (b.kind === 'hoc-duong' && b.model) void addHocDuongModel(scene, b, scene.children[n0], room, base(b.x, b.z));
+    }
     else {
       const extra = addBuilding(scene, colliders, b, style, base(b.x, b.z));
       buildingSeats.push(...extra.seats);

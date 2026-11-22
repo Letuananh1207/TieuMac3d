@@ -275,11 +275,12 @@ const floorsRange = (o: Obj, path: string): string[] =>
 
 const rot = oneOf('rotY', ROTATIONS);
 
-/** `buildings[].model` (V-88): mã file `design/models/<mã>.glb` — chỉ nhà kín `nha-o` (nhà khác chưa có đường nạp model). */
+/** `buildings[].model` (V-88): mã file `design/models/<mã>.glb` — nhà kín `nha-o` hoặc Học Đường `hoc-duong` (V-206; nhà khác chưa có đường nạp model). */
 const buildingModelOk = (o: Obj, path: string): string[] => {
   if (o.model === undefined) return [];
   if (!/^[a-z0-9-]+$/.test(o.model as string)) return [`${path}.model: mã file chữ thường không dấu, số, gạch nối (vd. "nha-ta")`];
-  return o.kind === 'nha-o' && o.closed === true ? [] : [`${path}.model: chỉ nhà kín (kind "nha-o", closed true) dùng model`];
+  if (o.kind === 'hoc-duong') return [];
+  return o.kind === 'nha-o' && o.closed === true ? [] : [`${path}.model: chỉ nhà kín (kind "nha-o", closed true) hoặc Học Đường ("hoc-duong") dùng model`];
 };
 
 /** Cổng cỡ người (`gates[].height`): 6–12 m — thấp hơn 6 thì lòng cổng dưới 3 m, camera gần chạm xà. */

@@ -101,6 +101,14 @@ describe('bản đồ vùng — nội dung (R-BANDO-2)', () => {
     expect(buildAreaMap(town()).labels.find((l) => l.kind === 'cong')?.text).toBe('nha-ta');
   });
 
+  it('R-BANDO-2: bậc đá vẽ như lối lát (V-206 B5); cảnh không địa hình thì bỏ qua bậc', () => {
+    const stairs = [{ from: [8.5, -51.5] as [number, number], to: [22, -51.5] as [number, number], width: 3 }];
+    const m = buildAreaMap(town({ terrain: { enabled: true, center: [0, -20], edge: { radius: 120 }, stairs } }));
+    expect(m.shapes).toContainEqual({ kind: 'loi', from: [8.5, -51.5], to: [22, -51.5], width: 3 });
+    const flat = buildAreaMap(town({ terrain: { enabled: false, center: [0, 0], edge: { radius: 0 }, stairs } }));
+    expect(flat.shapes.filter((s) => s.kind === 'loi')).toHaveLength(1); // chỉ lối lát
+  });
+
   it('R-BANDO-2: khung gồm mọi khu, nhà, tường, vòng trận, cổng — nới 4 m', () => {
     expect(mapBounds(town())).toEqual({ minX: -43, maxX: 45, minZ: -33, maxZ: 43.1 });
   });

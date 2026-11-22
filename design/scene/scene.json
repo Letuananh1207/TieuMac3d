@@ -351,6 +351,18 @@
       "rotY": 270,
       "title": "Mặc Trì Đình",
       "roofColor": "#2f3236"
+    },
+    {
+      "id": "hoc-duong",
+      "kind": "hoc-duong",
+      "x": 0,
+      "z": -68.5,
+      "w": 17,
+      "d": 9,
+      "rotY": 0,
+      "title": "Học Đường",
+      "roofColor": "#3a3e46",
+      "model": "giang-duong"
     }
   ],
   "gates": [
@@ -684,6 +696,16 @@
       "x": 8.5,
       "z": 14.3,
       "rotY": 180
+    },
+    {
+      "kind": "den-da",
+      "x": 25.6,
+      "z": -51.2
+    },
+    {
+      "kind": "den-da",
+      "x": 25.6,
+      "z": -59.8
     }
   ],
   "trees": {
@@ -979,16 +1001,30 @@
         "x": 17,
         "z": 24.6,
         "scale": 0.8
+      },
+      {
+        "kind": "tung",
+        "x": -10.4,
+        "z": -63.5,
+        "scale": 1.4,
+        "planter": true
+      },
+      {
+        "kind": "tung",
+        "x": 10.4,
+        "z": -63.5,
+        "scale": 1.4,
+        "planter": true
       }
     ],
     "groves": [
       {
         "kind": "tung",
-        "x": 0,
+        "x": -40,
         "z": -62,
-        "w": 130,
+        "w": 50,
         "d": 26,
-        "count": 7,
+        "count": 3,
         "collide": false
       },
       {
@@ -1015,6 +1051,15 @@
         "z": 76,
         "w": 20,
         "d": 24,
+        "count": 3,
+        "collide": false
+      },
+      {
+        "kind": "tung",
+        "x": 47,
+        "z": -62,
+        "w": 36,
+        "d": 26,
         "count": 3,
         "collide": false
       }
@@ -1095,9 +1140,9 @@
     },
     {
       "id": "su-phu",
-      "x": 6.5,
-      "z": -38.5,
-      "rotY": 295
+      "x": -3.8,
+      "z": -71.65,
+      "rotY": 0
     },
     {
       "id": "thu-thu",
@@ -1279,6 +1324,17 @@
         "to": [
           9,
           -35
+        ]
+      },
+      {
+        "name": "Học Đường",
+        "from": [
+          -12,
+          -75
+        ],
+        "to": [
+          26.5,
+          -55
         ]
       },
       {
@@ -1598,6 +1654,34 @@
         "pave": true,
         "blend": 5,
         "edge": true
+      },
+      {
+        "from": [
+          -12,
+          -75
+        ],
+        "to": [
+          12,
+          -57
+        ],
+        "y": 18,
+        "pave": true,
+        "blend": 1,
+        "rail": true
+      },
+      {
+        "from": [
+          22,
+          -61
+        ],
+        "to": [
+          26.5,
+          -50
+        ],
+        "y": 11.75,
+        "pave": true,
+        "blend": 1,
+        "rail": true
       }
     ],
     "peaks": [
@@ -1956,6 +2040,28 @@
           -46.8
         ],
         "width": 1.8
+      },
+      {
+        "from": [
+          8.5,
+          -51.5
+        ],
+        "to": [
+          22,
+          -51.5
+        ],
+        "width": 3
+      },
+      {
+        "from": [
+          22,
+          -59
+        ],
+        "to": [
+          12,
+          -59
+        ],
+        "width": 4.4
       }
     ],
     "grass": {

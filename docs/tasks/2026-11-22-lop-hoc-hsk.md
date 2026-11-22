@@ -94,14 +94,23 @@ cấp đó (không cần học buổi) — đạt thì như học xong. Không g
   buổi kế / buổi đã học (`CapView.next`).
 
 ## Phần B — Lớp học trên núi (cỡ **lớn**, 5 nhiệm vụ; **chờ thiết kế (concept lop-hoc)**)
-- [ ] B1. `/canh`: thêm vào `scene.json` nền khoét (`terrain.plateaus` mới ở độ cao chỗ đã chọn, `blend` nhỏ để có vách), bậc đá
+- [x] B1. `/canh`: thêm vào `scene.json` nền khoét (`terrain.plateaus` mới ở độ cao chỗ đã chọn, `blend` nhỏ để có vách), bậc đá
   (`terrain.stairs`) từ trấn lên, khu mới trong `site.areas` (tên tiếng Việt, ví dụ "Học Đường"), lan can mép nền, đèn đá; bỏ cây rừng
   tùng `groves` đè lên nền; `scene:check` không lỗi; chụp Canvas 3D. Ước tính +10…18 draw call (nhà gộp `merge.ts`, bậc, lan can).
-- [ ] B2. Nhà học đường kiểu mới (`buildings[].kind` mới) dựng khối trong `scene/kien_truc/` theo concept, hoặc model AI qua `/tai-nguyen`;
+- [x] B2. Nhà học đường kiểu mới (`buildings[].kind` mới) dựng khối trong `scene/kien_truc/` theo concept, hoặc model AI qua `/tai-nguyen`;
   biển hoành phi (concept `bien-ten/a-hoanh-phi.png`), chữ Việt từ `signAtlas`.
-- [ ] B3. Vào trong: nội thất `lop-hoc` sẵn có (`noi_that.ts` — bảng đen, chỗ thầy) + hàng bàn thấp / bồ đoàn theo concept nội thất.
-- [ ] B4. Mặc Ông (`su-phu`) dời vào lớp (`npcs`), ghép `web/src/lopHoc.ts` (thoại A2; `main.ts` vài dòng). (test thoại R-LOP-1/2)
-- [ ] B5. Bản đồ vùng: nơi mới + đường bậc (`zones/areaMap.ts`), chip khu (`areaTracker`).
+- [x] B3. Vào trong: nội thất `lop-hoc` sẵn có (`noi_that.ts` — bảng đen, chỗ thầy) + hàng bàn thấp / bồ đoàn theo concept nội thất.
+- [x] B4. Mặc Ông (`su-phu`) dời vào lớp (`npcs`), ghép `web/src/lopHoc.ts` (thoại A2; `main.ts` vài dòng). (test thoại R-LOP-1/2)
+- [x] B5. Bản đồ vùng: nơi mới + đường bậc (`zones/areaMap.ts`), chip khu (`areaTracker`).
+
+**Phần B xong (worktree `lop-hoc-canh`, V-20261122-229, design 2026-11-22.17).** Ghi chú:
+- Đài x −12…12, z −75…−57, y 18 (nới từ 18 × 10 cho sân trước + khớp lưới 2 m); bậc lên **phía đông** gấp khúc qua chiếu nghỉ y 11,75 (trục
+  giữa chỉ còn 4 m, chênh 12,5 m). Nhà kiểu mới `hoc-duong` (`kien_truc/hoc_duong.ts`) = khối tạm + `model: "giang-duong"` (thả
+  `design/models/giang-duong.glb` là thay — V-232, `scene/hocDuongModel.ts`). Biển "Học Đường".
+- B4: `web/src/lopHoc.ts` (ghép) + `zones/lopHocThoai.ts`: Mặc Ông có "Đăng ký khoá học" → câu tạm "Lớp đang chuẩn bị khoá HSK…" — C1 thay
+  bằng mở màn đăng ký ở `LopHoc.dialog`. Thoại Mặc Ông / Tiểu Mặc đổi chỗ (Học Đường thay Truyền Tống Đài).
+- Luật: test `web/src/hocDuong.test.ts` phủ **R-LOP-1** (lúc rebase lên phần A đã đổi từ mã tạm). Đã sửa R-VUNG-1, R-VA-3,
+  R-BANDO-2 (12 khu, bậc đá vẽ như lối). Chưa chép online.
 
 ## Phần C — Giao diện (cỡ **lớn**, 5 nhiệm vụ; **chờ thiết kế (`docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md`)**)
 - [ ] C1. Đăng ký / chọn cấp (HSK 1…6: mở / khoá / Đang biên soạn / đã có chứng chỉ; "Đăng ký", "Thi vượt cấp").

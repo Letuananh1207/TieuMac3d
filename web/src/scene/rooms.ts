@@ -10,6 +10,7 @@ import { STEP_DEPTH, stepCount, type Style } from './kien_truc/chi_tiet';
 import { columnXs, giangDuong, hallFloor, type RoomParts } from './kien_truc/dien';
 import { cuaHang } from './kien_truc/cua_hang';
 import { hiDai } from './kien_truc/hi_dai';
+import { hocDuong } from './kien_truc/hoc_duong';
 import { lauSach } from './kien_truc/lau_sach';
 import { gianTrong } from './kien_truc/gian_trong';
 import { nhaO } from './kien_truc/nha_o';
@@ -208,6 +209,7 @@ export const WALK_IN: Partial<Record<NonNullable<BuildingSpec['kind']>, WalkInBu
   'cua-hang': cuaHang,
   'nha-o': nhaO,
   'gian-trong': gianTrong,
+  'hoc-duong': hocDuong,
 };
 
 function worldPad(b: BuildingSpec, p: LocalPad, y0: number): Pad {

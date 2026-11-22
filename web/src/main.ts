@@ -67,6 +67,7 @@ import { ThanhCongCu } from './thanhCongCu';
 import { MiniGames } from './miniGames';
 import { PortalTrigger } from './zones/portal';
 import { DIALOGS, DialogRunner, type Dialog } from './zones/dialogs';
+import { LopHoc } from './lopHoc';
 import { cuonView, type CuonRowId } from './zones/cuonMuc';
 import { BAI_HOC } from './zones/tuVung/bai';
 import { TU_VUNG } from './zones/tuVung/tu';
@@ -612,8 +613,11 @@ async function boot(): Promise<void> {
     guidePanel.open(g, dialogOf.get(g.tipBy)?.name ?? g.tipBy);
   };
   const guideButton = signs.length ? new GuideButton(openGuide) : null;
+  // Học Đường (V-206 B4): Mặc Ông ở lớp — thoại thêm phần lớp học (lopHoc.ts)
+  const lopHoc = new LopHoc();
+  const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
   const dialogFor = (npcId: string): Dialog | undefined =>
-    town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, dialogOf.get(npcId)) ?? dialogOf.get(npcId);
+    town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, baseDialog(npcId)) ?? baseDialog(npcId);
 
   /* ---------- khu giao lưu (R-GIAO-1, R-CO-1..3): bàn cờ — gamePlay.ts ---------- */
   let afterSay: (() => void) | null = null;

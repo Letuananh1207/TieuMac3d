@@ -12,7 +12,7 @@ import { PART_DEFAULTS, type PartSpecs } from './parts';
 
 export type XZ = [number, number];
 
-export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh'] as const;
+export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh', 'hoc-duong'] as const;
 /** Hàng bày trong cửa hàng (`cua-hang`): bút mực · vải · bùa giấy · thuốc · thùng gỗ. */
 export const GOODS_KINDS = ['but', 'vai', 'bua', 'thuoc', 'thung'] as const;
 export const ROOF_KINDS = ['chop', 'cong'] as const;
@@ -211,6 +211,8 @@ export interface BuildingSpec {
    * Nhà kín `nha-o` (V-88): model AI `design/models/<model>.glb` (Tripo, `/tai-nguyen`) thay hình bên ngoài — co ba trục
    * khớp khung bản khối (`scene/nhaModel.ts`); va chạm, nền, biển, đèn lồng, cổng vào nhà vẫn của code. Thiếu trường /
    * thiếu file / nạp lỗi → bản khối như cũ. `khoi-gop` = model thế dựng từ chính bản khối (chỉ để thử Canvas 3D).
+   * Học Đường `hoc-duong` (V-206 B2): model thay mái + mặt ngoài (`scene/hocDuongModel.ts`), co đều vừa nền nhà; đứng trong
+   * lớp thì model ẩn, thấy nội thất khối. Chưa có file → khối tạm.
    */
   model?: string;
   /** nhà nhỏ (`nha-nho`): `false` = không treo biển tên trên cửa (phố chợ không chữ — V-108); thiếu = có biển như cũ */

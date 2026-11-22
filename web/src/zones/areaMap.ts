@@ -17,6 +17,8 @@ export interface AreaMapSource {
     /** `islands` (V-128): nhiều đảo — mỗi đảo tròn một nét mép (dải `to` thì bục lát của nó vẽ đất) */
     edge: { radius: number; islands?: readonly { x: number; z: number; r: number; to?: XZ }[] };
     plateaus?: readonly { from: XZ; to: XZ; y: number }[];
+    /** bậc đá (V-206 B5): vẽ như lối lát — đường lên Học Đường, Thiên Bậc */
+    stairs?: readonly { from: XZ; to: XZ; width: number }[];
   };
   walls: {
     enabled: boolean;
@@ -236,6 +238,7 @@ export function buildAreaMap(src: AreaMapSource, spots: AreaMapSpots = {}): Area
     else shapes.push({ kind: 'nuoc', x: w.x, z: w.z, r: w.r ?? 1 });
   }
   for (const p of src.paths.filter((q) => !q.dirt)) shapes.push({ kind: 'loi', from: p.from, to: p.to, width: p.width });
+  if (src.terrain.enabled) for (const t of src.terrain.stairs ?? []) shapes.push({ kind: 'loi', from: t.from, to: t.to, width: t.width });
   for (const b of src.bridges) shapes.push({ kind: 'cau', x: b.x, z: b.z, w: b.width, d: b.length, rot: rad(b.rotY) });
   shapes.push(...wallLines(src));
   for (const h of houses) shapes.push({ kind: 'nha', id: h.id, ...h.rect });

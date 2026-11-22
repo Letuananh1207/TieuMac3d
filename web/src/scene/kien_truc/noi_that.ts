@@ -84,9 +84,12 @@ function lopHoc(g: THREE.Group, b: BuildingSpec, floor: number, han: string, k: 
   const by = floor + 1.85 * k;
   g.add(box(bw + 0.3, bh + 0.3, 0.08, WOOD, 0, by, zi + 0.04));
   g.add(box(bw, bh, 0.06, BOARD, 0, by, zi + 0.09));
-  const chalk = new THREE.Mesh(new THREE.PlaneGeometry(1.3 * k, 1.3 * k), new THREE.MeshBasicMaterial({ map: chalkTex(han), transparent: true }));
-  chalk.position.set(0, by, zi + 0.125);
-  g.add(chalk);
+  if (han) {
+    // bảng trống (`han` rỗng — Học Đường) thì không vẽ lớp chữ: bớt một draw call
+    const chalk = new THREE.Mesh(new THREE.PlaneGeometry(1.3 * k, 1.3 * k), new THREE.MeshBasicMaterial({ map: chalkTex(han), transparent: true }));
+    chalk.position.set(0, by, zi + 0.125);
+    g.add(chalk);
+  }
   // bục giảng rộng 6 m (× hệ số), sâu 1, cao 0,2
   const podiumZ = zi + 0.7;
   const pw = 6 * k;

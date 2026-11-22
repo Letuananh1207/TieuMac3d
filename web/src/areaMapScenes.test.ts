@@ -42,7 +42,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     });
   }
 
-  it('R-BANDO-2: Khởi Nguyên Trấn — 11 khu, vòng trận (0; −44,5) đầu Thiên Bậc, vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
+  it('R-BANDO-2: Khởi Nguyên Trấn — 12 khu (Học Đường — V-206), vòng trận (0; −44,5) đầu Thiên Bậc, vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
     const m = mapOf(HOME_SCENE);
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual([
       'Sân Cổ Thụ',
@@ -51,6 +51,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
       'Kỳ Văn Uyển',
       'Thiên Bậc',
       'Truyền Tống Đài',
+      'Học Đường',
       'Hậu Sơn',
       'Tàng Thư Các',
       'Mặc Trì',
@@ -69,7 +70,11 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(gates.find((g) => g.scene === 'rung-truc')).toMatchObject({ x: 41.2, z: 4 });
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nhà của ta', 'Thung Trúc Gió Hát']);
     expect(m.icons.find((i) => i.kind === 'ban-co')).toMatchObject({ x: -30.5, z: 7.5 });
-    expect(m.icons.some((i) => i.kind === 'tap-hoa')).toBe(true);
+    expect(m.icons.some((i) => i.kind === 'tap-hoa')).toBe(true);    // V-206 B5: nhà Học Đường + bậc đá gấp khúc lên đài (vẽ như lối lát)
+    expect(m.labels.find((l) => l.kind === 'nha' && l.text === 'Học Đường')).toBeDefined();
+    const loi = m.shapes.filter((s) => s.kind === 'loi');
+    expect(loi).toContainEqual({ kind: 'loi', from: [8.5, -51.5], to: [22, -51.5], width: 3 });
+    expect(loi).toContainEqual({ kind: 'loi', from: [22, -59], to: [12, -59], width: 4.4 });
   });
 
   it('R-BANDO-2: đất = các bục cao từ −1 m (trấn; Nhà của ta — đảo nhà + Bến mây; Nông trại — một đảo, mép tròn)', () => {

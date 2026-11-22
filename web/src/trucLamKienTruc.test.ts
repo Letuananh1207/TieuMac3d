@@ -140,7 +140,8 @@ describe('Thung Trúc Gió Hát — kiến trúc đợt 1 (V-66 B3)', () => {
     const ngoi = m.icons.filter((i) => i.kind === 'cho-ngoi');
     expect(ngoi).toHaveLength(2);
     expect(ngoi.find((i) => i.building === 'vong-truc-dinh')).toMatchObject({ x: -31, z: -30 });
-    expect(m.shapes.filter((s) => s.kind === 'loi')).toHaveLength(spec.paths.length - 1);
+    // lối lát (trừ sân đất) + bậc đá vẽ như lối (V-206 B5)
+    expect(m.shapes.filter((s) => s.kind === 'loi')).toHaveLength(spec.paths.length - 1 + spec.terrain.stairs.length);
   });
 
   it('R-HUD-4: tên khu mới chỉ tiếng Việt, không chữ Hán', () => {

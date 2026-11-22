@@ -65,7 +65,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'tu-chu',
-        text: 'Sư phụ Mặc Ông đứng ở Truyền Tống Đài trên đỉnh Thiên Bậc đó! Thiếu hiệp tới hỏi thầy, thầy chỉ cho cách tu chữ.',
+        text: 'Sư phụ Mặc Ông dạy ở Học Đường trên núi, sau Truyền Tống Đài đó! Từ đài theo bậc đá phía đông mà lên, thầy chỉ cho cách tu chữ.',
         choices: [{ text: 'Hôm nay Tiểu Mặc thế nào?', next: 'hom-nay' }, OTHER, BYE],
       },
       {
@@ -88,7 +88,7 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Cháu đến rồi đấy à. Lão là Mặc Ông, giữ Truyền Tống Đài này. Khởi Nguyên Trấn là nơi mọi người bắt đầu, đường nào cũng qua đây — muốn đi các vùng, cháu qua đài này.',
+        text: 'Cháu lên tới Học Đường rồi đấy à. Lão là Mặc Ông, dạy chữ ở lớp này. Khởi Nguyên Trấn là nơi mọi người bắt đầu — muốn đi các vùng, cháu xuống Truyền Tống Đài dưới kia.',
         choices: [
           { text: 'Thưa thầy, đi thế nào ạ?', next: 'di' },
           { text: 'Thưa thầy, học thế nào ạ?', next: 'hoc' },
@@ -107,7 +107,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'hoc',
-        text: 'Lão đang dựng một lớp học trên núi sau đài này — xong rồi cháu đến đó học từng buổi với lão. Còn bây giờ, cứ nhìn đồ vật quanh mình: vật nào có chữ thì chạm vào mà nghe, mà nhớ.',
+        text: 'Học ở lớp này, từng buổi với lão — lớp đang chuẩn bị khoá HSK, sắp mở. Còn bây giờ, cứ nhìn đồ vật quanh mình: vật nào có chữ thì chạm vào mà nghe, mà nhớ.',
         choices: [{ text: 'Cháu nhớ rồi ạ', next: 'nho' }, OTHER, BYE],
       },
       {

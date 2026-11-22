@@ -250,7 +250,7 @@ export function noiTheoCach(micOk: boolean, hasAudio: boolean): 'thu' | 'cu' | '
   return hasAudio ? 'cu' : 'tat';
 }
 
-/** NPC giao "nghe rồi tìm" (R-VAT-5): Mặc Ông — ông thầy già đứng yên ở Truyền Tống Đài, Khởi Nguyên Trấn. */
+/** NPC giao "nghe rồi tìm" (R-VAT-5): Mặc Ông — ông thầy già đứng cạnh bảng trong Học Đường (sau Truyền Tống Đài), Khởi Nguyên Trấn. */
 export const MAC_ONG = 'su-phu';
 
 /**

@@ -63,6 +63,21 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
   `-phai` = lật gương `-trai`. Ảnh trước vẽ lại một lượt (bản đầu chỉ 3 gian, hẹp hơn ảnh sau / so cỡ) — người dùng chọn bản 7 gian.
 - Bước kế (người dùng): Tripo theo phiếu (H3.1, 2K, Triangle, ~18 000 mặt, không Rig) — Front `giang-duong-truoc` · Back `giang-duong-sau` · **Left ←
   `giang-duong-trai` · Right ← `giang-duong-phai`** → `tripo.sh giang-duong --loai cong-trinh` → `design/models/giang-duong.glb` (code lớp học V-229).
+## 2026-11-22.17 — Học Đường trên núi: đài, bậc đá, giảng đường khối tạm, nội thất, Mặc Ông vào lớp (V-206 phần B, V-20261122-229)
+
+- Loại: cảnh 3D — **bố cục** (theo concept 2026-11-22.16) · luồng/luật. Phiên code (subagent `/lead tiếp` phần B), không hỏi người dùng.
+- `scene.json`: bục đài **x −12…12, z −75…−57, y 18** (lát, `rail`, blend 1 — nới so với concept 18 × 10 để đủ sân trước 3 m + khớp lưới
+  địa hình 2 m; vách núi sau lưng cao > 25 m) · chiếu nghỉ **x 22…26,5, z −61…−50, y 11,75** (lát, lan can, 2 đèn đá (25,6; −51,2), (25,6; −59,8)) ·
+  bậc đá gấp khúc phía đông: (8,5; −51,5) → (22; −51,5) rộng 3 (≈ 25°) rồi (22; −59) → (12; −59) rộng 4,4 (≈ 31°) — trục giữa không đủ chỗ
+  (đài cũ mép −53, chênh 12,5 m) · nhà `hoc-duong` (kiểu mới) tâm **(0; −68,5) 17 × 9**, biển **"Học Đường"**, mái `#3a3e46`, `model:
+  "giang-duong"` (chưa có file → khối tạm) · hai tùng cổ bồn cây (±10,4; −63,5) cỡ 1,4 · rừng tùng `groves[0]` (0; −62) 130 × 26 × 7 cây →
+  tây (−40; −62) 50 × 26 × 3 + đông (47; −62) 36 × 26 × 3 (cuối danh sách, giữ chỉ số cụm khác) · khu **"Học Đường"** (−12; −75) → (26,5; −55)
+  · Mặc Ông (`su-phu`) (6,5; −38,5) 295° → **(−3,8; −71,65) 0°** trên bục cạnh bảng.
+- Code: `kien_truc/hoc_duong.ts` (giảng đường `giangDuong` + nội thất `lop-hoc` bảng trống + vách đá thác nhỏ góc sau trái + kệ tường trái),
+  `scene/hocDuongModel.ts` (thả `design/models/giang-duong.glb` là thay hình ngoài — V-232), bản đồ vẽ bậc đá như lối.
+- `scene:check`: không lỗi; "Từ trên vật" 老师 ×1, 桌子 ×1 (≤ 3). Draw call: trên xuống 145 → 152, nhìn đài 64 → 69, trong lớp 38.
+- Ảnh Canvas 3D: `design/screens/LopHoc-{xa,ngoai,trong}.png`. So concept: đúng bố cục (điện một tầng cột son, cửa bức bàn, lan can trắng,
+  hai tùng, bậc trắng); khác — khối tạm mái xám nhạt, chưa có ngói / đấu củng, bậc lên từ phía đông (không thẳng trục).
 
 ## 2026-11-22.16 — Lớp học HSK trên núi (Khởi Nguyên Trấn): ảnh concept chốt — chỗ 1, giảng đường tựa vách + nội thất lớp (V-206)
 
