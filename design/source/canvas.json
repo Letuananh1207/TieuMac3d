@@ -2169,6 +2169,167 @@
       "y": 100214,
       "w": 1960,
       "h": 640
+    },
+    "LopHoc-chon-cap-doc.dc.html": {
+      "x": 0,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · chọn cấp / đăng ký · dọc · HSK 1 chưa đăng ký"
+    },
+    "LopHoc-chon-cap-khoa-doc.dc.html": {
+      "x": 470,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · HSK 2 còn khoá → Thi vượt cấp · dọc"
+    },
+    "LopHoc-chon-cap-bien-soan-doc.dc.html": {
+      "x": 940,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · HSK 3–6 đang biên soạn · dọc"
+    },
+    "LopHoc-xac-nhan-thi-vuot-doc.dc.html": {
+      "x": 1410,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · hộp xác nhận Thi vượt cấp · dọc"
+    },
+    "LopHoc-lo-trinh-doc.dc.html": {
+      "x": 1880,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · lộ trình HSK 1 (5/25) · dọc"
+    },
+    "LopHoc-lo-trinh-xong-doc.dc.html": {
+      "x": 2350,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · học xong 25 buổi → mở bài kiểm tra · dọc"
+    },
+    "LopHoc-buoi-dau-doc.dc.html": {
+      "x": 2820,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · đầu buổi (màn bài từ trong khung sổ) · dọc"
+    },
+    "LopHoc-buoi-xong-doc.dc.html": {
+      "x": 3290,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · cuối buổi (sau câu nhanh) · dọc"
+    },
+    "LopHoc-kiem-tra-doc.dc.html": {
+      "x": 3760,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · bài kiểm tra · câu 7/30 (dạng a) · dọc"
+    },
+    "LopHoc-kiem-tra-dung-doc.dc.html": {
+      "x": 4230,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · bấm đóng giữa bài → xác nhận dừng · dọc"
+    },
+    "LopHoc-kiem-tra-nop-doc.dc.html": {
+      "x": 4700,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · câu cuối (dạng d) + xác nhận nộp · dọc"
+    },
+    "LopHoc-ket-qua-dat-doc.dc.html": {
+      "x": 5170,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · kết quả kiểm tra · đạt · dọc"
+    },
+    "LopHoc-ket-qua-chua-dat-doc.dc.html": {
+      "x": 5640,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · kết quả · chưa đạt (thi lại từ ngày mai) · dọc"
+    },
+    "LopHoc-chung-chi-doc.dc.html": {
+      "x": 6110,
+      "y": 104560,
+      "w": 390,
+      "h": 844,
+      "title": "Lớp học · chứng chỉ HSK 1 (tab đã đạt) · dọc"
+    },
+    "LopHoc-chon-cap-ngang.dc.html": {
+      "x": 0,
+      "y": 105524,
+      "w": 844,
+      "h": 390,
+      "title": "Lớp học · chọn cấp / đăng ký · ngang"
+    },
+    "LopHoc-lo-trinh-ngang.dc.html": {
+      "x": 924,
+      "y": 105524,
+      "w": 844,
+      "h": 390,
+      "title": "Lớp học · lộ trình HSK 1 · ngang"
+    },
+    "LopHoc-buoi-dau-ngang.dc.html": {
+      "x": 1848,
+      "y": 105524,
+      "w": 844,
+      "h": 390,
+      "title": "Lớp học · đầu buổi · ngang"
+    },
+    "LopHoc-buoi-xong-ngang.dc.html": {
+      "x": 2772,
+      "y": 105524,
+      "w": 844,
+      "h": 390,
+      "title": "Lớp học · cuối buổi · ngang"
+    },
+    "LopHoc-kiem-tra-ngang.dc.html": {
+      "x": 3696,
+      "y": 105524,
+      "w": 844,
+      "h": 390,
+      "title": "Lớp học · bài kiểm tra · ngang"
+    },
+    "LopHoc-ket-qua-dat-ngang.dc.html": {
+      "x": 4620,
+      "y": 105524,
+      "w": 844,
+      "h": 390,
+      "title": "Lớp học · kết quả · đạt · ngang"
+    },
+    "LopHoc-chung-chi-ngang.dc.html": {
+      "x": 5544,
+      "y": 105524,
+      "w": 844,
+      "h": 390,
+      "title": "Lớp học · chứng chỉ HSK 1 · ngang"
+    },
+    "LopHoc-lo-trinh-may.dc.html": {
+      "x": 0,
+      "y": 106034,
+      "w": 1280,
+      "h": 720,
+      "title": "Lớp học · lộ trình · máy tính 1280×720 (ô phím)"
+    },
+    "LopHoc-kiem-tra-may.dc.html": {
+      "x": 1360,
+      "y": 106034,
+      "w": 1280,
+      "h": 720,
+      "title": "Lớp học · bài kiểm tra · máy tính (ô phím 1–4, Enter, Esc)"
     }
   },
   "createdOnFiles": {

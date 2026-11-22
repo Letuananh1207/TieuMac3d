@@ -1843,5 +1843,349 @@
   "petWalkHome": "{name} về chuồng rồi",
   "@petWalkHome": {
     "description": "Chữ nổi khi con tự về chuồng / rời map"
+  },
+  "courseLevelTab": "HSK {n}",
+  "@courseLevelTab": {
+    "description": "Tab cấp ở cột phải bảng lớp học (R-LOP-2) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTabNew": "Chưa học",
+  "@courseTabNew": {
+    "description": "Nhãn phụ tab: cấp mở, chưa đăng ký — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTabLearning": "Đang học",
+  "@courseTabLearning": {
+    "description": "Nhãn phụ tab: đã đăng ký — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTabPassed": "Đã đạt",
+  "@courseTabPassed": {
+    "description": "Nhãn phụ tab: có chứng chỉ — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTabLocked": "Khoá",
+  "@courseTabLocked": {
+    "description": "Nhãn phụ tab: chưa có chứng chỉ cấp trước — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTabDrafting": "Đang soạn",
+  "@courseTabDrafting": {
+    "description": "Nhãn phụ tab: HSK 3–6 — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRibbon": "Khoá HSK {n}",
+  "@courseRibbon": {
+    "description": "Dải son đầu bảng — màn giới thiệu / đăng ký — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTitle": "Khoá HSK {n} · Sơ cấp",
+  "@courseTitle": {
+    "description": "Tiêu đề khoá trong trang (HSK 1, 2 = Sơ cấp) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseFactSessions": "25 buổi · mỗi buổi 6–7 từ",
+  "@courseFactSessions": {
+    "description": "Dòng thông tin khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseFactWords": "{count} từ vựng",
+  "@courseFactWords": {
+    "description": "Dòng thông tin khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseFactExam": "Kiểm tra cuối cấp: 30 câu, đạt từ 24",
+  "@courseFactExam": {
+    "description": "Dòng thông tin khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseFactNoLimit": "Không giới hạn số buổi mỗi ngày",
+  "@courseFactNoLimit": {
+    "description": "Dòng thông tin khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRewardHead": "Đạt kiểm tra cuối cấp được",
+  "@courseRewardHead": {
+    "description": "Nhãn nhóm phần thưởng — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRewardCert": "Chứng chỉ HSK {n}",
+  "@courseRewardCert": {
+    "description": "Ô thưởng — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRewardCoins": "+50 Văn tiền",
+  "@courseRewardCoins": {
+    "description": "Ô thưởng (R-TIEN-2) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRewardUnlock": "Mở HSK {next}",
+  "@courseRewardUnlock": {
+    "description": "Ô thưởng — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSessionCoins": "Mỗi buổi mới học xong: +10 Văn tiền",
+  "@courseSessionCoins": {
+    "description": "Dòng phụ (ngang) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRegister": "Đăng ký khoá học",
+  "@courseRegister": {
+    "description": "Nút chính — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSkipExam": "Thi vượt cấp",
+  "@courseSkipExam": {
+    "description": "Nút phụ / chính khi cấp khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSkipExamLevel": "Thi vượt cấp HSK {n}",
+  "@courseSkipExamLevel": {
+    "description": "Nút chính khi cấp khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSkipHint": "Đã biết rồi? Làm ngay bài kiểm tra 30 câu.",
+  "@courseSkipHint": {
+    "description": "Dòng dưới nút — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseLockedHint": "Đăng ký mở khi có Chứng chỉ HSK {prev}.",
+  "@courseLockedHint": {
+    "description": "Dòng dưới nút đăng ký bị khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseDrafting": "HSK {n} · Đang biên soạn",
+  "@courseDrafting": {
+    "description": "Trang cấp chưa có dữ liệu — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseDraftingBody": "Thầy Mặc Ông đang soạn giáo trình cấp này. Học HSK 1, HSK 2 trước nhé.",
+  "@courseDraftingBody": {
+    "description": "Trang cấp chưa có dữ liệu — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTeacher": "Mặc Ông",
+  "@courseTeacher": {
+    "description": "Tên trong bóng lời — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSkipConfirmTitle": "Thi vượt cấp HSK {n}?",
+  "@courseSkipConfirmTitle": {
+    "description": "Hộp xác nhận — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSkipConfirmBody": "Làm ngay bài kiểm tra cuối cấp, không cần học buổi.",
+  "@courseSkipConfirmBody": {
+    "description": "Hộp xác nhận — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseLater": "Để sau",
+  "@courseLater": {
+    "description": "Nút huỷ hộp xác nhận thi vượt cấp — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseStartExam": "Bắt đầu thi",
+  "@courseStartExam": {
+    "description": "Nút xác nhận — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "coursePathRibbon": "HSK {n} · Lộ trình",
+  "@coursePathRibbon": {
+    "description": "Dải son màn lộ trình — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "coursePathProgress": "{done}/25 buổi · {words}/{total} từ",
+  "@coursePathProgress": {
+    "description": "Đầu lộ trình — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "coursePathNextTag": "Học tiếp",
+  "@coursePathNextTag": {
+    "description": "Nhãn trên ô buổi kế — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "coursePathNext": "Buổi kế",
+  "@coursePathNext": {
+    "description": "Nhãn thẻ buổi kế — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseStudySession": "Học buổi {n}",
+  "@courseStudySession": {
+    "description": "Nút học buổi kế — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseExamTile": "Bài kiểm tra cuối cấp",
+  "@courseExamTile": {
+    "description": "Ô cuối lộ trình — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseExamTileLocked": "30 câu · mở khi học xong 25 buổi",
+  "@courseExamTileLocked": {
+    "description": "Ô cuối lộ trình (khoá) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseExamTileOpen": "Đã mở",
+  "@courseExamTileOpen": {
+    "description": "Nhãn ô kiểm tra đã mở — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseTakeExam": "Làm bài kiểm tra",
+  "@courseTakeExam": {
+    "description": "Nút khi học xong 25 buổi — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSessionRibbon": "Buổi {n} / 25",
+  "@courseSessionRibbon": {
+    "description": "Dải son màn bài từ khi học theo khoá — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseBackToPath": "‹ Lộ trình",
+  "@courseBackToPath": {
+    "description": "Nút về lộ trình đầu trang từ — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseWordOf": "Từ {i} / {count}",
+  "@courseWordOf": {
+    "description": "Đếm trang từ trong buổi — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSessionDone": "Hoàn thành",
+  "@courseSessionDone": {
+    "description": "Nhãn trên tên buổi khi xong — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSessionDoneSeal": "Xong",
+  "@courseSessionDoneSeal": {
+    "description": "Ấn son cuối buổi (chữ Việt — R-HUD-4) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseQuickScore": "Câu nhanh: đúng {right}/{count} câu",
+  "@courseQuickScore": {
+    "description": "Cuối buổi — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseNewWords": "{count} từ mới vào Sổ từ",
+  "@courseNewWords": {
+    "description": "Cuối buổi — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseNewSessionCoins": "buổi mới",
+  "@courseNewSessionCoins": {
+    "description": "Cạnh +10 Văn tiền — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseProgressLine": "Tiến độ HSK {n}: {done}/25 buổi ({pct}%)",
+  "@courseProgressLine": {
+    "description": "Cuối buổi — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseContinue": "Học tiếp: Buổi {n} · {topic}",
+  "@courseContinue": {
+    "description": "Nút chính cuối buổi — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseToPath": "Về lộ trình",
+  "@courseToPath": {
+    "description": "Nút phụ — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseExamRibbon": "Kiểm tra HSK {n}",
+  "@courseExamRibbon": {
+    "description": "Dải son bài kiểm tra — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseExamCount": "Câu {i} / 30",
+  "@courseExamCount": {
+    "description": "Đầu bài kiểm tra — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseExamAnswered": "đã làm {k} câu · cần đạt 24",
+  "@courseExamAnswered": {
+    "description": "Đầu bài kiểm tra (dọc); ngang: \"đã làm {k}/30\" — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseExamHint": "Chọn xong bấm Câu sau. Điểm hiện khi nộp bài.",
+  "@courseExamHint": {
+    "description": "Dòng dưới phương án — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "coursePrevQ": "Câu trước",
+  "@coursePrevQ": {
+    "description": "Nút — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseNextQ": "Câu sau",
+  "@courseNextQ": {
+    "description": "Nút — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSubmit": "Nộp bài",
+  "@courseSubmit": {
+    "description": "Nút câu 30 / xác nhận — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSubmitTitle": "Nộp bài kiểm tra?",
+  "@courseSubmitTitle": {
+    "description": "Hộp xác nhận nộp — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseSubmitBody": "Nộp rồi không sửa được nữa.",
+  "@courseSubmitBody": {
+    "description": "Hộp xác nhận nộp — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseReview": "Xem lại",
+  "@courseReview": {
+    "description": "Nút huỷ hộp nộp — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseQuitTitle": "Dừng bài kiểm tra?",
+  "@courseQuitTitle": {
+    "description": "Hộp xác nhận khi đóng giữa bài — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseQuitBody": "Lần này không tính, chưa mất lượt thi.",
+  "@courseQuitBody": {
+    "description": "Hộp xác nhận khi đóng giữa bài — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseKeepGoing": "Làm tiếp",
+  "@courseKeepGoing": {
+    "description": "Nút — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseQuit": "Dừng lại",
+  "@courseQuit": {
+    "description": "Nút — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseResultRibbon": "Kết quả HSK {n}",
+  "@courseResultRibbon": {
+    "description": "Dải son kết quả — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseScoreLabel": "Số câu đúng",
+  "@courseScoreLabel": {
+    "description": "Nhãn điểm (in hoa trên màn) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseScoreNeed": "cần 24 câu để đạt",
+  "@courseScoreNeed": {
+    "description": "Dưới điểm — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "coursePassSeal": "Đạt",
+  "@coursePassSeal": {
+    "description": "Ấn son (chữ Việt) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseFailSeal": "Chưa đạt",
+  "@courseFailSeal": {
+    "description": "Dấu xám — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseFailRetry": "Còn thiếu {k} câu. Thi lại từ ngày mai ({date}).",
+  "@courseFailRetry": {
+    "description": "Kết quả chưa đạt — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseWrongWords": "Từ làm sai ({count})",
+  "@courseWrongWords": {
+    "description": "Kết quả chưa đạt — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRewardsHead": "Phần thưởng",
+  "@courseRewardsHead": {
+    "description": "Kết quả đạt — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseViewCert": "Xem chứng chỉ",
+  "@courseViewCert": {
+    "description": "Nút kết quả đạt — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseBackToClass": "Về lớp",
+  "@courseBackToClass": {
+    "description": "Nút kết quả đạt — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertRibbon": "Chứng chỉ HSK {n}",
+  "@courseCertRibbon": {
+    "description": "Dải son — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertSchool": "Học Đường Khởi Nguyên Trấn",
+  "@courseCertSchool": {
+    "description": "Dòng đầu giấy (in hoa giãn chữ) — tên lớp chờ chốt ở phần B — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertTitle": "Giấy Chứng Nhận",
+  "@courseCertTitle": {
+    "description": "Tiêu đề giấy (Lora) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertLead": "Chứng nhận học trò",
+  "@courseCertLead": {
+    "description": "Giấy — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertBody": "đã hoàn thành khoá học và đạt kiểm tra cuối cấp",
+  "@courseCertBody": {
+    "description": "Giấy — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertLevel": "HSK {n} · Sơ cấp",
+  "@courseCertLevel": {
+    "description": "Giấy — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertStats": "{words} từ vựng · 25 buổi · điểm kiểm tra {score} / 30",
+  "@courseCertStats": {
+    "description": "Giấy — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertDate": "Ngày {d} tháng {m} năm {y}",
+  "@courseCertDate": {
+    "description": "Giấy — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertTeacher": "Thầy dạy",
+  "@courseCertTeacher": {
+    "description": "Giấy, trên tên Mặc Ông — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertSeal": "Mặc Ông",
+  "@courseCertSeal": {
+    "description": "Ấn son 2 dòng MẶC / ÔNG (chữ Việt — R-HUD-4) — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseCertWhere": "Chạm tab đã đạt để xem lại chứng chỉ.",
+  "@courseCertWhere": {
+    "description": "Dòng dưới giấy — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseRegisterNext": "Đăng ký HSK {next}",
+  "@courseRegisterNext": {
+    "description": "Nút màn chứng chỉ — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
+  },
+  "courseReviewPath": "Xem lại lộ trình HSK {n}",
+  "@courseReviewPath": {
+    "description": "Nút phụ màn chứng chỉ — CHỜ DUYỆT (phiếu 2026-11-22-lop-hoc-hsk)"
   }
 }

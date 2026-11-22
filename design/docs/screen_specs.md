@@ -1228,3 +1228,50 @@ Mẫu một mục:
 - Chỉ dắt một con một lúc.
 - Chuỗi: `petWalk`, `petWalkRelease`, `petWalkSwap`, `petWalking`, `petWalkHome`.
 - Ảnh: `screens/DatDiDao-*.png` (dọc / ngang: cảnh giữ chỗ dựng bằng hình đã chốt; máy tính: ảnh chụp game thật `VatNuoi1-vuot-ve*.png`).
+
+## Lớp học HSK — chọn cấp / đăng ký, lộ trình, buổi học, bài kiểm tra, chứng chỉ (bảng giữa màn) · artboard `LopHoc-{chon-cap-doc,chon-cap-ngang,chon-cap-khoa-doc,chon-cap-bien-soan-doc,xac-nhan-thi-vuot-doc,lo-trinh-doc,lo-trinh-ngang,lo-trinh-xong-doc,lo-trinh-may,buoi-dau-doc,buoi-dau-ngang,buoi-xong-doc,buoi-xong-ngang,kiem-tra-doc,kiem-tra-ngang,kiem-tra-may,kiem-tra-nop-doc,kiem-tra-dung-doc,ket-qua-dat-doc,ket-qua-dat-ngang,ket-qua-chua-dat-doc,chung-chi-doc,chung-chi-ngang}.dc.html` · **CHỜ DUYỆT** (chưa có mục CHANGELOG)
+
+- Mục đích: phiếu `2026-11-22-lop-hoc-hsk` (kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần C, V-231). Khoá học HSK theo cấp với thầy Mặc Ông ở lớp
+  trên núi. Luật: R-LOP-* (sổ LOP — phần A), R-HUD-5 (khung bảng chung), R-HUD-4 (chữ trang trí tiếng Việt), R-TU-2 (dạng câu), R-HANH-3 / R-AM-5 / R-TU-3
+  (màn bài từ), R-TIEN-2 (+10 buổi mới, +50 đạt), R-DIEU-9 (ô phím).
+- Mở khi: chọn lựa chọn của Mặc Ông ("Đăng ký khoá học" → trang cấp đang chọn; "Học buổi tiếp" → thẳng màn bài từ; "Làm bài kiểm tra" / "Thi vượt cấp" →
+  hộp xác nhận rồi bài kiểm tra). Đóng: nút đóng son / Esc → về cảnh (giữa bài kiểm tra → hộp "Dừng bài kiểm tra?").
+- **Khung** = sổ "Giấy + son" của Sổ từ / túi đồ (`bag.css` + `tuVat.css` `.st-dai` + `soTu.css`), cỡ gốc khung bảng chung **792 × 632** (ngang, máy tính)
+  / **464 × 826** (dọc), co `--k` (điện thoại ngang 459 × 366 cách đỉnh 12; dọc 366 × 652 giữa vùng an toàn; máy 1280 × 720 → 1 : 1). Viền gỗ đệm 20 bo 28,
+  giấy bo 17; ngang hai trang (gáy giữa), dọc một trang. Dải son đầu (cao 44, chữ 21–24/800 trắng). Nút đóng tròn son 48 góc trên phải (ô phím **Esc**).
+- **Cột tab HSK 1…6** mép phải (kiểu tab Sổ từ: ngang 79, dọc 72; chọn = nền son nhô trái): dòng 1 "HSK n" 13/800, dòng 2 nhãn phụ 10,5/700
+  `Chưa học` · `Đang học` · `Đã đạt` (dấu son tròn 22 ✓ góc trên phải) · `Khoá` (ổ khoá 12) · `Đang soạn` (cả tab mờ .6). Viền trái tab HSK 1 ngọc, HSK 2 son
+  (như Sổ từ). Tab = chọn cấp. Màn buổi học / kiểm tra / kết quả: **không cột tab** (sổ rộng hết khung).
+- **Mặc Ông**: ảnh tròn (cắt từ `concept/lop-hoc/trong-lop.png`) viền gỗ 4 + bóng lời giấy `#F3E9D8` viền `#D6BC9C` bo 14, tên "Mặc Ông" 12/800 son đậm, lời 14–15/600.
+- **(1) Chọn cấp / đăng ký** (`chon-cap-*`, `xac-nhan-thi-vuot-doc`): bóng lời thầy → chip cấp + "Khoá HSK n · Sơ cấp" 20–22/800 → 4 dòng `.ch-row` cao 34
+  (25 buổi · số từ · kiểm tra 30 câu đạt 24 · không giới hạn buổi) → nhãn nét đứt "Đạt kiểm tra cuối cấp được" → 3 ô thưởng ô giấy (chứng chỉ mini · xu +50 ·
+  ổ mở "Mở HSK n+1"). Đáy: **cấp mở** = "Đăng ký khoá học" son 54 + "Thi vượt cấp" giấy 48 + dòng phụ; **cấp khoá** = "Thi vượt cấp HSK n" son 54 + "Đăng ký khoá
+  học" nét đứt (ổ khoá) + "Đăng ký mở khi có Chứng chỉ HSK n−1."; **Đang biên soạn** = chồng cuộn + "HSK n · Đang biên soạn" 24/800 + lời thầy, không nút.
+  Ngang: trang trái lời + thông tin, trang phải thưởng + nút. Hộp xác nhận thi vượt cấp = hộp `.ch-confirm` (giấy viền gỗ 4, phủ tối .32): ảnh thầy 56 + tiêu
+  đề + bảng Số câu 30 · Cần đạt 24 câu · Đạt: Chứng chỉ + 50 · Chưa đạt: thi lại từ ngày mai; nút "Để sau" / "Bắt đầu thi".
+- **(2) Lộ trình** (`lo-trinh-*`): đầu = ô giấy tiến độ (chip, "n/25 buổi", "· từ đã học / tổng", % ngọc đậm, vạch ngọc 10). Lưới 25 ô buổi (dọc 5 × 5 ô 60 × 66;
+  ngang trang trái 1–12, trang phải 13–25, ô 66 × 70): số 30 % cao ô /800 + chủ đề 9,5–10,5/700. **Đã học** = ô giấy + dấu ngọc tròn 20 ✓; **buổi kế** =
+  nền `#FFF1EA` viền son 2 + quầng son 22 % + nhãn "Học tiếp"; **chưa mở** = `#E6DCCD` chữ mờ + ổ khoá 11 (học lần lượt; không giới hạn buổi / ngày).
+  Ô **Bài kiểm tra cuối cấp** cuối lưới: khoá = nét đứt + "30 câu · mở khi học xong 25 buổi"; mở = viền son + nhãn "Đã mở". Thẻ **Buổi kế** (nền `#FFF7F1`
+  viền `#F2B6A4`): "BUỔI KẾ · Buổi n · <chủ đề> · k từ", hàng chip từ (Hán + pinyin — nội dung học), nút son "Học buổi n" (máy tính: ô phím **Enter**).
+  Học xong 25 buổi (`lo-trinh-xong-doc`): ô kiểm tra mở + lời thầy + nút "Làm bài kiểm tra". Ngang có nút giấy "Thi vượt cấp" cuối trang phải.
+- **(3) Buổi học** (`buoi-*`): **thân = trang từ Sổ từ** (`.st-tp-*`: hình, chữ 64–72, pinyin 30/800 + loa 50, nghĩa, câu ví dụ + loa, "Nói theo" son) — màn bài từ
+  Flutter hiện dùng tạm khung "Thẻ học bộ thủ" → **đề xuất** chuyển sang sổ này cho đồng bộ (người dùng quyết). Đầu buổi: dải "Buổi n / 25", hàng "‹ Lộ trình"
+  (viên `rgba(91,59,38,.08)` 34) + chip cấp + chấm trang (chấm đang = son 18 × 8), dòng chủ đề 18/800 + "Từ i / k"; tai lật ‹ › hai mép (kiểu Sổ từ). Cuối buổi
+  (sau câu nhanh): lời thầy → ấn son "Xong" 58 nghiêng −10 + "HOÀN THÀNH" + "Buổi n · <chủ đề>" → dòng "Câu nhanh: đúng a/b câu" → "k từ mới vào Sổ từ" + chip
+  từ → ô "+10 Văn tiền · buổi mới" (chỉ lần đầu) → dòng + vạch tiến độ → nút son "Học tiếp: Buổi n+1 · <chủ đề>" + nút giấy "Về lộ trình".
+- **(4) Bài kiểm tra** (`kiem-tra-*`): đầu = ô giấy "Câu i / 30" 18/800 + "đã làm k câu · cần đạt 24" + vạch 30 đoạn (đã làm ngọc, câu đang son). Thẻ câu giấy
+  `#FFFBF2` (đề 15/800 muted + chữ Hán 78–96 hoặc nghĩa 30/800 với dạng d). 4 phương án cao 58 bo 12 (vòng chữ A–D 30; chọn = viền son + nền `#FFF1EA`, **không báo
+  đúng / sai giữa bài** — điểm hiện khi nộp). Dòng "Chọn xong bấm Câu sau. Điểm hiện khi nộp bài." + "‹ Câu trước" (giấy) / "Câu sau ›" (son); câu 30 = "Nộp bài"
+  → hộp "Nộp bài kiểm tra?" (Đã làm x/30 · Cần đạt) "Xem lại" / "Nộp bài". Đóng giữa bài → hộp "Dừng bài kiểm tra?" "Làm tiếp" / "Dừng lại" (không tính lượt).
+  Máy tính: ô phím **1–4** trên phương án, **‹** câu trước, **Enter** câu sau / nộp, **Esc** đóng.
+- **(5) Kết quả** (`ket-qua-*`): ô điểm giấy "SỐ CÂU ĐÚNG" + "26 / 30" 64/800 (đạt: ngọc đậm) + "cần 24 câu để đạt" + **ấn son "Đạt"** 74 nghiêng −12; chưa đạt =
+  dấu viền xám "CHƯA ĐẠT". Đạt: lời thầy, 3 ô thưởng (chứng chỉ đã cất · +50 vào ví · Mở HSK 2), nút "Xem chứng chỉ" son + "Về lớp". Chưa đạt: dòng đồng hồ "Còn
+  thiếu k câu. Thi lại từ **ngày mai (dd/mm)**." + lời thầy + "Từ làm sai (n)" chip Hán + pinyin + nút "Về lộ trình".
+- **(6) Chứng chỉ** (`chung-chi-*`): tab cấp **đã đạt** mở trang chứng chỉ. Giấy chứng nhận nền kem loang `#FFFCF2 → #F6EAD0`, viền gỗ 3 + chỉ son + chỉ vàng
+  (inset), 4 góc hoa văn son / vàng; chữ: "HỌC ĐƯỜNG KHỞI NGUYÊN TRẤN" 13/700 giãn .22em · "Giấy Chứng Nhận" Lora 34/700 son đậm · vạch vàng + thoi son ·
+  "Chứng nhận học trò" · tên người học Lora nghiêng 36 · "đã hoàn thành khoá học và đạt kiểm tra cuối cấp" · "HSK 1 · Sơ cấp" 30/800 ngọc đậm · "152 từ vựng ·
+  25 buổi · điểm kiểm tra 26 / 30" · chân: ngày trái, "Thầy dạy / Mặc Ông" (Lora nghiêng) + **ấn son vuông 58 "MẶC / ÔNG" chữ Việt** (R-HUD-4). Dọc: giấy
+  318 × 500 + dòng "Chạm tab đã đạt để xem lại" + "Đăng ký HSK 2" son + "Xem lại lộ trình HSK 1"; ngang: giấy trái, lời thầy + nút phải.
+- Chuỗi: khoá `course*` trong `l10n/vi.arb` (86 khoá).
+- Ảnh: `screens/LopHoc-*.png` (23 ảnh; nền giữ chỗ = ảnh concept nội thất lớp, cảnh thật là 3D).

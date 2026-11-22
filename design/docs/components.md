@@ -226,3 +226,15 @@ Một chất liệu: kính mờ `frost*` + viền `frost-line` / `frost-outline`
 |---|---|---|
 | Hàng nút ở đáy thẻ con (`.ao-tip`) — viên cao 32: Dắt đi dạo / Dắt con này (`jade`), Thả về (trắng viền `jade`) | `DatDiDao-*` | `jade` |
 | Chỉ báo đang dắt — nút tròn cột phải (cùng kiểu Cửa hàng / Kho) + ảnh con + huy hiệu dấu chân + bóng "Đang dắt {Tên}" · Thả về | `DatDiDao-dang-dat-*` | `jade`, kính sương |
+
+## Thêm ở phiếu 2026-11-22-lop-hoc-hsk (CHỜ DUYỆT — chưa chốt)
+
+| Thành phần | Artboard | Token |
+|---|---|---|
+| Sổ lớp học = khung Sổ từ / túi đồ (`.bg-book` + `.st-dai` + `.bg-close`) với **cột tab HSK 1…6** có nhãn phụ trạng thái (Chưa học / Đang học / Đã đạt ✓ son / Khoá / Đang soạn mờ) | `LopHoc-chon-cap-*`, `LopHoc-lo-trinh-*`, `LopHoc-chung-chi-*` | son, wood, paper |
+| Bóng lời Mặc Ông (ảnh tròn viền gỗ + bóng giấy, tên son) | `LopHoc-*` | paper-2, line, son |
+| Ô buổi học (đã học ✓ ngọc · buổi kế viền son + "Học tiếp" · chưa mở mờ + khoá) + ô "Bài kiểm tra cuối cấp" (khoá nét đứt / mở viền son) | `LopHoc-lo-trinh-*` | slot, son, jade |
+| Thẻ "Buổi kế" (chip từ Hán + pinyin, nút son) · chip từ dùng lại ở cuối buổi / từ làm sai | `LopHoc-lo-trinh-*`, `LopHoc-buoi-xong-*`, `LopHoc-ket-qua-chua-dat-doc` | slot, line |
+| Phương án câu hỏi bài kiểm tra (vòng A–D, chọn viền son, không báo đúng / sai) + vạch 30 đoạn | `LopHoc-kiem-tra-*` | son, jade |
+| Ô điểm + ấn son "Đạt" / dấu xám "Chưa đạt" · ấn son "Xong" cuối buổi | `LopHoc-ket-qua-*`, `LopHoc-buoi-xong-*` | son, jade |
+| Giấy chứng nhận cổ trang (viền chỉ son / vàng, góc hoa văn, ấn son "MẶC / ÔNG") + chứng chỉ mini trong ô thưởng | `LopHoc-chung-chi-*` | son, gold, wood |
