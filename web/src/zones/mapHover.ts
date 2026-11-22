@@ -136,17 +136,6 @@ export function cardPosition(px: number, py: number, w: number, h: number, vw: n
   return { x, y };
 }
 
-/**
- * Góc trên trái của nhãn tên viên `w` × `h` px ngay dưới con trỏ (V-241, như 摩尔): lệch về phía không có thẻ — thẻ bên
- * phải (`cardLeft` false) → nhãn kéo sang trái (mép phải nhãn quá con trỏ `over` px); thẻ lật trái → nhãn sang phải.
- */
-export function pillPosition(px: number, py: number, w: number, h: number, vw: number, vh: number, cardLeft: boolean, below = 22, over = 14, margin = 8): { x: number; y: number } {
-  const x0 = cardLeft ? px - over : px + over - w;
-  let y = py + below;
-  if (y + h > vh - margin) y = py - below - h;
-  return { x: Math.min(Math.max(margin, x0), Math.max(margin, vw - margin - w)), y: Math.max(margin, y) };
-}
-
 /** Chạm (không chuột) trên bản đồ lớn: chạm khu khác → chọn khu đó; chạm lại khu đang chọn / ra ngoài khu → bỏ chọn. */
 export function tapSelect(current: number | null, tapped: number | null): number | null {
   return tapped === current ? null : tapped;

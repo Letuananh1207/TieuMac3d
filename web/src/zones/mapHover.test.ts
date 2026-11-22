@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildAreaMap, type AreaMapSource } from './areaMap';
 import { hoverBandStrokes } from './hoverBand';
-import { areaAt, areaCard, cardPosition, CARD_LINES, pillPosition, npcDisplayName, placeCard, sceneHighlights, tapSelect } from './mapHover';
+import { areaAt, areaCard, cardPosition, CARD_LINES, npcDisplayName, placeCard, sceneHighlights, tapSelect } from './mapHover';
 
 /** Cảnh nhỏ kiểu Khởi Nguyên Trấn: Quảng Trường giữa, Cổng Trấn phía nam (chung mép z 17), Tàng Thư Các phía tây. */
 function town(): AreaMapSource {
@@ -124,13 +124,7 @@ describe('trỏ vào bản đồ truyền tống (R-BANDO-7)', () => {
   });
 });
 
-describe('nhãn tên viên + dải viền khi trỏ (R-BANDO-6/7, V-241)', () => {
-  it('nhãn dưới con trỏ, lệch về phía không có thẻ, không tràn màn', () => {
-    expect(pillPosition(500, 300, 120, 30, 1280, 800, false)).toEqual({ x: 394, y: 322 });
-    expect(pillPosition(500, 300, 120, 30, 1280, 800, true)).toEqual({ x: 486, y: 322 });
-    expect(pillPosition(500, 790, 120, 30, 1280, 800, false).y).toBe(738);
-    expect(pillPosition(20, 300, 120, 30, 1280, 800, false).x).toBe(8);
-  });
+describe('dải viền khi trỏ (R-BANDO-6/7, V-241)', () => {
   it('dải viền: ngoài cùng cam đỏ #F07A0D rộng 2×band, hẹp dần vào vàng; vệt trong mờ', () => {
     const s = hoverBandStrokes(10);
     const out = s.filter((x) => !x.inside);

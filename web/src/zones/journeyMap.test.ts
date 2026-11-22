@@ -104,6 +104,17 @@ describe('đường bao vùng khi trỏ (R-BANDO-7, V-241)', () => {
       }
     }
   });
+  it('rê / nhấp theo đường bao: trong vùng đất (ngoài vòng r) vẫn trúng; ngoài đường bao không trúng; chưa có đường bao → vòng r', () => {
+    const truc = JOURNEY_MAP.places.find((p) => p.id === 'rung-truc')!;
+    // góc vùng đồng xanh xa biểu tượng (> r 135) — trước đây ngoài vòng tròn
+    expect(Math.hypot(1150 - truc.x, 560 - truc.y)).toBeGreaterThan(truc.r);
+    expect(placeAt(JOURNEY_MAP.places, 1150, 560)?.id).toBe('rung-truc');
+    // biển phía đông, ngoài mọi đường bao
+    expect(placeAt(JOURNEY_MAP.places, 1700, 900)).toBeNull();
+    const round: MapPlace = { id: 'tron', han: '', ten: 'Tròn', x: 100, y: 100, r: 50 };
+    expect(placeAt([round], 130, 100)?.id).toBe('tron');
+    expect(placeAt([round], 160, 100)).toBeNull();
+  });
   it('insidePolygon: trong / ngoài hình vuông', () => {
     const sq = [[0, 0], [10, 0], [10, 10], [0, 10]] as const;
     expect(insidePolygon(sq, 5, 5)).toBe(true);

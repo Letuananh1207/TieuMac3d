@@ -1,5 +1,5 @@
 /**
- * Trỏ chuột vào bản đồ truyền tống (R-BANDO-7): viền gradient quanh vùng đất của nơi (`scene/banDoHoverFx.ts`) + nhãn tên viên + thẻ thông
+ * Trỏ chuột vào bản đồ truyền tống (R-BANDO-7): viền gradient quanh vùng đất của nơi (`scene/banDoHoverFx.ts`) + thẻ thông
  * tin cạnh con trỏ (tên nơi, NPC / nhà ở đó, gợi ý theo trạng thái). Chỉ chuột — cảm ứng giữ nguyên chạm là đi
  * (R-HANH-2). Tách khỏi main.ts: main tạo một lần, gọi `clear()` khi đóng bản đồ / bắt đầu đi.
  */

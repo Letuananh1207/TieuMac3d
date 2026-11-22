@@ -1,6 +1,6 @@
 /**
  * Trỏ vào khu trên bản đồ lớn (R-BANDO-6): khu dưới con trỏ có viền gradient cam → vàng sát ngoài mép khu (V-241, như
- * bản đồ 摩尔 — không phủ, không nhấc), nhãn tên viên + thẻ thông tin cạnh con trỏ. Chuột: di = hiện, ra ngoài khu / rời bản đồ = ẩn. Chạm: chạm khu =
+ * bản đồ 摩尔 — không phủ, không nhấc), thẻ thông tin bên phải con trỏ. Chuột: di = hiện, ra ngoài khu / rời bản đồ = ẩn. Chạm: chạm khu =
  * hiện, chạm lại khu đó / ra ngoài khu = ẩn (bản đồ lớn không đưa đi đâu — R-BANDO-5). Vẽ trên một canvas phủ riêng —
  * không vẽ lại mặt bằng.
  */

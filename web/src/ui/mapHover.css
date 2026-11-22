@@ -16,8 +16,3 @@
 .bdh-list li.bdh-npc::before{background:var(--wood)}
 .bdh-hint{margin:6px 12px 0;padding-top:5px;border-top:1px dashed var(--line);font-size:12px;font-weight:700;color:var(--son);text-align:center}
 .bdh-list[hidden]+.bdh-hint{margin-top:2px;border-top:0;padding-top:0}
-/* Nhãn tên viên dưới con trỏ (V-241, như bản đồ 摩尔 — tham_khao/moly/ban-do-hover.md H6): trắng hồng, viền đỏ nâu, chữ đỏ đậm. */
-.bdh-pill{position:fixed;z-index:41;left:0;top:0;padding:3px 14px 4px;border-radius:999px;background:#FFF1F0;border:2px solid #9E3A2B;
-  box-shadow:0 2px 6px rgba(60,20,12,.25);color:#B0241A;font-family:var(--display);font-size:15px;font-weight:700;white-space:nowrap;
-  pointer-events:none;user-select:none;-webkit-user-select:none}
-.bdh-pill[hidden]{display:none}
