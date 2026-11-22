@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.29 — Hình minh hoạ 10 món trang phục đợt đầu (V-240)
+
+- Loại: giao diện (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-22-hinh-trang-phuc.md` (cho phiếu `2026-11-22-sach-mau-trang-phuc.md`). Người dùng chọn
+  **ảnh Gemini từng món** (không chụp model 3D). Một lưới 5 × 2 (Claude Desktop trên trình duyệt; tham chiếu `design/models/anh/dan-tranh-cheo.png`,
+  `design/icons/nguon/trang-phuc.png`, `ao-giao-linh-truoc.png`, `non-la-truoc.png`) → `cat_luoi.py`; **Khăn vuông** và **Túi sách** vẽ lại từng ảnh (bản lưới
+  trông như mũ len / túi da hiện đại). Nền xám kẹt trong vòng quai (túi, nón, khăn lụa) đã xoá tay.
+- Mã (nhóm mới `trang-phuc` trong `design/icons/hinh.json`, `nguon/*.png` 512 + `xuat/*.webp` 160): `tp-khan-vuong`, `tp-ao-giao-linh`, `tp-giay-vai`, `tp-tui-sach`
+  (bộ Thư sinh) · `tp-non-la`, `tp-ao-ngan`, `tp-giay-co` (bộ Nông gia) · `tp-tram-hoa-dao`, `tp-khan-lua`, `tp-quat-tron` (bộ Du xuân). Đất sét mờ, chính diện, đồ
+  học trò / dân làng thời Tống, không chữ.
+- Dùng ở: ô món trang sách mẫu + ô Túi đồ tab Trang phục (canvas `SachMau-*`, `TuiDo-trang-phuc-*` — đã thay hình tạm).
+
 ## 2026-11-22.28 — Sách mẫu trang phục + Túi đồ tab Trang phục (V-240 phần C)
 
 - Loại: giao diện · chuỗi · token · luồng/luật. Phiên VS Code thiết kế thay (skill `ui-design`, người dùng nhờ); người dùng **duyệt** 2026-11-22.
