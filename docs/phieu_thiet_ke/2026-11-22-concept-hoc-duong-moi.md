@@ -1,5 +1,5 @@
 # Phiếu concept: Học Đường mới ở Quảng Trường + Tổ Sư Đường (V-20261122-255)
-- Trạng thái: **chờ ảnh** — chờ Claude Desktop làm ảnh Gemini ("làm ảnh Gemini phiếu hoc-duong-moi") → người dùng chọn A / B / C
+- Trạng thái: đã chốt (2026-11-22.35) — chỗ 1, phương án **A thư viện sân trong**; Tổ Sư Đường bên trong chốt
 - Đợi bởi: V-20261122-255 (dời lớp học + Mặc Ông sang Học Đường mới; Học Đường cũ thành Tổ Sư Đường)
 
 Người dùng 2026-11-22: "học đường hiện tại chuyển thành tổ sư đường, còn ở đối diện chỗ tôi gửi ảnh hãy tạo ra học đường mới, thiết
@@ -109,3 +109,5 @@ Interior of the FOUNDER'S ANCESTRAL HALL of the academy — this is the hall in 
   (`design/screens/HocDuongMoi-cho-dat-1.png`) → chốt `design/concept/hoc-duong-moi/<a|b|c>-ngoai.png`, `<…>-trong.png`,
   `to-su-trong.png` + mục `design/CHANGELOG.md` → mới sửa đặc tả (`buildings` thêm nhà mới, đổi `title` nhà cũ "Tổ Sư Đường", dời
   `su-phu` + phòng học) / code / model (`/tai-nguyen` nếu làm `.glb` như `giang-duong`).
+- 2026-11-22.35: 7 ảnh làm xong (`C:/ai3d/gemini/ra/hoc-duong-moi/`; ảnh trong lớp gửi kèm ảnh ngoài cùng phương án). Người dùng chọn **A**, chốt Tổ Sư Đường
+  → `design/concept/hoc-duong-moi/`. Ảnh A đặt cổng quay ra phía camera — dựng cảnh giữ hướng cửa về lan can theo chỗ 1.

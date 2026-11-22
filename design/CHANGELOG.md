@@ -3,6 +3,24 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.35 — Concept Học Đường mới (góc Quảng Trường) + Tổ Sư Đường bên trong (V-255)
+
+- Loại: concept kiến trúc · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-hoc-duong-moi.md`. Ảnh Gemini (Claude Desktop trên trình duyệt; tham chiếu phong cách
+  `design/concept/gia-vien-moi/san-nha.png`, hoành phi `design/concept/bien-ten/a-hoanh-phi.png`, bối cảnh `design/screens/HocDuongMoi-cho-dat.png` — nhãn tên
+  người chơi trong ảnh đã che trước khi gửi).
+- Chỗ: **1** (góc tây nam Quảng Trường, ≈ 11 × 9 m, cửa quay về lan can, nhìn sang Truyền Tống Đài + Tổ Sư Đường) — đã chốt trong phiếu.
+- **Chọn A — thư viện sân trong**: tường vôi thấp mái ngói xám bao góc quảng trường, cổng nhỏ mái cong + hai cột đỏ + hoành phi trống, sân lát đá có giếng /
+  chậu sen + cây mai nở, gian giảng 3 gian cuối sân (mái chồng diêm xám, cột đỏ, cửa bức bàn mở), hai hành lang hai bên treo cuộn trống. Trong lớp: ba hàng bàn
+  thấp đệm đỏ, bục giảng + Mặc Ông cạnh bảng đen khung gỗ, kệ cuộn / sách hai vách, cửa sau nhìn ra sân mai. **Lưu ý dựng cảnh**: ảnh Gemini đặt cổng quay
+  ra phía camera, chưa đúng "cửa quay về lan can" của chỗ 1 — khi dựng (`/canh`) giữ hướng cửa theo phiếu, ảnh chỉ quyết dáng.
+- **Tổ Sư Đường bên trong** (nhà cũ `hoc-duong`, ngoài giữ nguyên): bàn thờ sơn đỏ dài, lư đồng khói nhang, đôi nến đỏ, đĩa đào / bánh, hàng bài vị gỗ trống;
+  tượng tổ sư ngồi trên bục (ông đồ áo rộng mũ nho, màu trầm, không thếp vàng); hoành phi + câu đối trống; rèm lụa vàng buộc gọn; đôi đèn đá; vách đá rêu sau
+  lưng; bồ đoàn trước bàn thờ.
+- Tệp `design/concept/hoc-duong-moi/a-ngoai.png`, `a-trong.png`, `to-su-trong.png` (chốt) + `b-ngoai.png`, `c-ngoai.png` (phương án không chọn, tham khảo).
+  Chữ trên biển do code viết tiếng Việt (R-HUD-4) — mọi biển trong ảnh để trống.
+- Bước kế (phiên code / `/canh`): `buildings` thêm Học Đường mới ở chỗ 1 (dời tùng bồn (−12,5; −12,5), tuyến Lão Canh), `title` nhà cũ → "Tổ Sư Đường",
+  dời `su-phu` + phòng học sang nhà mới; model `.glb` (nếu làm) qua `/tai-nguyen` với ảnh 4 góc riêng.
+
 ## 2026-11-22.34 — Ảnh 4 góc hai NPC cửa hàng cho Tripo: chưởng quỹ Tạp hoá + Tô đại nương (V-252)
 
 - Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-4-goc-npc-cua-hang.md` (từ concept 2026-11-22.33). Ảnh Gemini (Claude Desktop
