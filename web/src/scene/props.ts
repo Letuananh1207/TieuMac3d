@@ -19,6 +19,8 @@ import { cungDienProp } from './cung_dien';
 import { saMacProp } from './vat_sa_mac';
 import { biaProp } from './vat_bia';
 import { danTranhProp } from './vat_dan_tranh';
+import type { Seat } from './seat';
+import { xichDu } from './xichDu';
 
 /** Cột cờ đứng lẻ (cờ 茶 bên trà lâu): cao bằng hai tầng nhà. */
 const BANNER_POLE = 9;
@@ -423,8 +425,9 @@ export function addProps(
   style: Style,
   flora: Flora,
   groundY: GroundY = () => 0,
-): Updater & NhatQuyGio {
+): Updater & NhatQuyGio & { seats: Seat[] } {
   const updaters: Updater[] = [];
+  const seats: Seat[] = []; // chỗ ngồi của vật (xích đu — R-NHA-8)
   const gio: NhatQuyGio[] = [];
   const plants: THREE.Vector3[] = [];
   list.forEach((p, i) => {
@@ -501,6 +504,16 @@ export function addProps(
       case 'hang':
         box(...hang(g, style));
         break;
+      case 'xich-du': {
+        const x = xichDu(g, updaters);
+        seats.push(x.seat);
+        for (const [bx, bz, bw, bd] of x.boxes) {
+          const [wx, wz] = rotateXZ(bx * s, bz * s, rot);
+          const [ww, dd] = rot % 180 !== 0 ? [bd, bw] : [bw, bd];
+          colliders.add(p.x + wx, p.z + wz, ww * s, dd * s);
+        }
+        break;
+      }
       default: {
         // vật Rừng trúc (vat_truc.ts) · Giang Nam (vat_giang_nam.ts; bậc bến theo kè cao 1 m)
         const c =
@@ -539,5 +552,5 @@ export function addProps(
   const update: Updater = (dt) => {
     for (const u of updaters) u(dt);
   };
-  return Object.assign(update, { datGio: ((t, c) => gio.forEach((x) => x.datGio(t, c))) as NhatQuyGio['datGio'] });
+  return Object.assign(update, { datGio: ((t, c) => gio.forEach((x) => x.datGio(t, c))) as NhatQuyGio['datGio'], seats });
 }

@@ -371,7 +371,7 @@ function* worldSteps(
     ground,
     surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
     rooms,
-    seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats],
+    seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats, ...props.seats],
     gameTables,
     channels,
     zoneAnchors: zoneAnchors(spec.buildings, kinds),

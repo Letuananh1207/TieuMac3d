@@ -14,6 +14,7 @@ import { PORTAL_RING } from './scene/spec';
 import * as THREE from 'three';
 import { Colliders } from './collision/colliders';
 import { addFences } from './scene/lanCan';
+import { addProps } from './scene/props';
 import { inBag, type PlacedDecor } from './zones/decor';
 import { LEGACY_SLOTS, migrateHome } from './zones/decorLegacy';
 import { checkSpot, settleScene, type PlaceArea } from './zones/decorPlace';
@@ -266,6 +267,10 @@ function homeArea(): PlaceArea {
   // V-177: tường vôi, bộ bàn trà đặt sẵn (bàn + 4 đôn ≈ 3,1 m vuông); V-216 bỏ ao koi
   for (const w of plasterWallBoxes(spec.walls, spec.wallSegments)) boxes.push({ minX: w.x - w.w / 2, maxX: w.x + w.w / 2, minZ: w.z - w.d / 2, maxZ: w.z + w.d / 2, h: w.h });
   for (const p of spec.props.filter((q) => q.kind === 'ban-tra')) boxes.push({ minX: p.x - 1.55, maxX: p.x + 1.55, minZ: p.z - 1.55, maxZ: p.z + 1.55, h: 1 });
+  // V-236: khung xích đu — hộp va chạm thật của vật (R-NHA-8)
+  const swing = new Colliders();
+  addProps(new THREE.Scene(), swing, spec.props.filter((q) => q.kind === 'xich-du'), spec.buildingStyle, spec.trees);
+  boxes.push(...swing.boxes);
   return buildDecorArea('nha-ta', spec, boxes, [], (x, z) => hf.heightAt(x, z))!;
 }
 const shapeOf = (id: string) => DECOR_SHAPES[id];
@@ -279,7 +284,7 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     expect(checkSpot(area, [], shapeOf, 'mai', at(-5, 8.2)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 11)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 12.8))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
-    expect(checkSpot(area, [], shapeOf, 'mai', at(-6.7, 2.2)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'mai', at(6.5, 5.5)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-8.6, -6.5))).toMatchObject({ ok: false, label: 'Đè vật khác' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7, 7.4)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0.5, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' });
@@ -288,14 +293,15 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
 
   it('R-NHA-7: trước cửa nhà chính → "Cửa nhà"; sát luống → "Luống rau"; chỗ thùng thu mua cũ (V-121 bỏ) → không còn lý do "Thùng thu mua"', () => {
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0, -7))).toMatchObject({ ok: false, label: 'Cửa nhà' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(6, 2.95))).toMatchObject({ ok: false, label: 'Luống rau' });
-    expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(-3.5, 4.5)))).not.toContain('Thùng');
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-6, 2.95))).toMatchObject({ ok: false, label: 'Luống rau' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(5, 0))).toMatchObject({ ok: false, label: 'Đè vật khác' }); // khung xích đu (R-NHA-8, V-236)
+    expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(3.5, 4.5)))).not.toContain('Thùng');
   });
 
-  it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên khe đất 1 m giữa hai hàng luống của khối luống chung (V-183) → "Luống rau"; cạnh tây khối luống trên cỏ → được; Bàn trà ở cỏ trước sân phía tây → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
+  it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên khe đất 1 m giữa hai hàng luống của khối luống chung (V-183) → "Luống rau"; cạnh ngoài (tây) khối luống trên cỏ → được; Bàn trà ở cỏ trước sân phía tây → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
     expect(checkSpot(area, [], shapeOf, 'mai', at(0, 1))).toMatchObject({ ok: false, label: 'Lối đi' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(6, 1.65))).toMatchObject({ ok: false, problem: 'vungCam' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(8.6, 1.65)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-6, 1.65))).toMatchObject({ ok: false, problem: 'vungCam' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-8.6, 1.65)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'ban-tra', at(-5.5, 8.3)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12.5, -10))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
   });

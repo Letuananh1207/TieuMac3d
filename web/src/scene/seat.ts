@@ -14,4 +14,12 @@ export interface Seat {
   rail?: { d: number; h: number };
   /** trà lâu (R-TRA-1): tiểu nhị mang trà tới — nhà `room`, chỗ thứ `i` của nhà; thiếu = không ai mang (cầm chén ngay) */
   serve?: { room: string; i: number };
+  /** xích đu (R-NHA-8): ngồi thì ván đung đưa, người ngồi theo ván */
+  swing?: SwingRide;
+}
+
+/** Xích đu đang ngồi (R-NHA-8): bật / tắt lắc; lệch ngang (m, thế giới) của ván so với chỗ yên — người ngồi theo. */
+export interface SwingRide {
+  sit(on: boolean): void;
+  offset(): { x: number; z: number };
 }

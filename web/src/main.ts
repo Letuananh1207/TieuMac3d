@@ -440,6 +440,21 @@ async function boot(): Promise<void> {
     orbit.yaw = spot.rotY - Math.PI; // camera sau lưng, nhìn về án
     player.toggleSit(); // nhìn từ mắt: `meditate` gọi ngoiMat.sit (R-NGOI-1)
     tieuNhi?.sit(spot); // chỗ trong trà lâu → tiểu nhị mang trà (R-TRA-1)
+    if (spot.swing) swingRide = { ride: spot.swing, x: spot.x, z: spot.z }; // xích đu (R-NHA-8)
+    swingRide?.ride.sit(true);
+  };
+  /** Xích đu đang ngồi (R-NHA-8): người ngồi theo ván mỗi khung; đứng dậy → ván lắc tắt dần. */
+  let swingRide: { ride: NonNullable<SeatSpot['swing']>; x: number; z: number } | null = null;
+  const followSwing = (): void => {
+    if (!swingRide) return;
+    if (!player.isSitting) {
+      swingRide.ride.sit(false);
+      swingRide = null;
+      return;
+    }
+    const o = swingRide.ride.offset();
+    player.position.x = swingRide.x + o.x;
+    player.position.z = swingRide.z + o.z;
   };
   const seatButton = new SeatButton<SeatPick>((spot) => sitAt(spot));
   // nhạc nền trà lâu (R-NHAC-1): đài phát theo giờ thật, âm lượng theo khoảng cách tới sàn trà lâu
@@ -1020,6 +1035,7 @@ async function boot(): Promise<void> {
     thanh?.update(dt); // việc chờ đứng dậy / chạm đất (R-THANH-2)
     zones.update(pos);
     world.update(dt, pos, camera.position);
+    followSwing(); // ngồi xích đu: theo ván (R-NHA-8)
     world.datGioNhatQuy(gioKhacNhatQuy(Date.now()), chiSoCanhGio(Math.floor(giayTrongNgayVN(Date.now()) / 3600))); // R-HUD-6
     baoQuat.update(dt); // giữ cây ẩn + đo phần màn bị dải kho che (V-191)
     const room = roomAt(pos.x, pos.z);

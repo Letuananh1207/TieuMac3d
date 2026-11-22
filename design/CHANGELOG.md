@@ -3,6 +3,15 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.22 — Sân Nhà của ta: vườn rau về phía tây, chỗ cũ phía đông đặt xích đu (V-236)
+
+- Loại: cảnh 3D — **bố cục** · luồng/luật. Người dùng 2026-11-22: "dịch chuyển luống trồng trọt sang đối diện và thay vào đó là thêm xích đu". Phiên code (subagent) làm thay thiết kế; việc nhỏ (dời + đặt vật) — miễn ảnh concept.
+- `nha-ta.json`: 8 luống đối xứng x → −x, **giữ z** (cột x −3,4 / −6; hàng z 5,55 / 2,95 / 0,35 / −2,25), `garden.border` + khu "Vườn rau" → x −7,15 … −2,25, z −3,4 … 6,7; mã ô giữ nguyên. Cách bộ bàn trà + đôn tây bắc (tâm (−8,6; −6,5)) ≥ 1,8 m, cây mai tây (−9,4; −9,2) xa — không phải dời z. Điểm từ 菜 / 西瓜, mặt nạ cỏ, vòng công cụ đi theo đặc tả vườn (không số viết thẳng).
+- Vật mới `props[].kind: "xich-du"` (5; 1) `rotY` 270 (người ngồi nhìn tây về lối trục): hai khung chữ A cách 2,1 m, xà 2,6 m, mái rơm nhỏ, hai dây thừng, ván 0,5 m (`web/src/scene/xichDu.ts`). Khung + mái cùng màu gỗ bàn trà / rơm cổng tre → gộp khối sẵn có; dây + ván động. Va chạm: hai hộp khung (giữa trống). Ngồi được (nút "Ngồi", R-NGOI-1): ván + dây đung đưa ±6° chu kỳ 2 s, nhân vật ngồi theo ván; đứng dậy → tắt dần. Không gắn từ (không có trong HSK 1–2). Lối đất tới vòng "Nông trại" (z −5) và cây mai đông (9,8; 6,6) không bị chạm.
+- Luật: R-VUON-1, R-VUON-2 (vùng vườn x −9,3 … −0,1, z −5,55 … 8,85), R-NHA-5, R-NHA-7, R-VA (mặt nạ cỏ) sửa toạ độ; **thêm R-NHA-8** (xích đu).
+- `scene:check`: Không có lỗi. Draw call (trên xuống): 55 → 57, tam giác 50.504 → 50.672, vật cản 129 → 131.
+- Ảnh: `design/screens/XichDu-truoc.png`, `XichDu-sau.png` (trên cao), `XichDu-can.png` (cận xích đu).
+
 ## 2026-11-22.21 — Thông báo kiểu "vật phẩm bay": sự kiện, lỗi, thông tin, gợi ý phím đáy (V-201)
 
 - Loại: giao diện · token · chuỗi · luồng/luật · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-thong-bao.md` (concept 2026-11-22.2). Phiên VS Code

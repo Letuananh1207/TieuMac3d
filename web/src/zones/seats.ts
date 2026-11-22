@@ -31,6 +31,8 @@ export interface SeatSpot {
   rail?: { d: number; h: number };
   /** trà lâu (R-TRA-1): tiểu nhị mang trà tới — nhà `room`, chỗ thứ `i` của nhà; thiếu = không ai mang (cầm chén ngay) */
   serve?: { room: string; i: number };
+  /** xích đu (R-NHA-8): ngồi thì ván đung đưa, người ngồi theo ván — cùng dạng `SwingRide` của cảnh */
+  swing?: { sit(on: boolean): void; offset(): { x: number; z: number } };
 }
 
 /** Chỗ ngồi gần nhất trong tầm của chính nó, cùng tầng với chân nhân vật `y`; không có → `undefined`. */

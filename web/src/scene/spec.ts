@@ -146,6 +146,9 @@ export const PROP_KINDS = [
   'buc-dan',
   /** Trúc Lâm (V-66 B3): tảng đá phẳng lớn 2,4 × 1,6 m + cây cổ cầm nằm trên, bồ đoàn rơm phía sau (−z) — "thất hiền" ngồi đàn */
   'dan-cam',
+  /** xích đu gỗ (V-236, sân Nhà của ta): khung chữ A hai bên + xà ngang cao 2,6 m, mái rơm nhỏ, hai dây thừng, ván ngồi cao
+   *  0,5 m; người ngồi nhìn +z (cục bộ) — ngồi được (R-NHA-8, nút "Ngồi"), ngồi thì ván + dây đung đưa — `xichDu.ts` */
+  'xich-du',
 ] as const;
 /** tám pháp bảo Bát Tiên (ám Bát Tiên): hồ lô · quạt · ngọc bản · sáo · sen · giỏ hoa · kiếm · ống phách */
 export const PHAP_BAO: readonly string[] = ['葫', '扇', '板', '笛', '荷', '籃', '劍', '鼓'];
