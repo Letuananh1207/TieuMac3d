@@ -4,7 +4,7 @@
   sách gia cụ, bán lại để đợt sau; (4) mặc đồ: **tách model nhân vật thành phần rời** để thay từng phần như 摩尔.
 - Tư liệu: `docs/tham_khao/moly/trang-phuc.md` (bố cục catalogue 摩爾時尚, túi đồ lọc 9 vị trí, nháp R-TP-1…5);
   `docs/tham_khao/moly/gia-cu.md` — **đợt sau** (sách gia cụ dùng lại khung "sách mẫu" của kế hoạch này).
-- Loại: thêm (dữ liệu + luật + nhân vật + HUD + cảnh) · Cỡ: **lớn** · Trạng thái: **chờ duyệt**
+- Loại: thêm (dữ liệu + luật + nhân vật + HUD + cảnh) · Cỡ: **lớn** · Trạng thái: **đang làm** (B xong 7–10; A đang làm; C chờ thiết kế; D chờ concept)
 
 ## Phạm vi
 **Sẽ sửa (khi làm)**
@@ -164,12 +164,16 @@ Claude Desktop làm Gemini) → người dùng chạy Tripo (Multiview + Rig Mix
 - [ ] 6. Ghi `.claude/skills/tai-nguyen/` mục "đồ mặc" + `decisions/0007-trang-phuc-tach-nhan-vat.md` (kết quả PoC).
 
 **B — dữ liệu, luật, lưu, cầu nối (vừa, 5 nhiệm vụ — làm song song với A sau khi duyệt)**
-- [ ] 7. Sổ `TP.md` (R-TP-1/2/3/6, R-TP-4/5 "chờ"), sửa R-TUI-1, mục lục → `/dong-bo-quy-tac` (phiên chính chép).
-- [ ] 8. `outfit.dart` + `wallet.dart` `buyOutfit` + `progress_store` + test Dart (journey · `flutter test test/journey`).
-- [ ] 9. `zones/trangPhuc.ts` + `walletRules.ts` chép + vitest (zones · cùng ví dụ như Dart).
-- [ ] 10. `docs/bridge.md` `getOutfit` / `outfitAct` → `outfit_event.dart` + `web/src/bridge/` (bridge · test hai phía).
+- [x] 7. Sổ `TP.md` (R-TP-1/2/3/6, R-TP-4/5 "chờ"), sửa R-TUI-1, mục lục → `/dong-bo-quy-tac` (phiên chính chép).
+- [x] 8. `outfit.dart` + `wallet.dart` `buyOutfit` + `progress_store` + test Dart (journey · `flutter test test/journey`).
+- [x] 9. `zones/trangPhuc.ts` + `walletRules.ts` chép + vitest (zones · cùng ví dụ như Dart).
+- [x] 10. `docs/bridge.md` `getOutfit` / `outfitAct` → `outfit_event.dart` + `web/src/bridge/` (bridge · test hai phía).
 - [ ] 11. Ghép `web/src/trangPhuc.ts` + `main.ts` (đọc đồ đang mặc lúc khởi động / `resume`, áp lên nhân vật; Console `__hocXaPhuc`);
-  dòng Bản đồ tính năng trong `lead/SKILL.md`.
+  dòng Bản đồ tính năng trong `lead/SKILL.md`. — **Chờ nhiệm vụ 3** (hợp đồng mặc đồ, phần A); dòng Bản đồ tính năng **đã thêm**.
+  Kết quả B (2026-11-22): danh mục 10 món / 3 bộ + Bộ nhập môn (`ao-nhap-mon`, `giay-nhap-mon`) ở `outfit.dart` ↔ `trangPhuc.ts`;
+  `getOutfit` `co` = đồ đã mua (không gồm đồ nhập môn), `mac` luôn có Thân / Chân; mua không tự mặc, `amount` âm; test
+  `app/test/rules/trang_phuc_test.dart` ↔ `web/src/zones/trangPhuc.test.ts`, `bridge/outfitBridge.test.ts`. Luật R-TP-* + R-TUI-1 đổi
+  **chưa chép online** (phiên chính `/dong-bo-quy-tac`).
 
 **C — giao diện (vừa, 3 nhiệm vụ) — chờ thiết kế (`2026-11-22-sach-mau-trang-phuc`)**
 - [ ] 12. Sách mẫu HUD `ui/sachMau*.ts` + css, lật trang, Mua (chờ thiết kế).

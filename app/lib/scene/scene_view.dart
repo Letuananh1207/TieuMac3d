@@ -11,6 +11,7 @@ import 'mang_event.dart';
 import 'micro.dart';
 import 'tu_vat_event.dart';
 import 'nong_event.dart';
+import 'outfit_event.dart';
 import 'safe_area_script.dart';
 import 'scene_event.dart';
 import 'word_event.dart';
@@ -40,6 +41,8 @@ class SceneView extends StatefulWidget {
     this.onGetCourse,
     this.onCourseAct,
     this.onOpenCourse,
+    this.onGetOutfit,
+    this.onOutfitAct,
   });
 
   final WebUri url;
@@ -104,6 +107,12 @@ class SceneView extends StatefulWidget {
 
   /// Mở màn lớp học (`openCourse`); đóng → `resume`. `null` (màn chờ thiết kế — V-231) → trả `false`, trang tự xử lý.
   final Future<void> Function(BuildContext context, OpenCourseRequest request)? onOpenCourse;
+
+  /// Trả lời `getOutfit` — trang phục đã có + đang mặc (R-TP-6). `null` → trả `null`, trang dùng ví thử / đồ nhập môn.
+  final Map<String, Object?> Function()? onGetOutfit;
+
+  /// Một thao tác trang phục (`outfitAct` — R-TP-2/3): Flutter tính + ghi, trả `outfitActReply`. `null` → trả `null`.
+  final Future<Map<String, Object?>> Function(OutfitActArgs args)? onOutfitAct;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -207,6 +216,12 @@ class _SceneViewState extends State<SceneView> {
       if (f == null || req == null) return false;
       f(context, req).whenComplete(() => _controller?.evaluateJavascript(source: resumeScript()));
       return true;
+    }
+    if (type == 'getOutfit' && isGetOutfit(args)) return widget.onGetOutfit?.call();
+    if (type == 'outfitAct') {
+      final a = outfitActArgs(args);
+      final act = widget.onOutfitAct;
+      return act != null && a != null ? act(a) : null;
     }
     if (type == 'getMang' && isGetMang(args)) return widget.onGetMang?.call();
     if (type == 'mangAct') {

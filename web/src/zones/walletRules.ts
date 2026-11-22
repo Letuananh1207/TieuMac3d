@@ -11,6 +11,7 @@ import { addHay, applyNongAct, freshNong, parseNong, withStarterPond, type NongA
 import { freshMang, parseMang, pickMang, sellMang, type MangAct, type MangResult, type MangState } from './mang';
 import { freshTuVat, nhatNhieu, parseTuVat, tuVatAct, type TuVatAct, type TuVatResult, type TuVatState } from './tuVat';
 import { applyCourseAct, freshKhoa, parseKhoa, type CourseAct, type CourseResult, type KhoaLuu } from './lopHoc';
+import { freshOutfit, outfitItem, owns, parseOutfit, takeOffOutfit, wearOutfit, wearOutfitSet, type OutfitAct, type OutfitResult, type OutfitState } from './trangPhuc';
 import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
 import type { GameEarning } from './wallet';
@@ -106,11 +107,13 @@ export interface TrialWallet {
   tuVat: TuVatState;
   /** khoá học ở lớp: cấp đã đăng ký + kết quả thi (R-LOP-7) */
   course: KhoaLuu;
+  /** trang phục đã mua + đang mặc (R-TP-2, R-TP-6) */
+  outfit: OutfitState;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa() };
+  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit() };
 }
 
 function parseCam(v: unknown): CamRecord {
@@ -146,6 +149,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     nong: parseNong(o.nong),
     tuVat: nhatNhieu(parseTuVat(o.tuVat), tuCuaBaiDaHoc(strings(o.lessons)), 'cu'), // từ đã học trước V-161 → Sổ từ (R-VAT-8)
     course: parseKhoa(o.course),
+    outfit: parseOutfit(o.outfit),
   };
 }
 
@@ -296,4 +300,31 @@ export function nongTrialAct(w: TrialWallet, a: NongAct, now: number, speed = 1,
   const result = applyNongAct(w.nong, w.garden, a, now, { speed, coins: w.coins, rand });
   if (!result.ok) return { wallet: w, result };
   return { wallet: { ...w, coins: w.coins + result.amount, nong: result.nong, garden: result.garden ?? w.garden }, result };
+}
+
+/* ---------- Trang phục (R-TP-2/3) — luật ở `trangPhuc.ts` (chép `outfit.dart`), mua chép `wallet.dart` `buyOutfit` ---------- */
+
+/** Mua 1 món [item] (R-TP-2): giá từ danh mục; lạ / đồ nhập môn → `invalid`; đã có → `owned`; thiếu → `short` + số thiếu; được →
+ *  vào đã có (không tự mặc), `amount` = −giá. */
+export function buyOutfit(a: { balance: number; outfit: OutfitState; item: string }): OutfitResult {
+  const i = outfitItem(a.item);
+  if (!i || !(i.gia > 0)) return { ok: false, reason: 'invalid' };
+  if (owns(a.outfit, a.item)) return { ok: false, reason: 'owned' };
+  if (a.balance < i.gia) return { ok: false, reason: 'short', short: i.gia - a.balance };
+  return { ok: true, outfit: { co: [...a.outfit.co, a.item], mac: a.outfit.mac }, amount: -i.gia };
+}
+
+/** Một thao tác trang phục ở chế độ thử (R-TIEN-7) — như `ProgressStore.outfitAct` của Flutter. Không được → ví giữ nguyên. */
+export function outfitTrialAct(w: TrialWallet, a: OutfitAct): { wallet: TrialWallet; result: OutfitResult } {
+  const result =
+    a.act === 'buy'
+      ? buyOutfit({ balance: w.coins, outfit: w.outfit, item: a.item })
+      : a.act === 'wear'
+        ? wearOutfit(w.outfit, a.item)
+        : a.act === 'off'
+          ? takeOffOutfit(w.outfit, a.slot)
+          : a.act === 'set'
+            ? wearOutfitSet(w.outfit, a.bo)
+            : ({ ok: false, reason: 'bad' } as const);
+  return { wallet: result.ok ? { ...w, coins: w.coins + result.amount, outfit: result.outfit } : w, result };
 }

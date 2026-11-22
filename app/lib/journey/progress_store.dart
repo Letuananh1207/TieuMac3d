@@ -11,16 +11,17 @@ import 'home.dart';
 import 'journey.dart';
 import 'mang.dart';
 import 'nong.dart';
+import 'outfit.dart';
 import 'tu_vat.dart' show TuVatDone, TuVatResult, TuVatState, tuVatPick, tuVatPickAll;
 import 'tu_vat.dart' as tu_vat show tuVatAct;
 import 'wallet.dart';
-import 'wallet.dart' as wallet show buyDecor;
+import 'wallet.dart' as wallet show buyDecor, buyOutfit;
 import 'wallet.dart' as rules show giveAlms;
 
 /// Lưu tiến độ học trên máy (R-HANH-1: giữ qua những lần mở app sau). Dùng `shared_preferences` — kho khoá–giá trị
 /// nhỏ của nền tảng (Android SharedPreferences, iOS NSUserDefaults, web localStorage).
 /// Kèm bài / từ đã học (R-TU-1; tiến độ bộ thủ bản cũ, lịch ôn, nhiệm vụ hằng ngày, sách mượn cất, không đọc — R-TU-5), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
-/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`).
+/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`), trang phục (R-TP-2/6, khoá `phuc.*`).
 class ProgressStore {
   /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày); [random] = số ngẫu nhiên 0…1 (con cá cắn câu — test truyền số cố định).
   ProgressStore(this._prefs, {DateTime Function()? clock, double Function()? random})
@@ -53,6 +54,9 @@ class ProgressStore {
   /// lớp học (R-LOP-6): cấp đã đăng ký (JSON danh sách) · kết quả thi theo cấp (JSON {cấp: {passDay, best, failDay}})
   static const _courseRegKey = 'lop-hoc.dang-ky';
   static const _courseExamKey = 'lop-hoc.thi';
+  /// trang phục (R-TP-2, R-TP-6): món đã mua (JSON danh sách) · đang mặc (JSON {vị trí: mã})
+  static const _outfitOwnedKey = 'phuc.co';
+  static const _outfitWornKey = 'phuc.mac';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
@@ -118,6 +122,28 @@ class ProgressStore {
     await _prefs.setString(_courseRegKey, jsonEncode(r.state.registered));
     await _prefs.setString(_courseExamKey, jsonEncode(r.state.toJson()['exams']));
     if (r.passed == true && level != null) await _credit([certificateReward(lop.certificateName(level), r.amount)]);
+    return r;
+  }
+
+  /// Trang phục đã có + đang mặc (R-TP-6); chưa có / hỏng → chỉ đồ nhập môn.
+  OutfitState get outfit => OutfitState.fromJson(_json(_outfitOwnedKey), _json(_outfitWornKey));
+
+  /// Một thao tác trang phục (docs/bridge.md `outfitAct`): `buy` ([item] — R-TP-2) · `wear` ([item]) · `off` ([slot]) · `set`
+  /// ([set] — R-TP-3); lạ / thiếu tham số → `bad`. Làm được → ghi ngay đồ + số dư.
+  Future<OutfitResult> outfitAct(String act, {String? item, String? slot, String? set}) async {
+    final s = outfit;
+    final OutfitResult r = switch ((act, item, slot, set)) {
+      ('buy', final i?, _, _) => wallet.buyOutfit(balance: coins, outfit: s, item: i),
+      ('wear', final i?, _, _) => wearOutfit(s, i),
+      ('off', _, final sl?, _) => takeOffOutfit(s, sl),
+      ('set', _, _, final b?) => wearOutfitSet(s, b),
+      _ => const OutfitRefused(OutfitError.bad),
+    };
+    if (r is OutfitDone) {
+      await _prefs.setString(_outfitOwnedKey, jsonEncode(r.outfit.owned));
+      await _prefs.setString(_outfitWornKey, jsonEncode(r.outfit.worn));
+      if (r.amount != 0) await _prefs.setInt(_coinsKey, coins + r.amount);
+    }
     return r;
   }
 

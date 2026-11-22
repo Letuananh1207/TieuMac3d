@@ -5,6 +5,8 @@
 /// Khoản thưởng là **danh sách** [Reward] để sau này Văn khí 文氣 (hướng B) nghe cùng sự kiện mà không sửa phần này.
 library;
 
+import 'outfit.dart';
+
 /// Học 1 bài từ mới (R-TIEN-2).
 const learnCoins = 10;
 
@@ -185,6 +187,16 @@ BuyResult buyDecor({required int balance, required Map<String, int> owned, requi
   if (item.isEmpty || price <= 0) return const BuyRefused(BuyError.invalid);
   if (balance < price) return BuyRefused(BuyError.short, short: price - balance);
   return Bought(balance - price, {...owned, item: (owned[item] ?? 0) + 1});
+}
+
+/// Mua 1 món trang phục [item] (R-TP-2): giá lấy từ danh mục `outfit.dart` (trang không gửi giá). Lạ / đồ nhập môn → `invalid`;
+/// đã có → `owned`; thiếu → `short` + số thiếu; được → món vào đã có (không tự mặc), [OutfitDone.amount] = −giá.
+OutfitResult buyOutfit({required int balance, required OutfitState outfit, required String item}) {
+  final i = outfitItem(item);
+  if (i == null || i.price <= 0) return const OutfitRefused(OutfitError.invalid);
+  if (outfit.owns(item)) return const OutfitRefused(OutfitError.owned);
+  if (balance < i.price) return OutfitRefused(OutfitError.short, short: i.price - balance);
+  return OutfitDone(OutfitState(owned: [...outfit.owned, item], worn: outfit.worn), amount: -i.price);
 }
 
 /// Số cái khi mới cài app (R-NHA-4): mỗi vật khởi đầu 1 cái, trong túi.

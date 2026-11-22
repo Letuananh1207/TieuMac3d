@@ -16,6 +16,7 @@ import 'scene/garden_event.dart';
 import 'scene/mang_event.dart';
 import 'scene/tu_vat_event.dart';
 import 'scene/nong_event.dart';
+import 'scene/outfit_event.dart';
 import 'scene/scene_event.dart';
 import 'scene/scene_server.dart';
 import 'scene/scene_view.dart';
@@ -159,6 +160,11 @@ class HocXaApp extends StatelessWidget {
                       progress!.takeRewards();
                       return courseActReply(r, progress!.coins);
                     },
+              // trang phục: mua ở sách mẫu, mặc / cởi ở túi đồ — giữ qua tắt app (R-TP-2/3/6); giao diện chờ thiết kế
+              onGetOutfit: progress == null ? null : () => outfitReply(progress!.outfit, progress!.coins),
+              onOutfitAct: progress == null
+                  ? null
+                  : (a) async => outfitActReply(await progress!.outfitAct(a.act, item: a.item, slot: a.slot, set: a.set), progress!.coins),
               onSetHome: (items) async => await progress?.setHomeItems(items) ?? false,
             )
           : Scaffold(body: SceneErrorView(detail: startError!)),
