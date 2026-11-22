@@ -15,10 +15,9 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUDGET = {
-  'nhan-vat': { tris: 16_000, mb: 1.5, mats: 1 }, // nâng 2026-11-12 (quyết định 0003) để mặt mịn
-  'cong-trinh': { tris: 20_000, mb: 3, mats: 2 },
+  'nhan-vat': { tris: 16_000, mb: 1.5, mats: 1, tex: 1024 }, // nâng 2026-11-12 (quyết định 0003) để mặt mịn
+  'cong-trinh': { tris: 20_000, mb: 3, mats: 2, tex: 2048 }, // tex 2048: công trình nổi bật nhìn gần (V-242)
 };
-const MAX_TEX = 1024;
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -33,6 +32,7 @@ if (!input || !BUDGET[loai]) {
 }
 const tamGiac = Number(opt('tam-giac', 0));
 const budget = tamGiac > 0 ? { ...BUDGET[loai], tris: Math.min(BUDGET[loai].tris, tamGiac) } : BUDGET[loai];
+const MAX_TEX = budget.tex;
 const out = resolve(opt('ra', join(WEB, '../design/models', `${opt('ten', loai)}.glb`)));
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);

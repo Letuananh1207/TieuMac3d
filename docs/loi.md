@@ -19,6 +19,24 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Học Đường (model) nhìn từ sân trước bị nhoè + hai biển chồng nhau
+
+- Trạng thái: chờ thử máy · Mức độ: nhỏ (đồ hoạ, không chặn chơi) · Phần: cảnh — Học Đường (`web/src/scene/hocDuongModel.ts`, `web/src/scene/staticModel.ts`, `design/models/giang-duong.glb`, `.claude/skills/tai-nguyen/scripts/tripo.sh`, `web/scripts/model-clean.mjs`) · Quy tắc: R-HUD-4 (biển tiếng Việt)
+- Báo: 2026-11-22 — "mô hình học đường khi nhìn ngoài đang bị nhoè" (ảnh từ sân trước nhìn cửa: mái ngói, cột đỏ, cửa song, đấu củng mờ; biển hoành phi gốc khắc vàng của model lộ sau tấm biển "Học Đường" của code).
+- Các bước: 1. Vào sân trước Học Đường (bậc thềm, z ≈ -58) 2. Nhìn mặt tiền.
+- Mong đợi / thực tế: mặt tiền rõ nét, một biển "Học Đường" / texture mờ nhoè, viền biển bát giác gốc lộ quanh / dưới biển code.
+- Bằng chứng: `design/screens/GiangDuong-net-truoc.png`.
+
+**Sửa**
+- Nguyên nhân: (1) `tripo.sh` luôn thu texture Tripo 2048 → 1024 + nén lại JPEG 88 (`giang-duong.glb` 1024², 239 KB ảnh) — công trình rộng 19 m chỉ còn ~54 px/m; (2) texture GLTF mặc định `anisotropy` 1 → mái / cột nhìn xiên mờ thêm (pixelRatio ≤ 1,5 và vật liệu không-sáng không liên quan); (3) `MODEL_SIGN` đặt biển code cao hơn tâm biển gốc (0,465 so 0,446 × cao), lồi trước ~0,5 m và hẹp hơn → nhìn từ dưới / xiên thấy biển gốc phía sau.
+- Code / tài nguyên: `tripo.sh --tex 2048` (bằng / nhỏ hơn cạnh texture gốc thì giữ nguyên ảnh gốc, không nén lại); `model-clean` ngân sách texture theo loại (nhân vật 1024, công trình 2048); làm lại `giang-duong.glb` từ `C:/ai3d/tripo/giang-duong-lowpoly.glb` (texture 2048² ảnh gốc, 15 952 tam giác như cũ, 353 KB → 1 215 KB); `loadStaticModel(url, anisotropy)` + Học Đường dùng 8 (three tự kẹp theo GPU); `MODEL_SIGN` = `{ y: 0.449, z: 0.342, scale: 1.2 }` — đặt sát ngay trước mặt biển gốc (đo đỉnh khung vàng trên lưới: tâm 0,446 × cao, mặt trước 0,336 × sâu), to hơn biển gốc → che kín, chỉ còn một biển (không sửa texture).
+- Kiểm: tsc, `hocDuong.test.ts`, `npm run build`; Canvas 3D trước / sau `design/screens/GiangDuong-net-{truoc,sau}.png` (+ góc chơi, góc xiên: một biển). Bench GPU máy tính trước / sau: 60 / 60 fps mọi chặng, draw call như cũ (model vẫn 1 lưới 1 vật liệu); GPU thêm ~12 MB texture (4 → 16 MB + mipmap).
+- Thử máy: `npm run build` → app → đi lên sân trước Học Đường nhìn cửa: mái ngói / cột / song cửa rõ hơn, chỉ một biển "Học Đường"; fps Android tầm trung vẫn ≥ 30 (bảng `?debug`).
+
+**Lịch sử**
+- 2026-11-22: ghi.
+- 2026-11-22: sửa (texture 2K, anisotropy, biển đè kín biển gốc) — chờ thử máy.
+
 ### L-32 · Nông trại hiện vật nuôi "ảo" (gà nâu, bò con, cá) dù người chơi chưa thả con nào
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (số vật nuôi sai với dữ liệu, người chơi không biết con nào là của mình) · Phần: nông trại (`app/lib/journey/nong.dart`, `web/src/zones/nong.ts`, `web/src/nongTrai.ts`, `web/src/scene/nongTrai.ts`) · Quy tắc: R-NONG-4, R-NONG-10, R-NONG-13

@@ -14,11 +14,15 @@ import { loadStaticModel, staticModelUrl } from './staticModel';
 /** Bề ngang model (m) theo bề ngang nhà: nền đá rộng hơn thân 1 m mỗi bên (`dien.ts` `hallBody`). */
 export const modelWidth = (b: Pick<BuildingSpec, 'w'>): number => b.w + 2;
 
+/** Lọc bất đẳng hướng texture model (mái ngói / cột nhìn xiên — V-242); three tự kẹp theo GPU. */
+const MODEL_ANISOTROPY = 8;
+
 /**
- * Hoành phi trên model (biển trống — chữ của code, tiếng Việt R-HUD-4): tâm ở `y` × cao model, mặt trước `z` × sâu model tính từ
- * tâm (đo trên `giang-duong.glb` Tripo V-232 — model khác thì chỉnh).
+ * Hoành phi trên model (chữ của code, tiếng Việt R-HUD-4): tâm ở `y` × cao model, mặt sau biển ở `z` × sâu model tính từ tâm.
+ * Đè kín biển bát giác gốc của model (đo trên `giang-duong.glb` Tripo V-242: tâm 0,446 × cao, rộng ±0,08 × ngang, mặt trước
+ * 0,336 × sâu) — sát ngay trước mặt biển gốc, to hơn một chút để không lộ viền biển gốc (L-?1). Model khác thì đo lại.
  */
-export const MODEL_SIGN = { y: 0.465, z: 0.37, scale: 1.15 };
+export const MODEL_SIGN = { y: 0.449, z: 0.342, scale: 1.2 };
 
 /**
  * Gắn model cho Học Đường `b` (nhóm nhà `house` đã dựng — `addWalkIn`). Trả về lời hứa xong (true = đã thay bằng model).
@@ -29,7 +33,7 @@ export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, styl
   if (!url) return false;
   let model: THREE.Group;
   try {
-    model = await loadStaticModel(url);
+    model = await loadStaticModel(url, MODEL_ANISOTROPY);
   } catch (e) {
     console.warn(`hoc-duong: nạp model "${b.model}" lỗi — dùng khối tạm`, e);
     return false;

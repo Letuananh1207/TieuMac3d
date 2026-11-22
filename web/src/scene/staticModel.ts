@@ -20,14 +20,18 @@ export function staticModelUrl(id: string): string | null {
 /**
  * Nạp model và chuẩn hoá: tâm ngang về gốc, đáy ở y = 0, giữ cỡ gốc (nơi gọi tự co giãn). Vật liệu giữ nguyên — model
  * nướng màu từ ảnh dùng không-sáng (`KHR_materials_unlit` → `MeshBasicMaterial`); thiếu pháp tuyến thì tự tính.
+ * `anisotropy` (công trình lớn nhìn xiên — mái, cột: V-242): lọc bất đẳng hướng cho texture màu, three tự kẹp theo GPU.
  */
-export async function loadStaticModel(url: string): Promise<THREE.Group> {
+export async function loadStaticModel(url: string, anisotropy = 1): Promise<THREE.Group> {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(url);
   const model = gltf.scene;
   model.traverse((o) => {
-    if (o instanceof THREE.Mesh && !o.geometry.getAttribute('normal')) o.geometry.computeVertexNormals();
+    if (!(o instanceof THREE.Mesh)) return;
+    if (!o.geometry.getAttribute('normal')) o.geometry.computeVertexNormals();
+    const map = (o.material as THREE.MeshBasicMaterial).map;
+    if (map && anisotropy > 1) map.anisotropy = anisotropy;
   });
   const box = new THREE.Box3().setFromObject(model);
   if (box.isEmpty()) throw new Error(`staticModel: model rỗng (${url})`);
