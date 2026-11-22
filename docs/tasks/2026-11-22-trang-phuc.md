@@ -198,3 +198,9 @@ concept; 11 cần 3 + 10. B (7–10) độc lập với A, làm song song đư�
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build · cd app && flutter analyze ·
 flutter test -r failures-only test/journey test/scene · dart tool/rule_trace.dart · fps Android trước / sau (PoC)
+
+## Người dùng duyệt (2026-11-22)
+- Cách (c) tách nhân vật: **duyệt**, làm thử (PoC) 1 áo giao lĩnh + 1 nón lá trước.
+- Bộ đang mặc = "Bộ nhập môn" luôn có, không bán; cởi áo / quần → về đồ gốc, không "người trơn": **đồng ý**.
+- Mua: **có hộp xác nhận, không có "Mặc thử"** (xem người mẫu trên trang như 摩尔).
+- Sách mẫu chỉ mở ở tiệm — **chờ tiệm** (concept `2026-11-22-concept-tiem-may`); **không cài Blender**, chỉ script Node.
