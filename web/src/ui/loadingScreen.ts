@@ -18,18 +18,34 @@ export class LoadingScreen {
   private readonly fill = el('loadFill');
   private readonly status = el('loadStatus');
   active = true;
+  private p = 0;
+  private readonly watchers = new Set<(percent: number, done: boolean) => void>();
 
   constructor(site: LoadSite) {
     el('loadName').textContent = loadName(site);
     this.progress(0);
   }
 
+  /** Tên nơi đang hiện trên màn tải. */
+  get name(): string {
+    return el('loadName').textContent ?? '';
+  }
+
   /** 0..100 */
   progress(percent: number): void {
     const p = Math.round(Math.min(100, Math.max(0, percent)));
+    this.p = p;
     this.fill.style.width = `${p}%`;
     this.bar.setAttribute('aria-valuenow', String(p));
     this.status.textContent = `Đang mở đường… ${p}%`;
+    for (const w of this.watchers) w(p, false);
+  }
+
+  /** Theo tiến độ (màn che riêng như màn Chọn đệ tử — R-NV-1): gọi ngay với tiến độ hiện có, rồi mỗi bước + lúc xong; trả hàm bỏ theo. */
+  watch(fn: (percent: number, done: boolean) => void): () => void {
+    this.watchers.add(fn);
+    fn(this.p, false);
+    return () => this.watchers.delete(fn);
   }
 
   /** Hiện lại (đổi vùng — R-MAN-2, R-HANH-2): tên Việt nơi đến (R-HUD-4); trang sắp tải lại nên không cần `done`. */
@@ -43,6 +59,7 @@ export class LoadingScreen {
 
   done(): void {
     this.progress(100);
+    for (const w of [...this.watchers]) w(100, true);
     this.root.classList.add('done');
     window.setTimeout(() => {
       this.root.hidden = true;

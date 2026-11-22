@@ -119,11 +119,11 @@ async function boot(): Promise<void> {
   const progressAsk = getProgress();
   const flutterAsk = hasFlutter(); // không có Flutter → Văn tiền chế độ thử trong trình duyệt (R-TIEN-7)
   const trialAsk = flutterAsk.then((f) => (f ? null : openTrialStore()));
-  // giới tính nhân vật chính (R-NV-1…4): `?gioi=` ép · đã lưu · chưa có → Nam (màn chọn chờ thiết kế) — gioiTinh.ts
-  const genderAsk = gioiLucVao(location.search, progressAsk, trialAsk);
   // màn tải che tới khung hình đầu (R-MAN-2); tiến độ theo các bước dựng thật
   const loading = new LoadingScreen(spec.site);
   loading.progress(10);
+  // giới tính nhân vật chính (R-NV-1…4): `?gioi=` ép · đã lưu · máy mới → màn Chọn đệ tử (ở lại làm màn tải) — gioiTinh.ts
+  const genderAsk = gioiLucVao(location.search, progressAsk, trialAsk, loading);
   // đo thời gian dựng (kế hoạch cưỡi hạc NV1) — `?debug` in bảng ms từng bước
   const laps: [string, number][] = [['bat-dau', performance.now()]];
   const lap = (name: string): void => void laps.push([name, performance.now()]);

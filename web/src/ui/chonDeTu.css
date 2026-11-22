@@ -1,0 +1,52 @@
+/* Màn Chọn đệ tử Nam / Nữ (2026-11-22.37, R-NV-1) — đồ hoạ là ảnh cắt từ mẫu A (design/icons/chon-de-tu/), CSS chỉ đặt chỗ + chữ.
+   Số đo theo artboard (px), cả khung `.cdt-san` được co giãn vào vùng an toàn thật bằng transform (chonDeTu.ts). */
+@import '@fontsource/be-vietnam-pro/vietnamese-800.css';
+@import '@fontsource/be-vietnam-pro/latin-800.css';
+
+.cdt{position:fixed;inset:0;z-index:22;overflow:hidden;background:#C9D9DD;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#5B3B26;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .4s}
+.cdt[hidden]{display:none}
+.cdt.cdt-xong{opacity:0;pointer-events:none}
+.cdt-nen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cdt-phu-sang{position:absolute;inset:0;background:rgba(240,236,226,.35)}
+.cdt-toi{position:absolute;inset:0;background:rgba(30,24,16,.5)}
+.cdt-an-toan{position:absolute;visibility:hidden;pointer-events:none;top:var(--sa-top);right:var(--sa-right);bottom:var(--sa-bottom);left:var(--sa-left)}
+.cdt-san{position:absolute;left:0;top:0;transform-origin:0 0}
+.cdt [hidden]{display:none !important}
+.cdt-anh{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.cdt-chu{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;pointer-events:none;line-height:1.2}
+
+.cdt-bien-chu{font-weight:800;color:#FFF3D6;letter-spacing:.02em;text-shadow:0 2px 0 #7A2416,0 0 6px rgba(90,20,10,.5)}
+.cdt-phu{font-weight:700;color:#5B3B26}
+.cdt-ghi{font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 6px rgba(0,0,0,.35)}
+
+.cdt button{all:unset;position:absolute;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cdt button:disabled{cursor:default}
+.cdt button:focus-visible{outline:2px solid #FFF3D6;outline-offset:2px;border-radius:12px}
+
+/* thẻ đệ tử: bên kia mờ khi đã chọn một bên */
+.cdt-nv{filter:drop-shadow(0 3px 2px rgba(40,30,20,.25));transform-origin:50% 100%}
+.cdt-mo .cdt-mo-duoc{filter:brightness(.9) saturate(.75)}
+.cdt-ten{font-weight:800;color:#5B3B26}
+.cdt-mo .cdt-ten{opacity:.7}
+.cdt-be-ngoc{animation:cdt-tho 2s ease-in-out infinite}
+@keyframes cdt-tho{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+.cdt-nhun{animation:cdt-nhun .45s ease-out}
+@keyframes cdt-nhun{0%,100%{transform:none}35%{transform:translateY(3%) scale(1.03,.96)}70%{transform:translateY(-2%)}}
+
+/* nút ngọc / đá */
+.cdt-nut img{left:0;top:0}
+.cdt-nut-chu{font-weight:800;color:#fff;text-shadow:0 2px 0 #1E6B3C,0 0 6px rgba(20,80,40,.5)}
+.cdt-nut-mo .cdt-nut-chu{color:#7A7066;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.cdt-nut-da .cdt-nut-chu{color:#5B3B26;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+
+/* hộp xác nhận */
+.cdt-hop-hoi{font-weight:800;color:#5B3B26}
+.cdt-hop-ghi{font-weight:600;color:#8A6A52}
+
+/* màn tải sau khi chọn */
+.cdt-thanh{position:absolute}
+.cdt-ray{position:absolute;border-radius:999px;background:rgba(91,59,38,.18);overflow:hidden}
+.cdt-day{width:0;height:100%;border-radius:999px;background:linear-gradient(#7CD39C,#3E9B62);transition:width .3s}
+
+@media (prefers-reduced-motion:reduce){.cdt-be-ngoc,.cdt-nhun{animation:none}.cdt-day{transition:none}}

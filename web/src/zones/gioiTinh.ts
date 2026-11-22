@@ -46,9 +46,17 @@ export function genderFromUrl(search: string): Gender | null {
 }
 
 /**
- * Giới tính dùng khi vào cảnh: `?gioi=` ép → giới đó; đã có → giới đã có; chưa có (máy mới) → **Nam** cho tới khi có màn chọn
- * (R-NV-1 — chờ thiết kế), không lưu.
+ * Giới tính dùng khi vào cảnh không qua màn chọn: `?gioi=` ép → giới đó; đã có → giới đã có; chưa có → Nam (chỉ dùng khi không hỏi
+ * được — máy mới thì `gioiTinh.ts` mở màn Chọn đệ tử, R-NV-1).
  */
 export function enterGender(forced: Gender | null, saved: Gender | null): Gender {
   return forced ?? saved ?? 'nam';
+}
+
+/**
+ * Giới vào cảnh sau màn chọn (R-NV-1/2): lưu được → giới đó; bị từ chối vì đã có (`da-chon`, máy khác vừa ghi) → giới đã lưu;
+ * không lưu được (không có Flutter / lỗi / bản cũ — `null`) → vẫn vào với giới vừa chọn (lần mở sau hỏi lại).
+ */
+export function genderAfterChoice(want: Gender, r: GenderResult | null): Gender {
+  return r?.ok ? r.gender : (r?.gender ?? want);
 }

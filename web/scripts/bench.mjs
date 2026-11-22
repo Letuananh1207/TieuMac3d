@@ -166,7 +166,7 @@ async function runProfile(id) {
     await send('Runtime.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: DPR, mobile: true });
     if (prof.cpu > 1) await send('Emulation.setCPUThrottlingRate', { rate: prof.cpu });
-    await send('Page.navigate', { url: `http://localhost:${PORT}/?debug${extraQ}` });
+    await send('Page.navigate', { url: `http://localhost:${PORT}/?debug&gioi=nam${extraQ}` }); // gioi=nam: hồ sơ Chrome mới không dừng ở màn Chọn đệ tử (R-NV-1)
     // chờ màn tải xong (class `done`), tối đa 120 s (máy yếu dựng chậm)
     const t0 = Date.now();
     let loaded = false;
