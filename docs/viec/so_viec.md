@@ -249,3 +249,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-237 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-238 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-240 | Mua trang phục (đợt 1: sách mẫu trang phục + mặc / cởi, nhân vật tách phần rời; Văn tiền; tiệm mới ở trấn) | lead + concept | đang làm — lập kế hoạch + phiếu concept tiệm | — | duyệt kế hoạch + chọn dáng tiệm |
+| V-20261122-241 | (tiếp) Nghiên cứu hiệu ứng rê chuột bản đồ 摩尔 | tu-lieu | chờ người dùng — Claude Desktop chạy phiếu ban-do-hover | R-BANDO-7 | chạy /tu-lieu |
