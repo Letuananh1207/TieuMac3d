@@ -17,9 +17,9 @@ describe('R-LOP-2: thoại Mặc Ông theo tiến độ', () => {
     expect(d.lines[0].choices.map((c) => c.lop ?? c.action ?? null)).toEqual(['dang-ky', 'vuot-cap', 'vat', null]);
   });
 
-  test('đang học: "Học buổi tiếp — <chủ đề>"', () => {
-    expect(texts({ registered: [1], exams: {} })).toEqual(['Học buổi tiếp — Chào hỏi', 'Thi vượt cấp', 'Chơi nghe rồi tìm', 'Tạm biệt']);
-    expect(texts(freshKhoa(), all1.slice(0, 1))[0]).toBe('Học buổi tiếp — Lễ phép');
+  test('đang học: "Vào lớp — Buổi n · <chủ đề>" (R-LOP-2, V-243)', () => {
+    expect(texts({ registered: [1], exams: {} })).toEqual(['Vào lớp — Buổi 1 · Chào hỏi', 'Thi vượt cấp', 'Chơi nghe rồi tìm', 'Tạm biệt']);
+    expect(texts(freshKhoa(), all1.slice(0, 1))[0]).toBe('Vào lớp — Buổi 2 · Lễ phép');
   });
 
   test('đủ buổi: "Làm bài kiểm tra HSK 1"; trượt hôm nay → hẹn mai', () => {

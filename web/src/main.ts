@@ -90,6 +90,10 @@ import { TuVatRoom } from './tuVat';
 import { AnhVat } from './anhVat';
 import { chupVat } from './scene/chupVat';
 import { preloadHoanhPhi } from './scene/kien_truc/hoanh_phi';
+import { lectureSpots } from './scene/kien_truc/hoc_duong';
+import { BuoiGiang } from './buoiGiang';
+import { ThayGiang } from './buoiGiangThay';
+import type { MovingNpc } from './player/npc';
 
 // style.css đã vào (import chạy trước thân module) → tắt khối CSS che tạm trong <head> của index.html (L-25, R-MAN-2)
 document.documentElement.classList.add('css-san');
@@ -294,10 +298,11 @@ async function boot(): Promise<void> {
     },
     onVisible: (visible) => {
       appHidden = !visible;
+      buoiGiang?.nen(!visible); // buổi giảng: xuống nền → tạm dừng (R-AM-6)
       setRunning();
     },
     onDebug: (on) => fps.setEnabled(on),
-    onBack: (): boolean => lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
+    onBack: (): boolean => !!buoiGiang?.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
   const openLesson = (zone: Zone): void => {
     if (paused) return; // đang mở rồi (chạm hai lần khi chờ Flutter trả lời)
@@ -504,6 +509,7 @@ async function boot(): Promise<void> {
   // Space nhảy, F chào, C ngồi ôn (R-DIEU-6, R-DIEU-7); đang học / màn tải thì bỏ qua
   const keyboard = new Keyboard((a, key) => {
     if (a === 'back') {
+      if (buoiGiang?.back()) return; // buổi giảng: Esc = bảng "Dừng buổi học?" (R-LOP-8)
       if (!lopHoc.back() && !tuVat?.back() && !mapBack() && !decor?.back() && !garden?.back() && !mini?.back()) gamePlay.stand(); // Esc: đóng bảng / thoại / bản đồ, không có thì rời bàn / tiệc / đàn (R-GIAO-1)
       return;
     }
@@ -535,7 +541,7 @@ async function boot(): Promise<void> {
       if (spot) sitAt(spot); // phím E = nút nổi Ngồi (R-NGOI-1)
       else exitAction(); // không có chỗ ngồi: E = nút nổi ra cửa (V-71)
     } else player.toggleSit(); // C: ngồi ôn tại chỗ (R-DIEU-7)
-  }, (key, e) => lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
+  }, (key, e) => !!buoiGiang?.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
   attachPointerInput(canvas, {
     joystick,
     orbit,
@@ -552,6 +558,7 @@ async function boot(): Promise<void> {
         onMapTap(x, y);
         return;
       }
+      if (buoiGiang?.tap(x, y, camera)) return; // buổi giảng: chạm ô trên bảng / chạm để bỏ qua (R-LOP-8/9)
       if (chat.close()) return; // đang gõ: chạm cảnh = đóng ô nhập
       if (decor?.tap(x, y)) return; // trang trí: chạm món = nhấc, đang cầm = đặt (chuột) / dời tới (chạm) — R-NHA-6
       // bảng vườn rau mở: chạm cảnh = đóng bảng; chạm luống = vòng công cụ (V-73; vườn không rào: từ xa tự đi tới — V-82); chạm trúng nhà chính → không dò luống sau nhà
@@ -648,11 +655,36 @@ async function boot(): Promise<void> {
       if (progress) progress = { ...progress, lessons: [...lessons] };
       void tuVat?.load(); // từ của buổi vào Sổ từ (R-VAT-8)
     },
-    said: (t) => tuVat?.noiDuoc(t),
-    anh: (w) => tuVat?.anhTu(w) ?? null,
+    vaoLop: (v) => buoiGiang?.vao(v), // buổi giảng / bài kiểm tra ngồi án (R-LOP-8/9 — buoiGiang.ts)
     name: () => TEN_MAC_DINH,
     closed: () => {},
   });
+  // Học Đường: buổi giảng — thầy đi vào bục, nhân vật ngồi án, chữ trên bảng đen 3D, giảng bằng tiếng (V-243)
+  const hallSpec = spec.buildings.find((b) => b.kind === 'hoc-duong');
+  const hallRoom = hallSpec ? world.rooms.find((r) => r.zoneId === hallSpec.id) : undefined;
+  const thayNpc = npcSet.npcs.find((n): n is MovingNpc => n.id === 'su-phu' && 'character' in n && 'motion' in n);
+  const hallFrame = hallSpec && hallRoom?.base !== undefined ? { b: hallSpec, y0: hallRoom.base } : null;
+  const hallSpots = hallSpec ? lectureSpots(hallSpec, spec.buildingStyle, spec.camera.lecture.board) : null;
+  const thayGiang = hallFrame && hallSpots && thayNpc ? new ThayGiang(thayNpc, hallFrame, hallSpots, { heightAt: (x, z, y) => world.surface.heightAt(x, z, y), colliders }) : null;
+  const buoiGiang =
+    hallFrame && hallSpots
+      ? new BuoiGiang({
+          scene,
+          frame: hallFrame,
+          spots: hallSpots,
+          lecture: spec.camera.lecture,
+          thay: thayGiang,
+          player,
+          sit: (s) => sitAt(s),
+          stand: () => {
+            if (player.isSitting) player.toggleSit();
+          },
+          lop: lopHoc,
+          anh: (w) => tuVat?.anhTu(w) ?? null,
+          may: () => document.body.classList.contains('ban-may'),
+          fov: spec.camera.fov,
+        })
+      : null;
   const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
   const dialogFor = (npcId: string): Dialog | undefined =>
     town?.dialog(npcId) ?? mini?.dialog(npcId) ?? tuVat?.dialog(npcId, baseDialog(npcId)) ?? baseDialog(npcId);
@@ -766,6 +798,12 @@ async function boot(): Promise<void> {
   await vat.load();
   tuVat = vat;
   await lopHoc.load(); // khoá học đã lưu — thoại Mặc Ông, chứng chỉ (R-LOP-6)
+  // ?lop=6[&buoc=giang|tam-dung|hoi|sai|het] · ?lop=thi — thử buổi giảng ngồi sẵn (chụp so thiết kế BuoiGiang-*); chỉ gỡ lỗi
+  const lopThu = params.get('lop');
+  if (buoiGiang && lopThu) {
+    const n = Math.min(25, Math.max(1, Number(lopThu) || 1));
+    setTimeout(() => buoiGiang.thu(lopThu === 'thi' ? { k: 'thi', cap: 1, vuot: true } : { k: 'buoi', lesson: BAI_HOC[n - 1], index: n, total: 25 }, params.get('buoc')), 300);
+  }
   // Tiểu Líu Lo + Lão Canh (R-NPC-6/7/8, R-AM-1) — townNpcs.ts; chỉ khi cảnh có hai NPC này (có model)
   town = new TownNpcs(npcSet.npcs, {
     bridge,
@@ -964,7 +1002,7 @@ async function boot(): Promise<void> {
     portrait: () => createPlayerCharacter(params.get('nhan-vat')), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13)
   });
   // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
-  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc });
+  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc, __hocXaGiang: buoiGiang });
   onMapTap = (x, y) => {
     mapHud.hideCard(); // chạm chỗ khác → ẩn thẻ "sắp mở"
     journeyHover.clear();
@@ -1037,12 +1075,15 @@ async function boot(): Promise<void> {
     // hướng đi khoá khi giữ joystick cùng hướng → camera tự xoay không làm nhân vật đi vòng (R-DIEU-3)
     // cưỡi hạc: hoạt cảnh giữ nhân vật + camera (không đi, camera không bám)
     const riding = !!ride?.owns;
-    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen);
+    if (buoiGiang?.locked) input.x = input.y = 0; // tự đi vào lớp: bỏ joystick / phím (R-LOP-9)
+    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen);
     const pos = player.position;
     // camera bám êm: dây kéo + tự về sau lưng chậm (R-DIEU-3)
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);
     town?.update({ dt, player: pos, camera, talkingTo: talking ? (runner?.dialog.npc ?? null) : null, covered: paused || covered || loading.active }); // NPC đi (R-NPC-7)
     tieuNhi?.update(dt, [pos.x, pos.z]); // R-TRA-1
+    thayGiang?.update(dt); // Mặc Ông hiên ↔ bục, viết / chỉ bảng (R-LOP-8/9)
+    buoiGiang?.update(dt);
     const talkTo = talking ? (runner?.dialog.npc ?? null) : null;
     const talkLine = runner?.current?.id ?? null;
     for (const npc of showNearNpcs(npcSet.npcs, pos.x, pos.z)) {
@@ -1075,6 +1116,7 @@ async function boot(): Promise<void> {
     cayMo.update(dt, headAt.set(pos.x, pos.y + 1.2, pos.z), tpCam.position, !riding && !baoQuat.active && !player.isSitting && !orbit.framed);
     // ngồi: trượt 0,4 s ra góc toàn cảnh / sau lưng ngắm bàn chơi (R-DIEU-7, R-GIAO-1 — V-181); đứng: camera ngôi 3 như cũ
     ngoiMat.update(dt, camera, tpCam, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
+    buoiGiang?.camera(camera); // ngồi án nghe giảng: camera cố định nhìn bảng (R-LOP-9, ngoại lệ R-DIEU-4)
     ride?.update(dt, camera); // hạc, nhân vật trên lưng, camera hoạt cảnh (R-HANH-5)
     if (ride?.finished) ride = null;
     if (!covered) renderer.render(scene, camera);
@@ -1093,7 +1135,7 @@ async function boot(): Promise<void> {
     chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: baoQuat.active, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
     learn.follow(zones.current ? anchorOf.get(zones.current.id) : undefined, camera);
     // nút "Nói chuyện": NPC gần nhất trong 2,5 m, không đang học / ngồi / bản đồ / thoại / màn tải (R-NPC-2)
-    const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(tieuNhi?.canTalk === false ? npcSet.npcs.filter((n) => n !== tieuNhi?.npc) : npcSet.npcs, pos); // tiểu nhị đi / rót: không nút (R-NPC-3)
+    const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(npcSet.npcs.filter((n) => !(tieuNhi?.canTalk === false && n === tieuNhi.npc) && !(thayGiang?.ban && n === thayGiang.npc)), pos); // tiểu nhị đi / rót: không nút (R-NPC-3)
     const seatFree = !(paused || covered || loading.active || mapOpen || talking || player.isSitting || player.state.air);
     const near = npcNear;
     talk.set(near ? (dialogFor(near.id) ?? null) : null);

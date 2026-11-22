@@ -132,3 +132,12 @@ export function phimLop(key: string): PhimLop | null {
   if (so >= 0) return so as 0 | 1 | 2 | 3;
   return ({ escape: 'dong', enter: 'chinh', q: 'tabTruoc', e: 'tabSau', arrowleft: 'truoc', backspace: 'lai' } as Record<string, PhimLop>)[key] ?? null;
 }
+
+/** Phím trong buổi giảng / bài kiểm tra trên bảng (R-LOP-8, R-DIEU-9): Space tạm dừng ↔ tiếp tục · R nghe lại · 1–4 ô trên bảng · ← / → câu
+ * trước / sau · Esc đóng. [key] = `KeyboardEvent.key` chữ thường. */
+export type PhimGiang = 'tamDung' | 'ngheLai' | 'truoc' | 'sau' | 'dong' | '1' | '2' | '3' | '4';
+
+export function phimGiang(key: string): PhimGiang | null {
+  if (['1', '2', '3', '4'].includes(key)) return key as PhimGiang;
+  return ({ ' ': 'tamDung', r: 'ngheLai', arrowleft: 'truoc', arrowright: 'sau', escape: 'dong' } as Record<string, PhimGiang>)[key] ?? null;
+}

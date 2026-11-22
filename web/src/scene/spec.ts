@@ -1459,7 +1459,24 @@ export interface SceneSpec extends PartSpecs {
     overview: CameraOverviewSpec;
     /** vật cản giữa camera thường và nhân vật: vật đặc → kéo gần, cây → mờ (R-DIEU-4, V-203) */
     occlusion: CameraOcclusionSpec;
+    /** nghe giảng ở Học Đường (R-LOP-8/9, V-243): bảng đen + camera cố định nhìn bảng */
+    lecture: LectureSpec;
   };
+}
+
+/**
+ * Buổi giảng ở Học Đường (`hoc-duong`, R-LOP-8/9 — thiết kế 2026-11-22.25): bảng đen chữ động + camera ngồi án nhìn bảng.
+ * Số đo theo mét (không nhân `heightScale` — người dùng duyệt bảng 4,6 × 3,1 m).
+ */
+export interface LectureSpec {
+  /** bảng đen: rộng, cao (m), mép dưới cao hơn mặt bục `bottom` m */
+  board: { w: number; h: number; bottom: number };
+  /** mắt camera so với chỗ ngồi án (m, hệ nhà: +x phải, +y lên, +z ra cửa) */
+  eye: [number, number, number];
+  /** màn dọc: bảng chiếm `fit` bề ngang, tâm bảng ở `centerY` (−1 đáy … 1 đỉnh màn) */
+  portrait: { fit: number; centerY: number };
+  /** màn ngang / máy tính: bảng chiếm `fit` chiều cao, tâm bảng ở `centerY` */
+  landscape: { fit: number; centerY: number };
 }
 
 export const DEFAULT_SCENE: SceneSpec = {
@@ -1728,6 +1745,8 @@ export const DEFAULT_SCENE: SceneSpec = {
     overview: { enabled: true, center: [0, 0], half: [0, 0], height: 1.5, autoYaw: true, yaw: 0, pitch: 0.92, yawLimit: 25, pitchMin: 0.75, pitchMax: 1.25, zoomIn: 0.6, zoomOut: 1.3, maxDist: 60, margin: 0.96, wideSlack: 1.5, hideTrees: true, hideMargin: 8 },
     // vật đặc chắn: kéo gần (lề 0,4 m, gần nhất 1,2 m — như R-DIEU-4 cũ), nâng tới 50°; cây chắn: mờ còn 0,3 (V-203)
     occlusion: { margin: 0.4, minDist: 1.2, liftPitch: 50, inRate: 30, outRate: 2.5, fadeOpacity: 0.3, fadeRate: 8, fadePad: 0.3 },
+    // buổi giảng (V-243): bảng 4,6 × 3,1 m (người dùng duyệt); camera sau – trên đầu chỗ ngồi, khung theo BuoiGiang-*
+    lecture: { board: { w: 4.6, h: 3.1, bottom: 0.9 }, eye: [-2.2, 2.0, 2.4], portrait: { fit: 0.95, centerY: 0.45 }, landscape: { fit: 0.76, centerY: 0.12 } },
   },
 };
 

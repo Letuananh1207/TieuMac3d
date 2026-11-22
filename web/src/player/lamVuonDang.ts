@@ -37,6 +37,11 @@ export const isWork = (id: string): id is WorkId => (WORK_IDS as readonly string
 export const ROT = 'rot';
 export const ROT_LEN = 2;
 
+/** Thầy giảng (R-LOP-8, V-243): viết bảng (quay vào bảng, tay phải đưa lên mặt bảng, rung nhẹ theo nét) · chỉ bảng (tay trái duỗi về bảng). */
+export const VIET_BANG = 'viet-bang';
+export const CHI_BANG = 'chi-bang';
+const isGiang = (id: string): boolean => id === VIET_BANG || id === CHI_BANG;
+
 /** Đồ cầm tay của động tác / công cụ `id` (việc vườn hoặc rót); mã lạ → `null`. */
 export const propFor = (id: string): PropId | null => (isWork(id) ? PROP_OF[id] : id === ROT ? 'am-tra' : null);
 
@@ -64,7 +69,7 @@ const bump = (t: number, c: number, w: number): number => Math.max(0, 1 - Math.a
 
 /** Dáng việc `id` ở giây `t` (thời lượng `len`, mặc định `WORK_LEN`). Mã lạ → null. */
 export function workPose(id: string, t: number, len = isWork(id) ? WORK_LEN[id] : id === ROT ? ROT_LEN : 1): WorkPose | null {
-  if (!isWork(id) && id !== ROT) return null;
+  if (!isWork(id) && id !== ROT && !isGiang(id)) return null;
   const p: WorkPose = { w: workWeight(t, len), aLx: -0.12, aLz: -REST, aRx: -0.12, aRz: REST, hipsX: 0, hipsY: 0, headX: 0, headY: 0, headZ: 0, lift: 0, tilt: 0 };
   const k = Math.min(1, Math.max(0, t / len));
   switch (id) {
@@ -145,6 +150,29 @@ export function workPose(id: string, t: number, len = isWork(id) ? WORK_LEN[id] 
       p.lift = 0.04 * bump(t, 0.56, 0.12);
       p.eL = -0.2 - 0.5 * pull;
       p.eR = -0.2 - 0.5 * pull;
+      break;
+    }
+    case VIET_BANG: {
+      // tay phải đưa lên mặt bảng (trước – trên), nét phấn: cổ tay đưa ngang nhẹ + rung; tay trái buông; đầu ngẩng nhìn bảng
+      const net = Math.sin(t * 9) * 0.07;
+      p.aRx = -1.75 + net;
+      p.aRz = REST + 0.15 + Math.sin(t * 2.3) * 0.12;
+      p.eR = -0.55;
+      p.aLx = -0.25;
+      p.aLz = -(REST + 0.05);
+      p.headX = -0.18;
+      p.hipsY = Math.sin(t * 2.3) * 0.05;
+      break;
+    }
+    case CHI_BANG: {
+      // tay trái duỗi chếch lên về phía bảng (bên trái thầy khi quay ra lớp), đầu quay nhẹ về học trò
+      p.aLx = -1.1;
+      p.aLz = 0.35; // dang ra ngoài (âm = khép vào thân)
+      p.eL = -0.12;
+      p.aRx = -0.15;
+      p.aRz = REST;
+      p.headY = -0.2;
+      p.hipsY = 0.06;
       break;
     }
     case 'thu': {

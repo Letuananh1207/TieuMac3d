@@ -2,7 +2,8 @@
 // `.claude/skills/tai-nguyen/scripts/am-tu.sh`) → chép vào web/public/am/{tu,cau}/ (Vite chép nguyên tên vào dist/am/,
 // copy-to-app đưa sang app/assets/scene/am/ — WebView localhost và trình duyệt đọc cùng bản, offline) → sinh
 // web/src/zones/tuVung/am.g.ts (tên tệp có âm — `am` / `amCau` của từ). Chỉ đọc / chép file, không mạng.
-// Chạy trong `npm run dev` / `build` / `build:design` (sau hinh) hoặc `npm run am`.
+// Âm giảng tiếng Việt của buổi giảng (R-AM-6, V-243): design/am/giang/<mã>.mp3 (tạo bằng `npm run am:giang`) → web/public/am/giang/ +
+// web/src/zones/lopHocGiang.g.ts (mã câu có âm). Chạy trong `npm run dev` / `build` / `build:design` (sau hinh) hoặc `npm run am`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,8 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(WEB, '../design/am/tu-vung');
 const OUT = join(WEB, 'public/am');
 const TS = join(WEB, 'src/zones/tuVung/am.g.ts');
+const GIANG_SRC = join(WEB, '../design/am/giang');
+const GIANG_TS = join(WEB, 'src/zones/lopHocGiang.g.ts');
 /** Trần dung lượng âm (byte) — kế hoạch ≈ 5 MB cho HSK 1–2; vượt thì báo (vẫn chép). */
 const TRAN = 8 * 1024 * 1024;
 
@@ -56,3 +59,24 @@ export const AM_TEP_CAU: readonly string[] = [${list(tep.cau)}];
 const mb = (tong / 1024 / 1024).toFixed(2);
 if (tong > TRAN) console.warn(`am: âm từ vựng ${mb} MB > trần ${TRAN / 1024 / 1024} MB — giảm kbps (am-tu.sh --kbps)`);
 console.log(`am: ${tep.tu.length} âm từ + ${tep.cau.length} âm câu (${mb} MB) → public/am/`);
+
+// âm giảng tiếng Việt (R-AM-6): chép + ghi mã câu có âm
+const giang = existsSync(GIANG_SRC) ? readdirSync(GIANG_SRC).filter((t) => /^[0-9a-f]{8}\.mp3$/.test(t)).sort() : [];
+const giangOut = join(OUT, 'giang');
+mkdirSync(giangOut, { recursive: true });
+const giuGiang = new Set(giang);
+for (const t of readdirSync(giangOut)) if (!giuGiang.has(t)) rmSync(join(giangOut, t), { force: true });
+let giangTong = 0;
+for (const t of giang) {
+  ghi(join(giangOut, t), readFileSync(join(GIANG_SRC, t)));
+  giangTong += statSync(join(GIANG_SRC, t)).size;
+}
+ghi(
+  GIANG_TS,
+  `// Sinh bởi web/scripts/am.mjs từ design/am/giang/ — không sửa tay (\`npm run am\`).
+// Mã câu lời giảng tiếng Việt (\`maLoi\`) có file âm; file ở public/am/giang/<mã>.mp3 (R-AM-6).
+
+export const AM_GIANG: readonly string[] = [${list(giang.map((t) => t.slice(0, -4)))}];
+`,
+);
+console.log(`am: ${giang.length} âm giảng tiếng Việt (${(giangTong / 1024 / 1024).toFixed(2)} MB) → public/am/giang/`);

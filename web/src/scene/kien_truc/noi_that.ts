@@ -32,6 +32,8 @@ export interface Furnished {
   hits: THREE.Mesh[];
   /** chỗ thầy đứng (lớp học) */
   teacher?: { x: number; y: number; z: number };
+  /** mặt bảng đen (lớp học): tâm mặt trước, rộng, cao — buổi giảng phủ lớp chữ động lên đây (R-LOP-8) */
+  board?: { x: number; y: number; z: number; w: number; h: number };
   /** điểm treo nút học nổi, trên vật học */
   anchor: THREE.Vector3;
 }
@@ -72,16 +74,23 @@ const DESK_X0 = 2.6;
 const DESK_PITCH_X = 2.2;
 const DESK_PITCH_Z = 1.6;
 
+/** Cỡ bảng riêng (m; mép dưới cao hơn mặt bục `bottom`) — Học Đường buổi giảng (`SceneSpec.camera.lecture.board`). */
+export interface BoardSize {
+  w: number;
+  h: number;
+  bottom: number;
+}
+
 /** Lớp học: bảng đen + chữ phấn, bục giảng, chỗ thầy, án thư + bồ đoàn xếp đầy phòng, lối giữa thẳng từ cửa tới bảng. */
-function lopHoc(g: THREE.Group, b: BuildingSpec, floor: number, han: string, k: number): Furnished {
+function lopHoc(g: THREE.Group, b: BuildingSpec, floor: number, han: string, k: number, size?: BoardSize): Furnished {
   const zi = -(b.d - 0.8) / 2 + 0.25; // mặt trong tường sau
   const xi = (b.w - 0.8) / 2 - 0.25; // mặt trong tường bên
   const zFront = (b.d - 0.8) / 2 - 0.25; // mặt trong tường trước
   const boxes: LocalBox[] = [];
-  // bảng đen 4 m × 1,6 (× hệ số), khung gỗ, chữ phấn
-  const bw = 4 * k;
-  const bh = 1.6 * k;
-  const by = floor + 1.85 * k;
+  // bảng đen 4 m × 1,6 (× hệ số), khung gỗ, chữ phấn; Học Đường: cỡ theo đặc tả (buổi giảng — V-243)
+  const bw = size ? size.w : 4 * k;
+  const bh = size ? size.h : 1.6 * k;
+  const by = size ? floor + 0.2 + size.bottom + bh / 2 : floor + 1.85 * k;
   g.add(box(bw + 0.3, bh + 0.3, 0.08, WOOD, 0, by, zi + 0.04));
   g.add(box(bw, bh, 0.06, BOARD, 0, by, zi + 0.09));
   if (han) {
@@ -115,7 +124,8 @@ function lopHoc(g: THREE.Group, b: BuildingSpec, floor: number, han: string, k: 
     hitBox(g, bw + 0.4, bh + 0.6, 0.8, 0, by, zi + 0.3), // bảng đen
     hitBox(g, 1, 2.1, 1, teacher.x, floor + 1.25, teacher.z), // thầy
   ];
-  return { boxes, hits, teacher, anchor: new THREE.Vector3(0, by + bh / 2 + 0.4, zi + 0.3) };
+  const board = { x: 0, y: by, z: zi + 0.125, w: bw, h: bh };
+  return { boxes, hits, teacher, board, anchor: new THREE.Vector3(0, by + bh / 2 + 0.4, zi + 0.3) };
 }
 
 /** Một kệ sách dài `len` (theo trục x của kệ), 4 tầng gáy sách nhiều màu; mặt sách nhìn về +z của kệ. */
@@ -197,7 +207,10 @@ function thuVien(g: THREE.Group, b: BuildingSpec, floor: number, stairX?: number
   return { boxes, hits, anchor: new THREE.Vector3(0, floor + 1.9, 0) };
 }
 
-/** Dựng nội thất theo kiểu; `han` = chữ trên bảng (lớp học); `stairX` = chừa gian cầu thang (thư viện, xem `thuVien`). */
+/**
+ * Dựng nội thất theo kiểu; `han` = chữ trên bảng (lớp học); `stairX` = chừa gian cầu thang (thư viện, xem `thuVien`); `board` = cỡ
+ * bảng riêng (lớp học Học Đường).
+ */
 export function addInterior(
   g: THREE.Group,
   b: BuildingSpec,
@@ -206,6 +219,7 @@ export function addInterior(
   floor: number,
   han: string,
   stairX?: number,
+  board?: BoardSize,
 ): Furnished {
-  return kind === 'lop-hoc' ? lopHoc(g, b, floor, han, hk(style)) : thuVien(g, b, floor, stairX);
+  return kind === 'lop-hoc' ? lopHoc(g, b, floor, han, hk(style), board) : thuVien(g, b, floor, stairX);
 }

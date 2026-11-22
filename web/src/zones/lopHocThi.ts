@@ -43,29 +43,35 @@ export function examQuestions(cap: number, seed: number, pool: readonly Tu[] = T
   return chon.map((word, i) => ({ word, ...cauHoi(doiNghe(dang[i]), word, ids, pool, rand) }));
 }
 
-/* ---------- làm bài (màn kiểm tra — thiết kế 2026-11-22.19): chọn chỉ đánh dấu, chấm khi nộp ---------- */
+/* ---------- làm bài (trên bảng đen — thiết kế 2026-11-22.25, V-243): chọn chỉ đánh dấu, chấm khi nộp ---------- */
 
-/** Bài đang làm: đề, phương án đã chọn từng câu (−1 = chưa), câu đang xem. */
+/** Bài đang làm: đề, phương án đã chọn từng câu (−1 = chưa), câu đang xem; `nop` = bảng đang hỏi "Nộp bài?". */
 export interface ExamRun {
   cap: number;
   vuot: boolean;
   qs: CauThi[];
   answers: number[];
   at: number;
+  nop: boolean;
 }
 
-export const batDauThi = (cap: number, vuot: boolean, qs: CauThi[]): ExamRun => ({ cap, vuot, qs, answers: qs.map(() => -1), at: 0 });
+export const batDauThi = (cap: number, vuot: boolean, qs: CauThi[]): ExamRun => ({ cap, vuot, qs, answers: qs.map(() => -1), at: 0, nop: false });
+
+/** Câu cuối → bảng hỏi "Nộp bài? Đã làm x / 30" (ô Xem lại · Nộp bài). */
+export const hoiNop = (r: ExamRun): ExamRun => ({ ...r, nop: true });
+/** "Xem lại" → về câu đang xem. */
+export const xemLai = (r: ExamRun): ExamRun => ({ ...r, nop: false });
 
 /** Chọn / đổi phương án câu đang xem — **không báo đúng sai** (R-LOP-4). */
 export function chonThi(r: ExamRun, i: number): ExamRun {
-  if (i < 0 || i >= (r.qs[r.at]?.options.length ?? 0)) return r;
+  if (r.nop || i < 0 || i >= (r.qs[r.at]?.options.length ?? 0)) return r;
   const answers = [...r.answers];
   answers[r.at] = i;
   return { ...r, answers };
 }
 
 /** Sang câu trước / sau (kẹp trong đề). */
-export const sangCau = (r: ExamRun, d: -1 | 1): ExamRun => ({ ...r, at: Math.max(0, Math.min(r.qs.length - 1, r.at + d)) });
+export const sangCau = (r: ExamRun, d: -1 | 1): ExamRun => (r.nop ? r : { ...r, at: Math.max(0, Math.min(r.qs.length - 1, r.at + d)) });
 
 /** Số câu đã chọn phương án. */
 export const soDaLam = (r: ExamRun): number => r.answers.filter((a) => a >= 0).length;

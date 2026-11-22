@@ -17,6 +17,7 @@
     "fonts:app": "node scripts/fonts-app.mjs",
     "hinh": "node scripts/hinh.mjs",
     "am": "node scripts/am.mjs",
+    "am:giang": "node scripts/am-giang.mjs",
     "model:clean": "node scripts/model-clean.mjs",
     "model:paint": "node scripts/model-paint.mjs",
     "model:mat": "node scripts/mat-do.mjs",

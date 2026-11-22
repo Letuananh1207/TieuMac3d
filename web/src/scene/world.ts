@@ -35,6 +35,8 @@ import { addLanternStrings } from './dayDenLong';
 import { addFences } from './lanCan';
 import { addGameSign, addGameTable, type GameTable } from './gameTable';
 import { addHocDuongModel } from './hocDuongModel';
+import { hocDuong } from './kien_truc/hoc_duong';
+import type { WalkInBuilder } from './kien_truc/vao_trong';
 import { addRoomBuilding, addWalkIn, inRect, WALK_IN, type InteriorUse, type Room } from './rooms';
 import { addHouseModel, houseFrame, type HouseReport } from './nhaModel';
 import { addStairs, stairPads } from './stairs';
@@ -227,7 +229,9 @@ function* worldSteps(
   for (const b of spec.buildings) {
     const n0 = scene.children.length; // phần nhà này thêm vào cảnh → hộp neo từ 家 / 茶 / 书… (L-?1)
     const use = b.zone && kinds[b.zone.id] ? interiors[b.zone.id] : undefined;
-    const walkIn = b.kind ? WALK_IN[b.kind] : undefined;
+    // Học Đường: cỡ bảng buổi giảng theo đặc tả (V-243)
+    const walkIn: WalkInBuilder | undefined =
+      b.kind === 'hoc-duong' ? (g, bb, st, f, low) => hocDuong(g, bb, st, f, low, spec.camera.lecture.board) : b.kind ? WALK_IN[b.kind] : undefined;
     // nhà kín có model AI (V-88): va chạm / nền / biển như khối, hình model thêm sau khi gộp; thiếu file → khối
     const house = !use && b.kind === 'nha-o' && b.closed && b.model ? addHouseModel(scene, colliders, b, style, base(b.x, b.z), () => dayNight?.scan()) : null;
     if (house) {

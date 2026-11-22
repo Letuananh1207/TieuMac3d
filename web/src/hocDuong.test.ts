@@ -4,7 +4,7 @@ import { Colliders } from './collision/colliders';
 import { canStep, PlayerController } from './player/controller';
 import { HOME_SCENE, loadScene } from './scene/loadSpec';
 import { addWalkIn, inRect, WALK_IN } from './scene/rooms';
-import { hocDuong, teacherSpot } from './scene/kien_truc/hoc_duong';
+import { hocDuong, lectureSpots, teacherSpot } from './scene/kien_truc/hoc_duong';
 import { hallFloor } from './scene/kien_truc/dien';
 import { LayeredGround } from './collision/ground';
 import { buildHeightfield } from './scene/terrainHeight';
@@ -79,12 +79,16 @@ describe('Học Đường trên núi (V-206 B)', () => {
     for (let i = 0; i < 60 * 10 && player.moveTarget; i++) player.update(1 / 60, { x: 0, y: 0 }, 0, false);
     expect(inRect(room.floor, root.position.x, root.position.z)).toBe(true);
     expect(root.position.y).toBeCloseTo(y0 + hallFloor(spec.buildingStyle), 1);
+    // R-LOP-1 (V-243): Mặc Ông đứng ở hiên trước cửa — trên nền nhà, ngoài sàn trong; mốc giảng trên bục cạnh trái bảng
     const npc = spec.npcs.find((n) => n.id === 'su-phu')!;
+    expect(inRect(room.floor, npc.x, npc.z)).toBe(false);
+    expect(Math.abs(npc.x - hall.x)).toBeLessThan(hall.w / 2);
+    expect(npc.z).toBeGreaterThan(hall.z + hall.d / 2 - 0.4);
+    expect(npc.z).toBeLessThan(hall.z + hall.d / 2 + 1);
+    expect(ground.heightAt(npc.x, npc.z)).toBeCloseTo(y0 + hallFloor(spec.buildingStyle), 1);
     const t = teacherSpot(hall, spec.buildingStyle);
-    expect(npc.x).toBeCloseTo(hall.x + t.x, 2);
-    expect(npc.z).toBeCloseTo(hall.z + t.z, 2);
-    expect(inRect(room.floor, npc.x, npc.z)).toBe(true);
-    expect(ground.heightAt(npc.x, npc.z)).toBeCloseTo(y0 + t.y, 2); // đứng trên mặt bục, không lún
+    expect(inRect(room.floor, hall.x + t.x, hall.z + t.z)).toBe(true);
+    expect(ground.heightAt(hall.x + t.x, hall.z + t.z)).toBeCloseTo(y0 + t.y, 2); // đứng trên mặt bục, không lún
   });
 });
 
@@ -114,5 +118,59 @@ describe('Thoại Mặc Ông ở lớp (V-206 B4)', () => {
     const once = lop.dialog('su-phu', base)!;
     expect(lop.dialog('su-phu', once)).toEqual(once);
     expect(lop.dialog('su-phu', undefined)).toBeUndefined();
+  });
+});
+
+describe('Buổi giảng — vào lớp / ra hiên (R-LOP-9, V-243)', () => {
+  const y0 = hf.heightAt(hall.x, hall.z);
+  const colliders = new Colliders();
+  const room = addWalkIn(new THREE.Scene(), colliders, hall, spec.buildingStyle, hocDuong, y0);
+  const ground = new LayeredGround(hf, room.pads);
+  const sp = lectureSpots(hall, spec.buildingStyle, spec.camera.lecture.board);
+  const w = (x: number, z: number): [number, number] => [hall.x + x, hall.z + z];
+
+  it('bảng 4,6 × 3,1 m trên bục, chỗ ngồi án hàng đầu bên phải lối giữa, nhìn bảng; chỗ viết / giảng trên bục', () => {
+    expect([sp.board.w, sp.board.h]).toEqual([4.6, 3.1]);
+    expect(sp.board.y + sp.board.h / 2).toBeLessThan(hallFloor(spec.buildingStyle) + 3.2 * 1.6); // dưới xà
+    expect(sp.seat.x).toBeGreaterThan(0);
+    expect(sp.seat.rotY).toBeCloseTo(Math.PI, 5);
+    expect(inRect(room.floor, ...w(sp.seat.x, sp.seat.z))).toBe(true);
+    for (const s of [sp.write, sp.teach]) expect(ground.heightAt(...w(s.x, s.z))).toBeCloseTo(y0 + s.y, 2);
+  });
+
+  it('nhân vật tự đi từ hiên theo lối giữa tới án trong ≤ 6 s, không kẹt (va chạm thật)', () => {
+    const root = new THREE.Object3D();
+    const facing = new THREE.Object3D();
+    root.add(facing);
+    const player = new PlayerController({ root, facing, animate: () => {} }, colliders, ground);
+    const npc = spec.npcs.find((n) => n.id === 'su-phu')!;
+    root.position.set(npc.x + 1.2, ground.heightAt(npc.x + 1.2, npc.z + 0.3), npc.z + 0.3); // cạnh thầy ở hiên
+    const pts = sp.studentIn.map(([x, z]) => new THREE.Vector3(...[w(x, z)[0], 0, w(x, z)[1]]));
+    let i = 0;
+    let t = 0;
+    for (; t < 6 && i < pts.length; t += 1 / 60) {
+      if (Math.hypot(root.position.x - pts[i].x, root.position.z - pts[i].z) < 0.4) {
+        i++;
+        continue;
+      }
+      if (player.moveTarget !== pts[i]) player.moveTarget = pts[i];
+      player.update(1 / 60, { x: 0, y: 0 }, 0, false);
+    }
+    expect(i).toBe(pts.length);
+    expect(t).toBeLessThan(6);
+  });
+
+  it('đường thầy vào lớp: qua cửa giữa, theo lối giữa — không cắt án thư', () => {
+    const zi = -(hall.d - 0.8) / 2 + 0.25;
+    const rows = [zi + 2.85, zi + 4.45, zi + 6.05];
+    const pts = sp.teacherIn;
+    for (let k = 1; k < pts.length; k++) {
+      for (let f = 0; f <= 1; f += 0.05) {
+        const x = pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f;
+        const z = pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f;
+        for (const rz of rows) for (const dx of [-2.6, 2.6]) expect(Math.abs(x - dx) < 0.8 + 0.3 && Math.abs(z - rz) < 0.3 + 0.3, `${x},${z}`).toBe(false);
+      }
+    }
+    expect(Math.abs(pts[1][0])).toBeLessThan(1.2); // qua cửa giữa (rộng 2,4 m)
   });
 });

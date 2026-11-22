@@ -52,7 +52,7 @@ dev Flutter chưa làm game: mỗi khi chọn thư viện / cách làm, giải t
 | `web/public/hinh/**` (hình minh hoạ chép từ `design/icons/xuat/`, không commit) | `cd web && npm run hinh` (dev / build tự chạy) |
 | `web/src/ui/hinh.g.ts` | `cd web && npm run hinh` (dev / build tự chạy) |
 | `app/lib/theme/app_hinh.g.dart` | `cd web && npm run hinh` (dev / build tự chạy) |
-| `web/public/am/**` (âm từ vựng chép từ `design/am/tu-vung/`, không commit), `web/src/zones/tuVung/am.g.ts` | `cd web && npm run am` (dev / build tự chạy) |
+| `web/public/am/**` (âm từ vựng chép từ `design/am/tu-vung/`, âm giảng từ `design/am/giang/` — không commit), `web/src/zones/tuVung/am.g.ts`, `web/src/zones/lopHocGiang.g.ts` | `cd web && npm run am` (dev / build tự chạy) |
 
 ## Lệnh thường dùng
 
@@ -66,6 +66,7 @@ bash .claude/skills/ui-design/scripts/gemini-anh.sh tao <phiếu.md> [--ban 3] [
 cd web && npm run model:clean -- <file.glb> [--loai nhan-vat|cong-trinh] [--ten <tên>]  # model AI → design/models/
 cd web && npm run model:paint -- <model.glb> <atlas.png> [--ra <file.glb>]  # tô màu model trắng bằng chiếu ảnh
 bash .claude/skills/tai-nguyen/scripts/am-tu.sh [--chi <tệp>] [--ghi-de] [--nghe]  # âm từ vựng: TTS offline → design/am/tu-vung/ (--cai: cài)
+cd web && npm run am:giang [-- --cap 1] [--chi bai-01] [--liet-ke]  # âm giảng tiếng Việt (Azure, khoá C:i3d	tszure.env) → design/am/giang/
 cd web && npx tsc --noEmit     # chỉ kiểm kiểu TS
 cd web && npm test             # test TS (vitest) — luật trò chơi web/src/games/, gamePlay
 cd app && flutter run          # chạy app (build web trước); trình duyệt: flutter run -d chrome

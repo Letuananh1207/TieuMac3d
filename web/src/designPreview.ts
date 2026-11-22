@@ -15,6 +15,7 @@ import { LAYER_THAN } from './scene/layers';
 import { createPlayerCharacter } from './player/playerCharacter';
 import { createDiscipleCharacter } from './player/discipleCharacter';
 import { placeNpcs } from './player/npc';
+import { buoiGiangPreview } from './buoiGiangPreview';
 import type { CharacterState } from './player/character';
 import { RUN_SPEED, WALK_SPEED } from './player/controller';
 import { HOME_SCENE, loadScene } from './scene/loadSpec';
@@ -141,6 +142,8 @@ async function boot(): Promise<void> {
   // NPC như app (R-NPC-1); lỗi nạp hiện cùng lỗi đặc tả ở bảng
   const npcSet = await placeNpcs(scene, colliders, spec.npcs, (x, z) => world.surface.heightAt(x, z));
   for (const npc of npcSet.npcs) npc.update(0);
+  // ?dang=buoi-giang&buoc=giang|tam-dung|hoi|sai|het|thi — buổi giảng ngồi án như app (buoiGiangPreview.ts, V-243)
+  const giang = buoiGiangPreview(new URLSearchParams(location.search), scene, spec, world, colliders, npcSet.npcs, camera);
   world.update(1, character.root.position); // mờ mái ngay nếu đặt trong nhà (ảnh chụp không đợi 0,3 s)
 
   /* ---------- bảng: nguồn + lỗi đặc tả ---------- */
@@ -520,6 +523,7 @@ async function boot(): Promise<void> {
     truc?.update(dt, camera.position);
     dong?.update(dt);
     hac?.update(dt);
+    giang?.update(dt);
     if (follow && town?.walker) {
       const d = town.walker.root.position.clone().sub(follow);
       camera.position.add(d);

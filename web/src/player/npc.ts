@@ -82,8 +82,11 @@ export interface MovingNpc extends Npc {
   readonly motion: { mps: number; sit: number; strike?: number; hold?: string; work?: { id: string; t: number; len: number }; watch?: boolean };
 }
 
-/** NPC phục vụ đi theo việc (R-TRA-1): dựng bằng `Character` như NPC biết đi nhưng không có `route` — file ghép riêng lái. */
-export const SERVING_NPC_IDS: readonly string[] = ['tieu-nhi'];
+/**
+ * NPC phục vụ đi theo việc (R-TRA-1): dựng bằng `Character` như NPC biết đi nhưng không có `route` — file ghép riêng lái. Mặc Ông
+ * (`su-phu`): đi hiên ↔ bục giảng, viết / chỉ bảng trong buổi giảng (R-LOP-9 — `web/src/buoiGiang.ts`).
+ */
+export const SERVING_NPC_IDS: readonly string[] = ['tieu-nhi', 'su-phu'];
 
 /** NPC có đường đi, ngồi, hoặc phục vụ → dựng bằng `Character` thay cho dáng đứng tại chỗ. */
 export const isMovingSpec = (s: NpcSpec): boolean => !!s.route || s.pose === 'ngoi' || SERVING_NPC_IDS.includes(s.id);

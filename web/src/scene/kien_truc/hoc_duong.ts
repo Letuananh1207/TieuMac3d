@@ -6,11 +6,11 @@
  * (R-VA-3). Khối tạm — sau thay hình ngoài bằng model Tripo (`buildings[].model`, `scene/hocDuongModel.ts`).
  */
 import * as THREE from 'three';
-import type { BuildingSpec } from '../spec';
+import { DEFAULT_SCENE, type BuildingSpec } from '../spec';
 import { hk, STEP_DEPTH, stepCount, type Style } from './chi_tiet';
 import { columnXs, giangDuong, hallFloor } from './dien';
 import { box, column } from './hinh';
-import { addInterior, shelf, type LocalBox } from './noi_that';
+import { addInterior, shelf, type BoardSize, type LocalBox } from './noi_that';
 import { frontRamp, type Shell } from './vao_trong';
 
 /** Tên nhóm hình ngoài (mái + mặt trước) — `hocDuongModel.ts` ẩn nhóm này khi model đã nạp. */
@@ -28,10 +28,61 @@ const DOOR = 2.4;
 const STEP_WIDTH = 4;
 const RAIL_GAP = 4.4;
 
-/** Chỗ thầy đứng trên bục, cạnh bảng (toạ độ nhà) — khớp `noi_that.ts` `lopHoc`; đặt NPC Mặc Ông theo đây (R-LOP-1). */
-export function teacherSpot(b: Pick<BuildingSpec, 'w' | 'd'>, style: Style): { x: number; z: number; y: number } {
+/** Cỡ bảng Học Đường mặc định (đặc tả `camera.lecture.board` — V-243). */
+const BOARD: BoardSize = DEFAULT_SCENE.camera.lecture.board;
+
+/** Chỗ thầy đứng trên bục, cạnh trái bảng (toạ độ nhà) — khớp `noi_that.ts` `lopHoc`; mốc giảng / chỉ bảng (R-LOP-8). */
+export function teacherSpot(b: Pick<BuildingSpec, 'w' | 'd'>, style: Style, board: BoardSize = BOARD): { x: number; z: number; y: number } {
   const zi = -(b.d - 0.8) / 2 + 0.25;
-  return { x: -(4 * hk(style)) / 2 - 0.6, z: zi + 0.7, y: hallFloor(style) + 0.2 };
+  return { x: -board.w / 2 - 0.6, z: zi + 0.7, y: hallFloor(style) + 0.2 };
+}
+
+/** Một mốc đứng / ngồi: toạ độ nhà, độ cao chân tính từ chân nhà, hướng mặt (0 = nhìn ra cửa +z). */
+export interface Spot {
+  x: number;
+  z: number;
+  y: number;
+  rotY: number;
+}
+
+/**
+ * Mốc buổi giảng (R-LOP-8/9, toạ độ nhà): bảng (tâm mặt trước), chỗ thầy viết (trước nửa trái bảng, quay vào bảng), chỗ thầy giảng
+ * (trái bảng, chếch nhìn lớp), chỗ ngồi học trò (án hàng đầu bên phải lối giữa, nhìn bảng), đường thầy / trò từ ngoài cửa vào (theo lối
+ * giữa — không qua án / bục ngoài lối).
+ */
+export interface LectureSpots {
+  board: { x: number; y: number; z: number; w: number; h: number };
+  write: Spot;
+  teach: Spot;
+  seat: Spot;
+  /** ngoài cửa giữa (hiên) → trong cửa → lối giữa → bục (chỗ giảng) */
+  teacherIn: [number, number][];
+  /** ngoài cửa → trong cửa → lối giữa → chỗ ngồi */
+  studentIn: [number, number][];
+}
+
+/** Án hàng đầu: cách mặt trong tường sau 2,85 m; cột án đầu cách trục 2,6 m (`noi_that.ts`); bồ đoàn sau án 0,6 m. */
+const ROW0 = 2.85;
+const DESK_X = 2.6;
+const CUSHION = 0.6;
+
+export function lectureSpots(b: Pick<BuildingSpec, 'w' | 'd'>, style: Style, board: BoardSize = BOARD): LectureSpots {
+  const floor = hallFloor(style);
+  const zi = -(b.d - 0.8) / 2 + 0.25;
+  const t = teacherSpot(b, style, board);
+  const by = floor + 0.2 + board.bottom + board.h / 2;
+  const seatZ = zi + ROW0 + CUSHION;
+  const front = b.d / 2 + 0.6; // hiên trước cửa (nền nhà nhô 1 m quanh tường)
+  const inside = (b.d - 0.8) / 2 - 0.6;
+  const aisle = 0.9;
+  return {
+    board: { x: 0, y: by, z: zi + 0.125, w: board.w, h: board.h },
+    write: { x: -board.w / 4, z: zi + 0.55, y: t.y, rotY: Math.PI },
+    teach: { x: -board.w / 2 - 0.45, z: zi + 0.95, y: t.y, rotY: 0.45 },
+    seat: { x: DESK_X, z: seatZ, y: floor, rotY: Math.PI },
+    teacherIn: [[-aisle, front], [-aisle, inside], [-aisle, zi + 1.9], [-board.w / 2 - 0.45, zi + 0.95]],
+    studentIn: [[aisle, front], [aisle, inside], [aisle, seatZ], [DESK_X, seatZ]],
+  };
 }
 
 /** Vách đá + thác nhỏ ở góc sau trái, trước tường sau (trong phòng). Trả về hộp va chạm. */
@@ -63,12 +114,13 @@ function rockCorner(g: THREE.Group, b: BuildingSpec, floor: number, k: number): 
   return { x: cx, z: zi + 0.7, w, d: 1.4 };
 }
 
-export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: THREE.Group): Shell {
+/** Dựng Học Đường; `board` = cỡ bảng (đặc tả `camera.lecture.board`; `world.ts` truyền — `WALK_IN` dùng mặc định). */
+export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: THREE.Group, _low?: THREE.Group, board: BoardSize = BOARD): Shell {
   const k = hk(style);
   fade.name = HOC_DUONG_OUTER;
   giangDuong(g, b, style, { roof: fade, front: fade });
   const floor = hallFloor(style);
-  const furnished = addInterior(g, b, style, 'lop-hoc', floor, '');
+  const furnished = addInterior(g, b, style, 'lop-hoc', floor, '', undefined, board);
   const rock = rockCorner(g, b, floor, k);
   // kệ sát tường trái (kệ cuộn / sách)
   const xi = (b.w - 0.8) / 2 - 0.25;
@@ -94,7 +146,7 @@ export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: TH
     rock,
     { x: -xi + 0.225, z: 0.6, w: 0.45, d: shelfLen },
   ];
-  const t = teacherSpot(b, style);
+  const t = teacherSpot(b, style, board);
   const run = stepCount(style) * STEP_DEPTH;
   return {
     boxes,

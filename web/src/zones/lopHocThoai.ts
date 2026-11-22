@@ -1,5 +1,5 @@
 /**
- * Thoại Mặc Ông ở lớp học (R-LOP-2): lựa chọn theo tiến độ khoá học — "Đăng ký khoá học" · "Học buổi tiếp — <chủ đề>" ·
+ * Thoại Mặc Ông ở lớp học (R-LOP-2): lựa chọn theo tiến độ khoá học — "Đăng ký khoá học" · "Vào lớp — Buổi n · <chủ đề>" (V-243) ·
  * "Làm bài kiểm tra HSK n" · "Thi vượt cấp" · "Chơi nghe rồi tìm" (R-VAT-5) · "Tạm biệt". Mặc Ông xưng "lão", gọi "cháu"
  * (R-NPC-11); chữ chỉ tiếng Việt (R-HUD-4). Thuần — không three, không DOM; ghép ở `web/src/lopHoc.ts` (phần B).
 
@@ -24,7 +24,7 @@ export function teacherDialog(views: readonly CapView[], again = false): Dialog 
   const lop = (text: string, l: NonNullable<DialogChoice['lop']>): DialogChoice => ({ text, next: null, action: 'lop', lop: l });
   const choices: DialogChoice[] = [
     ...(moi ? [lop('Đăng ký khoá học', 'dang-ky')] : []),
-    ...(dangHoc?.next ? [lop(`Học buổi tiếp — ${dangHoc.next.lesson.ten}`, 'hoc-buoi')] : []),
+    ...(dangHoc?.next ? [lop(`Vào lớp — Buổi ${dangHoc.next.index} · ${dangHoc.next.lesson.ten}`, 'hoc-buoi')] : []),
     ...(dangHoc?.canExam ? [lop(`Làm bài kiểm tra ${dangHoc.name}`, 'thi')] : []),
     ...(vuot ? [lop('Thi vượt cấp', 'vuot-cap')] : []),
     TIM,
@@ -41,7 +41,7 @@ function loiChao(views: readonly CapView[], dangHoc: CapView | null, again: bool
   }
   if (dangHoc) {
     return again
-      ? 'Tốt lắm. Mỗi buổi vài từ, nghe kỹ rồi nói theo — học tiếp một buổi nữa chứ?'
+      ? 'Tốt lắm. Mỗi buổi vài từ, nghe kỹ lão giảng trên bảng — học tiếp một buổi nữa chứ?'
       : `Cháu đang học ${dangHoc.name}, được ${dangHoc.done} trên ${dangHoc.total} buổi. Hôm nay học buổi nào?`;
   }
   const moi = views.find((c) => c.status === 'mo');

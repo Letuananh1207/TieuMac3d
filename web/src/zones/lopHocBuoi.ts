@@ -1,14 +1,14 @@
 /**
- * Một buổi học của lớp (R-LOP-3, màn bài từ R-HANH-3 — thiết kế 2026-11-22.19 khung trang từ Sổ từ): lật trang từng từ → câu
- * nhanh mỗi từ 1 câu (dạng a chữ → nghĩa hoặc d nghĩa → chữ, xen kẽ — R-TU-2), **chấm tại chỗ** → cuối buổi. Đóng giữa buổi →
- * chưa học (người gọi không gửi gì). Thuần — không three, không DOM; dựng ở `ui/lopHocBuoi.ts`.
+ * Một buổi giảng của lớp (R-LOP-3, R-LOP-8 — thiết kế 2026-11-22.25, V-243): chạy **liền mạch** theo kịch bản `lopHocGiang.ts` (viết →
+ * đọc → giảng → tự sang bước sau), câu hỏi xen sau từ 2, 4, 6 **chờ người học chọn** trên bảng (đúng → khen; sai → giảng lại đáp án
+ * rồi đi tiếp, không chọn lại), "Nghe lại" về đầu từ / đề đang giảng, hết buổi chờ học tiếp / đứng dậy. Đồng hồ + âm do người ghép
+ * (`web/src/buoiGiang.ts`): bước hiện xong thì gọi `tienBuoc`. Dừng giữa buổi → chưa học (người gọi không gửi gì). Thuần — không
+ * three, không DOM.
  */
-import { cauHoi, type CauHoi, type DangCau } from './tuVung/cauHoi';
+import { buocDapAn, docDe, DANG_HOI, kichBan, SAU_TU, type Buoc } from './lopHocGiang';
+import { cauHoi, type CauHoi } from './tuVung/cauHoi';
 import type { BaiHoc } from './tuVung/bai';
 import { TU_VUNG, tuCuaBai, type Tu } from './tuVung/tu';
-
-/** Đang ở: trang từ · câu nhanh · cuối buổi. */
-export type PhaseBuoi = 'tu' | 'cau' | 'xong';
 
 export interface BuoiRun {
   lesson: BaiHoc;
@@ -16,54 +16,112 @@ export interface BuoiRun {
   index: number;
   total: number;
   words: Tu[];
-  phase: PhaseBuoi;
-  /** trang từ đang xem (0…k−1) */
-  page: number;
-  quiz: CauHoi[];
-  /** câu nhanh đang làm */
+  steps: Buoc[];
+  /** bước đang chạy */
   at: number;
+  /** lần chạy bước này (Nghe lại cùng bước → tăng, người ghép phát lại âm) */
+  lan: number;
+  /** câu hỏi xen thứ q (≤ 3) */
+  quiz: CauHoi[];
   /** phương án đã chọn từng câu (−1 = chưa) */
   picked: number[];
 }
 
-/** Dạng câu nhanh xen kẽ a · d (R-HANH-3). */
-const DANG_NHANH: readonly DangCau[] = ['chu-nghia', 'nghia-chu'];
+/** Đang ở: mở buổi · giảng từ · câu hỏi · hết buổi. */
+export type PhaseBuoi = 'mo' | 'giang' | 'hoi' | 'het';
 
-/** Câu nhanh cho các từ của buổi: nhiễu ưu tiên từ cùng buổi (đưa cả buổi vào "đã học" của R-TU-2). */
-export function cauNhanh(words: readonly Tu[], rand: () => number = Math.random, pool: readonly Tu[] = TU_VUNG): CauHoi[] {
-  const ids = words.map((t) => t.id);
-  return words.map((t, i) => cauHoi(DANG_NHANH[i % DANG_NHANH.length], t, ids, pool, rand));
-}
+/** Từ được hỏi ở câu thứ [q]: từ vừa giảng (từ thứ 2, 4, 6). */
+export const tuCuaCau = (r: Pick<BuoiRun, 'words'>, q: number): Tu => r.words[SAU_TU[q] - 1];
 
-/** Mở buổi [index] / [total] của bài [lesson]. */
-export function batDauBuoi(lesson: BaiHoc, index: number, total: number, rand: () => number = Math.random): BuoiRun {
+/** Mở buổi [index] / [total] của bài [lesson]; câu hỏi dựng sẵn (nhiễu ưu tiên từ cùng buổi — R-TU-2). */
+export function batDauBuoi(lesson: BaiHoc, index: number, total: number, rand: () => number = Math.random, pool: readonly Tu[] = TU_VUNG): BuoiRun {
   const words = tuCuaBai(lesson);
-  const quiz = cauNhanh(words, rand);
-  return { lesson, index, total, words, phase: 'tu', page: 0, quiz, at: 0, picked: quiz.map(() => -1) };
+  const ids = words.map((t) => t.id);
+  const quiz = SAU_TU.filter((n) => n <= words.length).map((n, q) => cauHoi(DANG_HOI[q % DANG_HOI.length], words[n - 1], ids, pool, rand));
+  return { lesson, index, total, words, steps: kichBan(lesson, words), at: 0, lan: 0, quiz, picked: quiz.map(() => -1) };
 }
 
-/** Lật trang từ: trước / sau; qua trang cuối → câu nhanh. Ngoài trang từ → giữ nguyên. */
-export function latTu(r: BuoiRun, d: -1 | 1): BuoiRun {
-  if (r.phase !== 'tu') return r;
-  const page = r.page + d;
-  if (page < 0) return r;
-  if (page >= r.words.length) return { ...r, phase: r.quiz.length ? 'cau' : 'xong', at: 0 };
-  return { ...r, page };
+export const buocDang = (r: BuoiRun): Buoc => r.steps[r.at];
+
+export function phaseBuoi(r: BuoiRun): PhaseBuoi {
+  const k = buocDang(r).bang.k;
+  return k === 'tu' ? 'giang' : k;
 }
 
-/** Chọn phương án [i] câu đang làm — chấm tại chỗ, chọn rồi không đổi. */
-export function chonNhanh(r: BuoiRun, i: number): BuoiRun {
-  if (r.phase !== 'cau' || r.picked[r.at] >= 0 || i < 0 || i >= (r.quiz[r.at]?.options.length ?? 0)) return r;
+/** Bước hiện xong (âm + nghỉ) → bước sau. Bước chờ (câu hỏi chưa chọn, hết buổi) → giữ nguyên. */
+export function tienBuoc(r: BuoiRun): BuoiRun {
+  const b = buocDang(r);
+  if (b.cho || r.at + 1 >= r.steps.length) return r;
+  return { ...r, at: r.at + 1, lan: 0 };
+}
+
+/** Chọn ô [i] ở câu hỏi đang chờ: ghi phương án, chèn bước khen / giảng lại ngay sau, chạy bước đó. Chọn rồi không đổi. */
+export function chonHoi(r: BuoiRun, i: number): BuoiRun {
+  const b = buocDang(r);
+  if (b.bang.k !== 'hoi' || !b.cho) return r;
+  const q = b.bang.q;
+  const quiz = r.quiz[q];
+  if (!quiz || r.picked[q] >= 0 || i < 0 || i >= quiz.options.length) return r;
   const picked = [...r.picked];
-  picked[r.at] = i;
-  return { ...r, picked };
+  picked[q] = i;
+  const them = buocDapAn(q, tuCuaCau(r, q), i === quiz.answer);
+  const steps = [...r.steps.slice(0, r.at + 1).map((s, j) => (j === r.at ? { ...s, cho: false } : s)), ...them, ...r.steps.slice(r.at + 1)];
+  return { ...r, steps, picked, at: r.at + 1, lan: 0 };
 }
 
-/** Sang câu sau (đã chọn); hết câu → cuối buổi. */
-export function cauNhanhSau(r: BuoiRun): BuoiRun {
-  if (r.phase !== 'cau' || r.picked[r.at] < 0) return r;
-  return r.at + 1 >= r.quiz.length ? { ...r, phase: 'xong' } : { ...r, at: r.at + 1 };
+/**
+ * "Nghe lại" (R-LOP-8): đang giảng từ → về đầu lời giảng từ đó (bảng giữ chữ đã viết); đang hỏi → đọc lại đề; đang giảng lại đáp án →
+ * nói lại từ đầu phần sửa; mở / hết buổi → nói lại câu đang dở.
+ */
+export function ngheLai(r: BuoiRun): BuoiRun {
+  const b = buocDang(r);
+  const bang = b.bang;
+  if (bang.k === 'tu') {
+    const j = r.steps.findIndex((s) => s.bang.k === 'tu' && s.bang.i === bang.i && !s.viet);
+    return { ...r, at: j, lan: r.lan + 1 };
+  }
+  if (bang.k === 'hoi' && b.cho) {
+    const de = docDe(bang.q, tuCuaCau(r, bang.q));
+    let s0 = r.at;
+    while (s0 > 0 && r.steps[s0 - 1].bang.k === 'hoi' && !r.steps[s0 - 1].viet) s0--;
+    const steps = [...r.steps.slice(0, s0), ...de, ...r.steps.slice(r.at + 1)];
+    return { ...r, steps, at: s0, lan: r.lan + 1 };
+  }
+  if (bang.k === 'hoi') {
+    let s0 = r.at;
+    const cung = (s: Buoc) => s.bang.k === 'hoi' && s.bang.q === bang.q && !!s.bang.lai === !!bang.lai && !s.viet && !s.cho;
+    while (s0 > 0 && cung(r.steps[s0 - 1])) s0--;
+    return { ...r, at: s0, lan: r.lan + 1 };
+  }
+  return { ...r, lan: r.lan + 1 };
 }
 
-/** Số câu nhanh đúng. */
-export const soDungNhanh = (r: BuoiRun): number => r.quiz.filter((q, i) => r.picked[i] === q.answer).length;
+/** Câu hỏi đã trả lời đúng. */
+export const soDungHoi = (r: BuoiRun): number => r.quiz.filter((q, i) => r.picked[i] === q.answer).length;
+
+/** Dòng trạng thái HUD (chuỗi `lectureHud*`): từ i / k, câu hỏi i / q (đang hỏi / giảng lại), hết buổi. */
+export type TrangThaiBuoi =
+  | { k: 'mo' }
+  | { k: 'giang'; i: number; n: number }
+  | { k: 'hoi'; q: number; n: number; lai: boolean }
+  | { k: 'het' };
+
+export function trangThaiBuoi(r: BuoiRun): TrangThaiBuoi {
+  const bang = buocDang(r).bang;
+  if (bang.k === 'tu') return { k: 'giang', i: bang.i + 1, n: r.words.length };
+  if (bang.k === 'hoi') return { k: 'hoi', q: bang.q + 1, n: r.quiz.length, lai: r.picked[bang.q] >= 0 };
+  return { k: bang.k };
+}
+
+/** Từ đã giảng xong trước từ thứ [i] (góc trên phải bảng — tối đa [max] từ gần nhất). */
+export const tuDaGiang = (r: Pick<BuoiRun, 'words'>, i: number, max = 2): Tu[] => r.words.slice(Math.max(0, i - max), i);
+
+/** Dòng trạng thái HUD (chuỗi `lectureHud*`): "Từ i / k · đang giảng" · "… · đã tạm dừng" · "Câu hỏi i / q · thầy đang hỏi / giảng lại" · "Hết buổi · thầy hỏi học tiếp". */
+export function dongHud(r: BuoiRun, dangDung: boolean): string {
+  const t = trangThaiBuoi(r);
+  const dang = dangDung ? 'đã tạm dừng' : 'đang giảng';
+  if (t.k === 'giang') return `Từ ${t.i} / ${t.n} · ${dang}`;
+  if (t.k === 'hoi') return `Câu hỏi ${t.q} / ${t.n} · ${t.lai ? 'thầy giảng lại' : 'thầy đang hỏi'}`;
+  if (t.k === 'het') return 'Hết buổi · thầy hỏi học tiếp';
+  return `${r.words.length} từ mới · ${dang}`;
+}

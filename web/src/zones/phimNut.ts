@@ -23,7 +23,9 @@ export type PhimNutId =
   | 'soTu' //     thẻ từ → Sổ từ
   | 'thanhAn' //  tai thu gọn thanh công cụ
   | 'datDiDao' // thẻ con / chỉ báo: Dắt đi dạo · Thả về · Dắt con này (R-NONG-20)
-  | 'quayLai'; // trang từ → lưới
+  | 'quayLai' // trang từ → lưới
+  | 'tamDung' // buổi giảng: Tạm dừng ↔ Tiếp tục (R-LOP-8)
+  | 'ngheGiang'; // buổi giảng: Nghe lại / Nghe đề
 
 export const PHIM_NUT: Readonly<Record<PhimNutId, string>> = {
   nhay: ' ',
@@ -43,6 +45,8 @@ export const PHIM_NUT: Readonly<Record<PhimNutId, string>> = {
   quayLai: 'backspace',
   thanhAn: '`',
   datDiDao: 't',
+  tamDung: ' ',
+  ngheGiang: 'r',
 };
 
 const TEN_PHIM: Readonly<Record<string, string>> = { ' ': 'Space', escape: 'Esc', enter: 'Enter', arrowleft: '‹', arrowright: '›', arrowup: '▲', arrowdown: '▼', delete: 'Delete', backspace: '⌫', tab: 'Tab' };

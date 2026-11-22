@@ -51,6 +51,8 @@ export interface Room {
   anchor: THREE.Vector3;
   /** chỗ thầy đứng + hướng nhìn (lớp học) */
   teacher?: { x: number; y: number; z: number; rotY: number };
+  /** độ cao chân nhà (nhà vào được không gắn bài — Học Đường: mốc buổi giảng tính từ đây) */
+  base?: number;
   /** chỗ ngồi trong nhà (toạ độ cảnh) — án thư Tàng Thư Các (R-VA-4) */
   seats?: Seat[];
   /** trà lâu: mốc cho tiểu nhị mang trà (R-TRA-1), cùng thứ tự `seats` */
@@ -288,6 +290,7 @@ export function addWalkIn(scene: THREE.Scene, colliders: Colliders, b: BuildingS
     }),
     ...(service ? { service } : {}),
     hits: [],
+    base: y0,
     anchor: new THREE.Vector3(b.x, y0 + 2, b.z),
     update(dt, inside, y, eye) {
       if (eye) for (const c of cuts) c.group.visible = !wallCut(c, eye.x, eye.z);
