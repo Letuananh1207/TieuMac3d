@@ -251,3 +251,17 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | **Món nhận được** (`.tb-nhan`) — hình món to giữa màn + vầng sáng + 6 sao lấp lánh + "Tên x{n}" dưới; thu nhỏ bay theo vệt chấm vào nút Túi đồ (hoặc ô dải kho / tai thanh thu gọn khi Túi đồ ẩn); Văn tiền dùng chung (xu to) | `ThongBao-su-kien-*`, `-bay-doc`, `-gop-doc` | notice-glow, notice-spark, notice-trail, notice-count |
 | **Dòng báo** (`.tb-dong`) — lỗi (chữ `notice-error` viền `notice-error-outline`, rung ngang; hình món mờ xám + dấu ✕ son 18 nếu có) hoặc thông tin (chữ trắng mỏng, hình nhỏ 34 bên trái nếu có) | `ThongBao-loi-*`, `ThongBao-tin-*` | notice-error, lacquer |
 | **Hàng gợi ý thao tác** (`.tb-goi-y`) — dùng lại **ô phím chung** `ui/phimNho.ts` ở cỡ hàng (`.phim-o.phim-hang`: cao 22, chữ 11,5/700, đệm 0 7; cùng nền / viền chip) + nhãn chữ trên cảnh 14 (máy) / 13 (cảm ứng); cảm ứng: chip cùng cỡ chứa **biểu tượng chạm** thay chữ phím | `ThongBao-goi-y-*`, `ThongBao-su-kien-may` | notice-text, (chip phimNho) |
+
+## Thêm ở sách mẫu trang phục (chưa chốt — V-240, chờ duyệt)
+
+| Thành phần | Artboard | Token |
+|---|---|---|
+| **Bìa sách vải chàm** — vải #3F5F82→#2A4361 + sợi, viền gỗ, nẹp góc vàng, nhãn giấy viền vàng (tên Lora), ấn kỳ son xoay −6°, ô cửa vòm người mẫu, viên ngọc lật | `SachMau-bia-*` | gold, paper, lacquer, coin-rim (màu chàm mới — thêm token `book-indigo` khi chốt) |
+| **Băng son** tên bộ (đuôi cắt V, bóng son đậm) — dùng lại cho đầu trang sách mẫu / sách gia cụ sau | `SachMau-trang-*` | `--son` / `--son-dark` (bag.css) |
+| **Thẻ món bán** — ô túi đồ + tên + giá xu + nút viên thuốc 3 trạng thái **Mua** (`jade`) · **Đã có** (giấy, ✓) · **Thiếu n Văn** (giấy, nét đứt son, mờ) | `SachMau-trang-*` | jade, jade-press, `--paper-2`, `--line`, `--son-dark` |
+| **Người mẫu trên đĩa cỏ** (ảnh nhân vật mặc bộ + đĩa cỏ #8DBF62 như khung thẻ nhân vật) | `SachMau-*`, ô Cả bộ | cỏ `.bg-frame` (bag.css) |
+| **Mép trang gấp** 46 — góc dưới giấy gấp lộ gỗ = chạm lật (cạnh ‹ n/N ›) | `SachMau-trang-*` | `--wood`, `--paper-2` |
+| **Hộp xác nhận khung gỗ** — khung gỗ 6 + giấy, ô hình + "Mua {món}?", 3 dòng Đang có / Giá / Còn lại, nút Thôi / Mua · n | `SachMau-xac-nhan-*` | jade, lacquer, `--line` |
+| **Viên lọc thả xuống** "Vị trí: … ▾" + bảng chọn 9 dòng (chọn nền son, số 0 mờ) — dùng chung cho túi đồ khi > 5 lựa chọn | `TuiTrangPhuc-*`, `-loc-doc` | `--paper-2`, `--son` |
+| **Huy hiệu đang mặc** — tròn ngọc 26 viền trắng, ✓ trắng, góc trên phải ô | `TuiTrangPhuc-*` | `--ngoc` #7CC7A6 |
+| **Nút dòng chi tiết Mặc / Cởi / Mặc cả bộ** — son đặc (như "Đọc") / trắng viền son nhạt | `TuiTrangPhuc-*` | `--son`, `--son-dark` |

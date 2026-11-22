@@ -2094,5 +2094,233 @@
   "boardExamBack": "Về",
   "@boardExamBack": {
     "description": "Bảng kết quả: ô cuối (đứng dậy) — 2026-11-22.25 (BuoiGiang-*, V-20261122-243)"
+  },
+  "outfitBookTitle": "Sách mẫu trang phục",
+  "@outfitBookTitle": {
+    "description": "Tên sách mẫu (bìa, nhãn đọc màn hình) — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBookShop": "Tiệm may Khởi Nguyên Trấn",
+  "@outfitBookShop": {
+    "description": "Dòng dưới tên sách trên bìa (in hoa khi hiện) — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBookIssue": "Kỳ {mua}",
+  "@outfitBookIssue": {
+    "description": "Ấn kỳ trên bìa, vd. \"Kỳ Xuân\" — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBookCoverHint": "{n} bộ mới · mua lẻ từng món bằng Văn tiền",
+  "@outfitBookCoverHint": {
+    "description": "Bìa: dòng giới thiệu — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBookOpen": "Mở sách",
+  "@outfitBookOpen": {
+    "description": "Bìa: cạnh viên ngọc lật — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetCount": "{n} món · mua lẻ từng món",
+  "@outfitSetCount": {
+    "description": "Dưới băng tên bộ (ngang / máy) — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetCountShort": "{n} món · mua lẻ",
+  "@outfitSetCountShort": {
+    "description": "Dưới băng tên bộ (dọc) — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBookMore": "Kỳ sau có bộ mới — hỏi bà thợ may nhé",
+  "@outfitBookMore": {
+    "description": "Trang cuối bộ lẻ: chỗ trống — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBuy": "Mua",
+  "@outfitBuy": {
+    "description": "Nút thẻ món: đủ tiền, chưa có — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitOwned": "Đã có",
+  "@outfitOwned": {
+    "description": "Nút mờ thẻ món: đã có — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitShort": "Thiếu {n} Văn",
+  "@outfitShort": {
+    "description": "Nút mờ thẻ món: thiếu tiền (n = giá − số dư) — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitConfirmTitle": "Mua {mon}?",
+  "@outfitConfirmTitle": {
+    "description": "Hộp xác nhận: tiêu đề — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitConfirmSub": "Bộ {bo} · mặc ở {viTri} · vào Túi đồ",
+  "@outfitConfirmSub": {
+    "description": "Hộp xác nhận: dòng phụ — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitConfirmHave": "Đang có",
+  "@outfitConfirmHave": {
+    "description": "Hộp xác nhận: dòng số dư — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitConfirmPrice": "Giá",
+  "@outfitConfirmPrice": {
+    "description": "Hộp xác nhận: dòng giá — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitConfirmLeft": "Còn lại",
+  "@outfitConfirmLeft": {
+    "description": "Hộp xác nhận: dòng còn lại — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitConfirmCancel": "Thôi",
+  "@outfitConfirmCancel": {
+    "description": "Hộp xác nhận: nút huỷ — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitConfirmBuy": "Mua · {gia}",
+  "@outfitConfirmBuy": {
+    "description": "Hộp xác nhận: nút mua — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBought": "Đã mua {mon}",
+  "@outfitBought": {
+    "description": "Thông báo sự kiện sau khi mua — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBoughtHint": "Mặc ở Túi đồ",
+  "@outfitBoughtHint": {
+    "description": "Dòng dưới thông báo đã mua — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "bagOutfitFilter": "Vị trí: {loc}",
+  "@bagOutfitFilter": {
+    "description": "Túi đồ tab Trang phục: viên lọc thả xuống — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotAll": "Tất cả",
+  "@outfitSlotAll": {
+    "description": "Lọc vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotSet": "Cả bộ",
+  "@outfitSlotSet": {
+    "description": "Lọc vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotDau": "Đầu",
+  "@outfitSlotDau": {
+    "description": "Vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotMat": "Mặt",
+  "@outfitSlotMat": {
+    "description": "Vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotCo": "Cổ",
+  "@outfitSlotCo": {
+    "description": "Vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotTay": "Tay",
+  "@outfitSlotTay": {
+    "description": "Vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotThan": "Thân",
+  "@outfitSlotThan": {
+    "description": "Vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotChan": "Chân",
+  "@outfitSlotChan": {
+    "description": "Vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSlotTrangTri": "Trang trí",
+  "@outfitSlotTrangTri": {
+    "description": "Vị trí — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitWear": "Mặc",
+  "@outfitWear": {
+    "description": "Túi đồ: nút dòng chi tiết — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitTakeOff": "Cởi",
+  "@outfitTakeOff": {
+    "description": "Túi đồ: nút dòng chi tiết (món đang mặc) — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitWearSet": "Mặc cả bộ",
+  "@outfitWearSet": {
+    "description": "Túi đồ lọc Cả bộ: nút — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemInfo": "{viTri} · {bo}",
+  "@outfitItemInfo": {
+    "description": "Túi đồ: dòng phụ chi tiết món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitWornSuffix": " · đang mặc",
+  "@outfitWornSuffix": {
+    "description": "Túi đồ: nối sau dòng phụ khi món đang mặc — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitBaseWorn": "Đồ nhập môn — mặc món khác để thay",
+  "@outfitBaseWorn": {
+    "description": "Túi đồ: món nhập môn đang mặc (không có nút Cởi) — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetInfo": "Bộ {bo} · có {co}/{tong} món",
+  "@outfitSetInfo": {
+    "description": "Túi đồ Cả bộ: dòng tên — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetInfoSub": "Mặc {co} món đã có · thiếu {thieu}",
+  "@outfitSetInfoSub": {
+    "description": "Túi đồ Cả bộ: dòng phụ — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetFull": "Đủ bộ",
+  "@outfitSetFull": {
+    "description": "Túi đồ Cả bộ: dòng phụ khi đủ món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetNone": "Chưa có món nào — mua ở tiệm may Khởi Nguyên Trấn",
+  "@outfitSetNone": {
+    "description": "Túi đồ Cả bộ: bộ chưa có món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "bagOutfitSlotEmpty": "Chưa có đồ {viTri} — mua ở tiệm may Khởi Nguyên Trấn",
+  "@bagOutfitSlotEmpty": {
+    "description": "Túi đồ: lọc vị trí chưa có món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetBase": "Bộ nhập môn",
+  "@outfitSetBase": {
+    "description": "Tên bộ — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetThuSinh": "Thư sinh",
+  "@outfitSetThuSinh": {
+    "description": "Tên bộ — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetNongGia": "Nông gia",
+  "@outfitSetNongGia": {
+    "description": "Tên bộ — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitSetDuXuan": "Du xuân",
+  "@outfitSetDuXuan": {
+    "description": "Tên bộ — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemAoNhapMon": "Áo nhập môn",
+  "@outfitItemAoNhapMon": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemGiayNhapMon": "Giày nhập môn",
+  "@outfitItemGiayNhapMon": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemKhanVuong": "Khăn vuông thư sinh",
+  "@outfitItemKhanVuong": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemAoGiaoLinh": "Áo giao lĩnh xanh trúc",
+  "@outfitItemAoGiaoLinh": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemGiayVaiDen": "Giày vải đen",
+  "@outfitItemGiayVaiDen": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemTuiSach": "Túi sách đeo hông",
+  "@outfitItemTuiSach": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemNonLa": "Nón lá tre",
+  "@outfitItemNonLa": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemAoVaiTho": "Áo ngắn vải thô",
+  "@outfitItemAoVaiTho": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemGiayCo": "Giày cỏ",
+  "@outfitItemGiayCo": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemTramHoaDao": "Trâm hoa đào",
+  "@outfitItemTramHoaDao": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemKhanLua": "Khăn lụa quàng cổ",
+  "@outfitItemKhanLua": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
+  },
+  "outfitItemQuatTron": "Quạt tròn",
+  "@outfitItemQuatTron": {
+    "description": "Tên món — chưa chốt (SachMau-* / TuiTrangPhuc-*, V-240)"
   }
 }
