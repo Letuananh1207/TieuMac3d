@@ -1,6 +1,6 @@
 # Túi đồ: món đang mặc rời khỏi lưới, cởi bằng cách chạm lên người nhân vật (V-20261122-254)
 
-Trạng thái: **đang làm**
+Trạng thái: **xong code — chờ thử máy** (commit 918194cd)
 
 Yêu cầu (người dùng): "trang phục khi mặc thì sẽ biến mất trong túi khi cởi, khi cởi ra thì sẽ có lại và có thể cởi như này"
 (ảnh túi đồ 摩尔: chạm món trên người nhân vật ở thẻ nhân vật → hiện tên món).
