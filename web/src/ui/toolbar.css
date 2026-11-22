@@ -55,8 +55,6 @@ body.ban-may .tb-tab .phim-o.phim-huyen{top:-16px}
 body.ban-may .tb-tab:hover .tb-tabGoi{display:flex;position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);height:24px;padding:0 9px;border-radius:999px;background:var(--slate);color:#fff;box-shadow:var(--shadow-hud);font:700 12px/1 var(--ui);white-space:nowrap;align-items:center;pointer-events:none;text-shadow:none}
 
 /* tấm báo "Bạn đang ở Nhà của ta" (R-HANH-7): slate bo 12, nhà 18 + chữ 13/700. Dọc: cạnh bản đồ nhỏ */
-#homeHere{position:fixed;z-index:7;left:calc(var(--sa-left) + 16px + var(--minimap,148px) + 8px);top:calc(var(--sa-top) + 56px);padding:10px 12px;border-radius:12px;background:var(--slate);color:#fff;font-size:13px;font-weight:700;line-height:1.45;box-shadow:0 8px 22px rgba(36,50,58,.35);display:flex;gap:10px;align-items:center;white-space:nowrap;pointer-events:none}
-#homeHere[hidden]{display:none}
 
 /* bảng Biểu cảm (R-BIEU-1): kính .96 bo 18 nổi trên thanh, lưới 4 × 2 cách 8, mũi nhọn 16 × 8 */
 #emotePanel{position:fixed;z-index:6;left:calc(var(--sa-left) + 12px);right:calc(var(--sa-right) + 12px);bottom:calc(var(--sa-bottom) + 78px);box-sizing:border-box;padding:10px;border-radius:18px;background:rgba(244,247,246,.96);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:0 10px 26px rgba(36,50,58,.24)}
@@ -88,7 +86,6 @@ body.bag-open #decorBtn,body.bag-open .learn,body.bag-open #talk,body.bag-open #
   #emotePanel{left:0;right:0;margin:0 auto;width:min(420px,calc(100vw - 2 * max(calc(var(--sa-left) + 136px),calc(var(--sa-right) + 156px))));bottom:calc(var(--sa-bottom) + 74px)}
   .ep-cell{height:64px}
   .ep-cell svg,.ep-cell .hinh{width:28px;height:28px}
-  #homeHere{left:50%;top:auto;bottom:calc(var(--sa-bottom) + 74px);transform:translateX(-50%)}
 }
 /* bản máy tính màn ngang: dải đáy kiểu 摩尔 bản web — toolbarMay.css (V-20261116-74, V-77). Màn dọc (hiếm): như điện thoại */
 @media (prefers-reduced-motion:reduce){

@@ -48,7 +48,7 @@ export interface GardenWorkDeps {
   speed(): number;
   /** chạy luật (Flutter / ví thử) — kết quả được vẽ lại ở `homeGarden.ts` */
   act(a: GardenAct): Promise<GardenResult | null>;
-  /** thu xong ở luống [i] → tấm báo "+n {cây} vào kho" (R-VUON-6) + quả bay vào Túi đồ */
+  /** thu xong ở luống [i] → báo nhận món "{cây} x{n}" bay vào Túi đồ (R-VUON-6, V-201) */
   harvested(crop: string, got: number, i: number): void;
   /** chữ nổi trên luống [i] (R-VUON-13) */
   float(t: FloatText, i: number): void;

@@ -8,11 +8,10 @@ import {
   shopBtnShown,
   growingLabel,
   growText,
-  harvestToast,
   pickSpot,
   plotLook,
   remainText,
-  ripeToast,
+  ripeText,
   seedCards,
   sellAllText,
   storeView,
@@ -112,10 +111,9 @@ describe('kho nông sản (R-VUON-7)', () => {
   });
 });
 
-describe('tấm báo (R-VUON-6)', () => {
-  it('R-VUON-6: tấm báo "Vườn rau: 6 luống đã chín" · "+4 Bí đỏ vào kho"', () => {
-    expect(ripeToast(6).title).toBe('Vườn rau: 6 luống đã chín');
-    expect(harvestToast(CROPS[4], 4).title).toBe('+4 Bí đỏ vào kho');
+describe('báo luống chín (R-VUON-6)', () => {
+  it('R-VUON-6: dòng thông tin "Vườn rau: 6 luống đã chín"', () => {
+    expect(ripeText(6)).toBe('Vườn rau: 6 luống đã chín');
   });
 });
 

@@ -11,12 +11,11 @@ import type { FarmGood, NongState } from '../zones/nong';
 import { SEED_QTY } from '../zones/shopView';
 import { formatCoins } from '../zones/wallet';
 import { bangFit } from './bang';
-import { basketIcon, blanks, buildStall, button, clockIcon, coin, confirmNodes, h, line, moneyChip, pager, showToast, tabButton } from './cuaHangKhung';
+import { basketIcon, blanks, buildStall, button, clockIcon, coin, confirmNodes, h, line, moneyChip, pager, tabButton } from './cuaHangKhung';
 import { goodImg } from './khoNongArt';
 import { ganLatTrang } from './latTrang';
 
 /** Tấm báo hiện 2,5 s (như gia viên). */
-const TOAST_MS = 2500;
 
 export interface CuaHangNongEvents {
   close(): void;
@@ -43,7 +42,6 @@ export class CuaHangNongPanel {
   private readonly grid: HTMLUListElement;
   private readonly foot: HTMLElement;
   private readonly confirm: HTMLElement;
-  private readonly toast: HTMLElement;
   private s: NongState | null = null;
   private balance = 0;
   private tab: NongShopTab = 'vat-nuoi';
@@ -51,7 +49,6 @@ export class CuaHangNongPanel {
   private picked: ShopCard | null = null;
   private qty = 1;
   private busy = false;
-  private toastTimer = 0;
 
   constructor(private readonly ev: CuaHangNongEvents) {
     this.root.id = 'cuaHangNong';
@@ -64,7 +61,7 @@ export class CuaHangNongPanel {
     this.dim.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.dim.addEventListener('click', () => this.back());
     const k = buildStall(CUA_HANG_NONG_TITLE, () => ev.close());
-    ({ tabs: this.tabs, sub: this.sub, grid: this.grid, foot: this.foot, confirm: this.confirm, toast: this.toast } = k);
+    ({ tabs: this.tabs, sub: this.sub, grid: this.grid, foot: this.foot, confirm: this.confirm } = k);
     this.fit.append(k.stall);
     this.root.append(this.fit);
     document.body.append(this.dim, this.root);
@@ -89,7 +86,6 @@ export class CuaHangNongPanel {
     this.tab = 'vat-nuoi';
     this.page = 0;
     this.picked = null;
-    this.toast.hidden = true;
     this.root.hidden = false;
     this.dim.hidden = false;
     document.body.classList.add('cua-hang-nong-open');
@@ -101,7 +97,6 @@ export class CuaHangNongPanel {
     this.root.hidden = true;
     this.dim.hidden = true;
     this.picked = null;
-    window.clearTimeout(this.toastTimer);
     document.body.classList.remove('cua-hang-nong-open');
   }
 
@@ -111,10 +106,6 @@ export class CuaHangNongPanel {
     else this.ev.close();
   }
 
-  /** Tấm báo trong quầy (đã mua / thiếu tiền). */
-  tell(text: string): void {
-    this.toastTimer = showToast(this.toast, text, '', TOAST_MS, this.toastTimer);
-  }
 
   set(s: NongState, balance: number): void {
     this.s = s;

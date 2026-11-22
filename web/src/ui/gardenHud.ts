@@ -1,22 +1,17 @@
 /**
  * HUD nổi Vườn rau (thiết kế 2026-11-15.29 `VuonRau-*` + 2026-11-16.4 `VuonMole-*`; V-121 bỏ nút "Bán" ở thùng thu mua — bán
  * ở cửa hàng gia viên `cuaHangPanel.ts`): nhãn luống đang lớn khi vòng đóng (kính sương + vạch 96 × 3), hàng dấu trên luống
- * (≤ 3 đĩa trắng — sâu · cỏ · khô, bón được — thấy ≤ 25 m), tấm báo `slate` cạnh bản đồ nhỏ (3 s, nối nhau, không chặn
- * bấm). Luống làm qua vòng công cụ (`gardenRing.ts`) — không còn nút nổi Gieo / Tưới / Thu / Mở ô. DOM dựng bằng
+ * (≤ 3 đĩa trắng — sâu · cỏ · khô, bón được — thấy ≤ 25 m). Báo thu hoạch / luống chín: hệ thông báo chung `ui/thongBao.ts`
+ * (V-201). Luống làm qua vòng công cụ (`gardenRing.ts`) — không còn nút nổi Gieo / Tưới / Thu / Mở ô. DOM dựng bằng
  * `createElement`; chọn việc ở `zones/vuonHud.ts`, ghép ở `homeGarden.ts`. Hộp mở ô ở `gardenPanel.ts`.
  */
 import * as THREE from 'three';
 import './garden.css';
-import { growingLabel, type GardenSpot, type GardenToast } from '../zones/vuonHud';
+import { growingLabel, type GardenSpot } from '../zones/vuonHud';
 import type { PlotBadge } from '../zones/vuonVongHud';
-import type { CropId } from '../zones/vuon';
-import { DROP, ICON_TICK, SPARKLE } from './cropArt';
-import { itemPicture } from './nongArt';
-import { STROKE, svgIcon } from './decorIcons';
+import { DROP } from './cropArt';
+import { svgIcon } from './decorIcons';
 import { BUG, FERT_BAG, MARK_VIEW, WEED } from './vuonIcons';
-
-/** Tấm báo hiện 3 s rồi tấm kế. */
-const TOAST_MS = 3000;
 
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -47,11 +42,8 @@ export class GardenHud {
   private readonly labelBar = h('i');
   private readonly marksLayer = h('div');
   private readonly marks: HTMLElement[] = [];
-  private readonly toastEl = h('div');
   private readonly at = new THREE.Vector3();
   private readonly v = new THREE.Vector3();
-  private readonly queue: GardenToast[] = [];
-  private toastTimer = 0;
 
   constructor(plotCount: number) {
     this.label.id = 'gardenLabel';
@@ -70,10 +62,7 @@ export class GardenHud {
       this.marksLayer.append(m);
     }
 
-    this.toastEl.id = 'gardenToast';
-    this.toastEl.setAttribute('role', 'status');
-    this.toastEl.hidden = true;
-    document.body.append(this.marksLayer, this.label, this.toastEl);
+    document.body.append(this.marksLayer, this.label);
   }
 
   /** Việc ở chỗ đứng (`null` = ẩn nhãn) neo ở [anchor] (toạ độ cảnh). */
@@ -132,30 +121,5 @@ export class GardenHud {
       // hàng dấu căn giữa trên luống
       el.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * hh}px) translateX(-50%)`;
     });
-  }
-
-  /** Thêm tấm báo vào hàng (3 s mỗi tấm, nối nhau). */
-  toast(t: GardenToast): void {
-    this.queue.push(t);
-    if (this.toastEl.hidden) this.nextToast();
-  }
-
-  private nextToast(): void {
-    const t = this.queue.shift();
-    if (!t) {
-      this.toastEl.hidden = true;
-      return;
-    }
-    const pic = h('span', `pic ${t.kind}`);
-    if (t.kind === 'chin') pic.append(svgIcon(SPARKLE, 30, '-10 -10 20 20'));
-    else if (t.kind === 'thu' && (t.item || t.crop)) pic.append(itemPicture((t.item ?? t.crop) as CropId, 30));
-    else pic.append(svgIcon(ICON_TICK, 16, undefined, { ...STROKE, 'stroke-width': '2.6' }));
-    const txt = h('span', 'txt');
-    txt.append(h('b', '', t.title));
-    if (t.sub) txt.append(h('span', 'sub', t.sub));
-    this.toastEl.replaceChildren(pic, txt);
-    this.toastEl.hidden = false;
-    window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => this.nextToast(), TOAST_MS);
   }
 }

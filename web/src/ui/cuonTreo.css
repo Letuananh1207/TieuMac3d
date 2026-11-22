@@ -12,4 +12,4 @@
 #cuonTreo .ct-duoi{margin-top:-6px}
 #cuonTreo .ct-giay{display:block;width:var(--giay-w);height:var(--giay-h);margin-left:var(--giay-left);cursor:pointer}
 /* cuộn mở: bản đồ nhỏ nhường chỗ (R-ON-8) */
-body.scroll-open .mini-map,body.scroll-open .mm-hint{visibility:hidden}
+body.scroll-open .mini-map{visibility:hidden}

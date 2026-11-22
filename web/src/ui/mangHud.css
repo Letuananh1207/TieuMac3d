@@ -12,8 +12,6 @@
 .mh-tag{display:none;height:20px;margin-bottom:4px;padding:0 8px;border-radius:999px;background:var(--gold);color:var(--slate);font-size:11px;font-weight:800;align-items:center}
 #mangPick.big .mh-tag{display:inline-flex}
 #mangPick.big .mh-btn{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,166,74,.35),0 6px 16px rgba(43,84,70,.35)}
-.mh-hint{display:none}
-body.ban-may .mh-hint:not([hidden]){position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:110px;height:30px;padding:0 12px;border-radius:999px;background:rgba(36,50,58,.86);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none}
 
 /* nhãn bay "+1 Măng" */
 .mh-fly{position:fixed;z-index:8;transform:translate(-50%,-100%);height:32px;box-sizing:border-box;padding:0 12px 0 6px;border-radius:999px;background:rgba(244,247,246,.92);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:var(--jade);white-space:nowrap;pointer-events:none;animation:mh-fly .9s ease-out forwards}

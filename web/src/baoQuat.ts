@@ -32,8 +32,8 @@ export interface OverviewExtras {
   cover?: () => ScreenBand;
 }
 
-/** Lớp HUD che màn khi bao quát (V-191): dải kho trang trí, thanh Kho nông trại, gợi ý trên. */
-export const COVER_IDS = ['decorTray', 'khoNong', 'decorHint'] as const;
+/** Lớp HUD che màn khi bao quát (V-191): dải kho trang trí, thanh Kho nông trại, hàng gợi ý thao tác trên dải (V-201). */
+export const COVER_IDS = ['decorTray', 'khoNong', 'tbGoiY'] as const;
 
 /** Đo phần màn bị các lớp `ids` che (DOM thật). */
 export function measureCover(doc: Document, ids: readonly string[] = COVER_IDS): ScreenBand {

@@ -34,7 +34,7 @@ export interface EditResult {
   save: boolean;
   /** không làm được: `bagEmpty` (trong túi 0) · `invalid` (đặt khi đỏ) · `none` (không cầm gì / mã lạ) */
   refused?: 'bagEmpty' | 'invalid' | 'none';
-  /** vừa cất vật này về túi (tấm báo "Đã cất {vật} vào túi") */
+  /** vừa cất vật này về túi (dòng thông tin "Đã cất {vật} vào túi" — V-201) */
   stored?: string;
   /** Esc khi không cầm → thoát chế độ trang trí */
   exit?: boolean;

@@ -20,7 +20,6 @@ import {
   weedsOf,
   yieldOf,
   type Crop,
-  type CropId,
   type Garden,
   type PlotState,
 } from './vuon';
@@ -156,24 +155,9 @@ export const sellAllText = (v: StoreView): string => (v.overCap ? `Bán · +${v.
 /** `gardenCapLeft` */
 export const capLeftText = (room: number): string => `Hôm nay còn bán được ${room} — phần còn lại giữ trong kho`;
 
-/* ---------- tấm báo (R-VUON-6) ---------- */
+/* ---------- báo luống chín (R-VUON-6) — dòng thông tin, hệ thông báo chung `ui/thongBao.ts` (V-201) ---------- */
 
-export interface GardenToast {
-  kind: 'chin' | 'thu';
-  title: string;
-  sub: string | null;
-  crop?: CropId;
-  /** sản phẩm nông trại (R-NONG-*) — hình ở `ui/nongArt.ts` */
-  item?: string;
-}
-
-export const ripeToast = (n: number): GardenToast => ({ kind: 'chin', title: `Vườn rau: ${n} luống đã chín`, sub: 'Lấp lánh là luống thu được' });
-export const harvestToast = (c: Crop, n: number): GardenToast => ({
-  kind: 'thu',
-  title: `+${n} ${c.name} vào kho`,
-  sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)',
-  crop: c.id,
-});
+export const ripeText = (n: number): string => `Vườn rau: ${n} luống đã chín`;
 
 /* ---------- dáng luống trong cảnh + chữ nổi (V-73: R-VUON-5/10/11/12/13) ---------- */
 

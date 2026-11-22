@@ -10,6 +10,8 @@ import type { PlayerController } from './player/controller';
 import { buocTheo, type VatCan } from './player/theoSau';
 import type { AnimalKind, Farm3D } from './scene/nongTrai';
 import { ChiBaoDat, DauChan, NutDatThe } from './ui/datDiDaoHud';
+import { goodImg } from './ui/khoNongArt';
+import { baoTin } from './ui/thongBao';
 import type { AnimalPick, VatNuoiThe } from './vatNuoiThe';
 import { bamNutDat, nutTrenThe, phimDat, tuThoiDat, veChuongText, type NutDat } from './zones/datDiDao';
 import type { FarmGood, NongState } from './zones/nong';
@@ -30,8 +32,6 @@ export interface DatDiDaoDeps {
   the: VatNuoiThe;
   player: PlayerController;
   state(): NongState;
-  /** chữ nổi trên đầu con / nhân vật */
-  float(text: string, at: THREE.Vector3): void;
   /** cột nút phải (nút Cửa hàng nông trại) — chỉ báo đứng ngay trên */
   column(): HTMLElement | null;
   /** camera quay về con (yaw của camera bám nhân vật) */
@@ -47,7 +47,6 @@ export class DatDiDao {
   private readonly chiBao: ChiBaoDat;
   private readonly dau = new DauChan();
   private readonly v = new THREE.Vector3();
-  private readonly at = new THREE.Vector3();
   private readonly obstacles: VatCan[];
   /** camera đang quay về con: yaw đích */
   private camTo: number | null = null;
@@ -105,7 +104,7 @@ export class DatDiDao {
     this.chiBao.show(itemOf(this.d.state(), p), this.nameOf(p));
   }
 
-  /** Thôi dắt có lời chào: con quay về phía người, chữ nổi "{Tên} về chuồng rồi" trên con (chạng vạng — R-NONG-20). */
+  /** Thôi dắt có lời chào: con quay về phía người, dòng thông tin "{Tên} về chuồng rồi" + hình con (chạng vạng — R-NONG-20, V-201). */
   private sendHome(p: AnimalPick): void {
     const a = this.d.farm.animals()[p.k][p.i];
     const name = this.nameOf(p);
@@ -113,7 +112,8 @@ export class DatDiDao {
     if (!a) return;
     const pl = this.d.player.position;
     this.d.farm.hold(p.k, p.i, 0.8, pl.x, pl.z); // chào rồi đi
-    this.d.float(veChuongText(name), this.at.set(a.x, this.d.farm.baseY(p.k, p.i) + HEAD[p.k] + 0.4, a.z));
+    const item = itemOf(this.d.state(), p);
+    baoTin(veChuongText(name), () => goodImg(item, '')); // noticePetHome — dòng thông tin + hình con vật (V-201)
   }
 
   /** Rời map Nông trại khi đang dắt: ghi tên để nơi đến báo "{Tên} về chuồng rồi" ([chaoVe]). */
@@ -170,7 +170,7 @@ export class DatDiDao {
   }
 }
 
-/** Nơi đến sau khi rời Nông trại lúc đang dắt: chữ nổi "{Tên} về chuồng rồi" trên đầu nhân vật (một lần). */
+/** Nơi đến sau khi rời Nông trại lúc đang dắt: dòng thông tin "{Tên} về chuồng rồi" (một lần — V-201). */
 export function chaoVe(float: (text: string) => void): void {
   let name: string | null = null;
   try {

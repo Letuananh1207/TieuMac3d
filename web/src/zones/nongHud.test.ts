@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { freshNong, type NongState } from './nong';
 import { newLife, settleNong } from './nongNo';
-import { BITE_S, castPhase, doneFloat, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, LOCK_ASK, refuseToast, takeText, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
+import { BITE_S, castPhase, doneFloat, farmBagItems, farmButton, farmDetail, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, LOCK_ASK, refuseToast, WAIT_MAX_S, WAIT_MIN_S } from './nongHud';
 
 /** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-32 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
 const farm4 = (): NongState => ({ ...freshNong(), ga: ['trang', 'nau', 'trang', 'nau'], bo: 1 });
@@ -21,7 +21,6 @@ describe('chuồng chung (R-NONG-17)', () => {
     expect(farmButton('bo', { ...base, boLife: [full] }, t, idle)).toMatchObject({ label: 'Thu chuồng', sub: '1 sữa · 2 lông', item: 'sua' });
     const hungry = { ...farm4(), at: t, bo: 0, boLife: [], thu: { tho: [{ no: t - 1, p: 0 }] } };
     expect(farmButton('bo', hungry, t, idle)).toMatchObject({ label: 'Thỏ đói', sub: 'đổ Cỏ khô vào thùng', off: true });
-    expect(takeText([{ item: 'trung', n: 4 }, { item: 'trung-vit', n: 1 }])).toBe('+4 Trứng gà · +1 Trứng vịt');
   });
 });
 

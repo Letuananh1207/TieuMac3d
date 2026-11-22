@@ -12,10 +12,6 @@ import { drawEdgeMark, drawMapIcon, drawMe } from './areaMapIcons';
 import { paintAreaMap } from './areaMapPaint';
 import './areaMap.css';
 
-/** Lần mở app đầu tiên có gợi ý "Chạm để mở bản đồ" (thiết kế: 2 lần đầu, 4 s). */
-const HINT_TIMES = 2;
-const HINT_SECONDS = 4;
-const HINT_KEY = 'hocxa.miniMapHint';
 const MOVE_EPS = 0.05;
 const TURN_EPS = (0.5 * Math.PI) / 180;
 /** cạnh khung khi chưa đo được (token size.minimap-portrait, đổi 2026-11-15) */
@@ -26,15 +22,6 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?:
   e.className = cls;
   if (text !== undefined) e.textContent = text;
   return e;
-}
-
-/** Số lần gợi ý đã hiện (lưu trong trình duyệt; lỗi / chặn lưu → coi như lần đầu, không ghi). */
-function hintCount(): number {
-  try {
-    return Number(localStorage.getItem(HINT_KEY) ?? 0) || 0;
-  } catch {
-    return 0;
-  }
 }
 
 export interface MiniFrame {
@@ -56,13 +43,10 @@ export class MiniMap {
   private readonly over = node('canvas', 'mm-over');
   private readonly north = node('span', 'mm-north', 'B');
   private readonly floorTag = node('span', 'mm-floor', 'Tầng 2');
-  private readonly hint = node('div', 'mm-hint');
   private map: AreaMap | null = null;
   private here: string | null = null;
   private last = { x: NaN, z: NaN, facing: NaN, view: NaN, size: 0 };
   private shown = false;
-  private hintLeft = 0;
-  private hintDone = false;
 
   constructor(onOpen: () => void) {
     this.btn.type = 'button';
@@ -73,18 +57,9 @@ export class MiniMap {
     this.north.setAttribute('aria-hidden', 'true');
     this.floorTag.hidden = true;
     this.root.append(this.btn, this.north, this.floorTag);
-    this.hint.setAttribute('role', 'status');
-    const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    chev.setAttribute('viewBox', '0 0 24 24');
-    chev.setAttribute('aria-hidden', 'true');
-    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    p.setAttribute('d', 'M15 6l-6 6 6 6');
-    chev.append(p);
-    this.hint.append(chev, document.createTextNode('Chạm để mở bản đồ'));
-    this.hint.hidden = true;
     this.root.hidden = true;
     this.btn.addEventListener('click', () => onOpen());
-    document.body.append(this.root, this.hint);
+    document.body.append(this.root);
   }
 
   /** Vào cảnh: vẽ tấm mặt bằng ở tỉ lệ bản đồ nhỏ. */
@@ -104,12 +79,10 @@ export class MiniMap {
     if (on === this.shown) return;
     this.shown = on;
     this.root.hidden = !on;
-    if (!on) this.hint.hidden = true;
   }
 
-  update(dt: number, f: MiniFrame): void {
+  update(_dt: number, f: MiniFrame): void {
     if (!this.map || !this.shown) return;
-    this.tickHint(dt);
     const size = this.btn.clientWidth || DEFAULT_SIZE;
     if (f.building !== this.here) {
       this.here = f.building;
@@ -167,28 +140,5 @@ export class MiniMap {
       drawEdgeMark(c, m.kind, half + r * m.edge.x, half + r * m.edge.y, m.angle);
     }
     drawMe(c, half, half, miniArrow(f.facing, f.view), 0.9);
-  }
-
-  private tickHint(dt: number): void {
-    if (this.hintDone) {
-      if (this.hintLeft > 0 && (this.hintLeft -= dt) <= 0) this.hint.hidden = true;
-      return;
-    }
-    this.hintDone = true;
-    const n = hintCount();
-    if (n >= HINT_TIMES) return;
-    try {
-      localStorage.setItem(HINT_KEY, String(n + 1));
-    } catch {
-      /* không lưu được → lần sau vẫn gợi ý */
-    }
-    this.hintLeft = HINT_SECONDS;
-    this.hint.hidden = false;
-  }
-
-  /** Chạm mở bản đồ lớn → tắt gợi ý ngay. */
-  dismissHint(): void {
-    this.hintLeft = 0;
-    this.hint.hidden = true;
   }
 }

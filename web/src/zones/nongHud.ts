@@ -188,15 +188,13 @@ export function farmButton(spot: FarmSpot, s: NongState, now: number, fish: Fish
   return { label: NONG_NAMES[spot], sub: `còn ${remainText(left)}`, item: spot, off: true, act: null };
 }
 
-/** Tấm báo khi bị từ chối (R-NONG-3) — `null` = không báo (nút đã phản ánh). */
+/** Dòng báo lỗi khi bị từ chối (R-NONG-3, V-201) — `null` = không báo (nút đã phản ánh). */
 export function refuseToast(spot: FarmSpot, reason: NongReason): { title: string; sub: string | null; item: NongItem | 'lua' } | null {
   if (spot === 'ben' && reason === 'locked') return { title: 'Ao đang cấm câu', sub: 'Mở câu ở biển "Ao cá" bên bờ', item: 'ca-diec' };
   if (spot === 'ben') return reason === 'empty' ? { title: 'Ao chưa có cá — thả cá giống', sub: 'Mua cá giống ở Cửa hàng nông trại rồi thả từ Kho nông trại', item: 'ca-diec' } : null;
   return null;
 }
 
-/** Chữ nổi nhặt ở chuồng chung (R-NONG-17): "+4 Trứng gà · +1 Trứng vịt". */
-export const takeText = (parts: readonly { item: NongProduct; n: number }[]): string => parts.map((p) => `+${p.n} ${NONG_NAMES[p.item]}`).join(' · ');
 
 /** Chữ nổi sau khi làm được. */
 export function doneFloat(a: NongAct, got: number, item?: NongProduct): string {

@@ -1,6 +1,6 @@
 /**
  * Ghép Văn tiền 文錢 trên cảnh (R-TIEN-1…7; thiết kế 2026-11-14.12): ví HUD theo `getProgress`, thưởng trò khi hết ván
- * (`earnGame` → dòng "+n Văn tiền" trên thẻ kết quả, xu bay xếp hàng tới khi "Rời bàn"), nút nổi "Vào tiệm" trước Tạp hoá →
+ * (`earnGame` → dòng "+n Văn tiền" trên thẻ kết quả, xu to giữa màn bay vào Túi đồ khi "Rời bàn" — V-201), nút nổi "Vào tiệm" trước Tạp hoá →
  * `openShop`. Tách khỏi main.ts như chatRoom.ts. Có Flutter: luật tiền ở Flutter (`journey/wallet.dart`), trang chỉ hiện.
  * **Không có Flutter → chế độ thử** (R-TIEN-7): ví thử `bridge/browserStore.ts`, luật `zones/walletRules.ts`, Tạp hoá bản web
  * `ui/shopPanel.ts`, +10 khi lần đầu mở bài từ trên bảng HTML.
@@ -17,9 +17,6 @@ import { SHOP_ID, shopButtonShown, shopDoor, type BuildingLike } from './zones/s
 import { DECOR_ENTRIES } from './zones/shopView';
 import { gameResultLine, gameRewardLabel, type GameEarning, type GameKind, type GameOutcome } from './zones/wallet';
 import { buyTrial, dayKey, earnTrialGame, gameTodayOn, learnOnce, learnRewardLabel, type BuyResult } from './zones/walletRules';
-
-/** Xu bay ra từ chỗ bàn: ngang ngực nhân vật vừa đứng dậy cạnh bàn (m). */
-const FROM_HEIGHT = 1;
 
 export interface WalletRoomHost {
   bridge: Pick<FlutterBridge, 'earnGame' | 'openShop'>;
@@ -53,9 +50,6 @@ export class WalletRoom {
   /** Tạp hoá bản web — chỉ dựng ở chế độ thử */
   private readonly panel: ShopPanel | null;
   private opening = false;
-  private camera: THREE.Camera | null = null;
-  private readonly player = new THREE.Vector3();
-  private readonly v = new THREE.Vector3();
 
   constructor(private readonly host: WalletRoomHost) {
     this.door = shopDoor(host.buildings);
@@ -88,7 +82,7 @@ export class WalletRoom {
     else this.wallet.sync(p?.coins ?? null, p?.gameCoinsToday ?? 0);
   }
 
-  /** Hết một ván ở bàn chơi (R-TIEN-3): ghi tiền ngay; thẻ kết quả thêm "+n Văn tiền"; xu bay khi rời bàn. */
+  /** Hết một ván ở bàn chơi (R-TIEN-3): ghi tiền ngay; thẻ kết quả thêm "+n Văn tiền"; xu to báo khi rời bàn (V-201). */
   gameEnded(game: GameKind, outcome: GameOutcome, result: GameResult): void {
     const trial = this.host.trial;
     if (trial) {
@@ -104,7 +98,7 @@ export class WalletRoom {
 
   /**
    * Hết một bài Đàn cầm (R-CAM-4): ghi thưởng (ví thử hoặc Flutter `earnGame`) rồi ví HUD
-   * "+n · …" (xu bay từ giữa màn khi ví hiện lại). Thẻ kết quả trò chờ thiết kế — trả câu trả lời để nơi gọi ghi.
+   * xu to "+n Văn tiền" giữa màn (khi hết bận). Thẻ kết quả trò chờ thiết kế — trả câu trả lời để nơi gọi ghi.
    */
   async miniEarn(game: GameKind, outcome: GameOutcome, song?: string): Promise<GameEarning | null> {
     const trial = this.host.trial;
@@ -114,13 +108,12 @@ export class WalletRoom {
       trial.update(() => r.wallet);
       e = r.earning;
     } else e = await this.host.bridge.earnGame(game, outcome, song);
-    const center = (): { x: number; y: number } => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-    if (e) this.wallet.push({ amount: e.amount, label: gameRewardLabel(game, outcome, e.amount, e.songDone), from: center }, e.balance, e.gameToday);
+    if (e) this.wallet.push({ amount: e.amount, label: gameRewardLabel(game, outcome, e.amount, e.songDone)}, e.balance, e.gameToday);
     return e;
   }
 
   /**
-   * Bài từ HTML vừa mở (không có Flutter): chế độ thử → lần đầu +10 "Học bài Chào hỏi" (R-TIEN-2, R-TIEN-7), xu bay khi đóng
+   * Bài từ HTML vừa mở (không có Flutter): chế độ thử → lần đầu +10 "Học bài Chào hỏi" (R-TIEN-2, R-TIEN-7), xu to báo khi đóng
    * thẻ (ví hiện lại); mở lại → 0. Có Flutter thì Flutter tự thưởng — không làm gì.
    */
   learned(b: { id: string; ten: string }): void {
@@ -129,8 +122,7 @@ export class WalletRoom {
     const { wallet: w, amount } = learnOnce(trial.wallet, b.id);
     if (amount <= 0) return;
     trial.update(() => w);
-    const center = (): { x: number; y: number } => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-    this.wallet.push({ amount, label: learnRewardLabel(b.ten, amount), from: center }, w.coins, gameTodayOn(w, dayKey(new Date())));
+    this.wallet.push({ amount, label: learnRewardLabel(b.ten, amount)}, w.coins, gameTodayOn(w, dayKey(new Date())));
   }
 
   /** Vừa trừ tiền ngoài Tạp hoá (cho Tiểu Líu Lo — R-TIEN-8): ví HUD "−n" + nhãn khi ví hiện lại; [balance] = số dư mới. */
@@ -139,12 +131,10 @@ export class WalletRoom {
     this.wallet.push({ amount: -amount, label }, balance, w ? gameTodayOn(w, dayKey(new Date())) : gameToday);
   }
 
-  /** Tiền đổi ở vườn rau (R-VUON-7/8/9, R-TIEN-5): bán → "+n · Bán nông sản" có xu bay; mở ô / hạt → "−n" không xu. */
-  gardenCoins(amount: number, label: string, balance: number, from?: () => { x: number; y: number } | null): void {
+  /** Tiền đổi ở vườn rau / nông trại (R-VUON-7/8/9, R-TIEN-5): bán → xu to "+n Văn tiền" / "Bán nông sản"; mở ô / hạt → dòng "−n Văn tiền · …". */
+  gardenCoins(amount: number, label: string, balance: number): void {
     const w = this.host.trial?.wallet;
-    const center = (): { x: number; y: number } => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-    // bán: xu bay từ thẻ / nút bán ở cửa hàng gia viên tới ví (2026-11-15.29 `VuonRau-kho-vua-ban-doc`); không có điểm → giữa màn
-    this.wallet.push({ amount, label, ...(amount > 0 ? { from: from ?? center } : {}) }, balance, w ? gameTodayOn(w, dayKey(new Date())) : 0);
+    this.wallet.push({ amount, label }, balance, w ? gameTodayOn(w, dayKey(new Date())) : 0);
   }
 
   /** Tạp hoá bản web đang mở (Esc do `ShopPanel` tự bắt). */
@@ -153,8 +143,6 @@ export class WalletRoom {
   }
 
   update(f: WalletFrame): void {
-    this.camera = f.camera;
-    this.player.copy(f.player);
     this.wallet.update(f.busy || this.shopOpen);
     if (!this.shop) return;
     const { x, z } = f.player;
@@ -164,7 +152,7 @@ export class WalletRoom {
 
   private showEarning(game: GameKind, outcome: GameOutcome, result: GameResult, e: GameEarning): void {
     this.host.setReward(result, gameResultLine(e.amount));
-    this.wallet.push({ amount: e.amount, label: gameRewardLabel(game, outcome, e.amount), from: () => this.fromPoint() }, e.balance, e.gameToday);
+    this.wallet.push({ amount: e.amount, label: gameRewardLabel(game, outcome, e.amount) }, e.balance, e.gameToday);
   }
 
   private syncTrial(): void {
@@ -188,13 +176,5 @@ export class WalletRoom {
       this.opening = false;
       if (native) this.host.cover(); // "Đóng" → resume → main hỏi lại getProgress → sync → "−n"
     });
-  }
-
-  /** Điểm màn xu bật ra: chỗ bàn (ngang ngực nhân vật lúc rời bàn); ra sau camera → không bay. */
-  private fromPoint(): { x: number; y: number } | null {
-    if (!this.camera) return null;
-    this.v.copy(this.player).setY(this.player.y + FROM_HEIGHT).project(this.camera);
-    if (this.v.z > 1) return null;
-    return { x: ((this.v.x + 1) / 2) * window.innerWidth, y: ((1 - this.v.y) / 2) * window.innerHeight };
   }
 }

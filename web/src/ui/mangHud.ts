@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import './mangHud.css';
 import { keyCap, trucLamFace } from './trucLamFaces';
+import { datGoiY } from './goiY';
 import { ICON_CROSS, shootIcon, strokeIcon } from './trucLamIcons';
 import { coinIcon } from './wallet';
 
@@ -43,7 +44,6 @@ const T = {
   sellAll: (n: number) => `Bán hết · +${n}`,
   price: (n: number) => `${n} / cái`,
   close: 'Đóng',
-  hint: 'hái măng gần nhất · WASD đi',
 } as const;
 
 /** Nhãn bay lên 40 px trong 0,9 s rồi mờ. */
@@ -61,7 +61,6 @@ export class MangHud {
   private readonly btnTag = node('span', 'mh-tag', T.big);
   private readonly btnDisc = node('span', 'mh-disc');
   private readonly chip = node('div');
-  private readonly hint = node('div', 'mh-hint');
   private readonly sellRoot = node('div');
   private readonly v = new THREE.Vector3();
   private target: MangPickView | null = null;
@@ -82,18 +81,16 @@ export class MangHud {
     this.chip.id = 'mangChip';
     this.chip.hidden = true;
     this.chip.setAttribute('role', 'status');
-    this.hint.hidden = true;
-    this.hint.append(keyCap('E'), ` ${T.hint}`);
     this.sellRoot.id = 'mangSell';
     this.sellRoot.hidden = true;
-    document.body.append(this.chip, this.btn, this.hint, this.sellRoot);
+    document.body.append(this.chip, this.btn, this.sellRoot);
   }
 
   /** Măng gần nhất trong tầm (`null` = ẩn nút "Hái"). */
   setPick(p: MangPickView | null): void {
     this.target = p;
     this.btn.hidden = !p;
-    this.hint.hidden = !p;
+    datGoiY('mang', p ? 'mang' : null); // máy tính: hàng ô phím đáy "E Hái măng gần nhất" (V-201)
     if (p && p.big !== this.bigShown) {
       this.bigShown = p.big;
       this.btn.classList.toggle('big', p.big);

@@ -182,6 +182,11 @@ export class DecorTray {
   }
 
   /** Viền `gold` 3 s trên ô vừa chạm mà không lấy được (đủ trần). */
+  /** Ô của món [id] trên trang đang hiện (đích hình mini "Đã cất … vào túi" — V-201); không có → `null`. */
+  cardOf(id: string): Element | null {
+    return document.querySelector(`#decorTray .dt-card[data-item="${CSS.escape(id)}"] .dt-pic`);
+  }
+
   flash(id: string): void {
     this.flashId = id;
     window.clearTimeout(this.flashTimer);
@@ -204,6 +209,7 @@ export class DecorTray {
     const btn = h('button', `dt-card${full ? ' capped' : ''}${this.flashId === item.id ? ' flash' : ''}`);
     btn.type = 'button';
     btn.title = item.name;
+    btn.dataset.item = item.id;
     btn.setAttribute('aria-label', `${item.name}, trong túi ${c.inBag}, đang đặt ${c.placed}`);
     const pic = h('span', 'dt-pic');
     pic.append(decorPicture(item.id, 44), h('span', 'dt-badge', String(c.inBag))); // decorInBagBadge

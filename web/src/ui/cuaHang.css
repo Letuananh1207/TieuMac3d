@@ -107,7 +107,7 @@
 /* hộp xác nhận mua: giấy viền gỗ giữa quầy, cảnh quầy tối nhẹ */
 .ch-confirm{position:absolute;z-index:4;left:50%;top:52%;transform:translate(-50%,-50%);width:340px;box-sizing:border-box;padding:14px;border-radius:16px;background:var(--paper);border:4px solid var(--wood);
   box-shadow:0 0 0 2000px rgba(36,50,58,.28),0 10px 24px rgba(36,30,20,.35);display:flex;flex-direction:column;gap:10px}
-.ch-confirm[hidden],.ch-toast[hidden]{display:none}
+.ch-confirm[hidden]{display:none}
 .ch-cTop{display:flex;gap:12px;align-items:center}
 .ch-cTxt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ch-cTxt b{font-size:15px;font-weight:800}
@@ -122,8 +122,6 @@
 .ch-cancel{flex:0 0 36%;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:700}
 .ch-buy{flex:1;height:44px;border:0;border-radius:12px;background:var(--son);color:#fff;font:inherit;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 var(--son-dark)}
 .ch-buy.short{background:transparent;color:var(--muted);border:2px dashed var(--line);box-shadow:none}
-.ch-toast{position:absolute;z-index:5;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:#2B5446;color:#fff;box-shadow:0 6px 16px rgba(36,50,58,.3);white-space:nowrap}
-.ch-toast .ch-cTxt span{color:rgba(255,255,255,.85)}
 
 /* màn dọc: lưới 2 × 3, tab gọn */
 @media (orientation:portrait){
@@ -161,4 +159,4 @@
 }
 body.cua-hang :is(#cuaHangBtn,#nongShopBtn),body.bag-open :is(#cuaHangBtn,#nongShopBtn),body.covered :is(#cuaHangBtn,#nongShopBtn),body.map-open :is(#cuaHangBtn,#nongShopBtn),body.area-map :is(#cuaHangBtn,#nongShopBtn),body.talking :is(#cuaHangBtn,#nongShopBtn),body.decorating :is(#cuaHangBtn,#nongShopBtn),
 body.cua-hang #joy,body.cua-hang #joyGhost,body.cua-hang #actions,body.cua-hang :is(#decorBtn,#nongKhoBtn),body.cua-hang #chatBtn,body.cua-hang #chat,body.cua-hang #gardenLabel,
-body.cua-hang #farmBtn,body.cua-hang #talk,body.cua-hang #seat,body.cua-hang #exit,body.cua-hang #wallet{display:none !important}
+body.cua-hang #farmBtn,body.cua-hang #talk,body.cua-hang #seat,body.cua-hang #exit{display:none !important}

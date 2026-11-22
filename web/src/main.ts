@@ -683,8 +683,8 @@ async function boot(): Promise<void> {
         trial,
         speed: gardenSpeed(location.search),
         debug: params.has('debug'),
-        coins: (amount, label, balance, from) => {
-          walletRoom.gardenCoins(amount, label, balance, from);
+        coins: (amount, label, balance) => {
+          walletRoom.gardenCoins(amount, label, balance);
           if (progress) progress = { ...progress, coins: balance };
         },
         balance: () => trial?.wallet.coins ?? progress?.coins ?? 0,
@@ -698,7 +698,7 @@ async function boot(): Promise<void> {
       })
     : null;
   await garden?.load(!isHomeScene(params.get('qua'))); // ra sân từ gian trong: không báo lại luống chín (V-68)
-  // nông trại Nhà của ta (R-NONG-1…8, V-114) — nongTrai.ts; dùng chung HUD vườn (tấm báo, chữ nổi, bảng kho). V-137: công trình ở
+  // nông trại Nhà của ta (R-NONG-1…8, V-114) — nongTrai.ts; dùng chung HUD vườn (chữ nổi, bảng kho; báo: ui/thongBao.ts). V-137: công trình ở
   // cảnh riêng `nong-trai` (vườn rỗng); ở sân nhà không có công trình — vẫn tạo để cửa hàng gia viên bán / mua đồ nông trại
   nong = garden
     ? new NongTrai({
@@ -711,8 +711,8 @@ async function boot(): Promise<void> {
         overview: (on) => baoQuat.set('kho-nong', on),
         cam: orbit,
         balance: () => trial?.wallet.coins ?? progress?.coins ?? 0,
-        coins: (amount, label, balance, from) => {
-          walletRoom.gardenCoins(amount, label, balance, from);
+        coins: (amount, label, balance) => {
+          walletRoom.gardenCoins(amount, label, balance);
           if (progress) progress = { ...progress, coins: balance };
         },
       })

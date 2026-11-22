@@ -50,7 +50,6 @@
   /* bảng Biểu cảm nổi trên hàng cách 14, mép trái thẳng hàng; mũi nhọn trỏ giữa hình Biểu cảm (emotePanel.ts) */
   body.ban-may #emotePanel{left:calc(var(--sa-left) + var(--tb-edge));right:auto;margin:0;width:420px;bottom:var(--tb-top)}
   /* tấm báo "Bạn đang ở Nhà của ta": cùng chỗ (khung tin nhường, chat.css) */
-  body.ban-may #homeHere{left:calc(var(--sa-left) + var(--tb-edge));top:auto;bottom:var(--tb-top);transform:none}
   /* phải không còn hình → cụm hành động cách đáy như thanh; Trang trí ngay trên cụm */
   body.ban-may #actions{right:calc(var(--sa-right) + var(--tb-edge));bottom:calc(var(--sa-bottom) + var(--tb-floor))}
   body.ban-may:has(#actions):has(#toolbar) :is(#decorBtn,#nongKhoBtn){right:calc(var(--sa-right) + 20px);bottom:calc(var(--sa-bottom) + 200px)}

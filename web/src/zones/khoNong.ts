@@ -155,12 +155,10 @@ export function nongConfirmView(c: ShopCard, balance: number, count: number): No
   };
 }
 
-/** Báo sau khi mua [n] (mặc định 1). */
-export const boughtText = (item: FarmGood, n = 1): string => {
-  const name = FARM_GOODS.find((g) => g.item === item)!.name;
-  const what = n > 1 ? `${n} ${name}` : name;
-  return item === FISH_FOOD ? `Đã mua ${what} — đổ vào thùng thức ăn` : `Đã mua ${what} — vào Kho nông trại`;
-};
+/** Tên món bán ở Cửa hàng nông trại (báo đã mua "{Tên} x{n}" — hệ thông báo chung V-201). */
+export const goodName = (item: FarmGood): string => FARM_GOODS.find((g) => g.item === item)?.name ?? item;
+/** Dòng dưới báo đã mua: vật nuôi vào Kho nông trại; thức ăn cá đổ vào thùng (V-145). */
+export const boughtSub = (item: FarmGood): string => (item === FISH_FOOD ? 'Đổ vào thùng thức ăn' : 'Vào Kho nông trại');
 
 /** Báo thiếu tiền. */
 export const shortText = (short: number): string => `Còn thiếu ${short} Văn tiền`;

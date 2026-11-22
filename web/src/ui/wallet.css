@@ -1,21 +1,9 @@
-/* Chữ nổi nhận / tiêu Văn tiền 文錢 (R-TIEN-1, R-TIEN-5) — V-169: không còn ô số dư; "+n" / "−n" + nhãn lý do giữa trên màn. */
-#wallet{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--sa-top) + 10px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+/* Đồng xu Văn tiền 文錢 (R-TIEN-1) + viên "−n" ở ví đầu Tạp hoá (shopPanel). Báo nhận / tiêu tiền trên cảnh: ui/thongBao.ts (V-201). */
 .coin{flex:0 0 auto;display:block}
 .coin .rim{fill:var(--coin-rim)}
 .coin .face{fill:var(--gold)}
-/* viên "+n" / "−n" dưới ví 1,5 s */
+/* viên "−n" ở ví Tạp hoá 1,5 s */
 .wl-delta{height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:var(--jade);display:flex;align-items:center;white-space:nowrap;pointer-events:none;animation:wl-out 1.5s ease-in forwards}
 .wl-delta.down{background:var(--lacquer)}
-/* nhãn lý do: viên kính .94 cao 28, viền ngoài jade 35 %; giữ 1,2 s rồi mờ 0,3 s */
-.wl-label{height:28px;box-sizing:border-box;padding:0 12px 0 6px;border-radius:999px;background:rgba(244,247,246,.94);border:1px solid var(--frost-line);outline:1px solid rgba(43,84,70,.35);box-shadow:var(--shadow-hud);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
-.wl-label.capped{padding:0 12px;border:0;outline:1px dashed rgba(36,50,58,.3);color:var(--slate-muted);box-shadow:none}
-.wl-label.fade{animation:wl-label 1.5s linear forwards}
-/* xu bay (30 px, khắc 文錢) — vị trí do JS (transform) */
-.wl-fly{position:fixed;left:0;top:0;z-index:9;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(36,50,58,.3))}
-/* dọc: tránh bản đồ nhỏ góc trên trái */
-@media (orientation:portrait){#wallet{top:calc(var(--sa-top) + 178px)}}
 @keyframes wl-out{0%,80%{opacity:1}100%{opacity:0}}
-@keyframes wl-label{0%,80%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.wl-delta,.wl-label.fade{animation:none}}
-/* ví ẩn khi bận (JS ẩn theo khung; đây chặn thêm lúc chuyển) */
-body.at-table #wallet,body.covered #wallet,body.map-open #wallet,body.talking #wallet{display:none}
+@media (prefers-reduced-motion:reduce){.wl-delta{animation:none}}

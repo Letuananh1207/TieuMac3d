@@ -15,7 +15,8 @@ import { DecorLayer } from './scene/decorLayer';
 import type { SceneSpec } from './scene/spec';
 import type { GroundY } from './scene/terrainHeight';
 import { DecorHud, isDesktop } from './ui/decorHud';
-import { DecorTray } from './ui/decorPanel';
+import { decorPicture, DecorTray } from './ui/decorPanel';
+import { baoLoi, baoTin } from './ui/thongBao';
 import { cleanHome, decorItem, NEW_HOME, type HomeState, type PlacedDecor } from './zones/decor';
 import { bagStock } from './zones/decorStock';
 import { bagLeft, editStep, keyVerb, VERB_ROT, type EditAction, type EditState } from './zones/decorEdit';
@@ -26,7 +27,7 @@ import { setTrialHome } from './zones/walletRules';
 /** Màu dấu = token thiết kế (`design/tokens/design_tokens.json`): jade (hợp lệ), lacquer (sai). */
 const GHOST_COLORS = { jade: '#2B5446', lacquer: '#A8322A' };
 
-/** Dòng giải thích dưới tấm báo "Không đặt được — {lý do}" (thiết kế `TrangTriTuDo-cam-do-may`). */
+/** Dòng phụ của dòng báo lỗi "Không đặt được" (V-201) (thiết kế `TrangTriTuDo-cam-do-may`). */
 const WHY: Readonly<Record<string, string>> = {
   'Chắn lối': 'Đặt ở đây sẽ bịt đường từ Bến mây lên nhà',
   'Lối đi': 'Lối lát, bến và chỗ xuất phát phải để trống',
@@ -66,7 +67,6 @@ export class HomeDecor {
   private checkKey = '';
   private hover: { x: number; z: number } | null = null;
   private dragging = false;
-  private keysShown = false;
   private reloading = false;
   private readonly layer: DecorLayer;
   private readonly hud: DecorHud;
@@ -258,14 +258,14 @@ export class HomeDecor {
     return true;
   }
 
-  /** Chạm thẻ trong túi: còn trong túi → cầm (chỗ hợp lệ gần giữa màn / con trỏ); không → tấm báo "Mua … ở Tạp hoá". */
+  /** Chạm thẻ trong túi: còn trong túi → cầm (chỗ hợp lệ gần giữa màn / con trỏ); không → dòng thông tin "Mua … ở Tạp hoá". */
   private card(id: string): void {
     const it = decorItem(id);
     if (!it) return;
     if (bagLeft(this.s, id) <= 0 && this.s.held?.item !== id) {
       this.tray.flash(id);
       const coins = this.d.trial?.wallet.coins ?? this.d.coins();
-      this.hud.toast(`Mua ${it.name} ở Tạp hoá phố chợ — ${it.price} Văn tiền (đang có ${coins})`, undefined, it.name); // decorBuyAtShopDetail
+      baoTin(`Mua ${it.name} ở Tạp hoá phố chợ — ${it.price} Văn tiền (đang có ${coins})`, (s) => decorPicture(id, s)); // decorBuyAtShopDetail — dòng thông tin (V-201)
       return;
     }
     this.act({ kind: 'take', item: id, spot: this.startSpot(id) });
@@ -290,26 +290,23 @@ export class HomeDecor {
     if (!h) return;
     const c = this.spotCheck();
     if (!c.ok) {
-      this.hud.toast(`Không đặt được — ${c.label}`, WHY[c.label]); // decorCantPlace
+      baoLoi('Không đặt được', WHY[c.label] ? `${c.label} — ${WHY[c.label]}` : c.label); // decorCantPlace — dòng báo lỗi (V-201)
       return;
     }
     this.act({ kind: 'place', valid: true });
   }
 
   private act(a: EditAction): void {
-    const before = this.s.held;
     const r = editStep(this.s, a);
     this.s = r.state;
     if (r.exit) {
       this.exit();
       return;
     }
-    if (r.stored) this.hud.toast(`Đã cất ${decorItem(r.stored)?.name ?? ''} vào túi`); // decorStored
-    if (!before && this.s.held && isDesktop() && !this.keysShown) {
-      this.keysShown = true;
-      this.hud.toast('Q E xoay · Click đặt · Esc huỷ · Delete cất'); // gợi ý phím lần đầu
-    }
     this.redraw();
+    const st = r.stored;
+    // noticeStored — dòng thông tin + hình mini bay vào ô của món trên dải kho (V-201)
+    if (st) baoTin(`Đã cất ${decorItem(st)?.name ?? ''} vào túi`, (s) => decorPicture(st, s), this.tray.cardOf(st));
     if (r.save) void this.persist();
   }
 
@@ -335,16 +332,9 @@ export class HomeDecor {
     const area = this.area;
     const indoor = area?.where === 'trong';
     const cards = bagStock(this.s.home, area?.where ?? 'ngoai', h ? { item: h.item, lifted: !!h.from } : null);
-    const desk = isDesktop();
     this.tray.render({ indoor, count: this.others().length + (h?.from ? 1 : 0), max: area?.maxItems ?? 40, cards });
     this.tray.hold(h ? { item: h.item, name: decorItem(h.item)?.name ?? '', lifted: !!h.from, left: bagLeft(this.s, h.item) } : null);
     this.hud.setHolding(h ? { ok: c.ok, reason: c.ok ? null : c.label } : null);
-    let hint: string;
-    if (h) hint = desk ? 'Di chuột để dời · Q E xoay · click để đặt' : 'Kéo món để dời · Xoay, Đặt, Cất, Huỷ'; // decorHintHoldDesktop / decorHintHold
-    else if (indoor) hint = 'Gian trong · chọn đồ trong nhà để đặt'; // decorHintIndoor
-    else if (!cards.length) hint = 'Chạm đồ trong sân để dời hoặc cất'; // decorHintBagEmpty
-    else hint = desk ? 'Chọn đồ trong túi để đặt · click đồ trong sân để dời' : 'Chọn đồ trong túi để đặt · chạm đồ trong sân để dời'; // decorHintIdle
-    this.hud.setHint(hint, !!h);
   }
 
   /** Lưu cả danh sách (R-NHA-3): ví thử → trình duyệt; Flutter từ chối (vượt số cái) → nạp lại. */

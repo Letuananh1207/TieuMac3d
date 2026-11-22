@@ -25,9 +25,8 @@ export const TOOL_NAMES: Record<ToolId, string> = {
  */
 export const TOOL_KEYS: Record<ToolId, string> = { banDo: 'm', veNha: 'h', bieuCam: 'g', tuiDo: 'b', soTu: 'j' };
 
-/** Thẻ khi bấm Về nhà lúc đang ở nhà (R-HANH-7), hiện khoảng `HOME_HERE_SECONDS` giây. */
+/** Dòng thông tin khi bấm Về nhà lúc đang ở nhà (R-HANH-7, hệ thông báo chung V-201). */
 export const HOME_HERE_TEXT = 'Bạn đang ở Nhà của ta';
-export const HOME_HERE_SECONDS = 2;
 
 /** Bảng đang mở từ thanh: bảng Biểu cảm (nổi trên thanh) hay tấm Túi đồ (che thanh — R-THANH-1). */
 export type ToolPanel = 'bieuCam' | 'tuiDo';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boughtText, farmBuyLabel, khoCells, khoPage, KHO_TABS, NONG_SHOP_TABS, nongConfirmView, releasedText, releaseRefusedText, shopCards, shortText } from './khoNong';
+import { boughtSub, farmBuyLabel, goodName, khoCells, khoPage, KHO_TABS, NONG_SHOP_TABS, nongConfirmView, releasedText, releaseRefusedText, shopCards, shortText } from './khoNong';
 import { freshNong, type NongState } from './nong';
 
 const withNuoi = (nuoi: NongState['nuoi'], extra: Partial<NongState> = {}): NongState => ({ ...freshNong(), nuoi, ...extra });
@@ -78,9 +78,9 @@ describe('Cửa hàng nông trại (R-NONG-11)', () => {
   });
 
   it('R-NONG-11: câu báo, nhãn ví', () => {
-    expect(boughtText('bo-con')).toBe('Đã mua Bò con — vào Kho nông trại');
-    expect(boughtText('ga-trang', 5)).toBe('Đã mua 5 Gà trắng — vào Kho nông trại');
-    expect(boughtText('thuc-an-ca')).toBe('Đã mua Thức ăn cá — đổ vào thùng thức ăn'); // V-145
+    expect([goodName('bo-con'), boughtSub('bo-con')]).toEqual(['Bò con', 'Vào Kho nông trại']); // báo "Bò con x1" (V-201)
+    expect(goodName('ga-trang')).toBe('Gà trắng');
+    expect(boughtSub('thuc-an-ca')).toBe('Đổ vào thùng thức ăn'); // V-145
     expect(shortText(36)).toBe('Còn thiếu 36 Văn tiền');
     expect(farmBuyLabel('ga-nau', -25)).toBe('−25 · Gà nâu');
   });

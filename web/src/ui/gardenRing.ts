@@ -39,8 +39,6 @@ export interface RingFrame {
   target?: { x: number; y: number } | null;
   /** 4 góc mặt luống trên màn (viền vàng) */
   corners: readonly { x: number; y: number }[] | null;
-  /** máy tính, trong rào, vòng đóng → viên nhắc "Click luống · E …" */
-  hint: boolean;
 }
 
 /** Hình của ô (hình minh hoạ đợt 2 hoặc hình giữ chỗ). */
@@ -60,10 +58,8 @@ export class GardenRing {
   private readonly head = document.createElementNS(NS, 'polygon');
   private readonly ring = h('div', 'gr-ring');
   private readonly band = h('div', 'gr-band');
-  private readonly keys = h('div', 'gr-keys');
   private readonly grid = h('div', 'gr-grid');
   private readonly why = h('div');
-  private readonly hintEl = h('div');
   private readonly probe = h('div');
   private face = '';
   private gridFace = '';
@@ -90,21 +86,16 @@ export class GardenRing {
     this.band.setAttribute('aria-hidden', 'true');
     this.ring.setAttribute('role', 'toolbar');
     this.ring.setAttribute('aria-label', 'Vòng công cụ');
-    this.keys.setAttribute('aria-hidden', 'true');
-    this.keys.append('1–6 chọn · ', h('kbd', '', 'Esc'), ' đóng'); // toolRingKeys
     this.grid.setAttribute('role', 'dialog');
     this.grid.setAttribute('aria-label', 'Chọn hạt để gieo');
     this.grid.hidden = true;
-    this.root.append(this.band, this.ring, this.keys, this.grid);
+    this.root.append(this.band, this.ring, this.grid);
     this.why.id = 'gardenWhy';
     this.why.setAttribute('role', 'status');
     this.why.hidden = true;
-    this.hintEl.id = 'gardenRingHint';
-    this.hintEl.hidden = true;
-    this.hintEl.append('Click luống · ', h('kbd', '', 'E'), ' mở vòng ở luống gần nhất'); // toolRingOpenKey
     this.probe.id = 'gardenSafe';
     this.probe.setAttribute('aria-hidden', 'true');
-    document.body.append(this.probe, this.svg, this.root, this.why, this.hintEl);
+    document.body.append(this.probe, this.svg, this.root, this.why);
   }
 
   get isOpen(): boolean {
@@ -113,7 +104,6 @@ export class GardenRing {
 
   /** Mỗi khung: vẽ / dời vòng theo luống. */
   render(f: RingFrame, dt: number): void {
-    this.hintEl.hidden = !f.hint;
     const v = f.view;
     if (!v || !f.anchor) {
       this.hide(!!v); // luống ra sau camera → ẩn ngay; vòng vừa đóng → thu về nếu vừa chọn
@@ -192,7 +182,7 @@ export class GardenRing {
     const wide = window.innerWidth > window.innerHeight;
     const mx = wide ? 55 : 16;
     this.area = { left: s.left + mx, top: s.top + 16, right: s.right - mx, bottom: s.bottom - 16 };
-    const sel = ['.mini-map', '#wallet', '#toolbar', '#joyGhost', '#actions .act', '#chatBtn', '#decorBtn'];
+    const sel = ['.mini-map', '#toolbar', '#joyGhost', '#actions .act', '#chatBtn', '#decorBtn'];
     this.avoid = [];
     for (const q of sel) {
       document.querySelectorAll<HTMLElement>(q).forEach((e) => {

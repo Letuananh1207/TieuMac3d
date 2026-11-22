@@ -24,12 +24,9 @@
 .mm-ring{position:absolute;inset:0;border-radius:var(--minimap-radius);box-shadow:inset 0 0 0 2px var(--gold);pointer-events:none}
 .mm-north{position:absolute;left:0;top:0;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:var(--jade);color:#fff;border:1.5px solid #fff;font-size:11px;font-weight:700;line-height:17px;text-align:center;pointer-events:none}
 .mm-floor{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);height:20px;box-sizing:border-box;padding:0 8px;border-radius:999px;background:var(--jade);color:#fff;border:1.5px solid #fff;font-size:11px;font-weight:700;line-height:17px;white-space:nowrap;pointer-events:none}
-.mm-hint{position:fixed;z-index:6;left:calc(var(--sa-left) + 20px + var(--minimap) + 12px);top:calc(var(--sa-top) + 14px + var(--minimap) / 2 - 15px);height:30px;box-sizing:border-box;padding:0 10px 0 6px;border-radius:999px;background:rgba(244,247,246,.92);outline:1px solid var(--frost-outline);display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;pointer-events:none;animation:mm-in .2s ease-out}
-@media (orientation:landscape){.mm-hint{left:calc(max(16px,calc(var(--sa-left) + 16px)) + var(--minimap) + 12px);top:calc(16px + var(--minimap) / 2 - 15px)}}
-.mm-hint svg{width:14px;height:14px;fill:none;stroke:var(--jade);stroke-width:2.6;stroke-linecap:round}
 
 /* ---------- bản đồ lớn: ẩn mọi HUD (cả ví), cảnh tối 32 % ---------- */
-body.area-map #joy,body.area-map #joyGhost,body.area-map #actions,body.area-map #talk,body.area-map #seat,body.area-map #exit,body.area-map #guide,body.area-map #shop,body.area-map #wallet,body.area-map .learn,body.area-map #chat,body.area-map #chatBtn,body.area-map #chatBubbles,body.area-map #nameTag,body.area-map #decorBtn{display:none !important}
+body.area-map #joy,body.area-map #joyGhost,body.area-map #actions,body.area-map #talk,body.area-map #seat,body.area-map #exit,body.area-map #guide,body.area-map #shop,body.area-map .learn,body.area-map #chat,body.area-map #chatBtn,body.area-map #chatBubbles,body.area-map #nameTag,body.area-map #decorBtn{display:none !important}
 .big-map{position:fixed;inset:0;z-index:30;touch-action:none}
 .bm-dim{position:absolute;inset:0;background:rgba(36,50,58,.32)}
 .bm-sheet{position:absolute;left:16px;right:16px;top:calc(var(--sa-top) + 10px);bottom:calc(var(--sa-bottom) + 18px + 48px + 14px);display:flex;flex-direction:column;filter:drop-shadow(0 10px 24px rgba(36,50,58,.35))}

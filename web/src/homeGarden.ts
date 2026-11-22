@@ -6,7 +6,7 @@
  * `main.ts` chỉ tạo khi cảnh có `garden`.
  *
  * HUD (thiết kế 2026-11-15.29 + 2026-11-16.4): vòng công cụ quanh luống + lưới hạt (`ui/gardenRing.ts`), chữ nổi
- * (`ui/gardenFloat.ts`), nhãn đang lớn + hàng dấu luống + tấm báo (`ui/gardenHud.ts`), chữ
+ * (`ui/gardenFloat.ts`), nhãn đang lớn + hàng dấu luống (`ui/gardenHud.ts`), báo nhận món / luống chín (`ui/thongBao.ts`, V-201), chữ
  * + số ở `zones/vuonHud.ts`, `zones/vuonVongHud.ts`, `zones/cuaHang.ts`. Bảng mở → nhân vật đứng yên (`active`). Chế
  * độ gỡ lỗi `?debug` vẫn có `window.__hocXaVuon` (state / act / spot) để thử trong Console.
  */
@@ -21,10 +21,15 @@ import type { GardenSpec } from './scene/spec';
 import type { Garden3D } from './scene/vuonLuong';
 import { GardenFloat } from './ui/gardenFloat';
 import { GardenHud, type MarkAt } from './ui/gardenHud';
+import { baoNhan, baoTin } from './ui/thongBao';
+import { datGoiY } from './ui/goiY';
+import { itemPicture } from './ui/nongArt';
+import { SPARKLE } from './ui/cropArt';
+import { svgIcon } from './ui/decorIcons';
 import { CuaHangButton } from './ui/cuaHangButton';
 import { CuaHangPanel } from './ui/cuaHangPanel';
 import type { FarmRow, SellCard } from './zones/cuaHang';
-import type { NongItem, NongProduct } from './zones/nong';
+import type { NongProduct } from './zones/nong';
 import { seedCrop, type ShopEntry } from './zones/shopView';
 import { FERT_ITEM } from './zones/vuonCham';
 import { GardenRing } from './ui/gardenRing';
@@ -34,7 +39,6 @@ import { cropOf, freshGarden, plotOf, plotState, ripeCount, type CropId, type Ga
 import {
   gardenHudShown,
   shopBtnShown,
-  harvestToast,
   lookText,
   MARK_RANGE,
   nearestPlot,
@@ -42,14 +46,13 @@ import {
   seedLabel,
   sellLabel,
   pickSpot,
-  ripeToast,
+  ripeText,
   seedCards,
   type GardenBusy,
   type GardenSpot,
 } from './zones/vuonHud';
 import { fertLabel } from './zones/vuonCham';
 import { plotBadges, RING_GAP_PX, ringLiftM, RING_SIZES } from './zones/vuonVongHud';
-import { dangBanMay } from './input/cheDoNhap';
 import { gardenTrialAct } from './zones/walletRules';
 
 /** Nhãn đang lớn trên luống (m trên mặt luống). */
@@ -70,8 +73,8 @@ export interface HomeGardenDeps {
   trial: TrialStore | null;
   /** hệ số lớn nhanh `?vuon=` (chỉ ví thử) */
   speed: number;
-  /** ví HUD: tiền vừa đổi ([amount] âm = trừ) + nhãn (R-TIEN-5); [balance] = số dư mới; [from] = điểm màn xu bay ra */
-  coins(amount: number, label: string, balance: number, from?: () => { x: number; y: number } | null): void;
+  /** tiền vừa đổi ([amount] âm = trừ) + nhãn (R-TIEN-5: xu to / dòng thông tin — V-201); [balance] = số dư mới */
+  coins(amount: number, label: string, balance: number): void;
   /** số dư hiện tại (hộp mở ô — đang có / còn lại) */
   balance(): number;
   /** bảng vườn vừa mở: dừng joystick / bỏ đích đi */
@@ -83,12 +86,6 @@ export interface HomeGardenDeps {
   character: Character;
   /** đặc tả vườn (rào / vườn không rào V-82, cạnh luống) — `gardenWork.ts` */
   spec: GardenSpec;
-}
-
-/** Điểm màn ô Túi đồ trên thanh công cụ (quả bay khi thu); thanh ẩn → `null`. */
-function bagPoint(): { x: number; y: number } | null {
-  const b = document.querySelector('#toolbar:not(.tb-hidden) .tb-tuiDo .tb-disc')?.getBoundingClientRect();
-  return b && b.width > 0 ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null;
 }
 
 /**
@@ -114,8 +111,6 @@ export class HomeGarden {
   private readonly shop: CuaHangPanel;
   private readonly shopBtn: CuaHangButton;
   private noShopBtn = false;
-  /** điểm màn xu bay ra khi bán (thẻ / nút vừa chạm ở cửa hàng) */
-  private sellFrom: { x: number; y: number } | null = null;
   private readonly ring: GardenRing;
   private readonly floats = new GardenFloat();
   private camera: THREE.Camera | null = null;
@@ -139,7 +134,7 @@ export class HomeGarden {
       farm: () => this.farm?.rows() ?? [],
       today: () => maNgayVN(this.now),
       buy: (entry, count) => this.buy(entry, count),
-      sell: (card, from) => this.sellCard(card, from),
+      sell: (card) => this.sellCard(card),
       closed: () => undefined,
     });
     this.shopBtn = new CuaHangButton(() => this.openShop());
@@ -155,12 +150,10 @@ export class HomeGarden {
       now: () => this.now,
       speed: () => this.speed,
       act: (a) => this.act(a),
-      harvested: (crop, got, i) => {
+      harvested: (crop, got) => {
         const c = cropOf(crop);
         if (!c) return;
-        this.hud.toast(harvestToast(c, got)); // R-VUON-6
-        const from = this.screenOf(i, FLOAT_Y);
-        if (from) this.floats.fly(c.id, from, bagPoint());
+        baoNhan({ id: c.id, ten: c.name, n: got, ve: (s) => itemPicture(c.id, s) }); // R-VUON-6: bay vào Túi đồ (V-201)
       },
       float: (t, i) => {
         const at = this.screenOf(i, FLOAT_Y);
@@ -209,21 +202,10 @@ export class HomeGarden {
     this.noShopBtn = true;
   }
 
-  /** Tấm báo vườn (dùng chung cho nông trại). */
-  toast(t: Parameters<GardenHud['toast']>[0]): void {
-    this.hud.toast(t);
-  }
-
   /** Chữ nổi tại điểm cảnh [at] (nông trại). */
   floatAt(t: Parameters<GardenFloat['show']>[0], at: THREE.Vector3): void {
     const p = this.project(at);
     if (p) this.floats.show(t, p);
-  }
-
-  /** Vật bay từ điểm cảnh [at] vào ô Túi đồ (nông trại). */
-  flyAt(item: CropId | NongItem, at: THREE.Vector3): void {
-    const p = this.project(at);
-    if (p) this.floats.fly(item, p, bagPoint());
   }
 
   /** Vườn mới từ thao tác ngoài vườn (rắc thóc trừ 1 Lúa — R-NONG-2). */
@@ -289,7 +271,7 @@ export class HomeGarden {
   }
 
   /**
-   * Nạp vườn đã lưu (R-VUON-1). [arrive] = vừa vào Nhà của ta → có luống chín thì tấm báo "Vườn rau: n luống đã chín"
+   * Nạp vườn đã lưu (R-VUON-1). [arrive] = vừa vào Nhà của ta → có luống chín thì dòng thông tin "Vườn rau: n luống đã chín"
    * (R-VUON-6); nạp lại sau `resume` (Tạp hoá vừa bán hạt) thì không báo lại.
    */
   async load(arrive = true): Promise<void> {
@@ -302,7 +284,7 @@ export class HomeGarden {
     }
     this.redraw();
     const ripe = ripeCount(this.g, this.now, this.speed);
-    if (arrive && ripe > 0) this.hud.toast(ripeToast(ripe));
+    if (arrive && ripe > 0) baoTin(ripeText(ripe), (s) => svgIcon(SPARKLE, s, '-10 -10 20 20')); // R-VUON-6 (V-201)
   }
 
   /**
@@ -324,10 +306,11 @@ export class HomeGarden {
         anchor: ring ? this.ringAnchor(i) : null,
         target: ring ? this.screenOf(i, 0) : null,
         corners: ring ? this.cornersOf(i, camera) : null,
-        hint: free && !ring && this.work.inFence && dangBanMay(),
       },
       dt,
     );
+    // gợi ý thao tác (V-201): trong rào, vòng đóng → "E Mở vòng · Click Chọn luống" (cảm ứng "Chạm luống để chăm"); vòng mở → "1–6 Chọn · Esc Đóng"
+    datGoiY('vuon', !free ? null : ring ? 'vuonVong' : this.work.inFence ? 'vuon' : null);
     const s = free && !ring ? this.spot() : null;
     this.hud.set(s, s ? this.anchorOf(s) : null);
     this.hud.follow(camera);
@@ -461,10 +444,8 @@ export class HomeGarden {
 
   /**
    * Bán ở tab Bán (R-VUON-7, R-NONG-7): thẻ → 1 cái (nông sản vườn theo trần / sản phẩm nông trại); `null` = "Bán hết" cả hai.
-   * Xu bay ra từ [from] (thẻ / nút vừa chạm).
    */
-  private async sellCard(card: SellCard | null, from: { x: number; y: number } | null): Promise<boolean> {
-    this.sellFrom = from;
+  private async sellCard(card: SellCard | null): Promise<boolean> {
     if (!card) {
       const r = await this.act({ act: 'sell', crop: null });
       const f = this.farm ? await this.farm.sell(null) : false;
@@ -472,11 +453,6 @@ export class HomeGarden {
     }
     if (card.farm) return (await this.farm?.sell(card.id as NongProduct, 1)) ?? false;
     return !!(await this.act({ act: 'sell', crop: card.id as CropId, count: 1 }))?.ok;
-  }
-
-  /** Điểm màn xu bay ra khi bán (thẻ / nút vừa chạm ở cửa hàng; không có → nút giỏ). */
-  get sellScreen(): { x: number; y: number } | null {
-    return this.sellFrom ?? this.shopBtn.point;
   }
 
   /** Làm một thao tác: ví thử tự tính; có Flutter → `gardenAct`. Được → vẽ lại + báo ví HUD. */
@@ -503,7 +479,7 @@ export class HomeGarden {
       this.g = r.garden;
       this.redraw();
       if (a.act === 'weed') this.farm?.weeded(); // nhổ cỏ → +1 Cỏ khô (R-NONG-5)
-      if (r.amount !== 0) this.d.coins(r.amount, this.label(a, r.amount), balance, a.act === 'sell' ? () => this.sellScreen : undefined);
+      if (r.amount !== 0) this.d.coins(r.amount, this.label(a, r.amount), balance);
     }
     return r;
   }

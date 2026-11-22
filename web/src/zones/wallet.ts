@@ -1,5 +1,5 @@
 /**
- * Văn tiền 文錢 phía trang (R-TIEN-1, R-TIEN-3, R-TIEN-5): định dạng số, số xu bay, nhãn lý do của một ván, so số dư
+ * Văn tiền 文錢 phía trang (R-TIEN-1, R-TIEN-3, R-TIEN-5): định dạng số, nhãn lý do (xu to "+n Văn tiền" — V-201), so số dư
  * trước / sau. Thuần — không DOM. **Luật tiền (thưởng, trần, mua) ở Dart `app/lib/journey/wallet.dart`**; trang chỉ
  * hiện câu trả lời của Flutter (`earnGame`, `getProgress` — docs/bridge.md), không tính lại.
  */
@@ -24,9 +24,9 @@ export function formatCoins(n: number): string {
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-/** Số xu bay của một khoản: 1 xu / 5 Văn tiền, làm tròn lên, tối đa 5 (R-TIEN-5). */
-export function coinsToFly(amount: number): number {
-  return amount > 0 ? Math.min(5, Math.ceil(amount / 5)) : 0;
+/** Lý do trong nhãn ví (R-TIEN-5, V-201): "+8 · Thắng Cờ caro" → "Thắng Cờ caro"; "−5 · Cho Tiểu Líu Lo" → "Cho Tiểu Líu Lo"; không có số → giữ nguyên. */
+export function lyDoTien(label: string): string {
+  return label.replace(/^[+−-]\s*[\d\s]+·\s*/u, '');
 }
 
 const GAME_NAME: Record<GameKind, string> = { co: 'Cờ caro', 'dan-cam': 'Đàn cầm' };

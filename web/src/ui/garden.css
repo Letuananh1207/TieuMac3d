@@ -29,21 +29,9 @@
 .gf.still{animation:gf-still 1s linear forwards}
 @keyframes gf-up{0%{transform:translate(-50%,-100%)}70%{opacity:1}100%{transform:translate(-50%,calc(-100% - 40px));opacity:0}}
 @keyframes gf-still{0%,70%{opacity:1}100%{opacity:0}}
-.gf-fruit{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(36,50,58,.3);display:flex;align-items:center;justify-content:center}
 
-/* tấm báo: nền slate bo 12, chữ trắng 13 (dòng 2: 12 mờ .8), hình 28–36 bên trái; cạnh bản đồ nhỏ, 3 s, không chặn bấm */
-#gardenToast{position:fixed;z-index:7;left:calc(var(--sa-left) + 20px + var(--minimap,148px) + 12px);right:calc(var(--sa-right) + 16px);top:calc(var(--sa-top) + 56px);box-sizing:border-box;padding:10px 12px;border-radius:12px;background:var(--slate);color:#fff;box-shadow:0 8px 22px rgba(36,50,58,.35);display:flex;align-items:center;gap:10px;pointer-events:none;animation:gt-in .2s ease-out}
-#gardenToast[hidden]{display:none}
-#gardenToast .pic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center}
-#gardenToast .pic.thu{background:var(--map-paper,#f2eada)}
-#gardenToast .txt{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.35;min-width:0}
-#gardenToast .sub{font-size:12px;opacity:.8}
-@keyframes gt-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 /* HUD vườn ẩn khi trang trí / bản đồ / thoại / ngồi / màn Flutter (dấu luống là cảnh — vẫn hiện, trừ màn phủ cảnh) */
 body.decorating #gardenLabel,body.map-open #gardenLabel,
-body.talking #gardenLabel,body.covered #gardenLabel,body.covered #gardenToast,body.covered #gardenMarks{display:none !important}
+body.talking #gardenLabel,body.covered #gardenLabel,body.covered #gardenMarks{display:none !important}
 
-@media (orientation:landscape) and (max-height:600px){
-  #gardenToast{left:calc(max(16px,calc(var(--sa-left) + 16px)) + var(--minimap,128px) + 12px);right:auto;top:12px;width:300px}
-}

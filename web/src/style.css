@@ -16,6 +16,15 @@
   --on-jade:#fff;
   --jade-press:#1f4035; /* nút ngọc lục đang nhấn (token jade-press, 2026-11-13.9) */
   --gold:#d4a64a;       /* chấm vàng — hoạ tiết duy nhất */
+  /* thông báo "vật phẩm bay" (token notice-*, 2026-11-22.21 — ui/thongBao.css) */
+  --notice-text:#fff;
+  --notice-outline:rgba(36,50,58,.92);
+  --notice-glow:radial-gradient(circle,rgba(255,236,178,.95) 0%,rgba(255,214,120,.55) 34%,rgba(255,214,120,.18) 55%,transparent 70%);
+  --notice-spark:#FFF4D6;
+  --notice-trail:#F2C45A;
+  --notice-error:#FF7A5C;
+  --notice-error-outline:#5A1A10;
+  --notice-count:#FFE08A;
   --frost:rgba(244,247,246,.82);
   --frost-weak:rgba(244,247,246,.45);    /* vòng joystick gợi ý */
   --frost-line:rgba(255,255,255,.95);    /* viền trong 1px */
@@ -155,7 +164,10 @@ html.hac body > :not(#stage):not(#loading):not(#crane){visibility:hidden !import
 .hc-bar{--p:0;position:relative;margin-top:8px;width:120px;height:2px;border-radius:999px;background:var(--hc-track)}
 .hc-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p) * 100%);border-radius:999px;background:var(--hc-done)}
 .hc-head{position:absolute;left:calc(var(--p) * 100% - 3px);top:-2px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(212,166,74,.25)}
-.hc-hint{position:absolute;left:0;right:0;bottom:calc(var(--sa-bottom) + 26px);display:grid;justify-items:center;font-size:13px;font-weight:500;color:var(--hc-muted);text-shadow:var(--hc-glow);opacity:0;pointer-events:none}
+/* gợi ý đáy màn mây = hàng gợi ý thao tác chung (V-201, ui/thongBao.css .tb-goi-y): chip biểu tượng chạm + nhãn chữ trắng viền, không nền */
+.hc-hint{--tb-vc:var(--notice-outline);position:absolute;left:0;right:0;bottom:calc(var(--sa-bottom) + 26px);display:grid;justify-items:center;font-size:13px;font-weight:700;color:var(--notice-text);opacity:0;pointer-events:none;
+  text-shadow:1.5px 0 0 var(--tb-vc),-1.5px 0 0 var(--tb-vc),0 1.5px 0 var(--tb-vc),0 -1.5px 0 var(--tb-vc),1px 1px 0 var(--tb-vc),-1px 1px 0 var(--tb-vc),1px -1px 0 var(--tb-vc),-1px -1px 0 var(--tb-vc),0 3px 8px rgba(0,0,0,.35)}
+.hc-skip svg{box-sizing:content-box;padding:3px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(36,50,58,.58);color:#fff}
 .hc-hint > span{grid-area:1/1;display:flex;align-items:center;gap:6px;transition:opacity .2s}
 .hc-wait,.hc-hint.cho .hc-skip{opacity:0}
 .hc-hint.cho .hc-wait{opacity:1}
@@ -247,7 +259,8 @@ body.map-open #actions,body.map-open #talk,body.map-open #seat,body.map-open #ex
 /* bản đồ truyền tống (R-HANH-2) — canvas BanDo-doc / BanDo-ngang, mục 2026-11-13.9. Cuộn 3D ở dọc: rộng 97 % màn
    (cao ≈ 57,2vw), tâm ở 40 % chiều cao → gợi ý ở trên mép cuộn 46 px, thẻ dưới mép cuộn 21 px */
 #mapHud{position:fixed;inset:0;z-index:7;pointer-events:none}
-#mapHint{position:absolute;left:50%;top:calc(40% - 28.6vw - 46px);transform:translateX(-50%);height:32px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;background:rgba(244,247,246,.86);outline-color:rgba(36,50,58,.14);border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+/* gợi ý trên bản đồ: chữ trên cảnh không khung (V-201 — không còn viên thuốc trắng ở đỉnh màn) */
+#mapHint{position:absolute;left:50%;top:calc(40% - 28.6vw - 40px);transform:translateX(-50%);height:32px;display:flex;align-items:center;font-size:14px;font-weight:700;white-space:nowrap}
 .map-card{position:absolute;left:24px;right:24px;top:calc(40% + 28.6vw + 21px);box-sizing:border-box;padding:12px 16px;display:flex;align-items:center;gap:12px;background:rgba(244,247,246,.92);border:1px solid var(--frost-line);outline:1px solid rgba(168,50,42,.35);border-radius:14px;box-shadow:0 8px 22px rgba(36,50,58,.25);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud)}
 .map-card .lock{flex:none;width:28px;height:28px;border-radius:50%;background:var(--slate);position:relative}
 .map-card .lock::before{content:"";position:absolute;left:8px;top:13px;width:12px;height:9px;border-radius:2px;background:#f4f7f6}

@@ -52,7 +52,6 @@ export interface Stall {
   grid: HTMLUListElement;
   foot: HTMLElement;
   confirm: HTMLElement;
-  toast: HTMLElement;
 }
 
 /** Quầy chợ: mái ngói + dải tên [title] + nút đóng, cột gỗ hai bên, hàng tab, bảng giấy (dòng phụ, lưới, chân). */
@@ -80,11 +79,8 @@ export function buildStall(title: string, onClose: () => void): Stall {
   const confirm = h('div', 'ch-confirm');
   confirm.hidden = true;
   confirm.setAttribute('role', 'dialog');
-  const toast = h('div', 'ch-toast');
-  toast.hidden = true;
-  toast.setAttribute('role', 'status');
-  stall.append(roof, name, close, frame, confirm, toast);
-  return { stall, tabs, sub, grid, foot, confirm, toast };
+  stall.append(roof, name, close, frame, confirm);
+  return { stall, tabs, sub, grid, foot, confirm };
 }
 
 /** Tab lớn (viên): biểu tượng + nhãn; đang chọn = son viền ngọc. */
@@ -177,13 +173,3 @@ export function confirmNodes(c: ConfirmSpec): HTMLElement[] {
   return [top, qty, dl, row];
 }
 
-/** Tấm báo trong quầy (title + dòng phụ) hiện [ms] rồi ẩn; trả mã hẹn giờ. */
-export function showToast(toast: HTMLElement, title: string, sub: string, ms: number, timer: number): number {
-  const txt = h('div', 'ch-cTxt');
-  txt.append(h('b', '', title));
-  if (sub) txt.append(h('span', '', sub));
-  toast.replaceChildren(txt);
-  toast.hidden = false;
-  window.clearTimeout(timer);
-  return window.setTimeout(() => (toast.hidden = true), ms);
-}

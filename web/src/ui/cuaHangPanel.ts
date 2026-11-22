@@ -14,12 +14,12 @@ import { svgIcon } from './decorIcons';
 import { itemPicture } from './nongArt';
 import { FERT_BAG } from './vuonIcons';
 import { coinIcon } from './wallet';
-import { basketIcon, blanks, buildStall, button, clockIcon, coin, confirmNodes, h, line, moneyChip, pager, showToast, tabButton } from './cuaHangKhung';
+import { basketIcon, blanks, buildStall, button, clockIcon, coin, confirmNodes, h, line, moneyChip, pager, tabButton } from './cuaHangKhung';
+import { baoNhan } from './thongBao';
 import { bangFit } from './bang';
 import { ganLatTrang } from './latTrang';
 
 /** Tấm "Đã mua" hiện 2,5 s. */
-const BOUGHT_MS = 2500;
 
 /** Hình thẻ mua: cây chín + gói hạt góc / bao phân. */
 function buyArt(c: BuyCard, size: number): Node[] {
@@ -38,8 +38,8 @@ export interface CuaHangHost {
   today(): number;
   /** mua [count] (hạt / phân) — `true` = đã mua */
   buy(entry: ShopEntry, count: number): Promise<boolean>;
-  /** bán 1 cái của [card]; `null` = "Bán hết"; [from] = điểm màn xu bay ra */
-  sell(card: SellCard | null, from: { x: number; y: number } | null): Promise<boolean>;
+  /** bán 1 cái của [card]; `null` = "Bán hết" (tiền báo bằng xu to giữa màn — V-201) */
+  sell(card: SellCard | null): Promise<boolean>;
   closed(): void;
 }
 
@@ -53,14 +53,12 @@ export class CuaHangPanel {
   private readonly grid: HTMLUListElement;
   private readonly foot: HTMLElement;
   private readonly confirm: HTMLElement;
-  private readonly toast: HTMLElement;
   private tab: CuaTab = 'hat';
   private speed: SeedSpeed = 'mau';
   private page = 0;
   private picked: BuyCard | null = null;
   private qty = 1;
   private busy = false;
-  private toastTimer = 0;
 
   constructor(private readonly host: CuaHangHost) {
     this.root.id = 'cuaHang';
@@ -71,7 +69,7 @@ export class CuaHangPanel {
     this.dim.hidden = true;
     this.dim.addEventListener('click', () => this.close());
     const k = buildStall(CUA_HANG_TITLE, () => this.close());
-    ({ tabs: this.tabs, sub: this.sub, grid: this.grid, foot: this.foot, confirm: this.confirm, toast: this.toast } = k);
+    ({ tabs: this.tabs, sub: this.sub, grid: this.grid, foot: this.foot, confirm: this.confirm } = k);
     this.fit.append(k.stall);
     this.root.append(this.fit);
     document.body.append(this.dim, this.root);
@@ -89,7 +87,6 @@ export class CuaHangPanel {
     this.speed = 'mau';
     this.page = 0;
     this.picked = null;
-    this.toast.hidden = true;
     this.root.hidden = false;
     this.dim.hidden = false;
     document.body.classList.add('cua-hang');
@@ -102,7 +99,6 @@ export class CuaHangPanel {
     if (this.picked) return this.pick(null);
     this.root.hidden = true;
     this.dim.hidden = true;
-    window.clearTimeout(this.toastTimer);
     document.body.classList.remove('cua-hang');
     this.host.closed();
   }
@@ -201,7 +197,7 @@ export class CuaHangPanel {
     const foot: HTMLElement[] = [this.money, pager(p, pageText(p), (d) => this.turn(d))];
     if (f.allText) {
       const allBtn = button('ch-sellAll', coinIcon(20), f.allText);
-      allBtn.addEventListener('click', () => void this.sellNow(null, allBtn));
+      allBtn.addEventListener('click', () => void this.sellNow(null));
       foot.push(allBtn);
     }
     this.foot.replaceChildren(...foot);
@@ -216,17 +212,16 @@ export class CuaHangPanel {
     const rows = h('span', 'ch-rows');
     rows.append(line(coin(15), perItemText(c.price)), h('span', 'ch-row note', c.canSell ? 'Chạm để bán 1' : 'Đủ trần hôm nay'));
     b.append(h('span', 'ch-name', c.name), art, rows);
-    if (c.canSell) b.addEventListener('click', () => void this.sellNow(c, b));
+    if (c.canSell) b.addEventListener('click', () => void this.sellNow(c));
     else b.setAttribute('aria-disabled', 'true');
     li.append(b);
     return li;
   }
 
-  private async sellNow(c: SellCard | null, from: HTMLElement): Promise<void> {
+  private async sellNow(c: SellCard | null): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    const r = from.getBoundingClientRect();
-    await this.host.sell(c, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    await this.host.sell(c);
     this.busy = false;
     if (this.isOpen) this.render();
   }
@@ -277,8 +272,8 @@ export class CuaHangPanel {
     this.busy = false;
     this.picked = null;
     if (ok) {
-      const v = boughtView(c.entry);
-      this.toastTimer = showToast(this.toast, v.title, v.sub, BOUGHT_MS, this.toastTimer);
+      // đã mua: báo nhận món trên quầy, không bay (V-201)
+      baoNhan({ id: c.entry.id, ten: c.entry.name, n: this.qty, ve: (s) => buyArt(c, s)[0] as Element, lyDo: boughtView(c.entry).sub, taiCho: true });
     }
     if (this.isOpen) this.render();
   }

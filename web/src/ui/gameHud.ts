@@ -149,7 +149,7 @@ export class GameHud {
     row.append(again, leave);
     c.append(avatar(npc.id, 56, 'big'), tag, head);
     if (r.reward) {
-      // dòng nhỏ "+8 Văn tiền" — tiền đã ghi, xu bay khi "Rời bàn" (R-TIEN-3, quyết định 4)
+      // dòng nhỏ "+8 Văn tiền" — tiền đã ghi, xu to báo khi "Rời bàn" (V-201) (R-TIEN-3, quyết định 4)
       const coins = node('div', 'coins');
       coins.append(coinIcon(18), r.reward);
       c.append(coins);

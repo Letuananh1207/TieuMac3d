@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanceChange, coinsToFly, deltaText, formatCoins, gameRewardLabel, gameResultLine, parseGameEarning } from './wallet';
+import { balanceChange, deltaText, lyDoTien, formatCoins, gameRewardLabel, gameResultLine, parseGameEarning } from './wallet';
 
 describe('ví (R-TIEN-1)', () => {
   it('R-TIEN-1: số ngăn nghìn bằng dấu cách; âm / lạ → 0', () => {
@@ -23,8 +23,11 @@ describe('ví (R-TIEN-1)', () => {
 });
 
 describe('hiệu ứng nhận tiền (R-TIEN-5)', () => {
-  it('R-TIEN-5: 1 xu / 5 Văn tiền, làm tròn lên, tối đa 5', () => {
-    expect([0, 2, 3, 5, 8, 10, 20, 50].map(coinsToFly)).toEqual([0, 1, 1, 1, 2, 2, 4, 5]);
+  it('R-TIEN-5: xu to "+n Văn tiền" + dòng lý do; khoản trừ "−n Văn tiền · {lý do}" (V-201)', () => {
+    expect(lyDoTien('+10 · Học bài Chào hỏi')).toBe('Học bài Chào hỏi');
+    expect(lyDoTien('+1 280 · Bán nông sản')).toBe('Bán nông sản');
+    expect(lyDoTien('−5 · Cho Tiểu Líu Lo')).toBe('Cho Tiểu Líu Lo');
+    expect(lyDoTien('Hôm nay trò chơi đã đủ thưởng')).toBe('Hôm nay trò chơi đã đủ thưởng');
   });
 
   it('R-TIEN-5: nhãn lý do của ván; đủ trần → nhãn đủ thưởng (R-TIEN-3)', () => {

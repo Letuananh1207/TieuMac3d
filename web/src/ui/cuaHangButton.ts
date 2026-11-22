@@ -44,10 +44,4 @@ export class CuaHangButton {
     if (this.wrap.hidden === !shown) return;
     this.wrap.hidden = !shown;
   }
-
-  /** Điểm màn tâm nút (xu bay khi bán lúc bảng đã đóng); ẩn → `null`. */
-  get point(): { x: number; y: number } | null {
-    const r = this.wrap.getBoundingClientRect();
-    return r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
-  }
 }

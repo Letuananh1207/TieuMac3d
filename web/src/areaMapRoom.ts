@@ -96,7 +96,6 @@ export class AreaMapRoom {
     const open = this.state.open;
     const f = this.frame;
     if (open) {
-      this.mini.dismissHint();
       this.mini.setShown(false);
       this.host.opened();
     }

@@ -14,10 +14,10 @@ import { el } from './dom';
 import { FERT_BAG } from './vuonIcons';
 import { ganPhim } from './phimNho';
 import { coinIcon } from './wallet';
+import { baoNhan } from './thongBao';
 import './shop.css';
 
 /** Tấm "Đã mua" hiện 3 s; viên "−n" dưới ví 1,5 s (thiết kế). */
-const BOUGHT_MS = 3000;
 const DELTA_MS = 1500;
 
 const ICON_CLOSE: readonly SvgNode[] = [['path', { d: 'M6 6l12 12M18 6L6 18' }]];
@@ -72,7 +72,6 @@ export class ShopPanel {
   private readonly list = h('div', 'sp-list');
   private readonly dim = h('div', 'sp-dim');
   private readonly confirm = h('section', 'sp-confirm');
-  private readonly toast = h('div', 'sp-toast');
   private balance = 0;
   private stock: DecorStock = { owned: {}, placed: {} };
   private tab: ShopTab = 'all';
@@ -80,7 +79,6 @@ export class ShopPanel {
   /** số hạt đang chọn trong hộp xác nhận (R-VUON-9) */
   private qty = 1;
   private readonly seedHint = h('p', 'sp-seedHint', SEED_GRID_HINT);
-  private toastTimer = 0;
   private deltaTimer = 0;
 
   constructor(
@@ -113,7 +111,6 @@ export class ShopPanel {
     this.stock = { owned: { ...stock.owned }, placed: { ...stock.placed } };
     this.tab = 'all';
     this.picked = null;
-    this.toast.hidden = true;
     this.walletBtn.classList.remove('down');
     this.walletWrap.querySelector('.wl-delta')?.remove();
     this.root.hidden = false;
@@ -124,7 +121,6 @@ export class ShopPanel {
   close(): void {
     if (this.root.hidden) return;
     this.picked = null;
-    window.clearTimeout(this.toastTimer);
     this.root.hidden = true;
     this.host.closed();
   }
@@ -182,8 +178,7 @@ export class ShopPanel {
     this.dim.setAttribute('aria-hidden', 'true');
     this.dim.addEventListener('click', () => this.pick(null));
     this.confirm.setAttribute('role', 'dialog');
-    this.toast.setAttribute('role', 'status');
-    return [hills, wrap, this.dim, this.confirm, this.toast];
+    return [hills, wrap, this.dim, this.confirm];
   }
 
   private pick(item: ShopEntry | null): void {
@@ -318,24 +313,16 @@ export class ShopPanel {
     if (r.ok) {
       this.balance = r.balance;
       this.stock = { ...this.stock, owned: { ...r.owned } };
-      this.showBought(item);
+      this.showBought(item, count);
       this.showDelta(item.price * count);
     }
     this.render();
   }
 
-  /** Tấm "Đã mua {vật}" + "Về nhà để đặt — …" 3 s; không tự đưa về nhà. */
-  private showBought(item: ShopEntry): void {
+  /** Đã mua: báo nhận món "{vật} x{n}" + dòng "Trong túi … · về nhà để đặt" giữa màn trên quầy, không bay (V-201); không tự đưa về nhà. */
+  private showBought(item: ShopEntry, count: number): void {
     const v = boughtView(item, stockLine(item, this.stock)?.inBag ?? 0);
-    const art = h('div', 'art');
-    art.append(...picture(item, 40));
-    const b = h('b', '', v.title); // shopBought
-    const txt = h('div', 'txt');
-    txt.append(b, h('span', 'sub', v.sub)); // shopBoughtSub
-    this.toast.replaceChildren(art, txt);
-    this.toast.hidden = false;
-    window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => (this.toast.hidden = true), BOUGHT_MS);
+    baoNhan({ id: item.id, ten: item.name, n: count, ve: (s) => picture(item, s)[0] as Element, lyDo: v.sub, taiCho: true }); // shopBought, shopBoughtSub
   }
 
   /** Ví đầu màn: viền son + viên "−n" 1,5 s (như ví HUD vừa trừ). */

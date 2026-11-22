@@ -5,7 +5,7 @@
  * bảng ao (chạm ao / nút "Xem ao" ở biển — R-NONG-9: lưới cá, thẻ tiến độ lớn từng con khi lướt / chạm — V-144), thùng thức ăn chung
  * (chạm thùng / nút "Thùng thức ăn" — R-NONG-14, V-145) + thẻ gà / bò con khi chạm / lướt (`vatNuoiThe.ts` — R-NONG-15), Cửa hàng nông trại + Kho nông trại (2 nút mép phải —
  * R-NONG-11/12/13, V-131: mua vật nuôi / cá giống / thức ăn cá, chạm con trong kho = thả vào sân gà / chuồng bò / ao), thao tác `nongAct`
- * rồi báo ví / tấm báo / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
+ * rồi báo ví / báo nhận món · lỗi (`ui/thongBao.ts`, V-201) / chữ nổi qua HUD vườn (`homeGarden.ts`), bán ở cửa hàng gia viên (móc `attachFarm`). File gốc như
  * `haiMang.ts` — `main.ts` tạo ở cảnh có vườn / nông trại (V-137: nông trại là cảnh riêng `nong-trai`; ở sân nhà không có công
  * trình 3D — chỉ móc cửa hàng gia viên + nhổ cỏ → cỏ khô). Thử trên Console: `__hocXaNong.state()`, `.bam()`.
  */
@@ -18,6 +18,10 @@ import type { AnimalKind, Farm3D } from './scene/nongTrai';
 import { BangAoCa } from './ui/bangAoCa';
 import { CamCauHop } from './ui/camCauHop';
 import { CuaHangNongPanel } from './ui/cuaHangNongPanel';
+import { baoLoi, baoNhan, baoTin } from './ui/thongBao';
+import { datGoiY } from './ui/goiY';
+import { itemPicture } from './ui/nongArt';
+import { goodImg } from './ui/khoNongArt';
 import { KhoNongButtons } from './ui/khoNongButtons';
 import { KhoNongPanel } from './ui/khoNongPanel';
 import { NongHud } from './ui/nongHud';
@@ -25,11 +29,11 @@ import { ThungThucAn } from './thungThucAn';
 import { VatNuoiThe } from './vatNuoiThe';
 import { VuotVe } from './vuotVe';
 import { chaoVe, DatDiDao } from './datDiDao';
-import { boughtText, farmBuyLabel, releasedText, releaseRefusedText, shortText } from './zones/khoNong';
-import { addHay, freshNong, penReady, penReadyCount, vineStage, type Animal, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
+import { boughtSub, farmBuyLabel, goodName, releasedText, releaseRefusedText, shortText } from './zones/khoNong';
+import { addHay, freshNong, NONG_NAMES, penReady, penReadyCount, vineStage, type Animal, type FarmGood, type NongAct, type NongProduct, type NongResult, type NongState } from './zones/nong';
 import { FEEDS, justAte, settleNong, type Feed } from './zones/nongNo';
 import { pondView } from './zones/aoCa';
-import { castPhase, doneFloat, FEEDER_TAP, farmButton, LOCK_ASK, SIGN_TAP, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, rectDist, refuseToast, takeText, type FarmSpot, type FishPhase } from './zones/nongHud';
+import { castPhase, doneFloat, FEEDER_TAP, farmButton, LOCK_ASK, SIGN_TAP, farmSpotAt, farmStoreRows, fishSpotAt, fishTick, rectDist, refuseToast, type FarmSpot, type FishPhase } from './zones/nongHud';
 import { sellLabel } from './zones/vuonHud';
 import { nongTrialAct, nongTrialStart } from './zones/walletRules';
 
@@ -46,7 +50,7 @@ export interface NongTraiDeps {
   overview?(on: boolean): void;
   /** số dư Văn tiền hiện tại (thẻ Cửa hàng nông trại) */
   balance(): number;
-  coins(amount: number, label: string, balance: number, from?: () => { x: number; y: number } | null): void;
+  coins(amount: number, label: string, balance: number): void;
   /** camera bám nhân vật (dắt đi dạo: chạm chỉ báo → camera quay về con — R-NONG-20) */
   cam?: { yaw: number };
 }
@@ -93,7 +97,7 @@ export class NongTrai {
       sell: (item, count) => this.sell(item, count),
       weeded: () => {
         this.s = addHay(this.s, 1); // Flutter / ví thử đã ghi — trang giữ bản sao (R-NONG-5)
-        this.d.garden.toast({ kind: 'thu', title: '+1 Cỏ khô vào kho', sub: 'Mang cho bò con ở chuồng đông nam', item: 'co-kho' });
+        baoNhan({ id: 'co-kho', ten: NONG_NAMES['co-kho'], ve: (s) => itemPicture('co-kho', s) }); // R-NONG-5: bay vào Túi đồ (V-201)
       },
     });
     // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao')`)
@@ -107,7 +111,7 @@ export class NongTrai {
     this.thung = new ThungThucAn({ state: () => this.s, garden: d.garden, balance: d.balance, act: (a) => this.act(a), beforeOpen });
     this.the = new VatNuoiThe(f, () => this.s);
     this.vuot = new VuotVe({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at) });
-    this.dat = new DatDiDao({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at), column: () => this.btns?.shopEl ?? null, cam: d.cam });
+    this.dat = new DatDiDao({ farm: f, the: this.the, player: d.player, state: () => this.s, column: () => this.btns?.shopEl ?? null, cam: d.cam });
     d.garden.hideShopButton(); // map Nông trại không có nút Cửa hàng gia viên (R-VUON-14)
     this.sync(); // bỏ đàn mẫu của đặc tả (Canvas 3D) ngay — chưa nạp xong = trống, không con ảo (L-32)
     const to: Partial<Record<FarmSpot, [number, number]>> = {
@@ -173,7 +177,7 @@ export class NongTrai {
     }
     this.sync();
     // vừa rời Nông trại lúc đang dắt (R-NONG-20): chữ nổi trên đầu nhân vật khi màn tải đã tan
-    if (!this.d.farm) setTimeout(() => chaoVe((text) => this.d.garden.floatAt({ text, sub: null }, this.anchor.copy(this.d.player.position).setY(this.d.player.position.y + 2.2))), 1500);
+    if (!this.d.farm) setTimeout(() => chaoVe((text) => baoTin(text)), 1500); // dòng thông tin (V-201)
   }
 
   /** Phím T: dắt đi dạo / thả về (R-NONG-20). `true` = đã dùng phím. */
@@ -232,6 +236,8 @@ export class NongTrai {
     this.sync();
     const b = this.spot ? farmButton(this.spot, this.s, this.now, this.fish, this.speed) : null;
     this.hud.set(b && this.spot ? { ...b, side: b.side?.label, at: this.anchorOf(this.spot) } : null);
+    // gợi ý thao tác (V-201): đứng ở đệm câu → "E Câu cá · Space Nhảy"; đang ngồi câu → "E Giật cần · W A S D Thôi câu"
+    datGoiY('cau', hidden || panel ? null : this.fish.kind !== 'idle' ? 'cau' : this.spot === 'ben' ? 'benCau' : null);
     this.hud.follow(camera);
   }
 
@@ -378,16 +384,16 @@ export class NongTrai {
     const at = spot === 'ben' ? this.float() : this.anchorOf(spot).clone().setY(this.anchorOf(spot).y - 0.6);
     if (!r.ok) {
       const t = refuseToast(spot, r.reason);
-      if (t) this.d.garden.toast({ kind: 'thu', ...t });
+      if (t) baoLoi(t.title, t.sub, (s) => itemPicture(t.item === 'lua' ? 'lua' : t.item, s)); // R-NONG-3: dòng báo lỗi (V-201)
       return;
     }
-    const text = parts.length ? takeText(parts) : doneFloat(a, r.got, r.item);
-    this.d.garden.floatAt({ text, sub: null }, at);
-    const item = a.act === 'take' ? (parts[0]?.item ?? (a.pen === 'ga' ? 'trung' : 'sua')) : a.act === 'pick' ? a.vine : a.act === 'fish' ? r.item : undefined;
-    if (item) {
-      this.d.garden.flyAt(item, at);
-      this.d.garden.toast({ kind: 'thu', title: text + ' vào kho', sub: 'Bán ở cửa hàng gia viên (nút giỏ mép phải)', item });
-    }
+    // nhận món → báo bay vào Túi đồ (mọi món, kể cả món nông trại — V-201); nhặt chuồng chung: mỗi loại một báo (R-NONG-17)
+    const item = a.act === 'take' ? (a.pen === 'ga' ? 'trung' : 'sua') : a.act === 'pick' ? a.vine : a.act === 'fish' ? r.item : undefined;
+    const got = parts.length ? parts : item ? [{ item, n: a.act === 'fish' ? 1 : r.got }] : [];
+    for (const g of got) baoNhan({ id: g.item, ten: NONG_NAMES[g.item], n: g.n, ve: (sz) => itemPicture(g.item, sz) });
+    if (got.length) return;
+    const text = doneFloat(a, r.got, r.item);
+    if (text) this.d.garden.floatAt({ text, sub: null }, at); // "Đã gieo", "Đã cấm câu", "+n … vào thùng": chữ nổi tại chỗ
   }
 
   /** Mở Cửa hàng / Kho nông trại (nút mép phải): đang câu → thu cần, nhân vật đứng yên, bảng kia đóng. */
@@ -416,8 +422,9 @@ export class NongTrai {
     if (!r) return false;
     if (r.ok) {
       this.d.coins(r.amount, farmBuyLabel(item, r.amount), r.balance);
-      this.shop?.tell(boughtText(item, r.got ?? count));
-    } else this.shop?.tell(r.reason === 'short' ? shortText(r.short ?? 0) : 'Chưa mua được');
+      // đã mua: báo nhận món trên quầy, không bay (V-201)
+      baoNhan({ id: item, ten: goodName(item), n: r.got ?? count, ve: () => goodImg(item, ''), taiCho: true, lyDo: boughtSub(item) });
+    } else baoLoi(r.reason === 'short' ? shortText(r.short ?? 0) : 'Chưa mua được'); // noticeErrNoCoin — dòng báo lỗi
     this.shop?.set(this.s, r.balance);
     return r.ok;
   }
@@ -431,11 +438,11 @@ export class NongTrai {
     this.kho?.set(this.s);
   }
 
-  /** Bán (cửa hàng gia viên — R-NONG-7): [count] cái (`null` item = hết); ví "+n · Bán nông sản", xu bay từ thẻ. `true` = bán được. */
+  /** Bán (cửa hàng gia viên — R-NONG-7): [count] cái (`null` item = hết); xu to "+n Văn tiền" / "Bán nông sản" (V-201). `true` = bán được. */
   private async sell(item: NongProduct | null, count?: number): Promise<boolean> {
     const r = await this.act(count === undefined ? { act: 'sell', item } : { act: 'sell', item, count });
     if (!r?.ok) return false;
-    this.d.coins(r.amount, sellLabel(r.amount), r.balance, () => this.d.garden.sellScreen);
+    this.d.coins(r.amount, sellLabel(r.amount), r.balance);
     return true;
   }
 

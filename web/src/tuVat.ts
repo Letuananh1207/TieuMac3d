@@ -65,7 +65,7 @@ export interface TuVatHost {
   decorBox(it: DecorHere): THREE.Box3 | null;
   /** một câu NPC qua khung thoại */
   say(npc: string, text: string, onClose: () => void): void;
-  /** ví HUD "+n · …" (xu bay) — [balance] số dư mới */
+  /** xu to "+n Văn tiền" giữa màn (V-201) — [balance] số dư mới */
   coins(amount: number, label: string, balance: number): void;
   /** Sổ từ mở: dừng đi */
   halt(): void;

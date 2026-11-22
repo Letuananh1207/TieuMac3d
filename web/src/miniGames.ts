@@ -50,7 +50,7 @@ export interface MiniHost {
   sit(spot: { x: number; y: number; z: number; rotY: number }, view: { dist: number; pitch: number; side?: number }): void;
   /** hết ván / bài: ghi thưởng (Flutter hoặc ví thử) + ví HUD "+n · …" */
   earn(game: GameKind, outcome: GameOutcome, song?: string): Promise<GameEarning | null>;
-  /** tiền cộng ngoài trò (bán măng): ví HUD "+n · Bán măng" có xu bay */
+  /** tiền cộng ngoài trò (bán măng): xu to "+n Văn tiền" / "Bán măng" (V-201) */
   coins(amount: number, label: string, balance: number): void;
 }
 

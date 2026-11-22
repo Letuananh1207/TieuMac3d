@@ -1,18 +1,17 @@
 /**
  * Thanh công cụ đáy màn (R-THANH-1, R-HANH-7 — thiết kế 2026-11-15.35 `ThanhCongCu-*`): viên kính 5 ô bằng nhau Bản đồ ·
  * Về nhà · Biểu cảm · Túi đồ · Sổ từ (V-153 thay Nhiệm vụ; hình cuốn sổ `nhiem-vu` có sẵn) — hình minh hoạ đất sét (2026-11-16.2,
- * bỏ đĩa ngọc của Bản đồ); chấm son số từ mới nhặt chưa xem trên Sổ từ; trạng thái thường / nhấn / mờ / đang mở (CSS filter, toolbar.css). Ẩn → trượt xuống + mờ 0,2 s. Kèm tấm báo "Bạn đang ở Nhà của ta" (R-HANH-7).
+ * bỏ đĩa ngọc của Bản đồ); chấm son số từ mới nhặt chưa xem trên Sổ từ; trạng thái thường / nhấn / mờ / đang mở (CSS filter, toolbar.css). Ẩn → trượt xuống + mờ 0,2 s. Bấm Về nhà khi đang ở nhà → dòng thông tin "Bạn đang ở Nhà của ta" (R-HANH-7, `ui/thongBao.ts`).
  * Bản máy tính màn ngang: cùng DOM, CSS `toolbarMay.css` dựng thành dải đáy kiểu 摩尔 bản web (V-20261116-74), thêm hình
  * Bản đồ đầu hàng, kế đó Trò chuyện (phím Enter — V-20261116-77, R-CHAT-3; điện thoại ẩn hình này, dùng nút Trò chuyện tròn).
  * Chạm thanh không tới canvas → không thành joystick, không xoay camera (R-DIEU-1). DOM dựng bằng createElement.
  */
-import { HOME_HERE_SECONDS, HOME_HERE_TEXT, THANH_AN_GOI_Y, THANH_AN_LUU, TOOL_KEYS, TOOL_NAMES, TOOL_ORDER, docThanhAn, luuThanhAn, taiThanh, toolAria, type ToolId, type ToolbarView } from '../zones/thanhCongCu';
+import { HOME_HERE_TEXT, THANH_AN_GOI_Y, THANH_AN_LUU, TOOL_KEYS, TOOL_NAMES, TOOL_ORDER, docThanhAn, luuThanhAn, taiThanh, toolAria, type ToolId, type ToolbarView } from '../zones/thanhCongCu';
 import { h } from './chatText';
-import { STROKE, svgIcon } from './decorIcons';
 import { hinhImg, type HinhId } from './hinh';
 import { phimNho } from './phimNho';
 import { nhanNut } from '../zones/phimNut';
-import { TOOL_ICONS } from './toolbarIcons';
+import { baoTin } from './thongBao';
 import './toolbar.css';
 import './toolbarMay.css';
 
@@ -42,7 +41,6 @@ export class Toolbar {
   private readonly cells = new Map<ToolId, Cell>();
   /** hình Trò chuyện — chỉ hiện ở bản máy tính màn ngang (toolbarMay.css) */
   private readonly chatBtn = h('button', 'tb-cell tb-troChuyen');
-  private readonly toast = h('div');
   /** tai thu gọn / mở thanh (R-THANH-3): ở mép phải thanh; thu gọn → thanh trượt trái, tai › ở mép trái màn */
   private readonly tab = h('button', 'tb-tab');
   private readonly tabMui = h('span', 'tb-tabMui');
@@ -54,7 +52,6 @@ export class Toolbar {
   private readonly tabGoi = h('span', 'tb-tabGoi', THANH_AN_GOI_Y);
   private collapsed = docThanhAn(luuAn());
   private badge = 0;
-  private toastLeft = 0;
   /** khoá trạng thái đã vẽ — chỉ đụng DOM khi đổi */
   private drawn = '';
 
@@ -95,20 +92,12 @@ export class Toolbar {
     this.nav.append(this.tab);
     this.veAn();
     window.addEventListener('resize', () => this.veTruot());
-    this.toast.id = 'homeHere';
-    this.toast.setAttribute('role', 'status');
-    this.toast.hidden = true;
-    this.toast.append(svgIcon(TOOL_ICONS.veNha, 18, undefined, { ...STROKE, 'stroke-width': '2' }), h('span', '', HOME_HERE_TEXT));
-    document.body.append(this.nav, this.toast);
+    document.body.append(this.nav);
     this.veTruot();
   }
 
   /** Vẽ trạng thái (mỗi khung; chỉ đổi DOM khi khác). `null` = chưa có ngữ cảnh → ẩn. */
-  render(v: ToolbarView | null, dt: number, chatOpen = false): void {
-    if (this.toastLeft > 0) {
-      this.toastLeft -= dt;
-      if (this.toastLeft <= 0 || !v?.visible) this.toast.hidden = true;
-    }
+  render(v: ToolbarView | null, _dt: number, chatOpen = false): void {
     const key = v ? `${v.visible}|${v.badge}|${v.active}|${chatOpen}|${TOOL_ORDER.map((id) => +v.on[id]).join('')}` : 'none';
     if (key === this.drawn) return;
     this.drawn = key;
@@ -193,10 +182,9 @@ export class Toolbar {
     return b;
   }
 
-  /** Tấm báo "Bạn đang ở Nhà của ta" khoảng 2 giây (R-HANH-7). */
+  /** Dòng thông tin "Bạn đang ở Nhà của ta" (R-HANH-7 — hệ thông báo chung, V-201). */
   homeHere(): void {
-    this.toast.hidden = false;
-    this.toastLeft = HOME_HERE_SECONDS;
+    baoTin(HOME_HERE_TEXT, (s) => hinhImg('ve-nha', s));
   }
 
   /** Ô Biểu cảm trên màn (mũi nhọn bảng Biểu cảm trỏ vào giữa ô). */
