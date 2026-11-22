@@ -33,3 +33,4 @@ Mỗi tính năng đã tìm ra một dòng; game đổi → sửa dòng. Ảnh m
 | Thăm nhà người khác | sân nhà mình | biển "我的家居 + số" trong sân → sang nhà người đó; về = nút 家園 | `moly-gia-cu-nha-ban.png` | 2026-11-22 |
 | Cửa hàng trang trí nhà (道具店 → 摩爾裝潢) | mọi map | bản đồ → tìm "淘淘" → 淘淘樂街 → toà biển "H" (道具店) → quyển sách bìa đỏ bên trái = catalogue 摩爾裝潢; lật bằng góc trang | `moly-gia-cu-cua-hang.png` | 2026-11-22 |
 | Trong nhà (摩天輪小屋) | sân nhà mình | bấm cửa nhà đu quay → phòng tròn; cột phải 倉庫 = sửa nhà trong phòng (tab 電器 / 傢俱), thoát 保存 | `moly-gia-cu-trong-nha.png` | 2026-11-22 |
+| Hiệu ứng rê chuột bản đồ | mọi map | 地圖 → **chỉ rê** lên khu (không bấm = không đi); khu trang trí (núi lửa, cối xay) không phản ứng | `moly-ban-do-hover-toan-canh.png` | 2026-11-22 |

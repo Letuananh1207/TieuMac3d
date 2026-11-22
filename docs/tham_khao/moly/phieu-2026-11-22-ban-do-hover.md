@@ -1,5 +1,5 @@
 # Phiếu tư liệu: hiệu ứng rê chuột trên bản đồ thế giới 摩尔 — cho Claude Desktop `/tu-lieu`
-- Trạng thái: chờ khai thác
+- Trạng thái: đã khai thác (2026-11-22 → `ban-do-hover.md`; không đo được con trỏ, âm thanh, khu khoá)
 - Đợi bởi: V-20261122-241 (hiệu ứng trỏ chuột trên bản đồ truyền tống của game mình), luật R-BANDO-7
 - Ra: hồ sơ `docs/tham_khao/moly/ban-do-hover.md` (kèm mục "Dịch sang game mình"), ảnh `C:/ai3d/gemini/ref/moly-ban-do-hover-<khu>-{truoc,re}.png`
 
