@@ -19,6 +19,28 @@ Mức độ:
 
 ## Đang mở
 
+### L-34 · Sân trước Học Đường có tường vô hình — đi ngang sân bị chặn
+
+- Trạng thái: mới · Mức độ: chặn dùng (kẹt, không đi qua được) · Phần: va chạm — sân Học Đường (`web/src/collision/colliders.ts`, `web/src/scene/{hocNui,hocNuiDa,lanCan,truyenTongDai,hocDuongModel}.ts`, `design/scene/scene.json`)
+- Báo: 2026-11-22 — "tôi đang bị lỗi ở đây không đi qua được"; đi ngang trên nền gạch xám của sân thì vướng tường vô hình (trình duyệt, `npm run dev`).
+- Các bước: 1. Lên sân trước Học Đường (sân lát gạch xám, bậc thềm trắng giữa, lan can trắng hai bên) 2. Đi ngang sân, đứng cạnh lan can bên trái.
+- Mong đợi / thực tế: đi tự do trên toàn sân / bị chặn giữa sân dù không thấy vật gì.
+- Nghi: collider cũ còn sót sau V-244…246 (Truyền Tống Đài lùi vào hốc dưới sân, lan can quanh bề, hốc vách đá) hoặc khối tạm giảng đường.
+- Bằng chứng: `design/screens/Loi-hoc-duong-tuong-vo-hinh.png`.
+
+**Lịch sử**
+- 2026-11-22: ghi.
+
+### L-35 · Lan can Học Đường và đường lên Học Đường bị hổng từng đoạn
+
+- Trạng thái: mới · Mức độ: nhỏ (đồ hoạ) · Phần: cảnh — `web/src/scene/lanCan.ts`, lan can sân / lối lên Học Đường trong `design/scene/scene.json`
+- Báo: 2026-11-22 — "ở lan can ở học đường và đường lên học đường có những chỗ bị hổng" (ảnh nhìn từ trên xuống lối đá lát xám lên Học Đường: tường / lan can trắng đứt quãng, hở chỗ góc và chỗ nối).
+- Các bước: 1. Đi trên đường lên Học Đường và quanh sân 2. Nhìn dọc lan can.
+- Mong đợi / thực tế: lan can liền mạch (chỉ hở ở lối vào / bậc) / hở từng khúc ở góc / chỗ nối đoạn.
+
+**Lịch sử**
+- 2026-11-22: ghi.
+
 ### L-33 · Học Đường (model) nhìn từ sân trước bị nhoè + hai biển chồng nhau
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ (đồ hoạ, không chặn chơi) · Phần: cảnh — Học Đường (`web/src/scene/hocDuongModel.ts`, `web/src/scene/staticModel.ts`, `design/models/giang-duong.glb`, `.claude/skills/tai-nguyen/scripts/tripo.sh`, `web/scripts/model-clean.mjs`) · Quy tắc: R-HUD-4 (biển tiếng Việt)
