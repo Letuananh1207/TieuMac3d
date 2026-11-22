@@ -15,6 +15,8 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 PY=/c/ai3d/Hunyuan3D2_WinPortable/python_standalone/python.exe
+# Bản Hunyuan portable đã gỡ (2026-11-22) → dùng venv TTS (có thư viện ảnh cho xem.py)
+[ -x "$PY" ] || PY=/c/ai3d/tts/venv/Scripts/python.exe
 SC="$ROOT/.claude/skills/tai-nguyen/scripts"
 TEN=$1; shift || { echo "Cach dung: tripo.sh <ten> [<file.glb>] [--loai nhan-vat|cong-trinh] [--ra <thu muc>] [--dat] [--xoa-mat-sau [--truoc -z]]"; exit 1; }
 IN=/c/ai3d/tripo/$TEN-lowpoly.glb; OUT=/c/ai3d/tripo/ra; DAT=0; LOAI=nhan-vat; XMS=0; TRUOC=-z; TEX=1024
