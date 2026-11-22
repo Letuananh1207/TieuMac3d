@@ -236,3 +236,8 @@ ha-ta-lowpoly.glb` |
 | V-20261122-226 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-227 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-228 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-229 | Lớp học B: nền núi + bậc đá + giảng đường (khối tạm, chờ Tripo) + nội thất + Mặc Ông + bản đồ | canh + lead | đang làm — nhánh `viec/lop-hoc-canh` | R-LOP-* | — |
+| V-20261122-230 | Lớp học A: dữ liệu + luật khoá học HSK (buổi, kiểm tra, chứng chỉ, mở cấp) | lead | đang làm — nhánh `viec/lop-hoc-du-lieu` | R-LOP-1…8 | — |
+| V-20261122-231 | Lớp học C: thiết kế màn chọn cấp / lộ trình / buổi học / kiểm tra / chứng chỉ (phiên VS Code vẽ, người dùng duyệt) | ui-design | đang làm | — | duyệt ảnh màn |
+| V-20261122-232 | Giảng đường model Tripo: phiếu ảnh 4 góc | ui-apply phieu | đang làm | — | Claude Desktop + Tripo |
+
