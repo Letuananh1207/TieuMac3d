@@ -12,7 +12,7 @@ Garden withPlot(Garden g, String id, Plot p) => g.copyWith(plots: {...g.plots, i
 
 Garden done(GardenResult r) => (r as GardenDone).garden;
 
-/// Ví dụ sổ (V-73): gieo 8:00 ngày 14/11 — o-1 sạch; o-2 sâu từ 318 ‰; o-3 2 bụi cỏ từ 691 ‰; o-4 sâu 220 ‰ + 3 bụi cỏ 714 ‰.
+/// Ví dụ sổ (V-73): gieo 8:00 ngày 14/11 — o-1 sạch; o-2 sâu từ 318 ‰; o-7 2 bụi cỏ từ 815 ‰ (o-3 bỏ ở V-219); o-4 sâu 220 ‰ + 3 bụi cỏ 714 ‰.
 final t0 = vn(14, 8);
 
 Garden lua(String id, {int watered = 0}) => withPlot(Garden.fresh(), id, Plot(crop: 'lua', plantedAt: t0, watered: watered));
@@ -58,13 +58,13 @@ void main() {
   });
 
   group('cỏ dại (R-VUON-11)', () {
-    test('R-VUON-11: Lúa o-3 gieo 8:00 → 10:04 chưa, 10:05 có 2 bụi cỏ; nhổ → sạch', () {
-      final g = lua('o-3');
-      expect(weedsOf(g.plot('o-3'), 'o-3', vn(14, 10, 4)), 0);
-      expect(weedsOf(g.plot('o-3'), 'o-3', vn(14, 10, 5)), 2);
-      expect(pullWeed(g, 'o-3', vn(14, 10, 4)), const GardenRefused(GardenError.noWeed));
-      final after = done(pullWeed(g, 'o-3', vn(14, 10, 5)));
-      expect(weedsOf(after.plot('o-3'), 'o-3', vn(14, 12)), 0);
+    test('R-VUON-11: Lúa o-7 gieo 8:00 → 10:26 chưa, 10:27 có 2 bụi cỏ; nhổ → sạch (o-3 bỏ ở V-219)', () {
+      final g = lua('o-7');
+      expect(weedsOf(g.plot('o-7'), 'o-7', vn(14, 10, 26)), 0);
+      expect(weedsOf(g.plot('o-7'), 'o-7', vn(14, 10, 27)), 2);
+      expect(pullWeed(g, 'o-7', vn(14, 10, 26)), const GardenRefused(GardenError.noWeed));
+      final after = done(pullWeed(g, 'o-7', vn(14, 10, 27)));
+      expect(weedsOf(after.plot('o-7'), 'o-7', vn(14, 12)), 0);
     });
   });
 

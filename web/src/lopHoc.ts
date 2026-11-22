@@ -16,6 +16,9 @@ import { THAY_LOP, teacherDialog } from './zones/lopHocThoai';
 import { courseTrialAct } from './zones/walletRules';
 import type { Tu } from './zones/tuVung/tu';
 import { LopHocPanel, type LopHocData } from './ui/lopHocPanel';
+import { chungChiMini } from './ui/lopHocTrang';
+import { baoNhan } from './ui/thongBao';
+import { certDecorId } from './zones/decor';
 
 export interface LopHocHost {
   trial: TrialStore | null;
@@ -42,11 +45,22 @@ interface Snapshot {
 }
 
 /**
- * Báo "Đạt chứng chỉ" — **hàm tạm**: hiện chỉ cho xu bay vào ví (nhãn "Chứng chỉ HSK n" — R-TIEN-5); thông báo kiểu "vật phẩm bay"
- * (V-201, đang làm song song) thay ở đây khi gộp.
+ * Báo "Đạt chứng chỉ" (R-LOP-5, R-TIEN-5 — hệ thông báo "vật phẩm bay" V-201): giấy chứng chỉ to giữa màn rồi bay vào Túi đồ (tab
+ * Sách), sau đó xu "+50 Văn tiền · Chứng chỉ HSK n" bay như một món.
  */
 export function baoDatChungChi(host: Pick<LopHocHost, 'coins'>, cap: number, amount: number, balance: number): void {
-  if (amount > 0) host.coins(amount, tenChungChi(cap), balance);
+  baoNhan({ id: certDecorId(cap), ten: tenChungChi(cap), ve: giayBay });
+  if (amount > 0) host.coins(amount, `+${amount} · ${tenChungChi(cap)}`, balance);
+}
+
+/** Giấy chứng chỉ mini phóng vừa ô hình [size] px của thông báo. */
+function giayBay(size: number): Element {
+  const box = document.createElement('span');
+  box.style.cssText = `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px`;
+  const g = chungChiMini();
+  g.style.transform = `scale(${(size / 72).toFixed(3)})`;
+  box.append(g);
+  return box;
 }
 
 export class LopHoc {
@@ -168,7 +182,7 @@ export class LopHoc {
     if (!res) return null;
     this.snap = { ...this.snap, khoa: res.khoa, lessons: res.lesson ? [...this.snap.lessons, res.lesson] : this.snap.lessons };
     if (res.lesson) this.host?.learned(this.snap.lessons);
-    if (a.act === 'hoc-buoi' && res.amount > 0) this.host?.coins(res.amount, `Buổi học · ${a.title ?? ''}`.trim(), res.balance);
+    if (a.act === 'hoc-buoi' && res.amount > 0) this.host?.coins(res.amount, `+${res.amount} · Học bài ${a.title ?? ''}`.trim(), res.balance); // R-TIEN-5 lý do "Học bài <chủ đề>"
     if (a.act === 'thi' && res.passed && this.host) baoDatChungChi(this.host, a.cap, res.amount, res.balance);
     return { amount: res.amount };
   }
