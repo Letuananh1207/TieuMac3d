@@ -279,8 +279,8 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     expect(checkSpot(area, [], shapeOf, 'mai', at(-5, 8.2)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 11)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 12.8))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
-    expect(checkSpot(area, [], shapeOf, 'mai', at(6.7, 2.2)).ok).toBe(true);
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(7.1, 6.6))).toMatchObject({ ok: false, label: 'Đè vật khác' });
+    expect(checkSpot(area, [], shapeOf, 'mai', at(-6.7, 2.2)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-8.6, -6.5))).toMatchObject({ ok: false, label: 'Đè vật khác' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7, 7.4)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0.5, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(3, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' }); // bãi hạc (2,5; 6,5)
@@ -288,14 +288,14 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
 
   it('R-NHA-7: trước cửa nhà chính → "Cửa nhà"; sát luống → "Luống rau"; chỗ thùng thu mua cũ (V-121 bỏ) → không còn lý do "Thùng thu mua"', () => {
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0, -7))).toMatchObject({ ok: false, label: 'Cửa nhà' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-5, 4.5))).toMatchObject({ ok: false, label: 'Luống rau' });
-    expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(3.5, 4.5)))).not.toContain('Thùng');
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(6, 2.95))).toMatchObject({ ok: false, label: 'Luống rau' });
+    expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(-3.5, 4.5)))).not.toContain('Thùng');
   });
 
   it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên khe đất 1 m giữa hai hàng luống của khối luống chung (V-183) → "Luống rau"; cạnh tây khối luống trên cỏ → được; Bàn trà ở cỏ trước sân phía tây → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
     expect(checkSpot(area, [], shapeOf, 'mai', at(0, 1))).toMatchObject({ ok: false, label: 'Lối đi' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-6, -0.7))).toMatchObject({ ok: false, problem: 'vungCam' });
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-10.3, -0.7)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(6, 1.65))).toMatchObject({ ok: false, problem: 'vungCam' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(8.6, 1.65)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'ban-tra', at(-5.5, 8.3)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12.5, -10))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
   });

@@ -15,6 +15,12 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Luật: thêm hành vi dắt (chưa có trong sổ) — phiên code ghi luật mới vào nhóm NONG (dắt một con, tự về lúc 17:30 / rời map, phím T) trước khi code.
 - Chuỗi mới: `petWalk`, `petWalkRelease`, `petWalkSwap`, `petWalking`, `petWalkHome` (`l10n/vi.arb`).
 - File: `source/` + `screens/` 12 artboard; `docs/screen_specs.md`, `docs/components.md`, `l10n/vi.arb`.
+## 2026-11-22.13 — Vườn rau sang phía đông sân, bàn trà về dưới cây mai hồng góc sau trái (V-20261122-221)
+
+- Loại: dữ liệu (đặc tả cảnh) · luồng/luật. Người dùng: "đổi vị trí luống trồng xuống hướng đối diện, còn bàn trà chuyển về dưới gốc cây còn lại".
+- `nha-ta.json`: 8 luống đối xứng x → −x (cột x 3,4 / 6), **dời z +2,35** để vùng viền z −3,4 … 6,7 không đè lối tới cổng Nông trại (keepOut z −6,1 … −3,9; cổng đông (11,5; −5)); `garden.border` và khu "Vườn rau" → x 2,25 … 7,15. Mã ô giữ nguyên. Chỗ vườn cũ (phía tây) thành cỏ.
+- Bàn trà `props` (7,1; 6,6) → (−8,6; −6,5); 4 đôn quanh bàn ±1,235 m; cách thân cây mai hồng (−9,4; −9,2) ≈ 2,8 m, dưới tán, cách nhà / tường > 2 m. Chỗ cũ dưới cây đông là cỏ.
+- Luật sửa: R-VUON-1, R-NHA-5, R-NHA-7, R-NGOI-1 (ví dụ toạ độ).
 
 ## 2026-11-22.11 — Hình minh hoạ vật nuôi: vịt, ngỗng, thỏ + trứng vịt, trứng ngỗng, lông thỏ (V-20261122-214)
 
@@ -35,7 +41,7 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Luật R-NHA-5 / R-NHA-7 / R-NGOI-1: sửa ví dụ toạ độ (mã giữ nguyên); test `nhaPhamVi.test.ts` đổi ví dụ cho khớp.
 - `scene:check`: Không có lỗi; từ trên vật nhà ta vẫn 7 chỗ. Ảnh: `design/screens/BanTraDao-truoc.png`, `BanTraDao-sau.png`.
 - Cần code: không.
-## 2026-11-22.11 — Vườn rau còn 8 ô (bỏ cột trái), cải và củ cải nhỏ lại 0,75 lần (V-20261122-219, V-20261122-220)
+## 2026-11-22.12 — Vườn rau còn 8 ô (bỏ cột trái), cải và củ cải nhỏ lại 0,75 lần (V-20261122-219, V-20261122-220)
 
 - Loại: dữ liệu (đặc tả cảnh) · luồng/luật. Người dùng: "bỏ 1 cột ruộng ngoài lề trái", "rau cải và củ cải hơi lớn".
 - `nha-ta.json` `garden.plots`: bỏ cột sát tường tây x −8,6 (o-3 · o-6 · o-9 · o-12) → còn 2 cột × 4 hàng = 8 ô; `garden.border` thu về x −7,15 … −2,25. Mã ô còn lại giữ nguyên; bản lưu có cây ở ô đã bỏ thì bỏ qua (không hoàn hạt). R-VUON-1 12 → 8 ô.
