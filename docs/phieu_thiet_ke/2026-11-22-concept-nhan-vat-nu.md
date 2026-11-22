@@ -1,5 +1,5 @@
 # Phiếu concept: nhân vật chính nữ (nữ đệ tử nhập môn) — ảnh concept → ảnh 4 góc cho Tripo (V-20261122-251)
-- Trạng thái: chờ làm ảnh (Claude Desktop: "làm ảnh Gemini phiếu nhan-vat-nu")
+- Trạng thái: đã chốt (2026-11-22.31) — chờ người dùng chạy Tripo
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-22-gioi-tinh.md` phần D (nhiệm vụ 10–11); màn chọn `2026-11-22-chon-gioi-tinh.md` dùng ảnh trước
 - **Thước: dáng nữ quyết bằng ảnh** (người dùng duyệt 2026-11-22, kế hoạch Q5): lưới `kieu-4` có hai cỡ — **cùng cỡ nam** (cao ≈ 2,1 m,
   `GLB_HEIGHT`) hoặc **thấp hơn ~5 %** (≈ 2,0 m) — cùng tỉ lệ đầu / thân / chân, cùng dáng chữ A như nam `design/models/anh/nhan-vat-*.png`.
@@ -78,5 +78,7 @@ Scale check only (not for Tripo): the girl from the first attached picture and t
 ```
 
 ## Kết quả
-- Chờ Claude Desktop làm `kieu-4` → `C:/ai3d/gemini/ra/nhan-vat-nu/` → người dùng chọn ô → `kieu-chon` → chốt `design/concept/nhan-vat-nu/chot.png`
+- 2026-11-22.31: người dùng chọn **ô 3 — cùng cỡ nam + búi gọn**; bản to `design/concept/nhan-vat-nu/chot.png`; 4 góc + so cỡ chốt cả →
+  `design/models/anh/nhan-vat-nu-*.png`. Ảnh gốc `C:/ai3d/gemini/ra/nhan-vat-nu/`.
+- (cũ) Chờ Claude Desktop làm `kieu-4` → `C:/ai3d/gemini/ra/nhan-vat-nu/` → người dùng chọn ô → `kieu-chon` → chốt `design/concept/nhan-vat-nu/chot.png`
   → khối 4 góc + `so-co` → người dùng duyệt → chuẩn hoá → Tripo.

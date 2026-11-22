@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.31 — Nhân vật chính nữ (nữ đệ tử nhập môn): concept + ảnh 4 góc cho Tripo (V-251)
+
+- Loại: concept + ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-nhan-vat-nu.md` (kế hoạch `docs/tasks/2026-11-22-gioi-tinh.md` phần D).
+  Ảnh Gemini (Claude Desktop làm trên trình duyệt; tham chiếu `design/models/anh/nhan-vat-truoc.png` và các góc nam tương ứng).
+- **Dáng chốt** (người dùng chọn ô 3 lưới `kieu-4`): **cùng cỡ nam** (cao ≈ 2,1 m, `GLB_HEIGHT` giữ nguyên), **tóc búi gọn** — một búi tròn cao như nam,
+  trâm vàng nhỏ có hoa đào hồng, hai lọn tóc mai ngắn tới cằm; đồng phục nhập môn như nam (áo giao lĩnh xanh nhạt viền chàm, vạt chấm gót, thắt lưng chàm,
+  ngọc bội xanh lục, giày chàm đế trắng); mặt cùng nét nam, má hồng. Không chọn tóc dài xoã → hết rủi ro tóc dính lưng khi Tripo / rig (ghi chú phiếu).
+- Tệp: `design/concept/nhan-vat-nu/chot.png` (bản to), `kieu-4.png` (lưới 2 × 2 để tham khảo) · `design/models/anh/nhan-vat-nu-{truoc,trai,sau,phai}.png`
+  (`gemini-anh.sh chot`, vuông 1024, nền #DDDDDD) + `nhan-vat-nu-so-co.png` (đứng cạnh nam, chỉ để duyệt tỉ lệ — không vào Tripo). `-trai` = bên trái của
+  chính nhân vật (mặt chỉ sang TRÁI ảnh), `-phai` ảnh riêng (không lật). Góc phải không thấy ngọc bội (thân che) — người dùng chấp nhận.
+- Đồ cứng gắn đầu (`GAN_CUNG`: nón lá, trâm hoa đào, khăn vuông) cần đo lại cho búi nữ khi có model (phiên code, nhiệm vụ 12).
+- Bước kế (người dùng): Tripo — Multiview Front `nhan-vat-nu-truoc` · Back `-sau` · Left ← `-trai` · Right ← `-phai`, H3.1 Best Quality, Triangle 16000,
+  Texture 2K, PBR tắt, Rig Humanoid Mixamo → xuất `C:/ai3d/tripo/nhan-vat-nu-lowpoly.glb` → báo phiên VS Code (`tripo.sh`, `model:clean --ten nhan-vat-nu`).
+
 ## 2026-11-22.30 — Trang phục: bộ ảnh 4 góc 8 món còn lại cho Tripo (V-240, nhiệm vụ 17)
 
 - Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-4-goc-trang-phuc.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt,
