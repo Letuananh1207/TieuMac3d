@@ -1,4 +1,4 @@
-﻿# Sổ việc — Học Xá 3D
+# Sổ việc — Học Xá 3D
 
 Mọi việc nhận qua `/task` (skill `.claude/skills/task/SKILL.md`). Mỗi việc một dòng; phiên điều phối cập nhật khi trạng
 thái đổi. Việc đang chạy trong worktree: `dart tool/viec.dart ds`.
