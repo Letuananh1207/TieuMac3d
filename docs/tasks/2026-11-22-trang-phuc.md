@@ -4,7 +4,7 @@
   sách gia cụ, bán lại để đợt sau; (4) mặc đồ: **tách model nhân vật thành phần rời** để thay từng phần như 摩尔.
 - Tư liệu: `docs/tham_khao/moly/trang-phuc.md` (bố cục catalogue 摩爾時尚, túi đồ lọc 9 vị trí, nháp R-TP-1…5);
   `docs/tham_khao/moly/gia-cu.md` — **đợt sau** (sách gia cụ dùng lại khung "sách mẫu" của kế hoạch này).
-- Loại: thêm (dữ liệu + luật + nhân vật + HUD + cảnh) · Cỡ: **lớn** · Trạng thái: **đang làm** (B xong 7–10; A đang làm; C xong 12–13 (14 không cần — HUD web); D xong 15–16)
+- Loại: thêm (dữ liệu + luật + nhân vật + HUD + cảnh) · Cỡ: **lớn** · Trạng thái: **đang làm** (A xong 1–6 — PoC đạt; B xong 7–11; C xong 12–13 (14 không cần — HUD web); D xong 15–16; E làm được)
 
 ## Phạm vi
 **Sẽ sửa (khi làm)**
@@ -154,21 +154,28 @@ Claude Desktop làm Gemini) → người dùng chạy Tripo (Multiview + Rig Mix
 
 ## Nhiệm vụ
 **A — tách nhân vật (lớn, 6 nhiệm vụ)**
-- [ ] 1. `model-tach.mjs`: chia `nhan-vat.glb` theo vùng xương (bảng vùng ↔ xương Mixamo), xuất `nhan-vat-vung.glb` (nhóm tam giác) + ảnh
+- [x] 1. `model-tach.mjs`: chia `nhan-vat.glb` theo vùng xương (bảng vùng ↔ xương Mixamo), xuất `nhan-vat-vung.glb` (nhóm tam giác) + ảnh
   soát tô màu vùng (web/scripts · node · test: số tam giác vùng cộng đủ 15 970 · xong khi ảnh soát vùng chia hợp lý ở cổ / eo / cổ chân).
-- [ ] 2. `player/trangPhucRig.ts`: gắn lưới món theo tên xương (giữ `boneInverses` món), gắn vật cứng vào xương, ẩn / hiện nhóm vùng gốc
+- [x] 2. `player/trangPhucRig.ts`: gắn lưới món theo tên xương (giữ `boneInverses` món), gắn vật cứng vào xương, ẩn / hiện nhóm vùng gốc
   (player · vitest với bộ xương giả · xong khi gắn / tháo không rò bộ nhớ, `dispose` sạch).
-- [ ] 3. Hợp đồng mặc đồ trên `mixamoCharacter` (`wear(slot, item | null)`), `bagPortrait` + `ngoiMat` dùng cùng (player / ui · test).
-- [ ] 4. PoC tài nguyên: phiếu ảnh Gemini áo giao lĩnh + nón lá → người dùng chạy Tripo → `model:tach` (tai-nguyen · **chờ người dùng**).
-- [ ] 5. Canvas 3D `?dang=trang-phuc` + đo fps / draw call trước – sau; ảnh so 4 góc (web/src/*Preview.ts · xong khi đạt tiêu chí PoC).
-- [ ] 6. Ghi `.claude/skills/tai-nguyen/` mục "đồ mặc" + `decisions/0007-trang-phuc-tach-nhan-vat.md` (kết quả PoC).
+- [x] 3. Hợp đồng mặc đồ trên `mixamoCharacter` (`wear(slot, item | null)`), `bagPortrait` + `ngoiMat` dùng cùng (player / ui · test).
+- [x] 4. PoC tài nguyên: phiếu ảnh Gemini áo giao lĩnh + nón lá → người dùng chạy Tripo → `model:tach` (tai-nguyen · **chờ người dùng**).
+- [x] 5. Canvas 3D `?dang=trang-phuc` + đo fps / draw call trước – sau; ảnh so 4 góc (web/src/*Preview.ts · xong khi đạt tiêu chí PoC).
+- [x] 6. Ghi `.claude/skills/tai-nguyen/` mục "đồ mặc" + `decisions/0007-trang-phuc-tach-nhan-vat.md` (kết quả PoC).
+
+  Kết quả A (2026-11-22, **PoC đạt** — decisions/0007): vùng chia lúc chạy bằng `player/vungXuong.ts` (cùng hàm với script; bộ chỉ số
+  gốc xếp `[tay, thân, đầu, chân]`, ẩn = `drawRange`, không file `nhan-vat-vung.glb`); `model-tach.mjs` (`--vung`, `--cung`, `--soat-vung`)
+  → `design/models/do/{ao-giao-linh (9 404 tg, 155 KB), non-la (1 424 tg, 76 KB)}.glb`; `trangPhucRig.ts` + `MacDo.wear` (chỉ nhân vật
+  chính), ngôi 1 nhận lớp vẽ, túi (`bagPortrait`) mặc cùng bộ qua `phuc.macCho`; nhân vật mặc áo + nón 17 729 tam giác · 4 draw call
+  (gốc 15 986 · 2); bench GPU máy tính 60 fps trước = sau, SwiftShader nhiễu; ảnh `design/screens/TrangPhuc-poc-*.png`. Nón lần đầu
+  lòi búi → `GAN_CUNG` rộng 1,9 đầu, lùi về gáy. **Chờ**: đo fps Android thật; món Chân (giày) chưa thử mối nối.
 
 **B — dữ liệu, luật, lưu, cầu nối (vừa, 5 nhiệm vụ — làm song song với A sau khi duyệt)**
 - [x] 7. Sổ `TP.md` (R-TP-1/2/3/6, R-TP-4/5 "chờ"), sửa R-TUI-1, mục lục → `/dong-bo-quy-tac` (phiên chính chép).
 - [x] 8. `outfit.dart` + `wallet.dart` `buyOutfit` + `progress_store` + test Dart (journey · `flutter test test/journey`).
 - [x] 9. `zones/trangPhuc.ts` + `walletRules.ts` chép + vitest (zones · cùng ví dụ như Dart).
 - [x] 10. `docs/bridge.md` `getOutfit` / `outfitAct` → `outfit_event.dart` + `web/src/bridge/` (bridge · test hai phía).
-- [ ] 11. Ghép `web/src/trangPhuc.ts` + `main.ts` (đọc đồ đang mặc lúc khởi động / `resume`, áp lên nhân vật; Console `__hocXaPhuc`);
+- [x] 11. Ghép `web/src/trangPhuc.ts` + `main.ts` (đọc đồ đang mặc lúc khởi động / `resume`, áp lên nhân vật; Console `__hocXaPhuc`);
   dòng Bản đồ tính năng trong `lead/SKILL.md`. — **Chờ nhiệm vụ 3** (hợp đồng mặc đồ, phần A); dòng Bản đồ tính năng **đã thêm**.
   Kết quả B (2026-11-22): danh mục 10 món / 3 bộ + Bộ nhập môn (`ao-nhap-mon`, `giay-nhap-mon`) ở `outfit.dart` ↔ `trangPhuc.ts`;
   `getOutfit` `co` = đồ đã mua (không gồm đồ nhập môn), `mac` luôn có Thân / Chân; mua không tự mặc, `amount` âm; test

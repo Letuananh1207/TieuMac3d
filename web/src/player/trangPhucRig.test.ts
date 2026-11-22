@@ -1,0 +1,171 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { TrangPhucRig, type DoMac, type MonNap } from './trangPhucRig';
+
+/** Bộ xương giả kiểu Mixamo: Hips → Spine2 → (Head, LeftArm), Hips → LeftLeg → LeftFoot; toạ độ khung model (cao ~1). */
+function xuong(prefix = 'mixamorig'): THREE.Bone[] {
+  const mk = (n: string, y: number, parent?: THREE.Bone): THREE.Bone => {
+    const b = new THREE.Bone();
+    b.name = `${prefix}${n}`;
+    b.position.y = y - (parent ? parent.getWorldPosition(new THREE.Vector3()).y : 0);
+    parent?.add(b);
+    parent?.updateMatrixWorld(true);
+    return b;
+  };
+  const hips = mk('Hips', 0.3);
+  hips.updateMatrixWorld(true);
+  const spine = mk('Spine2', 0.5, hips);
+  const head = mk('Head', 0.65, spine);
+  const arm = mk('LeftArm', 0.52, spine);
+  const leg = mk('LeftLeg', 0.15, hips);
+  const foot = mk('LeftFoot', 0.05, leg);
+  return [hips, spine, head, arm, leg, foot];
+}
+
+/** Lưới có xương: mỗi tam giác [bone, y] (3 đỉnh riêng quanh x 0). */
+function luoi(bones: THREE.Bone[], tris: [number, number][]): THREE.SkinnedMesh {
+  const pos: number[] = [];
+  const si: number[] = [];
+  const sw: number[] = [];
+  tris.forEach(([b, y]) => {
+    pos.push(-0.05, y, 0, 0.05, y, 0, 0, y + 0.02, 0.01);
+    for (let c = 0; c < 3; c++) si.push(b, 0, 0, 0), sw.push(1, 0, 0, 0);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setIndex(tris.flatMap((_, t) => [t * 3, t * 3 + 1, t * 3 + 2]));
+  const m = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial());
+  m.add(bones[0]);
+  m.updateMatrixWorld(true);
+  m.bind(new THREE.Skeleton(bones));
+  return m;
+}
+
+const [HIPS, SPINE, HEAD, ARM, , FOOT] = [0, 1, 2, 3, 4, 5];
+
+function nhanVat(): { model: THREE.Group; skin: THREE.SkinnedMesh } {
+  const model = new THREE.Group();
+  const skin = luoi(xuong(), [[HEAD, 0.8], [SPINE, 0.5], [ARM, 0.45], [FOOT, 0.03], [HIPS, 0.3], [HEAD, 0.7]]);
+  model.add(skin);
+  return { model, skin };
+}
+
+const AO: DoMac = { id: 'ao', kieu: 'luoi', url: 'ao.glb', che: ['than', 'tay'] };
+const NON: DoMac = { id: 'non', kieu: 'cung', url: 'non.glb', gan: { xuong: 'Head', vung: 'dau', cao: 0.5, rong: 2 } };
+
+function napGia(): { nap: (url: string) => Promise<MonNap>; dem: Record<string, number> } {
+  const dem: Record<string, number> = {};
+  const files: Record<string, () => THREE.Object3D> = {
+    'ao.glb': () => {
+      const s = new THREE.Group();
+      s.add(luoi(xuong('mixamorig'), [[SPINE, 0.5], [ARM, 0.45]]));
+      return s;
+    },
+    'non.glb': () => {
+      const s = new THREE.Group();
+      s.add(new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.3), new THREE.MeshBasicMaterial()));
+      return s;
+    },
+  };
+  return {
+    dem,
+    nap: async (url) => {
+      dem[url] = (dem[url] ?? 0) + 1;
+      const f = files[url];
+      if (!f) throw new Error(`không có ${url}`);
+      return { scene: f() };
+    },
+  };
+}
+
+describe('gắn trang phục lên bộ xương nhân vật (R-TP-3, R-TP-6 — trangPhucRig)', () => {
+  it('lưới gốc xếp theo vùng, vẽ đủ khi chưa mặc gì', () => {
+    const { model, skin } = nhanVat();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    expect(rig.ready).toBe(true);
+    expect(skin.geometry.index!.count).toBe(18);
+    expect(skin.geometry.drawRange.count).toBe(Infinity);
+    expect(rig.drawCalls).toBe(1);
+  });
+
+  it('mặc áo lưới: dùng xương nhân vật chính theo tên, giữ boneInverses món, ẩn Thân + Tay gốc (một khoảng vẽ)', async () => {
+    const { model, skin } = nhanVat();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    expect(await rig.wear('than', AO)).toBe(true);
+    const ao = model.getObjectByName('do-ao') as THREE.SkinnedMesh;
+    expect(ao.isSkinnedMesh).toBe(true);
+    expect(ao.skeleton.bones).toContain(skin.skeleton.bones[SPINE]);
+    expect(ao.skeleton.bones.every((b) => skin.skeleton.bones.includes(b))).toBe(true);
+    // vùng còn vẽ: Đầu (2 tam giác) + Chân (1) liền nhau
+    expect(skin.geometry.drawRange.count).toBe(9);
+    expect(rig.drawCalls).toBe(2);
+    expect(rig.mac.get('than')).toBe('ao');
+    // xương nhân vật xoay → món theo
+    skin.skeleton.bones[SPINE].rotation.z = 0.5;
+    model.updateMatrixWorld(true);
+    const v = ao.getVertexPosition(0, new THREE.Vector3());
+    expect(Math.abs(v.y - 0.5)).toBeGreaterThan(0.01);
+  });
+
+  it('cởi: gỡ món, giải phóng bộ xương riêng, lưới gốc vẽ đủ lại', async () => {
+    const { model, skin } = nhanVat();
+    const { nap } = napGia();
+    const rig = new TrangPhucRig(model, nap);
+    await rig.wear('than', AO);
+    const ao = model.getObjectByName('do-ao') as THREE.SkinnedMesh;
+    let disposed = false;
+    ao.skeleton.dispose = () => void (disposed = true);
+    expect(await rig.wear('than', null)).toBe(true);
+    expect(disposed).toBe(true);
+    expect(model.getObjectByName('do-ao')).toBeUndefined();
+    expect(skin.geometry.drawRange.count).toBe(18);
+    expect(rig.drawCalls).toBe(1);
+  });
+
+  it('vật cứng: con của xương Head, đặt trên vùng đầu; ẩn tạm (cầm nông cụ) rồi hiện lại', async () => {
+    const { model, skin } = nhanVat();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    expect(await rig.wear('dau', NON)).toBe(true);
+    const non = model.getObjectByName('do-non')!;
+    expect(non.parent).toBe(skin.skeleton.bones[HEAD]);
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(non);
+    // đáy nón ở giữa vùng đầu (0,7 → 0,82): 0,7 + 0,5 × 0,12; ngang = 2 × bề ngang vùng (0,1); tâm ngang trên tâm vùng
+    expect(box.min.y).toBeCloseTo(0.76, 4);
+    expect(box.max.x - box.min.x).toBeCloseTo(0.2, 4);
+    expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 4);
+    expect(skin.geometry.drawRange.count).toBe(18); // vật cứng không ẩn lưới gốc
+    rig.an('dau', true);
+    expect(non.visible).toBe(false);
+    rig.an('dau', false);
+    expect(non.visible).toBe(true);
+  });
+
+  it('lượt sau đè lượt đang nạp; file lỗi / không có lưới gốc → false, không đổi gì', async () => {
+    const { model } = nhanVat();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    const a = rig.wear('than', AO);
+    const b = rig.wear('than', null);
+    expect(await a).toBe(false);
+    expect(await b).toBe(true);
+    expect(model.getObjectByName('do-ao')).toBeUndefined();
+    expect(await rig.wear('than', { ...AO, id: 'x', url: 'loi.glb' })).toBe(false);
+    const empty = new TrangPhucRig(new THREE.Group(), napGia().nap);
+    expect(empty.ready).toBe(false);
+    expect(await empty.wear('than', AO)).toBe(false);
+  });
+
+  it('dispose tháo hết món', async () => {
+    const { model, skin } = nhanVat();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    await rig.wear('than', AO);
+    await rig.wear('dau', NON);
+    rig.dispose();
+    expect(model.getObjectByName('do-ao')).toBeUndefined();
+    expect(model.getObjectByName('do-non')).toBeUndefined();
+    expect(rig.mac.size).toBe(0);
+    expect(skin.geometry.drawRange.count).toBe(18);
+  });
+});

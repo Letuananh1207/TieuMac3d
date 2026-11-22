@@ -18,6 +18,7 @@ import { attachPointerInput } from './input/pointers';
 import { GroundPicker } from './input/tapToMove';
 import { createDiscipleCharacter } from './player/discipleCharacter';
 import { createPlayerCharacter } from './player/playerCharacter';
+import { TrangPhuc } from './trangPhuc';
 import { PlayerController, type MoveInput } from './player/controller';
 import { npcInTalkRange, placeNpcs, showNearNpcs } from './player/npc';
 import { TownNpcs } from './townNpcs';
@@ -192,6 +193,9 @@ async function boot(): Promise<void> {
   const [sx, sz] = back ? back.at : dung.length === 2 && dung.every(Number.isFinite) ? dung : spec.player.start;
   character.root.position.set(sx, 0, sz);
   scene.add(character.root);
+  // trang phục đang mặc (R-TP-6): đọc lúc khởi động, sau `resume` (trangPhuc.ts)
+  const phuc = new TrangPhuc(character, trial);
+  void phuc.tai();
   const player = new PlayerController(character, colliders, world.surface);
   player.snapToGround();
   const groundAt = (x: number, z: number): number => world.surface.heightAt(x, z);
@@ -280,6 +284,7 @@ async function boot(): Promise<void> {
   const bridge = new FlutterBridge({
     onResume: (stand) => {
       closeLesson();
+      void phuc.tai(); // màn Flutter có thể đã đổi đồ đang mặc (R-TP-6)
       // "Đứng dậy" / "Xuất định" → cuộn sách cuộn lại 0,25 s rồi đứng dậy (R-HANH-3, thiết kế 2026-11-14.10)
       if (stand && player.isSitting) {
         nhapDinh.rollUpThen(() => player.isSitting && player.toggleSit());
@@ -637,6 +642,7 @@ async function boot(): Promise<void> {
       if (progress) progress = { ...progress, coins: balance };
     },
   });
+  sachMau.onOutfitChange((mac) => void phuc.ap({ ...mac })); // mặc / cởi ở túi đồ → nhân vật đổi ngay (R-TP-3, R-TP-6)
   // Học Đường: buổi giảng — thầy đi vào bục, nhân vật ngồi án, chữ trên bảng đen 3D, giảng bằng tiếng (V-243)
   const hallSpec = spec.buildings.find((b) => b.kind === 'hoc-duong');
   const hallRoom = hallSpec ? world.rooms.find((r) => r.zoneId === hallSpec.id) : undefined;
@@ -976,14 +982,14 @@ async function boot(): Promise<void> {
       return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa), outfit: sachMau.outfit };
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
-    portrait: () => createPlayerCharacter(params.get('nhan-vat')), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13)
+    portrait: () => createPlayerCharacter(params.get('nhan-vat')).then((c) => phuc.macCho(c)), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13), mặc đúng đồ (R-TP-6)
     outfitAct: async (a) => {
       const r = await sachMau.thaoTac(a); // Mặc / Cởi ở tab Trang phục (R-TP-3)
       return r?.ok ? r.outfit : null;
     },
   });
   // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
-  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc, __hocXaGiang: buoiGiang, __hocXaSach: sachMau });
+  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc, __hocXaGiang: buoiGiang, __hocXaSach: sachMau, __hocXaPhuc: phuc });
   if (params.has('debug')) sachMau.moThu(params); // ?sach=<trang>&mua=<mã> — chụp so thiết kế 2026-11-22.28
   onMapTap = (x, y) => {
     mapHud.hideCard(); // chạm chỗ khác → ẩn thẻ "sắp mở"

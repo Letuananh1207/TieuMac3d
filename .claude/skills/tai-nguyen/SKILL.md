@@ -121,6 +121,28 @@ Skeleton **tắt**; ảnh 4 góc theo phiếu (vd. `2026-11-16-anh-nha-ta`, khun
 `NHA_MODEL_TUNE` (`web/src/scene/nhaModel.ts` — `yaw` nếu mặt tiền không nhìn +z), soát Canvas 3D `?vung=nha-ta` ngày + `&gio=21`
 (bảng báo co / lệch dáng; > 15 % → ảnh / model sai tỉ lệ). Artifact Canvas 3D không nhúng .glb lớn → ở đó thấy khối.
 
+### Đồ mặc — trang phục (PoC 2026-11-22, quyết định `hoc-xa-3d-dev/decisions/0007-trang-phuc-tach-nhan-vat.md`)
+
+Nhân vật chính mặc đồ theo cách (c): **món lưới** (Thân, Chân) cắt từ một model Tripo **đủ người** mặc món đó, gắn vào bộ xương
+nhân vật chính theo tên xương; **món cứng** (Đầu, Mặt, Cổ, Tay, Trang trí) là vật Tripo không rig gắn vào một xương. Code:
+`web/src/player/{vungXuong,trangPhucRig}.ts`; danh mục `zones/trangPhuc.ts` ↔ `app/lib/journey/outfit.dart`; chỗ gắn vật cứng
+`GAN_CUNG` (`trangPhucRig.ts`); duyệt Canvas 3D `?dang=trang-phuc` (`&mac=a+b,…&goc=truoc|trai|sau|phai|cheo&nhin=<i>&mot&dong=di|chay|ngoi&bc=…&viec=…&t=…`).
+
+1. **Ảnh** (phiếu `/ui-design`): lưới — 4 góc **sửa từ `nhan-vat-*.png`, chỉ đổi món** (giữ đầu, tóc, dáng chữ A, tỉ lệ — đính kèm
+   ảnh gốc khi làm Gemini); cứng — món riêng 4 góc trên nền trơn, không người.
+2. **Tripo** (người dùng): lưới = luồng nhân vật (Multiview, Polycount 16000, **Rig Mixamo**) → `C:/ai3d/tripo/<mã>-lowpoly.glb`;
+   cứng = luồng công trình (không Rig).
+3. **Cắt** (Claude, `cd web`):
+   - lưới: `node scripts/model-tach.mjs C:/ai3d/tripo/<mã>-lowpoly.glb --vung than,tay --ten <mã>` (Thân; giày: `--vung chan`).
+     Mức Chân tự dò ở khe gấu áo – cổ giày (`--chan-y` để ép); `--chong 1` nới một vòng tam giác nếu mối nối hở.
+   - cứng: `node scripts/model-tach.mjs <file> --cung --ten <mã> [--tam-giac 1500] [--bo-duoi <tỉ lệ>]` (`--bo-duoi` bỏ quai /
+     dây thõng dưới vành — nón lá 0,27). Thêm dòng `GAN_CUNG` (xương, vùng làm thước, độ cao, bề ngang × vùng).
+   - Read ảnh soát `<mã>-soat.png` (4 góc tư thế gốc). Soát vùng nhân vật: `--soat-vung` (cam Tay · lá Thân · lam Đầu · hồng Chân).
+   - Ra `design/models/do/<mã>.glb` (≤ 512² ảnh màu, không-sáng, meshopt) — app tự đóng gói theo `model` của món trong danh mục.
+4. **Soát** Canvas 3D 4 góc + đi / chạy / ngồi / 8 biểu cảm / làm vườn: mối nối cổ / gấu áo, **búi tóc / trâm lòi khỏi mũ**
+   (mũ phải trùm búi — tăng `rong` / `cao` của `GAN_CUNG`), tay áo xuyên thân. Ngân sách nhân vật ≤ 20 000 tam giác, ≤ 6 draw call
+   (lưới gốc 1 + mỗi món 1 + bóng giả 1). Ảnh `design/screens/TrangPhuc-<mã>-*.png`; dòng `LICENSES.md`.
+
 ## Luồng cũ (dự phòng): nhân vật bằng Hunyuan từ bộ ảnh 4 góc (chốt 2026-11-12.12)
 
 Vì sao luồng này: 4 ảnh cho Hunyuan đủ dáng mọi phía; bản **đầy đủ** Hunyuan3D-2mv (không turbo) cho tóc / tai / đầu

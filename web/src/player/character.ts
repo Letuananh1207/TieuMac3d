@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import type { DoMac } from './trangPhucRig';
 
 /**
  * Hình dạng nhân vật, tách khỏi cách di chuyển. Mốc 5 sẽ có bản nạp từ file .glb
@@ -77,3 +78,15 @@ export function showGroundShadow(c: Character, on: boolean): void {
 }
 
 export const hasToolTip = (c: Character): c is Character & ToolTip => typeof (c as Partial<ToolTip>).toolTip === 'function';
+
+/**
+ * Nhân vật mặc được đồ (trang phục R-TP-3 / R-TP-6 — nhân vật xương Mixamo, `trangPhucRig.ts`). Không bắt buộc trong
+ * `Character` (đệ tử khối, gấu không mặc). `wear(slot, null)` = cởi về lưới gốc; `false` = không mặc được.
+ */
+export interface MacDo {
+  wear(slot: string, item: DoMac | null): Promise<boolean>;
+  /** vị trí → mã món đang mặc */
+  readonly worn: ReadonlyMap<string, string>;
+}
+
+export const canWear = (c: Character): c is Character & MacDo => typeof (c as Partial<MacDo>).wear === 'function';

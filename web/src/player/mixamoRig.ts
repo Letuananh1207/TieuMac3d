@@ -291,8 +291,9 @@ const TAY = { L: /^Left(Arm|ForeArm|Hand.*)$/, R: /^Right(Arm|ForeArm|Hand.*)$/ 
 /** Dải chuyển trọng số chân → thân ở eo (phần của khoảng khớp háng → `Spine1`; L-21). */
 const EO: readonly [number, number] = [0.3, 0.75];
 
-/** Áp `chuyenTrongSoNach` + `chuyenTrongSoEo` lên một lưới có xương của model (tư thế gốc). Thiếu xương cần → bỏ qua. */
-function suaNach(mesh: THREE.SkinnedMesh, model: THREE.Object3D): void {
+/** Áp `chuyenTrongSoNach` + `chuyenTrongSoEo` lên một lưới có xương của model (tư thế gốc). Thiếu xương cần → bỏ qua. Món
+ *  trang phục lưới dùng chung (`trangPhucRig.ts`). */
+export function suaNach(mesh: THREE.SkinnedMesh, model: THREE.Object3D): void {
   const bones = mesh.skeleton.bones;
   const names = bones.map((b) => boneBaseName(b.name));
   const target = ['Spine2', 'Spine1', 'Spine'].map((n) => names.indexOf(n)).find((i) => i >= 0) ?? -1;

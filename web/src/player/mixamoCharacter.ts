@@ -2,11 +2,11 @@
  * Nhân vật `.glb` có xương chuẩn Mixamo (model Tripo — R-NPC-10): mọi dáng bằng code trên 18 khớp. Nền đi / đứng / chạy /
  * nhảy / ngồi từ `dongTac.ts`; các dáng riêng viết theo 7 khớp (chào, đứng lâu, biểu cảm, làm vườn, gõ mõ, gảy đàn —
  * `dang7.ts`, `bieuCamDang.ts`, `lamVuonDang.ts`) trộn đè bằng `tronDang7`, cùng thứ tự / trọng số như nhánh `autoRig` của
- * `glbCharacter.ts`. Mắt: chớp + theo biểu cảm, ngủ gật gục đầu (R-MAT-1/2 — `chopMat.ts`, mí `miMat.ts`). Nhân vật chính (`opts.player`) đi / chạy bằng dáng đi cũ (`diCuDang`, L-18). Đồ cầm tay làm vườn gắn vào xương `RightHand` ở điểm nắm (R-VUON-13).
+ * `glbCharacter.ts`. Mắt: chớp + theo biểu cảm, ngủ gật gục đầu (R-MAT-1/2 — `chopMat.ts`, mí `miMat.ts`). Nhân vật chính (`opts.player`) đi / chạy bằng dáng đi cũ (`diCuDang`, L-18). Đồ cầm tay làm vườn gắn vào xương `RightHand` ở điểm nắm (R-VUON-13). Mặc đồ `wear` (R-TP-3 / R-TP-6 — `trangPhucRig.ts`).
  */
 import type * as THREE from 'three';
 import { emotePose } from './bieuCamDang';
-import type { Character, ToolTip } from './character';
+import type { Character, MacDo, ToolTip } from './character';
 import { ChopMat, mucBieuCam } from './chopMat';
 import { RUN_SPEED } from './controller';
 import { CHAO, diCuDang, diCuMoi, diCuTien, dungLauDang, gayDanDang, goMoDang, NHIN_QUANH, REST, tronDang7, tronDiCu, VUON_VAI } from './dang7';
@@ -16,6 +16,7 @@ import { DongTac, TINH, type Tinh, type TinhId } from './dongTac';
 import { propFor, workPose } from './lamVuonDang';
 import type { MiMat } from './miMat';
 import type { MixamoRig } from './mixamoRig';
+import { TrangPhucRig } from './trangPhucRig';
 import { tronXin } from './xinDang';
 
 /** Tay buông tham chiếu của nhân vật chính = góc chữ A đo từ xương trừ chừng này (rad) — tay sát thân nhưng không xuyên
@@ -56,8 +57,10 @@ export function mixamoCharacter(
   opts: MixamoOpts,
   /** mí mắt (`createMiMat`); `null` = model chưa dò mắt → không chớp */
   mi: MiMat | null = null,
-): Character & ToolTip & { readonly dong: DongTac; readonly chop: ChopMat; readonly mi: MiMat | null } {
+): Character & ToolTip & MacDo & { readonly dong: DongTac; readonly chop: ChopMat; readonly mi: MiMat | null } {
   const { root, body, bob, model } = parts;
+  // trang phục (R-TP-3 / R-TP-6, chỉ nhân vật chính): đo vùng lưới gốc lúc còn tư thế gốc — trước khi gắn vào cây / áp dáng
+  const phuc = opts.player ? new TrangPhucRig(model) : null;
   bob.add(model);
   const dong = new DongTac(tinhFor(opts, mx.aPose), opts.seed ?? 0);
   const sitDrop = sitDropFor(mx.hipY);
@@ -76,6 +79,10 @@ export function mixamoCharacter(
     chop,
     mi,
     toolTip: (out, dir) => props?.tip(out, dir) ?? false,
+    wear: (slot, item) => phuc?.wear(slot, item) ?? Promise.resolve(false),
+    get worn() {
+      return phuc?.mac ?? new Map<string, string>();
+    },
     animate(dt, speed, state) {
       time += dt;
       const mps = state?.mps ?? speed * RUN_SPEED;
@@ -137,6 +144,8 @@ export function mixamoCharacter(
         props.show(prop);
         props.pose(hand, (wp?.tilt ?? 0) * ew);
       }
+      // vật cầm ở Tay ẩn khi đang cầm nông cụ (R-TP-6)
+      phuc?.an('tay', !!prop);
     },
   };
 }
