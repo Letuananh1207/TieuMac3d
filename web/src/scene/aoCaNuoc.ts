@@ -156,6 +156,8 @@ export class FishSchool {
   private readonly fish: Fish[] = [];
   private seed: number;
   private t = 0;
+  /** số con đang hiện (L-?1: = số cá thật trong ao, tối đa [n] dựng sẵn) */
+  private shown: number;
 
   constructor(
     n: number,
@@ -166,7 +168,8 @@ export class FishSchool {
     seed = 11,
   ) {
     this.seed = seed;
-    for (let i = 0; i < Math.min(n, out.length); i++) {
+    this.shown = Math.min(n, out.length);
+    for (let i = 0; i < this.shown; i++) {
       const p = this.pick();
       const q = this.pick();
       this.fish.push({ x: p.x, z: p.z, a: Math.atan2(q.z - p.z, q.x - p.x), tx: q.x, tz: q.z, size: 0.75 + this.rand() * 0.25, phase: this.rand() * 6.28 });
@@ -196,9 +199,16 @@ export class FishSchool {
     return { x: this.cx + (x - this.cx) * k, z: this.cz + (z - this.cz) * k };
   }
 
+  /** Hiện đúng [n] con (số cá trong ao — R-NONG-10, L-?1); con dư tắt (cỡ 0 = không có cá). */
+  setCount(n: number): void {
+    this.shown = Math.max(0, Math.min(n, this.fish.length));
+    for (let i = this.shown; i < this.out.length; i++) this.out[i].w = 0;
+  }
+
   update(dt: number): void {
     this.t += dt;
     this.fish.forEach((f, i) => {
+      if (i >= this.shown) return;
       const lure = i % 2 === 0 ? this.attract : null; // nửa đàn tụ về phao, nửa vẫn lượn
       if (lure && Math.hypot(f.tx - lure.x, f.tz - lure.z) > 0.85) ({ x: f.tx, z: f.tz } = this.near(lure));
       const dx = f.tx - f.x;
@@ -224,6 +234,6 @@ export class FishSchool {
 
   /** Vị trí hiện tại (test / chụp). */
   positions(): { x: number; z: number }[] {
-    return this.fish.map((f) => ({ x: f.x, z: f.z }));
+    return this.fish.slice(0, this.shown).map((f) => ({ x: f.x, z: f.z }));
   }
 }

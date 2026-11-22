@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { POND_PER_PAGE, pondCell, pondView } from './aoCa';
-import { freshNong, withStarterPond, type Fish } from './nong';
+import { freshNong, type Fish, type NongState } from './nong';
 import { newLife } from './nongNo';
+
+/** Đàn mẫu của ví dụ sổ (4 gà trắng / nâu xen kẽ + 1 bò con) — trước L-?1 là đàn tặng sẵn, nay phải thả mới có (R-NONG-13). */
+const farm4 = (): NongState => ({ ...freshNong(), ga: ['trang', 'nau', 'trang', 'nau'], bo: 1 });
+/** Ao mẫu 2 diếc + 1 chép vừa thả lúc [t] (trước L-?1 là ao tặng sẵn); có ao rồi → giữ. */
+const pond3 = (s: NongState, t: number): NongState => (s.pond ? s : { ...s, pond: (['ca-diec', 'ca-diec', 'ca-chep'] as const).map((k) => ({ k, t: Math.floor(t), ...newLife(t) })) });
+
 
 describe('bảng ao — dữ liệu (R-NONG-9)', () => {
   const t = 1_763_000_000_000;
@@ -9,7 +15,7 @@ describe('bảng ao — dữ liệu (R-NONG-9)', () => {
   const f = (k: Fish['k'], p: number, no = t + 12 * H): Fish => ({ k, t, no, p });
 
   it('R-NONG-9: ao 3 con (2 diếc + 1 chép vừa thả) → chép trước rồi 2 diếc, 15 ô trống, trang 1/1', () => {
-    const v = pondView(withStarterPond(freshNong(), t), t);
+    const v = pondView(pond3(farm4(), t), t);
     expect(v.cells).toHaveLength(POND_PER_PAGE);
     expect(v.cells.slice(0, 3).map((c) => c && [c.kind, c.big])).toEqual([
       ['ca-chep', false],
@@ -22,7 +28,7 @@ describe('bảng ao — dữ liệu (R-NONG-9)', () => {
   });
 
   it('R-NONG-9/10: diếc no 10 giờ → ô cá lớn; vàng đứng đầu; trang quá → trang cuối', () => {
-    const s = { ...freshNong(), pond: [{ k: 'ca-diec' as const, t, ...newLife(t) }, { k: 'ca-vang' as const, t: t + 1, ...newLife(t) }], at: t };
+    const s = { ...farm4(), pond: [{ k: 'ca-diec' as const, t, ...newLife(t) }, { k: 'ca-vang' as const, t: t + 1, ...newLife(t) }], at: t };
     const v = pondView(s, t + 10 * H, 5);
     expect(v.cells.slice(0, 2).map((c) => c && [c.kind, c.big])).toEqual([
       ['ca-vang', false],

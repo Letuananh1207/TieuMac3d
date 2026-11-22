@@ -109,6 +109,7 @@ export class NongTrai {
     this.vuot = new VuotVe({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at) });
     this.dat = new DatDiDao({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at), column: () => this.btns?.shopEl ?? null, cam: d.cam });
     d.garden.hideShopButton(); // map Nông trại không có nút Cửa hàng gia viên (R-VUON-14)
+    this.sync(); // bỏ đàn mẫu của đặc tả (Canvas 3D) ngay — chưa nạp xong = trống, không con ảo (L-?1)
     const to: Partial<Record<FarmSpot, [number, number]>> = {
       ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
       bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
@@ -196,10 +197,12 @@ export class NongTrai {
     f.feeder?.set(FEEDS.map((k) => (s.thung[k] ?? 0) > 0) as [boolean, boolean, boolean]);
     f.setPondLock(!!s.camCau);
     const thu = { vit: this.s.thu.vit?.length ?? 0, ngong: this.s.thu.ngong?.length ?? 0, tho: this.s.thu.tho?.length ?? 0 };
-    const herd = `${this.s.ga.join(',')}|${this.s.bo}|${thu.vit},${thu.ngong},${thu.tho}`;
+    const ca = this.s.pond?.length ?? 0;
+    const herd = `${this.s.ga.join(',')}|${this.s.bo}|${thu.vit},${thu.ngong},${thu.tho}|${ca}`;
     if (herd !== this.herdKey) {
-      this.herdKey = herd; // con mới thả hiện ngay (R-NONG-13/17)
+      this.herdKey = herd; // con mới thả / câu / bán hiện ngay (R-NONG-13/17); đúng số thật, 0 = trống (L-?1)
       f.setHerd(this.s.ga.map((c) => c === 'nau'), this.s.bo, thu);
+      f.setPondFish(ca);
     }
     for (const v of ['bau', 'dua-leo'] as const) f.setVine(v, vineStage(this.s, v, this.now, this.speed));
   }

@@ -66,8 +66,9 @@ const farmGoods = {
   fishFood: fishFoodPrice,
 };
 
-/// Đàn gà sẵn có: 2 trắng + 2 nâu xen kẽ (màu theo thứ tự con); sức chứa sân gà 8, chuồng bò 2 (R-NONG-13).
-const gaStart = ['trang', 'nau', 'trang', 'nau'];
+/// 4 gà tặng sẵn của bản lưu trước L-?1 (đứng đầu bầy) — chỉ để bỏ khi chuyển bản ([NongState.fromJson]); không có gà sẵn
+/// (R-NONG-13). Sức chứa sân gà 8, chuồng bò 2.
+const gaGift = ['trang', 'nau', 'trang', 'nau'];
 const gaMax = 8;
 const boMax = 2;
 
@@ -105,9 +106,9 @@ const penProduct = {'ga': 'trung', 'bo': 'sua'};
 
 class NongState {
   const NongState({
-    this.ga = gaStart,
+    this.ga = const [],
     this.gaLife = const [],
-    this.bo = 1,
+    this.bo = 0,
     this.boLife = const [],
     this.thu = const {},
     this.nuoi = const {},
@@ -119,16 +120,16 @@ class NongState {
     this.kho = const {},
   });
 
-  /// Mới: chưa có ao (lần nạp đầu tặng 3 cá — [withStarterPond]), thùng trống, giàn trống, kho trống; mọi con vừa no lúc tính đầu.
+  /// Mới: không vật nuôi (L-?1), chưa có ao (lần nạp đầu → ao trống — [withStarterPond]), thùng trống, giàn trống, kho trống; mọi con vừa no lúc tính đầu.
   static const fresh = NongState();
 
-  /// Đàn gà trong sân theo thứ tự (`trang` / `nau`) — R-NONG-13; bản lưu thiếu = 4 con sẵn có.
+  /// Đàn gà trong sân theo thứ tự (`trang` / `nau`) — R-NONG-13; chỉ con đã thả (L-?1), bản lưu thiếu = không có.
   final List<String> ga;
 
   /// No / tiến độ trứng từng gà (cùng thứ tự [ga]) — R-NONG-15; thiếu con = chưa biết ([settleNong] cho vừa no).
   final List<Life> gaLife;
 
-  /// Số bò con trong chuồng (1–2); bản lưu thiếu = 1.
+  /// Số bò con trong chuồng (0–2); bản lưu thiếu = 0.
   final int bo;
 
   /// No / tiến độ sữa từng bò con.
@@ -210,10 +211,11 @@ class NongState {
         if (camCau) 'camCau': true,
         'vines': vines,
         'kho': {for (final e in kho.entries) if (e.value > 0) e.key: e.value},
+        'that': true, // dấu "số thật" (L-?1): đã bỏ con tặng của bản cũ
       };
 
   /// Đọc bản đã lưu; sai dạng → mặc định; mã lạ / số ≤ 0 bỏ; ao quá 18 con cắt bớt; `fishDay` / `fishN` / `food` / `foodAt` bản cũ bỏ
-  /// qua; thiếu `ga` / `bo` → 4 gà / 1 bò (bản trước V-131); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có
+  /// qua; thiếu `ga` / `bo` → 0 gà / 0 bò; chưa dấu `that` (bản trước L-?1) → bỏ con tặng ([_gifts]); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có
   /// sẵn 1 trứng / sữa); `thu` (vịt / ngỗng / thỏ) ≤ sức chứa loài; Kho `ca-giong` cũ → `ca-diec-giong` (V-195).
   factory NongState.fromJson(Object? j) {
     if (j is! Map) return fresh;
@@ -241,8 +243,8 @@ class NongState {
       ].take(pondMax).toList();
     }
     final g = j['ga'];
-    final ga = g is List ? [for (final c in g) if (c == 'trang' || c == 'nau') c as String].take(gaMax).toList() : gaStart;
-    final bo = i(j['bo'], 1);
+    final ga0 = g is List ? [for (final c in g) if (c == 'trang' || c == 'nau') c as String].take(gaMax).toList() : <String>[];
+    final bo = i(j['bo'], 0);
     final nuoi = <String, int>{};
     final n = j['nuoi'];
     if (n is Map) {
@@ -276,14 +278,15 @@ class NongState {
       }
     }
     final at = i(j['at'], 0);
+    final gift = j['that'] == true ? (ga: 0, bo: 0, drop: const <int>{}) : _gifts(ga0, boN, pond);
     return NongState(
-      ga: ga,
-      gaLife: lives(j['gaLife'], ga.length, j['gaFed']),
-      bo: boN,
-      boLife: lives(j['boLife'], boN, j['boFed']),
+      ga: ga0.sublist(gift.ga),
+      gaLife: lives(j['gaLife'], ga0.length, j['gaFed']).sublist(gift.ga),
+      bo: boN - gift.bo,
+      boLife: lives(j['boLife'], boN, j['boFed']).sublist(gift.bo),
       thu: thu,
       nuoi: nuoi,
-      pond: pond,
+      pond: pond == null ? null : [for (var k = 0; k < pond.length; k++) if (!gift.drop.contains(k)) pond[k]],
       thung: thung,
       at: at < 0 ? 0 : at,
       camCau: j['camCau'] == true,
@@ -387,10 +390,25 @@ NongResult takePen(NongState s0, String pen, int now) {
   return NongDone(next.copyWith(thu: thu, kho: kho), got: n);
 }
 
-/// Chưa có ao → tặng 2 diếc + 1 chép thả lúc [now], vừa no (R-NONG-10); đã có ao → giữ nguyên.
-NongState withStarterPond(NongState s, int now) => s.pond != null
-    ? s
-    : s.copyWith(pond: [for (final k in ['ca-diec', 'ca-diec', 'ca-chep']) Fish(k, now, Life.fresh(now))]);
+/// Chưa có ao → ao trống (R-NONG-10 — L-?1: bỏ tặng 3 cá; [now] giữ cho chữ ký cũ); đã có ao → giữ nguyên.
+NongState withStarterPond(NongState s, int now) => s.pond != null ? s : s.copyWith(pond: const []);
+
+/// Con tặng sẵn của bản lưu trước L-?1 (R-NONG-13): 4 gà đầu bầy đúng [gaGift], bò con đầu, nhóm cá thả sớm nhất nếu chỉ diếc /
+/// chép (≤ 2 diếc + ≤ 1 chép — 3 cá tặng, có thể đã câu bớt). Như `dropGifts` của `web/src/zones/nong.ts`.
+({int ga, int bo, Set<int> drop}) _gifts(List<String> ga, int bo, List<Fish>? pond) {
+  final drop = <int>{};
+  if (pond != null && pond.isNotEmpty) {
+    final t0 = pond.map((f) => f.t).reduce((a, b) => a < b ? a : b);
+    final first = [for (var k = 0; k < pond.length; k++) if (pond[k].t == t0) k];
+    int n(String kind) => first.where((k) => pond[k].k == kind).length;
+    if (n('ca-diec') + n('ca-chep') == first.length && n('ca-diec') <= 2 && n('ca-chep') <= 1) drop.addAll(first);
+  }
+  var isGift = ga.length >= gaGift.length;
+  for (var k = 0; isGift && k < gaGift.length; k++) {
+    isGift = ga[k] == gaGift[k];
+  }
+  return (ga: isGift ? gaGift.length : 0, bo: bo > 0 ? 1 : 0, drop: drop);
+}
 
 /// Cá trong ao theo thứ tự câu: diếc → chép → vàng, cùng loại con thả trước đứng trước (R-NONG-3).
 List<Fish> pondOrder(List<Fish> pond) {

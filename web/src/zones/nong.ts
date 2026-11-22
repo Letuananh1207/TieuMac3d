@@ -70,9 +70,10 @@ export const FARM_GOODS: readonly { item: FarmGood; name: string; price: number 
   { item: 'ca-vang-giong', name: 'Cá vàng giống', price: 20 },
   { item: FISH_FOOD, name: 'Thức ăn cá', price: FISH_FOOD_PRICE },
 ];
-/** Màu gà trong sân (thứ tự = thứ tự con trong bầy); sẵn có 2 trắng + 2 nâu xen kẽ (R-NONG-1). */
+/** Màu gà trong sân (thứ tự = thứ tự con trong bầy) — R-NONG-13; không có gà sẵn (L-?1). */
 export type GaColor = 'trang' | 'nau';
-export const GA_START: readonly GaColor[] = ['trang', 'nau', 'trang', 'nau'];
+/** 4 gà tặng sẵn của bản lưu trước L-?1 (đứng đầu bầy) — chỉ để bỏ khi chuyển bản ([parseNong]). */
+export const GA_GIFT: readonly GaColor[] = ['trang', 'nau', 'trang', 'nau'];
 /** Sức chứa (R-NONG-13): sân gà 8 con, chuồng bò 2 con (ao 18 — [POND_MAX]). */
 export const GA_MAX = 8;
 export const BO_MAX = 2;
@@ -115,9 +116,9 @@ export const NONG_WORDS: Partial<Record<NongItem, string>> = {
 };
 
 export interface NongState {
-  /** đàn gà trong sân theo thứ tự (R-NONG-13) — thiếu trong bản lưu = 4 con sẵn có */
+  /** đàn gà trong sân theo thứ tự (R-NONG-13) — chỉ con đã thả (L-?1); thiếu trong bản lưu = không có */
   ga: GaColor[];
-  /** số bò con trong chuồng — thiếu = 1 */
+  /** số bò con trong chuồng (0…2) — thiếu = 0 */
   bo: number;
   /** no / tiến độ trứng từng gà (cùng thứ tự `ga`); thiếu con = chưa biết ([settleNong] cho vừa no) — R-NONG-15 */
   gaLife: Life[];
@@ -137,9 +138,11 @@ export interface NongState {
   camCau?: boolean;
   vines: Partial<Record<Vine, number>>;
   kho: Partial<Record<NongItem, number>>;
+  /** dấu "số thật" (L-?1): đã bỏ gà / bò / cá tặng của bản lưu cũ — thiếu = bản trước L-?1, [parseNong] chuyển một lần */
+  that?: true;
 }
 
-export const freshNong = (): NongState => ({ ga: [...GA_START], gaLife: [], bo: 1, boLife: [], thu: {}, nuoi: {}, thung: {}, at: 0, vines: {}, kho: {} });
+export const freshNong = (): NongState => ({ ga: [], gaLife: [], bo: 0, boLife: [], thu: {}, nuoi: {}, thung: {}, at: 0, vines: {}, kho: {}, that: true });
 
 const int = (v: unknown, d: number): number => (typeof v === 'number' && Number.isInteger(v) ? v : d);
 const isVine = (k: string): k is Vine => k in VINE_MINUTES;
@@ -148,7 +151,7 @@ const isFishKind = (k: unknown): k is FishKind => (FISH_KINDS as readonly unknow
 
 /**
  * Đọc bản đã lưu (Flutter gửi / ví thử); sai dạng → trống; mã lạ / số ≤ 0 bỏ; ao ≤ 18 con; `fishDay` / `fishN` / `food` / `foodAt` cũ bỏ;
- * thiếu `ga` / `bo` → 4 gà / 1 bò; thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có sẵn 1 trứng / sữa);
+ * thiếu `ga` / `bo` → 0 gà / 0 bò; chưa dấu `that` (bản trước L-?1) → bỏ con tặng ([dropGifts]); thiếu đời con → vừa no (bản trước V-145: `gaFed` / `boFed` ≥ 0 → mỗi con có sẵn 1 trứng / sữa);
  * `thu` (vịt / ngỗng / thỏ) ≤ sức chứa loài; Kho `ca-giong` cũ → `ca-diec-giong` (V-195). Như `NongState.fromJson`.
  */
 export function parseNong(v: unknown): NongState {
@@ -158,14 +161,14 @@ export function parseNong(v: unknown): NongState {
   if (o.vines && typeof o.vines === 'object') for (const [k, t] of Object.entries(o.vines)) if (isVine(k) && int(t, 0) > 0) vines[k] = t as number;
   const kho: NongState['kho'] = {};
   if (o.kho && typeof o.kho === 'object') for (const [k, n] of Object.entries(o.kho)) if (isItem(k) && int(n, 0) > 0) kho[k] = n as number;
-  const pond = Array.isArray(o.pond)
+  const pond0 = Array.isArray(o.pond)
     ? o.pond
         .filter((f): f is Fish => !!f && typeof f === 'object' && isFishKind((f as Fish).k) && Number.isInteger((f as Fish).t))
         .slice(0, POND_MAX)
         .map((f) => ({ k: f.k, t: f.t, ...parseLife(f, -1) }))
     : undefined;
-  const ga = Array.isArray(o.ga) ? o.ga.filter((c): c is GaColor => c === 'trang' || c === 'nau').slice(0, GA_MAX) : [...GA_START];
-  const bo = Math.min(BO_MAX, Math.max(0, int(o.bo, 1)));
+  const ga0 = Array.isArray(o.ga) ? o.ga.filter((c): c is GaColor => c === 'trang' || c === 'nau').slice(0, GA_MAX) : [];
+  const bo0 = Math.min(BO_MAX, Math.max(0, int(o.bo, 0)));
   const nuoi: NongState['nuoi'] = {};
   if (o.nuoi && typeof o.nuoi === 'object')
     for (const [k0, n] of Object.entries(o.nuoi)) {
@@ -182,11 +185,15 @@ export function parseNong(v: unknown): NongState {
   };
   const thung: NongState['thung'] = {};
   if (o.thung && typeof o.thung === 'object') for (const [k, n] of Object.entries(o.thung)) if (isFeed(k) && int(n, 0) > 0) thung[k] = n as number;
+  const gift = o.that === true ? { ga: 0, bo: 0, drop: new Set<number>() } : dropGifts(ga0, bo0, pond0);
+  const ga = ga0.slice(gift.ga);
+  const bo = bo0 - gift.bo;
+  const pond = pond0?.filter((_, i) => !gift.drop.has(i));
   return {
     ga,
-    gaLife: lives(o.gaLife, ga.length, o.gaFed),
+    gaLife: lives(o.gaLife, ga0.length, o.gaFed).slice(gift.ga),
     bo,
-    boLife: lives(o.boLife, bo, o.boFed),
+    boLife: lives(o.boLife, bo0, o.boFed).slice(gift.bo),
     thu,
     nuoi,
     ...(pond ? { pond } : {}),
@@ -195,7 +202,23 @@ export function parseNong(v: unknown): NongState {
     ...(o.camCau === true ? { camCau: true } : {}),
     vines,
     kho,
+    that: true,
   };
+}
+
+/**
+ * Con tặng sẵn của bản lưu trước L-?1 (R-NONG-13): 4 gà đầu bầy đúng [GA_GIFT], bò con đầu, nhóm cá thả sớm nhất nếu chỉ diếc /
+ * chép (≤ 2 diếc + ≤ 1 chép — 3 cá tặng, có thể đã câu bớt). Như `_dropGifts` của `nong.dart`.
+ */
+function dropGifts(ga: readonly GaColor[], bo: number, pond: readonly Fish[] | undefined): { ga: number; bo: number; drop: Set<number> } {
+  const drop = new Set<number>();
+  if (pond?.length) {
+    const t0 = Math.min(...pond.map((f) => f.t));
+    const first = pond.flatMap((f, i) => (f.t === t0 ? [i] : []));
+    const n = (k: FishKind): number => first.filter((i) => pond[i].k === k).length;
+    if (n('ca-diec') + n('ca-chep') === first.length && n('ca-diec') <= 2 && n('ca-chep') <= 1) for (const i of first) drop.add(i);
+  }
+  return { ga: GA_GIFT.every((c, i) => ga[i] === c) ? GA_GIFT.length : 0, bo: Math.min(bo, 1), drop };
 }
 
 export const NONG_REASONS = ['no-feed', 'fed', 'ready', 'none', 'busy', 'not-ripe', 'empty', 'short', 'full', 'locked', 'bad'] as const;
@@ -267,9 +290,8 @@ export function dropFeed(s0: NongState, g: Garden, item: string, count: number, 
 /** Cá trong ao (chưa có ao = trống). */
 export const pondFish = (s: NongState): Fish[] => s.pond ?? [];
 
-/** Chưa có ao → tặng 2 diếc + 1 chép thả lúc [now], vừa no (R-NONG-10); có rồi → chính [s]. */
-export const withStarterPond = (s: NongState, now: number): NongState =>
-  s.pond ? s : { ...s, pond: (['ca-diec', 'ca-diec', 'ca-chep'] as const).map((k) => ({ k, t: Math.floor(now), ...newLife(now) })) };
+/** Chưa có ao → ao trống (R-NONG-10 — L-?1: bỏ tặng 3 cá; [now] giữ cho chữ ký cũ); có rồi → chính [s]. */
+export const withStarterPond = (s: NongState, _now?: number): NongState => (s.pond ? s : { ...s, pond: [] });
 
 /** Thứ tự câu: diếc → chép → vàng, cùng loại con thả trước đứng trước (R-NONG-3). */
 export const pondOrder = (p: readonly Fish[]): Fish[] => [...p].sort((a, b) => FISH_KINDS.indexOf(a.k) - FISH_KINDS.indexOf(b.k) || a.t - b.t);

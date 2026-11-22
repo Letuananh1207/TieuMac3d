@@ -66,11 +66,13 @@ export interface Farm3D {
   setHour(h: number): void;
   setCoop(grain: boolean, eggs: boolean): void;
   setPen(hay: boolean, milk: boolean): void;
-  /** đàn trong sân / chuồng (R-NONG-13/17): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (1–2), số vịt / ngỗng / thỏ */
+  /** đàn trong sân / chuồng (R-NONG-13/17): màu từng con gà (`true` = nâu) theo thứ tự, số bò con (0–2 — L-?1: đúng số đã thả, 0 = chuồng trống), số vịt / ngỗng / thỏ */
   setHerd(brownHens: readonly boolean[], cows: number, thu?: Partial<Record<Thu, number>>): void;
   setVine(vine: 'bau' | 'dua-leo', look: VineLook): void;
   /** ao cấm câu (R-NONG-16): dấu khoá trên đệm + thẻ khoá ở biển */
   setPondLock(on: boolean): void;
+  /** số cá trong ao (R-NONG-10, L-?1): bóng cá trong nước hiện đúng số đó */
+  setPondFish(n: number): void;
   bobber: Bobber;
   /** [eye] = vị trí camera (giàn mờ khi camera dưới vòm); [player] = chỗ người chơi (bò quay nhìn khi lại gần) */
   update(dt: number, eye?: { x: number; y: number; z: number }, player?: { x: number; z: number }): void;
@@ -317,15 +319,22 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
   const cow = addCow(scene, cp.x, y, cp.z, face, c.cow, roam && yard ? { roam, yard, plan, idx: 0 } : null);
   const out = { x: -cs, z: sn }; // hướng từ trong chuồng ra phía máng cỏ / lối vào
   // bò con thứ hai (mua thả từ Kho nông trại — R-NONG-13): dựng khi cần, cạnh con đầu, đi lại cùng ô
-  const cows = [cow];
-  const addCalf = (): void => {
-    if (cows.length >= 2) return;
-    const at = roam ? { x: cp.x + 0.9, z: cp.z + 0.5 } : { x: cp.x + 0.9 * Math.sign(trough.x - cp.x || 1), z: cp.z + 0.8 };
-    cows.push(addCow(scene, at.x, y, at.z, face + 0.6, c.cow, roam && yard ? { roam, yard, plan, idx: 1 } : null, 29));
+  const all = [cow];
+  const cows: typeof all = [cow]; // bò đang có (L-?1: đúng số đã thả — 0…2); con dư ẩn
+  const setCows = (n: number): void => {
+    if (n >= 2 && all.length < 2) {
+      const at = roam ? { x: cp.x + 0.9, z: cp.z + 0.5 } : { x: cp.x + 0.9 * Math.sign(trough.x - cp.x || 1), z: cp.z + 0.8 };
+      all.push(addCow(scene, at.x, y, at.z, face + 0.6, c.cow, roam && yard ? { roam, yard, plan, idx: 1 } : null, 29));
+    }
+    cows.length = 0;
+    all.forEach((b, i) => {
+      b.root.visible = i < n;
+      if (i < n) cows.push(b);
+    });
   };
   // ô thỏ đứng (V-196): ô bò đứng, không có → lòng chuồng chừa rào 0,6 m
   const inner: Rect = yard ?? { x0: r.x0 + 0.6, x1: r.x1 - 0.6, z0: r.z0 + 0.6, z1: r.z1 - 0.6 };
-  return { rect: r, trough, hayIn, milk, cows, addCalf, out, inner };
+  return { rect: r, trough, hayIn, milk, cows, setCows, out, inner };
 }
 
 /**
@@ -397,13 +406,14 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     },
     setHerd(brownHens, cows, n) {
       coop.flock.setFlock(brownHens);
-      if (cows >= 2) pen.addCalf();
+      pen.setCows(cows);
       if (n) thu.setCounts(n);
     },
     setVine(vine, look) {
       tr?.vines[vine].set(look);
     },
     setPondLock: (on) => pond.setLock(on),
+    setPondFish: (n) => pond.setFish(n),
     update(dt, eye, player) {
       tr?.fade(dt, eye);
       coop.flock.update(dt);
