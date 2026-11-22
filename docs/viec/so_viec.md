@@ -209,11 +209,11 @@ ha-ta-lowpoly.glb` |
 | V-20261122-198 | Quanh đảo nông trại cũng cần hàng rào (như vườn nhà) | canh | chờ thử máy — đã gộp | — | — |
 | V-20261122-199 | Phím tắt ẩn/hiện thanh công cụ (`) lần đầu không biết là phím nào — giữ phím, làm cho dễ tìm | ui-apply | chờ thử máy — đã gộp | R-THANH-3 | — |
 | V-20261122-200 | Vòng sáng vào Nông trại phải ở trước cổng tre (trong sân), không cho đi qua cổng ra ngoài | canh | thay bởi V-208 — đã gộp | R-NHA-* | — |
-| V-20261122-201 | Bỏ dải gợi ý viên thuốc trắng đỉnh màn (gợi ý, báo câu được gì…) → kiểu thông báo chuyên nghiệp khác | ui-apply phieu | chờ người dùng — phiếu `2026-11-22-concept-thong-bao` (Claude Desktop làm ảnh) | — | chọn kiểu từ ảnh Gemini |
+| V-20261122-201 | Bỏ dải gợi ý viên thuốc trắng đỉnh màn (gợi ý, báo câu được gì…) → kiểu thông báo chuyên nghiệp khác | ui-apply phieu | chờ thử máy — đã gộp | — | chọn kiểu từ ảnh Gemini |
 | V-20261122-202 | Gắn hết mọi từ HSK có vật xuất hiện trên các map (học từ vật) | lead | chờ thử máy — đã gộp | R-TU-* | duyệt danh sách |
 | V-20261122-203 | Xoay camera: tường / chướng ngại không được cản — kết hợp: tường, nhà, đá → camera kéo gần; cây, tre, tán lá → mờ | lead | chờ thử máy — đã gộp (cả rừng trúc mờ cùng lúc — xem có chấp nhận) | R-DIEU-* | — |
 | V-20261122-204 | Đồng hồ đá (nhật quỹ quảng trường) phải hiện giờ ở trên đỉnh | lead | chờ thử máy — đã gộp | R-NPC-7? | — |
-| V-20261122-206 | Lớp học ở Khởi Nguyên Trấn: đăng ký khoá HSK theo cấp; bỏ mọi luồng học khác trên các map — chỉ còn 2 nguồn: lớp chính + từ gắn vật | lead + concept | phần D đã gộp; A/B/C chờ concept lớp học (`concept-lop-hoc`) | — | duyệt kế hoạch + chọn chỗ / dáng nhà |
+| V-20261122-206 | Lớp học ở Khởi Nguyên Trấn: đăng ký khoá HSK theo cấp; bỏ mọi luồng học khác trên các map — chỉ còn 2 nguồn: lớp chính + từ gắn vật | lead + concept | chờ thử máy — đã gộp | — | duyệt kế hoạch + chọn chỗ / dáng nhà |
 | V-20261122-205 | Tin nhắn kênh chung nổi góc trái đặt không hợp lý → chọn B: chỉ bong bóng trên đầu | ui-apply | chờ thử máy — đã gộp | R-CHAT-* | — |
 | V-20261122-207 | Âm từ vựng rất tệ (giọng máy, sai thanh điệu) → thử 3 nguồn (Microsoft, CosyVoice 2, Kokoro), trang nghe so | tai-nguyen | chờ người dùng — chọn Microsoft qua Azure; chờ khoá `C:i3d	tszure.env` | R-AM-5 | chọn nguồn âm |
 | V-20261122-208 | Vòng sáng: vòng Nông trại ngay dưới khung cổng tre; vòng "Về nhà" ở nông trại về cuối cầu thang; mọi vòng chung một cỡ | canh | chờ thử máy — đã gộp (vòng "Về nhà" trấn chờ concept chân bậc `2026-11-22-concept-chan-bac-tran`) | R-NHA-1, R-NONG-1 | — |
@@ -236,9 +236,15 @@ ha-ta-lowpoly.glb` |
 | V-20261122-226 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-227 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-228 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
-| V-20261122-229 | Lớp học B: nền núi + bậc đá + giảng đường (khối tạm, chờ Tripo) + nội thất + Mặc Ông + bản đồ | canh + lead | đang làm — nhánh `viec/lop-hoc-canh` | R-LOP-* | — |
-| V-20261122-230 | Lớp học A: dữ liệu + luật khoá học HSK (buổi, kiểm tra, chứng chỉ, mở cấp) | lead | đang làm — nhánh `viec/lop-hoc-du-lieu` | R-LOP-1…8 | — |
-| V-20261122-231 | Lớp học C: thiết kế màn chọn cấp / lộ trình / buổi học / kiểm tra / chứng chỉ (phiên VS Code vẽ, người dùng duyệt) | ui-design | đang làm | — | duyệt ảnh màn |
-| V-20261122-232 | Giảng đường model Tripo: phiếu ảnh 4 góc → model | ui-apply phieu + tai-nguyen | xong — `design/models/giang-duong.glb` (2026-11-22.20); thay khối tạm ở V-229 | — | — |
+| V-20261122-229 | Lớp học B: nền núi + bậc đá + giảng đường (khối tạm, chờ Tripo) + nội thất + Mặc Ông + bản đồ | canh + lead | chờ thử máy — đã gộp | R-LOP-* | — |
+| V-20261122-230 | Lớp học A: dữ liệu + luật khoá học HSK (buổi, kiểm tra, chứng chỉ, mở cấp) | lead | chờ thử máy — đã gộp | R-LOP-1…8 | — |
+| V-20261122-231 | Lớp học C: thiết kế màn chọn cấp / lộ trình / buổi học / kiểm tra / chứng chỉ (phiên VS Code vẽ, người dùng duyệt) | ui-design | chờ thử máy — đã gộp | — | duyệt ảnh màn |
+| V-20261122-232 | Giảng đường model Tripo: phiếu ảnh 4 góc → model | ui-apply phieu + tai-nguyen | xong — model giảng đường đã thả (phiên khác) | — | — |
 
 | V-20261122-239 | Phiếu tư liệu Moly: cơ chế mua trang phục + gia cụ (chuẩn bị xây) | tu-lieu | chờ người dùng — Claude Desktop chạy phiếu `docs/tham_khao/moly/phieu-2026-11-22-trang-phuc-gia-cu.md` | — | chạy /tu-lieu |
+| V-20261122-233 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-234 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-235 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-236 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-237 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
+| V-20261122-238 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
