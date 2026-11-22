@@ -122,6 +122,30 @@ abstract final class AppHinh {
   static const tpKhanLua = 'assets/scene/hinh/tp-khan-lua.webp';
   /// Trang phục (đợt 3)
   static const tpQuatTron = 'assets/scene/hinh/tp-quat-tron.webp';
+  /// Con giáp Tý (đợt 1)
+  static const cgTy = 'assets/scene/hinh/cg-ty.webp';
+  /// Con giáp Sửu (đợt 1)
+  static const cgSuu = 'assets/scene/hinh/cg-suu.webp';
+  /// Con giáp Dần (đợt 1)
+  static const cgDan = 'assets/scene/hinh/cg-dan.webp';
+  /// Con giáp Mão (đợt 1)
+  static const cgMao = 'assets/scene/hinh/cg-mao.webp';
+  /// Con giáp Thìn (đợt 1)
+  static const cgThin = 'assets/scene/hinh/cg-thin.webp';
+  /// Con giáp Tỵ (đợt 1)
+  static const cgTyRan = 'assets/scene/hinh/cg-ty-ran.webp';
+  /// Con giáp Ngọ (đợt 1)
+  static const cgNgo = 'assets/scene/hinh/cg-ngo.webp';
+  /// Con giáp Mùi (đợt 1)
+  static const cgMui = 'assets/scene/hinh/cg-mui.webp';
+  /// Con giáp Thân (đợt 1)
+  static const cgThan = 'assets/scene/hinh/cg-than.webp';
+  /// Con giáp Dậu (đợt 1)
+  static const cgDau = 'assets/scene/hinh/cg-dau.webp';
+  /// Con giáp Tuất (đợt 1)
+  static const cgTuat = 'assets/scene/hinh/cg-tuat.webp';
+  /// Con giáp Hợi (đợt 1)
+  static const cgHoi = 'assets/scene/hinh/cg-hoi.webp';
 
   /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 304 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.

@@ -366,6 +366,18 @@ export const HINH = {
   'tp-tram-hoa-dao': { co: [160], dot: 3 },
   'tp-khan-lua': { co: [160], dot: 3 },
   'tp-quat-tron': { co: [160], dot: 3 },
+  'cg-ty': { co: [160, 256], dot: 1 },
+  'cg-suu': { co: [160, 256], dot: 1 },
+  'cg-dan': { co: [160, 256], dot: 1 },
+  'cg-mao': { co: [160, 256], dot: 1 },
+  'cg-thin': { co: [160, 256], dot: 1 },
+  'cg-ty-ran': { co: [160, 256], dot: 1 },
+  'cg-ngo': { co: [160, 256], dot: 1 },
+  'cg-mui': { co: [160, 256], dot: 1 },
+  'cg-than': { co: [160, 256], dot: 1 },
+  'cg-dau': { co: [160, 256], dot: 1 },
+  'cg-tuat': { co: [160, 256], dot: 1 },
+  'cg-hoi': { co: [160, 256], dot: 1 },
 } as const;
 
 export type HinhId = keyof typeof HINH;
@@ -680,7 +692,7 @@ export const HINH_TU: readonly HinhId[] = [
 
 /** Mã hình giao diện theo đợt (đợt 1 nạp sẵn trong màn tải). */
 export const HINH_DOT: Readonly<Record<number, readonly HinhId[]>> = {
-  1: ['ban-do', 've-nha', 'bieu-cam', 'tui-do', 'nhiem-vu', 'nhay', 'nhay-nut', 'chao', 'chao-nut', 'ngoi-on', 'ngoi-on-nut', 'tro-chuyen', 'trang-tri', 'doc-sach', 'doc-sach-nut'],
+  1: ['ban-do', 've-nha', 'bieu-cam', 'tui-do', 'nhiem-vu', 'nhay', 'nhay-nut', 'chao', 'chao-nut', 'ngoi-on', 'ngoi-on-nut', 'tro-chuyen', 'trang-tri', 'doc-sach', 'doc-sach-nut', 'cg-ty', 'cg-suu', 'cg-dan', 'cg-mao', 'cg-thin', 'cg-ty-ran', 'cg-ngo', 'cg-mui', 'cg-than', 'cg-dau', 'cg-tuat', 'cg-hoi'],
   2: ['ngoi', 'ra-san', 'xem-bang', 'vao-tiem', 'vao-hoc', 'gieo', 'tuoi', 'thu', 'mo-o', 'ban', 'vay-tay', 'vay-tay-mat', 'chap-tay', 'chap-tay-mat', 'vo-tay', 'vo-tay-mat', 'cuoi', 'cuoi-mat', 'nhay-mung', 'nhay-mung-mat', 'suy-nghi', 'suy-nghi-mat', 'ngoi-nghi', 'ngoi-nghi-mat'],
   3: ['cua-hang-nong', 'kho-nong', 'dau-tu', 'trang-phuc', 'vit', 'ngong', 'tho', 'trung-vit', 'trung-ngong', 'long-tho', 'tp-khan-vuong', 'tp-ao-giao-linh', 'tp-giay-vai', 'tp-tui-sach', 'tp-non-la', 'tp-ao-ngan', 'tp-giay-co', 'tp-tram-hoa-dao', 'tp-khan-lua', 'tp-quat-tron'],
 };
