@@ -224,3 +224,4 @@ ha-ta-lowpoly.glb` |
 | V-20261122-197 | (tiếp) Model vịt / ngỗng / thỏ duyệt → thay khối tạm | tai-nguyen | đang làm — nhánh `viec/model-vat-nuoi` | — | — |
 | V-20261122-216 | Loại bỏ ao cá ở gia viên (sân Nhà của ta) | canh | đang làm — nhánh `viec/bo-ao-gia-vien` | R-NHA-* | — |
 | V-20261122-217 | Dời bàn trà (+ đôn) ở gia viên sang dưới gốc cây đào | canh | đang làm — nhánh `viec/ban-tra-dao` | R-NHA-* | — |
+| V-20261122-218 | Vòng công cụ khi nhấn luống vườn đang thấp (đè cây) → cao lên | ui-apply | đang làm — nhánh `viec/vong-vuon-cao` | R-VUON-* | — |
