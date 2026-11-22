@@ -4,11 +4,13 @@
  * - `da` cầu đá phẳng (金水橋): mặt cầu cao `rise` (≤ bước chân), lan can cẩm thạch trụ đầu sen.
  * - `treo` cầu treo (吊橋): ván gỗ trên mặt phẳng hai đầu, cột gỗ bốn góc, dây thừng võng làm tay vịn.
  * - `tau` cầu tàu ra mây (Bồng Lai): đầu −z trên đất, mặt đá phẳng hẫng trên trụ, lan can cả hai bên lẫn đầu xa.
+ * - `go` bến ván gỗ ra biển mây (V-223, `benGo.ts`): như `tau` (đầu −z nối bờ / chân bậc, lan can hai bên + đầu xa), cột gỗ, dây thừng.
  * Toạ độ cục bộ: cầu chạy dọc z, tâm ở (x, z), đáy = mặt đất cao hơn của hai đầu.
  */
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
+import { benGo } from './benGo';
 import type { Style } from './buildings';
 import { lambert } from './materials';
 import { bridgeRise, rotateXZ, type BridgeSpec } from './spec';
@@ -42,10 +44,14 @@ export function riseOf(b: BridgeSpec): number {
   return b.rise ?? bridgeRise(b.kind, b.length);
 }
 
-/** Đáy cầu: mặt đất cao hơn của hai đầu. */
+/** Cầu nhô ra (đầu xa hẫng, có lan can đầu xa): cầu tàu đá `tau`, bến gỗ `go`. */
+const isPier = (b: BridgeSpec): boolean => b.kind === 'tau' || b.kind === 'go';
+
+/** Đáy cầu: `y` ghi rõ (V-223) thì theo đó; không thì mặt đất cao hơn của hai đầu (cầu nhô ra: đầu gần). */
 export function bridgeBase(b: BridgeSpec, groundY: GroundY): number {
+  if (b.y !== undefined) return b.y;
   const h = b.length / 2;
-  if (b.kind === 'tau') return groundY(...world(b, 0, -h));
+  if (isPier(b)) return groundY(...world(b, 0, -h));
   return Math.max(groundY(...world(b, 0, -h)), groundY(...world(b, 0, h)));
 }
 
@@ -224,7 +230,7 @@ export function addBridges(scene: THREE.Scene, colliders: Colliders, list: Bridg
     const g = new THREE.Group();
     g.position.set(b.x, base, b.z);
     g.rotation.y = (rot(b) * Math.PI) / 180;
-    ({ vom, da, treo, tau })[b.kind](g, b, style);
+    ({ vom, da, treo, tau, go: (gg: THREE.Group, bb: BridgeSpec, st: Style) => benGo(gg, bb, st, RAIL) })[b.kind](g, b, style);
     if (b.water) {
       const w = new THREE.Mesh(new THREE.PlaneGeometry(b.width + 0.6, b.length), waterMat);
       w.rotation.x = -Math.PI / 2;
@@ -234,7 +240,7 @@ export function addBridges(scene: THREE.Scene, colliders: Colliders, list: Bridg
     scene.add(g);
     pads.push(...bridgePads(b, base));
     for (const r of bridgeRails(b)) colliders.add(r.x, r.z, r.w, r.d);
-    if (b.kind === 'tau') {
+    if (isPier(b)) {
       // lan can đầu xa: chặn rơi xuống mây
       const [ex, ez] = world(b, 0, b.length / 2 - RAIL / 2);
       const ew = rot(b) % 180 === 0 ? b.width : RAIL;

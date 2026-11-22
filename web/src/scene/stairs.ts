@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Pad } from '../collision/ground';
 import type { Style } from './kien_truc/chi_tiet';
 import { lambert } from './materials';
 import type { SceneSpec } from './spec';
@@ -42,4 +43,27 @@ export function addStairs(scene: THREE.Scene, t: SceneSpec['terrain'], style: St
     }
     scene.add(g);
   }
+}
+
+/**
+ * Tấm dốc đúng mặt bậc cho bậc `pad: true` (V-223): nhân vật đi theo dốc đều giữa hai đầu thay vì lưới địa hình (ô 2 m cắt hụt
+ * chỗ bậc dừng giữa vực). Chỉ bậc thẳng trục (dọc x hoặc z); bậc chéo bỏ qua. Thuần.
+ */
+export function stairPads(t: SceneSpec['terrain']): Pad[] {
+  const out: Pad[] = [];
+  for (const s of t.stairs) {
+    if (!s.pad) continue;
+    const [ax, az] = s.from;
+    const [bx, bz] = s.to;
+    const alongZ = Math.abs(ax - bx) < 1e-6;
+    if (!alongZ && Math.abs(az - bz) > 1e-6) continue;
+    const [ya, yb] = stairEnds(t, s);
+    const hw = s.width / 2;
+    out.push(
+      alongZ
+        ? { minX: ax - hw, maxX: ax + hw, minZ: Math.min(az, bz), maxZ: Math.max(az, bz), y: ya, ramp: { axis: 'z', at0: az, at1: bz, y1: yb } }
+        : { minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: az - hw, maxZ: az + hw, y: ya, ramp: { axis: 'x', at0: ax, at1: bx, y1: yb } },
+    );
+  }
+  return out;
 }

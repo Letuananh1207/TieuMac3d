@@ -431,7 +431,7 @@ const LISTS: Record<string, ItemParser> = {
   channels: withPoints('points', item({}, { width: 0, cups: 0, speed: 0 }, positive('width', 'speed'))),
   bridges: item(
     { kind: '', x: 0, z: 0, length: 0, width: 0 },
-    { rotY: 0, rise: 0, water: true, sunk: 0, arch: 'vuong' },
+    { rotY: 0, rise: 0, water: true, sunk: 0, arch: 'vuong', y: 0 },
     all(oneOf('kind', BRIDGE_KINDS), oneOf('arch', ['vuong']), rot, positive('length', 'width'), bridgeSlope),
   ),
   flocks: item({ x: 0, z: 0, y: 0, radius: 0, count: 0 }, { speed: 0 }, positive('radius', 'count', 'speed')),
@@ -473,7 +473,7 @@ const LISTS: Record<string, ItemParser> = {
   'terrain.peaks': item({ x: 0, z: 0, r: 0, h: 0 }, {}, positive('r')),
   'terrain.edge.islands': item({ x: 0, z: 0, r: 0 }, { to: XZ0 }, positive('r')), // đảo đất (V-128)
   'terrain.dunes': item({ x: 0, z: 0, len: 0, h: 0 }, { rotY: 0, width: 0 }, positive('len', 'h', 'width')),
-  'terrain.stairs': item({ from: XZ0, to: XZ0, width: 0 }, { cut: true }, positive('width')),
+  'terrain.stairs': item({ from: XZ0, to: XZ0, width: 0 }, { cut: true, toY: 0, pad: true }, positive('width')),
   'terrain.waterfalls': item({ x: 0, z: 0, top: 0, bottom: 0, width: 0 }, { rotY: 0 }, positive('width')),
   'terrain.streams': streamItem,
   'terrain.floors': item({ from: XZ0, to: XZ0, color: '#000000' }, { y: 0, pattern: '' }, oneOf('pattern', PAVE_PATTERNS)),
@@ -754,8 +754,20 @@ function checkLanterns(s: SceneSpec): string[] {
 const FLAT_TOLERANCE = 0.3;
 
 /** Có địa hình: nhà, cổng, ao, giếng, tường, điểm xuất phát phải đứng trên đất phẳng (bục khu / lối lát). */
+/** Mặt ván các cầu ghi rõ cao độ `y` (V-223 — bến gỗ nổi trên biển mây) tại (x, z); ngoài mọi cầu như thế → `undefined`. */
+function deckAt(bridges: SceneSpec['bridges'], x: number, z: number): number | undefined {
+  for (const b of bridges) {
+    if (b.y === undefined) continue;
+    const [lx, lz] = rotateXZ(x - b.x, z - b.z, -(b.rotY ?? 0));
+    if (Math.abs(lx) <= b.width / 2 && Math.abs(lz) <= b.length / 2) return b.y;
+  }
+  return undefined;
+}
+
 function checkOnFlatGround(s: SceneSpec): string[] {
-  const h = terrainHeightFn(s.terrain, s.paths);
+  const land = terrainHeightFn(s.terrain, s.paths);
+  // vòng / chỗ đứng trên bến ván (cầu có `y`) đo theo mặt ván, không theo đất dưới mây
+  const h = (x: number, z: number): number => deckAt(s.bridges, x, z) ?? land(x, z);
   const out: string[] = [];
   const flat = (what: string, pts: XZ[]): void => {
     const ys = pts.map(([x, z]) => h(x, z));
@@ -788,7 +800,12 @@ function checkOnFlatGround(s: SceneSpec): string[] {
   for (const b of s.bridges) {
     const [ex, ez] = rotateXZ(0, b.length / 2, b.rotY ?? 0);
     const ends = [[b.x - ex, b.z - ez], [b.x + ex, b.z + ez]] as XZ[];
-    if (b.kind === 'tau') {
+    if (b.y !== undefined) {
+      // cầu ghi rõ cao độ: đầu gần phải chạm bờ / chân bậc (bước liền từ bậc cuối sang mặt ván)
+      const dy = Math.abs(land(...ends[0]) - b.y);
+      if (dy > FLAT_TOLERANCE) out.push(`cầu (${b.x}; ${b.z}): mặt ván y ${b.y} lệch mặt đất đầu gần ${dy.toFixed(1)} m — đặt y bằng chân bậc / bờ`);
+    }
+    if (b.kind === 'tau' || b.kind === 'go') {
       flat(`đầu cầu tàu (${ends[0][0]}; ${ends[0][1]})`, box(...ends[0], 1, 1));
       continue;
     }

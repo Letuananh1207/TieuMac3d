@@ -35,7 +35,7 @@ import { addFences } from './lanCan';
 import { addGameSign, addGameTable, type GameTable } from './gameTable';
 import { addRoomBuilding, addWalkIn, inRect, WALK_IN, type InteriorUse, type Room } from './rooms';
 import { addHouseModel, houseFrame, type HouseReport } from './nhaModel';
-import { addStairs } from './stairs';
+import { addStairs, stairPads } from './stairs';
 import { roomKinds, zoneAnchors, type SceneSpec, type ZoneAnchor } from './spec';
 import { addTerrain } from './terrain';
 import { buildHeightfield, type GroundY } from './terrainHeight';
@@ -285,6 +285,7 @@ function* worldSteps(
   const onTop = onTerraces(spec.terraces, groundY ?? (() => 0));
   addWater(scene, colliders, spec.water, style, groundY, isSoft(spec.look) ? { look: spec.look, sky: spec.sky.middle, ripple: detail >= 1 } : undefined);
   const bridgePads = addBridges(scene, colliders, spec.bridges, style, groundY);
+  const stepPads = hf ? stairPads(spec.terrain) : []; // bậc `pad: true` (V-223)
   const fauna = addFauna(scene, spec, groundY);
   const channels = addChannels(scene, spec.channels, style, onTop);
   addGalleries(scene, colliders, spec.galleries, groundY);
@@ -328,7 +329,9 @@ function* worldSteps(
   if (spec.stoneYard.enabled) addStoneYard(scene, spec.stoneYard, groundY);
   addBounds(colliders, spec.bounds); // ranh đi được của vùng (V-66)
   // vòng sáng + nhãn ở cổng đi bộ có `label` (R-HANH-4, V-39)
-  const portalMarks = addPortalMarkers(scene, spec.portals, spec.teleport.colors, groundY, spec.portalRing);
+  // vòng nằm trên mặt đi được: bến ván / cầu / bậc có tấm (V-223 — vòng "Về nhà" trên bến gỗ giữa biển mây), ngoài đó mặt đất
+  const deckGround = new LayeredGround(hf, [...stepPads, ...bridgePads]);
+  const portalMarks = addPortalMarkers(scene, spec.portals, spec.teleport.colors, hf ? (x, z) => deckGround.heightAt(x, z) : groundY, spec.portalRing);
   const floating = addFloating(scene, spec.floating, style, spec.trees.leaves[1], spec.trees.seed, spec.look);
   yield 'den-vong';
   // dựng xong mới gộp: khối đứng yên cùng vật liệu → một draw call (scene/merge.ts). Đã thử gộp theo ô (2026-11-14):
@@ -358,7 +361,7 @@ function* worldSteps(
     garden,
     ...(Object.assign({ ...PART_APIS }, ...parts.map((p) => p.out.api)) as PartApis),
     ground,
-    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
+    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
     rooms,
     seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats],
     gameTables,

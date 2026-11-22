@@ -42,7 +42,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     });
   }
 
-  it('R-BANDO-2: Khởi Nguyên Trấn — 11 khu, vòng trận (0; −44,5) đầu Thiên Bậc, vòng "Về nhà" ngoài cổng xuống núi (0; 54) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
+  it('R-BANDO-2: Khởi Nguyên Trấn — 11 khu, vòng trận (0; −44,5) đầu Thiên Bậc, vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
     const m = mapOf(HOME_SCENE);
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual([
       'Sân Cổ Thụ',
@@ -61,7 +61,10 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     const gates = m.icons.filter((i) => i.kind === 'cong-canh');
     const gate = gates.find((g) => g.scene === 'nha-ta');
     expect(Math.round(gate!.x)).toBe(0);
-    expect(Math.round(gate!.z)).toBe(54);
+    expect(Math.round(gate!.z)).toBe(73);
+    // V-223: bến ván gỗ chân bậc vẽ như cầu, vòng nằm trên bến
+    const ben = m.shapes.find((s) => s.kind === 'cau' && s.x === 0 && s.z === 74.5);
+    expect(ben).toBeDefined();
     // V-57: vòng "Trúc Lâm" cuối trục đông – tây (41,2; 4), khe hàng trúc mép đông
     expect(gates.find((g) => g.scene === 'rung-truc')).toMatchObject({ x: 41.2, z: 4 });
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nhà của ta', 'Thung Trúc Gió Hát']);

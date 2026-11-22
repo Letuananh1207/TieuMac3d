@@ -170,10 +170,10 @@ function naturalFn(t: Terrain): (x: number, z: number) => number {
   };
 }
 
-/** Độ cao hai đầu một bậc đá: đầu nằm trên bục → độ cao bục, không thì đất tự nhiên tại đó. */
+/** Độ cao hai đầu một bậc đá: đầu nằm trên bục → độ cao bục, không thì đất tự nhiên tại đó; `toY` ghi rõ thì đầu `to` theo đó. */
 export function stairEnds(t: Terrain, s: StairSpec): [number, number] {
   const nat = naturalFn(t);
-  return [plateauAt(t.plateaus, s.from) ?? nat(...s.from), plateauAt(t.plateaus, s.to) ?? nat(...s.to)];
+  return [plateauAt(t.plateaus, s.from) ?? nat(...s.from), s.toY ?? plateauAt(t.plateaus, s.to) ?? nat(...s.to)];
 }
 
 /** Bậc đá: dải ép dốc đều giữa độ cao hai đầu; mép chuyển hẹp (2 m) để vách hai bên bậc rõ. */

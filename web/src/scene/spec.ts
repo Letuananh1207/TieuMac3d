@@ -151,7 +151,8 @@ export const PROP_KINDS = [
 export const PHAP_BAO: readonly string[] = ['葫', '扇', '板', '笛', '荷', '籃', '劍', '鼓'];
 /** kiểu cầu: `vom` cầu vòm đá lưng gù · `da` cầu đá phẳng lan can cẩm thạch · `treo` cầu treo ván gỗ dây võng */
 /** `tau` = cầu tàu ra mây: đầu −z (cục bộ) trên đất, đầu kia hẫng trên trụ — chỉ đầu −z cần đất phẳng */
-export const BRIDGE_KINDS = ['vom', 'da', 'treo', 'tau'] as const;
+/** `go` = bến ván gỗ ra biển mây (V-223, chân bậc cổng nam trấn): cột gỗ chìm vào mây, lan can dây thừng, cuối bến hai cột đèn lồng giấy */
+export const BRIDGE_KINDS = ['vom', 'da', 'treo', 'tau', 'go'] as const;
 /** cây trong bồn hoa (`bon-hoa`, prop `text`): tứ quân tử — mai (đông) · lan (xuân) · trúc (hạ) · cúc (thu) */
 export const FLOWER_POTS: readonly string[] = ['梅', '蘭', '竹', '菊'];
 export const TREE_KINDS = ['tan', 'truc', 'tung', 'lieu', 'mai', 'truc-mao', 'dao', 'bui', 'hoa-dao'] as const;
@@ -610,6 +611,11 @@ export interface BridgeSpec {
   sunk?: number;
   /** cầu đá phẳng (`da`): `vuong` = lòng cầu rỗng lỗ vuông (cầu Vĩnh An), không thì thân đặc */
   arch?: 'vuong';
+  /**
+   * Cao độ đáy cầu / mặt ván (m, tuyệt đối — V-223): bến nổi trên biển mây ở chân bậc, nối liền bậc cuối. Thiếu = như cũ
+   * (theo mặt đất ở hai đầu — `bridgeBase`).
+   */
+  y?: number;
 }
 
 /** Hiên lang bồng 廊棚: mái một dốc trên cột gỗ dọc mép nước, ghế tựa 美人靠 phía nước, đèn lồng. Thẳng trục. */
@@ -954,6 +960,13 @@ export interface StairSpec {
    * lên bục cao lồng trong nó. Thiếu = như cũ (bục thắng bậc chỗ chồng nhau).
    */
   cut?: boolean;
+  /** độ cao đầu `to` (m, V-223 — bậc dừng ở mặt bến ván giữa biển mây); thiếu = như cũ (bục / đất tự nhiên tại đó) */
+  toY?: number;
+  /**
+   * `true` = nhân vật đi trên **tấm dốc đúng mặt bậc** (`Pad`, chỉ bậc thẳng trục) thay vì lưới địa hình — lưới ô 2 m cắt hụt
+   * chỗ bậc dừng giữa vực (V-223: chân bậc nối bến ván). Thiếu = như cũ.
+   */
+  pad?: boolean;
 }
 
 /** Thác: dải nước dựng đứng rộng `width` tại (x, z), đỉnh ở độ cao `top`, chân ở `bottom`; mặt nước quay `rotY` độ (0 = nhìn +z). */
