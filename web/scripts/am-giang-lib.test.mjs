@@ -12,6 +12,7 @@ describe('am-giang-lib', () => {
   it('chọn Chirp3-HD nam, rơi về Neural2-D', () => {
     const ds = [v('vi-VN-Neural2-D', 'MALE'), v('vi-VN-Chirp3-HD-Aoede', 'FEMALE'), v('vi-VN-Chirp3-HD-Puck', 'MALE'), v('vi-VN-Chirp3-HD-Charon', 'MALE')];
     expect(chonGiong(ds)).toBe('vi-VN-Chirp3-HD-Charon');
+    expect(chonGiong([v('vi-VN-Chirp3-HD-Achird', 'MALE'), ...ds])).toBe('vi-VN-Chirp3-HD-Charon');
     expect(chonGiong(ds.filter((x) => !/Chirp3/.test(x.name)))).toBe('vi-VN-Neural2-D');
     expect(chonGiong([])).toBe('vi-VN-Neural2-D');
     expect(chonGiong(ds, 'vi-VN-Chirp3-HD-Puck')).toBe('vi-VN-Chirp3-HD-Puck');

@@ -21,6 +21,8 @@ export function chonGiong(voices, ten) {
   if (ten) return vi.find((v) => v.name === ten)?.name ?? ten;
   const nam = (v) => v.ssmlGender === 'MALE';
   const chirp = vi.filter((v) => /Chirp3-HD/.test(v.name) && nam(v)).map((v) => v.name).sort();
+  // Người dùng chọn Charon cho Mặc Ông (2026-11-22, nghe so 7 giọng).
+  if (chirp.includes('vi-VN-Chirp3-HD-Charon')) return 'vi-VN-Chirp3-HD-Charon';
   if (chirp.length) return chirp[0];
   return vi.find((v) => v.name === 'vi-VN-Neural2-D')?.name ?? 'vi-VN-Neural2-D';
 }

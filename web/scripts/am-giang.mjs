@@ -9,7 +9,7 @@
 // commit, không in ra. **Chưa có khoá → báo rồi thoát 0** (buổi giảng vẫn chạy: phần Việt im lặng, chữ trên bảng).
 // Chỉ chạy lúc làm (cần mạng); app chạy offline với tệp đã đóng gói (`npm run am` chép sang web/public/am/giang/).
 import { build } from 'esbuild';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -103,8 +103,16 @@ function hauKy(file) {
   const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-af',
     'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.08,areverse,loudnorm=I=-18:TP=-2:LRA=7',
     '-ar', '24000', '-ac', '1', '-b:a', '48k', tmp]);
-  if (r.status === 0) renameSync(tmp, file);
-  else if (existsSync(tmp)) rmSync(tmp, { force: true });
+  if (r.status === 0) {
+    // Windows: tệp vừa ghi có thể bị khoá chốc lát (quét virus / chỉ mục) → rename EPERM; thử lại rồi chép đè.
+    for (let i = 0; ; i++) {
+      try { renameSync(tmp, file); return; } catch (e) {
+        if (i >= 5) { copyFileSync(tmp, file); rmSync(tmp, { force: true }); return; }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200 * (i + 1));
+      }
+    }
+  }
+  if (existsSync(tmp)) rmSync(tmp, { force: true });
 }
 
 let giong = VOICE;
