@@ -31,6 +31,14 @@ export const GAN_CUNG: Readonly<Record<string, GanCung>> = {
   // nón lá: vành ngang chân tóc trán (~0,83), rộng 1,9 đầu, lùi 0,12 cao đầu về sau gáy — lòng nón trùm hết búi + trâm (dò bằng
   // tia trên lưới, chừa 1,5 cm; đặt giữa đầu thì búi sau gáy lòi khỏi vỏ nón — PoC 2026-11-22)
   'non-la': { xuong: 'Head', vung: 'dau', cao: 0.52, rong: 1.9, lech: [0, 0, -0.12] },
+  // bộ đầu tiên (V-240 nhiệm vụ 18, soát Canvas 3D `design/screens/TrangPhuc-*.png`): khăn vuông — đáy món là đuôi dải buộc sau gáy,
+  // vành ở chân tóc, trùm búi; trâm — cắm xuyên búi nghiêng sang trái nhân vật; khăn lụa — vòng quanh cổ áo, hai vạt trước ngực;
+  // quạt — cán trong lòng bàn tay phải, mặt quạt nghiêng ra ngoài; túi sách — hông trái lệch sau (tay vung khi đi không che hết)
+  'khan-vuong': { xuong: 'Head', vung: 'dau', cao: 0.17, rong: 1.15, lech: [0, 0, -0.08] },
+  'tram-hoa-dao': { xuong: 'Head', vung: 'dau', cao: 0.875, rong: 0.17, lech: [-0.075, 0, -0.1], xoay: [0, 0, -0.9] },
+  'khan-lua': { xuong: 'Spine2', vung: 'than', cao: 0.55, rong: 0.72, lech: [0, 0, 0.04] },
+  'quat-tron': { xuong: 'RightHand', vung: 'tay', cao: 0, rong: 0.334, lech: [-0.95, 0, 0.07], xoay: [0, 0, 0.5] },
+  'tui-sach': { xuong: 'Hips', vung: 'than', cao: 0.24, rong: 0.4, lech: [0.22, 0, -0.2], xoay: [0, Math.PI / 2 + 0.35, 0] },
 };
 
 /** Một món để gắn (lớp ghép dựng từ danh mục `zones/trangPhuc.ts` + file `design/models/do/`). */

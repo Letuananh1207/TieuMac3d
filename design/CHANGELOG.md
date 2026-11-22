@@ -41,6 +41,15 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Ảnh: `design/screens/Model-nhan-vat-nu-so-thiet-ke.png` (hàng trên ảnh thiết kế, dưới model tư thế gốc), `TrangPhuc-nu-non-la-4goc.png` (Canvas 3D
   `?dang=trang-phuc&gioi=nu&mac=non-la`), `TrangPhuc-nu-non-la-trong-game.png` (`?gioi=nu`).
 - Nhân vật nữ mặc người nhập môn (R-TP-6 / Q3): món lưới (áo giao lĩnh…) chưa có bản nữ → ẩn; đồ lưới bản nữ = nhiệm vụ 13 (chưa làm).
+## 2026-11-22.36 — Model 8 món trang phục (bộ Thư sinh · Nông gia · Du xuân) mặc lên nhân vật (V-240 nhiệm vụ 18)
+
+- Loại: dữ liệu (model) · Ảnh nguồn `design/models/anh/<món>-*.png` (mục 2026-11-22.30), Tripo của người dùng `C:/ai3d/tripo/<món>-lowpoly.glb`.
+- Món lưới (`model-tach.mjs`): `do/ao-vai-tho.glb` (Thân + Tay + quần nâu, `--chan-y 0.085`, 7 300 tg, 143 KB) · `do/giay-vai-den.glb` (2 487 tg, 88 KB) ·
+  `do/giay-co.glb` (`--chan-y 0.08`, 2 500 tg, 96 KB). Món cứng (`--cung`): `do/khan-vuong.glb` (1 424 tg, 48 KB) · `do/tui-sach.glb` (1 425, 83 KB) ·
+  `do/tram-hoa-dao.glb` (896, 69 KB) · `do/khan-lua.glb` (1 424, 50 KB) · `do/quat-tron.glb` (1 424, 68 KB). Ảnh màu ≤ 512², không-sáng, meshopt.
+- Chỗ gắn vật cứng: `GAN_CUNG` (`web/src/player/trangPhucRig.ts`) — khăn vuông / trâm → `Head`, khăn lụa → `Spine2`, quạt → `RightHand`, túi → `Hips` (hông trái lệch sau).
+- Soát Canvas 3D `?dang=trang-phuc`: `design/screens/TrangPhuc-{bo-truoc,bo-sau,bo-di,bo-chao,giay-co,tui-sach,du-xuan,khan-vuong}.png` (trái gốc, rồi Thư sinh · Nông gia · Du xuân).
+- Giấy phép: `design/models/LICENSES.md` (8 dòng `do/…`).
 
 ## 2026-11-22.35 — Concept Học Đường mới (góc Quảng Trường) + Tổ Sư Đường bên trong (V-255)
 

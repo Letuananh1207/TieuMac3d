@@ -41,6 +41,13 @@ Soát Canvas 3D `?dang=trang-phuc` (`design/screens/TrangPhuc-poc-{truoc,trai,sa
   búi + trâm nằm trong vỏ nón ở mọi dáng. Nón trùm mặt khi cúi chào (đúng vật lý, chấp nhận).
 - **Đạt PoC** → dùng cách này cho bộ đồ đầu tiên (kế hoạch mục E). Blender không cần.
 
+## Bộ đồ đầu tiên (2026-11-22, nhiệm vụ 18 — thiết kế 2026-11-22.36)
+- 8 món cùng đường ống, không đổi code gắn — chỉ thêm dòng `GAN_CUNG`. Giày: mối nối gấu áo / quần ↔ cổ giày liền ở cự ly game và cận
+  cảnh (`TrangPhuc-giay-co.png`); mức Chân của model món phải ép về gần mức gốc 0,083 khi dò nhầm.
+- Lưới Tripo **giảm được** nếu không hàn đỉnh + khoá mép (`--tam-giac`): giày cỏ 6 238 → 2 500, áo vải thô 10 436 → 7 300, không xé màu.
+- Draw call: lưới gốc + bóng + mỗi món 1 → mặc đủ 2 lưới + 4 vật cứng = 8 (> 6). Nếu đo máy thật thấy chậm: gộp các vật cứng vào một
+  lưới / một tờ ảnh lúc mặc (chưa làm).
+
 ## Còn lưu ý
 - Mũ / khăn mới: chạy lại kiểm búi (ảnh Canvas 3D góc sau + bên) — đổi `GAN_CUNG`; mũ ôm sát đầu nhỏ hơn búi → cần biến thể đầu
   `tocGon` (chưa làm).

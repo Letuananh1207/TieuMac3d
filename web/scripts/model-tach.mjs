@@ -4,7 +4,8 @@
 //   node scripts/model-tach.mjs ../design/models/nhan-vat.glb --soat-vung           # chỉ ảnh soát vùng của nhân vật (không ghi model)
 // Lưới: mỗi tam giác về vùng của xương có trọng số lớn nhất (player/vungXuong.ts — Đầu / Tay / Thân / Chân, mức Chân dò từ khe
 //   gấu áo – cổ giày); giữ vùng --vung (+ --chong <n> vòng tam giác kề che khe), giữ nguyên xương + inverseBindMatrices (app gắn
-//   lưới vào bộ xương nhân vật chính theo tên — player/trangPhucRig.ts). Không giảm lưới (Tripo: giảm cắt đường UV → xé màu).
+//   lưới vào bộ xương nhân vật chính theo tên — player/trangPhucRig.ts). Mặc định không giảm; --tam-giac <n> giảm không hàn đỉnh,
+//   khoá mép (hàn rồi giảm thì cắt đường UV → xé màu).
 // Cứng: --bo-duoi <tỉ lệ> bỏ tam giác thấp hơn tỉ lệ đó của chiều cao (quai nón), giảm về --tam-giac.
 // Cả hai: ảnh màu cắt theo khung UV đang dùng, thu về --tex (mặc định 512 — ngân sách món ≤ 512²), JPEG 88; bỏ pháp tuyến /
 //   texture nhám; vật liệu không-sáng (KHR_materials_unlit, như nhân vật chính); nén meshopt. Ghi design/models/do/<mã>.glb
@@ -144,6 +145,12 @@ if (!cung) {
   idxAcc.setArray(new Uint32Array(kept));
   compactPrimitive(prim);
   console.log(`Giữ vùng ${giu.join(' + ')}${Number(opt('chong', 0)) ? ` (+${opt('chong')} vòng chồng)` : ''}: ${kept.length / 3} tam giác`);
+  // --tam-giac (tuỳ, món lưới): giảm KHÔNG hàn đỉnh + khoá mép → đường UV (đỉnh tách) giữ nguyên, không xé màu (giày cỏ 6 238 → 2 494)
+  if (opt('tam-giac')) {
+    const budget = Number(opt('tam-giac'));
+    if (tris() > budget) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: budget / tris(), error: 0.01, lockBorder: true }));
+    console.log(`Giảm (khoá mép): ${tris()} tam giác`);
+  }
 } else {
   await doc.transform(dedup(), weld());
   const boDuoi = Number(opt('bo-duoi', 0));

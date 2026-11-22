@@ -192,8 +192,13 @@ Claude Desktop làm Gemini) → người dùng chạy Tripo (Multiview + Rig Mix
 - [x] 16. Lối mở sách mẫu ở quầy + biển tên tiếng Việt + `scene:check` — xong 2026-11-22: lựa chọn thoại Tô đại nương "Cho cháu xem sách mẫu" mở sách (R-TP-7); chạm quyển sách trên quầy chưa làm (tuỳ chọn).
 
 **E — bộ đồ đầu tiên (lớn về tài nguyên, 2 nhiệm vụ — sau PoC đạt)**
-- [ ] 17. Phiếu ảnh Gemini 10 món (lưới: 4 góc đổi đồ từ ảnh gốc; cứng: món riêng) — Claude Desktop làm ảnh, người dùng duyệt. — **phiếu soạn xong — chờ Claude Desktop làm ảnh** (`docs/phieu_thiet_ke/2026-11-22-anh-4-goc-trang-phuc.md`: 8 món, trừ áo giao lĩnh + nón lá đã có model).
-- [ ] 18. Tripo + `model:tach` / `model:clean` từng món → `design/models/do/`, danh mục `trangPhuc.ts` + `outfit.dart`, LICENSES.
+- [x] 17. Phiếu ảnh Gemini 10 món (lưới: 4 góc đổi đồ từ ảnh gốc; cứng: món riêng) — Claude Desktop làm ảnh, người dùng duyệt. — **phiếu soạn xong — chờ Claude Desktop làm ảnh** (`docs/phieu_thiet_ke/2026-11-22-anh-4-goc-trang-phuc.md`: 8 món, trừ áo giao lĩnh + nón lá đã có model).
+- [x] 18. Tripo + `model:tach` / `model:clean` từng món → `design/models/do/`, danh mục `trangPhuc.ts` + `outfit.dart`, LICENSES.
+  Kết quả (2026-11-22, thiết kế 2026-11-22.36): 8 file `design/models/do/` (bảng số ở mục CHANGELOG), `GAN_CUNG` thêm 5 vật cứng, danh mục
+  không cần đổi (món có file thì mặc được — `doMacOf`; `outfit.dart` không giữ đường dẫn model); `model-tach.mjs --tam-giac` cho món lưới
+  (giảm không hàn, khoá mép — không xé màu); test `web/src/trangPhucDo.test.ts`. Nhân vật (tam giác vẽ / draw call, gồm bóng giả):
+  Thư sinh 19 027 / 6 · Nông gia 15 511 / 5 · Du xuân 19 730 / 5 (ước theo số tam giác vùng gốc + file món). **Còn**: mặc đủ 4 vật cứng + 2 lưới (Đầu + Cổ + Tay + Trang trí) = 8 draw
+  call > 6; quạt / túi chạm tay khi vung; trâm + khăn vuông trên model nữ chưa soát (nữ có trâm sẵn); fps Android thật chưa đo.
 
 Phụ thuộc: 1 → 2 → 3 → 5; 4 cần 1 (biết vùng cắt) và người dùng chạy Tripo; 17–18 cần PoC đạt (5); 12–13 cần thiết kế + B; 15–16 cần
 concept; 11 cần 3 + 10. B (7–10) độc lập với A, làm song song được (tối đa 2 worktree: `trang-phuc-nhan-vat`, `trang-phuc-luat`).

@@ -134,7 +134,9 @@ nhân vật chính theo tên xương; **món cứng** (Đầu, Mặt, Cổ, Tay,
    cứng = luồng công trình (không Rig).
 3. **Cắt** (Claude, `cd web`):
    - lưới: `node scripts/model-tach.mjs C:/ai3d/tripo/<mã>-lowpoly.glb --vung than,tay --ten <mã>` (Thân; giày: `--vung chan`).
-     Mức Chân tự dò ở khe gấu áo – cổ giày (`--chan-y` để ép); `--chong 1` nới một vòng tam giác nếu mối nối hở.
+     Mức Chân tự dò ở khe gấu áo – cổ giày (`--chan-y` để ép); `--chong 1` nới một vòng tam giác nếu mối nối hở. Soát ảnh `-soat`:
+     giày lấy cả gấu áo (dò nhầm) → `--chan-y 0.08`; áo kèm quần dài phải xuống sát cổ giày gốc (0,083) → `--chan-y 0.085`.
+     Lưới nặng (giày > 3 000, thân > 8 000 tam giác) → `--tam-giac <n>` (giảm không hàn, khoá mép — không xé màu).
    - cứng: `node scripts/model-tach.mjs <file> --cung --ten <mã> [--tam-giac 1500] [--bo-duoi <tỉ lệ>]` (`--bo-duoi` bỏ quai /
      dây thõng dưới vành — nón lá 0,27). Thêm dòng `GAN_CUNG` (xương, vùng làm thước, độ cao, bề ngang × vùng).
    - Read ảnh soát `<mã>-soat.png` (4 góc tư thế gốc). Soát vùng nhân vật: `--soat-vung` (cam Tay · lá Thân · lam Đầu · hồng Chân).
