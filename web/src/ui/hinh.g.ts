@@ -356,6 +356,16 @@ export const HINH = {
   'trung-vit': { co: [160], dot: 3 },
   'trung-ngong': { co: [160], dot: 3 },
   'long-tho': { co: [160], dot: 3 },
+  'tp-khan-vuong': { co: [160], dot: 3 },
+  'tp-ao-giao-linh': { co: [160], dot: 3 },
+  'tp-giay-vai': { co: [160], dot: 3 },
+  'tp-tui-sach': { co: [160], dot: 3 },
+  'tp-non-la': { co: [160], dot: 3 },
+  'tp-ao-ngan': { co: [160], dot: 3 },
+  'tp-giay-co': { co: [160], dot: 3 },
+  'tp-tram-hoa-dao': { co: [160], dot: 3 },
+  'tp-khan-lua': { co: [160], dot: 3 },
+  'tp-quat-tron': { co: [160], dot: 3 },
 } as const;
 
 export type HinhId = keyof typeof HINH;
@@ -672,7 +682,7 @@ export const HINH_TU: readonly HinhId[] = [
 export const HINH_DOT: Readonly<Record<number, readonly HinhId[]>> = {
   1: ['ban-do', 've-nha', 'bieu-cam', 'tui-do', 'nhiem-vu', 'nhay', 'nhay-nut', 'chao', 'chao-nut', 'ngoi-on', 'ngoi-on-nut', 'tro-chuyen', 'trang-tri', 'doc-sach', 'doc-sach-nut'],
   2: ['ngoi', 'ra-san', 'xem-bang', 'vao-tiem', 'vao-hoc', 'gieo', 'tuoi', 'thu', 'mo-o', 'ban', 'vay-tay', 'vay-tay-mat', 'chap-tay', 'chap-tay-mat', 'vo-tay', 'vo-tay-mat', 'cuoi', 'cuoi-mat', 'nhay-mung', 'nhay-mung-mat', 'suy-nghi', 'suy-nghi-mat', 'ngoi-nghi', 'ngoi-nghi-mat'],
-  3: ['cua-hang-nong', 'kho-nong', 'dau-tu', 'trang-phuc', 'vit', 'ngong', 'tho', 'trung-vit', 'trung-ngong', 'long-tho'],
+  3: ['cua-hang-nong', 'kho-nong', 'dau-tu', 'trang-phuc', 'vit', 'ngong', 'tho', 'trung-vit', 'trung-ngong', 'long-tho', 'tp-khan-vuong', 'tp-ao-giao-linh', 'tp-giay-vai', 'tp-tui-sach', 'tp-non-la', 'tp-ao-ngan', 'tp-giay-co', 'tp-tram-hoa-dao', 'tp-khan-lua', 'tp-quat-tron'],
 };
 
 /** Đường dẫn ảnh; `co` không có sẵn → cỡ gần nhất lớn hơn (hoặc lớn nhất). */

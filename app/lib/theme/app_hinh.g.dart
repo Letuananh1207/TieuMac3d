@@ -102,6 +102,26 @@ abstract final class AppHinh {
   static const trungNgong = 'assets/scene/hinh/trung-ngong.webp';
   /// Cuộn len lông thỏ trắng (sản phẩm thỏ) (đợt 3)
   static const longTho = 'assets/scene/hinh/long-tho.webp';
+  /// Trang phục (đợt 3)
+  static const tpKhanVuong = 'assets/scene/hinh/tp-khan-vuong.webp';
+  /// Trang phục (đợt 3)
+  static const tpAoGiaoLinh = 'assets/scene/hinh/tp-ao-giao-linh.webp';
+  /// Trang phục (đợt 3)
+  static const tpGiayVai = 'assets/scene/hinh/tp-giay-vai.webp';
+  /// Trang phục (đợt 3)
+  static const tpTuiSach = 'assets/scene/hinh/tp-tui-sach.webp';
+  /// Trang phục (đợt 3)
+  static const tpNonLa = 'assets/scene/hinh/tp-non-la.webp';
+  /// Trang phục (đợt 3)
+  static const tpAoNgan = 'assets/scene/hinh/tp-ao-ngan.webp';
+  /// Trang phục (đợt 3)
+  static const tpGiayCo = 'assets/scene/hinh/tp-giay-co.webp';
+  /// Trang phục (đợt 3)
+  static const tpTramHoaDao = 'assets/scene/hinh/tp-tram-hoa-dao.webp';
+  /// Trang phục (đợt 3)
+  static const tpKhanLua = 'assets/scene/hinh/tp-khan-lua.webp';
+  /// Trang phục (đợt 3)
+  static const tpQuatTron = 'assets/scene/hinh/tp-quat-tron.webp';
 
   /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 304 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.
