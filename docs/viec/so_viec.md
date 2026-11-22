@@ -250,4 +250,3 @@ ha-ta-lowpoly.glb` |
 | V-20261122-238 | (xem báo cáo) | — | chờ thử máy — đã gộp | — | — |
 | V-20261122-240 | Mua trang phục (đợt 1: sách mẫu trang phục + mặc / cởi, nhân vật tách phần rời; Văn tiền; tiệm mới ở trấn) | lead + concept | đang làm — lập kế hoạch + phiếu concept tiệm | — | duyệt kế hoạch + chọn dáng tiệm |
 | V-20261122-241 | (tiếp) Nghiên cứu hiệu ứng rê chuột bản đồ 摩尔 | tu-lieu | chờ người dùng — Claude Desktop chạy phiếu ban-do-hover | R-BANDO-7 | chạy /tu-lieu |
-| V-20261122-247 | "đang bị lỗi ở đây không đi qua được" (tường vô hình sân Học Đường) + lan can Học Đường / đường lên bị hổng + "dịch chuyển 2 cây mọc bên học đường sang mọc lên từ vách núi để không vướng lối vào ngách" | loi sua + canh | chờ thử máy — đã gộp (89896452) | L-34, L-35 | đi ngang sân + hai lối bên nền Học Đường không bị chặn; lan can liền góc; 2 tùng trên sườn núi |

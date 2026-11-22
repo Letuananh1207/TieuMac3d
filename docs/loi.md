@@ -21,7 +21,7 @@ Mức độ:
 
 ### L-36 · Bậc thềm lên Học Đường bị đi xuyên
 
-- Trạng thái: chờ thử máy · Mức độ: khó chịu (va chạm xuyên vật) · Phần: va chạm / mặt đất — bậc thềm trắng giữa sân trước Học Đường (`web/src/scene/cung_dien.ts`, `web/src/collision/{ground,colliders,heightfield}.ts`, `design/scene/scene.json` building "hoc-duong")
+- Trạng thái: xong · Mức độ: khó chịu (va chạm xuyên vật) · Phần: va chạm / mặt đất — bậc thềm trắng giữa sân trước Học Đường (`web/src/scene/cung_dien.ts`, `web/src/collision/{ground,colliders,heightfield}.ts`, `design/scene/scene.json` building "hoc-duong")
 - Báo: 2026-11-22 — "đã đi qua được nhưng bậc thang lên học đường đang bị đi xuyên" (ngay sau khi sửa L-34 / L-35, commit 89896452 — có thể hồi quy từ `railRuns` / minY-maxY vật cản tròn, hoặc lỗi có từ trước).
 - Các bước: 1. Vào sân trước Học Đường 2. Đi vào bậc thềm trắng lên nền Học Đường.
 - Mong đợi / thực tế: nhân vật bước lên từng bậc (hoặc bị chặn ở thành bậc) / nhân vật đi xuyên qua khối bậc.
@@ -50,6 +50,7 @@ Mức độ:
 - 2026-11-22: ghi.
 - 2026-11-22: sửa (tấm thường trên mái hốc thắng tầng trên) → chờ thử máy.
 - 2026-11-22: sửa tiếp (V-20261122-247): chặn hai bên hông bậc bằng thành bậc → chờ thử máy.
+- 2026-11-22: người dùng thử trình duyệt — đạt → xong.
 
 ### L-34 · Sân trước Học Đường có tường vô hình — đi ngang sân bị chặn
 
@@ -80,7 +81,7 @@ Mức độ:
 
 ### L-35 · Lan can Học Đường và đường lên Học Đường bị hổng từng đoạn
 
-- Trạng thái: chờ thử máy · Mức độ: nhỏ (đồ hoạ) · Phần: cảnh — `web/src/scene/lanCan.ts`, lan can sân / lối lên Học Đường trong `design/scene/scene.json` · Quy tắc: R-VA-1
+- Trạng thái: xong · Mức độ: nhỏ (đồ hoạ) · Phần: cảnh — `web/src/scene/lanCan.ts`, lan can sân / lối lên Học Đường trong `design/scene/scene.json` · Quy tắc: R-VA-1
 - Báo: 2026-11-22 — "ở lan can ở học đường và đường lên học đường có những chỗ bị hổng" (ảnh nhìn từ trên xuống lối đá lát xám lên Học Đường: tường / lan can trắng đứt quãng, hở chỗ góc và chỗ nối).
 - Các bước: 1. Đi trên đường lên Học Đường và quanh sân 2. Nhìn dọc lan can.
 - Mong đợi / thực tế: lan can liền mạch (chỉ hở ở lối vào / bậc) / hở từng khúc ở góc / chỗ nối đoạn.
@@ -99,6 +100,7 @@ Mức độ:
 **Lịch sử**
 - 2026-11-22: ghi.
 - 2026-11-22: sửa (V-20261122-247) → chờ thử máy.
+- 2026-11-22: người dùng thử trình duyệt — đạt → xong.
 
 ### L-33 · Học Đường (model) nhìn từ sân trước bị nhoè + hai biển chồng nhau
 
