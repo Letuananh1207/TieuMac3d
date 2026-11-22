@@ -17,7 +17,7 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Tệp `design/models/anh/<mã>-{truoc,trai,sau,phai}.png` (8 × 4 = 32 ảnh, `gemini-anh.sh chot`, vuông 1024). `-trai` = bên trái của chính vật /
   nhân vật (mặt trước chỉ sang TRÁI ảnh), `-phai` ảnh riêng (không lật).
 - Bước kế (người dùng): Tripo theo phiếu — lưới: Rig Humanoid Mixamo, Triangle 16000; cứng: không rig, ≤ 8000 mặt; Left ← `-trai`, Right ← `-phai`;
-  xuất `C:i3d	ripo\<mã>-lowpoly.glb` → báo phiên VS Code để `model-tach.mjs`.
+  xuất `C:/ai3d/tripo/<mã>-lowpoly.glb` → báo phiên VS Code để `model-tach.mjs`.
 
 ## 2026-11-22.29 — Hình minh hoạ 10 món trang phục đợt đầu (V-240)
 
