@@ -1,49 +1,665 @@
-# Chỗ máy đọc chữ khác pinyin sổ → đã đọc theo pinyin sổ (sinh bởi am-tu.sh — nghe soát)
-loại	tệp	chữ	pinyin	sửa
-cau	591a.mp3	这儿人很多。	Zhèr rén hěn duō.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
-tu	4e2a.mp3	个	gè	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	4e2a.mp3	我有一个朋友。	Wǒ yǒu yí gè péngyou.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	540e-9762.mp3	学校后面有一个商店。	Xuéxiào hòumiàn yǒu yí gè shāngdiàn.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	51e0.mp3	你家有几个人？	Nǐ jiā yǒu jǐ gè rén?	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	4e70.mp3	我想买一个杯子。	Wǒ xiǎng mǎi yí gè bēizi.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	4e03.mp3	一个星期有七天。	Yí gè xīngqī yǒu qī tiān.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	4e09.mp3	我有三个朋友。	Wǒ yǒu sān gè péngyou.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	4e0a.mp3	书在桌子上。	Shū zài zhuōzi shang.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
-cau	5c11.mp3	这儿人很少。	Zhèr rén hěn shǎo.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
-tu	8c01.mp3	谁	shéi	shei2: máy ㄕ为2 → sổ ㄕㄟ2
-cau	8c01.mp3	他是谁？	Tā shì shéi?	shei2: máy ㄕ为2 → sổ ㄕㄟ2
-cau	56db.mp3	我家有四个人。	Wǒ jiā yǒu sì gè rén.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-tu	5c0f-59d0.mp3	小姐	xiǎojiě	jie3: máy ㄐㄝ5 → sổ ㄐㄝ3
-cau	5c0f-59d0.mp3	李小姐是我的同学。	Lǐ xiǎojiě shì wǒ de tóngxué.	jie3: máy ㄐㄝ5 → sổ ㄐㄝ3
-cau	4e00.mp3	我有一个女儿。	Wǒ yǒu yí gè nǚ'ér.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-tu	8fd9-513f.mp3	这儿	zhèr	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
-cau	8fd9-513f.mp3	请坐这儿。	Qǐng zuò zhèr.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
-cau	684c-5b50.mp3	桌子上有一本书。	Zhuōzi shang yǒu yì běn shū.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
-tu	957f.mp3	长	cháng	chang2: máy ㄓㄤ3 → sổ ㄔㄤ2
-cau	957f.mp3	这条路很长。	Zhè tiáo lù hěn cháng.	hen3: máy ㄏㄣ2 → sổ ㄏㄣ3
-cau	957f.mp3	这条路很长。	Zhè tiáo lù hěn cháng.	chang2: máy ㄓㄤ3 → sổ ㄔㄤ2
-cau	6b21.mp3	我去过北京两次。	Wǒ qùguo Běijīng liǎng cì.	guo5: máy ㄍ我4 → sổ ㄍ我5
-cau	7ed9.mp3	妈妈给我一个苹果。	Māma gěi wǒ yí gè píngguǒ.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	8fc7.mp3	我去过北京。	Wǒ qùguo Běijīng.	guo5: máy ㄍ我4 → sổ ㄍ我5
-cau	9e21-86cb.mp3	我早上吃了两个鸡蛋。	Wǒ zǎoshang chīle liǎng gè jīdàn.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
-cau	9e21-86cb.mp3	我早上吃了两个鸡蛋。	Wǒ zǎoshang chīle liǎng gè jīdàn.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-tu	4ecb-7ecd.mp3	介绍	jièshào	shao4: máy ㄕㄠ5 → sổ ㄕㄠ4
-cau	4ecb-7ecd.mp3	我来介绍一下，这是王老师。	Wǒ lái jièshào yíxià, zhè shì Wáng lǎoshī.	shao4: máy ㄕㄠ5 → sổ ㄕㄠ4
-cau	53ef-4ee5.mp3	我可以坐这儿吗？	Wǒ kěyǐ zuò zhèr ma?	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
-cau	4e24.mp3	我有两个哥哥。	Wǒ yǒu liǎng gè gēge.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	6bcf.mp3	我每天早上跑步。	Wǒ měi tiān zǎoshang pǎobù.	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
-cau	4fbf-5b9c.mp3	这儿的水果很便宜。	Zhèr de shuǐguǒ hěn piányi.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
-cau	65e5.mp3	五月一日是我的生日。	Wǔ yuè yī rì shì wǒ de shēngrì.	yi1: máy ㄧ2 → sổ ㄧ1
-cau	95ee.mp3	我可以问你一个问题吗？	Wǒ kěyǐ wèn nǐ yí gè wèntí ma?	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	5c0f-65f6.mp3	我每天学习两个小时。	Wǒ měi tiān xuéxí liǎng gè xiǎoshí.	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
-cau	8fdc.mp3	机场离这儿很远。	Jīchǎng lí zhèr hěn yuǎn.	zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
-tu	65e9-4e0a.mp3	早上	zǎoshang	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
-cau	65e9-4e0a.mp3	早上好！	Zǎoshang hǎo!	shang5: máy ㄕㄤ4 → sổ ㄕㄤ5
-cau	9e21.mp3	这只鸡很大。	Zhè zhī jī hěn dà.	zhi1: máy ㄓ十3 → sổ ㄓ十1
-cau	9e2d-5b50.mp3	鸭子在水里。	Yāzi zài shuǐ li.	shui3: máy ㄕ为2 → sổ ㄕ为3
-cau	9e2d-5b50.mp3	鸭子在水里。	Yāzi zài shuǐ li.	li5: máy ㄌㄧ3 → sổ ㄌㄧ5
-cau	9e45.mp3	我家有两只鹅。	Wǒ jiā yǒu liǎng zhī é.	liang3: máy ㄌ阳2 → sổ ㄌ阳3
-cau	9e45.mp3	我家有两只鹅。	Wǒ jiā yǒu liǎng zhī é.	zhi1: máy ㄓ十3 → sổ ㄓ十1
-cau	8377-82b1.mp3	水里有荷花。	Shuǐ li yǒu héhuā.	shui3: máy ㄕ为2 → sổ ㄕ为3
-cau	8377-82b1.mp3	水里有荷花。	Shuǐ li yǒu héhuā.	li5: máy ㄌㄧ2 → sổ ㄌㄧ5
-cau	4ead-5b50.mp3	我们在亭子里喝茶。	Wǒmen zài tíngzi li hē chá.	li5: máy ㄌㄧ3 → sổ ㄌㄧ5
+# Mỗi tệp âm: nguồn (kokoro | cosyvoice) + điểm máy chấm (am_cham.py — máy nghe "mức:nghe ra"; vút cuối = số bán
+# cung âm tiết cuối của âm từ đi lên) + sửa (Kokoro: chỗ máy đọc chữ khác pinyin sổ → đã đọc theo sổ). Sinh bởi am-tu.sh
+loại	tệp	chữ	pinyin	nguồn	máy nghe	vút cuối	sửa
+tu	7231.mp3	爱	ài	kokoro	sai-thanh:哎	1.0	
+cau	7231.mp3	我爱妈妈。	Wǒ ài māma.	cosyvoice	dung:我爱妈妈		
+tu	516b.mp3	八	bā	cosyvoice	dung:八	2.1	
+cau	516b.mp3	我有八本书。	Wǒ yǒu bā běn shū.	cosyvoice	dung:我有八本书		
+tu	7238-7238.mp3	爸爸	bàba	cosyvoice	dung:爸爸	0.1	
+cau	7238-7238.mp3	我爸爸是医生。	Wǒ bàba shì yīshēng.	cosyvoice	dung:我爸爸是医生		
+tu	676f-5b50.mp3	杯子	bēizi	cosyvoice	dung:杯子	0.7	
+cau	676f-5b50.mp3	这个杯子很漂亮。	Zhège bēizi hěn piàoliang.	cosyvoice	dung:这个杯子很漂亮		
+tu	5317-4eac.mp3	北京	Běijīng	cosyvoice	dung:北京	1.5	
+cau	5317-4eac.mp3	我住在北京。	Wǒ zhù zài Běijīng.	cosyvoice	dung:我住在北京		
+tu	672c.mp3	本	běn	cosyvoice	dung:本	2.4	
+cau	672c.mp3	我买了一本书。	Wǒ mǎile yì běn shū.	cosyvoice	dung:我买了一本书		
+tu	4e0d.mp3	不	bù	cosyvoice	dung:不	0.0	
+cau	4e0d.mp3	我不喝茶。	Wǒ bù hē chá.	cosyvoice	dung:我不喝茶		
+tu	4e0d-5ba2-6c14.mp3	不客气	bú kèqi	cosyvoice	dung:不客气	0.1	
+cau	4e0d-5ba2-6c14.mp3	谢谢你！——不客气。	Xièxie nǐ! — Bú kèqi.	cosyvoice	dung:谢谢你不客气		
+tu	83dc.mp3	菜	cài	cosyvoice	dung:菜	0.1	
+cau	83dc.mp3	我喜欢吃中国菜。	Wǒ xǐhuan chī Zhōngguó cài.	cosyvoice	dung:我喜欢吃中国菜		
+tu	8336.mp3	茶	chá	cosyvoice	dong-am:查	10.9	
+cau	8336.mp3	请喝茶。	Qǐng hē chá.	cosyvoice	dung:请喝茶		
+tu	5403.mp3	吃	chī	cosyvoice	dung:吃	1.2	
+cau	5403.mp3	你吃米饭吗？	Nǐ chī mǐfàn ma?	cosyvoice	dung:你吃米饭吗		
+tu	51fa-79df-8f66.mp3	出租车	chūzūchē	cosyvoice	dung:出租车	0.3	
+cau	51fa-79df-8f66.mp3	我坐出租车去医院。	Wǒ zuò chūzūchē qù yīyuàn.	cosyvoice	dung:我坐出租车去医院		
+tu	6253-7535-8bdd.mp3	打电话	dǎ diànhuà	cosyvoice	dung:打电话	0.0	
+cau	6253-7535-8bdd.mp3	他在打电话。	Tā zài dǎ diànhuà.	cosyvoice	dung:他在打电话		
+tu	5927.mp3	大	dà	cosyvoice	dung:大	1.7	
+cau	5927.mp3	这个苹果很大。	Zhège píngguǒ hěn dà.	cosyvoice	dung:这个苹果很大		
+tu	7684.mp3	的	de	kokoro	khac:等	1.4	
+cau	7684.mp3	这是我的书。	Zhè shì wǒ de shū.	cosyvoice	dung:这是我的书		
+tu	70b9.mp3	点	diǎn	cosyvoice	dung:点	7.7	
+cau	70b9.mp3	现在三点。	Xiànzài sān diǎn.	cosyvoice	dung:现在三点		
+tu	7535-8111.mp3	电脑	diànnǎo	cosyvoice	dung:电脑	1.0	
+cau	7535-8111.mp3	我的电脑很小。	Wǒ de diànnǎo hěn xiǎo.	cosyvoice	dung:我的电脑很小		
+tu	7535-89c6.mp3	电视	diànshì	cosyvoice	dung:电视	0.1	
+cau	7535-89c6.mp3	爸爸在看电视。	Bàba zài kàn diànshì.	cosyvoice	dung:爸爸在看电视		
+tu	7535-5f71.mp3	电影	diànyǐng	cosyvoice	dung:电影	3.4	
+cau	7535-5f71.mp3	我们去看电影。	Wǒmen qù kàn diànyǐng.	cosyvoice	dung:我们去看电影		
+tu	4e1c-897f.mp3	东西	dōngxi	cosyvoice	dung:东西	2.2	
+cau	4e1c-897f.mp3	你买什么东西？	Nǐ mǎi shénme dōngxi?	cosyvoice	dung:你买什么东西		
+tu	90fd.mp3	都	dōu	kokoro	dung:都	3.7	
+cau	90fd.mp3	我们都是学生。	Wǒmen dōu shì xuésheng.	cosyvoice	dung:我们都是学生		
+tu	8bfb.mp3	读	dú	cosyvoice	dung:读	13.1	
+cau	8bfb.mp3	我在读书。	Wǒ zài dú shū.	cosyvoice	dung:我在读书		
+tu	5bf9-4e0d-8d77.mp3	对不起	duìbuqǐ	cosyvoice	dung:对不起	3.5	
+cau	5bf9-4e0d-8d77.mp3	对不起，我不认识他。	Duìbuqǐ, wǒ bú rènshi tā.	cosyvoice	dung:对不起我不认识他		
+tu	591a.mp3	多	duō	cosyvoice	dung:多	2.7	
+cau	591a.mp3	这儿人很多。	Zhèr rén hěn duō.	cosyvoice	dung:这儿人很多		
+tu	591a-5c11.mp3	多少	duōshao	cosyvoice	dung:多少	1.4	
+cau	591a-5c11.mp3	这个杯子多少钱？	Zhège bēizi duōshao qián?	cosyvoice	dung:这个杯子多少钱		
+tu	513f-5b50.mp3	儿子	érzi	cosyvoice	dung:儿子	0.1	
+cau	513f-5b50.mp3	他儿子三岁了。	Tā érzi sān suì le.	cosyvoice	dung:他儿子三岁了		
+tu	4e8c.mp3	二	èr	cosyvoice	dung:二	0.3	
+cau	4e8c.mp3	今天是二月二号。	Jīntiān shì èr yuè èr hào.	cosyvoice	dung:今天是二月二号		
+tu	996d-5e97.mp3	饭店	fàndiàn	cosyvoice	dung:饭店	0.8	
+cau	996d-5e97.mp3	我们去饭店吃饭。	Wǒmen qù fàndiàn chīfàn.	cosyvoice	dung:我们去饭店吃饭		
+tu	98de-673a.mp3	飞机	fēijī	cosyvoice	dung:飞机	3.3	
+cau	98de-673a.mp3	我坐飞机去北京。	Wǒ zuò fēijī qù Běijīng.	cosyvoice	dung:我坐飞机去北京		
+tu	5206-949f.mp3	分钟	fēnzhōng	cosyvoice	dung:分钟	2.6	
+cau	5206-949f.mp3	他看了十分钟书。	Tā kànle shí fēnzhōng shū.	cosyvoice	dung:他看了十分钟书		
+tu	9ad8-5174.mp3	高兴	gāoxìng	cosyvoice	dung:高兴	0.0	
+cau	9ad8-5174.mp3	认识你很高兴。	Rènshi nǐ hěn gāoxìng.	cosyvoice	dung:认识你很高兴		
+tu	4e2a.mp3	个	gè	kokoro	dung:个	0.8	ge4: máy ㄍㄜ5 → sổ ㄍㄜ4
+cau	4e2a.mp3	我有一个朋友。	Wǒ yǒu yí gè péngyou.	cosyvoice	dung:我有一个朋友		
+tu	5de5-4f5c.mp3	工作	gōngzuò	cosyvoice	dung:工作	0.1	
+cau	5de5-4f5c.mp3	她在医院工作。	Tā zài yīyuàn gōngzuò.	cosyvoice	dong-am:他在医院工作		
+tu	72d7.mp3	狗	gǒu	cosyvoice	dung:狗	8.5	
+cau	72d7.mp3	我喜欢狗。	Wǒ xǐhuan gǒu.	cosyvoice	dung:我喜欢狗		
+tu	6c49-8bed.mp3	汉语	Hànyǔ	cosyvoice	dung:汉语	1.5	
+cau	6c49-8bed.mp3	我学习汉语。	Wǒ xuéxí Hànyǔ.	cosyvoice	dung:我学习汉语		
+tu	597d.mp3	好	hǎo	cosyvoice	dung:好	11.3	
+cau	597d.mp3	你好！	Nǐ hǎo!	cosyvoice	dung:你好		
+tu	53f7.mp3	号	hào	kokoro	khac:后	0.0	
+cau	53f7.mp3	今天几号？	Jīntiān jǐ hào?	cosyvoice	dung:今天几号		
+tu	559d.mp3	喝	hē	cosyvoice	dong-am:呵	2.3	
+cau	559d.mp3	你想喝什么？	Nǐ xiǎng hē shénme?	cosyvoice	dung:你想喝什么		
+tu	548c.mp3	和	hé	cosyvoice	dung:和	0.9	
+cau	548c.mp3	我和你都是学生。	Wǒ hé nǐ dōu shì xuésheng.	cosyvoice	dung:我和你都是学生		
+tu	5f88.mp3	很	hěn	kokoro	dung:很	0.7	
+cau	5f88.mp3	今天很热。	Jīntiān hěn rè.	cosyvoice	dung:今天很热		
+tu	540e-9762.mp3	后面	hòumiàn	cosyvoice	dung:后面	0.0	
+cau	540e-9762.mp3	学校后面有一个商店。	Xuéxiào hòumiàn yǒu yí gè shāngdiàn.	cosyvoice	dung:学校后面有一个商店		
+tu	56de.mp3	回	huí	cosyvoice	dung:回	0.7	
+cau	56de.mp3	我想回家。	Wǒ xiǎng huí jiā.	cosyvoice	dung:我想回家		
+tu	4f1a.mp3	会	huì	cosyvoice	dung:会	0.0	
+cau	4f1a.mp3	我会说汉语。	Wǒ huì shuō Hànyǔ.	cosyvoice	dung:我会说汉语		
+tu	51e0.mp3	几	jǐ	kokoro	sai-thanh:记	2.3	
+cau	51e0.mp3	你家有几个人？	Nǐ jiā yǒu jǐ gè rén?	cosyvoice	dung:你家有几个人		
+tu	5bb6.mp3	家	jiā	cosyvoice	dung:家	2.3	
+cau	5bb6.mp3	我家在北京。	Wǒ jiā zài Běijīng.	cosyvoice	dung:我家在北京		
+tu	53eb.mp3	叫	jiào	cosyvoice	dung:叫	0.0	
+cau	53eb.mp3	我叫小明。	Wǒ jiào Xiǎo Míng.	cosyvoice	dung:我叫小明		
+tu	4eca-5929.mp3	今天	jīntiān	cosyvoice	dung:今天	2.2	
+cau	4eca-5929.mp3	今天星期一。	Jīntiān xīngqīyī.	cosyvoice	dung:今天星期一		
+tu	4e5d.mp3	九	jiǔ	cosyvoice	dung:九	19.4	
+cau	4e5d.mp3	现在九点。	Xiànzài jiǔ diǎn.	cosyvoice	dung:现在九点		
+tu	5f00.mp3	开	kāi	cosyvoice	dung:开	3.4	
+cau	5f00.mp3	他会开出租车。	Tā huì kāi chūzūchē.	cosyvoice	dung:他会开出租车		
+tu	770b.mp3	看	kàn	cosyvoice	dung:看	0.0	
+cau	770b.mp3	我喜欢看书。	Wǒ xǐhuan kàn shū.	cosyvoice	dung:我喜欢看书		
+tu	770b-89c1.mp3	看见	kànjiàn	cosyvoice	dung:看见	0.0	
+cau	770b-89c1.mp3	你看见我的猫了吗？	Nǐ kànjiàn wǒ de māo le ma?	cosyvoice	dung:你看见我的猫了吗		
+tu	5757.mp3	块	kuài	cosyvoice	dong-am:快	0.2	
+cau	5757.mp3	这个苹果三块钱。	Zhège píngguǒ sān kuài qián.	cosyvoice	dung:这个苹果三块钱		
+tu	6765.mp3	来	lái	cosyvoice	dung:来	3.5	
+cau	6765.mp3	你什么时候来？	Nǐ shénme shíhou lái?	cosyvoice	dung:你什么时候来		
+tu	8001-5e08.mp3	老师	lǎoshī	cosyvoice	dung:老师	1.0	
+cau	8001-5e08.mp3	王老师是中国人。	Wáng lǎoshī shì Zhōngguó rén.	cosyvoice	dung:王老师是中国人		
+tu	4e86.mp3	了	le	cosyvoice	dung:了	0.0	
+cau	4e86.mp3	我吃饭了。	Wǒ chīfàn le.	kokoro	dung:我吃饭了		
+tu	51b7.mp3	冷	lěng	kokoro	dung:冷	0.9	
+cau	51b7.mp3	今天很冷。	Jīntiān hěn lěng.	cosyvoice	dung:今天很冷		
+tu	91cc.mp3	里	lǐ	cosyvoice	dong-am:李	16.5	
+cau	91cc.mp3	杯子里有水。	Bēizi lǐ yǒu shuǐ.	cosyvoice	dung:杯子里有水		
+tu	516d.mp3	六	liù	cosyvoice	dung:六	2.0	
+cau	516d.mp3	他六点回家。	Tā liù diǎn huí jiā.	cosyvoice	dung:他六点回家		
+tu	5988-5988.mp3	妈妈	māma	cosyvoice	dung:妈妈	0.0	
+cau	5988-5988.mp3	妈妈在做饭。	Māma zài zuò fàn.	cosyvoice	dung:妈妈在做饭		
+tu	5417.mp3	吗	ma	kokoro	khac: my	0.9	
+cau	5417.mp3	你是老师吗？	Nǐ shì lǎoshī ma?	cosyvoice	dung:你是老师吗		
+tu	4e70.mp3	买	mǎi	cosyvoice	dung:买	0.5	
+cau	4e70.mp3	我想买一个杯子。	Wǒ xiǎng mǎi yí gè bēizi.	cosyvoice	dung:我想买一个杯子		
+tu	732b.mp3	猫	māo	cosyvoice	dung:猫	3.5	
+cau	732b.mp3	我的猫很漂亮。	Wǒ de māo hěn piàoliang.	cosyvoice	dung:我的猫很漂亮		
+tu	6ca1-5173-7cfb.mp3	没关系	méi guānxi	cosyvoice	dung:没关系	0.1	
+cau	6ca1-5173-7cfb.mp3	没关系，我不冷。	Méi guānxi, wǒ bù lěng.	cosyvoice	dung:没关系我不冷		
+tu	6ca1-6709.mp3	没有	méiyǒu	cosyvoice	dung:没有	7.3	
+cau	6ca1-6709.mp3	我没有钱。	Wǒ méiyǒu qián.	cosyvoice	dung:我没有钱		
+tu	7c73-996d.mp3	米饭	mǐfàn	cosyvoice	dung:米饭	0.0	
+cau	7c73-996d.mp3	我想吃米饭。	Wǒ xiǎng chī mǐfàn.	cosyvoice	dung:我想吃米饭		
+tu	540d-5b57.mp3	名字	míngzi	cosyvoice	dung:名字	0.1	
+cau	540d-5b57.mp3	你叫什么名字？	Nǐ jiào shénme míngzi?	cosyvoice	dung:你叫什么名字		
+tu	660e-5929.mp3	明天	míngtiān	cosyvoice	dung:明天	1.7	
+cau	660e-5929.mp3	明天我去北京。	Míngtiān wǒ qù Běijīng.	cosyvoice	dung:明天我去北京		
+tu	54ea.mp3	哪	nǎ	kokoro	sai-thanh:那	0.5	
+cau	54ea.mp3	你是哪国人？	Nǐ shì nǎ guó rén?	cosyvoice	dung:你是哪国人		
+tu	54ea-513f.mp3	哪儿	nǎr	cosyvoice	dung:哪儿	7.7	
+cau	54ea-513f.mp3	你去哪儿？	Nǐ qù nǎr?	cosyvoice	dung:你去哪儿		
+tu	90a3.mp3	那	nà	cosyvoice	dung:那	2.5	
+cau	90a3.mp3	那是我的书。	Nà shì wǒ de shū.	cosyvoice	dung:那是我的书		
+tu	90a3-513f.mp3	那儿	nàr	cosyvoice	dung:那儿	0.9	
+cau	90a3-513f.mp3	他住在那儿。	Tā zhù zài nàr.	cosyvoice	dung:他住在那儿		
+tu	5462.mp3	呢	ne	kokoro	khac: no	1.4	
+cau	5462.mp3	我很好，你呢？	Wǒ hěn hǎo, nǐ ne?	cosyvoice	dung:我很好你呢		
+tu	80fd.mp3	能	néng	cosyvoice	dung:能	14.6	
+cau	80fd.mp3	你能来吗？	Nǐ néng lái ma?	cosyvoice	dung:你能来吗		
+tu	4f60.mp3	你	nǐ	cosyvoice	dung:你	8.1	
+cau	4f60.mp3	你好吗？	Nǐ hǎo ma?	cosyvoice	dung:你好吗		
+tu	5e74.mp3	年	nián	cosyvoice	dung:年	10.2	
+cau	5e74.mp3	我学了一年汉语。	Wǒ xuéle yì nián Hànyǔ.	cosyvoice	dung:我学了一年汉语		
+tu	5973-513f.mp3	女儿	nǚ'ér	cosyvoice	dung:女儿	3.1	
+cau	5973-513f.mp3	她女儿很漂亮。	Tā nǚ'ér hěn piàoliang.	kokoro	sai-thanh:他女儿很漂亮		
+tu	670b-53cb.mp3	朋友	péngyou	cosyvoice	dung:朋友	0.5	
+cau	670b-53cb.mp3	他是我的好朋友。	Tā shì wǒ de hǎo péngyou.	cosyvoice	dung:他是我的好朋友		
+tu	6f02-4eae.mp3	漂亮	piàoliang	cosyvoice	dung:漂亮	0.0	
+cau	6f02-4eae.mp3	你的衣服很漂亮。	Nǐ de yīfu hěn piàoliang.	cosyvoice	dung:你的衣服很漂亮		
+tu	82f9-679c.mp3	苹果	píngguǒ	cosyvoice	dung:苹果	0.0	
+cau	82f9-679c.mp3	我想吃苹果。	Wǒ xiǎng chī píngguǒ.	cosyvoice	dung:我想吃苹果		
+tu	4e03.mp3	七	qī	cosyvoice	dung:七	2.0	
+cau	4e03.mp3	一个星期有七天。	Yí gè xīngqī yǒu qī tiān.	cosyvoice	dung:一个星期有七天		
+tu	524d-9762.mp3	前面	qiánmiàn	cosyvoice	dung:前面	0.0	
+cau	524d-9762.mp3	前面是我们学校。	Qiánmiàn shì wǒmen xuéxiào.	cosyvoice	dung:前面是我们学校		
+tu	94b1.mp3	钱	qián	cosyvoice	dung:钱	10.8	
+cau	94b1.mp3	你有多少钱？	Nǐ yǒu duōshao qián?	cosyvoice	dung:你有多少钱		
+tu	8bf7.mp3	请	qǐng	cosyvoice	dung:请	13.2	
+cau	8bf7.mp3	请喝水。	Qǐng hē shuǐ.	cosyvoice	dung:请喝水		
+tu	53bb.mp3	去	qù	cosyvoice	dung:去	0.0	
+cau	53bb.mp3	我去商店。	Wǒ qù shāngdiàn.	cosyvoice	dung:我去商店		
+tu	70ed.mp3	热	rè	cosyvoice	dung:热	0.4	
+cau	70ed.mp3	今天天气很热。	Jīntiān tiānqì hěn rè.	cosyvoice	dung:今天天气很热		
+tu	4eba.mp3	人	rén	cosyvoice	dung:人	12.1	
+cau	4eba.mp3	他是中国人。	Tā shì Zhōngguó rén.	cosyvoice	dung:他是中国人		
+tu	8ba4-8bc6.mp3	认识	rènshi	cosyvoice	dung:认识	0.3	
+cau	8ba4-8bc6.mp3	我认识他。	Wǒ rènshi tā.	cosyvoice	dung:我认识他		
+tu	4e09.mp3	三	sān	cosyvoice	dung:三	0.0	
+cau	4e09.mp3	我有三个朋友。	Wǒ yǒu sān gè péngyou.	cosyvoice	dung:我有三个朋友		
+tu	5546-5e97.mp3	商店	shāngdiàn	cosyvoice	dung:商店	0.9	
+cau	5546-5e97.mp3	商店里有很多东西。	Shāngdiàn lǐ yǒu hěn duō dōngxi.	cosyvoice	dung:商店里有很多东西		
+tu	4e0a.mp3	上	shàng	cosyvoice	dung:上	0.2	
+cau	4e0a.mp3	书在桌子上。	Shū zài zhuōzi shang.	cosyvoice	dung:书在桌子上		
+tu	4e0a-5348.mp3	上午	shàngwǔ	cosyvoice	dung:上午	2.2	
+cau	4e0a-5348.mp3	我上午去学校。	Wǒ shàngwǔ qù xuéxiào.	cosyvoice	dung:我上午去学校		
+tu	5c11.mp3	少	shǎo	cosyvoice	dung:少		
+cau	5c11.mp3	这儿人很少。	Zhèr rén hěn shǎo.	cosyvoice	dung:这儿人很少		
+tu	8c01.mp3	谁	shéi	cosyvoice	dung:谁	10.7	
+cau	8c01.mp3	他是谁？	Tā shì shéi?	cosyvoice	dung:他是谁		
+tu	4ec0-4e48.mp3	什么	shénme	cosyvoice	dung:什么	2.6	
+cau	4ec0-4e48.mp3	这是什么？	Zhè shì shénme?	cosyvoice	dung:这是什么		
+tu	5341.mp3	十	shí	cosyvoice	dung:十	0.5	
+cau	5341.mp3	我儿子十岁了。	Wǒ érzi shí suì le.	cosyvoice	dung:我儿子十岁了		
+tu	65f6-5019.mp3	时候	shíhou	cosyvoice	dung:时候	0.0	
+cau	65f6-5019.mp3	你什么时候回家？	Nǐ shénme shíhou huí jiā?	cosyvoice	dung:你什么时候回家		
+tu	662f.mp3	是	shì	cosyvoice	dung:是	0.1	
+cau	662f.mp3	我是学生。	Wǒ shì xuésheng.	cosyvoice	dung:我是学生		
+tu	4e66.mp3	书	shū	cosyvoice	dung:书	2.5	
+cau	4e66.mp3	这本书很好。	Zhè běn shū hěn hǎo.	cosyvoice	dung:这本书很好		
+tu	6c34.mp3	水	shuǐ	cosyvoice	dung:水	10.0	
+cau	6c34.mp3	我想喝水。	Wǒ xiǎng hē shuǐ.	cosyvoice	dung:我想喝水		
+tu	6c34-679c.mp3	水果	shuǐguǒ	cosyvoice	dung:水果	2.1	
+cau	6c34-679c.mp3	你喜欢吃什么水果？	Nǐ xǐhuan chī shénme shuǐguǒ?	cosyvoice	dung:你喜欢吃什么水果		
+tu	7761-89c9.mp3	睡觉	shuìjiào	cosyvoice	dung:睡觉	0.0	
+cau	7761-89c9.mp3	我十点睡觉。	Wǒ shí diǎn shuìjiào.	cosyvoice	dung:我十点睡觉		
+tu	8bf4.mp3	说	shuō	cosyvoice	dung:说	1.1	
+cau	8bf4.mp3	他会说汉语。	Tā huì shuō Hànyǔ.	cosyvoice	dung:他会说汉语		
+tu	56db.mp3	四	sì	cosyvoice	dung:四	0.6	
+cau	56db.mp3	我家有四个人。	Wǒ jiā yǒu sì gè rén.	cosyvoice	dung:我家有四个人		
+tu	5c81.mp3	岁	suì	cosyvoice	dung:岁	0.0	
+cau	5c81.mp3	你几岁了？	Nǐ jǐ suì le?	cosyvoice	dung:你几岁了		
+tu	4ed6.mp3	他	tā	cosyvoice	dung:他	0.8	
+cau	4ed6.mp3	他是我爸爸。	Tā shì wǒ bàba.	cosyvoice	dung:他是我爸爸		
+tu	5979.mp3	她	tā	cosyvoice	dong-am:他	0.3	
+cau	5979.mp3	她是我的老师。	Tā shì wǒ de lǎoshī.	cosyvoice	dong-am:他是我的老师		
+tu	592a.mp3	太	tài	cosyvoice	dung:太	0.1	
+cau	592a.mp3	太好了！	Tài hǎo le!	cosyvoice	dung:太好了		
+tu	5929-6c14.mp3	天气	tiānqì	cosyvoice	dung:天气	0.9	
+cau	5929-6c14.mp3	明天天气怎么样？	Míngtiān tiānqì zěnmeyàng?	cosyvoice	dung:明天天气怎么样		
+tu	542c.mp3	听	tīng	cosyvoice	dung:听	2.8	
+cau	542c.mp3	我喜欢听老师说汉语。	Wǒ xǐhuan tīng lǎoshī shuō Hànyǔ.	cosyvoice	dung:我喜欢听老师说汉语		
+tu	540c-5b66.mp3	同学	tóngxué	cosyvoice	dung:同学	8.5	
+cau	540c-5b66.mp3	他是我的同学。	Tā shì wǒ de tóngxué.	cosyvoice	dung:他是我的同学		
+tu	5582.mp3	喂	wèi	cosyvoice	dung:喂	2.8	
+cau	5582.mp3	喂，你好！	Wèi, nǐ hǎo!	cosyvoice	dung:喂你好		
+tu	6211.mp3	我	wǒ	cosyvoice	dung:我	10.2	
+cau	6211.mp3	我是老师。	Wǒ shì lǎoshī.	cosyvoice	dung:我是老师		
+tu	6211-4eec.mp3	我们	wǒmen	cosyvoice	dung:我们	1.8	
+cau	6211-4eec.mp3	我们是朋友。	Wǒmen shì péngyou.	cosyvoice	dung:我们是朋友		
+tu	4e94.mp3	五	wǔ	cosyvoice	dung:五	6.6	
+cau	4e94.mp3	我五点回家。	Wǒ wǔ diǎn huí jiā.	cosyvoice	dung:我五点回家		
+tu	559c-6b22.mp3	喜欢	xǐhuan	cosyvoice	dung:喜欢	0.3	
+cau	559c-6b22.mp3	我喜欢喝茶。	Wǒ xǐhuan hē chá.	cosyvoice	dung:我喜欢喝茶		
+tu	4e0b.mp3	下	xià	cosyvoice	dung:下	-0.0	
+cau	4e0b.mp3	下个星期我去北京。	Xià gè xīngqī wǒ qù Běijīng.	cosyvoice	dung:下个星期我去北京		
+tu	4e0b-5348.mp3	下午	xiàwǔ	cosyvoice	dung:下午	6.0	
+cau	4e0b-5348.mp3	下午我去商店。	Xiàwǔ wǒ qù shāngdiàn.	cosyvoice	dung:下午我去商店		
+tu	4e0b-96e8.mp3	下雨	xià yǔ	cosyvoice	dung:下雨	3.1	
+cau	4e0b-96e8.mp3	今天下雨了。	Jīntiān xià yǔ le.	cosyvoice	dung:今天下雨了		
+tu	5148-751f.mp3	先生	xiānsheng	cosyvoice	dung:先生	0.2	
+cau	5148-751f.mp3	王先生在吗？	Wáng xiānsheng zài ma?	cosyvoice	dung:王先生在吗		
+tu	73b0-5728.mp3	现在	xiànzài	cosyvoice	dung:现在	0.1	
+cau	73b0-5728.mp3	现在几点？	Xiànzài jǐ diǎn?	cosyvoice	dung:现在几点		
+tu	60f3.mp3	想	xiǎng	cosyvoice	dung:想	0.2	
+cau	60f3.mp3	我想去中国。	Wǒ xiǎng qù Zhōngguó.	cosyvoice	dung:我想去中国		
+tu	5c0f.mp3	小	xiǎo	cosyvoice	dung:小	10.8	
+cau	5c0f.mp3	我的猫很小。	Wǒ de māo hěn xiǎo.	cosyvoice	dung:我的猫很小		
+tu	5c0f-59d0.mp3	小姐	xiǎojiě	cosyvoice	dung:小姐	0.0	
+cau	5c0f-59d0.mp3	李小姐是我的同学。	Lǐ xiǎojiě shì wǒ de tóngxué.	cosyvoice	dung:李小姐是我的同学		
+tu	4e9b.mp3	些	xiē	kokoro	khac:先	0.7	
+cau	4e9b.mp3	这些书是我的。	Zhèxiē shū shì wǒ de.	cosyvoice	dung:这些书是我的		
+tu	5199.mp3	写	xiě	cosyvoice	dung:写	10.9	
+cau	5199.mp3	我会写这个字。	Wǒ huì xiě zhège zì.	cosyvoice	dung:我会写这个字		
+tu	8c22-8c22.mp3	谢谢	xièxie	cosyvoice	dung:谢谢	0.0	
+cau	8c22-8c22.mp3	谢谢你！	Xièxie nǐ!	cosyvoice	dung:谢谢你		
+tu	661f-671f.mp3	星期	xīngqī	cosyvoice	dung:星期	0.4	
+cau	661f-671f.mp3	今天星期几？	Jīntiān xīngqī jǐ?	cosyvoice	dung:今天星期几		
+tu	5b66-751f.mp3	学生	xuésheng	cosyvoice	dung:学生	1.0	
+cau	5b66-751f.mp3	我们学校有很多学生。	Wǒmen xuéxiào yǒu hěn duō xuésheng.	cosyvoice	dung:我们学校有很多学生		
+tu	5b66-4e60.mp3	学习	xuéxí	cosyvoice	dung:学习	4.1	
+cau	5b66-4e60.mp3	我在中国学习汉语。	Wǒ zài Zhōngguó xuéxí Hànyǔ.	cosyvoice	dung:我在中国学习汉语		
+tu	5b66-6821.mp3	学校	xuéxiào	cosyvoice	dung:学校	0.3	
+cau	5b66-6821.mp3	我去学校。	Wǒ qù xuéxiào.	cosyvoice	dung:我去学校		
+tu	4e00.mp3	一	yī	cosyvoice	dung:一	3.9	
+cau	4e00.mp3	我有一个女儿。	Wǒ yǒu yí gè nǚ'ér.	cosyvoice	dung:我有一个女儿		
+tu	4e00-70b9-513f.mp3	一点儿	yìdiǎnr	cosyvoice	dung:一点儿	9.2	
+cau	4e00-70b9-513f.mp3	我会说一点儿汉语。	Wǒ huì shuō yìdiǎnr Hànyǔ.	kokoro	dung:我会说一点儿汉语		
+tu	8863-670d.mp3	衣服	yīfu	cosyvoice	dung:衣服	1.2	
+cau	8863-670d.mp3	我想买衣服。	Wǒ xiǎng mǎi yīfu.	cosyvoice	dung:我想买衣服		
+tu	533b-751f.mp3	医生	yīshēng	cosyvoice	dung:医生	0.9	
+cau	533b-751f.mp3	她是医生。	Tā shì yīshēng.	cosyvoice	dong-am:他是医生		
+tu	533b-9662.mp3	医院	yīyuàn	cosyvoice	dung:医院	0.0	
+cau	533b-9662.mp3	医院在学校后面。	Yīyuàn zài xuéxiào hòumiàn.	cosyvoice	dung:医院在学校后面		
+tu	6905-5b50.mp3	椅子	yǐzi	kokoro	dung:椅子	0.8	
+cau	6905-5b50.mp3	椅子在桌子后面。	Yǐzi zài zhuōzi hòumiàn.	cosyvoice	dung:椅子在桌子后面		
+tu	6709.mp3	有	yǒu	cosyvoice	dung:有	17.8	
+cau	6709.mp3	我有一本书。	Wǒ yǒu yì běn shū.	cosyvoice	dung:我有一本书		
+tu	6708.mp3	月	yuè	cosyvoice	dung:月	0.6	
+cau	6708.mp3	我七月去北京。	Wǒ qī yuè qù Běijīng.	cosyvoice	dung:我七月去北京		
+tu	5728.mp3	在	zài	cosyvoice	dung:在	0.0	
+cau	5728.mp3	我在家。	Wǒ zài jiā.	cosyvoice	dung:我在家		
+tu	518d-89c1.mp3	再见	zàijiàn	cosyvoice	dung:再见	0.0	
+cau	518d-89c1.mp3	老师，再见！	Lǎoshī, zàijiàn!	cosyvoice	dung:老师再见		
+tu	600e-4e48.mp3	怎么	zěnme	cosyvoice	dung:怎么	1.3	
+cau	600e-4e48.mp3	这个字怎么读？	Zhège zì zěnme dú?	cosyvoice	dung:这个字怎么读		
+tu	600e-4e48-6837.mp3	怎么样	zěnmeyàng	cosyvoice	dung:怎么样	0.6	
+cau	600e-4e48-6837.mp3	这个电影怎么样？	Zhège diànyǐng zěnmeyàng?	cosyvoice	dung:这个电影怎么样		
+tu	8fd9.mp3	这	zhè	cosyvoice	dung:这	0.4	
+cau	8fd9.mp3	这是我妈妈。	Zhè shì wǒ māma.	cosyvoice	dung:这是我妈妈		
+tu	8fd9-513f.mp3	这儿	zhèr	cosyvoice	dung:这儿	0.1	
+cau	8fd9-513f.mp3	请坐这儿。	Qǐng zuò zhèr.	kokoro	khac:你请坐这儿		zhe4r: máy ㄓㄦ4 → sổ ㄓㄜR4
+tu	4e2d-56fd.mp3	中国	Zhōngguó	cosyvoice	dung:中国	3.4	
+cau	4e2d-56fd.mp3	中国很大。	Zhōngguó hěn dà.	cosyvoice	dung:中国很大		
+tu	4e2d-5348.mp3	中午	zhōngwǔ	cosyvoice	dung:中午	0.0	
+cau	4e2d-5348.mp3	中午我们去饭店吃饭。	Zhōngwǔ wǒmen qù fàndiàn chīfàn.	cosyvoice	dung:中午我们去饭店吃饭		
+tu	4f4f.mp3	住	zhù	cosyvoice	dung:住	1.0	
+cau	4f4f.mp3	你住在哪儿？	Nǐ zhù zài nǎr?	cosyvoice	dung:你住在哪儿		
+tu	684c-5b50.mp3	桌子	zhuōzi	cosyvoice	dung:桌子	0.2	
+cau	684c-5b50.mp3	桌子上有一本书。	Zhuōzi shang yǒu yì běn shū.	cosyvoice	dung:桌子上有一本书		
+tu	5b57.mp3	字	zì	cosyvoice	dung:字	0.8	
+cau	5b57.mp3	这个字我不认识。	Zhège zì wǒ bú rènshi.	cosyvoice	dung:这个字我不认识		
+tu	6628-5929.mp3	昨天	zuótiān	cosyvoice	dung:昨天	0.6	
+cau	6628-5929.mp3	昨天我去看电影了。	Zuótiān wǒ qù kàn diànyǐng le.	cosyvoice	dung:昨天我去看电影了		
+tu	5750.mp3	坐	zuò	cosyvoice	dung:坐	1.9	
+cau	5750.mp3	我们坐飞机去。	Wǒmen zuò fēijī qù.	cosyvoice	dung:我们坐飞机去		
+tu	505a.mp3	做	zuò	cosyvoice	dong-am:坐	0.9	
+cau	505a.mp3	你在做什么？	Nǐ zài zuò shénme?	cosyvoice	dung:你在做什么		
+tu	5427.mp3	吧	ba	kokoro	sai-thanh:把	2.9	
+cau	5427.mp3	我们走吧！	Wǒmen zǒu ba!	cosyvoice	dung:我们走吧		
+tu	767d.mp3	白	bái	kokoro	sai-thanh:拜	2.3	
+cau	767d.mp3	我的猫是白的。	Wǒ de māo shì bái de.	cosyvoice	dung:我的猫是白的		
+tu	767e.mp3	百	bǎi	cosyvoice	dong-am:摆	2.5	
+cau	767e.mp3	这本书一百块钱。	Zhè běn shū yìbǎi kuài qián.	cosyvoice	dung:这本书一百块钱		
+tu	5e2e-52a9.mp3	帮助	bāngzhù	cosyvoice	dung:帮助	0.0	
+cau	5e2e-52a9.mp3	谢谢你帮助我。	Xièxie nǐ bāngzhù wǒ.	cosyvoice	dung:谢谢你帮助我		
+tu	62a5-7eb8.mp3	报纸	bàozhǐ	cosyvoice	dung:报纸	1.3	
+cau	62a5-7eb8.mp3	爸爸每天看报纸。	Bàba měi tiān kàn bàozhǐ.	cosyvoice	dung:爸爸每天看报纸		
+tu	6bd4.mp3	比	bǐ	cosyvoice	dong-am:笔	11.5	
+cau	6bd4.mp3	哥哥比我高。	Gēge bǐ wǒ gāo.	cosyvoice	dung:哥哥比我高		
+tu	522b.mp3	别	bié	cosyvoice	dung:别	12.6	
+cau	522b.mp3	别说话！	Bié shuōhuà!	cosyvoice	dung:别说话		
+tu	5bbe-9986.mp3	宾馆	bīnguǎn	cosyvoice	dung:宾馆	1.9	
+cau	5bbe-9986.mp3	我们住在宾馆。	Wǒmen zhù zài bīnguǎn.	cosyvoice	dung:我们住在宾馆		
+tu	957f.mp3	长	cháng	cosyvoice	dung:长	0.9	
+cau	957f.mp3	这条路很长。	Zhè tiáo lù hěn cháng.	cosyvoice	dung:这条路很长		
+tu	5531-6b4c.mp3	唱歌	chàng gē	cosyvoice	dung:唱歌	1.8	
+cau	5531-6b4c.mp3	她很喜欢唱歌。	Tā hěn xǐhuan chàng gē.	cosyvoice	dong-am:他很喜欢唱歌		
+tu	51fa.mp3	出	chū	cosyvoice	dung:出	1.9	
+cau	51fa.mp3	他出去了。	Tā chūqu le.	cosyvoice	dung:他出去了		
+tu	7a7f.mp3	穿	chuān	cosyvoice	dong-am:川	2.7	
+cau	7a7f.mp3	今天很冷，多穿点儿衣服。	Jīntiān hěn lěng, duō chuān diǎnr yīfu.	cosyvoice	dung:今天很冷多穿点儿衣服		
+tu	8239.mp3	船	chuán	cosyvoice	dung:船		
+cau	8239.mp3	我们坐船去。	Wǒmen zuò chuán qù.	cosyvoice	dung:我们坐船去		
+tu	6b21.mp3	次	cì	cosyvoice	dung:次	3.3	
+cau	6b21.mp3	我去过北京两次。	Wǒ qùguo Běijīng liǎng cì.	cosyvoice	dung:我去过北京两次		
+tu	4ece.mp3	从	cóng	cosyvoice	dung:从	12.0	
+cau	4ece.mp3	他从中国来。	Tā cóng Zhōngguó lái.	cosyvoice	dung:他从中国来		
+tu	9519.mp3	错	cuò	cosyvoice	dung:错	0.0	
+cau	9519.mp3	对不起，我写错了。	Duìbuqǐ, wǒ xiěcuò le.	cosyvoice	dung:对不起我写错了		
+tu	6253-7bee-7403.mp3	打篮球	dǎ lánqiú	cosyvoice	dung:打篮球	2.6	
+cau	6253-7bee-7403.mp3	我们下午去打篮球。	Wǒmen xiàwǔ qù dǎ lánqiú.	cosyvoice	dung:我们下午去打篮球		
+tu	5927-5bb6.mp3	大家	dàjiā	cosyvoice	dung:大家	3.0	
+cau	5927-5bb6.mp3	大家好！	Dàjiā hǎo!	cosyvoice	dung:大家好		
+tu	5230.mp3	到	dào	cosyvoice	dung:到	1.7	
+cau	5230.mp3	我到学校了。	Wǒ dào xuéxiào le.	cosyvoice	dung:我到学校了		
+tu	5f97.mp3	得	de	cosyvoice	dung:得	2.4	
+cau	5f97.mp3	他跑得很快。	Tā pǎo de hěn kuài.	cosyvoice	dong-am:他跑的很快		
+tu	7b49.mp3	等	děng	kokoro	dung:等	0.0	
+cau	7b49.mp3	请等一下。	Qǐng děng yíxià.	cosyvoice	dung:请等一下		
+tu	5f1f-5f1f.mp3	弟弟	dìdi	cosyvoice	dung:弟弟	2.9	
+cau	5f1f-5f1f.mp3	我弟弟八岁。	Wǒ dìdi bā suì.	cosyvoice	dung:我弟弟八岁		
+tu	7b2c-4e00.mp3	第一	dì-yī	cosyvoice	dung:第一	1.5	
+cau	7b2c-4e00.mp3	这是我第一次来中国。	Zhè shì wǒ dì-yī cì lái Zhōngguó.	cosyvoice	dung:这是我第一次来中国		
+tu	61c2.mp3	懂	dǒng	cosyvoice	dung:懂	14.4	
+cau	61c2.mp3	你懂我的意思吗？	Nǐ dǒng wǒ de yìsi ma?	cosyvoice	dung:你懂我的意思吗		
+tu	5bf9.mp3	对	duì	cosyvoice	dung:对	3.1	
+cau	5bf9.mp3	你说得对。	Nǐ shuō de duì.	cosyvoice	dong-am:你说的对		
+tu	623f-95f4.mp3	房间	fángjiān	cosyvoice	dung:房间	3.8	
+cau	623f-95f4.mp3	我的房间很小。	Wǒ de fángjiān hěn xiǎo.	cosyvoice	dung:我的房间很小		
+tu	975e-5e38.mp3	非常	fēicháng	kokoro	dung:非常	4.4	
+cau	975e-5e38.mp3	今天非常热。	Jīntiān fēicháng rè.	cosyvoice	dung:今天非常热		
+tu	670d-52a1-5458.mp3	服务员	fúwùyuán	cosyvoice	dung:服务员	5.1	
+cau	670d-52a1-5458.mp3	服务员，请给我一杯茶。	Fúwùyuán, qǐng gěi wǒ yì bēi chá.	cosyvoice	dung:服务员请给我一杯茶		
+tu	9ad8.mp3	高	gāo	cosyvoice	dung:高	0.0	
+cau	9ad8.mp3	他很高。	Tā hěn gāo.	cosyvoice	dung:他很高		
+tu	544a-8bc9.mp3	告诉	gàosu	cosyvoice	dung:告诉	0.0	
+cau	544a-8bc9.mp3	请告诉我你的名字。	Qǐng gàosu wǒ nǐ de míngzi.	cosyvoice	dung:请告诉我你的名字		
+tu	54e5-54e5.mp3	哥哥	gēge	cosyvoice	dung:哥哥	0.0	
+cau	54e5-54e5.mp3	我哥哥是老师。	Wǒ gēge shì lǎoshī.	cosyvoice	dung:我哥哥是老师		
+tu	7ed9.mp3	给	gěi	cosyvoice	dung:给	10.5	
+cau	7ed9.mp3	妈妈给我一个苹果。	Māma gěi wǒ yí gè píngguǒ.	cosyvoice	dung:妈妈给我一个苹果		
+tu	516c-5171-6c7d-8f66.mp3	公共汽车	gōnggòng qìchē	kokoro	dung:公共汽车	0.7	
+cau	516c-5171-6c7d-8f66.mp3	我坐公共汽车去上班。	Wǒ zuò gōnggòng qìchē qù shàngbān.	cosyvoice	dung:我坐公共汽车去上班		
+tu	516c-65a4.mp3	公斤	gōngjīn	kokoro	sai-thanh:共进	-0.0	
+cau	516c-65a4.mp3	这些苹果两公斤。	Zhèxiē píngguǒ liǎng gōngjīn.	cosyvoice	dung:这些苹果两公斤		
+tu	516c-53f8.mp3	公司	gōngsī	cosyvoice	dung:公司	1.4	
+cau	516c-53f8.mp3	他在一家公司工作。	Tā zài yì jiā gōngsī gōngzuò.	cosyvoice	dung:他在一家公司工作		
+tu	8d35.mp3	贵	guì	cosyvoice	dung:贵	0.6	
+cau	8d35.mp3	这件衣服太贵了。	Zhè jiàn yīfu tài guì le.	cosyvoice	dung:这件衣服太贵了		
+tu	8fc7.mp3	过	guo	cosyvoice	dung:过	0.1	
+cau	8fc7.mp3	我去过北京。	Wǒ qùguo Běijīng.	cosyvoice	dung:我去过北京		
+tu	8fd8.mp3	还	hái	kokoro	dung:还	1.6	
+cau	8fd8.mp3	他还在睡觉。	Tā hái zài shuìjiào.	cosyvoice	dung:他还在睡觉		
+tu	5b69-5b50.mp3	孩子	háizi	cosyvoice	dung:孩子	1.1	
+cau	5b69-5b50.mp3	这个孩子很漂亮。	Zhège háizi hěn piàoliang.	cosyvoice	dung:这个孩子很漂亮		
+tu	597d-5403.mp3	好吃	hǎochī	cosyvoice	dung:好吃	2.9	
+cau	597d-5403.mp3	中国菜很好吃。	Zhōngguó cài hěn hǎochī.	cosyvoice	dung:中国菜很好吃		
+tu	9ed1.mp3	黑	hēi	cosyvoice	dong-am:嘿	2.9	
+cau	9ed1.mp3	天黑了。	Tiān hēi le.	cosyvoice	dung:天黑了		
+tu	7ea2.mp3	红	hóng	cosyvoice	dung:红	10.9	
+cau	7ea2.mp3	我喜欢红色。	Wǒ xǐhuan hóngsè.	cosyvoice	dung:我喜欢红色		
+tu	6b22-8fce.mp3	欢迎	huānyíng	cosyvoice	dung:欢迎	6.3	
+cau	6b22-8fce.mp3	欢迎你来我家！	Huānyíng nǐ lái wǒ jiā!	cosyvoice	dung:欢迎你来我家		
+tu	56de-7b54.mp3	回答	huídá	cosyvoice	dung:回答	3.4	
+cau	56de-7b54.mp3	请回答我的问题。	Qǐng huídá wǒ de wèntí.	cosyvoice	dung:请回答我的问题		
+tu	673a-573a.mp3	机场	jīchǎng	cosyvoice	dung:机场	0.3	
+cau	673a-573a.mp3	我去机场接朋友。	Wǒ qù jīchǎng jiē péngyou.	cosyvoice	dung:我去机场接朋友		
+tu	9e21-86cb.mp3	鸡蛋	jīdàn	cosyvoice	dung:鸡蛋	0.0	
+cau	9e21-86cb.mp3	我早上吃了两个鸡蛋。	Wǒ zǎoshang chīle liǎng gè jīdàn.	cosyvoice	dung:我早上吃了两个鸡蛋		
+tu	4ef6.mp3	件	jiàn	cosyvoice	dong-am:剑	0.0	
+cau	4ef6.mp3	我买了一件衣服。	Wǒ mǎile yí jiàn yīfu.	cosyvoice	dung:我买了一件衣服		
+tu	6559-5ba4.mp3	教室	jiàoshì	cosyvoice	dung:教室	0.0	
+cau	6559-5ba4.mp3	学生们在教室里学习。	Xuéshengmen zài jiàoshì lǐ xuéxí.	cosyvoice	dung:学生们在教室里学习		
+tu	59d0-59d0.mp3	姐姐	jiějie	cosyvoice	dung:姐姐	1.4	
+cau	59d0-59d0.mp3	我姐姐在医院工作。	Wǒ jiějie zài yīyuàn gōngzuò.	cosyvoice	dung:我姐姐在医院工作		
+tu	4ecb-7ecd.mp3	介绍	jièshào	cosyvoice	dung:介绍	0.0	
+cau	4ecb-7ecd.mp3	我来介绍一下，这是王老师。	Wǒ lái jièshào yíxià, zhè shì Wáng lǎoshī.	cosyvoice	dung:我来介绍一下这是王老师		
+tu	8fdb.mp3	进	jìn	kokoro	dung:进	1.3	
+cau	8fdb.mp3	请进！	Qǐng jìn!	cosyvoice	dung:请进		
+tu	8fd1.mp3	近	jìn	cosyvoice	dong-am:进	0.0	
+cau	8fd1.mp3	我家离学校很近。	Wǒ jiā lí xuéxiào hěn jìn.	cosyvoice	dung:我家离学校很近		
+tu	5c31.mp3	就	jiù	cosyvoice	dung:就	1.1	
+cau	5c31.mp3	我马上就来。	Wǒ mǎshàng jiù lái.	cosyvoice	dung:我马上就来		
+tu	89c9-5f97.mp3	觉得	juéde	cosyvoice	dung:觉得	1.9	
+cau	89c9-5f97.mp3	我觉得这本书很好。	Wǒ juéde zhè běn shū hěn hǎo.	cosyvoice	dung:我觉得这本书很好		
+tu	5496-5561.mp3	咖啡	kāfēi	cosyvoice	dung:咖啡	0.5	
+cau	5496-5561.mp3	你喝咖啡吗？	Nǐ hē kāfēi ma?	cosyvoice	dung:你喝咖啡吗		
+tu	5f00-59cb.mp3	开始	kāishǐ	cosyvoice	dung:开始	2.3	
+cau	5f00-59cb.mp3	我们开始上课吧。	Wǒmen kāishǐ shàngkè ba.	cosyvoice	dung:我们开始上课吧		
+tu	8003-8bd5.mp3	考试	kǎoshì	cosyvoice	dung:考试	0.1	
+cau	8003-8bd5.mp3	明天有汉语考试。	Míngtiān yǒu Hànyǔ kǎoshì.	cosyvoice	dung:明天有汉语考试		
+tu	53ef-80fd.mp3	可能	kěnéng	cosyvoice	dung:可能	12.6	
+cau	53ef-80fd.mp3	明天可能下雨。	Míngtiān kěnéng xià yǔ.	cosyvoice	dung:明天可能下雨		
+tu	53ef-4ee5.mp3	可以	kěyǐ	cosyvoice	dung:可以	0.0	
+cau	53ef-4ee5.mp3	我可以坐这儿吗？	Wǒ kěyǐ zuò zhèr ma?	cosyvoice	dung:我可以坐这儿吗		
+tu	8bfe.mp3	课	kè	kokoro	dung:课	0.2	
+cau	8bfe.mp3	今天我们有三节课。	Jīntiān wǒmen yǒu sān jié kè.	cosyvoice	dung:今天我们有三节课		
+tu	5feb.mp3	快	kuài	cosyvoice	dung:快	0.0	
+cau	5feb.mp3	他走得很快。	Tā zǒu de hěn kuài.	cosyvoice	dung:他走得很快		
+tu	5feb-4e50.mp3	快乐	kuàilè	cosyvoice	dung:快乐	0.0	
+cau	5feb-4e50.mp3	生日快乐！	Shēngrì kuàilè!	cosyvoice	dung:生日快乐		
+tu	7d2f.mp3	累	lèi	cosyvoice	dung:累	1.4	
+cau	7d2f.mp3	我今天很累。	Wǒ jīntiān hěn lèi.	cosyvoice	dung:我今天很累		
+tu	79bb.mp3	离	lí	cosyvoice	dong-am:梨	15.5	
+cau	79bb.mp3	学校离我家不远。	Xuéxiào lí wǒ jiā bù yuǎn.	cosyvoice	dung:学校离我家不远		
+tu	4e24.mp3	两	liǎng	cosyvoice	dung:两	0.4	
+cau	4e24.mp3	我有两个哥哥。	Wǒ yǒu liǎng gè gēge.	cosyvoice	dung:我有两个哥哥		
+tu	96f6.mp3	零	líng	cosyvoice	dung:零	11.7	
+cau	96f6.mp3	今天零度。	Jīntiān líng dù.	cosyvoice	dung:今天零度		
+tu	8def.mp3	路	lù	kokoro	dung:路	0.4	
+cau	8def.mp3	这条路很近。	Zhè tiáo lù hěn jìn.	cosyvoice	dung:这条路很近		
+tu	65c5-6e38.mp3	旅游	lǚyóu	kokoro	dung:旅游	0.8	
+cau	65c5-6e38.mp3	我想去中国旅游。	Wǒ xiǎng qù Zhōngguó lǚyóu.	cosyvoice	dung:我想去中国旅游		
+tu	5356.mp3	卖	mài	cosyvoice	dong-am:麦	0.0	
+cau	5356.mp3	这个商店卖水果。	Zhège shāngdiàn mài shuǐguǒ.	cosyvoice	dung:这个商店卖水果		
+tu	6162.mp3	慢	màn	cosyvoice	dung:慢	0.0	
+cau	6162.mp3	请说慢一点儿。	Qǐng shuō màn yìdiǎnr.	cosyvoice	dung:请说慢一点儿		
+tu	5fd9.mp3	忙	máng	cosyvoice	dung:忙	14.4	
+cau	5fd9.mp3	你最近忙吗？	Nǐ zuìjìn máng ma?	cosyvoice	dung:你最近忙吗		
+tu	6bcf.mp3	每	měi	cosyvoice	dong-am:美	15.9	
+cau	6bcf.mp3	我每天早上跑步。	Wǒ měi tiān zǎoshang pǎobù.	cosyvoice	dung:我每天早上跑步		
+tu	59b9-59b9.mp3	妹妹	mèimei	cosyvoice	dung:妹妹	0.2	
+cau	59b9-59b9.mp3	我妹妹喜欢唱歌。	Wǒ mèimei xǐhuan chàng gē.	cosyvoice	dung:我妹妹喜欢唱歌		
+tu	95e8.mp3	门	mén	cosyvoice	dung:门	15.8	
+cau	95e8.mp3	请开门。	Qǐng kāi mén.	cosyvoice	dung:请开门		
+tu	9762-6761.mp3	面条	miàntiáo	cosyvoice	dung:面条	4.0	
+cau	9762-6761.mp3	我中午吃面条。	Wǒ zhōngwǔ chī miàntiáo.	cosyvoice	dung:我中午吃面条		
+tu	7537.mp3	男	nán	cosyvoice	dong-am:难	10.7	
+cau	7537.mp3	那个男孩子是我弟弟。	Nàge nán háizi shì wǒ dìdi.	cosyvoice	dung:那个男孩子是我弟弟		
+tu	60a8.mp3	您	nín	cosyvoice	dung:您	10.5	
+cau	60a8.mp3	您好！	Nín hǎo!	cosyvoice	dung:您好		
+tu	725b-5976.mp3	牛奶	niúnǎi	cosyvoice	dung:牛奶	6.8	
+cau	725b-5976.mp3	我每天喝牛奶。	Wǒ měi tiān hē niúnǎi.	cosyvoice	dung:我每天喝牛奶		
+tu	5973.mp3	女	nǚ	cosyvoice	dung:女	0.0	
+cau	5973.mp3	我们的老师是女的。	Wǒmen de lǎoshī shì nǚ de.	cosyvoice	dung:我们的老师是女的		
+tu	65c1-8fb9.mp3	旁边	pángbiān	cosyvoice	dung:旁边	3.1	
+cau	65c1-8fb9.mp3	商店在学校旁边。	Shāngdiàn zài xuéxiào pángbiān.	cosyvoice	dung:商店在学校旁边		
+tu	8dd1-6b65.mp3	跑步	pǎobù	cosyvoice	dung:跑步	2.5	
+cau	8dd1-6b65.mp3	他喜欢跑步。	Tā xǐhuan pǎobù.	cosyvoice	dung:他喜欢跑步		
+tu	4fbf-5b9c.mp3	便宜	piányi	cosyvoice	dung:便宜	0.2	
+cau	4fbf-5b9c.mp3	这儿的水果很便宜。	Zhèr de shuǐguǒ hěn piányi.	cosyvoice	dung:这儿的水果很便宜		
+tu	7968.mp3	票	piào	kokoro	khac:跳	0.0	
+cau	7968.mp3	我买了两张电影票。	Wǒ mǎile liǎng zhāng diànyǐng piào.	cosyvoice	dung:我买了两张电影票		
+tu	59bb-5b50.mp3	妻子	qīzi	cosyvoice	dung:妻子	0.0	
+cau	59bb-5b50.mp3	他妻子是医生。	Tā qīzi shì yīshēng.	cosyvoice	dung:他妻子是医生		
+tu	8d77-5e8a.mp3	起床	qǐchuáng	cosyvoice	dung:起床	6.9	
+cau	8d77-5e8a.mp3	我每天六点起床。	Wǒ měi tiān liù diǎn qǐchuáng.	cosyvoice	dung:我每天六点起床		
+tu	5343.mp3	千	qiān	cosyvoice	dung:千	0.9	
+cau	5343.mp3	这个手机三千块。	Zhège shǒujī sānqiān kuài.	cosyvoice	dung:这个手机三千块		
+tu	94c5-7b14.mp3	铅笔	qiānbǐ	cosyvoice	dung:铅笔	1.4	
+cau	94c5-7b14.mp3	我可以用你的铅笔吗？	Wǒ kěyǐ yòng nǐ de qiānbǐ ma?	cosyvoice	dung:我可以用你的铅笔吗		
+tu	6674.mp3	晴	qíng	kokoro	sai-thanh:请	0.6	
+cau	6674.mp3	今天是晴天。	Jīntiān shì qíngtiān.	cosyvoice	dung:今天是晴天		
+tu	53bb-5e74.mp3	去年	qùnián	cosyvoice	dung:去年	2.6	
+cau	53bb-5e74.mp3	我去年来中国。	Wǒ qùnián lái Zhōngguó.	cosyvoice	dung:我去年来中国		
+tu	8ba9.mp3	让	ràng	cosyvoice	dung:让	2.6	
+cau	8ba9.mp3	妈妈让我早点儿睡觉。	Māma ràng wǒ zǎo diǎnr shuìjiào.	cosyvoice	dung:妈妈让我早点儿睡觉		
+tu	65e5.mp3	日	rì	cosyvoice	dung:日	0.0	
+cau	65e5.mp3	五月一日是我的生日。	Wǔ yuè yī rì shì wǒ de shēngrì.	cosyvoice	dung:五月一日是我的生日		
+tu	4e0a-73ed.mp3	上班	shàngbān	cosyvoice	dung:上班	1.2	
+cau	4e0a-73ed.mp3	爸爸八点上班。	Bàba bā diǎn shàngbān.	cosyvoice	dung:爸爸八点上班		
+tu	8eab-4f53.mp3	身体	shēntǐ	cosyvoice	dung:身体	4.8	
+cau	8eab-4f53.mp3	你身体好吗？	Nǐ shēntǐ hǎo ma?	cosyvoice	dung:你身体好吗		
+tu	751f-75c5.mp3	生病	shēngbìng	cosyvoice	dung:生病	0.7	
+cau	751f-75c5.mp3	他生病了，没来上课。	Tā shēngbìng le, méi lái shàngkè.	cosyvoice	dung:他生病了没来上课		
+tu	751f-65e5.mp3	生日	shēngrì	cosyvoice	dung:生日	-0.0	
+cau	751f-65e5.mp3	今天是我的生日。	Jīntiān shì wǒ de shēngrì.	cosyvoice	dung:今天是我的生日		
+tu	65f6-95f4.mp3	时间	shíjiān	cosyvoice	dung:时间	0.8	
+cau	65f6-95f4.mp3	你有时间吗？	Nǐ yǒu shíjiān ma?	cosyvoice	dung:你有时间吗		
+tu	4e8b-60c5.mp3	事情	shìqing	cosyvoice	dung:事情	2.2	
+cau	4e8b-60c5.mp3	我有一件事情想问你。	Wǒ yǒu yí jiàn shìqing xiǎng wèn nǐ.	cosyvoice	dung:我有一件事情想问你		
+tu	624b-8868.mp3	手表	shǒubiǎo	cosyvoice	dung:手表	1.8	
+cau	624b-8868.mp3	这块手表很贵。	Zhè kuài shǒubiǎo hěn guì.	kokoro	dung:这块手表很贵		
+tu	624b-673a.mp3	手机	shǒujī	cosyvoice	dung:手机	1.4	
+cau	624b-673a.mp3	我的手机在哪儿？	Wǒ de shǒujī zài nǎr?	cosyvoice	dung:我的手机在哪儿		
+tu	8bf4-8bdd.mp3	说话	shuōhuà	cosyvoice	dung:说话	0.0	
+cau	8bf4-8bdd.mp3	上课的时候别说话。	Shàngkè de shíhou bié shuōhuà.	cosyvoice	dung:上课的时候别说话		
+tu	9001.mp3	送	sòng	cosyvoice	dung:送	0.0	
+cau	9001.mp3	我送你一本书。	Wǒ sòng nǐ yì běn shū.	cosyvoice	dung:我送你一本书		
+tu	867d-7136-4f46-662f.mp3	虽然…但是	suīrán … dànshì	cosyvoice	dung:虽然但是	0.0	
+cau	867d-7136-4f46-662f.mp3	虽然很累，但是我很高兴。	Suīrán hěn lèi, dànshì wǒ hěn gāoxìng.	cosyvoice	dung:虽然很累但是我很高兴		
+tu	5b83.mp3	它	tā	cosyvoice	dong-am:他	1.5	
+cau	5b83.mp3	这是我的狗，它叫白白。	Zhè shì wǒ de gǒu, tā jiào Báibai.	kokoro	sai-thanh:这是我的狗他叫白白		
+tu	8e22-8db3-7403.mp3	踢足球	tī zúqiú	cosyvoice	dung:踢足球	8.0	
+cau	8e22-8db3-7403.mp3	男孩子们在踢足球。	Nán háizimen zài tī zúqiú.	cosyvoice	dung:男孩子们在踢足球		
+tu	9898.mp3	题	tí	cosyvoice	dung:题	10.6	
+cau	9898.mp3	这个题很难。	Zhège tí hěn nán.	cosyvoice	dung:这个题很难		
+tu	8df3-821e.mp3	跳舞	tiàowǔ	cosyvoice	dung:跳舞	4.2	
+cau	8df3-821e.mp3	她跳舞跳得很好。	Tā tiàowǔ tiào de hěn hǎo.	cosyvoice	dong-am:他跳舞跳的很好		
+tu	5916.mp3	外	wài	kokoro	khac:喂	1.5	
+cau	5916.mp3	外面下雨了。	Wàimiàn xià yǔ le.	cosyvoice	dung:外面下雨了		
+tu	5b8c.mp3	完	wán	cosyvoice	dong-am:玩	11.8	
+cau	5b8c.mp3	我看完这本书了。	Wǒ kànwán zhè běn shū le.	cosyvoice	dung:我看完这本书了		
+tu	73a9.mp3	玩	wán	kokoro	khac:文	0.9	
+cau	73a9.mp3	孩子们在外面玩。	Háizimen zài wàimiàn wán.	cosyvoice	dung:孩子们在外面玩		
+tu	665a-4e0a.mp3	晚上	wǎnshang	cosyvoice	dung:晚上	0.5	
+cau	665a-4e0a.mp3	晚上我们去看电影吧。	Wǎnshang wǒmen qù kàn diànyǐng ba.	cosyvoice	dung:晚上我们去看电影吧		
+tu	5f80.mp3	往	wǎng	kokoro	khac: one	1.1	
+cau	5f80.mp3	往前走，医院就在右边。	Wǎng qián zǒu, yīyuàn jiù zài yòubian.	cosyvoice	dung:往前走医院就在右边		
+tu	4e3a-4ec0-4e48.mp3	为什么	wèi shénme	cosyvoice	dung:为什么	0.8	
+cau	4e3a-4ec0-4e48.mp3	你为什么不去？	Nǐ wèi shénme bú qù?	cosyvoice	dung:你为什么不去		
+tu	95ee.mp3	问	wèn	cosyvoice	dung:问	1.1	
+cau	95ee.mp3	我可以问你一个问题吗？	Wǒ kěyǐ wèn nǐ yí gè wèntí ma?	cosyvoice	dung:我可以问你一个问题吗		
+tu	95ee-9898.mp3	问题	wèntí	cosyvoice	dung:问题	2.7	
+cau	95ee-9898.mp3	没问题！	Méi wèntí!	cosyvoice	dung:没问题		
+tu	897f-74dc.mp3	西瓜	xīguā	cosyvoice	dung:西瓜	1.5	
+cau	897f-74dc.mp3	夏天我喜欢吃西瓜。	Xiàtiān wǒ xǐhuan chī xīguā.	cosyvoice	dung:夏天我喜欢吃西瓜		
+tu	5e0c-671b.mp3	希望	xīwàng	cosyvoice	dung:希望	2.1	
+cau	5e0c-671b.mp3	我希望明天是晴天。	Wǒ xīwàng míngtiān shì qíngtiān.	cosyvoice	dung:我希望明天是晴天		
+tu	6d17.mp3	洗	xǐ	cosyvoice	dong-am:喜	3.7	
+cau	6d17.mp3	吃饭前要洗手。	Chīfàn qián yào xǐ shǒu.	cosyvoice	dung:吃饭前要洗手		
+tu	5c0f-65f6.mp3	小时	xiǎoshí	cosyvoice	dung:小时	6.8	
+cau	5c0f-65f6.mp3	我每天学习两个小时。	Wǒ měi tiān xuéxí liǎng gè xiǎoshí.	cosyvoice	dung:我每天学习两个小时		
+tu	7b11.mp3	笑	xiào	cosyvoice	dung:笑	-0.0	
+cau	7b11.mp3	她笑得很高兴。	Tā xiào de hěn gāoxìng.	kokoro	dong-am:他笑得很高兴		
+tu	65b0.mp3	新	xīn	cosyvoice	dong-am:心	1.4	
+cau	65b0.mp3	这是我的新手机。	Zhè shì wǒ de xīn shǒujī.	cosyvoice	dung:这是我的新手机		
+tu	59d3.mp3	姓	xìng	cosyvoice	dung:姓	0.1	
+cau	59d3.mp3	您贵姓？——我姓王。	Nín guìxìng? — Wǒ xìng Wáng.	cosyvoice	dung:您贵姓我姓王		
+tu	4f11-606f.mp3	休息	xiūxi	kokoro	dung:休息	1.0	
+cau	4f11-606f.mp3	你累了，休息一下吧。	Nǐ lèi le, xiūxi yíxià ba.	cosyvoice	dung:你累了休息一下吧		
+tu	96ea.mp3	雪	xuě	cosyvoice	dung:雪	0.0	
+cau	96ea.mp3	北京下雪了。	Běijīng xià xuě le.	cosyvoice	dung:北京下雪了		
+tu	989c-8272.mp3	颜色	yánsè	cosyvoice	dung:颜色	2.1	
+cau	989c-8272.mp3	你喜欢什么颜色？	Nǐ xǐhuan shénme yánsè?	cosyvoice	dung:你喜欢什么颜色		
+tu	773c-775b.mp3	眼睛	yǎnjing	kokoro	sai-thanh:燕睛	0.0	
+cau	773c-775b.mp3	她的眼睛很大。	Tā de yǎnjing hěn dà.	cosyvoice	dong-am:他的眼睛很大		
+tu	7f8a-8089.mp3	羊肉	yángròu	cosyvoice	dung:羊肉	0.0	
+cau	7f8a-8089.mp3	我不吃羊肉。	Wǒ bù chī yángròu.	cosyvoice	dung:我不吃羊肉		
+tu	836f.mp3	药	yào	cosyvoice	dong-am:要	0.0	
+cau	836f.mp3	你生病了，要吃药。	Nǐ shēngbìng le, yào chī yào.	cosyvoice	dung:你生病了要吃药		
+tu	8981.mp3	要	yào	cosyvoice	dung:要	0.9	
+cau	8981.mp3	我要一杯咖啡。	Wǒ yào yì bēi kāfēi.	cosyvoice	dung:我要一杯咖啡		
+tu	4e5f.mp3	也	yě	kokoro	khac: yes	0.6	
+cau	4e5f.mp3	我也是学生。	Wǒ yě shì xuésheng.	cosyvoice	dung:我也是学生		
+tu	4e00-4e0b.mp3	一下	yíxià	cosyvoice	dung:一下	0.0	
+cau	4e00-4e0b.mp3	你看一下这本书。	Nǐ kàn yíxià zhè běn shū.	cosyvoice	dung:你看一下这本书		
+tu	5df2-7ecf.mp3	已经	yǐjīng	cosyvoice	dung:已经	0.1	
+cau	5df2-7ecf.mp3	他已经回家了。	Tā yǐjīng huí jiā le.	cosyvoice	dung:他已经回家了		
+tu	4e00-8d77.mp3	一起	yìqǐ	cosyvoice	dung:一起	8.1	
+cau	4e00-8d77.mp3	我们一起去吧。	Wǒmen yìqǐ qù ba.	cosyvoice	dung:我们一起去吧		
+tu	610f-601d.mp3	意思	yìsi	cosyvoice	dung:意思	-0.0	
+cau	610f-601d.mp3	这个字是什么意思？	Zhège zì shì shénme yìsi?	cosyvoice	dung:这个字是什么意思		
+tu	56e0-4e3a-6240-4ee5.mp3	因为…所以	yīnwèi … suǒyǐ	cosyvoice	dung:因为所以	1.1	
+cau	56e0-4e3a-6240-4ee5.mp3	因为下雨，所以我没去。	Yīnwèi xià yǔ, suǒyǐ wǒ méi qù.	cosyvoice	dung:因为下雨所以我没去		
+tu	9634.mp3	阴	yīn	kokoro	khac:燕	0.6	
+cau	9634.mp3	今天是阴天。	Jīntiān shì yīntiān.	cosyvoice	dung:今天是阴天		
+tu	6e38-6cf3.mp3	游泳	yóuyǒng	cosyvoice	dung:游泳	0.6	
+cau	6e38-6cf3.mp3	我会游泳。	Wǒ huì yóuyǒng.	cosyvoice	dung:我会游泳		
+tu	53f3-8fb9.mp3	右边	yòubian	cosyvoice	dung:右边	2.5	
+cau	53f3-8fb9.mp3	我的右边是我的同学。	Wǒ de yòubian shì wǒ de tóngxué.	cosyvoice	dung:我的右边是我的同学		
+tu	9c7c.mp3	鱼	yú	cosyvoice	dung:鱼	15.1	
+cau	9c7c.mp3	我喜欢吃鱼。	Wǒ xǐhuan chī yú.	cosyvoice	dung:我喜欢吃鱼		
+tu	8fdc.mp3	远	yuǎn	cosyvoice	dung:远	4.5	
+cau	8fdc.mp3	机场离这儿很远。	Jīchǎng lí zhèr hěn yuǎn.	cosyvoice	dung:机场离这儿很远		
+tu	8fd0-52a8.mp3	运动	yùndòng	kokoro	sai-thanh:晕冻	0.0	
+cau	8fd0-52a8.mp3	你喜欢什么运动？	Nǐ xǐhuan shénme yùndòng?	cosyvoice	dung:你喜欢什么运动		
+tu	518d.mp3	再	zài	cosyvoice	dong-am:在	0.2	
+cau	518d.mp3	请再说一次。	Qǐng zài shuō yí cì.	cosyvoice	dung:请再说一次		
+tu	65e9-4e0a.mp3	早上	zǎoshang	cosyvoice	dung:早上	1.2	
+cau	65e9-4e0a.mp3	早上好！	Zǎoshang hǎo!	cosyvoice	dung:早上好		
+tu	4e08-592b.mp3	丈夫	zhàngfu	cosyvoice	dung:丈夫	0.0	
+cau	4e08-592b.mp3	她丈夫是老师。	Tā zhàngfu shì lǎoshī.	cosyvoice	dung:她丈夫是老师		
+tu	627e.mp3	找	zhǎo	cosyvoice	dung:找	2.1	
+cau	627e.mp3	你在找什么？	Nǐ zài zhǎo shénme?	cosyvoice	dung:你在找什么		
+tu	7740.mp3	着	zhe	kokoro	khac:一哲	0.0	
+cau	7740.mp3	门开着。	Mén kāizhe.	cosyvoice	dung:门开着		
+tu	771f.mp3	真	zhēn	cosyvoice	dung:真	2.3	
+cau	771f.mp3	你的汉语真好！	Nǐ de Hànyǔ zhēn hǎo!	cosyvoice	dung:你的汉语真好		
+tu	6b63-5728.mp3	正在	zhèngzài	cosyvoice	dung:正在	0.0	
+cau	6b63-5728.mp3	我正在吃饭。	Wǒ zhèngzài chīfàn.	cosyvoice	dung:我正在吃饭		
+tu	77e5-9053.mp3	知道	zhīdào	cosyvoice	dung:知道	0.1	
+cau	77e5-9053.mp3	我不知道他的名字。	Wǒ bù zhīdào tā de míngzi.	cosyvoice	dung:我不知道他的名字		
+tu	51c6-5907.mp3	准备	zhǔnbèi	cosyvoice	dung:准备	0.4	
+cau	51c6-5907.mp3	我在准备考试。	Wǒ zài zhǔnbèi kǎoshì.	cosyvoice	dung:我在准备考试		
+tu	8d70.mp3	走	zǒu	cosyvoice	dung:走	1.0	
+cau	8d70.mp3	我们走路去学校。	Wǒmen zǒulù qù xuéxiào.	cosyvoice	dung:我们走路去学校		
+tu	6700.mp3	最	zuì	cosyvoice	dung:最	0.0	
+cau	6700.mp3	我最喜欢吃苹果。	Wǒ zuì xǐhuan chī píngguǒ.	cosyvoice	dung:我最喜欢吃苹果		
+tu	5de6-8fb9.mp3	左边	zuǒbian	cosyvoice	dung:左边	2.6	
+cau	5de6-8fb9.mp3	商店在医院左边。	Shāngdiàn zài yīyuàn zuǒbian.	cosyvoice	dung:商店在医院左边		
+tu	9e21.mp3	鸡	jī	cosyvoice	dung:鸡	2.1	
+cau	9e21.mp3	这只鸡很大。	Zhè zhī jī hěn dà.	cosyvoice	dung:这只鸡很大		
+tu	725b.mp3	牛	niú	cosyvoice	dung:牛	15.4	
+cau	725b.mp3	那是一头牛。	Nà shì yì tóu niú.	cosyvoice	dung:那是一头牛		
+tu	9e2d-5b50.mp3	鸭子	yāzi	cosyvoice	dung:鸭子	0.0	
+cau	9e2d-5b50.mp3	鸭子在水里。	Yāzi zài shuǐ li.	cosyvoice	dung:鸭子在水里		
+tu	9e45.mp3	鹅	é	cosyvoice	dung:鹅	11.4	
+cau	9e45.mp3	我家有两只鹅。	Wǒ jiā yǒu liǎng zhī é.	cosyvoice	dung:我家有两只鹅		
+tu	5154-5b50.mp3	兔子	tùzi	cosyvoice	dung:兔子	1.0	
+cau	5154-5b50.mp3	我很喜欢兔子。	Wǒ hěn xǐhuan tùzi.	cosyvoice	dung:我很喜欢兔子		
+tu	9e64.mp3	鹤	hè	kokoro	khac:哼	0.9	
+cau	9e64.mp3	天上有一只鹤。	Tiān shang yǒu yì zhī hè.	cosyvoice	dung:天上有一只鹤		
+tu	5357-74dc.mp3	南瓜	nánguā	cosyvoice	dung:南瓜	0.1	
+cau	5357-74dc.mp3	这个南瓜很大。	Zhège nánguā hěn dà.	cosyvoice	dung:这个南瓜很大		
+tu	7389-7c73.mp3	玉米	yùmǐ	cosyvoice	dung:玉米	8.6	
+cau	7389-7c73.mp3	我想吃玉米。	Wǒ xiǎng chī yùmǐ.	cosyvoice	dung:我想吃玉米		
+tu	841d-535c.mp3	萝卜	luóbo	cosyvoice	dung:萝卜	0.7	
+cau	841d-535c.mp3	妈妈买了萝卜。	Māma mǎi le luóbo.	cosyvoice	dung:妈妈买了萝卜		
+tu	6c34-7a3b.mp3	水稻	shuǐdào	kokoro	dong-am:水道	0.0	
+cau	6c34-7a3b.mp3	这里有很多水稻。	Zhèlǐ yǒu hěn duō shuǐdào.	cosyvoice	dung:这里有很多水稻		
+tu	83ca-82b1.mp3	菊花	júhuā	cosyvoice	dung:菊花	2.0	
+cau	83ca-82b1.mp3	菊花很漂亮。	Júhuā hěn piàoliang.	cosyvoice	dung:菊花很漂亮		
+tu	6811.mp3	树	shù	cosyvoice	dung:树	0.8	
+cau	6811.mp3	那棵树很高。	Nà kē shù hěn gāo.	cosyvoice	dung:那棵树很高		
+tu	7af9-5b50.mp3	竹子	zhúzi	cosyvoice	dung:竹子	2.2	
+cau	7af9-5b50.mp3	这里有很多竹子。	Zhèlǐ yǒu hěn duō zhúzi.	cosyvoice	dung:这里有很多竹子		
+tu	677e-6811.mp3	松树	sōngshù	cosyvoice	dung:松树	0.1	
+cau	677e-6811.mp3	这是一棵松树。	Zhè shì yì kē sōngshù.	cosyvoice	dung:这是一棵松树		
+tu	67f3-6811.mp3	柳树	liǔshù	cosyvoice	dung:柳树	0.3	
+cau	67f3-6811.mp3	水边有柳树。	Shuǐ biān yǒu liǔshù.	cosyvoice	dung:水边有柳树		
+tu	6885-82b1.mp3	梅花	méihuā	cosyvoice	dung:梅花	2.3	
+cau	6885-82b1.mp3	梅花开了。	Méihuā kāi le.	cosyvoice	dung:梅花开了		
+tu	6843-82b1.mp3	桃花	táohuā	cosyvoice	dung:桃花	1.7	
+cau	6843-82b1.mp3	桃花很漂亮。	Táohuā hěn piàoliang.	cosyvoice	dung:桃花很漂亮		
+tu	82b1.mp3	花	huā	kokoro	khac:我	0.2	
+cau	82b1.mp3	我送你一朵花。	Wǒ sòng nǐ yì duǒ huā.	cosyvoice	dung:我送你一朵花		
+tu	8377-82b1.mp3	荷花	héhuā	cosyvoice	dung:荷花	3.1	
+cau	8377-82b1.mp3	水里有荷花。	Shuǐ li yǒu héhuā.	cosyvoice	dung:水里有荷花		
+tu	706f.mp3	灯	dēng	kokoro	sai-thanh:等	1.9	
+cau	706f.mp3	请开灯。	Qǐng kāi dēng.	cosyvoice	dung:请开灯		
+tu	6865.mp3	桥	qiáo	cosyvoice	dong-am:瞧	14.2	
+cau	6865.mp3	我们走过这座桥。	Wǒmen zǒu guò zhè zuò qiáo.	cosyvoice	dung:我们走过这座桥		
+tu	5c71.mp3	山	shān	cosyvoice	dung:山	3.5	
+cau	5c71.mp3	这座山很高。	Zhè zuò shān hěn gāo.	cosyvoice	dung:这座山很高		
+tu	77f3-5934.mp3	石头	shítou	cosyvoice	dung:石头	0.1	
+cau	77f3-5934.mp3	这块石头很大。	Zhè kuài shítou hěn dà.	cosyvoice	dung:这块石头很大		
+tu	4ead-5b50.mp3	亭子	tíngzi	kokoro	dung:亭子	0.0	
+cau	4ead-5b50.mp3	我们在亭子里喝茶。	Wǒmen zài tíngzi li hē chá.	cosyvoice	dung:我们在亭子里喝茶		
+tu	9152.mp3	酒	jiǔ	cosyvoice	dong-am:九	8.2	
+cau	9152.mp3	爸爸不喝酒。	Bàba bù hē jiǔ.	cosyvoice	dung:爸爸不喝酒		
+tu	7434.mp3	琴	qín	cosyvoice	dung:琴	11.7	
+cau	7434.mp3	她会弹琴。	Tā huì tán qín.	cosyvoice	dong-am:他会弹琴		
+tu	68cb.mp3	棋	qí	kokoro	sai-thanh:起	0.7	
+cau	68cb.mp3	我们下棋吧。	Wǒmen xià qí ba.	cosyvoice	dung:我们下棋吧		

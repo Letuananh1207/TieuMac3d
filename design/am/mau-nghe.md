@@ -25,10 +25,35 @@ Cả bộ: 304 từ trong `tu-vung/tu/`, 304 câu trong `tu-vung/cau/` (tên t�
 Máy soát sơ: `tu-vung/bao-cao.tsv` (chỗ máy đọc theo pinyin sổ), `tu-vung/nghe-kiem.tsv` (máy nghe lại — dòng đầu là
 đáng ngờ nhất, nên nghe trước).
 
+## Đổi sang CosyVoice 2 — 2026-11-22 (V-20261122-207)
+
+Người dùng chọn **CosyVoice 2 chạy trên máy**. Đã sinh lại cả bộ bằng
+`bash .claude/skills/tai-nguyen/scripts/am-tu.sh --nguon cosyvoice` (CPU, ~2 giờ 30 phút cho 662 tệp + ~25 phút đọc lại
+tệp trượt), máy tự chấm từng tệp, **chỉ thay tệp đạt**; tệp trượt giữ bản Kokoro cũ. Nguồn + điểm từng tệp: `tu-vung/bao-cao.tsv`.
+
+- Chấm (`am_cham.py`): máy nghe Paraformer-zh nhận ra **đúng chữ** (hoặc đúng âm + thanh), và với âm từ: âm tiết cuối thanh
+  1 / 4 / nhẹ **không vút lên** > 4 bán cung (lỗi "như câu hỏi" của CosyVoice; thanh 2 / 3 cuối được lên).
+- Chữa vút giọng ở từ đơn: thử trên 10 từ khó (一 不 了 得 觉得 东西 谢谢 老师 喜欢 朋友). Đọc trần, thêm "。", đọc trong khung
+  "请跟我读：…。" rồi cắt — mỗi cách một lần đều chỉ 6/10 đạt, mỗi cách trượt từ khác nhau. Cách chọn: **đọc lại tới 4 lần**
+  khi đường F0 cuối đi lên, lần lượt "。" → khung → trần, giữ lần vút ít nhất; tệp vẫn trượt thì đọc thêm một lượt.
+  Kết quả: cả 10 từ khó đều đạt (了 / 得 / 不 không còn vút).
+- **Tỉ lệ đạt: 614 / 662 tệp (93 %)** — âm từ 290 / 331, câu ví dụ 324 / 331. Dung lượng: 4,5 MB (Kokoro cũ 4,6 MB).
+- **Giữ Kokoro (48 tệp)** — máy chấm trượt (máy nghe ra chữ khác, hay âm tiết cuối vẫn vút sau khi đọc lại):
+  - Âm từ (41): 爱 的 都 个 号 很 几 冷 吗 哪 呢 些 椅子 吧 白 等 非常 公共汽车 公斤 还 进 课 路 旅游 票 晴 外 玩 往 休息 眼睛
+    也 阴 运动 着 鹤 水稻 花 灯 亭子 棋
+  - Câu (7): 我吃饭了。 · 她女儿很漂亮。 · 我会说一点儿汉语。 · 请坐这儿。 · 这块手表很贵。 · 这是我的狗，它叫白白。 · 她笑得很高兴。
+  - Nhiều câu trượt vì máy nghe chọn chữ đồng âm (她 → 他, 了 → 啦, 点儿 → 点) chứ không hẳn đọc sai — giữ bản cũ cho chắc.
+- CosyVoice **không ép theo pinyin sổ** như Kokoro (tự đọc chữ); máy nghe đối chiếu chữ, nên chữ đa âm đọc nhầm mà máy nghe vẫn
+  ra đúng chữ thì lọt — người dùng nghe duyệt là chính.
+
+**Chờ người dùng nghe duyệt**: trang **`C:/ai3d/tts/so/cosy-moi.html`** — 20 từ ngẫu nhiên đã thay, Kokoro cũ ↔ CosyVoice mới
+(âm từ + âm câu). Bản Kokoro đầy đủ để trả lại: `C:/ai3d/tts/kokoro-cu/` (ngoài repo). Thấy từ nào bản mới tệ hơn: báo tên
+từ — chép tệp đó từ `kokoro-cu/` về `tu-vung/` và sửa cột nguồn trong `bao-cao.tsv`.
+
 ## So nguồn 2026-11-22
 
-**Chờ người dùng nghe chọn** (V-20261122-207) — người dùng báo âm hiện tại "rất tệ": giọng máy, sai thanh / sai âm.
-Bộ âm game (`tu-vung/`) **chưa đổi**.
+**Đã chọn: CosyVoice 2** (xem mục trên; V-20261122-207) — người dùng báo âm Kokoro "rất tệ": giọng máy, sai thanh / sai âm.
+Bảng dưới là kết quả so lúc đó (giữ làm lịch sử).
 
 Trang nghe so: **`C:/ai3d/tts/so/index.html`** (mở bằng trình duyệt, bấm đúp; MP3 nằm cạnh, ngoài repo). 10 từ:
 一, 不, 了, 得, 觉得, 东西, 谢谢, 老师, 喜欢, 朋友. Mỗi từ có âm từ và âm câu ví dụ của sổ. Tất cả qua cùng hậu kỳ như bộ âm
