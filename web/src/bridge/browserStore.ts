@@ -21,6 +21,12 @@ export function wantsReset(search: string): boolean {
   return new URLSearchParams(search).get('tien') === 'xoa';
 }
 
+/** URL có `tien=<số nguyên ≥ 0>` → số dư ví thử cần đặt (R-TIEN-7); không có / sai dạng → `null`. */
+export function wantsCoins(search: string): number | null {
+  const v = new URLSearchParams(search).get('tien');
+  return v !== null && /^\d{1,9}$/.test(v) ? Number(v) : null;
+}
+
 export class TrialStore {
   private w: TrialWallet;
 
@@ -74,13 +80,15 @@ function browserStorage(): KeyValue | null {
 }
 
 /**
- * Mở kho thử của trang (gọi một lần lúc tải, khi không có Flutter): `?tien=xoa` → xoá rồi bỏ tham số khỏi URL (tải lại
- * không xoá nữa). Báo một dòng Console (quyết định 3 — không nhãn trên màn).
+ * Mở kho thử của trang (gọi một lần lúc tải, khi không có Flutter): `?tien=xoa` → xoá, `?tien=<số>` → đặt số dư, rồi
+ * bỏ tham số khỏi URL (tải lại không làm lại). Báo một dòng Console (quyết định 3 — không nhãn trên màn).
  */
 export function openTrialStore(): TrialStore {
   const store = new TrialStore(browserStorage());
-  if (wantsReset(location.search)) {
-    store.reset();
+  const coins = wantsCoins(location.search);
+  if (wantsReset(location.search) || coins !== null) {
+    if (coins === null) store.reset();
+    else store.update((w) => ({ ...w, coins })); // nạp thử để mua sắm — giữ mọi dữ liệu khác
     const q = new URLSearchParams(location.search);
     q.delete('tien');
     const s = q.toString();

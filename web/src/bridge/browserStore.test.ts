@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { giveTrialAlms, newTrial } from '../zones/walletRules';
-import { TRIAL_KEY, TrialStore, wantsReset, type KeyValue } from './browserStore';
+import { TRIAL_KEY, TrialStore, wantsCoins, wantsReset, type KeyValue } from './browserStore';
 
 /** Kho giả như `localStorage`; `blocked` = trình duyệt chặn dữ liệu trang (mọi lệnh ném lỗi). */
 function fakeStorage(init: Record<string, string> = {}, blocked = false): KeyValue & { data: Record<string, string> } {
@@ -71,5 +71,16 @@ describe('kho ví thử trong trình duyệt (R-TIEN-7)', () => {
     expect(t.wallet).toEqual(newTrial());
     expect(s.data[TRIAL_KEY]).toBeUndefined();
     expect(new TrialStore(s).wallet.coins).toBe(300);
+  });
+
+  it('R-TIEN-7: `?tien=<số>` → đặt số dư ví thử, giữ dữ liệu khác; sai dạng → bỏ qua', () => {
+    expect(wantsCoins('?tien=100000')).toBe(100000);
+    expect(wantsCoins('?debug&tien=0')).toBe(0);
+    for (const q of ['?tien=xoa', '?tien=-5', '?tien=1.5', '?tien=', '']) expect(wantsCoins(q)).toBeNull();
+    const s = fakeStorage({ [TRIAL_KEY]: JSON.stringify({ ...newTrial(), coins: 240, lessons: ['bai-01'] }) });
+    new TrialStore(s).update((w) => ({ ...w, coins: wantsCoins('?tien=100000')! }));
+    const b = new TrialStore(s);
+    expect(b.wallet.coins).toBe(100000);
+    expect(b.wallet.lessons).toEqual(['bai-01']);
   });
 });
