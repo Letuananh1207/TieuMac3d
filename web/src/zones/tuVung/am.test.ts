@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { AM_TEP_CAU, AM_TEP_TU } from './am.g';
 import { amCauPath, amTuPath, coAmCau, coAmTu, tenTepAm } from './am';
 import { TU_VUNG } from './tu';
+import { QUANH_TA } from './tuNgoai';
+
+/** Từ có âm = 304 từ HSK + từ sổ Quanh ta (R-AM-5, R-VAT-1). */
+const TU_CO_AM: readonly string[] = [...TU_VUNG.map((t) => t.id), ...QUANH_TA.map((r) => r[0])];
 
 describe('R-AM-5: file âm từ vựng đóng gói', () => {
   test('tên tệp theo mã điểm từng chữ Hán, "…" bỏ qua', () => {
@@ -14,12 +18,14 @@ describe('R-AM-5: file âm từ vựng đóng gói', () => {
   test('mọi từ HSK 1–2 có âm từ + âm câu ví dụ (design/am/tu-vung/ → am.g.ts)', () => {
     const thieu = TU_VUNG.filter((t) => !t.am || !t.amCau).map((t) => t.id);
     expect(thieu).toEqual([]);
-    expect(AM_TEP_TU.length).toBe(TU_VUNG.length);
-    expect(AM_TEP_CAU.length).toBe(TU_VUNG.length);
+    const thieuQuanh = QUANH_TA.map((r) => r[0]).filter((t) => !coAmTu(t) || !coAmCau(t));
+    expect(thieuQuanh).toEqual([]);
+    expect(AM_TEP_TU.length).toBe(TU_CO_AM.length);
+    expect(AM_TEP_CAU.length).toBe(TU_CO_AM.length);
   });
 
   test('không có tệp thừa (tệp nào cũng ứng với một từ)', () => {
-    const ten = new Set(TU_VUNG.map((t) => tenTepAm(t.id)));
+    const ten = new Set(TU_CO_AM.map((t) => tenTepAm(t)));
     expect([...AM_TEP_TU, ...AM_TEP_CAU].filter((t) => !ten.has(t))).toEqual([]);
   });
 
