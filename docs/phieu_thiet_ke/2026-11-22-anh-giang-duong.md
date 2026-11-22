@@ -1,5 +1,5 @@
 # Phiếu: Giảng đường lớp học HSK (model Tripo) — bộ ảnh 4 góc (V-232)
-- Trạng thái: đã chốt ảnh (2026-11-22.18) — chờ người dùng chạy Tripo
+- Trạng thái: xong — model `design/models/giang-duong.glb` (2026-11-22.20); đặt vào cảnh ở V-229
 - Đợi bởi: V-20261122-232 (từ kế hoạch lớp học HSK `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần B; code lớp học V-229 sẽ có trường `model` để thả vào)
 - Concept đã chốt: `design/CHANGELOG.md` mục 2026-11-22.16, ảnh `design/concept/lop-hoc/a-giang-duong-tua-vach.png` (ô 1 "giảng đường tựa vách").
 - **Thước: nhân vật cao ≈ 2,1 m** (`GLB_HEIGHT`). Điện rộng ≈ 16–18 m ngang, sâu ≈ 9–10 m, một tầng, cao tới nóc mái ≈ 8–9 m (tỉ lệ so với em bé: cửa chính cao ≈ 3 m).

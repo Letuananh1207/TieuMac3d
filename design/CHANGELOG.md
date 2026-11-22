@@ -3,6 +3,13 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.20 — Model giảng đường lớp học HSK (Tripo, V-232)
+
+- Loại: tài nguyên 3D · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-giang-duong.md` (ảnh 2026-11-22.18) · người dùng duyệt ảnh so 2026-11-22.
+- `design/models/giang-duong.glb`: Tripo Multiview 4 ảnh, không Rig → `tripo.sh giang-duong --loai cong-trinh` (texture 1024, `model:clean --loai cong-trinh --khong-sang`) — 15 952 tam giác, 353 KB.
+- Khớp ảnh: 7 gian cột son, mái ngói xám đầu hồi, cửa giữa + 4 cửa sổ chấn song mặt tiền, 2 cửa sổ mặt sau, bậc thềm trước, hoành phi trống (không chữ Hán). Ảnh so `design/screens/Model-giang-duong-so-thiet-ke.png` (trên thiết kế · dưới model).
+- Chưa đặt vào cảnh: thay khối tạm giảng đường ở việc V-229 (cảnh lớp học, nhánh `viec/lop-hoc-canh`).
+
 ## 2026-11-22.19 — Lớp học HSK: chọn cấp / đăng ký, lộ trình, buổi học, bài kiểm tra, chứng chỉ (V-231)
 
 - Loại: giao diện · chuỗi · luồng/luật. Phiếu `docs/phieu_thiet_ke/2026-11-22-lop-hoc-hsk.md` (kế hoạch `docs/tasks/2026-11-22-lop-hoc-hsk.md` phần C,
