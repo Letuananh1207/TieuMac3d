@@ -3,8 +3,12 @@ import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import { decorVat, giuNoiNhat, MOI_TU, NPC_VAT, VAT_KINDS, vatKey, vatTuSpots, type VatTuSpot } from './scene/vatTu';
 import { VAT_TU } from './zones/tuVat';
 import { tuCoVat } from './zones/tuVatView';
+import { tuTheoMa } from './zones/tuVung/tu';
 
-const words = (id: string): string[] => tuCoVat(vatTuSpots(loadScene(id).spec));
+const all = (id: string): string[] => tuCoVat(vatTuSpots(loadScene(id).spec));
+/** từ HSK của cảnh (sổ Quanh ta thử riêng) */
+const words = (id: string): string[] => all(id).filter((w) => (tuTheoMa(w)?.cap ?? 0) > 0);
+const quanh = (id: string): string[] => all(id).filter((w) => tuTheoMa(w)?.cap === 0);
 
 describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
   it('R-VAT-1: mã loại vật của cảnh trùng bảng từ', () => {
@@ -19,6 +23,18 @@ describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
     expect(words('nha-ta-trong')).toEqual(['门', '房间']);
     // V-202: 水 cùng ao cá, ghế câu 椅子
     expect(words('nong-trai')).toEqual(['水', '鱼', '鸡蛋', '牛奶', '椅子']);
+  });
+
+  it('R-VAT-1: sổ Quanh ta — con vật, cây trồng, cây hoa, cảnh vật có từ trên mọi map có vật đó', () => {
+    expect(quanh('nong-trai')).toEqual(expect.arrayContaining(['鸡', '牛', '鸭子', '鹅', '兔子']));
+    expect(quanh('nha-ta')).toEqual(expect.arrayContaining(['南瓜', '玉米', '萝卜', '水稻', '菊花', '桃花', '竹子', '松树']));
+    expect(quanh(HOME_SCENE)).toEqual(expect.arrayContaining(['松树', '灯', '棋', '石头', '花', '鹅', '琴', '亭子', '桥']));
+    expect(quanh('tu-cam-thanh')).toContain('桥');
+    expect(quanh('giang-nam')).toEqual(expect.arrayContaining(['酒', '荷花', '灯', '柳树']));
+    expect(quanh('truong-thanh')).toEqual(expect.arrayContaining(['鹤', '亭子', '松树']));
+    // con vật / cây trồng đi theo phần lúc chạy (khu `song`), không neo toạ độ đặc tả
+    const nt = vatTuSpots(loadScene('nong-trai').spec);
+    for (const k of ['ga', 'bo', 'vit', 'ngong', 'tho']) expect(nt.find((s) => s.kind === k)).toMatchObject({ key: `khu:con:${k}`, khu: { loai: 'song' } });
   });
 
   it('R-VAT-1 (V-202): Chợ Đêm — tiệm theo hàng bán (茶 ×2, 面条, 衣服), 家 / 水 / 商店 mỗi từ ≤ 3, quầy rải khắp chợ', () => {

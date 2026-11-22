@@ -9,7 +9,7 @@
 import './tuVat.css';
 import { phimThe } from '../zones/phimTu';
 import { nhanNut } from '../zones/phimNut';
-import type { Tu } from '../zones/tuVung/tu';
+import { CAP_QUANH_TA, tenCap, type Tu } from '../zones/tuVung/tu';
 import { phatTu } from './amTu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
@@ -32,10 +32,14 @@ export function ngheButton(t: Tu, size = 30, phim?: string): HTMLButtonElement {
   return b;
 }
 
-/** Nhãn cấp HSK của từ ("HSK 1", "HSK 2", …) — cấp lấy từ `Tu.cap` (nguồn sổ HSK), không gõ tay; chữ không có chữ Hán (R-HUD-4). */
+/**
+ * Nhãn cấp của từ ("HSK 1", "HSK 2", …, "Quanh ta" — R-VAT-6) — cấp lấy từ `Tu.cap` (nguồn sổ), không gõ tay; chữ không có chữ
+ * Hán (R-HUD-4).
+ */
 export function nhanCap(t: Tu, cls = 'tv-cap'): HTMLSpanElement {
-  const n = h('span', `${cls} cap-${t.cap}`, `HSK ${t.cap}`);
-  n.setAttribute('aria-label', `Cấp HSK ${t.cap}`);
+  const ten = tenCap(t.cap);
+  const n = h('span', `${cls} cap-${t.cap}`, ten);
+  n.setAttribute('aria-label', t.cap === CAP_QUANH_TA ? 'Từ quanh ta' : `Cấp ${ten}`);
   return n;
 }
 

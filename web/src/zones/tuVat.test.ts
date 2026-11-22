@@ -7,21 +7,26 @@ import { newTrial, parseTrial, tuVatTrialAct } from './walletRules';
 import { checkDialog, DIALOGS } from './dialogs';
 import { BAI_HOC } from './tuVung/bai';
 import { TU_SO, tuTheoMa } from './tuVung/tu';
+import { QUANH_TA } from './tuVung/tuNgoai';
 import { chonTuTim, doiMat, goiYTu, MAC_ONG, SO_TU_O, SO_TU_O_DOC, macOngCoTim, loiMacOng, loiTim, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, dauXa, DAU_XA_PX, type VatSpot } from './tuVatView';
 
 const RANGE = { near: 3, far: 12, bubbles: 3, dots: 4 };
 const sp = (kind: string, x: number, z: number, r = 0.5): VatSpot => ({ kind, x, z, y: 1, r });
 
 describe('học từ vật', () => {
-  it('R-VAT-1: mỗi loại vật gắn đúng một từ có trong sổ HSK 1–2; không có cây / hoa / gà / bò / núi / đèn', () => {
+  it('R-VAT-1: mỗi loại vật gắn đúng một từ của sổ HSK 1–2 hoặc sổ "Quanh ta" (ngoài HSK: gà, cây, hoa, núi, đèn…)', () => {
     const hsk = new Set([...HSK1, ...HSK2].map((r) => r[0]));
+    const quanh = new Set(QUANH_TA.map((r) => r[0]));
     for (const [kind, id] of Object.entries(VAT_TU)) {
-      expect(hsk.has(id), `${kind} → ${id}`).toBe(true);
+      expect(hsk.has(id) || quanh.has(id), `${kind} → ${id}`).toBe(true);
       expect(tuCuaVat(kind)?.id).toBe(id);
     }
-    for (const no of ['树', '花', '鸡', '牛', '山', '灯']) expect(VAT_WORDS).not.toContain(no);
-    expect(VAT_WORDS.length).toBe(27); // V-202: + 椅子 杯子 面条 衣服 西瓜 房间 路 老师 学生 服务员 小姐 先生
-    expect(tuCuaVat('cay')).toBeUndefined();
+    for (const id of quanh) expect(hsk.has(id), `${id} có trong HSK — không để ở sổ Quanh ta`).toBe(false);
+    for (const w of ['树', '花', '鸡', '牛', '山', '灯', '南瓜', '桥']) expect(VAT_WORDS).toContain(w);
+    expect(VAT_WORDS.filter((w) => quanh.has(w))).toEqual(QUANH_TA.map((r) => r[0])); // gắn hết sổ Quanh ta
+    expect(VAT_WORDS.length).toBe(27 + 27);
+    expect(tuCuaVat('khong-co')).toBeUndefined();
+    expect(tuCuaVat('ga')).toMatchObject({ id: '鸡', cap: 0, bai: '' });
   });
 
   it('R-VAT-1 (V-202): bảng từ TS trùng `tuVatWords` của Dart (một nguồn luật)', () => {
@@ -32,7 +37,7 @@ describe('học từ vật', () => {
   });
 
   it('R-VAT-2: ≤ 3 m → bong bóng (gần nhất, tối đa 3, trùng từ một); xa ≤ 12 m → dấu xa tối đa 4', () => {
-    const spots = [sp('nuoc', 2, 0), sp('nuoc', 2.5, 0), sp('sach', -3, 0), sp('cua', 0, 3), sp('tra', 0, -3.4), sp('nha', 8, 0), sp('meo', 30, 0), sp('cay', 1, 0)];
+    const spots = [sp('nuoc', 2, 0), sp('nuoc', 2.5, 0), sp('sach', -3, 0), sp('cua', 0, 3), sp('tra', 0, -3.4), sp('nha', 8, 0), sp('meo', 30, 0), sp('khong-co', 1, 0)];
     const { bubbles, dots } = vatQuanh(spots, 0, 0, RANGE);
     expect(bubbles.map((b) => b.word)).toEqual(['水', '书', '门']);
     expect(dots.map((d) => d.word)).toEqual(['茶', '家']);
@@ -63,7 +68,7 @@ describe('học từ vật', () => {
     expect(a).toEqual({ ok: true, tuVat: { nhat: ['鱼'], nguon: { 鱼: 'vat' }, noi: [], tim: null }, amount: NHAT_THUONG });
     if (!a.ok) throw new Error();
     expect(tuVatAct(a.tuVat, { act: 'nhat', id: '鱼' }, 100)).toMatchObject({ ok: true, amount: 0 });
-    expect(tuVatAct(a.tuVat, { act: 'nhat', id: '树' }, 100)).toEqual({ ok: false, reason: 'bad' });
+    expect(tuVatAct(a.tuVat, { act: 'nhat', id: '龙' }, 100)).toEqual({ ok: false, reason: 'bad' });
     // chạm vật chỉ với từ gắn vật (R-VAT-8)
     expect(tuVatAct(a.tuVat, { act: 'nhat', id: '你' }, 100)).toEqual({ ok: false, reason: 'bad' });
   });
@@ -79,7 +84,7 @@ describe('học từ vật', () => {
   });
 
   it('R-VAT-5: nhận lượt 3 từ có vật ở cảnh, tìm đủ +10 một lần; ngày khác lượt bỏ', () => {
-    const pool = tuCoVat([sp('nuoc', 0, 0), sp('sach', 1, 1), sp('cua', 2, 2), sp('tra', 3, 3), sp('cay', 4, 4)]);
+    const pool = tuCoVat([sp('nuoc', 0, 0), sp('sach', 1, 1), sp('cua', 2, 2), sp('tra', 3, 3), sp('khong-co', 4, 4)]);
     expect(pool).toEqual(['水', '门', '茶', '书']);
     const words = chonTuTim(pool, () => 0);
     expect(words).toEqual(['水', '门', '茶']);
@@ -118,10 +123,16 @@ describe('học từ vật', () => {
     const cap = (w: string) => tuTheoMa(w)!.cap;
     const s = { nhat: ['水', '鱼'], nguon: {}, noi: ['鱼'], tim: null };
     const v = soTu(s, places, 'Nhà của ta', null);
-    expect(v.ribbon).toBe(`2/${TU_SO.length}`);
-    expect(TU_SO.length).toBe(304);
-    expect(v.caps).toEqual([1, 2]);
-    expect(v.tabs).toEqual(['HSK 1', 'HSK 2']);
+    const hsk = TU_SO.filter((t) => t.cap > 0);
+    expect(v.ribbon).toBe(`2/${hsk.length}`); // dải mọi cấp chỉ tính HSK, không tính sổ Quanh ta
+    expect(hsk.length).toBe(304);
+    expect(v.caps).toEqual([1, 2, 0]);
+    expect(v.tabs).toEqual(['HSK 1', 'HSK 2', 'Quanh ta']); // tab Quanh ta cuối
+    const q = soTu({ nhat: ['鸡', '水'], nguon: {}, noi: [], tim: null }, places, '', 2);
+    expect(q.progress).toBe(`1/${TU_SO.filter((t) => t.cap === 0).length}`);
+    expect(q.cells[0]).toMatchObject({ word: '鸡', got: true });
+    expect(q.cells.find((c) => c.word === '鹅')?.goi).toBe('Tìm vật này quanh các vùng');
+    expect(soTu({ nhat: ['鸡'], nguon: {}, noi: [], tim: null }, places, '', null).ribbon).toBe(`0/${hsk.length}`);
     expect(v.tab).toBe(0);
     const c1 = TU_SO.filter((t) => t.cap === 1);
     expect(v.progress).toBe(`${['水', '鱼'].filter((w) => cap(w) === 1).length}/${c1.length}`);
@@ -139,6 +150,8 @@ describe('học từ vật', () => {
     expect(soTu(heCap1, places, '', null).tab).toBe(1);
     expect(soTu(s, places, '', 1).tab).toBe(1);
     expect(soTu({ nhat: TU_SO.map((t) => t.id), nguon: {}, noi: [], tim: null }, places, '', null).tab).toBe(0);
+    // nhặt hết HSK → mở tab Quanh ta
+    expect(soTu({ nhat: hsk.map((t) => t.id), nguon: {}, noi: [], tim: null }, places, '', null).tab).toBe(2);
   });
 
   it('R-VAT-6: lật trang ‹ n/m › — 18 ô / mặt (ngang, hai trang 3 × 3), kẹp trang, mặc định mặt có ô chưa nhặt đầu tiên; thứ tự giáo trình', () => {
@@ -190,7 +203,7 @@ describe('học từ vật', () => {
   });
 
   it('R-VAT-7: đọc bản lưu / câu trả lời Flutter — mã lạ bỏ, sai dạng → trống / null', () => {
-    expect(parseTuVat({ nhat: ['水', '树', '水'], noi: 3, tim: { day: 9, words: ['门', '鱼'], found: ['鱼', '水'], paid: false } })).toEqual({
+    expect(parseTuVat({ nhat: ['水', '龙', '水'], noi: 3, tim: { day: 9, words: ['门', '鱼'], found: ['鱼', '水'], paid: false } })).toEqual({
       nhat: ['水'],
       nguon: { 水: 'vat' },
       noi: [],

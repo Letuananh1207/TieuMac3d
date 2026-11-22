@@ -14,15 +14,23 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   final today = vnDay(vn(10));
 
-  test('R-VAT-1: 27 từ gắn vật (V-202: + 椅子 杯子 面条 衣服 西瓜 房间 路 + từ NPC), không có cây / hoa / gà / bò / núi / đèn', () {
-    expect(tuVatWords.length, 27);
-    expect(tuVatWords.toSet().length, 27);
+  test('R-VAT-1: 27 từ HSK gắn vật (V-202) + 27 từ sổ "Quanh ta" (ngoài HSK: gà, cây, hoa, núi, đèn…)', () {
+    expect(tuVatWords.length, 27 + 27);
+    expect(tuVatWords.toSet().length, 27 + 27);
     for (final w in ['椅子', '杯子', '面条', '衣服', '西瓜', '房间', '路', '老师', '学生', '服务员', '小姐', '先生']) {
       expect(tuVatWords, contains(w));
     }
-    for (final no in ['树', '花', '鸡', '牛', '山', '灯']) {
-      expect(tuVatWords, isNot(contains(no)));
+    for (final w in ['树', '花', '鸡', '牛', '山', '灯', '南瓜', '桥']) {
+      expect(tuVatWords, contains(w));
     }
+  });
+
+  test('R-VAT-1, R-VAT-8: chạm vật mang từ ngoài HSK (鸡) → nhặt lần đầu +2 như từ HSK', () {
+    final r = tuVatAct(const TuVatState(), 'nhat', today, id: '鸡');
+    expect(r, isA<TuVatDone>());
+    final d = r as TuVatDone;
+    expect(d.state.picked, ['鸡']);
+    expect(d.amount, tuVatPickReward);
   });
 
   test('R-VAT-1, R-VAT-5 (V-202): từ trên NPC nhặt được và vào lượt nghe rồi tìm được', () {
@@ -41,7 +49,7 @@ void main() {
     expect(r.amount, tuVatPickReward);
     expect(r.state.picked, ['鱼']);
     expect((tuVatAct(r.state, 'nhat', today, id: '鱼') as TuVatDone).amount, 0);
-    expect(tuVatAct(r.state, 'nhat', today, id: '树'), const TuVatRefused(TuVatError.bad));
+    expect(tuVatAct(r.state, 'nhat', today, id: '龙'), const TuVatRefused(TuVatError.bad));
   });
 
   test('R-VAT-4: "Giống rồi" → sao, chưa nhặt thì nhặt luôn, không thưởng', () {

@@ -17,6 +17,8 @@ import { seededRandom } from './random';
 import type { SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
 import { finish } from './trees';
+import { vatNeo } from './vatNeo';
+import { quanhKey } from './vatTuQuanh';
 import { addPillarValley, block, grassCap, ledgeShelf, onBridge, pillarBody, pillarCollider, rimFence } from './vat_dinh_hac';
 
 type Colors = PillarValleySpec['colors'];
@@ -34,6 +36,8 @@ const EXIT_ARC = 0.55;
 /** Đình: cao cột son (m), nền đá cao (m). */
 const COL_H = 2.7;
 const BASE_H = 0.45;
+/** đỉnh đầu hạc đứng (`standingCrane`, m trên chân) — mũi bong bóng 鹤 */
+const CRANE_TOP = 1.7;
 
 const put = (g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
   const m = new THREE.Mesh(geo, mat);
@@ -249,6 +253,11 @@ export function addCranePeak(scene: THREE.Scene, colliders: Colliders, v: Pillar
   for (const q of oldPine(tree, c, rand)) perches.push(new THREE.Vector3(...q).applyMatrix4(tree.matrix).toArray() as V3);
   perches.push([px - p.pavilion.r - 1.1, p.h, pz + 0.6]);
   const n = Math.min(p.cranes, perches.length);
+  // sổ Quanh ta (R-VAT-1): 亭子 trên đình, 松树 trên tùng cổ, 鹤 trên con hạc gần người chơi nhất
+  vatNeo.mark(quanhKey.dinhHac, pav);
+  vatNeo.mark(quanhKey.tungHac, tree);
+  const hac = perches.slice(0, n).map(([x, y, z]) => ({ x: p.x + x, z: p.z + z, top: base + y + CRANE_TOP, r: 0.4 }));
+  vatNeo.setParts(quanhKey.hac, () => hac);
   if (n > 0) {
     const mesh = new THREE.InstancedMesh(standingCrane(c), isSoft(look) ? softMaterial(look.wrap) : new THREE.MeshLambertMaterial({ vertexColors: true }), n);
     const m = new THREE.Matrix4();

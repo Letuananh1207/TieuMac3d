@@ -9,12 +9,15 @@
 import { teaSegments } from './luongCheLayout';
 import { pondSeats } from './nongSpec';
 import type { SceneSpec, WaterSpec } from './spec';
+import { LIFT_QUANH, QUANH_KINDS, quanhSpots } from './vatTuQuanh';
 
 /** Mã loại vật có từ (trùng khoá `VAT_TU` của `zones/tuVat.ts` — test gốc `tuVat.test.ts`). */
 export const VAT_KINDS = [
   'nuoc', 'ca', 'cua', 'nha', 'tra', 'sach', 'cua-hang', 'trung', 'sua', 'rau', 'thuyen', 'meo', 'cho', 'ban', 'chu',
   // V-202
   'ghe', 'coc', 'mi', 'vai', 'dua', 'phong', 'duong', 'thay', 'hoc-sinh', 'phuc-vu', 'co-nuong', 'tien-sinh',
+  // sổ "Quanh ta" (từ ngoài HSK — `vatTuQuanh.ts`)
+  ...QUANH_KINDS,
 ] as const;
 export type VatKindId = (typeof VAT_KINDS)[number];
 
@@ -72,8 +75,10 @@ export const MOI_TU = 3;
 /** Hai chỗ cùng từ gần hơn bấy nhiêu m tính là một (bốn ghế đẩu quanh một bàn → một 椅子). */
 export const CUNG_CHO = 4;
 
-/** Cây vườn tính là 菜 (rau màu): cải, củ cải, bí, ngô — lúa (lương thực), cúc (hoa), dưa hấu (quả), trà (茶 riêng) không. */
-export const RAU_CROPS: readonly string[] = ['cai', 'cu-cai', 'bi', 'ngo'];
+/**
+ * Cây vườn tính là 菜 (rau): cải — củ cải, bí, ngô, lúa, cúc có từ riêng ở sổ Quanh ta (`CAY_QUANH`), dưa hấu → 西瓜, trà → 茶.
+ */
+export const RAU_CROPS: readonly string[] = ['cai'];
 
 /** Ao có bán kính / nửa cạnh lớn nhất ≤ bấy nhiêu m → bong bóng giữa mặt ao (không đè đầu nhân vật đứng ở bờ); lớn hơn → mép gần. */
 export const AO_NHO = 6;
@@ -188,6 +193,7 @@ const LIFT: Record<VatKindId, number> = {
   'phuc-vu': 2.2,
   'co-nuong': 2.2,
   'tien-sinh': 2.2,
+  ...LIFT_QUANH,
 };
 
 const BUILDING: Partial<Record<string, VatKindId>> = { 'tra-lau': 'tra', 'lau-sach': 'sach', 'cua-hang': 'cua-hang', 'nha-o': 'nha', 'nha-nho': 'nha', 'nha-tranh': 'nha', 'gian-trong': 'phong' };
@@ -301,6 +307,7 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
     const home = nearestBuilding(spec, x, z);
     out.push(spot('cua', x, z, 0.8, 2.6, home ? vatKey.cuaVao(home.id) : undefined));
   }
+  out.push(...quanhSpots(spec, vatKey, noi)); // sổ Quanh ta: con vật, cây trồng, cây hoa, cảnh vật
   for (const e of spec.tuVat.extra) {
     if (!isKind(e.kind)) continue;
     const s = spot(e.kind, e.x, e.z, e.r ?? 0.6, e.h ?? LIFT[e.kind]);

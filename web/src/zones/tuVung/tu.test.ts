@@ -5,8 +5,13 @@ import { kiemTuVung } from './kiem';
 import { baiKeTiep, TONG_TU, TU_SO, TU_VUNG, tuCuaBai, tuDaHoc, tuTheoMa } from './tu';
 
 describe('R-TU-1: đơn vị học là từ, giáo trình 50 bài', () => {
-  test('304 từ HSK 1–2, mã = chữ, không trùng', () => {
-    expect(TU_SO).toHaveLength(304);
+  test('304 từ HSK 1–2, mã = chữ, không trùng; sổ Quanh ta (cấp 0) riêng, không vào giáo trình', () => {
+    expect(TU_SO.filter((t) => t.cap > 0)).toHaveLength(304);
+    const quanh = TU_SO.filter((t) => t.cap === 0);
+    expect(quanh).toHaveLength(27);
+    expect(quanh.every((t) => t.bai === '' && !TU_VUNG.includes(t))).toBe(true);
+    expect(new Set(TU_SO.map((t) => t.id)).size).toBe(TU_SO.length);
+    expect(tuTheoMa('南瓜')).toMatchObject({ pinyin: 'nánguā', meaning: 'bí đỏ, bí ngô', cap: 0, thanh: [2, 1] });
     expect(TONG_TU).toBe(304);
     expect(new Set(TU_VUNG.map((t) => t.id)).size).toBe(304);
     expect(TU_VUNG.every((t) => t.id === t.han)).toBe(true);

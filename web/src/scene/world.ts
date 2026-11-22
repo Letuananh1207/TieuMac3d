@@ -50,6 +50,7 @@ import { addWater } from './water';
 import { addWell } from './well';
 import { vatNeo, type VatNeoSet } from './vatNeo';
 import { RAU_CROPS, vatKey } from './vatTu';
+import { CAY_QUANH, quanhKey } from './vatTuQuanh';
 import { nhaOFront } from './kien_truc/nha_o';
 import { GIAN_TRONG_DOOR_NAME } from './kien_truc/gian_trong';
 // phần cảnh (Chợ Đêm, Rừng Nấm, nông trại… — `parts/`): dựng theo `stage`, thêm phần mới không sửa file này
@@ -309,6 +310,7 @@ function* worldSteps(
   if (garden && spec.garden.enabled) {
     vatNeo.setParts(vatKey.rau, () => garden.crops.plantTops(RAU_CROPS));
     vatNeo.setParts(vatKey.dua, () => garden.crops.plantTops(['dua'], ['chin'])); // 西瓜: luống dưa hấu đang chín (V-202)
+    for (const k of CAY_QUANH) vatNeo.setParts(quanhKey.cay(k), () => garden.crops.plantTops([k])); // 南瓜 玉米 萝卜 水稻 菊花
   }
   buildParts('vuon'); // nông trại (V-114)
   buildParts('cay'); // Rừng Nấm Tiên (V-109), Đỉnh Hạc Bay (V-111)

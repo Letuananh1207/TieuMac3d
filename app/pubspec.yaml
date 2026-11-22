@@ -91,6 +91,10 @@ flutter:
       fonts:
         - asset: assets/fonts/han-100.ttf
           weight: 700
+    - family: HanSerif103
+      fonts:
+        - asset: assets/fonts/han-103.ttf
+          weight: 700
     - family: HanSerif104
       fonts:
         - asset: assets/fonts/han-104.ttf
@@ -98,6 +102,10 @@ flutter:
     - family: HanSerif105
       fonts:
         - asset: assets/fonts/han-105.ttf
+          weight: 700
+    - family: HanSerif106
+      fonts:
+        - asset: assets/fonts/han-106.ttf
           weight: 700
     - family: HanSerif107
       fonts:

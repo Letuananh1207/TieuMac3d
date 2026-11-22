@@ -22,6 +22,7 @@ import type { Bobber } from './aoCaCau';
 import { addFeeder, type Feeder3D } from './thungThucAn';
 import { vatNeo } from './vatNeo';
 import { vatKey } from './vatTu';
+import { CON_NONG, quanhKey } from './vatTuQuanh';
 import { roamPlan, type Lead, type RoamPlan } from './raChuong';
 import { ThuDan } from './thuDan';
 import { TimBay } from './timBay';
@@ -346,6 +347,9 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
   let hour: number | null = null;
   const spotsOf = (k: AnimalKind): readonly { x: number; z: number }[] => (k === 'ga' ? coop.flock.spots() : k === 'bo' ? pen.cows.map((c) => c.root.position) : thu.spots(k));
   const lift: Record<AnimalKind, number> = { ga: 0.55, bo: 1.3, vit: 0.5, ngong: 0.68, tho: 0.42 };
+  // sổ Quanh ta (R-VAT-1): bong bóng 鸡 牛 鸭子 鹅 兔子 đi theo từng con đang ở nông trại
+  const yOf = (k: AnimalKind, i: number): number => (k === 'ga' || k === 'bo' ? yAt : thu.baseY(k, i));
+  for (const k of CON_NONG) vatNeo.setParts(quanhKey.con(k), () => spotsOf(k).map((p, i) => ({ x: p.x, z: p.z, top: yOf(k, i) + lift[k], r: 0.4 })));
   return {
     coop: { rect: coop.rect, nest: coop.nest },
     pen: { rect: pen.rect, trough: pen.trough, out: pen.out },

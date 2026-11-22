@@ -9,6 +9,7 @@ import type { WordRow } from '../sach/word';
 import { coAmCau, coAmTu } from './am';
 import { BAI_HOC, type BaiHoc } from './bai';
 import { thanhCua } from './thanh';
+import { QUANH_TA } from './tuNgoai';
 
 export interface Tu {
   /** mã từ = chữ giản thể ('朋友'); về sau trùng chữ khác âm thì thêm hậu tố '#2' */
@@ -20,7 +21,8 @@ export interface Tu {
   thanh: number[];
   meaning: string;
   example: { han: string; pinyin: string; meaning: string };
-  cap: 1 | 2;
+  /** cấp HSK 1–2; `0` = sổ "Quanh ta" (từ ngoài HSK gắn vật — `tuNgoai.ts`, R-VAT-1) */
+  cap: Cap;
   /** mã bài (`BAI_HOC`) */
   bai: string;
   /** có file âm từ / âm câu ví dụ (R-AM-5) */
@@ -28,10 +30,17 @@ export interface Tu {
   amCau: boolean;
 }
 
+export type Cap = 0 | 1 | 2;
+/** Cấp của sổ "Quanh ta" (R-VAT-6 — tab cuối Sổ từ). */
+export const CAP_QUANH_TA = 0;
+
+/** Nhãn cấp tiếng Việt ("HSK 1", "Quanh ta") — tab Sổ từ, nhãn ô / thẻ từ (R-VAT-6). */
+export const tenCap = (cap: number): string => (cap === CAP_QUANH_TA ? 'Quanh ta' : `HSK ${cap}`);
+
 const baiCua = new Map<string, string>();
 for (const b of BAI_HOC) for (const id of b.tu) baiCua.set(id, b.id);
 
-const tuTuHang = ([han, pinyin, meaning, exHan, exPinyin, exMeaning]: WordRow, cap: 1 | 2): Tu => ({
+const tuTuHang = ([han, pinyin, meaning, exHan, exPinyin, exMeaning]: WordRow, cap: Cap): Tu => ({
   id: han,
   han,
   pinyin,
@@ -44,7 +53,11 @@ const tuTuHang = ([han, pinyin, meaning, exHan, exPinyin, exMeaning]: WordRow, c
   amCau: coAmCau(han),
 });
 
-const ALL: Tu[] = [...HSK1.map((r) => tuTuHang(r, 1)), ...HSK2.map((r) => tuTuHang(r, 2))];
+const ALL: Tu[] = [
+  ...HSK1.map((r) => tuTuHang(r, 1)),
+  ...HSK2.map((r) => tuTuHang(r, 2)),
+  ...QUANH_TA.map((r) => tuTuHang(r, CAP_QUANH_TA)),
+];
 const BY_ID = new Map(ALL.map((t) => [t.id, t]));
 
 /** Mọi từ theo **thứ tự giáo trình** (bài 1 → 50, trong bài theo trang) (R-TU-1). */

@@ -7,8 +7,8 @@
 import { tuTheoMa, type Tu } from './tuVung/tu';
 
 /**
- * Loại vật → mã từ (R-VAT-1). Chỉ từ có trong sổ HSK 1–2 — cây 树, hoa 花, gà 鸡, bò 牛, núi 山, đèn 灯 không có nên không gắn
- * (gà → ổ trứng 鸡蛋, bò → 牛奶). Mã loại trùng `VAT_KINDS` ở `scene/vatTu.ts` (test gốc `tuVat.test.ts`).
+ * Loại vật → mã từ (R-VAT-1). Từ của sổ HSK 1–2; vật sổ HSK không có từ → sổ "Quanh ta" (cấp 0 — gà 鸡, cây 树, đèn 灯…;
+ * chuồng gà vẫn 鸡蛋, chuồng bò 牛奶). Mã loại trùng `VAT_KINDS` ở `scene/vatTu.ts` (test gốc `tuVat.test.ts`).
  */
 export const VAT_TU = {
   nuoc: '水',
@@ -40,6 +40,37 @@ export const VAT_TU = {
   'phuc-vu': '服务员',
   'co-nuong': '小姐',
   'tien-sinh': '先生',
+  // Sổ "Quanh ta" (từ ngoài HSK — `tuVung/tuNgoai.ts`, người dùng 2026-11-22): con vật
+  ga: '鸡',
+  bo: '牛',
+  vit: '鸭子',
+  ngong: '鹅',
+  tho: '兔子',
+  hac: '鹤',
+  // cây trồng trên luống
+  bi: '南瓜',
+  ngo: '玉米',
+  'cu-cai': '萝卜',
+  lua: '水稻',
+  cuc: '菊花',
+  // cây, hoa
+  cay: '树',
+  truc: '竹子',
+  tung: '松树',
+  lieu: '柳树',
+  mai: '梅花',
+  dao: '桃花',
+  hoa: '花',
+  sen: '荷花',
+  // cảnh vật, đồ vật
+  den: '灯',
+  cau: '桥',
+  nui: '山',
+  da: '石头',
+  dinh: '亭子',
+  ruou: '酒',
+  dan: '琴',
+  'ban-co': '棋',
 } as const;
 export type VatKind = keyof typeof VAT_TU;
 

@@ -13,7 +13,7 @@ const out = await build({
   stdin: {
     contents:
       "export { kiemTuVung } from './src/zones/tuVung/kiem.ts';\n" +
-      "export { TU_VUNG } from './src/zones/tuVung/tu.ts';\n" +
+      "export { TU_VUNG, TU_SO } from './src/zones/tuVung/tu.ts';\n" +
       "export { tenTepAm } from './src/zones/tuVung/am.ts';\n" +
       "export { amTietSo } from './src/zones/tuVung/thanh.ts';\n",
     resolveDir: web,
@@ -30,7 +30,7 @@ const args = process.argv.slice(2);
 
 if (args.includes('--am-list')) {
   const rows = [];
-  for (const t of mod.TU_VUNG) {
+  for (const t of mod.TU_SO) {
     const so = (p) => (mod.amTietSo(p) ?? []).join(' ');
     rows.push(['tu', `${mod.tenTepAm(t.id)}.mp3`, t.han, t.pinyin, so(t.pinyin)].join('\t'));
     rows.push(['cau', `${mod.tenTepAm(t.id)}.mp3`, t.example.han, t.example.pinyin, so(t.example.pinyin)].join('\t'));
@@ -38,7 +38,7 @@ if (args.includes('--am-list')) {
   const ra = args[args.indexOf('--ra') + 1];
   if (args.includes('--ra') && ra) {
     writeFileSync(ra, rows.join('\n') + '\n', 'utf8');
-    console.log(`Đã ghi ${rows.length} dòng (${mod.TU_VUNG.length} từ + câu ví dụ) → ${ra}`);
+    console.log(`Đã ghi ${rows.length} dòng (${mod.TU_SO.length} từ + câu ví dụ — gồm sổ Quanh ta) → ${ra}`);
   } else {
     console.log(rows.join('\n'));
   }

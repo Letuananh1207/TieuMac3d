@@ -10,7 +10,7 @@ describe('R-VAT-8: nhặt từ bằng nhiều đường', () => {
     const b = nhatTu(a.tuVat, '你', 'sach');
     expect(b.moi).toBe(false);
     expect(b.tuVat).toBe(a.tuVat);
-    expect(nhatTu(a.tuVat, '树', 'on')).toEqual({ moi: false, tuVat: a.tuVat });
+    expect(nhatTu(a.tuVat, '龙', 'on')).toEqual({ moi: false, tuVat: a.tuVat });
     expect(nhatNhieu(freshTuVat(), ['我', '好', '我'], 'on')).toMatchObject({ nhat: ['我', '好'], nguon: { 我: 'on', 好: 'on' } });
   });
 
