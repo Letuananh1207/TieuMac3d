@@ -3,6 +3,13 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.15 — Cây trồng đặt cỡ theo chiều cao thật so với nhân vật (V-20261122-226)
+
+- Loại: cảnh 3D (ngoại hình) · luồng/luật. Người dùng: "cây trà và cây lúa đang nhỏ, tỉ lệ kích thước của các cây trồng chưa đúng thực tế".
+- `cayTrongModel.ts`: bỏ `width` (bề ngang một khóm / cạnh luống), thay bằng `real` = chiều cao thật lúc chín (m ngoài đời) × **1,75** (nhân vật chibi 2,1 m ↔ trẻ ~1,2 m), `maxH` kẹp ngô 2,2 m; bề ngang chỉ còn là trần không tràn ô (`MAX_WIDTH` 4 khóm 0,56 · 2 khóm 0,62 · 1 khóm 0,95 cạnh luống). Giai đoạn đang lớn vẫn 0,6 × chín. Lúa, chè, ngô, bí, dưa đổi sang 1 khóm / ô (cây cao × bề ngang model ≈ 1 không chứa nổi 4 khóm). Đỉnh cây `topOf` (neo vòng công cụ / bong bóng V-218) = cao model × hệ số nên tự đúng.
+- Cao cây chín trong game (m, ô 1,6 m), trước → sau: cải 0,95 → 0,70 · củ cải 1,06 → 0,70 · lúa 0,91 → 1,58 · chè 0,97 → 1,58 · ngô 1,61 → 2,2 · cúc 0,90 → 0,88 · bí 1,07 → 0,96 · dưa 0,98 → 0,96 (dây + quả, quả ≈ 0,35 m thật). Cải / củ cải giữ gần mức đã chấp nhận ở V-220 (không to hơn).
+- Ảnh Canvas 3D 8 ô chín, nhân vật đứng cạnh (`?vung=nha-ta&dang=vuon-rau&chin=12&chup&nv=2,3.6&cam=-3.5,2.6,9&tam=4.7,0.9,1.6`): `design/screens/CoCayTrong-{truoc,sau}.png`.
+
 ## 2026-11-22.14 — Dắt vật nuôi đi dạo: nút trên thẻ con, chỉ báo đang dắt, về chuồng (V-196)
 
 - Loại: giao diện · chuỗi · luồng. Màn: HUD map Nông trại. Phiếu `docs/phieu_thiet_ke/2026-11-22-dat-di-dao.md` (kế hoạch
