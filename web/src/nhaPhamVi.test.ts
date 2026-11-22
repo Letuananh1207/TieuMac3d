@@ -91,7 +91,7 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     // lọt giữa hai trụ; chặn bằng ô chữ U thấp (h 0 — không che camera): hộp ngang ngay sau vòng phía ngoài + hai thành mỏng
     const [rx, rz] = ringAt(toFarm);
     const gate = spec.wallSegments.find((w) => w.gate)!.gate!;
-    expect(gate).toMatchObject({ kind: 'tre', at: rz, signs: { tay: 'Nông trại' }, blocked: true });
+    expect(gate).toMatchObject({ kind: 'tre', at: rz, signs: { tay: '' }, blocked: true });
     expect(rx).toBe(11.5);
     expect(spec.portalRing).toBe(PORTAL_RING); // cỡ chung mọi vòng cổng (R-HANH-4, V-208)
     const c = gateOpening({ kind: 'tre', width: gate.width, height: 0 });

@@ -65,7 +65,7 @@ export function nhaOFront(b: BuildingSpec, style: Style): NhaOFront {
 /** Biển `title` + 2 đèn lồng trước hiên (của code, không thuộc model — phiếu `2026-11-16-anh-nha-ta`). */
 export function nhaODecor(g: THREE.Group, b: BuildingSpec, style: Style): void {
   const f = nhaOFront(b, style);
-  addSign(g, b.title, f.sign.y, f.sign.z, f.sign.scale, style);
+  if (b.plaque !== false) addSign(g, b.title, f.sign.y, f.sign.z, f.sign.scale, style);
   addLanterns(g, f.lanterns, style);
 }
 

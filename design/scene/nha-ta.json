@@ -64,7 +64,7 @@
   "wallSegments": [
     { "from": [-11.5, -16.4], "to": [11.5, -16.4] },
     { "from": [-11.5, -16.4], "to": [-11.5, 8.5] },
-    { "from": [11.5, -16.4], "to": [11.5, 8.5], "gate": { "at": -5, "width": 2.5, "kind": "tre", "signs": { "tay": "Nông trại" }, "blocked": true, "blockShift": 1.15 } }
+    { "from": [11.5, -16.4], "to": [11.5, 8.5], "gate": { "at": -5, "width": 2.5, "kind": "tre","blocked": true, "blockShift": 1.15 } }
   ],
   "fences": [
     { "from": [-2.8, 13.2], "to": [-2.8, 22.8] },
@@ -113,7 +113,7 @@
       "d": 6,
       "title": "Nhà của ta",
       "roofColor": "#3b3f44",
-      "kind": "nha-o", "model": "nha-ta",
+      "kind": "nha-o", "model": "nha-ta", "plaque": false,
       "closed": true
     }
   ],

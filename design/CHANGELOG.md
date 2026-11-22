@@ -3935,3 +3935,9 @@ Mục cũ hơn 2026-11-17: `design/CHANGELOG-luu-tru-2026-11.md`.
 - Ảnh: `design/concept/nha-vuon-bo-cuc/a-tren.png`, `a-vao.png` (Gemini, chữ trên biển trong ảnh bỏ qua — biển tiếng Việt).
 - Cần code: đặc tả `nha-ta.json` + luật R-NHA-1/5/7, R-VUON-1/2/7/8 (chạm luống ở đâu cũng tự đi tới).
 
+
+## 2026-11-22.12 — Bỏ biển hoành phi "Nhà của ta" (cửa chính) và "Nông trại" (cổng tre) (V-222)
+
+- Loại: cảnh 3D (đặc tả) · Người dùng 2026-11-22: "xóa biển nhà của ta và nông trại".
+- `nha-ta.json`: ngôi nhà chính thêm `"plaque": false`, cổng tre tường đông bỏ `signs.tay`. Biển ở nơi khác giữ; nhãn nổi trên vòng sáng "Nông trại" và tên nơi không đổi.
+- Code: `nha_o.ts` tôn trọng `plaque` như `nha_thap.ts`. Luật R-NHA-1 sửa phần cổng tre.
