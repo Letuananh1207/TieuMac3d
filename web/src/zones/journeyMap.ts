@@ -56,7 +56,7 @@ export const PLACE_OUTLINES: Readonly<Record<string, ReadonlyArray<readonly [num
 };
 
 /**
- * Khung nhãn tên in trên tranh (px tranh [x0, y0, x1, y1], đo theo `ban-do-nen.webp`, L-?1): chạm / nhấp vào nhãn tên luôn
+ * Khung nhãn tên in trên tranh (px tranh [x0, y0, x1, y1], đo theo `ban-do-nen.webp`, L-37): chạm / nhấp vào nhãn tên luôn
  * ra nơi đó, đứng trước đường bao — vài nhãn tràn sang vùng đất bên cạnh ("Chợ" của Chợ Đêm Đèn Hoa nằm trên đồng xanh
  * Thung Trúc, "Cung" của Cung Ngọc Đáy Biển trên vùng Chợ Đêm) hoặc ra ngoài đường bao (Nhà của ta). Đổi tranh → đo lại.
  */
@@ -130,7 +130,7 @@ export function insidePolygon(poly: ReadonlyArray<readonly [number, number]>, x:
 /**
  * Nơi dưới điểm (px, py) của giấy (rê + nhấp — R-HANH-2, R-BANDO-7): nơi có đường bao `vung` → trong đa giác đó; chưa có
  * đường bao → trong vòng tròn `r` (dự phòng). Nhiều nơi chồng nhau thì lấy nơi gần tâm nhất. Trúng khung nhãn tên `nhan`
- * của nơi nào thì ra nơi đó trước (L-?1).
+ * của nơi nào thì ra nơi đó trước (L-37).
  */
 export function placeAt(places: MapPlace[], px: number, py: number): MapPlace | null {
   const label = places.find((p) => p.nhan && px >= p.nhan[0] && px <= p.nhan[2] && py >= p.nhan[1] && py <= p.nhan[3]);

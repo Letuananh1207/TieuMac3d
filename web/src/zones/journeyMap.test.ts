@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { insidePolygon, JOURNEY_MAP, PLACE_LABELS, PLACE_OUTLINES, placeAt, placeName, placeScene, placeStates, type MapPlace } from './journeyMap';
 
 const at = (id: string): MapPlace => ({ id, han: '', ten: id, x: 0, y: 0, r: 1 });
@@ -122,9 +122,9 @@ describe('đường bao vùng khi trỏ (R-BANDO-7, V-241)', () => {
   });
 });
 
-describe('chạm / nhấp bất cứ đâu trong vùng hay trên nhãn tên (R-HANH-2, R-BANDO-7, L-?1)', () => {
+describe('chạm / nhấp bất cứ đâu trong vùng hay trên nhãn tên (R-HANH-2, R-BANDO-7, L-37)', () => {
   const at = (x: number, y: number): string | undefined => placeAt(JOURNEY_MAP.places, x, y)?.id;
-  it('R-HANH-2 (L-?1): giữa nhãn tên in trên tranh → đúng nơi của nhãn, cả chữ tràn sang vùng bên cạnh', () => {
+  it('R-HANH-2 (L-37): giữa nhãn tên in trên tranh → đúng nơi của nhãn, cả chữ tràn sang vùng bên cạnh', () => {
     for (const p of JOURNEY_MAP.places) {
       const [x0, y0, x1, y1] = PLACE_LABELS[p.id];
       for (const x of [x0 + 8, (x0 + x1) / 2, x1 - 8]) expect(at(x, (y0 + y1) / 2), `${p.id} @${x}`).toBe(p.id);
@@ -133,7 +133,7 @@ describe('chạm / nhấp bất cứ đâu trong vùng hay trên nhãn tên (R-H
     expect(at(1570, 680)).toBe('bong-lai'); // "Cung" nằm trên vùng Chợ Đêm
     expect(at(110, 1045)).toBe('nha-ta'); // "Nhà" ngoài đường bao đảo
   });
-  it('R-HANH-2 (L-?1): tâm biểu tượng và mép vùng xa biểu tượng → đúng nơi', () => {
+  it('R-HANH-2 (L-37): tâm biểu tượng và mép vùng xa biểu tượng → đúng nơi', () => {
     for (const p of JOURNEY_MAP.places) expect(at(p.x, p.y), p.id).toBe(p.id);
     const mep: Array<[number, number, string]> = [
       [20, 420, 'to-lua'], [1120, 400, 'truong-thanh'], [1700, 130, 'tu-cam-thanh'], [1180, 540, 'rung-truc'],

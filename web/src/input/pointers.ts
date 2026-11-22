@@ -7,7 +7,7 @@ const JOYSTICK_ZONE = 0.45;
 const TAP_MOVE_PX = 8;
 const TAP_MS = 300;
 /**
- * Chỉ-chạm (bản đồ truyền tống mở — R-HANH-2, L-?1): không kéo xoay / cuộn gì nên không cần ngưỡng chặt — ngón rung
+ * Chỉ-chạm (bản đồ truyền tống mở — R-HANH-2, L-37): không kéo xoay / cuộn gì nên không cần ngưỡng chặt — ngón rung
  * < 24 px, giữ tới 1,5 s vẫn là chạm (chạm chậm trên điện thoại, nhấp chuột giữ lâu); kéo dài hơn = bỏ.
  */
 const TAP_ONLY_MOVE_PX = 24;

@@ -1,7 +1,7 @@
-﻿import { expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { isTap } from './pointers';
 
-it('R-HANH-2 (L-?1): bản đồ mở (chỉ-chạm) — chạm chậm / ngón rung nhẹ / nhấp chuột giữ lâu vẫn là chạm', () => {
+it('R-HANH-2 (L-37): bản đồ mở (chỉ-chạm) — chạm chậm / ngón rung nhẹ / nhấp chuột giữ lâu vẫn là chạm', () => {
   expect(isTap(0, 0, 80, true)).toBe(true);
   expect(isTap(12, 0, 450, true)).toBe(true); // ngón rung 12 px, giữ 0,45 s
   expect(isTap(10, 14, 1200, true)).toBe(true);

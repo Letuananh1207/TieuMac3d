@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Bản đồ truyền tống: phải bấm trúng chỗ nhỏ mới sang map
+### L-37 · Bản đồ truyền tống: phải bấm trúng chỗ nhỏ mới sang map
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (sang map được nhưng hay bấm hụt) · Phần: truyền tống / bản đồ · Quy tắc: R-HANH-2, R-BANDO-7
 - Báo: 2026-11-22 — "hiện nay mỗi khi click vào map thì phải nhấn vào 1 vị trí nhỏ thì mới qua map làm khó khăn" (V-20261122-249)
@@ -35,8 +35,8 @@ Mức độ:
   ngoài đảo → không gì; (3) nơi được chọn lấy theo chỗ **nhả** ngón chứ không chỗ chạm xuống — ngón trượt lúc nhả ở gần mép vùng
   chọn nhầm / ra ngoài (390×844: chạm Chợ Đêm, nhả lệch 12 px → không gì). Hover / nhấp / chạm cùng đi `scroll.pick` →
   `placeAt` (không còn vòng `r` nào dùng: 8 / 8 nơi có đường bao).
-- Test: `web/src/input/pointers.test.ts` — `'R-HANH-2 (L-?1): bản đồ mở (chỉ-chạm) — chạm chậm / ngón rung nhẹ…'`;
-  `web/src/zones/journeyMap.test.ts` — `'R-HANH-2 (L-?1): giữa nhãn tên…'`, `'R-HANH-2 (L-?1): tâm biểu tượng và mép vùng…'` (đỏ trên code cũ). Ý (3) (chỗ chạm xuống) chưa khoá được bằng test (trình
+- Test: `web/src/input/pointers.test.ts` — `'R-HANH-2 (L-37): bản đồ mở (chỉ-chạm) — chạm chậm / ngón rung nhẹ…'`;
+  `web/src/zones/journeyMap.test.ts` — `'R-HANH-2 (L-37): giữa nhãn tên…'`, `'R-HANH-2 (L-37): tâm biểu tượng và mép vùng…'` (đỏ trên code cũ). Ý (3) (chỗ chạm xuống) chưa khoá được bằng test (trình
   xử lý DOM) — kiểm bằng Chrome headless + CDP chạm giả lập.
 - Code: `web/src/input/pointers.ts` (`isTap`: chỉ-chạm → dời < 24 px, giữ < 1,5 s; ngoài bản đồ giữ 8 px / 0,3 s; chạm tính
   ở chỗ chạm xuống),
