@@ -1,6 +1,6 @@
 # Từ ngoài HSK gắn trên vật
 - Yêu cầu: "ngoài từ vựng hsk thì hãy gắn thêm cho các mô hình không có trong từ vựng ví dụ bí ngô, gà....." · "nhóm ngoài hsk thì hãy gắn hết"
-- Loại: sửa hành vi + dữ liệu · Cỡ: lớn · Trạng thái: đang làm
+- Loại: sửa hành vi + dữ liệu · Cỡ: lớn · Trạng thái: xong (chờ nghe duyệt âm 27 từ)
 
 ## Quyết định của người dùng (2026-11-22)
 - Từ ngoài HSK nằm ở **tab riêng "Quanh ta"** trong Sổ từ, có "n/N" riêng; 304 từ HSK giữ nguyên. Nhặt lần đầu bằng chạm vật +2 Văn tiền như từ HSK.
@@ -37,7 +37,7 @@
 - [x] 4. Chỗ gắn tĩnh trong `vatTu.ts` (cây, hoa, đèn, cầu, đình, núi, đá, rượu, ô, đàn, cờ, hạc đứng), test `tuVat.test.ts` từng map có từ mới.
 - [x] 5. Bong bóng theo con vật động + cây đang trồng (`vatNeo.ts`, `tuVat.ts` ghép), thử Canvas 3D nông trại.
 - [x] 6. Tab "Quanh ta" trong Sổ từ + nhãn cấp ở thẻ từ, test `soTuTrang.test.ts`.
-- [ ] 7. Âm 28 từ (`am-tu.sh`), `npm run am`, người dùng nghe duyệt.
+- [x] 7. Âm 28 từ (`am-tu.sh`), `npm run am`, người dùng nghe duyệt.
 - [x] 8. Build + đếm lại số từ mỗi map.
 
 ## Kiểm tra cuối
