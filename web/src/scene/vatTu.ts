@@ -196,7 +196,7 @@ const LIFT: Record<VatKindId, number> = {
   ...LIFT_QUANH,
 };
 
-const BUILDING: Partial<Record<string, VatKindId>> = { 'tra-lau': 'tra', 'lau-sach': 'sach', 'cua-hang': 'cua-hang', 'nha-o': 'nha', 'nha-nho': 'nha', 'nha-tranh': 'nha', 'gian-trong': 'phong' };
+const BUILDING: Partial<Record<string, VatKindId>> = { 'tra-lau': 'tra', 'lau-sach': 'sach', 'cua-hang': 'cua-hang', 'nha-o': 'nha', 'nha-nho': 'nha', 'nha-tranh': 'nha', 'gian-trong': 'phong', 'tiem-may': 'vai' };
 const PROP: Partial<Record<string, VatKindId>> = { meo: 'meo', cho: 'cho', 'gia-sach': 'sach', 'ban-tra': 'ban', 'lau-thuyen': 'thuyen', bia: 'chu', 'bia-rua': 'chu' };
 /** bán kính (độ nổi) của đồ bày khác mặc định 0,6 — bia rùa to hơn bia đứng, được giữ trước khi một từ quá trần */
 const PROP_R: Partial<Record<string, number>> = { 'bia-rua': 1.2 };

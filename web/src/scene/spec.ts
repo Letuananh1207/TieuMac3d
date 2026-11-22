@@ -12,7 +12,7 @@ import { PART_DEFAULTS, type PartSpecs } from './parts';
 
 export type XZ = [number, number];
 
-export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh', 'hoc-duong'] as const;
+export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh', 'hoc-duong', 'tiem-may'] as const;
 /** Hàng bày trong cửa hàng (`cua-hang`): bút mực · vải · bùa giấy · thuốc · thùng gỗ. */
 export const GOODS_KINDS = ['but', 'vai', 'bua', 'thuoc', 'thung'] as const;
 export const ROOF_KINDS = ['chop', 'cong'] as const;
@@ -22,9 +22,11 @@ export const NPC_IDS = [
   'tieu-mac', 'su-phu', 'thu-thu', 'tieu-nhi', 'quan-su', 'tran-su', 'khat-nhi', 'go-mo', 'cam-nu',
   // NPC trò chơi Trúc Lâm (V-66 B4): Măng bà bà — thiếu model → thế bằng khối (R-NPC-1)
   'truc-ong',
+  // Tiệm may (V-240): Tô đại nương — bà thợ may sau quầy; chưa có model → thế bằng khối (R-NPC-1)
+  'tho-may',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['truc-ong'];
+export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may'];
 
 /** Trò nhỏ ở Trúc Lâm (`miniGames` — V-66 B4). */
 export const MINI_GAME_KINDS = ['hai-mang', 'dan-cam'] as const;

@@ -216,6 +216,8 @@ function standingMixamoNpc(
  */
 export const BLOCK_NPC_COLORS: Readonly<Record<string, DiscipleColors>> = {
   'truc-ong': { robe: '#8a6a48', trim: '#4f3b28', hair: '#bdb6aa', jade: '#6f8a4a' },
+  // Tô đại nương (Tiệm may, V-240 — concept trong-tiem.png): áo tím mận, viền kem (tạp dề), tóc đen búi
+  'tho-may': { robe: '#7d4a6b', trim: '#e8dcc0', hair: '#2a2420', jade: '#c9a24a' },
 };
 
 /** Ngồi xếp bằng (thế khối): hạ thân xuống — vạt áo chìm dưới mặt đệm (m). */

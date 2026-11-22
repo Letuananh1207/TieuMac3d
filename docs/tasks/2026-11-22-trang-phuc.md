@@ -4,7 +4,7 @@
   sách gia cụ, bán lại để đợt sau; (4) mặc đồ: **tách model nhân vật thành phần rời** để thay từng phần như 摩尔.
 - Tư liệu: `docs/tham_khao/moly/trang-phuc.md` (bố cục catalogue 摩爾時尚, túi đồ lọc 9 vị trí, nháp R-TP-1…5);
   `docs/tham_khao/moly/gia-cu.md` — **đợt sau** (sách gia cụ dùng lại khung "sách mẫu" của kế hoạch này).
-- Loại: thêm (dữ liệu + luật + nhân vật + HUD + cảnh) · Cỡ: **lớn** · Trạng thái: **đang làm** (B xong 7–10; A đang làm; C chờ thiết kế; D chờ concept)
+- Loại: thêm (dữ liệu + luật + nhân vật + HUD + cảnh) · Cỡ: **lớn** · Trạng thái: **đang làm** (B xong 7–10; A đang làm; C chờ thiết kế; D: tiệm xong, lối mở sách chờ C)
 
 ## Phạm vi
 **Sẽ sửa (khi làm)**
@@ -181,8 +181,8 @@ Claude Desktop làm Gemini) → người dùng chạy Tripo (Multiview + Rig Mix
 - [ ] 14. Flutter (nếu thiết kế có màn native) — mặc định HUD web dùng cầu nối B (chờ thiết kế).
 
 **D — tiệm (vừa, 2 nhiệm vụ) — chờ concept (`2026-11-22-concept-tiem-may`)**
-- [ ] 15. Đặt tiệm trong `scene.json` + dựng (`/canh`, kiến trúc / model) + NPC chủ tiệm (chờ concept).
-- [ ] 16. Lối mở sách mẫu ở quầy + biển tên tiếng Việt + `scene:check` (chờ concept + C).
+- [x] 15. Đặt tiệm trong `scene.json` + dựng (`/canh`, kiến trúc / model) + NPC chủ tiệm — xong 2026-11-22 (thiết kế .27): `kien_truc/tiem_may.ts`, `tiem_may_noi.ts`, NPC `tho-may` Tô đại nương (thế khối), R-TP-7, `web/src/tiemMay.test.ts`.
+- [ ] 16. Lối mở sách mẫu ở quầy + biển tên tiếng Việt + `scene:check` — biển "Tiệm May" + `scene:check` **xong**; lối mở sách (chạm sách trên quầy / lựa chọn thoại Tô đại nương — hiện tạm "sắp mở") **chờ C**.
 
 **E — bộ đồ đầu tiên (lớn về tài nguyên, 2 nhiệm vụ — sau PoC đạt)**
 - [ ] 17. Phiếu ảnh Gemini 10 món (lưới: 4 góc đổi đồ từ ảnh gốc; cứng: món riêng) — Claude Desktop làm ảnh, người dùng duyệt.

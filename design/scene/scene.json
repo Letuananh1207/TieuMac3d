@@ -342,6 +342,18 @@
       "goods": "thung"
     },
     {
+      "id": "tiem-may",
+      "kind": "tiem-may",
+      "x": 11.5,
+      "z": 30,
+      "w": 10,
+      "d": 8,
+      "rotY": 270,
+      "title": "Tiệm May",
+      "roofColor": "#3b4250",
+      "vat": "vai"
+    },
+    {
       "id": "mac-tri-dinh",
       "kind": "dinh",
       "x": 38.5,
@@ -414,6 +426,11 @@
       "kind": "den-da",
       "x": 6.6,
       "z": 35.5
+    },
+    {
+      "kind": "den-da",
+      "x": 6.6,
+      "z": 24.5
     },
     {
       "kind": "den-da",
@@ -1187,6 +1204,12 @@
       "rotY": 110
     },
     {
+      "id": "tho-may",
+      "x": 13.5,
+      "z": 30,
+      "rotY": 270
+    },
+    {
       "id": "go-mo",
       "x": 2.5,
       "z": 44,
@@ -1295,6 +1318,17 @@
           51
         ],
         "han": "鎮門"
+      },
+      {
+        "name": "Tiệm May",
+        "from": [
+          8,
+          23
+        ],
+        "to": [
+          17,
+          37
+        ]
       },
       {
         "name": "Quảng Trường",
@@ -1437,6 +1471,19 @@
         "pave": true,
         "blend": 5,
         "edge": true
+      },
+      {
+        "from": [
+          8,
+          21
+        ],
+        "to": [
+          17,
+          39
+        ],
+        "y": 0,
+        "pave": false,
+        "blend": 4
       },
       {
         "from": [

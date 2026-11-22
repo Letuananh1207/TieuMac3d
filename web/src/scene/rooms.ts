@@ -15,6 +15,7 @@ import { lauSach } from './kien_truc/lau_sach';
 import { gianTrong } from './kien_truc/gian_trong';
 import { nhaO } from './kien_truc/nha_o';
 import { addInterior, type LocalBox } from './kien_truc/noi_that';
+import { tiemMay } from './kien_truc/tiem_may';
 import { traLau } from './kien_truc/tra_lau';
 import type { Cutaway, LocalPad, Shell, WalkInBuilder } from './kien_truc/vao_trong';
 import type { Seat } from './seat';
@@ -212,6 +213,7 @@ export const WALK_IN: Partial<Record<NonNullable<BuildingSpec['kind']>, WalkInBu
   'nha-o': nhaO,
   'gian-trong': gianTrong,
   'hoc-duong': hocDuong,
+  'tiem-may': tiemMay,
 };
 
 function worldPad(b: BuildingSpec, p: LocalPad, y0: number): Pad {

@@ -240,6 +240,30 @@ export const DIALOGS: Dialog[] = [
       },
     ],
   },
+  // Tô đại nương — bà thợ may Tiệm may Phố Cổng Trấn (V-240): trung niên, xưng "bà", gọi "cháu" (R-NPC-11). Sách mẫu trang phục
+  // (R-TP-1) chờ thiết kế (phiếu 2026-11-22-sach-mau-trang-phuc) — tạm báo "sắp mở".
+  {
+    npc: 'tho-may',
+    name: 'Tô đại nương',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: 'Cháu vào xem áo đấy à? Bà may đồ cho cả trấn — áo thư sinh, áo nông gia, khăn quạt du xuân, đủ cả.',
+        choices: [{ text: 'Cho cháu xem sách mẫu', next: 'sach-mau' }, { text: 'Tiệm có những gì ạ?', next: 'tiem' }, BYE],
+      },
+      {
+        id: 'sach-mau',
+        text: 'Sách mẫu trang phục sắp mở, cháu ạ. Bà đang chép lại từng bộ cho đẹp — ít hôm nữa quay lại, lật sách chọn áo, trả bằng Văn tiền.',
+        choices: [OTHER, BYE],
+      },
+      {
+        id: 'tiem',
+        text: 'Gương lớn bên kia để soi, rèm đỏ trong góc là chỗ thay đồ, kệ kia toàn vải nhuộm. Áo may xong bà treo ngoài hiên cho người qua phố ngắm.',
+        choices: [OTHER, BYE],
+      },
+    ],
+  },
 ];
 
 /** Lỗi dữ liệu hội thoại: câu bắt đầu / câu tiếp không tồn tại, câu thiếu "Tạm biệt", quá 3 lựa chọn, mã trùng. */
