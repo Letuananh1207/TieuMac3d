@@ -3,6 +3,22 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.30 — Trang phục: bộ ảnh 4 góc 8 món còn lại cho Tripo (V-240, nhiệm vụ 17)
+
+- Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-4-goc-trang-phuc.md`. Ảnh Gemini (Claude Desktop làm trên trình duyệt,
+  mỗi món một chat, 3 tab song song).
+- **Món lưới** (Tiểu Mặc đủ người, mỗi góc là bản sửa của `nhan-vat-{truoc,trai,sau,phai}.png` — giữ dáng / tóc / mặt, chỉ đổi món):
+  `giay-vai-den` (giày vải đen đế trắng) · `ao-vai-tho` (áo ngắn vải thô khaki + quần ống rộng nâu, dây thừng buộc eo — người dùng chốt kèm quần) ·
+  `giay-co` (giày cỏ quai dây; ảnh bên trái vẽ bù vì lượt đầu ra hai ảnh bên phải).
+- **Món cứng** (riêng món, không người; gửi kèm hình minh hoạ đã chốt `design/icons/nguon/tp-*.png` để giữ đúng dáng / màu): `khan-vuong` (hai ảnh bên
+  vẽ lại cho ngang 90°; ảnh sau = ảnh hai đuôi khăn chính giữa) · `tui-sach` (túi vải chàm buộc dây, theo hình minh hoạ — phiếu tả túi nâu nút gỗ,
+  đổi cho khớp hình đã chốt 2026-11-22.29) · `tram-hoa-dao` · `khan-lua` (ảnh sau + hai bên vẽ lại: sau chỉ thấy nút, hai đầu khăn buông về phía trước) ·
+  `quat-tron`.
+- Tệp `design/models/anh/<mã>-{truoc,trai,sau,phai}.png` (8 × 4 = 32 ảnh, `gemini-anh.sh chot`, vuông 1024). `-trai` = bên trái của chính vật /
+  nhân vật (mặt trước chỉ sang TRÁI ảnh), `-phai` ảnh riêng (không lật).
+- Bước kế (người dùng): Tripo theo phiếu — lưới: Rig Humanoid Mixamo, Triangle 16000; cứng: không rig, ≤ 8000 mặt; Left ← `-trai`, Right ← `-phai`;
+  xuất `C:i3d	ripo\<mã>-lowpoly.glb` → báo phiên VS Code để `model-tach.mjs`.
+
 ## 2026-11-22.29 — Hình minh hoạ 10 món trang phục đợt đầu (V-240)
 
 - Loại: giao diện (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-22-hinh-trang-phuc.md` (cho phiếu `2026-11-22-sach-mau-trang-phuc.md`). Người dùng chọn

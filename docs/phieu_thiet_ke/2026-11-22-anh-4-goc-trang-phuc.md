@@ -1,5 +1,5 @@
 # Phiếu: bộ ảnh 4 góc 8 món trang phục còn lại (V-240, nhiệm vụ 17)
-- Trạng thái: soạn xong — chờ Claude Desktop làm ảnh
+- Trạng thái: đã chốt ảnh (2026-11-22.30) — chờ người dùng chạy Tripo 8 món
 - Đợi bởi: V-20261122-240 (kế hoạch `docs/tasks/2026-11-22-trang-phuc.md`, mục E, nhiệm vụ 17 → 18)
 - **Thước: nhân vật cao ≈ 2,1 m** (`GLB_HEIGHT`); đầu ≈ 0,7 m cao × 0,6 m rộng; búi tóc đỉnh đầu cao ≈ 2,1 m.
 
@@ -342,3 +342,6 @@ xong báo ngay (xem `.claude/skills/ui-design/references/gemini.md`).
 - Lưu: `design/models/anh/<mã>-{truoc,trai,sau,phai}.png` (qua `gemini-anh.sh chot`, vuông 1024).
 - Người dùng duyệt từng món (điểm kiểm trên) → chạy Tripo theo mục "Cấu hình Tripo" → Claude `model-tach` / `model:clean` → `design/models/do/<mã>.glb`,
   `GAN_CUNG` (cứng), dòng `LICENSES.md` (nhiệm vụ 18).
+
+## Kết quả (2026-11-22)
+- Ảnh `C:/ai3d/gemini/ra/<mã>/`. Người dùng chốt cả 8 → 2026-11-22.30. Giày cỏ: ảnh trái vẽ bù; khăn vuông: hai ảnh bên vẽ lại (`trai-2`, `phai-2`), ảnh sau = ảnh 2 lượt đầu; khăn lụa: sau + hai bên vẽ lại (`*-2`). Túi sách theo hình minh hoạ 2026-11-22.29 (túi vải chàm buộc dây).
