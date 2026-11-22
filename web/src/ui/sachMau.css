@@ -116,4 +116,4 @@
 .sm-buy{flex:1.5;border:0;background:var(--jade,#2B5446);color:#fff;box-shadow:0 3px 0 var(--jade-press,#1F4035)}
 .sm-bt .tv-phim{left:-7px;top:-7px}
 /* sách mở: nhân vật đứng yên — cất cần điều khiển, cụm hành động, cột phải, trò chuyện (như túi đồ — toolbar.css) */
-body.sach-mau-open :is(#joy,#joyGhost,#actions,#chatBtn,#chatForm,#chatBox,#decorBtn,.learn,#talk,#seat,#exit,#guide,#shop,#cuaHangBtn,#nongShopBtn,#nongKhoBtn,#mangChip){display:none !important}
+body.sach-mau-open :is(#joy,#joyGhost,#actions,#chatBtn,#chatForm,#chatBox,#decorBtn,.learn,#talk,#seat,#exit,#guide,#cuaHangBtn,#nongShopBtn,#nongKhoBtn,#mangChip){display:none !important}

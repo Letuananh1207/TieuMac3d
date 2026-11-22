@@ -1,13 +1,11 @@
 /**
- * Tiệm Tạp hoá 雜貨 trong cảnh (R-TIEN-6, cảnh 2026-11-14.14): cửa tiệm ở đâu, khi nào hiện nút nổi "Vào tiệm".
+ * Tiệm Tạp hoá 雜貨 trong cảnh (R-TIEN-6, cảnh 2026-11-14.14): cửa tiệm ở đâu (dấu Tạp hoá trên bản đồ).
+ * Mở tiệm qua chưởng quỹ Phúc đại thúc (thoại `tap-hoa`, V-253) — nút nổi "Vào tiệm" đã bỏ.
  * Thuần — không three, không DOM. Mã nhà `tap-hoa` do thiết kế chốt (design/CHANGELOG.md 2026-11-14.14 — không đổi).
  */
 
 /** Mã nhà Tạp hoá trong đặc tả cảnh (`buildings[].id`). */
 export const SHOP_ID = 'tap-hoa';
-
-/** R-TIEN-6: đứng cách cửa tiệm dưới khoảng này (m) thì hiện nút "Vào tiệm" (như nút "Nói chuyện"). */
-export const SHOP_RANGE = 2.5;
 
 /** Nhà trong đặc tả cảnh (cùng dạng `BuildingSpec` của `scene/spec.ts` — zones không import scene). */
 export interface BuildingLike {
@@ -27,16 +25,4 @@ export function shopDoor(buildings: readonly BuildingLike[]): { x: number; z: nu
   const a = ((b.rotY ?? 0) * Math.PI) / 180;
   const r = (v: number): number => Math.round(v * 1e6) / 1e6;
   return { x: r(b.x + Math.sin(a) * (b.d / 2)), z: r(b.z + Math.cos(a) * (b.d / 2)) };
-}
-
-/**
- * Nút "Vào tiệm" hiện không (R-TIEN-6): đang rảnh ([free] — không học / thoại / bản đồ / ngồi / màn tải) và đứng trong
- * tiệm ([inShop] — sàn phòng `tap-hoa`) hoặc cách cửa dưới [SHOP_RANGE] m.
- */
-export function shopButtonShown(
-  door: { x: number; z: number } | null,
-  at: { x: number; z: number; inShop: boolean; free: boolean },
-): boolean {
-  if (!door || !at.free) return false;
-  return at.inShop || Math.hypot(at.x - door.x, at.z - door.z) < SHOP_RANGE;
 }

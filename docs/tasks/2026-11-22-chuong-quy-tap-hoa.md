@@ -1,7 +1,7 @@
 # Chưởng quỹ Tạp hoá (V-20261122-253)
 - Yêu cầu: "Tạp hoá ở Khởi Nguyên Trấn chưa có người bán. Thêm NPC ông chưởng quỹ trung niên đứng sau quầy; bấm
   'Nói chuyện' với ông → lời chào + nút mở cửa hàng Văn tiền. Model chưa có (V-252) → thế bằng khối như Tô đại nương."
-- Loại: thêm + sửa hành vi (cách mở Tạp hoá) · Cỡ: vừa · Trạng thái: đang làm
+- Loại: thêm + sửa hành vi (cách mở Tạp hoá) · Cỡ: vừa · Trạng thái: xong (chờ thử máy)
 
 ## Hiện nay mở Tạp hoá thế nào
 - R-TIEN-6: đứng cách **cửa** tiệm (`zones/shop.ts` `shopDoor` — giữa mặt tiền, (−8; 30)) dưới 2,5 m **hoặc** đứng trong
@@ -82,22 +82,22 @@
 3. **Tên** — *đề xuất "Phúc đại thúc"*; khác: "Lão Phúc" (nghe già hơn tuổi trung niên), hoặc người dùng đặt tên.
 
 ## Nhiệm vụ
-- [ ] 0. Sổ luật: sửa R-TIEN-6, R-NPC-1 (+ R-NPC-11 nếu 2A) trong `docs/testing/quy_tac/{TIEN,NPC}.md` (trạng thái
+- [x] 0. Sổ luật: sửa R-TIEN-6, R-NPC-1 (+ R-NPC-11 nếu 2A) trong `docs/testing/quy_tac/{TIEN,NPC}.md` (trạng thái
   `chờ`) — phiên chính chạy `/dong-bo-quy-tac` sau khi gộp. Xong khi `dart tool/rule_trace.dart --pending` liệt kê đúng mã.
-- [ ] 1. Đặc tả cảnh: `npcs[]` thêm `chuong-quy` (−12,8; 30) `rotY` 90 trong `design/scene/scene.json` (vai thiết kế `/canh`;
+- [x] 1. Đặc tả cảnh: `npcs[]` thêm `chuong-quy` (−12,8; 30) `rotY` 90 trong `design/scene/scene.json` (vai thiết kế `/canh`;
   `npm run scene:check` đạt). Xong khi Canvas 3D thấy khối đứng sau quầy Tạp hoá.
-- [ ] 2. Dữ liệu NPC: `spec.ts` `NPC_IDS` + `GAME_NPC_IDS`; `npc.ts` `BLOCK_NPC_COLORS`; `cua_hang.ts` `CUA_HANG_OWNER`
+- [x] 2. Dữ liệu NPC: `spec.ts` `NPC_IDS` + `GAME_NPC_IDS`; `npc.ts` `BLOCK_NPC_COLORS`; `cua_hang.ts` `CUA_HANG_OWNER`
   (lớp `scene/`, `player/`). Test: `npcBlock.test.ts` (khối dựng được, 2 draw call), `npcFace.test.ts` `waiting`.
-- [ ] 3. Thoại: hội thoại `chuong-quy` + `action: 'tap-hoa'` trong `zones/dialogs.ts` (lớp `zones/`). Chuỗi mới: tên
+- [x] 3. Thoại: hội thoại `chuong-quy` + `action: 'tap-hoa'` trong `zones/dialogs.ts` (lớp `zones/`). Chuỗi mới: tên
   "Phúc đại thúc", câu chào, "Cho xem hàng", "Tiệm bán những gì?", câu phụ. Test: `checkDialog` không lỗi; xưng hô
   `xungHo.test.ts` (không "thiếu hiệp", không "khách quan"; 2A: có `{Goi}`).
-- [ ] 4. Ghép: `walletRoom.ts` `handles` / `act` → `openShop()`; `main.ts` 1 dòng `afterSay`; bỏ nút "Vào tiệm" (điểm 1) —
+- [x] 4. Ghép: `walletRoom.ts` `handles` / `act` → `openShop()`; `main.ts` 1 dòng `afterSay`; bỏ nút "Vào tiệm" (điểm 1) —
   `ui/shopButton.ts`, `#shop` DOM + CSS, `shopButtonShown` / `SHOP_RANGE`, test cũ. Xong khi `npm run dev`: vào tiệm →
   "Nói chuyện" → "Cho xem hàng" → Tạp hoá HTML; Đóng / Esc → về trước quầy, đi lại được.
-- [ ] 5. Test mới `web/src/tapHoa.test.ts` (R-TIEN-6, R-NPC-1): NPC trong đặc tả khớp `CUA_HANG_OWNER` sau xoay nhà;
+- [x] 5. Test mới `web/src/tapHoa.test.ts` (R-TIEN-6, R-NPC-1): NPC trong đặc tả khớp `CUA_HANG_OWNER` sau xoay nhà;
   không nằm trong hộp va chạm quầy / kệ; điểm trước quầy đi tới được và cách NPC < `NPC_TALK_DIST`; cửa (−8; 30) cách
   ≥ `NPC_TALK_DIST`; thoại có lựa chọn `action: 'tap-hoa'`; tên không có chữ Hán (R-HUD-4).
-- [ ] 6. Build + bản đồ: `npm run build`; kiểm thẻ khu Tạp hoá trên bản đồ lớn có "Phúc đại thúc"; ghi dòng Bản đồ tính
+- [x] 6. Build + bản đồ: `npm run build`; kiểm thẻ khu Tạp hoá trên bản đồ lớn có "Phúc đại thúc"; ghi dòng Bản đồ tính
   năng (skill lead) mục Văn tiền / NPC thêm `chuong-quy`.
 
 ## Kiểm tra cuối

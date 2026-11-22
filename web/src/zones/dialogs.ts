@@ -15,7 +15,7 @@ export interface DialogChoice {
   /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `sach-mau` = Tô đại nương mở Sách mẫu trang phục (R-TP-7 — `sachMauGhep.ts`); `alms` = cho
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau';
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa';
   /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · thi vượt cấp (R-LOP-2) */
   lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'vuot-cap';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
@@ -255,6 +255,25 @@ export const DIALOGS: Dialog[] = [
       {
         id: 'tiem',
         text: 'Gương lớn bên kia để soi, rèm đỏ trong góc là chỗ thay đồ, kệ kia toàn vải nhuộm. Áo may xong bà treo ngoài hiên cho người qua phố ngắm.',
+        choices: [OTHER, BYE],
+      },
+    ],
+  },
+  // Phúc đại thúc — chưởng quỹ Tạp hoá Phố Cổng Trấn (V-253): trung niên, xưng "ta", chủ tiệm gọi khách theo giới `{Goi}`
+  // (ngoại lệ R-NPC-11). "Cho xem hàng" → đóng thoại, mở Tạp hoá (R-TIEN-6 — walletRoom.ts).
+  {
+    npc: 'chuong-quy',
+    name: 'Phúc đại thúc',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: '{Goi} vào xem hàng à? Tiệm ta có đủ đồ bày nhà: cây cảnh, đèn lồng, tranh chữ, bàn trà…',
+        choices: [{ text: 'Cho xem hàng', next: null, action: 'tap-hoa' }, { text: 'Tiệm bán những gì?', next: 'tiem' }, BYE],
+      },
+      {
+        id: 'tiem',
+        text: 'Ở đây ta bán đồ trang trí, mua xong {goi} về Nhà của ta mà đặt. Còn hạt giống, phân bón thì ghé cửa hàng gia viên nhé.',
         choices: [OTHER, BYE],
       },
     ],

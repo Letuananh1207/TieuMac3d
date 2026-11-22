@@ -16,6 +16,16 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Đồ cứng gắn đầu (`GAN_CUNG`: nón lá, trâm hoa đào, khăn vuông) cần đo lại cho búi nữ khi có model (phiên code, nhiệm vụ 12).
 - Bước kế (người dùng): Tripo — Multiview Front `nhan-vat-nu-truoc` · Back `-sau` · Left ← `-trai` · Right ← `-phai`, H3.1 Best Quality, Triangle 16000,
   Texture 2K, PBR tắt, Rig Humanoid Mixamo → xuất `C:/ai3d/tripo/nhan-vat-nu-lowpoly.glb` → báo phiên VS Code (`tripo.sh`, `model:clean --ten nhan-vat-nu`).
+## 2026-11-22.32 — Tạp hoá: chưởng quỹ Phúc đại thúc sau quầy (V-253)
+
+- Loại: cảnh 3D — **bố cục** (đặt NPC, miễn ảnh concept) · Phiên code làm thay theo `/canh`, người dùng duyệt kế hoạch
+  `docs/tasks/2026-11-22-chuong-quy-tap-hoa.md` (2026-11-22).
+- `scene.json` `npcs[]` thêm `{ id: "chuong-quy", x: −12,8, z: 30, rotY: 90 }` — sau quầy Tạp hoá (`tap-hoa` (−11; 30) quay 90°;
+  toạ độ nhà (0; −1,8), giữa quầy và kệ), nhìn đông ra cửa. Đứng trước quầy (−11,3; 30) cách 1,5 m → "Nói chuyện"; ở cửa
+  (−8; 30) cách 4,8 m → không.
+- Luật: R-TIEN-6 (mở Tạp hoá qua chưởng quỹ, bỏ nút "Vào tiệm"), R-NPC-1 (thế khối áo nâu vàng), R-NPC-11 (ngoại lệ chủ tiệm).
+  Model chưa có — phiếu concept `2026-11-22-concept-npc-cua-hang.md` (V-252). Hình `vao-tiem` trong `design/icons/` không còn dùng.
+- `scene:check`: không lỗi. +2 draw call (khối gộp + đĩa bóng), ẩn từ 35 m.
 
 ## 2026-11-22.30 — Trang phục: bộ ảnh 4 góc 8 món còn lại cho Tripo (V-240, nhiệm vụ 17)
 

@@ -24,9 +24,11 @@ export const NPC_IDS = [
   'truc-ong',
   // Tiệm may (V-240): Tô đại nương — bà thợ may sau quầy; chưa có model → thế bằng khối (R-NPC-1)
   'tho-may',
+  // Tạp hoá (V-253): Phúc đại thúc — chưởng quỹ sau quầy; chưa có model (V-252) → thế bằng khối (R-NPC-1)
+  'chuong-quy',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may'];
+export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy'];
 
 /** Trò nhỏ ở Trúc Lâm (`miniGames` — V-66 B4). */
 export const MINI_GAME_KINDS = ['hai-mang', 'dan-cam'] as const;

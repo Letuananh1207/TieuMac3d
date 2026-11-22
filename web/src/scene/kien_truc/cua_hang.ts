@@ -52,6 +52,14 @@ function addGoods(g: THREE.Group, b: BuildingSpec, style: Style, w: number, yTop
   }
 }
 
+/**
+ * Chỗ chưởng quỹ đứng sau quầy (toạ độ nhà, mặt nhìn +z ra cửa): giữa quầy (`-d/2 + 2`, sâu 0,7) và kệ (`-d/2 + 0,45`, sâu 0,5)
+ * — đặc tả NPC `chuong-quy` (Tạp hoá, R-TIEN-6) khớp chỗ này.
+ */
+export function cuaHangOwner(d: number): { x: number; z: number } {
+  return { x: 0, z: -d / 2 + 1.2 };
+}
+
 export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THREE.Group): Shell {
   const { w, d } = b;
   const k = hk(style);

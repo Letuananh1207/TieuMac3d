@@ -581,6 +581,7 @@ async function boot(): Promise<void> {
       if (mini?.handles(c)) afterSay = () => mini?.act(c); // bán măng, cách chơi (R-MANG-5)
       if (c && lopHoc.handles(c)) afterSay = () => lopHoc.act(c); // lớp học: chọn cấp / buổi / kiểm tra (R-LOP-2)
       if (c && sachMau.handles(c)) afterSay = () => sachMau.act(c); // Tô đại nương mở Sách mẫu trang phục (R-TP-7)
+      if (c && walletRoom.handles(c)) afterSay = () => walletRoom.act(c); // Phúc đại thúc mở Tạp hoá (R-TIEN-6)
       return runner?.choose(i) ?? null;
     },
     () => {
@@ -710,12 +711,10 @@ async function boot(): Promise<void> {
     ended: (game, outcome, result) => walletRoom.gameEnded(game, outcome, result), // R-TIEN-3
     xungHo: (t) => xungHo(t, gioi),
   });
-  // Văn tiền (R-TIEN-1..7): ví HUD, thưởng trò, nút "Vào tiệm" Tạp hoá — walletRoom.ts
+  // Văn tiền (R-TIEN-1..7): ví HUD, thưởng trò, Tạp hoá qua chưởng quỹ — walletRoom.ts
   const walletRoom = new WalletRoom({
     bridge,
     trial,
-    buildings: spec.buildings,
-    groundAt,
     cover: () => {
       paused = true;
       covered = true;
@@ -1156,7 +1155,7 @@ async function boot(): Promise<void> {
     // bong bóng học từ ẩn khi có lớp phủ / bảng / thoại / ngồi (R-VAT-2)
     const vatBusy = busy || travelling || riding || areaMap.open || chat.typing || player.isSitting || gamePlay.active || !!mini?.active || !!decor?.active || !!garden?.active || !!thanh?.busy || walletRoom.shopOpen || !!nong?.panelOpen;
     tuVat?.update({ dt, camera, player: pos, busy: vatBusy });
-    walletRoom.update({ camera, player: pos, roomId: room?.zoneId, busy: busy || gamePlay.active || (!!mini?.active && !mini.walletShown), free: seatFree }); // ngồi tiệc / đàn / bảng bán: ví ẩn (R-TIEN-1); bán măng xong hiện 2 s (R-MANG-5)
+    walletRoom.update({ busy: busy || gamePlay.active || (!!mini?.active && !mini.walletShown) }); // ngồi tiệc / đàn / bảng bán: ví ẩn (R-TIEN-1); bán măng xong hiện 2 s (R-MANG-5)
     areaMap.update(dt, {
       x: pos.x,
       y: pos.y,

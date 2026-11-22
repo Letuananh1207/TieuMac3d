@@ -2,7 +2,7 @@
  * Tạp hoá 雜貨 bản HTML (R-TIEN-4, R-TIEN-6 — chế độ thử trình duyệt R-TIEN-7). Thiết kế design/docs/screen_specs.md "Tạp hoá
  * 雜貨" (artboard `CuaHang-doc`, `-doc-ngheo`, `-doc-xac-nhan`, `-doc-vua-mua`, `-doc-het`, `-ngang`; mục 2026-11-14.12) — cùng
  * màn với Flutter `shop_screen.dart`. Đầu ấn son + ví, tab, lưới 3 / 5 cột, tấm đáy xác nhận, tấm "Đã mua" 3 s, dải nghèo /
- * đã mua hết; "Đóng" + Esc. DOM gốc `#shopPanel` ở index.html (`#shop` là nút nổi "Vào tiệm"), phần trong dựng bằng createElement. Không giữ luật: chữ + trạng thái
+ * đã mua hết; "Đóng" + Esc. DOM gốc `#shopPanel` ở index.html (mở từ thoại chưởng quỹ — R-TIEN-6), phần trong dựng bằng createElement. Không giữ luật: chữ + trạng thái
  * ở `zones/shopView.ts`, mua qua [ShopPanelHost.buy] (`walletRoom.ts` → `zones/walletRules.ts`).
  */
 import { bagKey, boughtView, confirmView, FERT_SHORT, isFertEntry, POOR_HINT, shopSubtitle, SEED_GRID_HINT, SEED_QTY, seedCrop, seedLine, type GardenBag, SHOP_TABS, shopBanner, shopGroups, stockLine, type DecorStock, type ShopCard, type ShopEntry, type ShopTab } from '../zones/shopView';

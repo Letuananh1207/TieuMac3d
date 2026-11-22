@@ -1,19 +1,17 @@
 /**
  * Ghép Văn tiền 文錢 trên cảnh (R-TIEN-1…7; thiết kế 2026-11-14.12): ví HUD theo `getProgress`, thưởng trò khi hết ván
- * (`earnGame` → dòng "+n Văn tiền" trên thẻ kết quả, xu to giữa màn bay vào Túi đồ khi "Rời bàn" — V-201), nút nổi "Vào tiệm" trước Tạp hoá →
- * `openShop`. Tách khỏi main.ts như chatRoom.ts. Có Flutter: luật tiền ở Flutter (`journey/wallet.dart`), trang chỉ hiện.
+ * (`earnGame` → dòng "+n Văn tiền" trên thẻ kết quả, xu to giữa màn bay vào Túi đồ khi "Rời bàn" — V-201), "Cho xem hàng" của chưởng quỹ Phúc đại thúc
+ * (thoại `tap-hoa` — R-TIEN-6, V-253; nút nổi "Vào tiệm" đã bỏ) → `openShop`. Tách khỏi main.ts như chatRoom.ts. Có Flutter: luật tiền ở Flutter (`journey/wallet.dart`), trang chỉ hiện.
  * **Không có Flutter → chế độ thử** (R-TIEN-7): ví thử `bridge/browserStore.ts`, luật `zones/walletRules.ts`, Tạp hoá bản web
  * `ui/shopPanel.ts`, +10 khi lần đầu mở bài từ trên bảng HTML.
  */
-import * as THREE from 'three';
 import type { TrialStore } from './bridge/browserStore';
 import type { FlutterBridge, JourneyProgress } from './bridge/flutterBridge';
 import type { GameResult } from './ui/gameView';
-import { ShopButton } from './ui/shopButton';
+import type { DialogChoice } from './zones/dialogs';
 import { ShopPanel } from './ui/shopPanel';
 import { WalletHud } from './ui/wallet';
 import { DECOR_ITEMS, placedCount, SHOP_ITEMS } from './zones/decor';
-import { SHOP_ID, shopButtonShown, shopDoor, type BuildingLike } from './zones/shop';
 import { DECOR_ENTRIES } from './zones/shopView';
 import { gameResultLine, gameRewardLabel, type GameEarning, type GameKind, type GameOutcome } from './zones/wallet';
 import { buyTrial, dayKey, earnTrialGame, gameTodayOn, type BuyResult } from './zones/walletRules';
@@ -22,8 +20,6 @@ export interface WalletRoomHost {
   bridge: Pick<FlutterBridge, 'earnGame' | 'openShop'>;
   /** kho ví thử khi không có Flutter (R-TIEN-7); `null` = có Flutter → mọi thứ như cũ */
   trial: TrialStore | null;
-  buildings: readonly BuildingLike[];
-  groundAt(x: number, z: number): number;
   /** Tạp hoá đang che cảnh (Flutter hoặc bản web): nhân vật đứng yên, ngừng vẽ (R-TIEN-4) */
   cover(): void;
   /** Tạp hoá bản web vừa đóng → cảnh chạy tiếp (như `resume`) */
@@ -33,28 +29,17 @@ export interface WalletRoomHost {
 }
 
 export interface WalletFrame {
-  camera: THREE.Camera;
-  player: THREE.Vector3;
-  /** mã nhà đang đứng trong (`Room.zoneId`) */
-  roomId: string | undefined;
   /** ví ẩn: bài / thẻ học / màn ôn / bản đồ / thoại / bàn chơi / màn Flutter / màn tải (R-TIEN-1) */
   busy: boolean;
-  /** rảnh để hiện nút nổi (không bận, không ngồi, không bay — như "Xem bảng") */
-  free: boolean;
 }
 
 export class WalletRoom {
   private readonly wallet = new WalletHud();
-  private readonly door: { x: number; z: number } | null;
-  private readonly shop: ShopButton | null;
   /** Tạp hoá bản web — chỉ dựng ở chế độ thử */
   private readonly panel: ShopPanel | null;
   private opening = false;
 
   constructor(private readonly host: WalletRoomHost) {
-    this.door = shopDoor(host.buildings);
-    const d = this.door;
-    this.shop = d ? new ShopButton({ ...d, y: host.groundAt(d.x, d.z) }, () => this.openShop()) : null;
     const trial = host.trial;
     this.panel = trial
       ? new ShopPanel(DECOR_ENTRIES, {
@@ -131,10 +116,15 @@ export class WalletRoom {
 
   update(f: WalletFrame): void {
     this.wallet.update(f.busy || this.shopOpen);
-    if (!this.shop) return;
-    const { x, z } = f.player;
-    this.shop.set(!this.opening && !this.shopOpen && shopButtonShown(this.door, { x, z, inShop: f.roomId === SHOP_ID, free: f.free }));
-    this.shop.follow(f.camera);
+  }
+
+  /** "Cho xem hàng" của chưởng quỹ Phúc đại thúc (R-TIEN-6). */
+  handles(c: DialogChoice | undefined): boolean {
+    return c?.action === 'tap-hoa';
+  }
+
+  act(_c: DialogChoice): void {
+    this.openShop();
   }
 
   private showEarning(game: GameKind, outcome: GameOutcome, result: GameResult, e: GameEarning): void {
