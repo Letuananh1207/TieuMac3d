@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.26 — PoC trang phục: Tiểu Mặc mặc áo giao lĩnh xanh trúc + nón lá tre — bộ ảnh 4 góc cho Tripo (V-240)
+
+- Loại: ảnh 4 góc model (dữ liệu) · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-poc-ao-giao-linh.md`, `2026-11-22-anh-poc-non-la.md` (kế hoạch
+  `docs/tasks/2026-11-22-trang-phuc.md` nhiệm vụ 4). Ảnh Gemini (Claude Desktop làm trên trình duyệt, mỗi phiếu một chat, chạy song song).
+- **Áo giao lĩnh** `design/models/anh/ao-giao-linh-{truoc,trai,sau,phai}.png`: mỗi góc là bản sửa của ảnh gốc cùng góc `nhan-vat-*.png` (gửi kèm đủ 4
+  ảnh gốc) — giữ nguyên dáng chữ A, đầu, tóc búi + trâm + ruy băng, giày; chỉ đổi áo: giao lĩnh vạt trái đè phải, xanh trúc #8FB59A viền #4F7F63,
+  thắt lưng vải nâu trà #7A5C45 (nút thắt sau lưng), bỏ ngọc bội. `-trai` mặt chỉ sang TRÁI ảnh, `-phai` sang PHẢI (ảnh riêng, không lật).
+  Tripo: Front / Back / Left ← `-trai` / Right ← `-phai`, **Rig Humanoid Mixamo** (như nhân vật chính) → `model:tach --vung than --ten ao-giao-linh`.
+- **Nón lá** `design/models/anh/non-la-{truoc,trai,sau,phai,so-co}.png`: côn thấp vành rộng (≈ 1,05 × 0,32 m), nan tre vàng rơm, vành tre nâu, quai vải
+  nâu; `so-co` đội trên đầu Tiểu Mặc (vừa búi tóc, vành rộng hơn đầu) — chỉ để duyệt. Ảnh trước quai võng thành vòng to phía trước (người dùng vẫn chốt).
+  Tripo kiểu công trình, không Rig → `model:clean --loai cong-trinh --tam-giac 1500`, gắn xương `Head`.
+
 ## 2026-11-22.25 — Buổi giảng: Mặc Ông viết bảng + giảng bằng tiếng nói, nhân vật ngồi án (V-20261122-243)
 
 - Loại: giao diện · luồng/luật · chuỗi · cảnh 3D (cỡ bảng). Phiên VS Code thiết kế thay (skill `ui-design`, người dùng nhờ); người dùng duyệt

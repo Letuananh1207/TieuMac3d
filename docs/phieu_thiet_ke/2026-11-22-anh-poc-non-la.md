@@ -1,5 +1,5 @@
 # Phiếu: PoC trang phục — "Nón lá tre" (vật cứng, vị trí `dau`) — bộ ảnh 4 góc (V-240)
-- Trạng thái: chờ ảnh (Claude Desktop)
+- Trạng thái: đã chốt ảnh (2026-11-22.26) — chờ người dùng chạy Tripo
 - Đợi bởi: V-20261122-240 (kế hoạch `docs/tasks/2026-11-22-trang-phuc.md`, nhiệm vụ 4 — PoC mũ `dau`, thử rủi ro tóc xuyên mũ)
 - **Thước: nhân vật cao ≈ 2,1 m**; đầu ≈ 0,7 m cao, rộng ≈ 0,6 m, búi tóc đỉnh đầu cao ≈ 2,1 m. Nón: **đường kính vành ≈ 1,05 m, cao ≈ 0,32 m** —
   dốc thoai thoải, vành tròn rộng hơn đầu mỗi bên ~0,2 m, chóp thấp, lòng nón vừa chứa búi tóc (gần khít, để thử xuyên).

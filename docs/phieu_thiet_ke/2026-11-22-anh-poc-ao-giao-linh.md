@@ -1,5 +1,5 @@
 # Phiếu: PoC trang phục — Tiểu Mặc mặc "Áo giao lĩnh xanh trúc" — bộ ảnh 4 góc (V-240)
-- Trạng thái: chờ ảnh (Claude Desktop)
+- Trạng thái: đã chốt ảnh (2026-11-22.26) — chờ người dùng chạy Tripo
 - Đợi bởi: V-20261122-240 (kế hoạch `docs/tasks/2026-11-22-trang-phuc.md`, nhiệm vụ 4 — PoC áo `than`)
 - **Thước: nhân vật cao ≈ 2,1 m** (`GLB_HEIGHT`) — cùng chibi, cùng dáng chữ A như `design/models/anh/nhan-vat-*.png`.
 
