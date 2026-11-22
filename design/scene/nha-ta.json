@@ -120,13 +120,13 @@
   "gates": [],
   "water": [],
   "props": [
-    { "kind": "ban-tra", "x": -7, "z": 7.4, "vat": "tra" }
+    { "kind": "ban-tra", "x": 7.1, "z": 6.6, "vat": "tra" }
   ],
   "seats": [
-    { "x": -5.765, "z": 7.4, "rotY": 270, "kind": "don" },
-    { "x": -8.235, "z": 7.4, "rotY": 90, "kind": "don" },
-    { "x": -7, "z": 6.165, "rotY": 0, "kind": "don" },
-    { "x": -7, "z": 8.635, "rotY": 180, "kind": "don" }
+    { "x": 8.335, "z": 6.6, "rotY": 270, "kind": "don" },
+    { "x": 5.865, "z": 6.6, "rotY": 90, "kind": "don" },
+    { "x": 7.1, "z": 5.365, "rotY": 0, "kind": "don" },
+    { "x": 7.1, "z": 7.835, "rotY": 180, "kind": "don" }
   ],
   "trees": {
     "crown": "chum",

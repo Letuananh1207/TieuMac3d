@@ -274,13 +274,14 @@ const at = (x: number, z: number, rot = 0) => ({ x, z, rot });
 describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69)', () => {
   const area = homeArea();
 
-  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cỏ trước sân phía đông (5; 8,2) → được, sát trong rào men mép (5; 11) → được, ngoài rào (5; 12,8) → "Ngoài chỗ đặt" (V-183); chỗ ao koi cũ (6,7; 2,2) → được (V-216 bỏ ao); trên bàn trà (−7; 7,4) → "Đè vật khác"; chỗ xuất phát / bãi hạc → "Lối đi"', () => {
+  it('R-NHA-7: Ao sen ở (0; 0) → đỏ "Lối đi"; cỏ trước sân phía tây (−5; 8,2) → được, sát trong rào men mép (5; 11) → được, ngoài rào (5; 12,8) → "Ngoài chỗ đặt" (V-183); chỗ ao koi cũ (6,7; 2,2) → được (V-216 bỏ ao); trên bàn trà dưới cây đào (7,1; 6,6) → "Đè vật khác", chỗ bàn trà cũ (−7; 7,4) → được (V-217); chỗ xuất phát / bãi hạc → "Lối đi"', () => {
     expect(checkSpot(area, [], shapeOf, 'ao-sen', at(0, 0))).toMatchObject({ ok: false, label: 'Lối đi' });
-    expect(checkSpot(area, [], shapeOf, 'mai', at(5, 8.2)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'mai', at(-5, 8.2)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 11)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'mai', at(5, 12.8))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
     expect(checkSpot(area, [], shapeOf, 'mai', at(6.7, 2.2)).ok).toBe(true);
-    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7, 7.4))).toMatchObject({ ok: false, label: 'Đè vật khác' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(7.1, 6.6))).toMatchObject({ ok: false, label: 'Đè vật khác' });
+    expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-7, 7.4)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(0.5, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(3, 6.5))).toMatchObject({ ok: false, label: 'Lối đi' }); // bãi hạc (2,5; 6,5)
   });
@@ -291,11 +292,11 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     expect(JSON.stringify(checkSpot(area, [], shapeOf, 'chau-lan', at(3.5, 4.5)))).not.toContain('Thùng');
   });
 
-  it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên khe đất 1 m giữa hai hàng luống của khối luống chung (V-183) → "Luống rau"; cạnh tây khối luống trên cỏ → được; Bàn trà ở cỏ trước sân phía đông → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
+  it('R-NHA-7: Mai trên lối trục cạnh vườn rau → "Lối đi"; Chậu lan trên khe đất 1 m giữa hai hàng luống của khối luống chung (V-183) → "Luống rau"; cạnh tây khối luống trên cỏ → được; Bàn trà ở cỏ trước sân phía tây → được; ngoài tường đông → "Ngoài chỗ đặt"', () => {
     expect(checkSpot(area, [], shapeOf, 'mai', at(0, 1))).toMatchObject({ ok: false, label: 'Lối đi' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-6, -0.7))).toMatchObject({ ok: false, problem: 'vungCam' });
     expect(checkSpot(area, [], shapeOf, 'chau-lan', at(-10.3, -0.7)).ok).toBe(true);
-    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(5.5, 8.3)).ok).toBe(true);
+    expect(checkSpot(area, [], shapeOf, 'ban-tra', at(-5.5, 8.3)).ok).toBe(true);
     expect(checkSpot(area, [], shapeOf, 'ban-tra', at(12.5, -10))).toMatchObject({ ok: false, label: 'Ngoài chỗ đặt' });
   });
 

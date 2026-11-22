@@ -13,6 +13,15 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Áp (phiên code, `/ui-apply`): thay hình vẽ tạm bằng code của vịt / ngỗng / thỏ (`thuArt`, `web/src/ui/vatNuoiArt.ts`) và hình sản phẩm tạm trứng
   vịt / trứng ngỗng / lông thỏ trong Cửa hàng nông trại (tab Vật nuôi, kho) — cùng cỡ / cách đặt với `web/src/ui/khoNong/ga-trang…` (phiếu bước 2–3;
   dùng `hinh.g.ts` hay chép sang `khoNong/` là việc của phiên code).
+## 2026-11-22.11 — Sân Nhà của ta: dời bộ bàn trà + 4 đôn sang dưới gốc cây đào bên phải (V-20261122-217)
+
+- Loại: cảnh 3D — **bố cục** (dời, không thêm vật mới nên miễn ảnh concept). Người dùng: "di chuyển bàn trà ở gia viên sang dưới gốc cây đào".
+- `nha-ta.json`: `props` bàn trà (−7; 7,4) → (7,1; 6,6); 4 `seats` đôn giữ nguyên bố trí quanh bàn (±1,235 m): (8,335; 6,6) · (5,865; 6,6) · (7,1; 5,365) · (7,1; 7,835).
+  Cây đào (9,8; 6,6) giữ nguyên: bàn cách thân 2,7 m (đôn gần nhất ≈ 1,5 m, không xuyên thân), nằm trong tán; cách rào nam ≥ 2 m, tường đông 4,4 m,
+  vòng "Nông trại" (11,5; −5) xa; không đè luống (x ≤ −2,25). Chỗ cũ (−7; 7,4) thành cỏ trống (mặt nạ cỏ / điểm từ 茶 · 桌子 · 椅子 / va chạm / chỗ ngồi suy từ đặc tả, đi theo bàn).
+- Luật R-NHA-5 / R-NHA-7 / R-NGOI-1: sửa ví dụ toạ độ (mã giữ nguyên); test `nhaPhamVi.test.ts` đổi ví dụ cho khớp.
+- `scene:check`: Không có lỗi; từ trên vật nhà ta vẫn 7 chỗ. Ảnh: `design/screens/BanTraDao-truoc.png`, `BanTraDao-sau.png`.
+- Cần code: không.
 
 ## 2026-11-22.10 — Nhật quỹ: giờ dạng số khắc trên mặt bệ đá, bỏ nhãn viên đen nổi — ảnh concept chốt (V-212)
 
