@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { GAME_SLOT, type SceneSpec, type XZ } from './spec';
 import { SCENE_PARTS } from './parts';
 import type { NoGrassShape, NoGrassZone } from './sceneParts';
+import { alcoveLayout } from './hocNui';
 import { teaBox } from './luongCheLayout';
 import { fenceBox, gardenFootprints } from './vuonLayout';
 
@@ -59,6 +60,10 @@ export function noGrassZones(s: SceneSpec): NoGrassZone[] {
     add(`teaRows[${i}] (luống chè)`, box(b.x, b.z, b.w, b.d), 0.2);
   });
   s.terraces.forEach((d, i) => add(`terraces[${i}] (đài đá)`, box(d.x, d.z, d.w, d.d, d.rotY)));
+  s.alcoves.forEach((a, i) => {
+    const r = alcoveLayout(a).roof;
+    add(`alcoves[${i}] (hốc núi)`, rect([r.x0, r.z0], [r.x1, Math.max(r.z1, a.from[1], a.to[1])]));
+  });
   s.seats.forEach((c, i) => add(`chỗ ngồi seats[${i}]`, circle(c.x, c.z, 0.5)));
   s.props.forEach((p, i) => add(`props[${i}] (${p.kind})`, circle(p.x, p.z, 0.8 * (p.scale ?? 1))));
   for (const gt of s.gameTables) add(`bàn chơi ${gt.id}`, box(gt.x, gt.z, (gt.boards ?? 1) * GAME_SLOT + 1, 4, gt.rotY));

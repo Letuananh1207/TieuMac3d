@@ -16,10 +16,10 @@ const YARDS: Record<string, [number, number]> = {
 };
 
 describe('vòng trận chỉ ở Truyền Tống Đài, vùng có sân đá trống (V-65)', () => {
-  it('R-HANH-2: Khởi Nguyên Trấn còn vòng trận (0; −44,5), không có sân đá trống; Nhà của ta không có cả hai', () => {
+  it('R-HANH-2: Khởi Nguyên Trấn còn vòng trận (0; −57,5 — hốc núi, V-244), không có sân đá trống; Nhà của ta không có cả hai', () => {
     const town = loadScene(HOME_SCENE).spec;
     expect(town.teleport.enabled).toBe(true);
-    expect(town.teleport.center).toEqual([0, -44.5]);
+    expect(town.teleport.center).toEqual([0, -57.5]);
     expect(town.stoneYard.enabled).toBe(false);
     const home = loadScene('nha-ta').spec;
     expect([home.teleport.enabled, home.stoneYard.enabled]).toEqual([false, false]);

@@ -568,6 +568,34 @@ export interface TerraceSpec {
   rotY?: number;
 }
 
+/**
+ * Hốc núi (V-244 — Truyền Tống Đài lùi vào chân vách dưới sân Học Đường): sàn trong `from`–`to` ở `floorY` (khai thêm một bục
+ * phẳng cùng chữ nhật, nới tới ô lưới, **trước** bục trên núi để thắng chỗ chồng), miệng mở về +z (nam). Dựng vách đá hai bên
+ * dày `wall`, vách sau dày `back`, cao tới `topY`; mái đá từ vách sau ra tới `roofTo` (z mép trước mái), đáy mái `ceilY` —
+ * mặt mái là sân phía trên (tấm tầng trên y `topY`, đứng dưới hốc vẫn ở sàn). Vách chặn người ở sàn (dưới `ceilY`); lan can
+ * bục phía trên chạy qua mép mái không chặn người dưới hốc. 1 màu đá → gộp 1 draw call.
+ */
+export interface AlcoveSpec {
+  from: XZ;
+  to: XZ;
+  floorY: number;
+  ceilY: number;
+  topY: number;
+  roofTo: number;
+  /** dày vách hai bên (m), thiếu = 2,4 */
+  wall?: number;
+  /** dày vách sau (m), thiếu = 3 */
+  back?: number;
+  /** màu đá, thiếu = `#7a7d74` */
+  color?: string;
+}
+
+/** Khe lan can bục (`terrain.plateaus[].rail`, V-245): đoạn lan can có trung điểm trong chữ nhật này không dựng (lối đi). */
+export interface RailGapSpec {
+  from: XZ;
+  to: XZ;
+}
+
 /** Kiểu chỗ ngồi ngoài trời (`seats`): `dem` đệm cỏ (bồ đoàn rơm) · `da` đá phẳng thấp · `don` đôn của bàn trà đặt sẵn (vật
  *  `ban-tra` — không dựng thêm hình, mặt ngồi = mặt đôn, tay cầm chén trà; V-177 sân Nhà của ta). */
 export const SEAT_KINDS = ['dem', 'da', 'don'] as const;
@@ -1039,6 +1067,11 @@ export interface TeleportSpec {
   text: string;
   /** đài tròn nhiều tầng dưới vòng (`tiers` 0 = sân / bệ phẳng như cũ) — xem `DaisSpec` */
   dais: DaisSpec;
+  /**
+   * về trấn bằng vòng trận đứng ở phía nào của đài (V-244): `tay` (mặc định, như cũ) · `dong` · `nam` · `bac` — có đài thì
+   * dưới chân lối bậc hướng đó, cách chân bậc 1 m, nhìn vào tâm.
+   */
+  arrive: DaisStair;
 }
 
 /**
@@ -1356,6 +1389,10 @@ export interface SceneSpec extends PartSpecs {
   fences: FenceSpec[];
   /** đài đá thấp đi được (V-66 B3) — rỗng = không có (như cũ) */
   terraces: TerraceSpec[];
+  /** hốc núi có vách + mái đá (V-244) — rỗng = không có (như cũ) */
+  alcoves: AlcoveSpec[];
+  /** khe lan can bục (V-245) — rỗng = lan can chỉ chừa bậc đá (như cũ) */
+  railGaps: RailGapSpec[];
   /** chỗ ngồi ngoài trời (đệm cỏ / đá — V-66 B3) — rỗng = không có (như cũ) */
   seats: OutdoorSeatSpec[];
   /** lan can: cao, khoảng hai trụ (m), màu thân (sơn son), màu chóp trụ. `kind`: `go` lan can gỗ sơn (mặc định, như cũ) ·
@@ -1550,6 +1587,7 @@ export const DEFAULT_SCENE: SceneSpec = {
       pillars: 4,
       colors: { stone: '#c9c3b6', rail: '#ece8de', pillar: '#8d877f' },
     },
+    arrive: 'tay', // như cũ: phía tây vòng
   },
   // tắt: cảnh cũ không đổi; vùng bật ở tâm vòng trận cũ (V-65) — màu đá xám đậm hơn sân trấn (vẽ ngoài khối mềm nên trông sáng hơn)
   stoneYard: { enabled: false, center: [0, 0], radius: 4.7, colors: { floor: '#9a9488', rim: '#6f6a62' } },
@@ -1582,6 +1620,8 @@ export const DEFAULT_SCENE: SceneSpec = {
   },
   fences: [],
   terraces: [], // cảnh cũ không có đài đá
+  alcoves: [], // cảnh cũ không có hốc núi (V-244)
+  railGaps: [], // lan can bục chỉ chừa bậc đá như cũ (V-245)
   seats: [], // cảnh cũ không có chỗ ngồi ngoài trời
   miniGames: [], // cảnh cũ không có trò nhỏ (V-66 B4)
   fenceStyle: { kind: 'go', height: 1.0, postEvery: 1.6, color: '#9e2a20', cap: '#e0ae4c' },

@@ -3,6 +3,29 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.23 — Truyền Tống Đài lùi vào hốc núi dưới sân Học Đường (V-20261122-244)
+
+- Loại: cảnh 3D — **bố cục** · luồng/luật. Phiên code (subagent `/canh`); người dùng 2026-11-22: "chuyển truyền tống trận xuống lùi vào trong
+  núi để tránh vướng như hiện tại". Dời công trình có sẵn (miễn concept) nhưng đổi dáng chân núi → ảnh để người dùng duyệt.
+- `scene.json`: `teleport.center` (0; −44,5) → **(0; −57,5)**, `dais.stairs` ["nam","bac"] → **["nam"]**, `teleport.arrive` **"nam"** (về trấn bằng
+  vòng đứng trước bậc nam (0; −49,3), nhìn bắc — trước là phía tây, nay là vách) · bục sàn hốc mới **x −8…8, z −65…−53, y 5,5** (lát, khai
+  trước bục sân Học Đường để thắng chỗ chồng) · `alcoves[0]` mới: lòng hốc x −7,2…7,2, z −64,2…−53,5, sàn 5,5, đáy mái 12,5, mặt mái 18
+  (= sân Học Đường, tấm tầng trên), mép mái z −57, vách hai bên dày 2,8 (tới x ±10), vách sau dày 3,2, đá `#676a62` · bỏ lối đá chữ U (V-237) →
+  lối thẳng x ±3,2 từ đầu Thiên Bậc tới chân bậc đài (z −35…−50,4) + hai dải ngang tới chân hai thang (±3,2…±10; −53…−50) · 2 đèn đá cửa hốc
+  (±7,6; −52,9) · khu "Truyền Tống Đài" z −53…−35 → **−58…−35** · La đại thúc (`tran-su`) giữ góc bục (−8,2; −35,7).
+- Code (trường mới, mặc định giữ cảnh cũ): `alcoves` (`spec.ts` `AlcoveSpec`, mặc định rỗng) — `scene/hocNui.ts`: vách + mái + mép mái lởm
+  chởm (hộp một màu → gộp 1 draw call), vật cản vách chỉ chặn người ở sàn (`maxY` = đáy mái − 0,5), mặt mái = tấm `upper` y 18; lan can bục
+  chạy qua mép mái chỉ chặn người trên sân (`minY`); mặt nạ cỏ có hốc · `teleport.arrive` (mặc định `tay` như cũ) — `arrivalSpot`;
+  `specCheck` kiểm hốc (đáy mái ≥ sàn + 2,5, mặt mái > đáy mái, mép mái trong hốc) + `arrive`. Kèm `railGaps` (dùng ở V-245).
+- Đài lớp học (y 18) giữ nguyên: nhà đặt theo độ cao tâm (−68,5 → 18), sân trên mái đi được (đi bộ có va chạm qua (8; −59) → (6; −63)).
+- Luật (sổ, mã giữ): R-HANH-2 (vòng (0; −57,5) trong hốc, ví dụ đi bậc nam), R-BANDO-2 (vòng trận (0; −57,5)), R-BANDO-3 (ví dụ toạ độ),
+  R-LOP-1 (đài trong hốc dưới sân lớp, sân trước núi trống), R-VA-2 (vách hốc, mặt mái). Test: `thangDoiXung.test.ts` (đi bộ Quảng Trường →
+  vào hốc lên vòng; Quảng Trường → hai thang thẳng không vòng; sân trước núi trống; sàn hốc 5,5 / mái 18), `thienBac`, `hocDuong`,
+  `stoneYard`, `areaMapScenes`.
+- `scene:check`: Không có lỗi (10 cảnh). Draw call (trên xuống) 151 → 151 (249 849 → 251 497 tam giác; 151 có từ trước), góc Quảng Trường
+  nhìn núi 61 → 60, đứng Quảng Trường 73 → 73.
+- Ảnh: `design/screens/DaiVaoNui-truoc.png`, `DaiVaoNui-sau.png` (từ sân nhìn núi), `DaiVaoNui-tren.png` (trên cao), `DaiVaoNui-can.png` (cận hốc).
+
 ## 2026-11-22.22 — Sân Nhà của ta: vườn rau về phía tây, chỗ cũ phía đông đặt xích đu (V-236)
 
 - Loại: cảnh 3D — **bố cục** · luồng/luật. Người dùng 2026-11-22: "dịch chuyển luống trồng trọt sang đối diện và thay vào đó là thêm xích đu". Phiên code (subagent) làm thay thiết kế; việc nhỏ (dời + đặt vật) — miễn ảnh concept.

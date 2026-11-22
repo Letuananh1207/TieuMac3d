@@ -14,12 +14,14 @@ export function ringTrigger(tp: Pick<TeleportSpec, 'ringRadius'>): number {
 }
 
 /**
- * Chỗ đứng khi về tông môn: phía tây vòng, `rotY` = nhìn về đông (radian, 0 = nhìn +z; app chưa dùng — vào cảnh nhìn hướng mặc định, R-HANH-2). Không đài: ngoài vòng 1,5 m;
- * có đài: dưới chân lối bậc phía tây, cách chân bậc 1 m (lên bậc là thấy vòng).
+ * Chỗ đứng khi về tông môn: phía `arrive` của vòng (thiếu = tây, như cũ), `rotY` = nhìn vào tâm (radian, 0 = nhìn +z; app chưa
+ * dùng — vào cảnh nhìn hướng mặc định, R-HANH-2). Không đài: ngoài vòng 1,5 m; có đài: dưới chân lối bậc hướng đó, cách chân
+ * bậc 1 m (lên bậc là thấy vòng). V-244: đài trong hốc núi chỉ có bậc nam → `arrive: "nam"`.
  */
-export function arrivalSpot(tp: Pick<TeleportSpec, 'center' | 'ringRadius'> & { dais?: DaisSpec }): { at: XZ; rotY: number } {
+export function arrivalSpot(tp: Pick<TeleportSpec, 'center' | 'ringRadius'> & { dais?: DaisSpec; arrive?: DaisStair }): { at: XZ; rotY: number } {
   const off = tp.dais && tp.dais.tiers > 0 ? daisLayout({ ringRadius: tp.ringRadius, dais: tp.dais }).footprint + 1 : tp.ringRadius + 1.5;
-  return { at: [tp.center[0] - off, tp.center[1]], rotY: Math.PI / 2 };
+  const [dx, dz] = DIR_OF[tp.arrive ?? 'tay'];
+  return { at: [tp.center[0] + dx * off, tp.center[1] + dz * off], rotY: Math.atan2(-dx, -dz) };
 }
 
 /** Khoảng mặt tầng trên cùng nhô ra ngoài vòng trận (m). */

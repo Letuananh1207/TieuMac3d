@@ -42,7 +42,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     });
   }
 
-  it('R-BANDO-2: Khởi Nguyên Trấn — 12 khu (Học Đường — V-206), vòng trận (0; −44,5) đầu Thiên Bậc, vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
+  it('R-BANDO-2: Khởi Nguyên Trấn — 12 khu (Học Đường — V-206), vòng trận (0; −57,5) trong hốc núi sau sân đầu Thiên Bậc (V-244), vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
     const m = mapOf(HOME_SCENE);
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual([
       'Sân Cổ Thụ',
@@ -58,7 +58,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
       'Vườn Bia',
       'Đồi Chè',
     ]);
-    expect(m.icons.find((i) => i.kind === 'vong-tran')).toMatchObject({ x: 0, z: -44.5 });
+    expect(m.icons.find((i) => i.kind === 'vong-tran')).toMatchObject({ x: 0, z: -57.5 });
     const gates = m.icons.filter((i) => i.kind === 'cong-canh');
     const gate = gates.find((g) => g.scene === 'nha-ta');
     expect(Math.round(gate!.x)).toBe(0);

@@ -459,6 +459,9 @@ const LISTS: Record<string, ItemParser> = {
   fences: item({ from: XZ0, to: XZ0 }, {}, notPoint), // lan can được chéo (V-183: rào men mép đảo)
   // đài đá thấp (V-66 B3): mặt trên bước lên được (≤ 0,6 m — R-VA-3)
   terraces: item({ x: 0, z: 0, w: 0, d: 0, h: 0 }, { rotY: 0 }, all(rot, positive('w', 'd'), range('h', 0.1, 0.6))),
+  // hốc núi (V-244): đáy mái trên sàn, mặt mái trên đáy mái, mép mái trong chiều sâu hốc
+  alcoves: item({ from: XZ0, to: XZ0, floorY: 0, ceilY: 0, topY: 0, roofTo: 0 }, { wall: 0, back: 0, color: '#000000' }, all(positive('wall', 'back'), alcoveOk)),
+  railGaps: item({ from: XZ0, to: XZ0 }, {}), // khe lan can bục (V-245)
   seats: item({ x: 0, z: 0 }, { rotY: 0, kind: '' }, oneOf('kind', SEAT_KINDS)),
   // trò nhỏ Trúc Lâm (V-66 B4) — mỗi loại một dạng: miniGameCheck.ts
   miniGames: parseMiniGame,
@@ -687,9 +690,21 @@ export function craneProblems(s: SceneSpec): string[] {
 const checkCrane = craneProblems;
 
 /** Vòng trận (R-HANH-2): nằm trong sân; chỗ xuất phát của cảnh không nằm trong vòng (phải bước vào mới truyền tống). */
+/** Hốc núi (V-244): sàn < đáy mái < mặt mái; mép trước mái nằm trong khoảng z của hốc. */
+function alcoveOk(o: Obj, path: string): string[] {
+  const out: string[] = [];
+  const [floorY, ceilY, topY, roofTo] = [o.floorY, o.ceilY, o.topY, o.roofTo] as number[];
+  if (!(ceilY > floorY + 2.5)) out.push(`${path}.ceilY: đáy mái phải cao hơn sàn ≥ 2,5 m`);
+  if (!(topY > ceilY)) out.push(`${path}.topY: mặt mái phải cao hơn đáy mái`);
+  const [z0, z1] = [Math.min((o.from as XZ)[1], (o.to as XZ)[1]), Math.max((o.from as XZ)[1], (o.to as XZ)[1])];
+  if (!(roofTo > z0 && roofTo <= z1)) out.push(`${path}.roofTo: mép trước mái phải trong khoảng z ${z0} … ${z1} của hốc`);
+  return out;
+}
+
 function checkTeleport(s: SceneSpec): string[] {
   const out: string[] = [];
   const tp = s.teleport;
+  if (!(DAIS_STAIRS as readonly string[]).includes(tp.arrive)) out.push(`teleport.arrive: một trong ${DAIS_STAIRS.join(' / ')}`);
   const yard = s.stoneYard;
   if (yard.enabled && (yard.radius < 2 || yard.radius > 8)) out.push('stoneYard.radius: 2 … 8 m');
   if (!tp.enabled) return out;

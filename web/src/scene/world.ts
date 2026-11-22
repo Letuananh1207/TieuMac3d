@@ -4,6 +4,7 @@ import { addGalleries } from './vat_giang_nam';
 import { addMirages } from './vat_bong_lai';
 import { addRamparts } from './thanh_luy';
 import { addPlateauRails } from './cung_dien';
+import { addAlcoves } from './hocNui';
 import { addFauna } from './fauna';
 import { addOutdoorSeats, addTerraces, onTerraces } from './daiDa';
 import * as THREE from 'three';
@@ -298,7 +299,8 @@ function* worldSteps(
   addGalleries(scene, colliders, spec.galleries, groundY);
   const mirages = addMirages(scene, spec.mirages);
   const rampartPads = addRamparts(scene, colliders, spec.ramparts, spec.walls, groundY);
-  if (spec.terrain.enabled) addPlateauRails(scene, colliders, spec.terrain);
+  if (spec.terrain.enabled) addPlateauRails(scene, colliders, spec.terrain, spec.railGaps, spec.alcoves);
+  const alcovePads = hf ? addAlcoves(scene, colliders, spec.alcoves) : []; // hốc núi (V-244)
   yield 'nuoc-cau';
   const props = addProps(scene, colliders, spec.props, style, spec.trees, onTop);
   buildParts('do-vat'); // Tháp Sáo Trúc (V-113)
@@ -369,7 +371,7 @@ function* worldSteps(
     garden,
     ...(Object.assign({ ...PART_APIS }, ...parts.map((p) => p.out.api)) as PartApis),
     ground,
-    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
+    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...alcovePads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
     rooms,
     seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats, ...props.seats],
     gameTables,

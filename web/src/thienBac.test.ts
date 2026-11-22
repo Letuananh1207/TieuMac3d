@@ -44,9 +44,9 @@ describe('Thiên Bậc → Truyền Tống Đài (V-41)', () => {
     expect(hf.heightAt(0, -36)).toBeLessThanOrEqual(6);
   });
 
-  it('R-HANH-2: vòng trận (0; −44,5), hai đèn đá (±4,6; −37,2) đứng phẳng trên bục 5,5 m; Mặc Ông đã lên Học Đường (V-206 B4)', () => {
-    expect(spec.teleport.center).toEqual([0, -44.5]);
-    const pts: [number, number][] = [[0, -44.5], [-7.5, -44.5], [7.5, -44.5], [-4.6, -37.2], [4.6, -37.2]];
+  it('R-HANH-2: vòng trận (0; −57,5) trong hốc núi (V-244), sàn hốc + sân trước đài + hai đèn đá đầu bậc phẳng 5,5 m; Mặc Ông đã lên Học Đường (V-206 B4)', () => {
+    expect(spec.teleport.center).toEqual([0, -57.5]);
+    const pts: [number, number][] = [[0, -57.5], [-6.5, -60], [6.5, -60], [0, -63.5], [0, -44.5], [-7.5, -44.5], [7.5, -44.5], [-3.95, -36], [3.95, -36]];
     for (const [x, z] of pts) {
       expect(hf.heightAt(x, z)).toBeCloseTo(5.5, 2);
       expect(hf.slopeAt(x, z)).toBeLessThan(1);

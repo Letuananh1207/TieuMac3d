@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Style } from './buildings';
 import { lambert } from './materials';
-import type { SceneSpec, XZ } from './spec';
+import { underAlcoveRoof } from './hocNui';
+import type { AlcoveSpec, RailGapSpec, SceneSpec, XZ } from './spec';
 import type { PropCollide } from './vat_truc';
 
 const MARBLE = '#e6e2d6';
@@ -39,11 +40,17 @@ export function inStairCorridor(x: number, z: number, stairs: SceneSpec['terrain
   });
 }
 
+/** Điểm (x, z) có trong một khe lan can (`railGaps`, V-245) không. Thuần. */
+export function inRailGap(x: number, z: number, gaps: RailGapSpec[]): boolean {
+  return gaps.some((g) => x >= Math.min(g.from[0], g.to[0]) && x <= Math.max(g.from[0], g.to[0]) && z >= Math.min(g.from[1], g.to[1]) && z <= Math.max(g.from[1], g.to[1]));
+}
+
 /**
- * Lan can đá trắng quanh mép các bục có `rail: true`: trụ đầu sen mỗi ~2 m + thanh vịn; chừa chỗ bậc đá đi qua.
- * Va chạm: mỗi đoạn một hộp mỏng (chặn rơi khỏi đài, chặn leo lên kè).
+ * Lan can đá trắng quanh mép các bục có `rail: true`: trụ đầu sen mỗi ~2 m + thanh vịn; chừa chỗ bậc đá đi qua và khe
+ * `railGaps` (V-245). Va chạm: mỗi đoạn một hộp mỏng (chặn rơi khỏi đài, chặn leo lên kè); đoạn chạy qua mép mái hốc núi
+ * (`alcoves`, V-244) chỉ chặn người trên bục — người dưới hốc đi qua.
  */
-export function addPlateauRails(scene: THREE.Scene, colliders: Colliders, terrain: SceneSpec['terrain']): void {
+export function addPlateauRails(scene: THREE.Scene, colliders: Colliders, terrain: SceneSpec['terrain'], gaps: RailGapSpec[] = [], alcoves: AlcoveSpec[] = []): void {
   const marble = lambert(MARBLE);
   const post = new THREE.BoxGeometry(0.28, 1.0, 0.28);
   const cap = new THREE.SphereGeometry(0.17, 6, 4);
@@ -65,7 +72,7 @@ export function addPlateauRails(scene: THREE.Scene, colliders: Colliders, terrai
         const t1 = (i + 1) / n;
         const mx = a[0] + (b[0] - a[0]) * ((t0 + t1) / 2);
         const mz = a[1] + (b[1] - a[1]) * ((t0 + t1) / 2);
-        if (inStairCorridor(mx, mz, terrain.stairs)) continue;
+        if (inStairCorridor(mx, mz, terrain.stairs) || inRailGap(mx, mz, gaps)) continue;
         const sx = a[0] + (b[0] - a[0]) * t0;
         const sz = a[1] + (b[1] - a[1]) * t0;
         put(scene, post, marble, sx, p.y + 0.5, sz);
@@ -74,7 +81,7 @@ export function addPlateauRails(scene: THREE.Scene, colliders: Colliders, terrai
         const along = a[1] === b[1];
         put(scene, new THREE.BoxGeometry(along ? seg : 0.16, 0.16, along ? 0.16 : seg), marble, mx, p.y + 0.85, mz);
         put(scene, new THREE.BoxGeometry(along ? seg : 0.12, 0.5, along ? 0.12 : seg), marble, mx, p.y + 0.35, mz);
-        colliders.add(mx, mz, along ? seg : 0.35, along ? 0.35 : seg);
+        colliders.add(mx, mz, along ? seg : 0.35, along ? 0.35 : seg, 0, underAlcoveRoof(alcoves, mx, mz) ? { minY: p.y - 1 } : undefined);
       }
     }
   }

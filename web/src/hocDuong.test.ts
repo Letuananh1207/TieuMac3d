@@ -56,7 +56,9 @@ describe('Học Đường trên núi (V-206 B)', () => {
     const turn = walk(a.x, a.z, 0, -1, 7.5); // dọc chiếu nghỉ về bắc
     expect(turn.z).toBeCloseTo(-59, 0);
     const b = walk(turn.x, turn.z, -1, 0, 18); // bậc 2: về tây lên sân
-    expect(b.x).toBeLessThan(10);
+    // lên tới sân (x ≤ 10,5); giữa sân trên mái hốc Truyền Tống Đài là tấm tầng trên, không nằm trong lưới độ cao (V-244)
+    // — đi bộ có va chạm qua mặt mái: thangDoiXung.test.ts
+    expect(b.x).toBeLessThan(10.5);
     expect(b.y).toBeCloseTo(18, 1);
     expect(Math.max(b.maxSlope, turn.maxSlope)).toBeLessThanOrEqual(35);
   });
