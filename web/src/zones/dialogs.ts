@@ -12,10 +12,10 @@ const SECOND = placeName('giang-nam');
 export interface DialogChoice {
   text: string;
   next: string | null;
-  /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `alms` = cho
+  /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `sach-mau` = Tô đại nương mở Sách mẫu trang phục (R-TP-7 — `sachMauGhep.ts`); `alms` = cho
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop';
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau';
   /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · thi vượt cấp (R-LOP-2) */
   lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'vuot-cap';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
@@ -240,8 +240,8 @@ export const DIALOGS: Dialog[] = [
       },
     ],
   },
-  // Tô đại nương — bà thợ may Tiệm may Phố Cổng Trấn (V-240): trung niên, xưng "bà", gọi "cháu" (R-NPC-11). Sách mẫu trang phục
-  // (R-TP-1) chờ thiết kế (phiếu 2026-11-22-sach-mau-trang-phuc) — tạm báo "sắp mở".
+  // Tô đại nương — bà thợ may Tiệm may Phố Cổng Trấn (V-240): trung niên, xưng "bà", gọi "cháu" (R-NPC-11). "Cho cháu xem sách mẫu"
+  // → đóng thoại, mở Sách mẫu trang phục (R-TP-1, R-TP-7 — thiết kế 2026-11-22.28).
   {
     npc: 'tho-may',
     name: 'Tô đại nương',
@@ -250,12 +250,7 @@ export const DIALOGS: Dialog[] = [
       {
         id: 'chao',
         text: 'Cháu vào xem áo đấy à? Bà may đồ cho cả trấn — áo thư sinh, áo nông gia, khăn quạt du xuân, đủ cả.',
-        choices: [{ text: 'Cho cháu xem sách mẫu', next: 'sach-mau' }, { text: 'Tiệm có những gì ạ?', next: 'tiem' }, BYE],
-      },
-      {
-        id: 'sach-mau',
-        text: 'Sách mẫu trang phục sắp mở, cháu ạ. Bà đang chép lại từng bộ cho đẹp — ít hôm nữa quay lại, lật sách chọn áo, trả bằng Văn tiền.',
-        choices: [OTHER, BYE],
+        choices: [{ text: 'Cho cháu xem sách mẫu', next: null, action: 'sach-mau' }, { text: 'Tiệm có những gì ạ?', next: 'tiem' }, BYE],
       },
       {
         id: 'tiem',

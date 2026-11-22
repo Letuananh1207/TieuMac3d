@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: 10 món trang phục đợt đầu (V-20261122-240)
-- Trạng thái: đã vẽ (2026-11-22.29) — chờ áp (`/ui-apply`, cùng phiếu sách mẫu)
+- Trạng thái: đã áp (2026-11-22.29)
 - Đợi bởi: phiếu `2026-11-22-sach-mau-trang-phuc.md` (hình món ở trang sách mẫu + ô Túi đồ tab Trang phục), kế hoạch `docs/tasks/2026-11-22-trang-phuc.md`
 
 Người dùng 2026-11-22: hình từng món làm bằng **ảnh Gemini từng món** (không chụp model 3D). Cùng bộ hình minh hoạ đất sét đã duyệt

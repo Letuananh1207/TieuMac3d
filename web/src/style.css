@@ -42,6 +42,8 @@
   --ink:#1f1610;
   --paper:#f3e6c8;
   --lacquer:#a8322a;
+  --book-indigo:#2a4361;      /* bìa vải chàm Sách mẫu trang phục — token book-indigo, 2026-11-22.28 */
+  --book-indigo-light:#3f5f82;/* đầu sáng gradient bìa — token book-indigo-light */
   --shelf-wood:#8a5a3a; /* kệ gỗ / bìa sách — token shelf-wood, 2026-11-13.28 (bóng #6b4429) */
   --shelf-shadow:#6b4429;
   --coin-rim:#a9802f;   /* đồng xu Văn tiền — token coin-rim / coin-ink, 2026-11-14.12 */

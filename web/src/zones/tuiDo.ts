@@ -1,6 +1,6 @@
 /**
  * Túi đồ (R-TUI-1 — phân loại kiểu 摩尔, V-164): từ số đã lưu (vườn `getGarden`, số dư,
- * măng `getMang`, nông trại `getNong`) dựng các ngăn **chỉ xem** — 4 tab hình Trang phục (trống; chỉ hiện khi có hình) · Đồ dùng
+ * măng `getMang`, nông trại `getNong`, trang phục `getOutfit`) dựng các ngăn — 4 tab hình Trang phục (lọc vị trí, Mặc / Cởi — R-TP-3; chỉ hiện khi có hình) · Đồ dùng
  * (chỉ món có số lượng: hạt + vật tư) · Nông sản (vườn + nông trại + lâm sản) · Sách. Không có Trang trí (đồ trang trí ở dải kho — R-NHA-4).
  * Thuần (không DOM) — test `tuiDo.test.ts`. Khung sổ: `ui/bagPanel.ts`.
  */
@@ -10,6 +10,7 @@ import type { MangKind } from './mang';
 import { FISH_FOOD, HAY, type NongItem, type NongState } from './nong';
 import { farmBagItems, farmDetail } from './nongHud';
 import { CROPS, type CropId, type Garden } from './vuon';
+import { BASE_SET, OUTFIT_ITEMS, OUTFIT_SETS, OUTFIT_SLOTS, SLOT_NAMES, freshOutfit, outfitItem, owns, type OutfitItem, type OutfitSet, type OutfitSlot, type OutfitState } from './trangPhuc';
 
 /** Chuỗi (chỉ tiếng Việt — R-HUD-4), tên khoá như `design/l10n/vi.arb`. */
 export const BAG_TEXT = {
@@ -65,6 +66,8 @@ export interface BagSource {
   soTu?: string | null;
   /** chứng chỉ lớp học đã có (R-LOP-5) — ô đầu ngăn Sách; thiếu = không có */
   certs?: readonly ChungChiCo[];
+  /** đồ đã có + đang mặc (`getOutfit` — R-TP-3); thiếu = chỉ Bộ nhập môn */
+  outfit?: OutfitState | null;
 }
 
 /** Một món nông trại (R-NONG-8): sản phẩm ở ngăn Nông sản, Cỏ khô / Thức ăn cá ở ngăn Đồ dùng — tên, số, giá / công dụng, từ đã học. */
@@ -105,6 +108,8 @@ export interface BagView {
   forest: { total: number; items: BagForest[] };
   /** ngăn Đồ dùng: số bao phân (vật tư); 5 nông cụ của vòng công cụ (R-VUON-2) không vào túi */
   fert: number;
+  /** tab Trang phục (R-TP-3) */
+  outfit: OutfitState;
 }
 
 /** Một chứng chỉ trong ngăn Sách (R-TUI-1, R-LOP-5). */
@@ -146,5 +151,90 @@ export function bagView(s: BagSource): BagView {
     feed: all.filter(isFeed),
     forest: { total: sum(forest), items: forest },
     fert: Math.max(0, Math.floor(s.garden?.fert ?? 0)),
+    outfit: s.outfit ?? freshOutfit(),
   };
+}
+
+/* ---------- tab Trang phục (R-TP-3, thiết kế 2026-11-22.28 `TuiTrangPhuc-*`) ---------- */
+
+/** Mục lọc: Tất cả · Cả bộ · 7 vị trí — thứ tự nút thả xuống "Vị trí: … ▾". */
+export type OutfitFilter = 'all' | 'set' | OutfitSlot;
+export const OUTFIT_FILTERS: readonly OutfitFilter[] = ['all', 'set', ...OUTFIT_SLOTS];
+
+/** Chuỗi tab Trang phục (khoá `outfit*`, `bagOutfit*` trong `vi.arb`). */
+export const OUTFIT_TEXT = {
+  outfitWear: 'Mặc',
+  outfitTakeOff: 'Cởi',
+  outfitWearSet: 'Mặc cả bộ',
+  outfitBaseWorn: 'Đồ nhập môn — mặc món khác để thay',
+  outfitSetFull: 'Đủ bộ',
+  outfitSetNone: 'Chưa có món nào — mua ở tiệm may Khởi Nguyên Trấn',
+} as const;
+
+export const filterName = (f: OutfitFilter): string => (f === 'all' ? 'Tất cả' : f === 'set' ? 'Cả bộ' : SLOT_NAMES[f]); // outfitSlot*
+export const filterLabel = (f: OutfitFilter): string => `Vị trí: ${filterName(f)}`; // bagOutfitFilter
+export const slotEmpty = (f: OutfitFilter): string => `Chưa có đồ ${filterName(f)} — mua ở tiệm may Khởi Nguyên Trấn`; // bagOutfitSlotEmpty
+
+/** Đồ đã có theo thứ tự ô "Tất cả": đồ nhập môn trước, rồi theo thứ tự mua. */
+export function outfitOwned(s: OutfitState): OutfitItem[] {
+  const base = OUTFIT_ITEMS.filter((i) => i.bo === BASE_SET);
+  return [...base, ...s.co.map((id) => outfitItem(id)).filter((i): i is OutfitItem => !!i && i.bo !== BASE_SET)];
+}
+
+/** Số món mỗi mục lọc (Cả bộ = số bộ — Bộ nhập môn luôn có ô). */
+export function outfitCounts(s: OutfitState): Record<OutfitFilter, number> {
+  const own = outfitOwned(s);
+  const out = { all: own.length, set: OUTFIT_SETS.length } as Record<OutfitFilter, number>;
+  for (const slot of OUTFIT_SLOTS) out[slot] = own.filter((i) => i.slot === slot).length;
+  return out;
+}
+
+/** Ô một món: đang mặc → huy hiệu ✓; dòng chi tiết "{vị trí} · {bộ}" (+ " · đang mặc"); nút Mặc / Cởi / không nút (nhập môn đang mặc). */
+export interface OutfitCell {
+  item: OutfitItem;
+  worn: boolean;
+  info: string;
+  button: 'wear' | 'off' | null;
+}
+
+const setTen = (bo: string): string => OUTFIT_SETS.find((x) => x.id === bo)?.ten ?? bo;
+
+export function outfitCells(s: OutfitState, f: Exclude<OutfitFilter, 'set'>): OutfitCell[] {
+  return outfitOwned(s)
+    .filter((i) => f === 'all' || i.slot === f)
+    .map((item) => {
+      const worn = s.mac[item.slot] === item.id;
+      return {
+        item,
+        worn,
+        info: `${SLOT_NAMES[item.slot]} · ${setTen(item.bo)}${worn ? ' · đang mặc' : ''}`, // outfitItemInfo + outfitWornSuffix
+        button: worn ? (item.bo === BASE_SET ? null : 'off') : 'wear',
+      };
+    });
+}
+
+/** Ô "Cả bộ": có / tổng, món thiếu; chưa có món nào → ô mờ, không nút. */
+export interface OutfitSetCell {
+  set: OutfitSet;
+  co: number;
+  tong: number;
+  info: string;
+  sub: string;
+  canWear: boolean;
+}
+
+export function outfitSetCells(s: OutfitState): OutfitSetCell[] {
+  return OUTFIT_SETS.map((set) => {
+    const have = set.mon.filter((id) => owns(s, id));
+    const miss = set.mon.filter((id) => !owns(s, id)).map((id) => outfitItem(id)?.ten ?? id);
+    const ten = /^Bộ /.test(set.ten) ? set.ten : `Bộ ${set.ten}`;
+    return {
+      set,
+      co: have.length,
+      tong: set.mon.length,
+      info: `${ten} · có ${have.length}/${set.mon.length} món`, // outfitSetInfo
+      sub: have.length === 0 ? OUTFIT_TEXT.outfitSetNone : miss.length ? `Mặc ${have.length} món đã có · thiếu ${miss.join(', ')}` : OUTFIT_TEXT.outfitSetFull, // outfitSetInfoSub
+      canWear: have.length > 0,
+    };
+  });
 }

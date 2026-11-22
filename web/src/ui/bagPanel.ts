@@ -4,12 +4,14 @@
  * chỉ vẽ khi túi mở), huy hiệu ngọc góc, dòng tiền đồng + số Văn tiền. Trang phải = lưới ô giấy 3×4 (hình món + số góc dưới
  * phải; chạm → ô viền son + dòng chi tiết dưới lưới), lật trang "‹ 1/1 ›" (`bagPages.ts`). Cột tab chỉ hình dọc mép phải (tab
  * chọn nền son) — 4 ngăn `bagTabs` phân loại kiểu 摩尔 (V-164; Trang phục chỉ hiện khi đã có hình `trang-phuc`). Nút đóng tròn son góc trên phải. Màn dọc: thẻ nhân vật thu gọn một hàng trên lưới (CSS).
- * **Chỉ xem.** Đóng: nút đóng, chạm cảnh, nút quay lại. Dữ liệu dựng sẵn ở `zones/tuiDo.ts`. DOM dựng bằng createElement.
+ * Tab Trang phục (R-TP-3, thiết kế 2026-11-22.28): lọc vị trí + Mặc / Cởi — `ui/bagOutfit.ts`; ngăn khác **chỉ xem**. Đóng: nút đóng, chạm cảnh, nút quay lại. Dữ liệu dựng sẵn ở `zones/tuiDo.ts`. DOM dựng bằng createElement.
  */
 import './bag.css';
 import { bangFit } from './bang';
 import { MANG_PRICES } from '../zones/mang';
-import { BAG_TEXT, bagTabs, type BagTab, type BagView } from '../zones/tuiDo';
+import { BAG_TEXT, bagTabs, slotEmpty, type BagTab, type BagView, type OutfitFilter } from '../zones/tuiDo';
+import type { OutfitAct, OutfitState } from '../zones/trangPhuc';
+import { OutfitFilterBar, ganEnter, outfitSlots, wornBadge } from './bagOutfit';
 import { cropOf, type CropId } from '../zones/vuon';
 import { growText } from '../zones/vuonHud';
 import { formatCoins } from '../zones/wallet';
@@ -85,6 +87,10 @@ interface Slot {
   art: () => Element;
   n: number | null;
   info: () => (string | Node)[];
+  /** tab Trang phục: đang mặc (✓), ô mờ, "có/tổng" (R-TP-3) */
+  worn?: boolean;
+  dim?: boolean;
+  corner?: string;
 }
 
 /** "bán (đồng) n / cái" (gardenSellPrice). */
@@ -112,6 +118,14 @@ export class BagPanel {
   /** ô đang chọn (dòng chi tiết) */
   private picked: string | null = null;
   private page = 0;
+  /** lọc vị trí tab Trang phục (R-TP-3) — mở túi → Tất cả */
+  private filter: OutfitFilter = 'all';
+  private readonly loc = new OutfitFilterBar((f) => {
+    this.filter = f;
+    this.picked = null;
+    this.page = 0;
+    this.draw();
+  });
 
   constructor(
     private readonly close: () => void,
@@ -121,6 +135,8 @@ export class BagPanel {
     private readonly openSoTu: () => void = () => {},
     /** "Xem" ở ô chứng chỉ → giấy chứng nhận (R-LOP-5) */
     private readonly openCert: (cap: number) => void = () => {},
+    /** Mặc / Cởi / Mặc cả bộ (R-TP-3 — `outfitAct`): đồ mới, `null` = không được */
+    private readonly wear: (a: OutfitAct) => Promise<OutfitState | null> = async () => null,
   ) {
     this.dim.id = 'bagDim';
     this.dim.hidden = true;
@@ -153,7 +169,8 @@ export class BagPanel {
     this.turnButton(this.prev, '‹', UI_TEXT.prev, -1);
     this.turnButton(this.next, '›', UI_TEXT.next, 1);
     pager.append(this.prev, this.pageNo, this.next);
-    right.append(this.grid, this.info, pager);
+    right.append(this.loc.el, this.grid, this.info, pager);
+    ganEnter(this.info, () => this.open); // máy: Enter = nút dòng chi tiết
 
     const book = h('div', 'bg-book');
     const paper = h('div', 'bg-paper');
@@ -180,6 +197,8 @@ export class BagPanel {
     this.dim.hidden = !on;
     this.picked = null;
     this.page = 0;
+    this.filter = 'all';
+    this.loc.toggle(false);
     if (on) this.tab = TABS[0]!.tab; // mở túi → tab đầu (R-TUI-1)
     document.body.classList.toggle('bag-open', on);
     if (on) this.portrait?.start();
@@ -221,6 +240,8 @@ export class BagPanel {
     const v = this.view;
     if (!v || !this.open) return;
     this.tabs.replaceChildren(...TABS.map(({ tab, label }) => this.tabButton(tab, label)));
+    this.loc.el.hidden = this.tab !== 'phuc';
+    if (this.tab === 'phuc') this.loc.render(v.outfit, this.filter);
     const all = this.slots(v);
     const pg = bagPage(all, this.page);
     this.page = pg.page;
@@ -247,6 +268,7 @@ export class BagPanel {
       this.tab = tab;
       this.picked = null;
       this.page = 0;
+      this.loc.toggle(false);
       this.draw();
     });
     return b;
@@ -259,6 +281,9 @@ export class BagPanel {
     b.setAttribute('aria-label', s.label);
     b.setAttribute('aria-pressed', String(on));
     b.append(s.art());
+    if (s.worn) b.append(wornBadge());
+    if (s.dim) b.classList.add('mo');
+    if (s.corner) b.append(h('span', 'bo-corner', s.corner));
     if (s.n !== null) b.append(h('span', s.n > 0 ? 'bg-num' : 'bg-num zero', String(s.n)));
     b.addEventListener('click', () => {
       this.picked = on ? null : s.key;
@@ -270,7 +295,7 @@ export class BagPanel {
   /** Dòng dưới lưới khi chưa chạm ô: ngăn trống → chỗ lấy; còn lại → "Chỉ xem…" của ngăn. */
   private hint(v: BagView, empty: boolean): HTMLElement[] {
     const text = {
-      phuc: BAG_TEXT.bagOutfitEmpty,
+      phuc: empty ? slotEmpty(this.filter) : '',
       dung: empty ? BAG_TEXT.bagUseEmpty : BAG_TEXT.bagUseHint,
       nong: empty ? BAG_TEXT.bagCropsEmpty : BAG_TEXT.bagCropsHint,
       sach: v.book.certs.length ? BAG_TEXT.bagReadOnly : v.book.empty,
@@ -282,7 +307,7 @@ export class BagPanel {
   private slots(v: BagView): Slot[] {
     switch (this.tab) {
       case 'phuc':
-        return []; // để sẵn cho áo quần sau
+        return outfitSlots(v.outfit, this.filter, (a) => void this.doWear(a));
       case 'dung':
         return [
           ...v.seeds.items.map((c) => ({
@@ -336,6 +361,13 @@ export class BagPanel {
         ];
       }
     }
+  }
+
+  /** Mặc / Cởi / Mặc cả bộ → vẽ lại với đồ mới (ô đang chọn giữ nguyên; ✓ chuyển ô). */
+  private async doWear(a: OutfitAct): Promise<void> {
+    const s = await this.wear(a);
+    if (s && this.view) this.view = { ...this.view, outfit: s };
+    this.draw();
   }
 
   private certButton(cap: number): HTMLButtonElement {

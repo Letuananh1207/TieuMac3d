@@ -15,7 +15,7 @@ import { DIALOGS } from './zones/dialogs';
 
 /**
  * Tiệm May Khởi Nguyên Trấn (V-240 phần D, thiết kế 2026-11-22.27): bờ đông Phố Cổng Trấn đối diện Tạp hoá, cửa nhìn tây ra
- * đường chính, vào được; Tô đại nương sau quầy (sách mẫu — chờ thiết kế, tạm báo "sắp mở").
+ * đường chính, vào được; Tô đại nương sau quầy — "Cho cháu xem sách mẫu" mở Sách mẫu trang phục.
  */
 // biển hiệu vẽ bằng canvas 2D: Node không có — canvas giả, mọi lệnh vẽ bỏ qua
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : () => {}) });
@@ -66,8 +66,8 @@ describe('Tiệm May — Phố Cổng Trấn (V-240 D)', () => {
     expect(Math.hypot(npc.x - root.position.x, npc.z - root.position.z)).toBeLessThan(NPC_TALK_DIST);
     const d = DIALOGS.find((x) => x.npc === 'tho-may')!;
     expect(d.name).toBe('Tô đại nương');
-    const sach = d.lines.find((l) => l.id === 'sach-mau')!;
-    expect(sach.text).toContain('Sách mẫu trang phục sắp mở');
+    const sach = d.lines[0].choices.find((c) => c.text === 'Cho cháu xem sách mẫu')!;
+    expect(sach).toMatchObject({ next: null, action: 'sach-mau' }); // đóng thoại → mở Sách mẫu (R-TP-7, sachMauGhep.ts)
     expect(d.lines[0].text).toContain('Cháu'); // trung niên gọi "cháu" (R-NPC-11)
   });
 

@@ -24,12 +24,14 @@ export interface MonNhan {
   lyDo?: string | null;
   /** đang trong bảng (cửa hàng): hiện trên bảng, không bay, mờ tại chỗ */
   taiCho?: boolean;
+  /** chữ dòng chính thay "{Tên} x{n}" (vd "Đã mua {món}" — sách mẫu trang phục, thiết kế 2026-11-22.28) */
+  chu?: string;
 }
 
 type Mon = MonBao & Omit<MonNhan, 'n'>;
 
 /** Bảng đang mở → không bay, mờ tại chỗ (thiết kế: "bảng khác đang mở"). */
-const BANG_MO = ['bag-open', 'thung-open', 'kho-nong-open', 'cua-hang-nong-open', 'cua-hang', 'ao-open', 'map-open', 'area-map', 'scroll-open', 'garden-panel', 'talking', 'at-table'];
+const BANG_MO = ['bag-open', 'sach-mau-open', 'thung-open', 'kho-nong-open', 'cua-hang-nong-open', 'cua-hang', 'ao-open', 'map-open', 'area-map', 'scroll-open', 'garden-panel', 'talking', 'at-table'];
 
 const giamChuyenDong = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const banMay = (): boolean => document.body.classList.contains('ban-may');
@@ -178,6 +180,7 @@ class ThongBao {
     const ten = el.querySelector('.tb-ten');
     const so = h('b', 'tb-so', m.tien ? `+${m.n}` : `x${m.n}`);
     if (m.tien) ten?.replaceChildren(so, ' Văn tiền'); // noticeCoin
+    else if (m.chu) ten?.replaceChildren(m.chu); // outfitBought
     else if (m.id === MA_NHIEU_MON) ten?.replaceChildren(h('b', 'tb-so', String(m.n)), ' món vào túi'); // noticeManyToBag
     else ten?.replaceChildren(`${m.ten} `, so); // noticeItemCount
     const lyDo = el.querySelector('.tb-lydo');

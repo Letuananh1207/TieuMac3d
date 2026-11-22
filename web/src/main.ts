@@ -66,6 +66,7 @@ import { MiniGames } from './miniGames';
 import { PortalTrigger } from './zones/portal';
 import { DIALOGS, DialogRunner, type Dialog } from './zones/dialogs';
 import { LopHoc } from './lopHoc';
+import { SachMauGhep } from './sachMauGhep';
 import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
 import { cuonView, type CuonRowId } from './zones/cuonMuc';
 import { BAI_HOC } from './zones/tuVung/bai';
@@ -239,6 +240,7 @@ async function boot(): Promise<void> {
       void nong?.load(); // nông trại: qua ngày khi app ở nền (R-NONG-2)
       void tuVat?.load(); // học từ vật: buổi học / app vừa nhặt thêm từ (R-VAT-7)
       void lopHoc.load(); // khoá học: sang ngày thi lại (R-LOP-4)
+      void sachMau.load(); // trang phục: đồ đang mặc (R-TP-6)
     });
   };
   // bảng gỡ lỗi: ?debug (trình duyệt) hoặc Flutter gửi `debug` (bản debug của app)
@@ -289,7 +291,7 @@ async function boot(): Promise<void> {
       setRunning();
     },
     onDebug: (on) => fps.setEnabled(on),
-    onBack: (): boolean => !!buoiGiang?.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
+    onBack: (): boolean => !!buoiGiang?.back() || sachMau.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
 
   /* ---------- tĩnh toạ: ngồi 1 giây → cuộn Tĩnh toạ (R-ON-8) ---------- */
@@ -512,7 +514,7 @@ async function boot(): Promise<void> {
       if (spot) sitAt(spot); // phím E = nút nổi Ngồi (R-NGOI-1)
       else exitAction(); // không có chỗ ngồi: E = nút nổi ra cửa (V-71)
     } else player.toggleSit(); // C: ngồi ôn tại chỗ (R-DIEU-7)
-  }, (key, e) => !!buoiGiang?.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
+  }, (key, e) => !!buoiGiang?.key(key) || sachMau.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
   attachPointerInput(canvas, {
     joystick,
     orbit,
@@ -566,6 +568,7 @@ async function boot(): Promise<void> {
       if (town?.handles(c)) afterSay = () => town?.act(c); // cho Tiểu Líu Lo, hỏi giờ Lão Canh (R-NPC-6, R-NPC-7)
       if (mini?.handles(c)) afterSay = () => mini?.act(c); // bán măng, cách chơi (R-MANG-5)
       if (c && lopHoc.handles(c)) afterSay = () => lopHoc.act(c); // lớp học: chọn cấp / buổi / kiểm tra (R-LOP-2)
+      if (c && sachMau.handles(c)) afterSay = () => sachMau.act(c); // Tô đại nương mở Sách mẫu trang phục (R-TP-7)
       return runner?.choose(i) ?? null;
     },
     () => {
@@ -620,6 +623,19 @@ async function boot(): Promise<void> {
     vaoLop: (v) => buoiGiang?.vao(v), // buổi giảng / bài kiểm tra ngồi án (R-LOP-8/9 — buoiGiang.ts)
     name: () => TEN_MAC_DINH,
     closed: () => {},
+  });
+  // Sách mẫu trang phục + mặc / cởi ở túi đồ (R-TP-1/2/3, V-240 C — thiết kế 2026-11-22.28) — sachMauGhep.ts
+  const sachMau = new SachMauGhep({
+    trial,
+    halt: () => {
+      player.moveTarget = null;
+      joystick.end();
+    },
+    balance: () => progress?.coins ?? 0,
+    coins: (amount, label, balance) => {
+      walletRoom.gardenCoins(amount, label, balance);
+      if (progress) progress = { ...progress, coins: balance };
+    },
   });
   // Học Đường: buổi giảng — thầy đi vào bục, nhân vật ngồi án, chữ trên bảng đen 3D, giảng bằng tiếng (V-243)
   const hallSpec = spec.buildings.find((b) => b.kind === 'hoc-duong');
@@ -758,6 +774,7 @@ async function boot(): Promise<void> {
   await vat.load();
   tuVat = vat;
   await lopHoc.load(); // khoá học đã lưu — thoại Mặc Ông, chứng chỉ (R-LOP-6)
+  await sachMau.load(); // đồ đã có / đang mặc (R-TP-6)
   // ?lop=6[&buoc=giang|tam-dung|hoi|sai|het] · ?lop=thi — thử buổi giảng ngồi sẵn (chụp so thiết kế BuoiGiang-*); chỉ gỡ lỗi
   const lopThu = params.get('lop');
   if (buoiGiang && lopThu) {
@@ -921,7 +938,7 @@ async function boot(): Promise<void> {
     context: () => ({
       loading: loading.active || travelling,
       crane: !!ride?.owns,
-      covered: covered || (paused && !scrollOpen) || lopHoc.isOpen, // cuộn sách Ngồi ôn mở: thanh vẫn hiện (đứng dậy rồi làm — R-THANH-2)
+      covered: covered || (paused && !scrollOpen) || lopHoc.isOpen || sachMau.isOpen, // cuộn sách Ngồi ôn mở: thanh vẫn hiện (đứng dậy rồi làm — R-THANH-2)
       travelMap: mapOpen,
       areaMap: areaMap.open,
       talking,
@@ -956,13 +973,18 @@ async function boot(): Promise<void> {
       const w = trial?.wallet;
       const [garden, mang, farm] = w ? [w.garden, w.mang, w.nong] : await Promise.all([getGarden(), getMang(), getNong()]);
       // + măng (getMang — R-TUI-1) + nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
-      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa) };
+      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa), outfit: sachMau.outfit };
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
     portrait: () => createPlayerCharacter(params.get('nhan-vat')), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13)
+    outfitAct: async (a) => {
+      const r = await sachMau.thaoTac(a); // Mặc / Cởi ở tab Trang phục (R-TP-3)
+      return r?.ok ? r.outfit : null;
+    },
   });
   // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
-  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc, __hocXaGiang: buoiGiang });
+  if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc, __hocXaGiang: buoiGiang, __hocXaSach: sachMau });
+  if (params.has('debug')) sachMau.moThu(params); // ?sach=<trang>&mua=<mã> — chụp so thiết kế 2026-11-22.28
   onMapTap = (x, y) => {
     mapHud.hideCard(); // chạm chỗ khác → ẩn thẻ "sắp mở"
     journeyHover.clear();
@@ -1036,7 +1058,7 @@ async function boot(): Promise<void> {
     // cưỡi hạc: hoạt cảnh giữ nhân vật + camera (không đi, camera không bám)
     const riding = !!ride?.owns;
     if (buoiGiang?.locked) input.x = input.y = 0; // tự đi vào lớp: bỏ joystick / phím (R-LOP-9)
-    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen);
+    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen || sachMau.frozen);
     const pos = player.position;
     // camera bám êm: dây kéo + tự về sau lưng chậm (R-DIEU-3)
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);
@@ -1125,7 +1147,7 @@ async function boot(): Promise<void> {
       busy: {
         loading: loading.active || travelling,
         travelMap: mapOpen,
-        covered: paused || covered,
+        covered: paused || covered || sachMau.isOpen, // sách mẫu mở: bản đồ nhỏ ẩn
         talking,
         gameTable: gamePlay.active || !!mini?.active,
         sitting: player.isSitting,
@@ -1142,7 +1164,7 @@ async function boot(): Promise<void> {
       map: mapOpen || areaMap.open,
       talking: talking || gamePlay.active || chat.typing,
       sitting: player.isSitting,
-      covered: paused || covered || !!ride?.owns,
+      covered: paused || covered || !!ride?.owns || sachMau.isOpen,
       loading: loading.active || travelling,
     };
     garden?.frame(camera, hudBusy, dt);

@@ -1,5 +1,5 @@
 # Phiếu: Sách mẫu trang phục + Túi đồ tab Trang phục (mặc / cởi)
-- Trạng thái: đã chốt (thiết kế 2026-11-22.28) — chờ áp (`/ui-apply`, kế hoạch phần C nhiệm vụ 12–13)
+- Trạng thái: đã áp (2026-11-22.28) — người mẫu = ảnh giữ chỗ tới khi có model đồ (phần A / E)
 - Đã vẽ: 2026-11-22.28 — `design/screens/SachMau-*.png` (12), `TuiTrangPhuc-*.png` (6); đặc tả `design/docs/screen_specs.md` mục "Sách mẫu trang phục + Túi đồ tab Trang phục"
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-22-trang-phuc.md` phần C (nhiệm vụ 12–14), việc V-20261122-240
 - Liên quan: phiếu `2026-11-21-hinh-tab-trang-phuc.md` (hình tab, Claude Desktop làm), phiếu concept `2026-11-22-concept-tiem-may.md` (tiệm — việc khác)
