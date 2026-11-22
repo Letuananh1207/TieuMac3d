@@ -225,3 +225,6 @@ ha-ta-lowpoly.glb` |
 | V-20261122-216 | Loại bỏ ao cá ở gia viên (sân Nhà của ta) | canh | đang làm — nhánh `viec/bo-ao-gia-vien` | R-NHA-* | — |
 | V-20261122-217 | Dời bàn trà (+ đôn) ở gia viên sang dưới gốc cây đào | canh | đang làm — nhánh `viec/ban-tra-dao` | R-NHA-* | — |
 | V-20261122-218 | Vòng công cụ khi nhấn luống vườn đang thấp (đè cây) → cao lên | ui-apply | đang làm — nhánh `viec/vong-vuon-cao` | R-VUON-* | — |
+| V-20261122-223 | /ui-apply 2026-11-22.9: cầu tàu gỗ chân bậc cổng nam trấn + dời vòng "Về nhà" xuống đó (V-208 phần 2) | ui-apply | đang làm — nhánh `viec/ben-may-tran` | R-HANH-4, R-BANDO-2 | — |
+| V-20261122-224 | /ui-apply 2026-11-22.10: nhật quỹ giờ số khắc trên bệ, bỏ nhãn nổi (V-212) | ui-apply | đang làm — nhánh `viec/gio-khac-be` | R-HUD-6 | — |
+| V-20261122-225 | /ui-apply 2026-11-22.14: dắt vật nuôi đi dạo (V-196 F) | ui-apply | đang làm — nhánh `viec/dat-di-dao` | R-NONG-* mới | — |
