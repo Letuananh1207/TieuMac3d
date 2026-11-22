@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.11 — Hình minh hoạ vật nuôi: vịt, ngỗng, thỏ + trứng vịt, trứng ngỗng, lông thỏ (V-20261122-214)
+
+- Loại: giao diện (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-22-hinh-vit-ngong-tho.md`. Ảnh Gemini một lưới 3 × 2 (Claude Desktop làm trên
+  trình duyệt; tham chiếu ảnh mẫu cửa hàng `design/concept/kho-cua-hang-nong-trai/cua-hang.png` + `design/models/anh/{tho,vit,ngong}-truoc.png`), cắt
+  bằng `cat_luoi.py`, `chot` → `design/icons/nguon/<mã>.png` (512, nền trong) + `xuat/<mã>.webp` (160).
+- Mã: `vit`, `ngong`, `tho`, `trung-vit`, `trung-ngong`, `long-tho` — nhóm mới `vat-nuoi` trong `design/icons/hinh.json`. Nét nâu mềm, tô ấm, mắt to,
+  nghiêng 3/4 — cùng kiểu gà trắng / gà nâu / bê con của ảnh mẫu; có đĩa bóng mờ dưới chân như ảnh mẫu. Ngỗng không có u mỏ (người dùng vẫn chốt).
+- Áp (phiên code, `/ui-apply`): thay hình vẽ tạm bằng code của vịt / ngỗng / thỏ (`thuArt`, `web/src/ui/vatNuoiArt.ts`) và hình sản phẩm tạm trứng
+  vịt / trứng ngỗng / lông thỏ trong Cửa hàng nông trại (tab Vật nuôi, kho) — cùng cỡ / cách đặt với `web/src/ui/khoNong/ga-trang…` (phiếu bước 2–3;
+  dùng `hinh.g.ts` hay chép sang `khoNong/` là việc của phiên code).
+
 ## 2026-11-22.10 — Nhật quỹ: giờ dạng số khắc trên mặt bệ đá, bỏ nhãn viên đen nổi — ảnh concept chốt (V-212)
 
 - Loại: concept · luồng/luật (cách hiện giờ) · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-gio-nhat-quy.md`. Ảnh Gemini 2 × 2, hai vòng
