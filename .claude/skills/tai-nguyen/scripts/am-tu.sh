@@ -5,7 +5,14 @@
 #
 #   bash .claude/skills/tai-nguyen/scripts/am-tu.sh [--chi 4e00,4e0d] [--loai tu|cau] [--ghi-de] [--giong zf_017]
 #        [--kbps 48] [--nghe] [--ra <thư mục>]
+#   bash .claude/skills/tai-nguyen/scripts/am-tu.sh --nguon cosyvoice [--chi …] [--loai …] [--ghi-de] [--cach khung]
+#        [--tam <thư mục tạm>] [--chi-cham]
 #   bash .claude/skills/tai-nguyen/scripts/am-tu.sh --cai     # cài một lần (cần mạng lúc cài)
+#
+# Nguồn (--nguon): kokoro (mặc định) | cosyvoice — CosyVoice 2 (CosyVoice2-0.5B, Apache-2.0, cài sẵn C:/ai3d/tts/cosyvoice,
+# CPU, ~10–20 s / tệp). CosyVoice sinh vào thư mục tạm (mặc định C:/ai3d/tts/cosy-tam) → am_cham.py chấm từng tệp (máy nghe
+# Paraformer khớp chữ + âm từ không vút giọng cuối) → chỉ bản ĐẠT chép đè vào design/am/tu-vung/, trượt thì giữ bản cũ;
+# bao-cao.tsv ghi nguồn + điểm từng tệp. --chi-cham: chỉ chấm lại thư mục tạm có sẵn, không sinh.
 #
 # File đã có thì bỏ qua (sinh tiếp phần thiếu); --ghi-de sinh lại. Sửa một từ đọc sai: sửa pinyin trong sổ
 # (web/src/zones/sach/hsk*.ts — sổ là nguồn sự thật, máy đọc theo pinyin sổ) rồi `--chi <tên tệp> --ghi-de`.
@@ -46,11 +53,19 @@ command -v ffmpeg >/dev/null || { echo "Cần ffmpeg trong PATH (winget install 
 [[ -d "$HF_HOME/hub/models--hexgrad--Kokoro-82M-v1.1-zh" ]] && export HF_HUB_OFFLINE=1
 
 NGHE=0
+NGUON=kokoro
+TAM="$TTS/cosy-tam"
+CHI_CHAM=0
 ARGS=()
+CHAM_ARGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --nghe) NGHE=1 ;;
     --ra) RA="$2"; shift ;;
+    --nguon) NGUON="$2"; shift ;;
+    --tam) TAM="$2"; shift ;;
+    --chi-cham) CHI_CHAM=1 ;;
+    --chi) ARGS+=("$1" "$2"); CHAM_ARGS+=("$1" "$2"); shift ;;
     *) ARGS+=("$1") ;;
   esac
   shift
@@ -58,7 +73,18 @@ done
 
 DS="$TTS/am-list.tsv"
 (cd "$ROOT/web" && node scripts/check-tu.mjs --am-list --ra "$DS")
-"$PY" "$ROOT/.claude/skills/tai-nguyen/scripts/am_tu.py" --ds "$DS" --ra "$RA" "${ARGS[@]}"
+S="$ROOT/.claude/skills/tai-nguyen/scripts"
+case "$NGUON" in
+  kokoro) "$PY" "$S/am_tu.py" --ds "$DS" --ra "$RA" "${ARGS[@]}" ;;
+  cosyvoice)
+    CPY="$TTS/cosyvoice/venv/Scripts/python.exe"
+    [[ -x "$CPY" ]] || { echo "Chưa cài CosyVoice ở $TTS/cosyvoice (venv + repo + models/CosyVoice2-0.5B)" >&2; exit 1; }
+    export MODELSCOPE_CACHE="$TTS/cosyvoice/ms"
+    [[ $CHI_CHAM == 1 ]] || "$CPY" "$S/am_cosy.py" --ds "$DS" --ra "$TAM" "${ARGS[@]}"
+    "$PY" "$S/am_cham.py" --ds "$DS" --tam "$TAM" --dich "$RA" "${CHAM_ARGS[@]}"
+    ;;
+  *) echo "--nguon: kokoro | cosyvoice" >&2; exit 1 ;;
+esac
 [[ $NGHE == 1 ]] && "$PY" "$ROOT/.claude/skills/tai-nguyen/scripts/am_nghe.py" --ds "$DS" --ra "$RA"
 du -sh "$RA/tu" "$RA/cau" 2>/dev/null || true
 echo "Xong. Chép vào app: cd web && npm run am (build tự chạy). Nghe duyệt: design/am/mau-nghe.md"

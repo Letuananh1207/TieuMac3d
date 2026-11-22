@@ -190,6 +190,9 @@ trình). `--bo-dung` = chỉ làm lại từ bước mịn. Soát thêm góc ch�
 (Apache-2.0, CPU, Python `C:/ai3d/tts/venv`) → MP3 `design/am/tu-vung/{tu,cau}/`; máy đọc chữ bằng misaki rồi **đối chiếu
 pinyin sổ** (khác → đọc theo sổ, ghi `bao-cao.tsv`). `--nghe`: máy nhận dạng giọng soát sơ → `nghe-kiem.tsv`. Sửa một từ:
 sửa pinyin sổ → `--chi <tên tệp> --ghi-de`. Người dùng nghe duyệt theo `design/am/mau-nghe.md`.
+`--nguon cosyvoice` (V-20261122-207): CosyVoice 2 (Python `C:/ai3d/tts/cosyvoice/venv`, `am_cosy.py`) sinh vào thư mục tạm
+`C:/ai3d/tts/cosy-tam` → `am_cham.py` chấm từng tệp (máy nghe khớp chữ + âm từ không vút giọng cuối) → chỉ bản đạt chép đè,
+trượt giữ Kokoro; `bao-cao.tsv` có cột nguồn + điểm. Chậm (CPU, vài giờ cả bộ) — chạy nền. Kokoro `--ghi-de` sẽ đè bản CosyVoice.
 
 ## Dự phòng: chỉ có một ảnh
 

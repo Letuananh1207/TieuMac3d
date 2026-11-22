@@ -125,6 +125,41 @@ def hau_ky(wav: np.ndarray) -> np.ndarray:
     return x
 
 
+BAO_COT = ['loai', 'tep', 'chu', 'pinyin', 'nguon', 'nghe', 'f0', 'sua']
+BAO_DAU = ('# Mỗi tệp âm: nguồn (kokoro | cosyvoice) + điểm máy chấm (am_cham.py — máy nghe "mức:nghe ra"; vút cuối = số bán\n'
+           '# cung âm tiết cuối của âm từ đi lên) + sửa (Kokoro: chỗ máy đọc chữ khác pinyin sổ → đã đọc theo sổ). Sinh bởi am-tu.sh\n'
+           'loại\ttệp\tchữ\tpinyin\tnguồn\tmáy nghe\tvút cuối\tsửa\n')
+
+
+def doc_bao_cao(path: str) -> dict:
+    """bao-cao.tsv → {(loại, tệp): dòng}. Đọc được cả dạng cũ (chỉ ghi chỗ sửa, 5 cột)."""
+    out = {}
+    if not os.path.exists(path):
+        return out
+    lines = [l.rstrip('\n') for l in open(path, encoding='utf-8') if not l.startswith('#')]
+    if not lines:
+        return out
+    cu = len(lines[0].split('\t')) == 5
+    for l in lines[1:]:
+        p = l.split('\t')
+        if cu:
+            r = out.setdefault((p[0], p[1]), dict(zip(BAO_COT, p[:4] + ['kokoro', '', '', ''])))
+            r['sua'] = (r['sua'] + '; ' if r['sua'] else '') + p[4]
+        else:
+            out[(p[0], p[1])] = dict(zip(BAO_COT, p + [''] * (len(BAO_COT) - len(p))))
+    return out
+
+
+def ghi_bao_cao(path: str, bao: dict, rows: list) -> None:
+    """Ghi bao-cao.tsv theo thứ tự danh sách (đủ mọi tệp)."""
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(BAO_DAU)
+        for loai, tep, han, pinyin, _ in rows:
+            r = bao.get((loai, tep)) or {'loai': loai, 'tep': tep, 'nguon': 'kokoro'}
+            r.update(loai=loai, tep=tep, chu=han, pinyin=pinyin)
+            f.write('\t'.join(r.get(c, '') for c in BAO_COT) + '\n')
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--ds', required=True, help='danh sách tu:am-list (.tsv)')
@@ -157,7 +192,7 @@ def main() -> None:
     chi = {c.strip().removesuffix('.mp3') for c in a.chi.split(',') if c.strip()}
     os.makedirs(os.path.join(a.ra, 'tu'), exist_ok=True)
     os.makedirs(os.path.join(a.ra, 'cau'), exist_ok=True)
-    bao = []
+    bao = doc_bao_cao(os.path.join(a.ra, 'bao-cao.tsv'))
     t0, made = time.time(), 0
     tmp = tempfile.mkdtemp(prefix='am-tu-')
     for loai, tep, han, pinyin, so in rows:
@@ -165,18 +200,22 @@ def main() -> None:
         text = han.replace('…', '，').replace('——', '，')
         ps, _ = g2p(text)
         ps2, notes = doi_chieu(ps, so.split())
-        for n in notes:  # báo cáo luôn đủ cả danh sách, kể cả khi chỉ sinh vài tệp
-            bao.append('\t'.join([loai, tep, han, pinyin, n]))
+        # báo cáo luôn đủ cả danh sách, kể cả khi chỉ sinh vài tệp; ghi chú đọc theo sổ chỉ đúng cho bản Kokoro
+        sua = '; '.join(notes)
+        r = bao.setdefault((loai, tep), {'loai': loai, 'tep': tep, 'nguon': 'kokoro', 'nghe': '', 'f0': '', 'sua': ''})
+        if r.get('nguon', 'kokoro') == 'kokoro':
+            r['sua'] = sua
         if a.loai and loai != a.loai:
             continue
         if chi and tep.removesuffix('.mp3') not in chi:
             continue
         if os.path.exists(out) and not a.ghi_de:
             continue
+        r.update(nguon='kokoro', nghe='', f0='', sua=sua)
         speed = a.toc_tu if loai == 'tu' else a.toc_cau
         audio = None
-        for r in pipe.generate_from_tokens(ps2, voice=a.giong, speed=speed):
-            audio = r.audio.cpu().numpy() if audio is None else np.concatenate([audio, r.audio.cpu().numpy()])
+        for seg in pipe.generate_from_tokens(ps2, voice=a.giong, speed=speed):
+            audio = seg.audio.cpu().numpy() if audio is None else np.concatenate([audio, seg.audio.cpu().numpy()])
         x = hau_ky(audio)
         wav = os.path.join(tmp, 'x.wav')
         sf.write(wav, x, SR, subtype='PCM_16')
@@ -188,11 +227,9 @@ def main() -> None:
         made += 1
         if made % 25 == 0:
             print(f'  … {made} tệp ({time.time() - t0:.0f} s)', flush=True)
-    with open(os.path.join(a.ra, 'bao-cao.tsv'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('# Chỗ máy đọc chữ khác pinyin sổ → đã đọc theo pinyin sổ (sinh bởi am-tu.sh — nghe soát)\n')
-        f.write('loại\ttệp\tchữ\tpinyin\tsửa\n')
-        f.write(''.join(b + '\n' for b in bao))
-    print(f'Xong: {made} tệp mới · {len(bao)} chỗ đọc theo sổ (bao-cao.tsv) · {time.time() - t0:.0f} s · {dev}')
+    ghi_bao_cao(os.path.join(a.ra, 'bao-cao.tsv'), bao, rows)
+    nsua = sum(1 for r in bao.values() if r.get('sua'))
+    print(f'Xong: {made} tệp mới · {nsua} tệp đọc theo sổ (bao-cao.tsv) · {time.time() - t0:.0f} s · {dev}')
 
 
 if __name__ == '__main__':
