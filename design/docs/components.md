@@ -241,13 +241,13 @@ Một chất liệu: kính mờ `frost*` + viền `frost-line` / `frost-outline`
 | Ô chứng chỉ trong Túi đồ tab Sách (chứng chỉ mini + chip cấp, dòng chi tiết + "Xem") | `LopHoc-tui-do-doc` | son, slot |
 | Chứng chỉ treo vách (khung gỗ + dây, giấy thu nhỏ, ấn son) — đồ trong nhà tự có khi đạt | `LopHoc-treo-nha-doc` | wood, son, jade |
 
-## Thêm ở phiếu 2026-11-22-concept-thong-bao (CHỜ DUYỆT — chưa chốt, V-201)
+## Thêm ở 2026-11-22.21 (thông báo kiểu vật phẩm bay, V-201)
 
 Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm báo phẳng (bảng thay thế: `screen_specs.md` mục "Thông báo").
 
 | Thành phần | Artboard | Token |
 |---|---|---|
 | **Chữ trên cảnh** (`.tb-chu`) — không khung: trắng 700/800, viền `notice-outline` (text-shadow 8 hướng 2 px; bản mỏng 1,5 px cho nhãn ≤ 16) + bóng mờ; dùng cho sự kiện, thông tin, nhãn gợi ý | `ThongBao-*` | notice-text, notice-outline |
-| **Món nhận được** (`.tb-nhan`) — hình món to giữa màn + vầng sáng + 6 sao lấp lánh + "Tên x{n}" dưới; thu nhỏ bay theo vệt chấm vào nút đích (Túi đồ / Kho / ô dải kho / tai thanh thu gọn) | `ThongBao-su-kien-*`, `-bay-doc`, `-gop-doc` | notice-glow, notice-spark, notice-trail, notice-count |
+| **Món nhận được** (`.tb-nhan`) — hình món to giữa màn + vầng sáng + 6 sao lấp lánh + "Tên x{n}" dưới; thu nhỏ bay theo vệt chấm vào nút Túi đồ (hoặc ô dải kho / tai thanh thu gọn khi Túi đồ ẩn); Văn tiền dùng chung (xu to) | `ThongBao-su-kien-*`, `-bay-doc`, `-gop-doc` | notice-glow, notice-spark, notice-trail, notice-count |
 | **Dòng báo** (`.tb-dong`) — lỗi (chữ `notice-error` viền `notice-error-outline`, rung ngang; hình món mờ xám + dấu ✕ son 18 nếu có) hoặc thông tin (chữ trắng mỏng, hình nhỏ 34 bên trái nếu có) | `ThongBao-loi-*`, `ThongBao-tin-*` | notice-error, lacquer |
 | **Hàng gợi ý thao tác** (`.tb-goi-y`) — dùng lại **ô phím chung** `ui/phimNho.ts` ở cỡ hàng (`.phim-o.phim-hang`: cao 22, chữ 11,5/700, đệm 0 7; cùng nền / viền chip) + nhãn chữ trên cảnh 14 (máy) / 13 (cảm ứng); cảm ứng: chip cùng cỡ chứa **biểu tượng chạm** thay chữ phím | `ThongBao-goi-y-*`, `ThongBao-su-kien-may` | notice-text, (chip phimNho) |

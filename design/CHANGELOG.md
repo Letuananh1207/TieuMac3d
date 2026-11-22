@@ -3,6 +3,24 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-22.21 — Thông báo kiểu "vật phẩm bay": sự kiện, lỗi, thông tin, gợi ý phím đáy (V-201)
+
+- Loại: giao diện · token · chuỗi · luồng/luật · Phiếu `docs/phieu_thiet_ke/2026-11-22-concept-thong-bao.md` (concept 2026-11-22.2). Phiên VS Code
+  thiết kế thay (người dùng nhờ), người dùng duyệt 2026-11-22.
+- Một hệ thông báo **không khung, không dải / viên thuốc** thay mọi toast / hint: (a) **sự kiện** — hình món to giữa màn + vầng sáng + sao,
+  "{Tên} x{n}", giữ 1,2 s rồi bay 0,52 s theo vệt chấm vào **nút Túi đồ — luôn Túi đồ, kể cả món Nông trại**; gộp cùng món, khác món xếp hàng;
+  (b) **lỗi** chữ đỏ ấm viền nâu son, rung ngang, hình món xám + ✕ son; (c) **thông tin** chữ trắng viền; (d) **gợi ý thao tác** = hàng ô phím
+  (component chung `phimNho`, biến thể hàng) + nhãn ở đáy (máy tính, thường trực); cảm ứng chip biểu tượng chạm, **chỉ 3 lần đầu mỗi chế độ**.
+  **Văn tiền = một món** (xu to giữa màn "+n Văn tiền" + lý do → Túi đồ), bỏ xu bay đỉnh màn; khoản trừ = dòng thông tin. **Bỏ hẳn** viên
+  "Chạm để mở bản đồ". Giảm chuyển động: không bay / rung, chỉ mờ.
+- Đặc tả: `design/docs/screen_specs.md` mục "Thông báo" (số đo dọc / ngang / máy, nhịp ms, đích, hàng đợi, nội dung gợi ý theo chế độ, **bảng
+  thay thế** 16 chỗ đang dùng). `components.md`, 8 token `notice-*`, 29 chuỗi `notice*` / `hint*` (`l10n/vi.arb`).
+- Artboard (canvas + `design/source/`): `ThongBao-{su-kien-doc,su-kien-ngang,su-kien-may,bay-doc,gop-doc,loi-doc,loi-ngang,loi-may,tin-doc,tin-ngang,
+  goi-y-doc,goi-y-ngang,goi-y-vuon-may,goi-y-trang-tri-may,tien-doc,tien-tru-doc,nhip}`; ảnh `design/screens/ThongBao-*.png` (17).
+- Đổi luật (phiên code hỏi người dùng rồi sửa sổ): **R-TIEN-5** (viết lại theo Văn tiền = món), R-VUON-6 (tấm báo "vào kho" → sự kiện bay Túi
+  đồ), R-NONG-3 (tấm báo từ chối → lỗi), R-NHA-6 (gợi ý trên dải kho), R-DIEU-9 (ô phím chung thêm biến thể hàng), luật bản đồ nhỏ (bỏ viên gợi ý).
+- Phiên code đối chiếu phím thật khi đang ngồi câu (`E` Giật cần · `Esc` Đóng là giả định). Tiếp: `/ui-apply`.
+
 ## 2026-11-22.20 — Model giảng đường lớp học HSK (Tripo, V-232)
 
 - Loại: tài nguyên 3D · Phiếu `docs/phieu_thiet_ke/2026-11-22-anh-giang-duong.md` (ảnh 2026-11-22.18) · người dùng duyệt ảnh so 2026-11-22.

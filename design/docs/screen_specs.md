@@ -1285,7 +1285,7 @@ Mẫu một mục:
 - Chuỗi: khoá `course*` trong `l10n/vi.arb` (93 khoá) + `bagBooksEmpty` sửa.
 - Ảnh: `screens/LopHoc-*.png` (25 ảnh; nền giữ chỗ = ảnh concept nội thất lớp, cảnh thật là 3D).
 
-## Thông báo — sự kiện (vật phẩm bay) · lỗi · thông tin · gợi ý thao tác (mục chung HUD) · artboard `ThongBao-{su-kien-doc,su-kien-ngang,su-kien-may,bay-doc,gop-doc,loi-doc,loi-ngang,loi-may,tin-doc,tin-ngang,goi-y-doc,goi-y-ngang,goi-y-vuon-may,goi-y-trang-tri-may,tien-doc,nhip}.dc.html` · **CHỜ DUYỆT** (chưa có mục CHANGELOG; concept chốt 2026-11-22.2, phiếu `docs/phieu_thiet_ke/2026-11-22-concept-thong-bao.md`, V-201)
+## Thông báo — sự kiện (vật phẩm bay) · lỗi · thông tin · gợi ý thao tác (mục chung HUD) · artboard `ThongBao-{su-kien-doc,su-kien-ngang,su-kien-may,bay-doc,gop-doc,loi-doc,loi-ngang,loi-may,tin-doc,tin-ngang,goi-y-doc,goi-y-ngang,goi-y-vuon-may,goi-y-trang-tri-may,tien-doc,tien-tru-doc,nhip}.dc.html` · từ mục 2026-11-22.21 (concept 2026-11-22.2, phiếu `docs/phieu_thiet_ke/2026-11-22-concept-thong-bao.md`, V-201)
 
 - Mục đích: một hệ thông báo chung, **không khung, không dải / viên thuốc**, thay toàn bộ toast / hint hiện có. Bốn loại:
   **sự kiện** (nhận món — hình bay), **lỗi**, **thông tin**, **gợi ý thao tác** (thường trực khi ở chế độ). Người dùng cấm dải viên thuốc
@@ -1304,6 +1304,7 @@ Mẫu một mục:
 | Cỡ hình | 96 | 80 | 112 |
 | Chữ | 22/800 | 19/800 | 26/800 |
 | Hình khi chạm đích | 36 | 32 | 40 |
+| Đích | nút **Túi đồ** thanh công cụ (mọi món) | như dọc | như dọc |
 
   Màn cỡ khác: tâm x = giữa vùng an toàn; tâm y = safe-top + 30 % chiều cao còn lại (dọc) / 32 % (ngang, máy).
 - **Nhịp** (`ThongBao-nhip`): vào **280 ms** (hình 0,6 → 1,08 → 1, y +24 → 0, mờ 0 → 1, cubic-bezier(.34,1.56,.64,1); vầng sáng nở 400 ms) →
@@ -1312,16 +1313,18 @@ Mẫu một mục:
   chạm: nút đích nảy 1,12× 200 ms + quầng vàng 400 ms. Tổng ≈ 2,0 s.
 - **Nhiều món**: cùng món (cùng mã) tới khi món đó **chưa bay** → **gộp** "x{n}" (số nảy 1,18× 120 ms, màu `notice-count` 300 ms; giữ thêm
   600 ms, tổng giữ ≤ 2 400). Khác món → **xếp hàng** (không hiện hàng chờ); món kế bắt đầu vào khi món trước bắt đầu bay. Hàng ≥ 3 → giữ rút
-  còn 600 ms. Hàng ≥ 6 → phần còn lại gộp một báo: hình Túi đồ / Kho + "{n} món vào túi" / "{n} món vào kho". Thu hoạch / nhặt nhiều cùng lúc
+  còn 600 ms. Hàng ≥ 6 → phần còn lại gộp một báo: hình Túi đồ + "{n} món vào túi". Thu hoạch / nhặt nhiều cùng lúc
   là **một** báo ("Cải ngọt x3", "Trứng gà x4").
-- **Đích** = nơi món thật sự vào: đồ trang trí, hạt, sách, nông sản vườn nhà (kho vườn ở Túi đồ tab Vườn) → nút **Túi đồ** thanh công cụ; món
-  Nông trại (cá câu, trứng, sữa, lông, cỏ khô, cá giống mua) → nút **Kho** cột phải. Đích ẩn: thanh thu gọn (R-THANH-3) → tai "‹"; chế độ trang
-  trí (thanh ẩn, R-NHA-6) → ô của món trong dải kho (ô sáng + số +1); không có đích → thu nhỏ + mờ tại chỗ. Đang mở chính bảng đích (Kho, Túi
-  đồ) → bay vào ô của món trong bảng; bảng khác đang mở → hiện giữa màn trên bảng, **không bay**, mờ tại chỗ. Màn Flutter che → hàng đợi giữ
+- **Đích: luôn nút Túi đồ** (người dùng duyệt 2026-11-22) — mọi món, kể cả món Nông trại (cá câu, trứng, sữa, lông, cỏ khô, cá giống mua)
+  dù món thật vào Kho nông trại; không bay vào nút Kho. Đích ẩn: thanh thu gọn (R-THANH-3) → tai "‹"; chế độ trang
+  trí (thanh ẩn, R-NHA-6) → ô của món trong dải kho (ô sáng + số +1); không có đích → thu nhỏ + mờ tại chỗ. Đang mở Túi đồ → bay vào ô của món trong bảng; bảng khác đang mở → hiện giữa màn trên bảng, **không bay**, mờ tại chỗ. Màn Flutter che → hàng đợi giữ
   lại (tối đa 3 mới nhất), phát khi về cảnh.
-- **Văn tiền** (`ThongBao-tien-doc`, **đề xuất A**): không đi qua hệ món — giữ luồng R-TIEN-5 (xu bay lên giữa đỉnh màn, "+n"), chỉ đổi nhãn lý do
-  sang **chữ trên cảnh** (xu 20 + "+39 · Bán nông sản" 14/700, bỏ viên kính); "+n" 22/800 `notice-count`, tâm x giữa, đỉnh = safe-top + 17.
-  (Đề xuất B: xu to giữa màn "+39 Văn tiền" như món rồi bay lên — chờ người dùng chọn.)
+- **Văn tiền = một món** (`ThongBao-tien-doc`, người dùng chọn B 2026-11-22): xu to (vẽ theo đồng xu ví: vành `coin-rim`, mặt `gold`, lỗ
+  vuông, không chữ) cỡ 84 dọc / 72 ngang / 100 máy ở khe sự kiện, vầng sáng + sao như món; chữ "**+{n}** Văn tiền" 22/800 (số `notice-count`),
+  dòng lý do chữ trên cảnh 14/700 ngay dưới ("Bán nông sản", "Học bài Chào hỏi", "Thắng Cờ caro"); bay vào **Túi đồ** (số dư xem ở Túi đồ).
+  **Bỏ** luồng cũ R-TIEN-5 (xu nhỏ bay lên giữa đỉnh + nhãn lý do viên kính). Nhiều khoản liên tiếp → gộp cộng dồn "+{tổng}", dòng lý do =
+  khoản mới nhất. Trên màn Flutter → hàng đợi như món. **Khoản trừ** ngoài cửa hàng ("−40 Văn tiền · Hạt Ngô", "−5 Văn tiền · Cho Tiểu Líu Lo")
+  → dòng **thông tin** có xu 26 bên trái, không bay (`ThongBao-tien-tru-doc`).
 - Giảm chuyển động (`prefers-reduced-motion`): không bay, không nảy, sao tĩnh; mờ vào 150 → giữ 1 600 → mờ ra 200; nút đích sáng tĩnh 600 ms.
 
 ### (b) Lỗi — "dòng báo"
@@ -1352,8 +1355,10 @@ Mẫu một mục:
   Tĩnh toạ đã ẩn (V-228) nên **Space Nhảy** nằm trong hàng khi đứng ở chỗ có việc. Trang trí: ngay trên dải kho, cách 16.
 - **Cảm ứng**: không có phím → **một** cặp: chip cùng cỡ chứa **biểu tượng chạm** (ngón tay, nét trắng 14) + nhãn ngắn. Dọc: giữa, đáy cách 196
   (trên joystick / Chào / Nhảy); ngang: giữa, đáy = đỉnh thanh công cụ + 8 (cách đáy 76; thanh thu gọn → 37). Trang trí: trên dải kho cách 16.
-- Nhịp: hiện 200 (mờ), đổi nội dung mờ chéo 160, ẩn 160. Thường trực khi còn ở chế độ / còn đứng ở chỗ có việc.
-- Nội dung theo chế độ (phím theo `zones/phimNut.ts`; dòng "đang ngồi câu" phiên code đối chiếu phím thật):
+- Nhịp: hiện 200 (mờ), đổi nội dung mờ chéo 160, ẩn 160. Máy tính: thường trực khi còn ở chế độ / còn đứng ở chỗ có việc. **Cảm ứng: chỉ 3
+  lần đầu vào mỗi chế độ** (đếm riêng từng chế độ, lưu máy), sau đó không hiện (người dùng duyệt 2026-11-22).
+- Nội dung theo chế độ (phím theo `zones/phimNut.ts`). **Phiên code đối chiếu phím thật** ở dòng "Đang ngồi câu" (`E` Giật cần · `Esc` Đóng là
+  giả định), sửa chữ theo phím thật, không đổi kiểu:
 
 | Chế độ | Máy tính | Cảm ứng |
 |---|---|---|
@@ -1378,15 +1383,16 @@ Mẫu một mục:
 | `#gardenToast` thu hoạch / "+1 Cỏ khô vào kho" / làm xong việc | `ui/gardenHud.ts`, `homeGarden.ts`, `nongTrai.ts` | **sự kiện** (Túi đồ ở nhà · Kho ở Nông trại); "chín rồi", "Đã gieo" → **thông tin** |
 | Toast từ chối nông trại (thiếu hạt, kho đầy, ao chưa có cá, cấm câu) | `zones/nongHud.ts` `refuseToast` | **lỗi** |
 | Kết quả câu cá (chữ nổi "+1 Cá …") | `zones/aoCa.ts`, `zones/nongHud.ts` `doneFloat` | **sự kiện** → Kho. Bảng / nhãn trạng thái ao `#gardenLabel` (tên cá, thanh tiến độ) **giữ nguyên** — không phải thông báo |
-| `.mm-hint` "Chạm để mở bản đồ" cạnh bản đồ nhỏ | `ui/miniMap.ts`, `areaMap.css` | **bỏ** viên; máy: ô phím `B` có sẵn trên bản đồ nhỏ là đủ; cảm ứng lần đầu → **gợi ý** chữ chạm một lần |
+| `.mm-hint` "Chạm để mở bản đồ" cạnh bản đồ nhỏ | `ui/miniMap.ts`, `areaMap.css` | **bỏ hẳn** (người dùng 2026-11-22) — không thay gì; máy đã có ô phím `B` trên bản đồ nhỏ |
 | `.hc-hint` chữ gợi ý đáy (cuộn mực / dẫn cam) | `style.css`, `ui/danCamHud.css` | **gợi ý** |
 | `.sp-toast` / `.ch-toast` "đã mua" | `ui/shop.css`, `ui/cuaHang.css` | **sự kiện** (đang trong bảng → không bay, mờ tại chỗ) |
+| Hiệu ứng nhận tiền (xu bay lên giữa đỉnh + nhãn lý do) | `ui/wallet.ts` … (R-TIEN-5) | **sự kiện** Văn tiền (xu to → Túi đồ); khoản trừ → **thông tin** |
 | `.sp-toast` / `.ch-toast` "không đủ xu" | như trên | **lỗi** |
 | `.lt-hint`, `.mh-hint` (Lưu thưởng, Hái măng) | `ui/luuHud.css`, `ui/mangHud.ts` | **gợi ý** |
 | Chữ nổi vườn ("+{n} {cây}" trên luống, R-VUON-6) | `ui/gardenFloat.ts` | **giữ** chữ nổi gắn luống 3D; tấm báo "+{n} {cây} vào kho" → **sự kiện** |
 
-- Luật bị chạm (phiên code hỏi rồi sửa sổ): R-VUON-6 ("tấm báo … vào kho" → sự kiện bay), R-NHA-6 (gợi ý trên dải kho), R-TIEN-5 (nhãn lý do
-  bỏ viên kính — nếu chọn A), R-NONG-3 (tấm báo từ chối → lỗi), R-DIEU-9 (ô phím chung thêm biến thể hàng).
-- Chuỗi: `notice*`, `hint*` trong `l10n/vi.arb` (28 khoá, CHỜ DUYỆT); dùng lại `decorHint*`, `toolRing*` hiện có cho nội dung cũ.
-- Ảnh: `screens/ThongBao-*.png` (16; nền = ảnh chụp cảnh thật, HUD vẽ giản lược; hình món tạm: cá chép bảng ao, cải từ ảnh Tripo
-  `source/thong-bao/cai.png`). Chưa đưa lên canvas.
+- Luật bị chạm (phiên code hỏi rồi sửa sổ): R-VUON-6 ("tấm báo … vào kho" → sự kiện bay), R-NHA-6 (gợi ý trên dải kho), **R-TIEN-5** (viết lại:
+  xu to giữa màn như món → Túi đồ, bỏ xu bay đỉnh màn; khoản trừ = dòng thông tin), R-THANH / bản đồ nhỏ (bỏ viên "Chạm để mở bản đồ"), R-NONG-3 (tấm báo từ chối → lỗi), R-DIEU-9 (ô phím chung thêm biến thể hàng).
+- Chuỗi: `notice*`, `hint*` trong `l10n/vi.arb` (29 khoá); dùng lại `decorHint*`, `toolRing*` hiện có cho nội dung cũ.
+- Ảnh: `screens/ThongBao-*.png` (17; nền = ảnh chụp cảnh thật, HUD vẽ giản lược; hình món tạm: cá chép bảng ao, cải từ ảnh Tripo
+  `source/thong-bao/cai.png`; xu to `source/thong-bao/xu-to.svg`).

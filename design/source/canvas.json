@@ -2170,6 +2170,90 @@
       "w": 1960,
       "h": 640
     },
+    "DatDiDao-trang-thai.dc.html": {
+      "x": 0,
+      "y": 101214,
+      "w": 1500,
+      "h": 980,
+      "title": "DatDiDao-trang-thai"
+    },
+    "DatDiDao-the-doc.dc.html": {
+      "x": 0,
+      "y": 102314,
+      "w": 390,
+      "h": 844,
+      "title": "DatDiDao-the-doc"
+    },
+    "DatDiDao-the-doi-doc.dc.html": {
+      "x": 470,
+      "y": 102314,
+      "w": 390,
+      "h": 844,
+      "title": "DatDiDao-the-doi-doc"
+    },
+    "DatDiDao-dang-dat-doc.dc.html": {
+      "x": 940,
+      "y": 102314,
+      "w": 390,
+      "h": 844,
+      "title": "DatDiDao-dang-dat-doc"
+    },
+    "DatDiDao-dang-dat-the-doc.dc.html": {
+      "x": 1410,
+      "y": 102314,
+      "w": 390,
+      "h": 844,
+      "title": "DatDiDao-dang-dat-the-doc"
+    },
+    "DatDiDao-dang-dat-mo-doc.dc.html": {
+      "x": 1880,
+      "y": 102314,
+      "w": 390,
+      "h": 844,
+      "title": "DatDiDao-dang-dat-mo-doc"
+    },
+    "DatDiDao-doi-con-doc.dc.html": {
+      "x": 2350,
+      "y": 102314,
+      "w": 390,
+      "h": 844,
+      "title": "DatDiDao-doi-con-doc"
+    },
+    "DatDiDao-ve-chuong-doc.dc.html": {
+      "x": 2820,
+      "y": 102314,
+      "w": 390,
+      "h": 844,
+      "title": "DatDiDao-ve-chuong-doc"
+    },
+    "DatDiDao-dang-dat-ngang.dc.html": {
+      "x": 0,
+      "y": 103298,
+      "w": 844,
+      "h": 390,
+      "title": "DatDiDao-dang-dat-ngang"
+    },
+    "DatDiDao-dang-dat-mo-ngang.dc.html": {
+      "x": 924,
+      "y": 103298,
+      "w": 844,
+      "h": 390,
+      "title": "DatDiDao-dang-dat-mo-ngang"
+    },
+    "DatDiDao-may.dc.html": {
+      "x": 1848,
+      "y": 103298,
+      "w": 1280,
+      "h": 720,
+      "title": "DatDiDao-may"
+    },
+    "DatDiDao-may-dang-dat.dc.html": {
+      "x": 3208,
+      "y": 103298,
+      "w": 1280,
+      "h": 720,
+      "title": "DatDiDao-may-dang-dat"
+    },
     "LopHoc-chon-cap-doc.dc.html": {
       "x": 0,
       "y": 104560,
@@ -2344,6 +2428,125 @@
       "w": 390,
       "h": 844,
       "title": "Lớp học · chứng chỉ treo vách ở gian trong Nhà của ta · dọc"
+    },
+    "ThongBao-su-kien-doc.dc.html": {
+      "x": 0,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Thông báo · sự kiện · dọc — Cá chép x1 (ao Nông trại → Túi đồ)"
+    },
+    "ThongBao-bay-doc.dc.html": {
+      "x": 470,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Thông báo · đang bay vào Túi đồ (Cải ngọt x3, vườn nhà) · dọc"
+    },
+    "ThongBao-gop-doc.dc.html": {
+      "x": 940,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Thông báo · gộp cùng món x3 + quy tắc xếp hàng · dọc"
+    },
+    "ThongBao-loi-doc.dc.html": {
+      "x": 1410,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Thông báo · lỗi · dọc — Thiếu hạt (hình món mờ xám + dấu ✕ son)"
+    },
+    "ThongBao-tin-doc.dc.html": {
+      "x": 1880,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Thông báo · thông tin · dọc — Gà trắng về chuồng rồi"
+    },
+    "ThongBao-goi-y-doc.dc.html": {
+      "x": 2350,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Gợi ý thao tác · cảm ứng · dọc — Chạm luống để chăm"
+    },
+    "ThongBao-tien-doc.dc.html": {
+      "x": 2820,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Thông báo · Văn tiền — xu to giữa màn như một món, bay vào Túi đồ"
+    },
+    "ThongBao-tien-tru-doc.dc.html": {
+      "x": 3290,
+      "y": 107054,
+      "w": 390,
+      "h": 844,
+      "title": "Thông báo · Văn tiền khoản trừ — dòng thông tin"
+    },
+    "ThongBao-su-kien-ngang.dc.html": {
+      "x": 0,
+      "y": 108018,
+      "w": 844,
+      "h": 390,
+      "title": "Thông báo · sự kiện · ngang — Cá chép x1"
+    },
+    "ThongBao-loi-ngang.dc.html": {
+      "x": 924,
+      "y": 108018,
+      "w": 844,
+      "h": 390,
+      "title": "Thông báo · lỗi · ngang — Không đặt được (trang trí, trên dải kho)"
+    },
+    "ThongBao-tin-ngang.dc.html": {
+      "x": 1848,
+      "y": 108018,
+      "w": 844,
+      "h": 390,
+      "title": "Thông báo · thông tin · ngang — Đã cất … vào túi (bay vào ô dải kho)"
+    },
+    "ThongBao-goi-y-ngang.dc.html": {
+      "x": 2772,
+      "y": 108018,
+      "w": 844,
+      "h": 390,
+      "title": "Gợi ý thao tác · cảm ứng · ngang (trên thanh công cụ, cách 8)"
+    },
+    "ThongBao-su-kien-may.dc.html": {
+      "x": 0,
+      "y": 108528,
+      "w": 1280,
+      "h": 720,
+      "title": "Thông báo · sự kiện · máy tính 1280×720 + gợi ý phím đáy"
+    },
+    "ThongBao-loi-may.dc.html": {
+      "x": 1360,
+      "y": 108528,
+      "w": 1280,
+      "h": 720,
+      "title": "Thông báo · lỗi · máy tính — Ao chưa có cá (từ chối nông trại)"
+    },
+    "ThongBao-goi-y-vuon-may.dc.html": {
+      "x": 2720,
+      "y": 108528,
+      "w": 1280,
+      "h": 720,
+      "title": "Gợi ý thao tác · máy tính · vườn (vòng mở: 1–6 Chọn · Esc Đóng)"
+    },
+    "ThongBao-goi-y-trang-tri-may.dc.html": {
+      "x": 4080,
+      "y": 108528,
+      "w": 1280,
+      "h": 720,
+      "title": "Gợi ý thao tác · máy tính · trang trí đang cầm món (trên dải kho)"
+    },
+    "ThongBao-nhip.dc.html": {
+      "x": 5440,
+      "y": 108528,
+      "w": 1280,
+      "h": 720,
+      "title": "Thông báo · nhịp hiện / giữ / bay / tắt + giảm chuyển động"
     }
   },
   "createdOnFiles": {
@@ -2433,7 +2636,8 @@
     "tieu-de-trlam-lt",
     "tieu-de-trlam-mang",
     "tieu-de-trlam-dan",
-    "tieu-de-trlam-chung"
+    "tieu-de-trlam-chung",
+    "tieu-de-lop-hoc-hsk"
   ],
   "notes": {
     "ban-do-ghi-chu": {
@@ -3038,6 +3242,20 @@
       "text": "Bộ ảnh Tripo — Nhà của ta · Hạc",
       "kind": "title1",
       "maxW": 3000
+    },
+    "tieu-de-dat-di-dao": {
+      "x": 0,
+      "y": 101014,
+      "text": "Dắt vật nuôi đi dạo — nút trên thẻ con, chỉ báo đang dắt, về chuồng (phiếu 2026-11-22-dat-di-dao, V-196)",
+      "kind": "title1",
+      "maxW": 3000
+    },
+    "tieu-de-lop-hoc-hsk": {
+      "x": 0,
+      "y": 104300,
+      "text": "Lớp học HSK — chọn cấp, lộ trình, buổi học, kiểm tra, chứng chỉ (phiếu 2026-11-22-lop-hoc-hsk, V-231) · đã chốt 2026-11-22.19",
+      "kind": "title1",
+      "maxW": 7500
     }
   },
   "order": [
@@ -3367,7 +3585,61 @@
     "TrucLam-nut-trang-thai.dc.html",
     "TrucLam-ghi-chu.dc.html",
     "NhaTa-bo-anh.dc.html",
-    "Hac-bo-anh.dc.html"
+    "Hac-bo-anh.dc.html",
+    "DatDiDao-trang-thai.dc.html",
+    "DatDiDao-the-doc.dc.html",
+    "DatDiDao-the-doi-doc.dc.html",
+    "DatDiDao-dang-dat-doc.dc.html",
+    "DatDiDao-dang-dat-the-doc.dc.html",
+    "DatDiDao-dang-dat-mo-doc.dc.html",
+    "DatDiDao-doi-con-doc.dc.html",
+    "DatDiDao-ve-chuong-doc.dc.html",
+    "DatDiDao-dang-dat-ngang.dc.html",
+    "DatDiDao-dang-dat-mo-ngang.dc.html",
+    "DatDiDao-may.dc.html",
+    "DatDiDao-may-dang-dat.dc.html",
+    "LopHoc-chon-cap-doc.dc.html",
+    "LopHoc-chon-cap-khoa-doc.dc.html",
+    "LopHoc-chon-cap-bien-soan-doc.dc.html",
+    "LopHoc-xac-nhan-thi-vuot-doc.dc.html",
+    "LopHoc-lo-trinh-doc.dc.html",
+    "LopHoc-lo-trinh-xong-doc.dc.html",
+    "LopHoc-buoi-dau-doc.dc.html",
+    "LopHoc-buoi-xong-doc.dc.html",
+    "LopHoc-kiem-tra-doc.dc.html",
+    "LopHoc-kiem-tra-dung-doc.dc.html",
+    "LopHoc-kiem-tra-nop-doc.dc.html",
+    "LopHoc-ket-qua-dat-doc.dc.html",
+    "LopHoc-ket-qua-chua-dat-doc.dc.html",
+    "LopHoc-chung-chi-doc.dc.html",
+    "LopHoc-chon-cap-ngang.dc.html",
+    "LopHoc-lo-trinh-ngang.dc.html",
+    "LopHoc-buoi-dau-ngang.dc.html",
+    "LopHoc-buoi-xong-ngang.dc.html",
+    "LopHoc-kiem-tra-ngang.dc.html",
+    "LopHoc-ket-qua-dat-ngang.dc.html",
+    "LopHoc-chung-chi-ngang.dc.html",
+    "LopHoc-lo-trinh-may.dc.html",
+    "LopHoc-kiem-tra-may.dc.html",
+    "LopHoc-tui-do-doc.dc.html",
+    "LopHoc-treo-nha-doc.dc.html",
+    "ThongBao-su-kien-doc.dc.html",
+    "ThongBao-bay-doc.dc.html",
+    "ThongBao-gop-doc.dc.html",
+    "ThongBao-loi-doc.dc.html",
+    "ThongBao-tin-doc.dc.html",
+    "ThongBao-goi-y-doc.dc.html",
+    "ThongBao-tien-doc.dc.html",
+    "ThongBao-tien-tru-doc.dc.html",
+    "ThongBao-su-kien-ngang.dc.html",
+    "ThongBao-loi-ngang.dc.html",
+    "ThongBao-tin-ngang.dc.html",
+    "ThongBao-goi-y-ngang.dc.html",
+    "ThongBao-su-kien-may.dc.html",
+    "ThongBao-loi-may.dc.html",
+    "ThongBao-goi-y-vuon-may.dc.html",
+    "ThongBao-goi-y-trang-tri-may.dc.html",
+    "ThongBao-nhip.dc.html"
   ],
   "pages": [],
   "title": "Học Xá 3D – giao diện app"

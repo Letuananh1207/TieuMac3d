@@ -3,42 +3,42 @@
   "color": {
     "notice-text": {
       "value": "#FFFFFF",
-      "note": "chữ thông báo trên cảnh (sự kiện / thông tin / nhãn gợi ý) — không khung, viền notice-outline; CHỜ DUYỆT (ThongBao-*, V-201)",
+      "note": "chữ thông báo trên cảnh (sự kiện / thông tin / nhãn gợi ý) — không khung, viền notice-outline — 2026-11-22.21 (ThongBao-*, V-201)",
       "code": "chưa có"
     },
     "notice-outline": {
       "value": "rgba(36,50,58,.92)",
-      "note": "viền chữ thông báo: text-shadow 8 hướng 2 px (nhãn mỏng 1,5 px) + bóng 0 3 8 rgba(0,0,0,.35); CHỜ DUYỆT (V-201)",
+      "note": "viền chữ thông báo: text-shadow 8 hướng 2 px (nhãn mỏng 1,5 px) + bóng 0 3 8 rgba(0,0,0,.35) — 2026-11-22.21",
       "code": "chưa có"
     },
     "notice-glow": {
       "value": "radial-gradient(circle, rgba(255,236,178,.95) 0%, rgba(255,214,120,.55) 34%, rgba(255,214,120,.18) 55%, transparent 70%)",
-      "note": "vầng sáng sau hình món nhận được, đường kính 2 × cỡ hình; CHỜ DUYỆT (V-201)",
+      "note": "vầng sáng sau hình món nhận được, đường kính 2 × cỡ hình — 2026-11-22.21",
       "code": "chưa có"
     },
     "notice-spark": {
       "value": "#FFF4D6",
-      "note": "sao lấp lánh 4 cánh quanh hình món (viền rgba(214,160,60,.55)); CHỜ DUYỆT (V-201)",
+      "note": "sao lấp lánh 4 cánh quanh hình món (viền rgba(214,160,60,.55)) — 2026-11-22.21",
       "code": "chưa có"
     },
     "notice-trail": {
       "value": "#F2C45A",
-      "note": "chấm vệt bay vào đích (quầng 0 0 6 2 rgba(255,214,120,.8)); trùng màu viền ô chọn Sổ từ; CHỜ DUYỆT (V-201)",
+      "note": "chấm vệt bay vào đích (quầng 0 0 6 2 rgba(255,214,120,.8)); trùng màu viền ô chọn Sổ từ — 2026-11-22.21",
       "code": "chưa có"
     },
     "notice-error": {
       "value": "#FF7A5C",
-      "note": "chữ báo lỗi đỏ ấm, viền notice-error-outline; CHỜ DUYỆT (V-201)",
+      "note": "chữ báo lỗi đỏ ấm, viền notice-error-outline — 2026-11-22.21",
       "code": "chưa có"
     },
     "notice-error-outline": {
       "value": "#5A1A10",
-      "note": "viền chữ báo lỗi (nâu son sẫm); CHỜ DUYỆT (V-201)",
+      "note": "viền chữ báo lỗi (nâu son sẫm) — 2026-11-22.21",
       "code": "chưa có"
     },
     "notice-count": {
       "value": "#FFE08A",
-      "note": "số vừa gộp (\"x3\" lúc nảy 300 ms) và \"+n\" Văn tiền; CHỜ DUYỆT (V-201)",
+      "note": "số vừa gộp (\"x3\" lúc nảy 300 ms) và \"+n\" Văn tiền — 2026-11-22.21",
       "code": "chưa có"
     },
     "ink": {
