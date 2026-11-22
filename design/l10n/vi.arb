@@ -1798,5 +1798,117 @@
   "courseHangNotYet": "Chưa đạt",
   "@courseHangNotYet": {
     "description": "Thẻ chứng chỉ cấp chưa đạt (mờ, không đặt được) (phiếu 2026-11-22-lop-hoc-hsk, 2026-11-22.19)"
+  },
+  "noticeItemCount": "{item} x{n}",
+  "@noticeItemCount": {
+    "description": "Sự kiện nhận món: tên + số dưới hình (\"Cá chép x1\"); gộp cùng món → số tăng — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticeManyToBag": "{n} món vào túi",
+  "@noticeManyToBag": {
+    "description": "Hàng đợi ≥ 6 món: gộp phần còn lại, hình Túi đồ — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticeManyToStore": "{n} món vào kho",
+  "@noticeManyToStore": {
+    "description": "Như trên khi đích là Kho nông trại — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticeStored": "Đã cất {item} vào túi",
+  "@noticeStored": {
+    "description": "Thông tin: cất đồ trang trí (thay decorToast) — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticePetHome": "{pet} về chuồng rồi",
+  "@noticePetHome": {
+    "description": "Thông tin: thả vật nuôi về chuồng — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticeErrNoSeed": "Thiếu hạt",
+  "@noticeErrNoSeed": {
+    "description": "Lỗi: gieo khi hết hạt — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticeErrNoSeedSub": "Mua hạt ở Tạp hoá",
+  "@noticeErrNoSeedSub": {
+    "description": "Dòng phụ của Thiếu hạt — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticeErrCantPlace": "Không đặt được",
+  "@noticeErrCantPlace": {
+    "description": "Lỗi trang trí; dòng phụ = lý do có sẵn (Vướng tường …) — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "noticeErrNoCoin": "Không đủ Văn tiền",
+  "@noticeErrNoCoin": {
+    "description": "Lỗi cửa hàng (thay sp-toast / ch-toast) — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyJump": "Nhảy",
+  "@hintKeyJump": {
+    "description": "Gợi ý phím Space (máy tính) — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyFish": "Câu cá",
+  "@hintKeyFish": {
+    "description": "Gợi ý phím E gần chỗ câu — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyHook": "Giật cần",
+  "@hintKeyHook": {
+    "description": "Gợi ý phím E khi phao chìm — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyRingOpen": "Mở vòng",
+  "@hintKeyRingOpen": {
+    "description": "Vườn: phím E ở luống gần nhất — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyPlot": "Chọn luống",
+  "@hintKeyPlot": {
+    "description": "Vườn: Click — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyPick": "Chọn",
+  "@hintKeyPick": {
+    "description": "Vòng công cụ mở: 1–6 — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyClose": "Đóng",
+  "@hintKeyClose": {
+    "description": "Esc — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyRotate": "Xoay 45°",
+  "@hintKeyRotate": {
+    "description": "Trang trí: Q E — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyRotate90": "90°",
+  "@hintKeyRotate90": {
+    "description": "Trang trí: R — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyPlace": "Đặt",
+  "@hintKeyPlace": {
+    "description": "Trang trí: Click — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyStore": "Cất",
+  "@hintKeyStore": {
+    "description": "Trang trí: Delete — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyCancel": "Huỷ",
+  "@hintKeyCancel": {
+    "description": "Trang trí: Esc — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyPickItem": "Chọn đồ",
+  "@hintKeyPickItem": {
+    "description": "Trang trí chưa cầm: Click — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyCamera": "Kéo nền: xoay camera",
+  "@hintKeyCamera": {
+    "description": "Trang trí: nhãn không phím — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintKeyPage": "Lật trang",
+  "@hintKeyPage": {
+    "description": "Bảng có trang (Kho, Túi đồ): ‹ › — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintTapGarden": "Chạm luống để chăm",
+  "@hintTapGarden": {
+    "description": "Cảm ứng: vườn — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintTapFishBite": "Phao chìm → bấm Giật cần",
+  "@hintTapFishBite": {
+    "description": "Cảm ứng: đang ngồi câu — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintTapDecorDrag": "Kéo món để dời",
+  "@hintTapDecorDrag": {
+    "description": "Cảm ứng: trang trí đang cầm — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
+  },
+  "hintTapDecorButtons": "Xoay · Đặt · Cất · Huỷ",
+  "@hintTapDecorButtons": {
+    "description": "Cảm ứng: trang trí đang cầm (chỉ nút bên dưới) — CHỜ DUYỆT (thông báo kiểu vật phẩm bay, ThongBao-*, V-201)"
   }
 }

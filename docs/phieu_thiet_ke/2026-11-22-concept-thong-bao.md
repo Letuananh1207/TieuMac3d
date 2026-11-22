@@ -1,6 +1,7 @@
 # Phiếu concept: thông báo & gợi ý thao tác — bỏ dải viên thuốc, kiểu chuyên nghiệp hơn (V-201)
 - Trạng thái: đã chốt (2026-11-22.2) — D vật phẩm bay
 - Đợi bởi: V-20261122-201
+- Đã vẽ chi tiết (CHỜ DUYỆT, chưa có mục CHANGELOG): 16 artboard `design/source/ThongBao-*.dc.html`, ảnh `design/screens/ThongBao-*.png`, đặc tả `design/docs/screen_specs.md` mục "Thông báo"
 
 Người dùng 2026-11-22: "từ này dừng để phần gợi ý ở đây nữa ví dụ các thanh khi câu được cái gì hay… nếu đang dùng thanh như này thì phải đổi
 sang kiểu chuyên nghiệp khác vì để như này nhìn nhất thiếu chuyên nghiệp". Ảnh hiện trạng: `design/screens/GoiY-dai-dinh-hien-trang.png`
