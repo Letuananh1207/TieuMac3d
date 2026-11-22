@@ -96,7 +96,16 @@ export class LayeredGround implements Ground {
         const y = surfaceY(p, x, z, fromY);
         if (y !== null && y <= fromY + STEP_UP && (!best || y > best.y)) best = { p, y };
       }
-      if (best) return best;
+      if (best) {
+        // tấm thường dựng TRÊN mặt tầng trên mà chân với tới (bậc + nền nhà trên mái hốc núi — L-36) → đứng lên tấm đó;
+        // tấm thường thấp hơn (đài dưới hốc) nằm bên dưới, bỏ qua
+        for (const p of this.pads) {
+          if (p.upper) continue;
+          const y = surfaceY(p, x, z);
+          if (y !== null && y > best.y && y <= fromY + STEP_UP) return { p, y };
+        }
+        return best;
+      }
     }
     for (const p of this.pads) {
       if (p.upper) continue;

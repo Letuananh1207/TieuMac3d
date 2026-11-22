@@ -68,3 +68,18 @@ describe('LayeredGround thang xoắn + mặt tròn khoét lỗ (V-109)', () => {
     expect(spiral.heightAt(0, -3, span)).toBeCloseTo(span, 5);
   });
 });
+
+describe('tấm thường dựng trên tầng trên (L-36)', () => {
+  // mái hốc (tầng trên y 18) phủ cả đài dưới hốc (y 6) lẫn bậc + nền nhà dựng trên mái (dốc 18 → 19)
+  const g = new LayeredGround(null, [
+    { minX: -5, maxX: 5, minZ: -5, maxZ: 5, y: 6 },
+    { minX: -10, maxX: 10, minZ: -10, maxZ: 10, y: 18, upper: true },
+    { minX: -2, maxX: 2, minZ: -4, maxZ: 0, y: 19, ramp: { axis: 'z', at0: -4, at1: 0, y1: 18 } },
+  ]);
+  it('(L-36): chân trên mái với tới bậc → đứng lên bậc; người dưới hốc vẫn ở đài', () => {
+    expect(g.heightAt(0, -1, 18)).toBeCloseTo(18.25);
+    expect(g.heightAt(0, -3, 18.5)).toBeCloseTo(18.75);
+    expect(g.heightAt(3, -1, 18)).toBe(18); // ngoài bậc: mái
+    expect(g.heightAt(0, -1, 6)).toBe(6); // dưới hốc: đài
+  });
+});

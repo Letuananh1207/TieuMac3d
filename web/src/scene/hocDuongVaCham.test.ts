@@ -13,9 +13,30 @@ const { buildWorld } = await import('./world');
 
 const spec = loadScene(HOME_SCENE).spec;
 const colliders = new Colliders();
-buildWorld(new THREE.Scene(), colliders, spec);
+const world = buildWorld(new THREE.Scene(), colliders, spec);
 const SAN_Y = 18; // sân trước Học Đường (`terrain.plateaus` y 18)
 const R = 0.5; // bán kính nhân vật (R-VA-1)
+
+describe('Bậc thềm lên nền Học Đường (L-36)', () => {
+  it('R-VA-2 (L-36): đi thẳng từ sân lên bậc thềm — chân cao dần theo bậc tới nền giảng đường, không đi xuyên bậc', () => {
+    const hall = spec.buildings.find((b) => b.id === 'hoc-duong')!;
+    const g = world.surface;
+    let y = g.heightAt(0, -58, SAN_Y);
+    expect(y).toBeCloseTo(SAN_Y);
+    const ys: number[] = [];
+    // từ sân trước (z −58) đi vào giữa nền nhà (tâm z −68,5) theo trục bậc, mỗi bước 0,1 m, chân theo mặt vừa đứng
+    for (let z = -58; z >= hall.z; z -= 0.1) {
+      expect(g.slopeAt(0, z, y)).toBeLessThanOrEqual(35); // R-VA-2: dốc đi được
+      const next = g.heightAt(0, z, y);
+      expect(next - y).toBeLessThanOrEqual(0.6); // không nhảy vọt quá một bước
+      y = next;
+      ys.push(y);
+    }
+    for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeGreaterThanOrEqual(ys[i - 1] - 1e-9); // chỉ lên, không tụt
+    expect(y).toBeGreaterThan(SAN_Y + 0.3); // tới nền giảng đường, cao hơn sân
+    expect(g.heightAt(0, hall.z)).toBeCloseTo(y); // đúng mặt nền nhà (không theo chân)
+  });
+});
 
 /** Đứng ở (x, z) chân cao y có bị vật cản đẩy đi không. */
 function pushed(x: number, z: number, y: number): boolean {

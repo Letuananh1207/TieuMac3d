@@ -21,13 +21,31 @@ Mức độ:
 
 ### L-36 · Bậc thềm lên Học Đường bị đi xuyên
 
-- Trạng thái: mới · Mức độ: khó chịu (va chạm xuyên vật) · Phần: va chạm / mặt đất — bậc thềm trắng giữa sân trước Học Đường (`web/src/scene/cung_dien.ts`, `web/src/collision/{ground,colliders,heightfield}.ts`, `design/scene/scene.json` building "hoc-duong")
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (va chạm xuyên vật) · Phần: va chạm / mặt đất — bậc thềm trắng giữa sân trước Học Đường (`web/src/scene/cung_dien.ts`, `web/src/collision/{ground,colliders,heightfield}.ts`, `design/scene/scene.json` building "hoc-duong")
 - Báo: 2026-11-22 — "đã đi qua được nhưng bậc thang lên học đường đang bị đi xuyên" (ngay sau khi sửa L-34 / L-35, commit 89896452 — có thể hồi quy từ `railRuns` / minY-maxY vật cản tròn, hoặc lỗi có từ trước).
 - Các bước: 1. Vào sân trước Học Đường 2. Đi vào bậc thềm trắng lên nền Học Đường.
 - Mong đợi / thực tế: nhân vật bước lên từng bậc (hoặc bị chặn ở thành bậc) / nhân vật đi xuyên qua khối bậc.
 
+**Sửa**
+- Nguyên nhân: không phải hồi quy 89896452 — có từ V-244. Mái hốc Truyền Tống Đài là tấm **tầng trên** y 18 (`hocNui.ts`
+  `addAlcoves`, phủ x ±10, z −67,4…−57) chồng lên cả dốc bậc (z −63…−60,75, y 18 → 18,96) lẫn mép trước nền Học Đường.
+  `LayeredGround.padAt` cho tấm tầng trên chân với tới **luôn thắng** tấm thường → trên bậc chân giữ y 18, đi xuyên khối
+  bậc, tới nền (z < −63) thì nhảy vọt 0,96 m. (Tấm thường đầu tiên ở đó lại là mặt đài dưới hốc y 6,5 — nên không thể chỉ
+  đổi thứ tự.)
+- Code: `collision/ground.ts` — có tấm tầng trên chân với tới thì tấm thường **cao hơn** nó mà chân vẫn với tới (≤ `STEP_UP`)
+  thắng (bậc / nền nhà dựng trên mái); tấm thường thấp hơn (đài dưới hốc) bỏ qua như cũ.
+- Test: `web/src/scene/hocDuongVaCham.test.ts` — `'R-VA-2 (L-36): đi thẳng từ sân lên bậc thềm — chân cao dần …'` (đỏ: nhảy
+  0,96 m; xanh: 18 → 18,96 dần); `web/src/collision/ground.test.ts` — `'(L-36): chân trên mái với tới bậc …'`. Test L-34 / L-35 vẫn xanh.
+- Còn lại (chưa sửa — cần quyết định): bước **ngang** vào hai bậc trên cùng từ bên hông (z −63…−62,2, bậc cao > 0,6 m so
+  sân) vẫn lọt vào khối bậc ở y 18 — muốn chặn thành bậc thì phải đặt vật cản ở vùng mà test L-34 (quét y 18, z ≥ −62,5,
+  mọi x) đòi phải thông; cần chốt lại vùng test L-34 trước.
+- Thử máy: `npm run dev` (hoặc app sau `npm run build`) → lên sân Học Đường, đi thẳng vào giữa bậc thềm trắng lên nền →
+  nhân vật bước cao dần, đứng trên nền giảng đường rồi vào lớp; đi ngang sân trước bậc vẫn không bị chặn. Còn lỗi: quay
+  màn / ảnh chỗ xuyên + toạ độ (Canvas 3D bật "Khung va chạm").
+
 **Lịch sử**
 - 2026-11-22: ghi.
+- 2026-11-22: sửa (tấm thường trên mái hốc thắng tầng trên) → chờ thử máy.
 
 ### L-34 · Sân trước Học Đường có tường vô hình — đi ngang sân bị chặn
 
