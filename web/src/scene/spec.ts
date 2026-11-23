@@ -822,6 +822,23 @@ export type MiniGameSpec =
   | { kind: 'hai-mang'; areas: { from: XZ; to: XZ }[]; gap?: number; buyer: (typeof NPC_IDS)[number]; guide?: XZ }
   | { kind: 'dan-cam'; prop: number; seat: { dx: number; dz: number; rotY?: number }; guide?: XZ };
 
+/** Trò từ vựng 2D có chỗ vào trong cảnh (R-TRO-1, V-262) — mã như `TRO_MA` của `zones/troLuu.ts`. */
+export const TRO_GAMES = ['cau-ca'] as const;
+
+/**
+ * Chỗ vào trò từ vựng 2D (R-TRO-1, V-262): biển gỗ đứng ghi `name` (chữ Việt — R-HUD-4) tại (x, z), mặt chữ nhìn về +z khi
+ * `rotY` = 0 (độ, bội 90); đứng gần biển → nút "Cách chơi" + nút mở trò `game` với từ của cấp `cap` (HSK). Trò là màn 2D phủ
+ * cảnh — cảnh chỉ có biển.
+ */
+export interface TroTuVungSpec {
+  game: (typeof TRO_GAMES)[number];
+  cap: number;
+  x: number;
+  z: number;
+  rotY?: number;
+  name: string;
+}
+
 /** Mục trò nhỏ loại [kind] của cảnh (đầu tiên); không có → `undefined`. */
 export function miniGame<K extends MiniGameSpec['kind']>(list: readonly MiniGameSpec[], kind: K): Extract<MiniGameSpec, { kind: K }> | undefined {
   return list.find((m): m is Extract<MiniGameSpec, { kind: K }> => m.kind === kind);
@@ -1445,6 +1462,8 @@ export interface SceneSpec extends PartSpecs {
   garden: GardenSpec;
   /** trò nhỏ Trúc Lâm (Lưu Thương, hái măng, đàn cầm — V-66 B4) — rỗng = không có (như cũ) */
   miniGames: MiniGameSpec[];
+  /** chỗ vào trò từ vựng 2D (R-TRO-1, V-262) — rỗng = không có (như cũ) */
+  troTuVung: TroTuVungSpec[];
   /** `seated`: khi ngồi vào án thư / bàn trà (R-NGOI-1) — camera lùi ra, chúc xuống thấy cả bàn ·
    *  `study`: khi Ngồi ôn (R-DIEU-7) — lùi ra, nâng cao, lệch `side` rad ra sau vai phải để thấy cuộn sách trên tay */
   camera: {
@@ -1708,6 +1727,7 @@ export const DEFAULT_SCENE: SceneSpec = {
   railGaps: [], // lan can bục chỉ chừa bậc đá như cũ (V-245)
   seats: [], // cảnh cũ không có chỗ ngồi ngoài trời
   miniGames: [], // cảnh cũ không có trò nhỏ (V-66 B4)
+  troTuVung: [], // cảnh cũ không có chỗ vào trò từ vựng (V-262)
   fenceStyle: { kind: 'go', height: 1.0, postEvery: 1.6, color: '#9e2a20', cap: '#e0ae4c' },
   teaRows: [], // cảnh cũ không có luống chè
   garden: {

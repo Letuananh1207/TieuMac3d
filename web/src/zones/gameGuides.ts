@@ -130,9 +130,46 @@ const TRUC_LAM_GUIDES: Record<string, GameGuide> = {
   },
 };
 
+/** Trò từ vựng 2D ở Cung Ngọc Đáy Biển (R-TRO-1…7, V-262). */
+const TRO_GUIDES: Record<string, GameGuide> = {
+  'cau-ca': {
+    label: 'Cách chơi',
+    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    name: 'Câu cá',
+    intro: 'Câu cá chép mang chữ — từ vựng HSK 4.',
+    figure: 'none',
+    caption: 'Ô trên cùng ghi **nghĩa** — chạm **cá mang chữ đúng nghĩa** để câu.',
+    sections: [
+      { title: 'Màn', body: 'Mỗi màn **10 từ**. Qua màn (còn mồi) thì **mở màn sau**; màn đã qua chơi lại được.' },
+      { title: 'Câu', body: 'Bốn cá bơi ngang, mỗi cá một chữ. Chạm cá đúng → cá lên phao, sang câu sau.' },
+      { title: 'Mồi', body: '**3 mồi**. Chạm sai mất một mồi, cá sai bơi đi. Hết mồi là thua màn.' },
+      { title: 'Sao · thưởng', body: 'Còn 3 / 2 / 1 mồi = **3 / 2 / 1 sao**. Mỗi sao mới **+1 Văn tiền** (trần trò chơi 60 / ngày).' },
+    ],
+    tipBy: '',
+    tipTitle: 'Mẹo',
+    tip: 'Câu sai ván trước sẽ hỏi lại đầu ván sau — nhớ kỹ chữ cá vừa bơi đi.',
+  },
+};
+
 /** Bảng cách chơi của trò [kind]; trò chưa có bảng → `null`. */
 export function gameGuide(kind: string): GameGuide | null {
-  return GUIDES[kind] ?? TRUC_LAM_GUIDES[kind] ?? null;
+  return GUIDES[kind] ?? TRUC_LAM_GUIDES[kind] ?? TRO_GUIDES[kind] ?? null;
+}
+
+/** Chỗ vào trò từ vựng 2D trong đặc tả cảnh (chỉ phần cần — zones không import scene). */
+export interface TroLike {
+  game: string;
+  x: number;
+  z: number;
+  name: string;
+}
+
+/** Biển chỗ vào trò từ vựng (R-TRO-1): nút "Cách chơi" ghi tên trò (bảng của trò), đứng trước biển. */
+export function troSigns(list: readonly TroLike[]): GameSign[] {
+  return list.flatMap((t) => {
+    const g = gameGuide(t.game);
+    return g ? [{ kind: t.game, npc: '', x: t.x, z: t.z, han: '', name: g.name }] : [];
+  });
 }
 
 /** Trò nhỏ Trúc Lâm trong đặc tả cảnh (chỉ phần cần — zones không import scene): chỗ đặt nút "Cách chơi". */

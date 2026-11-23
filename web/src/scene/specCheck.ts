@@ -33,6 +33,7 @@ import {
   type BridgeSpec,
   PORTAL_VIAS,
   DAIS_STAIRS,
+  TRO_GAMES,
 } from './spec';
 import { checkDecorArea, parseDecorArea } from './decorArea';
 import { paveProblem, treesOnPaving } from './cayTrenNen';
@@ -466,6 +467,8 @@ const LISTS: Record<string, ItemParser> = {
   seats: item({ x: 0, z: 0 }, { rotY: 0, kind: '' }, oneOf('kind', SEAT_KINDS)),
   // trò nhỏ Trúc Lâm (V-66 B4) — mỗi loại một dạng: miniGameCheck.ts
   miniGames: parseMiniGame,
+  // chỗ vào trò từ vựng 2D (R-TRO-1, V-262): biển chữ Việt + mã trò + cấp HSK
+  troTuVung: item({ game: '', cap: 0, x: 0, z: 0, name: '' }, { rotY: 0 }, all(oneOf('game', TRO_GAMES), rot, range('cap', 1, 7))),
   teaRows: item({ from: XZ0, to: XZ0 }, { width: 0, height: 0 }, all(axisAligned, positive('width', 'height'))),
   gameTables: item(
     { id: '', kind: '', x: 0, z: 0, npc: '' },

@@ -16,6 +16,7 @@ import { pickGender, type Gender } from './gioiTinh';
 import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
 import type { GameEarning } from './wallet';
+import { ketThucVan, parseTroLuu, type TroActReply, type TroLuu, type VanXong } from './troLuu';
 
 /** Học 1 bài từ mới (R-TIEN-2) — `learnCoins` ở Dart. */
 export const LEARN_COINS = 10;
@@ -112,11 +113,13 @@ export interface TrialWallet {
   outfit: OutfitState;
   /** giới tính nhân vật chính (R-NV-1…3); `null` = chưa chọn */
   gioi: Gender | null;
+  /** tiến độ trò từ vựng: sao từng màn + từ sai (R-TRO-8) */
+  tro: TroLuu;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null };
+  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {} };
 }
 
 function parseCam(v: unknown): CamRecord {
@@ -154,6 +157,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     course: parseKhoa(o.course),
     outfit: parseOutfit(o.outfit),
     gioi: pickGender(o.gioi, true), // ví thử đã có dữ liệu mà chưa có giới tính → Nam (R-NV-3)
+    tro: parseTroLuu(o.tro),
   };
 }
 
@@ -184,6 +188,19 @@ export function earnTrialGame(w: TrialWallet, game: string, outcome: string, now
   const camNext = cam && song && amount > 0 ? { day: vn, songs: [...(w.cam.day === vn ? w.cam.songs : []), song] } : w.cam;
   const wallet = { ...w, coins: w.coins + amount, gameDay: day, gameToday: today + amount, cam: camNext };
   return { wallet, earning: { amount, balance: wallet.coins, gameToday: wallet.gameToday, capped } };
+}
+
+/**
+ * Hết một ván trò từ vựng ở chế độ thử (R-TRO-7/8): như `troAct` của Flutter — ghi sao cao nhất + từ sai, +1 mỗi sao mới trong
+ * trần 60 / ngày (R-TIEN-3).
+ */
+export function troTrialAct(w: TrialWallet, v: VanXong, now: Date): { wallet: TrialWallet; reply: TroActReply } {
+  const day = dayKey(now);
+  const today = gameTodayOn(w, day);
+  const r = ketThucVan(w.tro, v, today, GAME_DAILY_CAP);
+  if (!r.ok) return { wallet: w, reply: { ok: false, reason: r.reason, balance: w.coins } };
+  const wallet = { ...w, tro: r.luu, coins: w.coins + r.amount, gameDay: day, gameToday: today + r.amount };
+  return { wallet, reply: { ok: true, tro: r.luu, amount: r.amount, balance: wallet.coins, gameToday: wallet.gameToday, capped: r.capped } };
 }
 
 /* ---------- Măng Trúc Lâm (R-MANG-3/5) — luật ở `mang.ts` (chép `mang.dart`) ---------- */
