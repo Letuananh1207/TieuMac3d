@@ -104,3 +104,5 @@ ván sau ưu tiên từ sai và từ lâu chưa gặp. Chữ trang trí (biển,
 ## Bước kế
 Thứ tự làm: **T1 trước** (dựng khung chung tuVung + màn 2D), rồi T3, T2, T4 (T2 / T4 dùng chung màn kéo-thả).
 `/ui-design` ảnh mẫu màn 2D (phiếu trên, 4 trò) → `/ui-apply phieu` màn T1 → `/lead trò Câu Cá Mang Chữ + khung tuVung` (sau khi V-261 chốt dữ liệu HSK 4).
+
+- **Người dùng chốt 2026-11-23: khoá màn như ảnh tham khảo** — qua màn trước mới mở màn sau; màn đã qua chơi lại được để lấy thêm sao. (Vùng và khoá học vẫn không khoá — V-261.)
