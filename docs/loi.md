@@ -35,17 +35,31 @@ Mức độ:
 
 ### L-39 · Mặc đồ: lúc đầu đúng màu, một lúc sau đồ bị sạm tối (nón lá)
 
-- Trạng thái: đang sửa · Mức độ: khó chịu (đồ mua về trông xỉn, sai thiết kế) · Phần: trang phục (`web/src/player/gopCung.ts`, `trangPhucRig.ts`, `trangPhuc.ts`) · Quy tắc: R-TP-3, R-TP-6
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (đồ mua về trông xỉn, sai thiết kế) · Phần: trang phục (`web/src/player/gopCung.ts`, `trangPhucRig.ts`, `trangPhuc.ts`) · Quy tắc: R-TP-3, R-TP-6
 - Báo: 2026-11-23 — "đang bị lỗi khi mặc đồ nhân vật ban đầu màu đúng sau đó bị sạm đi" (2 ảnh: thẻ nhân vật túi đồ, nón lá vàng tre → nâu sạm; áo giao lĩnh không đổi rõ)
 - Các bước: 1. mặc Áo giao lĩnh + Nón lá 2. xem thẻ nhân vật / nhân vật 3. chờ một lúc (hoặc mặc / cởi / cầm nông cụ)
 - Mong đợi / thực tế: nón giữ màu vàng tre / nón sạm nâu tối
 - Bằng chứng: ảnh người dùng gửi trong chat (trước: vàng tre sáng; sau: nâu sạm). Nghi: V-240 nv20 gộp đồ cứng — tờ ảnh ghép dựng lại khi mặc / cởi / ẩn tạm có thể sai không gian màu (sRGB ↔ linear) hoặc vật liệu khác bản gốc.
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: không phải không gian màu của tờ ảnh gộp (soát `gopCung.ts`: tờ ảnh giữ `colorSpace` sRGB, `flipY` như glTF, vật liệu
+  chép từ món — không-sáng `MeshBasicMaterial` như file gốc). Lỗi ở chỗ **chung vật liệu giữa hai nhân vật**: tờ ảnh gộp (khoá theo tổ
+  hợp món) và file món lưới (bộ đệm `napMon`) dùng chung giữa nhân vật chính và nhân vật thứ hai của thẻ túi đồ — cùng **một** vật
+  liệu. `scene/apGio.ts` (ngày đêm) cứ vài giây quét cảnh chính (`ngayDem.ts` `scan`) và **nhân màu đêm / hoàng hôn vào mọi vật liệu
+  không-sáng** → vật liệu của nón bị nhân màu tối, thẻ túi đồ (đèn riêng, luôn sáng ban ngày) dùng chung vật liệu nên nón sạm theo
+  ("lúc đầu đúng, một lúc sau sạm" = lúc lần quét kế tiếp bắt được vật liệu). Áo cũng chung vật liệu nhưng màu tối hơn nên ít thấy.
+- Test: `web/src/player/trangPhucRig.test.ts` — `'(L-39): hai nhân vật mặc cùng món (nhân vật chính + thẻ túi đồ) không chung vật
+  liệu — tô đêm (apGio) nhân vật chính không làm sạm thẻ'` (đỏ trước sửa: màu nón ở thẻ = màu đã nhân đêm).
+- Code: `web/src/player/trangPhucRig.ts` — mỗi nhân vật một bản chép vật liệu (`rieng()`, khoá theo vật liệu gốc) cho lưới gộp vật
+  cứng và món lưới; tờ ảnh / hình học / ảnh màu vẫn dùng chung (không tốn thêm bộ nhớ ảnh). Dựng lại lưới gộp cùng tờ ảnh dùng lại
+  vật liệu cũ (giữ màu đêm đã áp, không sinh vật liệu mới mỗi lần cầm nông cụ); đổi tờ ảnh → bỏ bản chép cũ; `dispose` giải phóng.
+- Thử máy: mặc Áo giao lĩnh + Nón lá → mở túi đồ xem thẻ nhân vật → đóng túi, chờ tới chiều tối / đêm (hoặc `?gio=19` khi thử
+  trình duyệt) vài giây → mở lại túi: nón ở thẻ vẫn vàng tre như lúc đầu (ngoài cảnh đêm thì nón tối theo trời là đúng). Còn lỗi →
+  gửi ảnh thẻ + giờ trong game.
 
 **Lịch sử**
 - 2026-11-23: ghi sổ, giao sửa.
+- 2026-11-23: sửa (vật liệu riêng mỗi nhân vật), chờ thử máy.
 
 ### L-38 · Tham số thử `?phuc=<món>` không mặc được đồ lên nhân vật
 

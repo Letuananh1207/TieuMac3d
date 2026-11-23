@@ -226,6 +226,34 @@ describe('gắn trang phục lên bộ xương nhân vật (R-TP-3, R-TP-6 — t
     expect(await empty.wear('than', AO)).toBe(false);
   });
 
+  it('(L-39): hai nhân vật mặc cùng món (nhân vật chính + thẻ túi đồ) không chung vật liệu — tô đêm (apGio) nhân vật chính không làm sạm thẻ', async () => {
+    // file món nạp một lần, dùng chung (như bộ đệm napMon)
+    const { nap: nap0 } = napGia();
+    const cache = new Map<string, Promise<MonNap>>();
+    const nap = (url: string): Promise<MonNap> => cache.get(url) ?? (cache.set(url, nap0(url)), cache.get(url)!);
+    const chinh = nhanVat();
+    const the = nhanVat();
+    const rigChinh = new TrangPhucRig(chinh.model, nap);
+    const rigThe = new TrangPhucRig(the.model, nap);
+    for (const rig of [rigChinh, rigThe]) {
+      await rig.wear('than', AO);
+      await rig.wear('dau', NON);
+    }
+    const mat = (o: THREE.Object3D | null | undefined): THREE.MeshBasicMaterial => (o as THREE.Mesh).material as THREE.MeshBasicMaterial;
+    // apGio quét cảnh chính, nhân màu vật không-sáng theo đêm
+    mat(rigChinh.luoiCung).color.setRGB(0.4, 0.35, 0.5);
+    mat(chinh.model.getObjectByName('do-ao')).color.setRGB(0.4, 0.35, 0.5);
+    expect(mat(rigThe.luoiCung).color.getHex()).toBe(0xffffff);
+    expect(mat(the.model.getObjectByName('do-ao')).color.getHex()).toBe(0xffffff);
+    // dựng lại lưới gộp (cầm nông cụ / mặc thêm) giữ vật liệu của nhân vật đó (màu đêm đã áp còn nguyên, không sinh vật liệu mới mỗi lần)
+    const truoc = mat(rigChinh.luoiCung);
+    rigChinh.an('dau', true);
+    rigChinh.an('dau', false);
+    expect(mat(rigChinh.luoiCung)).toBe(truoc);
+    rigChinh.dispose();
+    rigThe.dispose();
+  });
+
   it('dispose tháo hết món', async () => {
     const { model, skin } = nhanVat();
     const rig = new TrangPhucRig(model, napGia().nap);

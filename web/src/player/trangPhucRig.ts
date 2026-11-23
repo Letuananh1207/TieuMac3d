@@ -100,6 +100,14 @@ export class TrangPhucRig {
   private readonly anSlot = new Set<string>();
   /** lưới gộp các vật cứng đang hiện */
   private gop: LuoiGop | null = null;
+  /**
+   * Vật liệu riêng của nhân vật này cho món (L-39): tờ ảnh gộp / file món dùng chung giữa các nhân vật (nhân vật chính + thẻ túi
+   * đồ), vật liệu thì không — `apGio` nhân màu đêm vào vật liệu không-sáng cảnh chính; chung thì thẻ (luôn ban ngày) sạm theo.
+   * Khoá = vật liệu gốc (tờ ảnh / file món); dựng lại lưới gộp cùng tờ ảnh → dùng lại vật liệu cũ (giữ màu đêm đã áp).
+   */
+  private readonly vlRieng = new Map<THREE.Material, THREE.Material>();
+  /** vật liệu gốc (của tờ ảnh) của lưới gộp gần nhất */
+  private gocCung: THREE.Material | null = null;
 
   constructor(
     model: THREE.Object3D,
@@ -234,6 +242,16 @@ export class TrangPhucRig {
     for (const slot of [...this.worn.keys()]) this.go(slot, false);
     this.gop?.tra();
     this.gop = null;
+    for (const m of this.vlRieng.values()) m.dispose();
+    this.vlRieng.clear();
+    this.gocCung = null;
+  }
+
+  /** Vật liệu riêng nhân vật này thay cho [goc] (chép một lần — L-39). */
+  private rieng(goc: THREE.Material): THREE.Material {
+    let m = this.vlRieng.get(goc);
+    if (!m) this.vlRieng.set(goc, (m = goc.clone()));
+    return m;
   }
 
   /** Tháo món ở [slot]; [gop] = dựng lại lưới gộp ngay (lượt mặc thay món tự dựng sau khi gắn món mới). */
@@ -260,6 +278,14 @@ export class TrangPhucRig {
     const gop = gopCung(phan);
     if (!gop) return;
     const m = gop.mesh;
+    const goc = m.material as THREE.Material;
+    if (this.gocCung && this.gocCung !== goc) {
+      // tờ ảnh khác (đổi tổ hợp món) → bỏ vật liệu riêng của tờ cũ
+      this.vlRieng.get(this.gocCung)?.dispose();
+      this.vlRieng.delete(this.gocCung);
+    }
+    this.gocCung = goc;
+    m.material = this.rieng(goc);
     m.position.copy(skin.position);
     m.quaternion.copy(skin.quaternion);
     m.scale.copy(skin.scale);
@@ -314,7 +340,7 @@ export class TrangPhucRig {
       daSua.add(m);
     }
     const skin = this.skin!;
-    const mesh = new THREE.SkinnedMesh(m.geometry, m.material);
+    const mesh = new THREE.SkinnedMesh(m.geometry, Array.isArray(m.material) ? m.material.map((x) => this.rieng(x)) : this.rieng(m.material));
     mesh.name = `do-${item.id}`;
     mesh.position.copy(skin.position);
     mesh.quaternion.copy(skin.quaternion);
