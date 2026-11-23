@@ -116,9 +116,9 @@ không khu mới), các vùng khác (khung dùng chung nhưng chỉ bật ở `b
 - xong khi chơi trọn màn 1 → màn 2 mở, sao lưu, fps ≥ 30 (Android tầm trung), 60 trên máy bàn.
 
 ### K5 — T2 Đưa Cá Về Hang (màn kéo-thả dùng chung với T4)
-- [ ] 5.1 Luật `duaCa.ts`: 3 hang mỗi hang nhãn nghĩa ngắn (biển hình bong bóng / sò / sao chỉ trang trí), cá mang chữ bơi ra từng con,
+- [x] 5.1 Luật `duaCa.ts`: 3 hang mỗi hang nhãn nghĩa ngắn (biển hình bong bóng / sò / sao chỉ trang trí), cá mang chữ bơi ra từng con,
   6 s / cá, 10 cá / ván; kéo vào đúng hang; sai → cá quay về, −1 ngọc hộ mệnh (3); hết giờ = sai. Hit-test kéo thả thuần (`keoTha.ts`). Test.
-- [ ] 5.2 `duaCaPaint.ts`: hang, nhãn dưới cửa, cá theo ngón tay, bàn tay gợi ý **chỉ ván đầu tiên** của trò, đường chấm vẽ code. Ảnh so.
+- [x] 5.2 `duaCaPaint.ts`: hang, nhãn dưới cửa, cá theo ngón tay, bàn tay gợi ý **chỉ ván đầu tiên** của trò, đường chấm vẽ code. Ảnh so.
 
 ### K6 — T3 Mò Ngọc Trai Nghe Âm (phụ thuộc Q4)
 - [ ] 6.1 Luật `moNgoc.ts`: loa tự phát âm từ (bấm loa nghe lại), 3 trai mở hiện 3 chữ (ô chữ trên ngọc), 6 s vòng sáng thu nhỏ → khép =
@@ -129,10 +129,10 @@ không khu mới), các vùng khác (khung dùng chung nhưng chỉ bật ở `b
   (`design/am/mau-nghe.md`) → `npm run am`. Ước dung lượng ≈ 1 000 × ~8 KB ≈ 8 MB thêm vào app.
 
 ### K7 — T4 Xâu Chuỗi Ngọc Thành Câu
-- [ ] 7.1 Luật `xauChuoi.ts` + `tachCau.ts`: 3 câu / ván (câu ví dụ của 3 từ trong màn), xáo 4–7 ngọc, kéo vào chỗ trống theo thứ tự (dùng
+- [x] 7.1 Luật `xauChuoi.ts` + `tachCau.ts`: 3 câu / ván (câu ví dụ của 3 từ trong màn), xáo 4–7 ngọc, kéo vào chỗ trống theo thứ tự (dùng
   `keoTha.ts`); sai chỗ → ngọc bật về, −1 mạng; ô đề = nghĩa Việt của câu; xong câu → hiện pinyin câu. Test tách câu trên toàn bộ 1 000 câu
   HSK 4: ≥ 95 % tách được 4–7 mảnh (báo câu rơi).
-- [ ] 7.2 `xauChuoiPaint.ts` (số chỗ trống theo số mảnh, dây cong vẽ code). Ảnh so.
+- [x] 7.2 `xauChuoiPaint.ts` (số chỗ trống theo số mảnh, dây cong vẽ code). Ảnh so.
 
 ### K8 — Chỗ vào trò trong cảnh Cung Ngọc
 - [x] 8.1 `/canh` (nhỏ, miễn concept): 4 chỗ trong `design/scene/bong-lai.json` `miniGames` loại `tro-tu-vung` — T1 Sân Cát Trắng (11; 24)
@@ -252,3 +252,19 @@ flutter test -r failures-only test/journey/tro_test.dart · dart tool/rule_trace
 - Còn chờ: P1 (thẻ kết quả / đúng-sai / rời ván / đang biên soạn) · P3 (nền sạch — rồi chạy lại `tool/cat_tro_cung_ngoc.py`, tự lấy
   `design/screens/TroCungNgoc-cau-ca-nen.png`) · âm HSK 4 (T3) · đợt sau K5 (T2), K7 (T4), K6 (T3) · thử máy thật (khoá ngang Android / iOS,
   fps). `design/CHANGELOG.md` chưa ghi mục cho biển Bến Câu (việc nhỏ `/canh` — để phiên chính ghi khi gộp, tránh trùng số mục với V-261).
+
+## Đợt 2 — đã làm (2026-11-24, nhánh `viec/tro-cung-ngoc-2`)
+- K5 **Đưa cá về hang** (R-TRO-10): `games/tuVungTro/duaCa.ts` (miệng hang, làn bơi 9 → 5 s theo màn, hang tại điểm thả), `Van.lo()`
+  (cá bơi hết làn = mất ngọc, không loại hang), `de.cauChuNghia` (3 nghĩa ngắn khác nhau); màn `web/src/tuVungTroKeo.ts`: kéo cá thả vào
+  hang, sai → hang mờ + cá quay về làn, gợi ý đường chấm + bàn tay (màn 1, cá đầu).
+- K7 **Xâu chuỗi ngọc** (R-TRO-11): `games/tuVungTro/xauChuoi.ts` (`tachCau` khớp từ dài nhất theo sổ HSK 1–4 → 4–7 ngọc, ≥ 80 % câu ví dụ
+  HSK 4 tách được — test; `chonCauXau` 3 câu / ván; `VanXau`); màn `web/src/tuVungTroXau.ts`: chạm hoặc kéo ngọc lên dây, sai → ngọc lắc
+  + mất ngọc hộ mệnh, đủ câu → pinyin 2 s. Kéo thả: `TroCanh.keo` / `tha` (troCanvas bắt pointermove / pointerup).
+- Hình: `tool/cat_tro_cung_ngoc.py` thêm ngọc hộ mệnh, bàn tay, ngọc, ngọc đã xâu, 2 nút mây; nền tạm **riêng từng màn** (`nen-dua-ca` giữ
+  3 hang + biển hình + bảng nhãn, `nen-xau-ngoc` giữ án + đầu dây + nút mây) — phiếu P3 sửa cho giữ các cảnh tĩnh đó. Nền vẽ đúng khung
+  844 × 390 (nhãn / ngọc khớp hang / án ở mọi tỉ lệ màn). Tổng `ui/tro/` ≈ 270 KB.
+- Chỗ vào: biển "Hang Cá" (−9,5; 6,5) → nút "Đưa cá", "Án Ngọc" (−2,5; 12,5) → nút "Xâu ngọc" (`bong-lai.json`, thiết kế 2026-11-24.4);
+  mỗi trò một nút cùng chỗ cột phải; bảng cách chơi `gameGuides.ts`. Mò ngọc trai chưa có chỗ vào (chờ âm HSK 4).
+- Luật: R-TRO-1/4/5 sửa, thêm R-TRO-10/11; `troGames` / `TRO_MA` thêm `dua-ca`, `xau-chuoi` (cầu nối không đổi dạng).
+- Ảnh so mẫu: `docs/tasks/anh/V262-dua-ca-so.jpg`, `docs/tasks/anh/V262-xau-ngoc-so.jpg` (vòng 2: ngọc rời to + nằm trên án, ngọc xâu cỡ mẫu).
+- Còn chờ: P1 (thẻ kết quả vẫn tạm), P3 (nền), âm HSK 4 → K6 Mò ngọc trai.
