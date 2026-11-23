@@ -28,7 +28,7 @@ const tep = {};
 let tong = 0;
 for (const loai of ['tu', 'cau']) {
   const dir = join(SRC, loai);
-  const ten = existsSync(dir) ? readdirSync(dir).filter((t) => /^[0-9a-f]+(-[0-9a-f]+)*\.mp3$/.test(t)).sort() : [];
+  const ten = existsSync(dir) ? readdirSync(dir).filter((t) => /^[0-9a-f]+(-[0-9a-f]+)*(_[0-9a-z]+)?\.mp3$/.test(t)).sort() : [];
   tep[loai] = ten.map((t) => t.slice(0, -4));
   const out = join(OUT, loai);
   mkdirSync(out, { recursive: true });

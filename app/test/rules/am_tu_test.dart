@@ -16,6 +16,8 @@ void main() {
   test('R-AM-5: tên tệp âm = mã điểm từng chữ (như tenTepAm của web), đường dẫn asset scene/am/{tu,cau}', () {
     expect(AmTu.tenTep('朋友'), '670b-53cb');
     expect(AmTu.tenTep('因为…所以'), '56e0-4e3a-6240-4ee5');
+    expect(AmTu.tenTep('长#zhang3'), '957f_zhang3'); // mục trùng mặt chữ (R-TU-4)
+    expect(AmTu.tenTep('多#2'), '591a_2');
     expect(AmTu.asset(_xieXie), 'scene/am/tu/8c22-8c22.mp3');
     expect(AmTu.asset(_xieXie, cau: true), 'scene/am/cau/8c22-8c22.mp3');
     expect(AmTu.asset(_chuaAm), isNull);

@@ -64,7 +64,7 @@ export interface TrangTu {
   nhat: string;
 }
 
-/** Dữ liệu trang từ [w] (từ sổ HSK; câu ví dụ từ `zones/sach/hsk1.ts` / `hsk2.ts`); mã lạ → `null`. */
+/** Dữ liệu trang từ [w] (từ sổ HSK; câu ví dụ từ `zones/sach/hsk30-<cấp>.ts`); mã lạ → `null`. */
 export function trangTu(s: TuVatState, w: string, places: readonly NoiTu[], here: string): TrangTu | null {
   const t = tuTheoMa(w);
   if (!t) return null;

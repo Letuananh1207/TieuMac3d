@@ -74,7 +74,7 @@ import { SachMauGhep } from './sachMauGhep';
 import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
 import { cuonView, type CuonRowId } from './zones/cuonMuc';
 import { BAI_HOC } from './zones/tuVung/bai';
-import { TU_VUNG } from './zones/tuVung/tu';
+import { napMoiCap, TU_VUNG } from './zones/tuVung/tu';
 import { musicVolume, TRACKS } from './zones/music';
 import { journeyLine } from './zones/tranSu';
 import { AmbientMusic } from './ui/ambientMusic';
@@ -1244,6 +1244,8 @@ async function boot(): Promise<void> {
     }
   }
   requestAnimationFrame(tick);
+  // sổ HSK 3.0 cấp 3+ (mỗi cấp một chunk) nạp nền sau khi cảnh chạy — Sổ từ có đủ cấp, không chậm màn tải (V-261)
+  setTimeout(() => void napMoiCap().catch(() => undefined), 3000);
 }
 
 void boot();

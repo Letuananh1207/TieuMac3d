@@ -6,9 +6,12 @@ import { tuCoVat } from './zones/tuVatView';
 import { tuTheoMa } from './zones/tuVung/tu';
 
 const all = (id: string): string[] => tuCoVat(vatTuSpots(loadScene(id).spec));
+/** từ sổ Quanh ta cũ đã sang sổ HSK 3.0 (V-261) — vẫn thử chung nhóm "Quanh ta" (con vật, cây, cảnh vật) */
+const QUANH_TA_CU = new Set(['鸡', '树', '花', '灯', '山', '酒', '牛', '石头', '桥', '玉米', '松树']);
+const laQuanh = (w: string): boolean => tuTheoMa(w)?.cap === 0 || QUANH_TA_CU.has(w);
 /** từ HSK của cảnh (sổ Quanh ta thử riêng) */
-const words = (id: string): string[] => all(id).filter((w) => (tuTheoMa(w)?.cap ?? 0) > 0);
-const quanh = (id: string): string[] => all(id).filter((w) => tuTheoMa(w)?.cap === 0);
+const words = (id: string): string[] => all(id).filter((w) => (tuTheoMa(w)?.cap ?? 0) > 0 && !laQuanh(w));
+const quanh = (id: string): string[] => all(id).filter(laQuanh);
 
 describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
   it('R-VAT-1: mã loại vật của cảnh trùng bảng từ', () => {

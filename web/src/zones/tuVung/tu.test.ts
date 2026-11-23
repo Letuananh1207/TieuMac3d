@@ -2,13 +2,16 @@ import { describe, expect, test } from 'vitest';
 import { amTuPath, tenTepAm } from './am';
 import { BAI_HOC } from './bai';
 import { kiemTuVung } from './kiem';
-import { baiKeTiep, TONG_TU, TU_SO, TU_VUNG, tuCuaBai, tuDaHoc, tuTheoMa } from './tu';
+import { NGOAI_30 } from '../sach/napSan';
+import { baiKeTiep, daNapCap, napCap, phienBanSo, TONG_TU, TU_SO, TU_VUNG, tuCuaBai, tuDaHoc, tuTheoMa } from './tu';
 
 describe('R-TU-1: đơn vị học là từ, giáo trình 50 bài', () => {
-  test('304 từ HSK 1–2, mã = chữ, không trùng; sổ Quanh ta (cấp 0) riêng, không vào giáo trình', () => {
-    expect(TU_SO.filter((t) => t.cap > 0)).toHaveLength(304);
+  test('sổ HSK 3.0 cấp 1–2 nạp sẵn (500 + 772 + 12 từ giáo trình cũ ngoài 3.0); mã không trùng; Quanh ta (cấp 0) riêng', () => {
+    expect(TU_SO.filter((t) => t.cap === 1)).toHaveLength(500);
+    expect(TU_SO.filter((t) => t.cap === 2)).toHaveLength(772 + NGOAI_30.length);
+    expect(NGOAI_30).toHaveLength(12);
     const quanh = TU_SO.filter((t) => t.cap === 0);
-    expect(quanh).toHaveLength(27);
+    expect(quanh).toHaveLength(16);
     expect(quanh.every((t) => t.bai === '' && !TU_VUNG.includes(t))).toBe(true);
     expect(new Set(TU_SO.map((t) => t.id)).size).toBe(TU_SO.length);
     expect(tuTheoMa('南瓜')).toMatchObject({ pinyin: 'nánguā', meaning: 'bí đỏ, bí ngô', cap: 0, thanh: [2, 1] });
@@ -32,6 +35,30 @@ describe('R-TU-1: đơn vị học là từ, giáo trình 50 bài', () => {
     expect(TU_VUNG.every((t) => t.bai !== '')).toBe(true);
     expect(tuTheoMa('朋友')?.bai).toBe('bai-05');
     expect(tuTheoMa('朋友')?.thanh).toEqual([2, 0]);
+  });
+
+  test('V-261: mã 304 từ cũ giữ nguyên (tiến độ không mất); mục trùng mặt chữ có hậu tố; 鸡 rời Quanh ta sang HSK 2', () => {
+    expect(TU_VUNG.every((t) => tuTheoMa(t.id) === t)).toBe(true);
+    expect(tuTheoMa('长')).toMatchObject({ han: '长', pinyin: 'cháng', cap: 2 });
+    expect(tuTheoMa('长#zhang3')).toMatchObject({ han: '长', pinyin: 'zhǎng', cap: 2 });
+    expect(tuTheoMa('多#2')).toMatchObject({ han: '多', cap: 2 });
+    expect(tuTheoMa('鸡')?.cap).toBe(2);
+    expect(tuTheoMa('苹果')?.cap).toBe(3); // giáo trình cũ HSK 1 → 3.0 cấp 3, nạp sẵn
+    expect(tuTheoMa('玩')?.cap).toBe(2); // ngoài 3.0 — giữ cấp cũ, chờ quyết
+  });
+
+  test('R-TU-1: cấp 3–4 nạp khi cần (napCap) — một lần, không lặp từ nạp sẵn', async () => {
+    const truoc = phienBanSo();
+    expect(daNapCap(3)).toBe(false);
+    await Promise.all([napCap(3), napCap(3), napCap(4)]);
+    expect(daNapCap(3) && daNapCap(4)).toBe(true);
+    expect(phienBanSo()).toBe(truoc + 2);
+    expect(TU_SO.filter((t) => t.cap === 3)).toHaveLength(973);
+    expect(TU_SO.filter((t) => t.cap === 4)).toHaveLength(1000);
+    expect(new Set(TU_SO.map((t) => t.id)).size).toBe(TU_SO.length);
+    expect(tuTheoMa('了#liao3')).toMatchObject({ han: '了', pinyin: 'liǎo', cap: 3 });
+    await napCap(9); // cấp chưa có tệp → xong ngay
+    expect(kiemTuVung().loi).toEqual([]);
   });
 
   test('bài chưa học đầu tiên; học hết → null', () => {

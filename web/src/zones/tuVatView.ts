@@ -3,7 +3,7 @@
  */
 import { tuCuaVat, VAT_WORDS, type TuVatState } from './tuVat';
 import { BAI_HOC } from './tuVung/bai';
-import { CAP_QUANH_TA, TU_SO, TU_VUNG, tenCap, tuTheoMa } from './tuVung/tu';
+import { CAP_QUANH_TA, phienBanSo, TU_SO, TU_VUNG, tenCap, tuTheoMa } from './tuVung/tu';
 
 /** Một chỗ gắn từ trong cảnh (đã kèm độ cao đất — `web/src/tuVat.ts` dựng từ `scene/vatTu.ts`). */
 export interface VatSpot {
@@ -145,7 +145,20 @@ export interface SoTuView {
 }
 
 /** Mọi từ của sổ theo thứ tự giáo trình (bài 1 → 50), từ chưa vào bài nào cuối cùng (R-VAT-6). */
-const SO_TU_WORDS: readonly string[] = [...new Set([...TU_VUNG.map((t) => t.id), ...TU_SO.map((t) => t.id)])];
+let soTuBan = -1;
+let soTuWords: readonly string[] = [];
+let soTuHsk: readonly string[] = [];
+/** Danh sách sổ, tính lại khi sổ nạp thêm cấp (`napCap` — HSK 3+ nạp khi cần). */
+function soTuWordsNow(): readonly string[] {
+  if (soTuBan !== phienBanSo()) {
+    soTuBan = phienBanSo();
+    soTuWords = [...new Set([...TU_VUNG.map((t) => t.id), ...TU_SO.map((t) => t.id)])];
+    soTuHsk = soTuWords.filter((w) => capOf(w) > 0);
+  }
+  return soTuWords;
+}
+/** Từ HSK của sổ — dải "n/N" mọi cấp không tính sổ Quanh ta (R-VAT-6). */
+const hskWords = (): readonly string[] => (soTuWordsNow(), soTuHsk);
 const VAT_SET = new Set(VAT_WORDS);
 
 /** Dòng gợi ý ô chưa nhặt (R-VAT-6). */
@@ -159,15 +172,13 @@ export function goiYTu(w: string, place: string): string {
 const capOf = (w: string): number => tuTheoMa(w)?.cap ?? -1;
 /** Thứ tự tab: HSK 1, HSK 2, … rồi "Quanh ta" cuối (R-VAT-6). */
 const thuTuCap = (c: number): number => (c === CAP_QUANH_TA ? Number.MAX_SAFE_INTEGER : c);
-const capsSo = (): number[] => [...new Set(SO_TU_WORDS.map(capOf).filter((c) => c >= 0))].sort((a, b) => thuTuCap(a) - thuTuCap(b));
-/** Từ HSK của sổ — dải "n/N" mọi cấp không tính sổ Quanh ta (R-VAT-6). */
-const HSK_WORDS: readonly string[] = SO_TU_WORDS.filter((w) => capOf(w) > 0);
+const capsSo = (): number[] => [...new Set(soTuWordsNow().map(capOf).filter((c) => c >= 0))].sort((a, b) => thuTuCap(a) - thuTuCap(b));
 
 /** Mã từ của tab [tab] (cấp HSK thứ [tab]) theo thứ tự lưới Sổ từ — cho "từ trước / sau" ở trang từ (R-VAT-6). */
 export function tuCuaTab(tab: number): string[] {
   const caps = capsSo();
   const c = caps[Math.max(0, Math.min(tab, caps.length - 1))];
-  return c === undefined ? [] : SO_TU_WORDS.filter((w) => capOf(w) === c);
+  return c === undefined ? [] : soTuWordsNow().filter((w) => capOf(w) === c);
 }
 
 /**
@@ -180,15 +191,15 @@ export function soTu(s: TuVatState, places: readonly NoiTu[], here: string, tab:
   const got = new Set(s.nhat);
   const star = new Set(s.noi);
   const caps = capsSo();
-  const dau = caps.findIndex((c) => SO_TU_WORDS.some((w) => capOf(w) === c && !got.has(w)));
+  const dau = caps.findIndex((c) => soTuWordsNow().some((w) => capOf(w) === c && !got.has(w)));
   const i = caps.length ? (tab === null ? Math.max(0, dau) : Math.max(0, Math.min(tab, caps.length - 1))) : 0;
-  const words = caps.length ? SO_TU_WORDS.filter((w) => capOf(w) === caps[i]) : [];
+  const words = caps.length ? soTuWordsNow().filter((w) => capOf(w) === caps[i]) : [];
   const pages = Math.max(1, Math.ceil(words.length / per));
   const chua = words.findIndex((w) => !got.has(w));
   const want = page === null ? (chua < 0 ? 0 : Math.floor(chua / per)) : page;
   const p = Math.min(pages - 1, Math.max(0, Math.floor(want)));
   return {
-    ribbon: `${HSK_WORDS.filter((w) => got.has(w)).length}/${HSK_WORDS.length}`,
+    ribbon: `${hskWords().filter((w) => got.has(w)).length}/${hskWords().length}`,
     tabs: caps.map(tenCap),
     caps,
     tab: i,

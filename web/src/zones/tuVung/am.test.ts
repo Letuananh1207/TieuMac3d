@@ -4,13 +4,17 @@ import { amCauPath, amTuPath, coAmCau, coAmTu, tenTepAm } from './am';
 import { TU_VUNG } from './tu';
 import { QUANH_TA } from './tuNgoai';
 
-/** Từ có âm = 304 từ HSK + từ sổ Quanh ta (R-AM-5, R-VAT-1). */
-const TU_CO_AM: readonly string[] = [...TU_VUNG.map((t) => t.id), ...QUANH_TA.map((r) => r[0])];
+/** Từ Quanh ta cũ đã chuyển sang sổ HSK 3.0 (V-261) — giữ mã, giữ âm. */
+const QUANH_TA_CU = ['鸡', '树', '花', '灯', '山', '酒', '牛', '石头', '桥', '玉米', '松树'];
+/** Từ có âm = 304 từ giáo trình + sổ Quanh ta (cũ và nay) (R-AM-5, R-VAT-1); từ HSK 3.0 mới chưa có âm (chạy am-tu.sh sau). */
+const TU_CO_AM: readonly string[] = [...TU_VUNG.map((t) => t.id), ...QUANH_TA.map((r) => r[0]), ...QUANH_TA_CU];
 
 describe('R-AM-5: file âm từ vựng đóng gói', () => {
   test('tên tệp theo mã điểm từng chữ Hán, "…" bỏ qua', () => {
     expect(tenTepAm('朋友')).toBe('670b-53cb');
     expect(tenTepAm('因为…所以')).toBe('56e0-4e3a-6240-4ee5');
+    expect(tenTepAm('长#zhang3')).toBe('957f_zhang3'); // mục trùng mặt chữ — không chung tệp với 长 (R-TU-4)
+    expect(tenTepAm('多#2')).toBe('591a_2');
     expect(amTuPath('朋友')).toBe('am/tu/670b-53cb.mp3');
     expect(amCauPath('朋友')).toBe('am/cau/670b-53cb.mp3');
   });
@@ -18,7 +22,7 @@ describe('R-AM-5: file âm từ vựng đóng gói', () => {
   test('mọi từ HSK 1–2 có âm từ + âm câu ví dụ (design/am/tu-vung/ → am.g.ts)', () => {
     const thieu = TU_VUNG.filter((t) => !t.am || !t.amCau).map((t) => t.id);
     expect(thieu).toEqual([]);
-    const thieuQuanh = QUANH_TA.map((r) => r[0]).filter((t) => !coAmTu(t) || !coAmCau(t));
+    const thieuQuanh = [...QUANH_TA.map((r) => r[0]), ...QUANH_TA_CU].filter((t) => !coAmTu(t) || !coAmCau(t));
     expect(thieuQuanh).toEqual([]);
     expect(AM_TEP_TU.length).toBe(TU_CO_AM.length);
     expect(AM_TEP_CAU.length).toBe(TU_CO_AM.length);

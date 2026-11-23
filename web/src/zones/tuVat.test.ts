@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HSK1 } from './sach/hsk1';
-import { HSK2 } from './sach/hsk2';
 import { freshTuVat, NHAT_THUONG, parseTuVat, parseTuVatReply, tuCuaVat, tuVatAct, VAT_TU, VAT_WORDS } from './tuVat';
 import { newTrial, parseTrial, tuVatTrialAct } from './walletRules';
+import { HSK30_1 } from './sach/hsk30-1';
+import { HSK30_2 } from './sach/hsk30-2';
+import { NAP_SAN } from './sach/napSan';
 import { BAI_HOC } from './tuVung/bai';
 import { TU_SO, tuTheoMa } from './tuVung/tu';
 import { QUANH_TA } from './tuVung/tuNgoai';
@@ -13,8 +14,8 @@ const RANGE = { near: 3, far: 12, bubbles: 3, dots: 4 };
 const sp = (kind: string, x: number, z: number, r = 0.5): VatSpot => ({ kind, x, z, y: 1, r });
 
 describe('học từ vật', () => {
-  it('R-VAT-1: mỗi loại vật gắn đúng một từ của sổ HSK 1–2 hoặc sổ "Quanh ta" (ngoài HSK: gà, cây, hoa, núi, đèn…)', () => {
-    const hsk = new Set([...HSK1, ...HSK2].map((r) => r[0]));
+  it('R-VAT-1: mỗi loại vật gắn đúng một từ của sổ HSK hoặc sổ "Quanh ta" (ngoài HSK 3.0 cấp đã soạn: vịt, bí đỏ, trúc…)', () => {
+    const hsk = new Set(TU_SO.filter((t) => t.cap > 0).map((t) => t.id));
     const quanh = new Set(QUANH_TA.map((r) => r[0]));
     for (const [kind, id] of Object.entries(VAT_TU)) {
       expect(hsk.has(id) || quanh.has(id), `${kind} → ${id}`).toBe(true);
@@ -25,7 +26,7 @@ describe('học từ vật', () => {
     expect(VAT_WORDS.filter((w) => quanh.has(w))).toEqual(QUANH_TA.map((r) => r[0])); // gắn hết sổ Quanh ta
     expect(VAT_WORDS.length).toBe(27 + 27);
     expect(tuCuaVat('khong-co')).toBeUndefined();
-    expect(tuCuaVat('ga')).toMatchObject({ id: '鸡', cap: 0, bai: '' });
+    expect(tuCuaVat('ga')).toMatchObject({ id: '鸡', cap: 2, bai: '' }); // V-261: 鸡 thuộc HSK 3.0 cấp 2 → rời sổ Quanh ta
   });
 
   it('R-VAT-1 (V-202): bảng từ TS trùng `tuVatWords` của Dart (một nguồn luật)', () => {
@@ -100,14 +101,15 @@ describe('học từ vật', () => {
     const v = soTu(s, places, 'Nhà của ta', null);
     const hsk = TU_SO.filter((t) => t.cap > 0);
     expect(v.ribbon).toBe(`2/${hsk.length}`); // dải mọi cấp chỉ tính HSK, không tính sổ Quanh ta
-    expect(hsk.length).toBe(304);
-    expect(v.caps).toEqual([1, 2, 0]);
-    expect(v.tabs).toEqual(['HSK 1', 'HSK 2', 'Quanh ta']); // tab Quanh ta cuối
-    const q = soTu({ nhat: ['鸡', '水'], nguon: {}, noi: [] }, places, '', 2);
+    expect(hsk.length).toBe(new Set(hsk.map((t) => t.id)).size);
+    expect(v.caps).toEqual([1, 2, 3, 4, 0]); // cấp 3–4: chưa `napCap` thì chỉ có từ nạp sẵn
+    expect(v.tabs).toEqual(['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'Quanh ta']); // tab Quanh ta cuối
+    const iq = v.caps.indexOf(0);
+    const q = soTu({ nhat: ['鸭子', '水'], nguon: {}, noi: [] }, places, '', iq);
     expect(q.progress).toBe(`1/${TU_SO.filter((t) => t.cap === 0).length}`);
-    expect(q.cells[0]).toMatchObject({ word: '鸡', got: true });
+    expect(q.cells[0]).toMatchObject({ word: '鸭子', got: true });
     expect(q.cells.find((c) => c.word === '鹅')?.goi).toBe('Tìm vật này quanh các vùng');
-    expect(soTu({ nhat: ['鸡'], nguon: {}, noi: [] }, places, '', null).ribbon).toBe(`0/${hsk.length}`);
+    expect(soTu({ nhat: ['鸭子'], nguon: {}, noi: [] }, places, '', null).ribbon).toBe(`0/${hsk.length}`);
     expect(v.tab).toBe(0);
     const c1 = TU_SO.filter((t) => t.cap === 1);
     expect(v.progress).toBe(`${['水', '鱼'].filter((w) => cap(w) === 1).length}/${c1.length}`);
@@ -126,7 +128,7 @@ describe('học từ vật', () => {
     expect(soTu(s, places, '', 1).tab).toBe(1);
     expect(soTu({ nhat: TU_SO.map((t) => t.id), nguon: {}, noi: [] }, places, '', null).tab).toBe(0);
     // nhặt hết HSK → mở tab Quanh ta
-    expect(soTu({ nhat: hsk.map((t) => t.id), nguon: {}, noi: [] }, places, '', null).tab).toBe(2);
+    expect(soTu({ nhat: hsk.map((t) => t.id), nguon: {}, noi: [] }, places, '', null).tab).toBe(iq);
   });
 
   it('R-VAT-6: lật trang ‹ n/m › — 18 ô / mặt (ngang, hai trang 3 × 3), kẹp trang, mặc định mặt có ô chưa nhặt đầu tiên; thứ tự giáo trình', () => {
@@ -171,10 +173,11 @@ describe('học từ vật', () => {
     for (const t of TU_SO) expect(goiYTu(t.id, ''), t.id).not.toMatch(/\p{Script=Han}/u);
   });
 
-  it('R-VAT-3/6: nhãn "HSK n" của thẻ từ / ô Sổ từ lấy cấp từ nguồn sổ HSK — mọi từ gắn vật có cấp 1–2, khớp hsk1 / hsk2', () => {
-    const nguon = new Map<string, number>([...HSK1.map((r) => [r[0], 1] as const), ...HSK2.map((r) => [r[0], 2] as const)]);
-    for (const [han, cap] of nguon) expect(tuTheoMa(han)?.cap).toBe(cap);
+  it('R-VAT-3/6: nhãn "HSK n" của thẻ từ / ô Sổ từ lấy cấp từ nguồn sổ HSK 3.0 — khớp hsk30-1 / hsk30-2 / napSan', () => {
+    const nguon = new Map<string, number>([...HSK30_1.map((r) => [r[0], 1] as const), ...HSK30_2.map((r) => [r[0], 2] as const), ...NAP_SAN.map(([c, ma]) => [ma, c] as const)]);
+    for (const [ma, cap] of nguon) expect(tuTheoMa(ma)?.cap).toBe(cap);
     expect(tuTheoMa('鱼')?.cap).toBe(nguon.get('鱼'));
+    expect(tuTheoMa('牛')?.cap).toBe(3); // Quanh ta cũ → HSK 3.0 cấp 3, nạp sẵn (vật gắn từ)
   });
 
   it('R-VAT-7: đọc bản lưu / câu trả lời Flutter — mã lạ bỏ, sai dạng → trống / null', () => {

@@ -8,7 +8,7 @@ describe('R-LOP-4: đề 30 câu', () => {
       const qs = examQuestions(cap, 42);
       expect(qs).toHaveLength(30);
       expect(new Set(qs.map((q) => q.word.id)).size).toBe(30);
-      expect(qs.every((q) => q.word.cap === cap)).toBe(true);
+    expect(qs.every((q) => tuCuaCap(cap).includes(q.word))).toBe(true); // từ của các bài khoá cấp (giáo trình cũ — cấp 3.0 của từ có thể khác, V-261)
       for (const q of qs) {
         expect(new Set(q.options).size).toBe(4);
         expect(q.answer).toBeGreaterThanOrEqual(0);

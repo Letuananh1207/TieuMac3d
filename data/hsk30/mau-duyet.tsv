@@ -1,0 +1,202 @@
+# Mẫu duyệt (V-261 A3): 50 từ mới / cấp, chọn ngẫu nhiên (hạt 261) từ hsk30-<cấp>.ts — người dùng đọc, báo chỗ sai.
+cap	ma	pinyin	nghia	cau	cau_pinyin	cau_nghia
+1	小学	xiǎoxué	trường tiểu học	我弟弟在上小学。	Wǒ dìdi zài shàng xiǎoxué.	Em trai tôi đang học tiểu học.
+1	别人	biérén	người khác	别人都走了。	Biérén dōu zǒu le.	Người khác đều đi cả rồi.
+1	回到	huídào	trở về (đến)	他晚上八点回到家。	Tā wǎnshang bā diǎn huídào jiā.	Anh ấy về đến nhà lúc tám giờ tối.
+1	不对	búduì	không đúng, sai	你说得不对。	Nǐ shuō de búduì.	Bạn nói không đúng.
+1	门票	ménpiào	vé vào cửa	门票多少钱？	Ménpiào duōshao qián?	Vé vào cửa bao nhiêu tiền?
+1	记	jì	ghi, ghi nhớ	他记了很多汉字。	Tā jìle hěn duō Hànzì.	Cậu ấy đã nhớ được rất nhiều chữ Hán.
+1	走路	zǒulù	đi bộ	我喜欢走路去商场。	Wǒ xǐhuan zǒulù qù shāngchǎng.	Tôi thích đi bộ đến trung tâm thương mại.
+1	晚	wǎn	muộn, trễ	对不起，我来晚了。	Duìbuqǐ, wǒ lái wǎn le.	Xin lỗi, tôi đến muộn.
+1	有的	yǒude	có cái, có người, một số	有的书很好看，有的不好看。	Yǒude shū hěn hǎokàn, yǒude bù hǎokàn.	Có quyển sách rất hay, có quyển không hay.
+1	下次	xià cì	lần sau	下次我们一起去吧。	Xià cì wǒmen yìqǐ qù ba.	Lần sau chúng mình cùng đi nhé.
+1	楼	lóu	tòa nhà; tầng	我住在三楼。	Wǒ zhù zài sān lóu.	Tôi sống ở tầng ba.
+1	马路	mǎlù	đường cái, đường phố	过马路要看车。	Guò mǎlù yào kàn chē.	Qua đường phải nhìn xe.
+1	子	zi	(hậu tố danh từ, như trong "cái bàn")	这个桌子很大。	Zhège zhuōzi hěn dà.	Cái bàn này rất to.
+1	门口	ménkǒu	cửa, trước cửa	学校门口有很多车。	Xuéxiào ménkǒu yǒu hěn duō chē.	Trước cổng trường có rất nhiều xe.
+1	小学生	xiǎoxuéshēng	học sinh tiểu học	我妹妹是小学生。	Wǒ mèimei shì xiǎoxuéshēng.	Em gái tôi là học sinh tiểu học.
+1	飞	fēi	bay	飞机飞得很高。	Fēijī fēi de hěn gāo.	Máy bay bay rất cao.
+1	站	zhàn	trạm, ga, bến	我在车站等你。	Wǒ zài chēzhàn děng nǐ.	Tôi đợi bạn ở bến xe.
+1	不用	búyòng	không cần	不用谢！	Búyòng xiè!	Không cần cảm ơn đâu!
+1	关	guān	đóng; tắt	请关电视。	Qǐng guān diànshì.	Hãy tắt ti vi.
+1	房子	fángzi	nhà, căn nhà	他家的房子很大。	Tā jiā de fángzi hěn dà.	Nhà của anh ấy rất to.
+1	一下儿	yíxiàr	một chút, một lát (đặt sau động từ)	请你看一下儿。	Qǐng nǐ kàn yíxiàr.	Bạn xem qua một chút nhé.
+1	商场	shāngchǎng	trung tâm thương mại	我和妈妈去商场买衣服。	Wǒ hé māma qù shāngchǎng mǎi yīfu.	Tôi và mẹ đi trung tâm thương mại mua quần áo.
+1	帮	bāng	giúp	你能帮我吗？	Nǐ néng bāng wǒ ma?	Bạn có thể giúp tôi không?
+1	看病	kànbìng	khám bệnh; đi khám bệnh	我明天去医院看病。	Wǒ míngtiān qù yīyuàn kànbìng.	Ngày mai tôi đến bệnh viện khám bệnh.
+1	半年	bàn nián	nửa năm	他在中国住了半年。	Tā zài Zhōngguó zhùle bàn nián.	Anh ấy đã sống ở Trung Quốc nửa năm.
+1	大学生	dàxuéshēng	sinh viên	她是大学生。	Tā shì dàxuéshēng.	Cô ấy là sinh viên.
+1	上网	shàngwǎng	lên mạng, vào mạng	晚上我在家上网。	Wǎnshang wǒ zài jiā shàngwǎng.	Buổi tối tôi ở nhà lên mạng.
+1	路上	lùshang	trên đường	路上人很多。	Lùshang rén hěn duō.	Trên đường có rất nhiều người.
+1	拿	ná	cầm, lấy	请你拿一下这本书。	Qǐng nǐ ná yíxià zhè běn shū.	Bạn cầm giúp quyển sách này nhé.
+1	下班	xiàbān	tan làm, tan ca	爸爸六点下班。	Bàba liù diǎn xiàbān.	Bố tan làm lúc sáu giờ.
+1	上车	shàng chē	lên xe	快上车吧！	Kuài shàng chē ba!	Mau lên xe đi!
+1	老	lǎo	già; cũ, lâu năm	这是一个老房子。	Zhè shì yí gè lǎo fángzi.	Đây là một ngôi nhà cũ.
+1	出来	chūlái	đi ra, ra (về phía người nói)	你快出来！	Nǐ kuài chūlái!	Bạn ra đây nhanh lên!
+1	包子	bāozi	bánh bao	早上我吃了两个包子。	Zǎoshang wǒ chīle liǎng gè bāozi.	Buổi sáng tôi đã ăn hai cái bánh bao.
+1	那里	nàlǐ	ở đó, chỗ đó	那里有很多人。	Nàlǐ yǒu hěn duō rén.	Ở đó có rất nhiều người.
+1	哪里	nǎlǐ	đâu, ở đâu	你家在哪里？	Nǐ jiā zài nǎlǐ?	Nhà bạn ở đâu?
+1	听写	tīngxiě	nghe viết, viết chính tả	明天我们要听写。	Míngtiān wǒmen yào tīngxiě.	Ngày mai chúng tôi phải nghe viết.
+1	国家	guójiā	đất nước, quốc gia	你去过哪些国家？	Nǐ qùguo nǎxiē guójiā?	Bạn đã đến những nước nào?
+1	课本	kèběn	sách giáo khoa	请打开课本。	Qǐng dǎkāi kèběn.	Mời mở sách giáo khoa ra.
+1	地方	dìfang	nơi, chỗ	这个地方很好玩儿。	Zhège dìfang hěn hǎowánr.	Nơi này rất vui.
+1	老人	lǎorén	người già	我们要多帮老人。	Wǒmen yào duō bāng lǎorén.	Chúng ta nên giúp đỡ người già nhiều hơn.
+1	星期天	xīngqītiān	chủ nhật	星期天我们去商场吧。	Xīngqītiān wǒmen qù shāngchǎng ba.	Chủ nhật chúng mình đi trung tâm thương mại nhé.
+1	事	shì	việc, chuyện	你有什么事？	Nǐ yǒu shénme shì?	Bạn có việc gì thế?
+1	男人	nánrén	đàn ông	那个男人是我爸爸的朋友。	Nàge nánrén shì wǒ bàba de péngyou.	Người đàn ông kia là bạn của bố tôi.
+1	地#di4	dì	đất; mặt đất, sàn nhà	家里的地很干净。	Jiā li de dì hěn gānjìng.	Sàn nhà rất sạch.
+1	还#huan2	huán	trả, trả lại	我去图书馆还书。	Wǒ qù túshūguǎn huán shū.	Tôi đến thư viện trả sách.
+1	雨	yǔ	mưa	今天的雨很大。	Jīntiān de yǔ hěn dà.	Hôm nay mưa rất to.
+1	进来	jìnlái	đi vào (đây)	外边冷，你进来吧。	Wàibian lěng, nǐ jìnlái ba.	Bên ngoài lạnh, bạn vào đây đi.
+1	得到	dédào	được, nhận được	他得到了一本新书。	Tā dédàole yì běn xīn shū.	Cậu ấy đã nhận được một quyển sách mới.
+1	玩儿	wánr	chơi	我们一起玩儿吧！	Wǒmen yìqǐ wánr ba!	Chúng mình cùng chơi nhé!
+2	旅行	lǚxíng	du lịch, đi chơi xa	我们明年去中国旅行。	Wǒmen míngnián qù Zhōngguó lǚxíng.	Sang năm chúng tôi đi du lịch Trung Quốc.
+2	今后	jīnhòu	từ nay về sau, sau này	今后我要好好学习。	Jīnhòu wǒ yào hǎohǎo xuéxí.	Từ nay về sau tôi sẽ học hành chăm chỉ.
+2	油	yóu	dầu; mỡ	做菜不要放太多油。	Zuò cài búyào fàng tài duō yóu.	Nấu ăn đừng cho quá nhiều dầu.
+2	或者	huòzhě	hoặc, hoặc là	我们明天或者后天去吧。	Wǒmen míngtiān huòzhě hòutiān qù ba.	Chúng ta đi vào ngày mai hoặc ngày kia nhé.
+2	晚安	wǎn'ān	chúc ngủ ngon	妈妈，晚安！	Māma, wǎn'ān!	Mẹ ơi, chúc mẹ ngủ ngon!
+2	作业	zuòyè	bài tập	我今天的作业很多。	Wǒ jīntiān de zuòyè hěn duō.	Bài tập hôm nay của tôi rất nhiều.
+2	秋天	qiūtiān	mùa thu	秋天的天气很好。	Qiūtiān de tiānqì hěn hǎo.	Thời tiết mùa thu rất đẹp.
+2	黑板	hēibǎn	bảng đen	老师在黑板上写字。	Lǎoshī zài hēibǎn shang xiě zì.	Thầy giáo viết chữ trên bảng.
+2	不同	bù tóng	khác nhau, không giống	这两个字的读音不同。	Zhè liǎng gè zì de dúyīn bù tóng.	Cách đọc của hai chữ này khác nhau.
+2	词语	cíyǔ	từ ngữ	这课有很多新词语。	Zhè kè yǒu hěn duō xīn cíyǔ.	Bài này có nhiều từ ngữ mới.
+2	咱们	zánmen	chúng ta (gồm cả người nghe)	咱们走吧！	Zánmen zǒu ba!	Chúng ta đi thôi!
+2	顾客	gùkè	khách hàng	这家商店的顾客很多。	Zhè jiā shāngdiàn de gùkè hěn duō.	Cửa hàng này có rất nhiều khách.
+2	留下	liúxia	để lại; ở lại	他给我留下了一本书。	Tā gěi wǒ liúxiale yì běn shū.	Anh ấy để lại cho tôi một quyển sách.
+2	以外	yǐwài	ngoài (ra)	我们班以外的同学也来了。	Wǒmen bān yǐwài de tóngxué yě lái le.	Các bạn ngoài lớp chúng tôi cũng đã đến.
+2	讲	jiǎng	nói; kể; giảng giải	请你再讲一遍。	Qǐng nǐ zài jiǎng yí biàn.	Mời bạn nói lại một lần nữa.
+2	笑话	xiàohua	chê cười, cười nhạo	别笑话他，他是第一次来。	Bié xiàohua tā, tā shì dì-yī cì lái.	Đừng cười anh ấy, đây là lần đầu anh ấy đến.
+2	借	jiè	mượn; cho mượn	我可以借你的笔吗？	Wǒ kěyǐ jiè nǐ de bǐ ma?	Tôi mượn bút của bạn được không?
+2	一路顺风	yílù-shùnfēng	thuận buồm xuôi gió, lên đường bình an	明天你回国，一路顺风！	Míngtiān nǐ huí guó, yílù shùnfēng!	Ngày mai bạn về nước, chúc thuận buồm xuôi gió!
+2	片	piàn	miếng, lát (lượng từ của vật mỏng, dẹt; vùng, khoảng)	我吃了两片面包。	Wǒ chīle liǎng piàn miànbāo.	Tôi đã ăn hai lát bánh mì.
+2	菜单	càidān	thực đơn	你好，请给我菜单。	Nǐ hǎo, qǐng gěi wǒ càidān.	Chào anh, cho tôi xin thực đơn.
+2	高中	gāozhōng	trung học phổ thông, cấp ba	我哥哥在上高中。	Wǒ gēge zài shàng gāozhōng.	Anh trai tôi đang học cấp ba.
+2	才	cái	mới (muộn hơn dự kiến); mới chỉ	他十点才起床。	Tā shí diǎn cái qǐchuáng.	Mười giờ anh ấy mới dậy.
+2	音节	yīnjié	âm tiết	这个词有两个音节。	Zhège cí yǒu liǎng gè yīnjié.	Từ này có hai âm tiết.
+2	周年	zhōunián	tròn năm, (kỷ niệm) năm thứ…	今天是我们学校十周年。	Jīntiān shì wǒmen xuéxiào shí zhōunián.	Hôm nay là kỷ niệm mười năm thành lập trường chúng tôi.
+2	假期	jiàqī	kỳ nghỉ	假期你想去哪儿玩儿？	Jiàqī nǐ xiǎng qù nǎr wánr?	Kỳ nghỉ bạn muốn đi đâu chơi?
+2	提到	tídào	nhắc đến, đề cập đến	老师在课上提到了你。	Lǎoshī zài kè shang tídàole nǐ.	Thầy giáo đã nhắc đến bạn trong giờ học.
+2	可爱	kě'ài	dễ thương, đáng yêu	这只小狗真可爱！	Zhè zhī xiǎo gǒu zhēn kě'ài!	Chú chó con này thật dễ thương!
+2	过#guo5	guo	(trợ từ chỉ đã từng trải qua)	我去过北京。	Wǒ qùguo Běijīng.	Tôi đã từng đến Bắc Kinh.
+2	中心	zhōngxīn	trung tâm	我家在北京的中心。	Wǒ jiā zài Běijīng de zhōngxīn.	Nhà tôi ở trung tâm Bắc Kinh.
+2	行人	xíngrén	người đi đường	路上的行人很多。	Lùshang de xíngrén hěn duō.	Người đi đường rất đông.
+2	办	bàn	làm, lo liệu, giải quyết	这件事我来办。	Zhè jiàn shì wǒ lái bàn.	Việc này để tôi lo.
+2	上周	shàng zhōu	tuần trước	上周我去看了奶奶。	Shàng zhōu wǒ qù kànle nǎinai.	Tuần trước tôi đã đi thăm bà.
+2	收入	shōurù	thu nhập; thu vào	他的收入不高。	Tā de shōurù bù gāo.	Thu nhập của anh ấy không cao.
+2	组	zǔ	tổ, nhóm; tổ chức, ghép thành	我们分成三个组。	Wǒmen fēnchéng sān gè zǔ.	Chúng ta chia thành ba nhóm.
+2	方向	fāngxiàng	phương hướng, hướng	我们走错方向了。	Wǒmen zǒucuò fāngxiàng le.	Chúng ta đi nhầm hướng rồi.
+2	要求	yāoqiú	yêu cầu	老师要求我们天天读书。	Lǎoshī yāoqiú wǒmen tiāntiān dú shū.	Thầy giáo yêu cầu chúng tôi đọc sách mỗi ngày.
+2	排	pái	hàng, dãy; hàng (lượng từ của vật xếp thành hàng)	我坐在第一排。	Wǒ zuò zài dì yī pái.	Tôi ngồi ở hàng đầu tiên.
+2	完成	wánchéng	hoàn thành	我已经完成了作业。	Wǒ yǐjīng wánchéngle zuòyè.	Tôi đã hoàn thành bài tập rồi.
+2	过去	guòqù	đi qua, qua đó	你在这儿等我，我过去看看。	Nǐ zài zhèr děng wǒ, wǒ guòqù kànkan.	Bạn đợi tôi ở đây, tôi qua đó xem thử.
+2	干活儿	gànhuór	làm việc (thường là việc chân tay)	爸爸在外面干活儿。	Bàba zài wàimiàn gànhuór.	Bố đang làm việc ở bên ngoài.
+2	坏处	huàichù	tác hại, cái hại	晚上不睡觉对身体有坏处。	Wǎnshang bú shuìjiào duì shēntǐ yǒu huàichù.	Buổi tối không ngủ có hại cho sức khỏe.
+2	小声	xiǎo shēng	nhỏ tiếng, khẽ	请小声说话。	Qǐng xiǎo shēng shuōhuà.	Xin nói nhỏ tiếng thôi.
+2	腿	tuǐ	chân, cẳng chân	我走了很多路，腿很疼。	Wǒ zǒule hěn duō lù, tuǐ hěn téng.	Tôi đi bộ nhiều quá, chân rất đau.
+2	十分	shífēn	rất, hết sức	这个问题十分重要。	Zhège wèntí shífēn zhòngyào.	Vấn đề này hết sức quan trọng.
+2	爬	pá	bò; leo, trèo	小猫爬到了树上。	Xiǎo māo pádàole shù shang.	Con mèo nhỏ trèo lên cây.
+2	饱	bǎo	no	我吃饱了。	Wǒ chībǎo le.	Tôi ăn no rồi.
+2	好事	hǎoshì	việc tốt, chuyện tốt	帮助别人是好事。	Bāngzhù biérén shì hǎoshì.	Giúp đỡ người khác là việc tốt.
+2	生活	shēnghuó	cuộc sống; sống, sinh sống	他在北京生活了三年。	Tā zài Běijīng shēnghuóle sān nián.	Anh ấy đã sống ở Bắc Kinh ba năm.
+2	参观	cānguān	tham quan	明天我们去参观大学。	Míngtiān wǒmen qù cānguān dàxué.	Ngày mai chúng tôi đi tham quan trường đại học.
+2	倒	dǎo	đổ, ngã	风太大了，树倒了。	Fēng tài dà le, shù dǎo le.	Gió to quá, cây đổ rồi.
+3	任	rèn	đảm nhiệm, giữ (chức vụ); bổ nhiệm	他在这个学校任校长。	Tā zài zhège xuéxiào rèn xiàozhǎng.	Ông ấy làm hiệu trưởng ở trường này.
+3	交警	jiāojǐng	cảnh sát giao thông	路口有一个交警。	Lùkǒu yǒu yí gè jiāojǐng.	Ở ngã tư có một cảnh sát giao thông.
+3	至少	zhìshǎo	ít nhất, tối thiểu	我每天至少睡八个小时。	Wǒ měi tiān zhìshǎo shuì bā gè xiǎoshí.	Mỗi ngày tôi ngủ ít nhất tám tiếng.
+3	派	pài	cử, phái (đi); phái, trường phái	公司派他去上海工作。	Gōngsī pài tā qù Shànghǎi gōngzuò.	Công ty cử anh ấy đi Thượng Hải làm việc.
+3	银牌	yínpái	huy chương bạc	她在比赛中得了银牌。	Tā zài bǐsài zhōng déle yínpái.	Cô ấy giành huy chương bạc trong cuộc thi.
+3	使	shǐ	khiến, làm cho; dùng	这个消息使大家很高兴。	Zhège xiāoxi shǐ dàjiā hěn gāoxìng.	Tin này khiến mọi người rất vui.
+3	考验	kǎoyàn	thử thách, thử	困难能考验一个人。	Kùnnan néng kǎoyàn yí gè rén.	Khó khăn có thể thử thách một con người.
+3	救	jiù	cứu, cứu giúp	他救了一个小孩。	Tā jiùle yí gè xiǎohái.	Anh ấy đã cứu một đứa trẻ.
+3	胖	pàng	béo, mập	我的猫有点儿胖。	Wǒ de māo yǒudiǎnr pàng.	Con mèo của tôi hơi béo.
+3	结婚	jiéhūn	kết hôn, cưới	我哥哥去年结婚了。	Wǒ gēge qùnián jiéhūn le.	Anh trai tôi kết hôn năm ngoái.
+3	显然	xiǎnrán	rõ ràng	很显然，他不想去。	Hěn xiǎnrán, tā bù xiǎng qù.	Rõ ràng là anh ấy không muốn đi.
+3	开展	kāizhǎn	triển khai, phát động (hoạt động)	学校开展了很多体育活动。	Xuéxiào kāizhǎnle hěn duō tǐyù huódòng.	Nhà trường đã tổ chức nhiều hoạt động thể thao.
+3	效果	xiàoguǒ	hiệu quả	这个办法效果很好。	Zhège bànfǎ xiàoguǒ hěn hǎo.	Cách này rất hiệu quả.
+3	观念	guānniàn	quan niệm, ý niệm	年轻人的观念和老人不一样。	Niánqīngrén de guānniàn hé lǎorén bù yíyàng.	Quan niệm của người trẻ khác với người già.
+3	热爱	rè'ài	yêu tha thiết, yêu say mê	他热爱自己的工作。	Tā rè'ài zìjǐ de gōngzuò.	Anh ấy yêu say mê công việc của mình.
+3	就业	jiùyè	có việc làm, đi làm	现在大学生就业不太容易。	Xiànzài dàxuéshēng jiùyè bú tài róngyì.	Bây giờ sinh viên tìm việc làm không dễ lắm.
+3	暖和	nuǎnhuo	ấm áp	今天的天气很暖和。	Jīntiān de tiānqì hěn nuǎnhuo.	Thời tiết hôm nay rất ấm áp.
+3	将来	jiānglái	tương lai, sau này	你将来想做什么？	Nǐ jiānglái xiǎng zuò shénme?	Sau này bạn muốn làm gì?
+3	只是	zhǐshì	chỉ là; chỉ có điều, nhưng	这件衣服很好看，只是有点儿贵。	Zhè jiàn yīfu hěn hǎokàn, zhǐshì yǒudiǎnr guì.	Bộ quần áo này rất đẹp, chỉ có điều hơi đắt.
+3	工业	gōngyè	công nghiệp	这个城市的工业很发达。	Zhège chéngshì de gōngyè hěn fādá.	Công nghiệp của thành phố này rất phát triển.
+3	老太太	lǎotàitai	bà cụ, cụ bà	我帮一位老太太过马路。	Wǒ bāng yí wèi lǎotàitai guò mǎlù.	Tôi giúp một cụ bà qua đường.
+3	可乐	kělè	nước cô-ca, cola	我想喝一杯可乐。	Wǒ xiǎng hē yì bēi kělè.	Tôi muốn uống một cốc cola.
+3	变为	biànwéi	biến thành, trở thành	这里从一个小村变为一个大城市。	Zhèlǐ cóng yí gè xiǎo cūn biànwéi yí gè dà chéngshì.	Nơi đây từ một làng nhỏ đã trở thành một thành phố lớn.
+3	生产	shēngchǎn	sản xuất	这家工厂生产汽车。	Zhè jiā gōngchǎng shēngchǎn qìchē.	Nhà máy này sản xuất ô tô.
+3	认得	rènde	quen, biết; nhận ra	你还认得我吗？	Nǐ hái rènde wǒ ma?	Bạn còn nhận ra tôi không?
+3	不光	bùguāng	không chỉ, không những	不光我喜欢，我妹妹也喜欢。	Bùguāng wǒ xǐhuan, wǒ mèimei yě xǐhuan.	Không chỉ tôi thích, em gái tôi cũng thích.
+3	石油	shíyóu	dầu mỏ	这个国家有很多石油。	Zhège guójiā yǒu hěn duō shíyóu.	Đất nước này có rất nhiều dầu mỏ.
+3	志愿者	zhìyuànzhě	tình nguyện viên	很多志愿者来帮助老人。	Hěn duō zhìyuànzhě lái bāngzhù lǎorén.	Nhiều tình nguyện viên đến giúp đỡ người già.
+3	反正	fǎnzhèng	dù sao, đằng nào cũng	别着急，反正时间还早。	Bié zháojí, fǎnzhèng shíjiān hái zǎo.	Đừng vội, dù sao vẫn còn sớm.
+3	解开	jiěkāi	cởi ra, tháo ra; giải (câu đố, thắc mắc)	你能解开这个结吗？	Nǐ néng jiěkāi zhège jié ma?	Bạn có thể cởi cái nút thắt này không?
+3	明确	míngquè	rõ ràng, rành mạch; làm rõ	老师的要求很明确。	Lǎoshī de yāoqiú hěn míngquè.	Yêu cầu của thầy giáo rất rõ ràng.
+3	有效	yǒuxiào	có hiệu quả; có hiệu lực	这个方法很有效。	Zhège fāngfǎ hěn yǒuxiào.	Phương pháp này rất hiệu quả.
+3	补	bǔ	vá; bù, bổ sung	妈妈在给我补衣服。	Māma zài gěi wǒ bǔ yīfu.	Mẹ đang vá áo cho tôi.
+3	照	zhào	chiếu, soi; chụp (ảnh); theo, dựa theo	请照老师说的去做。	Qǐng zhào lǎoshī shuō de qù zuò.	Hãy làm theo lời thầy giáo nói.
+3	抓	zhuā	nắm, cầm chặt; bắt, chộp	妈妈抓着我的手过马路。	Māma zhuāzhe wǒ de shǒu guò mǎlù.	Mẹ nắm tay tôi dắt qua đường.
+3	到达	dàodá	đến, tới nơi	火车下午三点到达北京。	Huǒchē xiàwǔ sān diǎn dàodá Běijīng.	Tàu hỏa đến Bắc Kinh lúc ba giờ chiều.
+3	留学	liúxué	du học	她在中国留学两年了。	Tā zài Zhōngguó liúxué liǎng nián le.	Cô ấy du học ở Trung Quốc được hai năm rồi.
+3	各种	gèzhǒng	các loại, đủ loại	商店里有各种水果。	Shāngdiàn li yǒu gèzhǒng shuǐguǒ.	Trong cửa hàng có đủ loại hoa quả.
+3	双方	shuāngfāng	hai bên; đôi bên	双方都同意了这个办法。	Shuāngfāng dōu tóngyìle zhège bànfǎ.	Hai bên đều đã đồng ý với cách này.
+3	正式	zhèngshì	chính thức; trang trọng	他下个月正式开始工作。	Tā xià gè yuè zhèngshì kāishǐ gōngzuò.	Tháng sau anh ấy chính thức bắt đầu đi làm.
+3	古代	gǔdài	thời cổ đại, thời xưa	古代的人怎么生活？	Gǔdài de rén zěnme shēnghuó?	Người thời xưa sống như thế nào?
+3	其次	qícì	thứ hai, tiếp theo; thứ yếu	健康最重要，其次是工作。	Jiànkāng zuì zhòngyào, qícì shì gōngzuò.	Sức khoẻ là quan trọng nhất, tiếp theo mới là công việc.
+3	国内	guó nèi	trong nước	今年我想在国内旅游。	Jīnnián wǒ xiǎng zài guónèi lǚyóu.	Năm nay tôi muốn du lịch trong nước.
+3	票价	piàojià	giá vé	火车的票价是多少？	Huǒchē de piàojià shì duōshao?	Giá vé tàu hoả là bao nhiêu?
+3	开放	kāifàng	mở cửa; cởi mở	这个公园每天早上六点开放。	Zhège gōngyuán měitiān zǎoshang liù diǎn kāifàng.	Công viên này mở cửa lúc sáu giờ sáng mỗi ngày.
+3	演出	yǎnchū	biểu diễn; buổi biểu diễn	今天晚上的演出非常精彩。	Jīntiān wǎnshang de yǎnchū fēicháng jīngcǎi.	Buổi biểu diễn tối nay vô cùng đặc sắc.
+3	报道	bàodào	đưa tin; bản tin, bài phóng sự	报纸上报道了这件事。	Bàozhǐ shang bàodàole zhè jiàn shì.	Báo đã đưa tin về việc này.
+3	世纪	shìjì	thế kỷ	现在是二十一世纪。	Xiànzài shì èrshíyī shìjì.	Bây giờ là thế kỷ hai mươi mốt.
+3	加强	jiāqiáng	tăng cường, đẩy mạnh	我们要加强汉语口语练习。	Wǒmen yào jiāqiáng Hànyǔ kǒuyǔ liànxí.	Chúng ta cần tăng cường luyện nói tiếng Trung.
+3	普及	pǔjí	phổ cập; phổ biến rộng rãi	现在电脑已经很普及了。	Xiànzài diànnǎo yǐjīng hěn pǔjí le.	Bây giờ máy tính đã rất phổ biến rồi.
+4	大陆	dàlù	lục địa, đại lục	这块大陆上有很多国家。	Zhè kuài dàlù shang yǒu hěn duō guójiā.	Trên lục địa này có rất nhiều quốc gia.
+4	大姐	dàjiě	chị cả; chị (gọi phụ nữ lớn tuổi hơn)	大姐，这个多少钱？	Dàjiě, zhège duōshao qián?	Chị ơi, cái này bao nhiêu tiền?
+4	主席	zhǔxí	chủ tịch	他是我们学校学生会的主席。	Tā shì wǒmen xuéxiào xuéshēnghuì de zhǔxí.	Anh ấy là chủ tịch hội học sinh của trường tôi.
+4	无论	wúlùn	bất kể; dù … (cũng)	无论多忙，他都每天运动。	Wúlùn duō máng, tā dōu měi tiān yùndòng.	Dù bận đến đâu, ngày nào anh ấy cũng tập thể dục.
+4	电梯	diàntī	thang máy	我们坐电梯上十楼吧。	Wǒmen zuò diàntī shàng shí lóu ba.	Chúng ta đi thang máy lên tầng mười nhé.
+4	海水	hǎishuǐ	nước biển	这里的海水很蓝。	Zhèlǐ de hǎishuǐ hěn lán.	Nước biển ở đây rất xanh.
+4	事物	shìwù	sự vật	孩子对新事物很感兴趣。	Háizi duì xīn shìwù hěn gǎn xìngqù.	Trẻ con rất hứng thú với những điều mới mẻ.
+4	替代	tìdài	thay thế	电脑不能完全替代老师。	Diànnǎo bù néng wánquán tìdài lǎoshī.	Máy tính không thể hoàn toàn thay thế giáo viên.
+4	征求	zhēngqiú	hỏi, xin, trưng cầu (ý kiến)	我想征求一下你的意见。	Wǒ xiǎng zhēngqiú yíxià nǐ de yìjiàn.	Tôi muốn hỏi ý kiến của bạn một chút.
+4	减少	jiǎnshǎo	giảm, giảm bớt	来这里的游客减少了。	Lái zhèlǐ de yóukè jiǎnshǎo le.	Du khách đến đây đã giảm đi.
+4	重量	zhòngliàng	trọng lượng, cân nặng	这个箱子的重量是十公斤。	Zhège xiāngzi de zhòngliàng shì shí gōngjīn.	Cái thùng này nặng mười cân.
+4	来源	láiyuán	nguồn, nguồn gốc	这些信息的来源是哪里？	Zhèxiē xìnxī de láiyuán shì nǎlǐ?	Nguồn của những thông tin này là ở đâu?
+4	街道	jiēdào	đường phố; khu phố	这条街道很干净。	Zhè tiáo jiēdào hěn gānjìng.	Con phố này rất sạch sẽ.
+4	打扫	dǎsǎo	quét dọn	周末我和妈妈一起打扫房间。	Zhōumò wǒ hé māma yìqǐ dǎsǎo fángjiān.	Cuối tuần tôi cùng mẹ dọn dẹp phòng.
+4	既	jì	đã… (lại…); vừa… vừa…	她既漂亮又努力。	Tā jì piàoliang yòu nǔlì.	Cô ấy vừa xinh đẹp vừa chăm chỉ.
+4	纪律	jìlǜ	kỷ luật	我们班的纪律很好。	Wǒmen bān de jìlǜ hěn hǎo.	Lớp chúng tôi có kỷ luật rất tốt.
+4	树林	shùlín	rừng cây; khu rừng nhỏ	我们在树林里散步。	Wǒmen zài shùlín li sànbù.	Chúng tôi đi dạo trong rừng cây.
+4	新郎	xīnláng	chú rể	新郎今天穿得很帅。	Xīnláng jīntiān chuān de hěn shuài.	Hôm nay chú rể mặc rất đẹp trai.
+4	运动员	yùndòngyuán	vận động viên	他是一名足球运动员。	Tā shì yì míng zúqiú yùndòngyuán.	Anh ấy là một cầu thủ bóng đá.
+4	称赞	chēngzàn	khen ngợi, tán dương	大家都称赞她做的菜好吃。	Dàjiā dōu chēngzàn tā zuò de cài hǎochī.	Mọi người đều khen món cô ấy nấu ngon.
+4	泪水	lèishuǐ	nước mắt	听到这个消息，她流下了泪水。	Tīngdào zhège xiāoxi, tā liúxiàle lèishuǐ.	Nghe tin này, cô ấy đã rơi nước mắt.
+4	新鲜	xīnxiān	tươi; mới mẻ	早上的菜最新鲜。	Zǎoshang de cài zuì xīnxiān.	Rau buổi sáng là tươi nhất.
+4	内部	nèibù	bên trong; nội bộ	这是公司内部的事。	Zhè shì gōngsī nèibù de shì.	Đây là chuyện nội bộ của công ty.
+4	吸收	xīshōu	hấp thụ; tiếp thu	他很快就吸收了新知识。	Tā hěn kuài jiù xīshōule xīn zhīshi.	Cậu ấy tiếp thu kiến thức mới rất nhanh.
+4	维修	wéixiū	sửa chữa; bảo trì	电梯正在维修。	Diàntī zhèngzài wéixiū.	Thang máy đang được sửa chữa.
+4	喜爱	xǐ'ài	yêu thích	这首歌很受年轻人喜爱。	Zhè shǒu gē hěn shòu niánqīngrén xǐ'ài.	Bài hát này rất được giới trẻ yêu thích.
+4	字母	zìmǔ	chữ cái	英语有二十六个字母。	Yīngyǔ yǒu èrshíliù gè zìmǔ.	Tiếng Anh có hai mươi sáu chữ cái.
+4	苦	kǔ	đắng; khổ, vất vả	这药很苦。	Zhè yào hěn kǔ.	Thuốc này rất đắng.
+4	一再	yízài	nhiều lần, hết lần này đến lần khác	妈妈一再告诉我要注意安全。	Māma yízài gàosu wǒ yào zhùyì ānquán.	Mẹ nhiều lần dặn tôi phải chú ý an toàn.
+4	呼吸	hūxī	thở, hô hấp	跑完步他呼吸很快。	Pǎowán bù tā hūxī hěn kuài.	Chạy xong anh ấy thở rất nhanh.
+4	有趣	yǒuqù	thú vị, hay	这本书很有趣。	Zhè běn shū hěn yǒuqù.	Quyển sách này rất thú vị.
+4	指挥	zhǐhuī	chỉ huy, điều khiển; người chỉ huy	警察在路口指挥交通。	Jǐngchá zài lùkǒu zhǐhuī jiāotōng.	Cảnh sát đang điều khiển giao thông ở ngã tư.
+4	没错	méi cuò	không sai; đúng vậy	你说得没错。	Nǐ shuō de méi cuò.	Bạn nói không sai.
+4	季度	jìdù	quý (ba tháng)	这个季度公司的收入增加了。	Zhège jìdù gōngsī de shōurù zēngjiā le.	Quý này thu nhập của công ty đã tăng lên.
+4	医疗	yīliáo	y tế, chữa bệnh	这里的医疗条件越来越好。	Zhèli de yīliáo tiáojiàn yuè lái yuè hǎo.	Điều kiện y tế ở đây ngày càng tốt.
+4	平稳	píngwěn	ổn định, êm, vững	飞机飞得很平稳。	Fēijī fēi de hěn píngwěn.	Máy bay bay rất êm.
+4	袜子	wàzi	tất, vớ	这双袜子很暖和。	Zhè shuāng wàzi hěn nuǎnhuo.	Đôi tất này rất ấm.
+4	各个	gègè	các, từng; lần lượt từng cái	各个地方的风俗都不一样。	Gègè dìfang de fēngsú dōu bù yíyàng.	Phong tục của các nơi đều khác nhau.
+4	离不开	lí bu kāi	không thể thiếu, không rời được	鱼离不开水。	Yú lí bu kāi shuǐ.	Cá không thể sống thiếu nước.
+4	出席	chūxí	có mặt, dự (cuộc họp, buổi lễ)	校长出席了今天的会议。	Xiàozhǎng chūxíle jīntiān de huìyì.	Thầy hiệu trưởng đã dự cuộc họp hôm nay.
+4	购买	gòumǎi	mua, mua sắm	你可以在网上购买火车票。	Nǐ kěyǐ zài wǎng shang gòumǎi huǒchēpiào.	Bạn có thể mua vé tàu trên mạng.
+4	原料	yuánliào	nguyên liệu	做面包的原料很简单。	Zuò miànbāo de yuánliào hěn jiǎndān.	Nguyên liệu làm bánh mì rất đơn giản.
+4	刷牙	shuā yá	đánh răng	睡觉前要刷牙。	Shuìjiào qián yào shuā yá.	Trước khi ngủ phải đánh răng.
+4	户	hù	hộ (lượng từ của gia đình)	这座楼里住着二十户人家。	Zhè zuò lóu li zhùzhe èrshí hù rénjiā.	Toà nhà này có hai mươi hộ gia đình sinh sống.
+4	简历	jiǎnlì	sơ yếu lý lịch, CV	我把简历发给了那家公司。	Wǒ bǎ jiǎnlì fāgěile nà jiā gōngsī.	Tôi đã gửi CV cho công ty đó.
+4	收回	shōuhuí	thu hồi, lấy lại	我收回刚才说的话。	Wǒ shōuhuí gāngcái shuō de huà.	Tôi rút lại lời vừa nói.
+4	法律	fǎlǜ	pháp luật, luật	他大学学的是法律。	Tā dàxué xué de shì fǎlǜ.	Ở đại học anh ấy học ngành luật.
+4	赞助	zànzhù	tài trợ	这家公司赞助了这次比赛。	Zhè jiā gōngsī zànzhùle zhè cì bǐsài.	Công ty này đã tài trợ cho cuộc thi lần này.
+4	塑料袋	sùliàodài	túi ni lông; túi nhựa	去超市请少用塑料袋。	Qù chāoshì qǐng shǎo yòng sùliàodài.	Đi siêu thị xin hãy dùng ít túi ni lông.
+4	列	liè	xếp, liệt kê; hàng, đoàn (lượng từ)	请把要买的东西列出来。	Qǐng bǎ yào mǎi de dōngxi liè chūlai.	Hãy liệt kê những thứ cần mua ra.

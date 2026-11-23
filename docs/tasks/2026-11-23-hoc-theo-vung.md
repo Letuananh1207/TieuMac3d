@@ -69,23 +69,33 @@ tiếng Việt ≈ 180 KB / buổi (`design/am/giang/` 9,1 MB / 50 buổi) · Co
   Phiếu B: `docs/phieu_thiet_ke/2026-11-23-lop-hoc-bo-thu.md`.
 
 ### A — Dữ liệu HSK 3.0 (cỡ **lớn**, chia theo cấp; A0–A2 trước, A3/A4 sau, A5–A7 làm dần)
-- [ ] A0. **Nguồn danh sách**: bảng chuẩn 《国际中文教育中文水平等级标准》 GF0025-2021 (văn bản nhà nước, danh sách từ là dữ kiện). Lấy **một lần**
+- [x] A0. **Nguồn danh sách**: bảng chuẩn 《国际中文教育中文水平等级标准》 GF0025-2021 (văn bản nhà nước, danh sách từ là dữ kiện). Lấy **một lần**
   bản số hoá mở (ứng viên: kho GitHub `drkameleon/complete-hsk-vocabulary`, `ivankra/hsk30` — **kiểm giấy phép từng kho trước khi chép**,
   ghi `LICENSES.md`), lưu tệp gốc vào repo (vd. `data/hsk30/hsk30.tsv`: chữ, pinyin, cấp, loại từ), app không bao giờ tải mạng. Chỉ lấy
   **chữ + pinyin + cấp**; nghĩa Việt + câu ví dụ **tự soạn** (không chép từ điển; CC-CEDICT CC BY-SA chỉ để đối chiếu pinyin, không chép
   nghĩa). Đối chiếu số từ mỗi cấp với bảng trên; lệch → báo.
-- [ ] A1. **Soát 304 từ cũ** (script so `hsk1.ts`/`hsk2.ts`/`tuNgoai.ts` với A0): mỗi từ → cấp 3.0 mới; từ cũ rơi lên cấp 3+ giữ dữ liệu, đổi
+- [x] A1. **Soát 304 từ cũ** (script so `hsk1.ts`/`hsk2.ts`/`tuNgoai.ts` với A0): mỗi từ → cấp 3.0 mới; từ cũ rơi lên cấp 3+ giữ dữ liệu, đổi
   cấp; từ cũ không có trong 3.0 → liệt kê (giữ ở "Quanh ta" hoặc bỏ — báo người dùng); pinyin lệch → theo 3.0. `tuNgoai.ts` (28 từ Quanh ta)
   từ nào thành HSK → chuyển cấp, khỏi trùng.
-- [ ] A2. **Mã từ** (`tu.ts` `id = han` — hiện dùng chữ làm mã, tên tệp âm = mã điểm chữ): HSK 3.0 có chữ đa âm / trùng mặt chữ khác cấp
+- [x] A2. **Mã từ** (`tu.ts` `id = han` — hiện dùng chữ làm mã, tên tệp âm = mã điểm chữ): HSK 3.0 có chữ đa âm / trùng mặt chữ khác cấp
   (长 cháng/zhǎng, 行 xíng/háng, 得 de/dé…) → mã thêm hậu tố khi trùng (`长`, `长#zhang`), mã cũ giữ nguyên để tiến độ (`tu-vat.state`,
   `tu-vung.da-hoc`) không mất. R-TU-4 kiểm trùng mã.
-- [ ] A3. **Cấp 1–2 (1 272 từ)**: soạn nghĩa Việt + câu ví dụ (câu chỉ dùng từ ≤ cấp đó, máy kiểm), tách `zones/sach/hsk30-1.ts`, `-2.ts`
+- [x] A3. **Cấp 1–2 (1 272 từ)**: soạn nghĩa Việt + câu ví dụ (câu chỉ dùng từ ≤ cấp đó, máy kiểm), tách `zones/sach/hsk30-1.ts`, `-2.ts`
   (thay `hsk1.ts`/`hsk2.ts`); `npm run tu:check` mở rộng (từ ngoài cấp trong câu ví dụ → cảnh báo). Người dùng duyệt **mẫu** (vd. 50 từ / cấp),
   không đọc hết.
 - [ ] A4. Âm cấp 1–2 (`am-tu.sh` — thêm `--cap n` chạy theo cấp, tiếp tục được khi dừng giữa chừng; giữ tệp đã duyệt của 304 từ cũ), máy chấm
   `am_cham.py`, người dùng nghe mẫu đáng ngờ (`nghe-kiem.tsv`). `npm run am` chép theo cấp.
 - [ ] A5. Cấp 3 + cấp 4 (như A3–A4). · [ ] A6. Cấp 5 + cấp 6. · [ ] A7. Cấp 7–9 (5 636 từ — mốc riêng, sau khi đo cỡ app thật).
+- **Đã làm (2026-11-23, nhánh `viec/hsk30-du-lieu`)**: A0 nguồn ivankra/hsk30 (MIT) → `data/hsk30/hsk30.tsv` + `LICENSES.md`, số từ
+  khớp bảng (500 · 772 · 973 · 1 000 …). A1: 292 từ cũ giữ mã + dữ liệu (pinyin cũ giữ khi chỉ khác cách ghi biến điệu / thanh nhẹ:
+  不客气 bú kèqi, 学生 xuésheng, 一点儿 yìdiǎnr, 一起 yìqǐ, 谁 shéi); 16 từ giáo trình cũ lên cấp 3–4 (后面 苹果 前面 些 咖啡 开始 每 跑步 妻子
+  跳舞 西瓜 希望 游泳 丈夫…) + 5 từ Quanh ta cấp 3–4 (牛 石头 桥 玉米 松树) nạp sẵn ở `sach/napSan.ts`; 6 từ Quanh ta cấp 1–2 (鸡 树 花 灯 山
+  酒) sang sổ HSK; **12 từ cũ chờ quyết** (`NGOAI_30`, giữ cấp 2): 宾馆 (3.0 cấp 5), 铅笔 (cấp 6), 打篮球 第一 服务员 面条 虽然…但是 踢足球 玩
+  羊肉 一下 因为…所以 (không có trong 3.0 — 3.0 có 篮球 / 第 / 员 / 面 / 虽然 / 但是 / 足球 / 玩儿 / 一下儿 / 因为 / 所以 riêng). A2: hậu tố
+  mã (R-TU-4), tệp âm `_<hậu tố>`. A3 + phần dữ liệu A5: `sach/hsk30-{1,2,3,4}.ts` (2 942 từ mới soạn theo 18 lô, máy kiểm từng lô);
+  cấp 3–4 `import()` động (`napCap`, nạp nền 3 s sau khi cảnh chạy). Mẫu duyệt 50 từ / cấp: `data/hsk30/mau-duyet.tsv`. Còn: âm
+  (A4) — `npm run tu:am-list -- --chua-am [--cap n] --ra <tệp>` (2 942 từ × từ + câu); giáo trình bài / buổi giảng 3.0 chưa dựng
+  (lớp vẫn chạy 50 bài cũ); ~30 câu ví dụ cũ có chữ vượt cấp mới (cảnh báo `tu:check -v`, đã có âm — đổi câu phải thu lại).
 - File: `web/src/zones/sach/*`, `web/src/zones/tuVung/{tu,bai,kiem,am}.ts`, `web/scripts/check-tu.mjs`, `.claude/skills/tai-nguyen/scripts/am-tu.sh`,
   `app/lib/journey/journey.dart` (`tuVungWordCount = 304` → theo cấp), `app/lib/lesson/am_tu.dart`, `hinh_tu.dart`. Luật R-TU-1, R-TU-4, R-AM-5.
 

@@ -18,12 +18,17 @@ const TEP_CAU: ReadonlySet<string> = new Set(AM_TEP_CAU);
 export const coAmTu = (id: string): boolean => TEP_TU.has(tenTepAm(id));
 export const coAmCau = (id: string): boolean => TEP_CAU.has(tenTepAm(id));
 
-/** Tên tệp (không thư mục) của một mã từ: mã điểm hex từng chữ Hán, nối "-" ("…" bỏ qua). */
+/**
+ * Tên tệp (không thư mục) của một mã từ: mã điểm hex từng chữ Hán, nối "-" ("…" bỏ qua); mã có hậu tố mục trùng (`长#zhang3`,
+ * `多#2` — R-TU-4) thêm "_" + hậu tố (`957f_zhang3`) để hai mục cùng chữ không chung tệp.
+ */
 export function tenTepAm(id: string): string {
-  return [...id]
+  const [chu, hauTo] = id.split('#');
+  const ma = [...chu]
     .filter((c) => /\p{Script=Han}/u.test(c))
     .map((c) => c.codePointAt(0)!.toString(16))
     .join('-');
+  return hauTo ? `${ma}_${hauTo.toLowerCase().replace(/[^0-9a-z]/g, '')}` : ma;
 }
 
 /** Đường dẫn tương đối (từ `index.html`) của âm từ / âm câu. */

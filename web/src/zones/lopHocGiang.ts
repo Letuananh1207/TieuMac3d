@@ -1,5 +1,5 @@
 /**
- * Kịch bản buổi giảng (R-LOP-8, R-AM-6 — thiết kế 2026-11-22.25, V-243): sinh **tự động** từ dữ liệu từ (`sach/hsk*.ts` qua `tuVung/tu.ts`)
+ * Kịch bản buổi giảng (R-LOP-8, R-AM-6 — thiết kế 2026-11-22.25, V-243): sinh **tự động** từ dữ liệu từ (`sach/hsk30-*.ts` qua `tuVung/tu.ts`)
  * + giáo trình (`tuVung/bai.ts`) — không viết tay từng bài. Mỗi bước: bảng viết gì · thầy làm gì · âm phát (âm Trung của từ / câu ví
  * dụ R-AM-5, hoặc một câu lời giảng tiếng Việt) · nghỉ bao lâu. Lời Việt theo câu mẫu cố định; pinyin không để giọng Việt đọc (đọc
  * bằng âm Trung). **Cùng nguồn** cho công cụ tạo âm `web/scripts/am-giang.mjs` (mã câu = băm nội dung — `maLoi`). Thuần — không three,
