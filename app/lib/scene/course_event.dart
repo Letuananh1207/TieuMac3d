@@ -76,7 +76,7 @@ class OpenCourseRequest {
   final List<Map<String, Object?>> levels;
   final List<CourseSession> sessions;
 
-  /// bài kiểm tra: cấp · thi vượt cấp · 30 câu
+  /// bài kiểm tra: cấp · "Thi ngay" (`vuot`) · 30 câu
   final int? examLevel;
   final bool skip;
   final List<ExamQuestion> questions;

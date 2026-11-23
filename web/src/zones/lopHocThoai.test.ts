@@ -9,30 +9,33 @@ const texts = (k: KhoaLuu, lessons: string[] = [], day = DAY) =>
   teacherDialog(courseState(k, lessons, day)).lines[0].choices.map((c) => c.text);
 
 describe('R-LOP-2: thoại Mặc Ông theo tiến độ', () => {
-  test('người mới: đăng ký · thi vượt cấp · tạm biệt (không còn nghe rồi tìm — V-250)', () => {
+  test('người mới: đăng ký · thi ngay · tạm biệt (không còn nghe rồi tìm — V-250)', () => {
     const d = teacherDialog(courseState(freshKhoa(), [], DAY));
     expect(d.npc).toBe('su-phu');
     expect(d.name).toBe('Mặc Ông');
-    expect(d.lines[0].choices.map((c) => c.text)).toEqual(['Đăng ký khoá học', 'Thi vượt cấp', 'Tạm biệt']);
-    expect(d.lines[0].choices.map((c) => c.lop ?? c.action ?? null)).toEqual(['dang-ky', 'vuot-cap', null]);
+    expect(d.lines[0].choices.map((c) => c.text)).toEqual(['Đăng ký khoá học', 'Thi ngay', 'Tạm biệt']);
+    expect(d.lines[0].choices.map((c) => c.lop ?? c.action ?? null)).toEqual(['dang-ky', 'thi-ngay', null]);
   });
 
   test('đang học: "Vào lớp — Buổi n · <chủ đề>" (R-LOP-2, V-243)', () => {
-    expect(texts({ registered: [1], exams: {} })).toEqual(['Vào lớp — Buổi 1 · Chào hỏi', 'Thi vượt cấp', 'Tạm biệt']);
-    expect(texts(freshKhoa(), all1.slice(0, 1))[0]).toBe('Vào lớp — Buổi 2 · Lễ phép');
+    // HSK 2 chưa đăng ký → vẫn mời đăng ký (không khoá cấp — V-261)
+    expect(texts({ registered: [1], exams: {} })).toEqual(['Đăng ký khoá học', 'Vào lớp — Buổi 1 · Chào hỏi', 'Thi ngay', 'Tạm biệt']);
+    expect(texts({ registered: [2], exams: {} })).toEqual(['Đăng ký khoá học', 'Vào lớp — Buổi 1 · Gia đình (2)', 'Thi ngay', 'Tạm biệt']);
+    expect(texts({ registered: [1, 2], exams: {} })).toEqual(['Vào lớp — Buổi 1 · Chào hỏi', 'Thi ngay', 'Tạm biệt']);
+    expect(texts(freshKhoa(), all1.slice(0, 1))).toContain('Vào lớp — Buổi 2 · Lễ phép');
   });
 
   test('đủ buổi: "Làm bài kiểm tra HSK 1"; trượt hôm nay → hẹn mai', () => {
-    expect(texts({ registered: [1], exams: {} }, all1)[0]).toBe('Làm bài kiểm tra HSK 1');
+    expect(texts({ registered: [1, 2], exams: {} }, all1)).toContain('Làm bài kiểm tra HSK 1');
     const truot: KhoaLuu = { registered: [1], exams: { '1': { passDay: -1, best: 20, failDay: DAY } } };
     expect(texts(truot, all1)).not.toContain('Làm bài kiểm tra HSK 1');
     expect(teacherDialog(courseState(truot, all1, DAY)).lines[0].text).toContain('mai');
-    expect(texts(truot, all1, DAY + 1)[0]).toBe('Làm bài kiểm tra HSK 1');
+    expect(texts(truot, all1, DAY + 1)).toContain('Làm bài kiểm tra HSK 1');
   });
 
-  test('đạt HSK 1 → đăng ký HSK 2; có cả hai chứng chỉ → không còn thi vượt cấp', () => {
+  test('đạt HSK 1 → đăng ký HSK 2; có cả hai chứng chỉ → không còn thi ngay', () => {
     const d1: KhoaLuu = { registered: [1], exams: { '1': { passDay: DAY, best: 26, failDay: -1 } } };
-    expect(texts(d1, all1)).toEqual(['Đăng ký khoá học', 'Thi vượt cấp', 'Tạm biệt']);
+    expect(texts(d1, all1)).toEqual(['Đăng ký khoá học', 'Thi ngay', 'Tạm biệt']);
     const d2: KhoaLuu = { registered: [], exams: { '1': { passDay: DAY, best: 26, failDay: -1 }, '2': { passDay: DAY, best: 27, failDay: -1 } } };
     expect(texts(d2)).toEqual(['Tạm biệt']);
   });

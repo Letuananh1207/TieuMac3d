@@ -22,8 +22,6 @@ export function nhanTab(v: CapView): string {
   switch (v.status) {
     case 'bien-soan':
       return 'Đang soạn';
-    case 'khoa':
-      return 'Khoá';
     case 'mo':
       return 'Chưa học';
     case 'dat':
@@ -116,9 +114,7 @@ export function loiTrang(v: CapView): string {
       }
       return `Mỗi buổi vài từ, nghe kỹ rồi nói theo. Học xong ${v.total} buổi thì làm bài kiểm tra.`;
     default:
-      return v.status === 'khoa'
-        ? `${v.name} mở khi cháu có chứng chỉ ${tenCap(v.cap - 1)}. Tự tin thì thi vượt cấp ngay — đạt là như học xong.`
-        : `Muốn học bài bản thì đăng ký khoá ${v.name}. Lão dạy từng buổi, cháu học nhanh chậm tuỳ ý.`;
+      return `Muốn học bài bản thì đăng ký khoá ${v.name}. Lão dạy từng buổi, cháu học nhanh chậm tuỳ ý.`;
   }
 }
 
@@ -225,8 +221,8 @@ export function deCau(kind: DangCau): { de: string; hien: 'han' | 'nghia' } {
   return { de: 'Từ này nghĩa là gì?', hien: 'han' };
 }
 
-/** Thông tin hộp "Thi vượt cấp HSK n?" (R-LOP-4). */
-export function bangThiVuot(cap: number): [string, string][] {
+/** Thông tin hộp "Thi ngay HSK n?" / "Làm bài kiểm tra HSK n?" (R-LOP-4). */
+export function bangThi(cap: number): [string, string][] {
   return [
     ['Số câu', String(SO_CAU_THI)],
     ['Cần đạt', `${DIEM_DAT} câu`],

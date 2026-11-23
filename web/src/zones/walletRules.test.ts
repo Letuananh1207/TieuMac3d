@@ -198,7 +198,7 @@ describe('R-LOP-7: khoá học ở ví thử', () => {
     expect(courseTrialAct(back, { act: 'hoc-buoi', lesson: 'bai-03' }, t0).result).toEqual({ ok: false, reason: 'chua-den' });
   });
 
-  it('đạt kiểm tra (vượt cấp) → +50; trượt → ví giữ, thi lại ngày sau', () => {
+  it('đạt kiểm tra (thi ngay) → +50; trượt → ví giữ, thi lại ngày sau', () => {
     const w = newTrial();
     const pass = courseTrialAct(w, { act: 'thi', cap: 1, correct: 25, total: 30, vuot: true }, t0);
     expect(pass.wallet.coins).toBe(w.coins + 50);

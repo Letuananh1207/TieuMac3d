@@ -1,6 +1,6 @@
 /**
  * Thoại Mặc Ông ở lớp học (R-LOP-2): lựa chọn theo tiến độ khoá học — "Đăng ký khoá học" · "Vào lớp — Buổi n · <chủ đề>" (V-243) ·
- * "Làm bài kiểm tra HSK n" · "Thi vượt cấp" · "Tạm biệt". Mặc Ông xưng "lão", gọi "cháu"
+ * "Làm bài kiểm tra HSK n" · "Thi ngay" · "Tạm biệt". Mặc Ông xưng "lão", gọi "cháu"
  * (R-NPC-11); chữ chỉ tiếng Việt (R-HUD-4). Thuần — không three, không DOM; ghép ở `web/src/lopHoc.ts` (phần B).
 
  * Ghép ở `web/src/lopHoc.ts` (`LopHoc.dialog`); lựa chọn `action: 'lop'` mở màn lớp học (thiết kế 2026-11-22.19).
@@ -18,13 +18,13 @@ const BYE: DialogChoice = { text: 'Tạm biệt', next: null };
 export function teacherDialog(views: readonly CapView[], again = false): Dialog {
   const dangHoc = khoaDangHoc(views);
   const moi = views.some((c) => c.status === 'mo');
-  const vuot = views.some((c) => c.canSkip);
+  const thiNgay = views.some((c) => c.canSkip);
   const lop = (text: string, l: NonNullable<DialogChoice['lop']>): DialogChoice => ({ text, next: null, action: 'lop', lop: l });
   const choices: DialogChoice[] = [
     ...(moi ? [lop('Đăng ký khoá học', 'dang-ky')] : []),
     ...(dangHoc?.next ? [lop(`Vào lớp — Buổi ${dangHoc.next.index} · ${dangHoc.next.lesson.ten}`, 'hoc-buoi')] : []),
     ...(dangHoc?.canExam ? [lop(`Làm bài kiểm tra ${dangHoc.name}`, 'thi')] : []),
-    ...(vuot ? [lop('Thi vượt cấp', 'vuot-cap')] : []),
+    ...(thiNgay ? [lop('Thi ngay', 'thi-ngay')] : []),
     BYE,
   ];
   return { npc: MAC_ONG, name: 'Mặc Ông', start: 'chao', lines: [{ id: 'chao', text: loiChao(views, dangHoc, again), choices }] };
@@ -44,7 +44,7 @@ function loiChao(views: readonly CapView[], dangHoc: CapView | null, again: bool
   const moi = views.find((c) => c.status === 'mo');
   if (moi) {
     return views.some((c) => c.status === 'dat')
-      ? `Chứng chỉ đã có trong tay. Lớp ${moi.name} mở rồi đấy — cháu đăng ký học tiếp chứ?`
+      ? `Chứng chỉ đã có trong tay. Còn lớp ${moi.name} đấy — cháu đăng ký học tiếp chứ?`
       : 'Đây là lớp của lão. Học theo từng cấp, mỗi buổi một bài; đủ buổi thì làm bài kiểm tra, đạt thì lão trao chứng chỉ. Cháu muốn đăng ký cấp nào?';
   }
   const dat = views.filter((c) => c.status === 'dat');

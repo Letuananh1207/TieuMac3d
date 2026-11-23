@@ -57,24 +57,27 @@ describe('R-LOP-3: buổi = bài của giáo trình', () => {
   });
 });
 
-describe('R-LOP-2: cấp mở, đang biên soạn, đăng ký', () => {
-  test('người mới: HSK 1 mở, HSK 2 chưa mở, HSK 3–6 đang biên soạn', () => {
+describe('R-LOP-2: không khoá cấp, đang biên soạn, đăng ký', () => {
+  test('người mới: HSK 1, HSK 2 đều mở (không khoá cấp — V-261), HSK 3–6 đang biên soạn', () => {
     const v = courseState(freshKhoa(), [], DAY);
-    expect(v.map((c) => c.status)).toEqual(['mo', 'khoa', 'bien-soan', 'bien-soan', 'bien-soan', 'bien-soan']);
+    expect(v.map((c) => c.status)).toEqual(['mo', 'mo', 'bien-soan', 'bien-soan', 'bien-soan', 'bien-soan']);
     expect(v.map((c) => c.name)).toEqual(['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6']);
     expect(cap(v, 1).next?.lesson.ten).toBe('Chào hỏi');
     expect(khoaDangHoc(v)).toBeNull();
   });
 
-  test('đăng ký: cấp chưa mở / đang biên soạn / đã đăng ký → không', () => {
+  test('đăng ký: cấp nào có bài cũng được ngay, nhiều cấp cùng lúc; đang biên soạn / đã đăng ký → không', () => {
     const k = freshKhoa();
-    expect(applyCourseAct(k, [], { act: 'dang-ky', cap: 2 }, DAY, LEARN)).toEqual({ ok: false, reason: 'khoa' });
+    const k2 = ok(applyCourseAct(k, [], { act: 'dang-ky', cap: 2 }, DAY, LEARN)).khoa;
+    expect(k2.registered).toEqual([2]);
+    expect(khoaDangHoc(courseState(k2, [], DAY))).toMatchObject({ cap: 2, next: { index: 1, lesson: { ten: 'Gia đình (2)' } } });
     expect(applyCourseAct(k, [], { act: 'dang-ky', cap: 3 }, DAY, LEARN)).toEqual({ ok: false, reason: 'bien-soan' });
     expect(applyCourseAct(k, [], { act: 'dang-ky', cap: 9 }, DAY, LEARN)).toEqual({ ok: false, reason: 'bad' });
     const k1 = ok(applyCourseAct(k, [], { act: 'dang-ky', cap: 1 }, DAY, LEARN)).khoa;
     expect(k1.registered).toEqual([1]);
     expect(applyCourseAct(k1, [], { act: 'dang-ky', cap: 1 }, DAY, LEARN)).toEqual({ ok: false, reason: 'da-dang-ky' });
     expect(khoaDangHoc(courseState(k1, [], DAY))?.cap).toBe(1);
+    expect(ok(applyCourseAct(k1, [], { act: 'dang-ky', cap: 2 }, DAY, LEARN)).khoa.registered).toEqual([1, 2]);
   });
 });
 
@@ -108,18 +111,18 @@ describe('R-LOP-4: bài kiểm tra cuối cấp', () => {
     expect(cap(courseState(k2, all1, DAY + 2), 1)).toMatchObject({ canExam: true, retakeDay: -1 });
   });
 
-  test('thi vượt cấp: không cần đăng ký / học buổi, kể cả cấp chưa mở', () => {
+  test('"Thi ngay": không cần đăng ký / học đủ buổi, cấp nào có bài cũng được', () => {
     const r = ok(thi(freshKhoa(), [], 27, DAY, true, 2));
     expect(r).toMatchObject({ passed: true, amount: 50 });
     const v = courseState(r.khoa, [], DAY);
     expect(cap(v, 2).status).toBe('dat');
-    expect(cap(v, 1).status).toBe('mo'); // HSK 1 vẫn mở, chưa có chứng chỉ
+    expect(cap(v, 1).status).toBe('mo'); // HSK 1 chưa có chứng chỉ, vẫn đăng ký được
     expect(thi(freshKhoa(), [], 30, DAY, true, 3)).toEqual({ ok: false, reason: 'bien-soan' });
   });
 });
 
 describe('R-LOP-5: chứng chỉ', () => {
-  test('đạt HSK 1 → chứng chỉ, mở HSK 2, +50 một lần; không thi lại', () => {
+  test('đạt HSK 1 → chứng chỉ, +50 một lần (không mở cấp — HSK 2 mở sẵn); không thi lại', () => {
     const all1 = ids(1, 25);
     const r = ok(applyCourseAct({ registered: [1], exams: {} }, all1, { act: 'thi', cap: 1, correct: 26, total: 30 }, DAY, LEARN));
     expect(r.amount).toBe(50);
@@ -131,7 +134,7 @@ describe('R-LOP-5: chứng chỉ', () => {
     expect(applyCourseAct(r.khoa, all1, { act: 'thi', cap: 1, correct: 30, total: 30 }, DAY + 1, LEARN)).toEqual({ ok: false, reason: 'dat' });
   });
 
-  test('có chứng chỉ (vượt cấp) → mọi buổi của cấp mở, buổi mới vẫn +10', () => {
+  test('có chứng chỉ (thi ngay) → mọi buổi của cấp mở, buổi mới vẫn +10', () => {
     const k: KhoaLuu = { registered: [], exams: { '1': { passDay: DAY, best: 28, failDay: -1 } } };
     expect(ok(applyCourseAct(k, [], { act: 'hoc-buoi', lesson: 'bai-12' }, DAY, LEARN))).toMatchObject({ amount: 10, lesson: 'bai-12' });
   });
@@ -160,7 +163,7 @@ describe('R-LOP-6: lưu + tiến độ cũ', () => {
       amount: 0,
       balance: 12,
     });
-    expect(parseCourseReply({ ok: false, reason: 'khoa', balance: 3 })).toEqual({ ok: false, reason: 'khoa', balance: 3 });
+    expect(parseCourseReply({ ok: false, reason: 'chua-den', balance: 3 })).toEqual({ ok: false, reason: 'chua-den', balance: 3 });
     expect(parseCourseReply(null)).toBeNull();
   });
 });

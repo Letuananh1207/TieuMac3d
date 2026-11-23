@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { courseState, freshKhoa, type CapView, type KhoaLuu } from './lopHoc';
 import {
-  bangThiVuot,
+  bangThi,
   capMoDau,
   chiTietChungChi,
   chungChiDaCo,
@@ -29,9 +29,9 @@ const cap = (v: CapView[], n: number) => v.find((c) => c.cap === n)!;
 const HAN = /\p{Script=Han}/u;
 
 describe('R-LOP-2: tab HSK 1…6 + trang của tab (thiết kế 2026-11-22.19)', () => {
-  test('người mới: HSK 1 Chưa học, HSK 2 Khoá, HSK 3–6 Đang soạn; tab đầu = HSK 1, trang chọn cấp', () => {
+  test('người mới: HSK 1, HSK 2 Chưa học (không khoá cấp — V-261), HSK 3–6 Đang soạn; tab đầu = HSK 1, trang chọn cấp', () => {
     const v = views(freshKhoa());
-    expect(v.map(nhanTab)).toEqual(['Chưa học', 'Khoá', 'Đang soạn', 'Đang soạn', 'Đang soạn', 'Đang soạn']);
+    expect(v.map(nhanTab)).toEqual(['Chưa học', 'Chưa học', 'Đang soạn', 'Đang soạn', 'Đang soạn', 'Đang soạn']);
     expect(v.map(trangCuaCap)).toEqual(['chon-cap', 'chon-cap', 'bien-soan', 'bien-soan', 'bien-soan', 'bien-soan']);
     expect(capMoDau(v)).toBe(1);
     expect(capMoDau(v, 2)).toBe(2);
@@ -55,7 +55,7 @@ describe('R-LOP-2: tab HSK 1…6 + trang của tab (thiết kế 2026-11-22.19)'
       expect(loiTrang(c)).toMatch(/cháu/i);
     }
     expect(loiTrang(cap(v, 1))).toMatch(/Lão dạy/);
-    expect(loiTrang(cap(v, 2))).toMatch(/mở khi cháu có chứng chỉ HSK 1/);
+    expect(loiTrang(cap(v, 2))).toMatch(/đăng ký khoá HSK 2/);
     expect(loiXongBuoi(7, 7, 'Gia đình')).toMatch(/^Giỏi lắm! 7 từ về gia đình/);
     expect(loiKetQua(1, true)).toMatch(/chứng chỉ HSK 1 của Học Đường/);
     expect(loiKetQua(1, false)).toMatch(/mai thử lại/);
@@ -90,7 +90,7 @@ describe('R-LOP-3: lộ trình 25 buổi', () => {
   });
 });
 
-describe('R-LOP-4: thẻ câu + hộp thi vượt cấp', () => {
+describe('R-LOP-4: thẻ câu + hộp "Thi ngay"', () => {
   test('đề theo dạng: a / c hiện chữ Hán, d hiện nghĩa', () => {
     expect(deCau('chu-nghia')).toEqual({ de: 'Từ này nghĩa là gì?', hien: 'han' });
     expect(deCau('chu-pinyin').hien).toBe('han');
@@ -98,7 +98,7 @@ describe('R-LOP-4: thẻ câu + hộp thi vượt cấp', () => {
   });
 
   test('bảng hộp: 30 câu, cần 24, đạt → chứng chỉ + 50, chưa đạt → thi lại từ ngày mai', () => {
-    expect(bangThiVuot(2)).toEqual([
+    expect(bangThi(2)).toEqual([
       ['Số câu', '30'],
       ['Cần đạt', '24 câu'],
       ['Đạt', 'Chứng chỉ HSK 2 · +50'],

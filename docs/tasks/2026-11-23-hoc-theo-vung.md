@@ -59,11 +59,14 @@ tiếng Việt ≈ 180 KB / buổi (`design/am/giang/` 9,1 MB / 50 buổi) · Co
 ## Giai đoạn
 
 ### E — Bỏ khoá cấp (cỡ **nhỏ**, làm ngay, không phụ thuộc)
-- [ ] E1. Sổ: R-LOP-2 (mọi cấp có dữ liệu đều mở, đăng ký cấp nào cũng được, bỏ "mở khi có chứng chỉ"), R-LOP-5 (chứng chỉ không còn mở cấp
+- [x] E1. Sổ: R-LOP-2 (mọi cấp có dữ liệu đều mở, đăng ký cấp nào cũng được, bỏ "mở khi có chứng chỉ"), R-LOP-5 (chứng chỉ không còn mở cấp
   sau), R-LOP-4 ("thi vượt cấp" → còn cần không: thành "Thi ngay" — làm bài kiểm tra không cần học đủ buổi; đề xuất giữ dưới tên này).
-- [ ] E2. Code: `zones/lopHoc.ts` (`capMo`, trạng thái `khoa` bỏ) ↔ `app/lib/journey/course.dart`, `zones/lopHocThoai.ts`, `ui/lopHocPanel.ts`
+- [x] E2. Code: `zones/lopHoc.ts` (`capMo`, trạng thái `khoa` bỏ) ↔ `app/lib/journey/course.dart`, `zones/lopHocThoai.ts`, `ui/lopHocPanel.ts`
   (ô cấp không còn khoá — chỉ bỏ trạng thái, không giao diện mới), test hai phía. Kiểm `browserStore.ts` ví thử. Vùng: không có khoá (đã bỏ
   `2026-11-13-bo-khoa-vung`) — chỉ soát lại R-HANH-6 không còn chữ "sắp mở" cho 6 vùng.
+- E xong (2026-11-23): R-LOP-2/4/5/9 sửa; trạng thái `khoa` + lý do `khoa` bỏ hai phía; "Thi vượt cấp" → "Thi ngay" (cầu nối giữ `vuot`);
+  ô thưởng "Mở HSK n+1" bỏ (chờ phiếu `lop-hoc-bo-thu` mục 7). R-HANH-6: 6 vùng đều có cảnh → `journeyMap.ts` cho `mo`, không "sắp mở" — không sửa.
+  Phiếu B: `docs/phieu_thiet_ke/2026-11-23-lop-hoc-bo-thu.md`.
 
 ### A — Dữ liệu HSK 3.0 (cỡ **lớn**, chia theo cấp; A0–A2 trước, A3/A4 sau, A5–A7 làm dần)
 - [ ] A0. **Nguồn danh sách**: bảng chuẩn 《国际中文教育中文水平等级标准》 GF0025-2021 (văn bản nhà nước, danh sách từ là dữ kiện). Lấy **một lần**

@@ -29,16 +29,16 @@ void main() {
     expect(src, contains('KHOA_PHAM_VI: Readonly<Record<number, readonly [number, number]>> = { 1: [1, 25], 2: [26, 50] }'));
   });
 
-  test('R-LOP-2: HSK 1 mở sẵn; HSK 2 mở khi có chứng chỉ HSK 1; HSK 3–6 đang biên soạn; đăng ký một lần', () {
-    expect(registerLevel(CourseState.fresh, [], 2), const CourseRefused(CourseError.locked));
+  test('R-LOP-2: không khoá cấp — cấp có bài đăng ký được ngay, nhiều cấp cùng lúc; HSK 3–6 đang biên soạn; đăng ký một lần', () {
+    expect(done(registerLevel(CourseState.fresh, [], 2)).state.registered, [2]);
     expect(registerLevel(CourseState.fresh, [], 3), const CourseRefused(CourseError.draft));
     expect(registerLevel(CourseState.fresh, [], 9), const CourseRefused(CourseError.bad));
     final s = done(registerLevel(CourseState.fresh, [], 1)).state;
     expect(s.registered, [1]);
     expect(registerLevel(s, [], 1), const CourseRefused(CourseError.registered));
+    expect(done(registerLevel(s, [], 2)).state.registered, [1, 2]);
     const cert = CourseState(exams: {1: ExamRecord(passDay: day, best: 26)});
-    expect(levelOpen(cert, 2), isTrue);
-    expect(done(registerLevel(cert, [], 2)).state.registered, [2]);
+    expect(registerLevel(cert, [], 1), const CourseRefused(CourseError.passed));
   });
 
   test('R-LOP-3: chỉ buổi kế hoặc buổi đã học; phải đăng ký; không giới hạn buổi mỗi ngày', () {
@@ -52,7 +52,7 @@ void main() {
     }
     final again = done(studySession(k1, l, 'bai-01', 10));
     expect((again.lesson, again.amount), (null, 0));
-    // có chứng chỉ (vượt cấp) → mọi buổi mở
+    // có chứng chỉ (thi ngay) → mọi buổi mở
     const cert = CourseState(exams: {1: ExamRecord(passDay: day, best: 28)});
     expect(done(studySession(cert, [], 'bai-12', 10)).lesson, 'bai-12');
   });
@@ -75,7 +75,7 @@ void main() {
     expect(done(exam(s2, all1, 25, today: day + 2)).passed, isTrue);
   });
 
-  test('R-LOP-4: thi vượt cấp — không cần đăng ký / học buổi, kể cả cấp chưa mở', () {
+  test('R-LOP-4: "Thi ngay" — không cần đăng ký / học đủ buổi, cấp nào có bài cũng được', () {
     final r = done(exam(CourseState.fresh, [], 27, skip: true, level: 2));
     expect((r.passed, r.amount), (true, 50));
     expect(r.state.exam(2).passed, isTrue);
@@ -83,11 +83,11 @@ void main() {
     expect(exam(CourseState.fresh, [], 30, skip: true, level: 3), const CourseRefused(CourseError.draft));
   });
 
-  test('R-LOP-5: đạt HSK 1 → chứng chỉ, mở HSK 2, +50 một lần; không thi lại', () {
+  test('R-LOP-5: đạt HSK 1 → chứng chỉ, +50 một lần (không mở cấp — đã mở sẵn); không thi lại', () {
     final r = done(exam(k1, all1, 26));
     expect(r.amount, certificateCoins);
     expect(r.state.exam(1), const ExamRecord(passDay: day, best: 26));
-    expect(levelOpen(r.state, 2), isTrue);
+    expect(r.state.registered, [1]);
     expect(certificateName(1), 'Chứng chỉ HSK 1');
     expect(exam(r.state, all1, 30, today: day + 1), const CourseRefused(CourseError.passed));
   });
@@ -104,7 +104,7 @@ void main() {
     expect(store.progress.lessons.last, 'bai-04');
     expect(store.coins, 15);
     expect(store.takeRewards().single.title, 'Số đếm 7–10');
-    // thi vượt cấp HSK 2 đạt → +50, chứng chỉ lưu
+    // thi ngay HSK 2 đạt → +50, chứng chỉ lưu
     expect(await store.courseAct('thi', level: 2, correct: 25, total: 30, skip: true), isA<CourseDone>());
     expect(store.coins, 65);
     expect(store.takeRewards(), [const Reward(RewardKind.certificate, 50, title: 'Chứng chỉ HSK 2')]);

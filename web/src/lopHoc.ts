@@ -38,7 +38,7 @@ export interface LopHocHost {
   closed(): void;
 }
 
-/** Vào lớp để: nghe giảng buổi [index] / [total] (bài [lesson]) · làm bài kiểm tra cấp [cap] ([vuot] = thi vượt cấp). */
+/** Vào lớp để: nghe giảng buổi [index] / [total] (bài [lesson]) · làm bài kiểm tra cấp [cap] ([vuot] = "Thi ngay"). */
 export type VaoLop = { k: 'buoi'; lesson: BaiHoc; index: number; total: number } | { k: 'thi'; cap: number; vuot: boolean };
 
 interface Snapshot {
@@ -119,7 +119,7 @@ export class LopHoc {
 
   /**
    * Lựa chọn của Mặc Ông: "Đăng ký khoá học" → trang chọn cấp · "Vào lớp — Buổi n" → buổi giảng · "Làm bài kiểm tra" → vào lớp làm
-   * bài trên bảng · "Thi vượt cấp" → hộp xác nhận rồi vào lớp (R-LOP-2, V-243).
+   * bài trên bảng · "Thi ngay" → hộp xác nhận rồi vào lớp (R-LOP-2, V-243).
    */
   act(c: DialogChoice): void {
     const views = this.views;
@@ -129,7 +129,7 @@ export class LopHoc {
       if (o) return this.vaoBuoi(o);
     } else if (c.lop === 'thi' && dang) return this.host?.vaoLop({ k: 'thi', cap: dang.cap, vuot: false });
     const p = this.mo();
-    if (c.lop === 'vuot-cap') {
+    if (c.lop === 'thi-ngay') {
       const cap = views.find((v) => v.canSkip && v.status !== 'dang-hoc' && v.status !== 'cho-thi')?.cap ?? views.find((v) => v.canSkip)?.cap;
       if (cap) p.moThi(cap, true);
       else p.moCap();

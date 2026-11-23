@@ -18,7 +18,6 @@ const p = (d: string): SvgNode => ['path', { d }];
 export const ICON_DE: readonly SvgNode[] = [['rect', { x: '5', y: '4', width: '14', height: '17', rx: '2' }], p('M9 4V3h6v1'), p('M8.5 11l2 2 4-4'), p('M8.5 16.5h7')];
 const ICON_VO_HAN: readonly SvgNode[] = [p('M12 12c-2-3-4-4.5-6-4.5a4.5 4.5 0 0 0 0 9c2 0 4-1.5 6-4.5zm0 0c2 3 4 4.5 6 4.5a4.5 4.5 0 0 0 0-9c-2 0-4 1.5-6 4.5z')];
 const ICON_TU: readonly SvgNode[] = [p('M6 3h9l4 4v14H6z'), p('M15 3v4h4'), p('M9 12h7M9 16h5')];
-const ICON_MO: readonly SvgNode[] = [['rect', { x: '5', y: '11', width: '14', height: '10', rx: '2' }], p('M8 11V8a4 4 0 0 1 7.5-2')];
 export const ICON_GIAY: readonly SvgNode[] = [['rect', { x: '3.5', y: '5', width: '17', height: '13', rx: '1.5' }], p('M7 9h10M7 12.5h6'), p('M15 17l1.5 3 1.5-3')];
 
 const net = (w = '2.2') => ({ ...STROKE, 'stroke-width': w });
@@ -52,14 +51,13 @@ export function matThay(): HTMLElement {
   return mat;
 }
 
-/** Tab cấp ở cột phải: "HSK n" + nhãn phụ (ổ khoá khi khoá), dấu son ✓ khi đạt (R-LOP-2). */
+/** Tab cấp ở cột phải: "HSK n" + nhãn phụ, dấu son ✓ khi đạt (R-LOP-2 — không khoá cấp, V-261). */
 export function tabCap(v: CapView, on: boolean, pick: () => void): HTMLButtonElement {
   const b = h('button', `bg-tab st-tab lh-tab cap-${v.cap} lh-tab-${v.status}${on ? ' on' : ''}`);
   b.type = 'button';
   b.setAttribute('role', 'tab');
   b.setAttribute('aria-selected', String(on));
   const phu = h('span', 'lh-tab-phu');
-  if (v.status === 'khoa') phu.append(icon(ICON_LOCK, 11, '2.8'));
   phu.append(h('span', '', nhanTab(v)));
   b.append(h('span', '', v.name), phu);
   if (v.status === 'dat') {
@@ -102,16 +100,13 @@ function oThuong(hinh: Element, ten: string, phu: string): HTMLElement {
   return o;
 }
 
-/** Ba ô thưởng: chứng chỉ · +50 · mở cấp sau. [ket] = sau khi đạt (chữ phụ "đã cất vào sổ" …). */
-export function baOThuong(cap: number, ket = false): HTMLElement {
+/** Ô thưởng: chứng chỉ · +50 (ô "Mở HSK n+1" bỏ — chứng chỉ không mở cấp, V-261). [ket] = sau khi đạt (chữ phụ "đã cất vào sổ" …). */
+export function haiOThuong(cap: number, ket = false): HTMLElement {
   const row = h('div', 'lh-thuongs');
   const xu = svgIcon(COIN, 34, '0 0 100 100');
-  const mo = icon(ICON_MO, 30, '2.4');
-  mo.classList.add('lh-ngoc');
   row.append(
     oThuong(chungChiMini(), `Chứng chỉ ${tenCap(cap)}`, ket ? 'đã cất vào sổ' : 'giấy có ấn son'),
     oThuong(xu, `+${THUONG_CHUNG_CHI} Văn tiền`, ket ? 'vào ví' : 'khi đạt kiểm tra'),
-    oThuong(mo, cap < 6 ? `Mở ${tenCap(cap + 1)}` : 'Hết cấp', ket ? 'đăng ký được' : 'học tiếp cấp sau'),
   );
   return row;
 }
@@ -129,7 +124,7 @@ export interface ChonCapHooks {
   thiVuot(cap: number): void;
 }
 
-/** (1) Chọn cấp / đăng ký — cấp mở hoặc khoá (R-LOP-2). */
+/** (1) Chọn cấp / đăng ký — mọi cấp có bài đăng ký được ngay (R-LOP-2, V-261). */
 export function trangChonCap(v: CapView, k: ChonCapHooks): HaiTrang {
   const p1 = trang();
   const dau = h('div', 'lh-khoa-dau');
@@ -147,21 +142,13 @@ export function trangChonCap(v: CapView, k: ChonCapHooks): HaiTrang {
   const coin = h('span', 'lh-tin-i');
   coin.append(svgIcon(COIN, 16, '0 0 100 100'));
   xu.append(coin, h('span', '', 'Mỗi buổi mới học xong: +10 Văn tiền'));
-  p2.append(h('div', 'lh-nhan', 'Đạt kiểm tra cuối cấp được'), baOThuong(v.cap), xu, h('div', 'lh-gian'));
+  p2.append(h('div', 'lh-nhan', 'Đạt kiểm tra cuối cấp được'), haiOThuong(v.cap), xu, h('div', 'lh-gian'));
   const nuts = h('div', 'lh-nuts');
-  if (v.status === 'khoa') {
-    nuts.append(
-      nut('son', `Thi vượt cấp ${v.name}`, () => k.thiVuot(v.cap), { icon: ICON_DE, phim: 'xacNhan' }),
-      nut('dut', 'Đăng ký khoá học', () => {}, { icon: ICON_LOCK }),
-      h('div', 'lh-phu', `Đăng ký mở khi có Chứng chỉ ${tenCap(v.cap - 1)}.`),
-    );
-  } else {
-    nuts.append(
-      nut('son', 'Đăng ký khoá học', () => k.dangKy(v.cap), { phim: 'xacNhan' }),
-      ...(v.canSkip ? [nut('giay', 'Thi vượt cấp', () => k.thiVuot(v.cap), { icon: ICON_DE })] : []),
-      h('div', 'lh-phu', v.canSkip ? 'Đã biết rồi? Làm ngay bài kiểm tra 30 câu.' : 'Hôm nay cháu thi rồi — mai thi lại được.'),
-    );
-  }
+  nuts.append(
+    nut('son', 'Đăng ký khoá học', () => k.dangKy(v.cap), { phim: 'xacNhan' }),
+    ...(v.canSkip ? [nut('giay', 'Thi ngay', () => k.thiVuot(v.cap), { icon: ICON_DE })] : []),
+    h('div', 'lh-phu', v.canSkip ? 'Đã biết rồi? Làm ngay bài kiểm tra 30 câu.' : 'Hôm nay cháu thi rồi — mai thi lại được.'),
+  );
   p2.append(nuts);
   return [p1, p2];
 }
@@ -265,7 +252,7 @@ export function trangLoTrinh(v: CapView, lessons: ReadonlySet<string>, doc: bool
     p1.append(dau, luoi(o), oKiemTra(v, k), ...cuoi);
   } else {
     p1.append(dau, luoi(o.slice(0, 12)), ...cuoi);
-    const vuot = v.canSkip && v.status !== 'dat' ? [h('div', 'lh-gian'), nut('giay', 'Thi vượt cấp', () => k.thiVuot(v.cap), { icon: ICON_DE })] : [];
+    const vuot = v.canSkip && v.status !== 'dat' ? [h('div', 'lh-gian'), nut('giay', 'Thi ngay', () => k.thiVuot(v.cap), { icon: ICON_DE })] : [];
     p2.append(h('div', 'lh-nhan', `Buổi 13 – ${v.total}`), luoi(o.slice(12)), oKiemTra(v, k), ...vuot);
   }
   return [p1, p2];

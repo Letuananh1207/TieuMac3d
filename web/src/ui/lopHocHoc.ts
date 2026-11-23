@@ -1,10 +1,10 @@
 /**
- * Phần chung của màn lớp học (thiết kế 2026-11-22.19): hộp xác nhận (thi / thi vượt cấp) + kiểu dữ liệu màn. Buổi học, bài kiểm
+ * Phần chung của màn lớp học (thiết kế 2026-11-22.19): hộp xác nhận (thi / "Thi ngay") + kiểu dữ liệu màn. Buổi học, bài kiểm
  * tra, kết quả **không còn là bảng giữa màn** — V-243 (thiết kế 2026-11-22.25): ngồi án, chữ trên bảng đen 3D (`web/src/buoiGiang.ts`).
  * DOM: createElement / textContent.
  */
 import { tenCap, type CapView, type KhoaLuu } from '../zones/lopHoc';
-import { bangThiVuot } from '../zones/lopHocView';
+import { bangThi } from '../zones/lopHocView';
 import type { OBuoi } from '../zones/lopHocView';
 import { h } from './chatText';
 import { nut } from './lopHocTrang';
@@ -51,14 +51,14 @@ export function hopXacNhan(o: Hop, k: { huy(): void; ok(): void }, mat?: HTMLEle
   return box;
 }
 
-/** Hộp đang mở: bắt đầu thi (vượt cấp / thường). */
+/** Hộp đang mở: bắt đầu thi ("Thi ngay" / thường). */
 export type HopMo = { kind: 'thi'; cap: number; vuot: boolean };
 
-/** Nội dung hộp (chuỗi `courseSkipConfirm*`): thi vượt cấp / thi thường → vào lớp làm bài trên bảng. */
+/** Nội dung hộp (chuỗi `courseSkipConfirm*`): "Thi ngay" / thi thường → vào lớp làm bài trên bảng. */
 export function noiDungHop(hp: HopMo): Hop {
   return hp.vuot
-    ? { title: `Thi vượt cấp ${tenCap(hp.cap)}?`, body: 'Vào lớp làm ngay bài kiểm tra cuối cấp trên bảng, không cần học buổi.', rows: bangThiVuot(hp.cap), thay: true, huy: 'Để sau', ok: 'Bắt đầu thi' }
-    : { title: `Làm bài kiểm tra ${tenCap(hp.cap)}?`, body: 'Vào lớp làm bài trên bảng — điểm hiện khi nộp bài.', rows: bangThiVuot(hp.cap), thay: true, huy: 'Để sau', ok: 'Bắt đầu thi' };
+    ? { title: `Thi ngay ${tenCap(hp.cap)}?`, body: 'Vào lớp làm ngay bài kiểm tra cuối cấp trên bảng, không cần học đủ buổi.', rows: bangThi(hp.cap), thay: true, huy: 'Để sau', ok: 'Bắt đầu thi' }
+    : { title: `Làm bài kiểm tra ${tenCap(hp.cap)}?`, body: 'Vào lớp làm bài trên bảng — điểm hiện khi nộp bài.', rows: bangThi(hp.cap), thay: true, huy: 'Để sau', ok: 'Bắt đầu thi' };
 }
 
 /** Khoá học như màn cần (đọc mới mỗi lần vẽ). */

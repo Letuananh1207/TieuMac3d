@@ -16,8 +16,8 @@ export interface DialogChoice {
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
   action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa';
-  /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · thi vượt cấp (R-LOP-2) */
-  lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'vuot-cap';
+  /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · "Thi ngay" (R-LOP-2) */
+  lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'thi-ngay';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
    *  `mang-cach` cách chơi hái măng */
   mini?: 'mang-ban' | 'mang-cach';

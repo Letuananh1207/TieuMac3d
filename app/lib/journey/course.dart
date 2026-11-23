@@ -111,9 +111,6 @@ class CourseState {
 /// Cấp đã đăng ký: đã lưu + cấp có bài đã học (người cũ — R-LOP-6).
 Set<int> registeredLevels(CourseState s, List<String> lessons) => {...s.registered, ...lessons.map(levelOfLesson).where((c) => c > 0)};
 
-/// Cấp mở chưa (R-LOP-2): HSK 1 mở sẵn, HSK n+1 mở khi có chứng chỉ HSK n.
-bool levelOpen(CourseState s, int level) => level == 1 || s.exam(level - 1).passed;
-
 /// Học đủ buổi của cấp.
 bool levelStudied(int level, List<String> lessons) => courseLessons(level).every(lessons.contains);
 
@@ -121,7 +118,6 @@ bool levelStudied(int level, List<String> lessons) => courseLessons(level).every
 enum CourseError {
   bad('bad'),
   draft('bien-soan'),
-  locked('khoa'),
   registered('da-dang-ky'),
   passed('dat'),
   notRegistered('chua-dang-ky'),
@@ -162,13 +158,12 @@ class CourseRefused extends CourseResult {
   String toString() => 'CourseRefused($error)';
 }
 
-/// Đăng ký cấp [level] (R-LOP-2).
+/// Đăng ký cấp [level] (R-LOP-2): cấp nào có bài cũng được ngay, không cần chứng chỉ cấp dưới (V-261).
 CourseResult registerLevel(CourseState s, List<String> lessons, int level) {
   if (!courseLevels.contains(level)) return const CourseRefused(CourseError.bad);
   if (!_hasLessons(level)) return const CourseRefused(CourseError.draft);
   if (s.exam(level).passed) return const CourseRefused(CourseError.passed);
   if (registeredLevels(s, lessons).contains(level)) return const CourseRefused(CourseError.registered);
-  if (!levelOpen(s, level)) return const CourseRefused(CourseError.locked);
   return CourseDone(CourseState(registered: [...s.registered, level]..sort(), exams: s.exams));
 }
 
@@ -185,7 +180,7 @@ CourseResult studySession(CourseState s, List<String> lessons, String lesson, in
 }
 
 /// Nộp bài kiểm tra cấp [level] (R-LOP-4/5) ngày [today]: [correct] / [total] (= 30). Thi thường cần đăng ký + đủ buổi; [skip]
-/// (thi vượt cấp) thì không. Trượt → thi lại từ ngày sau; đạt → chứng chỉ + 50.
+/// ("Thi ngay" — cầu nối `vuot`) thì không. Trượt → thi lại từ ngày sau; đạt → chứng chỉ + 50.
 CourseResult submitExam(CourseState s, List<String> lessons, int level, int correct, int total, int today, {bool skip = false}) {
   if (!courseLevels.contains(level) || total != examSize || correct < 0 || correct > total) return const CourseRefused(CourseError.bad);
   if (!_hasLessons(level)) return const CourseRefused(CourseError.draft);

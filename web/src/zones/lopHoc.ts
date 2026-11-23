@@ -35,8 +35,8 @@ export interface KhoaLuu {
 
 export const freshKhoa = (): KhoaLuu => ({ registered: [], exams: {} });
 
-/** Trạng thái một cấp: chưa có bài · chưa mở · mở (chưa đăng ký) · đang học · học đủ buổi, chờ thi · có chứng chỉ. */
-export type TrangThaiCap = 'bien-soan' | 'khoa' | 'mo' | 'dang-hoc' | 'cho-thi' | 'dat';
+/** Trạng thái một cấp: chưa có bài · mở (chưa đăng ký — không khoá cấp, V-261) · đang học · học đủ buổi, chờ thi · có chứng chỉ. */
+export type TrangThaiCap = 'bien-soan' | 'mo' | 'dang-hoc' | 'cho-thi' | 'dat';
 
 /** Một cấp như trang / màn hiện (R-LOP-2/3/4/5). */
 export interface CapView {
@@ -52,7 +52,7 @@ export interface CapView {
   next: { lesson: BaiHoc; index: number } | null;
   /** vào thi thường được ngay (đăng ký + đủ buổi + chưa đạt + đã tới ngày) */
   canExam: boolean;
-  /** thi vượt cấp được ngay (có bài, chưa đạt, đã tới ngày) */
+  /** "Thi ngay" được (có bài, chưa đạt, đã tới ngày — R-LOP-4) */
   canSkip: boolean;
   /** trượt hôm nay → ngày được thi lại; khác → −1 */
   retakeDay: number;
@@ -90,9 +90,6 @@ export function daDangKy(k: KhoaLuu, lessons: readonly string[]): Set<number> {
   return new Set([...k.registered, ...lessons.map(capCuaBai).filter((c) => c > 0)]);
 }
 
-/** Cấp mở chưa (R-LOP-2): HSK 1 mở sẵn, HSK n+1 mở khi có chứng chỉ HSK n. */
-export const capMo = (k: KhoaLuu, cap: number): boolean => cap === 1 || dat(k, cap - 1);
-
 /** Đã tới ngày thi (chưa trượt hôm nay hay sau đó — R-LOP-4). */
 const toiNgay = (k: KhoaLuu, cap: number, today: number) => thiCua(k, cap).failDay < today;
 
@@ -115,9 +112,7 @@ export function courseState(k: KhoaLuu, lessons: readonly string[], today: numbe
           ? done >= buoi.length
             ? 'cho-thi'
             : 'dang-hoc'
-          : capMo(k, cap)
-            ? 'mo'
-            : 'khoa';
+          : 'mo';
     const ngay = toiNgay(k, cap, today);
     return {
       cap,
@@ -149,7 +144,7 @@ export type CourseAct =
   | { act: 'thi'; cap: number; correct: number; total: number; vuot?: boolean };
 
 /** Lý do không làm được (`reason` trên cầu nối). */
-export type CourseError = 'bad' | 'bien-soan' | 'khoa' | 'da-dang-ky' | 'dat' | 'chua-dang-ky' | 'chua-den' | 'chua-xong' | 'chua-den-ngay';
+export type CourseError = 'bad' | 'bien-soan' | 'da-dang-ky' | 'dat' | 'chua-dang-ky' | 'chua-den' | 'chua-xong' | 'chua-den-ngay';
 
 export type CourseResult =
   | { ok: true; khoa: KhoaLuu; amount: number; lesson?: string; passed?: boolean }
@@ -157,13 +152,12 @@ export type CourseResult =
 
 const no = (reason: CourseError): CourseResult => ({ ok: false, reason });
 
-/** Đăng ký cấp [cap] (R-LOP-2). */
+/** Đăng ký cấp [cap] (R-LOP-2): cấp nào có bài cũng được ngay, không cần chứng chỉ cấp dưới (V-261). */
 export function dangKy(k: KhoaLuu, lessons: readonly string[], cap: number): CourseResult {
   if (!(CAP_HSK as readonly number[]).includes(cap)) return no('bad');
   if (!coBai(cap)) return no('bien-soan');
   if (dat(k, cap)) return no('dat');
   if (daDangKy(k, lessons).has(cap)) return no('da-dang-ky');
-  if (!capMo(k, cap)) return no('khoa');
   return { ok: true, khoa: { ...k, registered: [...k.registered, cap].sort((a, b) => a - b) }, amount: 0 };
 }
 
@@ -184,7 +178,7 @@ export function hocBuoi(k: KhoaLuu, lessons: readonly string[], lessonId: string
 
 /**
  * Nộp bài kiểm tra cấp [cap] (R-LOP-4/5): [correct] câu đúng / [total] (phải = 30). Thi thường cần đăng ký + đủ buổi; [vuot]
- * thì không. Trượt hôm nay → thi lại từ ngày sau. Đạt → chứng chỉ + 50.
+ * ("Thi ngay" — tên trên cầu nối giữ `vuot`) thì không. Trượt hôm nay → thi lại từ ngày sau. Đạt → chứng chỉ + 50.
  */
 export function nopThi(k: KhoaLuu, lessons: readonly string[], a: { cap: number; correct: number; total: number; vuot?: boolean }, today: number): CourseResult {
   const { cap, correct, total } = a;
