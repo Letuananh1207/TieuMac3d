@@ -165,6 +165,17 @@ describe('gắn trang phục lên bộ xương nhân vật (R-TP-3, R-TP-6 — t
     expect(rig.drawCalls).toBe(2);
   });
 
+  it('(L-40) vật cứng kéo cao `dai`: chỉ trục y dài ra (nón sâu lòng hơn), đáy + bề ngang giữ như co đều', async () => {
+    const { model } = nhanVat();
+    const rig = new TrangPhucRig(model, napGia().nap);
+    await rig.wear('dau', { ...NON, gan: { ...NON.gan!, dai: 1.5 } });
+    const box = hopDinh(rig.luoiCung!);
+    // nón giả cao 0,3 ngang 1 → co 0,2: cao 0,06 × 1,5
+    expect(box.max.y - box.min.y).toBeCloseTo(0.09, 4);
+    expect(box.min.y).toBeCloseTo(0.76, 4);
+    expect(box.max.x - box.min.x).toBeCloseTo(0.2, 4);
+  });
+
   it('nhiệm vụ 19: nhiều vật cứng trên nhiều xương → MỘT lưới / một draw call, mỗi món theo đúng xương của nó; cởi → dựng lại; tờ ảnh trả khi tháo', async () => {
     const { model, skin } = nhanVat();
     const anh0 = soToAnh();

@@ -18,21 +18,24 @@ import { boneBaseName, suaNach } from './mixamoRig';
 import { chiaVung, khoangVe, mucChan, THU_TU_VUNG, xepVung, type Vung } from './vungXuong';
 
 /** Chỗ gắn vật cứng: xương, vùng gốc làm thước, độ cao đáy món (tỉ lệ cao vùng, từ đáy vùng), bề ngang món (× bề ngang vùng),
- *  dời thêm (× cao vùng, khung model: x trái, y lên, z trước), xoay (rad). */
+ *  dời thêm (× cao vùng, khung model: x trái, y lên, z trước), xoay (rad), kéo cao (× riêng trục y sau khi co đều; thiếu = 1). */
 export interface GanCung {
   xuong: string;
   vung: Vung;
   cao: number;
   rong: number;
+  dai?: number;
   lech?: readonly [number, number, number];
   xoay?: readonly [number, number, number];
 }
 
 /** Bảng gắn vật cứng theo mã món (đo trên `nhan-vat.glb`: vùng Đầu từ cổ 0,586 → đỉnh búi 0,98, ngang 0,29). */
 export const GAN_CUNG: Readonly<Record<string, GanCung>> = {
-  // nón lá: vành ngang lông mày (L-40: 0,52 → 0,43 — vành cao hở khe trên tóc), rộng 2 đầu, lùi 0,11 cao đầu về sau gáy — lòng nón
-  // trùm hết búi + trâm cả nam lẫn nữ (dò tia đứng từng đỉnh lưới người tới mặt trong nón: khe nhỏ nhất ≥ 1,8 cm, không đỉnh xuyên)
-  'non-la': { xuong: 'Head', vung: 'dau', cao: 0.43, rong: 2, lech: [0, 0, -0.11] },
+  // nón lá: đội sâu, vành sát lông mày (L-40: cao 0,52 → 0,43 → 0,31; người dùng xin nhỏ + thấp nữa), rộng 2 → 1,8 đầu, lùi 0,11 cao
+  // đầu về sau gáy. Co đều thì nhỏ + thấp hơn là búi / đỉnh đầu thủng chóp (bản 0,43 / 2 chỉ còn khe 1,7 cm) → kéo cao 1,4 (`dai`,
+  // chóp nhọn hơn, lòng sâu hơn). Dò tia đứng từng đỉnh lưới người tới vỏ nón, nam + nữ, đứng + đi: khe nhỏ nhất 1,3 / 1,5 cm, không
+  // đỉnh xuyên vỏ (vành đội trong lòng nón lẹm vài đỉnh hai bên thái dương — khuất trong đầu)
+  'non-la': { xuong: 'Head', vung: 'dau', cao: 0.31, rong: 1.8, dai: 1.4, lech: [0, 0, -0.11] },
   // bộ đầu tiên (V-240 nhiệm vụ 18, soát Canvas 3D `design/screens/TrangPhuc-*.png`): khăn vuông — đáy món là đuôi dải buộc sau gáy,
   // vành ở chân tóc, trùm búi; trâm — cắm xuyên búi nghiêng sang trái nhân vật; khăn lụa — vòng quanh cổ áo, hai vạt trước ngực;
   // quạt — cán trong lòng bàn tay phải, mặt quạt nghiêng ra ngoài; túi sách — hông trái lệch sau (tay vung khi đi không che hết)
@@ -378,7 +381,7 @@ export class TrangPhucRig {
       .clone()
       .invert()
       .multiply(place)
-      .multiply(new THREE.Matrix4().makeScale(k, k, k))
+      .multiply(new THREE.Matrix4().makeScale(k, k * (cfg.dai ?? 1), k))
       .multiply(new THREE.Matrix4().makeTranslation(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2));
     const manh = tachManh(mon.scene, base);
     if (manh.length === 0) {
