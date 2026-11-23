@@ -266,3 +266,4 @@ ha-ta-lowpoly.glb` |
 | V-259 | Đưa Học Đường về chỗ Tổ Sư Đường như cũ (hoàn nguyên V-255 + V-257) | lead | chờ thử máy — đã gộp | — | vào Học Đường (0; −68,5) học trong lớp; bãi cỏ cạnh Thiên Bậc trống, lan can liền |
 | V-260 | Đặt đệm ngồi quanh bục đàn tranh Quảng Trường ("cầm thư nên đệm xung quanh") | canh | chờ thử máy — đã gộp | — | 7 đệm cỏ quanh bục (8,5; 14,3); lại gần đệm → nút Ngồi |
 | V-261 | Định hướng học theo vùng: trấn 214 bộ thủ · Thung Trúc HSK 1–2 · Chợ Đêm HSK 3 · Cung Ngọc HSK 4 (HSK 3.0, vùng chỉ có trò, không khoá) | lead | lập kế hoạch | viec/hoc-theo-vung | duyệt kế hoạch |
+| V-262 | Ý tưởng trò chơi từ vựng theo cấp ở từng map — thử ở Cung Ngọc Đáy Biển (HSK 4), tham khảo trò câu cá phadaotiengnhat.com | y-tuong | đang làm | docs/y_tuong/2026-11-23-tro-choi-cung-ngoc.md | chọn ý |
