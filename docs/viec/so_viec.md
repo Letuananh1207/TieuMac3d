@@ -262,4 +262,4 @@ ha-ta-lowpoly.glb` |
 
 | V-20261123-256 | Đồng hồ đá (nhật quỹ): hình con giáp nổi trên đỉnh đúng theo giờ (Mão = Mèo, minh hoạ màu) | ui-design (phiếu) + lead | đã gộp sprite con giáp; đang làm quầng nền ban ngày (worktree con-giap-quang) | phiếu 2026-11-23-hinh-con-giap | — |
 | V-20261123-257 | Tổ Sư Đường không đi thẳng vào nữa — vào qua vòng sáng trước cửa → sang cảnh riêng (nội thất thờ) | lead + canh | chờ thử máy — đã gộp (cửa đóng, vòng trên hiên, cảnh riêng gian thờ) | docs/tasks/2026-11-23-to-su-duong-vong-sang.md | sân → vòng trên hiên → "Vào Tổ Sư Đường" → ngồi bồ đoàn → "Ra ngoài" |
-| V-20261123-258 | Lỗi: mặc đồ lúc đầu đúng màu, sau sạm đi (nón lá) | loi | đang sửa (worktree loi-sam-mau) | L-39 | — |
+| V-20261123-258 | Lỗi đồ mặc: sạm màu sau một lúc (L-39) + đồ đội đầu nằm quá cao (L-40) | loi | đang sửa (worktree loi-sam-mau) | L-39, L-40 | — |

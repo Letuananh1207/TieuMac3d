@@ -19,6 +19,20 @@ Mức độ:
 
 ## Đang mở
 
+### L-40 · Đồ đội đầu (nón lá…) nằm quá cao, không khớp đầu
+
+- Trạng thái: đang sửa · Mức độ: khó chịu (trông như nón bay trên đầu) · Phần: trang phục (`web/src/player/trangPhucRig.ts` `GAN_CUNG`) · Quy tắc: R-TP-3
+- Báo: 2026-11-23 — "với các món đội như này tôi cảm giác là không khớp vì nó bị đẩy lên quá cao" (ảnh: nón lá cách đỉnh đầu, hở khe giữa vành nón và tóc)
+- Các bước: 1. mặc Nón lá 2. nhìn nhân vật trong cảnh gần
+- Mong đợi / thực tế: nón ôm sát đầu, vành che xuống ngang trán / nón nổi cao hở khe
+- Bằng chứng: ảnh người dùng gửi trong chat (lưu tạm scratchpad L40-non-cao.png)
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-11-23: ghi sổ, giao sửa cùng L-39 (cùng file).
+
 ### L-39 · Mặc đồ: lúc đầu đúng màu, một lúc sau đồ bị sạm tối (nón lá)
 
 - Trạng thái: đang sửa · Mức độ: khó chịu (đồ mua về trông xỉn, sai thiết kế) · Phần: trang phục (`web/src/player/gopCung.ts`, `trangPhucRig.ts`, `trangPhuc.ts`) · Quy tắc: R-TP-3, R-TP-6
