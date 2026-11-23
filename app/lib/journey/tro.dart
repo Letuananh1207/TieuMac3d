@@ -3,8 +3,8 @@
 /// `web/src/zones/troLuu.ts` cho ví thử. Thuần Dart, không lưu (lưu: `progress_store.dart`, khoá `tro.sao`).
 library;
 
-/// Mã trò (`troAct.game`). Đợt 1 chỉ Câu cá; trò sau thêm vào đây + `TRO_MA` của trang.
-const troGames = ['cau-ca'];
+/// Mã trò (`troAct.game`): Câu cá, Đưa cá về hang, Xâu chuỗi ngọc; trò mới thêm vào đây + `TRO_MA` của trang.
+const troGames = ['cau-ca', 'dua-ca', 'xau-chuoi'];
 
 /// Tiến độ một trò ở một cấp: [sao] cao nhất từng màn (chỉ số 0 = màn 1, 0 = chưa qua), [sai] = mã từ sai ván gần nhất theo
 /// số màn (bắt đầu 1, khoá chuỗi).

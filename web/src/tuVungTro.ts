@@ -1,22 +1,26 @@
 /**
  * Ghép trò từ vựng 2D theo vùng (V-262, R-TRO-1…9 — kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md`): đứng gần biển chỗ vào
- * trò (`troTuVung` của đặc tả cảnh) → nút tròn trắng + nhãn ở cột phải (kiểu nút Cửa hàng) → màn chọn màn 2D → Câu cá → hết ván
+ * trò (`troTuVung` của đặc tả cảnh) → nút tròn trắng + nhãn ở cột phải (kiểu nút Cửa hàng) → màn chọn màn 2D → Câu cá / Đưa cá
+ * về hang / Xâu chuỗi ngọc (R-TRO-6/10/11) → hết ván
  * lưu sao + thưởng sao mới (Flutter `troAct` / ví thử) → thẻ kết quả. Màn trò phủ cảnh: cảnh dừng vẽ (`cover`), app khoá ngang
  * (`setOrientation`). Cùng tầng `main.ts` — tách cho `main.ts` chỉ vài dòng. Thử: `?tro=cau-ca` mở thẳng, Console `__hocXaTro`.
  */
 import type { TrialStore } from './bridge/browserStore';
 import { getTro, setOrientation, troAct } from './bridge/troBridge';
 import { chiaMan } from './games/tuVungTro/man';
-import { cauNghiaChu, nghiaNgan, thuTuCau, tuCuaCap } from './games/tuVungTro/de';
+import { cauChuNghia, cauNghiaChu, nghiaNgan, thuTuCau, tuCuaCap } from './games/tuVungTro/de';
+import { chonCauXau } from './games/tuVungTro/xauChuoi';
+import { DuaCaCanh } from './tuVungTroKeo';
+import { XauNgocCanh } from './tuVungTroXau';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import type { TroTuVungSpec } from './scene/spec';
 import { CauCaCanh, ChonManCanh } from './tuVungTroVe';
 import { CuaHangButton } from './ui/cuaHangButton';
-import { ANH_NUT_CAU_CA, napTroArt, type TroArt } from './ui/tro/troArt';
+import { ANH_NUT_TRO, napTroArt, type TroArt } from './ui/tro/troArt';
 import { TroCanvas } from './ui/tro/troCanvas';
 import { moTheKetQua } from './ui/tro/troKetQua';
 import { GUIDE_RANGE } from './zones/gameGuides';
-import { laTroMa, TEN_TRO, troCap, troRewardLabel, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
+import { laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, troRewardLabel, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
 import { napCap, TU_SO, tuTheoMa, type Tu } from './zones/tuVung/tu';
 import { troTrialAct } from './zones/walletRules';
 
@@ -39,26 +43,32 @@ interface Dang {
 }
 
 export class TuVungTro {
-  private readonly btn: CuaHangButton;
+  /** một nút mỗi trò (cùng chỗ ở cột phải — chỉ nút của biển đang đứng gần hiện) */
+  private readonly btn: Record<TroMa, CuaHangButton>;
   private readonly canvas: TroCanvas;
   private art: TroArt | null = null;
   private near: TroTuVungSpec | null = null;
   private dang: Dang | null = null;
   private goThe: (() => void) | null = null;
   private rand: () => number = Math.random;
-  private cauCa: CauCaCanh | null = null;
+  private dangChoi: { thuTra(dung: boolean): void } | null = null;
 
   constructor(
     private readonly host: TroHost,
     private readonly spots: readonly TroTuVungSpec[],
   ) {
     this.canvas = new TroCanvas(() => this.art);
-    this.btn = new CuaHangButton(() => this.near && void this.open(this.near), {
-      id: 'troBtn',
-      img: ANH_NUT_CAU_CA,
-      label: TEN_TRO['cau-ca'],
-      title: `Chơi ${TEN_TRO['cau-ca']}`,
-    });
+    this.btn = Object.fromEntries(
+      TRO_MA.map((g) => [
+        g,
+        new CuaHangButton(() => this.near && void this.open(this.near), {
+          id: g === 'cau-ca' ? 'troBtn' : `troBtn-${g}`,
+          img: ANH_NUT_TRO[g],
+          label: NHAN_NUT_TRO[g],
+          title: `Chơi ${TEN_TRO[g]}`,
+        }),
+      ]),
+    ) as Record<TroMa, CuaHangButton>;
     (window as unknown as Record<string, unknown>).__hocXaTro = {
       mo: (game = 'cau-ca') => {
         const s = this.spots.find((x) => x.game === game);
@@ -67,8 +77,8 @@ export class TuVungTro {
       dong: () => this.close(),
       /** rng cố định cho ảnh chụp so mẫu */
       seed: (n: number) => this.seed(n),
-      /** chạm cá đúng / sai ở màn Câu cá đang chơi */
-      tra: (dung = true) => this.cauCa?.thuTra(dung),
+      /** trả lời đúng / sai ở màn đang chơi (chạm cá, thả cá vào hang, xâu ngọc) */
+      tra: (dung = true) => this.dangChoi?.thuTra(dung),
     };
   }
 
@@ -97,7 +107,7 @@ export class TuVungTro {
       }
     }
     this.near = best;
-    this.btn.set(!!best);
+    for (const g of TRO_MA) this.btn[g].set(best?.game === g);
   }
 
   /** Nút quay lại / Esc: đóng màn trò (R-TRO-1). */
@@ -113,7 +123,8 @@ export class TuVungTro {
     this.host.cover();
     setOrientation('ngang');
     this.canvas.show(() => this.close());
-    const [art, , luu] = await Promise.all([napTroArt(), napCap(spot.cap), this.docLuu()]);
+    // Xâu chuỗi tách câu theo sổ cấp 1–4 → nạp đủ các cấp đó
+    const [art, , luu] = await Promise.all([napTroArt(), Promise.all([1, 2, 3, 4, spot.cap].map(napCap)), this.docLuu()]);
     if (!this.canvas.open) return;
     this.art = art;
     this.dang = { spot, game: spot.game, man: chiaMan(tuCuaCap(TU_SO, spot.cap)), luu };
@@ -167,9 +178,21 @@ export class TuVungTro {
     const tu = d.man[man - 1] ?? [];
     const pool = d.man.flat();
     const saiTruoc = d.luu ? (troCap(d.luu, d.game, d.spot.cap).sai[String(man)] ?? []) : [];
-    const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauNghiaChu(t, pool, this.rand));
-    this.cauCa = new CauCaCanh(art, { ten: TEN_TRO[d.game], man, cau, xong: (kq) => void this.xong(man, kq), dong: () => this.close() }, this.rand);
-    this.canvas.set(this.cauCa);
+    const xong = (kq: KetQuaVan) => void this.xong(man, kq);
+    const dong = () => this.close();
+    let canh: CauCaCanh | DuaCaCanh | XauNgocCanh;
+    if (d.game === 'dua-ca') {
+      const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauChuNghia(t, pool, this.rand));
+      canh = new DuaCaCanh(art, { man, cau, xong, dong });
+    } else if (d.game === 'xau-chuoi') {
+      const tuDien = new Set(TU_SO.filter((t) => t.cap >= 1 && t.cap <= 4).map((t) => t.han));
+      canh = new XauNgocCanh(art, { cau: chonCauXau(tu, saiTruoc, tuDien, this.rand), xong, dong });
+    } else {
+      const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauNghiaChu(t, pool, this.rand));
+      canh = new CauCaCanh(art, { ten: TEN_TRO[d.game], man, cau, xong, dong }, this.rand);
+    }
+    this.dangChoi = canh;
+    this.canvas.set(canh);
   }
 
   private async xong(man: number, kq: KetQuaVan): Promise<void> {
@@ -195,7 +218,8 @@ export class TuVungTro {
       {
         ten: TEN_TRO[d.game],
         man,
-        anh: ANH_NUT_CAU_CA,
+        anh: ANH_NUT_TRO[d.game],
+        thuaChu: d.game === 'cau-ca' ? 'Hết mồi câu' : 'Hết ngọc hộ mệnh',
         sao: kq.sao,
         thua: kq.thua,
         dung: kq.dungLanDau,

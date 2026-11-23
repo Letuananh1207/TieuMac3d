@@ -3,12 +3,15 @@
  * trò chơi 60 / ngày (R-TIEN-3). **Chép** `app/lib/journey/tro.dart` (gốc — Flutter lưu + thưởng, `troAct`); trang chỉ tự tính khi
  * không có Flutter (ví thử R-TIEN-7). Đổi luật → sửa cả hai, test hai phía cùng ví dụ sổ. Thuần, không DOM.
  */
-/** Mã trò (docs/bridge.md `troAct.game`). Đợt 1 chỉ `cau-ca`; trò sau thêm vào đây + `tro.dart`. */
-export const TRO_MA = ['cau-ca'] as const;
+/** Mã trò (docs/bridge.md `troAct.game`); trò mới thêm vào đây + `troGames` của `tro.dart`. Mò ngọc (`mo-ngoc`) chờ âm HSK 4. */
+export const TRO_MA = ['cau-ca', 'dua-ca', 'xau-chuoi'] as const;
 export type TroMa = (typeof TRO_MA)[number];
 
 /** Tên trò trên nút / thẻ / lý do thưởng (R-HUD-4 — chỉ tiếng Việt). */
-export const TEN_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá' };
+export const TEN_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá về hang', 'xau-chuoi': 'Xâu chuỗi ngọc' };
+
+/** Nhãn ngắn trên nút vào trò (viên thuốc dưới nút tròn — R-TRO-1). */
+export const NHAN_NUT_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá', 'xau-chuoi': 'Xâu ngọc' };
 
 /** Tiến độ một trò ở một cấp. */
 export interface TroCap {

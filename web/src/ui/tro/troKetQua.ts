@@ -12,6 +12,8 @@ export interface KetQuaThe {
   anh: string;
   sao: number;
   thua: boolean;
+  /** chữ khi thua ("Hết mồi câu", "Hết ngọc hộ mệnh") */
+  thuaChu: string;
   dung: number;
   tong: number;
   /** từ sai: chữ · pinyin · nghĩa ngắn */
@@ -48,7 +50,7 @@ export function moTheKetQua(layer: HTMLElement, k: KetQuaThe, on: KetQuaNut): ()
   const head = el('div', 'dc-res-head');
   const sao = el('span', 'tro-sao');
   for (let i = 0; i < 3; i++) sao.append(el('span', i < k.sao ? '' : 'tat', '★'));
-  head.append(k.thua ? el('span', 'dc-rank', 'Hết mồi câu') : sao, el('span', 'dc-pct', `${k.dung} / ${k.tong}`));
+  head.append(k.thua ? el('span', 'dc-rank', k.thuaChu) : sao, el('span', 'dc-pct', `${k.dung} / ${k.tong}`));
   const reward = el('div', 'dc-reward');
   if (k.thuong && k.thuong.amount > 0) reward.append(coinIcon(20), `+${k.thuong.amount} Văn tiền`);
   else if (k.thuong?.du) {

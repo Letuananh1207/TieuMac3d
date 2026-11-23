@@ -3,7 +3,7 @@
  * trong **khung 844 × 390** (toạ độ như ảnh mẫu thiết kế 2026-11-24.2) co vừa vùng an toàn (contain), DPR ≤ 1,5 (rule 4). Vòng
  * vẽ `requestAnimationFrame` chỉ chạy khi mở. Chạm → toạ độ khung → cảnh đang mở. Esc → đóng. DOM dựng bằng `createElement`.
  */
-import type { Anh, TroArt, ViTri } from './troArt';
+import type { Anh, NenTro, TroArt, ViTri } from './troArt';
 import './tro.css';
 
 /** Khung thiết kế: ảnh mẫu ngang 844 × 390 (`games/tuVungTro/cauCa.ts` dùng cùng số — ui không import games). */
@@ -19,6 +19,12 @@ export interface TroCanh {
   ve(g: CanvasRenderingContext2D, t: number): void;
   /** chạm ở (x, y) khung lúc [t] */
   cham(x: number, y: number, t: number): void;
+  /** kéo (ngón đang giữ) tới (x, y) */
+  keo?(x: number, y: number, t: number): void;
+  /** nhấc ngón ở (x, y) */
+  tha?(x: number, y: number, t: number): void;
+  /** hình nền của màn (thiếu = nền chung) */
+  readonly nen?: NenTro;
 }
 
 /** Chữ: Việt (Lora đậm — như tên trò HUD), Hán (Noto Serif SC đậm đóng gói). */
@@ -52,12 +58,22 @@ export class TroCanvas {
     const g = this.canvas.getContext('2d');
     if (!g) throw new Error('canvas 2D không có');
     this.g = g;
+    const kh = (e: PointerEvent): [number, number] => {
+      const r = this.canvas.getBoundingClientRect();
+      return [(e.clientX - r.left - this.ox) / this.k, (e.clientY - r.top - this.oy) / this.k];
+    };
     this.canvas.addEventListener('pointerdown', (e) => {
       if (!this.canh) return;
       e.preventDefault();
-      const r = this.canvas.getBoundingClientRect();
-      this.canh.cham((e.clientX - r.left - this.ox) / this.k, (e.clientY - r.top - this.oy) / this.k, this.now());
+      this.canvas.setPointerCapture?.(e.pointerId);
+      this.canh.cham(...kh(e), this.now());
     });
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (this.canh?.keo && e.buttons) this.canh.keo(...kh(e), this.now());
+    });
+    const tha = (e: PointerEvent) => this.canh?.tha?.(...kh(e), this.now());
+    this.canvas.addEventListener('pointerup', tha);
+    this.canvas.addEventListener('pointercancel', tha);
     window.addEventListener('keydown', (e) => {
       if (!this.root.hidden && e.key === 'Escape' && this.onEsc) {
         e.preventDefault();
@@ -127,8 +143,9 @@ export class TroCanvas {
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (art) {
       // nền phủ kín màn (cover), neo giữa
-      const s = Math.max(W / art.nen.w, H / art.nen.h);
-      g.drawImage(art.nen.img, (W - art.nen.w * s) / 2, (H - art.nen.h * s) / 2, art.nen.w * s, art.nen.h * s);
+      const nen = art[this.canh?.nen ?? 'nen'];
+      const s = Math.max(W / nen.w, H / nen.h);
+      g.drawImage(nen.img, (W - nen.w * s) / 2, (H - nen.h * s) / 2, nen.w * s, nen.h * s);
     } else {
       g.fillStyle = '#5FB7B0';
       g.fillRect(0, 0, W, H);
@@ -136,6 +153,8 @@ export class TroCanvas {
     if (!this.canh) return;
     const d = this.dpr;
     g.setTransform(this.k * d, 0, 0, this.k * d, this.ox * d, this.oy * d);
+    // nền vẽ lại đúng khung 844 × 390 (hang, án trong nền khớp chỗ nhãn / ngọc code vẽ, kể cả màn khác tỉ lệ)
+    if (art) g.drawImage(art[this.canh.nen ?? 'nen'].img, 0, 0, KHUNG_W, KHUNG_H);
     this.canh.ve(g, this.now());
   };
 }

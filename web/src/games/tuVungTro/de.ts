@@ -64,3 +64,32 @@ export function cauNghiaChu(tu: Tu, pool: readonly Tu[], rand: () => number, so 
   }
   return { tu, hoi: nghiaNgan(tu.meaning), phuongAn, dung };
 }
+
+/**
+ * Câu "chữ → nghĩa" (dạng a — R-TU-2) cho trò hiện nghĩa trên vật (Đưa cá: nhãn hang — R-TRO-10): phương án = từ, nhãn =
+ * nghĩa ngắn; [so] phương án có **nghĩa ngắn khác nhau** (bỏ nhiễu trùng nghĩa ngắn với phương án đã chọn).
+ */
+export function cauChuNghia(tu: Tu, pool: readonly Tu[], rand: () => number, so = 3): CauTro {
+  const theoNghia = new Map<string, Tu>();
+  for (const t of pool) if (!theoNghia.has(t.meaning)) theoNghia.set(t.meaning, t);
+  const c = cauHoi('chu-nghia', tu, [], pool, rand);
+  const chon: Tu[] = [tu];
+  const ngan = new Set([nghiaNgan(tu.meaning).toLowerCase()]);
+  for (const m of c.options) {
+    const t = theoNghia.get(m);
+    if (!t || t === tu || chon.length >= so) continue;
+    const n = nghiaNgan(t.meaning).toLowerCase();
+    if (ngan.has(n)) continue;
+    ngan.add(n);
+    chon.push(t);
+  }
+  for (const t of xao(pool, rand)) {
+    if (chon.length >= so) break;
+    const n = nghiaNgan(t.meaning).toLowerCase();
+    if (chon.includes(t) || t.han === tu.han || ngan.has(n)) continue;
+    ngan.add(n);
+    chon.push(t);
+  }
+  const phuongAn = xao(chon, rand);
+  return { tu, hoi: tu.han, phuongAn, dung: phuongAn.indexOf(tu) };
+}

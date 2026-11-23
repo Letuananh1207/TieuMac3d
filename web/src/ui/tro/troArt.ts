@@ -4,6 +4,14 @@
  * không mạng. Nền `nen.webp` **tạm** (ảnh Câu cá đã bỏ vật, vá màu nước) — chờ phiếu ảnh P3 nền sạch.
  */
 import nen from './nen.webp';
+import nenDuaCa from './nen-dua-ca.webp';
+import nenXauNgoc from './nen-xau-ngoc.webp';
+import ngocMang from './ngoc-mang.webp';
+import banTay from './ban-tay.webp';
+import ngoc from './ngoc.webp';
+import ngocXau from './ngoc-xau.webp';
+import mayTrai from './may-trai.webp';
+import mayPhai from './may-phai.webp';
 import khungDe from './khung-de.webp';
 import oDiem from './o-diem.webp';
 import nutDong from './nut-dong.webp';
@@ -25,6 +33,14 @@ import viTriRaw from './viTri.json';
 
 const URL = {
   nen,
+  'nen-dua-ca': nenDuaCa,
+  'nen-xau-ngoc': nenXauNgoc,
+  'ngoc-mang': ngocMang,
+  'ban-tay': banTay,
+  ngoc,
+  'ngoc-xau': ngocXau,
+  'may-trai': mayTrai,
+  'may-phai': mayPhai,
   'khung-de': khungDe,
   'o-diem': oDiem,
   'nut-dong': nutDong,
@@ -48,10 +64,14 @@ export type HinhTro = keyof typeof URL;
 
 /** Ảnh cá cho nút vào trò (R-TRO-1). */
 export const ANH_NUT_CAU_CA: string = ca1;
+/** Ảnh trên nút vào từng trò (R-TRO-1). */
+export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi', string>> = { 'cau-ca': ca1, 'dua-ca': ca2, 'xau-chuoi': ngocMang };
 
 /** Chỗ + cỡ một hình trong khung 844 × 390 (như ảnh mẫu): x, y (góc trên trái), rộng, cao. */
 export type ViTri = readonly [number, number, number, number];
-export const VI_TRI = viTriRaw as unknown as Readonly<Record<Exclude<HinhTro, 'nen'>, ViTri>>;
+/** Hình nền (cả màn) — không có chỗ đặt. */
+export type NenTro = 'nen' | 'nen-dua-ca' | 'nen-xau-ngoc';
+export const VI_TRI = viTriRaw as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
 
 /** Một hình đã nạp + bản xám (mạng mất, sao chưa đạt). */
 export interface Anh {
@@ -100,7 +120,7 @@ export function napTroArt(): Promise<TroArt> {
   dangNap ??= Promise.all(
     (Object.keys(URL) as HinhTro[]).map(async (k) => {
       const img = await nap(URL[k]);
-      const xam = k === 'luoi-cau' || k === 'sao' ? xamHoa(img) : img;
+      const xam = k === 'luoi-cau' || k === 'sao' || k === 'ngoc-mang' ? xamHoa(img) : img;
       return [k, { img, w: img.naturalWidth, h: img.naturalHeight, xam }] as const;
     }),
   ).then((list) => Object.fromEntries(list) as unknown as TroArt);

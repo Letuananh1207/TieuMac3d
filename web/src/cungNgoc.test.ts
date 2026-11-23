@@ -133,11 +133,26 @@ describe('Cung Ngọc Đáy Biển — cảnh (V-110)', () => {
 
 describe('Cung Ngọc — chỗ vào trò từ vựng (V-262)', () => {
   it('R-TRO-1: biển "Bến Câu" (Câu cá, HSK 4) ở (11; 21) chặn; đứng (11; 23,2) trong tầm nút, giữa bãi cát vẫn đi được', () => {
-    expect(spec.troTuVung).toEqual([{ game: 'cau-ca', cap: 4, x: 11, z: 21, rotY: 0, name: 'Bến Câu' }]);
+    expect(spec.troTuVung[0]).toEqual({ game: 'cau-ca', cap: 4, x: 11, z: 21, rotY: 0, name: 'Bến Câu' });
     expect(clearanceAt(colliders, 11, 21)).toBeLessThanOrEqual(0);
     expect(clearanceAt(colliders, 11, 23.2)).toBeGreaterThan(0.5);
     expect(clearanceAt(colliders, 11, 24)).toBeGreaterThan(0.5);
     expect(Math.hypot(0, 23.2 - 21)).toBeLessThan(2.5);
     expect(Math.hypot(0, 26 - 21)).toBeGreaterThan(2.5);
+  });
+});
+
+describe('Cung Ngọc — chỗ vào Đưa cá, Xâu chuỗi (V-262 đợt 2)', () => {
+  it('R-TRO-1: biển "Hang Cá" trước hang (−9,5; 1,5), biển "Án Ngọc" cạnh bậc tím; đứng trước biển trong tầm nút, đi tới được', () => {
+    expect(spec.troTuVung.map((t) => [t.game, t.name])).toEqual([
+      ['cau-ca', 'Bến Câu'],
+      ['dua-ca', 'Hang Cá'],
+      ['xau-chuoi', 'Án Ngọc'],
+    ]);
+    for (const s of spec.troTuVung) {
+      expect(clearanceAt(colliders, s.x, s.z)).toBeLessThanOrEqual(0);
+      expect(clearanceAt(colliders, s.x, s.z + 2.2)).toBeGreaterThan(0.4);
+    }
+    expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // bậc tím trước cửa vẫn trống
   });
 });

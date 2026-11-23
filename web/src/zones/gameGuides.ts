@@ -149,6 +149,40 @@ const TRO_GUIDES: Record<string, GameGuide> = {
     tipTitle: 'Mẹo',
     tip: 'Câu sai ván trước sẽ hỏi lại đầu ván sau — nhớ kỹ chữ cá vừa bơi đi.',
   },
+  'dua-ca': {
+    label: 'Cách chơi',
+    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    name: 'Đưa cá về hang',
+    intro: 'Dẫn cá mang chữ về đúng hang — từ vựng HSK 4.',
+    figure: 'none',
+    caption: 'Mỗi hang ghi một **nghĩa** — kéo cá mang chữ vào **hang đúng nghĩa**.',
+    sections: [
+      { title: 'Màn', body: 'Mỗi màn **10 từ**. Qua màn (còn ngọc) thì **mở màn sau**; màn đã qua chơi lại được.' },
+      { title: 'Kéo cá', body: 'Cá bơi từ trái sang phải. Giữ cá, **kéo vào miệng hang** rồi thả.' },
+      { title: 'Ngọc hộ mệnh', body: '**3 ngọc**. Vào sai hang hoặc để cá bơi hết làn mất một ngọc; hang sai mờ đi. Hết ngọc là thua màn.' },
+      { title: 'Sao · thưởng', body: 'Còn 3 / 2 / 1 ngọc = **3 / 2 / 1 sao**. Mỗi sao mới **+1 Văn tiền** (trần trò chơi 60 / ngày).' },
+    ],
+    tipBy: '',
+    tipTitle: 'Mẹo',
+    tip: 'Đọc chữ trên cá trước, rồi mới nhìn nhãn hang — đừng để cá bơi quá xa.',
+  },
+  'xau-chuoi': {
+    label: 'Cách chơi',
+    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    name: 'Xâu chuỗi ngọc',
+    intro: 'Xâu ngọc chữ thành câu — câu ví dụ HSK 4.',
+    figure: 'none',
+    caption: 'Ô trên cùng ghi **nghĩa của câu** — xâu ngọc theo **đúng thứ tự câu**.',
+    sections: [
+      { title: 'Màn', body: 'Mỗi màn **3 câu** lấy từ câu ví dụ của 10 từ trong màn. Qua màn thì **mở màn sau**.' },
+      { title: 'Xâu', body: 'Chạm (hoặc kéo lên dây) **ngọc chữ kế tiếp** của câu. Đủ ngọc → hiện pinyin, sang câu sau.' },
+      { title: 'Ngọc hộ mệnh', body: '**3 ngọc**. Chọn sai thứ tự mất một ngọc. Hết ngọc là thua màn.' },
+      { title: 'Sao · thưởng', body: 'Còn 3 / 2 / 1 ngọc = **3 / 2 / 1 sao**. Mỗi sao mới **+1 Văn tiền** (trần trò chơi 60 / ngày).' },
+    ],
+    tipBy: '',
+    tipTitle: 'Mẹo',
+    tip: 'Tìm chủ ngữ trước (ai, cái gì), rồi đến việc làm — câu tiếng Trung đi như vậy.',
+  },
 };
 
 /** Bảng cách chơi của trò [kind]; trò chưa có bảng → `null`. */

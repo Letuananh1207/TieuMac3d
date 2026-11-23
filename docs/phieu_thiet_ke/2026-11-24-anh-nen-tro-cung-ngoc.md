@@ -7,6 +7,7 @@
   (bộ nhớ "giao diện bám mẫu"). Mỗi ảnh mẫu một bản nền sạch, **giữ y nguyên** bố cục, màu, mặt nước, tia nắng, cát, san hô, rong, lan can,
   đình nhỏ của ảnh gốc — chỉ xoá các vật liệt kê.
 - Trong lúc chờ: code dùng nền tạm cắt từ ảnh mẫu (vật chơi còn lờ mờ dưới lớp sprite).
+- 2026-11-24 (V-262 đợt 2): ảnh `dua-ca-ve-hang` **giữ** 3 hang + biển hình + bảng nhãn; `xau-chuoi-ngoc` **giữ** án xà cừ + dây + 2 nút mây — đó là cảnh tĩnh của màn (code không vẽ lại).
 - Nơi lưu khi chốt: `design/screens/TroCungNgoc-<mẫu>-nen.png` (cùng cỡ ảnh gốc 1688 × 781) → `tool/cat_tro_cung_ngoc.py` lấy nền từ đây.
 - Kiểm khi chốt: đặt bản nền lên ảnh gốc (nhấp nháy) — ngoài chỗ vật đã xoá không lệch; không thêm vật mới; không chữ; không mờ.
 
@@ -35,7 +36,7 @@ Remove: the cream cloud-framed question plate at top centre, the three bait-hook
 
 ```gemini dua-ca-ve-hang
 tham-chieu: design/screens/TroCungNgoc-dua-ca-ve-hang-ngang.png
-Remove: the question plate, the three shell-pearl life icons, the score badge and the red close button, the fish with its label oval, the dotted trail and the pointing hand, and the three rock caves together with their picture signs and the empty cream plates below them. Keep the water surface, sunbeams, bubbles, sand floor, coral and kelp; where the caves were, continue the open sand and water.
+Remove: the question plate, the three shell-pearl life icons, the score badge and the red close button, the fish with its label oval, the dotted trail and the pointing hand. KEEP the three rock caves with their picture signs and the empty cream plates below them exactly as they are (they are part of the background). Keep the water surface, sunbeams, bubbles, sand floor, coral and kelp.
 ```
 
 ```gemini mo-ngoc-trai
@@ -45,7 +46,7 @@ Remove: the question plate, the three shell-pearl life icons, the score badge an
 
 ```gemini xau-chuoi-ngoc
 tham-chieu: design/screens/TroCungNgoc-xau-chuoi-ngoc-ngang.png
-Remove: the question plate, the three shell-pearl life icons, the score badge and the red close button, the long string with its cloud knots, the two strung pearls and the three dashed empty slots, the five loose pearls with label ovals, and the mother-of-pearl table. Keep the sunbeams, bubbles, sand floor, coral and kelp.
+Remove: the question plate, the three shell-pearl life icons, the score badge and the red close button, the long string with its cloud knots, the two strung pearls and the three dashed empty slots, and the five loose pearls with label ovals. KEEP the mother-of-pearl table, the long string on both sides and its two cloud knots (continue the bare string straight between the knots where the pearls were). Keep the sunbeams, bubbles, sand floor, coral and kelp.
 ```
 
 ```gemini chon-man

@@ -81,6 +81,19 @@ export class Van {
     return 'sai';
   }
 
+  /**
+   * Lỡ câu đang hỏi (Đưa cá: cá bơi hết làn chưa vào hang — R-TRO-10): −1 mạng, từ ghi sai, không loại phương án nào; câu vẫn
+   * hỏi tiếp.
+   */
+  lo(): KetQuaChon {
+    const c = this.hienTai;
+    if (!c) return 'bo-qua';
+    this.mangCon--;
+    this.saiCauNay = true;
+    if (!this.saiIds.includes(c.tu.id)) this.saiIds.push(c.tu.id);
+    return 'sai';
+  }
+
   /** Kết quả (gọi khi `ketThuc`): sao = mạng còn lại, thua = 0 (R-TRO-4). */
   ketQua(): KetQuaVan {
     const thua = this.thua;

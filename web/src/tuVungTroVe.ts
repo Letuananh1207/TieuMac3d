@@ -13,16 +13,16 @@ import { FONT_HAN, FONT_VIET, napChu, taiTam, veHinh, vietChu, type TroCanh } fr
 
 /* ---------- chung: khung đề, ô điểm, nút đóng (cùng chỗ mọi màn — ảnh mẫu) ---------- */
 
-const MAU_CHU = '#7A4A2E';
+export const MAU_CHU = '#7A4A2E';
 const NUT_DONG_R = 26;
 
 /** Chạm trúng nút son × (góc trên phải). */
-function trungNutDong(x: number, y: number): boolean {
+export function trungNutDong(x: number, y: number): boolean {
   const [nx, ny, nw, nh] = VI_TRI['nut-dong'];
   return Math.hypot(x - (nx + nw / 2), y - (ny + nh / 2)) < NUT_DONG_R;
 }
 
-function veDauMan(g: CanvasRenderingContext2D, art: TroArt, de: string, diem: string, deFont = FONT_VIET): void {
+export function veDauMan(g: CanvasRenderingContext2D, art: TroArt, de: string, diem: string, deFont = FONT_VIET): void {
   const [kx, ky, kw, kh] = VI_TRI['khung-de'];
   veHinh(g, art['khung-de'], VI_TRI['khung-de']);
   vietChu(g, de, kx + kw / 2, ky + kh / 2 + 1, { size: 22, font: deFont, color: MAU_CHU, maxW: kw - 96 });

@@ -3,6 +3,15 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.4 — Biển "Hang Cá" và "Án Ngọc" ở Cung Ngọc Đáy Biển: chỗ vào Đưa cá về hang, Xâu chuỗi ngọc (V-262 đợt 2)
+
+- Loại: cảnh 3D (bố cục nhỏ — miễn concept) · thêm 2 mục `troTuVung` trong `design/scene/bong-lai.json`: biển gỗ **"Hang Cá"** ở (−9,5; 6,5)
+  trước hang cá (−9,5; 1,5) → nút tròn "Đưa cá"; biển gỗ **"Án Ngọc"** ở (−2,5; 12,5) cạnh bậc tím trước Cung Vỏ Sò (bậc (1; 11) vẫn trống)
+  → nút tròn "Xâu ngọc". Cùng kiểu biển + nút "Cách chơi" + nút tròn cột phải như "Bến Câu" (2026-11-24.3); chữ Việt (R-HUD-4).
+  Mò ngọc trai chưa đặt chỗ vào (chờ âm HSK 4). Luật R-TRO-1/10/11; kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md`.
+- Phiếu ảnh P3 (`docs/phieu_thiet_ke/2026-11-24-anh-nen-tro-cung-ngoc.md`): nền `dua-ca-ve-hang` **giữ** 3 hang + biển hình + bảng nhãn,
+  nền `xau-chuoi-ngoc` **giữ** án xà cừ + dây + 2 nút mây (cảnh tĩnh của màn).
+
 ## 2026-11-24.3 — Biển "Bến Câu" ở Cung Ngọc Đáy Biển: chỗ vào trò Câu Cá Mang Chữ (V-262 K8)
 
 - Loại: cảnh 3D (bố cục nhỏ — miễn concept) · trường đặc tả mới `troTuVung` trong `design/scene/bong-lai.json`: biển gỗ "Bến Câu" ở (11; 21)

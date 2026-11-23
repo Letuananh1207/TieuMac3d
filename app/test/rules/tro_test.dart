@@ -47,6 +47,9 @@ void main() {
       expect((r.result as TroTuChoi).reason, 'khoa');
       expect(store.tro, isEmpty);
       expect((ketThucVan({}, xong(1, 4), 0, 60) as TroTuChoi).reason, 'bad');
+      for (final g in ['dua-ca', 'xau-chuoi']) {
+        expect(ketThucVan({}, (game: g, cap: 4, man: 1, sao: 2, sai: const <String>[]), 0, 60), isA<TroGhi>()); // R-TRO-10/11
+      }
       expect((ketThucVan({}, (game: 'la', cap: 4, man: 1, sao: 1, sai: const <String>[]), 0, 60) as TroTuChoi).reason, 'bad');
     });
 

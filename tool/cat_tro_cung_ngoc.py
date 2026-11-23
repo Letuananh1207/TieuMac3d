@@ -31,8 +31,16 @@ def load(name: str) -> np.ndarray:
 
 CAU = load('cau-ca')
 CHON = load('chon-man')
-# chỗ các vật đã cắt khỏi ảnh Câu cá (để vá nền tạm)
-DA_CAT = np.zeros(CAU.shape[:2], bool)
+DUA = load('dua-ca-ve-hang')
+XAU = load('xau-chuoi-ngoc')
+# chỗ các vật cần bỏ khỏi từng ảnh để vá nền tạm của màn đó (khoá = id ảnh)
+DA_CAT: dict = {id(a): np.zeros(a.shape[:2], bool) for a in (CAU, DUA, XAU)}
+
+
+def xoa(src: np.ndarray, *rects) -> None:
+    """Đánh dấu thêm vùng chữ nhật cần bỏ khỏi nền tạm của ảnh [src]."""
+    for x0, y0, x1, y1 in rects:
+        DA_CAT[id(src)][y0:y1, x0:x1] = True
 
 
 def flood(passable: np.ndarray, seeds) -> np.ndarray:
@@ -70,19 +78,19 @@ def components(mask: np.ndarray):
     return sorted(out, key=lambda m: -int(m.sum()))
 
 
-def water_like(a: np.ndarray, t: int) -> np.ndarray:
+def water_like(a: np.ndarray, t: int, sky_ok: bool = True) -> np.ndarray:
     """Giống nền: nước xanh ngọc (G, B hơn R quá [t]) hoặc trời / bọt sáng gần trắng không ngả vàng."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     luma = (r * 299 + g * 587 + b * 114) // 1000
     sky = (luma > 212) & (a.max(-1) - a.min(-1) < 34) & (b >= r - 4)
-    return ((g - r > t) & (b - r > t)) | sky
+    return ((g - r > t) & (b - r > t)) | (sky & sky_ok)
 
 
-def cut(src: np.ndarray, box, *, t=14, keep=0.12, grow=1, open_r=1, bo=()) -> Image.Image:
+def cut(src: np.ndarray, box, *, t=14, keep=0.12, grow=1, open_r=1, bo=(), xoa_nen=True, sky=True) -> Image.Image:
     """Vật trong [box] = phần không loang tới từ mép hộp qua điểm giống nước; lấp lỗ; giữ mảnh ≥ [keep] × mảnh lớn nhất."""
     x0, y0, x1, y1 = box
     a = src[y0:y1, x0:x1]
-    wl = water_like(a, t)
+    wl = water_like(a, t, sky)
     for bx0, by0, bx1, by1 in bo:  # vùng coi là nền (vật khác lấn vào hộp)
         wl[max(0, by0 - y0):max(0, by1 - y0), max(0, bx0 - x0):max(0, bx1 - x0)] = True
     pas = np.pad(wl, 1, constant_values=True)
@@ -103,8 +111,8 @@ def cut(src: np.ndarray, box, *, t=14, keep=0.12, grow=1, open_r=1, bo=()) -> Im
     obj = obj | ~outside
     if grow:
         obj = morph(obj, grow, 'dilate') & ~bg | obj
-    if src is CAU:  # nhớ chỗ vật để xoá khỏi nền tạm
-        DA_CAT[y0:y1, x0:x1] |= morph(obj, 4, 'dilate')
+    if id(src) in DA_CAT and xoa_nen:  # nhớ chỗ vật để xoá khỏi nền tạm
+        DA_CAT[id(src)][y0:y1, x0:x1] |= morph(obj, 4, 'dilate')
     rgba = np.dstack([a.astype(np.uint8), soft(obj)])
     im = Image.fromarray(rgba, 'RGBA')
     bb = im.getbbox()
@@ -164,19 +172,27 @@ def tron(im: Image.Image, pad: float = 1.0) -> Image.Image:
     m = m.resize((w, h), Image.LANCZOS)
     out = im.copy()
     out.putalpha(Image.fromarray(np.minimum(np.asarray(im.getchannel('A')), np.asarray(m))))
-    out.info['o'] = im.info.get('o')
+    s = min(w, h)
+    l, u = (w - s) // 2, (h - s) // 2
+    out = out.crop((l, u, l + s, u + s))  # vuông quanh hình tròn
+    o = im.info.get('o') or (0, 0)
+    out.info['o'] = (o[0] + l, o[1] + u)
     return out
 
 
-def background() -> Image.Image:
-    clean = SCR / 'TroCungNgoc-cau-ca-nen.png'
+def background(src: np.ndarray, mau: str) -> Image.Image:
+    """Nền màn [mau]: bản sạch của phiếu P3 nếu đã chốt; chưa có → **tạm**: ảnh mẫu bỏ các vật động đã đánh dấu, vá màu xung quanh."""
+    clean = SCR / f'TroCungNgoc-{mau}-nen.png'
     if clean.exists():
         return Image.open(clean).convert('RGB')
-    # tạm (chờ P3): ảnh Câu cá bỏ mọi vật đã cắt (cá, cần, phao, khung, mạng), vá bằng màu nước xung quanh
-    for x0, y0, x1, y1 in [(1250, 30, 1484, 232), (1196, 190, 1316, 300), (126, 330, 176, 392), (346, 360, 436, 490)]:  # dây câu, gợn phao, vệt nước cá hoảng
-        DA_CAT[y0:y1, x0:x1] = True
-    filled = push_pull(CAU.astype(np.float64), ~DA_CAT)
+    filled = push_pull(src.astype(np.float64), ~DA_CAT[id(src)])
     return Image.fromarray(np.clip(filled, 0, 255).astype(np.uint8), 'RGB')
+
+
+def save_nen(name: str, bg: Image.Image) -> None:
+    bg.save(OUT_PNG / f'{name}.png')
+    bg.save(OUT_WEB / f'{name}.webp', 'WEBP', quality=74, method=6)
+    print(f'{name:12s} {bg.size[0]} × {bg.size[1]} {(OUT_WEB / f"{name}.webp").stat().st_size / 1024:6.1f} KB')
 
 
 VI_TRI: dict = {}
@@ -217,13 +233,38 @@ def main():
     save('trang-trai', tron(cut(CHON, (712, 708, 770, 768), t=10)))
     save('trang-phai', tron(cut(CHON, (916, 708, 976, 768), t=10)))
     # --- nền tạm (chờ P3) ---
-    bg = background()
-    OUT_PNG.mkdir(parents=True, exist_ok=True)
-    bg.save(OUT_PNG / 'nen.png')
-    bg.save(OUT_WEB / 'nen.webp', 'WEBP', quality=74, method=6)
+    # dây câu, gợn phao, vệt nước cá hoảng
+    xoa(CAU, (1250, 30, 1484, 232), (1196, 190, 1316, 300), (126, 330, 176, 392), (346, 360, 436, 490))
+    save_nen('nen', background(CAU, 'cau-ca'))
+    # --- Đưa cá về hang (ảnh dua-ca-ve-hang): 3 hang + biển hình + bảng nhãn là cảnh tĩnh — giữ trong nền (phiếu P3 cũng giữ)
+    save('ngoc-mang', cut(DUA, (36, 26, 120, 112), t=30))
+    cut(DUA, (120, 26, 204, 112), t=30), cut(DUA, (204, 26, 290, 112), t=30)
+    for k, box in (('khung-de', (566, 44, 1122, 188)), ('o-diem', (1438, 18, 1556, 128)), ('nut-dong', (1568, 22, 1668, 118))):
+        cut(DUA, box, t=10)
+    cut(DUA, (458, 214, 816, 428))  # cá mẫu (vẽ bằng hình ca-1)
+    save('ban-tay', cut(DUA, (970, 352, 1150, 512), t=45, sky=False))
+    xoa(DUA, (812, 300, 1010, 362), (974, 340, 1170, 522), (24, 16, 300, 124))  # đường chấm, bàn tay gợi ý (code vẽ), 3 mạng
+    save_nen('nen-dua-ca', background(DUA, 'dua-ca-ve-hang'))
+    # --- Xâu chuỗi ngọc (ảnh xau-chuoi-ngoc): án xà cừ + dây + nút mây giữ trong nền; ngọc, chỗ trống, mạng, khung bỏ
+    cut(XAU, (36, 26, 124, 120), t=30), cut(XAU, (124, 26, 216, 120), t=30), cut(XAU, (216, 26, 312, 120), t=30)
+    for box in ((566, 44, 1122, 188), (1438, 18, 1556, 128), (1568, 22, 1668, 118)):
+        cut(XAU, box, t=10)
+    save('ngoc-xau', cut(XAU, (458, 216, 588, 340), t=12))
+    ng = tron(cut(XAU, (466, 218, 580, 306), t=12, xoa_nen=False, bo=[(458, 300, 590, 340)]), pad=6)
+    a = np.asarray(ng).copy()
+    vang = (a[..., 0].astype(int) - a[..., 2] > 70) & (np.arange(a.shape[0])[:, None] > a.shape[0] * 0.75)  # mép đế vàng lọt vào đáy
+    a[vang, 3] = 0
+    o = ng.info['o']
+    ng = Image.fromarray(a, 'RGBA')
+    ng.info['o'] = o
+    save('ngoc', ng)
+    cut(XAU, (618, 232, 748, 340), t=12)
+    xoa(XAU, (404, 200, 1288, 360), (430, 370, 1260, 560), (24, 16, 320, 130))  # ngọc đã xâu + chỗ trống (dây giữa hai nút mây do code vẽ), 5 ngọc rời, 3 mạng
+    save('may-trai', cut(XAU, (280, 200, 404, 280), t=12, xoa_nen=False))
+    save('may-phai', cut(XAU, (1284, 200, 1410, 284), t=12, xoa_nen=False))
+    save_nen('nen-xau-ngoc', background(XAU, 'xau-chuoi-ngoc'))
     import json
     (OUT_WEB / 'viTri.json').write_text(json.dumps(VI_TRI, indent=1) + chr(10), encoding='utf-8')
-    print(f'nen          {bg.size[0]} × {bg.size[1]} {(OUT_WEB / "nen.webp").stat().st_size / 1024:6.1f} KB')
 
 
 if __name__ == '__main__':
