@@ -3,6 +3,26 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.2 — Ảnh mẫu màn chơi 2D: 4 trò từ vựng ở Cung Ngọc Đáy Biển + màn chọn màn (V-262)
+
+- Loại: concept (ảnh mẫu giao diện) · Phiếu `docs/phieu_thiet_ke/2026-11-23-concept-tro-cung-ngoc.md` (phiếu ý tưởng `docs/y_tuong/2026-11-23-tro-choi-cung-ngoc.md`).
+  Mỗi trò là **màn 2D phủ lên cảnh**; cảnh 3D chỉ là chỗ vào trò. Bộ 4 ảnh "chỗ chơi 3D" làm trước đó đã bỏ theo phiếu.
+- Ảnh (ngang 844 × 390, lưu 1688 × 781): `design/screens/TroCungNgoc-{cau-ca,dua-ca-ve-hang,mo-ngoc-trai,xau-chuoi-ngoc,chon-man}-ngang.png`.
+  Google Gemini (web, Claude Desktop lái trên Chrome của người dùng), mỗi màn 1 bản, tham chiếu `concept/cung-ngoc-day-bien/toan-canh.png` +
+  `icons/nguon/cg-dan.png`. Người dùng chốt cả 5; **T1 Câu cá dùng bản ngang** (bản dọc `cau-ca-doc` bỏ).
+- Chung mọi màn: nền đáy biển minh hoạ 2D (mặt nước gợn trên cùng, tia nắng xiên, cát, san hô, rong); **ô đề** viền mây son–kem giữa-trên (trống —
+  chữ do code); **mạng** 3 biểu tượng trên-trái (lưỡi câu T1, vỏ sò ngọc T2–T4; mạng mất = xám); **ô điểm** tròn kem viền mây + **nút đóng son ×**
+  trên-phải. Không chữ (R-HUD-4).
+- T1 `cau-ca`: cần câu + phao bong bóng góc phải trên, 3 cá chép béo bơi ngang mang ô chữ trống trên thân, cá sai không ô chữ hoảng hốt bơi đi.
+  T2 `dua-ca-ve-hang`: 3 hang đá ở đáy, biển gỗ trên cửa vẽ **hình** (bong bóng / sò / sao biển) + ô chữ trống dưới cửa; cá mang ô chữ ở giữa, đường
+  chấm + bàn tay gợi ý kéo. T3 `mo-ngoc-trai`: nút loa son giữa-trên, 3 trai mở hình cung, vòng sáng thu nhỏ quanh trai giữa, chuỗi 5 hạt (2 đã có)
+  dưới đáy — **ngọc trong ảnh chưa có ô chữ: code thêm ô chữ trống trên ngọc** như phiếu. T4 `xau-chuoi-ngoc`: dây ngang 5 chỗ (2 đã xâu), án xà cừ
+  với 5 ngọc mang ô chữ trống để kéo; ô đề chính là ô nghĩa Việt. `chon-man`: 20 nút vỏ sò số 1–20 nối dây thừng kiểu rắn (4 hàng × 5), 3 sao trên
+  mỗi nút, nút chưa mở xám + khoá, Tiểu Mặc chibi đứng cạnh nút đang chơi, phân trang ‹ 1 2 3 › đáy giữa — **bỏ ô đề trống ở đỉnh khi dựng**
+  (chỗ đó để tên trò / trang nếu cần).
+- Sao Gemini ở góc phải dưới mỗi ảnh giữ nguyên (ảnh mẫu, không vá — dựng bằng sprite / code, không cắt góc đó).
+- Bước kế: `/lead` / `/ui-apply` dựng màn chơi theo kế hoạch V-262 (tách sprite từ ảnh khi dựng — memory "giao diện bám mẫu").
+
 ## 2026-11-24.1 — Khoá Bộ thủ + cột chọn khoá Bộ thủ · HSK 1…6 · HSK 7–9 (màn lớp học + bảng đen, V-261 B5)
 
 - Loại: giao diện · chuỗi · luồng/luật (đề xuất). Phiếu `docs/phieu_thiet_ke/2026-11-23-lop-hoc-bo-thu.md` (kế hoạch `docs/tasks/2026-11-23-hoc-theo-vung.md`

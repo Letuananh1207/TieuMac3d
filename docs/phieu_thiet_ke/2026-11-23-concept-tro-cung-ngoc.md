@@ -1,6 +1,7 @@
 # Phiếu: Ảnh mẫu MÀN CHƠI 2D — 4 trò từ vựng ở Cung Ngọc Đáy Biển (vùng `bong-lai`, HSK 4)
 
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã chốt (2026-11-24.2)
+- Đã vẽ: 2026-11-24.2 — 5 ảnh ngang `design/screens/TroCungNgoc-*-ngang.png`; T1 chọn bản ngang (bỏ `cau-ca-doc`)
 - Việc: V-262. Phiếu ý tưởng: `docs/y_tuong/2026-11-23-tro-choi-cung-ngoc.md`. Quyết định 0006 (ảnh mẫu trước).
 - Người dùng (2026-11-23): chọn cả 4 trò T1–T4 và dặn **"các game phải là 2D"** → mỗi trò là **màn chơi 2D phủ lên cảnh** (như trò câu cá của
   phadaotiengnhat: cá bơi ngang trong khung 2D). Cảnh 3D chỉ là **chỗ vào trò** (biển nhỏ + nút nổi "Chơi …"); **không** dựng chỗ chơi 3D, không mesh trò.
