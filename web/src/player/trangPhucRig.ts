@@ -31,11 +31,11 @@ export interface GanCung {
 
 /** Bảng gắn vật cứng theo mã món (đo trên `nhan-vat.glb`: vùng Đầu từ cổ 0,586 → đỉnh búi 0,98, ngang 0,29). */
 export const GAN_CUNG: Readonly<Record<string, GanCung>> = {
-  // nón lá: đội sâu, vành sát lông mày (L-40: cao 0,52 → 0,43 → 0,31; người dùng xin nhỏ + thấp nữa), rộng 2 → 1,8 đầu, lùi 0,11 cao
-  // đầu về sau gáy. Co đều thì nhỏ + thấp hơn là búi / đỉnh đầu thủng chóp (bản 0,43 / 2 chỉ còn khe 1,7 cm) → kéo cao 1,4 (`dai`,
-  // chóp nhọn hơn, lòng sâu hơn). Dò tia đứng từng đỉnh lưới người tới vỏ nón, nam + nữ, đứng + đi: khe nhỏ nhất 1,3 / 1,5 cm, không
-  // đỉnh xuyên vỏ (vành đội trong lòng nón lẹm vài đỉnh hai bên thái dương — khuất trong đầu)
-  'non-la': { xuong: 'Head', vung: 'dau', cao: 0.31, rong: 1.8, dai: 1.4, lech: [0, 0, -0.11] },
+  // nón lá: đội sâu, vành sát lông mày (L-40: cao 0,52 → 0,43 → 0,34; người dùng xin nhỏ + thấp nữa), rộng 2 → 1,8 đầu, lùi 0,11 cao
+  // đầu về sau gáy. Co đều thì nhỏ + thấp hơn là búi / đỉnh đầu thủng chóp (bản 0,43 / 2 chỉ còn khe 1,7 cm) → kéo cao 1,35 (`dai`,
+  // lòng sâu hơn; người dùng chọn bản "bớt nhọn" thay 0,31 / 1,4). Dò tia đứng từng đỉnh lưới người tới vỏ nón, nam + nữ, đứng + đi:
+  // khe nhỏ nhất 1,8 / 2,3 cm, không đỉnh xuyên vỏ (vành đội trong lòng nón lẹm vài đỉnh hai bên thái dương — khuất trong đầu)
+  'non-la': { xuong: 'Head', vung: 'dau', cao: 0.34, rong: 1.8, dai: 1.35, lech: [0, 0, -0.11] },
   // bộ đầu tiên (V-240 nhiệm vụ 18, soát Canvas 3D `design/screens/TrangPhuc-*.png`): khăn vuông — đáy món là đuôi dải buộc sau gáy,
   // vành ở chân tóc, trùm búi; trâm — cắm xuyên búi nghiêng sang trái nhân vật; khăn lụa — vòng quanh cổ áo, hai vạt trước ngực;
   // quạt — cán trong lòng bàn tay phải, mặt quạt nghiêng ra ngoài; túi sách — hông trái lệch sau (tay vung khi đi không che hết)

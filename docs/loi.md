@@ -29,14 +29,15 @@ Mức độ:
 
 **Sửa**
 - Nguyên nhân: `GAN_CUNG['non-la']` cao 0,52 → vành nón nổi trên tóc.
-- Code: `web/src/player/trangPhucRig.ts` `GAN_CUNG['non-la']` cao 0,31 / rộng 1,8 / kéo cao `dai` 1,4 (trường mới của `GanCung`, mặc định 1) / lệch −0,11 — nón nhỏ hơn 10 %, vành trước hạ thêm ≈ 7 cm (sát lông mày, mắt không bị che); kéo cao để lòng nón đủ sâu cho búi. Khăn vuông, trâm hoa đào: ôm sát sẵn, không đổi.
-- Test: dò tia headless từ đỉnh lưới người lên vỏ nón — không xuyên (nam / nữ, đứng / đi), khe nhỏ nhất 1,3 cm (nam) / 1,5 cm (nữ); ảnh `docs/tasks/anh/L40-non-la-{truoc,sau}.png`, `docs/tasks/anh/L40b-non-la-{truoc,sau}.png`.
+- Code: `web/src/player/trangPhucRig.ts` `GAN_CUNG['non-la']` cao 0,34 / rộng 1,8 / kéo cao `dai` 1,35 (trường mới của `GanCung`, mặc định 1) / lệch −0,11 — nón nhỏ hơn 10 %, vành trước hạ thêm ≈ 5 cm (sát lông mày, mắt không bị che); kéo cao để lòng nón đủ sâu cho búi. Khăn vuông, trâm hoa đào: ôm sát sẵn, không đổi.
+- Test: dò tia headless từ đỉnh lưới người lên vỏ nón — không xuyên (nam / nữ, đứng / đi), khe nhỏ nhất 1,8 cm (nam) / 2,3 cm (nữ); ảnh `docs/tasks/anh/L40-non-la-{truoc,sau}.png`, `docs/tasks/anh/L40b-non-la-{truoc,sau}.png`.
 - Thử máy: đội nón nam / nữ, xoay 4 góc + đi — nón nhỏ hơn, đội sâu, vành sát lông mày, mắt vẫn thấy, búi không lòi chóp.
 - Commit: 28d11ebb (nhánh viec/loi-sam-mau, đã gộp).
 
 **Lịch sử**
 - 2026-11-23: ghi sổ, giao sửa cùng L-39 (cùng file).
 - 2026-11-23: người dùng xin thu nhỏ + hạ thấp nữa → rộng 2 → 1,8, cao 0,43 → 0,31, kéo cao 1,4 (co đều nhỏ + thấp hơn là búi thủng chóp).
+- 2026-11-23: người dùng chọn bản "bớt nhọn" → cao 0,34, kéo cao 1,35 (rộng 1,8 giữ).
 
 ### L-39 · Mặc đồ: lúc đầu đúng màu, một lúc sau đồ bị sạm tối (nón lá)
 
