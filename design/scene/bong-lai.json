@@ -263,7 +263,7 @@
   },
   "npcs": [],
   "gameTables": [],
-  "troTuVung": [{ "game": "cau-ca", "cap": 4, "x": 11, "z": 24, "rotY": 0, "name": "Bến Câu" }],
+  "troTuVung": [{ "game": "cau-ca", "cap": 4, "x": 11, "z": 21, "rotY": 0, "name": "Bến Câu" }],
   "camera": {
     "fov": 55,
     "minDist": 3,
