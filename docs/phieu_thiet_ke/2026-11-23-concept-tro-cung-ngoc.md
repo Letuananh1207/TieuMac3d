@@ -1,35 +1,51 @@
-# Phiếu: Ảnh concept chỗ chơi từ vựng ở Cung Ngọc Đáy Biển (vùng `bong-lai`, HSK 4)
+# Phiếu: Ảnh mẫu MÀN CHƠI 2D — 4 trò từ vựng ở Cung Ngọc Đáy Biển (vùng `bong-lai`, HSK 4)
 
 - Trạng thái: chờ thiết kế
-- Việc: V-262. Phiếu ý tưởng: `docs/y_tuong/2026-11-23-tro-choi-cung-ngoc.md`. Quyết định 0006 (concept trước).
-- Cảnh hiện tại: `design/scene/bong-lai.json` (dựng V-110 theo concept `design/concept/cung-ngoc-day-bien/`); hang cá, vỏ trai hiện chỉ để nhìn.
-- Mục đích: cho thấy **chỗ chơi** trong cảnh (bến câu, hang cá, vỏ trai, bậc cung) trông thế nào trước khi dựng. **Không** vẽ màn trò (màn 2D qua `/ui-apply phieu`).
-- Nơi lưu khi chốt: `design/concept/tro-cung-ngoc/ben-cau.png`, `hang-ca.png`, `vo-trai.png`, `bac-cung.png`.
+- Việc: V-262. Phiếu ý tưởng: `docs/y_tuong/2026-11-23-tro-choi-cung-ngoc.md`. Quyết định 0006 (ảnh mẫu trước).
+- Người dùng (2026-11-23): chọn cả 4 trò T1–T4 và dặn **"các game phải là 2D"** → mỗi trò là **màn chơi 2D phủ lên cảnh** (như trò câu cá của
+  phadaotiengnhat: cá bơi ngang trong khung 2D). Cảnh 3D chỉ là **chỗ vào trò** (biển nhỏ + nút nổi "Chơi …"); **không** dựng chỗ chơi 3D, không mesh trò.
+  Bản phiếu trước (4 ảnh concept chỗ chơi 3D) đã bỏ.
+- Mục đích: ảnh mẫu giao diện từng màn chơi 2D để `/ui-apply` dựng (nền minh hoạ đáy biển + vật chơi sprite 2D + HUD).
+- Màn: **ngang 844×390** (điện thoại ngang, 2,16:1) cho cả 4 trò; T1 thêm bản **dọc 390×844** (`cau-ca-doc`) phòng khi HUD game hiện tại dùng dọc
+  (kế hoạch V-261 chưa chốt hướng màn → thiết kế chọn 1 bản khi chốt; bản kia bỏ).
+- Nơi lưu khi chốt: `design/screens/TroCungNgoc-<mẫu>-ngang.png` (`cau-ca`, `dua-ca-ve-hang`, `mo-ngoc-trai`, `xau-chuoi-ngoc`) và
+  `design/screens/TroCungNgoc-cau-ca-doc.png`. (`gemini-anh.sh chot` loại `concept` ra `design/concept/tro-cung-ngoc/<mẫu>.png` → chép sang tên trên.)
 
-## Bố cục (toạ độ m theo `bong-lai.json`, x đông, z nam)
-| Trò | Chỗ | Toạ độ |
+## Thành phần chung mọi màn
+| Thành phần | Vị trí | Ghi chú |
 |---|---|---|
-| Câu Cá Mang Chữ | bãi Sân Cát Trắng, cạnh san hô | (11; 24) |
-| Đưa Cá Về Hang | Hang Cá, ba hang | (−9,5; 1,5), (−18; 7), (−23,5; 21) |
-| Mò Ngọc Trai | ba vỏ trai mở | (−21; 28), (−6; 9), (22; 31) |
-| Xâu Chuỗi Ngọc | bậc tím trước cửa Cung Vỏ Sò | ≈ (1; 11) |
+| Nền | cả màn | minh hoạ 2D đáy biển (cát trắng đáy, san hô, rong, tia nắng xiên, bong bóng), **phẳng như tranh vẽ**, không mô hình 3D |
+| Ô đề | giữa-trên | viên thuốc / bảng sò lớn, **để TRỐNG** (chữ Hán, pinyin, nghĩa dựng bằng code) |
+| Mạng | góc trên-trái | 3 biểu tượng: mồi câu (T1), ngọc hộ mệnh (T2), ngọc trong chuỗi (T3, T4) — sáng / mờ |
+| Điểm / tiến độ | góc trên-phải, cạnh nút đóng | ô nhỏ trống (số câu) |
+| Nút đóng | góc trên-phải | **vòng tròn son ×** kiểu có sẵn |
+| Vật chơi | giữa màn | sprite 2D rõ nét, to, dễ chạm (≥ 56 px): cá, hang, trai, ngọc |
+| Chữ trong ảnh | — | **không chữ nào**; ô chữ để trống (hoặc vạch xám giả). Không chữ Hán (R-HUD-4) |
 
-## Ghi chú kỹ thuật
-Như phiếu `2026-11-17-concept-cung-ngoc-day-bien.md`: không hậu kỳ, không shadow realtime, không caustics / bokeh; nước = sương + màu đỉnh + vài vệt nắng.
-Mỗi chỗ chơi chỉ thêm **một biển nhỏ + một vật tạo chỗ đứng**, không công trình lớn. **Không chữ Hán, không chữ nào trong ảnh** (biển để trống; chữ Việt thêm khi dựng — R-HUD-4).
-Vật dựng được bằng khối thấp; "nhãn" hang bằng **hình** (bong bóng, sò, sao biển), không chữ.
+## Từng trò
+| Trò | Mẫu | Nội dung màn |
+|---|---|---|
+| T1 Câu Cá Mang Chữ | `cau-ca`, `cau-ca-doc` | mặt nước ở trên, 3 làn nước; 3–4 cá tròn bơi ngang, mỗi cá có **ô chữ trống** to ở thân; cần câu + dây thả từ trên; 3 mồi |
+| T2 Đưa Cá Về Hang | `dua-ca-ve-hang` | 3 hang đá ở đáy, mỗi hang một **nhãn hình** (bong bóng / sò / sao biển) trên cửa; một cá mang ô chữ trống ở giữa, mũi tên mờ kéo; 3 ngọc hộ mệnh |
+| T3 Mò Ngọc Trai Nghe Âm | `mo-ngoc-trai` | nút loa lớn giữa-trên (nghe lại); 3 trai khổng lồ mở trong một cung, mỗi trai giữ ngọc có **ô chữ trống**; vòng sáng thu nhỏ quanh một trai; chuỗi ngọc 5 hạt phía dưới |
+| T4 Xâu Chuỗi Ngọc | `xau-chuoi-ngoc` | một sợi dây ngang với 5 chỗ trống; dưới là 5 ngọc trai rời có ô chữ trống (xáo trộn) để kéo; ô nghĩa Việt (trống) phía trên; án xà cừ làm nền |
 
 ## Phong cách
-Như concept đã chốt `design/concept/cung-ngoc-day-bien/*.png`: low-poly hoạt hình mềm, màu phấn, nước `#5FB7B0` → `#2E7F8C`, cát `#EFE6D2`, san hô hồng `#F08A7E` / cam `#F4A261` / tím `#B58BD6`.
+Hình minh hoạ hoạt hình mềm, đường nét bo tròn, màu phấn — **cùng bộ hình minh hoạ đã duyệt của dự án** (neo vào ảnh đính kèm
+`design/icons/nguon/cg-dan.png`, chính diện, đáng yêu, không cung đình / hiện đại) — và **cùng bảng màu concept đã chốt**
+`design/concept/cung-ngoc-day-bien/*.png`: nước `#5FB7B0` → `#2E7F8C`, cát `#EFE6D2`, san hô hồng `#F08A7E` / cam `#F4A261` / tím `#B58BD6`.
+Không 3D, không low-poly khối, không hậu kỳ (không bokeh / caustics / bloom).
 
 ## Tiêu chí chốt
-Nhận ra ngay từng chỗ chơi là gì (câu cá, hang, trai, chuỗi ngọc) không cần chữ; cùng bảng màu cảnh có sẵn; đứng gần được, không chắn lối cát.
+Nhìn ra ngay cách chơi (câu cá / kéo cá vào hang / chạm trai / xâu ngọc) không cần chữ; đề, mạng, điểm, nút đóng đúng chỗ như bảng; nút đóng son
+× đồng bộ HUD có sẵn; vật chơi đủ to cho ngón cái; cùng bảng màu cảnh.
 
 ## Dán vào canvas
 ```text
-PHIẾU CONCEPT: Chỗ chơi từ vựng, Cung Ngọc Đáy Biển (bong-lai) — 2026-11-23
-4 chỗ chơi nhỏ trong cảnh đã có: bến câu bong bóng (11;24) trên bãi cát; hang cá (−9,5;1,5) có hình bong bóng / sò làm "nhãn" trên cửa; vỏ trai mở có ngọc (22;31) với vòng sáng; bậc tím trước Cung Vỏ Sò (1;11) có án xà cừ xâu ngọc. Không chữ nào, không hậu kỳ.
-Lưu design/concept/tro-cung-ngoc/.
+PHIẾU MÀN CHƠI 2D: Trò từ vựng, Cung Ngọc Đáy Biển (bong-lai) — 2026-11-23
+4 màn chơi 2D ngang 844×390 (+ T1 dọc 390×844): câu cá mang chữ, đưa cá về hang, mò ngọc trai nghe âm, xâu chuỗi ngọc. Nền đáy biển minh hoạ 2D;
+ô đề trống giữa-trên, mạng trên-trái, điểm + nút đóng son × trên-phải. Không chữ Hán, không chữ nào (ô chữ để trống). Cảnh 3D chỉ có biển + nút "Chơi".
+Lưu design/screens/TroCungNgoc-<mẫu>-ngang.png.
 ```
 
 ## Câu lệnh Gemini
@@ -37,26 +53,30 @@ Lưu design/concept/tro-cung-ngoc/.
 ```gemini-cau-hinh
 ten: tro-cung-ngoc
 loai: concept
-tham-chieu: design/concept/cung-ngoc-day-bien/toan-canh.png, design/concept/cung-ngoc-day-bien/cong-trinh.png
-mau: ben-cau, hang-ca, vo-trai, bac-cung
+tham-chieu: design/concept/cung-ngoc-day-bien/toan-canh.png, design/icons/nguon/cg-dan.png
+mau: khong
 ```
 
 ```gemini chung
-Concept art for a cozy children's mobile game about learning Chinese vocabulary (gentle ancient-Chinese fairy-tale world, light xianxia, cute, friendly — not realistic, not scary, not modern). Rendering style: EXACTLY like the attached images — soft low-poly 3D, faceted flat shading, matte clay-like materials, pastel colours, simple chunky shapes. The place: "Jade Palace under the Sea", a calm sunny seabed, same palette and look as the attached images. The underwater feeling must come ONLY from colour and haze: everything tinted soft turquoise, distant things fade into a thick even turquoise haze (#5FB7B0 near, #2E7F8C far), the "sky" is the same water colour, a few soft slanted sunbeams, a few small bubbles. NO post-processing effects: no depth blur, no bokeh, no caustics, no glow bloom, no reflections. Each image shows ONE small play spot that blends into the existing scene (white sand, coral, kelp, pebble edges). ABSOLUTELY NO text, letters, numbers or Chinese characters anywhere (signs are blank wooden or coral plates). Include a small chibi child in pale blue hanfu inside a thin clear air bubble standing nearby for scale.
+A mobile game screen mockup (UI illustration) for a cozy children's Chinese-vocabulary mini-game set on a calm sunny seabed ("Jade Palace under the Sea", gentle ancient-Chinese fairy-tale mood, cute, friendly, not scary, not modern). Style: FLAT 2D soft cartoon illustration with rounded outlines and pastel colours, matching the attached illustration style (the attached seabed picture gives the palette: water #5FB7B0 to #2E7F8C, sand #EFE6D2, coral pink #F08A7E / orange #F4A261 / purple #B58BD6). It is a 2D painted game screen, NOT 3D, NOT low-poly, NOT a photo; no depth blur, bokeh, caustics or glow bloom. Background: a 2D seabed scene (turquoise water gradient, a few soft slanted sunbeams, small bubbles, white sand floor with coral and kelp at the edges). Overlay UI, in every screen: a round vermilion-red close button with a white cross (x) in the top-right corner; a wide empty cream pill-shaped (or seashell-shaped) question plate at top-centre; three small life icons in the top-left; a small empty round score badge next to the close button. ALL text areas are EMPTY or show only light grey placeholder bars. ABSOLUTELY NO text, letters, numbers or Chinese characters anywhere; play objects are big, clear, finger-friendly sprites. No people in the picture.
 ```
 
-```gemini ben-cau
-Three-quarter view from the south-west, eye level slightly above the child: a round white-sand spot with a fishing post made of two coral poles and a bamboo-and-coral rod hanging a glowing bubble float over the sand edge; a blank wooden sign plate; two or three small round fish with soft patterns swimming past; coral and kelp around, pebble edge.
+```gemini cau-ca
+Landscape phone screen, wide 2.16:1 ratio (844 x 390). Water surface line near the top with a small fishing rod and a line dropping from the top-right with a glowing bubble float; three horizontal swim lanes of water; 3 or 4 plump round cute fish swimming sideways in different lanes, each fish with a large EMPTY pale label oval on its body; the life icons are three small bait hooks (one dim). A single wrong fish is leaving with a little splash.
 ```
 
-```gemini hang-ca
-Close three-quarter view of three small rock caves side by side in the sand, each cave mouth decorated with a different PICTURE sign above it instead of text (a round bubble, a scallop shell, a tiny starfish carved in coral), little fish drifting toward the caves; sandy path, coral and kelp on the sides.
+```gemini cau-ca-doc
+Portrait phone screen, tall 9:19.5 ratio (390 x 844). Water surface near the top with a small fishing rod and a line dropping down with a glowing bubble float; three horizontal swim lanes stacked vertically; 3 or 4 plump round cute fish swimming sideways, each with a large EMPTY pale label oval on its body; the question plate sits under the top bar; three small bait hooks as lives (one dim).
 ```
 
-```gemini vo-trai
-Three open giant pearl-oyster clams on white sand in a gentle arc, each holding a large soft-glowing pearl; a thin ring of light on the sand around each; small fish passing; coral and kelp behind; low camera, three-quarter view.
+```gemini dua-ca-ve-hang
+Landscape phone screen, wide 2.16:1 ratio (844 x 390). Along the sand floor three rock caves side by side, each cave mouth with a different PICTURE sign above it instead of text (a round bubble, a scallop shell, a small coral starfish) and an empty small plate below; in the middle a cute round fish with a large EMPTY label oval being dragged, a faint dotted trail and a soft finger-drag hint; the life icons are three small glowing guardian pearls.
 ```
 
-```gemini bac-cung
-View from the south of the violet coral steps in front of the Seashell Palace door: on the lowest step a small mother-of-pearl table with a loose string of white and pink pearls laid in a row, a blank coral plate, two pearl lamps beside; the child stands at the table; the palace shell softly fading in turquoise haze behind.
+```gemini mo-ngoc-trai
+Landscape phone screen, wide 2.16:1 ratio (844 x 390). A big round speaker button with sound waves at top-centre under the question plate; three giant open pearl-oyster clams in a gentle arc on white sand, each holding a large glowing pearl with a large EMPTY label disc on it; a thin shrinking light ring around the middle clam; at the bottom a row of five pearl slots forming a necklace, two already filled; life icons are three small pearls.
+```
+
+```gemini xau-chuoi-ngoc
+Landscape phone screen, wide 2.16:1 ratio (844 x 390). A mother-of-pearl table as background shelf; a horizontal string across the upper middle with five empty round slots in a row, the first two already holding pearls; below five loose white-pink pearls scattered in a slightly shuffled row, each with a large EMPTY label disc; an empty cream plate above for the meaning; life icons are three small pearls.
 ```

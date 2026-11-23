@@ -1,6 +1,9 @@
 # Trò chơi từ vựng ở Cung Ngọc Đáy Biển (HSK 4) — khung dùng cho mọi vùng
 - Ngày: 2026-11-23 · Hệ thống (khung 摩尔庄园): trò chơi (nhỏ, hằng ngày) + tiền
-- Trạng thái: nháp — chờ chọn · Điểm: 16–19/21 (từng trò ở §Đề xuất)
+- Trạng thái: **đã chọn cả 4 trò T1–T4** (người dùng 2026-11-23) · Điểm: 16–19/21 (từng trò ở §Đề xuất)
+- **Quyết định: "các game phải là 2D"** — mỗi trò là **màn chơi 2D minh hoạ** phủ lên cảnh (cá bơi ngang trong khung 2D như trò câu cá
+  tham khảo). Cảnh 3D chỉ là **chỗ vào trò**: một biển nhỏ / vật đánh dấu + nút nổi "Chơi …" (dùng lại kiểu nút có sẵn). **Không** dựng
+  chỗ chơi 3D lớn, không mesh trò trong cảnh. Phần "Chỗ" và toạ độ bên dưới chỉ là **vị trí biển / nút vào trò**.
 - Việc: V-262. Bối cảnh: V-261 (học theo vùng: mỗi vùng = một cấp, Cung Ngọc = HSK 4 chuẩn HSK 3.0, map vùng chỉ là nơi có trò chơi
   xoay quanh từ vựng của cấp đó, **không khoá**). Dữ liệu HSK 4 chưa có (V-261 đang lập) → mọi trò dưới đây nhận **danh sách từ bất kỳ**.
 
@@ -31,27 +34,27 @@ Vùng chưa có `gameTables` (`[]`); hang / vỏ trai hiện "chỉ để nhìn"
 
 ### T1. Câu Cá Mang Chữ (lấy cơ chế "câu cá")
 - **Chỗ**: Sân Cát Trắng, bãi cát (11; 24); cần câu bong bóng + biển "Bến Câu" (chữ Việt).
-- **Vòng (60–90 s)**: màn dọc, 3 làn nước; **đề** trên đỉnh (nghĩa Việt / pinyin / nghe — xoay dạng a/c/d/b); 3–4 cá bơi ngang, mỗi cá mang **một chữ HSK 4**; chạm cá đúng → câu lên. 8 câu / ván.
+- **Vòng (60–90 s)**: **màn 2D** (ngang 844×390; có bản dọc nếu HUD dùng dọc), nền minh hoạ đáy biển, 3 làn nước; **đề** trên đỉnh (nghĩa Việt / pinyin / nghe — xoay dạng a/c/d/b); 3–4 cá bơi ngang, mỗi cá mang **một chữ HSK 4**; chạm cá đúng → câu lên. 8 câu / ván.
 - **Sai**: mất 1 trong 3 "mồi", một cá sai bơi đi (gợi ý). Hết mồi hoặc hết 8 câu → kết thúc.
 - **Điểm / thưởng**: đúng ≥ 7 và còn mồi = 3 sao. 1 / 2 / 3 sao → +1 / +2 / +3 Văn, lần đầu mỗi ngày; từ sai vào ôn.
-- **Cần**: phiếu màn trò (đề, làn cá, mồi, kết quả) · hình cá mang chữ (2D từ khối cá của cảnh, không model) · âm từ vựng sẵn (R-AM-5) · luật `R-TRO-*`.
+- **Cần**: ảnh mẫu màn 2D (đề, làn cá, mồi, kết quả) · sprite cá (hình minh hoạ 2D, ô chữ dựng bằng code, không model) · âm từ vựng sẵn (R-AM-5) · luật `R-TRO-*`.
 - **Cỡ**: vừa. **Điểm 19/21**.
 
 ### T2. Đưa Cá Về Hang (hang cá)
 - **Chỗ**: Hang Cá (−22…−6; 2…26): ba hang (−9,5; 1,5), (−18; 7), (−23,5; 21).
-- **Vòng (90–120 s)**: 3 hang, mỗi hang một **nhãn nghĩa Việt** (hoặc loại từ / chủ đề nếu dữ liệu có); cá mang chữ bơi ra từng con; **kéo** cá vào hang đúng. 12 cá, mỗi cá 6 s.
+- **Vòng (90–120 s)**: màn 2D, đáy biển minh hoạ, 3 hang (sprite) ở đáy, mỗi hang một **nhãn nghĩa Việt** (hoặc loại từ / chủ đề nếu dữ liệu có); cá mang chữ bơi ra từng con; **kéo** cá vào hang đúng. 12 cá, mỗi cá 6 s.
 - **Sai**: cá quay về, −1 trong 3 "ngọc hộ mệnh". Thưởng như T1.
 - **Cần**: màn kéo-thả (phiếu) · không âm mới. **Cỡ**: vừa. **Điểm 17/21**.
 
 ### T3. Mò Ngọc Trai Nghe Âm (vỏ trai)
 - **Chỗ**: ba vỏ trai có ngọc (−21; 28), (−6; 9), (22; 31).
-- **Vòng (45–60 s)**: loa đọc một từ (âm sẵn) → 3 trai mở hiện 3 chữ → chạm trai đúng trước khi khép (6 s, vòng sáng thu nhỏ) → ngọc vào chuỗi. 5 câu / ván.
+- **Vòng (45–60 s)**: màn 2D; loa đọc một từ (âm sẵn) → 3 trai (sprite) mở hiện 3 chữ → chạm trai đúng trước khi khép (6 s, vòng sáng thu nhỏ) → ngọc vào chuỗi. 5 câu / ván.
 - **Học**: nghe → nhận chữ. **Thưởng**: ≥ 4 ngọc +2, 5 ngọc +3 (lần đầu mỗi vỏ mỗi ngày); chuỗi ngọc đủ có thể thành đồ trang trí (ý, chờ).
 - **Cần**: màn đơn giản · đủ âm từ HSK 4 (`am-tu.sh`; chưa có → chỉ chơi dạng a). **Cỡ**: nhỏ. **Điểm 17/21**.
 
 ### T4. Xâu Chuỗi Ngọc Thành Câu (bậc Cung Vỏ Sò)
 - **Chỗ**: bậc tím trước cửa Cung Vỏ Sò (≈ 1; 11), một án xà cừ nhỏ (`/canh` sau).
-- **Vòng (90–120 s)**: câu ví dụ HSK 4 xáo thành 4–7 ngọc chữ; kéo xếp đúng thứ tự; nghĩa Việt hiện phía trên. 3 câu / ván.
+- **Vòng (90–120 s)**: màn 2D, sợi dây ngang có chỗ trống; câu ví dụ HSK 4 xáo thành 4–7 ngọc chữ (sprite); kéo xếp đúng thứ tự; nghĩa Việt hiện phía trên. 3 câu / ván.
 - **Học**: trật tự câu, ngữ pháp. **Thưởng** +1…+3. **Cần**: câu ví dụ + pinyin trong dữ liệu (V-261 xác nhận) · dùng chung màn kéo-thả T2. **Cỡ**: vừa. **Điểm 16/21**, làm sau.
 
 (Trò thứ 5 "Đàn cá theo lệnh" — nghe lệnh tiếng Trung rồi dẫn cá — chỉ ghi nhận, cần câu lệnh biên soạn riêng.)
@@ -82,10 +85,13 @@ ván sau ưu tiên từ sai và từ lâu chưa gặp. Chữ trang trí (biển,
 
 ## Cần gì
 - Luật (sổ): nhóm mới `TRO` (khung ván; từ vùng → cấp, ưu tiên từ sai; thưởng từng trò trong trần R-TIEN-3; sai vào ôn); sửa R-HANH-10 ("hang, trai chỉ để nhìn") khi làm T2 / T3.
-- Giao diện mới (`/ui-apply phieu`): màn T1, màn kéo-thả T2 / T4, màn T3; biển chỗ chơi + nút "Chơi". Chưa có trên canvas → không dựng tạm.
-- Cảnh / vật (`/canh`): biển / bến câu ở Sân Cát; án đá (T4). **Ảnh concept trước** (chỗ chơi mới): `docs/phieu_thiet_ke/2026-11-23-concept-tro-cung-ngoc.md`.
+- Giao diện mới (`/ui-apply phieu`): màn 2D T1, màn kéo-thả T2 / T4, màn T3; nút nổi "Chơi …" (dùng lại nút có sẵn). Chưa có trên canvas → không dựng tạm.
+- **Ảnh minh hoạ 2D** (thay model 3D): nền đáy biển + sprite cá / hang / trai / ngọc, làm bằng Gemini theo **phiếu ảnh mẫu màn chơi 2D**
+  `docs/phieu_thiet_ke/2026-11-23-concept-tro-cung-ngoc.md` (ngang 844×390, T1 thêm dọc) → `design/screens/TroCungNgoc-<mẫu>-ngang.png`.
+- Cảnh 3D (`/canh`, việc nhỏ, miễn ảnh concept): chỉ một biển nhỏ / vật đánh dấu mỗi chỗ vào trò. Không model, không khu mới.
 - Dữ liệu: từ HSK 4 (V-261), âm HSK 4 (`am-tu.sh`), câu ví dụ.
 - Chờ giai đoạn mạng: bảng điểm / thi đấu bạn bè (không làm).
 
 ## Bước kế
-Người dùng chọn trò → `/ui-design` ảnh concept (phiếu trên) → `/ui-apply phieu` màn T1 → `/lead trò Câu Cá Mang Chữ + khung tuVung` (sau khi V-261 chốt dữ liệu HSK 4).
+Thứ tự làm: **T1 trước** (dựng khung chung tuVung + màn 2D), rồi T3, T2, T4 (T2 / T4 dùng chung màn kéo-thả).
+`/ui-design` ảnh mẫu màn 2D (phiếu trên, 4 trò) → `/ui-apply phieu` màn T1 → `/lead trò Câu Cá Mang Chữ + khung tuVung` (sau khi V-261 chốt dữ liệu HSK 4).
