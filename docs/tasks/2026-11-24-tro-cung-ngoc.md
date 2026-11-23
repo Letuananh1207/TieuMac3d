@@ -3,8 +3,8 @@
   nhiều màn ~10 từ / màn, ~100 màn / trò HSK 4, 20 màn / trang, 1–3 sao; **khoá màn**: qua màn trước mở màn sau, chơi lại lấy sao) +
   thiết kế `design/CHANGELOG.md` mục **2026-11-24.2** (5 ảnh mẫu ngang 844 × 390: `design/screens/TroCungNgoc-{cau-ca,dua-ca-ve-hang,
   mo-ngoc-trai,xau-chuoi-ngoc,chon-man}-ngang.png`).
-- Loại: thêm tính năng (luật + dữ liệu + giao diện 2D + cầu nối + Flutter) · Cỡ: **lớn** (7 giai đoạn) · Trạng thái: **chờ duyệt**
-  (4 điểm cần quyết định cuối file).
+- Loại: thêm tính năng (luật + dữ liệu + giao diện 2D + cầu nối + Flutter) · Cỡ: **lớn** (7 giai đoạn) · Trạng thái: **đang làm**
+  (người dùng duyệt 2026-11-24, quyết 4 điểm — mục "Quyết định" cuối file). Đợt 1: K0 → K1 → K2 → K3 → K4 (T1) → K8; K5–K7 đợt sau.
 - Bối cảnh: V-261 (`docs/tasks/2026-11-23-hoc-theo-vung.md` D1/D4 — mỗi vùng một cấp, Cung Ngọc = HSK 4, không khoá vùng / khoá học;
   khoá **màn trong trò** là riêng, người dùng chốt 2026-11-23).
 
@@ -213,3 +213,13 @@ lưu, thưởng làm trước. Mỗi giai đoạn một commit; xong K4 + K8 bá
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build · cd app && flutter analyze ·
 flutter test -r failures-only test/journey/tro_test.dart · dart tool/rule_trace.dart · ảnh so mẫu 5 màn · đo fps Cung Ngọc trước / sau.
+
+## Quyết định (người dùng 2026-11-24)
+1. **Q1 → (b)**: mỗi **sao mới** (lần đầu đạt sao thứ k của một màn) **+1 Văn tiền**, trong trần 60 / ngày (R-TIEN-3); chơi lại không thêm
+   sao → 0.
+2. **Q2 → (a)**: app **khoá ngang** khi mở trò (`setOrientation`), đóng trò trả xoay tự do; trình duyệt / Flutter web co khung vừa màn.
+3. **Q3 → (b)**: phiếu ảnh nhỏ **P3** `docs/phieu_thiet_ke/2026-11-24-anh-nen-tro-cung-ngoc.md` — Gemini xoá vật khỏi 5 ảnh mẫu, giữ nền
+   (Claude Desktop làm); sprite vẫn cắt từ ảnh mẫu. Trong lúc chờ: **nền tạm cắt từ ảnh mẫu**.
+4. **Q4 → (a)**: phiên chính tạo âm HSK 4 trước; T3 làm sau cùng, chưa có âm → "Đang biên soạn".
+- Thẻ kết quả / đúng-sai / rời ván / đang biên soạn: phiếu **P1** `docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-ket-qua.md`; trong lúc chờ
+  dựng tối thiểu bằng thành phần có sẵn (không vẽ mới), ghi "chờ P1".
