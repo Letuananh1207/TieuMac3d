@@ -22,6 +22,13 @@
 | Vật chơi | giữa màn | sprite 2D rõ nét, to, dễ chạm (≥ 56 px): cá, hang, trai, ngọc |
 | Chữ trong ảnh | — | **không chữ nào**; ô chữ để trống (hoặc vạch xám giả). Không chữ Hán (R-HUD-4) |
 
+## Nhiều màn + màn chọn màn (người dùng 2026-11-23)
+Mỗi trò nhiều màn (~8–10 từ mới / màn, khoảng 100 màn HSK 4, 20 màn / trang, 1–3 sao, màn sau mở khi qua màn trước — **khoá màn chờ người dùng
+xác nhận**, xem phiếu ý tưởng). Mẫu `chon-man` (ngang 844×390): khung màn chọn màn dùng chung 4 trò, đáy biển 2D; lưới 20 nút **vỏ sò / ngọc trai**
+nối bằng sợi dây ngoằn ngoèo kiểu rắn; mỗi nút một **số màn (chữ số được vẽ)**, 3 ngôi sao nhỏ trên đầu (sáng / mờ), nút chưa mở có khoá nhỏ;
+Tiểu Mặc chibi áo hán phục xanh nhạt đứng trên nút đang chơi; dưới cùng phân trang (1 2 3 và mũi tên < >); nút đóng son ×. Mỗi trò đổi vật đánh dấu
+(vỏ sò / ngọc / hang / cá) và nền; không chép hình của trò tham khảo (không phao cứu sinh đỏ-trắng, không thỏ, không đảo dừa).
+
 ## Từng trò
 | Trò | Mẫu | Nội dung màn |
 |---|---|---|
@@ -57,6 +64,8 @@ tham-chieu: design/concept/cung-ngoc-day-bien/toan-canh.png, design/icons/nguon/
 mau: khong
 ```
 
+(Mẫu thứ 6 `chon-man` ở cuối: lưu `design/screens/TroCungNgoc-chon-man-ngang.png`.)
+
 ```gemini chung
 A mobile game screen mockup (UI illustration) for a cozy children's Chinese-vocabulary mini-game set on a calm sunny seabed ("Jade Palace under the Sea", gentle ancient-Chinese fairy-tale mood, cute, friendly, not scary, not modern). Style: FLAT 2D soft cartoon illustration with rounded outlines and pastel colours, matching the attached illustration style (the attached seabed picture gives the palette: water #5FB7B0 to #2E7F8C, sand #EFE6D2, coral pink #F08A7E / orange #F4A261 / purple #B58BD6). It is a 2D painted game screen, NOT 3D, NOT low-poly, NOT a photo; no depth blur, bokeh, caustics or glow bloom. Background: a 2D seabed scene (turquoise water gradient, a few soft slanted sunbeams, small bubbles, white sand floor with coral and kelp at the edges). Overlay UI, in every screen: a round vermilion-red close button with a white cross (x) in the top-right corner; a wide empty cream pill-shaped (or seashell-shaped) question plate at top-centre; three small life icons in the top-left; a small empty round score badge next to the close button. ALL text areas are EMPTY or show only light grey placeholder bars. ABSOLUTELY NO text, letters, numbers or Chinese characters anywhere; play objects are big, clear, finger-friendly sprites. No people in the picture.
 ```
@@ -79,4 +88,8 @@ Landscape phone screen, wide 2.16:1 ratio (844 x 390). A big round speaker butto
 
 ```gemini xau-chuoi-ngoc
 Landscape phone screen, wide 2.16:1 ratio (844 x 390). A mother-of-pearl table as background shelf; a horizontal string across the upper middle with five empty round slots in a row, the first two already holding pearls; below five loose white-pink pearls scattered in a slightly shuffled row, each with a large EMPTY label disc; an empty cream plate above for the meaning; life icons are three small pearls.
+```
+
+```gemini chon-man
+Landscape phone screen, wide 2.16:1 ratio (844 x 390): a LEVEL-SELECT screen. This one screen MAY show numerals: a grid of 20 level buttons numbered 1 to 20 (only digits, no other text), each button a cute pearl-oyster shell holding a pearl, connected by a winding rope path that zigzags like a snake across 4 rows of 5; above each button three tiny stars (earned ones golden, others dim); buttons not yet unlocked are greyed with a small padlock; the first few are open. A small chibi child in pale blue hanfu stands on the current level shell. Seabed 2D background with kelp, coral, soft sunbeams. Bottom centre: pagination with three small round page dots/numbers 1 2 3 and left/right arrow buttons. Round vermilion close button with white cross top-right. No Chinese characters, no other text; no red-white lifebuoys, no rabbits, no palm islands.
 ```

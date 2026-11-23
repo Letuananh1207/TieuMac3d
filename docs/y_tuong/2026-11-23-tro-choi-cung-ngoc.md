@@ -21,6 +21,15 @@ Nguồn: `https://phadaotiengnhat.com/game/` (trang tập hợp ~20 trò luyện
 → Bài học: vòng 1–2 phút, đề rõ, sai thì mất một thứ nhỏ nhưng có gợi ý, thắng có sao. Ta khác: bối cảnh đáy biển cổ trang, đáp án là cá /
 ngọc trong cảnh của ta (không làm bản sao), chữ trang trí chỉ Việt (R-HUD-4), gắn Sổ từ + Văn tiền.
 
+## Nhiều màn (người dùng 2026-11-23, theo ảnh tham khảo màn chọn màn của trò câu cá)
+- Mỗi trò có **nhiều màn** (level): chia từ HSK 4 theo màn, ~8–10 từ mới / màn → khoảng 100 màn cho HSK 4; mỗi trang 20 màn, phân trang 1 2 3 < >;
+  mỗi màn 1–3 sao theo kết quả. Ảnh tham khảo: lưới 20 nút đánh số nối dây ngoằn ngoèo kiểu rắn, 3 sao trên đầu mỗi nút, nút chưa mở có khoá,
+  nhân vật đứng trên nút đang chơi, nền biển 2D.
+- **Khung màn chọn màn dùng chung cho cả 4 trò** (và mọi vùng sau); mỗi trò chỉ đổi vật đánh dấu (phao / vỏ sò / ngọc / hang) và nền.
+  Bản của ta: vỏ sò / ngọc trai làm nút màn, Tiểu Mặc chibi áo hán phục xanh nhạt; không chép hình của họ.
+- **Cần quyết định (chờ người dùng)**: ảnh tham khảo **khoá màn** (qua màn trước mới mở màn sau), trong khi người dùng trước đó chọn "không khoá
+  vùng / khoá học" (V-261). Khoá màn trong trò có giữ không, hay mở hết?
+
 ## Khung chung (dùng lại cho mọi vùng / cấp)
 1. **Nguồn từ**: `traTu(cấp, n, loại)` — nhận cấp của vùng (V-261) trả `{chữ, pinyin, nghĩa Việt, âm?, câu ví dụ?}`; ưu tiên từ **chưa thuộc / hay sai** (Sổ từ), nhiễu lấy cùng cấp. Cấp chưa có dữ liệu → trò mờ "Đang biên soạn", không lỗi.
 2. **Sinh câu hỏi**: dùng lại dạng câu R-TU-2 (a chữ→nghĩa, c chữ→pinyin, d nghĩa→chữ, b nghe→nghĩa); mỗi trò chọn dạng hợp nó.
