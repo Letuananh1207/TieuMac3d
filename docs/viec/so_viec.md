@@ -265,3 +265,4 @@ ha-ta-lowpoly.glb` |
 | V-20261123-258 | Lỗi đồ mặc: sạm màu sau một lúc (L-39) + đồ đội đầu nằm quá cao (L-40) | loi | chờ thử máy — đã gộp (L-39 vật liệu riêng mỗi nhân vật; L-40 hạ nón lá) | L-39, L-40 | mặc áo + nón, ?gio=19 chờ vài giây rồi mở túi: nón vẫn vàng; đội nón xoay 4 góc |
 | V-259 | Đưa Học Đường về chỗ Tổ Sư Đường như cũ (hoàn nguyên V-255 + V-257) | lead | chờ thử máy — đã gộp | — | vào Học Đường (0; −68,5) học trong lớp; bãi cỏ cạnh Thiên Bậc trống, lan can liền |
 | V-260 | Đặt đệm ngồi quanh bục đàn tranh Quảng Trường ("cầm thư nên đệm xung quanh") | canh | chờ thử máy — đã gộp | — | 7 đệm cỏ quanh bục (8,5; 14,3); lại gần đệm → nút Ngồi |
+| V-261 | Định hướng học theo vùng: trấn 214 bộ thủ · Thung Trúc HSK 1–2 · Chợ Đêm HSK 3 · Cung Ngọc HSK 4 (HSK 3.0, vùng chỉ có trò, không khoá) | lead | lập kế hoạch | viec/hoc-theo-vung | duyệt kế hoạch |
