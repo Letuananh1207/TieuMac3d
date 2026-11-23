@@ -1,5 +1,5 @@
 # Phiếu: Lớp học — khoá Bộ thủ + chọn khoá Bộ thủ · HSK 1…9 (màn lớp học + bảng đen buổi giảng)
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã áp (2026-11-24.1) — V-261 B5, ảnh so `docs/tasks/anh/V261B-*.png`
 - Đã vẽ: 2026-11-24.1 — 16 artboard `LopBoThu-*`; cột 8 ô (HSK 7–9 gộp), ô thưởng thứ ba "Treo ở Nhà của ta"
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-23-hoc-theo-vung.md` phần **B** (B5 — giao diện; B1–B4 logic + dữ liệu làm trước được) và phần **E**
   (đã làm: bỏ khoá cấp — V-261); việc V-20261123-261

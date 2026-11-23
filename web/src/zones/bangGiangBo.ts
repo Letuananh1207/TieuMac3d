@@ -97,6 +97,6 @@ export function hetBo(ds: readonly TuBo[]): Net[] {
     const doan: Doan[] = [{ s: t.bo.goc, kieu: 'han', co: 22, dam: 700 }];
     if (t.bo.bien.length) doan.push({ s: t.bo.bien[0], kieu: 'han', co: 22, dam: 700, mau: PHAN.vang, cach: 2 });
     doan.push({ s: tenHanViet(t.bo), kieu: 'lora', co: 11, dam: 600, cach: 6 });
-    return { k: 'dong', x: 10 + (i % 3) * 70, y: 64 + Math.floor(i / 3) * 34, doan, maxW: 68, moi: true };
+    return { k: 'dong', x: 10 + (i % 3) * 76, y: 64 + Math.floor(i / 3) * 34, doan, maxW: 74, moi: true };
   });
 }

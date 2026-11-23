@@ -14,7 +14,7 @@ const MA_CU = 'truc moc thuy son thach nhat nguyet vu nhan khau muc tam thu hoa 
 /** Dạng cũ của 50 bộ (bản cũ hiện dạng phồn thể / biến thể) — mã cũ phải chỉ đúng bộ đó. */
 const DANG_CU: Record<string, string> = { thuy: '水', hoa: '火', 'hoa-lua': '禾', tam: '心', thu: '手', nhan: '人', dao: '刀', suoc: '辵', y: '衣', thi: '示', phu: '阜', ngoc: '玉', khuyen: '犬', thao: '艸', mon: '门', boi: '贝', xa: '车', ma: '马', dieu: '鸟', ngu: '鱼', hiet: '页', nghiem: '广' };
 /** Dạng hiện giản thể ↔ bộ Khang Hi phồn thể (R-TU-1 — chữ giản thể). */
-const GIAN: Record<string, string> = { 戶: '户', 見: '见', 貝: '贝', 車: '车', 長: '长', 門: '门', 靑: '青', 韋: '韦', 頁: '页', 風: '风', 飛: '飞', 馬: '马', 魚: '鱼', 鳥: '鸟', 鹵: '卤', 麥: '麦', 黃: '黄', 黽: '黾', 齊: '齐', 齒: '齿', 龍: '龙', 龜: '龟' };
+const GIAN: Record<string, string> = { 戶: '户', 見: '见', 貝: '贝', 車: '车', 長: '长', 門: '门', 靑: '青', 韋: '韦', 頁: '页', 風: '风', 飛: '飞', 馬: '马', 魚: '鱼', 鳥: '鸟', 鹵: '卤', 麥: '麦', 黃: '黄', '\u9efd': '黾', 齊: '齐', 齒: '齿', 龍: '龙', 龜: '龟' }; // 9EFD viết mã — font chữ Hán không có (subset-han quét cả test)
 
 const tu = (rows: readonly (readonly string[])[]) => rows.map((r) => [hanCuaMa(r[0]), r[1]] as const);
 const HSK12 = [...tu(HSK30_1), ...tu(HSK30_2)];

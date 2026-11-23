@@ -138,7 +138,7 @@ export const BO_ROWS: readonly BoRow[] = [
   ['vong', '网', '罒', 6, 'võng', 'lưới', 'wǎng', '四字头:sì zì tóu', '网:c:wǎng:lưới, mạng'],
   ['duong', '羊', '', 6, 'dương', 'dê', 'yáng', '', '样:r:yàng:kiểu|养:t:yǎng:nuôi|差:t:chà:kém'],
   ['vu-long', '羽', '', 6, 'vũ', 'lông chim', 'yǔ', '', '翻:r:fān:lật; dịch'],
-  ['lao', '老', '耂', 6, 'lão', 'già', 'lǎo', '老字头:lǎo zì tóu', '老:c:lǎo:già|考:t:kǎo:thi|者:t:zhě:người'],
+  ['lao', '老', '', 6, 'lão', 'già', 'lǎo', '老字头:lǎo zì tóu', '老:c:lǎo:già|考:t:kǎo:thi|者:t:zhě:người'],
   ['nhi-ma', '而', '', 6, 'nhi', 'mà, và', 'ér', '', '而:c:ér:mà|需:b:xū:cần'],
   ['loi', '耒', '', 6, 'lỗi', 'cái cày', 'lěi', '', ''],
   ['nhi-tai', '耳', '', 6, 'nhĩ', 'tai', 'ěr', '耳字旁:ěr zì páng', '取:l:qǔ:lấy|最:b:zuì:nhất'],

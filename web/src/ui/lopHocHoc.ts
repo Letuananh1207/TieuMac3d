@@ -4,7 +4,7 @@
  * DOM: createElement / textContent.
  */
 import { tenCap, type CapView, type KhoaLuu } from '../zones/lopHoc';
-import { bangThi } from '../zones/lopHocView';
+import { bangThi, cuoi } from '../zones/lopHocView';
 import type { OBuoi } from '../zones/lopHocView';
 import { h } from './chatText';
 import { nut } from './lopHocTrang';
@@ -57,7 +57,7 @@ export type HopMo = { kind: 'thi'; cap: number; vuot: boolean };
 /** Nội dung hộp (chuỗi `courseSkipConfirm*`): "Thi ngay" / thi thường → vào lớp làm bài trên bảng. */
 export function noiDungHop(hp: HopMo): Hop {
   return hp.vuot
-    ? { title: `Thi ngay ${tenCap(hp.cap)}?`, body: 'Vào lớp làm ngay bài kiểm tra cuối cấp trên bảng, không cần học đủ buổi.', rows: bangThi(hp.cap), thay: true, huy: 'Để sau', ok: 'Bắt đầu thi' }
+    ? { title: `Thi ngay ${tenCap(hp.cap)}?`, body: `Vào lớp làm ngay bài kiểm tra ${cuoi(hp.cap)} trên bảng, không cần học đủ buổi.`, rows: bangThi(hp.cap), thay: true, huy: 'Để sau', ok: 'Bắt đầu thi' }
     : { title: `Làm bài kiểm tra ${tenCap(hp.cap)}?`, body: 'Vào lớp làm bài trên bảng — điểm hiện khi nộp bài.', rows: bangThi(hp.cap), thay: true, huy: 'Để sau', ok: 'Bắt đầu thi' };
 }
 

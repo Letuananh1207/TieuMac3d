@@ -1,6 +1,6 @@
 /**
  * Màn lớp học HSK (thiết kế 2026-11-22.19, R-LOP-2…5): **sổ "Giấy + son" của Sổ từ / túi đồ** (`bag.css`, khung bảng chung R-HUD-5 qua
- * `bangFit`), dải son đầu, nút đóng tròn son (Esc), **cột tab HSK 1…6** mép phải = chọn cấp. Màn: tab cấp (chọn cấp / lộ trình /
+ * `bangFit`), dải son đầu (khoá Bộ thủ: ngọc), nút đóng tròn son (Esc), **cột tab 8 ô Bộ thủ · HSK 1…6 · HSK 7–9** mép phải = chọn khoá. Màn: tab cấp (chọn cấp / lộ trình /
  * chứng chỉ / đang biên soạn — `lopHocTrang.ts`) + hộp xác nhận thi. Buổi học + bài kiểm tra **không mở ở đây nữa** (V-243 — thiết kế
  * 2026-11-22.25): chạm ô buổi / "Bắt đầu thi" → đóng màn, vào lớp ngồi án, chữ trên bảng đen 3D (`web/src/buoiGiang.ts`). Bản máy tính
  * (R-DIEU-9): Esc đóng, Q / E đổi tab, Enter nút son chính. Lưu / thưởng do người gọi (`web/src/lopHoc.ts`). DOM: createElement /
@@ -10,7 +10,7 @@ import './bag.css';
 import './tuVat.css';
 import './lopHoc.css';
 import { bangFit } from './bang';
-import { capMoDau, trangCuaCap, type OBuoi } from '../zones/lopHocView';
+import { capMoDau, laKhoaBo, trangCuaCap, type OBuoi } from '../zones/lopHocView';
 import { phimLop } from '../zones/phimTu';
 import { nhanNut } from '../zones/phimNut';
 import type { CapView } from '../zones/lopHoc';
@@ -130,8 +130,8 @@ export class LopHocPanel {
   private ve(): void {
     const data = this.hooks.data();
     const m = this.man;
-    this.root.className = 'lh-man-cap co-tab';
     const v = data.views.find((c) => c.cap === m.cap) ?? data.views[0];
+    this.root.className = `lh-man-cap co-tab${laKhoaBo(v.cap) ? ' lh-bo' : ''}`; // khoá Bộ thủ: băng tiêu đề ngọc (thiết kế 2026-11-24.1)
     const trangCap = m.loTrinh ? 'lo-trinh' : trangCuaCap(v);
     this.dai.textContent = trangCap === 'lo-trinh' ? `${v.name} · Lộ trình` : trangCap === 'chung-chi' ? `Chứng chỉ ${v.name}` : trangCap === 'bien-soan' ? v.name : `Khoá ${v.name}`;
     const pages = this.trangCap(v, data, trangCap);

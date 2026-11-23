@@ -100,21 +100,26 @@ tiếng Việt ≈ 180 KB / buổi (`design/am/giang/` 9,1 MB / 50 buổi) · Co
   `app/lib/journey/journey.dart` (`tuVungWordCount = 304` → theo cấp), `app/lib/lesson/am_tu.dart`, `hinh_tu.dart`. Luật R-TU-1, R-TU-4, R-AM-5.
 
 ### B — Khoá 214 bộ thủ ở Học Đường (cỡ **lớn**)
-- [ ] B1. **Dữ liệu** `web/src/zones/boThu/` (mới, thuần): 214 bộ Khang Hi — mã ASCII theo Hán Việt (trùng mã cũ của 50 bộ `radicals.ts` để
+- [x] B1. **Dữ liệu** `web/src/zones/boThu/` (mới, thuần): 214 bộ Khang Hi — mã ASCII theo Hán Việt (trùng mã cũ của 50 bộ `radicals.ts` để
   đọc lại được tiến độ `hanh-trinh.bo-thu` — quyết 4), dạng gốc + **biến thể** (氵 扌 亻 忄 讠 钅 饣 纟 门 马…, giản thể như R-TU-1), số nét,
   tên Hán Việt, nghĩa Việt, tên gọi Trung (vd. 三点水 sān diǎn shuǐ — để đọc), **2–3 chữ ví dụ lấy từ từ HSK 1–2** (nối sang từ vựng). Nguồn
   danh sách 214: khối Unicode Kangxi Radicals / Unihan (giấy phép Unicode, cho dùng); Hán Việt + nghĩa tự soạn. Dải "Từ hình đến chữ" (SVG
   của 50 bộ cũ trong git `9c115faa^:web/src/zones/radicals.ts`) — dùng lại cho bộ tượng hình nếu thiết kế cần.
-- [ ] B2. **Giáo trình**: 214 bộ chia **~36 buổi × 6 bộ** theo **độ thường gặp** (bộ hay gặp trước, gom theo nghĩa: người, nước, cây, tay…),
+- [x] B2. **Giáo trình**: 214 bộ chia **~36 buổi × 6 bộ** theo **độ thường gặp** (bộ hay gặp trước, gom theo nghĩa: người, nước, cây, tay…),
   không theo số nét; bài kiểm tra 30 câu. Dạng câu (R-TU-2 thêm dạng bộ thủ): bộ → nghĩa · bộ → tên Hán Việt · nghĩa → bộ · "Chữ 河 có bộ
   nào?" · nghe tên bộ → bộ. Vào thi: như R-LOP-4.
-- [ ] B3. **Luật + lưu**: khoá học `bo-thu` thêm vào `zones/lopHoc.ts` ↔ `course.dart` (khoá không phải "cấp HSK": cần kiểu khoá chung —
+- [x] B3. **Luật + lưu**: khoá học `bo-thu` thêm vào `zones/lopHoc.ts` ↔ `course.dart` (khoá không phải "cấp HSK": cần kiểu khoá chung —
   `KhoaId = 'bo-thu' | 'hsk-n'`), lưu `lop-hoc.*` (thêm khoá, giữ dạng cũ), chứng chỉ "Chứng chỉ Bộ thủ" (+50, R-TIEN-2, đồ trang trí như
   `chung-chi-n` — R-NHA-4), cầu nối `getCourse`/`courseAct` thêm mã khoá (`docs/bridge.md` trước).
-- [ ] B4. **Buổi giảng bộ thủ** (R-LOP-8, bảng đen 3D): kịch bản `zones/lopHocGiang.ts` thêm dạng bộ thủ (viết bộ to + biến thể + nghĩa +
+- [x] B4. **Buổi giảng bộ thủ** (R-LOP-8, bảng đen 3D): kịch bản `zones/lopHocGiang.ts` thêm dạng bộ thủ (viết bộ to + biến thể + nghĩa +
   chữ ví dụ), âm giảng Việt (`npm run am:giang` thêm `--khoa bo-thu`, Azure như hiện có) + âm Trung tên bộ / chữ ví dụ (TTS như A4).
-- [ ] B5. **Giao diện**: chọn khoá (ô "Bộ thủ" cạnh các cấp HSK), lộ trình 36 buổi, bố cục bảng đen cho bộ thủ, chứng chỉ Bộ thủ →
+- [x] B5. **Giao diện**: chọn khoá (ô "Bộ thủ" cạnh các cấp HSK), lộ trình 36 buổi, bố cục bảng đen cho bộ thủ, chứng chỉ Bộ thủ →
   **chờ thiết kế** (phiếu 1 dưới). Logic + dữ liệu làm trước được; màn tạm không dựng.
+- B xong (2026-11-24, nhánh `viec/khoa-bo-thu`, thiết kế 2026-11-24.1): `web/src/zones/boThu/` (214 bộ theo khối Unicode Kangxi Radicals — Hán Việt, nghĩa,
+  tên gọi, chữ ví dụ tự soạn; mã trùng 50 bộ cũ) · 36 buổi `bo-01…bo-36` (chép ở Dart `app/lib/journey/bo_thu.dart`) · 5 dạng câu bộ thủ · khoá mã 0
+  (HSK 7–9 mã 7) hai phía, `hanh-trinh.bo-thu` đọc lại (buổi đủ bộ cũ = đã học) · chứng chỉ `chung-chi-0` · buổi giảng + bảng đen bộ · màn lớp cột 8 ô.
+  **Chưa có âm**: âm giảng Việt 1 560 câu (`npm run am:giang -- --cap 0 --liet-ke`) + âm Trung tên gọi 214 bộ + chữ ví dụ → buổi Bộ thủ đọc thầm.
+  Luật đổi (chờ chép online): R-LOP-2/3/4/5/6/8, R-TU-2/5, R-AM-6, R-NHA-4, R-TIEN-2, R-TUI-1. Chờ thử máy.
 
 ### C — Lớp ở trấn: bộ thủ, còn HSK đi đâu (cỡ **vừa–lớn**, **cần quyết định 1**)
 Câu trả lời 2 chỉ nói vùng không có lớp. Ba phương án:

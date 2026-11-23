@@ -182,3 +182,31 @@ body.ban-may .lh-nut{position:relative}
 .bg-cert{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .bg-cert-mini{transform:scale(1.06)}
 .tv-cap.bg-cert-cap{position:absolute;left:5px;top:5px;padding:0 6px;font-size:11px;border-width:1px}
+
+/* khoá Bộ thủ + cột 8 ô (thiết kế 2026-11-24.1 `LopBoThu-*`): ô 66 / 69 cao, khe 5; ô Bộ thủ ngọc; băng tiêu đề + chip ngọc */
+#lopHocPanel .bg-tabs{gap:5px}
+#lopHocPanel .bg-tab.lh-tab{height:69px}
+#lopHocPanel .bg-tab.lh-tab-bo:not(.on){background:#E4F3EA;color:#1F6B4E;box-shadow:inset 3px 0 0 #3E9B78,0 3px 6px rgba(36,30,20,.18)}
+#lopHocPanel .bg-tab.lh-tab-bo:not(.on) .lh-tab-phu{color:#2F6F52}
+#lopHocPanel .bg-tab.lh-tab-bo.on{background:#2F8F6A;border-color:#A8E0C4;box-shadow:0 0 0 2px #1F6B4E,0 4px 8px rgba(0,0,0,.2)}
+#lopHocPanel.lh-bo .lh-dai{background:#2F8F6A;box-shadow:inset 0 -4px 0 #1F6B4E}
+.tv-cap.lh-bo-chip{background:#2F8F6A;border-color:#2F8F6A;color:#fff}
+.lh-thuongs .lh-thuong{padding:10px 4px}
+.lh-nha-treo{display:flex;color:var(--son-dark)}
+/* lộ trình 36 ô 6 × 6: bộ tiêu biểu (Hán 40 % cao ô) + số buổi (20 %) */
+.lh-luoi.lh-luoi-bo{grid-template-columns:repeat(6,46px);grid-auto-rows:54px;gap:9px 5px}
+.lh-o-bo{gap:0;padding:2px}
+.lh-o-bo b.han{font-family:var(--han);font-size:22px;font-weight:700;line-height:1}
+.lh-o-bo span{font-size:11px;font-weight:800;-webkit-line-clamp:1}
+.lh-o-bo .lh-o-dau{width:18px;height:18px}
+.lh-o-bo .lh-o-tag{font-size:8px;padding:0 4px}
+.lh-chip-bo{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:2px 8px;border-radius:8px;background:var(--slot);border:1.5px solid var(--line);line-height:1.1}
+.lh-chip-bo b{font-family:var(--han);font-size:19px;font-weight:700;display:flex;align-items:baseline;gap:3px}
+.lh-chip-bo b i{font-style:normal;font-size:13px;opacity:.55}
+.lh-chip-bo small{font-size:10.5px;font-weight:700;color:var(--muted)}
+@media (orientation:portrait){
+  #lopHocPanel .bg-tab.lh-tab{height:66px}
+  .lh-luoi.lh-luoi-bo{grid-template-columns:repeat(6,49px);grid-auto-rows:50px;gap:8px 5px}
+  .lh-o-bo b.han{font-size:20px}
+}
+.lh-nut.lh-nut-gon{width:auto;padding:0 22px;align-self:center}
