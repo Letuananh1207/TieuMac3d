@@ -1,0 +1,13 @@
+/* Màn trò từ vựng 2D (R-TRO-1/9, V-262 — ảnh mẫu 2026-11-24.2): canvas phủ toàn màn trên cảnh + HUD; thẻ kết quả tạm dùng
+   thẻ kết quả bài Đàn cầm (.dc-result — danCamHud.css) — chờ phiếu P1 docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-ket-qua.md. */
+#tro{position:fixed;inset:0;z-index:40;background:#5FB7B0;touch-action:none;user-select:none;-webkit-user-select:none}
+#tro[hidden]{display:none}
+#tro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tro .dc-dim{position:absolute;inset:0;background:rgba(36,50,58,.32)}
+#tro .tro-sao{font-size:26px;letter-spacing:2px;color:#E0A526}
+#tro .tro-sao .tat{color:rgba(36,50,58,.22)}
+#tro .tro-sai{font-size:13px;line-height:1.5;color:var(--slate-muted)}
+#tro .tro-sai .han{font-family:var(--han);font-weight:700;color:var(--slate)}
+#tro .dc-result{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));margin:0;overflow:visible;font-family:var(--ui);color:var(--slate)}
+#tro button{font:inherit;cursor:pointer;touch-action:manipulation}
+#tro .dc-badge img{width:44px;height:auto}

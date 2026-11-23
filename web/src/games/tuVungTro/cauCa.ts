@@ -14,9 +14,10 @@ export const LAN_Y = [149, 221, 300] as const;
 export const CA_W = 160;
 export const CA_H = 92;
 
-/** Cá đi ra khỏi mép bao xa thì quay lại từ mép bên kia. */
-const LE = 110;
-const VONG = KHUNG_W + 2 * LE;
+/** Cá bơi qua lại giữa hai mép (luôn thấy đủ cá): tâm cá trong [X_MIN, X_MAX], chạm mép thì quay đầu. */
+export const X_MIN = CA_W / 2 + 10;
+export const X_MAX = KHUNG_W - X_MIN;
+const L = X_MAX - X_MIN;
 
 /** Tốc độ cá (px khung / giây) ở màn [man]: chậm ở màn 1, tăng đều tới màn 60 rồi giữ (R-TRO-6). */
 export function tocDoCa(man: number): number {
@@ -36,30 +37,32 @@ export interface CaBoi {
 }
 
 /**
- * Xếp [so] cá cho một câu: mỗi làn ít nhất một cá (4 cá → một làn hai cá, cách nhau nửa vòng), hướng xen kẽ theo làn,
- * chỗ bắt đầu ngẫu nhiên nhưng trong khung.
+ * Xếp [so] cá cho một câu: mỗi làn ít nhất một cá (4 cá → một làn hai cá, ngược pha — gặp nhau giữa làn), hướng xen kẽ
+ * theo làn, chỗ bắt đầu ngẫu nhiên.
  */
 export function xepCa(so: number, man: number, rand: () => number): CaBoi[] {
-  const lans: number[] = [];
-  for (let i = 0; i < so; i++) lans.push(i < LAN_Y.length ? i : Math.floor(rand() * LAN_Y.length));
   const daoLan = rand() < 0.5 ? 1 : -1;
-  const toc = tocDoCa(man);
-  const daCo = new Map<number, number>();
+  const lanCua = (i: number) => (i < LAN_Y.length ? i : Math.floor(rand() * LAN_Y.length));
+  const lans = Array.from({ length: so }, (_, i) => lanCua(i));
+  const theoLan = new Map<number, { goc: number; toc: number; thu: number }>();
+  const base = tocDoCa(man);
   return lans.map((lan, i) => {
-    const thu = daCo.get(lan) ?? 0;
-    daCo.set(lan, thu + 1);
+    let l = theoLan.get(lan);
+    if (!l) theoLan.set(lan, (l = { goc: rand() * L, toc: base * (0.9 + rand() * 0.2), thu: 0 }));
     const huong = ((lan % 2 === 0 ? 1 : -1) * daoLan) as 1 | -1;
-    const goc = 120 + rand() * (KHUNG_W - 240);
-    return { phuongAn: i, lan, x0: goc + thu * (VONG / 2), huong, toc: toc * (0.9 + rand() * 0.2), kieu: (i + lan) % 3 };
+    const x0 = l.goc + l.thu * L; // cá thứ hai cùng làn: ngược pha nửa vòng
+    l.thu++;
+    return { phuongAn: i, lan, x0, huong, toc: l.toc, kieu: (i + lan) % 3 };
   });
 }
 
-/** Đưa x về trong vòng [−LE, KHUNG_W + LE). */
-const vong = (x: number): number => ((((x + LE) % VONG) + VONG) % VONG) - LE;
-
-/** Tâm cá [c] lúc [t] giây. */
-export function viTriCa(c: CaBoi, t: number): { x: number; y: number } {
-  return { x: vong(c.x0 + c.huong * c.toc * t), y: LAN_Y[c.lan] + Math.sin(t * 1.6 + c.x0) * 3 };
+/** Tâm + hướng bơi của cá [c] lúc [t] giây (qua lại giữa X_MIN … X_MAX). */
+export function viTriCa(c: CaBoi, t: number): { x: number; y: number; huong: 1 | -1 } {
+  const u = (((c.x0 + c.toc * t) % (2 * L)) + 2 * L) % (2 * L);
+  const di = u < L ? 1 : -1;
+  const d = u < L ? u : 2 * L - u;
+  const huong = (di * c.huong) as 1 | -1;
+  return { x: c.huong === 1 ? X_MIN + d : X_MAX - d, y: LAN_Y[c.lan] + Math.sin(t * 1.6 + c.x0) * 3, huong };
 }
 
 /** Cá nào (chỉ số trong [ca]) ở điểm chạm (x, y) lúc [t]; bỏ cá trong [bo]; trúng nhiều → cá gần tâm nhất. */

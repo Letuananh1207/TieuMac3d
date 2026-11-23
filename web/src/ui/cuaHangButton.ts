@@ -13,19 +13,29 @@ export interface CuaHangButtonOpt {
   hinh?: HinhId;
   label?: string;
   title?: string;
+  /** ảnh thay hình minh hoạ (URL — vd. cá cắt từ ảnh mẫu trò Câu cá, R-TRO-1); có thì bỏ qua `hinh` */
+  img?: string;
 }
 
 export class CuaHangButton {
   private readonly wrap = document.createElement('div');
 
-  /** `opt` mặc định = nút Cửa hàng gia viên; nút nông trại dùng lại cùng khung (V-143) với id / hình / nhãn riêng. */
+  /** `opt` mặc định = nút Cửa hàng gia viên; nút nông trại (V-143), nút trò từ vựng (R-TRO-1) dùng lại cùng khung với id / hình / nhãn riêng. */
   constructor(onOpen: () => void, opt: CuaHangButtonOpt = {}) {
     this.wrap.id = opt.id ?? 'cuaHangBtn';
     this.wrap.hidden = true;
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-label', opt.title ?? CUA_HANG_TITLE);
-    b.append(hinhImg(opt.hinh ?? 'thu', 48));
+    if (opt.img) {
+      const im = document.createElement('img');
+      im.className = 'hinh';
+      im.src = opt.img;
+      im.alt = '';
+      im.draggable = false;
+      im.style.objectFit = 'contain';
+      b.append(im);
+    } else b.append(hinhImg(opt.hinh ?? 'thu', 48));
     b.addEventListener('click', () => onOpen());
     const lbl = document.createElement('span');
     lbl.className = 'lbl';

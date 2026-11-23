@@ -135,28 +135,28 @@
 }
 
 /* nút mở: giỏ rau quả trong đĩa kính sương + nhãn, mép phải dưới ví */
-:is(#cuaHangBtn,#nongShopBtn){position:fixed;z-index:5;right:20px;width:62px;bottom:calc(var(--sa-bottom) + 416px);display:flex;flex-direction:column;align-items:center;gap:3px}
+:is(#cuaHangBtn,#nongShopBtn,#troBtn){position:fixed;z-index:5;right:20px;width:62px;bottom:calc(var(--sa-bottom) + 416px);display:flex;flex-direction:column;align-items:center;gap:3px}
 /* nằm NGAY TRÊN nút Trang trí (decor.css / toolbarMay.css): mỗi luật vị trí của :is(#decorBtn,#nongKhoBtn) có bản sao +80px */
-:is(#cuaHangBtn,#nongShopBtn)[hidden]{display:none}
-:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) button{width:52px;height:52px;padding:0;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(244,247,246,.86);
+:is(#cuaHangBtn,#nongShopBtn,#troBtn)[hidden]{display:none}
+:is(#cuaHangBtn,#nongShopBtn,#troBtn,#nongKhoBtn) button{width:52px;height:52px;padding:0;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(244,247,246,.86);
   border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud);touch-action:manipulation}
-:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) .hinh{width:50px;height:50px;flex:none;margin-top:-8px}
-:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) button:active{transform:scale(.94)}
-:is(#cuaHangBtn,#nongShopBtn,#nongKhoBtn) .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap}
+:is(#cuaHangBtn,#nongShopBtn,#troBtn,#nongKhoBtn) .hinh{width:50px;height:50px;flex:none;margin-top:-8px}
+:is(#cuaHangBtn,#nongShopBtn,#troBtn,#nongKhoBtn) button:active{transform:scale(.94)}
+:is(#cuaHangBtn,#nongShopBtn,#troBtn,#nongKhoBtn) .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap}
 @media (orientation:landscape) and (max-height:600px){
-  :is(#cuaHangBtn,#nongShopBtn){right:calc(var(--sa-right) + 80px);bottom:294px}
+  :is(#cuaHangBtn,#nongShopBtn,#troBtn){right:calc(var(--sa-right) + 80px);bottom:294px}
 }
 @media (orientation:landscape){
-  body.ban-may:has(#actions):has(#toolbar) :is(#cuaHangBtn,#nongShopBtn){right:calc(var(--sa-right) + 20px);bottom:calc(var(--sa-bottom) + 280px)}
+  body.ban-may:has(#actions):has(#toolbar) :is(#cuaHangBtn,#nongShopBtn,#troBtn){right:calc(var(--sa-right) + 20px);bottom:calc(var(--sa-bottom) + 280px)}
 }
 /* điện thoại ngang thấp (≤430): Trang trí + cửa hàng hạ sát cụm hành động để cửa hàng không chạm ví */
 @media (orientation:landscape) and (max-height:430px){
   html body :is(#decorBtn,#nongKhoBtn){bottom:160px}
-  html :is(#cuaHangBtn,#nongShopBtn){bottom:240px}
+  html :is(#cuaHangBtn,#nongShopBtn,#troBtn){bottom:240px}
   /* bản máy tính: cột phải không đủ cao cho Cửa hàng · Trang trí / Kho · Tĩnh toạ (L-27 — Kho đè Tĩnh toạ) → Trang trí / Kho sang trái Tĩnh toạ, cùng hàng */
   body.ban-may:has(#actions):has(#toolbar) :is(#decorBtn,#nongKhoBtn){right:calc(var(--sa-right) + 100px);bottom:calc(var(--sa-bottom) + 116px)}
-  body.ban-may:has(#actions):has(#toolbar) :is(#cuaHangBtn,#nongShopBtn){bottom:calc(var(--sa-bottom) + 199px)}
+  body.ban-may:has(#actions):has(#toolbar) :is(#cuaHangBtn,#nongShopBtn,#troBtn){bottom:calc(var(--sa-bottom) + 199px)}
 }
-body.cua-hang :is(#cuaHangBtn,#nongShopBtn),body.bag-open :is(#cuaHangBtn,#nongShopBtn),body.covered :is(#cuaHangBtn,#nongShopBtn),body.map-open :is(#cuaHangBtn,#nongShopBtn),body.area-map :is(#cuaHangBtn,#nongShopBtn),body.talking :is(#cuaHangBtn,#nongShopBtn),body.decorating :is(#cuaHangBtn,#nongShopBtn),
+body.cua-hang :is(#cuaHangBtn,#nongShopBtn,#troBtn),body.bag-open :is(#cuaHangBtn,#nongShopBtn,#troBtn),body.covered :is(#cuaHangBtn,#nongShopBtn,#troBtn),body.map-open :is(#cuaHangBtn,#nongShopBtn,#troBtn),body.area-map :is(#cuaHangBtn,#nongShopBtn,#troBtn),body.talking :is(#cuaHangBtn,#nongShopBtn,#troBtn),body.decorating :is(#cuaHangBtn,#nongShopBtn,#troBtn),
 body.cua-hang #joy,body.cua-hang #joyGhost,body.cua-hang #actions,body.cua-hang :is(#decorBtn,#nongKhoBtn),body.cua-hang #chatBtn,body.cua-hang #chat,body.cua-hang #gardenLabel,
 body.cua-hang #farmBtn,body.cua-hang #talk,body.cua-hang #seat,body.cua-hang #exit{display:none !important}

@@ -54,7 +54,8 @@ import { HouseDoor, tapHitsHouse } from './vaoNha';
 import { GuideButton } from './ui/guideButton';
 import { GuidePanel } from './ui/guidePanel';
 import { GameHud } from './ui/gameHud';
-import { gameGuide, gameSigns, miniGameSigns, signInRange, type GameSign } from './zones/gameGuides';
+import { gameGuide, gameSigns, miniGameSigns, signInRange, troSigns, type GameSign } from './zones/gameGuides';
+import { TuVungTro } from './tuVungTro';
 import { seatInRange, type SeatSpot } from './zones/seats';
 import { addSeatGlow } from './scene/seatGlow';
 import { LoadingScreen, nextPaint } from './ui/loadingScreen';
@@ -272,6 +273,7 @@ async function boot(): Promise<void> {
   let tieuNhi: TieuNhi | null = null; // tiểu nhị mang trà (R-TRA-1) — dựng bên dưới (tieuNhi.ts)
   let danTranh: DanTranh | null = null; // nhạc công bục đàn Quảng Trường (R-NPC-9, R-AM-2) — danTranh.ts
   let mini: MiniGames | null = null; // trò nhỏ Trúc Lâm (V-66 B4) — miniGames.ts; chỉ cảnh có `miniGames`
+  let tro: TuVungTro | null = null; // trò từ vựng 2D (V-262) — tuVungTro.ts; chỉ cảnh có `troTuVung`
   let tuVat: TuVatRoom | null = null; // học từ vật (R-VAT-1…7) — tuVat.ts, dựng sau nông trại
   let nong: NongTrai | null = null; // nông trại Nhà của ta (V-114) — nongTrai.ts; chỉ cảnh có `farm`
   const setRunning = (): void => {
@@ -303,7 +305,7 @@ async function boot(): Promise<void> {
       setRunning();
     },
     onDebug: (on) => fps.setEnabled(on),
-    onBack: (): boolean => !!buoiGiang?.back() || sachMau.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
+    onBack: (): boolean => !!buoiGiang?.back() || sachMau.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back() || !!tro?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
 
   /* ---------- tĩnh toạ: ngồi 1 giây → cuộn Tĩnh toạ (R-ON-8) ---------- */
@@ -604,7 +606,7 @@ async function boot(): Promise<void> {
   const dialogOf = new Map(DIALOGS.map((d) => [d.npc, d]));
   // nút "Cách chơi" trên biển tên trò chơi Kỳ Văn Uyển → bảng cách chơi, nhân vật đứng yên tới khi đóng (R-GIAO-2)
   // + "Cách chơi" trò Trúc Lâm (R-GIAO-2, V-66 B4)
-  const signs = [...gameSigns(spec.gameTables), ...miniGameSigns(spec.miniGames)];
+  const signs = [...gameSigns(spec.gameTables), ...miniGameSigns(spec.miniGames), ...troSigns(spec.troTuVung)];
   const guidePanel = new GuidePanel(() => {
     paused = false;
   });
@@ -724,6 +726,27 @@ async function boot(): Promise<void> {
     setReward: (result, line) => gamePlay.setReward(result, line),
   });
   walletRoom.sync(progress);
+  // trò từ vựng 2D (V-262, R-TRO-1…9): biển chỗ vào → màn 2D phủ cảnh — tuVungTro.ts
+  if (spec.troTuVung.length) {
+    tro = new TuVungTro(
+      {
+        trial,
+        cover: () => {
+          paused = true;
+          covered = true;
+          player.moveTarget = null;
+        },
+        uncover: closeLesson,
+        coins: (amount, label, balance) => {
+          walletRoom.gardenCoins(amount, label, balance);
+          if (progress) progress = { ...progress, coins: balance };
+        },
+      },
+      spec.troTuVung,
+    );
+    if (params.get('tro-seed')) tro.seed(Number(params.get('tro-seed')));
+    if (params.get('tro')) void tro.open(spec.troTuVung.find((s) => s.game === params.get('tro')) ?? spec.troTuVung[0], Number(params.get('man')) || undefined); // thử: ?tro=cau-ca&man=1
+  }
   // vườn rau Nhà của ta (R-VUON-1…9, HUD thiết kế 2026-11-15.29) — homeGarden.ts
   const garden = world.garden
     ? new HomeGarden({
@@ -1147,6 +1170,7 @@ async function boot(): Promise<void> {
     exitButton.set(door ? exitSpots[spec.portals.indexOf(door)] : null);
     exitButton.follow(camera, pos);
     exitButton.avoid(el('nameTag')); // không đè nhãn tên (V-165)
+    tro?.update({ x: pos.x, z: pos.z, busy: !seatFree || travelling || !!thanh?.busy });
     if (guideButton) {
       const sign = seatFree ? signInRange(signs, pos.x, pos.z, pos.y) : null;
       guideButton.set(sign, sign ? (sign.y ?? groundAt(sign.x, sign.z)) : 0);

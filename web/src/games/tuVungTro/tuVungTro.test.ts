@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { napCap, TU_SO, tuTheoMa, type Tu } from '../../zones/tuVung/tu';
-import { caTaiDiem, LAN_Y, tocDoCa, viTriCa, xepCa } from './cauCa';
+import { caTaiDiem, LAN_Y, tocDoCa, viTriCa, X_MAX, X_MIN, xepCa } from './cauCa';
 import { cauNghiaChu, nghiaNgan, thuTuCau, tuCuaCap } from './de';
 import { chiaMan, manMoCaoNhat, oNut, soTrang, trangCuaMan, trangThaiMan } from './man';
 import { Van } from './van';
@@ -154,11 +154,16 @@ describe('R-TRO-6: Câu cá — 3 làn, tốc độ theo màn, chạm cá', () =
     expect(caTaiDiem(ca, 2, 422, 20)).toBeNull();
     expect(LAN_Y).toHaveLength(3);
   });
-  test('cá bơi qua mép quay lại từ mép bên kia', () => {
-    const [c] = xepCa(1, 60, rng(1));
-    const xs = Array.from({ length: 60 }, (_, i) => viTriCa(c, i).x);
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(-110);
-    expect(Math.max(...xs)).toBeLessThan(844 + 110);
+  test('cá bơi qua lại, luôn trong khung (chạm mép thì quay đầu)', () => {
+    const ca = xepCa(4, 60, rng(1));
+    for (const c of ca)
+      for (let i = 0; i < 400; i++) {
+        const p = viTriCa(c, i * 0.1);
+        expect(p.x).toBeGreaterThanOrEqual(X_MIN - 1e-6);
+        expect(p.x).toBeLessThanOrEqual(X_MAX + 1e-6);
+      }
+    const dau = viTriCa(ca[0], 0).huong;
+    expect(Array.from({ length: 400 }, (_, i) => viTriCa(ca[0], i * 0.1).huong).some((h) => h !== dau)).toBe(true);
   });
 });
 
