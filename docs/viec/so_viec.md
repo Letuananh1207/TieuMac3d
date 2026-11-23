@@ -263,5 +263,5 @@ ha-ta-lowpoly.glb` |
 | V-20261123-256 | Đồng hồ đá (nhật quỹ): hình con giáp nổi trên đỉnh đúng theo giờ (Mão = Mèo, minh hoạ màu) | ui-design (phiếu) + lead | chờ thử máy — đã gộp (sprite + quầng ban ngày; muốn đậm hơn: sundialZodiac.haloOpacity 0,7–0,8) | phiếu 2026-11-23-hinh-con-giap | xem đồng hồ đá ngày / đêm, đổi con đúng giờ |
 | V-20261123-257 | Tổ Sư Đường không đi thẳng vào nữa — vào qua vòng sáng trước cửa → sang cảnh riêng (nội thất thờ) | lead + canh | chờ thử máy — đã gộp (cửa đóng, vòng trên hiên, cảnh riêng gian thờ) | docs/tasks/2026-11-23-to-su-duong-vong-sang.md | sân → vòng trên hiên → "Vào Tổ Sư Đường" → ngồi bồ đoàn → "Ra ngoài" |
 | V-20261123-258 | Lỗi đồ mặc: sạm màu sau một lúc (L-39) + đồ đội đầu nằm quá cao (L-40) | loi | chờ thử máy — đã gộp (L-39 vật liệu riêng mỗi nhân vật; L-40 hạ nón lá) | L-39, L-40 | mặc áo + nón, ?gio=19 chờ vài giây rồi mở túi: nón vẫn vàng; đội nón xoay 4 góc |
-| V-259 | Đưa Học Đường về chỗ Tổ Sư Đường như cũ (hoàn nguyên V-255 + V-257) | lead | đang làm | viec/hoc-duong-cu | — |
-| V-260 | Đặt đệm ngồi quanh bục đàn tranh Quảng Trường ("cầm thư nên đệm xung quanh") | canh | đang làm | viec/dem-buc-dan | — |
+| V-259 | Đưa Học Đường về chỗ Tổ Sư Đường như cũ (hoàn nguyên V-255 + V-257) | lead | chờ thử máy — đã gộp | — | vào Học Đường (0; −68,5) học trong lớp; bãi cỏ cạnh Thiên Bậc trống, lan can liền |
+| V-260 | Đặt đệm ngồi quanh bục đàn tranh Quảng Trường ("cầm thư nên đệm xung quanh") | canh | chờ thử máy — đã gộp | — | 7 đệm cỏ quanh bục (8,5; 14,3); lại gần đệm → nút Ngồi |
