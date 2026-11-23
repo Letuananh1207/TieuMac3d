@@ -264,3 +264,4 @@ ha-ta-lowpoly.glb` |
 | V-20261123-257 | Tổ Sư Đường không đi thẳng vào nữa — vào qua vòng sáng trước cửa → sang cảnh riêng (nội thất thờ) | lead + canh | chờ thử máy — đã gộp (cửa đóng, vòng trên hiên, cảnh riêng gian thờ) | docs/tasks/2026-11-23-to-su-duong-vong-sang.md | sân → vòng trên hiên → "Vào Tổ Sư Đường" → ngồi bồ đoàn → "Ra ngoài" |
 | V-20261123-258 | Lỗi đồ mặc: sạm màu sau một lúc (L-39) + đồ đội đầu nằm quá cao (L-40) | loi | chờ thử máy — đã gộp (L-39 vật liệu riêng mỗi nhân vật; L-40 hạ nón lá) | L-39, L-40 | mặc áo + nón, ?gio=19 chờ vài giây rồi mở túi: nón vẫn vàng; đội nón xoay 4 góc |
 | V-259 | Đưa Học Đường về chỗ Tổ Sư Đường như cũ (hoàn nguyên V-255 + V-257) | lead | đang làm | viec/hoc-duong-cu | — |
+| V-260 | Đặt đệm ngồi quanh bục đàn tranh Quảng Trường ("cầm thư nên đệm xung quanh") | canh | đang làm | viec/dem-buc-dan | — |
