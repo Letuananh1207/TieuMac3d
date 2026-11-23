@@ -3,6 +3,22 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.1 — Khoá Bộ thủ + cột chọn khoá Bộ thủ · HSK 1…6 · HSK 7–9 (màn lớp học + bảng đen, V-261 B5)
+
+- Loại: giao diện · chuỗi · luồng/luật (đề xuất). Phiếu `docs/phieu_thiet_ke/2026-11-23-lop-hoc-bo-thu.md` (kế hoạch `docs/tasks/2026-11-23-hoc-theo-vung.md`
+  phần B5). 16 artboard `LopBoThu-*` trên canvas (10 dọc, 6 ngang), dựng trên `LopHoc-*` / `BuoiGiang-*` — chỉ vẽ phần khác.
+- Cột chọn khoá **8 ô**: Bộ thủ (ngọc riêng) · HSK 1…6 · **HSK 7–9 gộp một ô** (chuẩn HSK 3.0); ô thấp 66 / 69 để vừa không cuộn. Không còn nhãn "Khoá".
+- Khoá Bộ thủ: chọn khoá / đăng ký, lộ trình **36 buổi lưới 6 × 6** (ô ghi bộ tiêu biểu), thẻ "Buổi kế" chip bộ thủ, bảng đen giảng (gốc + biến thể +
+  Hán Việt + tên gọi Trung + số nét + 3 chữ ví dụ tô vàng phần bộ), câu hỏi xen / sai / hết buổi, kiểm tra "河 có bộ nào?", kết quả đạt, chứng chỉ
+  "Bộ thủ · Nhập môn". Băng tiêu đề trang Bộ thủ màu ngọc.
+- Hàng ô thưởng (HSK + Bộ thủ): ô thứ ba mới **"Treo ở Nhà của ta"** thay "Mở HSK n+1". Nút "Thi vượt cấp" đổi tên "Thi ngay" (như R-LOP-2 đã sửa).
+- **Đề xuất đổi luật** (phiên code hỏi người dùng rồi sửa sổ): R-LOP-2 — cột tab 8 ô "Bộ thủ · HSK 1…6 · HSK 7–9" (khoá Bộ thủ, HSK 7–9 một khoá) thay
+  "cột tab HSK 1…6"; R-LOP-3 — lộ trình Bộ thủ lưới 36 ô (6 × 6), chip bộ thủ trong thẻ "Buổi kế"; R-LOP-5 — khoá Bộ thủ cấp "Chứng chỉ Bộ thủ", hàng ô
+  thưởng có ô "Treo ở Nhà của ta" (đồ treo gian trong — đã có ở (c)); R-TU-2 — 5 dạng câu bộ thủ (kế hoạch B2).
+- Đặc tả `design/docs/screen_specs.md` mục "Khoá Bộ thủ + cột chọn khoá"; thành phần `design/docs/components.md`; chuỗi (42) `courseBoThu*`,
+  `boardBoThu*`, `lectureBoThu*`… trong `design/l10n/vi.arb`; ảnh `design/screens/LopBoThu-*.png` (16); nguồn `design/source/LopBoThu-*.dc.html`.
+- Bước kế: phiên code `/ui-apply` (kế hoạch B5).
+
 ## 2026-11-23.3 — hoàn nguyên Học Đường (V-259)
 
 - Loại: cảnh 3D (bố cục) · luồng/luật · Người dùng 2026-11-23: "hãy cho học đường quay trở lại ở chỗ tổ sư đường như cũ" → hoàn nguyên hẳn.

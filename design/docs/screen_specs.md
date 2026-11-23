@@ -1560,3 +1560,42 @@ Mẫu một mục:
   ngọc thở chậm 2 s.
 - Chuỗi: khoá `chonDeTu*` trong `l10n/vi.arb`. Ảnh `screens/ChonDeTu-*.png` (7, 2×). Nguồn `source/ChonDeTu-*.dc.html` (ảnh `/_blob/` trên canvas
   = các tệp `icons/chon-de-tu/`). Luật: R-NV-1/2/3, R-HUD-4, R-MAN-1.
+
+## Khoá Bộ thủ + cột chọn khoá Bộ thủ · HSK 1…6 · HSK 7–9 (màn lớp học + bảng đen) · artboard `LopBoThu-{chon-doc,chon-ngang,chon-hsk-doc,lo-trinh-doc,lo-trinh-ngang,giang-doc,giang-ngang,cau-hoi-doc,sai-doc,het-buoi-doc,het-buoi-ngang,kiem-tra-doc,kiem-tra-ngang,ket-qua-dat-doc,chung-chi-doc,chung-chi-ngang}.dc.html` · từ mục 2026-11-24.1
+
+- Mục đích: phiếu `docs/phieu_thiet_ke/2026-11-23-lop-hoc-bo-thu.md` (kế hoạch `docs/tasks/2026-11-23-hoc-theo-vung.md` phần B5, V-261). Mở rộng mục
+  "Lớp học HSK" và "Buổi giảng" — **chỉ phần khác**; khung, hộp xác nhận, HUD buổi giảng, giấy chứng nhận giữ nguyên như hai mục đó.
+- **Cột chọn khoá 8 ô** (thay cột 6 ô HSK 1…6): `Bộ thủ` · `HSK 1` … `HSK 6` · `HSK 7–9` (gộp theo chuẩn HSK 3.0 — một khoá). Ô thấp hơn để vừa không
+  cuộn: cao **66** (dọc) / **69** (ngang), rộng 82 / 89, khe 5 (cũ 6). Ô **Bộ thủ** đứng đầu, màu ngọc riêng: thường nền `#E4F3EA` sọc trong `#3E9B78`,
+  chữ `#1F6B4E`, nhãn phụ `#2F6F52`; chọn nền `#2F8F6A` vòng `#1F6B4E` viền `#A8E0C4` (ô HSK chọn vẫn son `#E0533B`). Nhãn phụ: Chưa học · Đang học ·
+  Đã đạt (✓ son góc) · Đang soạn (mờ .6). **Không còn "Khoá"** (R-LOP-2, V-261).
+- **Băng tiêu đề** mọi trang của khoá Bộ thủ = ngọc `#2F8F6A` bóng `#1F6B4E` (HSK giữ son). Chip "Bộ thủ" (ngọc, chữ trắng) thay chip "HSK n".
+- **Chọn khoá Bộ thủ** (`chon-*`): lời Mặc Ông "Chữ Hán nào cũng ghép từ bộ…", tiêu đề "Khoá Bộ thủ · Nhập môn" 19/800, 4 dòng thông tin (36 buổi · mỗi
+  buổi 6 bộ / 214 bộ thủ · dạng gốc + biến thể / Kiểm tra cuối khoá: 30 câu, đạt từ 24 / không giới hạn buổi mỗi ngày), hàng ô thưởng, nút "Đăng ký khoá
+  học" + "Thi ngay" (tên cũ "Thi vượt cấp").
+- **Hàng ô thưởng 3 ô** (cả HSK lẫn Bộ thủ — `chon-*`, `chon-hsk-doc`, `ket-qua-dat-doc`): chứng chỉ mini · +50 Văn tiền · **"Treo ở Nhà của ta"** /
+  "đồ treo gian trong" (hình nhà nhỏ, khung giấy + ấn son) — thay ô "Mở HSK n+1" đã bỏ.
+- **Lộ trình 36 buổi** (`lo-trinh-*`): lưới **6 × 6**; mỗi ô = **bộ tiêu biểu** của buổi (Hán 40 % cao ô, Noto Serif SC) + số buổi (20 %); trạng thái
+  như ô buổi HSK (đã học ✓ ngọc · buổi kế viền son + "Học tiếp" · chưa mở mờ + khoá). Dọc: ô 49 × 50 khe 5 / 8, trên lưới là thanh tiến độ
+  ("Bộ thủ" chip · n/36 buổi · n×6/214 bộ · %), dưới là ô "Bài kiểm tra cuối khoá" (nét đứt, khoá) rồi thẻ "Buổi kế". Ngang: trang trái = tiến độ + thẻ
+  "Buổi kế" + ô kiểm tra + dòng ghi chú; trang phải = "Buổi 1 – 36", lưới ô 46 × 54 khe 5 / 9, nút "Thi ngay". Thẻ "Buổi kế": "BUỔI KẾ · Buổi n · <chủ
+  đề>" + "6 bộ", **chip bộ thủ** (Hán 19 + biến thể 13 mờ + tên Hán Việt 10,5) thay chip từ, nút son "Học buổi n".
+- **Bảng đen giảng bộ** (`giang-*`, khung bảng 356 × 240 như Buổi giảng): dạng gốc 70 (trái trên) · biến thể 40 phấn vàng `#EBD38A` + ghi "khi đứng
+  trong chữ" 9,5 · tên Hán Việt 28 Lora vàng · "— nghĩa" 19 nghiêng · tên gọi Trung + pinyin 12,5 · số nét 11; góc phải trên các bộ đã giảng mờ .45
+  (Hán 17 + Hán Việt 9); vạch phấn y 114; "Chữ ví dụ — bộ tô phấn vàng" + 3 chữ ví dụ (Hán 40, **phần bộ tô vàng**, pinyin 16 vàng, nghĩa 13 nghiêng);
+  dòng giảng cuối 12,5. Tô bộ: lớp chữ vàng chồng cắt `clip-path` (bộ bên trái chữ ~ 34 %; bộ trên / dưới / bao code tự chọn vùng cắt). HUD: "Buổi n ·
+  <chủ đề>", "Bộ i / 6 · đang giảng".
+- **Câu hỏi xen** (`cau-hoi-doc`, `sai-doc`): "Câu hỏi i / 3", đề dạng bộ → nghĩa ("氵 nghĩa là gì?", bộ 50 + chữ 21) hoặc nghĩa → bộ, 4 ô phấn 164 × 44
+  như Buổi giảng. Sai: ô chọn đỏ phấn ×, ô đúng xanh ✓, thầy viết dòng vàng "<bộ> <Hán Việt> = <nghĩa>" + gạch chân.
+- **Hết buổi** (`het-buoi-*`): "Hết buổi n · <chủ đề>", "6 bộ mới:" lưới 3 × 2 (Hán 22 + biến thể vàng + Hán Việt), "+10 Văn tiền / buổi mới",
+  "Câu hỏi: đúng x / 3", "Học tiếp buổi n+1 · <chủ đề>?", hai ô "Học tiếp" / "Đứng dậy".
+- **Kiểm tra Bộ thủ** (`kiem-tra-*`): "Kiểm tra Bộ thủ" + "Câu i / 30 · đã làm n" + vạch 30 đoạn; đề ví dụ "河 có bộ nào?"; ô đáp án dạng bộ = Hán 24
+  + Hán Việt 14 nghiêng; chọn = viền vàng (không báo đúng / sai tới khi nộp — R-LOP-4); "Câu trước" / "Câu sau". 5 dạng đề: bộ → nghĩa · bộ → Hán Việt ·
+  nghĩa → bộ · chữ → bộ · nghe tên bộ → bộ (kế hoạch B2, R-TU-2).
+- **Kết quả đạt** (`ket-qua-dat-doc`) + **Chứng chỉ** (`chung-chi-*`): như HSK; dòng cấp "Bộ thủ · Nhập môn", số liệu "214 bộ thủ · 36 buổi · điểm
+  kiểm tra n / 30", lời thầy "Giờ chữ lạ nào con cũng tìm được bộ.", nút "Đăng ký HSK 1" + "Xem lại lộ trình Bộ thủ". Túi đồ tab Sách + đồ treo gian
+  trong "Chứng chỉ Bộ thủ" dùng nguyên `LopHoc-tui-do-doc` / `LopHoc-treo-nha-doc` (đổi chữ).
+- Dữ liệu mẫu trên artboard (bộ tiêu biểu 36 buổi, chủ đề buổi 1–6) chỉ minh hoạ — thứ tự thật theo dữ liệu B1 (`web/src/zones/boThu/`).
+- Chuỗi: khoá `courseBoThu*`, `courseRewardHang*`, `courseTestNow`, `courseLevelTabHigh`, `boardBoThu*`, `lectureBoThu*` trong `l10n/vi.arb`.
+  Ảnh `screens/LopBoThu-*.png` (16, 2×). Nguồn `source/LopBoThu-*.dc.html` (bảng đen: nền `../concept/lop-hoc/trong-lop.png`; trang lớp: ảnh Mặc Ông
+  `/_blob/` trên canvas như `LopHoc-*`). Luật: R-LOP-2/3/4/5/8, R-HUD-4/5, R-TU-2.

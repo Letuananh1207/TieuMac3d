@@ -265,3 +265,12 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | **Viên lọc thả xuống** "Vị trí: … ▾" + bảng chọn 9 dòng (chọn nền son, số 0 mờ) — dùng chung cho túi đồ khi > 5 lựa chọn | `TuiTrangPhuc-*`, `-loc-doc` | `--paper-2`, `--son` |
 | **Huy hiệu đang mặc** — tròn ngọc 26 viền trắng, ✓ trắng, góc trên phải ô | `TuiTrangPhuc-*` | `--ngoc` #7CC7A6 |
 | **Nút dòng chi tiết Mặc / Cởi / Mặc cả bộ** — son đặc (như "Đọc") / trắng viền son nhạt | `TuiTrangPhuc-*` | `--son`, `--son-dark` |
+
+## Thêm ở 2026-11-24.1 (khoá Bộ thủ, V-261)
+
+| Thành phần | Artboard | Token |
+|---|---|---|
+| Cột tab chọn khoá **8 ô** (Bộ thủ · HSK 1…6 · HSK 7–9), ô 66 / 69 cao; ô **Bộ thủ màu ngọc** (thường `#E4F3EA` sọc `#3E9B78`, chọn `#2F8F6A`) + băng tiêu đề ngọc cho trang khoá Bộ thủ | `LopBoThu-chon-*`, `-lo-trinh-*`, `-chung-chi-*` | jade, son, wood |
+| Ô thưởng "Treo ở Nhà của ta" (hình nhà nhỏ) — ô thứ ba hàng thưởng, thay "Mở HSK n+1" | `LopBoThu-chon-*`, `-ket-qua-dat-doc` | slot, son |
+| Ô buổi **có bộ tiêu biểu** (Hán + số) lưới 6 × 6 · chip bộ thủ (gốc + biến thể + Hán Việt) | `LopBoThu-lo-trinh-*` | slot, line |
+| Bảng đen bộ thủ: dạng gốc + biến thể vàng + Hán Việt + chữ ví dụ **tô phấn vàng phần bộ** (chồng chữ cắt `clip-path`) · ô đáp án Hán + Hán Việt | `LopBoThu-giang-*`, `-kiem-tra-*` | phấn (Buổi giảng) |

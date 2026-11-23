@@ -2374,5 +2374,173 @@
   "chonDeTuDangVao": "Đang vào Học Xá…",
   "@chonDeTuDangVao": {
     "description": "Màn Chọn đệ tử — 2026-11-22.37 (ChonDeTu-*, V-251)"
+  },
+  "courseBoThuTab": "Bộ thủ",
+  "@courseBoThuTab": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseLevelTabHigh": "HSK 7–9",
+  "@courseLevelTabHigh": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuRibbon": "Khoá Bộ thủ",
+  "@courseBoThuRibbon": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuTitle": "Khoá Bộ thủ · Nhập môn",
+  "@courseBoThuTitle": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuTeacher": "Chữ Hán nào cũng ghép từ bộ. Học đủ 214 bộ thủ, nhìn chữ lạ con cũng đoán được nghĩa.",
+  "@courseBoThuTeacher": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuFactSessions": "36 buổi · mỗi buổi 6 bộ",
+  "@courseBoThuFactSessions": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuFactRadicals": "214 bộ thủ · dạng gốc + biến thể",
+  "@courseBoThuFactRadicals": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuFactTest": "Kiểm tra cuối khoá: 30 câu, đạt từ 24",
+  "@courseBoThuFactTest": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuRewardLead": "Đạt kiểm tra cuối khoá được",
+  "@courseBoThuRewardLead": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuCert": "Chứng chỉ Bộ thủ",
+  "@courseBoThuCert": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseRewardHang": "Treo ở Nhà của ta",
+  "@courseRewardHang": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseRewardHangSub": "đồ treo gian trong",
+  "@courseRewardHangSub": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseTestNow": "Thi ngay",
+  "@courseTestNow": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuTestNowNote": "đạt thì như học xong cả khoá.",
+  "@courseBoThuTestNowNote": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuPathRibbon": "Bộ thủ · Lộ trình",
+  "@courseBoThuPathRibbon": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuProgress": "{done}/36 buổi · {count}/214 bộ",
+  "@courseBoThuProgress": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuNextCount": "{n} bộ",
+  "@courseBoThuNextCount": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuTestCard": "Bài kiểm tra cuối khoá",
+  "@courseBoThuTestCard": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuTestCardSub": "30 câu · mở khi học xong 36 buổi",
+  "@courseBoThuTestCardSub": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuPathNote": "Mỗi ô là bộ tiêu biểu của buổi · học theo thứ tự, xem lại buổi đã học thoải mái.",
+  "@courseBoThuPathNote": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuPassed": "Đạt rồi! Giờ nhìn chữ lạ con đã biết tìm bộ. Đây là chứng chỉ Bộ thủ.",
+  "@courseBoThuPassed": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuResult": "Kết quả Bộ thủ",
+  "@courseBoThuResult": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuCertLevel": "Bộ thủ · Nhập môn",
+  "@courseBoThuCertLevel": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuCertStats": "214 bộ thủ · 36 buổi · điểm kiểm tra {score} / 30",
+  "@courseBoThuCertStats": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuCertBody": "đã hoàn thành khoá học và đạt kiểm tra cuối khoá",
+  "@courseBoThuCertBody": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuCertTeacher": "Giờ chữ lạ nào con cũng tìm được bộ.",
+  "@courseBoThuCertTeacher": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "courseBoThuCertWhere": "Xem lại ở tab Bộ thủ của lớp",
+  "@courseBoThuCertWhere": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuVariantNote": "khi đứng trong chữ",
+  "@boardBoThuVariantNote": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuStrokes": "{n} nét",
+  "@boardBoThuStrokes": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuExamples": "Chữ ví dụ — bộ tô phấn vàng",
+  "@boardBoThuExamples": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuMeaningQ": "{radical} nghĩa là gì?",
+  "@boardBoThuMeaningQ": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuHanVietQ": "{radical} tên Hán Việt là gì?",
+  "@boardBoThuHanVietQ": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuWhichRadicalQ": "Bộ nào nghĩa là “{meaning}”?",
+  "@boardBoThuWhichRadicalQ": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuInCharQ": "{char} có bộ nào?",
+  "@boardBoThuInCharQ": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuListenQ": "Nghe tên bộ — bộ nào?",
+  "@boardBoThuListenQ": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuWrongLine": "{radical} {hanViet} = {meaning}",
+  "@boardBoThuWrongLine": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuSessionEnd": "Hết buổi {n} · {topic}",
+  "@boardBoThuSessionEnd": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuNewRadicals": "{n} bộ mới:",
+  "@boardBoThuNewRadicals": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuNext": "Học tiếp buổi {n} · {topic}?",
+  "@boardBoThuNext": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "boardBoThuTest": "Kiểm tra Bộ thủ",
+  "@boardBoThuTest": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "lectureBoThuProgress": "Bộ {i} / {n} · đang giảng",
+  "@lectureBoThuProgress": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "lectureBoThuTest": "Bài kiểm tra Bộ thủ",
+  "@lectureBoThuTest": {
+    "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
   }
 }
