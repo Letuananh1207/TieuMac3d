@@ -3,6 +3,12 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.3 — Biển "Bến Câu" ở Cung Ngọc Đáy Biển: chỗ vào trò Câu Cá Mang Chữ (V-262 K8)
+
+- Loại: cảnh 3D (bố cục nhỏ — miễn concept) · trường đặc tả mới `troTuVung` trong `design/scene/bong-lai.json`: biển gỗ "Bến Câu" ở (11; 21)
+  trên Sân Cát Trắng, đứng gần → nút "Cách chơi" + nút tròn "Câu cá" (dùng lại nút có sẵn). Ba trò kia chưa đặt chỗ vào. Kế hoạch
+  `docs/tasks/2026-11-24-tro-cung-ngoc.md`.
+
 ## 2026-11-24.2 — Ảnh mẫu màn chơi 2D: 4 trò từ vựng ở Cung Ngọc Đáy Biển + màn chọn màn (V-262)
 
 - Loại: concept (ảnh mẫu giao diện) · Phiếu `docs/phieu_thiet_ke/2026-11-23-concept-tro-cung-ngoc.md` (phiếu ý tưởng `docs/y_tuong/2026-11-23-tro-choi-cung-ngoc.md`).
