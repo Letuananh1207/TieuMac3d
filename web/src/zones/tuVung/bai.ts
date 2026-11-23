@@ -10,7 +10,8 @@ export interface BaiHoc {
   id: string;
   /** chủ đề tiếng Việt */
   ten: string;
-  cap: 1 | 2;
+  /** cấp HSK (1, 2); `0` = khoá Bộ thủ (`boThu/buoi.ts`, `tu` = mã bộ) */
+  cap: number;
   /** mã từ (= chữ giản thể) theo thứ tự trang */
   tu: readonly string[];
 }

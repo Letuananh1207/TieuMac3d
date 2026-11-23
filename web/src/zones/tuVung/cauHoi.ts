@@ -6,8 +6,11 @@
 import { bienThanh } from './thanh';
 import { TU_VUNG, type Tu } from './tu';
 
-/** Dạng câu: a chữ → nghĩa · b nghe → nghĩa · c chữ → pinyin · d nghĩa → chữ · e nghe → chữ (R-TU-2). */
-export type DangCau = 'chu-nghia' | 'nghe-nghia' | 'chu-pinyin' | 'nghia-chu' | 'nghe-chu';
+/**
+ * Dạng câu: a chữ → nghĩa · b nghe → nghĩa · c chữ → pinyin · d nghĩa → chữ · e nghe → chữ (R-TU-2). Khoá Bộ thủ thêm (dựng ở
+ * `boThu/cauHoiBo.ts`; a / d dùng chung với bộ): `bo-hanviet` bộ → tên Hán Việt · `chu-bo` chữ → bộ · `nghe-bo` nghe tên bộ → bộ.
+ */
+export type DangCau = 'chu-nghia' | 'nghe-nghia' | 'chu-pinyin' | 'nghia-chu' | 'nghe-chu' | 'bo-hanviet' | 'chu-bo' | 'nghe-bo';
 
 /** Số phương án mỗi câu (R-TU-2). */
 export const SO_PHUONG_AN = 4;
@@ -24,6 +27,10 @@ export interface CauHoi {
   options: string[];
   /** chỉ số đáp án trong `options` */
   answer: number;
+  /** câu `chu-bo`: chữ được hỏi ("河 có bộ nào?") */
+  chu?: string;
+  /** chữ phụ dưới từng phương án (câu `chu-bo`: tên Hán Việt của bộ) */
+  phu?: string[];
 }
 
 /** Một từ kèm các câu hỏi về nó. */
