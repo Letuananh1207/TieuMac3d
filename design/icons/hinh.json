@@ -3998,133 +3998,133 @@
       "ma": "cg-ty",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Tý — chuột (23–1h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Tý — chuột (23–1h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-suu",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Sửu — trâu (1–3h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Sửu — trâu (1–3h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-dan",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Dần — hổ (3–5h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Dần — hổ (3–5h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-mao",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Mão — mèo (5–7h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Mão — mèo (5–7h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-thin",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Thìn — rồng (7–9h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Thìn — rồng (7–9h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-ty-ran",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Tỵ — rắn (9–11h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Tỵ — rắn (9–11h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-ngo",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Ngọ — ngựa (11–13h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Ngọ — ngựa (11–13h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-mui",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Mùi — dê (13–15h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Mùi — dê (13–15h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-than",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Thân — khỉ (15–17h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Thân — khỉ (15–17h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-dau",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Dậu — gà (17–19h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Dậu — gà (17–19h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-tuat",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Tuất — chó (19–21h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Tuất — chó (19–21h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     },
     {
       "ma": "cg-hoi",
       "nhom": "con-giap",
       "dot": 1,
-      "mo_ta": "Con giáp Hợi — lợn (21–23h) — biểu tượng nét sáng hổ phách trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
+      "mo_ta": "Con giáp Hợi — lợn (21–23h) — biểu tượng nét sáng hổ phách vẽ kiểu Sơn Hải Kinh trên đỉnh nhật quỹ (sprite, V-20261123-256). Nền trong suốt, alpha = độ sáng (hợp hoà trộn cộng).",
       "co": [
         160,
         256
       ],
-      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 3 (nét đèn trên nền đen)"
+      "cau_lenh": "phiếu docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md — lưới 4×3 lượt 4 bản A (nét Sơn Hải Kinh, màu đèn hổ phách trên nền đen)"
     }
   ]
 }

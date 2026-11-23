@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: 12 con giáp Việt Nam trên đỉnh nhật quỹ (V-20261123-256)
-- Trạng thái: đã chốt (2026-11-23.1) — kiểu nét sáng hổ phách, không huy hiệu (người dùng đổi)
+- Trạng thái: đã chốt (2026-11-23.2) — nét Sơn Hải Kinh bản A, màu đèn hổ phách, không huy hiệu
 - Đợi bởi: việc code sprite con giáp lơ lửng trên đỉnh đồng hồ đá (Quảng Trường Khởi Nguyên Trấn) — cần 12 hình theo giờ
 
 Người dùng 2026-11-23: "trên đầu của đồng hồ đá hiện ảnh biểu tượng con vật đúng theo giờ". Chọn: ảnh **nổi lơ lửng trên đỉnh nhật quỹ,
@@ -96,3 +96,4 @@ A cute chibi pig, soft rosy-pink skin, round snout with two nostrils, small flop
 
 ## Kết quả
 - 2026-11-23.1: lượt 3 chốt (`C:/ai3d/gemini/ra/hinh-con-giap/luoi-3.png`); lượt 1 huy hiệu đất sét và lượt 2 xu đá khắc bị loại.
+- 2026-11-23.2: người dùng muốn cách vẽ Sơn Hải Kinh (giữ màu đèn) → lưới `luoi-shk-a.png` (chọn A, bản B dễ thương hơn bị loại); thay hình 2026-11-23.1.

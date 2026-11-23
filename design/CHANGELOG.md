@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-23.2 — 12 con giáp vẽ lại theo nét Sơn Hải Kinh, giữ màu đèn hổ phách (V-20261123-256, thay hình của 2026-11-23.1)
+
+- Loại: giao diện (hình minh hoạ / sprite) · Phiếu `docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md`. Người dùng chưa ưng hình 2026-11-23.1, muốn "mang màu sắc
+  cổ như Sơn Hải Kinh" rồi nói rõ: "không phải là màu mà là **cách vẽ**" → giữ màu đèn hổ phách (lõi vàng trắng, nét cam vàng, quầng sáng trên nền đen),
+  đổi **nét vẽ** theo tranh khắc gỗ Sơn Hải Kinh: nét bút lông / khắc gỗ to nhỏ, xoáy mây trên thân, bờm / đuôi như lửa, khớp xoắn ốc, dáng sải bước
+  nghiêng như tranh cuộn / gương đồng cổ. Hai bản: **A sát cổ (chọn)** · B cùng nét nhưng đầu to chân ngắn. Thứ tự Việt Nam: Tý chuột … Mão **mèo** … Hợi lợn.
+- Ghi đè cùng tệp của 2026-11-23.1: `design/icons/nguon/cg-*.png` (512, alpha = độ sáng), `design/icons/xuat/cg-*.webp` + `@256`,
+  `design/icons/con-giap/<ma>.png`, `design/icons/hinh.json` nhóm `con-giap` (mô tả cập nhật). Lọc mẩu nét lạc ô (đuôi rồng sang ô rắn), xoá sao Gemini.
+- Sprite: dùng hoà trộn cộng (additive). Không đổi luật.
+
 ## 2026-11-23.1 — Hình 12 con giáp trên đỉnh nhật quỹ — biểu tượng nét sáng hổ phách (V-20261123-256)
 
 - Loại: giao diện (hình minh hoạ / sprite) · Phiếu `docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md`. Ảnh Gemini (Claude Desktop trên trình duyệt),
