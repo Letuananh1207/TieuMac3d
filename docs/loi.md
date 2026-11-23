@@ -19,6 +19,21 @@ Mức độ:
 
 ## Đang mở
 
+### L-41 · Pinyin trên bảng đen thiếu dấu ǐ (shuǐ, xǐ hiện tách dấu)
+
+- Trạng thái: mới · Mức độ: nhỏ (chữ vẫn đọc được, dấu thanh tách rời — sai thanh điệu khi học) · Phần: lớp học / bảng đen 3D (`bangGiangBo.ts`, bảng HSK) · Quy tắc: R-LOP-8
+- Báo: 2026-11-24 — phát hiện khi làm V-261 B (chụp headless bảng đen bộ thủ), chưa có người dùng báo
+- Các bước: 1. Vào Học Đường, học buổi Bộ thủ có bộ 水 (tên gọi 三点水 sān diǎn shuǐ) 2. Nhìn dòng pinyin trên bảng đen
+- Mong đợi / thực tế: "shuǐ" liền một chữ / chữ i và dấu thanh hiện tách rời (font Lora thiếu ký tự ǐ — nghi các mặt font cùng độ đậm không khai `unicode-range`, rơi sang font khác)
+- Bằng chứng: ảnh `docs/tasks/anh/V261B-*.png` (bảng đen bộ thủ). Chưa kiểm bảng HSK.
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-11-24: ghi từ báo cáo V-261 B.
+
+
 ### L-40 · Đồ đội đầu (nón lá…) nằm quá cao, không khớp đầu
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (trông như nón bay trên đầu) · Phần: trang phục (`web/src/player/trangPhucRig.ts` `GAN_CUNG`) · Quy tắc: R-TP-3
