@@ -15,11 +15,11 @@ const { buildWorld } = await import('./world');
 const spec = loadScene(HOME_SCENE).spec;
 const colliders = new Colliders();
 const world = buildWorld(new THREE.Scene(), colliders, spec);
-const SAN_Y = 18; // sân trước Tổ Sư Đường (`terrain.plateaus` y 18)
+const SAN_Y = 18; // sân trước Học Đường (`terrain.plateaus` y 18)
 const R = 0.5; // bán kính nhân vật (R-VA-1)
-const HALL = spec.buildings.find((b) => b.id === 'to-su-duong')!; // nhà Tổ Sư Đường cũ trên đài — Tổ Sư Đường (V-255)
-/** Mép trước nền Tổ Sư Đường (z) và chiều dài bậc thềm (`hoc_duong.ts`: nền rộng hơn thân 1 m mỗi bên + hiên nới `porch` — V-257, bậc 4 m). */
-const STEP_Z0 = HALL.z + (HALL.d + 2) / 2 + (HALL.porch ?? 0);
+const HALL = spec.buildings.find((b) => b.id === 'hoc-duong')!;
+/** Mép trước nền Học Đường (z) và chiều dài bậc thềm (`hoc_duong.ts`: nền rộng hơn thân 1 m mỗi bên, bậc 4 m). */
+const STEP_Z0 = HALL.z + (HALL.d + 2) / 2;
 const STEP_RUN = stepCount(spec.buildingStyle) * STEP_DEPTH;
 /** Chân thành bậc hai bên (L-36): x ±2…±2,2 quanh trục nhà, dọc suốt bậc. */
 const STEP_WALLS = [-1, 1].map((s) => ({ minX: HALL.x + (s < 0 ? -2.2 : 2), maxX: HALL.x + (s < 0 ? -2 : 2.2), minZ: STEP_Z0, maxZ: STEP_Z0 + STEP_RUN }));
@@ -42,7 +42,7 @@ function walk(x: number, z: number, tx: number, tz: number): { x: number; z: num
   return { ...p, y };
 }
 
-describe('Bậc thềm lên nền Tổ Sư Đường (L-36)', () => {
+describe('Bậc thềm lên nền Học Đường (L-36)', () => {
   it('R-VA-2 (L-36): đi thẳng từ sân lên bậc thềm — chân cao dần theo bậc tới nền giảng đường, không đi xuyên bậc', () => {
     const hall = HALL;
     const g = world.surface;
@@ -70,17 +70,17 @@ function pushed(x: number, z: number, y: number): boolean {
   return Math.hypot(p.x - x, p.z - z) > 1e-6;
 }
 
-describe('Sân trước Tổ Sư Đường — va chạm (L-34)', () => {
+describe('Sân trước Học Đường — va chạm (L-34)', () => {
   it('R-VA-1 (L-34): đi ngang sân (giữa bậc thềm và mép trước) không vướng tường vô hình — đài Truyền Tống dưới hốc không chặn sân trên', () => {
     const blocked: string[] = [];
     // trừ đúng chân thành hai bên bậc thềm (L-36 — vật cản thật), còn lại toàn sân phải thông
-    for (let z = STEP_Z0 + 0.5; z <= -58; z += 0.5) for (let x = -11; x <= 11; x += 0.25) if (!nearStepWall(x, z) && pushed(x, z, SAN_Y)) blocked.push(`(${x}; ${z})`);
+    for (let z = -62.5; z <= -58; z += 0.5) for (let x = -11; x <= 11; x += 0.25) if (!nearStepWall(x, z) && pushed(x, z, SAN_Y)) blocked.push(`(${x}; ${z})`);
     expect(blocked).toEqual([]);
     // thành bậc chỉ chặn sát chân thành: bước 0,25 m ngoài vùng chạm đã thông
-    expect(pushed(HALL.x + 2.2 + R + 0.05, STEP_Z0 + 1, SAN_Y)).toBe(false);
+    expect(pushed(HALL.x + 2.2 + R + 0.05, -62, SAN_Y)).toBe(false);
   });
 
-  it('R-VA-1 (L-34): lối hai bên nền Tổ Sư Đường (giữa lan can nền và lan can sân) thông — cây không đứng giữa lối', () => {
+  it('R-VA-1 (L-34): lối hai bên nền Học Đường (giữa lan can nền và lan can sân) thông — cây không đứng giữa lối', () => {
     const blocked: string[] = [];
     for (const x of [-10.7, 10.7]) for (let z = -73.5; z <= -58; z += 0.5) if (pushed(x, z, SAN_Y)) blocked.push(`(${x}; ${z})`);
     expect(blocked).toEqual([]);
@@ -93,7 +93,7 @@ describe('Sân trước Tổ Sư Đường — va chạm (L-34)', () => {
   });
 });
 
-describe('Thành hông bậc thềm Tổ Sư Đường (L-36)', () => {
+describe('Thành hông bậc thềm Học Đường (L-36)', () => {
   it('R-VA-1 (L-36): có vật cản khớp chân thành hai bên bậc, chỉ chặn từ sân tới nền nhà — không chặn hốc Truyền Tống Đài dưới', () => {
     for (const w of STEP_WALLS) {
       const b = colliders.boxes.find((o) => Math.abs(o.minX - w.minX) < 1e-6 && Math.abs(o.maxX - w.maxX) < 1e-6 && Math.abs(o.minZ - w.minZ) < 1e-6 && Math.abs(o.maxZ - w.maxZ) < 1e-6);
@@ -105,7 +105,7 @@ describe('Thành hông bậc thềm Tổ Sư Đường (L-36)', () => {
   });
 
   it('R-VA-1 (L-36): đi ngang từ sân vào hông bậc bị chặn ở thành bậc — không lọt vào khối bậc', () => {
-    for (const z of [0.2, 0.6, 1.5, 2].map((dz) => STEP_Z0 + dz)) {
+    for (const z of [-62.8, -62.4, -61.5, -61]) {
       for (const s of [-1, 1]) {
         const end = walk(HALL.x + s * 6, z, HALL.x, z);
         expect(Math.abs(end.x - HALL.x)).toBeGreaterThanOrEqual(2.2 + R - 0.05); // dừng ngoài thành
@@ -125,13 +125,13 @@ describe('Thành hông bậc thềm Tổ Sư Đường (L-36)', () => {
   });
 });
 
-describe('Lan can bục Tổ Sư Đường liền mạch (L-35)', () => {
+describe('Lan can bục Học Đường liền mạch (L-35)', () => {
   const t = spec.terrain;
   const covered = (x: number, z: number): boolean => colliders.boxes.some((b) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && b.minY === undefined);
 
   it('R-VA-1 (L-35): góc / chỗ nối không hổng — mép sân và chiếu nghỉ đường lên có hộp va chạm suốt, chỉ hở ở lối bậc', () => {
     const holes: string[] = [];
-    // sân Tổ Sư Đường: mép sau, hai bên tới lối bậc (−61,55), góc trước ngoài mái hốc (|x| 10…12)
+    // sân Học Đường: mép sau, hai bên tới lối bậc (−61,55), góc trước ngoài mái hốc (|x| 10…12)
     for (let x = -12; x <= 12; x += 0.25) if (!covered(x, -75)) holes.push(`sau (${x}; −75)`);
     for (const x of [-12, 12]) for (let z = -75; z <= -61.6; z += 0.25) if (!covered(x, z)) holes.push(`bên (${x}; ${z})`);
     for (const x of [-12, -11, -10.2, 10.2, 11, 12]) if (!covered(x, -57)) holes.push(`trước (${x}; −57)`);

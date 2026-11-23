@@ -3,6 +3,15 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-23.3 — hoàn nguyên Học Đường (V-259)
+
+- Loại: cảnh 3D (bố cục) · luồng/luật · Người dùng 2026-11-23: "hãy cho học đường quay trở lại ở chỗ tổ sư đường như cũ" → hoàn nguyên hẳn.
+- `scene.json` về đúng bản trước V-255: nhà `hoc-duong` lại ở (0; −68,5) trên núi sau Truyền Tống Đài (model `giang-duong`, đi thẳng vào lớp,
+  Mặc Ông `su-phu` (−2,4; −63,7)), khu "Học Đường" ở chỗ cũ. Bỏ Tổ Sư Đường (`porch`, cửa đóng, vòng sáng, cảnh riêng `to-su-duong.json` — xoá).
+- Bãi cỏ cạnh Thiên Bậc (−11; −27,5) trống lại: bỏ nhà sân trong, bục, chậu sen / mai; lan can z −17 liền lại; lối + biển "Vườn Bia" như cũ.
+- Thay 2026-11-22.38 (Học Đường mới) và 2026-11-23.1 (Tổ Sư Đường). Ảnh `docs/tasks/anh/V259-{hoc-duong,bai-co}.png`. Luật: R-VUNG-1, R-LOP-1,
+  R-VA-1/2/3, R-HANH-2/4/6/7, R-BANDO-2 về nội dung trước V-255.
+
 ## 2026-11-23.2 — 12 con giáp vẽ lại theo nét Sơn Hải Kinh, giữ màu đèn hổ phách (V-20261123-256, thay hình của 2026-11-23.1)
 
 - Loại: giao diện (hình minh hoạ / sprite) · Phiếu `docs/phieu_thiet_ke/2026-11-23-hinh-con-giap.md`. Người dùng chưa ưng hình 2026-11-23.1, muốn "mang màu sắc

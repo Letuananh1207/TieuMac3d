@@ -29,8 +29,7 @@ export function checkPlaceNames(
     if (HAN.test(p.ten)) out.push(`ban-do.json noi "${p.id}": tên "${p.ten}" có chữ Hán — tên nơi chỉ tiếng Việt (R-HUD-4)`);
   }
   for (const [scene, name] of scenes) {
-    // cảnh trong (gian trong, Tổ Sư Đường — V-257) / nông trại: không có nơi riêng, mang tên nơi cha
-    const place = places.find((p) => p.id === mapPlaceId(parentPlace(scene)));
+    const place = places.find((p) => p.id === mapPlaceId(scene));
     if (!place) continue;
     if (place.ten !== name) {
       out.push(`site.name của cảnh "${scene}" là "${name}" nhưng ban-do.json gọi là "${place.ten}" — hai nơi phải cùng một tên (R-HANH-1)`);
@@ -54,26 +53,6 @@ export const HOME_INSIDE = 'nha-ta-trong';
  */
 export const HOME_FARM = 'nong-trai';
 
-/**
- * Tổ Sư Đường bên trong (V-257): cảnh riêng gian thờ, tới bằng vòng sáng trên hiên Tổ Sư Đường ở trấn (R-HANH-4). Không có
- * nơi riêng trên bản đồ truyền tống — vẫn là "Khởi Nguyên Trấn".
- */
-export const TO_SU_INSIDE = 'to-su-duong';
-
-/**
- * Cảnh trong một nhà → cảnh nơi cha (cửa nhà nối hai cảnh này — R-HANH-4): nhãn cửa ("Vào nhà", "Tổ Sư Đường", "Ra ngoài")
- * không phải tên nơi; trong cảnh trong vẫn tính là đang ở nơi cha (bản đồ "Bạn đang ở đây", R-HANH-6/7).
- */
-export const INNER_SCENES: Readonly<Record<string, string>> = { [HOME_INSIDE]: HOME_OF_PLAYER, [TO_SU_INSIDE]: 'tong-mon' };
-
-/** Cảnh `a` và `b` là cặp nơi cha ↔ cảnh trong (cổng giữa hai bên là cửa nhà). */
-export const isDoorPair = (a: string, b: string): boolean => INNER_SCENES[a] === b || INNER_SCENES[b] === a;
-
-/** Cảnh nơi cha trên bản đồ truyền tống: cảnh trong → nơi cha, nông trại → Nhà của ta, còn lại chính nó. */
-export function parentPlace(sceneId: string): string {
-  return INNER_SCENES[sceneId] ?? (sceneId === HOME_FARM ? HOME_OF_PLAYER : sceneId);
-}
-
 /** Cảnh thuộc Nhà của ta (sân + gian trong + nông trại). */
 export function isHomeScene(sceneId: string | null | undefined): boolean {
   return sceneId === HOME_OF_PLAYER || sceneId === HOME_INSIDE || sceneId === HOME_FARM;
@@ -90,8 +69,8 @@ export function checkPortalLabels(
   const out: string[] = [];
   for (const [from, list] of portals) {
     for (const p of list) {
-      // về nhà: "Về nhà"; cửa nhà ↔ cảnh trong (cùng một nơi): nhãn cửa "Vào nhà" / "Ra sân" (V-68), "Tổ Sư Đường" / "Ra ngoài" (V-257)
-      if (!p.label || isHomeScene(p.scene) || isDoorPair(from, p.scene)) continue;
+      // về nhà: "Về nhà"; cửa nhà chính ↔ gian trong (cùng một nơi): nhãn cửa "Vào nhà" / "Ra sân" (V-68)
+      if (!p.label || isHomeScene(p.scene)) continue;
       const place = places.find((q) => q.id === mapPlaceId(p.scene));
       if (place && place.ten !== p.label) {
         out.push(`cổng ở "${from}" → "${p.scene}": nhãn "${p.label}" nhưng ban-do.json gọi nơi đó là "${place.ten}" — nhãn phải là tên nơi đến (R-HANH-4)`);

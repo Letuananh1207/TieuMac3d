@@ -37,7 +37,7 @@ const route = (s: number): XZ[] =>
     [24.25, -51.5], // chiếu nghỉ
     [24.25, -59],
     [8, -59], // đầu thang trên, sân Học Đường (trên mái hốc)
-    [6, -60], // sân trước bậc thềm (hiên nới tới z −61 — V-257)
+    [6, -63],
   ]);
 
 /** Từ Quảng Trường lên Thiên Bậc, đi thẳng vào hốc lên bậc nam của đài tới vòng trận. */
@@ -93,7 +93,7 @@ describe('Hai thang đối xứng lên Học Đường (V-237)', () => {
 
   it('R-VA-1: hốc núi — sàn 5,5 dưới mái, sân Học Đường trên mái vẫn 18 (tấm tầng trên); vách hốc chặn người ở sàn', () => {
     for (const [x, z] of [[-6.9, -54], [6.9, -54], [0, -49.5]] as XZ[]) expect(world.surface.heightAt(x, z, 5.5)).toBeCloseTo(5.5, 1);
-    for (const [x, z] of [[0, -58], [8, -59], [-8, -60], [0, -66]] as XZ[]) expect(world.surface.heightAt(x, z, 18)).toBeCloseTo(18, 1);
+    for (const [x, z] of [[0, -60], [8, -59], [-8, -62], [0, -66]] as XZ[]) expect(world.surface.heightAt(x, z, 18)).toBeCloseTo(18, 1);
     expect(clearanceAt(colliders, 8, -58, 5.5)).toBeLessThan(0);
     expect(clearanceAt(colliders, 0, -66, 5.5)).toBeLessThan(0);
     expect(clearanceAt(colliders, 8, -60, 18)).toBeGreaterThan(0.5); // trên sân Học Đường không vướng vách

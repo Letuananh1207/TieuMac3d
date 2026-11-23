@@ -11,7 +11,6 @@ import { columnXs, giangDuong, hallFloor, type RoomParts } from './kien_truc/die
 import { cuaHang } from './kien_truc/cua_hang';
 import { hiDai } from './kien_truc/hi_dai';
 import { hocDuong } from './kien_truc/hoc_duong';
-import { toSuDuong } from './kien_truc/to_su_duong';
 import { lauSach } from './kien_truc/lau_sach';
 import { gianTrong } from './kien_truc/gian_trong';
 import { nhaO } from './kien_truc/nha_o';
@@ -215,7 +214,6 @@ export const WALK_IN: Partial<Record<NonNullable<BuildingSpec['kind']>, WalkInBu
   'gian-trong': gianTrong,
   'hoc-duong': hocDuong,
   'tiem-may': tiemMay,
-  'to-su-duong': toSuDuong,
 };
 
 function worldPad(b: BuildingSpec, p: LocalPad, y0: number): Pad {

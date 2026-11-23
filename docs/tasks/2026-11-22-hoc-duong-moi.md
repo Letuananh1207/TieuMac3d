@@ -170,3 +170,10 @@ Thử trên máy: đi qua cổng → nói chuyện Mặc Ông → "Vào lớp" �
   R-VUNG-1, R-BANDO-2 (chờ đồng bộ — phiên chính chép); Bản đồ tính năng `lead/SKILL.md`.
 - [x] 14. **Test + đo**: `hocDuong.test.ts` (chỗ mới, khe lan can, nền phẳng, trả góc Quảng Trường), `thienBac.test.ts`, `areaMapScenes.test.ts`; draw call trước → sau
   (Canvas 3D): Quảng Trường 83 → 83, trên cao 77 → 76, trong lớp 80 → 65; ảnh `design/screens/HocDuongMoi-{ngoai,tren,trong}.png`; CHANGELOG 2026-11-22.38.
+
+## Hoàn nguyên (V-259, 2026-11-23)
+
+Người dùng: "hãy cho học đường quay trở lại ở chỗ tổ sư đường như cũ" → **hoàn nguyên hẳn**. Học Đường mới kiểu sân trong ở bãi cỏ
+cạnh Thiên Bậc gỡ hết (nhà, bục, chậu sen / mai, khe lan can — lan can z −17 liền lại, lối + biển "Vườn Bia" như cũ); Học Đường
+về chỗ cũ (0; −68,5) đúng như trước V-255. Mã sân trong xoá: `kien_truc/san_trong.ts`, `BuildingSpec.court`, `CourtSpec`,
+`COURT_DEFAULTS`, `courtOk`. Sổ luật + test về bản trước V-255. Ảnh `docs/tasks/anh/V259-{hoc-duong,bai-co}.png`. CHANGELOG 2026-11-23.3.

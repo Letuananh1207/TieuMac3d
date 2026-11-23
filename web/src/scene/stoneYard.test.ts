@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './loadSpec';
-import { INNER_SCENES, isHomeScene } from './placeNames';
+import { isHomeScene } from './placeNames';
 import { landingPad, START_HEADING } from './hacDuong';
 import { DEFAULT_SCENE } from './spec';
 import { checkStoneYardEmpty, resolveSceneSpec } from './specCheck';
@@ -30,7 +30,7 @@ describe('vòng trận chỉ ở Truyền Tống Đài, vùng có sân đá tr�
   });
 
   it('R-HANH-2: đủ 6 vùng', () => {
-    expect([...REGION_SCENES].filter((id) => !isHomeScene(id) && !INNER_SCENES[id]).sort()).toEqual(Object.keys(YARDS).sort());
+    expect([...REGION_SCENES].filter((id) => !isHomeScene(id)).sort()).toEqual(Object.keys(YARDS).sort());
   });
 
   for (const [id, center] of Object.entries(YARDS)) {

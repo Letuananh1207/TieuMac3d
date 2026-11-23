@@ -93,8 +93,6 @@ describe('cổng bấm nút (V-71 cửa gian trong "Ra sân", V-81 mọi cổng 
     expect(portalButtonText({ scene: 'tong-mon', label: 'Khởi Nguyên Trấn' })).toBe('Về Khởi Nguyên Trấn');
     expect(portalButtonText({ scene: 'nha-ta', label: 'Về nhà' })).toBe('Về nhà');
     expect(portalButtonText({ scene: 'nha-ta-trong', label: 'Vào nhà' })).toBe('Vào nhà');
-    expect(portalButtonText({ scene: 'to-su-duong', label: 'Tổ Sư Đường' })).toBe('Vào Tổ Sư Đường'); // vào cảnh trong (V-257)
-    expect(portalButtonText({ scene: 'tong-mon', label: 'Ra ngoài' })).toBe('Ra ngoài');
     expect(portalButtonText(OUT)).toBe('Ra sân');
   });
 

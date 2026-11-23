@@ -100,3 +100,10 @@ tải → ngồi bồ đoàn → "Ra ngoài" → đứng trước cửa ở tr�
 - Cảnh trong: cửa giữa vẫn đóng (chặn lối ra — ra bằng vòng), mái + mặt trước ẩn (khung phòng như gian trong).
 - Vòng sáng cổng giờ đặt trên nền nhà (`world.ts` `deckGround` thêm nền nhà kín / nhà vào được) — các vòng cũ không đổi độ cao.
 - Không đo được fps trước – sau (headless); draw call sau: trấn trước hiên 42, cảnh trong 36.
+
+## Hoàn nguyên (V-259, 2026-11-23)
+
+Bỏ Tổ Sư Đường: chỗ (0; −68,5) lại là Học Đường cũ đi thẳng vào được. Xoá `kien_truc/to_su_duong.ts`, `toSuDuong.test.ts`, cảnh
+`design/scene/to-su-duong.json`, kind `to-su-duong`, trường `porch` (+ `HallOpts` trong `dien.ts`), `TO_SU_INSIDE` / `INNER_SCENES` /
+`isDoorPair` / `parentPlace` (`placeNames.ts`, `portals.ts`, `main.ts`), vòng sáng trên nền nhà (`world.ts` `deckGround` về như cũ).
+Trường `closed` giữ (có trước V-255, nhà kín `nha-o` dùng). CHANGELOG 2026-11-23.3.

@@ -1,5 +1,5 @@
 /**
- * Học Đường / Tổ Sư Đường (V-255 — nhà Học Đường cũ trên đài) bằng model AI (V-206 B2 → V-232: Tripo `design/models/<model>.glb`, `/tai-nguyen`): model thay hình ngoài của khối
+ * Học Đường bằng model AI (V-206 B2 → V-232: Tripo `design/models/<model>.glb`, `/tai-nguyen`): model thay hình ngoài của khối
  * tạm — mái + mặt trước khối (`HOC_DUONG_OUTER`) ẩn, model co đều cho bề ngang khớp nền nhà (rộng `w` + 2), đáy ở mặt đất.
  * Va chạm, nền, bậc, nội thất, hoành phi khối vẫn của code. Đứng trong lớp (`inside`) → model ẩn, thấy nội thất khối (thay cho
  * mái mờ R-HUD-2). Thiếu file / nạp lỗi → khối tạm như cũ.
@@ -26,9 +26,9 @@ export const MODEL_SIGN = { y: 0.449, z: 0.342, scale: 1.2 };
 
 /**
  * Gắn model cho Học Đường `b` (nhóm nhà `house` đã dựng — `addWalkIn`). Trả về lời hứa xong (true = đã thay bằng model).
- * `room.update` được bọc để ẩn model khi người chơi ở trong; nhà kín (Tổ Sư Đường ở trấn — V-257) không có `room`: model luôn hiện.
+ * `room.update` được bọc để ẩn model khi người chơi ở trong.
  */
-export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, style: Style, house: THREE.Object3D, room: Room | undefined, y0: number): Promise<boolean> {
+export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, style: Style, house: THREE.Object3D, room: Room, y0: number): Promise<boolean> {
   const url = b.model ? staticModelUrl(b.model) : null;
   if (!url) return false;
   let model: THREE.Group;
@@ -51,7 +51,6 @@ export async function addHocDuongModel(scene: THREE.Scene, b: BuildingSpec, styl
   scene.add(model);
   const outer = house.getObjectByName(HOC_DUONG_OUTER);
   if (outer) outer.visible = false;
-  if (!room) return true;
   const update = room.update.bind(room);
   room.update = (dt, inside, y, eye) => {
     update(dt, inside, y, eye);

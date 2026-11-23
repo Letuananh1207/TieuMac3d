@@ -17,7 +17,7 @@ export interface AreaMapSource {
     /** `islands` (V-128): nhiều đảo — mỗi đảo tròn một nét mép (dải `to` thì bục lát của nó vẽ đất) */
     edge: { radius: number; islands?: readonly { x: number; z: number; r: number; to?: XZ }[] };
     plateaus?: readonly { from: XZ; to: XZ; y: number }[];
-    /** bậc đá (V-206 B5): vẽ như lối lát — đường lên Tổ Sư Đường (V-255), Thiên Bậc */
+    /** bậc đá (V-206 B5): vẽ như lối lát — đường lên Học Đường, Thiên Bậc */
     stairs?: readonly { from: XZ; to: XZ; width: number }[];
   };
   walls: {

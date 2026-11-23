@@ -180,6 +180,17 @@
     },
     {
       "from": [
+        -5,
+        -21.5
+      ],
+      "to": [
+        -20,
+        -35.6
+      ],
+      "width": 2.4
+    },
+    {
+      "from": [
         -47,
         -36
       ],
@@ -354,35 +365,16 @@
       "roofColor": "#2f3236"
     },
     {
-      "id": "to-su-duong",
-      "kind": "to-su-duong",
+      "id": "hoc-duong",
+      "kind": "hoc-duong",
       "x": 0,
       "z": -68.5,
       "w": 17,
       "d": 9,
       "rotY": 0,
-      "title": "Tổ Sư Đường",
-      "roofColor": "#3a3e46",
-      "model": "giang-duong",
-      "closed": true,
-      "porch": 2
-    },
-    {
-      "id": "hoc-duong",
-      "kind": "hoc-duong",
-      "x": -11,
-      "z": -27.5,
-      "w": 8.5,
-      "d": 8.6,
-      "rotY": 0,
       "title": "Học Đường",
       "roofColor": "#3a3e46",
-      "court": {
-        "d": 3.5,
-        "wallH": 2.2,
-        "corridor": 1.4,
-        "gate": 2.4
-      }
+      "model": "giang-duong"
     }
   ],
   "gates": [
@@ -419,11 +411,6 @@
     }
   ],
   "props": [
-    {
-      "kind": "chau-sen",
-      "x": -13.85,
-      "z": -20.9
-    },
     {
       "kind": "co",
       "x": 30,
@@ -557,6 +544,13 @@
       "z": -34
     },
     {
+      "kind": "bien-go",
+      "x": -14.5,
+      "z": -27.5,
+      "rotY": 90,
+      "text": "Vườn Bia"
+    },
+    {
       "kind": "bia-rua",
       "x": -33,
       "z": -43,
@@ -632,7 +626,7 @@
       "x": -19,
       "z": -9.4,
       "rotY": 90,
-      "text": "Thư viện · Vườn Bia"
+      "text": "Thư viện"
     },
     {
       "kind": "bien-go",
@@ -812,13 +806,6 @@
         "x": -12.5,
         "z": -12.5,
         "scale": 1.1,
-        "planter": true
-      },
-      {
-        "kind": "mai",
-        "x": -8.15,
-        "z": -20.9,
-        "scale": 0.9,
         "planter": true
       },
       {
@@ -1188,8 +1175,8 @@
     },
     {
       "id": "su-phu",
-      "x": -13.4,
-      "z": -22.7,
+      "x": -2.4,
+      "z": -63.7,
       "rotY": 0
     },
     {
@@ -1350,17 +1337,6 @@
         ]
       },
       {
-        "name": "Học Đường",
-        "from": [
-          -16.5,
-          -33
-        ],
-        "to": [
-          -5.75,
-          -18
-        ]
-      },
-      {
         "name": "Quảng Trường",
         "from": [
           -17,
@@ -1409,7 +1385,7 @@
         ]
       },
       {
-        "name": "Tổ Sư Đường",
+        "name": "Học Đường",
         "from": [
           -26.5,
           -75
@@ -1805,32 +1781,6 @@
         "pave": true,
         "blend": 1,
         "rail": true
-      },
-      {
-        "from": [
-          -16.25,
-          -22.2
-        ],
-        "to": [
-          -5.75,
-          -18
-        ],
-        "y": 0,
-        "pave": true,
-        "blend": 0.5
-      },
-      {
-        "from": [
-          -17,
-          -33.2
-        ],
-        "to": [
-          -5.5,
-          -18
-        ],
-        "y": 0,
-        "pave": false,
-        "blend": 2
       }
     ],
     "peaks": [
@@ -2534,16 +2484,6 @@
         -17
       ],
       "to": [
-        -12.6,
-        -17
-      ]
-    },
-    {
-      "from": [
-        -9.4,
-        -17
-      ],
-      "to": [
         -6.1,
         -17
       ]
@@ -2815,28 +2755,6 @@
         "rotY": 270
       },
       "label": "Thung Trúc Gió Hát"
-    },
-    {
-      "scene": "to-su-duong",
-      "area": {
-        "from": [
-          -1,
-          -63.2
-        ],
-        "to": [
-          1,
-          -61.2
-        ]
-      },
-      "arrive": {
-        "at": [
-          0,
-          -61.1
-        ],
-        "rotY": 0
-      },
-      "label": "Tổ Sư Đường",
-      "via": "nut"
     }
   ],
   "look": {
