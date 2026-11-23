@@ -36,6 +36,7 @@ export const DECOR_SHAPES: Readonly<Record<string, DecorShape>> = {
   'ke-sach': { w: 1.4, d: 0.45, h: 2.3 },
   'an-doc': { w: 1.2, d: 0.6, h: 0.9 },
   'binh-phong': { w: 1.7, d: 0.46, h: 1.75 },
+  'chung-chi-0': CHUNG_CHI_SHAPE,
   'chung-chi-1': CHUNG_CHI_SHAPE,
   'chung-chi-2': CHUNG_CHI_SHAPE,
 };
@@ -370,6 +371,7 @@ const BUILDERS: Readonly<Record<string, Builder>> = {
   'ke-sach': keSach,
   'an-doc': anDoc,
   'binh-phong': binhPhong,
+  'chung-chi-0': chungChi(0),
   'chung-chi-1': chungChi(1),
   'chung-chi-2': chungChi(2),
 };

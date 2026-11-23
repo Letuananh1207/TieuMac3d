@@ -9,7 +9,10 @@ import { AM_GIANG } from './lopHocGiang.g';
 import { buoiCua } from './lopHoc';
 import type { DangCau } from './tuVung/cauHoi';
 import type { BaiHoc } from './tuVung/bai';
-import { tuCuaBai, type Tu } from './tuVung/tu';
+import type { Tu } from './tuVung/tu';
+import { KHOA_BO_THU, tuCuaBuoi } from './boThu/buoi';
+import { laBo, tenHanViet, type TuBo } from './boThu/boThu';
+import type { CauHoi } from './tuVung/cauHoi';
 
 /** Âm một bước: âm Trung của từ / câu ví dụ, hoặc một câu lời giảng tiếng Việt. */
 export type Am = { k: 'zh'; tu: Tu; cau: boolean } | { k: 'vi'; text: string };
@@ -85,7 +88,8 @@ const zh = (tu: Tu, cau = false): Am => ({ k: 'zh', tu, cau });
  * nghĩa là …" → nghỉ 1 s; sau từ 2, 4, 6 một câu hỏi (viết đề + 4 ô → đọc đề → **chờ chọn**); cuối: hết buổi (chờ học tiếp / đứng dậy).
  * [words] mặc định = từ của bài.
  */
-export function kichBan(bai: BaiHoc, words: readonly Tu[] = tuCuaBai(bai)): Buoc[] {
+export function kichBan(bai: BaiHoc, words: readonly Tu[] = tuCuaBuoi(bai)): Buoc[] {
+  if (bai.cap === KHOA_BO_THU) return kichBanBo(bai, words.filter(laBo));
   const out: Buoc[] = [{ bang: { k: 'mo' }, am: vi(loiMo(buoiThu(bai), bai.ten, words.length)), viet: true, dong: 'dung', nghi: 0.4 }];
   words.forEach((t, i) => {
     const tu = (hien: 'tu' | 'cau', chi: PhanTu | null): BangBuoc => ({ k: 'tu', i, hien, chi });
@@ -108,6 +112,7 @@ export function kichBan(bai: BaiHoc, words: readonly Tu[] = tuCuaBai(bai)): Buoc
 
 /** Câu hỏi thứ [q] về từ [t]: viết đề + 4 ô → đọc đề (dạng a: âm từ + "nghĩa là gì?"; dạng d: "Chữ nào nghĩa là …?") → chờ chọn. */
 export function buocHoi(q: number, t: Tu): Buoc[] {
+  if (laBo(t)) return buocHoiBo(q, t);
   const bang: BangBuoc = { k: 'hoi', q };
   const viet: Buoc = { bang, am: null, viet: true, dong: 'viet', nghi: 0 };
   if (DANG_HOI[q % DANG_HOI.length] === 'nghia-chu') return [viet, { bang, am: vi(loiHoiChu(t)), viet: false, dong: 'chi', nghi: 0, cho: true }];
@@ -119,6 +124,7 @@ export const docDe = (q: number, t: Tu): Buoc[] => buocHoi(q, t).slice(1);
 
 /** Sau khi chọn ở câu hỏi [q]: đúng → thầy khen; sai → viết dòng đáp án + "Chưa đúng rồi. Đáp án là" + âm từ + "nghĩa là …". */
 export function buocDapAn(q: number, t: Tu, dung: boolean): Buoc[] {
+  if (!dung && laBo(t)) return buocSuaBo(q, t);
   if (dung) return [{ bang: { k: 'hoi', q }, am: vi(loiKhen(q)), viet: false, dong: 'chi', nghi: 0.6 }];
   const bang: BangBuoc = { k: 'hoi', q, lai: true };
   return [
@@ -148,7 +154,8 @@ export const amGiangPath = (text: string): string => `am/giang/${maLoi(text)}.mp
 
 /** Mọi câu lời giảng tiếng Việt của một bài (cả hai dạng câu hỏi mỗi từ, khen, sửa — bài kiểm tra dùng lại "Chữ nào nghĩa là …?"). */
 export function loiVietBai(bai: BaiHoc): string[] {
-  const words = tuCuaBai(bai);
+  const words = tuCuaBuoi(bai);
+  if (bai.cap === KHOA_BO_THU) return loiVietBuoiBo(bai, words.filter(laBo));
   const out = new Set<string>();
   for (const b of kichBan(bai, words)) if (b.am?.k === 'vi') out.add(b.am.text);
   for (const t of words) {
@@ -174,4 +181,96 @@ export function thoiLuongUoc(a: Am): number {
   if (a.k === 'vi') return 0.35 + [...a.text].length / CHU_GIAY;
   const han = [...(a.cau ? a.tu.example.han : a.tu.han)].filter((c) => /\p{Script=Han}/u.test(c)).length;
   return a.cau ? 0.6 + 0.3 * han : 0.5 + 0.4 * han;
+}
+
+/* ---------- buổi giảng bộ thủ (R-LOP-8 — thiết kế 2026-11-24.1 `LopBoThu-giang-*`, V-261 B4) ---------- */
+
+/** Bộ thứ i: "Bộ đầu tiên: bộ Thuỷ." */
+export const loiDauBo = (i: number, t: TuBo): string => `${i === 0 ? 'Bộ đầu tiên' : `Bộ ${THU[i] ?? `thứ ${i + 1}`}`}: bộ ${tenHanViet(t.bo)}.`;
+export const loiMoBo = (buoi: number, ten: string, k: number): string => `Buổi ${buoi}: ${ten}. Hôm nay mình học ${k} bộ thủ.`;
+export const loiBienBo = (t: TuBo): string => `Khi đứng trong chữ, bộ ${tenHanViet(t.bo)} viết gọn lại như nét phấn vàng.`;
+/** Câu về chữ ví dụ (đọc khi viết dòng chữ ví dụ) — bộ hiếm không có chữ ví dụ thì nói vậy. */
+export const loiViDuBo = (t: TuBo): string =>
+  t.bo.viDu.length ? `Mấy chữ này đều có bộ ${tenHanViet(t.bo)}, phần tô phấn vàng.` : `Bộ ${tenHanViet(t.bo)} ít gặp trong chữ thường dùng.`;
+/** Dòng giảng cuối bảng (cũng là lời thầy): "Chữ có bộ Thuỷ thường dính tới nước." */
+export const loiGhiBo = (t: TuBo): string => `Chữ có bộ ${tenHanViet(t.bo)} thường dính tới ${t.bo.nghia.split(/[,;]/)[0].trim()}.`;
+export const LOI_HOI_NGHIA_BO = 'Bộ này nghĩa là gì? Cháu chạm vào đáp án trên bảng.';
+export const loiHoiChuBo = (t: Tu): string => `Bộ nào nghĩa là “${t.meaning}”?`;
+export const loiDapAnBo = (t: TuBo): string => `bộ ${tenHanViet(t.bo)}, nghĩa là ${t.meaning}.`;
+/** Đề bài kiểm tra bộ thủ thầy đọc (chữ trên bảng ghi đủ — R-LOP-4). */
+export function loiDeBo(kind: CauHoi['kind'], t: TuBo): string {
+  if (kind === 'bo-hanviet') return 'Bộ này tên Hán Việt là gì?';
+  if (kind === 'chu-bo') return 'Chữ này có bộ nào?';
+  if (kind === 'nghe-bo') return `Bộ nào tên là ${tenHanViet(t.bo)}?`;
+  if (kind === 'nghia-chu') return loiHoiChuBo(t);
+  return 'Bộ này nghĩa là gì?';
+}
+
+/** Âm thầy đọc đề câu kiểm tra [q] về [t]: bộ → câu Việt theo dạng; từ → âm từ (câu chữ) hoặc "Chữ nào nghĩa là …?". */
+export function amDeThi(q: Pick<CauHoi, 'kind'>, t: Tu): Am {
+  if (laBo(t)) return vi(loiDeBo(q.kind, t));
+  return q.kind === 'nghia-chu' || q.kind === 'nghe-chu' ? vi(loiHoiChu(t)) : zh(t);
+}
+
+/**
+ * Kịch bản buổi bộ thủ: mở buổi → mỗi bộ: viết (gốc + biến thể + Hán Việt + nghĩa + tên gọi + số nét) → "Bộ …: bộ Thuỷ." → tên gọi
+ * (âm Trung — chưa có âm thì đọc thầm) → "nghĩa là …" → (biến thể) → viết chữ ví dụ → câu chữ ví dụ → dòng giảng → nghỉ; câu hỏi sau
+ * bộ 2, 4, 6; hết buổi.
+ */
+export function kichBanBo(bai: BaiHoc, words: readonly TuBo[]): Buoc[] {
+  const out: Buoc[] = [{ bang: { k: 'mo' }, am: vi(loiMoBo(buoiThu(bai), bai.ten, words.length)), viet: true, dong: 'dung', nghi: 0.4 }];
+  words.forEach((t, i) => {
+    const tu = (hien: 'tu' | 'cau', chi: PhanTu | null): BangBuoc => ({ k: 'tu', i, hien, chi });
+    out.push(
+      { bang: tu('tu', null), am: null, viet: true, dong: 'viet', nghi: 0 },
+      { bang: tu('tu', 'han'), am: vi(loiDauBo(i, t)), viet: false, dong: 'chi', nghi: 0 },
+      { bang: tu('tu', 'han'), am: zh(t), viet: false, dong: 'chi', nghi: 0.2 },
+      { bang: tu('tu', 'nghia'), am: vi(loiNghia(t)), viet: false, dong: 'chi', nghi: 0.3 },
+    );
+    if (t.bo.bien.length) out.push({ bang: tu('tu', 'nghia'), am: vi(loiBienBo(t)), viet: false, dong: 'chi', nghi: 0.3 });
+    out.push(
+      { bang: tu('cau', null), am: null, viet: true, dong: 'viet', nghi: 0 },
+      { bang: tu('cau', 'cau'), am: vi(loiViDuBo(t)), viet: false, dong: 'chi', nghi: 0.3 },
+      { bang: tu('cau', 'nghiaCau'), am: vi(loiGhiBo(t)), viet: false, dong: 'chi', nghi: 1 },
+    );
+    const q = SAU_TU.indexOf((i + 1) as (typeof SAU_TU)[number]);
+    if (q >= 0) out.push(...buocHoiBo(q, t));
+  });
+  out.push({ bang: { k: 'het' }, am: vi(loiHet(buoiThu(bai), baiKe(bai))), viet: true, dong: 'dung', nghi: 0, cho: true });
+  return out;
+}
+
+/** Câu hỏi xen về bộ: viết đề + 4 ô → đọc đề (bộ → nghĩa / nghĩa → bộ) → chờ chọn. */
+function buocHoiBo(q: number, t: TuBo): Buoc[] {
+  const bang: BangBuoc = { k: 'hoi', q };
+  const de = DANG_HOI[q % DANG_HOI.length] === 'nghia-chu' ? loiHoiChuBo(t) : LOI_HOI_NGHIA_BO;
+  return [
+    { bang, am: null, viet: true, dong: 'viet', nghi: 0 },
+    { bang, am: vi(de), viet: false, dong: 'chi', nghi: 0, cho: true },
+  ];
+}
+
+/** Chọn sai câu hỏi bộ: viết dòng đáp án + "Chưa đúng rồi. Đáp án là" + "bộ Thuỷ, nghĩa là nước." */
+function buocSuaBo(q: number, t: TuBo): Buoc[] {
+  const bang: BangBuoc = { k: 'hoi', q, lai: true };
+  return [
+    { bang, am: null, viet: true, dong: 'viet', nghi: 0 },
+    { bang, am: vi(LOI_SAI), viet: false, dong: 'chi', nghi: 0 },
+    { bang, am: vi(loiDapAnBo(t)), viet: false, dong: 'chi', nghi: 0.8 },
+  ];
+}
+
+/** Mọi câu lời giảng tiếng Việt của một buổi bộ thủ (cả hai dạng câu hỏi xen, sửa, khen, đề kiểm tra của các bộ trong buổi). */
+function loiVietBuoiBo(bai: BaiHoc, words: readonly TuBo[]): string[] {
+  const out = new Set<string>();
+  for (const b of kichBanBo(bai, words)) if (b.am?.k === 'vi') out.add(b.am.text);
+  for (const t of words) {
+    out.add(loiHoiChuBo(t));
+    out.add(loiDapAnBo(t));
+    for (const k of ['chu-nghia', 'bo-hanviet', 'chu-bo', 'nghe-bo'] as const) out.add(loiDeBo(k, t));
+  }
+  out.add(LOI_HOI_NGHIA_BO);
+  out.add(LOI_SAI);
+  for (const k of KHEN) out.add(k);
+  return [...out];
 }

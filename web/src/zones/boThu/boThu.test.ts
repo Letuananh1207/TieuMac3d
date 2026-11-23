@@ -103,7 +103,7 @@ describe('V-261 B2: giáo trình 36 buổi theo độ thường gặp (R-LOP-3)'
 
   test('chép cùng thứ tự ở Dart `app/lib/journey/bo_thu.dart` (tiến độ cũ R-LOP-6)', () => {
     const dart = readFileSync(new URL('../../../../app/lib/journey/bo_thu.dart', import.meta.url), 'utf8');
-    const rows = [...dart.matchAll(/^ {2}'(bo-\d\d)': \[([^\]]*)\],$/gm)].map((m) => [m[1], m[2].replace(/'/g, '').split(', ')]);
+    const rows = [...dart.matchAll(/^ {2}'(bo-\d\d)': \[([^\]]*)\],\r?$/gm)].map((m) => [m[1], m[2].replace(/'/g, '').split(', ')]);
     expect(rows).toEqual(BUOI_BO_THU.map((b) => [b.id, [...b.tu]]));
   });
 });

@@ -23,8 +23,8 @@ function stats(g: THREE.Object3D): { calls: number; tris: number } {
 }
 
 describe('Hình đồ trang trí', () => {
-  it('13 vật + 2 chứng chỉ (R-LOP-5) đều có hình và khung bao; khung ≤ 1,8 m', () => {
-    expect(DECOR_BUILT_IDS).toHaveLength(15);
+  it('13 vật + 3 chứng chỉ (R-LOP-5 — Bộ thủ, HSK 1, HSK 2) đều có hình và khung bao; khung ≤ 1,8 m', () => {
+    expect(DECOR_BUILT_IDS).toHaveLength(16);
     expect([...DECOR_BUILT_IDS].sort()).toEqual(Object.keys(DECOR_SHAPES).sort());
     for (const s of Object.values(DECOR_SHAPES)) {
       expect(s.w).toBeLessThanOrEqual(MAX_SIDE);
@@ -106,14 +106,14 @@ describe('Lớp đồ trang trí đặt tự do (R-NHA-2, R-NHA-7)', () => {
     expect(layer.ownBlocks().size).toBe(c.circles.length);
   });
 
-  it('R-NHA-7: 40 món 13 loại → draw call đồ trang trí ≤ 15 (InstancedMesh theo mã vật)', () => {
+  it('R-NHA-7: 40 món 16 loại (13 vật + 3 chứng chỉ) → draw call đồ trang trí ≤ 16 (InstancedMesh theo mã vật)', () => {
     const layer = new DecorLayer(new THREE.Scene(), new Colliders(), HOME, undefined, COLORS);
     const ids = Object.keys(DECOR_SHAPES);
     layer.setItems(Array.from({ length: 40 }, (_, i) => ({ item: ids[i % ids.length], x: (i % 8) * 2.5, z: Math.floor(i / 8) * 2.5, rot: (i % 8) * 45, blocks: false })));
     expect(instanced(layer).reduce((n, m) => n + m.count, 0)).toBeGreaterThanOrEqual(40);
-    expect(layer.drawCalls()).toBeLessThanOrEqual(15);
+    expect(layer.drawCalls()).toBeLessThanOrEqual(16);
     layer.setGhost({ item: 'mai', x: 1, z: 1, rot: 45, ok: false });
-    expect(layer.drawCalls()).toBeLessThanOrEqual(15 + 1 + 5); // + bóng ma + khung chân / mũi tên / lưới / vùng cấm
+    expect(layer.drawCalls()).toBeLessThanOrEqual(16 + 1 + 5); // + bóng ma + khung chân / mũi tên / lưới / vùng cấm
   });
 
   it('R-NHA-6: bắt món dưới con trỏ bằng chân món theo hướng', () => {

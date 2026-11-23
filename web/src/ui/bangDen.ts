@@ -227,6 +227,7 @@ export class BangDen {
       g.fillStyle = d.mau ?? PHAN.trang;
       g.fillText(d.s, x, base);
       const dw = ws[i] - (d.cach ?? 0) * S * f;
+      if (d.to) this.to(d, x, base, dw, d.co * f * S);
       if (d.gach) {
         g.fillStyle = rgba(PHAN.vang, 0.85);
         g.fillRect(x, base + 4 * S * f * 0.7, dw, 1.6 * S);
@@ -250,6 +251,19 @@ export class BangDen {
       g.lineTo(ax + 7 * S, ay + 7 * S);
       g.stroke();
     }
+  }
+
+  /** Tô phấn vàng phần bộ của chữ [d] (ô chữ rộng [w], cỡ [px]): cắt theo các hình `to` rồi viết chồng chữ vàng. */
+  private to(d: Doan, x: number, base: number, w: number, px: number): void {
+    const g = this.g;
+    const top = base - px * 0.88;
+    g.save();
+    g.beginPath();
+    for (const [x0, y0, x1, y1] of d.to ?? []) g.rect(x + x0 * w, top + y0 * px, (x1 - x0) * w, (y1 - y0) * px);
+    g.clip();
+    g.fillStyle = PHAN.vang;
+    g.fillText(d.s, x, base);
+    g.restore();
   }
 
   private o(n: Extract<Net, { k: 'o' }>): void {
@@ -284,6 +298,12 @@ export class BangDen {
     const tw = g.measureText(n.nhan).width;
     if (tw > maxW) g.font = font(n.kieu, (n.co * maxW) / tw, 700);
     g.fillText(n.nhan, (n.x + 36) * S, cy + (n.kieu === 'han' ? 1 : 0.5) * S);
+    if (n.phu) {
+      // chữ phụ (tên Hán Việt của bộ — thiết kế `LopBoThu-kiem-tra-*`: Hán 24 + Hán Việt 14 nghiêng)
+      const hw = g.measureText(n.nhan).width;
+      g.font = font('loraI', 14, 600);
+      g.fillText(n.phu, (n.x + 36) * S + hw + 8 * S, cy + 0.5 * S, (n.w - 36 - (n.dau ? 26 : 8)) * S - hw - 8 * S);
+    }
     if (!n.dau) return;
     const mx = (n.x + n.w - 6 - 11) * S;
     g.strokeStyle = chu;

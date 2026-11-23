@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hoc_xa_3d/journey/bo_thu.dart';
 import 'package:hoc_xa_3d/journey/course.dart';
 import 'package:hoc_xa_3d/journey/progress_store.dart';
 import 'package:hoc_xa_3d/journey/wallet.dart';
@@ -11,6 +12,9 @@ const day = 20406;
 List<String> lessons(int from, int to) => [for (var i = from; i <= to; i++) 'bai-${i.toString().padLeft(2, '0')}'];
 final all1 = lessons(1, 25);
 const k1 = CourseState(registered: [1]);
+
+/// Mã 50 bộ bản cũ (tiến độ `hanh-trinh.bo-thu` — R-LOP-6), như `web/src/zones/boThu/boThu.test.ts`.
+const maCu = ['truc', 'moc', 'thuy', 'son', 'thach', 'nhat', 'nguyet', 'vu', 'nhan', 'khau', 'muc', 'tam', 'thu', 'hoa', 'tho', 'dien', 'thao', 'dieu', 'ngu', 'mon', 'nu', 'tu', 'dai', 'tieu', 'ngon', 'mich', 'kim', 'suoc', 'dao', 'mien', 'boi', 'tuc', 'tau', 'xa', 'ma', 'y', 'thi', 'thuc', 'luc', 'huu', 'nghiem', 'xich', 'phu', 'ngoc', 'khuyen', 'nach', 'hoa-lua', 'me', 'hiet', 'bach'];
 
 CourseDone done(CourseResult r) => r is CourseDone ? r : throw StateError('$r');
 CourseResult exam(CourseState s, List<String> l, int correct, {int today = day, bool skip = false, int level = 1}) =>
@@ -24,7 +28,8 @@ void main() {
     expect(courseLessons(3), isEmpty);
     expect(levelOfLesson('bai-07'), 1);
     expect(levelOfLesson('bai-50'), 2);
-    expect(levelOfLesson('bai-51'), 0);
+    expect(levelOfLesson('bai-51'), -1);
+    expect(levelOfLesson('bo-03'), 0);
     final src = File('../web/src/zones/lopHoc.ts').readAsStringSync();
     expect(src, contains('KHOA_PHAM_VI: Readonly<Record<number, readonly [number, number]>> = { 1: [1, 25], 2: [26, 50] }'));
   });
@@ -130,6 +135,50 @@ void main() {
         '1': {'passDay': 5, 'best': 30, 'failDay': -1},
       },
     });
+  });
+
+  test('R-LOP-2/3: khoá Bộ thủ (mã 0) — 36 buổi bo-01…bo-36, đăng ký, học buổi kế; HSK 7–9 (mã 7) đang biên soạn', () {
+    expect(courseLevels, [0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(courseLessons(boThuLevel), hasLength(36));
+    expect(courseLessons(boThuLevel).first, 'bo-01');
+    expect(boThuSessions.values.expand((x) => x).toSet(), hasLength(214));
+    expect(done(registerLevel(CourseState.fresh, [], 0)).state.registered, [0]);
+    expect(registerLevel(CourseState.fresh, [], 7), const CourseRefused(CourseError.draft));
+    const kb = CourseState(registered: [0]);
+    expect(done(studySession(kb, [], 'bo-01', 10)).lesson, 'bo-01');
+    expect(studySession(kb, [], 'bo-02', 10), const CourseRefused(CourseError.notNext));
+    expect(studySession(CourseState.fresh, [], 'bo-01', 10), const CourseRefused(CourseError.notRegistered));
+    expect(exam(kb, courseLessons(0).sublist(0, 35), 30, level: 0), const CourseRefused(CourseError.notStudied));
+    expect(done(exam(kb, courseLessons(0), 26, level: 0)).passed, isTrue);
+    expect(certificateName(0), 'Chứng chỉ Bộ thủ');
+    expect(certificateName(7), 'Chứng chỉ HSK 7–9');
+    expect(certificateDecor(0), 'chung-chi-0');
+  });
+
+  test('R-LOP-6: bộ đã học (hanh-trinh.bo-thu, cả 50 bộ bản cũ) → buổi Bộ thủ đủ bộ coi như đã học; học buổi Bộ thủ ghi bộ, không vào từ đã học', () async {
+    SharedPreferences.setMockInitialValues({'hanh-trinh.bo-thu': maCu, 'tien.so-du': 0});
+    DateTime clock() => DateTime.utc(2025, 11, 14, 3);
+    final store = await ProgressStore.open(clock: clock);
+    expect(store.courseLessons, ['bo-01', 'bo-02', 'bo-03']);
+    expect(registeredLevels(store.course, store.courseLessons), {0});
+    expect(store.progress.lessons, isEmpty);
+    // buổi 1 đã học nhờ tiến độ cũ → xem lại, không thưởng
+    final again = await store.courseAct('hoc-buoi', lesson: 'bo-01', words: boThuSessions['bo-01'], title: 'Người và thân thể');
+    expect((again as CourseDone).amount, 0);
+    expect(store.coins, 0);
+    // buổi 4 (buổi kế) mới → +10, bộ vào bộ đã học, không vào từ đã học / Sổ từ
+    final r = await store.courseAct('hoc-buoi', lesson: 'bo-04', words: boThuSessions['bo-04'], title: 'Nói năng, đi lại');
+    expect((r as CourseDone).lesson, 'bo-04');
+    expect(store.coins, 10);
+    expect(store.progress.words, isEmpty);
+    expect(store.radicals, containsAll(['hanh', 'ngon']));
+    expect(store.courseLessons, ['bo-04', 'bo-01', 'bo-02', 'bo-03']);
+    expect(store.takeRewards().single.title, 'Nói năng, đi lại');
+    // thi ngay Bộ thủ đạt → chứng chỉ Bộ thủ, +50, đồ treo gian trong
+    expect(await store.courseAct('thi', level: 0, correct: 26, total: 30, skip: true), isA<CourseDone>());
+    expect(store.coins, 60);
+    expect(store.takeRewards(), [const Reward(RewardKind.certificate, 50, title: 'Chứng chỉ Bộ thủ')]);
+    expect(store.ownedDecor['chung-chi-0'], 1);
   });
 
   test('R-LOP-3: buổi mới thiếu từ → không ghi', () async {

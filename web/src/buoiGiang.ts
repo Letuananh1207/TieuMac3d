@@ -18,7 +18,8 @@ import type { KetQua } from './ui/lopHocHoc';
 import { oTheoSo, veBang, type BangView, type Net } from './zones/bangGiang';
 import { tenCap } from './zones/lopHoc';
 import { batDauBuoi, buocDang, chonHoi, dongHud, ngheLai, soDungHoi, tienBuoc, tuCuaCau, tuDaGiang, type BuoiRun } from './zones/lopHocBuoi';
-import { loiHoiChu, type Am } from './zones/lopHocGiang';
+import { amDeThi, type Am } from './zones/lopHocGiang';
+import { KHOA_BO_THU } from './zones/boThu/buoi';
 import { batDauThi, cauCuoi, chonThi, hoiNop, sangCau, soDaLam, tuLamSai, xemLai, type ExamRun } from './zones/lopHocThi';
 import { phimGiang } from './zones/phimTu';
 import type { SeatSpot } from './zones/seats';
@@ -304,7 +305,7 @@ export class BuoiGiang {
     const r = m.run;
     const b = buocDang(r);
     const bang = b.bang;
-    if (bang.k === 'mo') return { k: 'mo', buoi: r.index, ten: r.lesson.ten, soTu: r.words.length };
+    if (bang.k === 'mo') return { k: 'mo', buoi: r.index, ten: r.lesson.ten, soTu: r.words.length, bo: r.lesson.cap === KHOA_BO_THU };
     if (bang.k === 'tu') {
       const tu = r.words[bang.i];
       return { k: 'tu', tu, hien: bang.hien, chi: bang.chi, daGiang: tuDaGiang(r, bang.i), hinh: !!this.host.anh(tu.id), viet: b.viet };
@@ -490,13 +491,13 @@ export class BuoiGiang {
     if (doc && !m.kq && !r.nop) this.docDeThi();
   }
 
-  /** Thầy đọc đề (không giảng, không gợi ý): âm từ (câu chữ → …) hoặc "Chữ nào nghĩa là …?". */
+  /** Thầy đọc đề (không giảng, không gợi ý): âm từ (câu chữ → …) hoặc "Chữ nào nghĩa là …?"; bộ thủ → câu Việt theo dạng đề. */
   private docDeThi(): void {
     const m = this.mode;
     if (m.k !== 'thi' || m.kq || m.run.nop) return;
     const q = m.run.qs[m.run.at];
     this.dungAmThanh();
-    this.phat(q.kind === 'nghia-chu' || q.kind === 'nghe-chu' ? { k: 'vi', text: loiHoiChu(q.word) } : { k: 'zh', tu: q.word, cau: false }, 0);
+    this.phat(amDeThi(q, q.word), 0);
   }
 
   private chonThi(m: Extract<Mode, { k: 'thi' }>, id: string): void {

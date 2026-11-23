@@ -8,7 +8,8 @@ describe('R-LOP-5: chứng chỉ thành đồ trang trí gian trong (thiết k�
   it('mã chung-chi-n ↔ cấp; chỉ cấp có trong danh mục (HSK 1, 2) mới thành đồ', () => {
     expect(certDecorId(2)).toBe('chung-chi-2');
     expect(capCuaDecor('chung-chi-1')).toBe(1);
-    expect(capCuaDecor('tranh-chu')).toBe(0);
+    expect(capCuaDecor('chung-chi-0')).toBe(0);
+    expect(capCuaDecor('tranh-chu')).toBe(-1);
     expect(certCounts([1, 2, 3])).toEqual({ 'chung-chi-1': 1, 'chung-chi-2': 1 });
     expect(decorItem('chung-chi-1')).toMatchObject({ name: 'Chứng chỉ HSK 1', where: 'trong', price: 0 });
   });

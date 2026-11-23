@@ -9,7 +9,7 @@ describe('Danh mục + sở hữu theo cái (R-NHA-4)', () => {
     expect(SHOP_ITEMS.filter((i) => i.where === 'ngoai').map((i) => i.name)).toEqual(['Trúc cảnh', 'Mai', 'Tùng', 'Đá Thái Hồ', 'Ao sen', 'Đèn lồng', 'Bàn trà', 'Chậu lan', 'Lư hương']);
     expect(SHOP_ITEMS.filter((i) => i.where === 'trong').map((i) => i.name)).toEqual(['Tranh chữ', 'Kệ sách', 'Án đọc', 'Bình phong']);
     // ngoài danh mục mua: chứng chỉ lớp học (R-LOP-5) — giá 0, trong nhà
-    expect(DECOR_ITEMS.filter((i) => !SHOP_ITEMS.includes(i)).map((i) => `${i.id}:${i.where}:${i.price}`)).toEqual(['chung-chi-1:trong:0', 'chung-chi-2:trong:0']);
+    expect(DECOR_ITEMS.filter((i) => !SHOP_ITEMS.includes(i)).map((i) => `${i.id}:${i.where}:${i.price}`)).toEqual(['chung-chi-0:trong:0', 'chung-chi-1:trong:0', 'chung-chi-2:trong:0']);
     expect(NEW_HOME.items).toEqual([]);
     expect(NEW_HOME.owned).toEqual({ 'truc-canh': 1, 'den-long': 1, 'tranh-chu': 1 });
     for (const id of STARTER_DECOR) expect(inBag(NEW_HOME, id)).toBe(1);

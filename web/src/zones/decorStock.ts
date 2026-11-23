@@ -30,6 +30,7 @@ export const GROUP_OF: Readonly<Record<string, DecorGroup>> = {
   'den-long': 'vat-nho',
   'lu-huong': 'vat-nho',
   'tranh-chu': 'vat-nho',
+  'chung-chi-0': 'vat-nho',
   'chung-chi-1': 'vat-nho',
   'chung-chi-2': 'vat-nho',
 };

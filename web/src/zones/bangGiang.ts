@@ -9,6 +9,8 @@ import type { PhanTu } from './lopHocGiang';
 import { ngayNgan } from './lopHocView';
 import type { CauHoi, DangCau } from './tuVung/cauHoi';
 import type { Tu } from './tuVung/tu';
+import { bangBo, deBo, hetBo } from './bangGiangBo';
+import { laBo } from './boThu/boThu';
 
 export const BANG_W = 356;
 export const BANG_H = 240;
@@ -29,6 +31,8 @@ export interface Doan {
   alpha?: number;
   /** gạch chân phấn vàng */
   gach?: boolean;
+  /** tô phấn vàng phần bộ trong chữ: các hình [x0, y0, x1, y1] theo phần ô chữ (bộ thủ — `boThu.ts` `VUNG_TO`) */
+  to?: readonly (readonly [number, number, number, number])[];
   /** khoảng trống trước đoạn (đơn vị bảng) */
   cach?: number;
 }
@@ -37,7 +41,7 @@ export type Net =
   /** dòng chữ: (x, y) = góc trên trái (căn giữa: x = tâm); `maxW` = co chữ cho vừa; `muiTen` = mũi tên phấn chỉ vào cuối dòng */
   | { k: 'dong'; x: number; y: number; doan: Doan[]; giua?: boolean; phai?: boolean; maxW?: number; muiTen?: boolean; moi?: boolean }
   | { k: 'vach'; x: number; y: number; w: number; h: number; mau: string; alpha: number; xoay?: number; moi?: boolean }
-  | { k: 'o'; id: string; x: number; y: number; w: number; h: number; so: string; nhan: string; kieu: KieuChu; co: number; mau: 'phan' | 'chon' | 'dung' | 'sai'; dau?: 'dung' | 'sai'; moi?: boolean }
+  | { k: 'o'; id: string; x: number; y: number; w: number; h: number; so: string; nhan: string; kieu: KieuChu; co: number; mau: 'phan' | 'chon' | 'dung' | 'sai'; dau?: 'dung' | 'sai'; moi?: boolean; phu?: string }
   | { k: 'hinh'; x: number; y: number; s: number; tu: string; moi?: boolean }
   | { k: 'khoanh'; x: number; y: number; r: number; mau: string; moi?: boolean };
 
@@ -46,7 +50,7 @@ export type O = Extract<Net, { k: 'o' }>;
 /** Bảng cần vẽ (một trạng thái buổi giảng / bài kiểm tra). */
 export type BangView =
   | { k: 'trong' }
-  | { k: 'mo'; buoi: number; ten: string; soTu: number }
+  | { k: 'mo'; buoi: number; ten: string; soTu: number; bo?: boolean }
   | { k: 'tu'; tu: Tu; hien: 'tu' | 'cau'; chi: PhanTu | null; daGiang: readonly Tu[]; hinh: boolean; viet: boolean }
   | { k: 'hoi'; q: number; n: number; cau: CauHoi; tu: Tu; chon: number; lai: boolean; may: boolean; viet: boolean }
   | { k: 'het'; buoi: number; ten: string; tu: readonly Tu[]; xu: number; dung: number; n: number; tiep: { buoi: number; ten: string } | null; thi: string | null }
@@ -65,7 +69,7 @@ const oViTri = (y0: number): [number, number][] => [
   [182, y0 + 52],
 ];
 
-const chuHan = (k: DangCau): boolean => k === 'nghia-chu' || k === 'nghe-chu';
+const chuHan = (k: DangCau): boolean => k === 'nghia-chu' || k === 'nghe-chu' || k === 'chu-bo' || k === 'nghe-bo';
 
 function oDapAn(cau: CauHoi, y0: number, mau: (i: number) => { mau: O['mau']; dau?: O['dau'] }, moi?: boolean): O[] {
   const han = chuHan(cau.kind);
@@ -79,7 +83,8 @@ function oDapAn(cau: CauHoi, y0: number, mau: (i: number) => { mau: O['mau']; da
     so: String(i + 1),
     nhan: cau.options[i],
     kieu: han ? 'han' : 'viet',
-    co: han ? 22 : 15,
+    co: han ? (cau.phu ? 24 : 22) : 15,
+    ...(cau.phu ? { phu: cau.phu[i] } : {}),
     ...mau(i),
     moi,
   }));
@@ -112,6 +117,7 @@ function cauViDu(t: Tu): Doan[] {
 }
 
 function bangTu(v: Extract<BangView, { k: 'tu' }>): Net[] {
+  if (laBo(v.tu)) return bangBo(v, v.tu, vach);
   const t = v.tu;
   const out: Net[] = [];
   const mTu = v.viet && v.hien === 'tu';
@@ -151,6 +157,7 @@ function bangTu(v: Extract<BangView, { k: 'tu' }>): Net[] {
 
 /** Đề câu hỏi: dạng a "<Hán> nghĩa là gì?" · c "<Hán> đọc là gì?" · d "Chữ nào nghĩa là “…”?". */
 function deCau(cau: CauHoi, t: Tu, y: number): Net {
+  if (laBo(t)) return deBo(cau, t, y);
   if (chuHan(cau.kind)) return { k: 'dong', x: 10, y: y + 14, doan: [{ s: `Chữ nào nghĩa là “${t.meaning}”?`, kieu: 'loraI', co: 21, dam: 600 }], maxW: 336 };
   const hoi = cau.kind === 'chu-pinyin' ? 'đọc là gì?' : 'nghĩa là gì?';
   return { k: 'dong', x: 10, y, doan: [{ s: t.han, kieu: 'han', co: 40, dam: 700 }, { s: hoi, kieu: 'loraI', co: 21, dam: 600, cach: 10 }], maxW: 336 };
@@ -172,13 +179,14 @@ function bangHoi(v: Extract<BangView, { k: 'hoi' }>): Net[] {
   if (!da) out.push({ k: 'dong', x: 10, y: 208, doan: [{ s: v.may ? 'Bấm phím 1 – 4 hoặc nhấp vào đáp án' : 'Chạm vào đáp án trên bảng', kieu: 'viet', co: 11, dam: 600, alpha: 0.6 }], moi: m });
   if (da && v.lai) {
     const ml = v.viet;
+    const bo = laBo(v.tu) ? v.tu.bo : null;
     out.push({
       k: 'dong',
       x: 10,
       y: 206,
       doan: [
-        { s: v.tu.han, kieu: 'han', co: 20, dam: 700, mau: PHAN.vang },
-        { s: `${v.tu.pinyin}  =  ${v.tu.meaning}`, kieu: 'loraI', co: 16, dam: 600, mau: PHAN.vang, cach: 12 },
+        { s: bo ? (bo.bien[0] ?? bo.goc) : v.tu.han, kieu: 'han', co: 20, dam: 700, mau: PHAN.vang },
+        { s: `${bo ? bo.hv.charAt(0).toUpperCase() + bo.hv.slice(1) : v.tu.pinyin}  =  ${v.tu.meaning}`, kieu: 'loraI', co: 16, dam: 600, mau: PHAN.vang, cach: 12 },
       ],
       maxW: 336,
       moi: ml,
@@ -191,9 +199,10 @@ function bangHoi(v: Extract<BangView, { k: 'hoi' }>): Net[] {
 function bangHet(v: Extract<BangView, { k: 'het' }>): Net[] {
   const out: Net[] = [
     { k: 'dong', x: BANG_W / 2, y: 10, giua: true, doan: [{ s: `Hết buổi ${v.buoi} · ${v.ten}`, kieu: 'loraI', co: 22, dam: 600, mau: PHAN.vang }], maxW: 336, moi: true },
-    { k: 'dong', x: 10, y: 48, doan: [{ s: `${v.tu.length} từ mới:`, kieu: 'viet', co: 12, dam: 700, alpha: 0.85 }], moi: true },
+    { k: 'dong', x: 10, y: 48, doan: [{ s: `${v.tu.length} ${v.tu.some(laBo) ? 'bộ' : 'từ'} mới:`, kieu: 'viet', co: 12, dam: 700, alpha: 0.85 }], moi: true },
   ];
-  for (let r = 0; r * 4 < v.tu.length; r++) {
+  if (v.tu.some(laBo)) out.push(...hetBo(v.tu.filter(laBo)));
+  else for (let r = 0; r * 4 < v.tu.length; r++) {
     const doan = v.tu.slice(r * 4, r * 4 + 4).map((t, j): Doan => ({ s: t.han, kieu: 'han', co: 22, dam: 700, cach: j ? 10 : 0 }));
     out.push({ k: 'dong', x: 10, y: 66 + r * 30, doan, maxW: 222, moi: true });
   }
@@ -244,7 +253,7 @@ function bangKq(v: Extract<BangView, { k: 'kq' }>): Net[] {
     out.push({ k: 'dong', x: 280, y: 48, giua: true, doan: [{ s: 'Chưa đạt', kieu: 'loraI', co: 24, dam: 600, mau: PHAN.hong }], moi: true });
     out.push({ k: 'dong', x: 10, y: 118, doan: [{ s: `Thi lại từ ngày mai (${ngayNgan(v.retakeDay)})`, kieu: 'viet', co: 12, dam: 700 }], moi: true });
     if (v.sai.length) {
-      const doan: Doan[] = [{ s: `Từ làm sai (${v.sai.length}):`, kieu: 'viet', co: 11, dam: 600, alpha: 0.8 }, ...v.sai.slice(0, 8).map((t): Doan => ({ s: t.han, kieu: 'han', co: 18, dam: 700, cach: 8 }))];
+      const doan: Doan[] = [{ s: `${v.sai.some(laBo) ? 'Bộ' : 'Từ'} làm sai (${v.sai.length}):`, kieu: 'viet', co: 11, dam: 600, alpha: 0.8 }, ...v.sai.slice(0, 8).map((t): Doan => ({ s: t.han, kieu: 'han', co: 18, dam: 700, cach: 8 }))];
       out.push({ k: 'dong', x: 10, y: 140, doan, maxW: 336, moi: true });
     }
   }
@@ -261,7 +270,7 @@ export function veBang(v: BangView): Net[] {
     case 'mo':
       return [
         { k: 'dong', x: BANG_W / 2, y: 84, giua: true, doan: [{ s: `Buổi ${v.buoi} · ${v.ten}`, kieu: 'loraI', co: 28, dam: 600, mau: PHAN.vang }], maxW: 336, moi: true },
-        { k: 'dong', x: BANG_W / 2, y: 128, giua: true, doan: [{ s: `${v.soTu} từ mới`, kieu: 'viet', co: 13, dam: 700, alpha: 0.8 }], moi: true },
+        { k: 'dong', x: BANG_W / 2, y: 128, giua: true, doan: [{ s: `${v.soTu} ${v.bo ? 'bộ' : 'từ'} mới`, kieu: 'viet', co: 13, dam: 700, alpha: 0.8 }], moi: true },
       ];
     case 'tu':
       return bangTu(v);

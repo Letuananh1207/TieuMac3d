@@ -19,8 +19,13 @@ describe('R-LOP-6: cầu nối lớp học (docs/bridge.md)', () => {
     const p = coursePayload('lo-trinh', levels, { cap: 1, sessions: buoiCua(1) });
     expect(p).toMatchObject({ view: 'lo-trinh', teacher: 'Mặc Ông', cap: 1 });
     const l = p.levels as Record<string, unknown>[];
-    expect(l).toHaveLength(6);
-    expect(l[0]).toMatchObject({ cap: 1, status: 'mo', next: 'bai-01', total: 25 });
+    expect(l).toHaveLength(8);
+    expect(l[0]).toMatchObject({ cap: 0, name: 'Bộ thủ', status: 'mo', next: 'bo-01', total: 36 });
+    expect(l[1]).toMatchObject({ cap: 1, status: 'mo', next: 'bai-01', total: 25 });
+    // khoá Bộ thủ (mã 0 — không bị bỏ vì falsy): buổi kèm "từ" = bộ
+    const b = coursePayload('lo-trinh', levels, { cap: 0, sessions: buoiCua(0) });
+    expect(b.cap).toBe(0);
+    expect((b.sessions as { words: { id: string }[] }[])[0].words.map((w) => w.id)).toEqual(['nhan', 'khau', 'thu', 'tuc', 'muc', 'tam']);
     const s = p.sessions as { id: string; index: number; total: number; words: unknown[] }[];
     expect(s).toHaveLength(25);
     expect(s[0]).toMatchObject({ id: 'bai-01', title: 'Chào hỏi', index: 1, total: 25 });

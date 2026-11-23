@@ -1,4 +1,4 @@
-// Tạo âm lời giảng tiếng Việt của buổi giảng (R-AM-6, V-243): `npm run am:giang [-- --cap 1] [--chi bai-01,bai-02] [--ghi-de] [--liet-ke] [--nguon google|azure] [--thu 5] [--giong <tên>]`.
+// Tạo âm lời giảng tiếng Việt của buổi giảng (R-AM-6, V-243): `npm run am:giang [-- --cap 1 | --cap 0 (khoá Bộ thủ, V-261)] [--chi bai-01,bai-02] [--ghi-de] [--liet-ke] [--nguon google|azure] [--thu 5] [--giong <tên>]`.
 // Nguồn mặc định **Google Cloud TTS** (V-248): khoá `GOOGLE_TTS_API_KEY=…` trong `C:ai3d	tsgoogle.env` (biến GOOGLE_TTS_ENV đổi tệp), giọng nam
 // `vi-VN-Chirp3-HD-*` (không có thì Neural2-D), tốc độ 0,95, MP3 24 kHz; hậu kỳ ffmpeg (cắt lặng đầu/cuối, chuẩn âm lượng) nếu có ffmpeg.
 // `--thu N`: chỉ N câu đầu → `C:/ai3d/tts/so-viet/google/` để nghe thử (không đụng design/). Azure giữ cho sau (`--nguon azure`).
@@ -29,7 +29,7 @@ const ghiDe = args.includes('--ghi-de') || thu > 0;
 
 const out = await build({
   stdin: {
-    contents: "export { loiVietBai, maLoi } from './src/zones/lopHocGiang.ts';\nexport { BAI_HOC } from './src/zones/tuVung/bai.ts';\n",
+    contents: "export { loiVietBai, maLoi } from './src/zones/lopHocGiang.ts';\nexport { BAI_HOC } from './src/zones/tuVung/bai.ts';\nexport { BUOI_BO_THU } from './src/zones/boThu/buoi.ts';\n",
     resolveDir: WEB,
     loader: 'ts',
   },
@@ -41,7 +41,7 @@ const out = await build({
 });
 const mod = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 
-const bai = mod.BAI_HOC.filter((b) => (chi ? chi.includes(b.id) : b.cap === cap));
+const bai = [...mod.BAI_HOC, ...mod.BUOI_BO_THU].filter((b) => (chi ? chi.includes(b.id) : b.cap === cap));
 /** câu → bài đầu tiên dùng câu đó (danh sách nghe duyệt) */
 const cau = new Map();
 for (const b of bai) for (const t of mod.loiVietBai(b)) if (!cau.has(t)) cau.set(t, b.id);

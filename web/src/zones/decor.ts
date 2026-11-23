@@ -36,7 +36,8 @@ export const DECOR_ITEMS: readonly DecorItem[] = [
   item('ke-sach', 'Kệ sách', 'trong', 120, true),
   item('an-doc', 'Án đọc', 'trong', 90),
   item('binh-phong', 'Bình phong', 'trong', 150, true),
-  // chứng chỉ lớp học (R-LOP-5): không bán (giá 0), tự có 1 cái khi đạt kiểm tra cấp đó — treo ở gian trong
+  // chứng chỉ lớp học (R-LOP-5): không bán (giá 0), tự có 1 cái khi đạt kiểm tra khoá đó — treo ở gian trong; mã 0 = khoá Bộ thủ
+  item('chung-chi-0', 'Chứng chỉ Bộ thủ', 'trong', 0),
   item('chung-chi-1', 'Chứng chỉ HSK 1', 'trong', 0),
   item('chung-chi-2', 'Chứng chỉ HSK 2', 'trong', 0),
 ];
@@ -44,11 +45,11 @@ export const DECOR_ITEMS: readonly DecorItem[] = [
 /** Vật bán ở Tạp hoá (R-TIEN-4): 13 vật có giá — chứng chỉ không bán. */
 export const SHOP_ITEMS: readonly DecorItem[] = DECOR_ITEMS.filter((i) => i.price > 0);
 
-/** Mã đồ trang trí "Chứng chỉ HSK n" (R-LOP-5) — trùng `certificateDecor` ở Dart `course.dart`. */
+/** Mã đồ trang trí "Chứng chỉ HSK n" / "Chứng chỉ Bộ thủ" (`chung-chi-0`) (R-LOP-5) — trùng `certificateDecor` ở Dart `course.dart`. */
 export const certDecorId = (cap: number): string => `chung-chi-${cap}`;
 
-/** Cấp của đồ chứng chỉ (`chung-chi-2` → 2); vật khác → 0. */
-export const capCuaDecor = (id: string): number => Number(/^chung-chi-(\d+)$/.exec(id)?.[1] ?? 0);
+/** Khoá của đồ chứng chỉ (`chung-chi-2` → 2, `chung-chi-0` → 0 Bộ thủ); vật khác → −1. */
+export const capCuaDecor = (id: string): number => Number(/^chung-chi-(\d+)$/.exec(id)?.[1] ?? -1);
 
 /** Số cái đồ chứng chỉ theo các cấp đã đạt [caps] (mỗi cấp 1 cái, chỉ cấp có trong danh mục). */
 export function certCounts(caps: Iterable<number>): Record<string, number> {

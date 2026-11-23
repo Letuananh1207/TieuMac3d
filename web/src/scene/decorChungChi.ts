@@ -17,6 +17,10 @@ const NGUOI = 'Đệ tử';
 
 const texs = new Map<number, THREE.CanvasTexture | null>();
 
+/** Dòng cấp trên giấy (như `giayChungNhan` ở `zones/lopHocView.ts`): "Bộ thủ · Nhập môn" · "HSK 1 · Sơ cấp" … */
+const capGiay = (cap: number): string =>
+  cap === 0 ? 'Bộ thủ · Nhập môn' : `${cap === 7 ? 'HSK 7–9' : `HSK ${cap}`} · ${cap <= 2 ? 'Sơ cấp' : cap <= 4 ? 'Trung cấp' : 'Cao cấp'}`;
+
 function certTexture(cap: number): THREE.CanvasTexture | null {
   if (!texs.has(cap)) {
     texs.set(
@@ -45,7 +49,7 @@ function certTexture(cap: number): THREE.CanvasTexture | null {
             ctx.fillText(NGUOI, w / 2, 110, w - 40);
             ctx.fillStyle = '#2f6f52';
             ctx.font = '800 24px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`HSK ${cap} · Sơ cấp`, w / 2, 148, w - 40);
+            ctx.fillText(capGiay(cap), w / 2, 148, w - 40);
             ctx.fillStyle = '#c8402c'; // ấn son "MẶC ÔNG"
             ctx.save();
             ctx.translate(w - 50, h - 46);

@@ -6,7 +6,10 @@
 import { buoiCua, DIEM_DAT, SO_CAU_THI } from './lopHoc';
 import { seededRng } from './mang';
 import { CAU_NGHE, cauHoi, type CauHoi, type DangCau } from './tuVung/cauHoi';
-import { TU_VUNG, tuCuaBai, type Tu } from './tuVung/tu';
+import { TU_VUNG, type Tu } from './tuVung/tu';
+import { KHOA_BO_THU, tuCuaBuoi } from './boThu/buoi';
+import { deThiBo } from './boThu/cauHoiBo';
+import { TU_BO } from './boThu/boThu';
 
 /** Một câu bài kiểm tra: từ được hỏi + câu (dạng, 4 phương án, đáp án). */
 export interface CauThi extends CauHoi {
@@ -27,7 +30,7 @@ function xao<T>(a: readonly T[], rand: () => number): T[] {
 }
 
 /** Mọi từ của cấp [cap] theo giáo trình. */
-export const tuCuaCap = (cap: number): Tu[] => buoiCua(cap).flatMap(tuCuaBai);
+export const tuCuaCap = (cap: number): Tu[] => buoiCua(cap).flatMap(tuCuaBuoi);
 
 /**
  * 30 câu cho cấp [cap] (R-LOP-4) — cùng [seed] ra cùng đề (trang gửi đề cho màn; thi lại hôm khác đổi hạt). Cấp chưa có bài
@@ -37,6 +40,7 @@ export function examQuestions(cap: number, seed: number, pool: readonly Tu[] = T
   const words = tuCuaCap(cap);
   if (!words.length) return [];
   const rand = seededRng(seed);
+  if (cap === KHOA_BO_THU) return deThiBo(SO_CAU_THI, rand, TU_BO).map(({ word, q }) => ({ word, ...q })); // 5 dạng câu bộ thủ (R-TU-2)
   const ids = words.map((t) => t.id);
   const chon = xao(words, rand).slice(0, SO_CAU_THI);
   const dang = xao(chon.map((_, i) => DANG_THI[i % DANG_THI.length]), rand);

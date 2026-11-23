@@ -1,13 +1,17 @@
 /**
- * Lớp học HSK (R-LOP-2…7): khoá = cấp HSK, buổi = bài giáo trình (`tuVung/bai.ts`), bài kiểm tra cuối cấp, chứng chỉ.
+ * Lớp học (R-LOP-2…7): khoá = **Bộ thủ** (mã 0 — `boThu/buoi.ts`) hoặc một cấp HSK (1…6, 7 = "HSK 7–9"), buổi = bài giáo trình
+ * (`tuVung/bai.ts`) / buổi bộ thủ, bài kiểm tra cuối khoá, chứng chỉ.
  * **Bản TS chép luật của `app/lib/journey/course.dart`** (một nguồn khi có Flutter — trang chỉ hiện; chế độ thử trình duyệt
  * R-LOP-7 thì chạy bản này) — đổi luật: sửa sổ `docs/testing/quy_tac/LOP.md` → sửa cả hai file, test hai phía cùng ví dụ sổ
  * (`lopHoc.test.ts` ↔ `app/test/rules/lop_hoc_test.dart`). Thuần — không three, không DOM, không lưu.
  */
+import { BUOI_BO_THU, KHOA_BO_THU } from './boThu/buoi';
 import { BAI_HOC, type BaiHoc } from './tuVung/bai';
 
-/** Các cấp HSK của lớp (R-LOP-2). */
-export const CAP_HSK = [1, 2, 3, 4, 5, 6] as const;
+/** Các khoá của lớp theo thứ tự cột tab (R-LOP-2): Bộ thủ (0) · HSK 1…6 · HSK 7–9 (7, một khoá — chuẩn HSK 3.0). */
+export const CAP_KHOA = [KHOA_BO_THU, 1, 2, 3, 4, 5, 6, 7] as const;
+/** Mã khoá "HSK 7–9". */
+export const CAP_CAO = 7;
 
 /** Bài của từng cấp có bài: [bài đầu, bài cuối] (số thứ tự bài) — `courseRanges` ở Dart; test kiểm khớp `BAI_HOC`. */
 export const KHOA_PHAM_VI: Readonly<Record<number, readonly [number, number]>> = { 1: [1, 25], 2: [26, 50] };
@@ -62,42 +66,45 @@ export interface CapView {
 
 const NO_THI: ThiCap = { passDay: -1, best: 0, failDay: -1 };
 
-/** Bài (buổi) của cấp [cap] theo thứ tự; cấp chưa có bài → rỗng. */
+/** Bài (buổi) của khoá [cap] theo thứ tự (Bộ thủ: 36 buổi); khoá chưa có bài → rỗng. */
 export function buoiCua(cap: number, pool: readonly BaiHoc[] = BAI_HOC): BaiHoc[] {
+  if (cap === KHOA_BO_THU) return [...BUOI_BO_THU];
   const r = KHOA_PHAM_VI[cap];
   return r ? pool.slice(r[0] - 1, r[1]) : [];
 }
 
-/** Cấp của bài [lessonId] (`bai-07` → 1); lạ → 0. */
+/** Khoá của bài [lessonId] (`bai-07` → 1, `bo-03` → 0 Bộ thủ); lạ → −1. */
 export function capCuaBai(lessonId: string): number {
+  if (BUOI_BO_THU.some((b) => b.id === lessonId)) return KHOA_BO_THU;
   const n = /^bai-(\d+)$/.exec(lessonId)?.[1];
-  if (!n) return 0;
+  if (!n) return -1;
   const i = Number(n);
   for (const [cap, [a, b]] of Object.entries(KHOA_PHAM_VI)) if (i >= a && i <= b) return Number(cap);
-  return 0;
+  return -1;
 }
 
-export const tenCap = (cap: number): string => `HSK ${cap}`;
-/** "Chứng chỉ HSK 1" (R-LOP-5, chữ Việt — R-HUD-4). */
+/** Tên khoá: "Bộ thủ" · "HSK n" · "HSK 7–9" (R-LOP-2). */
+export const tenCap = (cap: number): string => (cap === KHOA_BO_THU ? 'Bộ thủ' : cap === CAP_CAO ? 'HSK 7–9' : `HSK ${cap}`);
+/** "Chứng chỉ HSK 1" · "Chứng chỉ Bộ thủ" (R-LOP-5, chữ Việt — R-HUD-4). */
 export const tenChungChi = (cap: number): string => `Chứng chỉ ${tenCap(cap)}`;
 
-const coBai = (cap: number) => KHOA_PHAM_VI[cap] !== undefined;
+const coBai = (cap: number) => cap === KHOA_BO_THU || KHOA_PHAM_VI[cap] !== undefined;
 const thiCua = (k: KhoaLuu, cap: number): ThiCap => k.exams[String(cap)] ?? NO_THI;
 const dat = (k: KhoaLuu, cap: number) => thiCua(k, cap).passDay >= 0;
 
 /** Cấp đã đăng ký: đã lưu + cấp có bài đã học (người cũ — R-LOP-6). */
 export function daDangKy(k: KhoaLuu, lessons: readonly string[]): Set<number> {
-  return new Set([...k.registered, ...lessons.map(capCuaBai).filter((c) => c > 0)]);
+  return new Set([...k.registered, ...lessons.map(capCuaBai).filter((c) => c >= 0)]);
 }
 
 /** Đã tới ngày thi (chưa trượt hôm nay hay sau đó — R-LOP-4). */
 const toiNgay = (k: KhoaLuu, cap: number, today: number) => thiCua(k, cap).failDay < today;
 
-/** Các cấp như trang hiện (R-LOP-2…5), theo `CAP_HSK`. [today] = mã ngày giờ VN. */
+/** Các khoá như trang hiện (R-LOP-2…5), theo `CAP_KHOA`. [today] = mã ngày giờ VN. */
 export function courseState(k: KhoaLuu, lessons: readonly string[], today: number): CapView[] {
   const reg = daDangKy(k, lessons);
   const known = new Set(lessons);
-  return CAP_HSK.map((cap) => {
+  return CAP_KHOA.map((cap) => {
     const buoi = buoiCua(cap);
     const t = thiCua(k, cap);
     const done = buoi.filter((b) => known.has(b.id)).length;
@@ -131,7 +138,7 @@ export function courseState(k: KhoaLuu, lessons: readonly string[], today: numbe
   });
 }
 
-/** Khoá đang học: cấp nhỏ nhất đã đăng ký, có bài, chưa có chứng chỉ (R-LOP-2); không có → `null`. */
+/** Khoá đang học: khoá đầu cột tab (Bộ thủ trước, rồi cấp nhỏ nhất) đã đăng ký, có bài, chưa có chứng chỉ (R-LOP-2); không có → `null`. */
 export const khoaDangHoc = (v: readonly CapView[]): CapView | null =>
   v.find((c) => c.status === 'dang-hoc' || c.status === 'cho-thi') ?? null;
 
@@ -154,7 +161,7 @@ const no = (reason: CourseError): CourseResult => ({ ok: false, reason });
 
 /** Đăng ký cấp [cap] (R-LOP-2): cấp nào có bài cũng được ngay, không cần chứng chỉ cấp dưới (V-261). */
 export function dangKy(k: KhoaLuu, lessons: readonly string[], cap: number): CourseResult {
-  if (!(CAP_HSK as readonly number[]).includes(cap)) return no('bad');
+  if (!(CAP_KHOA as readonly number[]).includes(cap)) return no('bad');
   if (!coBai(cap)) return no('bien-soan');
   if (dat(k, cap)) return no('dat');
   if (daDangKy(k, lessons).has(cap)) return no('da-dang-ky');
@@ -167,7 +174,7 @@ export function dangKy(k: KhoaLuu, lessons: readonly string[], cap: number): Cou
  */
 export function hocBuoi(k: KhoaLuu, lessons: readonly string[], lessonId: string, learnCoins: number): CourseResult {
   const cap = capCuaBai(lessonId);
-  if (cap === 0) return no('bad');
+  if (cap < 0) return no('bad');
   if (lessons.includes(lessonId)) return { ok: true, khoa: k, amount: 0 };
   const hasCert = dat(k, cap);
   if (!hasCert && !daDangKy(k, lessons).has(cap)) return no('chua-dang-ky');
@@ -182,7 +189,7 @@ export function hocBuoi(k: KhoaLuu, lessons: readonly string[], lessonId: string
  */
 export function nopThi(k: KhoaLuu, lessons: readonly string[], a: { cap: number; correct: number; total: number; vuot?: boolean }, today: number): CourseResult {
   const { cap, correct, total } = a;
-  if (!(CAP_HSK as readonly number[]).includes(cap) || total !== SO_CAU_THI || !Number.isInteger(correct) || correct < 0 || correct > total) return no('bad');
+  if (!(CAP_KHOA as readonly number[]).includes(cap) || total !== SO_CAU_THI || !Number.isInteger(correct) || correct < 0 || correct > total) return no('bad');
   if (!coBai(cap)) return no('bien-soan');
   if (dat(k, cap)) return no('dat');
   if (!a.vuot) {

@@ -147,7 +147,7 @@ class HocXaApp extends StatelessWidget {
                   ? null
                   : (a) async => nongActReply(await progress!.nongAct(a.act, pen: a.pen, vine: a.vine, item: a.item, count: a.count), progress!.coins),
               // lớp học: đăng ký cấp, học buổi, nộp bài kiểm tra — giữ qua tắt app (R-LOP-2…6); màn lớp học chờ thiết kế (V-231)
-              onGetCourse: progress == null ? null : () => courseReply(progress!.course, progress!.progress.lessons, vnDay(progress!.now)),
+              onGetCourse: progress == null ? null : () => courseReply(progress!.course, progress!.courseLessons, vnDay(progress!.now)),
               onCourseAct: progress == null
                   ? null
                   : (a) async {

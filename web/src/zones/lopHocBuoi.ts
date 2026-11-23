@@ -8,7 +8,10 @@
 import { buocDapAn, docDe, DANG_HOI, kichBan, SAU_TU, type Buoc } from './lopHocGiang';
 import { cauHoi, type CauHoi } from './tuVung/cauHoi';
 import type { BaiHoc } from './tuVung/bai';
-import { TU_VUNG, tuCuaBai, type Tu } from './tuVung/tu';
+import { TU_VUNG, type Tu } from './tuVung/tu';
+import { KHOA_BO_THU, tuCuaBuoi } from './boThu/buoi';
+import { TU_BO, type TuBo } from './boThu/boThu';
+import { cauHoiBo } from './boThu/cauHoiBo';
 
 export interface BuoiRun {
   lesson: BaiHoc;
@@ -35,9 +38,14 @@ export const tuCuaCau = (r: Pick<BuoiRun, 'words'>, q: number): Tu => r.words[SA
 
 /** Mở buổi [index] / [total] của bài [lesson]; câu hỏi dựng sẵn (nhiễu ưu tiên từ cùng buổi — R-TU-2). */
 export function batDauBuoi(lesson: BaiHoc, index: number, total: number, rand: () => number = Math.random, pool: readonly Tu[] = TU_VUNG): BuoiRun {
-  const words = tuCuaBai(lesson);
+  const words = tuCuaBuoi(lesson);
   const ids = words.map((t) => t.id);
-  const quiz = SAU_TU.filter((n) => n <= words.length).map((n, q) => cauHoi(DANG_HOI[q % DANG_HOI.length], words[n - 1], ids, pool, rand));
+  const bo = lesson.cap === KHOA_BO_THU;
+  const quiz = SAU_TU.filter((n) => n <= words.length).map((n, q) =>
+    bo
+      ? cauHoiBo(DANG_HOI[q % DANG_HOI.length], words[n - 1] as TuBo, ids, TU_BO, rand)
+      : cauHoi(DANG_HOI[q % DANG_HOI.length], words[n - 1], ids, pool, rand),
+  );
   return { lesson, index, total, words, steps: kichBan(lesson, words), at: 0, lan: 0, quiz, picked: quiz.map(() => -1) };
 }
 
@@ -116,12 +124,16 @@ export function trangThaiBuoi(r: BuoiRun): TrangThaiBuoi {
 /** Từ đã giảng xong trước từ thứ [i] (góc trên phải bảng — tối đa [max] từ gần nhất). */
 export const tuDaGiang = (r: Pick<BuoiRun, 'words'>, i: number, max = 2): Tu[] => r.words.slice(Math.max(0, i - max), i);
 
-/** Dòng trạng thái HUD (chuỗi `lectureHud*`): "Từ i / k · đang giảng" · "… · đã tạm dừng" · "Câu hỏi i / q · thầy đang hỏi / giảng lại" · "Hết buổi · thầy hỏi học tiếp". */
+/**
+ * Dòng trạng thái HUD (chuỗi `lectureHud*`): "Từ i / k · đang giảng" (khoá Bộ thủ: "Bộ i / 6 · đang giảng" — `lectureBoThu*`) · "… · đã
+ * tạm dừng" · "Câu hỏi i / q · thầy đang hỏi / giảng lại" · "Hết buổi · thầy hỏi học tiếp".
+ */
 export function dongHud(r: BuoiRun, dangDung: boolean): string {
   const t = trangThaiBuoi(r);
   const dang = dangDung ? 'đã tạm dừng' : 'đang giảng';
-  if (t.k === 'giang') return `Từ ${t.i} / ${t.n} · ${dang}`;
+  const bo = r.lesson.cap === KHOA_BO_THU;
+  if (t.k === 'giang') return `${bo ? 'Bộ' : 'Từ'} ${t.i} / ${t.n} · ${dang}`;
   if (t.k === 'hoi') return `Câu hỏi ${t.q} / ${t.n} · ${t.lai ? 'thầy giảng lại' : 'thầy đang hỏi'}`;
   if (t.k === 'het') return 'Hết buổi · thầy hỏi học tiếp';
-  return `${r.words.length} từ mới · ${dang}`;
+  return `${r.words.length} ${bo ? 'bộ' : 'từ'} mới · ${dang}`;
 }

@@ -1,9 +1,10 @@
 /**
- * Dữ liệu màn lớp học (thiết kế 2026-11-22.19, R-LOP-2…5): tab HSK 1…6, trang của tab (chọn cấp / lộ trình / chứng chỉ / đang
+ * Dữ liệu màn lớp học (thiết kế 2026-11-22.19 + 2026-11-24.1 khoá Bộ thủ, R-LOP-2…5): tab Bộ thủ · HSK 1…6 · HSK 7–9, trang của tab (chọn cấp / lộ trình / chứng chỉ / đang
  * biên soạn), lưới 25 buổi, tiến độ, lời Mặc Ông trên màn, giấy chứng nhận, chứng chỉ trong túi. Chữ chỉ tiếng Việt (R-HUD-4);
  * Mặc Ông xưng "lão", gọi "cháu" (R-NPC-11 — thiết kế vẽ "ta / con", theo luật). Thuần — không three, không DOM; dựng ở
  * `ui/lopHocPanel.ts`.
  */
+import { KHOA_BO_THU } from './boThu/buoi';
 import { buoiCua, DIEM_DAT, freshKhoa, SO_CAU_THI, tenCap, THUONG_CHUNG_CHI, type CapView, type KhoaLuu, type ThiCap } from './lopHoc';
 import type { BaiHoc } from './tuVung/bai';
 import type { DangCau } from './tuVung/cauHoi';
@@ -14,8 +15,14 @@ export const TEN_LOP = 'Học Đường Khởi Nguyên Trấn';
 export const TEN_MAC_DINH = 'Đệ tử';
 export const THAY = 'Mặc Ông';
 
-/** Bậc của cấp (chữ trên tiêu đề khoá / giấy). */
-export const bacCap = (cap: number): string => (cap <= 2 ? 'Sơ cấp' : cap <= 4 ? 'Trung cấp' : 'Cao cấp');
+/** Bậc của khoá (chữ trên tiêu đề khoá / giấy): Bộ thủ "Nhập môn" · HSK 1–2 Sơ cấp · 3–4 Trung cấp · 5+ Cao cấp. */
+export const bacCap = (cap: number): string =>
+  cap === KHOA_BO_THU ? 'Nhập môn' : cap <= 2 ? 'Sơ cấp' : cap <= 4 ? 'Trung cấp' : 'Cao cấp';
+
+/** Khoá Bộ thủ? (đơn vị "bộ" thay "từ", "cuối khoá" thay "cuối cấp", màu ngọc — thiết kế 2026-11-24.1). */
+export const laKhoaBo = (cap: number): boolean => cap === KHOA_BO_THU;
+/** "cuối khoá" (Bộ thủ) · "cuối cấp" (HSK). */
+export const cuoi = (cap: number): string => (laKhoaBo(cap) ? 'cuối khoá' : 'cuối cấp');
 
 /** Nhãn phụ dưới "HSK n" trên tab (R-LOP-2). */
 export function nhanTab(v: CapView): string {
@@ -42,7 +49,7 @@ export function trangCuaCap(v: CapView): TrangCap {
 
 /** Tab mở đầu: [want] nếu có; không thì khoá đang học → cấp mở chưa đăng ký → cấp đạt cao nhất → HSK 1. */
 export function capMoDau(views: readonly CapView[], want?: number): number {
-  if (want && views.some((c) => c.cap === want)) return want;
+  if (want !== undefined && views.some((c) => c.cap === want)) return want;
   const dang = views.find((c) => c.status === 'dang-hoc' || c.status === 'cho-thi');
   const mo = views.find((c) => c.status === 'mo');
   const dat = [...views].reverse().find((c) => c.status === 'dat');
@@ -101,6 +108,7 @@ export const kiemTraMo = (v: CapView): boolean => v.status === 'cho-thi';
 
 /** Lời thầy ở trang của tab [v] (chọn cấp / lộ trình / chứng chỉ / đang biên soạn). */
 export function loiTrang(v: CapView): string {
+  if (laKhoaBo(v.cap)) return loiTrangBo(v);
   switch (trangCuaCap(v)) {
     case 'bien-soan':
       return 'Chữ nhiều như lá rừng, soạn kỹ mới dạy được. Cháu cứ học chắc HSK 1, HSK 2 trước đã.';
@@ -118,6 +126,23 @@ export function loiTrang(v: CapView): string {
   }
 }
 
+/** Lời thầy ở trang khoá Bộ thủ (chuỗi `courseBoThu*` — gọi "cháu" theo R-NPC-11). */
+function loiTrangBo(v: CapView): string {
+  switch (trangCuaCap(v)) {
+    case 'chung-chi':
+      return 'Giờ chữ lạ nào cháu cũng tìm được bộ.';
+    case 'lo-trinh':
+      if (v.status === 'cho-thi') {
+        return v.canExam
+          ? `Cháu học xong cả ${v.total} buổi rồi. Làm bài kiểm tra đi — đạt ${DIEM_DAT}/${SO_CAU_THI} là nhận chứng chỉ.`
+          : 'Hôm nay cháu thi rồi. Về ôn lại các buổi, mai đến thi lại nhé.';
+      }
+      return `Mỗi buổi vài bộ, nhìn kỹ chữ ví dụ trên bảng. Học xong ${v.total} buổi thì làm bài kiểm tra.`;
+    default:
+      return 'Chữ Hán nào cũng ghép từ bộ. Học đủ 214 bộ thủ, nhìn chữ lạ cháu cũng đoán được nghĩa.';
+  }
+}
+
 /** Lời thầy cuối buổi: đúng hết câu nhanh → khen; sai vài câu → nhắc nghe lại. */
 export function loiXongBuoi(soTu: number, dung: number, ten: string): string {
   return dung >= soTu
@@ -128,7 +153,9 @@ export function loiXongBuoi(soTu: number, dung: number, ten: string): string {
 /** Lời thầy trên trang kết quả kiểm tra. */
 export const loiKetQua = (cap: number, passed: boolean): string =>
   passed
-    ? `Đạt rồi! Cháu xứng đáng nhận chứng chỉ ${tenCap(cap)} của Học Đường.`
+    ? laKhoaBo(cap)
+      ? 'Đạt rồi! Giờ nhìn chữ lạ cháu đã biết tìm bộ. Đây là chứng chỉ Bộ thủ.'
+      : `Đạt rồi! Cháu xứng đáng nhận chứng chỉ ${tenCap(cap)} của Học Đường.`
     : 'Đừng nản. Xem lại các từ làm sai rồi mai thử lại — học thêm buổi nào cũng được.';
 
 /* ---------- ngày (mã ngày giờ VN — `gioVN.ts` `maNgayVN`) ---------- */
@@ -182,9 +209,9 @@ export function giayChungNhan(cap: number, t: Pick<ThiCap, 'best' | 'passDay'>, 
     title: 'Giấy Chứng Nhận',
     lead: 'Chứng nhận học trò',
     name: name.trim() || TEN_MAC_DINH,
-    body: 'đã hoàn thành khoá học và đạt kiểm tra cuối cấp',
+    body: `đã hoàn thành khoá học và đạt kiểm tra ${cuoi(cap)}`,
     level: `${tenCap(cap)} · ${bacCap(cap)}`,
-    stats: `${soTuCap(cap)} từ vựng · ${buoiCua(cap).length} buổi · điểm kiểm tra ${t.best} / ${SO_CAU_THI}`,
+    stats: `${soTuCap(cap)} ${laKhoaBo(cap) ? 'bộ thủ' : 'từ vựng'} · ${buoiCua(cap).length} buổi · điểm kiểm tra ${t.best} / ${SO_CAU_THI}`,
     date: `Ngày ${n.d} tháng ${n.m} năm ${n.y}`,
     teacherLabel: 'Thầy dạy',
     teacher: THAY,

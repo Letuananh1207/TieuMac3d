@@ -6,7 +6,7 @@ import { hasFlutter, type SceneEvent } from './flutterBridge';
 import type { CauThi } from '../zones/lopHocThi';
 import { parseCourseReply, parseKhoa, type CapView, type CourseAct, type KhoaLuu } from '../zones/lopHoc';
 import type { BaiHoc } from '../zones/tuVung/bai';
-import { tuCuaBai } from '../zones/tuVung/tu';
+import { tuCuaBuoi } from '../zones/boThu/buoi';
 
 const HANDLER = 'sceneEvent';
 
@@ -71,10 +71,10 @@ export function coursePayload(
   return {
     view,
     teacher: 'Mặc Ông',
-    ...(opts.cap ? { cap: opts.cap } : {}),
+    ...(opts.cap !== undefined ? { cap: opts.cap } : {}),
     ...(opts.region ? { region: opts.region } : {}),
     levels: levels.map(levelWire),
-    ...(opts.sessions ? { sessions: opts.sessions.map((b, i) => ({ id: b.id, title: b.ten, index: i + 1, total, words: tuCuaBai(b) })) } : {}),
+    ...(opts.sessions ? { sessions: opts.sessions.map((b, i) => ({ id: b.id, title: b.ten, index: i + 1, total, words: tuCuaBuoi(b) })) } : {}),
     ...(opts.exam ? { exam: { ...opts.exam, questions: [...opts.exam.questions] } } : {}),
   };
 }

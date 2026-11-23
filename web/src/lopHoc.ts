@@ -131,7 +131,7 @@ export class LopHoc {
     const p = this.mo();
     if (c.lop === 'thi-ngay') {
       const cap = views.find((v) => v.canSkip && v.status !== 'dang-hoc' && v.status !== 'cho-thi')?.cap ?? views.find((v) => v.canSkip)?.cap;
-      if (cap) p.moThi(cap, true);
+      if (cap !== undefined) p.moThi(cap, true);
       else p.moCap();
     } else p.moCap(views.find((v) => v.status === 'mo')?.cap);
   }

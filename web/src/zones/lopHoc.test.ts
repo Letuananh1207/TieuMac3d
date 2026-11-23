@@ -36,8 +36,9 @@ describe('R-LOP-3: buổi = bài của giáo trình', () => {
     expect(BAI_HOC.filter((b) => b.cap === 1)).toHaveLength(25);
     expect(capCuaBai('bai-07')).toBe(1);
     expect(capCuaBai('bai-26')).toBe(2);
-    expect(capCuaBai('bai-99')).toBe(0);
-    expect(capCuaBai('x')).toBe(0);
+    expect(capCuaBai('bai-99')).toBe(-1);
+    expect(capCuaBai('x')).toBe(-1);
+    expect(capCuaBai('bo-07')).toBe(0);
   });
 
   test('chỉ buổi kế hoặc buổi đã học; phải đăng ký trước; không giới hạn buổi mỗi ngày', () => {
@@ -58,10 +59,11 @@ describe('R-LOP-3: buổi = bài của giáo trình', () => {
 });
 
 describe('R-LOP-2: không khoá cấp, đang biên soạn, đăng ký', () => {
-  test('người mới: HSK 1, HSK 2 đều mở (không khoá cấp — V-261), HSK 3–6 đang biên soạn', () => {
+  test('người mới: 8 khoá — Bộ thủ, HSK 1, HSK 2 mở (không khoá cấp — V-261), HSK 3–6, HSK 7–9 đang biên soạn', () => {
     const v = courseState(freshKhoa(), [], DAY);
-    expect(v.map((c) => c.status)).toEqual(['mo', 'mo', 'bien-soan', 'bien-soan', 'bien-soan', 'bien-soan']);
-    expect(v.map((c) => c.name)).toEqual(['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6']);
+    expect(v.map((c) => c.status)).toEqual(['mo', 'mo', 'mo', 'bien-soan', 'bien-soan', 'bien-soan', 'bien-soan', 'bien-soan']);
+    expect(v.map((c) => c.name)).toEqual(['Bộ thủ', 'HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6', 'HSK 7–9']);
+    expect(cap(v, 0)).toMatchObject({ total: 36, next: { index: 1, lesson: { id: 'bo-01', ten: 'Người và thân thể' } } });
     expect(cap(v, 1).next?.lesson.ten).toBe('Chào hỏi');
     expect(khoaDangHoc(v)).toBeNull();
   });
@@ -73,11 +75,35 @@ describe('R-LOP-2: không khoá cấp, đang biên soạn, đăng ký', () => {
     expect(khoaDangHoc(courseState(k2, [], DAY))).toMatchObject({ cap: 2, next: { index: 1, lesson: { ten: 'Gia đình (2)' } } });
     expect(applyCourseAct(k, [], { act: 'dang-ky', cap: 3 }, DAY, LEARN)).toEqual({ ok: false, reason: 'bien-soan' });
     expect(applyCourseAct(k, [], { act: 'dang-ky', cap: 9 }, DAY, LEARN)).toEqual({ ok: false, reason: 'bad' });
+    expect(applyCourseAct(k, [], { act: 'dang-ky', cap: 7 }, DAY, LEARN)).toEqual({ ok: false, reason: 'bien-soan' });
     const k1 = ok(applyCourseAct(k, [], { act: 'dang-ky', cap: 1 }, DAY, LEARN)).khoa;
     expect(k1.registered).toEqual([1]);
     expect(applyCourseAct(k1, [], { act: 'dang-ky', cap: 1 }, DAY, LEARN)).toEqual({ ok: false, reason: 'da-dang-ky' });
     expect(khoaDangHoc(courseState(k1, [], DAY))?.cap).toBe(1);
     expect(ok(applyCourseAct(k1, [], { act: 'dang-ky', cap: 2 }, DAY, LEARN)).khoa.registered).toEqual([1, 2]);
+    // khoá Bộ thủ (mã 0) đứng đầu cột tab → đăng ký cả hai thì Bộ thủ là khoá đang học
+    const kb = ok(applyCourseAct(k1, [], { act: 'dang-ky', cap: 0 }, DAY, LEARN)).khoa;
+    expect(kb.registered).toEqual([0, 1]);
+    expect(khoaDangHoc(courseState(kb, [], DAY))?.cap).toBe(0);
+  });
+});
+
+describe('R-LOP-3: khoá Bộ thủ — 36 buổi, học lần lượt', () => {
+  test('đăng ký Bộ thủ, học buổi 1 → +10, buổi kế = buổi 2; mở buổi 3 khi chưa học buổi 2 → không; đủ 36 buổi → chờ thi', () => {
+    const k = ok(applyCourseAct(freshKhoa(), [], { act: 'dang-ky', cap: 0 }, DAY, LEARN)).khoa;
+    expect(ok(applyCourseAct(k, [], { act: 'hoc-buoi', lesson: 'bo-01' }, DAY, LEARN))).toMatchObject({ amount: 10, lesson: 'bo-01' });
+    expect(applyCourseAct(k, ['bo-01'], { act: 'hoc-buoi', lesson: 'bo-03' }, DAY, LEARN)).toEqual({ ok: false, reason: 'chua-den' });
+    expect(cap(courseState(k, ['bo-01'], DAY), 0)).toMatchObject({ status: 'dang-hoc', done: 1, total: 36, next: { index: 2 } });
+    const all = buoiCua(0).map((b) => b.id);
+    expect(cap(courseState(k, all, DAY), 0)).toMatchObject({ status: 'cho-thi', canExam: true });
+    expect(ok(applyCourseAct(k, all, { act: 'thi', cap: 0, correct: 26, total: 30 }, DAY, LEARN))).toMatchObject({ passed: true, amount: 50 });
+    expect(tenChungChi(0)).toBe('Chứng chỉ Bộ thủ');
+    expect(tenChungChi(7)).toBe('Chứng chỉ HSK 7–9');
+  });
+
+  test('R-LOP-6: buổi Bộ thủ đã học (kể cả nhờ bộ đã học bản cũ — Flutter gộp vào lessons) → khoá Bộ thủ coi như đã đăng ký', () => {
+    const v = courseState(freshKhoa(), ['bo-01', 'bo-02', 'bo-03'], DAY);
+    expect(cap(v, 0)).toMatchObject({ registered: true, status: 'dang-hoc', done: 3, next: { index: 4, lesson: { ten: 'Nói năng, đi lại' } } });
   });
 });
 
@@ -150,9 +176,9 @@ describe('R-LOP-6: lưu + tiến độ cũ', () => {
   test('dữ liệu hỏng / lạ → chưa đăng ký, chưa thi', () => {
     expect(parseKhoa(null)).toEqual(freshKhoa());
     expect(parseKhoa('x')).toEqual(freshKhoa());
-    expect(parseKhoa({ registered: [2, 1, 1, 7, 'a'], exams: { '1': { passDay: 5, best: 99 }, '9': {}, x: 1 } })).toEqual({
-      registered: [1, 2],
-      exams: { '1': { passDay: 5, best: 30, failDay: -1 } },
+    expect(parseKhoa({ registered: [2, 1, 1, 7, 'a', 0], exams: { '1': { passDay: 5, best: 99 }, '9': {}, x: 1, '0': { passDay: 3, best: 25, failDay: -1 } } })).toEqual({
+      registered: [0, 1, 2],
+      exams: { '1': { passDay: 5, best: 30, failDay: -1 }, '0': { passDay: 3, best: 25, failDay: -1 } },
     });
   });
 

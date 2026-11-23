@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bo_thu.dart';
 import 'course.dart' as lop;
 import 'garden.dart' show Garden, GardenDone, GardenError, GardenRefused, GardenResult;
 import 'garden.dart' as vuon;
@@ -36,13 +37,15 @@ class ProgressStore {
     _adoptOwned();
   }
 
-  // Tiến độ bộ thủ bản cũ ('hanh-trinh.chu', 'hanh-trinh.bo-thu', 'on-tap.lich') và của các luồng học đã bỏ (V-206): lịch ôn
+  // Tiến độ chữ bản cũ ('hanh-trinh.chu', 'on-tap.lich') và của các luồng học đã bỏ (V-206): lịch ôn
   // 'tu-vung.lich', thưởng ôn 'tu-vung.thuong-on', nhiệm vụ 'nhiem-vu.ngay-xong', thưởng chuỗi 'tien.chuoi-da-thuong', sách mượn
   // 'tang-thu.dang-muon' / 'tang-thu.trang' — **cất**, không đọc, không xoá (R-TU-5).
   /// bài đã học: JSON {mã bài: ngày học} theo thứ tự học
   static const _lessonsKey = 'tu-vung.bai';
   /// từ đã học (mã từ) theo thứ tự học
   static const _wordsKey = 'tu-vung.da-hoc';
+  /// bộ thủ đã học (mã bộ — khoá Bộ thủ, R-LOP-6): khoá của bản cũ, **đọc lại** từ V-261 (R-TU-5)
+  static const _radicalsKey = 'hanh-trinh.bo-thu';
   static const _homeKey = 'nha.dat';
   static const _ownedKey = 'nha.so-huu';
   static const _countKey = 'nha.so-luong';
@@ -100,10 +103,18 @@ class ProgressStore {
   }
 
   /// "Đã lĩnh hội" bài [id] (R-HANH-3) với các từ [words] (mã từ, thứ tự trang): bài thành đã học, từ thành từ đã học,
-  /// thưởng +10 (R-TIEN-2; [title] cho nhãn).
+  /// thưởng +10 (R-TIEN-2; [title] cho nhãn). Buổi Bộ thủ (`bo-NN`): [words] = mã bộ → bộ đã học (`hanh-trinh.bo-thu`), không
+  /// vào từ đã học / Sổ từ (R-LOP-3).
   /// Bài đã học / mã rỗng / không có từ → không đổi, `false`.
   Future<bool> learnLesson(String id, List<String> words, {String? title}) async {
     if (id.isEmpty || words.isEmpty || _lessonDays.containsKey(id)) return false;
+    if (isBoThuLesson(id)) {
+      _lessonDays[id] = today;
+      await _prefs.setString(_lessonsKey, jsonEncode(_lessonDays));
+      await _prefs.setStringList(_radicalsKey, {...radicals, ...words.where((w) => w.isNotEmpty)}.toList());
+      await _credit([learnReward(title ?? id, '')]);
+      return true;
+    }
     final picked = tuVatPickAll(tuVat, words, 'bai'); // trước khi vào từ đã học (sẽ thành nguồn `cu`) — R-VAT-8
     _lessonDays[id] = today;
     for (final w in words) {
@@ -117,14 +128,23 @@ class ProgressStore {
     return true;
   }
 
-  /// Khoá học ở lớp (R-LOP-6); chưa có / hỏng → chưa đăng ký, chưa thi. Buổi đã học = [progress] `lessons`.
+  /// Bộ thủ đã học (mã bộ, thứ tự học — R-LOP-6).
+  List<String> get radicals => [...?_prefs.getStringList(_radicalsKey)];
+
+  /// Buổi đã học của lớp (R-LOP-6): bài đã học + buổi Bộ thủ có mọi bộ đã học (tiến độ bản cũ — không thưởng lại).
+  List<String> get courseLessons {
+    final l = _lessonDays.keys.toList();
+    return [...l, ...boThuLessonsKnown(radicals).where((b) => !_lessonDays.containsKey(b))];
+  }
+
+  /// Khoá học ở lớp (R-LOP-6); chưa có / hỏng → chưa đăng ký, chưa thi. Buổi đã học = [courseLessons].
   lop.CourseState get course => lop.CourseState.fromJson(_json(_courseRegKey), _json(_courseExamKey));
 
   /// Một thao tác khoá học (docs/bridge.md `courseAct`, R-LOP-2…5) — ngày giờ VN. Buổi mới → như [learnLesson] ([words] = từ
   /// của bài, thiếu → `bad`; [title] = chủ đề); đạt kiểm tra → +50 (R-LOP-5). Làm được → ghi ngay.
   Future<lop.CourseResult> courseAct(String act, {int? level, String? lesson, List<String>? words, String? title, int? correct, int? total, bool skip = false}) async {
     final s = course;
-    final r = lop.courseAct(s, _lessonDays.keys.toList(), act, vnDay(_clock()),
+    final r = lop.courseAct(s, courseLessons, act, vnDay(_clock()),
         level: level, lesson: lesson, correct: correct, total: total, skip: skip, learnCoins: learnCoins);
     if (r is! lop.CourseDone) return r;
     if (r.lesson != null && !await learnLesson(r.lesson!, words ?? const [], title: title)) return const lop.CourseRefused(lop.CourseError.bad);

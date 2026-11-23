@@ -1,11 +1,14 @@
-/// Lớp học HSK (R-LOP-2…6): khoá = cấp HSK, buổi = bài giáo trình, bài kiểm tra cuối cấp, chứng chỉ. **Một nguồn luật lưu +
+/// Lớp học (R-LOP-2…6): khoá = **Bộ thủ** (mã 0 — `bo_thu.dart`) hoặc cấp HSK (1…6, 7 = "HSK 7–9"), buổi = bài giáo trình /
+/// buổi bộ thủ, bài kiểm tra cuối khoá, chứng chỉ. **Một nguồn luật lưu +
 /// thưởng** — bản TS chép ở `web/src/zones/lopHoc.ts` (chế độ thử trình duyệt R-LOP-7; test hai phía cùng ví dụ sổ
 /// `docs/testing/quy_tac/LOP.md`). Dữ liệu từ / tên bài ở trang; ở đây chỉ mã bài `bai-NN`. Thuần Dart, không lưu (lưu:
 /// `progress_store.dart`, khoá `lop-hoc.*`).
 library;
 
-/// Các cấp HSK của lớp (R-LOP-2).
-const courseLevels = [1, 2, 3, 4, 5, 6];
+import 'bo_thu.dart';
+
+/// Các khoá theo thứ tự cột tab (R-LOP-2, V-261): Bộ thủ (0) · HSK 1…6 · HSK 7–9 (7, một khoá — chuẩn HSK 3.0).
+const courseLevels = [boThuLevel, 1, 2, 3, 4, 5, 6, 7];
 
 /// Bài của từng cấp có bài: (bài đầu, bài cuối) — `KHOA_PHAM_VI` ở web (giáo trình `zones/tuVung/bai.ts`).
 const courseRanges = <int, (int, int)>{1: (1, 25), 2: (26, 50)};
@@ -15,10 +18,10 @@ const examSize = 30;
 const examPass = 24;
 const certificateCoins = 50;
 
-/// "Chứng chỉ HSK 1" (R-LOP-5, chữ Việt — R-HUD-4).
-String certificateName(int level) => 'Chứng chỉ HSK $level';
+/// "Chứng chỉ HSK 1" · "Chứng chỉ Bộ thủ" · "Chứng chỉ HSK 7–9" (R-LOP-5, chữ Việt — R-HUD-4).
+String certificateName(int level) => 'Chứng chỉ ${level == boThuLevel ? 'Bộ thủ' : level == 7 ? 'HSK 7–9' : 'HSK $level'}';
 
-/// Mã đồ trang trí "Chứng chỉ HSK n" (R-LOP-5) — tự có 1 cái khi đạt, treo ở gian trong; trùng `certDecorId` ở web `zones/decor.ts`.
+/// Mã đồ trang trí "Chứng chỉ HSK n" / Bộ thủ `chung-chi-0` (R-LOP-5) — tự có 1 cái khi đạt, treo ở gian trong; trùng `certDecorId` ở web `zones/decor.ts`.
 String certificateDecor(int level) => 'chung-chi-$level';
 
 /// Số cái đồ chứng chỉ theo khoá học [s]: mỗi cấp đã đạt 1 cái (R-LOP-5).
@@ -27,25 +30,27 @@ Map<String, int> certificateDecorCounts(CourseState s) => {
         if (e.value.passed) certificateDecor(e.key): 1,
     };
 
-/// Mã bài các buổi của cấp [level] theo thứ tự; chưa có bài → rỗng.
+/// Mã bài các buổi của khoá [level] theo thứ tự (Bộ thủ: `bo-01`…`bo-36`); chưa có bài → rỗng.
 List<String> courseLessons(int level) {
+  if (level == boThuLevel) return boThuSessions.keys.toList();
   final r = courseRanges[level];
   if (r == null) return const [];
   return [for (var i = r.$1; i <= r.$2; i++) 'bai-${i.toString().padLeft(2, '0')}'];
 }
 
-/// Cấp của bài [lesson] (`bai-07` → 1); lạ → 0.
+/// Khoá của bài [lesson] (`bai-07` → 1, `bo-03` → 0 Bộ thủ); lạ → −1.
 int levelOfLesson(String lesson) {
+  if (isBoThuLesson(lesson)) return boThuLevel;
   final m = RegExp(r'^bai-(\d+)$').firstMatch(lesson);
-  if (m == null) return 0;
+  if (m == null) return -1;
   final i = int.parse(m.group(1)!);
   for (final e in courseRanges.entries) {
     if (i >= e.value.$1 && i <= e.value.$2) return e.key;
   }
-  return 0;
+  return -1;
 }
 
-bool _hasLessons(int level) => courseRanges.containsKey(level);
+bool _hasLessons(int level) => level == boThuLevel || courseRanges.containsKey(level);
 
 /// Kết quả thi một cấp (ngày = [vnDay]; −1 = chưa).
 class ExamRecord {
@@ -109,7 +114,7 @@ class CourseState {
 }
 
 /// Cấp đã đăng ký: đã lưu + cấp có bài đã học (người cũ — R-LOP-6).
-Set<int> registeredLevels(CourseState s, List<String> lessons) => {...s.registered, ...lessons.map(levelOfLesson).where((c) => c > 0)};
+Set<int> registeredLevels(CourseState s, List<String> lessons) => {...s.registered, ...lessons.map(levelOfLesson).where((c) => c >= 0)};
 
 /// Học đủ buổi của cấp.
 bool levelStudied(int level, List<String> lessons) => courseLessons(level).every(lessons.contains);
@@ -170,7 +175,7 @@ CourseResult registerLevel(CourseState s, List<String> lessons, int level) {
 /// Học buổi [lesson] (R-LOP-3): cấp đã đăng ký (hoặc có chứng chỉ); buổi kế hoặc đã học. Buổi mới → `lesson` + [learnCoins].
 CourseResult studySession(CourseState s, List<String> lessons, String lesson, int learnCoins) {
   final level = levelOfLesson(lesson);
-  if (level == 0) return const CourseRefused(CourseError.bad);
+  if (level < 0) return const CourseRefused(CourseError.bad);
   if (lessons.contains(lesson)) return CourseDone(s);
   final cert = s.exam(level).passed;
   if (!cert && !registeredLevels(s, lessons).contains(level)) return const CourseRefused(CourseError.notRegistered);
