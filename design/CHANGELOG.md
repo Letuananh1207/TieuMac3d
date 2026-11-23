@@ -11,6 +11,12 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Bãi cỏ cạnh Thiên Bậc (−11; −27,5) trống lại: bỏ nhà sân trong, bục, chậu sen / mai; lan can z −17 liền lại; lối + biển "Vườn Bia" như cũ.
 - Thay 2026-11-22.38 (Học Đường mới) và 2026-11-23.1 (Tổ Sư Đường). Ảnh `docs/tasks/anh/V259-{hoc-duong,bai-co}.png`. Luật: R-VUNG-1, R-LOP-1,
   R-VA-1/2/3, R-HANH-2/4/6/7, R-BANDO-2 về nội dung trước V-255.
+## 2026-11-23.4 — Đệm ngồi (bồ đoàn) quanh bục đàn tranh Quảng Trường (V-260)
+
+- Loại: cảnh 3D (đặc tả, **bố cục**) · Người dùng 2026-11-23: "cầm thư nên đệm xung quanh" (bục đàn đứng trơ trọi trên nền gạch đá).
+- `scene.json` thêm `seats` (kiểu `dem`, ngồi được bằng nút "Ngồi" R-NGOI-1): 7 đệm vòng cung trước + hai bên bục (8,5; 14,3), cách mép bục khoảng 1,9–2,0 m, quay mặt vào nhạc công: (8,5; 11) 0° · (6,3; 11,4) 35° · (10,7; 11,4) 325° · (4,9; 13,4) 75° · (12,1; 13,4) 285° · (5; 15,6) 110° · (12; 15,6) 250°. Không đè lối chính (trục x=0 rộng 8) / NPC / vật khác.
+- `scene:check`: không có lỗi. Không cần code. Ảnh: `docs/tasks/anh/V260-dem-buc-dan.png`.
+- Luật: R-NGOI-1 thêm ví dụ chỗ ngồi Quảng Trường (chưa đồng bộ online).
 
 ## 2026-11-23.2 — 12 con giáp vẽ lại theo nét Sơn Hải Kinh, giữ màu đèn hổ phách (V-20261123-256, thay hình của 2026-11-23.1)
 
