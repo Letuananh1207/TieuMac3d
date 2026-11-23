@@ -6,7 +6,7 @@
   (2) "**Các map sẽ chỉ là nơi có các trò chơi quay quanh từ vựng của cấp độ đó**" — không dựng lớp ở vùng; (3) chuẩn **HSK 3.0 (2021)** —
   soát lại 304 từ HSK 2.0 hiện có, thêm các cấp sau; (4) **không khoá gì** (không khoá vùng, không khoá khoá học theo thứ tự).
 - Loại: đổi trục sản phẩm (dữ liệu + sửa hành vi + thêm tính năng + giao diện) · Cỡ: **rất lớn** (7 giai đoạn, làm dần nhiều mốc) ·
-  Trạng thái: **chờ duyệt** (4 điểm cần quyết định cuối file).
+  Trạng thái: **đang làm** — người dùng duyệt 2026-11-23 (quyết định cuối file); làm trước E + A (cấp 1–4), B soạn phiếu.
 
 ## Bản đồ 7 nơi ↔ nội dung
 
@@ -199,3 +199,11 @@ Song song tối đa: E ∥ A ∥ B (A và B cùng đụng `lopHoc*`/`course.dart
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build (gồm `tu:check`, `scene:check`) · cd app && flutter analyze ·
 flutter test -r failures-only test/journey test/lesson · dart tool/rule_trace.dart · đo cỡ `app/assets/scene` + fps (trò vùng) trước / sau.
+
+## Người dùng quyết (2026-11-23)
+1. HSK học ở đâu → **C-c: Học Đường dạy đủ mọi cấp** (bộ thủ + HSK 1–9 có buổi giảng); trò chơi vùng là nơi luyện từ của cấp. Âm giảng lớn
+   (~330 MB nếu đủ) → làm âm giảng dần theo cấp, đo lại ngân sách mỗi đợt.
+2. Âm từ → **cấp 1–4 đủ âm từ + câu, cấp 5+ chỉ âm từ**, nén 24 kbps mono.
+3. Trò mỗi vùng → đang ý tưởng ở V-262, **thử trước ở Cung Ngọc Đáy Biển (HSK 4)** theo người dùng (không phải Thung Trúc).
+4. Bộ thủ → **Khang Hi + biến thể giản thể, theo độ thường gặp**, đọc lại tiến độ 50 bộ cũ.
+5. Bắt đầu: **E (bỏ khoá cấp) + A (dữ liệu HSK 3.0 cấp 1–2 rồi 3–4) làm ngay; B soạn phiếu `lop-hoc-bo-thu`**.
