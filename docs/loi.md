@@ -21,14 +21,18 @@ Mức độ:
 
 ### L-40 · Đồ đội đầu (nón lá…) nằm quá cao, không khớp đầu
 
-- Trạng thái: đang sửa · Mức độ: khó chịu (trông như nón bay trên đầu) · Phần: trang phục (`web/src/player/trangPhucRig.ts` `GAN_CUNG`) · Quy tắc: R-TP-3
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (trông như nón bay trên đầu) · Phần: trang phục (`web/src/player/trangPhucRig.ts` `GAN_CUNG`) · Quy tắc: R-TP-3
 - Báo: 2026-11-23 — "với các món đội như này tôi cảm giác là không khớp vì nó bị đẩy lên quá cao" (ảnh: nón lá cách đỉnh đầu, hở khe giữa vành nón và tóc)
 - Các bước: 1. mặc Nón lá 2. nhìn nhân vật trong cảnh gần
 - Mong đợi / thực tế: nón ôm sát đầu, vành che xuống ngang trán / nón nổi cao hở khe
 - Bằng chứng: ảnh người dùng gửi trong chat (lưu tạm scratchpad L40-non-cao.png)
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: `GAN_CUNG['non-la']` cao 0,52 → vành nón nổi trên tóc.
+- Code: `web/src/player/trangPhucRig.ts` `GAN_CUNG['non-la']` cao 0,43 / rộng 2 / lệch −0,11 (vành hạ ≈ 8 cm, ngang lông mày; nón to hơn ≈ 5 %). Khăn vuông, trâm hoa đào: ôm sát sẵn, không đổi.
+- Test: dò tia headless từ đỉnh lưới người lên mặt trong nón — không xuyên (nam / nữ, đứng / đi), khe ≥ 1,8 cm; ảnh `docs/tasks/anh/L40-non-la-{truoc,sau}.png`.
+- Thử máy: đội nón nam / nữ, xoay 4 góc + đi — vành sát tóc, búi không lòi.
+- Commit: 28d11ebb (nhánh viec/loi-sam-mau, đã gộp).
 
 **Lịch sử**
 - 2026-11-23: ghi sổ, giao sửa cùng L-39 (cùng file).
