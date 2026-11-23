@@ -22,3 +22,22 @@ export function conGiapUrl(chi: number, co: number): string {
 export function nhipNho(t: number, bob: number, period: number): number {
   return period > 0 ? bob * Math.sin((t * 2 * Math.PI) / period) : 0;
 }
+
+/**
+ * Ảnh quầng sẫm sau con giáp (chỉ ban ngày — R-HUD-6): RGBA `n`×`n` trắng, alpha 255 ở tâm, giữ đậm tới ~0,6 bán kính rồi
+ * mềm dần (smoothstep) về 0 ở mép vòng tròn nội tiếp; ngoài vòng = 0. Màu thật lấy từ màu vật liệu (`haloColor`).
+ */
+export function quangAlpha(n: number): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(n * n * 4);
+  const r = n / 2;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const d = Math.hypot(x + 0.5 - r, y + 0.5 - r) / r;
+      const t = Math.min(1, Math.max(0, (1 - d) / 0.4));
+      const i = (y * n + x) * 4;
+      out[i] = out[i + 1] = out[i + 2] = 255;
+      out[i + 3] = Math.round(255 * t * t * (3 - 2 * t));
+    }
+  }
+  return out;
+}

@@ -22,6 +22,14 @@ trên đĩa nhật quỹ, đổi theo `datGio`) · `web/src/scene/spec.ts` (trư
 - [x] 4. `props.ts` sprite trên đỉnh nhật quỹ, nạp ảnh theo giờ, updater nhấp nhô.
 - [x] 5. Build + ảnh headless ngày / đêm `design/screens/NhatQuy-con-giap-{ngay,dem}.png`.
 
+## Nhiệm vụ thêm (người dùng 2026-11-23: ban ngày con giáp nhạt trên nền sáng)
+- [x] 6. Sổ R-HUD-6 thêm nửa câu quầng sẫm ban ngày (chưa chép online — phiên chính chép).
+- [x] 7. `spec.ts` `sundialZodiac.haloSize / haloOpacity / haloColor` + mặc định (1,7 m · 0,5 · `#24160c`; 0 = không quầng).
+- [x] 8. `conGiap.ts` `quangAlpha` (ảnh tròn thuần → DataTexture) + test; `ngayDem.ts` `doMoBanNgay` + test.
+- [x] 9. `conGiapSprite.ts` sprite quầng (NormalBlending, renderOrder 9, nét sáng 10), `apGio.ts` `userData.dayOpacity` mờ theo
+  mức đêm `dem` (liên tục), đêm hẳn `material.visible = false` → +1 draw call chỉ ban ngày.
+- [x] 10. Ảnh headless ngày / đêm ghi đè `design/screens/NhatQuy-con-giap-{ngay,dem}.png`.
+
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test -- conGiap && npm run build · dart tool/rule_trace.dart
 

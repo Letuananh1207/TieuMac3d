@@ -132,6 +132,9 @@ export function phaNgay(gio: number, moc: MocGio = DEFAULT_MOC): PhaNgay {
 }
 
 /** Lệch lớn nhất giữa hai trạng thái (để chỉ áp lại khi đổi đáng kể). */
+/** Độ mờ vật chỉ hiện ban ngày (`userData.dayOpacity` — quầng sẫm sau con giáp, V-256): `base` lúc ngày, nhạt dần theo mức đêm `dem` 0…1, đêm hẳn = 0. */
+export const doMoBanNgay = (base: number, dem: number): number => base * (1 - Math.min(1, Math.max(0, dem)));
+
 export const lechPha = (a: PhaNgay, b: PhaNgay): number => Math.max(Math.abs(a.dem - b.dem), Math.abs(a.hoang - b.hoang), Math.abs(a.den - b.den));
 
 /** Nội suy số. */

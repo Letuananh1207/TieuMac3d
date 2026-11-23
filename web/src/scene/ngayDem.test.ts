@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkDayNight, DEFAULT_DAY_NIGHT, docEpGio, gioLuc, gioVN, lechPha, nhanGio, phaNgay, tronMau } from './ngayDem';
+import { checkDayNight, DEFAULT_DAY_NIGHT, doMoBanNgay, docEpGio, gioLuc, gioVN, lechPha, nhanGio, phaNgay, tronMau } from './ngayDem';
 import { DEFAULT_SCENE } from './spec';
 import { resolveSceneSpec } from './specCheck';
 
@@ -133,5 +133,17 @@ describe('dayNight trong đặc tả cảnh', () => {
     expect(tronMau('#000000', '#ffffff', 0.5)).toBe('#808080');
     expect(tronMau('#ff0000', '#0000ff', 0)).toBe('#ff0000');
     expect(tronMau('#ff0000', '#0000ff', 1)).toBe('#0000ff');
+  });
+});
+
+describe('doMoBanNgay (quầng sẫm sau con giáp chỉ ban ngày — R-HUD-6)', () => {
+  it('ngày giữ nguyên, đêm hẳn tắt, giữa chừng nhạt dần', () => {
+    expect(doMoBanNgay(0.45, 0)).toBe(0.45);
+    expect(doMoBanNgay(0.45, 1)).toBe(0);
+    expect(doMoBanNgay(0.4, 0.5)).toBeCloseTo(0.2);
+  });
+  it('mức đêm ngoài 0…1 kẹp lại', () => {
+    expect(doMoBanNgay(0.5, -1)).toBe(0.5);
+    expect(doMoBanNgay(0.5, 2)).toBe(0);
   });
 });

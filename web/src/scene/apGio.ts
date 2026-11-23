@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { EnvHandles } from './environment';
-import { tronMau, tronSo, type PhaNgay } from './ngayDem';
+import { doMoBanNgay, tronMau, tronSo, type PhaNgay } from './ngayDem';
 import type { SceneSpec } from './spec';
 import type { NightSky } from './troiDem';
 
@@ -34,7 +34,7 @@ const WATER_UNIFORMS = ['uShallow', 'uDeep', 'uFoam', 'uSky', 'uKoi'] as const;
  * - vật liệu không chịu sáng (Basic: biển, chữ, model không-sáng, núi xa, mây; shader nước) nhân màu theo `dem.tint`
  *   (`material.userData.ngayDem`: `xa` = núi / mây, `bo` = giữ nguyên — vòm trời, vòng trận, quầng, bàn cờ);
  * - đèn (`userData.lamp`: `den` lòng đèn · `cua` cửa sổ) đổi `emissiveIntensity`; `userData.lampOpacity` (lòng sáng
- *   trong suốt) đổi độ mờ; quầng đèn đổi độ mờ; sao + trăng theo mức đêm.
+ *   trong suốt) đổi độ mờ; `userData.dayOpacity` (vật chỉ hiện ban ngày) mờ dần theo mức đêm; quầng đèn đổi độ mờ; sao + trăng theo mức đêm.
  * Không đổi define shader → không biên dịch lại. Vật liệu tìm bằng duyệt cảnh (`scan`) — gồm cả bản sao của mái mờ (rooms.ts).
  */
 export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHandles, opts: Opts): DayNight {
@@ -45,12 +45,14 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
   const water: { m: THREE.ShaderMaterial; keys: string[]; base: THREE.Color[] }[] = [];
   const lamps: { m: THREE.MeshLambertMaterial; k: number }[] = [];
   const lampFades: { m: THREE.Material; base: number }[] = [];
+  const dayFades: { m: THREE.Material; base: number }[] = [];
   const sunPos = new THREE.Vector3(...L.sunPosition);
   const moonPos = new THREE.Vector3(...dn.dem.moon.position).normalize().multiplyScalar(sunPos.length());
   const near = new THREE.Color();
   const far = new THREE.Color();
   const wat = new THREE.Color();
   let den = 0;
+  let demNow = 0;
   // Màu đích ban đêm dùng để NHÂN / pha (nhân màu vật không chịu sáng, sương): cả hai đường màu đều mã hoá sRGB ở đầu ra,
   // nên số nhân phải là số tuyến tính thì mắt mới thấy đúng mã hex. Đường chuẩn: Color đã tự đổi; đường cũ (ColorManagement
   // tắt — Khởi Nguyên Trấn `colorPipeline: "cu"`, cảnh `cu`): Color giữ số sRGB thô → tự đổi về tuyến tính.
@@ -65,6 +67,13 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
     seen.add(m);
     const tag = m.userData.ngayDem;
     if (tag === 'bo' || m.blending === THREE.AdditiveBlending) return;
+    if (typeof m.userData.dayOpacity === 'number') {
+      // chỉ hiện ban ngày (quầng sẫm sau con giáp — V-256): mờ dần theo mức đêm, đêm hẳn ẩn (không tốn draw call)
+      dayFades.push({ m, base: m.userData.dayOpacity });
+      m.opacity = doMoBanNgay(m.userData.dayOpacity, demNow);
+      m.visible = m.opacity > 0.01;
+      return;
+    }
     if (typeof m.userData.lampOpacity === 'number') {
       lampFades.push({ m, base: m.userData.lampOpacity });
       m.opacity = m.userData.lampOpacity * den;
@@ -145,6 +154,11 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
       if (opts.glow) {
         (opts.glow.material as THREE.MeshBasicMaterial).opacity = den;
         opts.glow.visible = den > 0.01;
+      }
+      demNow = k;
+      for (const f of dayFades) {
+        f.m.opacity = doMoBanNgay(f.base, k);
+        f.m.visible = f.m.opacity > 0.01;
       }
       opts.sky?.set(k);
     },

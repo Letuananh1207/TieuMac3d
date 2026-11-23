@@ -1528,9 +1528,14 @@ export interface SundialZodiacSpec {
   opacity: number;
   /** cỡ ảnh nạp (px, cỡ có trong `hinh.json` nhóm `con-giap`) */
   imageSize: number;
+  /** quầng tròn sẫm mờ sau hình, chỉ ban ngày (nét sáng nổi trên trời / núi sáng; đêm mờ dần rồi ẩn): đường kính (m),
+   *  độ đậm ở tâm 0…1 (0 = không quầng), màu — sinh bằng canvas, không ảnh */
+  haloSize: number;
+  haloOpacity: number;
+  haloColor: string;
 }
 
-export const DEFAULT_SUNDIAL_ZODIAC: SundialZodiacSpec = { enabled: true, height: 2.7, size: 1.1, bob: 0.08, bobPeriod: 3.2, opacity: 1, imageSize: 256 };
+export const DEFAULT_SUNDIAL_ZODIAC: SundialZodiacSpec = { enabled: true, height: 2.7, size: 1.1, bob: 0.08, bobPeriod: 3.2, opacity: 1, imageSize: 256, haloSize: 1.7, haloOpacity: 0.5, haloColor: '#24160c' };
 
 export const DEFAULT_SCENE: SceneSpec = {
   ...PART_DEFAULTS, // phần cảnh (`parts/`): tắt / rỗng — cảnh cũ không đổi
