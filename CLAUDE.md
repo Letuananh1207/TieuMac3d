@@ -17,6 +17,7 @@ dev Flutter chưa làm game: mỗi khi chọn thư viện / cách làm, giải t
 | `docs/bridge.md` | tên + dạng mọi thứ trao đổi Flutter ↔ JS; hai phía dùng đúng tên ở đây |
 | `design/` | thiết kế đã chốt từ canvas (đặc tả, token, ảnh, nhật ký) — phiên VS Code chỉ đọc |
 | `design/scene/scene.json` | đặc tả cảnh 3D (bố cục, kích thước, màu, đèn, camera) — code đọc thẳng lúc build; chưa có → mặc định `web/src/scene/spec.ts` |
+| `data/hsk30/` | danh sách từ HSK 3.0 (GF0025-2021, kho ivankra/hsk30 — MIT, `LICENSES.md`): chữ, pinyin, cấp — `npm run tu:check` đối chiếu sổ từ `web/src/zones/sach/hsk30-*.ts` (nghĩa Việt + câu tự soạn) |
 | `design/am/tu-vung/` | âm phát âm từ vựng (MP3 từ + câu ví dụ, R-AM-5) — sinh bằng `am-tu.sh`, người dùng nghe duyệt (`design/am/mau-nghe.md`) |
 
 ## Thiết kế trước, code sau (chỉ phần mới)
