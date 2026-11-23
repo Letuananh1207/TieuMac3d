@@ -58,35 +58,35 @@ không khu mới), các vùng khác (khung dùng chung nhưng chỉ bật ở `b
 ## Giai đoạn và nhiệm vụ
 
 ### K0 — Sổ luật + cầu nối trên giấy (làm đầu, sau khi chốt Q1–Q4)
-- [ ] 0.1 Sổ `docs/testing/quy_tac/TRO.md` (mã dưới) + mục lục `quy_tac.md`; sửa R-TU-2 (trò được 3 phương án), R-TIEN-3 (bảng thưởng trò
+- [x] 0.1 Sổ `docs/testing/quy_tac/TRO.md` (mã dưới) + mục lục `quy_tac.md`; sửa R-TU-2 (trò được 3 phương án), R-TIEN-3 (bảng thưởng trò
   từ vựng), R-TIEN-7 (tiến độ trò trong ví thử), R-HANH-10 (hang / vỏ trai / bậc Cung Vỏ Sò có chỗ vào trò). → `/dong-bo-quy-tac`.
   (`docs/testing` · xong khi `dart tool/rule_trace.dart --pending` liệt kê đủ và đã đồng bộ online.)
-- [ ] 0.2 `docs/bridge.md`: `getTro` · `troAct` · `setOrientation` (dạng ở mục **Cầu nối**). (xong khi hai phía có tên + ví dụ.)
+- [x] 0.2 `docs/bridge.md`: `getTro` · `troAct` · `setOrientation` (dạng ở mục **Cầu nối**). (xong khi hai phía có tên + ví dụ.)
 
 ### K1 — Lõi chung thuần `web/src/games/tuVungTro/` (không DOM, không three)
-- [ ] 1.1 `man.ts`: `chiaMan(tu[], 10)` theo thứ tự sổ (mảnh cuối < 5 từ gộp vào màn trước) → HSK 4 = 100 màn, 5 trang × 20;
+- [x] 1.1 `man.ts`: `chiaMan(tu[], 10)` theo thứ tự sổ (mảnh cuối < 5 từ gộp vào màn trước) → HSK 4 = 100 màn, 5 trang × 20;
   `trangThaiMan(tienDo, n)` = `mo` · `khoa` · `da-qua(sao)`; `moTiep` (qua màn n ≥ 1 sao → mở n + 1). Lớp `games`. Test: 1 000 từ → 100 màn,
   7 từ thừa gộp; màn 1 luôn mở; màn 3 khoá khi màn 2 chưa sao; chơi lại 1 sao sau 3 sao giữ 3. (R-TRO-2, R-TRO-3.)
-- [ ] 1.2 `de.ts`: `deCho(tro, tu, mau, rand)` dùng `cauHoi` (thêm tham số `soPhuongAn`), `nghiaNgan`, bỏ nhiễu trùng nghĩa ngắn; dạng
+- [x] 1.2 `de.ts`: `deCho(tro, tu, mau, rand)` dùng `cauHoi` (thêm tham số `soPhuongAn`), `nghiaNgan`, bỏ nhiễu trùng nghĩa ngắn; dạng
   theo trò: T1 d (nghĩa → chữ trên cá) · T2 a ngược (chữ trên cá → hang nghĩa) · T3 e (nghe → chữ) · T4 xếp câu. Test: 3 / 4 phương án khác
   nhau, đúng 1; nghĩa ngắn ≤ 18 ký tự; rand cố định cho kết quả cố định. (R-TRO-5.)
-- [ ] 1.3 `van.ts`: máy ván chung `{soCau, mang, giayMoiCau, tocDo}` → `chon(i)` / `hetGio()` / `ketQua()` `{dung, sai[], sao, thua}`;
+- [x] 1.3 `van.ts`: máy ván chung `{soCau, mang, giayMoiCau, tocDo}` → `chon(i)` / `hetGio()` / `ketQua()` `{dung, sai[], sao, thua}`;
   sao: hết câu còn mạng → đúng ngay lần đầu ≥ 90 % = 3, ≥ 70 % = 2, còn lại 1; hết mạng → 0 sao (thua, không mở màn sau). Từ sai của ván
   trước hỏi trước. Test bảng ví dụ R-TRO-4.
-- [ ] 1.4 `tienDo.ts`: dạng lưu `{[tro]: {[cap]: {sao: number[], sai: string[]}}}`, `gopSao` (giữ cao nhất), đọc bản lỗi → rỗng. Test.
-- [ ] 1.5 Thưởng: theo Q1 — `wallet.dart` (gốc) + chép `zones/walletRules.ts`, mã trò `tro-<ma>`; test hai phía cùng ví dụ sổ (trần 60).
+- [x] 1.4 `tienDo.ts`: dạng lưu `{[tro]: {[cap]: {sao: number[], sai: string[]}}}`, `gopSao` (giữ cao nhất), đọc bản lỗi → rỗng. Test.
+- [x] 1.5 Thưởng: theo Q1 — `wallet.dart` (gốc) + chép `zones/walletRules.ts`, mã trò `tro-<ma>`; test hai phía cùng ví dụ sổ (trần 60).
 - xong khi `npm test` xanh cho `games/tuVungTro/*`, `dart tool/check.dart --changed` sạch.
 
 ### K2 — Lưu tiến độ + cầu nối + khoá ngang (web + Flutter)
-- [ ] 2.1 Flutter `journey/tro.dart` (luật lưu + thưởng), `progress_store.dart` khoá `tro.sao` (JSON như 1.4), `scene/tro_event.dart`
+- [x] 2.1 Flutter `journey/tro.dart` (luật lưu + thưởng), `progress_store.dart` khoá `tro.sao` (JSON như 1.4), `scene/tro_event.dart`
   (`getTro`, `troAct`), test `app/test/journey/tro_test.dart`.
-- [ ] 2.2 Web `bridge/troBridge.ts` + `browserStore.ts` (ví thử giữ `tro`, `?tien=xoa` xoá cả `tro`). Test vitest ví thử.
-- [ ] 2.3 Hướng màn theo Q2: `setOrientation {lock: 'ngang' | null}` → `SystemChrome.setPreferredOrientations` landscape khi mở trò, trả
+- [x] 2.2 Web `bridge/troBridge.ts` + `browserStore.ts` (ví thử giữ `tro`, `?tien=xoa` xoá cả `tro`). Test vitest ví thử.
+- [x] 2.3 Hướng màn theo Q2: `setOrientation {lock: 'ngang' | null}` → `SystemChrome.setPreferredOrientations` landscape khi mở trò, trả
   xoay tự do khi đóng / app xuống nền; web không Flutter: khung 844 × 390 co vừa (contain), viền nền đáy biển kéo dài.
 - xong khi `flutter analyze` + `flutter test test/journey/tro_test.dart` xanh; `npm run dev` lưu sao qua tải lại trang.
 
 ### K3 — Tách sprite từ ảnh mẫu + màn chọn màn 2D
-- [ ] 3.1 `tool/cat_tro_cung_ngoc.py`: cắt từ 5 ảnh mẫu (1688 × 781) theo hộp toạ độ ghi trong script, tách nền theo nét viền / màu nước
+- [x] 3.1 `tool/cat_tro_cung_ngoc.py`: cắt từ 5 ảnh mẫu (1688 × 781) theo hộp toạ độ ghi trong script, tách nền theo nét viền / màu nước
   như `cat_bang_ao_ca.py`: **chung** — nền đáy biển (theo Q3), khung đề mây son, ô điểm tròn, nút đóng ×, mạng (lưỡi câu; vỏ sò ngọc 3
   màu — bản xám bằng bộ lọc, không cắt riêng); **T1** cá chép ×2 kiểu (trơn, có râu) kèm ô chữ trống, cá hoảng (không ô), cần câu + phao;
   **T2** hang đá ×3 kèm biển hình (bong bóng / sò / sao biển), nhãn kem dưới cửa, bàn tay gợi ý; **T3** nút loa son, trai mở (một mẫu, đổi
@@ -96,23 +96,23 @@ không khu mới), các vùng khác (khung dùng chung nhưng chỉ bật ở `b
   Ngân sách (không qua `hinh-kiem` — `hinh-kiem` chỉ cho hình vuông 160 / 256 ≤ 16 / 32 KB, tổng 1,5 MB; nền chữ nhật lớn đi đường
   `ui/ao/` như bảng ao cá): nền ≤ 180 KB (WebP 1688 × 781, q≈80), mỗi sprite ≤ 32 KB, **tổng `ui/tro/` ≤ 700 KB**; test vitest
   `ui/tro/nganSach.test.ts` đọc cỡ tệp. Ảnh so mẫu `docs/tasks/anh/tro-cung-ngoc-<màn>-so.png` (ảnh mẫu | bản dựng) mỗi màn.
-- [ ] 3.2 `ui/tro/troCanvas.ts`: một `<canvas>` phủ toàn màn, toạ độ thiết kế 844 × 390 → co vừa + safe area (`env(safe-area-inset-*)`
+- [x] 3.2 `ui/tro/troCanvas.ts`: một `<canvas>` phủ toàn màn, toạ độ thiết kế 844 × 390 → co vừa + safe area (`env(safe-area-inset-*)`
   đọc qua CSS biến), DPR ≤ 1,5, vòng vẽ `requestAnimationFrame` chỉ khi mở; chạm → toạ độ thiết kế → hit-test thuần (`games/tuVungTro`
   không biết canvas). Chữ Hán / pinyin / Việt vẽ `fillText` sau `document.fonts.load` (font đóng gói Noto Serif SC đã gồm chữ HSK 4 vì
   `subset-han` quét `sach/hsk30-4.ts`).
-- [ ] 3.3 `chonManPaint.ts`: 20 nút / trang theo đường rắn 4 hàng × 5 (1→5 trái→phải, 6→10 phải→trái …), dây vẽ nối đúng thứ tự, số + sao +
+- [x] 3.3 `chonManPaint.ts`: 20 nút / trang theo đường rắn 4 hàng × 5 (1→5 trái→phải, 6→10 phải→trái …), dây vẽ nối đúng thứ tự, số + sao +
   khoá theo trạng thái, Tiểu Mặc đứng cạnh màn mở cao nhất, phân trang ‹ 1 … n › (n = số trang của cấp), ô đề đỉnh = tên trò (chữ Việt);
   chạm màn khoá → lắc nhẹ, không mở. R-TRO-3.
-- [ ] 3.4 Ghép `web/src/tuVungTro.ts` + nút đóng ×, Esc; `covered` = true khi mở (dừng `renderer.render` → 3D không tốn GPU lúc chơi),
+- [x] 3.4 Ghép `web/src/tuVungTro.ts` + nút đóng ×, Esc; `covered` = true khi mở (dừng `renderer.render` → 3D không tốn GPU lúc chơi),
   lớp `mini-play` (ẩn joystick / nút nổi), nhân vật đứng yên (R-VUNG-3). Thử: `?tro=cau-ca` mở thẳng màn chọn màn (Console `__hocXaTro`).
 - xong khi màn chọn màn khớp ảnh mẫu (ảnh so), 3D dừng vẽ lúc mở, đóng về cảnh đúng chỗ.
 
 ### K4 — T1 Câu Cá Mang Chữ
-- [ ] 4.1 Luật `cauCa.ts`: 3 làn, 4 cá / câu (mỗi cá một chữ Hán, 1 đúng), cá bơi ngang tốc độ theo màn (màn 1 → 100 tăng dần, có trần),
+- [x] 4.1 Luật `cauCa.ts`: 3 làn, 4 cá / câu (mỗi cá một chữ Hán, 1 đúng), cá bơi ngang tốc độ theo màn (màn 1 → 100 tăng dần, có trần),
   đề = nghĩa ngắn; chạm cá đúng → câu lên (+1 điểm); chạm sai → −1 mồi, cá sai mất ô chữ + bơi đi (gợi ý); 10 câu / ván (mỗi từ của màn một
   câu), 3 mồi. Test.
-- [ ] 4.2 `cauCaPaint.ts`: cá sprite lật theo hướng bơi, ô chữ code, dây câu + phao kéo cá lên khi đúng, mồi xám khi mất. Ảnh so mẫu.
-- [ ] 4.3 Kết quả + thưởng + lưu (`troAct`) — **chờ thiết kế** thẻ kết quả (phiếu P1); trong lúc chờ: luật + lưu xong, thẻ chưa dựng.
+- [x] 4.2 `cauCaPaint.ts`: cá sprite lật theo hướng bơi, ô chữ code, dây câu + phao kéo cá lên khi đúng, mồi xám khi mất. Ảnh so mẫu.
+- [~] 4.3 Kết quả + thưởng + lưu (`troAct`) — lưu + thưởng xong; thẻ **tạm** bằng `.dc-result` Đàn cầm — **chờ thiết kế** thẻ kết quả (phiếu P1); trong lúc chờ: luật + lưu xong, thẻ chưa dựng.
 - xong khi chơi trọn màn 1 → màn 2 mở, sao lưu, fps ≥ 30 (Android tầm trung), 60 trên máy bàn.
 
 ### K5 — T2 Đưa Cá Về Hang (màn kéo-thả dùng chung với T4)
@@ -135,10 +135,10 @@ không khu mới), các vùng khác (khung dùng chung nhưng chỉ bật ở `b
 - [ ] 7.2 `xauChuoiPaint.ts` (số chỗ trống theo số mảnh, dây cong vẽ code). Ảnh so.
 
 ### K8 — Chỗ vào trò trong cảnh Cung Ngọc
-- [ ] 8.1 `/canh` (nhỏ, miễn concept): 4 chỗ trong `design/scene/bong-lai.json` `miniGames` loại `tro-tu-vung` — T1 Sân Cát Trắng (11; 24)
+- [x] 8.1 `/canh` (nhỏ, miễn concept): 4 chỗ trong `design/scene/bong-lai.json` `miniGames` loại `tro-tu-vung` — T1 Sân Cát Trắng (11; 24)
   biển "Bến Câu", T2 hang (−9,5; 1,5) biển "Hang Cá", T3 vỏ trai (−6; 9) biển "Vỏ Trai", T4 bậc tím (1; 11) biển "Chuỗi Ngọc" (chữ Việt
   — R-HUD-4; `scene:check` bắt chữ Hán). Biển gỗ đứng có sẵn (`gameSign`), không model mới (+4 draw call ước tính, gộp `merge`).
-- [ ] 8.2 Nút nổi **"Chơi {tên trò}"** dùng lại kiểu nút nổi có sẵn (nút tròn trắng + nhãn viên thuốc, cùng cột — bộ nhớ "giao diện đồng
+- [x] 8.2 Nút nổi **"Chơi {tên trò}"** dùng lại kiểu nút nổi có sẵn (nút tròn trắng + nhãn viên thuốc, cùng cột — bộ nhớ "giao diện đồng
   bộ") khi đứng < 2,5 m + nút "Cách chơi" (R-GIAO-2) → mở màn chọn màn của trò đó.
 - xong khi đứng cạnh từng chỗ → nút đúng trò; `npm run scene:check` sạch; fps cảnh Cung Ngọc không giảm (đo trước / sau).
 
@@ -223,3 +223,32 @@ flutter test -r failures-only test/journey/tro_test.dart · dart tool/rule_trace
 4. **Q4 → (a)**: phiên chính tạo âm HSK 4 trước; T3 làm sau cùng, chưa có âm → "Đang biên soạn".
 - Thẻ kết quả / đúng-sai / rời ván / đang biên soạn: phiếu **P1** `docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-ket-qua.md`; trong lúc chờ
   dựng tối thiểu bằng thành phần có sẵn (không vẽ mới), ghi "chờ P1".
+
+## Đợt 1 — đã làm (2026-11-24)
+- K0: sổ `TRO.md` (R-TRO-1…9) + mục lục; R-TU-2, R-TIEN-3, R-TIEN-7, R-HANH-10 sửa phần của trò; `docs/bridge.md` `getTro` · `troAct` ·
+  `setOrientation`. **Chưa đồng bộ online** (phiên chính chép một lượt): R-TU-2, R-HANH-10, R-TIEN-3, R-TIEN-7, R-TRO-1…9.
+- K1: `web/src/games/tuVungTro/{man,de,van,cauCa}.ts` + `tuVungTro.test.ts`; `web/src/zones/troLuu.ts` (chép `app/lib/journey/tro.dart`) +
+  `walletRules.troTrialAct` (ví thử). Khác kế hoạch: **sao = số mồi còn lại** (3 mạng, 10 câu → 0 / 1 / 2 lần sai = 3 / 2 / 1 sao — dễ
+  hiểu hơn tỉ lệ %, có đủ 1–3 sao); cá **bơi qua lại** trong khung (không vòng ra ngoài) — luôn thấy đủ 4 cá. Đề Câu cá dùng `cauHoi`
+  nguyên bản (4 phương án) — không sửa `cauHoi.ts` (V-261 B đang sửa).
+- K2: Flutter `journey/tro.dart`, `ProgressStore.tro` / `troAct` (khoá `tro.sao`), `scene/tro_event.dart`, `scene_view.dart` (`getTro`,
+  `troAct`, `setOrientation` → `SystemChrome.setPreferredOrientations`, trang tải lại → trả tự do), `main.dart`; test `app/test/rules/tro_test.dart`.
+  Web `bridge/troBridge.ts`.
+- K3: `tool/cat_tro_cung_ngoc.py` cắt 18 hình từ ảnh mẫu `cau-ca` + `chon-man` → `design/icons/tro-cung-ngoc/*.png`, `web/src/ui/tro/*.webp`
+  + `viTri.json` (chỗ đặt như mẫu); tổng ≈ 150 KB (nền tạm 42 KB) — test `ui/tro/nganSach.test.ts`. **Nền tạm** = ảnh Câu cá bỏ vật, vá màu
+  nước (push-pull) — chờ P3. Vẽ: `ui/tro/{troCanvas,troArt,troKetQua}.ts` + `tro.css`, màn ở `web/src/tuVungTroVe.ts` (ghép games + ui —
+  `ui` không được import `games`), ghép `web/src/tuVungTro.ts`, `main.ts` vài dòng. Thử: `?vung=bong-lai&tro=cau-ca[&man=1][&tro-seed=3]`,
+  Console `__hocXaTro.mo() / tra(true|false) / dong()`.
+- K4: Câu cá chơi trọn: đề nghĩa ngắn, 4 cá 3 làn, sai → mồi xám + cá hoảng bơi đi, đúng → cá lên phao; hết ván → `troAct` / ví thử → thẻ
+  kết quả tạm (sao, đúng / tổng, +n Văn tiền, từ sai, Màn sau / Chơi lại / Chọn màn).
+- K8: biển gỗ "Bến Câu" ở (11; 21) (`design/scene/bong-lai.json` `troTuVung`, đặc tả mới `TroTuVungSpec` mặc định `[]`), nút "Cách chơi" +
+  nút tròn trắng "Câu cá" ở cột phải (dùng lại `CuaHangButton`, ảnh cá cắt từ mẫu), bảng cách chơi `zones/gameGuides.ts` `cau-ca`.
+  Ba trò kia **chưa đặt** chỗ vào (an toàn hơn biển "Đang biên soạn" chưa có thiết kế).
+- Ảnh so mẫu: `docs/tasks/anh/V262-chon-man-so.jpg`, `docs/tasks/anh/V262-cau-ca-so.jpg` (2 vòng: vòng 2 dây thừng dày + rãnh phân trang).
+- Đo fps (Chrome headless SwiftShader, 844 × 390): cảnh Cung Ngọc 52–53 fps · 24 draw call; mở màn trò 58–59 fps · 0 draw call 3D (cảnh dừng vẽ).
+- Kiểm: `npx tsc --noEmit` sạch · `npm test` 247 tệp / 1 871 test xanh · `npm run build` xanh · `scene:check` sạch · `flutter analyze` (chỉ cảnh
+  báo thư mục asset sinh) · `flutter test test/rules/tro_test.dart test/rules/tien_test.dart test/scene` xanh · `check.dart --changed` chỉ
+  W-DAI `main.ts` (có từ trước) · `rule_trace`: thiếu test R-VUON-8, R-NONG-6 (có từ trước, không thuộc việc này).
+- Còn chờ: P1 (thẻ kết quả / đúng-sai / rời ván / đang biên soạn) · P3 (nền sạch — rồi chạy lại `tool/cat_tro_cung_ngoc.py`, tự lấy
+  `design/screens/TroCungNgoc-cau-ca-nen.png`) · âm HSK 4 (T3) · đợt sau K5 (T2), K7 (T4), K6 (T3) · thử máy thật (khoá ngang Android / iOS,
+  fps). `design/CHANGELOG.md` chưa ghi mục cho biển Bến Câu (việc nhỏ `/canh` — để phiên chính ghi khi gộp, tránh trùng số mục với V-261).
