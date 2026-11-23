@@ -30,9 +30,9 @@ export interface GanCung {
 
 /** Bảng gắn vật cứng theo mã món (đo trên `nhan-vat.glb`: vùng Đầu từ cổ 0,586 → đỉnh búi 0,98, ngang 0,29). */
 export const GAN_CUNG: Readonly<Record<string, GanCung>> = {
-  // nón lá: vành ngang chân tóc trán (~0,83), rộng 1,9 đầu, lùi 0,12 cao đầu về sau gáy — lòng nón trùm hết búi + trâm (dò bằng
-  // tia trên lưới, chừa 1,5 cm; đặt giữa đầu thì búi sau gáy lòi khỏi vỏ nón — PoC 2026-11-22)
-  'non-la': { xuong: 'Head', vung: 'dau', cao: 0.52, rong: 1.9, lech: [0, 0, -0.12] },
+  // nón lá: vành ngang lông mày (L-40: 0,52 → 0,43 — vành cao hở khe trên tóc), rộng 2 đầu, lùi 0,11 cao đầu về sau gáy — lòng nón
+  // trùm hết búi + trâm cả nam lẫn nữ (dò tia đứng từng đỉnh lưới người tới mặt trong nón: khe nhỏ nhất ≥ 1,8 cm, không đỉnh xuyên)
+  'non-la': { xuong: 'Head', vung: 'dau', cao: 0.43, rong: 2, lech: [0, 0, -0.11] },
   // bộ đầu tiên (V-240 nhiệm vụ 18, soát Canvas 3D `design/screens/TrangPhuc-*.png`): khăn vuông — đáy món là đuôi dải buộc sau gáy,
   // vành ở chân tóc, trùm búi; trâm — cắm xuyên búi nghiêng sang trái nhân vật; khăn lụa — vòng quanh cổ áo, hai vạt trước ngực;
   // quạt — cán trong lòng bàn tay phải, mặt quạt nghiêng ra ngoài; túi sách — hông trái lệch sau (tay vung khi đi không che hết)
