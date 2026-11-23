@@ -19,6 +19,20 @@ Mức độ:
 
 ## Đang mở
 
+### L-39 · Mặc đồ: lúc đầu đúng màu, một lúc sau đồ bị sạm tối (nón lá)
+
+- Trạng thái: đang sửa · Mức độ: khó chịu (đồ mua về trông xỉn, sai thiết kế) · Phần: trang phục (`web/src/player/gopCung.ts`, `trangPhucRig.ts`, `trangPhuc.ts`) · Quy tắc: R-TP-3, R-TP-6
+- Báo: 2026-11-23 — "đang bị lỗi khi mặc đồ nhân vật ban đầu màu đúng sau đó bị sạm đi" (2 ảnh: thẻ nhân vật túi đồ, nón lá vàng tre → nâu sạm; áo giao lĩnh không đổi rõ)
+- Các bước: 1. mặc Áo giao lĩnh + Nón lá 2. xem thẻ nhân vật / nhân vật 3. chờ một lúc (hoặc mặc / cởi / cầm nông cụ)
+- Mong đợi / thực tế: nón giữ màu vàng tre / nón sạm nâu tối
+- Bằng chứng: ảnh người dùng gửi trong chat (trước: vàng tre sáng; sau: nâu sạm). Nghi: V-240 nv20 gộp đồ cứng — tờ ảnh ghép dựng lại khi mặc / cởi / ẩn tạm có thể sai không gian màu (sRGB ↔ linear) hoặc vật liệu khác bản gốc.
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-11-23: ghi sổ, giao sửa.
+
 ### L-38 · Tham số thử `?phuc=<món>` không mặc được đồ lên nhân vật
 
 - Trạng thái: mới · Mức độ: nhỏ (chỉ ảnh hưởng tham số thử trên trình duyệt; mặc qua túi đồ / `__hocXaPhuc.wear` vẫn được) · Phần: trang phục (`web/src/trangPhuc.ts`) · Quy tắc: R-TP-6
