@@ -2,17 +2,20 @@ import { describe, expect, test } from 'vitest';
 import { amTuPath, tenTepAm } from './am';
 import { BAI_HOC } from './bai';
 import { kiemTuVung } from './kiem';
-import { NGOAI_30 } from '../sach/napSan';
+import { TU_CU_GIAO_TRINH } from './tuNgoai';
 import { baiKeTiep, daNapCap, napCap, phienBanSo, TONG_TU, TU_SO, TU_VUNG, tuCuaBai, tuDaHoc, tuTheoMa } from './tu';
 
 describe('R-TU-1: đơn vị học là từ, giáo trình 50 bài', () => {
-  test('sổ HSK 3.0 cấp 1–2 nạp sẵn (500 + 772 + 12 từ giáo trình cũ ngoài 3.0); mã không trùng; Quanh ta (cấp 0) riêng', () => {
+  test('sổ HSK 3.0 cấp 1–2 nạp sẵn (500 + 772); 12 từ giáo trình cũ ngoài 3.0 ở Quanh ta; mã không trùng; Quanh ta (cấp 0) riêng', () => {
     expect(TU_SO.filter((t) => t.cap === 1)).toHaveLength(500);
-    expect(TU_SO.filter((t) => t.cap === 2)).toHaveLength(772 + NGOAI_30.length);
-    expect(NGOAI_30).toHaveLength(12);
+    expect(TU_SO.filter((t) => t.cap === 2)).toHaveLength(772);
+    expect(TU_CU_GIAO_TRINH).toHaveLength(12);
     const quanh = TU_SO.filter((t) => t.cap === 0);
-    expect(quanh).toHaveLength(16);
-    expect(quanh.every((t) => t.bai === '' && !TU_VUNG.includes(t))).toBe(true);
+    expect(quanh).toHaveLength(16 + 12);
+    const cu = new Set(TU_CU_GIAO_TRINH);
+    expect(quanh.filter((t) => !cu.has(t.id)).every((t) => t.bai === '' && !TU_VUNG.includes(t))).toBe(true);
+    // từ giáo trình cũ ngoài 3.0: Quanh ta nhưng vẫn ở bài cũ (lớp dạy được, tiến độ giữ)
+    expect(TU_CU_GIAO_TRINH.every((id) => tuTheoMa(id)?.cap === 0 && tuTheoMa(id)?.bai !== '')).toBe(true);
     expect(new Set(TU_SO.map((t) => t.id)).size).toBe(TU_SO.length);
     expect(tuTheoMa('南瓜')).toMatchObject({ pinyin: 'nánguā', meaning: 'bí đỏ, bí ngô', cap: 0, thanh: [2, 1] });
     expect(TONG_TU).toBe(304);
@@ -44,7 +47,7 @@ describe('R-TU-1: đơn vị học là từ, giáo trình 50 bài', () => {
     expect(tuTheoMa('多#2')).toMatchObject({ han: '多', cap: 2 });
     expect(tuTheoMa('鸡')?.cap).toBe(2);
     expect(tuTheoMa('苹果')?.cap).toBe(3); // giáo trình cũ HSK 1 → 3.0 cấp 3, nạp sẵn
-    expect(tuTheoMa('玩')?.cap).toBe(2); // ngoài 3.0 — giữ cấp cũ, chờ quyết
+    expect(tuTheoMa('玩')?.cap).toBe(0); // ngoài 3.0 → Quanh ta (người dùng 2026-11-24), vẫn ở bài cũ
   });
 
   test('R-TU-1: cấp 3–4 nạp khi cần (napCap) — một lần, không lặp từ nạp sẵn', async () => {

@@ -7,7 +7,7 @@ import { QUANH_TA } from './tuNgoai';
 /** Từ Quanh ta cũ đã chuyển sang sổ HSK 3.0 (V-261) — giữ mã, giữ âm. */
 const QUANH_TA_CU = ['鸡', '树', '花', '灯', '山', '酒', '牛', '石头', '桥', '玉米', '松树'];
 /** Từ có âm = 304 từ giáo trình + sổ Quanh ta (cũ và nay) (R-AM-5, R-VAT-1); từ HSK 3.0 mới chưa có âm (chạy am-tu.sh sau). */
-const TU_CO_AM: readonly string[] = [...TU_VUNG.map((t) => t.id), ...QUANH_TA.map((r) => r[0]), ...QUANH_TA_CU];
+const TU_CO_AM: readonly string[] = [...new Set([...TU_VUNG.map((t) => t.id), ...QUANH_TA.map((r) => r[0]), ...QUANH_TA_CU])];
 
 describe('R-AM-5: file âm từ vựng đóng gói', () => {
   test('tên tệp theo mã điểm từng chữ Hán, "…" bỏ qua', () => {

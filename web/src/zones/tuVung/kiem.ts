@@ -2,11 +2,11 @@
  * Kiểm dữ liệu từ vựng (R-TU-4) — `npm run tu:check` (`web/scripts/check-tu.mjs`) gọi hàm này; test `tu.test.ts`.
  * Lỗi → build dừng; cảnh báo chỉ in (đa âm để soát tai, chưa có âm).
  */
-import { NGOAI_30 } from '../sach/napSan';
 import { hanCuaMa } from '../sach/word';
 import { BAI_HOC, type BaiHoc } from './bai';
 import { CHU_DA_AM, khopSoChu, soChu, tachAmTiet } from './thanh';
 import { CAP_QUANH_TA, TU_SO, type Tu } from './tu';
+import { TU_CU_GIAO_TRINH } from './tuNgoai';
 
 /** Một mục của bảng chuẩn HSK 3.0 (`data/hsk30/hsk30.tsv` — `check-tu.mjs` đọc rồi đưa vào). */
 export interface MucNguon {
@@ -29,7 +29,7 @@ export interface KetQuaKiem {
 
 /**
  * [nguon] (bảng chuẩn, chỉ các cấp đang có dữ liệu) → đối chiếu từng cấp: mỗi mục bảng chuẩn có đúng một từ cùng chữ, cùng cấp;
- * từ thừa chỉ được là từ giáo trình cũ ngoài 3.0 (`NGOAI_30`).
+ * không có từ thừa (từ giáo trình cũ ngoài 3.0 đã ở sổ Quanh ta).
  */
 export function kiemTuVung(tu: readonly Tu[] = TU_SO, bai: readonly BaiHoc[] = BAI_HOC, nguon?: readonly MucNguon[]): KetQuaKiem {
   const loi: string[] = [];
@@ -71,7 +71,7 @@ export function kiemTuVung(tu: readonly Tu[] = TU_SO, bai: readonly BaiHoc[] = B
     if (b.tu.length < 1) loi.push(`${b.id}: bài trống`);
     for (const id of b.tu) {
       if (!seen.has(id)) loi.push(`${b.id}: từ "${id}" không có trong sổ HSK`);
-      else if (tu.find((t) => t.id === id)?.cap === CAP_QUANH_TA) loi.push(`${b.id}: từ "${id}" thuộc sổ Quanh ta, không vào bài`);
+      else if (tu.find((t) => t.id === id)?.cap === CAP_QUANH_TA && !TU_CU_GIAO_TRINH.includes(id)) loi.push(`${b.id}: từ "${id}" thuộc sổ Quanh ta, không vào bài`);
       const truoc = inBai.get(id);
       if (truoc) loi.push(`${id}: ở cả ${truoc} và ${b.id}`);
       inBai.set(id, b.id);
@@ -84,11 +84,10 @@ export function kiemTuVung(tu: readonly Tu[] = TU_SO, bai: readonly BaiHoc[] = B
 /** Đối chiếu sổ với bảng chuẩn theo từng cấp có trong [nguon] (đếm theo chữ — mục trùng chữ đếm nhiều lần). */
 export function doiChieuNguon(tu: readonly Tu[], nguon: readonly MucNguon[]): string[] {
   const loi: string[] = [];
-  const ngoai = new Set(NGOAI_30);
   for (const cap of [...new Set(nguon.map((m) => m.cap))].sort((a, b) => a - b)) {
     const dem = new Map<string, number>();
     for (const m of nguon) if (m.cap === cap) dem.set(m.chu, (dem.get(m.chu) ?? 0) + 1);
-    for (const t of tu) if (t.cap === cap && !ngoai.has(t.id)) dem.set(t.han, (dem.get(t.han) ?? 0) - 1);
+    for (const t of tu) if (t.cap === cap) dem.set(t.han, (dem.get(t.han) ?? 0) - 1);
     for (const [chu, n] of dem) {
       if (n > 0) loi.push(`HSK ${cap}: thiếu ${n} mục "${chu}" của bảng chuẩn`);
       if (n < 0) loi.push(`HSK ${cap}: "${chu}" thừa ${-n} mục so với bảng chuẩn`);

@@ -7,7 +7,7 @@ import { HSK30_2 } from './sach/hsk30-2';
 import { NAP_SAN } from './sach/napSan';
 import { BAI_HOC } from './tuVung/bai';
 import { TU_SO, tuTheoMa } from './tuVung/tu';
-import { QUANH_TA } from './tuVung/tuNgoai';
+import { QUANH_TA, TU_CU_GIAO_TRINH } from './tuVung/tuNgoai';
 import { doiMat, goiYTu, SO_TU_O, SO_TU_O_DOC, noiTheoCach, soTu, tuCoVat, vatQuanh, vatTaiDiem, dauXa, DAU_XA_PX, type VatSpot } from './tuVatView';
 
 const RANGE = { near: 3, far: 12, bubbles: 3, dots: 4 };
@@ -23,7 +23,7 @@ describe('học từ vật', () => {
     }
     for (const id of quanh) expect(hsk.has(id), `${id} có trong HSK — không để ở sổ Quanh ta`).toBe(false);
     for (const w of ['树', '花', '鸡', '牛', '山', '灯', '南瓜', '桥']) expect(VAT_WORDS).toContain(w);
-    expect(VAT_WORDS.filter((w) => quanh.has(w))).toEqual(QUANH_TA.map((r) => r[0])); // gắn hết sổ Quanh ta
+    for (const w of QUANH_TA.map((r) => r[0]).filter((x) => !TU_CU_GIAO_TRINH.includes(x))) expect(VAT_WORDS, w).toContain(w); // gắn hết sổ Quanh ta (từ giáo trình cũ chuyển sang thì không bắt buộc)
     expect(VAT_WORDS.length).toBe(27 + 27);
     expect(tuCuaVat('khong-co')).toBeUndefined();
     expect(tuCuaVat('ga')).toMatchObject({ id: '鸡', cap: 2, bai: '' }); // V-261: 鸡 thuộc HSK 3.0 cấp 2 → rời sổ Quanh ta
@@ -107,7 +107,7 @@ describe('học từ vật', () => {
     const iq = v.caps.indexOf(0);
     const q = soTu({ nhat: ['鸭子', '水'], nguon: {}, noi: [] }, places, '', iq);
     expect(q.progress).toBe(`1/${TU_SO.filter((t) => t.cap === 0).length}`);
-    expect(q.cells[0]).toMatchObject({ word: '鸭子', got: true });
+    expect(q.cells.find((c) => c.word === '鸭子')).toMatchObject({ got: true });
     expect(q.cells.find((c) => c.word === '鹅')?.goi).toBe('Tìm vật này quanh các vùng');
     expect(soTu({ nhat: ['鸭子'], nguon: {}, noi: [] }, places, '', null).ribbon).toBe(`0/${hsk.length}`);
     expect(v.tab).toBe(0);
