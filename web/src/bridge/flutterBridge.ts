@@ -41,7 +41,7 @@ export interface BridgeHandlers {
 }
 
 /** Tên handler Flutter đăng ký (`addJavaScriptHandler`). */
-const HANDLER = 'sceneEvent';
+export const HANDLER = 'sceneEvent';
 
 /** Chờ cầu nối sẵn sàng lúc trang mới tải tối đa bấy nhiêu ms (trình duyệt thường: không bao giờ sẵn sàng). */
 const READY_WAIT_MS = 800;

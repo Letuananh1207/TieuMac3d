@@ -14,6 +14,7 @@ import 'mang.dart';
 import 'nhan_vat.dart';
 import 'nong.dart';
 import 'outfit.dart';
+import 'tro.dart';
 import 'tu_vat.dart' show TuVatDone, TuVatResult, TuVatState, tuVatPick, tuVatPickAll;
 import 'tu_vat.dart' as tu_vat show tuVatAct;
 import 'wallet.dart';
@@ -57,6 +58,7 @@ class ProgressStore {
   static const _mangKey = 'mang.state';
   static const _nongKey = 'nong.state';
   static const _camKey = 'tien.dan-cam';
+  static const _troKey = 'tro.sao';
   static const _tuVatKey = 'tu-vat.state';
   /// lớp học (R-LOP-6): cấp đã đăng ký (JSON danh sách) · kết quả thi theo cấp (JSON {cấp: {passDay, best, failDay}})
   static const _courseRegKey = 'lop-hoc.dang-ky';
@@ -246,6 +248,33 @@ class ProgressStore {
       }
     }
     return (amount: r.amount, balance: coins, gameToday: before + r.amount, capped: r.capped, songDone: false);
+  }
+
+  /// Tiến độ trò từ vựng (R-TRO-8, khoá `tro.sao`); chưa có / hỏng → rỗng.
+  TroLuu get tro {
+    final raw = _prefs.getString(_troKey);
+    if (raw == null) return {};
+    try {
+      return parseTroLuu(jsonDecode(raw));
+    } on FormatException {
+      return {};
+    }
+  }
+
+  /// Hết một ván trò từ vựng (docs/bridge.md `troAct`, R-TRO-7/8): ghi sao cao nhất + từ sai, +1 mỗi sao mới trong trần
+  /// trò chơi 60 / ngày (R-TIEN-3), ghi ngay. Trả kết quả + số dư + thưởng trò hôm nay.
+  Future<({TroKetQua result, int balance, int gameToday})> troAct(TroVan v) async {
+    final before = gameCoinsToday;
+    final r = ketThucVan(tro, v, before, gameDailyCap);
+    if (r is TroGhi) {
+      await _prefs.setString(_troKey, jsonEncode(troLuuJson(r.luu)));
+      if (r.amount > 0) {
+        await _prefs.setString(_gameDayKey, jsonEncode({'day': today, 'total': before + r.amount}));
+        await _prefs.setInt(_coinsKey, coins + r.amount);
+      }
+      return (result: r, balance: coins, gameToday: before + r.amount);
+    }
+    return (result: r, balance: coins, gameToday: before);
   }
 
   /// Bài Đàn cầm đã thưởng (R-CAM-4); chưa có / hỏng → chưa bài nào.

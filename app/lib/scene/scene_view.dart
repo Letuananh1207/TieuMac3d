@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import '../journey/tro.dart' show TroVan;
 import '../theme/app_colors.dart';
 import 'course_event.dart';
 import 'garden_event.dart';
@@ -17,6 +18,7 @@ import 'safe_area_script.dart';
 import 'scene_event.dart';
 import 'word_event.dart';
 import 'shop_event.dart';
+import 'tro_event.dart';
 
 /// Màn chính: WebView phủ toàn màn hình, hiển thị scene 3D.
 class SceneView extends StatefulWidget {
@@ -44,6 +46,8 @@ class SceneView extends StatefulWidget {
     this.onGetOutfit,
     this.onOutfitAct,
     this.onSetGender,
+    this.onGetTro,
+    this.onTroAct,
   });
 
   final WebUri url;
@@ -113,6 +117,12 @@ class SceneView extends StatefulWidget {
 
   /// Chọn giới tính lần đầu (`setGender` — R-NV-1/2; giá trị thô, kho kiểm): Flutter ghi, trả `setGenderReply`. `null` → trả `null`.
   final Future<Map<String, Object?>> Function(Object? gender)? onSetGender;
+
+  /// Trả lời `getTro` — tiến độ trò từ vựng (R-TRO-8). `null` → trả `null`, trang coi như chưa qua màn nào, chỉ xem.
+  final Map<String, Object?> Function()? onGetTro;
+
+  /// Hết một ván trò từ vựng (`troAct` — R-TRO-7/8): Flutter tính + ghi, trả `troActReply`. `null` → trả `null` (không lưu).
+  final Future<Map<String, Object?>> Function(TroVan v)? onTroAct;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -197,6 +207,21 @@ class _SceneViewState extends State<SceneView> {
       final a = earnGameArgs(args);
       final earn = widget.onEarnGame;
       return earn != null && a != null ? earn(a.game, a.outcome, earnGameSong(args)) : null;
+    }
+    if (type == 'getTro' && isGetTro(args)) return widget.onGetTro?.call();
+    if (type == 'troAct') {
+      final a = troActArgs(args);
+      final act = widget.onTroAct;
+      return act != null && a != null ? act(a) : null;
+    }
+    if (type == 'setOrientation') {
+      final lock = setOrientationArg(args);
+      if (lock == null) return false;
+      // màn trò từ vựng dựng ngang (R-TRO-9): khoá hai chiều ngang khi mở, trả xoay tự do (danh sách rỗng) khi đóng
+      SystemChrome.setPreferredOrientations(
+        lock == 'ngang' ? const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight] : const [],
+      );
+      return true;
     }
     if (type == 'getTuVat' && isGetTuVat(args)) return widget.onGetTuVat?.call();
     if (type == 'tuVatAct') {
@@ -313,6 +338,7 @@ class _SceneViewState extends State<SceneView> {
             onLoadStop: (c, url) {
               _loaded = true;
               _sentInsets = null;
+              SystemChrome.setPreferredOrientations(const []); // trang mới tải: không còn màn trò khoá ngang (R-TRO-9)
               _sendInsets();
               // bản debug: bảng gỡ lỗi (fps · draw call · tam giác) — bản phát hành không bật
               if (kDebugMode) c.evaluateJavascript(source: debugScript(on: true));

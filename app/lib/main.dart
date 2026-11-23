@@ -21,13 +21,14 @@ import 'scene/scene_event.dart';
 import 'scene/scene_server.dart';
 import 'scene/scene_view.dart';
 import 'scene/shop_event.dart';
+import 'scene/tro_event.dart';
 import 'theme/app_colors.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Vẽ tràn viền (dưới thanh trạng thái, thanh điều hướng, tai thỏ); trang web tự chừa safe area.
-  // Xoay tự do: không gọi setPreferredOrientations.
+  // Xoay tự do: không gọi setPreferredOrientations (riêng màn trò từ vựng khoá ngang lúc mở — R-TRO-9, `setOrientation`).
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -164,6 +165,14 @@ class HocXaApp extends StatelessWidget {
                   : (a) async => outfitActReply(await progress!.outfitAct(a.act, item: a.item, slot: a.slot, set: a.set), progress!.coins),
               // giới tính nhân vật chính: chọn một lần ở màn đầu (R-NV-1/2 — màn chọn chờ thiết kế)
               onSetGender: progress == null ? null : (g) async => setGenderReply(await progress!.setGender(g)),
+              // trò từ vựng 2D (R-TRO-7/8): sao từng màn + thưởng sao mới
+              onGetTro: progress == null ? null : () => getTroReply(progress!.tro, progress!.gameCoinsToday),
+              onTroAct: progress == null
+                  ? null
+                  : (v) async {
+                      final r = await progress!.troAct(v);
+                      return troActReply(r.result, r.balance, r.gameToday);
+                    },
               onSetHome: (items) async => await progress?.setHomeItems(items) ?? false,
             )
           : Scaffold(body: SceneErrorView(detail: startError!)),
