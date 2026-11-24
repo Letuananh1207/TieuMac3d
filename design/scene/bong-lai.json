@@ -262,19 +262,19 @@
     "enabled": false
   },
   "npcs": [
-    { "id": "quy-thua-tuong", "x": 11, "z": 31, "rotY": -60, "pose": "ngoi" },
-    { "id": "cua-tuong", "x": -14, "z": 19, "rotY": 60 },
-    { "id": "tom-binh", "x": -14.4, "z": 20.3, "rotY": 75, "scale": 0.6, "the": "chao", "trangTri": true },
-    { "id": "tom-binh", "x": -13.1, "z": 18, "rotY": 45, "scale": 0.6, "the": "vot", "trangTri": true },
-    { "id": "long-nu", "x": -4.5, "z": 15, "rotY": 30 },
-    { "id": "tom-binh", "x": 18, "z": 18, "rotY": -45, "scale": 0.85, "the": "oc" }
+    { "id": "quy-thua-tuong", "x": -11, "z": 28, "rotY": 60, "pose": "ngoi" },
+    { "id": "cua-tuong", "x": -10, "z": 12, "rotY": 60 },
+    { "id": "tom-binh", "x": -10.4, "z": 13.3, "rotY": 75, "scale": 0.6, "the": "chao", "trangTri": true },
+    { "id": "tom-binh", "x": -9.1, "z": 11, "rotY": 45, "scale": 0.6, "the": "vot", "trangTri": true },
+    { "id": "long-nu", "x": 8, "z": 16, "rotY": -60 },
+    { "id": "tom-binh", "x": 8, "z": 26, "rotY": -60, "scale": 0.85, "the": "oc" }
   ],
   "gameTables": [],
   "troTuVung": [
-    { "game": "cau-ca", "cap": 4, "x": 11, "z": 31, "rotY": 0, "name": "Bến Câu", "npc": "quy-thua-tuong" },
-    { "game": "dua-ca", "cap": 4, "x": -14, "z": 19, "rotY": 0, "name": "Hang Cá", "npc": "cua-tuong" },
-    { "game": "xau-chuoi", "cap": 4, "x": -4.5, "z": 15, "rotY": 0, "name": "Án Ngọc", "npc": "long-nu" },
-    { "game": "mo-ngoc", "cap": 4, "x": 18, "z": 18, "rotY": 0, "name": "Bãi Trai", "npc": "tom-binh" }
+    { "game": "cau-ca", "cap": 4, "x": -11, "z": 28, "rotY": 0, "name": "Bến Câu", "npc": "quy-thua-tuong" },
+    { "game": "dua-ca", "cap": 4, "x": -10, "z": 12, "rotY": 0, "name": "Hang Cá", "npc": "cua-tuong" },
+    { "game": "xau-chuoi", "cap": 4, "x": 8, "z": 16, "rotY": 0, "name": "Án Ngọc", "npc": "long-nu" },
+    { "game": "mo-ngoc", "cap": 4, "x": 8, "z": 26, "rotY": 0, "name": "Bãi Trai", "npc": "tom-binh" }
   ],
   "camera": {
     "fov": 55,
@@ -529,8 +529,8 @@
     ],
     "corals": [
       {
-        "x": -9.5,
-        "z": 32,
+        "x": -14.5,
+        "z": 33,
         "r": 2,
         "count": 10
       },
@@ -583,8 +583,8 @@
         "count": 13
       },
       {
-        "x": 21.5,
-        "z": 22,
+        "x": 17,
+        "z": 20,
         "r": 1.8,
         "count": 7
       },
@@ -709,8 +709,8 @@
     ],
     "bubbles": [
       {
-        "x": 19.6,
-        "z": 16,
+        "x": 9.6,
+        "z": 24,
         "count": 6,
         "spread": 0.3
       },
@@ -792,10 +792,10 @@
   },
   "chuTro": {
     "cum": [
-      { "kieu": "ben-cau", "x": 11, "z": 31, "rotY": -60, "vong": "#5fd6d0" },
-      { "kieu": "hang-ca", "x": -14, "z": 19, "rotY": 60, "vong": "#f4a261" },
-      { "kieu": "an-ngoc", "x": -4.5, "z": 15, "rotY": 30, "vong": "#c9a6e8" },
-      { "kieu": "bai-trai", "x": 18, "z": 18, "rotY": -45, "vong": "#f6b0a0" }
+      { "kieu": "ben-cau", "x": -11, "z": 28, "rotY": 60, "vong": "#5fd6d0" },
+      { "kieu": "hang-ca", "x": -10, "z": 12, "rotY": 60, "vong": "#f4a261" },
+      { "kieu": "an-ngoc", "x": 8, "z": 16, "rotY": -60, "vong": "#c9a6e8" },
+      { "kieu": "bai-trai", "x": 8, "z": 26, "rotY": -60, "vong": "#f6b0a0" }
     ]
   }
 }

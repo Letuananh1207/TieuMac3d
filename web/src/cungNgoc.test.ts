@@ -94,7 +94,7 @@ describe('Cung Ngọc Đáy Biển — đi được (V-110)', () => {
     for (const c of sea.clams) expect(at(c.x, c.z)).toBe(false);
     for (const c of sea.pillars) expect(at(c.x, c.z)).toBe(false);
     expect(sea.caves.length).toBeGreaterThanOrEqual(4);
-    expect(at(11, 24)).toBe(true); // giữa bãi cát đông
+    expect(at(13, 22)).toBe(true); // giữa bãi cát đông
     expect(at(-4, 28)).toBe(true); // trên lối cát
   });
 
@@ -140,12 +140,12 @@ describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-2
     return [n.x + Math.sin(a) * d, n.z + Math.cos(a) * d];
   };
 
-  it('R-TRO-1: bốn chỗ vào là NPC chủ trò (không biển gỗ), mỗi chỗ một khu: Bến Câu (11; 31), Hang Cá (−14; 19), Án Ngọc (−4,5; 15), Bãi Trai (18; 18)', () => {
+  it('R-TRO-1: bốn chỗ vào là NPC chủ trò (không biển gỗ), xen trái phải dọc lối: Bến Câu (−11; 28), Bãi Trai (8; 26), Hang Cá (−10; 12), Án Ngọc (8; 16)', () => {
     expect(spec.troTuVung).toEqual([
-      { game: 'cau-ca', cap: 4, x: 11, z: 31, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
-      { game: 'dua-ca', cap: 4, x: -14, z: 19, rotY: 0, name: 'Hang Cá', npc: 'cua-tuong' },
-      { game: 'xau-chuoi', cap: 4, x: -4.5, z: 15, rotY: 0, name: 'Án Ngọc', npc: 'long-nu' },
-      { game: 'mo-ngoc', cap: 4, x: 18, z: 18, rotY: 0, name: 'Bãi Trai', npc: 'tom-binh' },
+      { game: 'cau-ca', cap: 4, x: -11, z: 28, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
+      { game: 'dua-ca', cap: 4, x: -10, z: 12, rotY: 0, name: 'Hang Cá', npc: 'cua-tuong' },
+      { game: 'xau-chuoi', cap: 4, x: 8, z: 16, rotY: 0, name: 'Án Ngọc', npc: 'long-nu' },
+      { game: 'mo-ngoc', cap: 4, x: 8, z: 26, rotY: 0, name: 'Bãi Trai', npc: 'tom-binh' },
     ]);
     // NPC chủ trò đứng đúng chỗ vào; cụm vật cùng tâm, cùng hướng với NPC
     for (const t of spec.troTuVung) {
@@ -171,24 +171,34 @@ describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-2
       const [x, z] = truocMat(n, 2.3);
       expect([t.name, at(x, z)]).toEqual([t.name, true]);
     }
-    expect(at(11, 24)).toBe(true);
-    expect(at(-2, 22)).toBe(true); // lối cát giữa Hang Cá và Án Ngọc
+    expect(at(13, 22)).toBe(true); // giữa bãi cát đông (cạnh Bãi Trai)
+    expect(at(-2, 22)).toBe(true); // lối cát giữa các chỗ trò vẫn trống
+    expect(at(-6, 33)).toBe(true); // lối cát ngang Bến Câu
     expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // bậc tím trước cửa vẫn trống
   });
 
   it('R-TRO-1: cụm vật chặn (bến gỗ, ba hang, án ngọc, vỏ trai); các chỗ cách nhau ≥ 8 m', () => {
-    expect(clearanceAt(colliders, 12.15, 32.19)).toBeLessThanOrEqual(0); // bến gỗ
-    expect(clearanceAt(colliders, -16.6, 17.5)).toBeLessThanOrEqual(0); // hang giữa
-    expect(clearanceAt(colliders, -4.02, 15.82)).toBeLessThanOrEqual(0); // án ngọc
+    expect(clearanceAt(colliders, -10.55, 26.41)).toBeLessThanOrEqual(0); // bến gỗ
+    expect(clearanceAt(colliders, -12.6, 10.5)).toBeLessThanOrEqual(0); // hang giữa
+    expect(clearanceAt(colliders, 7.18, 16.48)).toBeLessThanOrEqual(0); // án ngọc
     expect(spec.chuTro.cum.map((c) => c.kieu)).toEqual(['ben-cau', 'hang-ca', 'an-ngoc', 'bai-trai']);
     const cum = spec.chuTro.cum;
     for (let i = 0; i < cum.length; i++) for (let j = i + 1; j < cum.length; j++) expect(Math.hypot(cum[i].x - cum[j].x, cum[i].z - cum[j].z)).toBeGreaterThanOrEqual(8);
     // Bãi Trai: Tôm Binh Tuần Biển (chủ trò Mò ngọc), hai Tôm Binh lùa cá là trang trí
     const tom = spec.npcs.filter((n) => n.id === 'tom-binh');
     expect(tom.map((n) => [n.x, n.z, !!n.trangTri])).toEqual([
-      [-14.4, 20.3, true],
-      [-13.1, 18, true],
-      [18, 18, false],
+      [-10.4, 13.3, true],
+      [-9.1, 11, true],
+      [8, 26, false],
     ]);
+  });
+
+  it('R-TRO-1: Bến Câu (−11; 28) đứng ngoài khu "Hang Cá" (khu tới z 26) — nhãn khu không gọi Bến Câu là Hang Cá', () => {
+    const hang = spec.site.areas.find((a) => a.name === 'Hang Cá')!;
+    const trong = (x: number, z: number): boolean => x >= hang.from[0] && x <= hang.to[0] && z >= hang.from[1] && z <= hang.to[1];
+    const ben = spec.troTuVung.find((t) => t.game === 'cau-ca')!;
+    expect(trong(ben.x, ben.z)).toBe(false);
+    expect(trong(...truocMat(ben.npc ? spec.npcs.find((q) => q.id === ben.npc)! : ben, 2))).toBe(false);
+    expect(trong(-10, 12)).toBe(true); // Hang Cá vẫn trong khu Hang Cá
   });
 });

@@ -7,7 +7,18 @@ trung tại 1 chỗ và hướng đang bất tiện".
 `rotY` giữ 0 — chỉ dùng cho biển gỗ khi không có NPC), `chuTro.cum[]` (cụm vật, `rotY` = hướng NPC). Hướng: `rotY` 0 = nhìn
 +z (về phía bãi hạc / camera lúc mới vào); cụm vật dựng sau lưng NPC, phía trước để trống.
 
-**Trên nhánh, json đang ở phương án A** (khuyên dùng). Chọn B → thay số theo bảng B (sổ luật + test cũng đổi theo B).
+## Đã chọn: phương án B (người dùng 2026-11-24) — đã áp
+
+- json, sổ luật (R-TRO-1, R-NPC-12), `cungNgoc.test.ts` theo bảng B dưới. Bỏ dời san hô (17; 20) của A (giữ chỗ cũ); cột
+  bong bóng Bãi Trai đi theo Bãi Trai → (9,6; 24).
+- Nhược 1 đã sửa: san hô `seaFloor.corals` r 2 (−9,5; 32) → **(−14,5; 33)** — ra khỏi tầm nhìn bãi hạc → Quy Thừa Tướng (ảnh
+  `anh/V267-B-nguoi.jpg` chụp lại: thấy trọn). NPC không dời.
+- Nhược 2 đã kiểm: tên khu chỉ dùng cho mảng tô + nhãn trên bản đồ lớn và dòng "nơi đang ngồi" (`main.ts`), theo hình chữ nhật
+  `site.areas`. Khu "Hang Cá" là x −22 … −6, z 2 … 26 — Bến Câu (−11; 28) và chỗ đứng trước mặt (−9,3; 29) nằm **ngoài** (phía
+  nam), không bị gọi là "Hang Cá"; "bãi cát tây" chỉ là tên mô tả trong tài liệu. Không đổi ranh khu; có test giữ điều này.
+- Ví dụ "giữa bãi cát đông (11; 24) đi qua được" đổi thành (13; 22) — (11; 24) giờ sát vỏ trai của Bãi Trai (8; 26).
+
+~~Trên nhánh, json đang ở phương án A~~ (bản đề xuất ban đầu, giữ để tra).
 
 ## Bản đồ hiện trạng
 
