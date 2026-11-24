@@ -140,9 +140,9 @@ describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-2
     return [n.x + Math.sin(a) * d, n.z + Math.cos(a) * d];
   };
 
-  it('R-TRO-1: bốn chỗ vào là NPC chủ trò (không biển gỗ), xen trái phải dọc lối: Bến Câu (−11; 28), Bãi Trai (8; 26), Hang Cá (−10; 12), Án Ngọc (8; 16)', () => {
+  it('R-TRO-1: bốn chỗ vào là NPC chủ trò (không biển gỗ), xen trái phải dọc lối: Bến Câu (−12,7; 27), Bãi Trai (8; 26), Hang Cá (−10; 12), Án Ngọc (8; 16)', () => {
     expect(spec.troTuVung).toEqual([
-      { game: 'cau-ca', cap: 4, x: -11, z: 28, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
+      { game: 'cau-ca', cap: 4, x: -12.7, z: 27, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
       { game: 'dua-ca', cap: 4, x: -10, z: 12, rotY: 0, name: 'Hang Cá', npc: 'cua-tuong' },
       { game: 'xau-chuoi', cap: 4, x: 8, z: 16, rotY: 0, name: 'Án Ngọc', npc: 'long-nu' },
       { game: 'mo-ngoc', cap: 4, x: 8, z: 26, rotY: 0, name: 'Bãi Trai', npc: 'tom-binh' },
@@ -178,7 +178,7 @@ describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-2
   });
 
   it('R-TRO-1: cụm vật chặn (bến gỗ, ba hang, án ngọc, vỏ trai); các chỗ cách nhau ≥ 8 m', () => {
-    expect(clearanceAt(colliders, -10.55, 26.41)).toBeLessThanOrEqual(0); // bến gỗ
+    expect(clearanceAt(colliders, -12.25, 25.41)).toBeLessThanOrEqual(0); // bến gỗ
     expect(clearanceAt(colliders, -12.6, 10.5)).toBeLessThanOrEqual(0); // hang giữa
     expect(clearanceAt(colliders, 7.18, 16.48)).toBeLessThanOrEqual(0); // án ngọc
     expect(spec.chuTro.cum.map((c) => c.kieu)).toEqual(['ben-cau', 'hang-ca', 'an-ngoc', 'bai-trai']);
@@ -193,7 +193,7 @@ describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-2
     ]);
   });
 
-  it('R-TRO-1: Bến Câu (−11; 28) đứng ngoài khu "Hang Cá" (khu tới z 26) — nhãn khu không gọi Bến Câu là Hang Cá', () => {
+  it('R-TRO-1: Bến Câu (−12,7; 27) đứng ngoài khu "Hang Cá" (khu tới z 26) — nhãn khu không gọi Bến Câu là Hang Cá', () => {
     const hang = spec.site.areas.find((a) => a.name === 'Hang Cá')!;
     const trong = (x: number, z: number): boolean => x >= hang.from[0] && x <= hang.to[0] && z >= hang.from[1] && z <= hang.to[1];
     const ben = spec.troTuVung.find((t) => t.game === 'cau-ca')!;
