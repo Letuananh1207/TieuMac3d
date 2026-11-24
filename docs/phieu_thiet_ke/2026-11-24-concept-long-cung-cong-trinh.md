@@ -1,6 +1,6 @@
 # Phiếu concept: công trình Long Cung — bốn "nha môn" của chủ trò + cổng + quảng trường (vùng `bong-lai`, HSK 4)
 
-- Trạng thái: chờ vẽ
+- Trạng thái: đã chốt (design 2026-11-24.12)
 - Làm: Claude Desktop ('làm ảnh Gemini phiếu 2026-11-24-concept-long-cung-cong-trinh')
 - Nơi lưu khi chốt: `design/concept/long-cung-cong-trinh/` — `toan-canh.png`, `thuy-ta.png`, `thuy-trai.png`, `ngoc-cac.png`, `choi-tuan.png`,
   `cong-quang-truong.png` (nháp `C:/ai3d/gemini/ra/long-cung-cong-trinh/`).
@@ -73,6 +73,7 @@ One wide image (16:9), view from the south at player height slightly raised, loo
 ```
 
 ## Kết quả
+- **Đã chốt 2026-11-24.12** — 6 ảnh ở `design/concept/long-cung-cong-trinh/` (bố cục A). Sửa: cổng Thuỷ Trại torii → Trung Hoa, giáo nhọn → đầu tròn, lều mái vỏ sò.
 - Chờ Claude Desktop làm 6 ảnh → `C:/ai3d/gemini/ra/long-cung-cong-trinh/` → người dùng chọn / sửa (bố cục A hay nới B, màu mái, bớt / thêm
   công trình) → **chốt** `design/concept/long-cung-cong-trinh/*.png` + mục `design/CHANGELOG.md` (loại: concept).
 

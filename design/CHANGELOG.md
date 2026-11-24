@@ -3,6 +3,26 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.12 — Concept công trình Long Cung: 4 nha môn chủ trò + cổng + quảng trường (V-275)
+
+- Loại: concept (bối cảnh / kiến trúc) · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-long-cung-cong-trinh.md` · Kế hoạch `docs/tasks/2026-11-24-long-cung-cong-trinh.md`.
+- Ảnh `design/concept/long-cung-cong-trinh/`:
+  - `toan-canh.png` (16:9) — bố cục A: Cung Vỏ Sò bắc, quảng trường giữa (bệ Định Hải trống, 4 cột rồng, lầu trống tây / lầu chuông đông),
+    phố 4 nhà ốc + đèn ngọc, cổng bài phường ba gian nam (biển trống); bốn nha môn bốn góc: Thuỷ Trại TB, Thuỷ Tạ TN, Ngọc Các ĐB, Chòi Tuần ĐN.
+    Thuỷ Trại / Ngọc Các trong ảnh còn hơi sát cung — khi dựng theo khoảng cách ≈ 18 m của phiếu.
+  - `cong-quang-truong.png` (16:9) — nhìn từ nam ngang tầm người: cổng ba gian mái lam ngọc, phố nhà ốc, quảng trường tròn. Ảnh duy nhất đúng
+    chất low-poly khối; 5 ảnh còn lại nét gần tranh vẽ — **lấy hình dáng / bố cục / màu, dựng theo khối như ảnh này**.
+  - `thuy-ta.png` — đình vuông 4 cột mái lam ngọc trên sàn gỗ cạnh hố xanh sâu, Quy Thừa Tướng ngồi đệm câu (sàn nên nhô ra trên hố như phiếu).
+  - `thuy-trai.png` — cổng trại hai cột + mái lam ngọc kiểu Trung Hoa, 3 cờ đỏ / lam / lục, rào cọc san hô, 2 lều mái vỏ sò (lam ngọc / tím),
+    giá binh khí đầu tròn, 3 hang cá đỏ / lam / lục, chậu bi, trống; Cua Tướng giữa cổng, 2 Tôm Binh hai bên.
+  - `ngoc-cac.png` — lầu lục giác hai tầng mái tím xà cừ, chóp ngọc, nền tròn hồng viền vỏ sò, Long Nữ + quầy ngọc, giá chuỗi, rương; cung sau lưng.
+  - `choi-tuan.png` — chòi canh 4 cọc san hô, sàn gỗ + lan can + thang, mái xanh biển sâu chóp sao biển, loa ốc lớn, 3 trai mở, gậy đầu tròn.
+- Không chữ / chữ Hán / số trên biển, cờ (R-HUD-4). Sửa so với bản đầu: cổng Thuỷ Trại từng ra kiểu torii Nhật → cổng Trung Hoa; giáo nhọn
+  (giá binh khí, gậy Tôm Binh) → đầu tròn; lều mái vòm → mái vỏ sò.
+- Cách làm: Gemini web (Claude Desktop lái Chrome), mỗi ảnh một chat, gửi kèm `cung-ngoc-day-bien/toan-canh.png` + ảnh concept chủ trò tương ứng
+  (toàn cảnh kèm `docs/tasks/anh/V269-sau-tren.jpg`); ảnh lấy qua clipboard (1024 rộng), còn dấu sao Gemini nhỏ góc phải dưới.
+- Sau: `/canh` + `/lead tiếp` V-275 (đặc tả `bong-lai.json`, kiểu công trình mới, R-HANH-10 / R-TRO-1 / R-NPC-12).
+
 ## 2026-11-24.10 — Nền sạch v2 cho 4 màn trò Cung Ngọc (xoá vật khỏi ảnh 2026-11-24.9, V-268)
 
 - Loại: concept (nền màn chơi 2D) · Phiếu `docs/phieu_thiet_ke/2026-11-24-anh-nen-sach-v2-tro-cung-ngoc.md`.
