@@ -1,7 +1,7 @@
 # V-275 — Long Cung: thêm công trình, giãn bốn chủ trò thành bốn "nha môn" quanh quảng trường
 - Yêu cầu (người dùng 2026-11-24, chuyển tiếp nhận xét): "map Cung Ngọc [Long Cung, mã `bong-lai`] đang cảm giác **thiếu các công
   trình như Khởi Nguyên Trấn** và các NPC đang **đứng chơi vơi**, ngoài ra đang **co cụm lại 1 chỗ** — chưa hài lòng, hãy lên kế hoạch cải thiện".
-- Loại: cảnh 3D (bố cục + công trình mới) · Cỡ: lớn · Trạng thái: **chờ duyệt** (bước 1 = ảnh concept — decisions/0006)
+- Loại: cảnh 3D (bố cục + công trình mới) · Cỡ: lớn · Trạng thái: **đang làm** (duyệt 2026-11-24: phương án **A**; **Đợt 0** làm ngay; gói nhỏ đồng ý — khối trước Tripo sau, nhà ốc kín, Thuỷ Tạ có ghế, Long Vương để dành Cung Vỏ Sò) (bước 1 = ảnh concept — decisions/0006)
 - Phiếu ảnh: `docs/phieu_thiet_ke/2026-11-24-concept-long-cung-cong-trinh.md` (6 ảnh). Hồ sơ phong cách: `docs/tham_khao/long-cung-cong-trinh.md`.
 
 ## Hiện trạng (đặc tả `design/scene/bong-lai.json`, ảnh `anh/V269-sau-tren.jpg`, `anh/V269-sau-nguoi.jpg`)
