@@ -1,5 +1,5 @@
 # Phiếu ảnh: NỀN SẠCH cho màn chơi 2D Cung Ngọc (xoá vật khỏi 5 ảnh mẫu 2026-11-24.2)
-- Trạng thái: chờ thiết kế
+- Trạng thái: bỏ (thay bằng 2026-11-24-tro-cung-ngoc-rieng)
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md` (quyết định Q3 — người dùng 2026-11-24: "phiếu ảnh nhỏ nhờ Gemini xoá vật") · V-262
 - Làm: **Claude Desktop** lái Gemini trên Chrome ("làm ảnh Gemini phiếu 2026-11-24-anh-nen-tro-cung-ngoc"), hoặc tay theo
   `C:/ai3d/gemini/HUONG-DAN-GOP.md` (`gemini_tay.py`).
