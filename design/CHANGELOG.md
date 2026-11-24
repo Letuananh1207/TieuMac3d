@@ -14,6 +14,7 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
   (alpha đo trên nền phẳng câu cá, hộp 56–168 px từ góc) — không vá loang, rong / đá sau sao giữ nguyên.
 - Dùng: code đặt nền này + HUD + sprite Tiểu Mặc (tờ tư thế `design/concept/tro-cung-ngoc/<trò>/tu-the.png`) + vật chơi (cắt từ ảnh v2).
 ## 2026-11-24.10 — đổi tên vùng Cung Ngọc Đáy Biển → Long Cung (V-271)
+## 2026-11-24.11 — đổi tên vùng Cung Ngọc Đáy Biển → Long Cung (V-271)
 
 - Loại: chuỗi · dữ liệu. Người dùng 2026-11-24: "đổi tên cung ngọc thành Long Cung". Mã cảnh `bong-lai` giữ nguyên; công trình
   "Cung Vỏ Sò", trò "Xâu chuỗi ngọc", "Mò ngọc trai" giữ tên.
