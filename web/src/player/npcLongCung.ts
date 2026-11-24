@@ -1,6 +1,7 @@
 /**
  * NPC chủ trò Long Cung ở Cung Ngọc (V-264, concept `design/concept/chu-tro-cung-ngoc/`) — **thế bằng khối hình con vật** khi
- * chưa có model `design/models/<mã>.glb` (có file thì `npc.ts` tự dùng model, không sửa gì ở đây). Hoạt hình cường điệu
+ * chưa có model `design/models/<mã>.glb` hoặc nạp model lỗi (có file thì `npc.ts` dùng model Tripo đứng tĩnh — V-264b,
+ * `NPC_MODEL_TINH`; đồ cầm tay dưới đây chỉ còn ở bản khối dự phòng). Hoạt hình cường điệu
  * ≈ 4–5 đầu, bo tròn, không gai / răng; cao ≈ 1,1 đệ tử (tôm nhỏ hơn qua `scale` của đặc tả). Không chữ trên vật (R-HUD-4).
  * - `quy-thua-tuong`: rùa ngồi đệm, mai rêu, áo quan lam viền vàng, râu + mày trắng, mũ ô sa hai cánh, cần câu tre + phao đỏ.
  * - `cua-tuong`: cua đỏ ưỡn ngực, mũ trụ vàng chùm lông đỏ, áo choàng đỏ, càng phải giơ cờ lệnh cam, càng trái chống hông.

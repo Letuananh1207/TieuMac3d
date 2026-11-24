@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.8 — Model Tripo cho bốn NPC Long Cung (Quy Thừa Tướng, Cua Tướng, Tôm Binh, Long Nữ) (V-264b)
+
+- Loại: model (nhân vật) · luồng/luật. Từ ảnh 4 góc 2026-11-24.7. File `design/models/{quy-thua-tuong,cua-tuong,tom-binh,long-nu}.glb`
+  (Tripo H3.1, không Rig → `model:clean --khong-sang`, hạ còn 9,5k tam giác / tôm 7,6k để cả cảnh ≤ 150k), ảnh so thiết kế
+  `design/screens/Model-<mã>-so-thiet-ke.png`; giấy phép `models/LICENSES.md`.
+- Trong cảnh (`web/src/player/npc.ts` `NPC_MODEL_TINH`): **đứng tĩnh, chỉ thở / nhún** — không tự gắn xương (tay áo rộng, dải lụa, đuôi, càng,
+  râu sẽ méo); Long Nữ giữ dáng tay mở đón khách của model. Cao tới đỉnh chùm lông / râu / sừng: rùa 2,3 (đứng trên đệm tròn Bến Câu, model đứng
+  nên bỏ dáng ngồi), cua 2,5, tôm 2,6 × `scale` đặc tả (Tuần Biển 0,85 → 2,2; lính 0,6 → 1,56), Long Nữ 2,4 — nhân vật chính 2,1.
+- Đồ cầm tay của bản khối **bỏ** với model: cần câu đã gác ở cụm Bến Câu, ốc loa + giáo ở cụm Bãi Trai; cờ lệnh, vợt, minh châu — model không có
+  tay cầm, đồ khối lơ lửng cạnh càng / tay không khớp dáng. `the` của Tôm Binh chỉ còn cho bản khối.
+- Bản khối (`npcLongCung.ts`) giữ làm dự phòng: thiếu file **hoặc nạp model lỗi** → thế khối (R-NPC-1, R-NPC-12).
+- Draw call Cung Ngọc (góc chơi): 46 → 46; tam giác 96k → 131k (bản 16k tam giác: 172k — vượt ngân sách nên hạ). Ảnh `docs/tasks/anh/V264b-*.jpg`.
+
 ## 2026-11-24.7 — Ảnh 4 góc cho Tripo: bốn NPC Long Cung (Quy Thừa Tướng, Cua Tướng, Tôm Binh, Long Nữ) (V-264)
 
 - Loại: ảnh mẫu model (nhân vật) · Phiếu `docs/phieu_thiet_ke/2026-11-24-4-goc-chu-tro-long-cung.md`, từ concept 2026-11-24.5.

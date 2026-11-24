@@ -57,6 +57,25 @@ const NPC_XIN: readonly string[] = ['khat-nhi'];
  * giữ nguyên tay như model, không hạ / đung đưa (hạ tay kéo méo đồ cầm vì đồ bám xương bàn tay).
  */
 export const NPC_GIU_TAY: readonly string[] = ['chuong-quy', 'tho-may'];
+
+/**
+ * Model Tripo không xương của chủ trò Long Cung (V-264b, R-NPC-12): đứng tĩnh, chỉ thở / nhún — không tự gắn xương (tay áo
+ * rộng, dải lụa, đuôi, càng, râu bị méo theo vùng). `cao` (m) = đỉnh chùm lông / râu / sừng, theo ảnh so cỡ đã duyệt
+ * (`design/models/anh/<mã>-so-co.png`, nhân vật chính `GLB_HEIGHT`); `scale` của đặc tả nhân thêm. `nang`: đứng trên vật (đệm tròn
+ * Bến Câu cao 0,22 — `scene/vat_chu_tro.ts`). Có model thì `pose: 'ngoi'` của đặc tả bỏ qua (model đứng; khối dự phòng vẫn ngồi).
+ */
+export const NPC_MODEL_TINH: Readonly<Record<string, { cao: number; nang?: number }>> = {
+  'quy-thua-tuong': { cao: 2.3, nang: 0.22 },
+  'cua-tuong': { cao: 2.5 },
+  'tom-binh': { cao: 2.6 },
+  'long-nu': { cao: 2.4 },
+};
+
+/** Hệ số co của model NPC [spec] (model đã chuẩn cao `GLB_HEIGHT`): `scale` đặc tả × cao riêng (`NPC_MODEL_TINH`). */
+export const npcModelScale = (spec: NpcSpec): number => (spec.scale ?? 1) * (NPC_MODEL_TINH[spec.id]?.cao ?? GLB_HEIGHT) / GLB_HEIGHT;
+
+/** NPC [spec] dựng bằng `Character` (đi / ngồi / phục vụ) — trừ model tĩnh Long Cung đã có file (đứng dù đặc tả ngồi). */
+const dungCharacter = (spec: NpcSpec): boolean => isMovingSpec(spec) && !(spec.id in NPC_MODEL_TINH && npcModelUrl(spec.id));
 const TAY: readonly Joint[] = ['armL', 'armR', 'foreL', 'foreR', 'handL', 'handR'];
 
 export interface Npc {
@@ -150,7 +169,8 @@ export async function createNpc(spec: NpcSpec): Promise<Npc | null> {
   const url = MODELS[`../../../design/models/${spec.id}.glb`];
   if (!url) return null;
   const { model, root, body, bob } = await loadGlbModel(url);
-  root.scale.setScalar(spec.scale ?? 1); // thiếu = 1 (như cũ)
+  root.scale.setScalar(npcModelScale(spec)); // thiếu `scale` = 1 (như cũ)
+  body.position.y = NPC_MODEL_TINH[spec.id]?.nang ?? 0;
   const mx = mixamoRig(model);
   if (mx) return standingMixamoNpc(spec, root, body, bob, model, mx, createMiMat(model, mx.bone('head')!, url));
   const tune = NPC_RIGS[spec.id];
@@ -283,13 +303,15 @@ export async function placeNpcs(
       try {
         // NPC trò chơi chưa có model → khối (R-NPC-1, V-66 B4)
         if (GAME_NPC_IDS.includes(spec.id) && !npcModelUrl(spec.id)) return createBlockNpc(spec);
-        const moving = isMovingSpec(spec) ? (npcModelUrl(spec.id) ?? standIn) : undefined;
-        const npc = moving ? await createMovingNpc(spec, moving) : isMovingSpec(spec) ? null : await createNpc(spec);
+        const moving = dungCharacter(spec) ? (npcModelUrl(spec.id) ?? standIn) : undefined;
+        const npc = moving ? await createMovingNpc(spec, moving) : dungCharacter(spec) ? null : await createNpc(spec);
         if (!npc) problems.push(`npcs: thiếu design/models/${spec.id}.glb — bỏ NPC "${spec.id}"`);
         return npc;
       } catch (e) {
-        problems.push(`npcs: không nạp được "${spec.id}" — ${String(e)}`);
-        return null;
+        // NPC trò chơi nạp model lỗi → vẫn thế bằng khối (không mất chủ trò); NPC khác bỏ qua
+        const game = GAME_NPC_IDS.includes(spec.id);
+        problems.push(`npcs: không nạp được "${spec.id}" — ${String(e)}${game ? ' — thế bằng khối' : ''}`);
+        return game ? createBlockNpc(spec) : null;
       }
     }),
   );

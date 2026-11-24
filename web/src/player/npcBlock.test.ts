@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { GAME_NPC_IDS, NPC_IDS } from '../scene/spec';
-import { BLOCK_NPC_COLORS, createBlockNpc, isMovingSpec, npcInTalkRange } from './npc';
+import { GLB_HEIGHT } from './glbCharacter';
+import { BLOCK_NPC_COLORS, createBlockNpc, isMovingSpec, NPC_MODEL_TINH, npcInTalkRange, npcModelScale } from './npc';
 import { hasLongCungBlock } from './npcLongCung';
 
 describe('Tiểu nhị đi mang trà (R-TRA-1)', () => {
@@ -65,6 +66,17 @@ describe('Chủ trò Long Cung thế khối hình con vật (V-264)', () => {
     for (const n of [ln, rua]) expect(height(n.root)).toBeGreaterThan(1.9);
     expect(height(ln.root)).toBeLessThan(2.6);
     expect(height(tom.root)).toBeLessThan(height(ln.root) * 0.75);
+  });
+
+  it('R-NPC-12: model Tripo (V-264b) đứng tĩnh, cao theo ảnh so cỡ — cua, tôm, rùa không thấp hơn nhân vật chính; `scale` đặc tả nhân thêm; rùa đứng trên đệm', () => {
+    for (const id of ['quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu'] as const) {
+      const cao = npcModelScale({ id, x: 0, z: 0 }) * GLB_HEIGHT;
+      expect(cao).toBeGreaterThanOrEqual(GLB_HEIGHT);
+      expect(cao).toBeLessThan(2.8); // dưới bong bóng biểu tượng (tâm 3,1, đường kính 1,1)
+    }
+    expect(npcModelScale({ id: 'tom-binh', x: 0, z: 0, scale: 0.6 })).toBeCloseTo((0.6 * NPC_MODEL_TINH['tom-binh'].cao) / GLB_HEIGHT);
+    expect(npcModelScale({ id: 'thu-thu', x: 0, z: 0 })).toBe(1); // NPC khác giữ cỡ cũ
+    expect(NPC_MODEL_TINH['quy-thua-tuong'].nang).toBeCloseTo(0.22);
   });
 
   it('R-NPC-12: Tôm Binh trang trí không có nút "Nói chuyện"; Tôm Binh Tuần Biển thì có (R-NPC-2)', () => {
