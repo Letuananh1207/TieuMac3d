@@ -198,6 +198,14 @@ chạy **song song** được.
 - Hiệu năng: +0 draw call, +0 tam giác (không thêm lưới); CPU `DongTac` + rảnh ≈ 1,3 µs / NPC / khung (trước 0,3 µs — đo vitest trên
   máy dev, 200k khung), 6 NPC ≈ 8 µs / khung. Chưa đo fps trên Android.
 
+- Người dùng duyệt đợt 1 (2026-11-24), kèm sửa: thủ thư đưa tay ra trước lộ lòng ống tay áo (đốm tối — mặt trong ống tay áo
+  thụng, không phải lỗi vật liệu) → `chinh-ao` / `cui-doc` / `chap-tay` giảm biên độ tay (cánh tay ≤ 0,3 rad, cẳng tay ≤ 0,55) — ảnh
+  chụp lại. Soát 5 NPC còn lại: không lộ (La đại thúc khoanh tay: viền tay áo đen là màu áo).
+
+**Việc riêng chưa làm (người dùng: để sau)**
+- [ ] Con ngươi đảo cho mắt hạt đậu / con ngươi trên nền da (Tiểu Mặc, La đại thúc, Kỳ Muội, thủ thư, Tô đại nương): cần kiểu dò
+  mắt mới (`conNguoiDo.ts` — vá màu da, con ngươi đi trong elip mắt) + ảnh soát cho người dùng duyệt.
+
 **Chuẩn cho NPC mới (từ giờ)**
 - [x] 9. Ghi chuẩn vào tài liệu dev: `.claude/skills/hoc-xa-3d-dev/references/web_scene.md` mục NPC (sửa đoạn "giữ hướng đặc tả,
   không quay theo người chơi" cho khớp R-NPC-15; thêm: "NPC mới = thêm một mục `CU_CHI` (tính, 2–3 động tác rảnh hợp vai, nhìn,

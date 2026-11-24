@@ -58,16 +58,17 @@ export const RANH_XUONG: Readonly<Record<string, Kieu>> = {
     },
   }),
   /* ---- thủ thư (điềm tĩnh, Tàng Thư Các) ---- */
+  // tay áo thụng rộng: tay chỉ nhích ra trước một chút — đưa cao thì lòng ống tay áo (tối) quay về phía người xem (soát V-276)
   'chinh-ao': (k, ben, t) => ({
     j: {
-      ...tay(ben, [-0.55 * k, 0, 0.2 * k], [-1.3 * k, 0, 0], [0.12 * Math.sin(t * 6) * k, 0, 0]),
+      ...tay(ben, [-0.28 * k, 0, 0.14 * k], [-0.55 * k, 0, 0], [0.12 * Math.sin(t * 6) * k, 0, 0]),
       head: [0.18 * k, -0.18 * ben * k, 0],
     },
   }),
   'cui-doc': (k) => ({
-    j: { ...haiTay(-0.45 * k, 0.15 * k, -1.1 * k), spine: [0.05 * k, 0, 0], neck: [0.1 * k, 0, 0], head: [0.28 * k, 0, 0] },
+    j: { ...haiTay(-0.12 * k, 0.08 * k, -0.3 * k), spine: [0.05 * k, 0, 0], neck: [0.1 * k, 0, 0], head: [0.28 * k, 0, 0] },
   }),
-  'chap-tay': (k) => ({ j: { ...haiTay(-0.3 * k, 0.22 * k, -1.25 * k), head: [0.08 * k, 0, 0], spine: [0.04 * k, 0, 0] } }),
+  'chap-tay': (k) => ({ j: { ...haiTay(-0.16 * k, 0.2 * k, -0.5 * k), head: [0.08 * k, 0, 0], spine: [0.04 * k, 0, 0] } }),
   /* ---- La đại thúc (nghiêm, Truyền Tống Đài) ---- */
   'khoanh-tay': (k) => ({
     j: { ...haiTay(0.42 * k, 0.12 * k, -0.85 * k), chest: [-0.05 * k, 0, 0], neck: [-0.08 * k, 0, 0], head: [-0.22 * k, 0, 0] },
