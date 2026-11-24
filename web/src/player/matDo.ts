@@ -85,13 +85,13 @@ export const MAT_CHINH: Readonly<Record<string, MatChinh>> = {
  * Model tĩnh không xương (V-266 — chủ trò Long Cung): vùng mặt để dò mắt thay cho xương `Head`, toạ độ model đã chuẩn hoá như
  * app (`loadGlbModel`: cao 2,1 m, chân y = 0, tâm x / z = 0, mặt trước +z) — x, y (m); **giữa vùng x = trục mặt** (cặp mắt đối xứng qua đó). Đo trên ảnh soát `model:mat`.
  */
-export const MAT_VUNG: Readonly<Record<string, { x: [number, number]; y: [number, number]; trang?: boolean }>> = {
+export const MAT_VUNG: Readonly<Record<string, { x: [number, number]; y: [number, number]; trang?: boolean; nguoi?: 'trang' | 'mong' }>> = {
   // dải mắt giữa vành mũ trụ và miệng; mắt lồi tròn trắng (mặt nướng sáng tối lệch hai bên → dò đốm trắng — `matTrang.ts`)
-  'cua-tuong': { x: [-0.32, 0.4], y: [1.05, 1.55], trang: true },
+  'cua-tuong': { x: [-0.32, 0.4], y: [1.05, 1.55], trang: true, nguoi: 'trang' },
   // dải mắt dưới vành mũ sắt; mắt tròn trắng to
-  'tom-binh': { x: [-0.34, 0.34], y: [1.14, 1.56], trang: true },
-  // mặt giữa hai mảng tóc, cằm → chân tóc (mặt lệch về −x: đuôi bên +x kéo tâm khung bao)
-  'long-nu': { x: [-0.4, 0.14], y: [1.28, 1.72] },
+  'tom-binh': { x: [-0.34, 0.34], y: [1.14, 1.56], trang: true, nguoi: 'trang' },
+  // mặt giữa hai mảng tóc, cằm → chân tóc (mặt lệch về −x: đuôi bên +x kéo tâm khung bao); mắt anime mống xanh ngọc to
+  'long-nu': { x: [-0.4, 0.14], y: [1.28, 1.72], nguoi: 'mong' },
 };
 
 export const luma = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b;

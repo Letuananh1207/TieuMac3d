@@ -14,6 +14,29 @@ export interface MatMot {
   vong: string[];
   /** màu viền mi */
   mi: string;
+  /** con ngươi động (R-MAT-3, V-272) — chỉ model có `MAT_VUNG.nguoi`; thiếu → con ngươi vẽ chết trên texture như cũ */
+  con?: ConNguoi;
+}
+
+/**
+ * Con ngươi động của một mắt (R-MAT-3, V-272) — dò ở `conNguoiDo.ts`. Mọi toạ độ trong **khung elip mắt chuẩn hoá**: a = (u − tâm u)
+ * / bán kính u, b = (v − tâm v) / bán kính v (elip mắt = vòng tròn đơn vị; b dương = xuống).
+ */
+export interface ConNguoi {
+  /** `trang`: mắt tròn lòng trắng (cua, tôm) — con ngươi đi trong lòng trắng · `mong`: mắt anime mống to (Long Nữ) — giữ mống, con ngươi + đốm sáng đi trong mống */
+  kieu: 'trang' | 'mong';
+  /** miếng vá che con ngươi + đốm sáng vẽ sẵn: tâm a, b, bán kính a, b */
+  va: [number, number, number, number];
+  /** màu mép miếng vá theo `VONG_VA` hướng (góc 0 = phải, tăng theo chiều xuống) — lấy ngay ngoài vá, liền với ảnh */
+  vaVong: string[];
+  /** màu giữa miếng vá */
+  vaTam: string;
+  /** con ngươi vẽ sẵn (chỗ nghỉ + cỡ): tâm a, b, bán kính a, b */
+  nguoi: [number, number, number, number];
+  mauNguoi: string;
+  /** vùng con ngươi được đi (lòng trắng / mống): tâm a, b + bán kính theo `KHUNG_N` hướng (cùng quy ước góc) */
+  kt: [number, number];
+  khung: number[];
 }
 
 /** Một model trong `mat.json`. */

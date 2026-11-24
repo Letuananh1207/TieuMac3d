@@ -1,4 +1,4 @@
-// Dò mắt trên model nhân vật xương Mixamo → design/models/mat.json (R-MAT-1, kế hoạch docs/tasks/2026-11-16-chop-mat.md).
+// Dò mắt trên model nhân vật xương Mixamo → design/models/mat.json (R-MAT-1; con ngươi động R-MAT-3 — V-272; kế hoạch docs/tasks/2026-11-16-chop-mat.md).
 //   cd web && npm run model:mat                    # mọi design/models/*.glb có xương mixamorig:Head (+ model tĩnh có MAT_VUNG)
 //   npm run model:mat -- <tên> [<tên>…]            # chỉ các model này (design/models/<tên>.glb), giữ mục khác
 //   npm run model:mat -- --file <x.glb> --ten <tên> # model ngoài design/models (tripo.sh: kèm --thu khi chưa --dat)
@@ -22,8 +22,8 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODELS = resolve(WEB, '../design/models');
 const OUT = join(MODELS, 'mat.json');
 
-const out = await build({ stdin: { contents: "export * from './src/player/matDo.ts'; export * from './src/player/matLuoi.ts'; export * from './src/player/matTrang.ts';", resolveDir: WEB, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'error' });
-const { chupMat, doMat, doMatTrang, luoiMi, apChinh, MAT_CHINH, MAT_LUOI, MAT_VUNG } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
+const out = await build({ stdin: { contents: "export * from './src/player/matDo.ts'; export * from './src/player/matLuoi.ts'; export * from './src/player/matTrang.ts'; export * from './src/player/conNguoiDo.ts';", resolveDir: WEB, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'error' });
+const { chupMat, doMat, doMatTrang, doConNguoi, luoiMi, apChinh, MAT_CHINH, MAT_LUOI, MAT_VUNG } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
 
 const args = process.argv.slice(2);
 const opt = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : undefined);
@@ -107,7 +107,13 @@ async function doVaGhi(name, luoi, tex, midX, veDau, chinh, count, tuy) {
   const kq = tuy?.trang ? doMatTrang(img, midX) : doMat(img, midX);
   const elips = kq.mat ? kq.mat.map((e) => apChinh(e, chinh)) : null;
   const mats = elips ? elips.map((e) => luoiMi(img, e, kq.da, veDau)) : null;
-  await anhSoat(join(anhDir, `${name}-mat-do.png`), img, kq, elips);
+  // con ngươi động (R-MAT-3, V-272): dò con ngươi vẽ sẵn → miếng vá + vùng đi; thiếu một mắt → cả hai giữ vẽ chết
+  const cons = elips && tuy?.nguoi ? elips.map((e) => doConNguoi(img, e, tuy.nguoi)) : null;
+  if (cons && mats && mats.every(Boolean)) {
+    if (cons.every(Boolean)) mats.forEach((m, i) => (m.con = cons[i]));
+    else console.log(`${name}: KHÔNG dò được con ngươi — giữ con ngươi vẽ sẵn`);
+  }
+  await anhSoat(join(anhDir, `${name}-mat-do.png`), img, kq, elips, cons);
   if (!mats || mats.some((m) => !m)) {
     delete data[name];
     console.log(`${name}: KHÔNG dò được mắt (${kq.loi ?? 'thiếu bề mặt quanh mắt'}) — không chớp. Ảnh: ${join(anhDir, `${name}-mat-do.png`)}`);
@@ -164,7 +170,7 @@ console.log(`${args.includes('--thu') ? '(thử — không ghi) ' : ''}→ ${OUT
 process.exit(loi ? 1 : 0);
 
 /** Ảnh soát: mặt trước phóng ×2, vùng da tô mờ xanh, elip mắt + khung lưới mí. */
-async function anhSoat(file, img, kq, elips) {
+async function anhSoat(file, img, kq, elips, cons) {
   const K = 2;
   const W = img.w * K;
   const buf = Buffer.alloc(W * img.h * K * 3, 40);
@@ -185,5 +191,21 @@ async function anhSoat(file, img, kq, elips) {
     for (let a = 0; a < 720; a++) dot(e.cx + e.rx * Math.cos(a / 114.6), e.cy + e.ry * Math.sin(a / 114.6), [255, 40, 40]);
     for (let x = e.cx - 1.18 * e.rx; x <= e.cx + 1.18 * e.rx; x += 0.25) dot(x, e.may, [40, 160, 255]);
   }
+  // con ngươi động: vá (vàng), con ngươi vẽ sẵn (lam), vùng đi (tím)
+  (cons ?? []).forEach((c, i) => {
+    if (!c) return;
+    const e = elips[i];
+    const vong = (q, col) => { for (let a = 0; a < 360; a++) dot(e.cx + (q[0] + q[2] * Math.cos(a / 57.3)) * e.rx, e.cy + (q[1] + q[3] * Math.sin(a / 57.3)) * e.ry, col); };
+    vong(c.va, [255, 220, 0]);
+    vong(c.nguoi, [0, 200, 255]);
+    const n = c.khung.length;
+    for (let a = 0; a < 720; a++) {
+      const t = (a / 720) * 2 * Math.PI;
+      const f = (t / (2 * Math.PI)) * n;
+      const k = Math.floor(f);
+      const r = c.khung[k % n] + (c.khung[(k + 1) % n] - c.khung[k % n]) * (f - k);
+      dot(e.cx + (c.kt[0] + r * Math.cos(t)) * e.rx, e.cy + (c.kt[1] + r * Math.sin(t)) * e.ry, [255, 0, 255]);
+    }
+  });
   await sharp(buf, { raw: { width: W, height: img.h * K, channels: 3 } }).png().toFile(file);
 }

@@ -23,8 +23,11 @@ export interface PhanUon {
   nhip: number;
   /** lệch pha (rad) — hai râu không lắc cùng nhịp */
   pha?: number;
-  /** `'noi'` = chỉ uốn khi NPC đang thoại (râu bạc rung khi nói); thiếu = luôn */
-  khi?: 'noi';
+  /**
+   * `'noi'` = chỉ uốn khi NPC đang thoại (râu bạc rung khi nói); `'gan'` = nghiêng hẳn một góc `bienDo` theo độ "người chơi
+   * tới gần" (lông mày bạc nhướn — V-272), rung khẽ; thiếu = luôn đung đưa
+   */
+  khi?: 'noi' | 'gan';
   /** lọc thêm theo màu texture tại đỉnh (0…1): sáng ít nhất `sang`, độ rực (max − min kênh) nhiều nhất `ruc` — râu bạc giữa áo lam */
   mau?: { sang: number; ruc: number };
 }
@@ -53,12 +56,13 @@ export function trongSo(p: PhanUon, x: number, y: number, z: number, rgb?: reado
 }
 
 /**
- * Góc xương của phần [p] lúc [t] (s); `noi` 0…1 = độ "đang nói" (đã làm mượt) — phần `khi: 'noi'` nhân theo nó. Hai nhịp sin
- * lệch nhau → không lặp đều. Thuần.
+ * Góc xương của phần [p] lúc [t] (s); `noi` 0…1 = độ "đang nói" (đã làm mượt) — phần `khi: 'noi'` nhân theo nó; `gan` 0…1 =
+ * độ nhướn — phần `khi: 'gan'`. Hai nhịp sin lệch nhau → không lặp đều. Thuần.
  */
-export function gocUon(p: PhanUon, t: number, noi = 0): number {
+export function gocUon(p: PhanUon, t: number, noi = 0, gan = 0): number {
   const w = 2 * Math.PI * p.nhip;
   const ph = p.pha ?? 0;
+  if (p.khi === 'gan') return p.bienDo * Math.min(1, Math.max(0, gan)) * (1 + 0.08 * Math.sin(w * t + ph));
   const g = p.bienDo * (0.8 * Math.sin(w * t + ph) + 0.2 * Math.sin(w * 2.3 * t + ph * 1.7));
   return p.khi === 'noi' ? g * Math.min(1, Math.max(0, noi)) : g;
 }
@@ -69,7 +73,13 @@ export function gocUon(p: PhanUon, t: number, noi = 0): number {
  */
 export const NPC_UON: Readonly<Record<string, readonly PhanUon[]>> = {
   // râu bạc dưới cằm (cằm ≈ y 1,2, trước ngực z ≈ 0,47) — chỉ rung khi đang nói
-  'quy-thua-tuong': [{ goc: [0, 1.2, 0.47], hop: [-0.16, 0.6, 0.36, 0.14, 1.19, 0.75], mem: [0.04, 0.35], truc: [1, 0, 0.6], bienDo: 0.07, nhip: 3, khi: 'noi', mau: { sang: 0.62, ruc: 0.07 } }],
+  'quy-thua-tuong': [
+    { goc: [0, 1.2, 0.47], hop: [-0.16, 0.6, 0.36, 0.14, 1.19, 0.75], mem: [0.04, 0.35], truc: [1, 0, 0.6], bienDo: 0.07, nhip: 3, khi: 'noi', mau: { sang: 0.62, ruc: 0.07 } },
+    // lông mày bạc rậm trên mắt híp (y ≈ 1,5–1,66, mặt trước z 0,26–0,53): xoay quanh trục x tâm sau trán → nhướn lên khi
+    // người chơi tới gần (V-272 — mắt vẽ híp, không có con ngươi / mí để biểu cảm)
+    { goc: [-0.24, 1.56, 0.05], hop: [-0.4, 1.49, 0.2, -0.08, 1.7, 0.6], mem: [0.12, 0.2], truc: [1, 0, 0], bienDo: -0.09, nhip: 0.5, khi: 'gan', mau: { sang: 0.62, ruc: 0.1 } },
+    { goc: [0.24, 1.56, 0.05], hop: [0.08, 1.49, 0.2, 0.4, 1.7, 0.6], mem: [0.12, 0.2], truc: [1, 0, 0], bienDo: -0.09, nhip: 0.5, pha: 1.3, khi: 'gan', mau: { sang: 0.62, ruc: 0.1 } },
+  ],
   // chùm lông đỏ trên chóp mũ trụ (gốc y ≈ 1,86), xoè ra sau – phải
   'cua-tuong': [{ goc: [0, 1.86, -0.05], hop: [-0.4, 1.86, -0.8, 0.8, 2.2, 0.4], mem: [0.04, 0.4], truc: [1, 0, 0.5], bienDo: 0.14, nhip: 0.7 }],
   // hai râu dài mọc trước mũ (gốc y ≈ 1,7), cong lên tới 2,1 — lắc lệch nhịp
@@ -128,8 +138,8 @@ export interface ModelUon {
   readonly group: THREE.Group;
   /** khung của file gốc (cùng biến đổi chuẩn hoá như `model`) — gắn mí mắt (số dò theo khung file) */
   readonly khung: THREE.Object3D;
-  /** mỗi khung hình: `t` giây, `noi` 0…1 */
-  update(t: number, noi: number): void;
+  /** mỗi khung hình: `t` giây, `noi` 0…1, `gan` 0…1 (nhướn) */
+  update(t: number, noi: number, gan?: number): void;
 }
 
 /**
@@ -205,8 +215,8 @@ export function uonModel(model: THREE.Object3D, phan: readonly PhanUon[]): Model
   return {
     group,
     khung,
-    update(t, noi) {
-      phan.forEach((p, k) => xuong[k].quaternion.setFromAxisAngle(truc[k], gocUon(p, t, noi)));
+    update(t, noi, gan = 0) {
+      phan.forEach((p, k) => xuong[k].quaternion.setFromAxisAngle(truc[k], gocUon(p, t, noi, gan)));
     },
   };
 }

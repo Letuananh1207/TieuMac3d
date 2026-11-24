@@ -1,11 +1,14 @@
 /**
  * Chủ trò Long Cung model tĩnh sống động (V-266, R-NPC-12): **quay cả thân** từ từ nhìn người chơi trong tầm nói, đi xa quay
  * về hướng cũ; mở thoại → **nhún nảy một nhịp** (co dãn kiểu hoạt hình); **chớp mắt** (R-MAT-1 — mí gắn theo khung model);
- * **chi tiết cử động** (`npcUon.ts`). Hàm thuần ở đầu file — test `npcSong.test.ts`.
+ * **chi tiết cử động** (`npcUon.ts`); **con ngươi động + biểu cảm mắt** (V-272, R-MAT-3, R-MAT-4 — `conNguoi.ts`): nhìn theo
+ * người chơi trong tầm, rảnh thì liếc; tới gần → mở to, thoại → híp cười, Tôm Binh tuần rảnh lâu → lim dim. Hàm thuần ở đầu
+ * file — test `npcSong.test.ts`.
  */
 import * as THREE from 'three';
 import type { NpcSpec } from '../scene/spec';
 import { ChopMat } from './chopMat';
+import { BieuCamMat, MatNhin } from './conNguoi';
 import { createMiMat } from './miMat';
 import { NPC_UON, uonModel } from './npcUon';
 
@@ -19,6 +22,20 @@ const QUAY_MAX = 2.4;
 export const NHUN = { dai: 0.35, bien: 0.14 };
 /** Độ "đang nói" (râu rung) lên / xuống mượt (1/s). */
 const NOI_MUOT = 5;
+/** Mắt nhìn vào đầu người chơi: cao trên mặt đất (m). */
+export const DAU_NGUOI = 1.6;
+/** Hướng nhìn hết cỡ (1) ứng với góc lệch (rad): ngang, dọc. */
+export const GOC_NHIN = { ngang: Math.PI / 3, doc: Math.PI / 4 };
+
+/**
+ * Hướng nhìn (gx, gy) ∈ [−1, 1]² từ toạ độ đích trong khung mắt: x phải, y xuống, z ra trước mặt. Đích sau lưng (z ≤ 0) →
+ * `null` (không nhìn theo được). Thuần.
+ */
+export function huongNhin(x: number, y: number, z: number): [number, number] | null {
+  if (z <= 1e-3) return null;
+  const k = (v: number): number => Math.max(-1, Math.min(1, v));
+  return [k(Math.atan2(x, z) / GOC_NHIN.ngang), k(Math.atan2(y, z) / GOC_NHIN.doc)];
+}
 
 /** Góc lệch [a] về khoảng [−π, π). */
 export const gocGon = (a: number): number => {
@@ -69,6 +86,7 @@ interface KhungNpc {
 export interface NpcSong {
   watch(px: number, pz: number, line: string | null): void;
   update(dt: number): void;
+  epMat(ep: { gx: number; gy: number; hip: number } | null): void;
 }
 
 /**
@@ -85,6 +103,15 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   body.rotation.y = rotY;
   const seed = spec.x * 0.37 + spec.z * 0.11;
   const chop = new ChopMat(seed);
+  // con ngươi động + biểu cảm mắt (R-MAT-3, R-MAT-4); lim dim lúc rảnh: Tôm Binh tuần (áp ốc loa nghe trai hát)
+  const matNhin = new MatNhin(seed);
+  const bieuCam = new BieuCamMat(seed, spec.id === 'tom-binh' && !im);
+  const dich3 = new THREE.Vector3();
+  let gan = false;
+  let nhuong = 0;
+  let ep: { gx: number; gy: number; hip: number } | null = null;
+  let px = 0;
+  let pz = 0;
   let time = seed;
   let nhin = false;
   let dich = rotY;
@@ -93,17 +120,24 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   let dangNoi = false;
   let lastLine: string | null = null;
   return {
-    watch(px, pz, line) {
+    epMat(e) {
+      ep = e;
+    },
+    watch(x0, z0, line) {
+      px = x0;
+      pz = z0;
       dangNoi = line !== null;
       if (line !== null && lastLine === null) {
         if (!im) nhun = 0; // mở thoại → nhún một nhịp (khung thoại hiện ngay, không chờ)
         chop.chopNgay();
       }
       lastLine = line;
-      if (im) return;
       const x = root.position.x;
       const z = root.position.z;
-      nhin = coNhin(nhin, Math.hypot(px - x, pz - z), dangNoi);
+      const d = Math.hypot(px - x, pz - z);
+      gan = coNhin(gan, d, false); // tầm mắt (cả Tôm Binh trang trí — chỉ đảo mắt, không quay)
+      if (im) return;
+      nhin = coNhin(nhin, d, dangNoi);
       dich = nhin ? huongToi(x, z, px, pz) : rotY;
     },
     update(dt) {
@@ -114,10 +148,25 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
       bob.scale.set(n.sxz, n.sy * (1 + Math.sin(time * 2) * 0.012), n.sxz);
       bob.rotation.z = Math.sin(time * 1.1) * 0.012;
       noi += ((dangNoi ? 1 : 0) - noi) * (1 - Math.exp(-NOI_MUOT * dt));
-      uon?.update(time, noi);
+      const bc = bieuCam.update(dt, { gan, cau: lastLine });
+      // nhướn (lông mày bạc Quy Thừa Tướng): nửa chừng khi người chơi trong tầm / đang thoại + vọt lên nhịp "mở to"
+      nhuong += ((gan || dangNoi ? 0.55 : 0) - nhuong) * (1 - Math.exp(-NOI_MUOT * dt));
+      uon?.update(time, noi, Math.min(1, nhuong + 0.45 * bc.to + (ep?.hip ?? 0)));
       if (mi) {
-        const m = chop.update(dt);
+        const m = chop.update(dt, bc);
+        if (ep) Object.assign(m, { tren: 0.22 * ep.hip, duoi: 0.78 * ep.hip }); // ghim để chụp: không chớp
         mi.dat(m.tren, m.duoi);
+        if (mi.nguoi) {
+          // hướng tới đầu người chơi trong khung mắt (khung đầu = cha của lưới mí; ma trận khung trước — đủ)
+          let toi: [number, number] | null = null;
+          if (gan || dangNoi) {
+            const t = mi.nguoi.truc;
+            const l = mi.mesh.parent!.worldToLocal(dich3.set(px, root.position.y + DAU_NGUOI, pz)).sub(t.p);
+            toi = huongNhin(l.dot(t.u), l.dot(t.v), l.dot(t.n));
+          }
+          const [gx, gy] = ep ? [ep.gx, ep.gy] : matNhin.update(dt, toi);
+          mi.nguoi.nhin(gx, gy, bc.to, m.tren + m.duoi);
+        }
       }
     },
   };

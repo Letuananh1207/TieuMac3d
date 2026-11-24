@@ -33,7 +33,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 10 |
 | VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 6 |
 | NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 13 |
-| MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm) | [quy_tac/MAT.md](quy_tac/MAT.md) | 2 |
+| MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm, con ngươi động) | [quy_tac/MAT.md](quy_tac/MAT.md) | 4 |
 | HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 6 |
 | HANH | hành trình nhiều vùng | [quy_tac/HANH.md](quy_tac/HANH.md) | 9 |
 | ON | cuộn Tĩnh toạ (ôn theo lịch đã bỏ — V-206) | [quy_tac/ON.md](quy_tac/ON.md) | 1 |

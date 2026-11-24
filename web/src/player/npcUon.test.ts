@@ -40,6 +40,20 @@ describe('Chi tiết cử động model tĩnh Long Cung (R-NPC-12, V-266)', () =
     expect(gocUon(noi, 0.3, 1)).toBeCloseTo(gocUon(RAU, 0.3), 9);
   });
 
+  it('R-MAT-4 (V-272): lông mày bạc Quy Thừa Tướng — yên khi người chơi xa, nhướn theo độ gần (không lắc qua lại)', () => {
+    const may = NPC_UON['quy-thua-tuong'].filter((p) => p.khi === 'gan');
+    expect(may).toHaveLength(2);
+    for (const p of may) {
+      expect(Math.abs(gocUon(p, 3.7, 0, 0))).toBe(0);
+      const g = [0, 0.5, 1, 1.5, 2].map((t) => gocUon(p, t, 0, 1));
+      for (const x of g) {
+        expect(Math.sign(x)).toBe(Math.sign(p.bienDo)); // luôn một phía (nhướn lên)
+        expect(Math.abs(x)).toBeGreaterThan(Math.abs(p.bienDo) * 0.9);
+      }
+      expect(Math.abs(gocUon(p, 1, 0, 0.5))).toBeLessThan(Math.abs(gocUon(p, 1, 0, 1)));
+    }
+  });
+
   it('R-NPC-12: bảng đủ 4 chủ trò; hai râu tôm lệch nhịp', () => {
     expect(Object.keys(NPC_UON).sort()).toEqual(['cua-tuong', 'long-nu', 'quy-thua-tuong', 'tom-binh']);
     const [a, b] = NPC_UON['tom-binh'];

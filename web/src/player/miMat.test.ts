@@ -4,7 +4,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { MatModel, MatMot } from './matLuoi';
+import type { ConNguoi, MatModel, MatMot } from './matLuoi';
 import { createMiMat, mauVong, miUv, timMat, tuyenTinh } from './miMat';
 
 const NU = 9;
@@ -71,6 +71,37 @@ describe('Mí mắt gắn xương đầu (R-MAT-1)', () => {
     expect(mi.mesh.parent).toBe(khung);
     mi.dat(1, 0);
     expect(mi.mesh.visible).toBe(true);
+  });
+
+  it('R-MAT-3 (V-272): có con ngươi động → lưới luôn hiện (+1 draw call), mí gộp cùng lưới; con ngươi đi theo hướng nhìn, nằm trên mặt', () => {
+    const con: ConNguoi = {
+      kieu: 'trang', va: [0, 0, 0.45, 0.45], vaVong: Array.from({ length: 12 }, () => '#ffffff'), vaTam: '#ffffff',
+      nguoi: [0, 0, 0.35, 0.35], mauNguoi: '#201814', kt: [0, 0], khung: Array.from({ length: 16 }, () => 1),
+    };
+    const model = new THREE.Group();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    model.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.Texture() })));
+    const d = DATA['nhan-vat'];
+    const mi = createMiMat(model, new THREE.Object3D(), '/a/cua-tuong.glb', { 'cua-tuong': { ...d, mat: d.mat.map((m) => ({ ...m, con })) } })!;
+    expect(mi.nguoi).toBeDefined();
+    expect(mi.mesh.visible).toBe(true);
+    const g = mi.mesh.geometry;
+    const lopNguoi = g.drawRange.count;
+    expect(lopNguoi).toBeLessThan(g.index!.count); // mở hẳn: chỉ vẽ lớp con ngươi
+    expect(g.index!.count / 3).toBeLessThanOrEqual(520);
+    mi.dat(1, 0);
+    expect(g.drawRange.count).toBe(Infinity); // chớp: vẽ cả mí (cùng lưới, không thêm draw call)
+    mi.dat(0, 0);
+    expect(g.drawRange.count).toBe(lopNguoi);
+    expect(mi.mesh.visible).toBe(true);
+    // tâm con ngươi mắt trái (đỉnh 49 — sau miếng vá 1 + 16 × 3): nhìn phải → x tăng; vẫn nhô trước mặt lưới (z > 0,1)
+    const pos = g.getAttribute('position');
+    const x0 = pos.getX(49);
+    mi.nguoi!.nhin(1, 0, 0);
+    expect(pos.getX(49)).toBeGreaterThan(x0 + 0.02);
+    expect(pos.getZ(49)).toBeGreaterThan(0.1);
+    expect(mi.nguoi!.truc.n.z).toBeCloseTo(1, 5); // pháp tuyến mắt ra trước mặt
   });
 
   it('R-MAT-1: số đỉnh lệch (model đã thay, chưa dò lại) / không có số đo → không chớp (null, không lỗi)', () => {
