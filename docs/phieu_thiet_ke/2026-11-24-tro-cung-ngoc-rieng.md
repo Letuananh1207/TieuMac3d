@@ -1,5 +1,6 @@
 # Phiếu ảnh: 4 trò Cung Ngọc — bối cảnh RIÊNG từng trò + nhân vật Tiểu Mặc (V-268)
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã chốt (2026-11-24.9)
+- Đã vẽ: 2026-11-24.9 — 4 màn v2 + 4 tờ tư thế; **khác phiếu:** màn chơi không có NPC, camera xa (tầm nhìn rộng), câu cá nước sâu
 - Đợi bởi: V-268 (người dùng 2026-11-24: "không hài lòng với giao diện bên trong của 4 trò chơi ở dưới cung ngọc vì đang giống nhau không có nét đặc trưng riêng của từng game, đồng thời bên trong màn chơi còn không có nhân vật của tôi không giống như game mẫu")
 - Làm: **Claude Desktop** lái Gemini trên Chrome ("làm ảnh Gemini phiếu 2026-11-24-tro-cung-ngoc-rieng"), hoặc tay theo
   `C:/ai3d/gemini/HUONG-DAN-GOP.md` (`gemini_tay.py`).

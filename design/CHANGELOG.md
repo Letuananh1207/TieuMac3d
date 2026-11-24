@@ -3,6 +3,24 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.9 — 4 màn trò Cung Ngọc riêng từng trò + tờ tư thế Tiểu Mặc (V-268)
+
+- Loại: concept (ảnh mẫu màn chơi 2D) · Phiếu `docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-rieng.md`. Thay bộ 2026-11-24.2 (4 trò chung nền đáy biển).
+- Màn `design/screens/TroCungNgoc-{cau-ca,dua-ca-ve-hang,xau-chuoi-ngoc,mo-ngoc-trai}-v2-ngang.png` (1688 × 781): **câu cá** — biển sâu, mặt nước
+  ≈ 22 % từ trên, trời dải mỏng, Tiểu Mặc ngồi thuyền thúng mép trái, dây câu dài, 5 cá nhiều tầng, không thấy đáy; khung đề ván thuyền, mạng lưỡi
+  câu · **đưa cá về hang** — rạn san hô tối chàm, sứa phát sáng, 3 hang đá có bảng trống, Tiểu Mặc bơi cầm đèn lồng dẫn cá; khung đề biểu ngữ đèn
+  lồng đỏ–vàng, mạng đèn lồng · **xâu chuỗi ngọc** — đại điện Long Cung nhìn rộng (cột rồng, rèm ngọc), án xà cừ, 5 ngọc có nhãn trống, Tiểu Mặc
+  đầu án trái; khung đề xà cừ viền vàng, mạng vỏ trai ngọc · **mò ngọc trai** — bãi cát sáng rộng, nắng xuyên, 3 trai mở có ô chữ trên vỏ, Tiểu
+  Mặc đội mũ bọt lặn; khung đề vỏ sò hồng, mạng vỏ sò, nút loa cam.
+- Tờ tư thế `design/concept/tro-cung-ngoc/<trò>/tu-the.png` (1024 vuông, nền #E8E8E8, lưới 2 × 2): chờ · đúng · sai · hành động (kéo cần / dẫn
+  cá bằng đèn / xâu ngọc / cúi mò).
+- **Khác phiếu (người dùng duyệt):** (1) **màn chơi không có NPC** — bỏ Cua Tướng, Long Nữ, Tôm Binh khỏi màn (chỉ Tiểu Mặc); (2) **tầm nhìn rộng**
+  — camera lùi xa, nhân vật ≈ 15–22 % cao màn, vật chơi nhỏ, nhiều khoảng trống; (3) câu cá **nước sâu**, không còn đáy cát gần thuyền.
+- Lưu ý dựng: ảnh lấy qua clipboard Gemini (1024 rộng) rồi phóng lên 1688 → hơi mềm nét; ô điểm màn đưa cá vẽ thành đèn lồng + viên thuốc, ô chữ
+  trên trai / ngọc / cá là chỗ đặt — code tự đặt ô chữ, ô điểm theo HUD chung. Vài tư thế kiếm đeo hông thay vì sau lưng (cắt sprite không ảnh hưởng).
+  Sao Gemini góc phải dưới giữ nguyên. Nền sạch v2 (xoá vật) chưa làm — phiếu `…-nen-sach-v2` sau.
+- Bước kế: `/ui-apply` / `/lead` V-268 dựng 4 màn theo ảnh v2; màn chọn màn giữ nền cũ (không làm ảnh đề xuất).
+
 ## 2026-11-24.8 — Model Tripo cho bốn NPC Long Cung (Quy Thừa Tướng, Cua Tướng, Tôm Binh, Long Nữ) (V-264b)
 
 - Loại: model (nhân vật) · luồng/luật. Từ ảnh 4 góc 2026-11-24.7. File `design/models/{quy-thua-tuong,cua-tuong,tom-binh,long-nu}.glb`
