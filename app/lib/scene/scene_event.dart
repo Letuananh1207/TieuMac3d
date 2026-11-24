@@ -17,20 +17,19 @@ String? sceneEventType(List<dynamic> args) {
   return type is String ? type : null;
 }
 
-/// Trả lời `getProgress` (docs/bridge.md): bài + từ đã học (R-TU-1; không khoá vùng — R-HANH-1); [coins] = số dư Văn tiền,
-/// [gameCoinsToday] = Văn tiền trò chơi hôm nay (R-TIEN-1, R-TIEN-3) — [coins] `null` → không gửi (trang ẩn ví); [alms] = đã
+/// Trả lời `getProgress` (docs/bridge.md): bài + từ đã học (R-TU-1; không khoá vùng — R-HANH-1); [coins] = số dư Văn tiền
+/// (R-TIEN-1; trò chơi không cho Văn tiền — `gameCoinsToday` bỏ, V-265) — [coins] `null` → không gửi (trang ẩn ví); [alms] = đã
 /// cho Tiểu Líu Lo (R-TIEN-8); [gender] = giới tính nhân vật chính (R-NV-1…3 — `null` = máy mới chưa chọn). Trường của luồng đã bỏ (`due`, `dueSteps`, `daily`, `book` — V-206) không gửi nữa.
 Map<String, Object?> progressReply(
   Progress p, {
   int? coins,
-  int gameCoinsToday = 0,
   ({int lastDay, int count})? alms,
   Gender? gender,
 }) =>
     {
       'lessons': p.lessons,
       'words': p.words,
-      if (coins != null) ...{'coins': coins, 'gameCoinsToday': gameCoinsToday},
+      'coins': ?coins,
       if (alms != null) 'alms': {'lastDay': alms.lastDay, 'count': alms.count},
       'gender': gender?.wire,
     };

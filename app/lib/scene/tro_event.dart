@@ -2,6 +2,7 @@
 /// `journey/tro.dart`.
 library;
 
+import '../journey/diem_tro.dart';
 import '../journey/tro.dart';
 
 Map<String, Object?>? _payload(List<dynamic> args, String type) {
@@ -37,17 +38,15 @@ String? setOrientationArg(List<dynamic> args) {
 }
 
 /// Trả lời `getTro`.
-Map<String, Object?> getTroReply(TroLuu luu, int gameToday) => {'tro': troLuuJson(luu), 'gameToday': gameToday};
+Map<String, Object?> getTroReply(TroLuu luu) => {'tro': troLuuJson(luu)};
 
-/// Trả lời `troAct`.
-Map<String, Object?> troActReply(TroKetQua r, int balance, int gameToday) => switch (r) {
-      TroGhi(:final luu, :final amount, :final capped) => {
+/// Trả lời `troAct`: ghi được → tiến độ + sao mới + điểm của trò vừa cộng ([diem] — R-TRO-7, R-DIEM-2/3); không → lý do.
+Map<String, Object?> troActReply(String game, TroKetQua r, DiemCong? diem) => switch (r) {
+      TroGhi(:final luu, :final saoMoi) => {
           'ok': true,
           'tro': troLuuJson(luu),
-          'amount': amount,
-          'balance': balance,
-          'gameToday': gameToday,
-          'capped': capped,
+          'saoMoi': saoMoi,
+          if (diem != null) ...diemCongJson(game, diem),
         },
-      TroTuChoi(:final reason) => {'ok': false, 'reason': reason, 'balance': balance},
+      TroTuChoi(:final reason) => {'ok': false, 'reason': reason},
     };

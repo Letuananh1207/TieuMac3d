@@ -185,8 +185,8 @@ class _RewardOverlayState extends State<RewardOverlay> with TickerProviderStateM
   }
 }
 
-/// Nhãn lý do "+10 · Học bộ 竹": viên kính .94 cao 28, viền ngoài `jade` 35 %, xu 20 + chữ 13/700. Đủ trần trò chơi:
-/// viền nét đứt, chữ `slate-muted`, không xu.
+/// Nhãn lý do "+10 · Học bộ 竹": viên kính .94 cao 28, viền ngoài `jade` 35 %, xu 20 + chữ 13/700. (Nhãn "đủ thưởng" trò chơi đã
+/// bỏ — trò cho điểm riêng, V-265.)
 class RewardLabel extends StatelessWidget {
   const RewardLabel({super.key, required this.reward});
 
@@ -194,18 +194,11 @@ class RewardLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final capped = reward.kind == RewardKind.gameCapped;
     final text = Text(
       rewardLabel(reward),
       softWrap: false,
-      style: uiText.copyWith(fontSize: AppTextSize.small, fontWeight: FontWeight.w700, color: capped ? AppColors.slateMuted : AppColors.slate),
+      style: uiText.copyWith(fontSize: AppTextSize.small, fontWeight: FontWeight.w700, color: AppColors.slate),
     );
-    if (capped) {
-      return CustomPaint(
-        painter: _DashedStadium(AppColors.slate.withValues(alpha: .3)),
-        child: Container(height: 28, padding: const EdgeInsets.symmetric(horizontal: 12), alignment: Alignment.center, child: text),
-      );
-    }
     return Container(
       height: 28,
       padding: const EdgeInsets.fromLTRB(6, 0, 12, 0),
@@ -217,19 +210,6 @@ class RewardLabel extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [const Coin(size: 20), const SizedBox(width: 6), text]),
     );
   }
-}
-
-/// Viền nét đứt quanh viên bo tròn (nhãn đủ thưởng; nút "Còn thiếu" ở Tạp hoá dùng bo 10 — [radius]).
-class _DashedStadium extends CustomPainter {
-  _DashedStadium(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) => paintDashedRRect(canvas, size, color, size.height / 2);
-
-  @override
-  bool shouldRepaint(_DashedStadium old) => old.color != color;
 }
 
 /// Vẽ viền nét đứt (4 / 3) quanh hình chữ nhật bo [radius], nền trong suốt.

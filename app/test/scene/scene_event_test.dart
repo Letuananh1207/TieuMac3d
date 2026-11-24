@@ -49,10 +49,10 @@ void main() {
     expect(setHomeArgs([]), isNull);
   });
 
-  test('R-TIEN-1: getProgress kèm số dư + Văn tiền trò hôm nay (docs/bridge.md); không có ví → không gửi', () {
-    final r = progressReply(const Progress(), coins: 1280, gameCoinsToday: 24);
+  test('R-TIEN-1: getProgress kèm số dư (docs/bridge.md; trò không cho Văn tiền — không còn gameCoinsToday); không có ví → không gửi', () {
+    final r = progressReply(const Progress(), coins: 1280);
     expect(r['coins'], 1280);
-    expect(r['gameCoinsToday'], 24);
+    expect(r.containsKey('gameCoinsToday'), isFalse);
     expect(progressReply(const Progress()).containsKey('coins'), isFalse);
   });
 

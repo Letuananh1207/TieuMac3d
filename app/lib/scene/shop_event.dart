@@ -1,6 +1,8 @@
-/// Sự kiện Văn tiền qua cầu nối (docs/bridge.md `openShop`, `earnGame`) — R-TIEN-3, R-TIEN-4. Danh mục + giá do trang giữ
+/// Sự kiện Văn tiền qua cầu nối (docs/bridge.md `openShop`; `earnGame` — điểm trò, R-DIEM-2) — R-TIEN-4. Danh mục + giá do trang giữ
 /// (`DECOR_ITEMS` ở `web/src/zones/decor.ts` — một nguồn giá); luật tiền ở `journey/wallet.dart`.
 library;
+
+import '../journey/diem_tro.dart';
 
 /// Nơi đặt của vật (tab Tạp hoá) — cùng chuỗi `DecorWhere` của web (`where` trong `openShop`, V-69).
 enum SlotKind {
@@ -58,7 +60,7 @@ ShopItem? _item(Object? i) {
   return ShopItem(id: id, name: name, slot: slot, price: price.toInt());
 }
 
-/// Trò + kết quả của sự kiện `earnGame`; sai dạng → `null` (luật thưởng tự trả 0 cho trò / kết quả lạ).
+/// Trò + kết quả của sự kiện `earnGame`; sai dạng → `null` (luật điểm tự trả 0 cho trò / kết quả lạ).
 ({String game, String outcome})? earnGameArgs(List<dynamic> args) {
   final p = _payload(args, 'earnGame');
   final game = p?['game'], outcome = p?['outcome'];
@@ -66,15 +68,14 @@ ShopItem? _item(Object? i) {
   return (game: game, outcome: outcome);
 }
 
-/// Mã bài của `earnGame` `dan-cam` (R-CAM-4); thiếu / sai dạng → `null`.
+/// Mã bài của `earnGame` `dan-cam` (chỉ để ghi — R-CAM-4); thiếu / sai dạng → `null`.
 String? earnGameSong(List<dynamic> args) {
   final s = _payload(args, 'earnGame')?['song'];
   return s is String && s.isNotEmpty ? s : null;
 }
 
-/// Trả lời `earnGame` (docs/bridge.md); `songDone` chỉ ghi khi đúng (bài đàn đã thưởng hôm nay).
-Map<String, Object?> earnGameReply(({int amount, int balance, int gameToday, bool capped, bool songDone}) r) =>
-    {'amount': r.amount, 'balance': r.balance, 'gameToday': r.gameToday, 'capped': r.capped, if (r.songDone) 'songDone': true};
+/// Trả lời `earnGame` (docs/bridge.md): điểm của trò [game] vừa cộng (R-DIEM-2/3).
+Map<String, Object?> earnGameReply(String game, DiemCong c) => diemCongJson(game, c);
 
 /// Trả lời `giveAlms` (docs/bridge.md, R-TIEN-8): được → số dư + bản ghi mới; không → lý do (`given` / `short`) + số dư.
 Map<String, Object?> giveAlmsReply(({bool ok, String? reason, int balance, ({int lastDay, int count}) alms}) r) => r.ok

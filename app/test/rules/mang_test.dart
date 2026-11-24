@@ -73,10 +73,6 @@ void main() {
 
     test('R-MANG-5: kho — bán cộng ví ngay, không tính trần trò chơi; tắt app mở lại vẫn giữ', () async {
       final now = vn(16);
-      final probe = await ProgressStore.open(clock: () => now);
-      SharedPreferences.setMockInitialValues({
-        'tien.tro-ngay': '{"day": ${probe.today}, "total": 60}',
-      });
       final store = await ProgressStore.open(clock: () => now);
       expect(await store.mangAct('pick', id: '$today-0-0'), isA<MangDone>());
       expect(await store.mangAct('pick', id: '$today-1-1'), isA<MangDone>());
@@ -84,7 +80,6 @@ void main() {
       final r = await store.mangAct('sell') as MangDone;
       expect(r.amount, 19);
       expect(store.coins, 19);
-      expect(store.gameCoinsToday, 60);
       final again = await ProgressStore.open(clock: () => now);
       expect(again.mang.picked, ['$today-0-0', '$today-1-1']);
       expect(again.coins, 19);

@@ -7,6 +7,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../journey/tro.dart' show TroVan;
 import '../theme/app_colors.dart';
 import 'course_event.dart';
+import 'diem_event.dart';
 import 'garden_event.dart';
 import 'gender_event.dart';
 import 'mang_event.dart';
@@ -48,6 +49,8 @@ class SceneView extends StatefulWidget {
     this.onSetGender,
     this.onGetTro,
     this.onTroAct,
+    this.onGetDiem,
+    this.onDoiQua,
   });
 
   final WebUri url;
@@ -66,8 +69,8 @@ class SceneView extends StatefulWidget {
   /// nhớ trang.
   final Future<bool> Function(List<Object?> items)? onSetHome;
 
-  /// Hết một ván ở bàn chơi (`earnGame` — R-TIEN-3): Flutter tính + ghi thưởng, trả `earnGameReply`. `null` → trả `null`
-  /// (trang không thưởng, ví ẩn).
+  /// Hết một ván cờ / một bài Đàn cầm (`earnGame` — R-DIEM-2/3): Flutter tính + ghi điểm của trò, trả `earnGameReply`. `null`
+  /// → trả `null` (trang không ghi điểm).
   final Future<Map<String, Object?>> Function(String game, String outcome, String? song)? onEarnGame;
 
   /// Cho Tiểu Líu Lo (`giveAlms` — R-TIEN-8): Flutter tính + ghi, trả `giveAlmsReply`. `null` → trả `null` (không cho được).
@@ -123,6 +126,12 @@ class SceneView extends StatefulWidget {
 
   /// Hết một ván trò từ vựng (`troAct` — R-TRO-7/8): Flutter tính + ghi, trả `troActReply`. `null` → trả `null` (không lưu).
   final Future<Map<String, Object?>> Function(TroVan v)? onTroAct;
+
+  /// Trả lời `getDiem` — điểm từng trò + quà một lần đã đổi (R-DIEM-4). `null` → trả `null`.
+  final Map<String, Object?> Function()? onGetDiem;
+
+  /// Đổi quà (`doiQua` — R-DIEM-6): Flutter trừ điểm + cho quà vào kho, trả `doiQuaReply`. `null` → trả `null` (không đổi).
+  final Future<Map<String, Object?>> Function(String game, String qua)? onDoiQua;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -213,6 +222,12 @@ class _SceneViewState extends State<SceneView> {
       final a = troActArgs(args);
       final act = widget.onTroAct;
       return act != null && a != null ? act(a) : null;
+    }
+    if (type == 'getDiem' && isGetDiem(args)) return widget.onGetDiem?.call();
+    if (type == 'doiQua') {
+      final a = doiQuaArgs(args);
+      final doi = widget.onDoiQua;
+      return doi != null && a != null ? doi(a.game, a.qua) : null;
     }
     if (type == 'setOrientation') {
       final lock = setOrientationArg(args);

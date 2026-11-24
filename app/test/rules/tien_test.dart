@@ -43,7 +43,6 @@ void main() {
   group('thưởng học (R-TIEN-2)', () {
     test('R-TIEN-2: bảng thưởng — học 1 bài +10 (xu khắc chữ đầu); thưởng ôn / nhiệm vụ / chuỗi đã bỏ (V-206)', () {
       expect(learnReward('Chào hỏi', '你'), const Reward(RewardKind.learn, 10, char: '你', title: 'Chào hỏi'));
-      expect(RewardKind.values, [RewardKind.learn, RewardKind.gameWin, RewardKind.gameDraw, RewardKind.gameLose, RewardKind.gameCapped, RewardKind.certificate]);
       // đạt kiểm tra cuối cấp +50 (R-LOP-5)
       expect(rewardLabel(certificateReward('Chứng chỉ HSK 1', 50)), '+50 · Chứng chỉ HSK 1');
     });
@@ -75,62 +74,16 @@ void main() {
     });
   });
 
-  group('thưởng trò chơi (R-TIEN-3)', () {
-    test('R-TIEN-3: Ngũ Tử Kỳ mọi kết quả +3; Đấu chữ / Lưu Thương đã bỏ (V-206) và trò lạ → 0', () {
-      for (final o in ['thang', 'hoa', 'thua']) {
-        expect(gameBase('co', o), 3);
-      }
-      expect(gameBase('co', 'roi-ban'), 0);
-      expect(gameBase('dau-chu', 'thang'), 0);
-      expect(gameBase('luu-thuong', 'thang'), 0);
-      expect(gameBase('xuc-xac', 'thang'), 0);
-    });
-
-    test('R-TIEN-3: trần 60 / ngày — 58 → thắng cờ +2; ván sau 0 + đủ thưởng', () {
-      expect(gameEarn('co', 'thang', 0), (amount: 3, capped: false));
-      expect(gameEarn('co', 'thang', 58), (amount: 2, capped: true));
-      expect(gameEarn('co', 'thua', 60), (amount: 0, capped: true));
-      expect(gameEarn('co', 'roi-ban', 10), (amount: 0, capped: false));
-    });
-
-    test('R-TIEN-3: kho — ghi ngay, trần theo ngày, sáng mai lại được', () async {
-      var now = DateTime(2026, 11, 13, 21);
-      SharedPreferences.setMockInitialValues({});
-      final probe = await ProgressStore.open(clock: () => now);
-      SharedPreferences.setMockInitialValues({
-        'tien.tro-ngay': '{"day": ${probe.today}, "total": 58}',
-      });
-      final store = await ProgressStore.open(clock: () => now);
-      expect(store.gameCoinsToday, 58);
-      final r1 = await store.earnGame('co', 'thang');
-      expect(r1, (amount: 2, balance: 2, gameToday: 60, capped: true, songDone: false));
-      final r2 = await store.earnGame('co', 'thua');
-      expect(r2, (amount: 0, balance: 2, gameToday: 60, capped: true, songDone: false));
-      now = DateTime(2026, 11, 14, 8);
-      expect(store.gameCoinsToday, 0);
-      final r3 = await store.earnGame('co', 'hoa');
-      expect(r3, (amount: 3, balance: 5, gameToday: 3, capped: false, songDone: false));
-      expect((await ProgressStore.open(clock: () => now)).coins, 5);
-    });
-
-    test('R-CAM-4: Đàn cầm Tri âm / Thanh nhã / Tập đàn +5 / +3 / +1; nhãn theo hạng bài', () {
-      expect([gameBase('dan-cam', 'thang'), gameBase('dan-cam', 'hoa'), gameBase('dan-cam', 'thua')], [5, 3, 1]);
-      expect(rewardLabel(gameReward('dan-cam', 'thang', 5)), '+5 · Tri âm');
-      expect(rewardLabel(gameReward('dan-cam', 'hoa', 3)), '+3 · Thanh nhã');
-      expect(rewardLabel(gameReward('dan-cam', 'thua', 1)), '+1 · Tập đàn');
-    });
-
-    test('R-CAM-4: mỗi bài thưởng 1 lần / ngày giờ VN; thiếu mã bài → 0; sáng mai lại được', () async {
-      var now = DateTime.utc(2026, 11, 15, 3); // 10:00 giờ VN
-      final store = await ProgressStore.open(clock: () => now);
-      expect((await store.earnGame('dan-cam', 'thang', song: 'suoi-truc')).amount, 5);
-      final again = await store.earnGame('dan-cam', 'thang', song: 'suoi-truc');
-      expect((again.amount, again.songDone), (0, true));
-      expect((await store.earnGame('dan-cam', 'hoa', song: 'mua-mang')).amount, 3);
-      expect((await store.earnGame('dan-cam', 'thang')).amount, 0); // thiếu bài
-      expect(store.coins, 8);
-      now = DateTime.utc(2026, 11, 15, 17, 30); // 0:30 ngày 16 giờ VN
-      expect((await store.earnGame('dan-cam', 'thang', song: 'suoi-truc')).amount, 5);
+  group('trò chơi không cho Văn tiền (R-TIEN-3 — bỏ, V-265)', () {
+    test('R-TIEN-3: có 120, thắng cờ / Tri âm / ván trò từ vựng → Văn tiền vẫn 120 (điểm của trò — R-DIEM-1); khoá cũ tien.tro-ngay không đọc', () async {
+      SharedPreferences.setMockInitialValues({'tien.so-du': 120, 'tien.tro-ngay': '{"day": 1, "total": 58}'});
+      final store = await ProgressStore.open(clock: () => DateTime.utc(2026, 11, 24, 3));
+      await store.earnGame('co', 'thang');
+      await store.earnGame('dan-cam', 'thang', song: 'suoi-truc');
+      await store.troAct((game: 'cau-ca', cap: 4, man: 1, sao: 3, sai: const <String>[]));
+      expect(store.coins, 120);
+      expect(store.takeRewards(), isEmpty);
+      expect(RewardKind.values, [RewardKind.learn, RewardKind.certificate]);
     });
   });
 
@@ -180,10 +133,6 @@ void main() {
 
     test('R-TIEN-5: nhãn lý do', () {
       expect(rewardLabel(learnReward('Chào hỏi', '你')), '+10 · Học bài Chào hỏi');
-      expect(rewardLabel(gameReward('co', 'thang', 3)), '+3 · Thắng Cờ caro');
-      expect(rewardLabel(gameReward('co', 'thua', 3)), '+3 · Thua Cờ caro');
-      expect(rewardLabel(gameReward('co', 'hoa', 3)), '+3 · Hoà Cờ caro');
-      expect(rewardLabel(gameReward('co', 'thang', 0)), 'Hôm nay trò chơi đã đủ thưởng');
     });
   });
 

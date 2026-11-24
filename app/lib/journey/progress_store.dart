@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bo_thu.dart';
 import 'course.dart' as lop;
+import 'diem_tro.dart';
+import 'diem_tro.dart' as diem_rules show doiQua;
 import 'garden.dart' show Garden, GardenDone, GardenError, GardenRefused, GardenResult;
 import 'garden.dart' as vuon;
 import 'home.dart';
@@ -24,7 +26,7 @@ import 'wallet.dart' as rules show giveAlms;
 /// Lưu tiến độ học trên máy (R-HANH-1: giữ qua những lần mở app sau). Dùng `shared_preferences` — kho khoá–giá trị
 /// nhỏ của nền tảng (Android SharedPreferences, iOS NSUserDefaults, web localStorage).
 /// Kèm bài / từ đã học (R-TU-1; tiến độ bộ thủ bản cũ, lịch ôn, nhiệm vụ hằng ngày, sách mượn cất, không đọc — R-TU-5), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
-/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), bài đàn cầm đã thưởng (R-CAM-4), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`), trang phục (R-TP-2/6, khoá `phuc.*`), giới tính nhân vật
+/// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), điểm trò chơi (R-DIEM-4, khoá `diem.tro`), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`), trang phục (R-TP-2/6, khoá `phuc.*`), giới tính nhân vật
 /// (R-NV-1…3, khoá `nv.gioi-tinh`).
 class ProgressStore {
   /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày); [random] = số ngẫu nhiên 0…1 (con cá cắn câu — test truyền số cố định).
@@ -52,13 +54,13 @@ class ProgressStore {
   static const _countKey = 'nha.so-luong';
   static const _itemsKey = 'nha.do';
   static const _coinsKey = 'tien.so-du';
-  static const _gameDayKey = 'tien.tro-ngay';
   static const _almsKey = 'tien.cho-tieu-khat';
   static const _gardenKey = 'vuon.state';
   static const _mangKey = 'mang.state';
   static const _nongKey = 'nong.state';
-  static const _camKey = 'tien.dan-cam';
   static const _troKey = 'tro.sao';
+  // Văn tiền trò hôm nay 'tien.tro-ngay' + bài đàn đã thưởng 'tien.dan-cam' (trước V-265) — cất, không đọc (R-DIEM-4).
+  static const _diemKey = 'diem.tro';
   static const _tuVatKey = 'tu-vat.state';
   /// lớp học (R-LOP-6): cấp đã đăng ký (JSON danh sách) · kết quả thi theo cấp (JSON {cấp: {passDay, best, failDay}})
   static const _courseRegKey = 'lop-hoc.dang-ky';
@@ -213,42 +215,21 @@ class ProgressStore {
     if (sum > 0) await _prefs.setInt(_coinsKey, coins + sum);
   }
 
-  /// Văn tiền trò chơi đã nhận hôm nay (R-TIEN-3); ngày khác → 0.
-  int get gameCoinsToday {
-    final raw = _prefs.getString(_gameDayKey);
-    if (raw == null) return 0;
-    try {
-      final j = jsonDecode(raw);
-      if (j is Map && j['day'] == today && j['total'] is int) return j['total'] as int;
-    } on FormatException {
-      return 0;
-    }
-    return 0;
+  /// Điểm trò chơi (R-DIEM-1/4, khoá `diem.tro`); chưa có / hỏng → 0 mọi quỹ.
+  DiemLuu get diem => DiemLuu.fromJson(_json(_diemKey));
+
+  /// Trả lời `getDiem` (docs/bridge.md): quỹ từng trò, đã nhận hôm nay theo ngày giờ VN.
+  Map<String, Object?> get diemReply => diem.reply(vnDay(_clock()));
+
+  Future<DiemCong> _cong(String game, int goc) async {
+    final c = congDiem(diem, game, goc, vnDay(_clock()));
+    if (c.diem > 0) await _prefs.setString(_diemKey, jsonEncode(c.luu.toJson()));
+    return c;
   }
 
-  /// Hết một ván ở bàn chơi / Lưu Thương / một bài Đàn cầm (docs/bridge.md `earnGame`, R-TIEN-3): tính theo bảng thưởng +
-  /// trần 60 / ngày, ghi ngay. `dan-cam`: cần [song]; bài đã thưởng hôm nay (ngày giờ VN) → 0 + `songDone` (R-CAM-4).
-  Future<({int amount, int balance, int gameToday, bool capped, bool songDone})> earnGame(String game, String outcome, {String? song}) async {
-    final before = gameCoinsToday;
-    final cam = game == 'dan-cam';
-    final vn = vnDay(_clock());
-    if (cam && (song == null || !camSongs.contains(song))) {
-      return (amount: 0, balance: coins, gameToday: before, capped: before >= gameDailyCap, songDone: false);
-    }
-    if (cam && camSongDone(camRecord, vn, song!)) {
-      return (amount: 0, balance: coins, gameToday: before, capped: before >= gameDailyCap, songDone: true);
-    }
-    final r = gameEarn(game, outcome, before);
-    if (r.amount > 0) {
-      await _prefs.setString(_gameDayKey, jsonEncode({'day': today, 'total': before + r.amount}));
-      await _prefs.setInt(_coinsKey, coins + r.amount);
-      if (cam) {
-        final m = camMark(camRecord, vn, song!);
-        await _prefs.setString(_camKey, jsonEncode({'day': m.day, 'songs': m.songs}));
-      }
-    }
-    return (amount: r.amount, balance: coins, gameToday: before + r.amount, capped: r.capped, songDone: false);
-  }
+  /// Hết một ván cờ / một bài Đàn cầm (docs/bridge.md `earnGame`, R-DIEM-2/3): điểm của trò theo kết quả, trần 30 / trò / ngày
+  /// giờ VN, ghi ngay. Không cộng Văn tiền (R-TIEN-3 đã bỏ). [song] (Đàn cầm) chỉ để ghi — không còn giới hạn theo bài.
+  Future<DiemCong> earnGame(String game, String outcome, {String? song}) => _cong(game, diemKetQua(game, outcome));
 
   /// Tiến độ trò từ vựng (R-TRO-8, khoá `tro.sao`); chưa có / hỏng → rỗng.
   TroLuu get tro {
@@ -261,35 +242,35 @@ class ProgressStore {
     }
   }
 
-  /// Hết một ván trò từ vựng (docs/bridge.md `troAct`, R-TRO-7/8): ghi sao cao nhất + từ sai, +1 mỗi sao mới trong trần
-  /// trò chơi 60 / ngày (R-TIEN-3), ghi ngay. Trả kết quả + số dư + thưởng trò hôm nay.
-  Future<({TroKetQua result, int balance, int gameToday})> troAct(TroVan v) async {
-    final before = gameCoinsToday;
-    final r = ketThucVan(tro, v, before, gameDailyCap);
-    if (r is TroGhi) {
-      await _prefs.setString(_troKey, jsonEncode(troLuuJson(r.luu)));
-      if (r.amount > 0) {
-        await _prefs.setString(_gameDayKey, jsonEncode({'day': today, 'total': before + r.amount}));
-        await _prefs.setInt(_coinsKey, coins + r.amount);
-      }
-      return (result: r, balance: coins, gameToday: before + r.amount);
-    }
-    return (result: r, balance: coins, gameToday: before);
+  /// Hết một ván trò từ vựng (docs/bridge.md `troAct`, R-TRO-7/8): ghi sao cao nhất + từ sai, điểm của trò = sao đạt + 1 mỗi
+  /// sao mới trong trần 30 / ngày (R-DIEM-2/3), ghi ngay. Màn chưa mở / sai dạng → không ghi, [diem] `null`.
+  Future<({TroKetQua result, DiemCong? diem})> troAct(TroVan v) async {
+    final r = ketThucVan(tro, v);
+    if (r is! TroGhi) return (result: r, diem: null);
+    await _prefs.setString(_troKey, jsonEncode(troLuuJson(r.luu)));
+    return (result: r, diem: await _cong(v.game, diemSao(v.sao, r.saoMoi)));
   }
 
-  /// Bài Đàn cầm đã thưởng (R-CAM-4); chưa có / hỏng → chưa bài nào.
-  CamRecord get camRecord {
-    final raw = _prefs.getString(_camKey);
-    if (raw == null) return noCam;
-    try {
-      final j = jsonDecode(raw);
-      if (j is Map && j['day'] is int && j['songs'] is List) {
-        return (day: j['day'] as int, songs: [for (final s in j['songs'] as List) if (s is String) s]);
-      }
-    } on FormatException {
-      return noCam;
+  /// Đổi quà [qua] bằng điểm của trò [game] (docs/bridge.md `doiQua`, R-DIEM-6): được → trừ điểm, quà vào kho có sẵn (trang phục
+  /// → đồ đã có, đồ trang trí → túi +1, vật nuôi → Kho nông trại), ghi ngay.
+  Future<DoiKetQua> doiQua(String game, String qua) async {
+    final q = quaCuaTro(game, qua);
+    final r = diem_rules.doiQua(diem, game, qua, daCo: q != null && q.loai == QuaLoai.trangPhuc && outfit.owns(qua));
+    if (r is! DoiDuoc) return r;
+    switch (r.qua.loai) {
+      case QuaLoai.trangPhuc:
+        final o = outfit;
+        await _prefs.setString(_outfitOwnedKey, jsonEncode([...o.owned, qua]));
+      case QuaLoai.trongNha || QuaLoai.vuon:
+        final certs = lop.certificateDecorCounts(course);
+        final owned = {...ownedDecor}..removeWhere((k, _) => certs.containsKey(k));
+        await _prefs.setString(_countKey, jsonEncode({...owned, qua: (owned[qua] ?? 0) + 1}));
+      case QuaLoai.vatNuoi:
+        final n = nong;
+        await _prefs.setString(_nongKey, jsonEncode(n.copyWith(nuoi: {...n.nuoi, qua: (n.nuoi[qua] ?? 0) + 1}).toJson()));
     }
-    return noCam;
+    await _prefs.setString(_diemKey, jsonEncode(r.luu.toJson()));
+    return r;
   }
 
   /// Măng của người chơi (R-MANG-1…5), đã chuyển sang hôm nay (giờ VN); chưa có / hỏng → túi trống.

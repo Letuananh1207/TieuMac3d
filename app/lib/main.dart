@@ -11,6 +11,7 @@ import 'lesson/reward_overlay.dart';
 import 'lesson/shop_screen.dart';
 import 'lesson/word_lesson_screen.dart';
 import 'scene/course_event.dart';
+import 'scene/diem_event.dart';
 import 'scene/garden_event.dart';
 import 'scene/gender_event.dart';
 import 'scene/mang_event.dart';
@@ -98,7 +99,7 @@ class HocXaApp extends StatelessWidget {
               onGetProgress: () {
                 final store = progress;
                 if (store == null) return progressReply(const Progress());
-                return progressReply(store.progress, coins: store.coins, gameCoinsToday: store.gameCoinsToday, alms: store.alms, gender: store.gender);
+                return progressReply(store.progress, coins: store.coins, alms: store.alms, gender: store.gender);
               },
               // nhà của ta: món đang đặt + số cái mỗi vật, giữ qua tắt app (R-NHA-2…4); ô cũ chỉ gửi khi chưa chuyển (V-69)
               onGetHome: progress == null
@@ -108,10 +109,10 @@ class HocXaApp extends StatelessWidget {
                         owned: progress!.ownedDecor,
                         placed: progress!.hasHomeItems ? null : progress!.homePlaced,
                       ),
-              // Văn tiền: hết ván ở bàn chơi → thưởng theo trần ngày (R-TIEN-3); Tạp hoá: mua → trừ ví + sở hữu (R-TIEN-4)
+              // hết ván cờ / bài Đàn cầm → điểm của trò, trần 30 / ngày (R-DIEM-2/3 — không còn Văn tiền); Tạp hoá: mua → trừ ví (R-TIEN-4)
               onEarnGame: progress == null
                   ? null
-                  : (game, outcome, song) async => earnGameReply(await progress!.earnGame(game, outcome, song: song)),
+                  : (game, outcome, song) async => earnGameReply(game, await progress!.earnGame(game, outcome, song: song)),
               // Tiểu Líu Lo: cho 5 văn, mỗi ngày giờ VN một lần (R-TIEN-8)
               onGiveAlms: progress == null ? null : () async => giveAlmsReply(await progress!.giveAlms()),
               onOpenShop: progress == null
@@ -165,14 +166,17 @@ class HocXaApp extends StatelessWidget {
                   : (a) async => outfitActReply(await progress!.outfitAct(a.act, item: a.item, slot: a.slot, set: a.set), progress!.coins),
               // giới tính nhân vật chính: chọn một lần ở màn đầu (R-NV-1/2 — màn chọn chờ thiết kế)
               onSetGender: progress == null ? null : (g) async => setGenderReply(await progress!.setGender(g)),
-              // trò từ vựng 2D (R-TRO-7/8): sao từng màn + thưởng sao mới
-              onGetTro: progress == null ? null : () => getTroReply(progress!.tro, progress!.gameCoinsToday),
+              // trò từ vựng 2D (R-TRO-7/8): sao từng màn + điểm của trò (sao đạt + sao mới — R-DIEM-2)
+              onGetTro: progress == null ? null : () => getTroReply(progress!.tro),
               onTroAct: progress == null
                   ? null
                   : (v) async {
                       final r = await progress!.troAct(v);
-                      return troActReply(r.result, r.balance, r.gameToday);
+                      return troActReply(v.game, r.result, r.diem);
                     },
+              // điểm trò chơi + đổi quà ở chủ trò (R-DIEM-4/6)
+              onGetDiem: progress == null ? null : () => progress!.diemReply,
+              onDoiQua: progress == null ? null : (game, qua) async => doiQuaReply(game, await progress!.doiQua(game, qua)),
               onSetHome: (items) async => await progress?.setHomeItems(items) ?? false,
             )
           : Scaffold(body: SceneErrorView(detail: startError!)),

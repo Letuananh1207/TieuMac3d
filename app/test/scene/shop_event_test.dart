@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hoc_xa_3d/journey/diem_tro.dart';
 import 'package:hoc_xa_3d/scene/shop_event.dart';
 
 void main() {
@@ -32,18 +33,19 @@ void main() {
     expect(OpenShopRequest.parse([]), isNull);
   });
 
-  test('R-TIEN-3: earnGame — đọc trò + kết quả; trả số vừa cộng, số dư, trò hôm nay, đủ trần', () {
+  test('R-DIEM-2: earnGame — đọc trò + kết quả; trả điểm vừa cộng, quỹ, hôm nay, đủ trần, đơn vị', () {
     expect(earnGameArgs([{'type': 'earnGame', 'payload': {'game': 'co', 'outcome': 'thang'}}]), (game: 'co', outcome: 'thang'));
     expect(earnGameArgs([{'type': 'earnGame', 'payload': {'game': 3}}]), isNull);
     expect(earnGameArgs([{'type': 'openShop', 'payload': {}}]), isNull);
-    expect(earnGameReply((amount: 8, balance: 1288, gameToday: 32, capped: false, songDone: false)), {
-      'amount': 8,
-      'balance': 1288,
-      'gameToday': 32,
-      'capped': false,
+    expect(earnGameReply('co', (luu: DiemLuu.empty, diem: 3, tong: 128, homNay: 15, du: false)), {
+      'game': 'co',
+      'don': 'Quân cờ',
+      'diem': 3,
+      'tong': 128,
+      'homNay': 15,
+      'du': false,
     });
-    // R-CAM-4: bài đàn đã thưởng hôm nay → songDone; đọc mã bài
-    expect(earnGameReply((amount: 0, balance: 10, gameToday: 5, capped: false, songDone: true))['songDone'], true);
+    // R-CAM-4: đọc mã bài (chỉ để ghi)
     expect(earnGameSong([{'type': 'earnGame', 'payload': {'game': 'dan-cam', 'outcome': 'thang', 'song': 'suoi-truc'}}]), 'suoi-truc');
     expect(earnGameSong([{'type': 'earnGame', 'payload': {'game': 'co', 'outcome': 'thang'}}]), isNull);
   });

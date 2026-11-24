@@ -1,4 +1,4 @@
-/// Văn tiền 文錢 (R-TIEN-1…5): bảng thưởng, trần trò chơi, luật mua đồ trang trí, vật khởi đầu (R-NHA-4).
+/// Văn tiền 文錢 (R-TIEN-1…5): bảng thưởng học, luật mua đồ trang trí, vật khởi đầu (R-NHA-4).
 /// **Một nguồn luật tiền** — trang web không tính lại (docs/bridge.md `earnGame`). Giá + chữ Hán của vật một nguồn ở
 /// `web/src/zones/decor.ts`, Flutter nhận qua `openShop`. Thuần Dart, không lưu (lưu: `progress_store.dart`).
 ///
@@ -12,26 +12,22 @@ const learnCoins = 10;
 
 // Thưởng ôn (+1 / từ), xong nhiệm vụ ngày (+20) và chuỗi ngày (+50) đã bỏ cùng luồng ôn / bảng nhiệm vụ (V-206).
 
-/// Trò chơi cộng lại tối đa chừng này mỗi ngày (R-TIEN-3).
-const gameDailyCap = 60;
+// Thưởng trò chơi (+3 cờ, Đàn cầm 5 / 3 / 1, +1 / sao mới, trần 60 / ngày — R-TIEN-3) đã bỏ: trò cho điểm riêng (`diem_tro.dart`, V-265).
 
 /// Vật sở hữu sẵn khi mới cài app (R-NHA-4): Trúc cảnh, Đèn lồng, Tranh chữ.
 const starterDecor = ['truc-canh', 'den-long', 'tranh-chu'];
 
-enum RewardKind { learn, gameWin, gameDraw, gameLose, gameCapped, certificate }
+enum RewardKind { learn, certificate }
 
 /// Một khoản thưởng — để màn Flutter chạy hiệu ứng xu bay + nhãn (R-TIEN-5). Số dư đã cộng sẵn trong kho.
 class Reward {
-  const Reward(this.kind, this.amount, {this.char, this.game, this.title});
+  const Reward(this.kind, this.amount, {this.char, this.title});
 
   final RewardKind kind;
   final int amount;
 
   /// chữ khắc mặt sau đồng xu: chữ đầu của từ vừa học (R-TIEN-2)
   final String? char;
-
-  /// tên trò ("Cờ caro", "Đàn cầm")
-  final String? game;
 
   /// tên bài vừa học ("Chào hỏi") / tên chứng chỉ ("Chứng chỉ HSK 1") — nhãn R-TIEN-5
   final String? title;
@@ -42,14 +38,13 @@ class Reward {
       other.kind == kind &&
       other.amount == amount &&
       other.char == char &&
-      other.game == game &&
       other.title == title;
 
   @override
-  int get hashCode => Object.hash(kind, amount, char, game, title);
+  int get hashCode => Object.hash(kind, amount, char, title);
 
   @override
-  String toString() => 'Reward($kind, $amount, $char, $game, $title)';
+  String toString() => 'Reward($kind, $amount, $char, $title)';
 }
 
 /// Chữ đầu (chữ Hán đầu tiên) của một từ — khắc mặt sau đồng xu (R-TIEN-2).
@@ -61,62 +56,6 @@ Reward learnReward(String title, String firstWord) => Reward(RewardKind.learn, l
 /// Đạt bài kiểm tra cuối cấp (R-LOP-5, R-TIEN-2): [title] = "Chứng chỉ HSK 1", [amount] = 50 (`certificateCoins` ở `course.dart`).
 Reward certificateReward(String title, int amount) => Reward(RewardKind.certificate, amount, title: title);
 
-/// Thưởng gốc của một ván (chưa tính trần): `game` = `co` | `dan-cam`, `outcome` = `thang` | `hoa` | `thua`; lạ (kể cả
-/// `dau-chu`, `luu-thuong` đã bỏ — V-206) → 0. Đàn cầm theo bài Tri âm / Thanh nhã / Tập đàn 5 / 3 / 1 (R-CAM-4).
-int gameBase(String game, String outcome) => switch ((game, outcome)) {
-      ('co', 'thang' || 'hoa' || 'thua') => 3,
-      ('dan-cam', 'thang') => 5,
-      ('dan-cam', 'hoa') => 3,
-      ('dan-cam', 'thua') => 1,
-      _ => 0,
-    };
-
-/// Thưởng một ván khi hôm nay trò đã cho [earnedToday]: cắt cho vừa trần 60. `capped` = sau ván này đã đủ trần.
-({int amount, bool capped}) gameEarn(String game, String outcome, int earnedToday) {
-  final base = gameBase(game, outcome);
-  if (base == 0) return (amount: 0, capped: earnedToday >= gameDailyCap);
-  final room = (gameDailyCap - earnedToday).clamp(0, gameDailyCap);
-  final amount = base < room ? base : room;
-  return (amount: amount, capped: earnedToday + amount >= gameDailyCap);
-}
-
-/// Tên trò trên nhãn.
-String gameName(String game) => switch (game) {
-      'co' => 'Cờ caro',
-      'dan-cam' => camGameName,
-      _ => game,
-    };
-
-/// Tên trò Đàn cầm trên khoản thưởng — nhãn dùng hạng bài thay cho thắng / hoà / thua (R-CAM-4).
-const camGameName = 'Đàn cầm';
-
-/// Ba bài Đàn cầm theo bài (R-CAM-3) — `SONGS` ở `web/src/games/danCam.ts`.
-const camSongs = ['suoi-truc', 'mua-mang', 'trang-tren-go'];
-
-/// Bài đàn đã thưởng trong ngày giờ VN [day] (R-CAM-4).
-typedef CamRecord = ({int day, List<String> songs});
-
-const CamRecord noCam = (day: -1, songs: []);
-
-/// Bài [song] hôm nay [today] đã thưởng chưa (mỗi bài 1 lần / ngày giờ VN — R-CAM-4).
-bool camSongDone(CamRecord r, int today, String song) => r.day == today && r.songs.contains(song);
-
-/// Ghi bài [song] đã thưởng hôm [today].
-CamRecord camMark(CamRecord r, int today, String song) => (day: today, songs: [if (r.day == today) ...r.songs, song]);
-
-/// Khoản thưởng của một ván; [amount] 0 → nhãn "đủ thưởng".
-Reward gameReward(String game, String outcome, int amount) => Reward(
-      amount == 0
-          ? RewardKind.gameCapped
-          : switch (outcome) {
-              'thang' => RewardKind.gameWin,
-              'hoa' => RewardKind.gameDraw,
-              _ => RewardKind.gameLose,
-            },
-      amount,
-      game: gameName(game),
-    );
-
 /// Số xu bay của một khoản: 1 xu / 5 Văn tiền, làm tròn lên, tối đa 5 (R-TIEN-5).
 int coinsToFly(int amount) => amount <= 0 ? 0 : ((amount + 4) ~/ 5).clamp(1, 5);
 
@@ -124,14 +63,6 @@ int coinsToFly(int amount) => amount <= 0 ? 0 : ((amount + 4) ~/ 5).clamp(1, 5);
 String rewardLabel(Reward r) => switch (r.kind) {
       RewardKind.learn => '+${r.amount} · Học bài ${r.title ?? ''}',
       RewardKind.certificate => '+${r.amount} · ${r.title ?? ''}',
-      // Đàn cầm theo bài: nhãn là hạng bài (R-CAM-4, R-TIEN-5) — "+5 · Tri âm"
-      RewardKind.gameWin when r.game == camGameName => '+${r.amount} · Tri âm',
-      RewardKind.gameDraw when r.game == camGameName => '+${r.amount} · Thanh nhã',
-      RewardKind.gameLose when r.game == camGameName => '+${r.amount} · Tập đàn',
-      RewardKind.gameWin => '+${r.amount} · Thắng ${r.game ?? ''}',
-      RewardKind.gameDraw => '+${r.amount} · Hoà ${r.game ?? ''}',
-      RewardKind.gameLose => '+${r.amount} · Thua ${r.game ?? ''}',
-      RewardKind.gameCapped => 'Hôm nay trò chơi đã đủ thưởng', // rewardGameCapped
     };
 
 /// Số ngăn nghìn bằng dấu cách: 1280 → "1 280" (R-TIEN-1). Số âm → "0" (ví không âm).

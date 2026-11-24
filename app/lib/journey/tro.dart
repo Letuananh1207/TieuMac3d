@@ -1,5 +1,5 @@
-/// Tiến độ trò từ vựng theo vùng (R-TRO-3/7/8, V-262): sao từng màn + từ sai ván gần nhất mỗi màn, thưởng **+1 mỗi sao mới**
-/// trong trần trò chơi 60 / ngày (R-TIEN-3). **Một nguồn luật** lưu + thưởng (docs/bridge.md `getTro`, `troAct`); trang chép ở
+/// Tiến độ trò từ vựng theo vùng (R-TRO-3/7/8, V-262): sao từng màn + từ sai ván gần nhất mỗi màn, đếm **sao mới** (điểm của
+/// trò tính ở `diem_tro.dart` — R-TRO-7, R-DIEM-2). **Một nguồn luật** lưu (docs/bridge.md `getTro`, `troAct`); trang chép ở
 /// `web/src/zones/troLuu.ts` cho ví thử. Thuần Dart, không lưu (lưu: `progress_store.dart`, khoá `tro.sao`).
 library;
 
@@ -82,11 +82,11 @@ sealed class TroKetQua {
 }
 
 class TroGhi extends TroKetQua {
-  const TroGhi(this.luu, this.amount, this.capped, this.saoMoi);
+  const TroGhi(this.luu, this.saoMoi);
 
   final TroLuu luu;
-  final int amount;
-  final bool capped;
+
+  /// số sao mới của màn (lần đầu đạt sao thứ k)
   final int saoMoi;
 }
 
@@ -97,9 +97,8 @@ class TroTuChoi extends TroKetQua {
   final String reason;
 }
 
-/// Ghi một ván (R-TRO-7/8): giữ sao cao nhất, ghi từ sai ván này, thưởng +1 mỗi sao mới cắt cho vừa trần [tran]
-/// (`earnedToday` = Văn tiền trò hôm nay).
-TroKetQua ketThucVan(TroLuu luu, TroVan v, int earnedToday, int tran) {
+/// Ghi một ván (R-TRO-8): giữ sao cao nhất, ghi từ sai ván này, đếm sao mới (điểm: [diemSao] ở `diem_tro.dart`).
+TroKetQua ketThucVan(TroLuu luu, TroVan v) {
   if (!troGames.contains(v.game) || v.cap < 0 || v.cap > 9 || v.man < 1 || v.man > 9999 || v.sao < 0 || v.sao > 3) {
     return const TroTuChoi('bad');
   }
@@ -122,11 +121,9 @@ TroKetQua ketThucVan(TroLuu luu, TroVan v, int earnedToday, int tran) {
   } else {
     sai.remove('${v.man}');
   }
-  final room = (tran - earnedToday).clamp(0, tran);
-  final amount = saoMoi < room ? saoMoi : room;
   final next = {
     for (final e in luu.entries) e.key: {...e.value},
   };
   (next[v.game] ??= {})['${v.cap}'] = TroCap(_trim(sao), sai);
-  return TroGhi(next, amount, earnedToday + amount >= tran, saoMoi);
+  return TroGhi(next, saoMoi);
 }
