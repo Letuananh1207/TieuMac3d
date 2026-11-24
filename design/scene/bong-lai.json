@@ -261,12 +261,19 @@
   "well": {
     "enabled": false
   },
-  "npcs": [],
+  "npcs": [
+    { "id": "quy-thua-tuong", "x": 11, "z": 21.8, "rotY": 0, "pose": "ngoi" },
+    { "id": "cua-tuong", "x": -9.5, "z": 8, "rotY": 0 },
+    { "id": "tom-binh", "x": -10.8, "z": 8.3, "rotY": 15, "scale": 0.6, "the": "chao", "trangTri": true },
+    { "id": "tom-binh", "x": -8.2, "z": 8.3, "rotY": -15, "scale": 0.6, "the": "vot", "trangTri": true },
+    { "id": "long-nu", "x": -3, "z": 13, "rotY": 0 },
+    { "id": "tom-binh", "x": 16, "z": 15, "rotY": -45, "scale": 0.85, "the": "oc" }
+  ],
   "gameTables": [],
   "troTuVung": [
-    { "game": "cau-ca", "cap": 4, "x": 11, "z": 21, "rotY": 0, "name": "Bến Câu" },
-    { "game": "dua-ca", "cap": 4, "x": -9.5, "z": 6.5, "rotY": 0, "name": "Hang Cá" },
-    { "game": "xau-chuoi", "cap": 4, "x": -2.5, "z": 12.5, "rotY": 0, "name": "Án Ngọc" }
+    { "game": "cau-ca", "cap": 4, "x": 11, "z": 21.8, "rotY": 0, "name": "Bến Câu", "npc": "quy-thua-tuong" },
+    { "game": "dua-ca", "cap": 4, "x": -9.5, "z": 8, "rotY": 0, "name": "Hang Cá", "npc": "cua-tuong" },
+    { "game": "xau-chuoi", "cap": 4, "x": -3, "z": 13, "rotY": 0, "name": "Án Ngọc", "npc": "long-nu" }
   ],
   "camera": {
     "fov": 55,
@@ -557,10 +564,10 @@
         "count": 7
       },
       {
-        "x": -4.5,
+        "x": -5.2,
         "z": 10,
-        "r": 2.4,
-        "count": 11
+        "r": 1.5,
+        "count": 8
       },
       {
         "x": 12,
@@ -701,6 +708,12 @@
     ],
     "bubbles": [
       {
+        "x": 17.6,
+        "z": 13,
+        "count": 6,
+        "spread": 0.3
+      },
+      {
         "x": -9.2,
         "z": 41.6,
         "count": 26,
@@ -775,5 +788,13 @@
       "plinthTop": "#e2826f"
     },
     "beamOpacity": 0.1
+  },
+  "chuTro": {
+    "cum": [
+      { "kieu": "ben-cau", "x": 11, "z": 21.8, "rotY": 0, "vong": "#5fd6d0" },
+      { "kieu": "hang-ca", "x": -9.5, "z": 8, "rotY": 0, "vong": "#f4a261" },
+      { "kieu": "an-ngoc", "x": -3, "z": 13, "rotY": 0, "vong": "#c9a6e8" },
+      { "kieu": "bai-trai", "x": 16, "z": 15, "rotY": -45, "vong": "#f6b0a0" }
+    ]
   }
 }

@@ -273,7 +273,7 @@ function* worldSteps(
   });
   for (const t of spec.gameTables) if (t.sign) addGameSign(scene, colliders, t.sign, style, base(t.sign.x, t.sign.z));
   // biển chỗ vào trò từ vựng 2D (R-TRO-1, V-262) — cùng biển gỗ đứng của bàn chơi
-  for (const t of spec.troTuVung) addGameSign(scene, colliders, { x: t.x, z: t.z, rotY: t.rotY, han: '', name: t.name }, style, base(t.x, t.z));
+  for (const t of spec.troTuVung) if (!t.npc) addGameSign(scene, colliders, { x: t.x, z: t.z, rotY: t.rotY, han: '', name: t.name }, style, base(t.x, t.z));
   for (const g of spec.gates) {
     // cổng model AI: nạp sau (không qua mergeStatic); thiếu file / nạp lỗi → cổng khối (thêm sau gộp, vài draw call)
     const url = g.model ? staticModelUrl(g.model) : null;

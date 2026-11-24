@@ -196,11 +196,14 @@ export interface TroLike {
   x: number;
   z: number;
   name: string;
+  /** chủ trò NPC (V-264): cách chơi thành lời NPC — không nút "Cách chơi" trên biển */
+  npc?: string;
 }
 
-/** Biển chỗ vào trò từ vựng (R-TRO-1): nút "Cách chơi" ghi tên trò (bảng của trò), đứng trước biển. */
+/** Biển chỗ vào trò từ vựng (R-TRO-1): nút "Cách chơi" ghi tên trò (bảng của trò), đứng trước biển; chỗ có NPC chủ trò thì không. */
 export function troSigns(list: readonly TroLike[]): GameSign[] {
   return list.flatMap((t) => {
+    if (t.npc) return [];
     const g = gameGuide(t.game);
     return g ? [{ kind: t.game, npc: '', x: t.x, z: t.z, han: '', name: g.name }] : [];
   });

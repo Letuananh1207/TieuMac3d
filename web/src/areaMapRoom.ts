@@ -57,7 +57,7 @@ export class AreaMapRoom {
     this.panel.setMap(this.map);
     // thẻ khu khi trỏ (R-BANDO-6): NPC đứng trong khu — tên từ lời thoại
     this.panel.setNpcs(spec.npcs.flatMap((n) => {
-      const name = npcDisplayName(n.id);
+      const name = n.trangTri ? undefined : npcDisplayName(n.id); // NPC trang trí (V-264) không ghi tên
       return name ? [{ name, x: n.x, z: n.z }] : [];
     }));
   }

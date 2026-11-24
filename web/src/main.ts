@@ -584,6 +584,7 @@ async function boot(): Promise<void> {
       if (c && lopHoc.handles(c)) afterSay = () => lopHoc.act(c); // lớp học: chọn cấp / buổi / kiểm tra (R-LOP-2)
       if (c && sachMau.handles(c)) afterSay = () => sachMau.act(c); // Tô đại nương mở Sách mẫu trang phục (R-TP-7)
       if (c && walletRoom.handles(c)) afterSay = () => walletRoom.act(c); // Phúc đại thúc mở Tạp hoá (R-TIEN-6)
+      if (c?.action === 'tro' && c.tro) afterSay = troChon(c.tro, !!c.troCach); // chủ trò Long Cung: Chơi / Cách chơi (V-264, R-TRO-1)
       return runner?.choose(i) ?? null;
     },
     () => {
@@ -619,6 +620,7 @@ async function boot(): Promise<void> {
     guidePanel.open({ ...g, tip: xungHo(g.tip, gioi) }, dialogOf.get(g.tipBy)?.name ?? g.tipBy);
   };
   const guideButton = signs.length ? new GuideButton(openGuide) : null;
+  const troChon = (game: string, cachChoi: boolean) => (): void => (cachChoi ? openGuide({ kind: game, npc: '', x: 0, z: 0, han: '', name: '' }) : tro?.openGame(game));
   // Học Đường (V-206): Mặc Ông ở lớp — thoại theo khoá học + màn lớp học HTML (lopHoc.ts, thiết kế 2026-11-22.19 — V-231)
   const lopHoc = new LopHoc({
     trial,

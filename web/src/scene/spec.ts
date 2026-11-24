@@ -26,9 +26,15 @@ export const NPC_IDS = [
   'tho-may',
   // Tạp hoá (V-253): Phúc đại thúc — chưởng quỹ sau quầy; chưa có model (V-252) → thế bằng khối (R-NPC-1)
   'chuong-quy',
+  // Chủ trò Long Cung ở Cung Ngọc (V-264, concept 2026-11-24.5): rùa thừa tướng, cua tướng, tôm binh (3 thể), Long Nữ — chưa
+  // có model → thế bằng khối hình con vật (`player/npcLongCung.ts`); có `design/models/<mã>.glb` thì tự dùng model
+  'quy-thua-tuong',
+  'cua-tuong',
+  'tom-binh',
+  'long-nu',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy'];
+export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu'];
 
 /** Trò nhỏ ở Trúc Lâm (`miniGames` — V-66 B4). */
 export const MINI_GAME_KINDS = ['hai-mang', 'dan-cam'] as const;
@@ -806,6 +812,10 @@ export interface NpcSpec {
   route?: XZ[];
   /** tốc độ đi trên `route` (m/s); thiếu = `NPC_WALK_SPEED` */
   speed?: number;
+  /** thể dáng của thế khối (V-264 — `tom-binh`: `vot` cầm vợt · `chao` giơ tay chào · `oc` áp ốc loa); thiếu = thể mặc định */
+  the?: string;
+  /** NPC trang trí: không có nút "Nói chuyện" (V-264 — hai Tôm Binh lùa cá); thiếu = nói chuyện được */
+  trangTri?: boolean;
 }
 
 /** Tốc độ đi mặc định của NPC có đường đi (R-NPC-7). */
@@ -837,6 +847,9 @@ export interface TroTuVungSpec {
   z: number;
   rotY?: number;
   name: string;
+  /** NPC chủ trò (V-264, R-TRO-1): có → không dựng biển gỗ, không nút "Cách chơi" trên biển (cách chơi thành lời NPC);
+   *  (x, z) là chỗ NPC đứng — cụm vật ở `chuTro` của đặc tả. Thiếu = biển gỗ như cũ */
+  npc?: (typeof NPC_IDS)[number];
 }
 
 /** Mục trò nhỏ loại [kind] của cảnh (đầu tiên); không có → `undefined`. */

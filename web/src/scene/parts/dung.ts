@@ -12,6 +12,7 @@ import { seaFloorBuild } from './cungNgoc.dung';
 import { pillarValleyBuild } from './dinhHac.dung';
 import { farmBuild } from './nong.dung';
 import { tuVatBuild } from './tuVat.dung';
+import { chuTroBuild } from './chuTro.dung';
 
 export const PART_BUILDS: Record<PartKey, PartBuilder> = {
   choDem: choDemBuild,
@@ -22,6 +23,7 @@ export const PART_BUILDS: Record<PartKey, PartBuilder> = {
   pillarValley: pillarValleyBuild,
   farm: farmBuild,
   tuVat: tuVatBuild,
+  chuTro: chuTroBuild,
 };
 
 /** giá trị API khi phần tắt / không dựng */

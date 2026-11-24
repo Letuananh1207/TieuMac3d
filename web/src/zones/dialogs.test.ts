@@ -74,4 +74,30 @@ describe('Hội thoại Lão Canh', () => {
     expect(start.choices.find((c) => c.text === 'Bây giờ là giờ gì?')?.action).toBe('gio');
     expect(d.lines.map((l) => l.text).join(' ')).toContain('canh năm là năm tiếng');
   });
+
+  it('R-NPC-12 / R-TRO-1: chủ trò Long Cung — lời giới thiệu + "Chơi …" mở trò, "Cách chơi" mở bảng; Tôm Binh Tuần Biển báo trò sắp mở', () => {
+    const tro: [string, string, string, string][] = [
+      ['quy-thua-tuong', 'Quy Thừa Tướng', 'cau-ca', 'Chơi Câu cá'],
+      ['cua-tuong', 'Cua Tướng', 'dua-ca', 'Chơi Đưa cá'],
+      ['long-nu', 'Long Nữ', 'xau-chuoi', 'Chơi Xâu ngọc'],
+    ];
+    const of = (id: string) => DIALOGS.find((d) => d.npc === id);
+    for (const [id, name, game, nut] of tro) {
+      const d = of(id)!;
+      expect(d.name).toBe(name);
+      expect(d.han).toBeUndefined();
+      const c = d.lines.find((l) => l.id === d.start)!.choices;
+      expect(c.map((x) => x.text)).toEqual([nut, 'Cách chơi', 'Tạm biệt']);
+      expect(c[0]).toMatchObject({ next: null, action: 'tro', tro: game });
+      expect(c[1]).toMatchObject({ next: null, action: 'tro', tro: game, troCach: true });
+    }
+    expect(of('quy-thua-tuong')!.lines[0].text).toMatch(/cháu/);
+    expect(of('quy-thua-tuong')!.lines[0].text).toMatch(/Lão/);
+    expect(of('long-nu')!.lines[0].text).toMatch(/^Em /);
+    const tom = of('tom-binh')!;
+    expect(tom.name).toBe('Tôm Binh Tuần Biển');
+    const all = tom.lines.flatMap((l) => [l.text, ...l.choices.map((x) => x.text)]).join(' ');
+    expect(all).toContain('sắp mở');
+    expect(tom.lines.flatMap((l) => l.choices).some((x) => x.action === 'tro')).toBe(false); // chưa có trò — không mở màn
+  });
 });

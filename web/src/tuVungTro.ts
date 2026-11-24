@@ -1,5 +1,5 @@
 /**
- * Ghép trò từ vựng 2D theo vùng (V-262, R-TRO-1…9 — kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md`): đứng gần biển chỗ vào
+ * Ghép trò từ vựng 2D theo vùng (V-262, R-TRO-1…9 — kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md`): đứng gần NPC chủ trò / biển chỗ vào
  * trò (`troTuVung` của đặc tả cảnh) → nút tròn trắng + nhãn ở cột phải (kiểu nút Cửa hàng) → màn chọn màn 2D → Câu cá / Đưa cá
  * về hang / Xâu chuỗi ngọc (R-TRO-6/10/11) → hết ván
  * lưu sao + thưởng sao mới (Flutter `troAct` / ví thử) → thẻ kết quả. Màn trò phủ cảnh: cảnh dừng vẽ (`cover`), app khoá ngang
@@ -113,7 +113,7 @@ export class TuVungTro {
     return this.canvas.open;
   }
 
-  /** Mỗi khung: nút vào trò khi đứng dưới 2,5 m trước biển, không bận (R-TRO-1). */
+  /** Mỗi khung: nút vào trò khi đứng dưới 2,5 m trước NPC chủ trò / biển, không bận (R-TRO-1). */
   update(o: { x: number; z: number; busy: boolean }): void {
     let best: TroTuVungSpec | null = null;
     if (!o.busy && !this.active) {
@@ -128,6 +128,12 @@ export class TuVungTro {
     }
     this.near = best;
     for (const g of TRO_MA) this.btn[g].set(best?.game === g);
+  }
+
+  /** Lựa chọn "Chơi …" trong lời chủ trò (V-264): mở màn chọn màn của trò [game] ở cảnh này. */
+  openGame(game: string): void {
+    const s = this.spots.find((x) => x.game === game);
+    if (s) void this.open(s);
   }
 
   /** Nút quay lại / Esc: đóng màn trò (R-TRO-1). */

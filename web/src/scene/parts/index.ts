@@ -12,8 +12,9 @@ import { seaFloorPart } from './cungNgoc';
 import { pillarValleyPart } from './dinhHac';
 import { farmPart } from './nong';
 import { tuVatPart } from './tuVat';
+import { chuTroPart } from './chuTro';
 
-export const SCENE_PARTS = [choDemPart, fluteTowerPart, mushroomForestPart, sandCityPart, seaFloorPart, pillarValleyPart, farmPart, tuVatPart] as const;
+export const SCENE_PARTS = [choDemPart, fluteTowerPart, mushroomForestPart, sandCityPart, seaFloorPart, pillarValleyPart, farmPart, tuVatPart, chuTroPart] as const;
 
 /** mã các phần cảnh */
 export type PartKey = (typeof SCENE_PARTS)[number]['key'];

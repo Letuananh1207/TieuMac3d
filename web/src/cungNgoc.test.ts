@@ -131,28 +131,53 @@ describe('Cung Ngọc Đáy Biển — cảnh (V-110)', () => {
   });
 });
 
-describe('Cung Ngọc — chỗ vào trò từ vựng (V-262)', () => {
-  it('R-TRO-1: biển "Bến Câu" (Câu cá, HSK 4) ở (11; 21) chặn; đứng (11; 23,2) trong tầm nút, giữa bãi cát vẫn đi được', () => {
-    expect(spec.troTuVung[0]).toEqual({ game: 'cau-ca', cap: 4, x: 11, z: 21, rotY: 0, name: 'Bến Câu' });
-    expect(clearanceAt(colliders, 11, 21)).toBeLessThanOrEqual(0);
-    expect(clearanceAt(colliders, 11, 23.2)).toBeGreaterThan(0.5);
-    expect(clearanceAt(colliders, 11, 24)).toBeGreaterThan(0.5);
-    expect(Math.hypot(0, 23.2 - 21)).toBeLessThan(2.5);
-    expect(Math.hypot(0, 26 - 21)).toBeGreaterThan(2.5);
-  });
-});
+describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264)', () => {
+  const ok = reach(spec.player.start[0], spec.player.start[1]);
+  const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
 
-describe('Cung Ngọc — chỗ vào Đưa cá, Xâu chuỗi (V-262 đợt 2)', () => {
-  it('R-TRO-1: biển "Hang Cá" trước hang (−9,5; 1,5), biển "Án Ngọc" cạnh bậc tím; đứng trước biển trong tầm nút, đi tới được', () => {
-    expect(spec.troTuVung.map((t) => [t.game, t.name])).toEqual([
-      ['cau-ca', 'Bến Câu'],
-      ['dua-ca', 'Hang Cá'],
-      ['xau-chuoi', 'Án Ngọc'],
+  it('R-TRO-1: ba chỗ vào là NPC chủ trò (không biển gỗ): Bến Câu (11; 21,8), Hang Cá (−9,5; 8), Án Ngọc (−3; 13)', () => {
+    expect(spec.troTuVung).toEqual([
+      { game: 'cau-ca', cap: 4, x: 11, z: 21.8, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
+      { game: 'dua-ca', cap: 4, x: -9.5, z: 8, rotY: 0, name: 'Hang Cá', npc: 'cua-tuong' },
+      { game: 'xau-chuoi', cap: 4, x: -3, z: 13, rotY: 0, name: 'Án Ngọc', npc: 'long-nu' },
     ]);
-    for (const s of spec.troTuVung) {
-      expect(clearanceAt(colliders, s.x, s.z)).toBeLessThanOrEqual(0);
-      expect(clearanceAt(colliders, s.x, s.z + 2.2)).toBeGreaterThan(0.4);
+    // NPC chủ trò đứng đúng chỗ vào; cụm vật cùng tâm
+    for (const t of spec.troTuVung) {
+      expect(spec.npcs.find((n) => n.id === t.npc)).toMatchObject({ x: t.x, z: t.z });
+      expect(spec.chuTro.cum.some((c) => c.x === t.x && c.z === t.z)).toBe(true);
     }
+  });
+
+  it('R-TRO-1: đứng trước NPC dưới 2,5 m đi tới được từ bãi hạc; xa 5 m thì không; bậc tím, giữa bãi cát vẫn trống', () => {
+    const truoc: [number, number, number, number][] = [
+      [11, 23.2, 11, 21.8],
+      [-9.5, 10, -9.5, 8],
+      [-3, 15, -3, 13],
+      [14.6, 16.4, 16, 15],
+    ];
+    for (const [x, z, nx, nz] of truoc) {
+      expect(Math.hypot(x - nx, z - nz)).toBeLessThan(2.5);
+      expect(at(x, z)).toBe(true);
+    }
+    expect(Math.hypot(11 - 11, 26 - 21.8)).toBeGreaterThan(2.5);
+    expect(at(11, 24)).toBe(true);
     expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // bậc tím trước cửa vẫn trống
+  });
+
+  it('R-TRO-1: cụm vật chặn (bến gỗ, ba hang, án ngọc, vỏ trai); Bãi Trai (16; 15) cách các chỗ khác ≥ 8 m', () => {
+    expect(clearanceAt(colliders, 12.6, 21.4)).toBeLessThanOrEqual(0); // bến gỗ
+    expect(clearanceAt(colliders, -9.5, 5.0)).toBeLessThanOrEqual(0); // hang giữa
+    expect(clearanceAt(colliders, -3, 13.95)).toBeLessThanOrEqual(0); // án ngọc
+    expect(spec.chuTro.cum.map((c) => c.kieu)).toEqual(['ben-cau', 'hang-ca', 'an-ngoc', 'bai-trai']);
+    const cum = spec.chuTro.cum;
+    for (let i = 0; i < cum.length; i++) for (let j = i + 1; j < cum.length; j++) expect(Math.hypot(cum[i].x - cum[j].x, cum[i].z - cum[j].z)).toBeGreaterThanOrEqual(8);
+    // Bãi Trai: Tôm Binh Tuần Biển (nói chuyện được — trò sắp mở), hai Tôm Binh lùa cá là trang trí
+    const tom = spec.npcs.filter((n) => n.id === 'tom-binh');
+    expect(tom.map((n) => [n.x, n.z, !!n.trangTri])).toEqual([
+      [-10.8, 8.3, true],
+      [-8.2, 8.3, true],
+      [16, 15, false],
+    ]);
+    expect(spec.troTuVung.some((t) => t.x === 16)).toBe(false); // Mò ngọc trai chưa có trò — không nút vào trò
   });
 });

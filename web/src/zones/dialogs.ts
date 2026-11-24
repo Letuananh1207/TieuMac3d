@@ -3,6 +3,7 @@
  * chờ thiết kế (phiếu `docs/phieu_thiet_ke/2026-11-13-hoi-thoai-npc.md`), nối ở `main.ts`.
  */
 import { placeName } from './journeyMap';
+import { LONG_CUNG_DIALOGS } from './longCungThoai';
 
 /** vùng học bài từ: tên lấy từ bản đồ (R-HANH-1), không viết cứng */
 const FOREST = placeName('rung-truc');
@@ -15,12 +16,16 @@ export interface DialogChoice {
   /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `sach-mau` = Tô đại nương mở Sách mẫu trang phục (R-TP-7 — `sachMauGhep.ts`); `alms` = cho
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa';
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro';
   /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · "Thi ngay" (R-LOP-2) */
   lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'thi-ngay';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
    *  `mang-cach` cách chơi hái măng */
   mini?: 'mang-ban' | 'mang-cach';
+  /** trò từ vựng cho `action: 'tro'` (chủ trò Long Cung — V-264, R-TRO-1): mở màn chọn màn của trò này (mã `TRO_MA`);
+   *  `troCach` = mở bảng "Cách chơi" của trò thay vì vào chơi */
+  tro?: string;
+  troCach?: boolean;
 }
 
 /** Một câu NPC nói, kèm các lựa chọn (1–3; câu nào cũng có "Tạm biệt"). */
@@ -278,6 +283,7 @@ export const DIALOGS: Dialog[] = [
       },
     ],
   },
+  ...LONG_CUNG_DIALOGS, // chủ trò Long Cung ở Cung Ngọc (V-264)
 ];
 
 /** Lỗi dữ liệu hội thoại: câu bắt đầu / câu tiếp không tồn tại, câu thiếu "Tạm biệt", quá 3 lựa chọn, mã trùng. */

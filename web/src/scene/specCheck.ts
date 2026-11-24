@@ -456,7 +456,7 @@ const LISTS: Record<string, ItemParser> = {
   ramparts: withRamps(item({ from: XZ0, to: XZ0, height: 0, outSide: 0 }, { width: 0 }, all(axisAligned, positive('height', 'width')))),
   caravans: withPoints('path', item({}, { count: 0, spacing: 0, speed: 0 }, positive('count', 'spacing', 'speed'))),
   galleries: item({ from: XZ0, to: XZ0, waterSide: 0 }, { width: 0 }, all(axisAligned, positive('width'))),
-  npcs: withRoute(item({ id: '', x: 0, z: 0 }, { rotY: 0, pose: '', scale: 0, speed: 0 }, all(oneOf('id', NPC_IDS), oneOf('pose', NPC_POSES), positive('scale', 'speed')))),
+  npcs: withRoute(item({ id: '', x: 0, z: 0 }, { rotY: 0, pose: '', scale: 0, speed: 0, the: '', trangTri: false }, all(oneOf('id', NPC_IDS), oneOf('pose', NPC_POSES), positive('scale', 'speed')))),
   lanternStrings: item({ from: XZ0, to: XZ0 }, {}),
   fences: item({ from: XZ0, to: XZ0 }, {}, notPoint), // lan can được chéo (V-183: rào men mép đảo)
   // đài đá thấp (V-66 B3): mặt trên bước lên được (≤ 0,6 m — R-VA-3)
@@ -468,7 +468,7 @@ const LISTS: Record<string, ItemParser> = {
   // trò nhỏ Trúc Lâm (V-66 B4) — mỗi loại một dạng: miniGameCheck.ts
   miniGames: parseMiniGame,
   // chỗ vào trò từ vựng 2D (R-TRO-1, V-262): biển chữ Việt + mã trò + cấp HSK
-  troTuVung: item({ game: '', cap: 0, x: 0, z: 0, name: '' }, { rotY: 0 }, all(oneOf('game', TRO_GAMES), rot, range('cap', 1, 7))),
+  troTuVung: item({ game: '', cap: 0, x: 0, z: 0, name: '' }, { rotY: 0, npc: '' }, all(oneOf('game', TRO_GAMES), oneOf('npc', NPC_IDS), rot, range('cap', 1, 7))),
   teaRows: item({ from: XZ0, to: XZ0 }, { width: 0, height: 0 }, all(axisAligned, positive('width', 'height'))),
   gameTables: item(
     { id: '', kind: '', x: 0, z: 0, npc: '' },

@@ -10,6 +10,7 @@ import { GLB_HEIGHT, loadGlbCharacter, loadGlbModel } from './glbCharacter';
 import { mixamoRig } from './mixamoRig';
 import { createMiMat, type MiMat } from './miMat';
 import { ChopMat } from './chopMat';
+import { createLongCungBlock, hasLongCungBlock } from './npcLongCung';
 
 /** Bán kính vật cản tròn của NPC (R-NPC-1). */
 export const NPC_RADIUS = 0.45;
@@ -73,6 +74,8 @@ export interface Npc {
   readonly dong?: DongTac;
   /** vật cản tròn của NPC (`placeNpcs` gắn) — NPC biết đi dời `x`, `z` theo mình (R-NPC-7) */
   block?: Circle;
+  /** NPC trang trí (`trangTri` của đặc tả — V-264): không nút "Nói chuyện" */
+  im?: boolean;
 }
 
 /**
@@ -239,11 +242,13 @@ const BLOCK_SIT_DROP = 0.42;
  * mỗi NPC; dáng ngồi = hạ thân; thở nhẹ. Giữ hướng đặc tả.
  */
 export function createBlockNpc(spec: NpcSpec): Npc {
-  const c = createDiscipleCharacter(BLOCK_NPC_COLORS[spec.id] ?? {});
-  c.animate(0, 0, { mps: 0, air: false, vy: 0, sit: 0, bow: 0, idle: 0 });
-  const body = c.facing;
+  // chủ trò Long Cung (V-264): khối hình con vật — tự ngồi / đứng theo dáng riêng
+  const loai = hasLongCungBlock(spec.id);
+  const c = loai ? createLongCungBlock(spec.id, spec.the) : createDiscipleCharacter(BLOCK_NPC_COLORS[spec.id] ?? {});
+  if (!loai) (c as ReturnType<typeof createDiscipleCharacter>).animate(0, 0, { mps: 0, air: false, vy: 0, sit: 0, bow: 0, idle: 0 });
+  const body = 'body' in c ? c.body : c.facing;
   body.rotation.y = THREE.MathUtils.degToRad(spec.rotY ?? 0);
-  const sit = spec.pose === 'ngoi';
+  const sit = spec.pose === 'ngoi' && !loai;
   if (sit) body.position.y = -BLOCK_SIT_DROP;
   mergeVertexColors(body);
   c.root.scale.setScalar(spec.scale ?? 1);
@@ -296,16 +301,18 @@ export async function placeNpcs(
     npc.root.position.set(x, Number.isFinite(y) ? y : 0, z);
     parent.add(npc.root);
     npc.block = colliders.addCircle(x, z, NPC_RADIUS);
+    if (list[i].trangTri) npc.im = true;
     npcs.push(npc);
   });
   return { npcs, problems };
 }
 
-/** R-NPC-2: NPC gần người chơi nhất trong tầm nói chuyện (dưới `NPC_TALK_DIST`), không có → `null`. */
+/** R-NPC-2: NPC gần người chơi nhất trong tầm nói chuyện (dưới `NPC_TALK_DIST`, bỏ NPC trang trí), không có → `null`. */
 export function npcInTalkRange(npcs: readonly Npc[], player: THREE.Vector3): Npc | null {
   let best: Npc | null = null;
   let bestD = NPC_TALK_DIST;
   for (const n of npcs) {
+    if (n.im) continue; // NPC trang trí (V-264)
     const d = Math.hypot(n.root.position.x - player.x, n.root.position.z - player.z);
     if (d < bestD) {
       bestD = d;
