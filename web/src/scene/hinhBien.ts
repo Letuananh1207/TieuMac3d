@@ -1,5 +1,5 @@
 /**
- * Hình + tiện ích dùng chung cho Cung Ngọc Đáy Biển (V-110): màu đỉnh theo độ cao, ống thon, cửa vòm, vật liệu InstancedMesh,
+ * Hình + tiện ích dùng chung cho Long Cung (V-110): màu đỉnh theo độ cao, ống thon, cửa vòm, vật liệu InstancedMesh,
  * kiểm điểm trên lối đi. Dùng ở `cungVoSo.ts`, `dongBien.ts`, `vat_cung_ngoc.ts`.
  */
 import * as THREE from 'three';

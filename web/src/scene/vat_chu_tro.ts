@@ -1,5 +1,5 @@
 /**
- * Cụm vật chỗ chủ trò Long Cung ở Cung Ngọc (V-264 — `chuTroSpec.ts`, concept `design/concept/chu-tro-cung-ngoc/`), dựng bằng
+ * Cụm vật chỗ chủ trò Long Cung (V-264 — `chuTroSpec.ts`, concept `design/concept/chu-tro-cung-ngoc/`), dựng bằng
  * khối (hộp, trụ, cầu, nón, xuyến, nửa cầu dẹt), không chữ (R-HUD-4):
  * - Bến Câu: đệm tròn, bến gỗ hai cọc, giỏ tre có hai cá chép, cần câu gác + phao đỏ lớn sáng nhịp đầu cọc, lưới phơi, đèn cá chép.
  * - Hang Cá: ba hang vòm đỏ / lam / lục có cờ cùng màu, rào san hô thấp, máng đá ba bi màu, trống gỗ, đàn cá nhỏ.

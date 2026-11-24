@@ -1,5 +1,5 @@
 /**
- * Chỗ chủ trò Long Cung ở Cung Ngọc Đáy Biển (V-264, concept `design/concept/chu-tro-cung-ngoc/`, phiếu
+ * Chỗ chủ trò Long Cung (V-264, concept `design/concept/chu-tro-cung-ngoc/`, phiếu
  * `docs/phieu_thiet_ke/2026-11-24-concept-chu-tro-cung-ngoc.md`): mỗi chỗ vào trò từ vựng (R-TRO-1) là NPC chủ trò + **cụm vật
  * đặc trưng** dựng bằng khối + **bong bóng biểu tượng** (hình vẽ, không chữ — R-HUD-4) nổi trên đầu NPC + **vòng cát sáng**
  * dưới chân. Thuần dữ liệu (không three) — `parts/chuTro.ts` gộp vào `SceneSpec`, `vat_chu_tro.ts` dựng. Rỗng = cảnh cũ.

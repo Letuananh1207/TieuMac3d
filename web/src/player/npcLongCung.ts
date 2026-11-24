@@ -1,5 +1,5 @@
 /**
- * NPC chủ trò Long Cung ở Cung Ngọc (V-264, concept `design/concept/chu-tro-cung-ngoc/`) — **thế bằng khối hình con vật** khi
+ * NPC chủ trò Long Cung (V-264, concept `design/concept/chu-tro-cung-ngoc/`) — **thế bằng khối hình con vật** khi
  * chưa có model `design/models/<mã>.glb` hoặc nạp model lỗi (có file thì `npc.ts` dùng model Tripo đứng tĩnh — V-264b,
  * `NPC_MODEL_TINH`; đồ cầm tay dưới đây chỉ còn ở bản khối dự phòng). Hoạt hình cường điệu
  * ≈ 4–5 đầu, bo tròn, không gai / răng; cao ≈ 1,1 đệ tử (tôm nhỏ hơn qua `scale` của đặc tả). Không chữ trên vật (R-HUD-4).

@@ -1,5 +1,5 @@
 /**
- * Lời chủ trò Long Cung ở Cung Ngọc Đáy Biển (V-264, R-NPC-12, R-TRO-1): mỗi NPC giới thiệu trò của mình, lựa chọn **"Chơi …"**
+ * Lời chủ trò Long Cung (V-264, R-NPC-12, R-TRO-1): mỗi NPC giới thiệu trò của mình, lựa chọn **"Chơi …"**
  * (mở màn chọn màn — như nút tròn ở cột phải), **"Cách chơi"** (bảng cách chơi của trò — thay nút "Cách chơi" trên biển gỗ cũ) và
  * **"Đổi quà"** (R-DIEM-5).
  * Tính cách theo ảnh concept 2026-11-24.5: Quy Thừa Tướng vui tính hơi ranh, Cua Tướng hống hách mà đáng yêu, Long Nữ uy nghi

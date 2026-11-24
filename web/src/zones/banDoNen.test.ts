@@ -40,7 +40,7 @@ const LABEL: Record<string, [number, number]> = {
   'tu-cam-thanh': [1433, 363],
   'rung-truc': [860, 804],
   'giang-nam': [1403, 857],
-  'bong-lai': [1787, 676],
+  'bong-lai': [1860, 681], // "Long Cung" (V-271)
   'van-uyen': [436, 868],
   'nha-ta': [224, 1043],
 };

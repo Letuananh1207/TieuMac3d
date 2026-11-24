@@ -52,7 +52,7 @@ const PLACES = [
   { id: 'rung-truc',    han: '竹林', name: 'Thung Trúc Gió Hát', x: 860,  y: 740 },
   { id: 'van-uyen',     han: '起源', name: 'Khởi Nguyên Trấn', x: 440,  y: 800, de: 'nui' },
   { id: 'giang-nam',    han: '江南', name: 'Chợ Đêm Đèn Hoa',  x: 1400, y: 790 },
-  { id: 'bong-lai',     han: '蓬萊', name: 'Cung Ngọc Đáy Biển', x: 1880, y: 610, island: true },
+  { id: 'bong-lai',     han: '蓬萊', name: 'Long Cung', x: 1880, y: 610, island: true },
   { id: 'nha-ta',       han: '我家', name: 'Nhà của ta',       x: 230,  y: 975, r: 95, de: 'dao' }
 ];
 // vùng chạm quanh biểu tượng: lớn hơn biểu tượng (≥ cỡ ngón tay ở 360 × 640: r 120 → ∅ ≈ 41 px), phủ cả nhãn tên dưới
@@ -272,7 +272,7 @@ function desert(g) {
   for (const [dx, by, hw, h] of [[-120, 270, 110, 90], [130, 265, 120, 100]]) mount(g, p.x + dx, p.y + by - 290, hw, h, '#D9BE86', '#C7A66C');
   g.restore();
 }
-// Cung Ngọc Đáy Biển (V-107: cung dưới làn nước trong) — vùng nước nông (đảo cũ), bong bóng + vệt nắng xuyên nước
+// Long Cung (V-107: cung dưới làn nước trong) — vùng nước nông (đảo cũ), bong bóng + vệt nắng xuyên nước
 function islandClouds(g) {
   g.save(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4;
   for (const [dx, dy, r] of [[-150, -70, 12], [-138, -100, 8], [140, -120, 11], [128, -150, 7], [120, 60, 9]]) { g.beginPath(); g.arc(BL.x + dx, BL.y + dy, r, 0, Math.PI * 2); g.stroke(); }
@@ -496,7 +496,7 @@ const ICONS = {
     g.fillStyle = GOLD; g.beginPath(); g.moveTo(x, y - 228); g.lineTo(x + 14, y - 196); g.lineTo(x - 14, y - 196); g.closePath(); g.fill();
     g.restore();
   },
-  // Cung Ngọc Đáy Biển (V-107): Cung Vỏ Sò — vỏ ốc xà cừ, cửa vòm, san hô, bong bóng (dưới làn nước)
+  // Long Cung (V-107): Cung Vỏ Sò — vỏ ốc xà cừ, cửa vòm, san hô, bong bóng (dưới làn nước)
   'bong-lai'(g, x, y) {
     g.save();
     g.fillStyle = '#E9D7C9'; g.beginPath(); g.ellipse(x, y + 70, 140, 24, 0, 0, Math.PI * 2); g.fill();
@@ -600,7 +600,7 @@ function label(g, p) {
   g.save(); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
   g.font = `700 ${LABEL_VI}px "Be Vietnam Pro"`;
   const vy = p.y + LABEL_DY + LABEL_VI * 0.8;
-  // giữ cả nhãn trong giấy — nơi sát mép (Cung Ngọc Đáy Biển) dời nhãn vào trong (V-50; tên V-53 dài nhất 16 ký tự)
+  // giữ cả nhãn trong giấy — nơi sát mép (Long Cung) dời nhãn vào trong (V-50; tên V-53 dài nhất 16 ký tự)
   const half = g.measureText(p.name).width / 2 + 7, lx = Math.min(Math.max(p.x, half + 24), W - half - 24);
   g.lineWidth = 14; g.strokeStyle = 'rgba(242,234,218,.95)'; g.strokeText(p.name, lx, vy);
   g.fillStyle = INK; g.fillText(p.name, lx, vy);

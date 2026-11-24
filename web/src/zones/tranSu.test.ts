@@ -5,13 +5,13 @@ const places = [
   { id: 'van-uyen', ten: 'Văn Uyên Tông' },
   { id: 'rung-truc', ten: 'Thung Trúc Gió Hát' },
   { id: 'giang-nam', ten: 'Chợ Đêm Đèn Hoa' },
-  { id: 'bong-lai', ten: 'Cung Ngọc Đáy Biển' },
+  { id: 'bong-lai', ten: 'Long Cung' },
 ];
 
 describe('La đại thúc đọc tiến độ', () => {
-  it('R-NPC-5: 12 từ, 2 bài, chỉ Thung Trúc Gió Hát có cảnh → đi được Thung Trúc Gió Hát, sắp mở Chợ Đêm Đèn Hoa, Cung Ngọc Đáy Biển', () => {
+  it('R-NPC-5: 12 từ, 2 bài, chỉ Thung Trúc Gió Hát có cảnh → đi được Thung Trúc Gió Hát, sắp mở Chợ Đêm Đèn Hoa, Long Cung', () => {
     expect(journeyLine({ words: 12, lessons: 2 }, places, new Set(['rung-truc']))).toBe(
-      'Cháu đã học 12 từ, 2 bài. Trận đồ đã sáng: Thung Trúc Gió Hát — bước vào vòng trận là đi được. Sắp mở: Chợ Đêm Đèn Hoa, Cung Ngọc Đáy Biển.',
+      'Cháu đã học 12 từ, 2 bài. Trận đồ đã sáng: Thung Trúc Gió Hát — bước vào vòng trận là đi được. Sắp mở: Chợ Đêm Đèn Hoa, Long Cung.',
     );
   });
 

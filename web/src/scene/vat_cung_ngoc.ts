@@ -1,5 +1,5 @@
 /**
- * Cung Ngọc Đáy Biển (V-110, concept `design/concept/cung-ngoc-day-bien/`): Cung Vỏ Sò trên nền san hô, bãi cát trắng
+ * Long Cung (V-110, concept `design/concept/cung-ngoc-day-bien/`): Cung Vỏ Sò trên nền san hô, bãi cát trắng
  * viền cuội, hang đá, vỏ trai ngọc, cột san hô cửa lặn, san hô, rong, vệt nắng xiên, bong bóng, đàn cá.
  *
  * "Dưới nước" không có hậu kỳ: màu trời / sương xanh ngọc (đặc tả cảnh) + vệt nắng là dải cộng màu cố định (1 draw call) +

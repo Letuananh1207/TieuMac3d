@@ -21,7 +21,7 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
       'Khởi Nguyên Trấn': '214 bộ thủ',
       'Thung Trúc Gió Hát': 'HSK 1–2',
       'Chợ Đêm Đèn Hoa': 'HSK 3',
-      'Cung Ngọc Đáy Biển': 'HSK 4',
+      'Long Cung': 'HSK 4',
       'Rừng Nấm Tiên': 'HSK 5',
       'Đỉnh Hạc Bay': 'HSK 6',
       'Thành Cát Ngủ Quên': 'HSK 7–9',

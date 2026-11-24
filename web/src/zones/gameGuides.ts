@@ -131,11 +131,11 @@ const TRUC_LAM_GUIDES: Record<string, GameGuide> = {
   },
 };
 
-/** Trò từ vựng 2D ở Cung Ngọc Đáy Biển (R-TRO-1…16, V-262). */
+/** Trò từ vựng 2D ở Long Cung (R-TRO-1…16, V-262). */
 const TRO_GUIDES: Record<string, GameGuide> = {
   'cau-ca': {
     label: 'Cách chơi',
-    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    eyebrow: 'Long Cung · Cách chơi',
     name: 'Câu cá',
     intro: 'Câu cá chép mang chữ — từ vựng HSK 4.',
     figure: 'none',
@@ -152,7 +152,7 @@ const TRO_GUIDES: Record<string, GameGuide> = {
   },
   'dua-ca': {
     label: 'Cách chơi',
-    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    eyebrow: 'Long Cung · Cách chơi',
     name: 'Đưa cá về hang',
     intro: 'Dẫn cá mang chữ về đúng hang — từ vựng HSK 4.',
     figure: 'none',
@@ -169,7 +169,7 @@ const TRO_GUIDES: Record<string, GameGuide> = {
   },
   'xau-chuoi': {
     label: 'Cách chơi',
-    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    eyebrow: 'Long Cung · Cách chơi',
     name: 'Xâu chuỗi ngọc',
     intro: 'Xâu ngọc chữ thành câu — câu ví dụ HSK 4.',
     figure: 'none',
@@ -186,7 +186,7 @@ const TRO_GUIDES: Record<string, GameGuide> = {
   },
   'mo-ngoc': {
     label: 'Cách chơi',
-    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    eyebrow: 'Long Cung · Cách chơi',
     name: 'Mò ngọc trai',
     intro: 'Nghe âm, chọn đúng ngọc chữ — luyện nghe từ vựng HSK 4.',
     figure: 'none',

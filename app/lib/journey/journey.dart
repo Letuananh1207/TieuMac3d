@@ -7,7 +7,7 @@ library;
 const regionNames = <String, String>{
   'rung-truc': 'Thung Trúc Gió Hát',
   'giang-nam': 'Chợ Đêm Đèn Hoa',
-  'bong-lai': 'Cung Ngọc Đáy Biển',
+  'bong-lai': 'Long Cung',
   'truong-thanh': 'Đỉnh Hạc Bay',
   'tu-cam-thanh': 'Rừng Nấm Tiên',
   'to-lua': 'Thành Cát Ngủ Quên',

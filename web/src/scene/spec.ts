@@ -26,7 +26,7 @@ export const NPC_IDS = [
   'tho-may',
   // Tạp hoá (V-253): Phúc đại thúc — chưởng quỹ sau quầy; chưa có model (V-252) → thế bằng khối (R-NPC-1)
   'chuong-quy',
-  // Chủ trò Long Cung ở Cung Ngọc (V-264, concept 2026-11-24.5): rùa thừa tướng, cua tướng, tôm binh (3 thể), Long Nữ — chưa
+  // Chủ trò Long Cung (V-264, concept 2026-11-24.5): rùa thừa tướng, cua tướng, tôm binh (3 thể), Long Nữ — chưa
   // có model → thế bằng khối hình con vật (`player/npcLongCung.ts`); có `design/models/<mã>.glb` thì tự dùng model
   'quy-thua-tuong',
   'cua-tuong',

@@ -40,7 +40,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | GIAO | khu giao lưu Kỳ Văn Uyển (Ngũ Tử Kỳ) | [quy_tac/GIAO.md](quy_tac/GIAO.md) | 5 |
 | MANG | hái măng sau mưa (rừng trúc Thung Trúc Gió Hát) | [quy_tac/MANG.md](quy_tac/MANG.md) | 4 |
 | CAM | đàn cầm ở bãi giữa (Thung Trúc Gió Hát) | [quy_tac/CAM.md](quy_tac/CAM.md) | 4 |
-| TRO | trò chơi từ vựng 2D theo vùng: chỗ vào, màn + khoá màn, ván + sao, Câu cá, Đưa cá về hang, Xâu chuỗi ngọc, Mò ngọc trai, âm thanh + hiệu ứng + luồng kết thúc (Cung Ngọc — HSK 4) | [quy_tac/TRO.md](quy_tac/TRO.md) | 16 |
+| TRO | trò chơi từ vựng 2D theo vùng: chỗ vào, màn + khoá màn, ván + sao, Câu cá, Đưa cá về hang, Xâu chuỗi ngọc, Mò ngọc trai, âm thanh + hiệu ứng + luồng kết thúc (Long Cung — HSK 4) | [quy_tac/TRO.md](quy_tac/TRO.md) | 16 |
 | DIEM | điểm trò chơi riêng từng trò (Vảy cá, Quân cờ, Nốt nhạc…) + đổi quà ở NPC chủ trò | [quy_tac/DIEM.md](quy_tac/DIEM.md) | 7 |
 | NHAC | nhạc nền trà lâu | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 3 |
 | CHAT | trò chuyện kênh chung | [quy_tac/CHAT.md](quy_tac/CHAT.md) | 3 |

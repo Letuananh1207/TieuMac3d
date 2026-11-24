@@ -145,7 +145,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
 
   // V-59: mỗi cảnh vẽ đủ dấu cổng + ghi tên nơi đến (không bị bỏ vì chồng nhãn khu)
   const GATE_NAMES: Record<string, string[]> = {
-    'giang-nam': ['Cung Ngọc Đáy Biển', 'Thung Trúc Gió Hát', 'Rừng Nấm Tiên'],
+    'giang-nam': ['Long Cung', 'Thung Trúc Gió Hát', 'Rừng Nấm Tiên'],
     'truong-thanh': ['Thung Trúc Gió Hát', 'Rừng Nấm Tiên', 'Thành Cát Ngủ Quên'],
     'to-lua': ['Đỉnh Hạc Bay'],
     'tu-cam-thanh': ['Đỉnh Hạc Bay', 'Chợ Đêm Đèn Hoa'],

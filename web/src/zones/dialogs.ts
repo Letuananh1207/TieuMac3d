@@ -286,7 +286,7 @@ export const DIALOGS: Dialog[] = [
       },
     ],
   },
-  ...LONG_CUNG_DIALOGS, // chủ trò Long Cung ở Cung Ngọc (V-264)
+  ...LONG_CUNG_DIALOGS, // chủ trò Long Cung (V-264)
   ...CHU_TRO_DIALOGS, // Cầm Nương (đàn) — chủ trò đổi quà (V-265); Kỳ Muội (cờ) ở trên
 ];
 

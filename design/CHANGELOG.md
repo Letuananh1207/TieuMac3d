@@ -13,6 +13,15 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
   kéo về 1688 × 781 khớp ảnh gốc (sai khác trung vị 1–4 mức xám ngoài chỗ xoá). **Sao Gemini** góc phải dưới gỡ bằng trừ lớp trắng bán trong
   (alpha đo trên nền phẳng câu cá, hộp 56–168 px từ góc) — không vá loang, rong / đá sau sao giữ nguyên.
 - Dùng: code đặt nền này + HUD + sprite Tiểu Mặc (tờ tư thế `design/concept/tro-cung-ngoc/<trò>/tu-the.png`) + vật chơi (cắt từ ảnh v2).
+## 2026-11-24.10 — đổi tên vùng Cung Ngọc Đáy Biển → Long Cung (V-271)
+
+- Loại: chuỗi · dữ liệu. Người dùng 2026-11-24: "đổi tên cung ngọc thành Long Cung". Mã cảnh `bong-lai` giữ nguyên; công trình
+  "Cung Vỏ Sò", trò "Xâu chuỗi ngọc", "Mò ngọc trai" giữ tên.
+- `design/scene/ban-do/ban-do.json` (`ten`), `bong-lai.json` (`site.name`), `giang-nam.json` (nhãn cổng sang đáy biển),
+  `ban-do/ve-ban-do.html` (nền dự phòng — chỉ đổi chuỗi, `ban-do-goc.png` không vẽ lại vì đang không dùng).
+- Tranh `ban-do/ban-do-nen.webp`: nhãn in sẵn "Cung Ngọc Đáy Biển" xoá tại chỗ (lấp nền nước, nối lại viền vùng + sào thuyền),
+  viết "Long Cung" cùng kiểu chữ (Be Vietnam Pro đậm, chữ xanh than #23313A, quầng kem) — đặt giữa dưới cung vỏ sò,
+  khung nhãn [1727, 650, 1993, 712] (`PLACE_LABELS`). Không tạo lại tranh Gemini.
 
 ## 2026-11-24.9 — 4 màn trò Cung Ngọc riêng từng trò + tờ tư thế Tiểu Mặc (V-268)
 

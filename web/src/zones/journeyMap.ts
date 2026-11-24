@@ -62,7 +62,7 @@ export const PLACE_OUTLINES: Readonly<Record<string, ReadonlyArray<readonly [num
 /**
  * Khung nhãn tên in trên tranh (px tranh [x0, y0, x1, y1], đo theo `ban-do-nen.webp`, L-37): chạm / nhấp vào nhãn tên luôn
  * ra nơi đó, đứng trước đường bao — vài nhãn tràn sang vùng đất bên cạnh ("Chợ" của Chợ Đêm Đèn Hoa nằm trên đồng xanh
- * Thung Trúc, "Cung" của Cung Ngọc Đáy Biển trên vùng Chợ Đêm) hoặc ra ngoài đường bao (Nhà của ta). Đổi tranh → đo lại.
+ * Thung Trúc) hoặc ra ngoài đường bao (Nhà của ta). Đổi tranh → đo lại.
  */
 export const PLACE_LABELS: Readonly<Record<string, readonly [number, number, number, number]>> = {
   'to-lua': [80, 325, 570, 385],
@@ -70,7 +70,7 @@ export const PLACE_LABELS: Readonly<Record<string, readonly [number, number, num
   'tu-cam-thanh': [1250, 335, 1615, 395],
   'rung-truc': [635, 780, 1090, 840],
   'giang-nam': [1185, 830, 1620, 890],
-  'bong-lai': [1545, 650, 2030, 712],
+  'bong-lai': [1727, 650, 1993, 712], // "Long Cung" (V-271 — vẽ lại nhãn trên tranh, giữa dưới cung vỏ sò)
   'van-uyen': [225, 840, 645, 900],
   'nha-ta': [95, 1015, 355, 1075],
 };

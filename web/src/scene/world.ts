@@ -330,7 +330,7 @@ function* worldSteps(
   buildParts('cay'); // Rừng Nấm Tiên (V-109), Đỉnh Hạc Bay (V-111)
   yield 'cay';
   const lanternSpots = addLanternStrings(scene, colliders, spec, groundY);
-  buildParts('den'); // Chợ Đêm Đèn Hoa (V-108), Thành Cát Ngủ Quên (V-112), Cung Ngọc Đáy Biển (V-110)
+  buildParts('den'); // Chợ Đêm Đèn Hoa (V-108), Thành Cát Ngủ Quên (V-112), Long Cung (V-110)
   let glow: THREE.InstancedMesh | null = null;
   // ngày đêm: quầng dựng sẵn, mờ theo giờ; mức Thấp bỏ quầng (R-NGAY-3)
   if (isSoft(spec.look) && (dn ? detail >= 1 : spec.light.lampGlow > 0)) {

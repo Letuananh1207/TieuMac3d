@@ -1,4 +1,4 @@
-/** Chủ trò Long Cung ở Cung Ngọc (V-264 — `chuTroSpec.ts`): cụm vật + bong bóng biểu tượng + vòng cát sáng mỗi chỗ vào trò — rỗng = như cũ. */
+/** Chủ trò Long Cung (V-264 — `chuTroSpec.ts`): cụm vật + bong bóng biểu tượng + vòng cát sáng mỗi chỗ vào trò — rỗng = như cũ. */
 import { checkChuTro, CHU_TRO_KIEU, DEFAULT_CHU_TRO, type ChuTroSpec } from '../chuTroSpec';
 import { definePart } from '../sceneParts';
 

@@ -54,7 +54,7 @@ describe('Chợ Đêm Đèn Hoa — đi được (V-108)', () => {
   const ok = reach(start[0], start[1]);
   const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
 
-  it('R-HANH-9: từ bãi hạc đi bộ tới tâm vùng cả ba cổng (Thung Trúc Gió Hát tây, Rừng Nấm Tiên qua cầu vòm, Cung Ngọc Đáy Biển bến đông)', () => {
+  it('R-HANH-9: từ bãi hạc đi bộ tới tâm vùng cả ba cổng (Thung Trúc Gió Hát tây, Rừng Nấm Tiên qua cầu vòm, Long Cung bến đông)', () => {
     expect(spec.portals).toHaveLength(3);
     for (const p of spec.portals) {
       const r = portalRect(p);

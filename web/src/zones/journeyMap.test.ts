@@ -73,7 +73,7 @@ describe('tên vùng một nguồn (R-HANH-1, V-50)', () => {
   it('R-HANH-1: placeName đọc ten của ban-do.json; mã cảnh tong-mon = Khởi Nguyên Trấn; mã lạ trả lại mã', () => {
     expect(placeName('rung-truc')).toBe('Thung Trúc Gió Hát');
     expect(placeName('giang-nam')).toBe('Chợ Đêm Đèn Hoa');
-    expect(placeName('bong-lai')).toBe('Cung Ngọc Đáy Biển');
+    expect(placeName('bong-lai')).toBe('Long Cung');
     expect(placeName('truong-thanh')).toBe('Đỉnh Hạc Bay');
     expect(placeName('tu-cam-thanh')).toBe('Rừng Nấm Tiên');
     expect(placeName('to-lua')).toBe('Thành Cát Ngủ Quên');
@@ -130,7 +130,6 @@ describe('chạm / nhấp bất cứ đâu trong vùng hay trên nhãn tên (R-H
       for (const x of [x0 + 8, (x0 + x1) / 2, x1 - 8]) expect(at(x, (y0 + y1) / 2), `${p.id} @${x}`).toBe(p.id);
     }
     expect(at(1215, 860)).toBe('giang-nam'); // "Chợ" nằm trên đồng xanh Thung Trúc
-    expect(at(1570, 680)).toBe('bong-lai'); // "Cung" nằm trên vùng Chợ Đêm
     expect(at(110, 1045)).toBe('nha-ta'); // "Nhà" ngoài đường bao đảo
   });
   it('R-HANH-2 (L-37): tâm biểu tượng và mép vùng xa biểu tượng → đúng nơi', () => {

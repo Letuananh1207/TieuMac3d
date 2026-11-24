@@ -1,5 +1,5 @@
 /**
- * Đặc tả Cung Ngọc Đáy Biển (V-110, vùng `bong-lai` — concept `design/concept/cung-ngoc-day-bien/`, phiếu
+ * Đặc tả Long Cung (V-110, vùng `bong-lai` — concept `design/concept/cung-ngoc-day-bien/`, phiếu
  * `docs/phieu_thiet_ke/2026-11-17-concept-cung-ngoc-day-bien.md`): Cung Vỏ Sò trên nền san hô, bãi cát trắng viền cuội,
  * hang đá, vỏ trai ngọc, cột san hô cửa lặn, san hô, rong, vệt nắng, bong bóng, đàn cá. Thuần dữ liệu (không three) —
  * `spec.ts` gộp vào `SceneSpec`, `vat_cung_ngoc.ts` dựng. Mặc định rỗng / tắt = cảnh cũ không đổi.

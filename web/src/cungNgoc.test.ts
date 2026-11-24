@@ -5,7 +5,7 @@ import { canStep } from './player/controller';
 import { clearanceAt } from './scene/routeCheck';
 
 /**
- * Cung Ngọc Đáy Biển (V-110, cảnh `bong-lai`): cảnh thật đủ lớp (Cung Vỏ Sò trên nền san hô hai bậc, hang đá, vỏ trai,
+ * Long Cung (V-110, cảnh `bong-lai`): cảnh thật đủ lớp (Cung Vỏ Sò trên nền san hô hai bậc, hang đá, vỏ trai,
  * cột cửa lặn — R-HANH-10, R-VA-1, R-VA-3). Từ bãi hạc đi bộ tới cổng "Chợ Đêm Đèn Hoa" và lên nền cung tới trước cửa.
  */
 // canvas 2D giả (biển, vôi, ngói vẽ bằng canvas): mọi lệnh vẽ trả lại chính nó
@@ -54,7 +54,7 @@ function reach(x0: number, z0: number): Set<string> {
   return seen;
 }
 
-describe('Cung Ngọc Đáy Biển — đi được (V-110)', () => {
+describe('Long Cung — đi được (V-110)', () => {
   const start = spec.player.start;
   const ok = reach(start[0], start[1]);
   const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
@@ -104,7 +104,7 @@ describe('Cung Ngọc Đáy Biển — đi được (V-110)', () => {
   });
 });
 
-describe('Cung Ngọc Đáy Biển — cảnh (V-110)', () => {
+describe('Long Cung — cảnh (V-110)', () => {
   it('R-NGAY-1: đáy biển luôn sáng — giờ cố định 11:00; không đàn chim, không đảo nổi, không núi xa', () => {
     expect(spec.dayNight.enabled).toBe(true);
     expect(spec.dayNight.gioCoDinh).toBe(11);
@@ -131,7 +131,7 @@ describe('Cung Ngọc Đáy Biển — cảnh (V-110)', () => {
   });
 });
 
-describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264, V-267)', () => {
+describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264, V-267)', () => {
   const ok = reach(spec.player.start[0], spec.player.start[1]);
   const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
   /** điểm cách NPC `d` m theo hướng mặt (rotY 0 nhìn +z) */

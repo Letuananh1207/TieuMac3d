@@ -1,5 +1,5 @@
 /**
- * Cung Vỏ Sò (V-110, Cung Ngọc Đáy Biển — concept `design/concept/cung-ngoc-day-bien/cong-trinh.png`): nền san hô hai bậc,
+ * Cung Vỏ Sò (V-110, Long Cung — concept `design/concept/cung-ngoc-day-bien/cong-trinh.png`): nền san hô hai bậc,
  * vỏ ốc xà cừ nằm nghiêng (lathe quanh trục, dải kem / hồng / tím tô theo mặt), cửa vòm (môi + lòng tối + rèm rong), cột san
  * hô, mái san hô 3 sừng, đèn ngọc. Khối Lambert tĩnh → `mergeSoft` gộp. Số đo ở `seaFloor.palace` (`cungNgocSpec.ts`).
  */

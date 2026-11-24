@@ -7,12 +7,13 @@ import { describe, expect, it } from 'vitest';
  * Quét chuỗi (không quét comment) trong mã web, mọi giá trị chữ của đặc tả cảnh (trừ khoá `$…` ghi chú), tên trên bản đồ
  * truyền tống và trang vẽ bản đồ.
  */
-const OLD = ['Trúc Lâm', 'Yên Vũ Lâu', 'Bồng Lai Đảo', 'Nhạn Môn Quan', 'Tử Cấm Thành', 'Đôn Hoàng Lộ'];
+// V-271 (người dùng 2026-11-24): "Cung Ngọc Đáy Biển" → "Long Cung"
+const OLD = ['Trúc Lâm', 'Yên Vũ Lâu', 'Bồng Lai Đảo', 'Nhạn Môn Quan', 'Tử Cấm Thành', 'Đôn Hoàng Lộ', 'Cung Ngọc'];
 const NEW: Record<string, string> = {
   'rung-truc': 'Thung Trúc Gió Hát',
   'giang-nam': 'Chợ Đêm Đèn Hoa',
   'tu-cam-thanh': 'Rừng Nấm Tiên',
-  'bong-lai': 'Cung Ngọc Đáy Biển',
+  'bong-lai': 'Long Cung',
   'truong-thanh': 'Đỉnh Hạc Bay',
   'to-lua': 'Thành Cát Ngủ Quên',
 };
