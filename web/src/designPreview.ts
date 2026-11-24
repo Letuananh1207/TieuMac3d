@@ -517,7 +517,11 @@ async function boot(): Promise<void> {
     if (!freeze) character.animate(dt, stateNow().mps / RUN_SPEED, stateNow());
     cuon?.update(dt, character.root.position, character.facing.rotation.y, 2);
     tn?.update(dt);
-    for (const npc of npcSet.npcs) npc.update(dt);
+    for (const npc of npcSet.npcs) {
+      // như app: NPC nhìn nhân vật; `?thoai=<mã NPC>` giả đang thoại với NPC đó (chụp — V-266)
+      npc.watch?.(character.root.position.x, character.root.position.z, query.get('thoai') === npc.id ? 'xem' : null);
+      npc.update(dt);
+    }
     town?.update(dt, camera, controls.target);
     dan?.update({ dt, player: controls.target, camera, covered: false });
     truc?.update(dt, camera.position);

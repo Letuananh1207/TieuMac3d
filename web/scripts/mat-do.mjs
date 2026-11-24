@@ -1,5 +1,5 @@
 // Dò mắt trên model nhân vật xương Mixamo → design/models/mat.json (R-MAT-1, kế hoạch docs/tasks/2026-11-16-chop-mat.md).
-//   cd web && npm run model:mat                    # mọi design/models/*.glb có xương mixamorig:Head
+//   cd web && npm run model:mat                    # mọi design/models/*.glb có xương mixamorig:Head (+ model tĩnh có MAT_VUNG)
 //   npm run model:mat -- <tên> [<tên>…]            # chỉ các model này (design/models/<tên>.glb), giữ mục khác
 //   npm run model:mat -- --file <x.glb> --ten <tên> # model ngoài design/models (tripo.sh: kèm --thu khi chưa --dat)
 //   --anh <thư mục>                                # ghi ảnh soát <tên>-mat-do.png (mặc định thư mục tạm của máy)
@@ -22,8 +22,8 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODELS = resolve(WEB, '../design/models');
 const OUT = join(MODELS, 'mat.json');
 
-const out = await build({ stdin: { contents: "export * from './src/player/matDo.ts'; export * from './src/player/matLuoi.ts';", resolveDir: WEB, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'error' });
-const { chupMat, doMat, luoiMi, apChinh, MAT_CHINH, MAT_LUOI } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
+const out = await build({ stdin: { contents: "export * from './src/player/matDo.ts'; export * from './src/player/matLuoi.ts'; export * from './src/player/matTrang.ts';", resolveDir: WEB, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'error' });
+const { chupMat, doMat, doMatTrang, luoiMi, apChinh, MAT_CHINH, MAT_LUOI, MAT_VUNG } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
 
 const args = process.argv.slice(2);
 const opt = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : undefined);
@@ -48,9 +48,11 @@ for (const [name, file] of jobs) {
   const root = doc.getRoot();
   const skin = root.listSkins()[0];
   const headNode = skin?.listJoints().find((j) => /^mixamorig[:_]?Head$/i.test(j.getName()));
-  if (!skin || !headNode) { if (ten.length || opt('file')) console.log(`${name}: không có xương mixamorig:Head — bỏ qua`); continue; }
+  const vung = MAT_VUNG[name];
+  if ((!skin || !headNode) && !vung) { if (ten.length || opt('file')) console.log(`${name}: không có xương mixamorig:Head — bỏ qua`); continue; }
   const chinh = MAT_CHINH[name];
   if (chinh?.tat) { delete data[name]; console.log(`${name}: TẮT chớp (MAT_CHINH: ${chinh.tat})`); continue; }
+  if (!skin || !headNode) { await doTinh(name, doc, vung, chinh); continue; }
   const prim = root.listMeshes()[0].listPrimitives()[0];
   const P = prim.getAttribute('POSITION');
   const UV = prim.getAttribute('TEXCOORD_0');
@@ -93,23 +95,67 @@ for (const [name, file] of jobs) {
   if (!texImg) { console.error(`${name}: không có texture màu`); loi++; continue; }
   const { data: px, info } = await sharp(Buffer.from(texImg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const tex = { w: info.width, h: info.height, data: px };
-  const img = chupMat({ pos, uv, index, dau }, tex, 320);
   const headWorld = new Matrix4().fromArray(headNode.getWorldMatrix());
   const headInv = headWorld.clone().invert();
-  const midX = new Vector3().setFromMatrixPosition(headWorld).x;
-  const kq = doMat(img, midX);
   const veDau = (p) => { const q = new Vector3(...p).applyMatrix4(headInv); return [q.x, q.y, q.z]; };
+  await doVaGhi(name, { pos, uv, index, dau }, tex, new Vector3().setFromMatrixPosition(headWorld).x, veDau, chinh, count);
+}
+
+/** Dò mắt trên ảnh mặt trước của [luoi], dựng lưới mí theo khung [veDau], ghi `data[name]` (hoặc xoá nếu không dò được). */
+async function doVaGhi(name, luoi, tex, midX, veDau, chinh, count, tuy) {
+  const img = chupMat(luoi, tex, 320);
+  const kq = tuy?.trang ? doMatTrang(img, midX) : doMat(img, midX);
   const elips = kq.mat ? kq.mat.map((e) => apChinh(e, chinh)) : null;
   const mats = elips ? elips.map((e) => luoiMi(img, e, kq.da, veDau)) : null;
   await anhSoat(join(anhDir, `${name}-mat-do.png`), img, kq, elips);
   if (!mats || mats.some((m) => !m)) {
     delete data[name];
     console.log(`${name}: KHÔNG dò được mắt (${kq.loi ?? 'thiếu bề mặt quanh mắt'}) — không chớp. Ảnh: ${join(anhDir, `${name}-mat-do.png`)}`);
-    continue;
+    return;
   }
   data[name] = { dinh: count, nu: MAT_LUOI, nv: MAT_LUOI, mat: mats };
   const f = (e) => `(${e.cx.toFixed(0)}; ${e.cy.toFixed(0)}) ${(2 * e.rx).toFixed(0)}×${(2 * e.ry).toFixed(0)}`;
   console.log(`${name}: mắt trái ${f(elips[0])} · phải ${f(elips[1])} px/320 · da rgb(${kq.da.map((c) => c.toFixed(0)).join(', ')}) · ${count} đỉnh`);
+}
+
+/**
+ * Model tĩnh không xương (V-266): "đầu" = đỉnh trong vùng mặt `MAT_VUNG` (toạ độ chuẩn hoá như app); khung mí = khung của
+ * file (gltf.scene — app gắn mí vào đó).
+ */
+async function doTinh(name, doc, vung, chinh) {
+  const root = doc.getRoot();
+  const node = root.listNodes().find((n) => n.getMesh());
+  const prim = node?.getMesh().listPrimitives()[0];
+  if (!prim) { console.error(`${name}: không có lưới`); loi++; return; }
+  const P = prim.getAttribute('POSITION');
+  const UV = prim.getAttribute('TEXCOORD_0');
+  const count = P.getCount();
+  const m = new Matrix4().fromArray(node.getWorldMatrix());
+  const pos = new Float32Array(count * 3);
+  const uv = new Float32Array(count * 2);
+  const v = new Vector3();
+  const mn = new Vector3(Infinity, Infinity, Infinity);
+  const mx = new Vector3(-Infinity, -Infinity, -Infinity);
+  for (let i = 0; i < count; i++) {
+    v.set(...P.getElement(i, [])).applyMatrix4(m);
+    pos.set([v.x, v.y, v.z], i * 3);
+    uv.set(UV.getElement(i, []), i * 2);
+    mn.min(v);
+    mx.max(v);
+  }
+  // như loadGlbModel: cao GLB_HEIGHT 2,1, chân y = 0, tâm x = 0
+  const k = 2.1 / (mx.y - mn.y);
+  const cx = (mn.x + mx.x) / 2;
+  const dau = new Uint8Array(count);
+  for (let i = 0; i < count; i++) {
+    const x = (pos[i * 3] - cx) * k;
+    const y = (pos[i * 3 + 1] - mn.y) * k;
+    dau[i] = x >= vung.x[0] && x <= vung.x[1] && y >= vung.y[0] && y <= vung.y[1] ? 1 : 0;
+  }
+  const texImg = prim.getMaterial()?.getBaseColorTexture()?.getImage();
+  if (!texImg) { console.error(`${name}: không có texture màu`); loi++; return; }
+  const { data: px, info } = await sharp(Buffer.from(texImg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  await doVaGhi(name, { pos, uv, index: prim.getIndices().getArray(), dau }, { w: info.width, h: info.height, data: px }, cx + (vung.x[0] + vung.x[1]) / 2 / k, (p) => p, chinh, count, vung);
 }
 
 const sorted = Object.fromEntries(Object.keys(data).sort().map((k) => [k, data[k]]));

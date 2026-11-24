@@ -61,6 +61,18 @@ describe('Mí mắt gắn xương đầu (R-MAT-1)', () => {
     expect(mi.mesh.visible).toBe(false);
   });
 
+  it('R-MAT-1 (V-266): model tĩnh không xương (chủ trò Long Cung) — mí dựng từ lưới thường, gắn vào khung model', () => {
+    const model = new THREE.Group();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    model.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.Texture() })));
+    const khung = new THREE.Object3D();
+    const mi = createMiMat(model, khung, '/assets/cua-tuong-Ab12.glb', { 'cua-tuong': DATA['nhan-vat'] })!;
+    expect(mi.mesh.parent).toBe(khung);
+    mi.dat(1, 0);
+    expect(mi.mesh.visible).toBe(true);
+  });
+
   it('R-MAT-1: số đỉnh lệch (model đã thay, chưa dò lại) / không có số đo → không chớp (null, không lỗi)', () => {
     const { model, head } = modelGia(4);
     expect(createMiMat(model, head, '/x/nhan-vat.glb', DATA)).toBeNull();

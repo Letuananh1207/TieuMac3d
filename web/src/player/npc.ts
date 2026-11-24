@@ -11,6 +11,7 @@ import { mixamoRig } from './mixamoRig';
 import { createMiMat, type MiMat } from './miMat';
 import { ChopMat } from './chopMat';
 import { createLongCungBlock, hasLongCungBlock } from './npcLongCung';
+import { songDong } from './npcSong';
 
 /** Bán kính vật cản tròn của NPC (R-NPC-1). */
 export const NPC_RADIUS = 0.45;
@@ -59,8 +60,9 @@ const NPC_XIN: readonly string[] = ['khat-nhi'];
 export const NPC_GIU_TAY: readonly string[] = ['chuong-quy', 'tho-may'];
 
 /**
- * Model Tripo không xương của chủ trò Long Cung (V-264b, R-NPC-12): đứng tĩnh, chỉ thở / nhún — không tự gắn xương (tay áo
- * rộng, dải lụa, đuôi, càng, râu bị méo theo vùng). `cao` (m) = đỉnh chùm lông / râu / sừng, theo ảnh so cỡ đã duyệt
+ * Model Tripo không xương của chủ trò Long Cung (V-264b, R-NPC-12): thân không gắn xương người (tay áo rộng, dải lụa, đuôi,
+ * càng bị méo theo vùng) — thở / nhún, quay cả thân nhìn người chơi, nhún khi mở thoại, chớp mắt, uốn phần nhỏ (V-266,
+ * `npcSong.ts`, `npcUon.ts`). `cao` (m) = đỉnh chùm lông / râu / sừng, theo ảnh so cỡ đã duyệt
  * (`design/models/anh/<mã>-so-co.png`, nhân vật chính `GLB_HEIGHT`); `scale` của đặc tả nhân thêm. `nang`: đứng trên vật (đệm tròn
  * Bến Câu cao 0,22 — `scene/vat_chu_tro.ts`). Có model thì `pose: 'ngoi'` của đặc tả bỏ qua (model đứng; khối dự phòng vẫn ngồi).
  */
@@ -173,6 +175,7 @@ export async function createNpc(spec: NpcSpec): Promise<Npc | null> {
   body.position.y = NPC_MODEL_TINH[spec.id]?.nang ?? 0;
   const mx = mixamoRig(model);
   if (mx) return standingMixamoNpc(spec, root, body, bob, model, mx, createMiMat(model, mx.bone('head')!, url));
+  if (spec.id in NPC_MODEL_TINH) return { id: spec.id, root, ...songDong(spec, { root, body, bob, model }, url, !!spec.trangTri) }; // V-266
   const tune = NPC_RIGS[spec.id];
   const rig = tune ? autoRig(model, GLB_HEIGHT, tune.shape) : null;
   bob.add(rig ? rig.group : model);

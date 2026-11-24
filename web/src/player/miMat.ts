@@ -102,15 +102,18 @@ export function timMat(data: Readonly<Record<string, MatModel | string>>, url: s
 }
 
 /**
- * Dựng mí cho [model] (cây cảnh của file `.glb`, xương chuẩn) gắn vào xương [head]. Không có số đo / số đỉnh lệch (model
- * đã thay mà chưa dò lại) / không có lưới da → `null` (nhân vật không chớp, không lỗi).
+ * Dựng mí cho [model] (cây cảnh của file `.glb`) gắn vào [head]: xương `Head` (model xương chuẩn) hoặc khung của chính file
+ * (model tĩnh không xương — V-266, số dò theo khung gltf.scene). Không có số đo / số đỉnh lệch (model đã thay mà chưa dò
+ * lại) / không có lưới da → `null` (nhân vật không chớp, không lỗi).
  */
-export function createMiMat(model: THREE.Object3D, head: THREE.Bone, url: string, data: Readonly<Record<string, MatModel | string>> = DATA): MiMat | null {
-  let skin: THREE.SkinnedMesh | null = null;
+export function createMiMat(model: THREE.Object3D, head: THREE.Object3D, url: string, data: Readonly<Record<string, MatModel | string>> = DATA): MiMat | null {
+  let skin: THREE.Mesh | null = null;
+  let luoi: THREE.Mesh | null = null;
   model.traverse((o) => {
-    if (!skin && (o as THREE.SkinnedMesh).isSkinnedMesh) skin = o as THREE.SkinnedMesh;
+    if (!skin && (o as THREE.SkinnedMesh).isSkinnedMesh) skin = o as THREE.Mesh;
+    if (!luoi && (o as THREE.Mesh).isMesh) luoi = o as THREE.Mesh;
   });
-  const s = skin as THREE.SkinnedMesh | null;
+  const s = (skin ?? luoi) as THREE.Mesh | null;
   if (!s || Array.isArray(s.material)) return null;
   const m = timMat(data, url, s.geometry.getAttribute('position').count);
   if (!m || m.mat.length !== 2) return null;
