@@ -5,14 +5,17 @@
  * lưu sao + thưởng sao mới (Flutter `troAct` / ví thử) → thẻ kết quả. Màn trò phủ cảnh: cảnh dừng vẽ (`cover`), app khoá ngang
  * (`setOrientation`). Cùng tầng `main.ts` — tách cho `main.ts` chỉ vài dòng. Thử: `?tro=cau-ca` mở thẳng, Console `__hocXaTro`.
  * V-263: tiếng + nhạc nền + nút nhạc / tiếng (R-TRO-12 — `ui/tro/troAm.ts`), luồng kết thúc (R-TRO-14), đóng băng + hẹn giờ có khoá
- * (R-TRO-15): mỗi ván một số `van` — kết quả / hẹn giờ của ván cũ không lọt sang ván mới.
+ * (R-TRO-15): mỗi ván một số `van` — kết quả / hẹn giờ của ván cũ không lọt sang ván mới. Mò ngọc trai (R-TRO-16): màn thiếu âm
+ * "Đang biên soạn", loa đọc âm từ qua `TroAm.docTu` (hạ nhạc nền).
  */
 import type { TrialStore } from './bridge/browserStore';
 import { getTro, setOrientation, troAct } from './bridge/troBridge';
 import { chiaMan } from './games/tuVungTro/man';
 import { cauChuNghia, cauNghiaChu, nghiaNgan, thuTuCau, tuCuaCap } from './games/tuVungTro/de';
 import { chonCauXau } from './games/tuVungTro/xauChuoi';
+import { cauNgheChu, chonTuMo, manDuAm } from './games/tuVungTro/moNgoc';
 import { DuaCaCanh } from './tuVungTroKeo';
+import { MoNgocCanh } from './tuVungTroMo';
 import { XauNgocCanh } from './tuVungTroXau';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import type { TroTuVungSpec } from './scene/spec';
@@ -71,6 +74,8 @@ export class TuVungTro {
   /** số ván: tăng mỗi lần vào ván / rời ván — kết quả chờ của ván cũ bỏ (R-TRO-15) */
   private van = 0;
   private vanTu: VanTu | null = null;
+  /** Mò ngọc: từ đã hỏi theo màn trong lần mở trò này (ưu tiên từ chưa hỏi — R-TRO-16) */
+  private daHoi = new Map<number, Set<string>>();
 
   constructor(
     private readonly host: TroHost,
@@ -156,7 +161,8 @@ export class TuVungTro {
     this.art = art;
     this.dang = { spot, game: spot.game, man: chiaMan(tuCuaCap(TU_SO, spot.cap)), luu };
     this.chonMan();
-    if (man && man >= 1 && man <= this.dang.man.length && (man === 1 || (this.sao()[man - 2] ?? 0) > 0)) this.choi(man);
+    this.daHoi.clear();
+    if (man && man >= 1 && man <= this.dang.man.length && (man === 1 || (this.sao()[man - 2] ?? 0) > 0) && !this.bienSoan(man)) this.choi(man);
   }
 
   close(): void {
@@ -189,6 +195,12 @@ export class TuVungTro {
     return d?.luu ? troCap(d.luu, d.game, d.spot.cap).sao : [];
   }
 
+  /** Màn chưa chơi được: Mò ngọc cần âm cả màn (R-TRO-16). */
+  private bienSoan(man: number): boolean {
+    const d = this.dang;
+    return d?.game === 'mo-ngoc' && !manDuAm(d.man[man - 1] ?? []);
+  }
+
   private chonMan(): void {
     const d = this.dang;
     const art = this.art;
@@ -202,6 +214,7 @@ export class TuVungTro {
         chon: (man) => this.choi(man),
         dong: () => this.close(),
         am: (id) => this.am.play(id),
+        bienSoan: (man) => this.bienSoan(man),
       }),
     );
   }
@@ -219,11 +232,19 @@ export class TuVungTro {
     const dong = () => this.close();
     const am = (id: TroTieng) => this.am.play(id);
     const dapTu = (t: Tu | undefined): DapAn | null => (t ? { han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning) } : null);
-    let canh: CauCaCanh | DuaCaCanh | XauNgocCanh;
+    let canh: CauCaCanh | DuaCaCanh | XauNgocCanh | MoNgocCanh;
     if (d.game === 'dua-ca') {
       const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauChuNghia(t, pool, this.rand));
       this.vanTu = { tu: cau.map((c) => c.tu), dapAn: (i) => dapTu(cau[i]?.tu) };
       canh = new DuaCaCanh(art, { man, cau, xong, dong, am });
+    } else if (d.game === 'mo-ngoc') {
+      const hoi = this.daHoi.get(man) ?? new Set<string>();
+      const chon = chonTuMo(tu, saiTruoc, hoi, this.rand);
+      for (const t of chon) hoi.add(t.id);
+      this.daHoi.set(man, hoi.size >= tu.length ? new Set() : hoi);
+      const cau = chon.map((t) => cauNgheChu(t, pool, this.rand));
+      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: (i) => dapTu(cau[i]?.tu) };
+      canh = new MoNgocCanh(art, { cau, xong, dong, am, doc: (t) => void this.am.docTu(t) });
     } else if (d.game === 'xau-chuoi') {
       const tuDien = new Set(TU_SO.filter((t) => t.cap >= 1 && t.cap <= 4).map((t) => t.han));
       const cau = chonCauXau(tu, saiTruoc, tuDien, this.rand);
@@ -273,7 +294,7 @@ export class TuVungTro {
         ten: TEN_TRO[d.game],
         man,
         anh: ANH_NUT_TRO[d.game],
-        thuaChu: d.game === 'cau-ca' ? 'Hết mồi câu' : 'Hết ngọc hộ mệnh',
+        thuaChu: d.game === 'cau-ca' ? 'Hết mồi câu' : d.game === 'mo-ngoc' ? 'Hết ngọc trai' : 'Hết ngọc hộ mệnh',
         sao: kq.sao,
         thua: kq.thua,
         dung: kq.dungLanDau,

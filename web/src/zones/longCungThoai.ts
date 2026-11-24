@@ -2,7 +2,7 @@
  * Lời chủ trò Long Cung ở Cung Ngọc Đáy Biển (V-264, R-NPC-12, R-TRO-1): mỗi NPC giới thiệu trò của mình, lựa chọn **"Chơi …"**
  * (mở màn chọn màn — như nút tròn ở cột phải) và **"Cách chơi"** (bảng cách chơi của trò — thay nút "Cách chơi" trên biển gỗ cũ).
  * Tính cách theo ảnh concept 2026-11-24.5: Quy Thừa Tướng vui tính hơi ranh, Cua Tướng hống hách mà đáng yêu, Long Nữ uy nghi
- * điềm tĩnh, Tôm Binh Tuần Biển háo hức. Xưng hô R-NPC-11. Thuần dữ liệu.
+ * điềm tĩnh, Tôm Binh Tuần Biển háo hức (chủ trò Mò ngọc trai — R-TRO-16). Xưng hô R-NPC-11. Thuần dữ liệu.
  */
 import type { Dialog, DialogChoice } from './dialogs';
 
@@ -54,13 +54,8 @@ export const LONG_CUNG_DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: '{Goi} ơi, suỵt! Tôi đang nghe trai hát đây. Trai nào có ngọc thì tiếng trong lắm! Trò Mò ngọc trai sắp mở rồi, {goi} nhớ quay lại nha!',
-        choices: [{ text: 'Mò ngọc trai là gì?', next: 'mo' }, BYE],
-      },
-      {
-        id: 'mo',
-        text: 'Nghe tiếng đọc chữ, rồi mở đúng vỏ trai giấu chữ đó! Tôi còn đang tập cho trai hát đủ chữ, sắp xong rồi, sắp xong rồi!',
-        choices: [BYE],
+        text: '{Goi} ơi, suỵt! Tôi đang nghe trai hát đây. Trai nào có ngọc thì tiếng trong lắm! {Goi} nghe ốc loa đọc chữ, rồi chạm đúng ngọc trai mang chữ đó — nhanh tay kẻo trai khép miệng nha!',
+        choices: [choi('Chơi Mò ngọc', 'mo-ngoc'), cach('mo-ngoc'), BYE],
       },
     ],
   },

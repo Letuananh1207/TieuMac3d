@@ -273,7 +273,8 @@
   "troTuVung": [
     { "game": "cau-ca", "cap": 4, "x": 11, "z": 21.8, "rotY": 0, "name": "Bến Câu", "npc": "quy-thua-tuong" },
     { "game": "dua-ca", "cap": 4, "x": -9.5, "z": 8, "rotY": 0, "name": "Hang Cá", "npc": "cua-tuong" },
-    { "game": "xau-chuoi", "cap": 4, "x": -3, "z": 13, "rotY": 0, "name": "Án Ngọc", "npc": "long-nu" }
+    { "game": "xau-chuoi", "cap": 4, "x": -3, "z": 13, "rotY": 0, "name": "Án Ngọc", "npc": "long-nu" },
+    { "game": "mo-ngoc", "cap": 4, "x": 16, "z": 15, "rotY": 0, "name": "Bãi Trai", "npc": "tom-binh" }
   ],
   "camera": {
     "fov": 55,

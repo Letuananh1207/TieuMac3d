@@ -3,15 +3,15 @@
  * trò chơi 60 / ngày (R-TIEN-3). **Chép** `app/lib/journey/tro.dart` (gốc — Flutter lưu + thưởng, `troAct`); trang chỉ tự tính khi
  * không có Flutter (ví thử R-TIEN-7). Đổi luật → sửa cả hai, test hai phía cùng ví dụ sổ. Thuần, không DOM.
  */
-/** Mã trò (docs/bridge.md `troAct.game`); trò mới thêm vào đây + `troGames` của `tro.dart`. Mò ngọc (`mo-ngoc`) chờ âm HSK 4. */
-export const TRO_MA = ['cau-ca', 'dua-ca', 'xau-chuoi'] as const;
+/** Mã trò (docs/bridge.md `troAct.game`); trò mới thêm vào đây + `troGames` của `tro.dart`. Mò ngọc trai (`mo-ngoc`) — R-TRO-16. */
+export const TRO_MA = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'] as const;
 export type TroMa = (typeof TRO_MA)[number];
 
 /** Tên trò trên nút / thẻ / lý do thưởng (R-HUD-4 — chỉ tiếng Việt). */
-export const TEN_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá về hang', 'xau-chuoi': 'Xâu chuỗi ngọc' };
+export const TEN_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá về hang', 'xau-chuoi': 'Xâu chuỗi ngọc', 'mo-ngoc': 'Mò ngọc trai' };
 
 /** Nhãn ngắn trên nút vào trò (viên thuốc dưới nút tròn — R-TRO-1). */
-export const NHAN_NUT_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá', 'xau-chuoi': 'Xâu ngọc' };
+export const NHAN_NUT_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá', 'xau-chuoi': 'Xâu ngọc', 'mo-ngoc': 'Mò ngọc' };
 
 /** Tiến độ một trò ở một cấp. */
 export interface TroCap {

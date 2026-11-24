@@ -33,8 +33,9 @@ CAU = load('cau-ca')
 CHON = load('chon-man')
 DUA = load('dua-ca-ve-hang')
 XAU = load('xau-chuoi-ngoc')
+MO = load('mo-ngoc-trai')
 # chỗ các vật cần bỏ khỏi từng ảnh để vá nền tạm của màn đó (khoá = id ảnh)
-DA_CAT: dict = {id(a): np.zeros(a.shape[:2], bool) for a in (CAU, DUA, XAU)}
+DA_CAT: dict = {id(a): np.zeros(a.shape[:2], bool) for a in (CAU, DUA, XAU, MO)}
 
 
 def xoa(src: np.ndarray, *rects) -> None:
@@ -189,6 +190,57 @@ def background(src: np.ndarray, mau: str) -> Image.Image:
     return Image.fromarray(np.clip(filled, 0, 255).astype(np.uint8), 'RGB')
 
 
+def ngoc_trong(src: np.ndarray, box) -> tuple:
+    """Tâm + bán kính ngọc trai trong hộp [box] (vùng sáng gần trắng lớn nhất, trong viền vỏ) — toạ độ ảnh gốc."""
+    x0, y0, x1, y1 = box
+    a = src[y0:y1, x0:x1]
+    luma = (a[..., 0] * 299 + a[..., 1] * 587 + a[..., 2] * 114) // 1000
+    m = (luma > 222) & (a.max(-1) - a.min(-1) < 48) & ~water_like(a, 14, False)
+    m = morph(m, 2, 'erode')
+    p = components(m)[0]
+    ys, xs = np.nonzero(p)
+    return x0 + (xs.min() + xs.max()) / 2, y0 + (ys.min() + ys.max()) / 2, (xs.max() - xs.min() + ys.max() - ys.min()) / 4 + 3
+
+
+def vo_trai(src: np.ndarray, box) -> np.ndarray:
+    """Mặt nạ vỏ trai trong [box] (Mò ngọc): loang từ mép hộp qua nước + cát sáng, chặn ở nét viền sẫm của vỏ; giữ mảnh lớn nhất."""
+    x0, y0, x1, y1 = box
+    a = src[y0:y1, x0:x1]
+    luma = (a[..., 0] * 299 + a[..., 1] * 587 + a[..., 2] * 114) // 1000
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    cat = (luma > 185) & (r >= g) & (g - b >= 20)  # cát + bóng vỏ trên cát (vàng ngà; mép vỏ hồng đào g − b nhỏ hơn)
+    pas = water_like(a, 14, False) | (luma > 205) | cat
+    pas = np.pad(pas, 1, constant_values=True)
+    obj = ~flood(pas, [(0, 0)])[1:-1, 1:-1]
+    obj = morph(morph(obj, 1, 'erode'), 1, 'dilate')
+    obj = components(obj)[0]
+    outside = flood(np.pad(~obj, 1, constant_values=True), [(0, 0)])[1:-1, 1:-1]
+    obj = obj | ~outside
+    xanh = (g.astype(int) > r + 8) & (luma < 215)  # rong / lan can xanh dính mép vỏ (vỏ không có màu xanh)
+    return obj & ~morph(xanh, 1, 'dilate')
+
+
+def trai_doi_xung(src: np.ndarray, box, ax: int) -> Image.Image:
+    """Vỏ trai mở (Mò ngọc) **không ngọc**: nửa trái vỏ trong [box] (nửa phải có san hô lấn) lật sang phải quanh trục x = [ax]
+    (tâm ngọc); chỗ ngọc vá màu lòng vỏ xung quanh (ngọc code vẽ riêng — `ngoc-trai`)."""
+    x0, y0, x1, y1 = box
+    m = vo_trai(src, box)
+    k = ax - x0
+    rgb = src[y0:y1, x0:ax].astype(np.float64)
+    rgb = np.concatenate([rgb, rgb[:, ::-1]], 1)
+    mk = np.concatenate([m[:, :k], m[:, :k][:, ::-1]], 1)
+    cx, cy, r = ngoc_trong(src, box)
+    yy, xx = np.mgrid[0:mk.shape[0], 0:mk.shape[1]]
+    dia = (xx - k) ** 2 + (yy - (cy - y0)) ** 2 <= (r + 10) ** 2
+    rgb = push_pull(rgb, mk & ~dia)
+    im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), soft(mk)]), 'RGBA')
+    bb = im.getbbox()
+    out = im.crop(bb)
+    out.info['o'] = (x0 + bb[0], y0 + bb[1])
+    print(f'  trai: tam ngoc khung ({ax / 2:.1f}; {cy / 2:.1f}) r {r / 2:.1f}, o {[(x0 + bb[0]) / 2, (y0 + bb[1]) / 2]}')
+    return out
+
+
 def save_nen(name: str, bg: Image.Image) -> None:
     bg.save(OUT_PNG / f'{name}.png')
     bg.save(OUT_WEB / f'{name}.webp', 'WEBP', quality=74, method=6)
@@ -263,6 +315,36 @@ def main():
     save('may-trai', cut(XAU, (280, 200, 404, 280), t=12, xoa_nen=False))
     save('may-phai', cut(XAU, (1284, 200, 1410, 284), t=12, xoa_nen=False))
     save_nen('nen-xau-ngoc', background(XAU, 'xau-chuoi-ngoc'))
+    # --- Mò ngọc trai (ảnh mo-ngoc-trai — R-TRO-16): 3 vỏ trai, ngọc, loa, mạng, hạt chuỗi do code vẽ; nền giữ cát + hai đầu mây chuỗi
+    for i, box in enumerate(((36, 26, 114, 112), (126, 26, 206, 112), (214, 26, 296, 112))):
+        save(f'trai-mang-{i + 1}', cut(MO, box, t=55 if i == 2 else 30))  # vỏ lục: nước phải xanh hơn hẳn
+    for box in ((566, 44, 1122, 188), (1438, 18, 1556, 128), (1568, 22, 1668, 118)):
+        cut(MO, box, t=10)
+    save('loa', cut(MO, (790, 186, 896, 294), t=12))
+    xoa(MO, (740, 176, 954, 304))  # sóng âm hai bên loa (code vẽ, động khi đọc)
+    TRAI = ((250, 300, 600, 668), (672, 300, 1022, 668), (1090, 300, 1450, 670))
+    # bỏ cả 3 vỏ khỏi nền: mặt nạ vỏ phải (sạch nhất) dời theo tâm ngọc từng vỏ (vỏ giữa có vòng sáng cắt ngang viền — loang lọt)
+    cx, cy, r = ngoc_trong(MO, TRAI[2])
+    mk = morph(vo_trai(MO, TRAI[2]), 16, 'dilate')  # vỏ trái / giữa to hơn vỏ phải chút
+    for box in TRAI:
+        tx, ty, _ = ngoc_trong(MO, box)
+        dx, dy = int(round(tx - cx)), int(round(ty - cy))
+        x0, y0, x1, y1 = TRAI[2]
+        DA_CAT[id(MO)][y0 + dy:y1 + dy, x0 + dx:x1 + dx] |= mk
+    DA_CAT[id(MO)][300:668, 250:600] |= morph(vo_trai(MO, TRAI[0]), 8, 'dilate')  # vỏ trái rộng hơn vỏ phải — thêm mặt nạ riêng
+    xoa(MO, (740, 370, 950, 590), (24, 16, 310, 124))  # vòng sáng + nút của trai giữa; 3 mạng
+    r += 7  # gồm viền ngọc
+    for box in TRAI[:2]:
+        print('  ngoc', [round(v / 2, 1) for v in ngoc_trong(MO, box)])
+    save('trai', trai_doi_xung(MO, TRAI[2], int(round(cx))))
+    ng = Image.fromarray(np.dstack([MO[int(cy - r):int(cy + r), int(cx - r):int(cx + r)].astype(np.uint8), np.full((int(cy + r) - int(cy - r), int(cx + r) - int(cx - r)), 255, np.uint8)]), 'RGBA')
+    ng.info['o'] = (int(cx - r), int(cy - r))
+    save('ngoc-trai', tron(ng, pad=2))
+    hat = Image.fromarray(np.dstack([MO[658:726, 631:699].astype(np.uint8), np.full((68, 68), 255, np.uint8)]), 'RGBA')
+    hat.info['o'] = (631, 658)
+    save('hat', tron(hat, pad=2))
+    xoa(MO, (626, 640, 1064, 760))  # hạt + chỗ trống + hạt nối của chuỗi (hai đầu mây giữ)
+    save_nen('nen-mo-ngoc', background(MO, 'mo-ngoc-trai'))
     import json
     (OUT_WEB / 'viTri.json').write_text(json.dumps(VI_TRI, indent=1) + chr(10), encoding='utf-8')
 

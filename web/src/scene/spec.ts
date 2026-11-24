@@ -833,7 +833,7 @@ export type MiniGameSpec =
   | { kind: 'dan-cam'; prop: number; seat: { dx: number; dz: number; rotY?: number }; guide?: XZ };
 
 /** Trò từ vựng 2D có chỗ vào trong cảnh (R-TRO-1, V-262) — mã như `TRO_MA` của `zones/troLuu.ts`. */
-export const TRO_GAMES = ['cau-ca', 'dua-ca', 'xau-chuoi'] as const;
+export const TRO_GAMES = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'] as const;
 
 /**
  * Chỗ vào trò từ vựng 2D (R-TRO-1, V-262): biển gỗ đứng ghi `name` (chữ Việt — R-HUD-4) tại (x, z), mặt chữ nhìn về +z khi

@@ -12,12 +12,13 @@ const zeroRate = (a: Float32Array, rate: number, from: number, to: number): numb
   for (let i = from + 1; i < to; i++) if (a[i - 1] < 0 !== a[i] < 0) n++;
   return (n / 2) * (rate / (to - from));
 };
-const TONG: NhacTong[] = ['cau-ca', 'dua-ca', 'xau-chuoi'];
+const TONG: NhacTong[] = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'];
 /** Ngũ cung: mọi nốt thuộc 5 bậc của tông (so theo lớp cao độ, sai số 1 %) */
 const BAC: Record<NhacTong, number[]> = {
   'cau-ca': [261.63, 293.66, 329.63, 392, 440],
   'dua-ca': [293.66, 329.63, 369.99, 440, 493.88],
   'xau-chuoi': [220, 261.63, 293.66, 329.63, 392],
+  'mo-ngoc': [196, 220, 246.94, 293.66, 329.63],
 };
 const lop = (f: number): number => {
   let x = f;
@@ -27,7 +28,7 @@ const lop = (f: number): number => {
 };
 
 describe('R-TRO-12: tiếng trò tự tổng hợp', () => {
-  it('R-TRO-12: đủ 10 tiếng, đỉnh ≤ 1, đầu cuối về 0, đúng độ dài, lần nào cũng như nhau', () => {
+  it('R-TRO-12: đủ 11 tiếng, đỉnh ≤ 1, đầu cuối về 0, đúng độ dài, lần nào cũng như nhau', () => {
     const rate = 8000;
     for (const id of TRO_TIENG) {
       const a = troSamples(id, rate);
@@ -54,6 +55,11 @@ describe('R-TRO-12: tiếng trò tự tổng hợp', () => {
     // thua: 4 nốt cách 160 ms, nốt cuối Son 3 trầm
     const thua = troSamples('thua', rate);
     expect(zeroRate(thua, rate, 0.5 * rate, 0.7 * rate)).toBeLessThan(260);
+    // trai khép (Mò ngọc): "cạch" trầm ngắn ≤ 0,25 s
+    expect(TRO_TIENG).toContain('khep');
+    expect(TRO_TIENG_LEN.khep).toBeLessThanOrEqual(0.25);
+    const khep = troSamples('khep', rate);
+    expect(zeroRate(khep, rate, 0.01 * rate, 0.1 * rate)).toBeLessThan(400);
   });
 });
 

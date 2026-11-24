@@ -4,8 +4,8 @@
  * Nhịp / nốt theo trò mẫu (`docs/tham_khao/tro-mau-hieu-ung-am.md` mục 1).
  */
 
-export type TroTieng = 'tap' | 'vut' | 'dung' | 'sai' | 'tom' | 'bong' | 'tinh' | 'thang' | 'thua' | 'sao';
-export const TRO_TIENG: readonly TroTieng[] = ['tap', 'vut', 'dung', 'sai', 'tom', 'bong', 'tinh', 'thang', 'thua', 'sao'];
+export type TroTieng = 'tap' | 'vut' | 'dung' | 'sai' | 'tom' | 'bong' | 'tinh' | 'khep' | 'thang' | 'thua' | 'sao';
+export const TRO_TIENG: readonly TroTieng[] = ['tap', 'vut', 'dung', 'sai', 'tom', 'bong', 'tinh', 'khep', 'thang', 'thua', 'sao'];
 
 /** Độ dài từng tiếng (s). */
 export const TRO_TIENG_LEN: Readonly<Record<TroTieng, number>> = {
@@ -16,6 +16,7 @@ export const TRO_TIENG_LEN: Readonly<Record<TroTieng, number>> = {
   tom: 0.45,
   bong: 0.38,
   tinh: 0.7,
+  khep: 0.2,
   thang: 1.06,
   thua: 0.95,
   sao: 0.46,
@@ -30,6 +31,7 @@ export const TRO_TIENG_GAIN: Readonly<Record<TroTieng, number>> = {
   tom: 0.55,
   bong: 0.45,
   tinh: 0.32,
+  khep: 0.5,
   thang: 0.45,
   thua: 0.45,
   sao: 0.32,
@@ -151,6 +153,18 @@ export function troSamples(id: TroTieng, rate: number): Float32Array<ArrayBuffer
       ] as const)
         not(out, rate, { t0: 0, dai: 0.7, f0: f, kieu: 'sine', vol: v, tat: 5 });
       break;
+    case 'khep': {
+      // trai khép (Mò ngọc): "cạch" trầm — sin 180 → 110 Hz tắt nhanh + tiếng gõ nhiễu lọc thấp 25 ms
+      not(out, rate, { t0: 0, dai: 0.18, f0: 180, f1: 110, kieu: 'sine', tat: 4 });
+      let lo = 0;
+      const a = 1 - Math.exp((-TAU * 900) / rate);
+      for (let i = 0; i < out.length; i++) {
+        const t = i / rate;
+        lo += a * (rnd() - lo);
+        out[i] += 0.8 * lo * Math.exp(-t * 80);
+      }
+      break;
+    }
     case 'thang':
       // thắng: Đô 5 Mi 5 Son 5 Đô 6 Son 5 Đô 6, cách 110 ms, nốt cuối 0,5 s
       [F.C5, F.E5, F.G5, F.C6, F.G5, F.C6].forEach((f, j) => {
@@ -172,7 +186,7 @@ export function troSamples(id: TroTieng, rate: number): Float32Array<ArrayBuffer
 
 /* ---------- nhạc nền ngũ cung (R-TRO-12) ---------- */
 
-export type NhacTong = 'cau-ca' | 'dua-ca' | 'xau-chuoi';
+export type NhacTong = 'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'mo-ngoc';
 
 export interface NotNhac {
   /** giây kể từ đầu vòng nhạc */
@@ -198,7 +212,7 @@ interface Tong {
 }
 
 const _ = -1;
-/** Đô cung (C D E G A), Rê (D E F♯ A B), La vũ (A C D E G). */
+/** Đô cung (C D E G A), Rê (D E F♯ A B), La vũ (A C D E G), Son cung (G A B D E). */
 const TONG: Readonly<Record<NhacTong, Tong>> = {
   'cau-ca': {
     thang: [261.63, 293.66, 329.63, 392, 440],
@@ -223,6 +237,15 @@ const TONG: Readonly<Record<NhacTong, Tong>> = {
     tram: [0, 3, 2, 0],
     kieu: 'sine',
     ngan: 1.4,
+  },
+  'mo-ngoc': {
+    // lững lờ như sóng: bước dài, giai điệu đi lên xuống từng bậc, nhiều nghỉ
+    thang: [196, 220, 246.94, 293.66, 329.63],
+    buoc: 0.5,
+    giai: [5, _, 6, _, 7, _, _, _, 6, _, 5, _, 4, _, _, _, 3, _, 4, _, 5, _, 7, _, 6, _, _, _, 5, _, _, _],
+    tram: [0, 3, 4, 0],
+    kieu: 'sine',
+    ngan: 1.2,
   },
 };
 

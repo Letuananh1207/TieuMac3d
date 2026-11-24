@@ -61,6 +61,8 @@ export interface ChonManMo {
   dong(): void;
   /** tiếng bấm nút (R-TRO-12) */
   am(id: TroTieng): void;
+  /** màn chưa chơi được (Mò ngọc thiếu âm — R-TRO-16): vỏ mờ + "Đang biên soạn", chạm không mở */
+  bienSoan?(man: number): boolean;
 }
 
 export class ChonManCanh implements TroCanh {
@@ -135,7 +137,9 @@ export class ChonManCanh implements TroCanh {
       let { x, y } = this.nut(i);
       if (this.lac?.man === man && t - this.lac.t < 0.35) x += Math.sin((t - this.lac.t) * 60) * 3;
       const mo = tt.kind === 'mo';
-      veHinh(g, mo ? art['vo-so'] : art['vo-so-khoa'], taiTam(VI_TRI['vo-so'], x, y));
+      const bs = mo && !!this.m.bienSoan?.(man);
+      veHinh(g, mo ? art['vo-so'] : art['vo-so-khoa'], taiTam(VI_TRI['vo-so'], x, y), { alpha: bs ? 0.45 : 1 });
+      if (bs) vietChu(g, 'Đang biên soạn', x, y + 21, { size: 9, font: FONT_VIET, color: '#6E5A4A', maxW: 80 });
       vietChu(g, String(man), x, y + 3, { size: 13, font: FONT_VIET, color: mo ? '#8A4E2B' : '#6E737A', maxW: 26 });
       const dat = mo ? tt.sao : 0;
       for (let s = 0; s < 3; s++) {
@@ -199,7 +203,7 @@ export class ChonManCanh implements TroCanh {
       if (Math.hypot(x - p.x, y - (p.y - 6)) > 30) continue;
       const man = this.trang * MAN_MOI_TRANG + i + 1;
       this.m.am('tap');
-      if (trangThaiMan(this.m.sao(), man).kind === 'khoa') this.lac = { man, t };
+      if (trangThaiMan(this.m.sao(), man).kind === 'khoa' || this.m.bienSoan?.(man)) this.lac = { man, t };
       else this.m.chon(man);
       return;
     }

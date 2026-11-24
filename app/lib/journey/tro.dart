@@ -4,7 +4,7 @@
 library;
 
 /// Mã trò (`troAct.game`): Câu cá, Đưa cá về hang, Xâu chuỗi ngọc; trò mới thêm vào đây + `TRO_MA` của trang.
-const troGames = ['cau-ca', 'dua-ca', 'xau-chuoi'];
+const troGames = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'];
 
 /// Tiến độ một trò ở một cấp: [sao] cao nhất từng màn (chỉ số 0 = màn 1, 0 = chưa qua), [sai] = mã từ sai ván gần nhất theo
 /// số màn (bắt đầu 1, khoá chuỗi).

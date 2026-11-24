@@ -34,7 +34,7 @@ describe('R-TRO-8: lưu tiến độ, từ chối màn chưa mở', () => {
   test('màn chưa mở → khoa; sai dạng → bad', () => {
     expect(ketThucVan({}, xong(2, 3), 0, 60)).toEqual({ ok: false, reason: 'khoa' });
     expect(ketThucVan({}, xong(1, 4), 0, 60)).toEqual({ ok: false, reason: 'bad' });
-    for (const game of ['dua-ca', 'xau-chuoi'] as const) expect(ketThucVan({}, { ...xong(1, 2), game }, 0, 60)).toMatchObject({ ok: true, amount: 2 });
+    for (const game of ['dua-ca', 'xau-chuoi', 'mo-ngoc'] as const) expect(ketThucVan({}, { ...xong(1, 2), game }, 0, 60)).toMatchObject({ ok: true, amount: 2 });
     expect(ketThucVan({}, { ...xong(1, 1), game: 'lạ' as 'cau-ca' }, 0, 60)).toEqual({ ok: false, reason: 'bad' });
   });
   test('thua (0 sao) không mở màn sau, ghi từ sai; thắng sạch xoá từ sai của màn', () => {

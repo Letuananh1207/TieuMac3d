@@ -6,6 +6,14 @@
 import nen from './nen.webp';
 import nenDuaCa from './nen-dua-ca.webp';
 import nenXauNgoc from './nen-xau-ngoc.webp';
+import nenMoNgoc from './nen-mo-ngoc.webp';
+import trai from './trai.webp';
+import ngocTrai from './ngoc-trai.webp';
+import hat from './hat.webp';
+import loa from './loa.webp';
+import traiMang1 from './trai-mang-1.webp';
+import traiMang2 from './trai-mang-2.webp';
+import traiMang3 from './trai-mang-3.webp';
 import ngocMang from './ngoc-mang.webp';
 import banTay from './ban-tay.webp';
 import ngoc from './ngoc.webp';
@@ -35,6 +43,14 @@ const URL = {
   nen,
   'nen-dua-ca': nenDuaCa,
   'nen-xau-ngoc': nenXauNgoc,
+  'nen-mo-ngoc': nenMoNgoc,
+  trai,
+  'ngoc-trai': ngocTrai,
+  hat,
+  loa,
+  'trai-mang-1': traiMang1,
+  'trai-mang-2': traiMang2,
+  'trai-mang-3': traiMang3,
   'ngoc-mang': ngocMang,
   'ban-tay': banTay,
   ngoc,
@@ -65,12 +81,12 @@ export type HinhTro = keyof typeof URL;
 /** Ảnh cá cho nút vào trò (R-TRO-1). */
 export const ANH_NUT_CAU_CA: string = ca1;
 /** Ảnh trên nút vào từng trò (R-TRO-1). */
-export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi', string>> = { 'cau-ca': ca1, 'dua-ca': ca2, 'xau-chuoi': ngocMang };
+export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'mo-ngoc', string>> = { 'cau-ca': ca1, 'dua-ca': ca2, 'xau-chuoi': ngocMang, 'mo-ngoc': traiMang1 };
 
 /** Chỗ + cỡ một hình trong khung 844 × 390 (như ảnh mẫu): x, y (góc trên trái), rộng, cao. */
 export type ViTri = readonly [number, number, number, number];
 /** Hình nền (cả màn) — không có chỗ đặt. */
-export type NenTro = 'nen' | 'nen-dua-ca' | 'nen-xau-ngoc';
+export type NenTro = 'nen' | 'nen-dua-ca' | 'nen-xau-ngoc' | 'nen-mo-ngoc';
 export const VI_TRI = viTriRaw as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
 
 /** Một hình đã nạp + bản xám (mạng mất, sao chưa đạt). */
@@ -113,6 +129,9 @@ function nap(url: string): Promise<HTMLImageElement> {
   return img.decode().then(() => img);
 }
 
+/** Hình có bản xám (mạng mất, sao chưa đạt, trai khép sai). */
+const XAM = new Set<HinhTro>(['luoi-cau', 'sao', 'ngoc-mang', 'trai', 'trai-mang-1', 'trai-mang-2', 'trai-mang-3']);
+
 let dangNap: Promise<TroArt> | null = null;
 
 /** Nạp mọi hình (một lần; lần sau trả cùng promise). Nạp lười khi mở trò lần đầu — không nạp dưới màn tải. */
@@ -120,7 +139,7 @@ export function napTroArt(): Promise<TroArt> {
   dangNap ??= Promise.all(
     (Object.keys(URL) as HinhTro[]).map(async (k) => {
       const img = await nap(URL[k]);
-      const xam = k === 'luoi-cau' || k === 'sao' || k === 'ngoc-mang' ? xamHoa(img) : img;
+      const xam = XAM.has(k) ? xamHoa(img) : img;
       return [k, { img, w: img.naturalWidth, h: img.naturalHeight, xam }] as const;
     }),
   ).then((list) => Object.fromEntries(list) as unknown as TroArt);

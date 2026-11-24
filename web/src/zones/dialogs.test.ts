@@ -75,11 +75,12 @@ describe('Hội thoại Lão Canh', () => {
     expect(d.lines.map((l) => l.text).join(' ')).toContain('canh năm là năm tiếng');
   });
 
-  it('R-NPC-12 / R-TRO-1: chủ trò Long Cung — lời giới thiệu + "Chơi …" mở trò, "Cách chơi" mở bảng; Tôm Binh Tuần Biển báo trò sắp mở', () => {
+  it('R-NPC-12 / R-TRO-1: chủ trò Long Cung — lời giới thiệu + "Chơi …" mở trò, "Cách chơi" mở bảng; Tôm Binh Tuần Biển chủ trò Mò ngọc', () => {
     const tro: [string, string, string, string][] = [
       ['quy-thua-tuong', 'Quy Thừa Tướng', 'cau-ca', 'Chơi Câu cá'],
       ['cua-tuong', 'Cua Tướng', 'dua-ca', 'Chơi Đưa cá'],
       ['long-nu', 'Long Nữ', 'xau-chuoi', 'Chơi Xâu ngọc'],
+      ['tom-binh', 'Tôm Binh Tuần Biển', 'mo-ngoc', 'Chơi Mò ngọc'],
     ];
     const of = (id: string) => DIALOGS.find((d) => d.npc === id);
     for (const [id, name, game, nut] of tro) {
@@ -94,10 +95,8 @@ describe('Hội thoại Lão Canh', () => {
     expect(of('quy-thua-tuong')!.lines[0].text).toMatch(/cháu/);
     expect(of('quy-thua-tuong')!.lines[0].text).toMatch(/Lão/);
     expect(of('long-nu')!.lines[0].text).toMatch(/^Em /);
-    const tom = of('tom-binh')!;
-    expect(tom.name).toBe('Tôm Binh Tuần Biển');
-    const all = tom.lines.flatMap((l) => [l.text, ...l.choices.map((x) => x.text)]).join(' ');
-    expect(all).toContain('sắp mở');
-    expect(tom.lines.flatMap((l) => l.choices).some((x) => x.action === 'tro')).toBe(false); // chưa có trò — không mở màn
+    const all = of('tom-binh')!.lines.flatMap((l) => [l.text, ...l.choices.map((x) => x.text)]).join(' ');
+    expect(all).not.toContain('sắp mở');
+    expect(all).toMatch(/\{Goi\}/);
   });
 });

@@ -244,6 +244,8 @@ export class PhanHoi {
   private loi = '';
   private mangMat = -1;
   private doiLuc = -99;
+  /** dời dòng lời xuống thêm (điểm khung) — màn có vật ngay dưới ô đề (loa Mò ngọc) */
+  loiDy = 0;
 
   constructor(readonly giam = giamChuyenDong()) {}
 
@@ -317,7 +319,7 @@ export class PhanHoi {
     g.font = `700 14px ${font}`;
     const w = Math.min(kw + 60, g.measureText(this.loi).width + 26);
     const cx = kx + kw / 2;
-    const cy = ky + kh + 12;
+    const cy = ky + kh + 12 + this.loiDy;
     g.beginPath();
     g.roundRect(cx - w / 2, cy - 12, w, 24, 12);
     g.fillStyle = 'rgba(251,244,228,.95)';

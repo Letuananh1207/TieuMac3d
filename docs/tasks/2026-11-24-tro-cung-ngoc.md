@@ -121,10 +121,10 @@ không khu mới), các vùng khác (khung dùng chung nhưng chỉ bật ở `b
 - [x] 5.2 `duaCaPaint.ts`: hang, nhãn dưới cửa, cá theo ngón tay, bàn tay gợi ý **chỉ ván đầu tiên** của trò, đường chấm vẽ code. Ảnh so.
 
 ### K6 — T3 Mò Ngọc Trai Nghe Âm (phụ thuộc Q4)
-- [ ] 6.1 Luật `moNgoc.ts`: loa tự phát âm từ (bấm loa nghe lại), 3 trai mở hiện 3 chữ (ô chữ trên ngọc), 6 s vòng sáng thu nhỏ → khép =
+- [x] 6.1 Luật `moNgoc.ts`: loa tự phát âm từ (bấm loa nghe lại), 3 trai mở hiện 3 chữ (ô chữ trên ngọc), 6 s vòng sáng thu nhỏ → khép =
   sai; 5 câu / ván rút từ 10 từ của màn (ưu tiên từ sai / chưa hỏi), 3 mạng; chuỗi 5 hạt dưới đáy. Màn chỉ chơi được khi đủ âm (`coAmTu`
   cả 10 từ) — thiếu → nút màn mờ "Đang biên soạn" (R-TRO-8). Test.
-- [ ] 6.2 `moNgocPaint.ts` + phát âm qua `ui/amTu.ts` (`phatTu`). Ảnh so.
+- [x] 6.2 `moNgocPaint.ts` + phát âm qua `ui/amTu.ts` (`phatTu`). Ảnh so.
 - [ ] 6.3 (việc riêng, song song) âm HSK 4: `am-tu.sh` nhận `--cap 4` (đang chỉ giáo trình cũ) → 1 000 âm từ → người dùng nghe duyệt
   (`design/am/mau-nghe.md`) → `npm run am`. Ước dung lượng ≈ 1 000 × ~8 KB ≈ 8 MB thêm vào app.
 
@@ -268,3 +268,16 @@ flutter test -r failures-only test/journey/tro_test.dart · dart tool/rule_trace
 - Luật: R-TRO-1/4/5 sửa, thêm R-TRO-10/11; `troGames` / `TRO_MA` thêm `dua-ca`, `xau-chuoi` (cầu nối không đổi dạng).
 - Ảnh so mẫu: `docs/tasks/anh/V262-dua-ca-so.jpg`, `docs/tasks/anh/V262-xau-ngoc-so.jpg` (vòng 2: ngọc rời to + nằm trên án, ngọc xâu cỡ mẫu).
 - Còn chờ: P1 (thẻ kết quả vẫn tạm), P3 (nền), âm HSK 4 → K6 Mò ngọc trai.
+
+## Đợt 3 — đã làm (2026-11-24, nhánh `viec/mo-ngoc`)
+- K6 **Mò ngọc trai** (R-TRO-16 mới): `games/tuVungTro/moNgoc.ts` (`chonTuMo` 5 câu — sai trước, rồi từ chưa hỏi trong lần mở trò;
+  `cauNgheChu` 3 chữ khác nghĩa ngắn + **khác âm**; `VanMo` vòng sáng 6 s, hết giờ = `Van.lo()`; `manDuAm`) + `moNgoc.test.ts`; màn
+  `web/src/tuVungTroMo.ts` (thay tên `moNgocPaint.ts` cho cùng kiểu 3 màn kia): loa tự đọc + chạm nghe lại (`TroAm.docTu` → `amTu.phatTu`,
+  theo nút "Tiếng", **hạ nhạc nền còn 1/4 ~1,6 s**), 3 trai mở, trai khép = nắp lật úp quanh bản lề (mẫu không có trai khép), chuỗi 5 hạt.
+  Màn thiếu âm → vỏ sò mờ "Đang biên soạn" (`ChonManMo.bienSoan`); hiện HSK 4 **100 / 100 màn đủ âm**.
+- Âm: tông nhạc Son cung `mo-ngoc`, tiếng `khep` (R-TRO-12). Thua: "Hết ngọc trai".
+- Hình: `tool/cat_tro_cung_ngoc.py` cắt `trai` (nửa trái vỏ phải lật đối xứng — nửa phải dính san hô; chỗ ngọc vá màu lòng vỏ), `ngoc-trai`,
+  `hat`, `loa`, `trai-mang-1…3`, nền tạm `nen-mo-ngoc` (P3 cần thêm nền sạch cho màn này).
+- Chỗ vào: `troTuVung` thêm Bãi Trai (16; 15) `mo-ngoc` / `tom-binh` → nút "Mò ngọc" + lời Tôm Binh "Chơi Mò ngọc / Cách chơi / Tạm biệt";
+  bảng cách chơi `gameGuides.ts`. Luật sửa R-TRO-1/4/12/13/14/15, R-NPC-12; `TRO_MA` / `troGames` / `TRO_GAMES` + `docs/bridge.md` thêm `mo-ngoc`.
+- Ảnh so: `docs/tasks/anh/V262-mo-ngoc-so.jpg` (vòng 2: dòng "Chính xác!" dời xuống dưới loa, nắp khép sâu hơn, vá nền vỏ trái).

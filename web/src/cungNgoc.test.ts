@@ -135,15 +135,16 @@ describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-2
   const ok = reach(spec.player.start[0], spec.player.start[1]);
   const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
 
-  it('R-TRO-1: ba chỗ vào là NPC chủ trò (không biển gỗ): Bến Câu (11; 21,8), Hang Cá (−9,5; 8), Án Ngọc (−3; 13)', () => {
+  it('R-TRO-1: bốn chỗ vào là NPC chủ trò (không biển gỗ): Bến Câu (11; 21,8), Hang Cá (−9,5; 8), Án Ngọc (−3; 13), Bãi Trai (16; 15)', () => {
     expect(spec.troTuVung).toEqual([
       { game: 'cau-ca', cap: 4, x: 11, z: 21.8, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
       { game: 'dua-ca', cap: 4, x: -9.5, z: 8, rotY: 0, name: 'Hang Cá', npc: 'cua-tuong' },
       { game: 'xau-chuoi', cap: 4, x: -3, z: 13, rotY: 0, name: 'Án Ngọc', npc: 'long-nu' },
+      { game: 'mo-ngoc', cap: 4, x: 16, z: 15, rotY: 0, name: 'Bãi Trai', npc: 'tom-binh' },
     ]);
     // NPC chủ trò đứng đúng chỗ vào; cụm vật cùng tâm
     for (const t of spec.troTuVung) {
-      expect(spec.npcs.find((n) => n.id === t.npc)).toMatchObject({ x: t.x, z: t.z });
+      expect(spec.npcs.find((n) => n.id === t.npc && !n.trangTri)).toMatchObject({ x: t.x, z: t.z });
       expect(spec.chuTro.cum.some((c) => c.x === t.x && c.z === t.z)).toBe(true);
     }
   });
@@ -171,13 +172,12 @@ describe('Cung Ngọc — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-2
     expect(spec.chuTro.cum.map((c) => c.kieu)).toEqual(['ben-cau', 'hang-ca', 'an-ngoc', 'bai-trai']);
     const cum = spec.chuTro.cum;
     for (let i = 0; i < cum.length; i++) for (let j = i + 1; j < cum.length; j++) expect(Math.hypot(cum[i].x - cum[j].x, cum[i].z - cum[j].z)).toBeGreaterThanOrEqual(8);
-    // Bãi Trai: Tôm Binh Tuần Biển (nói chuyện được — trò sắp mở), hai Tôm Binh lùa cá là trang trí
+    // Bãi Trai: Tôm Binh Tuần Biển (chủ trò Mò ngọc), hai Tôm Binh lùa cá là trang trí
     const tom = spec.npcs.filter((n) => n.id === 'tom-binh');
     expect(tom.map((n) => [n.x, n.z, !!n.trangTri])).toEqual([
       [-10.8, 8.3, true],
       [-8.2, 8.3, true],
       [16, 15, false],
     ]);
-    expect(spec.troTuVung.some((t) => t.x === 16)).toBe(false); // Mò ngọc trai chưa có trò — không nút vào trò
   });
 });

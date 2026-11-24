@@ -2,8 +2,10 @@
  * Nối tiếng + nhạc nền trò từ vựng 2D vào Web Audio (R-TRO-12, V-263): mẫu tiếng dựng một lần (`troSound.ts`), nhạc nền ngũ cung
  * lên lịch trước 0,4 s, mỗi 120 ms lên lịch tiếp; chuỗi tiếng → nén (DynamicsCompressor) → loa. Bật / tắt nhạc, tiếng nhớ trên máy
  * (localStorage, lỗi → mặc định bật). WebView chặn tiếng khi chưa chạm → mở ở lần chạm / phím kế tiếp. Tab ẩn → `suspend` (nhạc
- * dừng tại chỗ, tiếng lỡ không phát bù).
+ * dừng tại chỗ, tiếng lỡ không phát bù). Đọc âm từ (Mò ngọc — R-TRO-16) qua `amTu.ts`, theo nút "Tiếng", hạ nhạc nền lúc đọc.
  */
+import type { Tu } from '../../zones/tuVung/tu';
+import { dungAm, phatTu } from '../amTu';
 import { lichNhac, TRO_TIENG, TRO_TIENG_GAIN, troSamples, type NhacTong, type TroTieng } from './troSound';
 
 const KHOA_NHAC = 'tro.nhac';
@@ -14,6 +16,9 @@ const VOL_TIENG = 0.9;
 /** Lên dần / xuống dần (hằng thời gian, s): lên ~1 s, xuống ~0,5 s. */
 const TAU_LEN = 0.3;
 const TAU_XUONG = 0.15;
+/** Hạ nhạc khi đọc âm từ: còn 1/4, giữ ~1,6 s rồi lên lại (R-TRO-12). */
+const HA_CON = 0.25;
+const HA_GIAY = 1.6;
 const TRUOC = 0.4;
 const MOI = 120;
 
@@ -90,10 +95,25 @@ export class TroAm {
     src.start();
   }
 
-  /** Nhạc nền theo trò (mở màn trò) / `null` (đóng trò): lên dần / xuống dần. */
+  /** Nhạc nền theo trò (mở màn trò) / `null` (đóng trò): lên dần / xuống dần. Đóng trò → dừng âm từ đang đọc. */
   nhac(tong: NhacTong | null): void {
     this.tong = tong;
+    if (!tong) dungAm();
     this.capNhatNhac();
+  }
+
+  /** Đọc âm từ [t] (R-AM-5) nếu bật "Tiếng"; nhạc nền hạ tạm cho nghe rõ. Không đọc được → `false`. */
+  docTu(t: Pick<Tu, 'id' | 'am' | 'amCau'>): boolean {
+    if (!this._tieng || !phatTu(t)) return false;
+    const ctx = this.ctx;
+    const g = this.nhacG;
+    if (ctx && g && this.vong && this._nhac) {
+      const now = ctx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setTargetAtTime(VOL_NHAC * HA_CON, now, 0.06);
+      g.gain.setTargetAtTime(VOL_NHAC, now + HA_GIAY, TAU_LEN);
+    }
+    return true;
   }
 
   private capNhatNhac(): void {

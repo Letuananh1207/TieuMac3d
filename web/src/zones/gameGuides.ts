@@ -130,7 +130,7 @@ const TRUC_LAM_GUIDES: Record<string, GameGuide> = {
   },
 };
 
-/** Trò từ vựng 2D ở Cung Ngọc Đáy Biển (R-TRO-1…7, V-262). */
+/** Trò từ vựng 2D ở Cung Ngọc Đáy Biển (R-TRO-1…16, V-262). */
 const TRO_GUIDES: Record<string, GameGuide> = {
   'cau-ca': {
     label: 'Cách chơi',
@@ -182,6 +182,23 @@ const TRO_GUIDES: Record<string, GameGuide> = {
     tipBy: '',
     tipTitle: 'Mẹo',
     tip: 'Tìm chủ ngữ trước (ai, cái gì), rồi đến việc làm — câu tiếng Trung đi như vậy.',
+  },
+  'mo-ngoc': {
+    label: 'Cách chơi',
+    eyebrow: 'Cung Ngọc Đáy Biển · Cách chơi',
+    name: 'Mò ngọc trai',
+    intro: 'Nghe âm, chọn đúng ngọc chữ — luyện nghe từ vựng HSK 4.',
+    figure: 'none',
+    caption: 'Ốc loa đọc một từ — chạm **ngọc trai mang đúng chữ** trong ba vỏ trai.',
+    sections: [
+      { title: 'Màn', body: 'Mỗi màn **5 câu** lấy từ 10 từ của màn. Qua màn (còn ngọc trai) thì **mở màn sau**.' },
+      { title: 'Nghe', body: 'Mỗi câu loa **tự đọc**; chạm loa để **nghe lại** bao nhiêu lần cũng được.' },
+      { title: 'Vòng sáng', body: 'Quanh ngọc có **vòng sáng 6 giây**. Hết vòng mà chưa chọn thì trai khép — tính là sai, rồi mở lại.' },
+      { title: 'Ngọc trai', body: '**3 ngọc trai**. Chọn sai hoặc hết giờ mất một ngọc. Còn 3 / 2 / 1 = **3 / 2 / 1 sao**; mỗi sao mới **+1 Văn tiền**.' },
+    ],
+    tipBy: '',
+    tipTitle: 'Mẹo',
+    tip: 'Nghe kỹ thanh điệu — chữ khác nhau thường khác thanh. Chưa chắc thì chạm loa nghe lại.',
   },
 };
 
