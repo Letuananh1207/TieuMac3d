@@ -3,6 +3,23 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.7 — Ảnh 4 góc cho Tripo: bốn NPC Long Cung (Quy Thừa Tướng, Cua Tướng, Tôm Binh, Long Nữ) (V-264)
+
+- Loại: ảnh mẫu model (nhân vật) · Phiếu `docs/phieu_thiet_ke/2026-11-24-4-goc-chu-tro-long-cung.md`, từ concept 2026-11-24.5.
+- Ảnh `design/models/anh/`: `quy-thua-tuong-{truoc,sau,so-co}`, `cua-tuong-{truoc,sau,so-co}`, `long-nu-{truoc,sau,so-co}`,
+  `tom-binh-{truoc,trai,sau,phai,so-co}` (.png 1024 vuông, nền #DDDDDD, mỗi NPC chung một hệ số thu, chân ở 90 %; `-so-co` chỉ để duyệt).
+- Quyết định người dùng khi duyệt (khác phiếu):
+  - **Quy Thừa Tướng đứng** (chữ A, tay trống) — không ngồi xếp bằng; bỏ đệm tròn.
+  - **Cua Tướng** vẽ lại kiểu đất sét 3D mềm, **không nét viền đen**; áo choàng đỏ dài phủ lưng ở góc sau.
+  - **Tỉ lệ cao** so nhân vật chính: Cua Tướng đỉnh mũ ≈ 1,3 (chùm lông ≈ 1,45), Tôm Binh đỉnh mũ ≈ 1,05 (râu ≈ 1,3), Quy Thừa Tướng ≈ 1,1,
+    Long Nữ ≈ 1,05 trong ảnh (phiếu 1,2 — chỉnh khi nạp model nếu cần). Cua và Tôm phải cao bằng hoặc hơn nhân vật chính.
+  - **Bỏ góc trái / phải** cho Quy Thừa Tướng, Cua Tướng, Long Nữ: Gemini thử 3 lượt chỉ ra góc ¾, không ra nghiêng 90° → Tripo chạy hai góc
+    trước + sau. Tôm Binh đủ 4 góc (trái = mặt chỉ trái, phải = mặt chỉ phải).
+  - Long Nữ góc sau: đuôi rồng ló bên trái ảnh (bên trái của nàng), khớp góc trước.
+- Cách làm: Gemini web (Claude Desktop lái trên Chrome của người dùng); mỗi góc một chat, góc sau / bên / so cỡ gửi kèm ảnh góc trước đã duyệt.
+  Chrome chặn tải nhiều tệp → ảnh lấy qua nút "Sao chép hình ảnh" + clipboard (1024). Chuẩn hoá: Pillow (nền → #DDDDDD, cắt sao Gemini, thu chung).
+- Bước kế: người dùng chạy Tripo theo mục "Sau khi chốt" của phiếu (rùa / cua / Long Nữ: Front + Back) → phiên VS Code `tripo.sh` / `model:clean`.
+
 ## 2026-11-24.6 — Chủ trò Long Cung đặt vào Cung Ngọc + Bãi Trai mở trò Mò ngọc trai (cảnh 3D — bố cục, V-264 + V-262 K6)
 
 - Loại: cảnh 3D (bố cục) · luồng/luật. Áp concept 2026-11-24.5. Đặc tả `design/scene/bong-lai.json`: `troTuVung[].npc` (có NPC → không
