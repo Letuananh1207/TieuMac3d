@@ -15,7 +15,7 @@ import { townFootprints } from './congTrinhBienSpec';
 import { addSeaTown } from './congTrinhBien';
 import { addPalace } from './cungVoSo';
 import { addBubbles, addFish } from './dongBien';
-import { instMaterial, onPath, plain, shadeY, taperTube, v3, type V3 } from './hinhBien';
+import { instMaterial, onPath, PEBBLE_GAP, pebbleGeometry, plain, shadeY, taperTube, v3, type V3 } from './hinhBien';
 import { lambert } from './materials';
 import { seededRandom } from './random';
 import type { SceneSpec } from './spec';
@@ -40,8 +40,8 @@ function branchCoralGeometry(): THREE.BufferGeometry {
     [0.02, 1.1, 0.34],
   ];
   for (const [x, y, z] of arms) {
-    const pts = new THREE.CatmullRomCurve3([v3(0, 0.4, 0), v3(x * 0.55, 0.6, z * 0.55), v3(x * 0.85, y * 0.85, z * 0.85), v3(x, y, z)]).getPoints(5);
-    parts.push(taperTube(pts, 0.085, 0.05, 5));
+    const pts = new THREE.CatmullRomCurve3([v3(0, 0.4, 0), v3(x * 0.55, 0.6, z * 0.55), v3(x * 0.85, y * 0.85, z * 0.85), v3(x, y, z)]).getPoints(3);
+    parts.push(taperTube(pts, 0.085, 0.05, 4)); // V-277: 3 đoạn × 4 cạnh (map rộng, nhiều cụm hơn — ≈ 150 tam giác một cây)
   }
   return shadeY(mergeGeometries(parts.map(plain))!, 0.9);
 }
@@ -56,7 +56,7 @@ function tubeCoralGeometry(): THREE.BufferGeometry {
     [-0.08, 0.24, 0.52, -0.2],
   ];
   const parts = tubes.map(([x, z, h, lean]) => {
-    const c = new THREE.CylinderGeometry(0.11, 0.13, h, 7).translate(0, h / 2, 0);
+    const c = new THREE.CylinderGeometry(0.11, 0.13, h, 6).translate(0, h / 2, 0);
     c.rotateZ(-lean * 0.35).rotateX(z * 0.8).translate(x, 0, z);
     return plain(c);
   });
@@ -309,7 +309,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   const onPlinth = (x: number, z: number): boolean =>
     (p.enabled && Math.hypot(x - p.x, z - p.z) < p.plinthR + 0.3) || f.plazas.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 0.3); // nền cung, quảng trường
   for (const s of f.sand) {
-    const n = Math.round((Math.PI * 2 * s.r) / 0.55);
+    const n = Math.round((Math.PI * 2 * s.r) / PEBBLE_GAP);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const x = s.x + Math.sin(a) * (s.r + 0.08);
@@ -322,7 +322,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
       const dx = pt.to[0] - pt.from[0];
       const dz = pt.to[1] - pt.from[1];
       const L = Math.hypot(dx, dz);
-      const n = Math.round(L / 0.55);
+      const n = Math.round(L / PEBBLE_GAP);
       for (const side of [-1, 1]) {
         const off = pt.width / 2 + 0.2;
         for (let i = 0; i <= n; i++) {
@@ -336,7 +336,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   }
   if (f.yardPebbles && yard.enabled) {
     const R = yard.radius + 0.2;
-    const n = Math.round((Math.PI * 2 * R) / 0.55);
+    const n = Math.round((Math.PI * 2 * R) / PEBBLE_GAP);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const x = yard.center[0] + Math.sin(a) * R;
@@ -345,7 +345,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     }
   }
   if (pebbles.length) {
-    const geo = shadeY(new THREE.IcosahedronGeometry(1, 0), 0.5, 0.75);
+    const geo = shadeY(pebbleGeometry(), 0.5, 0.75);
     const mesh = new THREE.InstancedMesh(geo, instMaterial(look), pebbles.length);
     pebbles.forEach((pb, i) => {
       q.setFromAxisAngle(v3(0, 1, 0), rand() * Math.PI);

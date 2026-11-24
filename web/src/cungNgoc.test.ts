@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Colliders } from './collision/colliders';
 import { canStep } from './player/controller';
@@ -44,7 +44,7 @@ function reach(x0: number, z0: number): Set<string> {
       const ni = i + di;
       const nj = j + dj;
       const k = key(ni, nj);
-      if (seen.has(k) || Math.abs(ni * STEP) > 40 || Math.abs(nj * STEP - 18) > 40) continue;
+      if (seen.has(k) || Math.abs(ni * STEP - 2) > 46 || Math.abs(nj * STEP - 32) > 48) continue; // map V-277: x −40…44, z −12…77
       if (clearanceAt(colliders, ni * STEP, nj * STEP) <= 0.45) continue;
       if (!canStep(world.surface, i * STEP, j * STEP, ni * STEP, nj * STEP)) continue;
       seen.add(k);
@@ -59,14 +59,16 @@ describe('Long Cung — đi được (V-110)', () => {
   const ok = reach(start[0], start[1]);
   const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
 
-  it('R-HANH-10: giữ bãi hạc (0; 39), chỗ xuất phát (−1,25; 39) và cổng "Chợ Đêm Đèn Hoa" (−9; 42,2); đi bộ tới tâm vùng cổng', () => {
-    expect(spec.stoneYard).toMatchObject({ enabled: true, center: [0, 39] });
-    expect(start).toEqual([-1.25, 39]);
+  it('R-HANH-10: bãi hạc (0,5; 68), chỗ xuất phát (−0,75; 68) và cổng "Chợ Đêm Đèn Hoa" (−8,5; 71,2) ở mép nam (V-277); đi bộ tới tâm vùng cổng', () => {
+    expect(spec.stoneYard).toMatchObject({ enabled: true, center: [0.5, 68] });
+    expect(start).toEqual([-0.75, 68]);
     expect(spec.portals).toHaveLength(1);
     const r = portalRect(spec.portals[0]);
     expect(spec.portals[0].label).toBe('Chợ Đêm Đèn Hoa');
-    expect([(r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2]).toEqual([-9, 42.2]);
-    expect(at(-9, 42.2)).toBe(true);
+    expect([(r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2]).toEqual([-8.5, 71.2]);
+    expect(at(-8.5, 71.2)).toBe(true);
+    // tới từ Chợ Đêm: nhìn về bắc (lệch ≤ 15°) — thấy cổng + trục + cung
+    expect(Math.abs(spec.portals[0].arrive.rotY - 180)).toBeLessThanOrEqual(15);
     // chỗ đứng khi từ Chợ Đêm tới không vướng cột san hô
     expect(clearanceAt(colliders, ...spec.portals[0].arrive.at)).toBeGreaterThan(0.5);
   });
@@ -94,13 +96,15 @@ describe('Long Cung — đi được (V-110)', () => {
     for (const c of sea.clams) expect(at(c.x, c.z)).toBe(false);
     for (const c of sea.pillars) expect(at(c.x, c.z)).toBe(false);
     expect(sea.caves.length).toBeGreaterThanOrEqual(4);
-    expect(at(13, 22)).toBe(true); // giữa bãi cát đông
-    expect(at(0.4, 28)).toBe(true); // trên trục cát
+    expect(at(-16, 40)).toBe(true); // bãi trống tây giữa hai nha môn
+    expect(at(0.5, 36)).toBe(true); // trên trục cát
   });
 
-  it('R-HANH-10: ranh đi được — không ra ngoài vùng sương', () => {
-    expect(at(0, 52)).toBe(false);
-    expect(at(-34, 20)).toBe(false);
+  it('R-HANH-10: ranh đi được x −40 … 44, z −12 … 77 (V-277) — không ra ngoài vùng sương', () => {
+    expect(spec.bounds).toMatchObject({ enabled: true, from: [-40, -12], to: [44, 77] });
+    expect(at(0, 79)).toBe(false);
+    expect(at(-43, 20)).toBe(false);
+    expect(at(-38, 20)).toBe(true);
   });
 });
 
@@ -113,9 +117,9 @@ describe('Long Cung — cảnh (V-110)', () => {
     expect(spec.farMountains.layers).toEqual([]);
   });
 
-  it('R-BANDO-2: bản đồ lớn — 5 tên khu + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
+  it('R-BANDO-2: bản đồ lớn — 6 tên khu (V-277 thêm Phố San Hô) + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
     const m = buildAreaMap(spec, { sceneNames: {} });
-    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Quảng Trường', 'Thuỷ Trại', 'Chòi Tuần Biển']);
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Quảng Trường', 'Phố San Hô', 'Thuỷ Trại', 'Chòi Tuần Biển']);
     // đình / lầu ghi tên nhà (không trùng tên khu); cổng Long Cung là dấu cổng
     expect(m.labels.filter((l) => l.kind === 'nha').map((l) => l.text)).toEqual(['Thuỷ Tạ', 'Lầu Trống', 'Lầu Chuông', 'Ngọc Các']);
     expect(m.icons.filter((i) => i.kind === 'son-mon')).toHaveLength(1);
@@ -144,12 +148,12 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
   };
   const chuTro = (t: { npc?: string }) => spec.npcs.find((q) => q.id === t.npc && !q.trangTri)!;
 
-  it('R-TRO-1: bốn chỗ vào là NPC chủ trò ở bốn góc quanh trục: Hang Cá (−14; 10) tây bắc, Bến Câu (−16; 31) tây nam, Án Ngọc (19; 14) đông bắc, Bãi Trai (20; 33) đông nam', () => {
+  it('R-TRO-1: bốn chỗ vào là NPC chủ trò ở bốn góc quanh trục (V-277 giãn): Hang Cá (−24; 12) tây bắc, Bến Câu (−24; 53) tây nam, Án Ngọc (28; 16) đông bắc, Bãi Trai (28; 53) đông nam', () => {
     expect(spec.troTuVung).toEqual([
-      { game: 'cau-ca', cap: 4, x: -16, z: 31, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
-      { game: 'dua-ca', cap: 4, x: -14, z: 10, rotY: 0, name: 'Hang Cá', npc: 'cua-tuong' },
-      { game: 'xau-chuoi', cap: 4, x: 19, z: 14, rotY: 0, name: 'Án Ngọc', npc: 'long-nu' },
-      { game: 'mo-ngoc', cap: 4, x: 20, z: 33, rotY: 0, name: 'Bãi Trai', npc: 'tom-binh' },
+      { game: 'cau-ca', cap: 4, x: -24, z: 53, rotY: 0, name: 'Bến Câu', npc: 'quy-thua-tuong' },
+      { game: 'dua-ca', cap: 4, x: -24, z: 12, rotY: 0, name: 'Hang Cá', npc: 'cua-tuong' },
+      { game: 'xau-chuoi', cap: 4, x: 28, z: 16, rotY: 0, name: 'Án Ngọc', npc: 'long-nu' },
+      { game: 'mo-ngoc', cap: 4, x: 28, z: 53, rotY: 0, name: 'Bãi Trai', npc: 'tom-binh' },
     ]);
     // NPC chủ trò đứng đúng chỗ vào; cụm vật cùng tâm, cùng hướng với NPC
     for (const t of spec.troTuVung) {
@@ -183,28 +187,28 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
       // Long Nữ đứng sau án ngọc (quầy chắn ngay trước mặt) — thoáng từ 2,3 m
       for (const d of t.game === 'xau-chuoi' ? [2.3, 2.6, 3] : [1.5, 2, 2.5, 3]) expect([t.name, d, clearanceAt(colliders, ...truocMat(n, d)) > 0.3]).toEqual([t.name, d, true]);
     }
-    for (const z of [32, 26, 16]) expect(at(0.4, z)).toBe(true); // trục (z 20 là bệ Định Hải giữa quảng trường — đi vòng)
-    expect(at(-6, 30.5)).toBe(true); // lối nhánh tây nam
-    expect(at(8, 31)).toBe(true); // lối nhánh đông nam
-    expect(at(-6, 15.8)).toBe(true); // lối nhánh tây bắc
-    expect(at(9, 17)).toBe(true); // lối nhánh đông bắc
-    expect(at(13, 22)).toBe(true); // giữa hai lối nhánh đông
+    for (const z of [48, 40, 24, 16]) expect(at(0.4, z)).toBe(true); // trục (z 29 là bệ Định Hải giữa quảng trường — đi vòng)
+    expect(at(-10.6, 52.4)).toBe(true); // lối nhánh tây nam
+    expect(at(13.1, 52.5)).toBe(true); // lối nhánh đông nam
+    expect(at(-10.8, 21.2)).toBe(true); // lối nhánh tây bắc
+    expect(at(13.2, 23)).toBe(true); // lối nhánh đông bắc
+    expect(at(20, 36)).toBe(true); // giữa hai lối nhánh đông
     expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // bậc tím trước cửa vẫn trống
   });
 
-  it('R-TRO-1: cụm vật chặn (lưới phơi, ba hang, án ngọc, vỏ trai); các chỗ cách nhau ≥ 18 m — không co cụm', () => {
-    expect(clearanceAt(colliders, -16.82, 32.55)).toBeLessThanOrEqual(0); // lưới phơi trên sàn Thuỷ Tạ (bến gỗ riêng bỏ — V-275)
-    expect(clearanceAt(colliders, -16.46, 8.28)).toBeLessThanOrEqual(0); // hang giữa
-    expect(clearanceAt(colliders, 18.09, 14.28)).toBeLessThanOrEqual(0); // án ngọc
+  it('R-TRO-1: cụm vật chặn (lưới phơi, ba hang, án ngọc, vỏ trai); các chỗ cách nhau ≥ 30 m (V-277) — không co cụm', () => {
+    expect(clearanceAt(colliders, -24.82, 54.55)).toBeLessThanOrEqual(0); // lưới phơi trên sàn Thuỷ Tạ (bến gỗ riêng bỏ — V-275)
+    expect(clearanceAt(colliders, -26.46, 10.28)).toBeLessThanOrEqual(0); // hang giữa
+    expect(clearanceAt(colliders, 27.14, 16.4)).toBeLessThanOrEqual(0); // án ngọc
     expect(spec.chuTro.cum.map((c) => c.kieu)).toEqual(['ben-cau', 'hang-ca', 'an-ngoc', 'bai-trai']);
     const cum = spec.chuTro.cum;
-    for (let i = 0; i < cum.length; i++) for (let j = i + 1; j < cum.length; j++) expect(Math.hypot(cum[i].x - cum[j].x, cum[i].z - cum[j].z)).toBeGreaterThanOrEqual(18);
+    for (let i = 0; i < cum.length; i++) for (let j = i + 1; j < cum.length; j++) expect(Math.hypot(cum[i].x - cum[j].x, cum[i].z - cum[j].z)).toBeGreaterThanOrEqual(30); // V-277: 18 → 30 m
     // Bãi Trai: Tôm Binh Tuần Biển (chủ trò Mò ngọc), hai Tôm Binh lùa cá (trang trí) đứng hai bên Cua Tướng
     const tom = spec.npcs.filter((n) => n.id === 'tom-binh');
     expect(tom.map((n) => [n.x, n.z, !!n.trangTri])).toEqual([
-      [-14.5, 11.25, true],
-      [-13, 9.1, true],
-      [20, 33, false],
+      [-24.5, 13.25, true],
+      [-23, 11.1, true],
+      [28, 53, false],
     ]);
   });
 

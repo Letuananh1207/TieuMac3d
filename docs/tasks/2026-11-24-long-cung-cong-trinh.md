@@ -178,3 +178,23 @@ Công trình nổi bật cho Tripo (decisions/0003) — **để sau, tuỳ chọ
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run scene:check && npm run build ·
 cd app && flutter analyze · dart tool/rule_trace.dart · ảnh so concept 3 góc + số draw call / tam giác / fps trước – sau
+
+## V-277 — nới bố cục theo concept (người dùng 2026-11-24: "quá hẹp, không giống ảnh minh hoạ")
+
+Làm 2026-11-24, nhánh `viec/long-cung-rong` — nới dần theo hướng B như đã ghi ("A là B thu nhỏ"), không làm lại.
+
+| Đo | V-275 đợt 1 | Concept (`toan-canh`, `cong-quang-truong`) | V-277 |
+|---|---|---|---|
+| Ranh đi được | 60 × 60 (x −28…32, z −12…48) | — | **84 × 89** (x −40…44, z −12…77); nền phẳng (−46…50, −18…82), mép vực 66 → 70 quanh (2; 30), đồi ra ngoài |
+| Chỗ xuất phát → cổng | 5,4 m (cổng chiếm hết khung) | cổng tiền cảnh, thấy quảng trường + cung | **12 m** (bãi hạc (0,5; 68), cổng (0,5; 56)); tới từ Chợ Đêm (−4,5; 70,8) nhìn 170° (trước 96° — nhìn ngang) |
+| Cổng → mép quảng trường | 7,6 m | ≈ 2 bề ngang cổng | **18 m** (Phố San Hô giữa) |
+| Quảng trường | ∅ 12, mép bắc sát bậc cung (0,5 m) | tròn, rộng ≈ 1,6 bề ngang cổng | **∅ 18** tâm (0,5; 29), cách bậc cung 6,5 m (cột rồng giữa) |
+| Nhà ốc ↔ trục | 4 m, chen z 27…29 | hai hàng so le, có khoảng | **6–11 m**, hàng z 42 / 47,5 trên hai bãi cát |
+| Nha môn ↔ trục / nhau | 13–20 m / ≥ 18 m, bãi ∅ 11–12 | bốn góc, sân riêng | **24–28 m / ≥ 37 m**, bãi riêng ∅ 14 không chạm nhau |
+| Cỡ so người (2,1 m) | cổng 6,2 (≈ 3×), nhà ốc 3,8–4,2 | cổng 2–2,5×, nhà ốc ≈ 2× | cổng giữ 6,2 (luật cổng ≥ 6 m — camera không lọt sau biển); nhà ốc 4,2–4,4 (≈ 2×) |
+
+- Nhà ốc → **vỏ ốc xoắn**: một ống xoắn liền 3,5 vòng thu nhỏ dần, chóp nhọn, mỗi vòng một màu (hồng / kem / tím) trên đế kem (`congTrinhBien.ts`).
+- Thuỷ Trại: trường mới `camps[].gate` (thiếu = `w`, như cũ) — cổng 7 m trong trại 13 × 8,5, rào trước từ trụ ra hai góc, lều to (r 1,6, thân 2,5 m) lộ hai bên cổng.
+- Màu: sương 26 / 120 → **40 / 150**; nền đáy biển `#7fbab0…` → `#5aa6a3…` (chỉ `bong-lai.json`).
+- Hiệu năng (Canvas 3D, SwiftShader): nhìn trên cao 71 DC / 158,0k ▲ (đã vượt trước việc) → **62 DC / 148,6k**; góc chơi 49 / 136,5k → 44 / 128,9k. Bù tam giác: cuội 20 → 15 tam giác + giãn 0,55 → 0,7 m, san hô nhánh ≈ 300 → 170, san hô ống 7 → 6 cạnh, ô địa hình 2 → 3 m. Chưa cần ẩn công trình xa.
+- Sổ: R-HANH-10, R-HANH-4, R-TRO-1, R-NPC-12, R-NGOI-1, R-BANDO-2, R-MAT-3 — **chưa chép online**. Ảnh `anh/V277-{toan-canh,cong-quang-truong,nguoi}-so.jpg`, `anh/V277-tren.jpg`.

@@ -26,7 +26,7 @@ export const seaFloorPart = definePart({
     'seaFloor.shellHouses': item({ x: 0, z: 0, r: 0, h: 0 }, { rotY: 0 }, all(range('r', 1, 5), range('h', 2, 8))),
     'seaFloor.lamps': item({ x: 0, z: 0 }, { h: 0 }, positive('h')),
     'seaFloor.bells': item({ x: 0, z: 0, kind: 'chuong', y: 0 }, { rotY: 0 }, all(oneOf('kind', ['chuong', 'trong']), range('y', 0.5, 4))),
-    'seaFloor.camps': item({ x: 0, z: 0, w: 0, d: 0 }, { rotY: 0 }, positive('w', 'd')),
+    'seaFloor.camps': item({ x: 0, z: 0, w: 0, d: 0 }, { rotY: 0, gate: 0 }, positive('w', 'd')),
     'seaFloor.towers': item({ x: 0, z: 0, h: 0, size: 0 }, { rotY: 0 }, positive('h', 'size')),
   }),
   check: (s): string[] => checkSeaFloor(s.seaFloor),

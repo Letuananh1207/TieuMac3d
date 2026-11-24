@@ -82,7 +82,7 @@ export interface BellSpec {
 
 /**
  * Thuỷ Trại: (x, z) = giữa cổng trại, cổng nhìn +z (trước khi quay `rotY` độ, tuỳ ý — vật cản là vòng tròn). Cổng hai trụ
- * san hô ở (±w/2; 0) cao 3,2 + xà + mái lam ngọc + 3 cờ tam giác trơn (đỏ / lam / lục), rào cọc san hô hai bên + sau (sâu `d`),
+ * san hô ở (±gate/2; 0) cao 3,2 + xà + mái lam ngọc + 3 cờ tam giác trơn (đỏ / lam / lục), rào cọc san hô hai bên + sau (sâu `d`),
  * hai lều tròn mái vỏ sò, giá binh khí đầu tròn — trong rào. Trước cổng trống (chỗ chủ trò đứng).
  */
 export interface CampSpec {
@@ -91,6 +91,11 @@ export interface CampSpec {
   rotY?: number;
   w: number;
   d: number;
+  /**
+   * khoảng giữa hai trụ cổng trại (m, V-277); hẹp hơn `w` → rào trước chạy từ trụ ra hai góc (như concept), lều hai bên sau
+   * lộ ra cạnh cổng. Thiếu = `w` (trụ ở hai góc trước — như V-275).
+   */
+  gate?: number;
 }
 
 /**
@@ -219,6 +224,7 @@ export function checkSeaTown(t: SeaTownSpec): string[] {
   });
   t.camps.forEach((c, i) => {
     if (c.w < 3 || c.d < 3) out.push(`seaFloor.camps[${i}]: rộng / sâu tối thiểu 3 m`);
+    if (c.gate !== undefined && !(c.gate >= 3 && c.gate <= c.w)) out.push(`seaFloor.camps[${i}].gate: 3 m … w`);
   });
   return out;
 }

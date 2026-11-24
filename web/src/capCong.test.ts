@@ -35,7 +35,7 @@ const NEW: { from: string; to: string; side: 'dong' | 'tay' | 'bac' | 'nam'; at:
   { from: 'to-lua', to: 'truong-thanh', side: 'dong', at: [46.6, 19.5], arrive: [43, 20] },
   { from: 'tu-cam-thanh', to: 'giang-nam', side: 'nam', at: [0, 81], arrive: [0, 77] },
   { from: 'tu-cam-thanh', to: 'truong-thanh', side: 'tay', at: [-63, 54], arrive: [-57.4, 54] },
-  { from: 'bong-lai', to: 'giang-nam', side: 'nam', at: [-9, 42.2], arrive: [-5, 41.8] },
+  { from: 'bong-lai', to: 'giang-nam', side: 'nam', at: [-8.5, 71.2], arrive: [-4.5, 70.8] },
 ];
 
 const portalOf = (from: string, to: string): PortalSpec | undefined => SPECS[from].portals.find((p) => p.scene === to);

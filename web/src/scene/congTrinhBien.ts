@@ -48,33 +48,39 @@ function group(scene: THREE.Scene, x: number, y: number, z: number, rotY = 0): {
   return { g, put };
 }
 
-/** Nhà ốc: 4 vòng xoắn thu dần (dải kem / hồng / tím), chóp nhọn, cửa vòm môi kem + rèm rong khép. */
+/**
+ * Nhà ốc (V-277 — vỏ ốc xoắn như concept `cong-quang-truong.png`): một ống xoắn ốc liền quấn quanh trục, to ở chân, thu nhỏ dần
+ * lên chóp nhọn; mỗi vòng xoắn một màu (dải kem / hồng / tím) → sọc chạy theo vòng xoáy. Đế trống tròn giữ chân chạm đất; cửa
+ * vòm môi kem + rèm rong khép.
+ */
 function shellHouse(put: Put, r: number, h: number, nacre: [string, string, string], lip: string, kelp: string, door: string): void {
-  const whorls = 4;
-  const band = [0, 1, 0, 2];
-  const wh = (h * 0.82) / whorls;
-  for (let i = 0; i < whorls; i++) {
-    const R = r * (1 - i * 0.21);
-    const R1 = r * (1 - (i + 1) * 0.21);
-    const prof = [
-      new THREE.Vector2(R * 0.9, 0),
-      new THREE.Vector2(R, wh * 0.3),
-      new THREE.Vector2(R * 0.93, wh * 0.72),
-      new THREE.Vector2(R1 * 0.92, wh * 1.02),
-    ];
-    put(new THREE.LatheGeometry(prof, 14), nacre[band[i]], [0, i * wh, 0]);
+  const turns = 3.5;
+  const per = 16; // điểm mỗi vòng
+  const top = h * 0.8; // tâm ống ở vòng cuối
+  const tube = (t: number): number => r * 0.56 * (1 - 0.82 * t); // bán kính ống
+  const orbit = (t: number): number => r * 0.47 * (1 - 0.9 * t); // tâm ống cách trục
+  const y0 = tube(0) * 0.78;
+  const at = (t: number): V3 => {
+    const a = t * turns * Math.PI * 2 + Math.PI; // bắt đầu sau lưng (cửa ở +z)
+    return v3(Math.sin(a) * orbit(t), y0 + Math.pow(t, 0.9) * (top - y0), Math.cos(a) * orbit(t));
+  };
+  // đế trống: chân ốc chạm đất, che đầu ống
+  put(new THREE.CylinderGeometry(r * 0.96, r, y0 * 1.05, 18), nacre[0], [0, (y0 * 1.05) / 2, 0]);
+  put(new THREE.SphereGeometry(tube(0), 10, 6), nacre[0], [at(0).x, at(0).y, at(0).z]);
+  const band = [1, 0, 2, 0]; // hồng · kem · tím · kem trên đế kem
+  const segs = Math.ceil(turns);
+  for (let k = 0; k < segs; k++) {
+    const t0 = k / turns;
+    const t1 = Math.min(1, (k + 1) / turns);
+    const n = Math.max(3, Math.round(per * (t1 - t0) * turns));
+    const pts: V3[] = [];
+    for (let i = 0; i <= n; i++) pts.push(at(t0 + ((t1 - t0) * i) / n));
+    put(taperTube(pts, tube(t0), tube(t1), 7), nacre[band[k % band.length]], [0, 0, 0]);
   }
-  put(new THREE.ConeGeometry(r * 0.17, h * 0.2, 8), nacre[0], [0, h * 0.82 + h * 0.1, 0]);
-  // gờ xoắn môi kem chạy từ chân lên chóp — đọc ra vỏ ốc xoắn (không phải tháp tầng)
-  const spiral: V3[] = [];
-  const n = 40;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const a = t * whorls * Math.PI * 2 + Math.PI * 0.8;
-    const rr = r * (1 - t * 0.86) * 1.0;
-    spiral.push(v3(Math.sin(a) * rr, 0.35 * wh + t * (h * 0.86 - 0.35 * wh), Math.cos(a) * rr));
-  }
-  put(taperTube(spiral, 0.09, 0.04, 4), lip, [0, 0, 0]);
+  // chóp nhọn
+  const tip = at(1);
+  const spire = h - tip.y;
+  put(new THREE.ConeGeometry(tube(1) * 1.05, spire, 8), nacre[2], [tip.x * 0.5, tip.y + spire / 2, tip.z * 0.5]);
   // cửa vòm: môi kem nhô ra, lòng tối, rèm rong (dải dọc) khép kín
   const dw = Math.min(1.3, r * 0.75);
   const dh = Math.min(1.9, h * 0.5);

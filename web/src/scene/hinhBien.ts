@@ -99,3 +99,27 @@ export function onPath(paths: PathSpec[], x: number, z: number, pad: number): bo
   });
 }
 
+/** Khoảng cuội viền lối / bãi cát Long Cung (m) — V-277: map rộng, lối dài gấp đôi → 0,55 → 0,7 (≈ −20 % viên). */
+export const PEBBLE_GAP = 0.7;
+
+/**
+ * Viên cuội thấp: chân ngũ giác bán kính 1 ở y −0,4, vai ngũ giác 0,62 ở y 0,55 (quay lệch), mặt trên phẳng — 15 tam giác
+ * (khối hai mươi mặt cũ 20). V-277: map rộng, lối dài gấp đôi.
+ */
+export function pebbleGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const ring = (r: number, y: number, off: number): V3[] => Array.from({ length: 5 }, (_, i) => v3(Math.sin((i / 5) * Math.PI * 2 + off) * r, y, Math.cos((i / 5) * Math.PI * 2 + off) * r));
+  const lo = ring(1, -0.4, 0);
+  const hi = ring(0.62, 0.55, Math.PI / 5);
+  const tri = (a: V3, b: V3, c: V3): void => void pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  for (let i = 0; i < 5; i++) {
+    const j = (i + 1) % 5;
+    tri(lo[i], lo[j], hi[i]);
+    tri(hi[i], lo[j], hi[j]);
+    tri(v3(0, 0.62, 0), hi[i], hi[j]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}

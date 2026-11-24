@@ -34,7 +34,7 @@ function reach(x0: number, z0: number): Set<string> {
       const ni = i + di;
       const nj = j + dj;
       const k = key(ni, nj);
-      if (seen.has(k) || Math.abs(ni * STEP) > 40 || Math.abs(nj * STEP - 18) > 40) continue;
+      if (seen.has(k) || Math.abs(ni * STEP - 2) > 46 || Math.abs(nj * STEP - 32) > 48) continue; // map V-277: x −40…44, z −12…77
       if (clearanceAt(colliders, ni * STEP, nj * STEP) <= 0.45) continue;
       if (!canStep(world.surface, i * STEP, j * STEP, ni * STEP, nj * STEP)) continue;
       seen.add(k);
@@ -49,20 +49,22 @@ const blocked = (x: number, z: number): boolean => clearanceAt(colliders, x, z) 
 const building = (id: string) => spec.buildings.find((b) => b.id === id)!;
 
 describe('Long Cung — cổng + quảng trường + phố (V-275 đợt 1)', () => {
-  it('R-HANH-10, R-HUD-4: cổng bài phường ba gian ở (0,3; 33,6) trên trục — biển trống (không chữ), đi qua lòng cổng được, trụ chặn', () => {
+  it('R-HANH-10, R-HUD-4: cổng bài phường ba gian ở (0,5; 56) trên trục — biển trống (không chữ), đi qua lòng cổng được, trụ chặn; cách chỗ xuất phát ≥ 10 m (V-277)', () => {
     expect(spec.gates).toHaveLength(1);
-    expect(spec.gates[0]).toMatchObject({ x: 0.3, z: 33.6, blank: true });
+    expect(spec.gates[0]).toMatchObject({ x: 0.5, z: 56, blank: true });
     expect(spec.gates[0].hanTitle).toBeUndefined();
-    expect(at(0.4, 33.6)).toBe(true);
-    expect(blocked(0.3 - 1.85, 33.6)).toBe(true); // trụ trong
-    expect(blocked(0.3 + 1.85, 33.6)).toBe(true);
+    expect(at(0.5, 56)).toBe(true);
+    expect(blocked(0.5 - 1.85, 56)).toBe(true); // trụ trong
+    expect(blocked(0.5 + 1.85, 56)).toBe(true);
+    expect(spec.player.start[1] - spec.gates[0].z).toBeGreaterThanOrEqual(10); // vừa vào thấy cổng + trục + cung, cổng không chiếm hết khung
+    expect(spec.portals[0].arrive.at[1] - spec.gates[0].z).toBeGreaterThanOrEqual(10);
     expect(spec.gates[0].roof).toBe('cong'); // mái cong vểnh, không đầu đao gai
   });
 
-  it('R-HANH-10: quảng trường tròn (0,6; 20) — bệ Định Hải giữa chặn, đi vòng được; 4 cột rồng chặn; lầu trống tây / lầu chuông đông là đình đi vào được', () => {
-    expect(sea.plazas).toEqual([{ x: 0.6, z: 20, r: 6 }]);
-    expect(blocked(0.6, 20)).toBe(true);
-    for (const [x, z] of [[0.6, 22.5], [-2.2, 20], [3.4, 20], [0.6, 17.4]] as const) expect([x, z, at(x, z)]).toEqual([x, z, true]);
+  it('R-HANH-10: quảng trường tròn ∅ 18 (0,5; 29) — bệ Định Hải giữa chặn, đi vòng được; 4 cột rồng chặn; lầu trống tây / lầu chuông đông là đình đi vào được', () => {
+    expect(sea.plazas).toEqual([{ x: 0.5, z: 29, r: 9 }]);
+    expect(blocked(0.5, 29)).toBe(true);
+    for (const [x, z] of [[0.5, 32], [-2.5, 29], [3.5, 29], [0.5, 26], [-7, 29], [8, 29]] as const) expect([x, z, at(x, z)]).toEqual([x, z, true]);
     expect(sea.dragonPillars).toHaveLength(4);
     for (const p of sea.dragonPillars) expect(blocked(p.x, p.z)).toBe(true);
     const trong = building('lau-trong');
@@ -72,26 +74,28 @@ describe('Long Cung — cổng + quảng trường + phố (V-275 đợt 1)', ()
     for (const b of [trong, chuong]) {
       expect(b.kind).toBe('dinh');
       expect(blocked(b.x, b.z)).toBe(true); // trống / chuông giữa lầu
-      expect(at(b.x, b.z + 1.2)).toBe(true); // đứng trong lầu (lối vào nam)
+      expect(at(b.x, b.z + 1.5)).toBe(true); // đứng trong lầu (lối vào nam; lưới 0,5 m)
     }
     expect(sea.bells.map((b) => b.kind)).toEqual(['trong', 'chuong']);
   });
 
-  it('R-HANH-10: phố — 4 nhà ốc kín (chặn, không vào được) hai bên trục giữa cổng và quảng trường + 8 đèn minh châu', () => {
+  it('R-HANH-10: Phố San Hô — 4 nhà ốc xoắn kín (chặn, không vào được) hai bên trục giữa quảng trường và cổng, cách trục ≥ 5 m + 8 đèn minh châu', () => {
     expect(sea.shellHouses).toHaveLength(4);
+    const plaza = sea.plazas[0];
     for (const h of sea.shellHouses) {
       expect(blocked(h.x, h.z)).toBe(true);
-      expect(h.z).toBeGreaterThan(24);
-      expect(h.z).toBeLessThan(33.6);
+      expect(h.z).toBeGreaterThan(plaza.z + plaza.r);
+      expect(h.z).toBeLessThan(spec.gates[0].z);
+      expect(Math.abs(h.x - 0.5)).toBeGreaterThanOrEqual(5);
     }
     expect(sea.shellHouses.filter((h) => h.x < 0.5)).toHaveLength(2);
     expect(sea.lamps).toHaveLength(8);
-    expect(world.surface.heightAt(0.4, 30)).toBeCloseTo(0, 5); // trục không có bậc / sàn chắn
+    expect(world.surface.heightAt(0.5, 45)).toBeCloseTo(0, 5); // trục không có bậc / sàn chắn
   });
 
   it('R-VA-1: lối trục, bốn lối nhánh vẫn thông sau khi thêm công trình', () => {
-    for (const z of [35, 32, 29, 26, 23]) expect([z, at(0.4, z)]).toEqual([z, true]);
-    for (const [x, z] of [[-6, 30.5], [-11, 30.7], [8, 31.2], [14, 32], [-6, 15.8], [-10, 12.7], [9, 17], [14, 15.5]] as const) expect([x, z, at(x, z)]).toEqual([x, z, true]);
+    for (const z of [64, 56, 48, 40, 36, 24, 17]) expect([z, at(0.5, z)]).toEqual([z, true]);
+    for (const [x, z] of [[-10.6, 52.4], [-17.3, 52.7], [13.1, 52.5], [20.7, 52.7], [-10.8, 21.2], [-17.6, 16.5], [13.2, 23], [20.8, 19.4]] as const) expect([x, z, at(x, z)]).toEqual([x, z, true]);
   });
 });
 
@@ -136,8 +140,11 @@ describe('Long Cung — bốn nha môn (V-275 đợt 1)', () => {
     const c = sea.camps[0];
     const a = ((c.rotY ?? 0) * Math.PI) / 180;
     const w = (lx: number, lz: number): [number, number] => [c.x + lx * Math.cos(a) + lz * Math.sin(a), c.z - lx * Math.sin(a) + lz * Math.cos(a)];
-    expect(blocked(...w(c.w / 2, 0))).toBe(true);
-    expect(blocked(...w(-c.w / 2, 0))).toBe(true);
+    const g = (c.gate ?? c.w) / 2;
+    expect(blocked(...w(g, 0))).toBe(true); // trụ cổng trại
+    expect(blocked(...w(-g, 0))).toBe(true);
+    expect(blocked(...w(c.w / 2, 0))).toBe(true); // rào trước (cổng hẹp hơn trại — V-277)
+    expect(c.w / 2 - 2.05).toBeGreaterThan(g); // lều (tâm cách mép trại 2,05 m) nằm ngoài bề ngang cổng — nhìn từ trước lộ cạnh cổng
     expect(blocked(...w(c.w / 2 - 1.45, -c.d + 1.8))).toBe(true); // lều (hai bên sau, ngoài hàng hang)
     expect(blocked(...w(-(c.w / 2 - 1.45), -c.d + 1.8))).toBe(true);
     expect(at(...w(0, -c.d))).toBe(false); // rào sau: cọc dày, không lách qua

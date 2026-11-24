@@ -9,7 +9,7 @@ import { checkStoneYardEmpty, resolveSceneSpec } from './specCheck';
 const YARDS: Record<string, [number, number]> = {
   'rung-truc': [0, 39],
   'giang-nam': [0, 39],
-  'bong-lai': [0, 39],
+  'bong-lai': [0.5, 68], // V-277: map nới về nam
   'truong-thanh': [0, 39],
   'tu-cam-thanh': [0, 70],
   'to-lua': [0, 56],
