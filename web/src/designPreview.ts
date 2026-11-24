@@ -141,9 +141,9 @@ async function boot(): Promise<void> {
   // NPC như app (R-NPC-1); lỗi nạp hiện cùng lỗi đặc tả ở bảng
   const npcSet = await placeNpcs(scene, colliders, spec.npcs, (x, z) => world.surface.heightAt(x, z));
   for (const npc of npcSet.npcs) npc.update(0);
-  // ?mat=giua|trai|phai|len|xuong|hip — ghim con ngươi / híp chủ trò Long Cung để chụp soát (V-272)
-  const epMat = ({ giua: [0, 0, 0], trai: [-1, 0, 0], phai: [1, 0, 0], len: [0, -1, 0], xuong: [0, 1, 0], hip: [0, 0, 1] } as Record<string, number[]>)[query.get('mat') ?? ''];
-  if (epMat) for (const npc of npcSet.npcs) npc.epMat?.({ gx: epMat[0], gy: epMat[1], hip: epMat[2] });
+  // ?mat=giua|trai|phai|len|xuong|to|chop|lim — ghim mắt chủ trò Long Cung để chụp soát (V-272): hướng, khép mí trên, mở to
+  const epMat = ({ giua: [0, 0, 0, 0], trai: [-1, 0, 0, 0], phai: [1, 0, 0, 0], len: [0, -1, 0, 0], xuong: [0, 1, 0, 0], to: [0, 0, 0, 1], chop: [0, 0, 0.5, 0], lim: [0, 0, 0.3, 0] } as Record<string, number[]>)[query.get('mat') ?? ''];
+  if (epMat) for (const npc of npcSet.npcs) npc.epMat?.({ gx: epMat[0], gy: epMat[1], tren: epMat[2], to: epMat[3] });
   // ?dang=buoi-giang&buoc=giang|tam-dung|hoi|sai|het|thi — buổi giảng ngồi án như app (buoiGiangPreview.ts, V-243)
   const giang = buoiGiangPreview(new URLSearchParams(location.search), scene, spec, world, colliders, npcSet.npcs, camera);
   world.update(1, character.root.position); // mờ mái ngay nếu đặt trong nhà (ảnh chụp không đợi 0,3 s)

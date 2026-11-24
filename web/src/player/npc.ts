@@ -97,8 +97,8 @@ export interface Npc {
   block?: Circle;
   /** NPC trang trí (`trangTri` của đặc tả — V-264): không nút "Nói chuyện" */
   im?: boolean;
-  /** phòng thử Canvas 3D `?mat=…` (chụp soát — V-272): ghim hướng con ngươi (gx, gy) + độ híp 0…1; `null` = thả */
-  epMat?(ep: { gx: number; gy: number; hip: number } | null): void;
+  /** phòng thử Canvas 3D `?mat=…` (chụp soát — V-272): ghim hướng con ngươi, độ khép mí trên, mở to; `null` = thả */
+  epMat?(ep: { gx: number; gy: number; tren: number; to: number } | null): void;
 }
 
 /**

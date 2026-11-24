@@ -4,8 +4,8 @@
  *   không lọt ra ngoài; đốm sáng theo con ngươi 75 % (lệch ngược nhẹ — mắt "ướt"). `miMat.ts` dựng lưới từ đây.
  * - `MatNhin`: nhìn người chơi khi trong tầm, rảnh thì **liếc** ngẫu nhiên — giật nhanh ≈ 60 ms, dừng 0,8–2,5 s, thỉnh
  *   thoảng nhìn lên / xuống.
- * - `BieuCamMat`: người chơi tới gần → **mở to** một nhịp; mở thoại / sang câu mới → **híp cười** (^^) ngắn; rảnh lâu → lim
- *   dim thoáng qua (chỉ NPC bật `limDim`).
+ * - `BieuCamMat`: người chơi tới gần → **mở to** một nhịp; mở thoại / sang câu mới → mở to + con ngươi **nảy** lên khẽ; rảnh
+ *   lâu → lim dim nhẹ thoáng qua (chỉ NPC bật `limDim`).
  */
 import type { ConNguoi } from './matLuoi';
 import type { MucMat } from './chopMat';
@@ -179,11 +179,15 @@ export class MatNhin {
   }
 }
 
-/** Biểu cảm mắt (R-MAT-4): mở to khi người chơi tới, híp cười khi thoại, lim dim khi rảnh — thời lượng (s) + độ. */
+/**
+ * Biểu cảm mắt (R-MAT-4): mở to khi người chơi tới; thoại → mở to + con ngươi **nảy** lên khẽ (không dùng mí dưới — híp ^^
+ * bằng mí thưa trông thành mảng da phẳng góc cạnh, bỏ 2026-11-24); lim dim nhẹ khi rảnh — thời lượng (s) + độ.
+ */
 export const BIEU_CAM = {
   ngac: { len: 0.1, giu: 0.35, dai: 0.8 },
-  hip: { len: 0.12, giu: 0.75, dai: 1.2, tren: 0.22, duoi: 0.78 },
-  lim: { len: 0.6, giu: 1.6, dai: 2.6, tren: 0.5 },
+  /** nảy: con ngươi nhích lên `cao` (hướng nhìn) rồi về */
+  nay: { len: 0.08, giu: 0.22, dai: 0.55, cao: 0.3 },
+  lim: { len: 0.6, giu: 1.6, dai: 2.6, tren: 0.3 },
   /** rảnh liên tục bao lâu (s) thì lim dim một lần: ngẫu nhiên trong khoảng */
   ranh: [10, 22] as const,
 };
@@ -208,7 +212,7 @@ export interface VaoBieuCam {
 /** Máy trạng thái biểu cảm mắt của một NPC. Ra: tư thế mí (`ChopMat.update`) + độ mở to. */
 export class BieuCamMat {
   private ngac = -1;
-  private hip = -1;
+  private nay = -1;
   private lim = -1;
   private ganTruoc = false;
   private cauTruoc: string | null = null;
@@ -226,11 +230,11 @@ export class BieuCamMat {
     return BIEU_CAM.ranh[0] + ((this.rnd - 1) / 2147483646) * (BIEU_CAM.ranh[1] - BIEU_CAM.ranh[0]);
   }
 
-  update(dt: number, v: VaoBieuCam): MucMat & { to: number } {
+  update(dt: number, v: VaoBieuCam): MucMat & { to: number; nay: number } {
     if (v.gan && !this.ganTruoc && v.cau === null) this.ngac = 0; // vừa tới gần → mở to một nhịp
     if (v.cau !== null && v.cau !== this.cauTruoc) {
-      this.hip = 0; // mở thoại / sang câu mới → híp cười
-      this.ngac = -1;
+      this.nay = 0; // mở thoại / sang câu mới (cả chọn Chơi) → mở to + con ngươi nảy
+      this.ngac = 0;
     }
     this.ganTruoc = v.gan;
     this.cauTruoc = v.cau;
@@ -247,15 +251,15 @@ export class BieuCamMat {
     }
     const tien = (t: number, dai: number): number => (t >= 0 && (t += dt) < dai ? t : -1);
     this.ngac = tien(this.ngac, BIEU_CAM.ngac.dai);
-    this.hip = tien(this.hip, BIEU_CAM.hip.dai);
+    this.nay = tien(this.nay, BIEU_CAM.nay.dai);
     this.lim = tien(this.lim, BIEU_CAM.lim.dai);
-    const h = bao(this.hip, BIEU_CAM.hip);
     const l = bao(this.lim, BIEU_CAM.lim);
     return {
-      tren: Math.max(BIEU_CAM.hip.tren * h, BIEU_CAM.lim.tren * l),
-      duoi: BIEU_CAM.hip.duoi * h,
+      tren: BIEU_CAM.lim.tren * l,
+      duoi: 0,
       cham: l > 0,
       to: bao(this.ngac, BIEU_CAM.ngac),
+      nay: bao(this.nay, BIEU_CAM.nay),
     };
   }
 }

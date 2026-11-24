@@ -124,23 +124,28 @@ describe('Biểu cảm mắt chủ trò Long Cung (R-MAT-4, V-272)', () => {
     expect(Math.max(...r.map((x) => x.duoi))).toBe(0);
   });
 
-  it('R-MAT-4: mở thoại / sang câu mới → híp cười (^^) ngắn rồi mở lại', () => {
+  it('R-MAT-4: mở thoại / sang câu mới (cả chọn Chơi) → mở to + con ngươi nảy, không híp (mí dưới không dùng)', () => {
     const b = new BieuCamMat(1);
     chay(b, 0.5, { gan: true, cau: null });
     let r = chay(b, 0.5, { gan: true, cau: 'chao' });
-    expect(Math.max(...r.map((x) => x.duoi))).toBeCloseTo(BIEU_CAM.hip.duoi, 2);
+    expect(Math.max(...r.map((x) => x.nay))).toBeCloseTo(1, 1);
+    expect(Math.max(...r.map((x) => x.to))).toBeGreaterThan(0.9);
     r = chay(b, 1, { gan: true, cau: 'chao' });
-    expect(r[r.length - 1].duoi).toBe(0);
+    expect(r[r.length - 1].nay).toBe(0);
     r = chay(b, 0.5, { gan: true, cau: 'choi' });
-    expect(Math.max(...r.map((x) => x.duoi))).toBeGreaterThan(0.7);
+    expect(Math.max(...r.map((x) => x.nay))).toBeGreaterThan(0.9);
+    const ca = chay(new BieuCamMat(3, true), 60, { gan: false, cau: null });
+    expect([...r, ...ca].every((x) => x.duoi === 0)).toBe(true);
   });
 
   it('R-MAT-4: rảnh lâu → lim dim thoáng qua (chỉ NPC bật) — có người chơi thì không', () => {
     const b = new BieuCamMat(2, true);
     const r = chay(b, 30, { gan: false, cau: null });
-    const lim = r.filter((x) => x.tren > 0.3);
-    expect(lim.length).toBeGreaterThan(0);
-    expect(lim.every((x) => x.cham)).toBe(true);
+    const lim = r.filter((x) => x.tren > BIEU_CAM.lim.tren + 1e-9);
+    const co = r.filter((x) => x.tren > 0);
+    expect(lim.length).toBe(0); // lim dim nhẹ: mí trên khép tối đa 0,3
+    expect(r.some((x) => x.tren > 0.2)).toBe(true);
+    expect(co.every((x) => x.cham)).toBe(true);
     expect(r.filter((x) => x.tren > 0).length / 60).toBeLessThan(BIEU_CAM.lim.dai * 3 + 0.1);
     const tat = new BieuCamMat(2, false);
     expect(chay(tat, 30, { gan: false, cau: null }).every((x) => x.tren === 0)).toBe(true);

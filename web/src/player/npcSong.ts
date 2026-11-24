@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import type { NpcSpec } from '../scene/spec';
 import { ChopMat } from './chopMat';
-import { BieuCamMat, MatNhin } from './conNguoi';
+import { BIEU_CAM, BieuCamMat, MatNhin } from './conNguoi';
 import { createMiMat } from './miMat';
 import { NPC_UON, uonModel } from './npcUon';
 
@@ -82,11 +82,19 @@ interface KhungNpc {
   model: THREE.Object3D;
 }
 
+/** Ghim mắt để chụp soát (`?mat=…`): hướng con ngươi, độ khép mí trên, độ mở to (Quy: nhướn mày). */
+export interface EpMat {
+  gx: number;
+  gy: number;
+  tren: number;
+  to: number;
+}
+
 /** NPC tĩnh Long Cung đã dựng: `watch` / `update` như `Npc` của `npc.ts`. */
 export interface NpcSong {
   watch(px: number, pz: number, line: string | null): void;
   update(dt: number): void;
-  epMat(ep: { gx: number; gy: number; hip: number } | null): void;
+  epMat(ep: EpMat | null): void;
 }
 
 /**
@@ -109,7 +117,7 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   const dich3 = new THREE.Vector3();
   let gan = false;
   let nhuong = 0;
-  let ep: { gx: number; gy: number; hip: number } | null = null;
+  let ep: EpMat | null = null;
   let px = 0;
   let pz = 0;
   let time = seed;
@@ -151,10 +159,10 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
       const bc = bieuCam.update(dt, { gan, cau: lastLine });
       // nhướn (lông mày bạc Quy Thừa Tướng): nửa chừng khi người chơi trong tầm / đang thoại + vọt lên nhịp "mở to"
       nhuong += ((gan || dangNoi ? 0.55 : 0) - nhuong) * (1 - Math.exp(-NOI_MUOT * dt));
-      uon?.update(time, noi, Math.min(1, nhuong + 0.45 * bc.to + (ep?.hip ?? 0)));
+      uon?.update(time, noi, ep ? ep.to : Math.min(1, nhuong + 0.45 * bc.to));
       if (mi) {
         const m = chop.update(dt, bc);
-        if (ep) Object.assign(m, { tren: 0.22 * ep.hip, duoi: 0.78 * ep.hip }); // ghim để chụp: không chớp
+        if (ep) Object.assign(m, { tren: ep.tren, duoi: 0 }); // ghim để chụp: không chớp tự do
         mi.dat(m.tren, m.duoi);
         if (mi.nguoi) {
           // hướng tới đầu người chơi trong khung mắt (khung đầu = cha của lưới mí; ma trận khung trước — đủ)
@@ -165,7 +173,7 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
             toi = huongNhin(l.dot(t.u), l.dot(t.v), l.dot(t.n));
           }
           const [gx, gy] = ep ? [ep.gx, ep.gy] : matNhin.update(dt, toi);
-          mi.nguoi.nhin(gx, gy, bc.to, m.tren + m.duoi);
+          mi.nguoi.nhin(gx, gy - BIEU_CAM.nay.cao * bc.nay, ep ? ep.to : bc.to, m.tren + m.duoi);
         }
       }
     },
