@@ -105,6 +105,19 @@ export const RANH_XUONG: Readonly<Record<string, Kieu>> = {
   'nhin-ban-tinh': (k) => ({ j: { spine: [0.05 * k, 0, 0], neck: [0.1 * k, 0, 0], head: [0.3 * k, 0, 0] } }),
   'gat-dem': (k, _ben, t) => ({ j: { neck: [0.08 * k, 0, 0], head: [(0.2 + 0.07 * Math.sin(t * 9)) * k, 0, 0] } }),
   'ngo-cua': (k, ben) => ({ j: { chest: [0, 0.18 * ben * k, 0], neck: [0, 0.12 * ben * k, 0], head: [0, 0.28 * ben * k, 0] } }),
+  /* ---- Cầm Nương (điềm tĩnh, chủ trò Đàn cầm — Thung Trúc; đợt 3) — tay chibi: không đưa lên đầu, tay áo không đưa cao ---- */
+  'lac-nhac': (k, _ben, t) => {
+    const s = Math.sin(t * 2.4); // đung đưa theo nhịp nhạc trong đầu
+    return {
+      j: { hips: [0, 0, 0.05 * s * k], spine: [0, 0, -0.04 * s * k], neck: [0, 0, 0.05 * s * k], head: [0.06 * k, 0.08 * s * k, 0.12 * s * k] },
+    };
+  },
+  'cui-chao': (k) => ({
+    j: { ...haiTay(-0.14 * k, 0.18 * k, -0.45 * k), spine: [0.1 * k, 0, 0], chest: [0.08 * k, 0, 0], neck: [0.06 * k, 0, 0], head: [0.14 * k, 0, 0] },
+  }),
+  'ngam-truc': (k, ben) => ({
+    j: { chest: [-0.04 * k, 0.12 * ben * k, 0], neck: [-0.06 * k, 0.1 * ben * k, 0], head: [-0.2 * k, 0.3 * ben * k, 0.06 * ben * k] },
+  }),
 };
 
 const kep = (v: number): number => Math.max(-RANH_MAX, Math.min(RANH_MAX, v));

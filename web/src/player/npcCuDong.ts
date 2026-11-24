@@ -4,38 +4,20 @@
  * mỗi 4–9 s (`LichRanh`, vào / ra mượt) + phản ứng (quay đầu về người chơi, gật theo câu thoại, giơ càng / mời tay khi nói).
  * Mọi góc kẹp trong `GIOI_HAN` (đo bằng ảnh uốn 1,5× không xé lưới). Thuần — test `npcCuDong.test.ts`.
  */
+import { CU_CHI, RANH_TRANG_TRI, type KieuRanh } from './cuChi';
 import type { GocKhop, KhopTen } from './npcUon';
 
-/** Một kiểu động tác rảnh: tên, dài (s). */
-export interface KieuRanh {
-  ten: string;
-  dai: number;
-}
+export type { KieuRanh };
 
-/** Động tác rảnh mỗi NPC (2–3 kiểu). Lính Tôm Binh trang trí: chỉ quạt đuôi (đứng nghiêm). */
-export const KIEU_RANH: Readonly<Record<string, readonly KieuRanh[]>> = {
-  'quy-thua-tuong': [
-    { ten: 'nghieng', dai: 2.6 },
-    { ten: 'quay', dai: 3.2 },
-    { ten: 'vuot', dai: 3 },
-  ],
-  'cua-tuong': [
-    { ten: 'chao', dai: 2.4 },
-    { ten: 'dem', dai: 2.2 },
-    { ten: 'nhun', dai: 1.6 },
-  ],
-  'tom-binh': [
-    { ten: 'ngo', dai: 2.6 },
-    { ten: 'vay', dai: 2.4 },
-    { ten: 'duoi', dai: 1.6 },
-  ],
-  'long-nu': [
-    { ten: 'moi', dai: 2.8 },
-    { ten: 'nghieng', dai: 2.6 },
-    { ten: 'xoay', dai: 3.2 },
-  ],
-};
-export const KIEU_RANH_IM: readonly KieuRanh[] = [{ ten: 'duoi', dai: 1.6 }];
+/** Chủ trò Long Cung có cử động model riêng ở đây (`BANG`). */
+const LONG_CUNG = ['quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu'] as const;
+
+/**
+ * Động tác rảnh mỗi NPC (2–3 kiểu) — **lấy từ bảng chung `CU_CHI`** (R-NPC-15, V-276; nội dung giữ nguyên V-274). Lính Tôm Binh
+ * trang trí: chỉ quạt đuôi (`KIEU_RANH_IM` = `RANH_TRANG_TRI`).
+ */
+export const KIEU_RANH: Readonly<Record<string, readonly KieuRanh[]>> = Object.fromEntries(LONG_CUNG.map((id) => [id, CU_CHI[id].ranh]));
+export const KIEU_RANH_IM: readonly KieuRanh[] = RANH_TRANG_TRI;
 
 /** Khoảng nghỉ giữa hai động tác rảnh (s), thời gian vào / ra (s). */
 export const NGHI = { min: 4, max: 9 };

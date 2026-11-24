@@ -6,13 +6,15 @@ import { autoRig, type RigShape } from './autoRig';
 import type { Character, CharacterState } from './character';
 import { createDiscipleCharacter, type DiscipleColors } from './discipleCharacter';
 import { lookYaw, type DongTac, type TinhId } from './dongTac';
-import { CU_CHI } from './cuChi';
-import { standingMixamoNpc } from './npcDung';
+import { CU_CHI, cuChiCua, cuChiGan } from './cuChi';
+import { gocKhoi, ranhKhoi } from './khoiCuDong';
+import { LichRanh, type Ranh } from './npcCuDong';
+import { NHUN_NGUOI, standingMixamoNpc } from './npcDung';
 import { GLB_HEIGHT, loadGlbCharacter, loadGlbModel } from './glbCharacter';
 import { mixamoRig } from './mixamoRig';
 import { createMiMat } from './miMat';
 import { createLongCungBlock, hasLongCungBlock } from './npcLongCung';
-import { songDong } from './npcSong';
+import { coNhin, GAT_DAI, huongToi, nhipGat, nhipNhun, NHUN, quayToi, songDong } from './npcSong';
 
 /** Bán kính vật cản tròn của NPC (R-NPC-1). */
 export const NPC_RADIUS = 0.45;
@@ -217,7 +219,10 @@ const BLOCK_SIT_DROP = 0.42;
 
 /**
  * NPC trò chơi chưa có model (R-NPC-1): đệ tử khối đổi màu áo, **gộp thành 1 khối màu theo đỉnh** (+ đĩa bóng) — 2 draw call
- * mỗi NPC; dáng ngồi = hạ thân; thở nhẹ. Giữ hướng đặc tả.
+ * mỗi NPC; dáng ngồi = hạ thân. Cử chỉ khối theo chuẩn chung (R-NPC-15, `CU_CHI`, V-276): thở + lắc lư / gật gù nhẹ, 2 động tác
+ * rảnh khối (`khoiCuDong.ts`), **quay cả khối** nhìn người chơi trong tầm nói (về hướng đặc tả khi đi xa — như Long Cung
+ * `npcSong.ts`), nhún một nhịp khi mở thoại + gật khi sang câu. NPC trang trí (`trangTri`): chỉ thở, lắc lư nửa biên độ.
+ * Xa từ `CU_CHI_XA` → tắt động tác rảnh.
  */
 export function createBlockNpc(spec: NpcSpec): Npc {
   // chủ trò Long Cung (V-264): khối hình con vật — tự ngồi / đứng theo dáng riêng
@@ -225,19 +230,66 @@ export function createBlockNpc(spec: NpcSpec): Npc {
   const c = loai ? createLongCungBlock(spec.id, spec.the) : createDiscipleCharacter(BLOCK_NPC_COLORS[spec.id] ?? {});
   if (!loai) (c as ReturnType<typeof createDiscipleCharacter>).animate(0, 0, { mps: 0, air: false, vy: 0, sit: 0, bow: 0, idle: 0 });
   const body = 'body' in c ? c.body : c.facing;
-  body.rotation.y = THREE.MathUtils.degToRad(spec.rotY ?? 0);
+  const rotY = THREE.MathUtils.degToRad(spec.rotY ?? 0);
+  body.rotation.order = 'YXZ'; // quay hướng ngoài cùng → cúi / nghiêng theo hướng mặt
+  body.rotation.y = rotY;
   const sit = spec.pose === 'ngoi' && !loai;
   if (sit) body.position.y = -BLOCK_SIT_DROP;
   mergeVertexColors(body);
   c.root.scale.setScalar(spec.scale ?? 1);
-  let time = spec.x * 0.37 + spec.z * 0.11;
+  const seed = spec.x * 0.37 + spec.z * 0.11;
   const baseY = body.position.y;
+  const muc = cuChiCua(spec.id);
+  const im = !!spec.trangTri;
+  const caThan = muc.nhin === 'ca-than' && !im;
+  const nhunBien = loai ? 1 : NHUN_NGUOI; // khối con vật hoạt hình nhún như model Long Cung; khối người nửa
+  const lich = new LichRanh(seed * 7.3 + 1, im ? [] : ranhKhoi(muc.ranh));
+  let time = seed;
+  let nhin = false;
+  let dich = rotY;
+  let nhun = -1;
+  let gat = -1;
+  let noi = 0;
+  let dangNoi = false;
+  let xa = false;
+  let lastLine: string | null = null;
+  let ep: { ten: string; k: number | null } | null = null;
   return {
     id: spec.id,
     root: c.root,
+    epRanh(ten) {
+      ep = ten ? { ten: ten.split('@')[0], k: ten.includes('@') ? Number(ten.split('@')[1]) : null } : null;
+    },
+    watch(px, pz, line) {
+      if (im) return;
+      dangNoi = line !== null;
+      if (line !== null && lastLine === null && muc.gat) nhun = 0; // mở thoại → nhún một nhịp
+      if (line !== null && line !== lastLine && muc.gat) gat = 0; // sang câu mới → gật một nhịp
+      lastLine = line;
+      const x = c.root.position.x;
+      const z = c.root.position.z;
+      const d = Math.hypot(px - x, pz - z);
+      xa = !cuChiGan(d);
+      if (!caThan) return;
+      nhin = coNhin(nhin, d, dangNoi);
+      dich = nhin ? huongToi(x, z, px, pz) : rotY;
+    },
     update(dt) {
       time += dt;
-      body.scale.y = 1 + Math.sin(time * 2) * 0.012;
+      if (caThan) body.rotation.y = quayToi(body.rotation.y, dich, dt);
+      noi += ((dangNoi ? 1 : 0) - noi) * (1 - Math.exp(-5 * dt));
+      const r: Ranh = ep
+        ? { ten: ep.ten, k: ep.k ?? 0.5 - 0.5 * Math.cos(time * 2.2), ben: 1 }
+        : xa ? { ten: null, k: 0, ben: 1 } : lich.update(dt);
+      const g = nhipGat(gat);
+      if (gat >= 0 && (gat += dt) >= GAT_DAI) gat = -1;
+      const goc = gocKhoi(time, r, ep ? 0 : noi, g, im);
+      body.rotation.x = goc.x;
+      body.rotation.z = goc.z;
+      const n = nhipNhun(nhun);
+      if (nhun >= 0 && (nhun += dt) >= NHUN.dai) nhun = -1;
+      const sxz = 1 + (n.sxz - 1) * nhunBien;
+      body.scale.set(sxz, (1 + (n.sy - 1) * nhunBien) * (1 + Math.sin(time * 2) * 0.012), sxz);
       body.position.y = baseY + Math.sin(time * 2) * 0.004;
     },
   };

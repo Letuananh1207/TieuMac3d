@@ -57,6 +57,25 @@ describe('R-NPC-15: chuẩn cử chỉ mọi NPC (V-276)', () => {
     }
   });
 
+  it('R-NPC-15: Thung Trúc (rung-truc) — Cầm Nương, Măng bà bà theo chuẩn: quay cả thân, gật / nhún, 2–3 động tác rảnh', () => {
+    const j = JSON.parse(readFileSync(new URL('rung-truc.json', DIR), 'utf8')) as { npcs: { id: string }[] };
+    for (const { id } of j.npcs) {
+      const m = cuChiCua(id);
+      expect(CHUA_CU_CHI, id).not.toContain(id);
+      expect(m.nhin, id).toBe('ca-than');
+      expect(m.gat, id).toBe(true);
+      expect(m.mat.moTo, id).toBeLessThanOrEqual(0.6);
+    }
+    expect(cuChiCua('cam-nu').ranh.map((k) => k.ten)).toEqual(['lac-nhac', 'cui-chao', 'ngam-truc']);
+  });
+
+  it('R-NPC-15: Long Cung (bong-lai) quay cả thân, mở to 1 như duyệt V-272', () => {
+    for (const id of ['quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu']) {
+      expect(cuChiCua(id).nhin, id).toBe('ca-than');
+      expect(cuChiCua(id).mat.moTo, id).toBe(1);
+    }
+  });
+
   it('R-NPC-15: NPC làm việc không có động tác rảnh; NPC lạ → mặc định chỉ quay đầu', () => {
     for (const [id, m] of Object.entries(CU_CHI)) if (m.lamViec) expect(m.ranh, id).toEqual([]);
     expect(cuChiCua('khong-co').nhin).toBe('dau');
@@ -113,6 +132,15 @@ describe('R-NPC-15: động tác rảnh xương (ranhXuong.ts)', () => {
     expect(r.j.armL[0]).toBe(0);
     expect(l.j.armL[0]).toBeLessThan(-0.5);
     expect(l.j.armR[0]).toBe(0);
+  });
+
+  it('Cầm Nương: tay áo không đưa cao (cánh tay ≤ 0,3 rad, cẳng tay ≤ 0,55 — không lộ lòng ống tay áo, không chạm đầu)', () => {
+    for (const k of CU_CHI['cam-nu'].ranh)
+      for (const ben of [-1, 1]) {
+        const g = RANH_XUONG[k.ten](1, ben, 0.4);
+        for (const j of ['armL', 'armR'] as const) expect(Math.abs(g.j[j]?.[0] ?? 0), `${k.ten} ${j}`).toBeLessThanOrEqual(0.3);
+        for (const j of ['foreL', 'foreR'] as const) expect(Math.abs(g.j[j]?.[0] ?? 0), `${k.ten} ${j}`).toBeLessThanOrEqual(0.55);
+      }
   });
 
   it('NPC giữ tay chỉ có động tác không dùng tay', () => {

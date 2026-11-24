@@ -11,7 +11,8 @@ import type { NpcSpec } from '../scene/spec';
 import { ChopMat } from './chopMat';
 import { BIEU_CAM, BieuCamMat, MatNhin } from './conNguoi';
 import { createMiMat } from './miMat';
-import { cuDong, dauDan, KIEU_RANH, KIEU_RANH_IM, LichRanh, type Ranh } from './npcCuDong';
+import { cuChiCua, RANH_TRANG_TRI } from './cuChi';
+import { cuDong, dauDan, LichRanh, type Ranh } from './npcCuDong';
 import { NPC_UON, uonModel } from './npcUon';
 
 /** Vào tầm này (m) thì quay nhìn người chơi (= tầm nút "Nói chuyện" R-NPC-2); ra quá `+ NHIN_TRE` mới quay về (khỏi giật ở mép). */
@@ -119,9 +120,11 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   body.rotation.y = rotY;
   const seed = spec.x * 0.37 + spec.z * 0.11;
   const chop = new ChopMat(seed);
-  // con ngươi động + biểu cảm mắt (R-MAT-3, R-MAT-4); lim dim lúc rảnh: Tôm Binh tuần (áp ốc loa nghe trai hát)
+  // cấu hình cử chỉ từ bảng chung (R-NPC-15): động tác rảnh, lim dim
+  const muc = cuChiCua(spec.id);
+  // con ngươi động + biểu cảm mắt (R-MAT-3, R-MAT-4); lim dim lúc rảnh (`mat.limDim`): Tôm Binh tuần, không phải lính trang trí
   const matNhin = new MatNhin(seed);
-  const bieuCam = new BieuCamMat(seed, spec.id === 'tom-binh' && !im);
+  const bieuCam = new BieuCamMat(seed, !!muc.mat.limDim && !im);
   const dich3 = new THREE.Vector3();
   let gan = false;
   let nhuong = 0;
@@ -137,7 +140,7 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   let lastLine: string | null = null;
   // cử động cả thân (V-274): lịch động tác rảnh riêng mỗi NPC (hạt giống theo chỗ đứng → lệch pha), đầu dẫn về người chơi,
   // gật theo câu thoại
-  const lich = new LichRanh(seed * 7.3 + 1, im ? KIEU_RANH_IM : (KIEU_RANH[spec.id] ?? []));
+  const lich = new LichRanh(seed * 7.3 + 1, im ? RANH_TRANG_TRI : muc.ranh);
   let dauYaw = 0;
   let gat = -1;
   let epRanh: string | null = null;

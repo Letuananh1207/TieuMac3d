@@ -174,9 +174,24 @@ chạy **song song** được.
   Trấn đủ chuẩn trừ phần làm việc)
 
 **Đợt 3 — Thung Trúc + khối + Long Cung về bộ chung** (file: `npc.ts` `createBlockNpc`, `npcLongCung.ts`, `npcCuDong.ts`, + mục `CU_CHI`)
-- [ ] 8. `cam-nu` Thung Trúc (đã có nhờ đợt 1 — chỉ cấu hình + soát); `createBlockNpc`: lắc lư, 2 động tác rảnh, quay cả khối,
+- [x] 8. `cam-nu` Thung Trúc (đã có nhờ đợt 1 — chỉ cấu hình + soát); `createBlockNpc`: lắc lư, 2 động tác rảnh, quay cả khối,
   nhún khi thoại (`truc-ong`, Long Cung khối dự phòng); `KIEU_RANH` của Long Cung chuyển sang `CU_CHI` — **không đổi hành vi**
   (`npcCuDong.test.ts`, `npcSong.test.ts` giữ xanh). (player · `npcBlock.test.ts` thêm · xong khi Thung Trúc đủ chuẩn)
+
+**Ghi chú đợt 3 (đã làm)**
+- `cam-nu` (Thung Trúc): mục `CU_CHI` đủ chuẩn — điềm tĩnh, quay cả thân, mở to 0,4; động tác rảnh mới trong `ranhXuong.ts`: **lắc theo
+  nhạc** · **cúi chào** (tay chắp thấp, cánh tay ≤ 0,3 rad, cẳng tay ≤ 0,55 — không lộ lòng ống tay áo) · **ngắm rừng trúc** (thay "vén
+  tóc mai" của bảng đề xuất: tay chibi không chạm đầu). Mục `cam-nu` dùng chung với nhạc công bục đàn — bục đàn dựng bằng `Character`
+  (`danTranh.ts`, đợt 2) nên không nhận các động tác này; đợt 2 tự chặn phần làm việc ở đó.
+- Khối (`truc-ong`, Long Cung dự phòng): `player/khoiCuDong.ts` (thuần — `RANH_KHOI` nghiêng thân / cúi gật, `gocKhoi` lắc lư ≤ 0,05 rad +
+  rảnh + gật, kẹp 0,14) + `createBlockNpc` (`watch`: quay cả khối trong 2,5 m bằng `coNhin` / `quayToi` của `npcSong.ts`, nhún khi mở
+  thoại — khối người nửa biên độ, khối con vật đủ; `epRanh` cho Canvas 3D; xa 20 m tắt rảnh; trang trí chỉ thở / lắc nửa). Khung xoay
+  `YXZ` để cúi / nghiêng theo hướng mặt. +0 draw call.
+- Long Cung: `KIEU_RANH` (+ `KIEU_RANH_IM` = `RANH_TRANG_TRI`, lim dim Tôm Binh = `mat.limDim`) dời về `CU_CHI`; `npcSong.ts` đọc `cuChiCua`.
+  Không đổi hành vi: so dãy khung 60 s (lịch rảnh + góc khớp) 4 chủ trò + lính trang trí với mã cũ → khớp từng số (vân tay trong
+  `npcCuDong.test.ts`); ảnh trước / sau Cua Tướng `docs/tasks/anh/V276-d3-cua-tuong-so.jpg`.
+- `CHUA_CU_CHI` còn `tieu-nhi`, `su-phu`, `go-mo`, `khat-nhi` (đợt 2). Ảnh: `V276-d3-cam-nu-khung.jpg`, `V276-d3-truc-ong-khung.jpg`.
+- Luật: R-NPC-15 thêm phần đợt 3 (chờ đồng bộ online — phiên chính chép).
 
 Đợt 2 và 3 **song song được** (khác file); chỉ cùng thêm mục vào `cuChi.ts` (bảng — xung đột rebase dễ gộp) và đợt 3 sửa
 `npc.ts` mà đợt 2 không sửa. Không chạy song song với đợt 1 (đợt 1 dựng `cuChi.ts`, `dongTac.ts`, `npc.ts`).

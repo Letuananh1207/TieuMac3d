@@ -4,6 +4,7 @@ import { GAME_NPC_IDS, NPC_IDS } from '../scene/spec';
 import { GLB_HEIGHT } from './glbCharacter';
 import { BLOCK_NPC_COLORS, createBlockNpc, isMovingSpec, NPC_MODEL_TINH, npcInTalkRange, npcModelScale } from './npc';
 import { hasLongCungBlock } from './npcLongCung';
+import { NHIN_VAO } from './npcSong';
 
 describe('Tiểu nhị đi mang trà (R-TRA-1)', () => {
   it('R-TRA-1: tiểu nhị dựng như NPC biết đi (không cần `route`); NPC đứng khác vẫn đứng', () => {
@@ -87,5 +88,60 @@ describe('Chủ trò Long Cung thế khối hình con vật (V-264)', () => {
     expect(npcInTalkRange([linh], new THREE.Vector3(0.5, 0, 0))).toBeNull();
     expect(npcInTalkRange([linh, tuan], new THREE.Vector3(1.5, 0, 0))?.id).toBe('tom-binh');
     expect(npcInTalkRange([linh, tuan], new THREE.Vector3(1.5, 0, 0))).toBe(tuan);
+  });
+});
+
+describe('R-NPC-15: NPC thế khối theo chuẩn cử chỉ (V-276 đợt 3)', () => {
+  /** Chạy [s] giây với người chơi ở (px, pz), đang thoại câu [line] hay không. */
+  const chay = (n: ReturnType<typeof createBlockNpc>, px: number, pz: number, s: number, line: string | null = null): void => {
+    for (let i = 0; i < s * 30; i++) {
+      n.watch?.(px, pz, line);
+      n.update(1 / 30);
+    }
+  };
+  const yaw = (n: ReturnType<typeof createBlockNpc>): number => {
+    let y = 0;
+    n.root.traverse((o) => {
+      if (o.rotation.order === 'YXZ') y = o.rotation.y;
+    });
+    return y;
+  };
+
+  it('R-NPC-15: Măng bà bà (khối) quay cả khối nhìn người chơi trong tầm nói, đi xa quay về hướng đặc tả', () => {
+    const n = createBlockNpc({ id: 'truc-ong', x: 0, z: 0, rotY: 90 });
+    expect(yaw(n)).toBeCloseTo(Math.PI / 2);
+    chay(n, 0, NHIN_VAO - 0.5, 3); // người chơi ở +z (hướng 0)
+    expect(Math.abs(yaw(n))).toBeLessThan(0.05);
+    chay(n, 0, 30, 4);
+    expect(yaw(n)).toBeCloseTo(Math.PI / 2, 1);
+  });
+
+  it('R-NPC-15: mở thoại → nhún một nhịp (co dãn), lắc lư nhẹ luôn chạy', () => {
+    const n = createBlockNpc({ id: 'truc-ong', x: 0, z: 0 });
+    let body: THREE.Object3D | null = null;
+    n.root.traverse((o) => {
+      if (o.rotation.order === 'YXZ') body = o;
+    });
+    const b = body as unknown as THREE.Object3D;
+    const sy: number[] = [];
+    const tilt: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      n.watch?.(0, 1, 'chao');
+      n.update(1 / 30);
+      sy.push(b.scale.y);
+      tilt.push(b.rotation.z);
+    }
+    expect(Math.min(...sy)).toBeLessThan(0.97);
+    chay(n, 0, 1, 2, null);
+    expect(Math.max(...tilt.map(Math.abs))).toBeGreaterThan(0);
+  });
+
+  it('R-NPC-15: khối dự phòng Long Cung cũng quay nhìn; lính Tôm Binh trang trí đứng yên hướng', () => {
+    const cua = createBlockNpc({ id: 'cua-tuong', x: 0, z: 0, rotY: 180 });
+    chay(cua, 1.5, 0, 3); // người chơi ở +x (hướng π/2)
+    expect(yaw(cua)).toBeCloseTo(Math.PI / 2, 1);
+    const linh = createBlockNpc({ id: 'tom-binh', x: 0, z: 0, rotY: 180, trangTri: true });
+    chay(linh, 1.5, 0, 3);
+    expect(yaw(linh)).toBeCloseTo(Math.PI);
   });
 });

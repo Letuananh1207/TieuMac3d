@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { baoRanh, cuDong, dauDan, GIOI_HAN, kepGoc, KIEU_RANH, KIEU_RANH_IM, LichRanh, NGHI, VAO_RA, type TrangThaiDong } from './npcCuDong';
+import { cuChiCua } from './cuChi';
 import { NPC_UON, type KhopTen } from './npcUon';
 
 const ID = ['quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu'];
@@ -118,5 +119,33 @@ describe('Cử động cả thân chủ trò Long Cung (R-NPC-12, V-274)', () =>
     expect(dauDan(1)).toBe(0.28);
     expect(dauDan(-1)).toBe(-0.28);
     expect(dauDan(0.1)).toBe(0.1);
+  });
+});
+
+describe('V-276 đợt 3: cử chỉ Long Cung dời về bảng chung CU_CHI — không đổi hành vi đã duyệt (V-274)', () => {
+  it('R-NPC-15: KIEU_RANH lấy từ CU_CHI, đúng nguyên bảng V-274', () => {
+    expect(KIEU_RANH).toEqual({
+      'quy-thua-tuong': [{ ten: 'nghieng', dai: 2.6 }, { ten: 'quay', dai: 3.2 }, { ten: 'vuot', dai: 3 }],
+      'cua-tuong': [{ ten: 'chao', dai: 2.4 }, { ten: 'dem', dai: 2.2 }, { ten: 'nhun', dai: 1.6 }],
+      'tom-binh': [{ ten: 'ngo', dai: 2.6 }, { ten: 'vay', dai: 2.4 }, { ten: 'duoi', dai: 1.6 }],
+      'long-nu': [{ ten: 'moi', dai: 2.8 }, { ten: 'nghieng', dai: 2.6 }, { ten: 'xoay', dai: 3.2 }],
+    });
+    for (const id of ID) expect(KIEU_RANH[id]).toBe(cuChiCua(id).ranh);
+    expect(cuChiCua('tom-binh').mat.limDim).toBe(true);
+    for (const id of ['quy-thua-tuong', 'cua-tuong', 'long-nu']) expect(cuChiCua(id).mat.limDim, id).toBeFalsy();
+  });
+
+  it('R-NPC-15: dãy khung 60 s (lịch rảnh + góc khớp) cả 4 chủ trò + lính trang trí giống hệt bản trước khi dời (vân tay)', () => {
+    let tong = 0;
+    for (const id of ID)
+      for (const im of [false, true]) {
+        const l = new LichRanh(3.1 + ID.indexOf(id), im ? KIEU_RANH_IM : KIEU_RANH[id]);
+        let i = 0;
+        for (let f = 0; f < 1800; f++) {
+          const d = cuDong(id, { t: f / 30, ranh: l.update(1 / 30), noi: 0, dauYaw: 0.1, gat: 0, im });
+          for (const g of Object.values(d)) for (const v of [g!.x, g!.y, g!.z, g!.ty ?? 0]) tong += v * ((i++ % 7) + 1);
+        }
+      }
+    expect(tong).toBeCloseTo(2742.697081, 4); // đo trên mã trước khi dời (main 71892c8a) — so từng khung khớp hoàn toàn
   });
 });

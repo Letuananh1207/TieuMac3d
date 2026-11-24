@@ -6,7 +6,12 @@
  * (c) quay nhìn người chơi · (d) nhún / gật khi thoại · (e) chớp mắt · (f) con ngươi động · (g) mở to khi tới gần. Thuần.
  */
 import type { TinhId } from './dongTac';
-import { KIEU_RANH, type KieuRanh } from './npcCuDong';
+
+/** Một kiểu động tác rảnh: tên (bảng động tác theo loại NPC — `RANH_XUONG` / `npcCuDong.ts` / `RANH_KHOI`), dài (s). */
+export interface KieuRanh {
+  ten: string;
+  dai: number;
+}
 
 /** Nhìn người chơi: `ca-than` quay cả thân (trong 2,5 m) + đầu dẫn · `dau` chỉ quay đầu (thân giữ hướng đặc tả) · `khong`. */
 export type CachNhin = 'ca-than' | 'dau' | 'khong';
@@ -94,25 +99,49 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     mat: MAT_NGUOI(0),
     giuTay: true,
   },
-  // ---- đi / làm việc / Thung Trúc / khối — đợt 2, 3 (giữ cử chỉ cũ tới khi làm: `CHUA_CU_CHI`) ----
+  // ---- đi / làm việc ở Trấn — đợt 2 (giữ cử chỉ cũ tới khi làm: `CHUA_CU_CHI`) ----
   'tieu-nhi': { tinh: 'hoat-bat', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.6), lamViec: 'phuc-vu' },
   'su-phu': { tinh: 'gia', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0), lamViec: 'giang' },
   'go-mo': { tinh: 'gia', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0), lamViec: 'go-mo' },
   'khat-nhi': { tinh: 'hoat-bat', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.6), lamViec: 'ngoi-xin' },
-  'cam-nu': { tinh: 'diem-tinh', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.4) },
-  'truc-ong': { ranh: [], nhin: 'khong', gat: false, mat: MAT_NGUOI(0) },
-  // ---- chủ trò Long Cung (V-274 — chuẩn gốc; cử động ở `npcCuDong.ts` / `npcSong.ts`) ----
-  'quy-thua-tuong': { ranh: KIEU_RANH['quy-thua-tuong'], nhin: 'ca-than', gat: true, mat: { conNguoi: false, moTo: 1 } },
-  'cua-tuong': { ranh: KIEU_RANH['cua-tuong'], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
-  'tom-binh': { ranh: KIEU_RANH['tom-binh'], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1, limDim: true } },
-  'long-nu': { ranh: KIEU_RANH['long-nu'], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
+  // ---- Thung Trúc (đợt 3) ----
+  // Cầm Nương chủ trò Đàn cầm đứng cạnh tảng đá đàn (V-265): điềm tĩnh; tay chibi ngắn → không vén tóc (chạm đầu), chỉ chắp
+  // tay thấp trước bụng khi cúi chào (tay áo không đưa cao — lộ lòng ống tay áo)
+  'cam-nu': {
+    tinh: 'diem-tinh',
+    ranh: [r('lac-nhac', 3.2), r('cui-chao', 2.4), r('ngam-truc', 3)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0.4),
+  },
+  // Măng bà bà — thế khối (chưa có model): cử động khối `khoiCuDong.ts` (lắc lư, nghiêng thân, cúi gật), quay cả khối nhìn
+  'truc-ong': { ranh: [r('nghieng-than', 2.6), r('cui-gat', 2.4)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  // ---- chủ trò Long Cung (V-274 — chuẩn gốc, người dùng đã duyệt; cử động model ở `npcCuDong.ts` / `npcSong.ts`) ----
+  'quy-thua-tuong': {
+    ranh: [r('nghieng', 2.6), r('quay', 3.2), r('vuot', 3)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: { conNguoi: false, moTo: 1 },
+  },
+  'cua-tuong': { ranh: [r('chao', 2.4), r('dem', 2.2), r('nhun', 1.6)], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
+  // lim dim lúc rảnh lâu: Tôm Binh tuần (áp ốc loa nghe trai hát); lính trang trí chỉ quạt đuôi (`RANH_TRANG_TRI`)
+  'tom-binh': {
+    ranh: [r('ngo', 2.6), r('vay', 2.4), r('duoi', 1.6)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: { conNguoi: true, moTo: 1, limDim: true },
+  },
+  'long-nu': { ranh: [r('moi', 2.8), r('nghieng', 2.6), r('xoay', 3.2)], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
 };
+
+/** NPC trang trí (`trangTri` — lính Tôm Binh hai bên Cua Tướng): đứng nghiêm, chỉ quạt đuôi. */
+export const RANH_TRANG_TRI: readonly KieuRanh[] = [r('duoi', 1.6)];
 
 /**
  * Mã chưa theo chuẩn (giữ cử chỉ cũ — chờ đợt sau của V-276, kế hoạch `docs/tasks/2026-11-24-npc-cu-chi-moi-noi.md`). Làm xong
  * mã nào thì bỏ khỏi đây; NPC **mới** không được thêm vào đây.
  */
-export const CHUA_CU_CHI: readonly string[] = ['tieu-nhi', 'su-phu', 'go-mo', 'khat-nhi', 'cam-nu', 'truc-ong'];
+export const CHUA_CU_CHI: readonly string[] = ['tieu-nhi', 'su-phu', 'go-mo', 'khat-nhi'];
 
 /** Mục thiếu → mặc định: chỉ quay đầu, gật, không động tác rảnh. */
 export const CU_CHI_MAC_DINH: CuChiMuc = { ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.4) };
