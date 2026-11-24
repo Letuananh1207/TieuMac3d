@@ -1,5 +1,5 @@
 # Phiếu concept: Kỳ nữ — chủ trò khu cờ Kỳ Văn Uyển (V-265)
-- Trạng thái: **chờ người dùng quyết** (có thể không cần — xem mục 1)
+- Trạng thái: bỏ (người dùng 2026-11-24 chọn giữ Kỳ Muội `quan-su` làm kỳ nữ khu cờ — phương án A)
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-24-diem-tro-choi.md` · luật R-NPC-13
 
 Người dùng 2026-11-24: "Ở khu cờ thì tất cả chung đều là kỳ nữ" — chủ trò mọi bàn cờ Kỳ Văn Uyển là một thiếu nữ chơi cờ, thay Tiểu Mặc
