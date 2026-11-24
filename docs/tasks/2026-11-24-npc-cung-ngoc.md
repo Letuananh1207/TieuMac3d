@@ -108,3 +108,37 @@ Cá gần chỗ cũ nên nửa bắc vẫn hơi dày; ba chỗ nằm sát lối 
 - Sổ luật sửa theo A (chưa chép online — phiên chính chép sau khi người dùng chọn): **R-TRO-1** (`TRO.md` — toạ độ, hướng, ví
   dụ), **R-NPC-12** (`NPC.md` — ví dụ đứng). R-HANH-10 không đổi (chỉ nhắc hang (−9,5; 1,5), không nhắc toạ độ NPC).
 - Chưa đo fps: chỉ dời vật, không thêm vật (draw call / tam giác không đổi).
+
+## V-269 dọn vật phụ (2026-11-24)
+
+Người dùng: "dọn dẹp, di chuyển các đồ vật phụ ở map cung ngọc, mục tiêu là đẹp và phục vụ cho các trò chơi vừa mới mở".
+Chỉ sửa `design/scene/bong-lai.json` (`seaFloor`), không kiểu vật / code mới; 4 chủ trò, cung, lối cát, cổng, xuất phát giữ
+nguyên. Kiểm kê: 13 cụm san hô, 10 cụm rong, 3 vỏ trai, 5 hang đá, 2 cột cửa lặn, 6 cột bong bóng, 3 đàn cá, 6 vệt nắng.
+Hang / cột / vệt nắng / bong bóng không đổi (bong bóng (−10; 4,8) ở miệng hang (−9,5; 1,5), (9,6; 24) cột Bãi Trai — có chủ ý).
+
+| Cụm | Vật | Cũ → mới | Lý do |
+|---|---|---|---|
+| Lối + bãi hạc | san hô r 2 ×8 | (−5,6; 22) → **(−12,5; 7,5)** r 1,8 ×6 | đứng giữa tầm nhìn bãi hạc → Hang Cá; sang làm khung sau lưng Cua Tướng, giữa hai hang đá |
+| | san hô r 1,6 ×7 | (2,6; 22,5) → **(13,2; 18)** r 1,4 ×6 | chắn giữa lối và Bãi Trai; sang khung sau-phải Long Nữ |
+| | san hô r 1,8 ×10 | (−1,8; 29) → **(−0,2; 29,6)** r 1,5 ×6 | sát mép lối (2,3 m) → lùi khỏi lối, thưa hơn — lối thoáng |
+| | rong r 1,4 ×4 | (−4,6; 26) → **(−13,8; 24,6)** r 1,2 | mọc ngay mép lối, che Hang Cá từ bãi hạc → khung sau-phải Quy Thừa Tướng |
+| | rong r 1,4 ×4 | (−0,5; 33) → **(14,5; 31,5)** | che tầm nhìn bãi hạc → Án Ngọc → mép đông, sau Bãi Trai |
+| Bến Câu | rong r 2 ×6 | (−10,5; 36) → **(−15; 30,5)** r 1,8 | rải giữa bãi hạc và cổng → khung sau-trái Quy Thừa Tướng (rong + san hô (−14,5; 33) + vệt nắng (−17; 27)) |
+| | san hô (−14,5; 33) | ×10 → ×8 | bớt tam giác bù |
+| Bãi Trai | vỏ trai s 0,8 | (−6; 9) 15° → **(12,6; 29,2) −55°** s 0,9 | đè cụm san hô (−5,2; 10), sai chủ đề Hang Cá → khung sau-phải Tôm Binh, miệng trai nhìn bãi hạc (Bãi Trai có 4 vỏ trai + ốc loa) |
+| Án Ngọc | san hô r 1,8 ×7 | (17; 20) → **(21; 21,5)** r 1,6 ×6 | trùng với cụm mới (13,2; 18) cách 4 m → ra mép đông, giữa hang (22,5; 13) và rong (26; 22) |
+| | san hô (12; 9) | ×13 → ×11 | bớt tam giác bù; vẫn khung sau-trái Long Nữ cạnh nền cung |
+| Hang Cá | đàn cá ×6 | (−14; 18) y 5 r 4 → **(−12,5; 10) y 3,8 r 3,5** | bơi vòng trên ba hang của Cua Tướng — "hang cá" |
+| | san hô (−15; 10) | ×8 → ×7 | gần cụm mới (−12,5; 7,5) |
+| Sau cung | san hô (0; 7) ×13 → ×11, (9; −6) ×11 → ×7 | — | khuất sau / trên nền cung; bớt bù tam giác |
+
+Sân khấu trước mặt mỗi chủ trò (3 m theo hướng mặt) và đoạn thẳng NPC → điểm gần nhất trên lối: không còn vật nào (kiểm bằng
+script toạ độ). Lối cát: không còn cụm san hô / rong nào phủ lên mép lối (trước có 3 cụm).
+
+Hiệu năng (Canvas 3D, `nhan-vat=khoi`): trên xuống 78 → 78 draw call, 119.517 → 119.146 tam giác; cả sân 56–57 (dao động
+theo đàn cá — bản cũ đo lại cũng 57) → 57, 96.315 → 95.960. San hô đặt được 86 → 82 cây; vật cản 55 → 55.
+
+Kiểm: `scene:check` không lỗi; 10 file test nhắc `bong-lai` / Cung Ngọc đạt (94 test); `npm run build` đạt. Sổ luật không có
+toạ độ vật đã dời (R-HANH-10 chỉ nhắc hang (−9,5; 1,5), vỏ trai (22; 31) — giữ nguyên, vẫn "3 vỏ trai") → không sửa luật.
+
+Ảnh: `anh/V269-truoc-{tren,nguoi}.jpg`, `anh/V269-sau-{tren,nguoi}.jpg`, gần từng chủ trò `anh/V269-sau-{ben-cau,bai-trai,hang-ca,an-ngoc}.jpg`.
