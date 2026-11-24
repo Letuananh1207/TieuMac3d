@@ -7,6 +7,7 @@
 - Thay phần NỀN của phiếu `2026-11-24-anh-nen-tro-cung-ngoc` (P3): 4 trò không còn dùng chung nền đáy biển. Màn **chọn màn** giữ nền cũ
   trừ khi chọn ảnh đề xuất cuối phiếu. Luật chơi từng trò **giữ nguyên** (chỉ đổi hình).
 - Game mẫu: phadaotiengnhat.com/game (Câu cá có thuyền / người câu) — tư liệu `docs/tham_khao/tro-mau-hieu-ung-am.md`.
+- Nền sạch v2 (xoá HUD / Tiểu Mặc / vật chơi khỏi 4 ảnh v2): phiếu `docs/phieu_thiet_ke/2026-11-24-anh-nen-sach-v2-tro-cung-ngoc.md`.
 - Ảnh hiện tại (so sánh): `design/screens/TroCungNgoc-{cau-ca,dua-ca-ve-hang,xau-chuoi-ngoc,mo-ngoc-trai,chon-man}-ngang.png`, ảnh code `docs/tasks/anh/V262-*-so.jpg`.
 
 ## Người dùng đã chốt (2026-11-24)
