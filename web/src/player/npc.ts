@@ -99,6 +99,8 @@ export interface Npc {
   im?: boolean;
   /** phòng thử Canvas 3D `?mat=…` (chụp soát — V-272): ghim hướng con ngươi, độ khép mí trên, mở to; `null` = thả */
   epMat?(ep: { gx: number; gy: number; tren: number; to: number } | null): void;
+  /** phòng thử Canvas 3D `?ranh=…` (chụp dãy khung — V-274): chạy mãi một động tác rảnh của chủ trò Long Cung; `null` = thả */
+  epRanh?(ten: string | null): void;
 }
 
 /**

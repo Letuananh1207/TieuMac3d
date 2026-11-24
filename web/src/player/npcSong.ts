@@ -2,14 +2,16 @@
  * Chủ trò Long Cung model tĩnh sống động (V-266, R-NPC-12): **quay cả thân** từ từ nhìn người chơi trong tầm nói, đi xa quay
  * về hướng cũ; mở thoại → **nhún nảy một nhịp** (co dãn kiểu hoạt hình); **chớp mắt** (R-MAT-1 — mí gắn theo khung model);
  * **chi tiết cử động** (`npcUon.ts`); **con ngươi động + biểu cảm mắt** (V-272, R-MAT-3, R-MAT-4 — `conNguoi.ts`): nhìn theo
- * người chơi trong tầm, rảnh thì liếc; tới gần → mở to, thoại → híp cười, Tôm Binh tuần rảnh lâu → lim dim. Hàm thuần ở đầu
- * file — test `npcSong.test.ts`.
+ * người chơi trong tầm, rảnh thì liếc; tới gần → mở to, thoại → híp cười, Tôm Binh tuần rảnh lâu → lim dim; **cử động cả
+ * thân** (V-274 — `npcCuDong.ts`): khớp lớn thân / đầu / tay / càng / chân / đuôi động liên tục + động tác rảnh, đầu dẫn về
+ * người chơi, gật theo câu thoại. Hàm thuần ở đầu file — test `npcSong.test.ts`.
  */
 import * as THREE from 'three';
 import type { NpcSpec } from '../scene/spec';
 import { ChopMat } from './chopMat';
 import { BIEU_CAM, BieuCamMat, MatNhin } from './conNguoi';
 import { createMiMat } from './miMat';
+import { cuDong, dauDan, KIEU_RANH, KIEU_RANH_IM, LichRanh, type Ranh } from './npcCuDong';
 import { NPC_UON, uonModel } from './npcUon';
 
 /** Vào tầm này (m) thì quay nhìn người chơi (= tầm nút "Nói chuyện" R-NPC-2); ra quá `+ NHIN_TRE` mới quay về (khỏi giật ở mép). */
@@ -22,6 +24,11 @@ const QUAY_MAX = 2.4;
 export const NHUN = { dai: 0.35, bien: 0.14 };
 /** Độ "đang nói" (râu rung) lên / xuống mượt (1/s). */
 const NOI_MUOT = 5;
+/** Gật một nhịp khi sang câu thoại mới (s) — V-274. */
+export const GAT_DAI = 0.5;
+
+/** Độ gật lúc [t] giây sau khi sang câu (0 → 1 → 0 trong `GAT_DAI`). Thuần. */
+export const nhipGat = (t: number): number => (t >= 0 && t < GAT_DAI ? Math.sin((Math.PI * t) / GAT_DAI) : 0);
 /** Mắt nhìn vào đầu người chơi: cao trên mặt đất (m). */
 export const DAU_NGUOI = 1.6;
 /** Hướng nhìn hết cỡ (1) ứng với góc lệch (rad): ngang, dọc. */
@@ -95,6 +102,7 @@ export interface NpcSong {
   watch(px: number, pz: number, line: string | null): void;
   update(dt: number): void;
   epMat(ep: EpMat | null): void;
+  epRanh(ten: string | null): void;
 }
 
 /**
@@ -127,9 +135,18 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   let noi = 0;
   let dangNoi = false;
   let lastLine: string | null = null;
+  // cử động cả thân (V-274): lịch động tác rảnh riêng mỗi NPC (hạt giống theo chỗ đứng → lệch pha), đầu dẫn về người chơi,
+  // gật theo câu thoại
+  const lich = new LichRanh(seed * 7.3 + 1, im ? KIEU_RANH_IM : (KIEU_RANH[spec.id] ?? []));
+  let dauYaw = 0;
+  let gat = -1;
+  let epRanh: string | null = null;
   return {
     epMat(e) {
       ep = e;
+    },
+    epRanh(ten) {
+      epRanh = ten;
     },
     watch(x0, z0, line) {
       px = x0;
@@ -139,6 +156,7 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
         if (!im) nhun = 0; // mở thoại → nhún một nhịp (khung thoại hiện ngay, không chờ)
         chop.chopNgay();
       }
+      if (line !== null && line !== lastLine) gat = 0; // sang câu mới → gật một nhịp
       lastLine = line;
       const x = root.position.x;
       const z = root.position.z;
@@ -159,7 +177,16 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
       const bc = bieuCam.update(dt, { gan, cau: lastLine });
       // nhướn (lông mày bạc Quy Thừa Tướng): nửa chừng khi người chơi trong tầm / đang thoại + vọt lên nhịp "mở to"
       nhuong += ((gan || dangNoi ? 0.55 : 0) - nhuong) * (1 - Math.exp(-NOI_MUOT * dt));
-      uon?.update(time, noi, ep ? ep.to : Math.min(1, nhuong + 0.45 * bc.to));
+      // đầu dẫn trước thân khi thân đang quay về người chơi (lệch còn lại sau khi thân quay xong → 0)
+      const dauDich = nhin ? dauDan(gocGon(dich - body.rotation.y)) : 0;
+      dauYaw += (dauDich - dauYaw) * (1 - Math.exp(-4 * dt));
+      const g = nhipGat(gat);
+      if (gat >= 0 && (gat += dt) >= GAT_DAI) gat = -1;
+      // động tác rảnh: đang thoại thì lặng dần (chỉ còn động tác nói)
+      const r0: Ranh = epRanh ? { ten: epRanh, k: 0.5 - 0.5 * Math.cos(time * 2.2), ben: 1 } : lich.update(dt);
+      const ranh = { ...r0, k: r0.k * (1 - noi) };
+      const dong = cuDong(spec.id, { t: time, ranh, noi, dauYaw, gat: g, im });
+      uon?.update(time, noi, ep ? ep.to : Math.min(1, nhuong + 0.45 * bc.to), dong);
       if (mi) {
         const m = chop.update(dt, bc);
         if (ep) Object.assign(m, { tren: ep.tren, duoi: 0 }); // ghim để chụp: không chớp tự do

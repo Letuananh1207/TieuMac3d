@@ -144,6 +144,9 @@ async function boot(): Promise<void> {
   // ?mat=giua|trai|phai|len|xuong|to|chop|lim — ghim mắt chủ trò Long Cung để chụp soát (V-272): hướng, khép mí trên, mở to
   const epMat = ({ giua: [0, 0, 0, 0], trai: [-1, 0, 0, 0], phai: [1, 0, 0, 0], len: [0, -1, 0, 0], xuong: [0, 1, 0, 0], to: [0, 0, 0, 1], chop: [0, 0, 0.5, 0], lim: [0, 0, 0.3, 0] } as Record<string, number[]>)[query.get('mat') ?? ''];
   if (epMat) for (const npc of npcSet.npcs) npc.epMat?.({ gx: epMat[0], gy: epMat[1], tren: epMat[2], to: epMat[3] });
+  // ?ranh=<kiểu> — chủ trò Long Cung chạy mãi một động tác rảnh (chụp dãy khung — V-274): quay | nghieng | vuot | chao | dem | nhun | ngo | vay | duoi | moi | xoay
+  const epRanh = query.get('ranh');
+  if (epRanh) for (const npc of npcSet.npcs) npc.epRanh?.(epRanh);
   // ?dang=buoi-giang&buoc=giang|tam-dung|hoi|sai|het|thi — buổi giảng ngồi án như app (buoiGiangPreview.ts, V-243)
   const giang = buoiGiangPreview(new URLSearchParams(location.search), scene, spec, world, colliders, npcSet.npcs, camera);
   world.update(1, character.root.position); // mờ mái ngay nếu đặt trong nhà (ảnh chụp không đợi 0,3 s)
