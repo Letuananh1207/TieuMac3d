@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.6 — Chủ trò Long Cung đặt vào Cung Ngọc + Bãi Trai mở trò Mò ngọc trai (cảnh 3D — bố cục, V-264 + V-262 K6)
+
+- Loại: cảnh 3D (bố cục) · luồng/luật. Áp concept 2026-11-24.5. Đặc tả `design/scene/bong-lai.json`: `troTuVung[].npc` (có NPC → không
+  dựng biển gỗ), 4 NPC khối (thế con vật — chờ model Tripo, phiếu `docs/phieu_thiet_ke/2026-11-24-4-goc-chu-tro-long-cung.md`):
+  **Quy Thừa Tướng** (11; 21,8) Bến Câu → Câu cá · **Cua Tướng** (−9,5; 8) + 2 Tôm Binh (−10,8; 8,3), (−8,2; 8,3) Hang Cá → Đưa cá ·
+  **Long Nữ** (−3; 13) Án Ngọc → Xâu ngọc · **Tôm Binh Tuần Biển** (16; 15) **Bãi Trai** (mới) → **Mò ngọc** (trò T3). Cụm vật dựng
+  khối, bong bóng biểu tượng trên đầu NPC, vòng cát sáng màu riêng. Cụm san hô (−4,5; 10) → (−5,2; 10) r 1,5.
+- Lệch concept: Cua Tướng lùi từ (−9,5; 3,2) (trong vật cản hang); Long Nữ dời để cách Hang Cá ≥ 8 m; Bãi Trai (7; 6) nằm trên nền Cung
+  Vỏ Sò → dời (16; 15). Draw call toàn cảnh 25 → 46. Luật R-TRO-1, R-TRO-16, R-NPC-12. Ảnh `docs/tasks/anh/V264-*.jpg`, `V262-mo-ngoc-so.jpg`.
+
 ## 2026-11-24.5 — Concept chủ trò Cung Ngọc: 4 NPC Long Cung (Tây Du Ký) + cụm vật đặc trưng từng trò (V-264)
 
 - Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-chu-tro-cung-ngoc.md`. Ảnh `design/concept/chu-tro-cung-ngoc/{tong-quan,cau-ca,dua-ca,xau-ngoc,mo-ngoc}.png`
