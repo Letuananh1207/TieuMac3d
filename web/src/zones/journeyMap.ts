@@ -16,6 +16,10 @@ export interface MapPlace {
   vung?: ReadonlyArray<readonly [number, number]>;
   /** khung nhãn tên in trên tranh [x0, y0, x1, y1] px — chạm nhãn luôn ra nơi này (đứng trước `vung`) */
   nhan?: readonly [number, number, number, number];
+  /** nhãn cấp học dưới tên ("HSK 3", "214 bộ thủ" — R-BANDO-8); Nhà của ta không có */
+  cap?: string;
+  /** khung nhãn cấp [x0, y0, x1, y1] px tranh — chạm nhãn cấp cũng ra nơi này (như `nhan`) */
+  capNhan?: readonly [number, number, number, number];
 }
 
 /** `mo` đi được · `oDay` đang ở đây · `sapMo` chưa có cảnh. Không khoá vùng theo tiến độ (R-HANH-1). */
@@ -71,12 +75,47 @@ export const PLACE_LABELS: Readonly<Record<string, readonly [number, number, num
   'nha-ta': [95, 1015, 355, 1075],
 };
 
+/**
+ * Cấp học của từng nơi (R-BANDO-8, chốt 2026-11-23 — V-261, HSK 3.0): trấn = 214 bộ thủ, mỗi vùng một dải HSK. Nhãn nhỏ
+ * luôn hiện ngay dưới tên nơi trên bản đồ truyền tống (cả nơi "sắp mở"); Nhà của ta không có. Chữ Việt + số (R-HUD-4).
+ */
+export const PLACE_LEVELS: Readonly<Record<string, string>> = {
+  'van-uyen': '214 bộ thủ',
+  'rung-truc': 'HSK 1–2',
+  'giang-nam': 'HSK 3',
+  'bong-lai': 'HSK 4',
+  'tu-cam-thanh': 'HSK 5',
+  'truong-thanh': 'HSK 6',
+  'to-lua': 'HSK 7–9',
+};
+
+/**
+ * Cỡ chữ nhãn cấp (px tranh 2048 rộng): tên in trên tranh ≈ 50 px; 46 px → ≈ 7,9 px trên giấy dọc (≈ 352 px rộng — cỡ
+ * tối thiểu còn đọc được, gần bằng tên ≈ 8,6 px), ≈ 10 px trên giấy ngang điện thoại.
+ */
+export const LEVEL_FONT_PX = 46;
+const LEVEL_GAP = 4; // cách mép dưới khung tên
+const LEVEL_PAD = 16; // lề ngang hai bên chữ (quầng giấy)
+
+/** Khung nhãn cấp: giữa theo bề ngang khung tên `nhan`, ngay dưới; bề rộng ước theo số ký tự (≈ 0,6 cỡ chữ / ký tự). */
+export function levelBox(nhan: readonly [number, number, number, number], text: string, font = LEVEL_FONT_PX): [number, number, number, number] {
+  const w = Math.round(text.length * font * 0.6) + LEVEL_PAD * 2;
+  const cx = (nhan[0] + nhan[2]) / 2;
+  const y0 = nhan[3] + LEVEL_GAP;
+  return [Math.round(cx - w / 2), y0, Math.round(cx + w / 2), y0 + Math.round(font * 1.25)];
+}
+
+function withLevel(p: MapPlace): MapPlace {
+  const cap = PLACE_LEVELS[p.id];
+  return cap && p.nhan ? { ...p, cap, capNhan: levelBox(p.nhan, cap) } : p;
+}
+
 export const JOURNEY_MAP: JourneyMapData = {
   width: raw?.rong ?? 2048,
   height: raw?.cao ?? 1152,
   places: (raw?.noi ?? [])
     .filter((p) => typeof p.id === 'string' && [p.x, p.y, p.r].every((v) => typeof v === 'number') && typeof p.ten === 'string')
-    .map((p) => ({ ...p, vung: PLACE_OUTLINES[p.id], nhan: PLACE_LABELS[p.id] })),
+    .map((p) => withLevel({ ...p, vung: PLACE_OUTLINES[p.id], nhan: PLACE_LABELS[p.id] })),
   style: raw?.trangThai ?? {},
   hoverBand: hoverBandStrokes(0.01 * (raw?.rong ?? 2048)),
 };
@@ -130,10 +169,11 @@ export function insidePolygon(poly: ReadonlyArray<readonly [number, number]>, x:
 /**
  * Nơi dưới điểm (px, py) của giấy (rê + nhấp — R-HANH-2, R-BANDO-7): nơi có đường bao `vung` → trong đa giác đó; chưa có
  * đường bao → trong vòng tròn `r` (dự phòng). Nhiều nơi chồng nhau thì lấy nơi gần tâm nhất. Trúng khung nhãn tên `nhan`
- * của nơi nào thì ra nơi đó trước (L-37).
+ * hoặc nhãn cấp `capNhan` của nơi nào thì ra nơi đó trước (L-37, R-BANDO-8).
  */
 export function placeAt(places: MapPlace[], px: number, py: number): MapPlace | null {
-  const label = places.find((p) => p.nhan && px >= p.nhan[0] && px <= p.nhan[2] && py >= p.nhan[1] && py <= p.nhan[3]);
+  const inBox = (b: readonly number[] | undefined): boolean => !!b && px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3];
+  const label = places.find((p) => inBox(p.nhan) || inBox(p.capNhan));
   if (label) return label;
   let best: MapPlace | null = null;
   let bestD = Infinity;

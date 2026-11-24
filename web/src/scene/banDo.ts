@@ -1,17 +1,18 @@
 /**
  * Cuộn bản đồ truyền tống — vật 3D (R-HANH-2, thiết kế 2026-11-13.9 "Bản đồ truyền tống"). Giấy = tranh minh hoạ
- * `design/scene/ban-do/ban-do-nen.webp` (thiết kế 2026-11-18.12 — tranh có sẵn tên nơi + đường nối: code không vẽ chữ,
+ * `design/scene/ban-do/ban-do-nen.webp` (thiết kế 2026-11-18.12 — tranh có sẵn tên nơi + đường nối: code không vẽ tên (chỉ nhãn cấp — R-BANDO-8),
  * không vẽ đường) + lớp trạng thái code vẽ theo `ban-do.json` (ghim "đang ở đây", huy hiệu "sắp mở"); hai trục `scroll-wood` đầu ngọc viền
  * vàng. Mở: bay lên từ vòng trận rồi trải ra trước camera (dọc: rộng 97 % màn, tâm ở 40 % chiều cao; ngang: cao 76 %).
  * Vẽ đè lên cảnh (không so độ sâu) + một tấm tối 28 % phía sau. Khi mở: +4 draw call (tối, giấy, trục, đầu trục).
  */
+import { drawLevelLabels, levelFont, type LevelLabel } from './banDoCap';
 import { MapHoverFx, type HoverBandStroke } from './banDoHoverFx';
 import * as THREE from 'three';
 import { dayNightTag, lambert } from './materials';
 import { markDynamic } from './merge';
 
 /** Dạng dữ liệu bản đồ (trùng `zones/journeyMap.ts` — scene/ không import zones/). */
-export interface ScrollPlace {
+export interface ScrollPlace extends LevelLabel {
   id: string;
   x: number;
   y: number;
@@ -124,6 +125,7 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
     };
     im.src = PAPER_URL;
   }
+  void document.fonts?.load(levelFont(46)).then(redraw, () => {}); // nhãn cấp vẽ bằng font gói — nạp xong thì vẽ lại
 
   // vẽ đè lên cảnh: không so độ sâu, không sương, vào lượt trong suốt (sắp theo renderOrder → sau hạt sáng của vòng)
   const over = { depthTest: false, depthWrite: false, fog: false, transparent: true };
@@ -200,6 +202,7 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
       g.fillStyle = '#F2EADA'; // map-paper khi chưa nạp xong ảnh
       g.fillRect(0, 0, map.width, map.height);
     }
+    drawLevelLabels(g, map.places); // nhãn cấp dưới tên nơi, mọi trạng thái (R-BANDO-8)
     // thiết kế 2026-11-14.2: không vòng tròn quanh nơi nào; `mo` không vẽ gì
     for (const p of map.places) {
       const st = states[p.id] ?? 'sapMo';
