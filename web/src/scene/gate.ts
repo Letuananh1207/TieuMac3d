@@ -4,6 +4,7 @@ import type { Style } from './buildings';
 import { addFlatSign, hk } from './kien_truc/chi_tiet';
 import { box } from './kien_truc/hinh';
 import { hipRoof } from './kien_truc/mai';
+import { maiCong, rectRoof } from './kien_truc/mai_cong';
 import { dayNightTag } from './materials';
 import { rotateXZ, type GateSpec } from './spec';
 import { squashFeet } from './gateFeet';
@@ -132,7 +133,15 @@ export function addGate(scene: THREE.Scene, colliders: Colliders, gate: GateSpec
     addFlatSign(back, gate.backTitle, L.signY, 0.32, L.signScale);
     g.add(back);
   }
-  hipRoof(g, { y: midTop, w: 2 * inner + P, ...L.mainRoof, color: roofColor, ridgeColor: style.ridge });
+  /** mái: chái cũ có đầu đao, hoặc cong vểnh lớp ngói (`roof: 'cong'`) */
+  const roof = (parent: THREE.Group, o: { y: number; w: number; d: number; over: number; h: number }): void => {
+    if (gate.roof !== 'cong') return hipRoof(parent, { ...o, color: roofColor, ridgeColor: style.ridge });
+    const tile = '#' + new THREE.Color(roofColor).multiplyScalar(0.72).getHexString();
+    maiCong(parent, { ...rectRoof(o.w + 2 * o.over, o.d + 2 * o.over), y: o.y, h: o.h, color: roofColor, tile, trim: style.ridge, lift: 0.45 });
+    const len = Math.max(0.4, o.w - o.d);
+    parent.add(box(len + 0.5, 0.22, 0.26, style.ridge, 0, o.y + o.h + 0.05, 0));
+  };
+  roof(g, { y: midTop, w: 2 * inner + P, ...L.mainRoof });
   if (gate.pearl) {
     const pearl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 1), dayNightTag(new THREE.MeshBasicMaterial({ color: '#fbf8f2' }), 'bo'));
     pearl.position.y = midTop + L.mainRoof.h + 0.55;
@@ -145,7 +154,7 @@ export function addGate(scene: THREE.Scene, colliders: Colliders, gate: GateSpec
     g.add(box(bay + P, 0.35, 0.5, style.eave, cx, sideTop - 0.25, 0));
     const side = new THREE.Group();
     side.position.x = cx;
-    hipRoof(side, { y: sideTop, w: bay + P, d: 0.9, over: 0.7, h: L.sideRoofH, color: roofColor, ridgeColor: style.ridge });
+    roof(side, { y: sideTop, w: bay + P, d: 0.9, over: 0.7, h: L.sideRoofH });
     g.add(side);
   }
 

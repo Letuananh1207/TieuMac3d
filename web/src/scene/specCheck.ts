@@ -438,8 +438,8 @@ const LISTS: Record<string, ItemParser> = {
   paths: item({ from: XZ0, to: XZ0, width: 0 }, { color: '#000000', edge: true, dirt: true }, positive('width')),
   gates: item(
     { id: '', x: 0, z: 0, width: 0, title: '' },
-    { rotY: 0, hanTitle: '', roofColor: '#000000', model: '', modelScale: 0, height: 0, backTitle: '', blank: false, pearl: false },
-    all(rot, positive('width', 'modelScale'), gateHeightOk),
+    { rotY: 0, hanTitle: '', roofColor: '#000000', model: '', modelScale: 0, height: 0, backTitle: '', blank: false, pearl: false, roof: 'cong' },
+    all(rot, positive('width', 'modelScale'), gateHeightOk, oneOf('roof', ['cong'])),
   ),
   'site.areas': item({ name: '', from: XZ0, to: XZ0 }, { han: '' }),
   water: withSides(item({ x: 0, z: 0 }, { r: 0, w: 0, d: 0, rotY: 0, sunk: 0, shape: 'trang' }, all(waterShape, rot, positive('r', 'w', 'd')))),

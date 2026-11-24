@@ -96,17 +96,19 @@ function dragonPillar(put: Put, h: number, stone: string, col: string, dragon: s
   put(new THREE.CylinderGeometry(0.42, 0.34, 0.22, 8), stone, [0, 0.45 + h + 0.11, 0]);
   put(new THREE.SphereGeometry(0.24, 8, 6), gold, [0, 0.45 + h + 0.42, 0]);
   const pts: V3[] = [];
-  const turns = 2.1;
+  const turns = 1.6;
   const n = 30;
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const a = t * turns * Math.PI * 2 + Math.PI;
-    pts.push(v3(Math.sin(a) * 0.38, 0.6 + t * (h - 0.6), Math.cos(a) * 0.38));
+    pts.push(v3(Math.sin(a) * 0.42, 0.6 + t * (h - 0.6), Math.cos(a) * 0.38));
   }
-  put(taperTube(pts, 0.12, 0.17, 6), dragon, [0, 0, 0]);
+  put(taperTube(pts, 0.16, 0.24, 6), dragon, [0, 0, 0]);
+  // vây lưng kim dọc thân (đọc ra rồng)
+  for (let i = 4; i < n; i += 4) put(new THREE.ConeGeometry(0.09, 0.3, 4), gold, [pts[i].x * 1.45, pts[i].y + 0.12, pts[i].z * 1.45]);
   // đầu rồng: khối mõm nhìn +z, hai sừng kim
   const top = pts[n];
-  put(new THREE.BoxGeometry(0.34, 0.3, 0.55), dragon, [top.x * 0.4, top.y + 0.28, 0.42]);
+  put(new THREE.BoxGeometry(0.42, 0.38, 0.62), dragon, [top.x * 0.4, top.y + 0.3, 0.42]);
   put(new THREE.BoxGeometry(0.26, 0.12, 0.3), gold, [top.x * 0.4, top.y + 0.18, 0.66]);
   for (const s of [-1, 1]) put(new THREE.ConeGeometry(0.05, 0.36, 5), gold, [top.x * 0.4 + s * 0.12, top.y + 0.55, 0.3], [-0.5, 0, s * 0.3]);
 }
@@ -115,16 +117,17 @@ function dragonPillar(put: Put, h: number, stone: string, col: string, dragon: s
 function bell(put: Put, kind: 'chuong' | 'trong', y: number, c: SeaFloorSpec['townColors']): void {
   if (kind === 'chuong') {
     const prof = [v3(0.02, 1.0, 0), v3(0.22, 0.98, 0), v3(0.3, 0.85, 0), v3(0.33, 0.45, 0), v3(0.42, 0.08, 0), v3(0.46, 0, 0)].map((p) => new THREE.Vector2(p.x, p.y));
-    put(new THREE.LatheGeometry(prof, 12), c.bronze, [0, y, 0], [0, 0, 0], [1.05, 0.95, 1.05]);
-    put(new THREE.CylinderGeometry(0.03, 0.03, 2.9 - y - 0.95, 5), c.woodDark, [0, (2.9 + y + 0.95) / 2, 0]);
-    put(new THREE.TorusGeometry(0.4, 0.035, 4, 14), c.gold, [0, y + 0.2, 0], [Math.PI / 2, 0, 0]);
+    put(new THREE.LatheGeometry(prof, 12), c.bronze, [0, y, 0], [0, 0, 0], [1.5, 1.3, 1.5]);
+    put(new THREE.CylinderGeometry(0.04, 0.04, 3.1 - y - 1.3, 5), c.woodDark, [0, (3.1 + y + 1.3) / 2, 0]);
+    put(new THREE.TorusGeometry(0.56, 0.05, 4, 14), c.gold, [0, y + 0.26, 0], [Math.PI / 2, 0, 0]);
     return;
   }
-  put(new THREE.CylinderGeometry(0.56, 0.56, 0.55, 14), c.drum, [0, y, 0], [Math.PI / 2, 0, 0]);
-  for (const s of [-1, 1]) put(new THREE.CylinderGeometry(0.58, 0.58, 0.05, 14), c.gold, [0, y, s * 0.28], [Math.PI / 2, 0, 0]);
+  put(new THREE.CylinderGeometry(0.72, 0.72, 0.7, 14), c.drum, [0, y, 0], [Math.PI / 2, 0, 0]);
+  for (const s of [-1, 1]) put(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 14), c.gold, [0, y, s * 0.36], [Math.PI / 2, 0, 0]);
+  for (const s of [-1, 1]) put(new THREE.CylinderGeometry(0.62, 0.62, 0.02, 14), '#f4e4cc', [0, y, s * 0.4], [Math.PI / 2, 0, 0]);
   for (const s of [-1, 1]) {
-    put(new THREE.BoxGeometry(0.09, y + 0.2, 0.09), c.woodDark, [s * 0.66, (y + 0.2) / 2, 0]);
-    put(new THREE.BoxGeometry(0.4, 0.07, 0.09), c.woodDark, [s * 0.5, y, 0]);
+    put(new THREE.BoxGeometry(0.1, y + 0.2, 0.1), c.woodDark, [s * 0.84, (y + 0.2) / 2, 0]);
+    put(new THREE.BoxGeometry(0.3, 0.08, 0.1), c.woodDark, [s * 0.74, y, 0]);
   }
 }
 
@@ -196,7 +199,7 @@ export function addSeaTown(scene: THREE.Scene, colliders: Colliders, f: SeaFloor
   }
   for (const s of f.shellHouses) {
     const { put } = group(scene, s.x, groundY(s.x, s.z), s.z, s.rotY);
-    shellHouse(put, s.r, s.h, f.colors.nacre, f.colors.lip, f.colors.kelp, f.colors.doorway);
+    shellHouse(put, s.r, s.h, c.shell, f.colors.lip, f.colors.kelp, f.colors.doorway);
     colliders.addCircle(s.x, s.z, s.r * 0.97);
   }
   // đèn minh châu: chân san hô, trụ ngà, đài kim, cầu ngọc sáng
@@ -207,7 +210,7 @@ export function addSeaTown(scene: THREE.Scene, colliders: Colliders, f: SeaFloor
     put(new THREE.CylinderGeometry(0.22, 0.28, 0.25, 6), f.colors.coral, [0, 0.12, 0]);
     put(new THREE.CylinderGeometry(0.06, 0.08, h - 0.25, 6), f.colors.nacre[0], [0, 0.25 + (h - 0.25) / 2, 0]);
     put(new THREE.CylinderGeometry(0.16, 0.08, 0.1, 6), c.gold, [0, h, 0]);
-    put(new THREE.IcosahedronGeometry(0.2, 1), glowMat('#fffaf0'), [0, h + 0.2, 0]);
+    put(new THREE.IcosahedronGeometry(0.26, 1), glowMat('#fffaf0'), [0, h + 0.26, 0]);
     colliders.addCircle(l.x, l.z, 0.25);
     glow.push(v3(l.x, y0 + h + 0.2, l.z));
   }
@@ -220,6 +223,9 @@ export function addSeaTown(scene: THREE.Scene, colliders: Colliders, f: SeaFloor
     const { g, put } = group(scene, cp.x, groundY(cp.x, cp.z), cp.z, cp.rotY);
     addCamp(g, put, colliders, cp, c, f.colors);
   }
-  for (const t of f.towers) addTower(group(scene, t.x, groundY(t.x, t.z), t.z, t.rotY).put, colliders, t, c, f.colors);
+  for (const t of f.towers) {
+    const { g, put } = group(scene, t.x, groundY(t.x, t.z), t.z, t.rotY);
+    addTower(g, put, colliders, t, c, f.colors);
+  }
   return { pads, glow };
 }

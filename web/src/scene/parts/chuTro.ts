@@ -5,8 +5,8 @@ import { definePart } from '../sceneParts';
 export const chuTroPart = definePart({
   key: 'chuTro',
   defaults: { chuTro: DEFAULT_CHU_TRO as ChuTroSpec }, // không có chỗ chủ trò — cảnh cũ không đổi
-  lists: ({ item, oneOf }) => ({
-    'chuTro.cum': item({ kieu: '', x: 0, z: 0, vong: '#000000' }, { rotY: 0 }, oneOf('kieu', CHU_TRO_KIEU)),
+  lists: ({ item, all, oneOf, range }) => ({
+    'chuTro.cum': item({ kieu: '', x: 0, z: 0, vong: '#000000' }, { rotY: 0, san: 0 }, all(oneOf('kieu', CHU_TRO_KIEU), range('san', 0, 0.6))),
   }),
   check: (s): string[] => checkChuTro(s.chuTro),
 });

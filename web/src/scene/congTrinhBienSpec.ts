@@ -131,7 +131,12 @@ export interface SeaTownColors {
   wood: string;
   woodDark: string;
   roof: string;
+  /** rãnh ngói (sẫm hơn mái) */
+  roofTile: string;
   roofDeep: string;
+  roofDeepTile: string;
+  /** dải vỏ nhà ốc: kem · hồng · tím (đậm hơn xà cừ của cung — đọc rõ sọc) */
+  shell: [string, string, string];
   gold: string;
   bronze: string;
   drum: string;
@@ -161,15 +166,18 @@ export const DEFAULT_SEA_TOWN_COLORS: SeaTownColors = {
   pit: '#2e7f8c',
   wood: '#b0784a',
   woodDark: '#7a5232',
-  roof: '#3f8f9a',
-  roofDeep: '#2a5482',
-  gold: '#e3bf62',
-  bronze: '#c9a24a',
-  drum: '#c0503e',
-  dragon: '#4fa69a',
+  roof: '#1f8a94',
+  roofTile: '#146470',
+  roofDeep: '#1f4f86',
+  roofDeepTile: '#143a66',
+  shell: ['#f4e4cc', '#ec9c98', '#b48ad8'],
+  gold: '#e8b032',
+  bronze: '#e0a020',
+  drum: '#d23a2c',
+  dragon: '#1f9c86',
   flags: ['#e0594f', '#3f8fd0', '#4fa66a'],
   tent: '#efe2c8',
-  tentRoof: ['#5fb7b0', '#b58bd6'],
+  tentRoof: ['#1f8a94', '#9a62cc'],
   altar: '#9fb8b4',
 };
 

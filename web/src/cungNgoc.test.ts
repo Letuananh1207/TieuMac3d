@@ -192,8 +192,8 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
     expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // bậc tím trước cửa vẫn trống
   });
 
-  it('R-TRO-1: cụm vật chặn (bến gỗ, ba hang, án ngọc, vỏ trai); các chỗ cách nhau ≥ 18 m — không co cụm', () => {
-    expect(clearanceAt(colliders, -16.52, 28.72)).toBeLessThanOrEqual(0); // bến gỗ
+  it('R-TRO-1: cụm vật chặn (lưới phơi, ba hang, án ngọc, vỏ trai); các chỗ cách nhau ≥ 18 m — không co cụm', () => {
+    expect(clearanceAt(colliders, -16.82, 32.55)).toBeLessThanOrEqual(0); // lưới phơi trên sàn Thuỷ Tạ (bến gỗ riêng bỏ — V-275)
     expect(clearanceAt(colliders, -16.46, 8.28)).toBeLessThanOrEqual(0); // hang giữa
     expect(clearanceAt(colliders, 18.09, 14.28)).toBeLessThanOrEqual(0); // án ngọc
     expect(spec.chuTro.cum.map((c) => c.kieu)).toEqual(['ben-cau', 'hang-ca', 'an-ngoc', 'bai-trai']);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { lambert } from '../materials';
 import type { BuildingSpec } from '../spec';
 import type { Style } from './chi_tiet';
+import { maiCong, polyCorners } from './mai_cong';
 
 /**
  * Đình nghỉ chân ở Rừng trúc (docs/tham_khao/rung-truc.md "Đình"): nền đá thấp, 4 / 6 cột gỗ mộc, mái chóp toản tiêm
@@ -131,7 +132,28 @@ export function dinh(g: THREE.Group, b: BuildingSpec, style: Style): void {
   under.position.y = top + 0.05;
   g.add(under);
   let apex: number;
-  if ((b.eaves ?? 1) >= 2) {
+  // mái cong vểnh có lớp ngói (`roof: 'cong'`, Long Cung V-275): cùng số đo mái chóp / mái chồng, mặt lõm, góc vểnh, chóp ngọc
+  const cong = b.roof === 'cong';
+  const tile = '#' + new THREE.Color(b.roofColor).multiplyScalar(0.72).getHexString();
+  const curved = (eaveR: number, topR: number, y: number, h: number): void =>
+    void maiCong(g, { eave: polyCorners(n, eaveR, rot), top: polyCorners(n, topR, rot), y, h, color: b.roofColor, tile, trim: b.trim ?? style.ridge });
+  if (cong && (b.eaves ?? 1) >= 2) {
+    const h1 = 1.1 * k;
+    const neckR = D * 0.3;
+    curved(eave, neckR, top - 0.05, h1);
+    const neckH = 1.0 * k;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(neckR * 0.9, neckR * 0.9, neckH + 0.3, n, 1, false, rot), wood);
+    neck.position.y = top + h1 - 0.3 + (neckH + 0.3) / 2;
+    g.add(neck);
+    const eave2 = neckR + 1.1;
+    const y2 = top + h1 + neckH;
+    curved(eave2, 0, y2 - 0.05, eave2 * 1.25 * k);
+    apex = y2 + eave2 * 1.25 * k;
+  } else if (cong) {
+    const roofH = D * 0.46 * k;
+    curved(eave, 0, top - 0.05, roofH);
+    apex = top + roofH;
+  } else if ((b.eaves ?? 1) >= 2) {
     // mái chồng: vành mái dưới (chóp cụt) → cổ gỗ n cạnh → chóp trên (đáy bằng ~2/3 vành dưới), mép vểnh hơn
     const h1 = 1.1 * k;
     const neckR = D * 0.3;
@@ -156,6 +178,16 @@ export function dinh(g: THREE.Group, b: BuildingSpec, style: Style): void {
     roof.position.y = top + roofH / 2 - 0.05;
     g.add(roof);
     apex = top + roofH;
+  }
+  if (cong) {
+    // chóp ngọc: đài kim + viên ngọc lớn
+    const big = (b.eaves ?? 1) >= 2 ? 1.4 : 1;
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * big, 0.22 * big, 0.25 * big, 8), ridge);
+    seat.position.y = apex + 0.05;
+    const pearl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3 * big, 1), lambert('#fbf8f2'));
+    pearl.position.y = apex + 0.2 * big + 0.3 * big;
+    g.add(seat, pearl);
+    return;
   }
   // chỏm: bầu gỗ + mũi
   const big = (b.eaves ?? 1) >= 2 ? 1.5 : 1;

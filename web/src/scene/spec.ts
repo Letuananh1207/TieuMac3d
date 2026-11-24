@@ -557,6 +557,8 @@ export interface GateSpec {
   blank?: boolean;
   /** `true` = ngọc trai trắng sáng trên nóc mái giữa (cổng Long Cung, V-275); thiếu = không */
   pearl?: boolean;
+  /** `cong` = ba mái cong vểnh có lớp ngói, góc cuộn không gai (`kien_truc/mai_cong.ts` — cổng Long Cung, V-275); thiếu = mái chái cũ */
+  roof?: 'cong';
 }
 
 /** Một khu có tên (hình chữ nhật từ góc `from` tới góc `to`) (dữ liệu; thẻ tên khu khi bước vào đã bỏ — R-HUD-3). */

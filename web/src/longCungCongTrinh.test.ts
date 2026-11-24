@@ -54,8 +54,9 @@ describe('Long Cung — cổng + quảng trường + phố (V-275 đợt 1)', ()
     expect(spec.gates[0]).toMatchObject({ x: 0.3, z: 33.6, blank: true });
     expect(spec.gates[0].hanTitle).toBeUndefined();
     expect(at(0.4, 33.6)).toBe(true);
-    expect(blocked(0.3 - 2.05, 33.6)).toBe(true); // trụ trong
-    expect(blocked(0.3 + 2.05, 33.6)).toBe(true);
+    expect(blocked(0.3 - 1.85, 33.6)).toBe(true); // trụ trong
+    expect(blocked(0.3 + 1.85, 33.6)).toBe(true);
+    expect(spec.gates[0].roof).toBe('cong'); // mái cong vểnh, không đầu đao gai
   });
 
   it('R-HANH-10: quảng trường tròn (0,6; 20) — bệ Định Hải giữa chặn, đi vòng được; 4 cột rồng chặn; lầu trống tây / lầu chuông đông là đình đi vào được', () => {
@@ -115,15 +116,20 @@ describe('Long Cung — bốn nha môn (V-275 đợt 1)', () => {
 
   it('R-NGOI-1: Thuỷ Tạ (đình 4 cột mái lam ngọc trên sàn gỗ nhô ra vực xanh) có 2 ghế tựa ngồi được; sàn gỗ cao 0,28 bước lên được', () => {
     const ta = building('thuy-ta');
-    expect(ta).toMatchObject({ kind: 'dinh', benches: true, roofColor: '#3f8f9a' });
+    expect(ta).toMatchObject({ kind: 'dinh', benches: true, roof: 'cong' });
     const seats = world.seats.filter((s) => Math.hypot(s.x - ta.x, s.z - ta.z) < 2.5);
     expect(seats).toHaveLength(2);
     expect(at(ta.x, ta.z)).toBe(true); // giữa đình — tới được (ngồi ghế trong tầm 1,2 m)
+    // Quy Thừa Tướng ngồi trên sàn (sàn nâng NPC + cụm vật), sàn nhô ra trên vực xanh
+    const quy = spec.npcs.find((q) => q.id === 'quy-thua-tuong')!;
+    expect(world.surface.heightAt(quy.x, quy.z)).toBeCloseTo(0.28, 5);
+    expect(spec.chuTro.cum.find((q) => q.kieu === 'ben-cau')?.san).toBe(0.28);
     const d = sea.decks[0];
     expect(world.surface.heightAt(d.x - d.w / 2 + 0.3, d.z - d.d / 2 + 0.3)).toBeCloseTo(0.28, 5);
     expect(at(d.x - d.w / 2 + 0.4, d.z + d.d / 2 - 0.4)).toBe(true);
     const pit = sea.pits[0];
-    expect(Math.hypot(pit.x - ta.x, pit.z - ta.z)).toBeLessThan(7); // vực xanh cạnh thuỷ tạ, bến gỗ nhô ra trên vực
+    expect(Math.hypot(pit.x - ta.x, pit.z - ta.z)).toBeLessThan(7); // vực xanh cạnh thuỷ tạ
+    expect(pit.z + pit.r).toBeGreaterThan(d.z - d.d / 2 + 0.5); // sàn nhô ra trên vực
   });
 
   it('R-VA-1: Thuỷ Trại — trụ cổng, lều, giá binh khí, rào chặn; Ngọc Các — cột lầu chặn, nền tròn bước lên được; Chòi Tuần — cọc + thang chặn', () => {
@@ -132,7 +138,8 @@ describe('Long Cung — bốn nha môn (V-275 đợt 1)', () => {
     const w = (lx: number, lz: number): [number, number] => [c.x + lx * Math.cos(a) + lz * Math.sin(a), c.z - lx * Math.sin(a) + lz * Math.cos(a)];
     expect(blocked(...w(c.w / 2, 0))).toBe(true);
     expect(blocked(...w(-c.w / 2, 0))).toBe(true);
-    expect(blocked(...w(c.w * 0.32, -c.d + 1.95))).toBe(true); // lều
+    expect(blocked(...w(c.w / 2 - 1.45, -c.d + 1.8))).toBe(true); // lều (hai bên sau, ngoài hàng hang)
+    expect(blocked(...w(-(c.w / 2 - 1.45), -c.d + 1.8))).toBe(true);
     expect(at(...w(0, -c.d))).toBe(false); // rào sau: cọc dày, không lách qua
     const nc = building('ngoc-cac');
     expect(nc).toMatchObject({ kind: 'dinh', sides: 6, eaves: 2 });

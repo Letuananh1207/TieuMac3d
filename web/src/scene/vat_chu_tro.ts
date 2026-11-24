@@ -22,6 +22,8 @@ type P3 = [number, number, number];
 /** Nơi dựng một cụm: nhóm theo hệ cụm, vật cản quy về toạ độ thế giới. */
 interface Cum {
   g: THREE.Group;
+  /** cao sàn dưới cụm (0 = mặt đất) */
+  san: number;
   m: ChuTroMau;
   /** khối Lambert */
   k(geo: THREE.BufferGeometry, color: string, p: P3, r?: P3, s?: P3): THREE.Mesh;
@@ -58,25 +60,33 @@ function caNho(c: Cum, color: string, p: P3, s = 1): void {
 
 function benCau(c: Cum): (t: number) => void {
   const { m } = c;
-  c.k(tru(0.6, 0.62, 0.22, 16), m.dem, [0, 0.11, 0]); // đệm tròn Quy Thừa Tướng ngồi
-  c.k(new THREE.TorusGeometry(0.6, 0.06, 5, 16), m.vang, [0, 0.2, 0], [Math.PI / 2, 0, 0]);
-  // bến gỗ 3,2 × 1,4 sàn cao 0,4, hai cọc ∅ 0,3 cao 1,0 đầu bến
+  // (đệm tròn dưới Quy Thừa Tướng bỏ — V-275: ông đứng thẳng trên sàn Thuỷ Tạ)
+  // bến gỗ 3,2 × 1,4 sàn cao 0,4, hai cọc ∅ 0,3 cao 1,0 đầu bến — trên sàn Thuỷ Tạ (`san` > 0) thì sàn đã là bến: bỏ bến,
+  // giỏ đặt thẳng trên sàn, cần câu chĩa ra vực, phao nổi trên mặt vực
+  const ben = c.san <= 0;
   const bx = 2.3;
   const bz = -0.4;
-  c.k(hop(3.2, 0.25, 1.4), m.go, [bx, 0.4, bz]);
-  for (let i = 0; i < 4; i++) c.k(hop(0.06, 0.02, 1.36), m.goSam, [bx - 1.2 + i * 0.8, 0.53, bz]);
-  for (const [x, z] of [[0.85, 0.2], [3.75, 0.2], [0.85, -1.0], [3.75, -1.0]] as const) c.k(tru(0.15, 0.15, 1.0, 8), m.goSam, [x, 0.5, z]);
-  c.chan(bx - 1, bz, 0.75);
-  c.chan(bx + 0.6, bz, 0.75);
-  c.chan(bx + 1.6, bz, 0.6);
+  const gy = ben ? 0.8 : 0.28; // đáy giỏ
+  if (ben) {
+    c.k(hop(3.2, 0.25, 1.4), m.go, [bx, 0.4, bz]);
+    for (let i = 0; i < 4; i++) c.k(hop(0.06, 0.02, 1.36), m.goSam, [bx - 1.2 + i * 0.8, 0.53, bz]);
+    for (const [x, z] of [[0.85, 0.2], [3.75, 0.2], [0.85, -1.0], [3.75, -1.0]] as const) c.k(tru(0.15, 0.15, 1.0, 8), m.goSam, [x, 0.5, z]);
+    c.chan(bx - 1, bz, 0.75);
+    c.chan(bx + 0.6, bz, 0.75);
+    c.chan(bx + 1.6, bz, 0.6);
+  }
   // giỏ tre + hai cá chép thò đầu
-  c.k(tru(0.36, 0.3, 0.55, 12), m.tre, [3.0, 0.8, -0.45]);
-  c.k(new THREE.TorusGeometry(0.36, 0.04, 4, 14), m.goSam, [3.0, 1.07, -0.45], [Math.PI / 2, 0, 0]);
-  c.k(cau(0.16, 8, 6), m.caChep, [2.92, 1.15, -0.4], [0, 0, 1.1], [1, 0.6, 0.55]);
-  c.k(cau(0.15, 8, 6), '#f2f0e8', [3.1, 1.12, -0.52], [0, 0, 1.3], [1, 0.6, 0.55]);
-  // cần câu gác dựa cọc + phao đỏ lớn sáng nhịp trên đầu cọc
-  c.k(tru(0.03, 0.03, 1.9, 6), m.tre, [3.55, 1.25, 0.25], [0.35, 0, -0.3]);
-  const phao = c.sang(cau(0.25, 12, 8), glow(m.phao), [0.85, 1.25, 0.2]);
+  const gx = ben ? 3.0 : 0.95;
+  const gz = ben ? -0.45 : -0.75;
+  c.k(tru(0.36, 0.3, 0.55, 12), m.tre, [gx, gy, gz]);
+  c.k(new THREE.TorusGeometry(0.36, 0.04, 4, 14), m.goSam, [gx, gy + 0.27, gz], [Math.PI / 2, 0, 0]);
+  c.k(cau(0.16, 8, 6), m.caChep, [gx - 0.08, gy + 0.35, gz + 0.05], [0, 0, 1.1], [1, 0.6, 0.55]);
+  c.k(cau(0.15, 8, 6), '#f2f0e8', [gx + 0.1, gy + 0.32, gz - 0.07], [0, 0, 1.3], [1, 0.6, 0.55]);
+  if (!ben) c.chan(gx, gz, 0.4);
+  // cần câu gác dựa cọc + phao đỏ lớn sáng nhịp trên đầu cọc (trên sàn: cần chĩa ra vực, phao trên mặt vực)
+  if (ben) c.k(tru(0.03, 0.03, 1.9, 6), m.tre, [3.55, 1.25, 0.25], [0.35, 0, -0.3]);
+  else c.k(tru(0.03, 0.03, 3.2, 6), m.tre, [1.6, 1.05, 0.35], [0, 0, -1.05]);
+  const phao = c.sang(cau(0.25, 12, 8), glow(m.phao), ben ? [0.85, 1.25, 0.2] : [3.6, -0.05, 0.35]);
   markDynamic(phao);
   // lưới phơi khung thang 1,6 × 1,2
   const lx = -1.5;
@@ -260,7 +270,7 @@ export function addChuTro(scene: THREE.Scene, colliders: Colliders, spec: ChuTro
   const nhip: ((t: number) => void)[] = [];
   const bong: ReturnType<typeof bongBieuTuong>[] = [];
   spec.cum.forEach((cs, i) => {
-    const y = groundY(cs.x, cs.z);
+    const y = groundY(cs.x, cs.z) + (cs.san ?? 0);
     const g = new THREE.Group();
     g.position.set(cs.x, y, cs.z);
     const a = THREE.MathUtils.degToRad(cs.rotY ?? 0);
@@ -269,6 +279,7 @@ export function addChuTro(scene: THREE.Scene, colliders: Colliders, spec: ChuTro
     const toWorld = (lx: number, lz: number): [number, number] => [cs.x + lx * Math.cos(a) + lz * Math.sin(a), cs.z - lx * Math.sin(a) + lz * Math.cos(a)];
     const c: Cum = {
       g,
+      san: cs.san ?? 0,
       m: spec.mau,
       k(geo, color, p, r = [0, 0, 0], s = [1, 1, 1]) {
         const mesh = new THREE.Mesh(geo, lambert(color));
@@ -295,7 +306,7 @@ export function addChuTro(scene: THREE.Scene, colliders: Colliders, spec: ChuTro
       },
       vong(lx, lz, r, w, color, al) {
         const [wx, wz] = toWorld(lx, lz);
-        vongs.push({ x: wx, y: groundY(wx, wz) + 0.09, z: wz, r, w, color, a: al });
+        vongs.push({ x: wx, y: groundY(wx, wz) + (cs.san ?? 0) + 0.09, z: wz, r, w, color, a: al });
       },
     };
     const f = DUNG[cs.kieu](c);

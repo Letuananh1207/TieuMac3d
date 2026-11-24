@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { CampSpec, SeaTownColors, TowerSpec } from './congTrinhBienSpec';
 import type { SeaFloorSpec } from './cungNgocSpec';
-import { hipRoof } from './kien_truc/mai';
+import { maiCong, polyCorners, rectRoof } from './kien_truc/mai_cong';
 
 type P3 = [number, number, number];
 /** thêm một khối vào nhóm công trình (hệ nhóm): màu Lambert hoặc vật liệu riêng */
@@ -21,7 +21,7 @@ export function toWorld(x: number, z: number, rotY: number | undefined, lx: numb
 
 /** Lều tròn: thân vải nón cụt, mái vỏ sò quạt (nửa cầu có gờ), cửa tối nhìn +z. */
 function tent(put: Put, x: number, z: number, r: number, c: SeaTownColors, roof: string, door: string): void {
-  put(new THREE.CylinderGeometry(r * 0.92, r, 1.5, 12), c.tent, [x, 0.75, z]);
+  put(new THREE.CylinderGeometry(r * 0.92, r, 1.8, 12), c.tent, [x, 0.9, z]);
   const geo = new THREE.SphereGeometry(r * 1.12, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2);
   const pos = geo.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {
@@ -30,9 +30,9 @@ function tent(put: Put, x: number, z: number, r: number, c: SeaTownColors, roof:
     pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * 0.85, pos.getZ(i) * k);
   }
   geo.computeVertexNormals();
-  put(geo, roof, [x, 1.45, z]);
-  put(new THREE.SphereGeometry(0.16, 6, 4), c.gold, [x, 1.45 + r * 0.95, z]);
-  put(new THREE.BoxGeometry(0.75, 1.15, 0.06), door, [x, 0.58, z + r * 0.97]);
+  put(geo, roof, [x, 1.75, z]);
+  put(new THREE.SphereGeometry(0.16, 6, 4), c.gold, [x, 1.75 + r * 0.95, z]);
+  put(new THREE.BoxGeometry(0.75, 1.3, 0.06), door, [x, 0.65, z + r * 0.97]);
 }
 
 /**
@@ -50,12 +50,13 @@ export function addCamp(root: THREE.Group, put: Put, colliders: Colliders, cp: C
   }
   put(new THREE.BoxGeometry(cp.w + 0.8, 0.26, 0.32), c.roofDeep, [0, H - 0.5, 0]);
   put(new THREE.BoxGeometry(cp.w + 0.5, 0.12, 0.36), c.gold, [0, H - 0.25, 0]);
-  hipRoof(root, { y: H, w: cp.w + 0.4, d: 0.5, over: 0.35, h: 0.7, color: c.roof, ridgeColor: c.gold });
+  maiCong(root, { ...rectRoof(cp.w + 1.1, 1.4), y: H, h: 0.75, color: c.roof, tile: c.roofTile, trim: c.gold, lift: 0.35 });
+  put(new THREE.BoxGeometry(cp.w - 0.2, 0.2, 0.24), c.gold, [0, H + 0.8, 0]);
   // ba cờ tam giác trơn trên nóc (đỏ / lam / lục)
   c.flags.forEach((col, i) => {
     const x = (i - 1) * hw * 0.62;
-    put(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 5), c.woodDark, [x, H + 1.0, 0]);
-    put(new THREE.CircleGeometry(0.36, 3), new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide }), [x + 0.3, H + 1.35, 0], [0, 0, 0], [1, 0.75, 1]);
+    put(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 5), c.woodDark, [x, H + 1.35, 0]);
+    put(new THREE.CircleGeometry(0.36, 3), new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide }), [x + 0.3, H + 1.7, 0], [0, 0, 0], [1, 0.75, 1]);
   });
   // rào cọc san hô: hai bên (từ trụ cổng lùi về −d) + mặt sau
   const fence = (ax: number, az: number, bx: number, bz: number): void => {
@@ -75,10 +76,11 @@ export function addCamp(root: THREE.Group, put: Put, colliders: Colliders, cp: C
   fence(hw, -0.7, hw, -cp.d);
   fence(-hw, -cp.d, hw, -cp.d);
   // hai lều mái vỏ sò (lam ngọc / tím) phía sau
-  const tr = Math.min(1.4, cp.w * 0.2);
+  // lều hai bên phía sau (ngoài hàng hang giữa — nhìn từ cổng không bị hang che)
+  const tr = Math.min(1.2, cp.w * 0.14);
   [-1, 1].forEach((s, i) => {
-    const x = s * cp.w * 0.32;
-    const z = -cp.d + tr + 0.55;
+    const x = s * (cp.w / 2 - tr - 0.25);
+    const z = -cp.d + tr + 0.6;
     tent(put, x, z, tr, c, c.tentRoof[i], sea.doorway);
     hit(x, z, tr + 0.1);
   });
@@ -98,7 +100,7 @@ export function addCamp(root: THREE.Group, put: Put, colliders: Colliders, cp: C
  * Chòi Tuần Biển (hệ chòi: tâm sàn ở (0; 0), thang mặt +z): 4 cọc san hô, giằng chéo, sàn gỗ + lan can (chừa chỗ thang), mái
  * chóp xanh biển sâu viền kim, sao biển cam trên chóp, loa ốc lớn treo hông sàn.
  */
-export function addTower(put: Put, colliders: Colliders, t: TowerSpec, c: SeaTownColors, sea: SeaFloorSpec['colors']): void {
+export function addTower(root: THREE.Group, put: Put, colliders: Colliders, t: TowerSpec, c: SeaTownColors, sea: SeaFloorSpec['colors']): void {
   const hs = t.size / 2;
   const top = t.h + 2.0; // chân mái
   const hit = (lx: number, lz: number, r: number): void => void colliders.addCircle(...toWorld(t.x, t.z, t.rotY, lx, lz), r);
@@ -124,8 +126,7 @@ export function addTower(put: Put, colliders: Colliders, t: TowerSpec, c: SeaTow
   rail(hs - 0.2, -hs / 2 - 0.3, e, 0);
   // mái chóp 4 cạnh xanh biển sâu, viền kim, sao biển trên chóp
   const roofR = t.size * 0.95;
-  put(new THREE.ConeGeometry(roofR, 1.3, 4, 1, false, Math.PI / 4), c.roofDeep, [0, top + 0.65, 0]);
-  put(new THREE.CylinderGeometry(roofR * 0.72, roofR * 0.72, 0.1, 4, 1, false, Math.PI / 4), c.gold, [0, top + 0.02, 0]);
+  maiCong(root, { eave: polyCorners(4, roofR * 1.15, Math.PI / 4), top: polyCorners(4, 0, 0), y: top, h: 1.35, color: c.roofDeep, tile: c.roofDeepTile, trim: c.gold, rows: 1.1 });
   const star = top + 1.45;
   put(new THREE.SphereGeometry(0.16, 6, 4), '#f4a261', [0, star, 0]);
   for (let k = 0; k < 5; k++) {

@@ -63,11 +63,11 @@ export const NPC_GIU_TAY: readonly string[] = ['chuong-quy', 'tho-may'];
  * Model Tripo không xương của chủ trò Long Cung (V-264b, R-NPC-12): thân không gắn xương người (tay áo rộng, dải lụa, đuôi,
  * càng bị méo theo vùng) — thở / nhún, quay cả thân nhìn người chơi, nhún khi mở thoại, chớp mắt, uốn phần nhỏ (V-266,
  * `npcSong.ts`, `npcUon.ts`). `cao` (m) = đỉnh chùm lông / râu / sừng, theo ảnh so cỡ đã duyệt
- * (`design/models/anh/<mã>-so-co.png`, nhân vật chính `GLB_HEIGHT`); `scale` của đặc tả nhân thêm. `nang`: đứng trên vật (đệm tròn
- * Bến Câu cao 0,22 — `scene/vat_chu_tro.ts`). Có model thì `pose: 'ngoi'` của đặc tả bỏ qua (model đứng; khối dự phòng vẫn ngồi).
+ * (`design/models/anh/<mã>-so-co.png`, nhân vật chính `GLB_HEIGHT`); `scale` của đặc tả nhân thêm. `nang`: nâng thân thêm (m) khi đứng trên vật
+ * riêng — Quy Thừa Tướng bỏ đệm, đứng thẳng trên sàn Thuỷ Tạ (V-275, người dùng 2026-11-24). Có model thì `pose: 'ngoi'` của đặc tả bỏ qua (model đứng; khối dự phòng vẫn ngồi).
  */
 export const NPC_MODEL_TINH: Readonly<Record<string, { cao: number; nang?: number }>> = {
-  'quy-thua-tuong': { cao: 2.3, nang: 0.22 },
+  'quy-thua-tuong': { cao: 2.3 },
   'cua-tuong': { cao: 2.5 },
   'tom-binh': { cao: 2.6 },
   'long-nu': { cao: 2.4 },

@@ -27,6 +27,11 @@ export interface ChuTroCumSpec {
   z: number;
   rotY?: number;
   vong: string;
+  /**
+   * cụm đứng trên sàn cao `san` m (V-275 — Quy Thừa Tướng ngồi trên sàn gỗ Thuỷ Tạ): vật, vòng cát sáng, bong bóng nâng theo;
+   * Bến Câu bỏ bến gỗ riêng (sàn đã là bến). Thiếu / 0 = trên mặt đất như cũ.
+   */
+  san?: number;
 }
 
 /** Bảng màu vật của các cụm (phiếu: gỗ `#B0784A`, hang `#E0594F` · `#3F8FD0` · `#4FA66A`, trai trong `#F2C6C2` / ngoài `#F4E9DC`). */
