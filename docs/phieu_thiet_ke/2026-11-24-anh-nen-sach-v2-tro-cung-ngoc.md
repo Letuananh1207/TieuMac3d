@@ -1,5 +1,6 @@
 # Phiếu ảnh: NỀN SẠCH v2 cho 4 màn trò 2D Cung Ngọc (xoá vật khỏi 4 ảnh mẫu 2026-11-24.9)
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã chốt (2026-11-24.10)
+- Đã vẽ: 2026-11-24.10 — 4 nền sạch `design/screens/TroCungNgoc-<trò>-v2-nen.png`, sao Gemini đã gỡ
 - Đợi bởi: V-268 (4 màn trò Cung Ngọc riêng từng trò; thiết kế 2026-11-24.9 — `design/CHANGELOG.md`)
 - Làm: **Claude Desktop** lái Gemini trên Chrome ("làm ảnh Gemini phiếu 2026-11-24-anh-nen-sach-v2-tro-cung-ngoc"), hoặc tay theo
   `C:/ai3d/gemini/HUONG-DAN-GOP.md` (`gemini_tay.py`).

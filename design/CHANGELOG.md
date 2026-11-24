@@ -3,6 +3,17 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.10 — Nền sạch v2 cho 4 màn trò Cung Ngọc (xoá vật khỏi ảnh 2026-11-24.9, V-268)
+
+- Loại: concept (nền màn chơi 2D) · Phiếu `docs/phieu_thiet_ke/2026-11-24-anh-nen-sach-v2-tro-cung-ngoc.md`.
+- Ảnh `design/screens/TroCungNgoc-{cau-ca,dua-ca-ve-hang,xau-chuoi-ngoc,mo-ngoc-trai}-v2-nen.png` (1688 × 781): đã xoá HUD (khung đề, mạng, ô điểm,
+  nút đóng / loa), Tiểu Mặc, thuyền thúng + cần câu, cá, ngọc, trai + ô chữ. **Giữ** cảnh tĩnh: 3 hang đá + bảng trống (đưa cá), án xà cừ + sợi
+  dây trống hai nút mây (xâu ngọc), hàng rào cọc / vỏ sò rời (mò ngọc), đảo xa + mặt nước (câu cá).
+- Cách làm: Gemini web sửa ảnh (gửi ảnh v2, xin xoá đúng danh sách phiếu). Ảnh trả về lệch tỉ lệ (3078 × 1376) nhưng là bản kéo giãn của gốc →
+  kéo về 1688 × 781 khớp ảnh gốc (sai khác trung vị 1–4 mức xám ngoài chỗ xoá). **Sao Gemini** góc phải dưới gỡ bằng trừ lớp trắng bán trong
+  (alpha đo trên nền phẳng câu cá, hộp 56–168 px từ góc) — không vá loang, rong / đá sau sao giữ nguyên.
+- Dùng: code đặt nền này + HUD + sprite Tiểu Mặc (tờ tư thế `design/concept/tro-cung-ngoc/<trò>/tu-the.png`) + vật chơi (cắt từ ảnh v2).
+
 ## 2026-11-24.9 — 4 màn trò Cung Ngọc riêng từng trò + tờ tư thế Tiểu Mặc (V-268)
 
 - Loại: concept (ảnh mẫu màn chơi 2D) · Phiếu `docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-rieng.md`. Thay bộ 2026-11-24.2 (4 trò chung nền đáy biển).
