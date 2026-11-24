@@ -61,6 +61,12 @@ export interface CharacterState {
   look?: number | null;
   /** số lần gật (R-NPC-10): tăng lên 1 → gật một cái + chớp. Không có = không gật */
   nod?: number;
+  /** NPC (R-NPC-15, V-276): thân quay thêm quanh hông (rad, dương = sang trái) — quay cả thân nhìn người chơi trong khi nơi
+   *  ghép vẫn giữ `facing` theo đường / việc. Không có = 0. Nhân vật người chơi bỏ qua */
+  than?: number;
+  /** NPC (R-NPC-15): động tác rảnh xương đang diễn (`ranhXuong.ts` — tên, độ 0…1, phía ±1); `giuTay` = không đụng khớp tay.
+   *  Nơi gọi lo lịch + tắt khi đi / làm việc. Không có = không. Nhân vật người chơi bỏ qua */
+  ranh?: { ten: string | null; k: number; ben: number; giuTay?: boolean };
 }
 
 /** Nhân vật có đồ cầm tay làm vườn (`glbCharacter`, đệ tử khối): miệng bình tưới (thế giới) + hướng tia; không cầm bình → false. */

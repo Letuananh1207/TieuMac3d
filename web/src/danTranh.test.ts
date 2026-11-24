@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { CAM_NU, DanTranh } from './danTranh';
+import { CAM_NU, DAN_NHIN_MAX, danNhin, DanTranh } from './danTranh';
 import { npcModelUrl } from './player/npc';
 import { HOME_SCENE, loadScene } from './scene/loadSpec';
 import { NPC_IDS } from './scene/spec';
@@ -35,5 +35,15 @@ describe('Tiếng dây gảy tự tổng hợp (Karplus–Strong)', () => {
     expect(peak(22050, 24255)).toBeLessThan(0.5); // 1 s sau: nhỏ hẳn
     expect(a[a.length - 1]).toBe(0);
     expect(pluckSamples(293.66, 22050, 2.2, 7)).toEqual(a);
+  });
+});
+
+describe('Nhạc công bục đàn — chuẩn cử chỉ (V-276 đợt 2)', () => {
+  it('R-NPC-15: đang gảy chỉ quay đầu nhìn người chơi, tối đa ±20° (không phá dáng tay); sau lưng / xa → không nhìn', () => {
+    expect(danNhin(0, 0, 0, 0, 2)).toBeCloseTo(0, 6); // ngay trước mặt
+    expect(danNhin(0, 0, 0, 2, 1)).toBeCloseTo(DAN_NHIN_MAX, 6); // chếch nhiều sang trái → kẹp 20°
+    expect(danNhin(0, 0, 0, -2, 1)).toBeCloseTo(-DAN_NHIN_MAX, 6);
+    expect(danNhin(0, 0, 0, 0, -2)).toBeNull(); // sau lưng
+    expect(danNhin(0, 0, 0, 0, 30)).toBeNull(); // xa
   });
 });

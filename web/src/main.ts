@@ -22,6 +22,7 @@ import { createPlayerCharacter } from './player/playerCharacter';
 import { TrangPhuc } from './trangPhuc';
 import { PlayerController, type MoveInput } from './player/controller';
 import { npcInTalkRange, placeNpcs, showNearNpcs } from './player/npc';
+import { apCuChiDi } from './player/npcDi';
 import { TownNpcs } from './townNpcs';
 import { TieuNhi } from './tieuNhi';
 import { DanTranh } from './danTranh';
@@ -222,6 +223,7 @@ async function boot(): Promise<void> {
   // NPC đứng tại chỗ, giữ hướng đặc tả (R-NPC-1)
   const npcSet = await placeNpcs(scene, colliders, spec.npcs, groundAt);
   if (npcSet.problems.length) console.warn(npcSet.problems.join('\n'));
+  for (const n of npcSet.npcs) apCuChiDi(n); // NPC đi / phục vụ theo chuẩn cử chỉ (R-NPC-15)
   lap('npc');
   flight?.progress(0.8);
   const roomAt = (x: number, z: number): Room | undefined => world.rooms.find((r) => inRect(r.floor, x, z));
@@ -1117,7 +1119,7 @@ async function boot(): Promise<void> {
     }
     danTranh?.update({ dt, player: pos, camera, covered: paused || covered || loading.active || travelling }); // R-AM-2
     mini?.update({ dt, player: pos, camera, covered: paused || covered || loading.active || travelling, busy: paused || mapOpen || talking || loading.active || !!thanh?.busy }); // V-66 B4
-    gamePlay.update(dt);
+    gamePlay.update(dt, pos); // NPC bàn: nhìn người chơi, ẩn từ 35 m (R-NPC-15, R-NPC-1)
     gameHud.render(talking ? null : gamePlay.view());
     if (ring && !travelling && !loading.active && !mapOpen && !thanh?.busy) {
       if (ring.update(pos, dt)) openMap();

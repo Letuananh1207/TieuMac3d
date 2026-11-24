@@ -168,10 +168,24 @@ chạy **song song** được.
 - [x] 6. Build + kiểm cuối đợt 1, ảnh / clip mẫu cho người dùng duyệt cảm giác trước khi làm đợt 2–3.
 
 **Đợt 2 — NPC đi / làm việc ở Trấn** (file: `mixamoCharacter.ts`, `townNpcs.ts`, `danTranh.ts`, `gamePlay.ts`, `tieuNhi.ts`, `buoiGiang.ts`, + mục `CU_CHI`)
-- [ ] 7. `mixamoCharacter.ts`: rảnh + mắt động khi đứng yên và không làm việc (cờ `lamViec`; nhân vật chính tắt); `townNpcs.ts`
+- [x] 7. `mixamoCharacter.ts`: rảnh + mắt động khi đứng yên và không làm việc (cờ `lamViec`; nhân vật chính tắt); `townNpcs.ts`
   Lão Canh nhìn khi dừng / thoại; `danTranh.ts` Cầm Nương đầu theo nhạc + lim dim; `gamePlay.ts` `watch` + LOD cho `quan-su` bàn cờ;
   tiểu nhị / Mặc Ông theo bảng. (player + ghép · `mixamoCharacter.test.ts`, `npcRoute.test.ts` không đỏ · xong khi 5 chỗ còn lại ở
   Trấn đủ chuẩn trừ phần làm việc)
+
+**Ghi chú đợt 2 (đã làm)**
+- NPC đi / phục vụ: `player/npcDi.ts` (mới — `CuChiDi` thuần + `apCuChiDi(npc)` thay `update` / `watch` của `MovingNpc`, gọi một lần sau
+  `placeNpcs` ở `main.ts` / Canvas 3D; không sửa `npc.ts` — đợt 3 đang sửa). Rảnh + **quay cả thân** chỉ khi đứng yên rảnh việc;
+  thân quay quanh hông (`CharacterState.than`) để nơi ghép (`townNpcs` / `tieuNhi` / `buoiGiangThay`) vẫn giữ `facing` — các file
+  ghép đó **không cần sửa**. Bận = `strike` / `work` / `hold` / ngồi / `motion.watch === false`. Đứng lâu cũ (vươn vai R-DIEU-8) tắt cho NPC này.
+- `mixamoCharacter.ts` nhận `state.ranh` + `state.than` (chỉ NPC). `danTranh.ts`: mục riêng `cam-nu@buc-dan` (không đụng mục
+  `cam-nu` của Thung Trúc), đầu `theo-nhac` + nhìn ±20° (`danNhin`), LOD 20 m. `gamePlay.update(dt, player)`: `watch` + ẩn 35 m; ngồi
+  bàn của NPC = đang thoại (gật mỗi nước). Bàn cờ Trấn hiện `npcStand: false` → chưa có NPC đứng bàn (code sẵn cho bàn có NPC).
+- Động tác mới (`RANH_XUONG`): `nhun-got`, `lau-quay`, `ngam-xa`, `theo-nhac`, `ngang-troi`, `uon-lung` — thay đề xuất cũ chạm đầu /
+  cằm / sau lưng (vuốt râu, chắp tay sau lưng, đấm lưng, ngáp). Lão Canh không dùng tay (cầm mõ + dùi). Test: tay ≤ 0,3 / 0,55 rad.
+- Ảnh `docs/tasks/anh/V276-d2-{go-mo,tieu-nhi,su-phu,cam-nu}-khung.jpg` (Canvas 3D `?nhin-npc=…&ranh=…`, Lão Canh `&dung=go-mo` đứng lại,
+  camera bám NPC đi). Vòng chỉnh 1: `uon-lung` tăng biên độ. Tiểu nhị: lau quầy khuất sau mặt quầy (không lộ tay áo).
+- Hiệu năng: +0 draw call / tam giác; CPU `CuChiDi` + rảnh ≈ 0,4 µs / NPC / khung (vitest máy dev); 3 NPC đi + 1 nhạc công.
 
 **Đợt 3 — Thung Trúc + khối + Long Cung về bộ chung** (file: `npc.ts` `createBlockNpc`, `npcLongCung.ts`, `npcCuDong.ts`, + mục `CU_CHI`)
 - [x] 8. `cam-nu` Thung Trúc (đã có nhờ đợt 1 — chỉ cấu hình + soát); `createBlockNpc`: lắc lư, 2 động tác rảnh, quay cả khối,

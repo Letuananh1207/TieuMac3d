@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { Colliders } from './collision/colliders';
 import { BLACK, Gomoku, WHITE, npcMove } from './games/gomoku';
 import type { GameNpc, GameResult, GameView } from './ui/gameView';
-import { NPC_RADIUS, createBlockNpc, createNpc, npcModelUrl, type Npc } from './player/npc';
+import { NPC_RADIUS, createBlockNpc, createNpc, npcModelUrl, showNearNpcs, type Npc } from './player/npc';
 import { GAME_NPC_IDS } from './scene/spec';
 import type { BoardPoint, GameTable } from './scene/gameTable';
 import type { SeatSpot } from './zones/seats';
@@ -66,6 +66,8 @@ interface Seated {
 export class GamePlay {
   private seated: Seated | null = null;
   private npcs: Npc[] = [];
+  /** bàn của từng NPC bàn (nhìn người chơi đang ngồi bàn đó) */
+  private readonly tableOf = new Map<Npc, GameTable>();
   private readonly ray = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
   /** điểm trên mặt bàn vừa đặt quân (cảnh) — tay phải đưa quân tới đó (R-GIAO-1); đọc xong thì xoá */
@@ -95,11 +97,19 @@ export class GamePlay {
         this.host.scene.add(npc.root);
         this.host.colliders.addCircle(x, z, NPC_RADIUS);
         this.npcs.push(npc);
+        this.tableOf.set(npc, t);
       } catch (e) {
         problems.push(`gameTables: không nạp được NPC "${t.spec.npc}" — ${String(e)}`);
       }
     }
     return problems;
+  }
+
+  /** "Câu thoại" của NPC bàn khi người chơi ngồi bàn của NPC đó: đổi mỗi nước đi (→ gật); không ngồi → `null`. */
+  private lineOf(npc: Npc): string | null {
+    const s = this.seated;
+    if (!s || this.tableOf.get(npc) !== s.table) return null;
+    return `ban-co:${s.gomoku?.moves ?? 0}`;
   }
 
   get active(): boolean {
@@ -280,9 +290,17 @@ export class GamePlay {
     return null;
   }
 
-  /** Mỗi khung hình: NPC bàn cử động, NPC đi cờ khi hết giờ nghĩ, đứng dậy → bỏ ván. */
-  update(dt: number): void {
-    for (const npc of this.npcs) npc.update(dt);
+  /**
+   * Mỗi khung hình: NPC bàn cử động, NPC đi cờ khi hết giờ nghĩ, đứng dậy → bỏ ván. [player] (x, z) = người chơi: NPC bàn ẩn
+   * từ 35 m (R-NPC-1) và nhìn người chơi theo chuẩn cử chỉ (R-NPC-15 — quay cả thân khi tới gần; đang ngồi chơi ở bàn của
+   * NPC = đang thoại: nhìn suốt, gật mỗi nước đi). Thiếu → cử động như cũ, không ẩn.
+   */
+  update(dt: number, player?: { x: number; z: number }): void {
+    const near = player ? showNearNpcs(this.npcs, player.x, player.z) : this.npcs;
+    for (const npc of near) {
+      if (player) npc.watch?.(player.x, player.z, this.lineOf(npc));
+      npc.update(dt);
+    }
     const s = this.seated;
     if (!s) return;
     if (!this.host.player.isSitting) {

@@ -99,10 +99,35 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     mat: MAT_NGUOI(0),
     giuTay: true,
   },
-  // ---- đi / làm việc ở Trấn — đợt 2 (giữ cử chỉ cũ tới khi làm: `CHUA_CU_CHI`) ----
-  'tieu-nhi': { tinh: 'hoat-bat', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.6), lamViec: 'phuc-vu' },
-  'su-phu': { tinh: 'gia', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0), lamViec: 'giang' },
-  'go-mo': { tinh: 'gia', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0), lamViec: 'go-mo' },
+  // ---- Khởi Nguyên Trấn, NPC đi / phục vụ (đợt 2 — `npcDi.ts`): động tác rảnh + quay cả thân **chỉ khi đứng yên, không làm
+  // việc** (đứng quầy / hiên / dừng đường); đang gõ mõ, rót trà, giảng, đi → không rảnh, không quay thân ----
+  'tieu-nhi': {
+    tinh: 'hoat-bat',
+    ranh: [r('nhun-got', 2.4), r('lau-quay', 3), r('ngo-cua', 2.6)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0.6),
+    lamViec: 'phuc-vu',
+  },
+  'su-phu': {
+    tinh: 'gia',
+    ranh: [r('chap-tay', 3), r('gat-gu', 2.6), r('ngam-xa', 3.2)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0),
+    lamViec: 'giang',
+  },
+  'go-mo': {
+    tinh: 'gia',
+    ranh: [r('ngang-troi', 3), r('uon-lung', 2.8), r('gat-gu', 2.4)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0),
+    lamViec: 'go-mo',
+  },
+  // nhạc công bục đàn Quảng Trường (đợt 2 — `danTranh.ts`): ngồi gảy suốt → không rảnh, không quay thân; đầu nghiêng theo
+  // nhạc + nhìn người chơi ±20°, lim dim (mắt theo gảy đàn — R-MAT-2). Mã riêng: `cam-nu` là Cầm Nương đứng ở Thung Trúc.
+  'cam-nu@buc-dan': { tinh: 'diem-tinh', ranh: [], nhin: 'dau', gat: false, mat: { conNguoi: false, moTo: 0, limDim: true }, lamViec: 'gay-dan' },
   'khat-nhi': { tinh: 'hoat-bat', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.6), lamViec: 'ngoi-xin' },
   // ---- Thung Trúc (đợt 3) ----
   // Cầm Nương chủ trò Đàn cầm đứng cạnh tảng đá đàn (V-265): điềm tĩnh; tay chibi ngắn → không vén tóc (chạm đầu), chỉ chắp
@@ -141,7 +166,16 @@ export const RANH_TRANG_TRI: readonly KieuRanh[] = [r('duoi', 1.6)];
  * Mã chưa theo chuẩn (giữ cử chỉ cũ — chờ đợt sau của V-276, kế hoạch `docs/tasks/2026-11-24-npc-cu-chi-moi-noi.md`). Làm xong
  * mã nào thì bỏ khỏi đây; NPC **mới** không được thêm vào đây.
  */
-export const CHUA_CU_CHI: readonly string[] = ['tieu-nhi', 'su-phu', 'go-mo', 'khat-nhi'];
+export const CHUA_CU_CHI: readonly string[] = ['khat-nhi'];
+
+/** Mục của nhạc công bục đàn (`danTranh.ts`) — cùng model `cam-nu` với Cầm Nương Thung Trúc nhưng cử chỉ khác (đang gảy). */
+export const CAM_NU_BUC_DAN = 'cam-nu@buc-dan';
+
+/**
+ * Việc **làm suốt** (ngồi gảy, ngồi xin): không bao giờ có động tác rảnh. Việc khác (gõ mõ, phục vụ, giảng) chỉ lúc đang làm —
+ * NPC đứng yên rảnh việc thì có động tác rảnh như NPC đứng.
+ */
+export const LAM_SUOT: readonly LamViec[] = ['gay-dan', 'ngoi-xin'];
 
 /** Mục thiếu → mặc định: chỉ quay đầu, gật, không động tác rảnh. */
 export const CU_CHI_MAC_DINH: CuChiMuc = { ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.4) };

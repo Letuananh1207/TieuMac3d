@@ -69,7 +69,8 @@ export async function addTownPreview(
     walker,
     lines,
     update(dt, camera, listener) {
-      town.update({ dt, player: listener, camera, talkingTo: null, covered: false });
+      // &dung=go-mo — Lão Canh đứng lại như đang thoại (chụp dãy khung động tác rảnh — V-276), NPC vẫn không thoại
+      town.update({ dt, player: listener, camera, talkingTo: params.get('dung'), covered: false });
       for (const x of npcs) x.update(dt); // bản thử; NPC đặc tả do trang cập nhật
     },
   };

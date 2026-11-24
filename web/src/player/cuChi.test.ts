@@ -1,13 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHUA_CU_CHI, CU_CHI, CU_CHI_XA, cuChiCua, cuChiGan } from './cuChi';
+import { CAM_NU_BUC_DAN, CHUA_CU_CHI, CU_CHI, CU_CHI_XA, cuChiCua, cuChiGan, LAM_SUOT } from './cuChi';
 import { JOINTS, type Euler3, type Joint, type Pose } from './dongTac';
 import { NPC_GIU_TAY, NPC_TINH } from './npc';
 import { KHOP_TAY, RANH_MAX, RANH_XUONG, themRanh } from './ranhXuong';
 
 const DIR = new URL('../../../design/scene/', import.meta.url);
 
-/** Mọi mã NPC đứng trong mọi cảnh: `npcs[]` + NPC bàn chơi (`gameTables[].npc`) + nhạc công bục đàn (`cam-nu`). */
+/** Mọi mã NPC đứng trong mọi cảnh: `npcs[]` + NPC bàn chơi (`gameTables[].npc`) + nhạc công bục đàn (`CAM_NU_BUC_DAN`). */
 function maNpcCanh(): Set<string> {
   const ma = new Set<string>();
   for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json'))) {
@@ -18,7 +18,7 @@ function maNpcCanh(): Set<string> {
     };
     for (const n of j.npcs ?? []) ma.add(n.id);
     for (const t of j.gameTables ?? []) if (t.npc) ma.add(t.npc);
-    if ((j.props ?? []).some((p) => p.kind === 'buc-dan')) ma.add('cam-nu');
+    if ((j.props ?? []).some((p) => p.kind === 'buc-dan')) ma.add(CAM_NU_BUC_DAN);
   }
   return ma;
 }
@@ -31,9 +31,9 @@ describe('R-NPC-15: chuẩn cử chỉ mọi NPC (V-276)', () => {
     expect(thieu).toEqual([]);
   });
 
-  it('R-NPC-15: mỗi NPC đã theo chuẩn có 2–3 động tác rảnh (trừ mã chờ đợt sau — CHUA_CU_CHI)', () => {
+  it('R-NPC-15: mỗi NPC đã theo chuẩn có 2–3 động tác rảnh (trừ mã chờ đợt sau — CHUA_CU_CHI — và NPC làm việc suốt)', () => {
     for (const [id, m] of Object.entries(CU_CHI)) {
-      if (CHUA_CU_CHI.includes(id)) continue;
+      if (CHUA_CU_CHI.includes(id) || (m.lamViec && LAM_SUOT.includes(m.lamViec))) continue; // làm việc suốt: không rảnh
       expect(m.ranh.length, id).toBeGreaterThanOrEqual(2);
       expect(m.ranh.length, id).toBeLessThanOrEqual(3);
       for (const k of m.ranh) expect(k.dai, `${id} ${k.ten}`).toBeGreaterThan(1);
@@ -76,8 +76,10 @@ describe('R-NPC-15: chuẩn cử chỉ mọi NPC (V-276)', () => {
     }
   });
 
-  it('R-NPC-15: NPC làm việc không có động tác rảnh; NPC lạ → mặc định chỉ quay đầu', () => {
-    for (const [id, m] of Object.entries(CU_CHI)) if (m.lamViec) expect(m.ranh, id).toEqual([]);
+  it('R-NPC-15: NPC làm việc suốt (gảy đàn, ngồi xin) không có động tác rảnh; NPC lạ → mặc định chỉ quay đầu', () => {
+    for (const [id, m] of Object.entries(CU_CHI)) if (m.lamViec && LAM_SUOT.includes(m.lamViec)) expect(m.ranh, id).toEqual([]);
+    expect(cuChiCua(CAM_NU_BUC_DAN).lamViec).toBe('gay-dan');
+    expect(cuChiCua(CAM_NU_BUC_DAN).nhin).toBe('dau');
     expect(cuChiCua('khong-co').nhin).toBe('dau');
     expect(cuChiCua('khong-co').ranh).toEqual([]);
   });

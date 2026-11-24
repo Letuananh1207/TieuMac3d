@@ -15,7 +15,8 @@ import { LAYER_THAN } from './scene/layers';
 import { createPlayerCharacter } from './player/playerCharacter';
 import { genderFromUrl } from './zones/gioiTinh';
 import { createDiscipleCharacter } from './player/discipleCharacter';
-import { placeNpcs } from './player/npc';
+import { placeNpcs, type MovingNpc } from './player/npc';
+import { apCuChiDi } from './player/npcDi';
 import { buoiGiangPreview } from './buoiGiangPreview';
 import type { CharacterState } from './player/character';
 import { RUN_SPEED, WALK_SPEED } from './player/controller';
@@ -140,6 +141,7 @@ async function boot(): Promise<void> {
   scene.add(character.root);
   // NPC như app (R-NPC-1); lỗi nạp hiện cùng lỗi đặc tả ở bảng
   const npcSet = await placeNpcs(scene, colliders, spec.npcs, (x, z) => world.surface.heightAt(x, z));
+  for (const npc of npcSet.npcs) apCuChiDi(npc); // NPC đi / phục vụ theo chuẩn cử chỉ như app (R-NPC-15)
   for (const npc of npcSet.npcs) npc.update(0);
   // ?mat=giua|trai|phai|len|xuong|to|chop|lim — ghim mắt chủ trò Long Cung để chụp soát (V-272): hướng, khép mí trên, mở to
   const epMat = ({ giua: [0, 0, 0, 0], trai: [-1, 0, 0, 0], phai: [1, 0, 0, 0], len: [0, -1, 0, 0], xuong: [0, 1, 0, 0], to: [0, 0, 0, 1], chop: [0, 0, 0.5, 0], lim: [0, 0, 0.3, 0] } as Record<string, number[]>)[query.get('mat') ?? ''];
@@ -301,13 +303,18 @@ async function boot(): Promise<void> {
   }
   // ?nhin-npc=<mã>[&lech=<m>] — camera trước mặt NPC theo hướng đặc tả, đúng độ cao nền (chụp dãy khung cử chỉ — V-276)
   const npcNhin = npcSet.npcs.find((n) => n.id === params.get('nhin-npc'));
-  if (npcNhin) {
-    const a = THREE.MathUtils.degToRad(spec.npcs.find((n) => n.id === npcNhin.id)?.rotY ?? 0);
+  // NPC đi (Lão Canh): camera bám theo chỗ + hướng hiện tại mỗi khung (`nhinNpc` trong vòng vẽ)
+  const nhinNpc = (): void => {
+    if (!npcNhin) return;
+    const di = 'character' in npcNhin ? (npcNhin as MovingNpc).character.facing.rotation.y : null;
+    const a = di ?? THREE.MathUtils.degToRad(spec.npcs.find((n) => n.id === npcNhin.id)?.rotY ?? 0);
     const lech = Number(params.get('lech')) || 0;
     const p = npcNhin.root.position;
     controls.target.set(p.x, p.y + 1.1, p.z);
     camera.position.set(p.x + Math.sin(a) * 3.4 + Math.cos(a) * lech, p.y + 1.75, p.z + Math.cos(a) * 3.4 - Math.sin(a) * lech);
-  }
+  };
+  nhinNpc();
+  const bamNpc = !!npcNhin && 'character' in npcNhin;
 
   // ?dang=go-mo — bản thử Tiểu Líu Lo + Lão Canh (model thế nhan-vat.glb hoặc `&nhan-vat=<mã>` — playerModelUrl), đường vòng B, &gio=08:59:50, &theo (townPreview.ts)
   // Lão Canh đã có trong đặc tả → đi theo đồng hồ như app ở mọi trang (`&gio`, `&theo` dùng được không cần ?dang=go-mo)
@@ -316,6 +323,7 @@ async function boot(): Promise<void> {
   // ?dang=vuon-rau — vườn rau điền sẵn + bảng mẫu 8 cây × 4 dáng (vuonPreview.ts, R-VUON-4)
   // ?dang=dan-tranh — nhạc công thế (nhan-vat.glb hoặc `&nhan-vat=<mã>`; artifact không có .glb → đệ tử khối đứng) ngồi gảy trên bục đàn + tiếng đàn, để duyệt chỗ (R-NPC-9, R-AM-2)
   const dan = params.get('dang') === 'dan-tranh' ? await DanTranh.create(scene, spec, (x, z) => world.surface.heightAt(x, z), { url: playerModelUrl(params.get('nhan-vat')), block: () => createDiscipleCharacter() }) : null;
+  dan?.epRanh(epRanh); // ?ranh=theo-nhac@k — ghim đầu theo nhạc (chụp dãy khung V-276)
   // ?dang=lam-vuon[&viec=…][&t=…] — nhân vật diễn 6 việc làm vườn + hạt / nước / sâu / cỏ / quả bay (vuonPreview.ts, R-VUON-13)
   const vuon = addGardenPreview(scene, spec, world.garden, params, (x, z) => world.surface.heightAt(x, z), character);
   let fishSit = false; // &nong-ngoi: ngồi xếp bằng câu ở đệm (dáng Ngồi nghỉ)
@@ -543,6 +551,7 @@ async function boot(): Promise<void> {
     dong?.update(dt);
     hac?.update(dt);
     giang?.update(dt);
+    if (bamNpc) nhinNpc();
     if (follow && town?.walker) {
       const d = town.walker.root.position.clone().sub(follow);
       camera.position.add(d);

@@ -6,6 +6,7 @@ import { BLACK, WHITE } from './games/gomoku';
 import { SEAT_Z, tableSlots, type BoardPoint, type GameTable } from './scene/gameTable';
 import type { GameResult } from './ui/gameView';
 import type { GameTableSpec } from './scene/spec';
+import type { Npc } from './player/npc';
 
 /** Chỗ chơi giả: ghi lại trạng thái cảnh nhận được (không cần canvas / WebGL). Ghế 0 phía +z (nhìn bắc), ghế 1 phía −z. */
 function fakeSlot(spec: GameTableSpec, x = spec.x, stand = true) {
@@ -309,5 +310,44 @@ describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
     expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(false);
     game.stand();
     expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(false);
+  });
+});
+
+describe('Khu giao lưu — NPC bàn theo chuẩn cử chỉ (V-276 đợt 2)', () => {
+  /** NPC bàn giả gắn thẳng vào bàn (placeNpcs cần nạp .glb): ghi lại watch / update. */
+  function npcBan(game: GamePlay, table: GameTable) {
+    const seen: (string | null)[] = [];
+    let updates = 0;
+    const root = new THREE.Object3D();
+    root.position.set(table.npcSpot!.x, 0, table.npcSpot!.z);
+    const npc: Npc = { id: 'quan-su', root, update: () => updates++, watch: (_x, _z, line) => seen.push(line) };
+    const g = game as unknown as { npcs: Npc[]; tableOf: Map<Npc, GameTable> };
+    g.npcs.push(npc);
+    g.tableOf.set(npc, table);
+    return { npc, seen, updates: () => updates };
+  }
+
+  it('R-NPC-1: NPC bàn ẩn từ 35 m (không cử động), hiện lại khi lại gần', () => {
+    const { game, co } = setup(-22, 36);
+    const b = npcBan(game, co.table);
+    game.update(0.05, { x: -22, z: 34 + 40 });
+    expect(b.npc.root.visible).toBe(false);
+    expect(b.updates()).toBe(0);
+    game.update(0.05, { x: -22, z: 36 });
+    expect(b.npc.root.visible).toBe(true);
+    expect(b.updates()).toBe(1);
+  });
+
+  it('R-NPC-15: Kỳ Muội ở bàn cờ nhìn người chơi; ngồi bàn của nàng = đang thoại, mỗi nước đi đổi câu (gật)', () => {
+    const { game, co, player } = setup(-22, 36);
+    const b = npcBan(game, co.table);
+    game.update(0.05, player.position);
+    expect(last(b.seen)).toBeNull();
+    game.trySit();
+    game.update(0.05, player.position);
+    expect(last(b.seen)).toBe('ban-co:0');
+    game.playAt({ x: 6, y: 6 });
+    game.update(0.05, player.position);
+    expect(last(b.seen)).toBe('ban-co:1');
   });
 });

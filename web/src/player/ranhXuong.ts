@@ -118,6 +118,39 @@ export const RANH_XUONG: Readonly<Record<string, Kieu>> = {
   'ngam-truc': (k, ben) => ({
     j: { chest: [-0.04 * k, 0.12 * ben * k, 0], neck: [-0.06 * k, 0.1 * ben * k, 0], head: [-0.2 * k, 0.3 * ben * k, 0.06 * ben * k] },
   }),
+  /* ---- đợt 2: NPC đi / phục vụ — chỉ khi đứng yên rảnh việc (`npcDi.ts`); tay chibi ngắn, tay áo thụng: không đưa tay lên
+     đầu / cằm / ra sau lưng, không đưa cao ra trước (lộ lòng ống tay áo — soát V-276) ---- */
+  /* tiểu nhị (hoạt bát, quầy Phẩm Minh Các) */
+  'nhun-got': (k, _ben, t) => {
+    const s = Math.abs(Math.sin(t * 4.2)); // nhún gót chờ khách: hai nhịp mỗi giây
+    return { j: { spine: [-0.03 * k, 0, 0], head: [(-0.04 + 0.05 * s) * k, 0, 0] }, lift: 0.028 * s * k };
+  },
+  'lau-quay': (k, ben, t) => ({
+    j: {
+      // một tay thấp trước bụng lau vòng tròn nhỏ trên mặt quầy (cánh tay ≤ 0,3 rad, cẳng tay ≤ 0,55 — như thủ thư)
+      ...tay(ben, [-0.3 * k, 0.1 * Math.sin(t * 5) * k, 0.12 * k], [-0.55 * k, 0.15 * Math.cos(t * 5) * k, 0]),
+      spine: [0.06 * k, 0, 0],
+      neck: [0.08 * k, 0, 0],
+      head: [0.22 * k, 0.08 * ben * k, 0],
+    },
+  }),
+  /* Mặc Ông (già, hiên Học Đường — ngoài buổi giảng) */
+  'ngam-xa': (k, ben, t) => {
+    const s = (0.7 + 0.3 * Math.sin(t * 0.9)) * ben; // ngắm xa: quay chậm một bên, hơi ngẩng
+    return { j: { chest: [-0.03 * k, 0.1 * s * k, 0], neck: [-0.05 * k, 0.1 * s * k, 0], head: [-0.12 * k, 0.26 * s * k, 0] } };
+  },
+  /* Cầm Nương bục đàn (đang gảy — chỉ đầu / cổ, không đụng tay gảy): đầu nghiêng nhẹ theo nhạc, lắc chậm */
+  'theo-nhac': (k, _ben, t) => ({
+    j: { neck: [0.03 * k, 0, 0.05 * Math.sin(t * 1.3) * k], head: [(0.06 + 0.03 * Math.sin(t * 2.6)) * k, 0.05 * Math.sin(t * 0.7) * k, 0.12 * Math.sin(t * 1.3 + 0.4) * k] },
+  }),
+  /* Lão Canh (già, dừng trên đường — không lúc gõ mõ; tay để yên: tay cầm mõ / dùi) */
+  'ngang-troi': (k) => ({
+    j: { spine: [-0.04 * k, 0, 0], chest: [-0.08 * k, 0, 0], neck: [-0.14 * k, 0, 0], head: [-0.3 * k, 0, 0] },
+  }),
+  'uon-lung': (k, _ben, t) => {
+    const s = 0.85 + 0.15 * Math.sin(t * 3); // ưỡn lưng mỏi: thân ngả ra sau, đầu hơi ngửa, thở ra
+    return { j: { spine: [-0.18 * s * k, 0, 0], chest: [-0.14 * s * k, 0, 0], neck: [-0.06 * k, 0, 0], head: [-0.12 * k, 0, 0] }, lift: 0.012 * k };
+  },
 };
 
 const kep = (v: number): number => Math.max(-RANH_MAX, Math.min(RANH_MAX, v));

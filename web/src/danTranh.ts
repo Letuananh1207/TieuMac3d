@@ -4,8 +4,13 @@
  * vật cảnh (`props` kind `buc-dan`); file này chỉ thêm **người + tiếng**, và chỉ khi có model `design/models/cam-nu.glb`
  * — chưa có model thì không người, không tiếng (Canvas 3D `?dang=dan-tranh` dùng model thế để duyệt chỗ).
  * Nhạc công không nằm trong `npcs` của đặc tả → không có nút "Nói chuyện", không bong bóng kênh chung.
+ * Cử chỉ (R-NPC-15, V-276 đợt 2 — mục `CU_CHI` `cam-nu@buc-dan`): đang gảy nên không động tác rảnh, không quay thân; trong
+ * 20 m đầu nghiêng khẽ theo nhạc (`theo-nhac`, không đụng tay) + quay đầu nhìn người chơi tối đa ±20°; mắt lim dim theo gảy
+ * đàn (R-MAT-2). Xa từ 20 m → tắt, dáng cập nhật cách khung.
  */
 import * as THREE from 'three';
+import { CAM_NU_BUC_DAN, cuChiCua, cuChiGan } from './player/cuChi';
+import { lookYaw } from './player/dongTac';
 import { loadGlbCharacter } from './player/glbCharacter';
 import type { Character, CharacterState } from './player/character';
 import { NPC_HIDE_DIST, npcModelUrl } from './player/npc';
@@ -14,6 +19,17 @@ import type { SceneSpec } from './scene/spec';
 import { ZitherSound } from './ui/zitherSound';
 import { danNotesBetween, danRamp, danVolume, pluckLift } from './zones/danTranh';
 import { moPan } from './zones/moGo';
+
+/** Đầu nhìn người chơi khi đang gảy: tối đa (rad) — không phá dáng tay (R-NPC-15). */
+export const DAN_NHIN_MAX = (20 * Math.PI) / 180;
+/** Đầu theo nhạc hiện / tắt mượt (1/s). */
+const THEO_MUOT = 2;
+
+/** Góc đầu nhìn người chơi của nhạc công ở (x, z) hướng [rotY]: như `lookYaw`, kẹp ±`DAN_NHIN_MAX`; xa / sau lưng → `null`. Thuần. */
+export function danNhin(x: number, z: number, rotY: number, px: number, pz: number): number | null {
+  const a = lookYaw(x, z, rotY, px, pz);
+  return a === null ? null : Math.max(-DAN_NHIN_MAX, Math.min(DAN_NHIN_MAX, a));
+}
 
 /** Mã model nhạc công (`design/models/cam-nu.glb`, phiếu ảnh `docs/phieu_thiet_ke/2026-11-15-anh-cam-nu.md`). */
 export const CAM_NU = 'cam-nu';
@@ -31,11 +47,17 @@ interface Player {
   state: CharacterState;
   /** giây kể từ nốt gần nhất (tay phải nhấc theo) */
   since: number;
+  /** 0…1 độ đầu theo nhạc (mượt khi vào / ra 20 m) */
+  theo: number;
+  /** khung bỏ khi xa (cập nhật cách khung) + dt dồn */
+  lech: boolean;
+  le: number;
 }
 
 export class DanTranh {
   private level = 0;
   private prevSec: number | null = null;
+  private ep: { ten: string; k: number | null } | null = null;
   private readonly right = new THREE.Vector3();
 
   private constructor(
@@ -69,12 +91,17 @@ export class DanTranh {
         character.root.position.set(seat.x, seat.y, seat.z);
         character.facing.rotation.y = THREE.MathUtils.degToRad(seat.rotY);
         parent.add(character.root);
-        players.push({ character, since: 1, state: { mps: 0, air: false, vy: 0, sit: 1, bow: 0, idle: 0, pluck: 1 } });
+        players.push({ character, since: 1, theo: 0, lech: false, le: 0, state: { mps: 0, air: false, vy: 0, sit: 1, bow: 0, idle: 0, pluck: 1 } });
       } catch (e) {
         console.warn(`buc-dan: không nạp được nhạc công — ${String(e)}`);
       }
     }
     return players.length ? new DanTranh(players, new ZitherSound(), now) : null;
+  }
+
+  /** Phòng thử Canvas 3D `?ranh=theo-nhac[@k]` (chụp dãy khung — V-276): ghim độ đầu theo nhạc; `null` = thả. */
+  epRanh(ten: string | null): void {
+    this.ep = ten ? { ten: ten.split('@')[0], k: ten.includes('@') ? Number(ten.split('@')[1]) : null } : null;
   }
 
   /** App xuống nền / tab ẩn → tiếng tắt ngay; trở lại → mở lại. */
@@ -107,10 +134,26 @@ export class DanTranh {
     this.prevSec = nowSec;
     for (const n of notes) this.sound.pluck(n.midi, n.vel);
     // tay gảy theo nốt cả khi không nghe (đứng xa vẫn thấy đang đàn)
+    const muc = cuChiCua(CAM_NU_BUC_DAN);
     for (const p of this.players) {
       p.since = notes.length ? 0 : p.since + f.dt;
       p.state.pluck = pluckLift(p.since);
-      if (p.character.root.visible) p.character.animate(f.dt, 0, p.state);
+      if (!p.character.root.visible) continue;
+      const at = p.character.root.position;
+      const gan = cuChiGan(Math.hypot(at.x - f.player.x, at.z - f.player.z)) || !!this.ep;
+      p.theo += ((gan ? 1 : 0) - p.theo) * (1 - Math.exp(-THEO_MUOT * f.dt));
+      // xa: cập nhật dáng cách khung (dồn dt) — R-NPC-15
+      if (!gan) {
+        p.lech = !p.lech;
+        p.le += f.dt;
+        if (p.lech) continue;
+      }
+      const dt = f.dt + p.le;
+      p.le = 0;
+      p.state.look = gan && muc.nhin !== 'khong' ? danNhin(at.x, at.z, p.character.facing.rotation.y, f.player.x, f.player.z) : null;
+      const ep = this.ep;
+      p.state.ranh = ep ? { ten: ep.ten, k: ep.k ?? 1, ben: 1, giuTay: true } : { ten: 'theo-nhac', k: p.theo, ben: 1, giuTay: true };
+      p.character.animate(dt, 0, p.state);
     }
   }
 }

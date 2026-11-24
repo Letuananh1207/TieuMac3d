@@ -75,7 +75,7 @@ dùng chung `loadGlbModel`; đặt theo `spec.npcs` qua `placeNpcs`. **Cử ch�
 (`player/cuChi.ts`) — **NPC mới = thêm một mục** (tính cách, 2–3 động tác rảnh hợp vai, `nhin`, `gat`, mắt; `giuTay` / `lamViec`),
 test `cuChi.test.ts` đỏ khi NPC trong đặc tả thiếu mục. Có xương chuẩn → `npcDung.ts` (quay cả thân nhìn người chơi < 2,5 m, động tác
 rảnh `ranhXuong.ts` + `LichRanh`, nhún / gật khi thoại, mắt; xa từ 20 m tắt rảnh / mắt động); không xương → `npcSong.ts` +
-`npcCuDong.ts` / `npcUon.ts`; khối → `createBlockNpc`. Thử động tác: Canvas 3D `?nhin-npc=<mã>&ranh=<kiểu>@<0..1>`. Model cũ không
+`npcCuDong.ts` / `npcUon.ts`; khối → `createBlockNpc`; NPC đi / phục vụ (`MovingNpc`) → `npcDi.ts` `apCuChiDi` (rảnh + quay thân quanh hông chỉ khi đứng yên rảnh việc; tay không lên đầu / cằm / sau lưng, không đưa cao ra trước — tay áo thụng). Thử động tác: Canvas 3D `?nhin-npc=<mã>&ranh=<kiểu>@<0..1>` (NPC đi: `&dung=go-mo`). Model cũ không
 xương người (`NPC_RIGS` + `autoRig`) chỉ thở. Nhân vật mới = một hàm trả
 về `Character`; không sửa controller.
 

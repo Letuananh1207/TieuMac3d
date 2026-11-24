@@ -14,6 +14,7 @@ import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
 import { DongTac, TINH, type Tinh, type TinhId } from './dongTac';
 import { propFor, workPose } from './lamVuonDang';
+import { themRanh } from './ranhXuong';
 import type { MiMat } from './miMat';
 import type { MixamoRig } from './mixamoRig';
 import { TrangPhucRig } from './trangPhucRig';
@@ -134,6 +135,12 @@ export function mixamoCharacter(
       if (mi) {
         const m = chop.update(dt, muc);
         mi.dat(m.tren, m.duoi);
+      }
+      // NPC theo chuẩn cử chỉ (R-NPC-15 — `npcDi.ts`, `danTranh.ts`): động tác rảnh + thân quay nhìn người chơi
+      if (!opts.player && state) {
+        const r = state.ranh;
+        if (r) themRanh(pose, r.ten, r.k, r.ben, time, !!r.giuTay);
+        if (state.than) pose.j.hips[1] += state.than;
       }
       mx.apply(pose);
       bob.position.y = pose.lift;
