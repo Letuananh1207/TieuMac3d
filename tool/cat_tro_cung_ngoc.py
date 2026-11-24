@@ -13,6 +13,8 @@ phân trang: code vẽ.
 Nền: **tạm** = trung vị điểm ảnh của 4 ảnh đáy biển cùng bố cục (vật chỉ có ở 1–2 ảnh bị bỏ) — chờ phiếu ảnh P3
 (docs/phieu_thiet_ke/2026-11-24-anh-nen-tro-cung-ngoc.md): có `design/screens/TroCungNgoc-cau-ca-nen.png` thì lấy nền từ đó.
 Toạ độ hộp theo điểm ảnh gốc (1688 × 781).
+V-268: 4 màn chơi đổi sang bộ v2 (`tool/cat_tro_cung_ngoc_v2.py`); web chỉ còn dùng hình màn chọn màn + nút vào trò của bộ này
+(danh sách `TEN_HINH` trong `web/src/ui/tro/troArt.ts`) — chạy lại script này thì xoá các .webp thừa (`nganSach.test.ts` báo).
 """
 from pathlib import Path
 

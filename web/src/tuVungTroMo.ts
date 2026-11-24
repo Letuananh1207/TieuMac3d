@@ -1,41 +1,45 @@
 /**
- * Màn **Mò ngọc trai** của trò từ vựng 2D (V-262 đợt 3, R-TRO-16) theo ảnh mẫu 2026-11-24.2 (`TroCungNgoc-mo-ngoc-trai-ngang.png`):
- * loa son đọc âm từ, 3 vỏ trai mở mang ngọc chữ, vòng sáng 6 s, chuỗi 5 hạt dưới đáy. Vỏ trai, ngọc, hạt, loa, mạng cắt từ ảnh mẫu
- * (`tool/cat_tro_cung_ngoc.py`); trai khép = nắp vỏ lật úp xuống quanh bản lề (code vẽ — mẫu chỉ có trai mở); sóng âm, vòng sáng,
- * dây chuỗi, chỗ trống do code vẽ. Âm thanh + hiệu ứng như 3 trò kia (R-TRO-12/13/14). Cùng tầng `main.ts`.
+ * Màn **Mò ngọc trai** của trò từ vựng 2D (R-TRO-16) theo ảnh mẫu v2 2026-11-24.9 (`TroCungNgoc-mo-ngoc-trai-v2-ngang.png`, nền sạch
+ * .10): bãi cát sáng, **loa cam** dưới nút đóng đọc âm từ, 3 trai mở — chữ Hán trên **ô chữ nắp trai**, ngọc trong lòng; vòng sáng 6 s
+ * quanh ngọc, chuỗi 5 hạt dưới đáy. **Tiểu Mặc đội mũ bọt lặn** mép trái, 4 tư thế (R-TRO-17): chờ · cúi mò khi chọn · vui / buồn.
+ * Vỏ trai, ngọc, loa, HUD (vỏ sò hồng, mạng vỏ sò — `ui/tro/troHud.ts`) cắt từ ảnh mẫu (`tool/cat_tro_cung_ngoc_v2.py`); trai khép =
+ * nắp lật úp quanh bản lề (code vẽ); sóng âm, vòng sáng, dây chuỗi, chỗ trống do code vẽ. Âm thanh + hiệu ứng như 3 trò kia
+ * (R-TRO-12/13/14). Cùng tầng `main.ts`.
  */
 import { nghiaNgan, type CauTro } from './games/tuVungTro/de';
 import { VanMo } from './games/tuVungTro/moNgoc';
+import { TuThe } from './games/tuVungTro/tuThe';
 import type { KetQuaVan } from './games/tuVungTro/van';
-import { MAU_CHU, trungNutDong, veDauMan } from './tuVungTroVe';
+import { MAU_CHU } from './tuVungTroVe';
 import { VI_TRI, type TroArt } from './ui/tro/troArt';
 import { FONT_HAN, napChu, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, lacGoc, NHIP, PhanHoi } from './ui/tro/troHieuUng';
+import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
 import type { TroTieng } from './ui/tro/troSound';
 import type { Tu } from './zones/tuVung/tu';
 
-/** Tâm ngọc 3 trai như ảnh mẫu (khung 844 × 390). */
-const TRAI_X = [207, 418.5, 630] as const;
-const TRAI_Y = 237.5;
-/** Tâm ngọc trong hình `trai` (vỏ phải của mẫu: ngọc tại (630; 237,75)) và bản lề nắp (phần cao hình tính từ đỉnh). */
-const TAM_TRONG = { x: 630 - VI_TRI.trai[0], y: 237.75 - VI_TRI.trai[1] };
-const BAN_LE = 0.62;
+/** 3 trai như ảnh mẫu v2: góc trên trái hình `mn-trai` (trai trái cắt từ mẫu); trai giữa nằm xa hơn (cao hơn 25). */
+const VT = VI_TRI['mn-trai'];
+const TRAI_O = [
+  { x: VT[0], y: VT[1] },
+  { x: VT[0] + 211, y: VT[1] - 25 },
+  { x: VT[0] + 432, y: VT[1] },
+] as const;
+/** Trong hình trai: tâm ngọc, ô chữ trên nắp (tâm, cỡ), bản lề nắp (phần cao tính từ đỉnh). */
+const NGOC_TRONG = { x: 215 - VT[0], y: 246.5 - VT[1] };
+const O_CHU = { x: 213.25 - VT[0], y: 198.25 - VT[1], w: 74, h: 36 };
+const BAN_LE = 0.4;
 /** Nắp khép hẳn: lật úp còn 0,5 chiều cao. */
 const NAP_KHEP = -0.5;
-const R_NGOC = VI_TRI['ngoc-trai'][2] / 2;
-/** Chuỗi 5 hạt dưới đáy (tâm hạt / chỗ trống như mẫu) giữa hai đầu mây có sẵn trong nền. */
-const HAT: readonly { x: number; y: number }[] = [
-  { x: 332.5, y: 346 },
-  { x: 376, y: 356 },
-  { x: 420, y: 348.5 },
-  { x: 466, y: 345 },
-  { x: 510, y: 340 },
-];
-const MAY_TRAI = { x: 305, y: 337 };
-const MAY_PHAI = { x: 538, y: 334 };
-const R_HAT = VI_TRI.hat[2] / 2;
-/** Tâm loa (ảnh mẫu), bán kính chạm. */
-const LOA = { x: VI_TRI.loa[0] + VI_TRI.loa[2] / 2, y: VI_TRI.loa[1] + VI_TRI.loa[3] / 2, r: 30 };
+const R_NGOC = VI_TRI['mn-ngoc'][2] / 2;
+/** Chuỗi 5 hạt dưới đáy giữa màn. */
+const HAT = [0, 1, 2, 3, 4].map((i) => ({ x: 330 + i * 46, y: 364 + (i % 2 ? 4 : 0) }));
+const DAY_CHUOI = { x0: 300, x1: 544 };
+const R_HAT = 11;
+/** Tâm loa cam (ảnh mẫu — dưới nút đóng), bán kính chạm. */
+const LOA = { x: VI_TRI['mn-loa'][0] + VI_TRI['mn-loa'][2] / 2, y: VI_TRI['mn-loa'][1] + VI_TRI['mn-loa'][3] / 2, r: 26 };
+/** Tiểu Mặc (giữa chân) mép trái bãi cát. */
+const TIEU_MAC = { x: 107.5, y: 342.5 };
 const T_MO = 0.45;
 const T_KHEP = 0.32;
 const T_BAY = 0.45;
@@ -43,6 +47,9 @@ const T_BAY = 0.45;
 const T_SAU_DUNG = 0.95;
 const T_SAU_HET = 0.9;
 const T_DOC = 1.4;
+
+const tamNgoc = (i: number) => ({ x: TRAI_O[i].x + NGOC_TRONG.x, y: TRAI_O[i].y + NGOC_TRONG.y });
+const tamChu = (i: number) => ({ x: TRAI_O[i].x + O_CHU.x, y: TRAI_O[i].y + O_CHU.y });
 
 export interface MoNgocMo {
   cau: readonly CauTro[];
@@ -63,12 +70,16 @@ interface Vo {
 const em = (x: number): number => 1 - (1 - Math.min(1, Math.max(0, x))) ** 2;
 
 export class MoNgocCanh implements TroCanh {
-  readonly nen = 'nen-mo-ngoc' as const;
+  readonly nen = 'mn-nen' as const;
+  /** loa cam nằm ngay dưới nút đóng → cột nút Nhạc / Tiếng dời xuống */
+  readonly phuDy = 74;
+  private readonly hud = HUD.mn;
   private readonly van: VanMo;
   /** câu đang hiện trên trai (giữ câu vừa xong tới lúc trai khép) */
   private cau: CauTro | null;
   private vo: Vo[] = [];
   private readonly ph = new PhanHoi();
+  private readonly tt = new TuThe();
   /** lúc trai bắt đầu mở (câu mới / mở lại sau hết giờ); `null` = không chờ mở */
   private moLuc: number | null = 0.25;
   private batDauDoc = true;
@@ -78,6 +89,8 @@ export class MoNgocCanh implements TroCanh {
   private hetLuc = -1;
   private daBao = false;
   private tNow = 0;
+  /** lúc sẽ mở trai lần tới (sau đúng / hết giờ) */
+  private cho: number | null = null;
 
   constructor(
     private readonly art: TroArt,
@@ -86,7 +99,6 @@ export class MoNgocCanh implements TroCanh {
     this.van = new VanMo(m.cau);
     this.cau = this.van.hienTai;
     this.vo = [0, 1, 2].map(() => ({ tu: 0.25, mo: true, xam: false }));
-    this.ph.loiDy = 56; // dòng "Chính xác!" dưới loa, không che loa
     napChu(m.cau.flatMap((c) => c.phuongAn.map((t) => t.han)).join(''), FONT_HAN);
   }
 
@@ -112,29 +124,33 @@ export class MoNgocCanh implements TroCanh {
       }
     }
     if (this.van.tick(t)) this.hetGio(t);
-    veDauMan(g, this.art, 'Nghe rồi chọn ngọc đúng', `${this.van.daXong} / ${this.van.tong}`, { ph: this.ph, t });
-    this.veMang(g, t);
-    this.veLoa(g, t);
     this.veChuoi(g, t);
+    veTieuMac(g, this.art, 'mn', this.tt.ma(t), TIEU_MAC.x, TIEU_MAC.y);
     if (c) for (let i = 0; i < c.phuongAn.length; i++) this.veTrai(g, i, c.phuongAn[i].han, t);
     if (this.bay && c) {
       const k = Math.min(1, (t - this.bay.t) / T_BAY);
       const h = HAT[this.bay.hat];
-      if (k < 1) {
+      const n = tamNgoc(this.bay.k);
+      if (k < 1 && h) {
         const e = em(k);
-        const x = TRAI_X[this.bay.k] + (h.x - TRAI_X[this.bay.k]) * e;
-        const y = TRAI_Y + (h.y - TRAI_Y) * e - Math.sin(Math.PI * k) * 40;
+        const x = n.x + (h.x - n.x) * e;
+        const y = n.y + (h.y - n.y) * e - Math.sin(Math.PI * k) * 40;
         const r = R_NGOC + (R_HAT - R_NGOC) * e;
-        veHinh(g, this.art['ngoc-trai'], [x - r, y - r, 2 * r, 2 * r]);
+        veHinh(g, this.art['mn-ngoc'], [x - r, y - r, 2 * r, 2 * r]);
       }
     }
+    veHud(g, this.art, this.hud, { de: 'Nghe rồi chọn ngọc đúng', diem: `${this.van.daXong} / ${this.van.tong}`, mang: this.van.mang, ph: this.ph, t });
+    this.veLoa(g, t);
     this.chuyen(t);
   }
 
   /** Sang câu / mở lại / hết ván theo nhịp. */
   private chuyen(t: number): void {
     if (this.van.ketThuc) {
-      if (this.hetLuc < 0) this.hetLuc = t + (this.van.thua ? T_KHEP : T_BAY);
+      if (this.hetLuc < 0) {
+        this.hetLuc = t + (this.van.thua ? T_KHEP : T_BAY);
+        this.tt.hetVan(!this.van.thua);
+      }
       if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
         this.daBao = true;
         this.m.xong(this.van.ketQua());
@@ -149,9 +165,6 @@ export class MoNgocCanh implements TroCanh {
       this.moTrai(t, moi);
     }
   }
-
-  /** lúc sẽ mở trai lần tới (sau đúng / hết giờ) */
-  private cho: number | null = null;
 
   /** Mở trai lúc [t]: câu mới → cả 3 trai (ngọc mới); mở lại sau hết giờ → trai chưa bị loại. */
   private moTrai(t: number, moi: boolean): void {
@@ -171,12 +184,13 @@ export class MoNgocCanh implements TroCanh {
   private hetGio(t: number): void {
     this.vo = this.vo.map((v) => (v.mo ? { tu: t, mo: false, xam: false } : v));
     this.ph.sai(t, this.van.mang);
+    this.tt.ketQua(t, false, false);
     this.m.am('sai');
     this.m.am('khep');
     if (!this.van.ketThuc) this.cho = t + T_SAU_HET;
   }
 
-  /** Chạm ngọc [k] (đúng → bay xuống chuỗi; sai → lắc rồi khép xám — R-TRO-16). */
+  /** Chạm trai [k] (đúng → ngọc bay xuống chuỗi; sai → lắc rồi khép xám — R-TRO-16). */
   private thu(k: number, t: number): void {
     const c = this.cau;
     if (!c || this.doMo(k, t) < 0.95) return;
@@ -186,6 +200,7 @@ export class MoNgocCanh implements TroCanh {
       this.bay = { k, t, hat: truoc };
       this.vo = this.vo.map((v, i) => (v.mo ? { tu: t + (i === k ? 0.1 : 0.2), mo: false, xam: v.xam } : v));
       this.ph.dung(t, c.tu.pinyin, nghiaNgan(c.tu.meaning));
+      this.tt.ketQua(t, true);
       this.m.am('tinh');
       this.m.am('dung');
       if (!this.van.ketThuc) this.cho = t + T_SAU_DUNG;
@@ -193,36 +208,43 @@ export class MoNgocCanh implements TroCanh {
       this.lac = { k, t };
       this.vo[k] = { tu: t + NHIP.lac, mo: false, xam: true };
       this.ph.sai(t, this.van.mang);
+      this.tt.ketQua(t, false);
       this.m.am('sai');
       if (this.van.ketThuc) this.vo = this.vo.map((v) => (v.mo ? { tu: t + NHIP.lac, mo: false, xam: v.xam } : v));
     }
   }
 
-  /** Vỏ trai [i] mang ngọc chữ [chu]: nắp lật quanh bản lề theo độ mở; ngọc + vòng sáng khi mở. */
+  /** Vỏ trai [i]: nắp (có ô chữ [chu]) lật quanh bản lề theo độ mở; ngọc + vòng sáng khi mở. */
   private veTrai(g: CanvasRenderingContext2D, i: number, chu: string, t: number): void {
-    const a = this.art.trai;
-    const [, , w, h] = VI_TRI.trai;
+    const a = this.art['mn-trai'];
+    const [, , w, h] = VT;
     const v = this.vo[i];
     const mo = this.doMo(i, t);
-    const ox = TRAI_X[i] - TAM_TRONG.x;
-    const oy = TRAI_Y - TAM_TRONG.y;
+    const { x: ox, y: oy } = TRAI_O[i];
     const hy = oy + h * BAN_LE;
     const img = v?.xam && mo < 0.5 ? a.xam : a.img;
     const s = NAP_KHEP + (1 - NAP_KHEP) * mo;
+    const n = tamNgoc(i);
+    const oc = tamChu(i);
     const nap = (): void => {
       g.save();
       g.translate(0, hy);
       g.scale(1, s);
       g.translate(0, -hy);
       g.drawImage(img, 0, 0, a.w, a.h * BAN_LE, ox, oy, w, h * BAN_LE);
+      if (s > 0.6) {
+        // chữ trên ô nắp (hiện khi nắp mở gần hết)
+        g.globalAlpha = Math.min(1, (s - 0.6) / 0.3);
+        vietChu(g, chu, oc.x, oc.y + 1, { size: 24, font: FONT_HAN, color: MAU_CHU, maxW: O_CHU.w - 8 });
+      }
       g.restore();
     };
     g.save();
     const goc = this.lac?.k === i ? lacGoc(t - this.lac.t, this.ph.giam) : 0;
     if (goc) {
-      g.translate(TRAI_X[i], hy);
+      g.translate(n.x, hy);
       g.rotate(goc);
-      g.translate(-TRAI_X[i], -hy);
+      g.translate(-n.x, -hy);
     }
     if (s >= 0) nap();
     g.drawImage(img, 0, a.h * BAN_LE, a.w, a.h * (1 - BAN_LE), ox, hy, w, h * (1 - BAN_LE));
@@ -230,33 +252,32 @@ export class MoNgocCanh implements TroCanh {
     if (coNgoc) {
       g.save();
       g.globalAlpha = Math.min(1, (mo - 0.2) / 0.4);
-      veHinh(g, this.art['ngoc-trai'], [TRAI_X[i] - R_NGOC, TRAI_Y - R_NGOC, 2 * R_NGOC, 2 * R_NGOC]);
-      vietChu(g, chu, TRAI_X[i], TRAI_Y + 2, { size: chu.length > 2 ? 22 : 28, font: FONT_HAN, color: MAU_CHU, maxW: 2 * R_NGOC - 12 });
+      veHinh(g, this.art['mn-ngoc'], [n.x - R_NGOC, n.y - R_NGOC, 2 * R_NGOC, 2 * R_NGOC]);
       g.restore();
     }
     if (s < 0) nap();
     g.restore();
     // vòng sáng 6 s quanh ngọc đang mở (R-TRO-16)
-    if (coNgoc && v?.mo && this.van.dangMo) this.veVong(g, TRAI_X[i], TRAI_Y, this.van.conLai(t));
+    if (coNgoc && v?.mo && this.van.dangMo) this.veVong(g, n.x, n.y, this.van.conLai(t));
   }
 
   private veVong(g: CanvasRenderingContext2D, x: number, y: number, con: number): void {
     if (con <= 0) return;
-    const r = R_NGOC + 8;
+    const r = R_NGOC + 7;
     const a0 = -Math.PI / 2;
     const a1 = a0 + con * Math.PI * 2;
     g.save();
     g.lineCap = 'round';
     g.beginPath();
     g.arc(x, y, r, a0, a1);
-    g.strokeStyle = 'rgba(255,236,170,.35)';
-    g.lineWidth = 7;
+    g.strokeStyle = 'rgba(255,236,170,.4)';
+    g.lineWidth = 6;
     g.stroke();
-    g.strokeStyle = con < 0.34 ? '#F2B37A' : '#FFF6DA';
-    g.lineWidth = 2.6;
+    g.strokeStyle = con < 0.34 ? '#F2A35A' : '#FFF6DA';
+    g.lineWidth = 2.4;
     g.stroke();
     g.beginPath();
-    g.arc(x + Math.cos(a1) * r, y + Math.sin(a1) * r, 4.2, 0, Math.PI * 2);
+    g.arc(x + Math.cos(a1) * r, y + Math.sin(a1) * r, 3.6, 0, Math.PI * 2);
     g.fillStyle = '#FFF9EA';
     g.fill();
     g.lineWidth = 1.2;
@@ -265,67 +286,49 @@ export class MoNgocCanh implements TroCanh {
     g.restore();
   }
 
-  /** 3 vỏ trai nhỏ góc trên trái = ngọc trai hộ mệnh (vỏ mất → xám, nảy — R-TRO-13). */
-  private veMang(g: CanvasRenderingContext2D, t: number): void {
-    (['trai-mang-1', 'trai-mang-2', 'trai-mang-3'] as const).forEach((k, i) =>
-      veHinh(g, this.art[k], VI_TRI[k], { xam: i >= this.van.mang, k: this.ph.mangK(t, i) }),
-    );
-  }
-
-  /** Loa son + sóng âm hai bên (động lúc đang đọc). */
+  /** Loa cam + sóng âm bên trái (động lúc đang đọc). */
   private veLoa(g: CanvasRenderingContext2D, t: number): void {
     const doc = t - this.tDoc < T_DOC;
     const nay = doc && !this.ph.giam ? 1 + 0.05 * Math.sin((t - this.tDoc) * 14) : 1;
-    veHinh(g, this.art.loa, VI_TRI.loa, { k: nay });
+    veHinh(g, this.art['mn-loa'], VI_TRI['mn-loa'], { k: nay });
+    if (!doc) return;
     g.save();
     g.lineCap = 'round';
-    for (const huong of [-1, 1])
-      for (let j = 0; j < 2; j++) {
-        const r = 32 + j * 11;
-        const pha = doc && !this.ph.giam ? 0.5 + 0.5 * Math.sin((t - this.tDoc) * 9 - j * 1.4) : 0.55;
-        g.beginPath();
-        g.arc(LOA.x, LOA.y, r, huong < 0 ? Math.PI - 0.5 : -0.5, huong < 0 ? Math.PI + 0.5 : 0.5);
-        g.strokeStyle = `rgba(236,154,84,${(0.35 + 0.6 * pha).toFixed(2)})`;
-        g.lineWidth = 4.5;
-        g.stroke();
-        g.strokeStyle = `rgba(255,236,206,${(0.5 * pha).toFixed(2)})`;
-        g.lineWidth = 1.6;
-        g.stroke();
-      }
+    for (let j = 0; j < 2; j++) {
+      const r = 27 + j * 9;
+      const pha = this.ph.giam ? 0.6 : 0.5 + 0.5 * Math.sin((t - this.tDoc) * 9 - j * 1.4);
+      g.beginPath();
+      g.arc(LOA.x, LOA.y, r, Math.PI - 0.5, Math.PI + 0.5);
+      g.strokeStyle = `rgba(236,140,64,${(0.35 + 0.6 * pha).toFixed(2)})`;
+      g.lineWidth = 4;
+      g.stroke();
+    }
     g.restore();
   }
 
-  /** Chuỗi 5 hạt: dây, hạt nối nhỏ, chỗ trống nét đứt, hạt đã mò được. */
+  /** Chuỗi 5 hạt: dây, chỗ trống nét đứt, hạt đã mò được. */
   private veChuoi(g: CanvasRenderingContext2D, t: number): void {
-    const diem = [MAY_TRAI, ...HAT, MAY_PHAI];
     g.save();
     g.beginPath();
-    diem.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
-    g.strokeStyle = '#CDBBA6';
-    g.lineWidth = 1.6;
+    g.moveTo(DAY_CHUOI.x0, HAT[0].y);
+    for (const p of HAT) g.lineTo(p.x, p.y);
+    g.lineTo(DAY_CHUOI.x1, HAT[0].y);
+    g.strokeStyle = '#C9B08E';
+    g.lineWidth = 1.8;
     g.stroke();
-    for (let i = 1; i < diem.length; i++) {
-      const a = diem[i - 1];
-      const b = diem[i];
-      g.beginPath();
-      g.arc((a.x + b.x) / 2, (a.y + b.y) / 2, 4.2, 0, Math.PI * 2);
-      g.fillStyle = '#F6F1EE';
-      g.fill();
-      g.lineWidth = 1;
-      g.strokeStyle = '#B9A9B0';
-      g.stroke();
-    }
     const soHat = this.van.daXong - (this.bay && t - this.bay.t < T_BAY ? 1 : 0);
     HAT.forEach((p, i) => {
       if (i < soHat) {
-        veHinh(g, this.art.hat, [p.x - R_HAT, p.y - R_HAT, 2 * R_HAT, 2 * R_HAT]);
+        veHinh(g, this.art['mn-ngoc'], [p.x - R_HAT, p.y - R_HAT, 2 * R_HAT, 2 * R_HAT]);
         return;
       }
       g.beginPath();
-      g.setLineDash([5, 4]);
+      g.setLineDash([4, 3]);
       g.arc(p.x, p.y, R_HAT - 1, 0, Math.PI * 2);
-      g.lineWidth = 1.8;
-      g.strokeStyle = '#B8A7B3';
+      g.fillStyle = 'rgba(255,255,255,.35)';
+      g.fill();
+      g.lineWidth = 1.6;
+      g.strokeStyle = '#B49A86';
       g.stroke();
       g.setLineDash([]);
     });
@@ -341,14 +344,19 @@ export class MoNgocCanh implements TroCanh {
   }
 
   cham(x: number, y: number, t: number): void {
-    if (trungNutDong(x, y)) return this.m.dong();
+    if (trungDong(this.hud, x, y)) return this.m.dong();
     if (Math.hypot(x - LOA.x, y - LOA.y) < LOA.r) {
       this.m.am('tap');
       this.docTu(t);
       return;
     }
     if (!this.van.dangMo) return;
-    const k = TRAI_X.findIndex((tx) => Math.hypot(x - tx, y - TRAI_Y) < R_NGOC + 12);
+    // chạm ô chữ trên nắp hoặc ngọc
+    const k = [0, 1, 2].findIndex((i) => {
+      const n = tamNgoc(i);
+      const o = tamChu(i);
+      return (Math.abs(x - o.x) < O_CHU.w / 2 + 6 && Math.abs(y - o.y) < O_CHU.h / 2 + 6) || Math.hypot(x - n.x, y - n.y) < R_NGOC + 14;
+    });
     if (k >= 0 && !this.van.daBo.has(k)) this.thu(k, t);
   }
 }

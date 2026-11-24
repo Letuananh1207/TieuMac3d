@@ -25,11 +25,12 @@ export class TroNutAm implements TroPhu {
     private readonly doi: () => void,
   ) {}
 
-  ve(g: CanvasRenderingContext2D): void {
+  /** [dy] = dời cột nút xuống (màn có nút riêng dưới nút đóng). */
+  ve(g: CanvasRenderingContext2D, dy = 0): void {
     const art = this.art();
     if (!art) return;
-    this.nut(g, art, NUT_AM.nhac, this.am.nhacBat, veNot);
-    this.nut(g, art, NUT_AM.tieng, this.am.tiengBat, veLoa);
+    this.nut(g, art, { x: NUT_AM.nhac.x, y: NUT_AM.nhac.y + dy }, this.am.nhacBat, veNot);
+    this.nut(g, art, { x: NUT_AM.tieng.x, y: NUT_AM.tieng.y + dy }, this.am.tiengBat, veLoa);
   }
 
   private nut(g: CanvasRenderingContext2D, art: TroArt, p: { x: number; y: number }, bat: boolean, hinh: (g: CanvasRenderingContext2D) => void): void {
@@ -58,8 +59,8 @@ export class TroNutAm implements TroPhu {
     }
   }
 
-  cham(x: number, y: number): boolean {
-    const trung = (p: { x: number; y: number }) => Math.hypot(x - p.x, y - p.y) < R;
+  cham(x: number, y: number, dy = 0): boolean {
+    const trung = (p: { x: number; y: number }) => Math.hypot(x - p.x, y - p.y - dy) < R;
     if (trung(NUT_AM.nhac)) this.am.doiNhac();
     else if (trung(NUT_AM.tieng)) this.am.doiTieng();
     else return false;

@@ -28,12 +28,14 @@ export interface TroCanh {
   tha?(x: number, y: number, t: number): void;
   /** hình nền của màn (thiếu = nền chung) */
   readonly nen?: NenTro;
+  /** dời cột nút Nhạc / Tiếng xuống (điểm khung) — màn có nút riêng ngay dưới nút đóng (loa Mò ngọc v2) */
+  readonly phuDy?: number;
 }
 
 /** Lớp phủ trên mọi màn (nút nhạc / tiếng): vẽ sau màn, nhận chạm trước (trả `true` = đã dùng chạm). */
 export interface TroPhu {
-  ve(g: CanvasRenderingContext2D): void;
-  cham(x: number, y: number): boolean;
+  ve(g: CanvasRenderingContext2D, dy: number): void;
+  cham(x: number, y: number, dy: number): boolean;
 }
 
 /** Chữ: Việt (Lora đậm — như tên trò HUD), Hán (Noto Serif SC đậm đóng gói). */
@@ -79,7 +81,7 @@ export class TroCanvas {
       e.preventDefault();
       this.canvas.setPointerCapture?.(e.pointerId);
       const [x, y] = kh(e);
-      if (this.phu?.cham(x, y)) return;
+      if (this.phu?.cham(x, y, this.canh.phuDy ?? 0)) return;
       this.canh.cham(x, y, this.now());
     });
     this.canvas.addEventListener('pointermove', (e) => {
@@ -198,7 +200,7 @@ export class TroCanvas {
     // nền vẽ lại đúng khung 844 × 390 (hang, án trong nền khớp chỗ nhãn / ngọc code vẽ, kể cả màn khác tỉ lệ)
     if (art) g.drawImage(art[this.canh.nen ?? 'nen'].img, 0, 0, KHUNG_W, KHUNG_H);
     this.canh.ve(g, this.now());
-    this.phu?.ve(g);
+    this.phu?.ve(g, this.canh.phuDy ?? 0);
   }
 }
 

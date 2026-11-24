@@ -1,93 +1,63 @@
 /**
- * Hình màn trò từ vựng 2D Cung Ngọc — cắt từ chính ảnh mẫu thiết kế 2026-11-24.2 (`design/screens/TroCungNgoc-*-ngang.png`)
- * bằng `tool/cat_tro_cung_ngoc.py` → `ui/tro/*.webp` + chỗ đặt `viTri.json` (khung 844 × 390 như ảnh mẫu). Vite đóng gói,
- * không mạng. Nền `nen.webp` **tạm** (ảnh Câu cá đã bỏ vật, vá màu nước) — chờ phiếu ảnh P3 nền sạch.
+ * Hình màn trò từ vựng 2D Cung Ngọc (`ui/tro/*.webp` — Vite đóng gói, không mạng), chỗ đặt trong **khung 844 × 390**:
+ * - bộ 2026-11-24.2 (`tool/cat_tro_cung_ngoc.py` → `viTri.json`): màn chọn màn (nền `nen`, vỏ sò, khung đề chung), hình nút vào trò;
+ * - bộ v2 2026-11-24.9/.10 (`tool/cat_tro_cung_ngoc_v2.py` → `viTriV2.json`, `tuThe.json`): 4 màn chơi riêng — nền sạch `<trò>-nen`,
+ *   khung đề / ô điểm / nút đóng / mạng riêng từng trò (`cc-` câu cá · `dc-` đưa cá · `xn-` xâu ngọc · `mn-` mò ngọc), vật chơi, và
+ *   **Tiểu Mặc 4 tư thế** mỗi trò `tm-<trò>-<chờ|đúng|sai|làm>` (R-TRO-17).
  */
-import nen from './nen.webp';
-import nenDuaCa from './nen-dua-ca.webp';
-import nenXauNgoc from './nen-xau-ngoc.webp';
-import nenMoNgoc from './nen-mo-ngoc.webp';
-import trai from './trai.webp';
-import ngocTrai from './ngoc-trai.webp';
-import hat from './hat.webp';
-import loa from './loa.webp';
-import traiMang1 from './trai-mang-1.webp';
-import traiMang2 from './trai-mang-2.webp';
-import traiMang3 from './trai-mang-3.webp';
-import ngocMang from './ngoc-mang.webp';
-import banTay from './ban-tay.webp';
-import ngoc from './ngoc.webp';
-import ngocXau from './ngoc-xau.webp';
-import mayTrai from './may-trai.webp';
-import mayPhai from './may-phai.webp';
-import khungDe from './khung-de.webp';
-import oDiem from './o-diem.webp';
-import nutDong from './nut-dong.webp';
-import luoiCau from './luoi-cau.webp';
-import canCau from './can-cau.webp';
-import phao from './phao.webp';
-import ca1 from './ca-1.webp';
-import ca2 from './ca-2.webp';
-import ca3 from './ca-3.webp';
-import caHoang from './ca-hoang.webp';
-import voSo from './vo-so.webp';
-import voSoKhoa from './vo-so-khoa.webp';
-import sao from './sao.webp';
-import khoa from './khoa.webp';
-import tieuMac from './tieu-mac.webp';
-import trangTrai from './trang-trai.webp';
-import trangPhai from './trang-phai.webp';
 import viTriRaw from './viTri.json';
+import viTriV2Raw from './viTriV2.json';
+import tuTheRaw from './tuThe.json';
 
-const URL = {
-  nen,
-  'nen-dua-ca': nenDuaCa,
-  'nen-xau-ngoc': nenXauNgoc,
-  'nen-mo-ngoc': nenMoNgoc,
-  trai,
-  'ngoc-trai': ngocTrai,
-  hat,
-  loa,
-  'trai-mang-1': traiMang1,
-  'trai-mang-2': traiMang2,
-  'trai-mang-3': traiMang3,
-  'ngoc-mang': ngocMang,
-  'ban-tay': banTay,
-  ngoc,
-  'ngoc-xau': ngocXau,
-  'may-trai': mayTrai,
-  'may-phai': mayPhai,
-  'khung-de': khungDe,
-  'o-diem': oDiem,
-  'nut-dong': nutDong,
-  'luoi-cau': luoiCau,
-  'can-cau': canCau,
-  phao,
-  'ca-1': ca1,
-  'ca-2': ca2,
-  'ca-3': ca3,
-  'ca-hoang': caHoang,
-  'vo-so': voSo,
-  'vo-so-khoa': voSoKhoa,
-  sao,
-  khoa,
-  'tieu-mac': tieuMac,
-  'trang-trai': trangTrai,
-  'trang-phai': trangPhai,
-} as const;
+const FILES = import.meta.glob<string>('./*.webp', { eager: true, import: 'default' });
 
-export type HinhTro = keyof typeof URL;
+/** Mọi hình (tên tệp bỏ `.webp`) — `nganSach.test.ts` kiểm khớp thư mục. */
+export const TEN_HINH = [
+  // bộ 2026-11-24.2: chọn màn + nút vào trò
+  'nen', 'khung-de', 'o-diem', 'nut-dong', 'sao', 'khoa', 'vo-so', 'vo-so-khoa', 'tieu-mac', 'trang-trai', 'trang-phai',
+  'ca-1', 'ca-2', 'ngoc-mang', 'trai-mang-1', 'ban-tay',
+  // v2: câu cá
+  'cc-nen', 'cc-khung', 'cc-diem', 'cc-dong', 'cc-mang', 'cc-mang-tat', 'cc-ca-1', 'cc-ca-2', 'cc-ca-3', 'cc-phao',
+  // v2: đưa cá về hang
+  'dc-nen', 'dc-khung', 'dc-diem', 'dc-dong', 'dc-mang', 'dc-mang-tat', 'dc-ca', 'dc-bong',
+  // v2: xâu chuỗi ngọc
+  'xn-nen', 'xn-khung', 'xn-diem', 'xn-dong', 'xn-mang', 'xn-ngoc', 'xn-nhan',
+  // v2: mò ngọc trai
+  'mn-nen', 'mn-khung', 'mn-diem', 'mn-dong', 'mn-loa', 'mn-mang', 'mn-mang-tat', 'mn-trai', 'mn-ngoc',
+  // Tiểu Mặc
+  ...(['cc', 'dc', 'xn', 'mn'] as const).flatMap((g) => (['cho', 'dung', 'sai', 'lam'] as const).map((m) => `tm-${g}-${m}` as const)),
+] as const;
+
+export type HinhTro = (typeof TEN_HINH)[number];
+
+/** Tư thế Tiểu Mặc (cùng tên `games/tuVungTro/tuThe.ts` — ui không import games). */
+export type TuTheMa = 'cho' | 'dung' | 'sai' | 'lam';
+
+/** Mã trò v2 (tiền tố tên hình). */
+export type MaTroV2 = 'cc' | 'dc' | 'xn' | 'mn';
 
 /** Ảnh cá cho nút vào trò (R-TRO-1). */
-export const ANH_NUT_CAU_CA: string = ca1;
+export const ANH_NUT_CAU_CA: string = FILES['./ca-1.webp'] ?? '';
 /** Ảnh trên nút vào từng trò (R-TRO-1). */
-export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'mo-ngoc', string>> = { 'cau-ca': ca1, 'dua-ca': ca2, 'xau-chuoi': ngocMang, 'mo-ngoc': traiMang1 };
+export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'mo-ngoc', string>> = {
+  'cau-ca': FILES['./ca-1.webp'] ?? '',
+  'dua-ca': FILES['./ca-2.webp'] ?? '',
+  'xau-chuoi': FILES['./ngoc-mang.webp'] ?? '',
+  'mo-ngoc': FILES['./trai-mang-1.webp'] ?? '',
+};
 
-/** Chỗ + cỡ một hình trong khung 844 × 390 (như ảnh mẫu): x, y (góc trên trái), rộng, cao. */
+/** Chỗ + cỡ một hình trong khung 844 × 390 (như ảnh mẫu): x, y (góc trên trái), rộng, cao. Tiểu Mặc: x, y = 0 (chỗ do code). */
 export type ViTri = readonly [number, number, number, number];
 /** Hình nền (cả màn) — không có chỗ đặt. */
-export type NenTro = 'nen' | 'nen-dua-ca' | 'nen-xau-ngoc' | 'nen-mo-ngoc';
-export const VI_TRI = viTriRaw as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
+export type NenTro = 'nen' | 'cc-nen' | 'dc-nen' | 'xn-nen' | 'mn-nen';
+export const VI_TRI = { ...viTriRaw, ...viTriV2Raw } as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
+
+/** Sprite Tiểu Mặc: điểm neo (giữa đáy thuyền / chân, hoặc giữa tóc khi bơi) + đầu cần câu, trong hình, đơn vị khung. */
+export interface TuTheHinh {
+  neo: readonly [number, number];
+  can?: readonly [number, number];
+}
+export const TU_THE_HINH = tuTheRaw as unknown as Readonly<Record<`tm-${MaTroV2}-${TuTheMa}`, TuTheHinh>>;
 
 /** Một hình đã nạp + bản xám (mạng mất, sao chưa đạt). */
 export interface Anh {
@@ -130,15 +100,15 @@ function nap(url: string): Promise<HTMLImageElement> {
 }
 
 /** Hình có bản xám (mạng mất, sao chưa đạt, trai khép sai). */
-const XAM = new Set<HinhTro>(['luoi-cau', 'sao', 'ngoc-mang', 'trai', 'trai-mang-1', 'trai-mang-2', 'trai-mang-3']);
+const XAM = new Set<HinhTro>(['sao', 'xn-mang', 'mn-trai']);
 
 let dangNap: Promise<TroArt> | null = null;
 
 /** Nạp mọi hình (một lần; lần sau trả cùng promise). Nạp lười khi mở trò lần đầu — không nạp dưới màn tải. */
 export function napTroArt(): Promise<TroArt> {
   dangNap ??= Promise.all(
-    (Object.keys(URL) as HinhTro[]).map(async (k) => {
-      const img = await nap(URL[k]);
+    TEN_HINH.map(async (k) => {
+      const img = await nap(FILES[`./${k}.webp`] ?? '');
       const xam = XAM.has(k) ? xamHoa(img) : img;
       return [k, { img, w: img.naturalWidth, h: img.naturalHeight, xam }] as const;
     }),

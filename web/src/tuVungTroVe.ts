@@ -1,18 +1,14 @@
 /**
- * Vẽ hai màn của trò từ vựng 2D (V-262) trên `ui/tro/troCanvas.ts` theo ảnh mẫu 2026-11-24.2: **màn chọn màn**
- * (`TroCungNgoc-chon-man-ngang.png` — R-TRO-2/3) và **Câu cá** (`TroCungNgoc-cau-ca-ngang.png` — R-TRO-4/6). Ghép luật
- * `games/tuVungTro/` với hình cắt từ ảnh mẫu (`ui/tro/troArt.ts`); chỉ chữ / số / dây do code vẽ. Cùng tầng `main.ts` (ghép lớp).
- * V-263: tiếng (R-TRO-12 — "vút" quăng cần, "tõm" câu trúng), hiệu ứng đúng / sai + chuyển câu (R-TRO-13 — `ui/tro/troHieuUng.ts`),
- * nhịp hết ván (R-TRO-14).
+ * **Màn chọn màn** của trò từ vựng 2D (V-262 — R-TRO-2/3) trên `ui/tro/troCanvas.ts` theo ảnh mẫu 2026-11-24.2
+ * (`TroCungNgoc-chon-man-ngang.png` — giữ nền cũ khi 4 màn chơi đổi sang bộ v2, V-268). Ghép luật `games/tuVungTro/` với hình cắt từ
+ * ảnh mẫu (`ui/tro/troArt.ts`); chỉ chữ / số / dây do code vẽ. Cùng tầng `main.ts` (ghép lớp). Màn chơi: `tuVungTroCau.ts`,
+ * `tuVungTroKeo.ts`, `tuVungTroXau.ts`, `tuVungTroMo.ts`.
  */
-import { caTaiDiem, viTriCa, xepCa, type CaBoi } from './games/tuVungTro/cauCa';
 import { MAN_MOI_TRANG, NUT_MOI_HANG, manMoCaoNhat, oNut, soTrang, trangThaiMan } from './games/tuVungTro/man';
-import { Van, type KetQuaVan } from './games/tuVungTro/van';
-import { nghiaNgan, type CauTro } from './games/tuVungTro/de';
-import type { TroArt, HinhTro } from './ui/tro/troArt';
+import type { TroArt } from './ui/tro/troArt';
 import { VI_TRI } from './ui/tro/troArt';
-import { FONT_HAN, FONT_VIET, napChu, taiTam, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
-import { KET_THUC, lacGoc, moRa, phongVao, PhanHoi } from './ui/tro/troHieuUng';
+import { FONT_VIET, taiTam, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
+import type { PhanHoi } from './ui/tro/troHieuUng';
 import type { TroTieng } from './ui/tro/troSound';
 
 /* ---------- chung: khung đề, ô điểm, nút đóng (cùng chỗ mọi màn — ảnh mẫu) ---------- */
@@ -206,189 +202,6 @@ export class ChonManCanh implements TroCanh {
       if (trangThaiMan(this.m.sao(), man).kind === 'khoa' || this.m.bienSoan?.(man)) this.lac = { man, t };
       else this.m.chon(man);
       return;
-    }
-  }
-}
-
-/* ---------- Câu cá (R-TRO-4/6) ---------- */
-
-/** Hình cá theo kiểu + hướng mặt trong ảnh mẫu (1 = nhìn sang phải), tâm ô chữ trên thân (tỉ lệ ô hình). */
-const KIEU_CA: readonly { hinh: HinhTro & ('ca-1' | 'ca-2' | 'ca-3'); mat: 1 | -1; o: [number, number] }[] = [
-  { hinh: 'ca-1', mat: 1, o: [0.54, 0.49] },
-  { hinh: 'ca-2', mat: -1, o: [0.47, 0.44] },
-  { hinh: 'ca-3', mat: 1, o: [0.55, 0.53] },
-];
-/** Cá hoảng (sai) trong ảnh mẫu nhìn sang trái. */
-const MAT_CA_HOANG = -1;
-const TOC_CHAY = 360;
-const T_CAU_LEN = 0.5;
-const T_HIEN = 0.3;
-/** Phao + đầu cần (khung). */
-const PHAO = { x: 626.5, y: 120 };
-const DAU_CAN = { x: 634.5, y: 24 };
-
-export interface CauCaMo {
-  ten: string;
-  man: number;
-  cau: readonly CauTro[];
-  /** hết ván (sau một nhịp để thấy cá cuối lên phao) */
-  xong(kq: KetQuaVan): void;
-  dong(): void;
-  am(id: TroTieng): void;
-}
-
-type CaVe = { ca: CaBoi; x: number; y: number; huong: 1 | -1; chu: string };
-
-export class CauCaCanh implements TroCanh {
-  private readonly van: Van;
-  private ca: CaBoi[] = [];
-  /** lúc câu hiện tại bắt đầu (giây màn) */
-  private tCau = 0;
-  private chay = new Map<number, { t: number; x: number; y: number; huong: 1 | -1 }>();
-  /** cá đúng đang bay lên phao; [hoi] = đề của câu đó (giữ tới khi câu mới ra) */
-  private len: (CaVe & { t: number; hoi: string }) | null = null;
-  /** cá của câu vừa xong mờ đi (R-TRO-13) */
-  private cu: { t: number; ca: CaVe[] } | null = null;
-  private readonly ph = new PhanHoi();
-  private hetLuc = -1;
-  private daBao = false;
-  private sanSang = false;
-
-  constructor(
-    private readonly art: TroArt,
-    private readonly m: CauCaMo,
-    private readonly rand: () => number = Math.random,
-  ) {
-    this.van = new Van(m.cau);
-    for (const c of m.cau) napChu(c.phuongAn.map((t) => t.han).join(''), FONT_HAN);
-    napChu(m.cau.map((c) => c.hoi).join(''), FONT_VIET);
-  }
-
-  private moiCau(t: number): void {
-    const c = this.van.hienTai;
-    this.chay.clear();
-    this.tCau = t;
-    this.ph.doiCau(t);
-    this.ca = c ? xepCa(c.phuongAn.length, this.m.man, this.rand) : [];
-  }
-
-  ve(g: CanvasRenderingContext2D, t: number): void {
-    const art = this.art;
-    this.tNow = t;
-    if (!this.sanSang) {
-      this.sanSang = true;
-      this.moiCau(t);
-    }
-    const c = this.van.hienTai;
-    // cần câu + dây + phao (phao nhấp nhô; giật khi cá lên)
-    veHinh(g, art['can-cau'], VI_TRI['can-cau']);
-    const giat = this.len ? Math.max(0, 1 - (t - this.len.t) / T_CAU_LEN) : 0;
-    const py = PHAO.y + Math.sin(t * 2.2) * 2 - giat * 8;
-    g.beginPath();
-    g.moveTo(DAU_CAN.x, DAU_CAN.y);
-    g.lineTo(PHAO.x, py - 10);
-    g.lineWidth = 1;
-    g.strokeStyle = 'rgba(90,110,120,.8)';
-    g.stroke();
-    veHinh(g, art.phao, taiTam(VI_TRI.phao, PHAO.x, py));
-    // cá của câu đang hỏi
-    const tc = t - this.tCau;
-    const pv = phongVao(tc, this.ph.giam);
-    if (c && !this.len) {
-      for (const ca of this.ca) {
-        if (this.van.daBo.has(ca.phuongAn)) continue;
-        const p = viTriCa(ca, tc);
-        this.veCa(g, ca, p.x, p.y, p.huong, c.phuongAn[ca.phuongAn].han, pv);
-      }
-    }
-    // cá câu cũ mờ đi, co về 0,9
-    const mr = this.cu ? moRa(t - this.cu.t, this.ph.giam) : null;
-    if (this.cu && mr) for (const v of this.cu.ca) this.veCa(g, v.ca, v.x, v.y, v.huong, v.chu, mr);
-    else this.cu = null;
-    // cá sai hoảng hốt bơi đi
-    for (const [, s] of this.chay) {
-      const x = s.x + s.huong * TOC_CHAY * (t - s.t);
-      if (x < -150 || x > 1000) continue;
-      const [, , w, h] = VI_TRI['ca-hoang'];
-      veHinh(g, art['ca-hoang'], [x - w / 2, s.y - h / 2 + Math.sin((t - s.t) * 30) * 2, w, h], { lat: s.huong !== MAT_CA_HOANG, xoay: lacGoc(t - s.t, this.ph.giam) });
-    }
-    // cá đúng bay lên phao
-    if (this.len) {
-      const k = Math.min(1, (t - this.len.t) / T_CAU_LEN);
-      const e = 1 - (1 - k) * (1 - k);
-      const x = this.len.x + (PHAO.x - this.len.x) * e;
-      const y = this.len.y + (PHAO.y + 20 - this.len.y) * e;
-      this.veCa(g, this.len.ca, x, y, this.len.huong, this.len.chu, { k: 1 - 0.6 * e, alpha: 1 - e * 0.8 });
-      if (k >= 1) {
-        this.len = null;
-        if (!this.van.ketThuc) this.moiCau(t);
-      }
-    }
-    // đầu màn: đề + mạng + điểm + nút đóng
-    veDauMan(g, art, this.len?.hoi ?? c?.hoi ?? '', `${this.van.daXong} / ${this.van.tong}`, { ph: this.ph, t });
-    const [hx, hy, hw, hh] = VI_TRI['luoi-cau'];
-    for (let i = 0; i < 3; i++) veHinh(g, art['luoi-cau'], [hx + (i - 1) * 35.75, hy, hw, hh], { xam: i >= this.van.mang, k: this.ph.mangK(t, i) });
-    // hết ván → báo sau nhịp (thắng: cá cuối lên phao xong + 520 ms; thua: 450 ms — R-TRO-14)
-    if (this.van.ketThuc && !this.len) {
-      if (this.hetLuc < 0) this.hetLuc = t;
-      if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
-        this.daBao = true;
-        this.m.xong(this.van.ketQua());
-      }
-    }
-  }
-
-  private veCa(g: CanvasRenderingContext2D, ca: CaBoi, x: number, y: number, huong: 1 | -1, chu: string, o: { k?: number; alpha?: number }): void {
-    const kieu = KIEU_CA[ca.kieu];
-    const v = VI_TRI[kieu.hinh];
-    const lat = huong !== kieu.mat;
-    veHinh(g, this.art[kieu.hinh], taiTam(v, x, y), { lat, k: o.k, alpha: o.alpha });
-    const k = o.k ?? 1;
-    const fx = lat ? 1 - kieu.o[0] : kieu.o[0];
-    const cx = x + (fx - 0.5) * v[2] * k;
-    const cy = y + (kieu.o[1] - 0.5) * v[3] * k;
-    g.save();
-    if (o.alpha !== undefined) g.globalAlpha = o.alpha;
-    vietChu(g, chu, cx, cy + 1, { size: 21 * k, font: FONT_HAN, color: '#5B3B26', maxW: 62 * k });
-    g.restore();
-  }
-
-  /** Thử trên Console (`__hocXaTro.tra(true)`): chạm cá đúng / một cá sai còn bơi, như ngón tay. */
-  thuTra(dung: boolean): void {
-    const c = this.van.hienTai;
-    const t = this.tNow;
-    if (!c) return;
-    const ca = this.ca.find((x) => !this.van.daBo.has(x.phuongAn) && (x.phuongAn === c.dung) === dung);
-    if (!ca) return;
-    const p = viTriCa(ca, t - this.tCau);
-    this.cham(p.x, p.y, Math.max(t, this.tCau + T_HIEN));
-  }
-
-  private tNow = 0;
-
-  cham(x: number, y: number, t: number): void {
-    if (trungNutDong(x, y)) return this.m.dong();
-    const c = this.van.hienTai;
-    if (!c || this.len || t - this.tCau < T_HIEN) return;
-    const tc = t - this.tCau;
-    const i = caTaiDiem(this.ca, tc, x, y, this.van.daBo);
-    if (i === null) return;
-    const ca = this.ca[i];
-    const p = viTriCa(ca, tc);
-    const chu = c.phuongAn[ca.phuongAn].han;
-    const con = this.ca.filter((x) => x !== ca && !this.van.daBo.has(x.phuongAn));
-    const kq = this.van.chon(ca.phuongAn);
-    this.m.am('vut');
-    if (kq === 'dung') {
-      this.len = { ca, t, x: p.x, y: p.y, huong: p.huong, chu, hoi: c.hoi };
-      this.cu = { t, ca: con.map((x) => ({ ca: x, ...viTriCa(x, tc), chu: c.phuongAn[x.phuongAn].han })) };
-      this.ph.dung(t, c.tu.pinyin, nghiaNgan(c.tu.meaning));
-      this.m.am('tom');
-      this.m.am('dung');
-    } else if (kq === 'sai') {
-      this.chay.set(ca.phuongAn, { t, x: p.x, y: p.y, huong: p.huong });
-      this.ph.sai(t, this.van.mang);
-      this.m.am('sai');
     }
   }
 }

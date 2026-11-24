@@ -1,18 +1,19 @@
 /**
- * Câu cá — Câu Cá Mang Chữ (R-TRO-6, V-262): cá bơi ngang theo 3 làn trong khung 844 × 390 (toạ độ như ảnh mẫu
- * `TroCungNgoc-cau-ca-ngang.png` thu nửa), tốc độ theo màn, chạm trúng cá nào. Thuần (vị trí là hàm của thời gian), không DOM.
+ * Câu cá — Câu Cá Mang Chữ (R-TRO-6, V-262): cá bơi ngang theo 3 làn trong khung 844 × 390 (V-268: làn nước sâu dưới mặt biển
+ * như ảnh mẫu `TroCungNgoc-cau-ca-v2-ngang.png` thu nửa — thuyền Tiểu Mặc trên mặt nước, cá nhỏ hơn), tốc độ theo màn, chạm trúng cá
+ * nào. Thuần (vị trí là hàm của thời gian), không DOM.
  */
 
 /** Khung thiết kế (điểm ảnh CSS của ảnh mẫu ngang). */
 export const KHUNG_W = 844;
 export const KHUNG_H = 390;
 
-/** Tâm y của 3 làn nước (như 3 cá trong ảnh mẫu). */
-export const LAN_Y = [149, 221, 300] as const;
+/** Tâm y của 3 làn nước sâu (mặt nước y ≈ 122, thuyền trên mặt nước tới y 141). */
+export const LAN_Y = [196, 266, 336] as const;
 
-/** Cỡ cá (thân, không kể vây) để chạm. */
-export const CA_W = 160;
-export const CA_H = 92;
+/** Vùng chạm quanh cá (rộng hơn hình cá ~118 × 64 cho ngón tay). */
+export const CA_W = 128;
+export const CA_H = 72;
 
 /** Cá bơi qua lại giữa hai mép (luôn thấy đủ cá): tâm cá trong [X_MIN, X_MAX], chạm mép thì quay đầu. */
 export const X_MIN = CA_W / 2 + 10;

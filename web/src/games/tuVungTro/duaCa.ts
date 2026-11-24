@@ -1,26 +1,27 @@
 /**
- * Đưa Cá Về Hang (R-TRO-10, V-262): 3 hang đá ở đáy (chỗ như ảnh mẫu `TroCungNgoc-dua-ca-ve-hang-ngang.png` thu nửa), mỗi
- * hang một nhãn nghĩa; cá mang chữ bơi ngang từ trái sang phải, kéo thả vào hang. Thuần (vị trí là hàm của thời gian), không DOM.
+ * Đưa Cá Về Hang (R-TRO-10, V-262): 3 hang đá ở đáy (chỗ như ảnh mẫu v2 `TroCungNgoc-dua-ca-ve-hang-v2-ngang.png` thu nửa —
+ * V-268), mỗi hang một bảng nghĩa trên cửa; cá mang chữ bơi ngang từ trái sang phải, kéo thả vào hang. Thuần (vị trí là hàm của thời
+ * gian), không DOM.
  */
 import { KHUNG_W } from './cauCa';
 
 /** Miệng 3 hang (khung 844 × 390) — chỗ thả cá. */
 export const HANG = [
-  { x: 178, y: 300 },
-  { x: 422, y: 316 },
-  { x: 650, y: 300 },
+  { x: 150, y: 320 },
+  { x: 422.5, y: 317 },
+  { x: 707.5, y: 320 },
 ] as const;
-/** Bảng nhãn dưới cửa hang (tâm). */
+/** Bảng nhãn trên cửa hang (tâm — bảng trống trong nền). */
 export const NHAN_HANG = [
-  { x: 177.5, y: 340.5 },
-  { x: 422, y: 357 },
-  { x: 660, y: 340.5 },
+  { x: 150.5, y: 277.5 },
+  { x: 426.5, y: 274 },
+  { x: 707.5, y: 273 },
 ] as const;
 /** Thả cá cách tâm miệng hang dưới chừng này thì tính là vào hang đó. */
 export const TAM_THA = 85;
 
 /** Làn bơi của cá (tâm y) và hai đầu làn. */
-export const CA_Y = 160;
+export const CA_Y = 205;
 export const CA_X0 = -70;
 export const CA_X1 = KHUNG_W + 70;
 

@@ -1,17 +1,20 @@
 /**
- * Màn **Xâu chuỗi ngọc** của trò từ vựng 2D (V-262 đợt 2) theo ảnh mẫu 2026-11-24.2 (`TroCungNgoc-xau-chuoi-ngoc-ngang.png` —
- * R-TRO-11): án xà cừ + hai nút mây là cảnh tĩnh trong nền; dây giữa hai nút, chỗ trống, nhãn chữ do code vẽ; ngọc cắt từ ảnh mẫu.
- * Cùng tầng `main.ts`. V-263: ngọc "tinh" khi xâu đúng (R-TRO-12), hiệu ứng đúng / sai + chuyển câu (R-TRO-13), nhịp hết ván
- * (R-TRO-14).
+ * Màn **Xâu chuỗi ngọc** của trò từ vựng 2D (R-TRO-11) theo ảnh mẫu v2 2026-11-24.9 (`TroCungNgoc-xau-chuoi-ngoc-v2-ngang.png`, nền
+ * sạch .10): đại điện Long Cung, án xà cừ + sợi dây hai nút mây là cảnh tĩnh trong nền; ngọc rời xếp hàng **trên** án, nhãn chữ dưới
+ * mỗi ngọc; chạm / kéo ngọc xuống dây → ngọc vào chỗ trống kế trên dây. **Tiểu Mặc đầu án trái** 4 tư thế (R-TRO-17): chờ · xâu khi
+ * nhặt ngọc · vui / buồn. HUD riêng (khung xà cừ viền vàng, mạng vỏ trai ngọc — `ui/tro/troHud.ts`). V-263: "tinh" (R-TRO-12), hiệu
+ * ứng đúng / sai + chuyển câu (R-TRO-13), nhịp hết ván (R-TRO-14). Cùng tầng `main.ts`.
  */
 import { nghiaNgan } from './games/tuVungTro/de';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import { chuTrenNgoc, VanXau, type CauXau } from './games/tuVungTro/xauChuoi';
-import { veMang, vienNhan } from './tuVungTroKeo';
-import { MAU_CHU, trungNutDong, veDauMan } from './tuVungTroVe';
+import { TuThe } from './games/tuVungTro/tuThe';
+import { vienNhan } from './tuVungTroKeo';
+import { MAU_CHU } from './tuVungTroVe';
 import { VI_TRI, type TroArt } from './ui/tro/troArt';
 import { FONT_HAN, FONT_VIET, napChu, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, moRa, NHIP, phongVao, PhanHoi } from './ui/tro/troHieuUng';
+import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
 import type { TroTieng } from './ui/tro/troSound';
 
 /** Chữ nhiều dòng giữa khung đề (nghĩa câu dài — Xâu chuỗi): co cỡ tới khi vừa [dong] dòng. */
@@ -39,10 +42,14 @@ function vietNhieuDong(g: CanvasRenderingContext2D, text: string, cx: number, cy
 
 /* ---------- Xâu chuỗi ngọc (R-TRO-11) ---------- */
 
-/** Dây giữa hai nút mây, chỗ trống trên dây (tâm y), mặt án (tâm y ngọc rời). */
-const DAY_Y = 145;
-const AN_Y = 242;
-const R_NGOC = 34;
+/** Sợi dây trên án (trong nền, giữa hai nút mây x 222 … 612): tâm chỗ trống; hàng ngọc rời trên án (tâm ngọc, nhãn dưới). */
+const DAY = { x: 417, y: 301, rong: 340 };
+const HANG_NGOC = { x: 441, y: 235, rong: 440 };
+const NHAN_DY = 31;
+const R_NGOC = 24;
+const R_XAU = 17;
+/** Tiểu Mặc đứng đầu án trái (giữa chân, như mẫu). */
+const TIEU_MAC = { x: 165, y: 370 };
 const T_BAY = 0.3;
 const T_XONG_CAU = 1.8;
 
@@ -54,7 +61,8 @@ export interface XauNgocMo {
 }
 
 export class XauNgocCanh implements TroCanh {
-  readonly nen = 'nen-xau-ngoc' as const;
+  readonly nen = 'xn-nen' as const;
+  private readonly hud = HUD.xn;
   private readonly van: VanXau;
   /** câu đang hiện (giữ câu vừa xâu xong thêm một nhịp để đọc pinyin) */
   private cau: CauXau | null;
@@ -64,7 +72,7 @@ export class XauNgocCanh implements TroCanh {
   private lac: { k: number; t: number } | null = null;
   private bay: { k: number; t: number; x: number; y: number } | null = null;
   private readonly ph = new PhanHoi();
-  /** lúc câu đang hiện bắt đầu (ngọc phóng vào) */
+  private readonly tt = new TuThe();
   private tCau = 0;
   private hetLuc = -1;
   private daBao = false;
@@ -80,18 +88,24 @@ export class XauNgocCanh implements TroCanh {
     napChu(m.cau.map((c) => c.tu.example.meaning + c.tu.example.pinyin).join(' '), FONT_VIET);
   }
 
+  private get soNgoc(): number {
+    return this.cau?.manh.length ?? 5;
+  }
+
   /** Chỗ trống thứ [i] trên dây. */
   private cho(i: number): { x: number; y: number } {
-    const n = this.cau?.manh.length ?? 5;
-    const buoc = Math.min(80, 420 / Math.max(1, n - 1)); // trong khoảng giữa hai nút mây
-    return { x: 421 + (i - (n - 1) / 2) * buoc, y: DAY_Y };
+    const n = this.soNgoc;
+    const buoc = Math.min(64, DAY.rong / Math.max(1, n - 1));
+    return { x: DAY.x + (i - (n - 1) / 2) * buoc, y: DAY.y };
+  }
+
+  private get buocRoi(): number {
+    return Math.min(80, HANG_NGOC.rong / Math.max(1, this.soNgoc - 1));
   }
 
   /** Chỗ ngọc rời thứ [j] (theo thứ tự xáo) trên án. */
   private choRoi(j: number): { x: number; y: number } {
-    const n = this.cau?.manh.length ?? 5;
-    const buoc = Math.min(84, 500 / Math.max(1, n - 1));
-    return { x: 421 + (j - (n - 1) / 2) * buoc, y: AN_Y + (j % 2 ? 8 : -6) };
+    return { x: HANG_NGOC.x + (j - (this.soNgoc - 1) / 2) * this.buocRoi, y: HANG_NGOC.y };
   }
 
   ve(g: CanvasRenderingContext2D, t: number): void {
@@ -99,74 +113,56 @@ export class XauNgocCanh implements TroCanh {
     this.tNow = t;
     const c = this.cau;
     const pv = phongVao(t - this.tCau, this.ph.giam);
-    // câu xâu xong: ngọc trên dây mờ đi, co về 0,9 trong 240 ms cuối trước câu sau
     const daMo = this.xongCau === null ? { k: 1, alpha: 1 } : (moRa(t - this.xongCau - T_XONG_CAU + NHIP.moRa, this.ph.giam) ?? { k: NHIP.moRaVe, alpha: 0 });
-    // dây giữa hai nút mây (nền chỉ giữ hai đầu dây)
-    const [lx, ly, lw, lh] = VI_TRI['may-trai'];
-    const [rx, ry, , rh] = VI_TRI['may-phai'];
-    g.save();
-    g.beginPath();
-    g.moveTo(lx + lw - 4, ly + lh / 2 + 2);
-    g.quadraticCurveTo(421, DAY_Y + 14, rx + 4, ry + rh / 2 + 2);
-    g.lineWidth = 3.2;
-    g.strokeStyle = '#A88E62';
-    g.stroke();
-    g.lineWidth = 1.8;
-    g.strokeStyle = '#E2D2A8';
-    g.stroke();
-    g.restore();
-    veHinh(g, art['may-trai'], VI_TRI['may-trai']);
-    veHinh(g, art['may-phai'], VI_TRI['may-phai']);
+    veTieuMac(g, art, 'xn', this.tt.ma(t), TIEU_MAC.x, TIEU_MAC.y);
     if (c) {
-      // chỗ trống + ngọc đã xâu
+      // chỗ trống trên dây + ngọc đã xâu
       c.manh.forEach((m, i) => {
         const p = this.cho(i);
         const k = this.daXau[i];
         if (k === undefined) {
           g.save();
-          g.setLineDash([6, 5]);
+          g.setLineDash([5, 4]);
           g.lineWidth = 2;
-          g.strokeStyle = '#4F6F78';
+          g.strokeStyle = 'rgba(120,96,60,.8)';
           g.beginPath();
-          g.arc(p.x, p.y, 29, 0, Math.PI * 2);
+          g.arc(p.x, p.y, R_XAU, 0, Math.PI * 2);
+          g.fillStyle = 'rgba(255,255,255,.35)';
+          g.fill();
           g.stroke();
           g.restore();
           return;
         }
         const bay = this.bay?.k === k ? Math.min(1, (t - this.bay.t) / T_BAY) : 1;
-        if (bay < 1 && this.bay) {
-          this.veNgocRoi(g, k, this.bay.x + (p.x - this.bay.x) * bay, this.bay.y + (p.y - this.bay.y) * bay, chuTrenNgoc(c.manh[k]));
-          return;
-        }
-        const [, , w, h] = VI_TRI['ngoc-xau'];
+        const x = bay < 1 && this.bay ? this.bay.x + (p.x - this.bay.x) * bay : p.x;
+        const y = bay < 1 && this.bay ? this.bay.y + (p.y - this.bay.y) * bay : p.y;
+        const r = bay < 1 ? R_NGOC + (R_XAU - R_NGOC) * bay : R_XAU;
         g.save();
         g.globalAlpha = daMo.alpha;
-        veHinh(g, art['ngoc-xau'], [p.x - w / 2, p.y - h * 0.44, w, h], { k: daMo.k });
-        vietChu(g, chuTrenNgoc(m), p.x, p.y - 2, { size: 17 * daMo.k, font: FONT_HAN, color: '#5B3B26', maxW: 46 });
+        veHinh(g, art['xn-ngoc'], [x - r, y - r, 2 * r, 2 * r], { k: daMo.k });
+        vienNhan(g, chuTrenNgoc(m), x, y + 1, { size: 15 * daMo.k, font: FONT_HAN, minW: 30, h: 20 * daMo.k });
         g.restore();
       });
-      // ngọc rời trên án (chưa xâu)
+      // ngọc rời trên án (chưa xâu): ngọc + nhãn chữ dưới
       c.xao.forEach((k, j) => {
-        if (this.daXau.includes(k)) return;
-        if (this.giu?.k === k) return;
-        let { x, y } = this.choRoi(j);
-        if (this.lac?.k === k && t - this.lac.t < NHIP.lac && !this.ph.giam) x += Math.sin((t - this.lac.t) * 50) * 4;
+        if (this.daXau.includes(k) || this.giu?.k === k) return;
+        const p = this.choRoi(j);
+        const lac = this.lac?.k === k && t - this.lac.t < NHIP.lac && !this.ph.giam ? Math.sin((t - this.lac.t) * 50) * 4 : 0;
         g.save();
         g.globalAlpha = pv.alpha;
-        this.veNgocRoi(g, k, x, y, chuTrenNgoc(c.manh[k]), pv.k);
+        this.veNgocRoi(g, p.x + lac, p.y, chuTrenNgoc(c.manh[k]), pv.k);
         g.restore();
       });
-      if (this.giu) this.veNgocRoi(g, this.giu.k, this.giu.x, this.giu.y, chuTrenNgoc(c.manh[this.giu.k]), 1.08);
+      if (this.giu) this.veNgocRoi(g, this.giu.x, this.giu.y, chuTrenNgoc(c.manh[this.giu.k]), 1.08);
     }
     // đề: nghĩa câu; xâu xong → pinyin câu một nhịp
     const de = c ? (this.xongCau !== null ? c.tu.example.pinyin : c.tu.example.meaning) : '';
-    veDauMan(g, art, '', `${this.van.daXong} / ${this.van.tong}`, { ph: this.ph, t });
-    const [kx, ky, kw, kh] = VI_TRI['khung-de'];
+    veHud(g, art, this.hud, { de: null, diem: `${this.van.daXong} / ${this.van.tong}`, mang: this.van.mang, ph: this.ph, t });
+    const [lx, ly, lw, lh] = this.hud.long;
     g.save();
     g.globalAlpha = this.ph.deAlpha(t);
-    vietNhieuDong(g, de, kx + kw / 2 + this.ph.deDx(t), ky + kh / 2 + 1, kw - 100, 3);
+    vietNhieuDong(g, de, lx + lw / 2 + this.ph.deDx(t), ly + lh / 2 + 1, lw - 14, 3);
     g.restore();
-    veMang(g, art, this.van.mang, this.ph, t);
     if (this.xongCau !== null && t - this.xongCau > T_XONG_CAU) {
       this.xongCau = null;
       this.cau = this.van.hienTai;
@@ -178,7 +174,10 @@ export class XauNgocCanh implements TroCanh {
       }
     }
     if (this.van.ketThuc && this.xongCau === null) {
-      if (this.hetLuc < 0) this.hetLuc = t;
+      if (this.hetLuc < 0) {
+        this.hetLuc = t;
+        this.tt.hetVan(!this.van.thua);
+      }
       if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
         this.daBao = true;
         this.m.xong(this.van.ketQua());
@@ -186,25 +185,28 @@ export class XauNgocCanh implements TroCanh {
     }
   }
 
-  private veNgocRoi(g: CanvasRenderingContext2D, _k: number, x: number, y: number, chu: string, s = 1): void {
-    veHinh(g, this.art.ngoc, [x - R_NGOC * s, y - R_NGOC * s, 2 * R_NGOC * s, 2 * R_NGOC * s]);
-    g.beginPath();
-    g.arc(x, y, R_NGOC * s - 1, 0, Math.PI * 2);
-    g.lineWidth = 1.6;
-    g.strokeStyle = 'rgba(160,120,90,.75)'; // viền nâu nhạt như ngọc trong mẫu
-    g.stroke();
-    vienNhan(g, chu, x, y + 2, { size: 17 * s, font: FONT_HAN, minW: 50 * s, h: 26 * s });
+  /** Ngọc rời tâm (x, y) + nhãn chữ dưới (nhãn in sẵn trong mẫu, giãn theo chữ). */
+  private veNgocRoi(g: CanvasRenderingContext2D, x: number, y: number, chu: string, s = 1): void {
+    const r = R_NGOC * s;
+    veHinh(g, this.art['xn-ngoc'], [x - r, y - r, 2 * r, 2 * r]);
+    const vn = VI_TRI['xn-nhan'];
+    const size = 17 * s;
+    g.font = `700 ${size}px ${FONT_HAN}`;
+    const maxW = Math.max(vn[2], this.buocRoi - 6);
+    const w = Math.min(maxW, Math.max(vn[2] * s, g.measureText(chu).width + 16));
+    veHinh(g, this.art['xn-nhan'], [x - w / 2, y + NHAN_DY * s - (vn[3] * s) / 2, w, vn[3] * s]);
+    vietChu(g, chu, x, y + NHAN_DY * s + 1, { size, font: FONT_HAN, color: MAU_CHU, maxW: w - 10 });
   }
 
   private ngocTai(x: number, y: number): number | null {
     const c = this.cau;
     if (!c) return null;
     let best: number | null = null;
-    let bd = R_NGOC + 6;
+    let bd = R_NGOC + 14;
     c.xao.forEach((k, j) => {
       if (this.daXau.includes(k)) return;
       const p = this.choRoi(j);
-      const d = Math.hypot(x - p.x, y - p.y);
+      const d = Math.hypot(x - p.x, (y - p.y - 12) * 0.8);
       if (d < bd) {
         bd = d;
         best = k;
@@ -213,7 +215,7 @@ export class XauNgocCanh implements TroCanh {
     return best;
   }
 
-  /** Xâu ngọc [k]: đúng → bay lên chỗ trống kế; sai → lắc, mất ngọc hộ mệnh (R-TRO-11). */
+  /** Xâu ngọc [k]: đúng → bay xuống chỗ trống kế trên dây; sai → lắc, mất ngọc hộ mệnh (R-TRO-11). */
   private thu(k: number, x: number, y: number, t: number): void {
     const c = this.cau;
     if (!c || this.xongCau !== null) return;
@@ -222,6 +224,7 @@ export class XauNgocCanh implements TroCanh {
     if (kq === 'dung') {
       this.daXau.push(k);
       this.bay = { k, t, x, y };
+      this.tt.ketQua(t, true, false);
       this.m.am('tinh');
       if (this.van.daXong > truoc || this.van.ketThuc) {
         this.xongCau = t + T_BAY;
@@ -231,8 +234,9 @@ export class XauNgocCanh implements TroCanh {
     } else if (kq === 'sai') {
       this.lac = { k, t };
       this.ph.sai(t, this.van.mang);
+      this.tt.ketQua(t, false, false);
       this.m.am('sai');
-    }
+    } else this.tt.thoi();
   }
 
   /** Thử trên Console (`__hocXaTro.tra(true)`): xâu ngọc kế đúng / một ngọc sai. */
@@ -246,10 +250,13 @@ export class XauNgocCanh implements TroCanh {
     this.thu(k, p.x, p.y, this.tNow);
   }
 
-  cham(x: number, y: number): void {
-    if (trungNutDong(x, y)) return this.m.dong();
+  cham(x: number, y: number, t: number): void {
+    if (trungDong(this.hud, x, y)) return this.m.dong();
     const k = this.ngocTai(x, y);
-    if (k !== null && this.xongCau === null) this.giu = { k, x, y, x0: x, y0: y, keo: false };
+    if (k !== null && this.xongCau === null) {
+      this.giu = { k, x, y, x0: x, y0: y, keo: false };
+      this.tt.batDau(t);
+    }
   }
 
   keo(x: number, y: number): void {
@@ -263,7 +270,8 @@ export class XauNgocCanh implements TroCanh {
     const gi = this.giu;
     if (!gi) return;
     this.giu = null;
-    // chạm (không kéo) hoặc kéo lên tới dây → xâu; thả chỗ khác → ngọc về án
-    if (!gi.keo || y < DAY_Y + 45) this.thu(gi.k, x, y, t);
+    // chạm (không kéo) hoặc kéo xuống tới dây → xâu; thả chỗ khác → ngọc về án
+    if (!gi.keo || y > DAY.y - 40) this.thu(gi.k, x, y, t);
+    else this.tt.thoi();
   }
 }

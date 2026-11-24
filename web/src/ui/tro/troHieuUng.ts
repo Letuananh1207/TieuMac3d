@@ -4,7 +4,7 @@
  * `PhanHoi` giữ trạng thái đúng / sai của một màn chơi và vẽ lên khung đề (canvas). Số theo trò mẫu
  * (`docs/tham_khao/tro-mau-hieu-ung-am.md` mục 2–3, 5).
  */
-import { VI_TRI } from './troArt';
+import { VI_TRI, type ViTri } from './troArt';
 
 /** Nhịp hiệu ứng trong ván (giây — R-TRO-13). */
 export const NHIP = {
@@ -297,9 +297,9 @@ export class PhanHoi {
     return this.kieu === 'sai' && i === this.mangMat ? nayK(t - this.luc, NHIP.nay, NHIP.nayDinh, this.giam) : 1;
   }
 
-  /** Vẽ viền quanh ô đề (đã dịch theo rung) + dòng lời dưới ô đề. */
-  ve(g: CanvasRenderingContext2D, t: number, font: string): void {
-    const [kx, ky, kw, kh] = VI_TRI['khung-de'];
+  /** Vẽ viền quanh ô đề (đã dịch theo rung) + dòng lời dưới ô đề; [vung] = lòng ô đề của khung riêng từng trò (V-268). */
+  ve(g: CanvasRenderingContext2D, t: number, font: string, vung?: ViTri): void {
+    const [kx, ky, kw, kh] = vung ? [vung[0] - 20, vung[1] - 9, vung[2] + 40, vung[3] + 18] : VI_TRI['khung-de'];
     const v = this.vien(t);
     if (v) {
       g.save();
@@ -307,7 +307,7 @@ export class PhanHoi {
       g.lineWidth = 3;
       g.strokeStyle = v.mau;
       g.beginPath();
-      g.roundRect(kx + 20 + this.deDx(t), ky + 9, kw - 40, kh - 18, 16);
+      g.roundRect(kx + 20 + this.deDx(t), ky + 9, kw - 40, kh - 18, Math.min(16, (kh - 18) / 2));
       g.stroke();
       g.restore();
     }
