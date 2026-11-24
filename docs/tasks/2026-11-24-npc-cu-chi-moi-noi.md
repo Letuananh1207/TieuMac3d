@@ -1,6 +1,6 @@
 # V-276 — Chuẩn cử chỉ NPC cho mọi nơi (và mọi NPC mới từ giờ)
 - Yêu cầu: "tôi hài lòng với cử chỉ của các npc vừa thêm [4 chủ trò Long Cung], tôi muốn áp dụng cho các nơi khác và từ bây giờ" (người dùng 2026-11-24)
-- Loại: sửa hành vi (NPC) + chuẩn dev · Cỡ: lớn · Trạng thái: chờ duyệt
+- Loại: sửa hành vi (NPC) + chuẩn dev · Cỡ: lớn · Trạng thái: đang làm (đợt 1 xong — chờ người dùng duyệt ảnh; đợt 2, 3 chờ)
 
 Chuẩn gốc (V-266 → V-274, chủ trò Long Cung): **(a)** cử động nhẹ liên tục (thở, lắc lư, gật gù) · **(b)** động tác rảnh
 riêng từng vai mỗi 4–9 s (`LichRanh`, vào / ra mượt 0,6 s) · **(c)** quay đầu / thân nhìn người chơi trong tầm nói ·
@@ -128,7 +128,13 @@ mắt quá nhỏ / dò hỏng → `conNguoi: false`, chỉ chớp + mở to bằ
 **Không đụng**: đặc tả cảnh `design/scene/*.json` (không dời NPC), model `.glb` (không làm lại model — `truc-ong` vẫn khối),
 thoại `zones/*Thoai.ts`, cầu nối Flutter (không đổi), giao diện HUD.
 
-## Giả định / cần quyết định
+## Đã quyết (người dùng 2026-11-24, duyệt kế hoạch)
+- Q1 **khác đề xuất**: NPC người đứng **quay cả thân** như Long Cung (sửa R-NPC-1); đang làm việc / ngồi vẫn chỉ đầu + mắt.
+- Q2 mắt mở to nhẹ 0,3–0,6 · Q3 con ngươi động chỉ bật cho model đã duyệt ảnh soát · Q4 NPC làm việc chỉ đầu + mắt · Q5 từ 20 m
+  tắt cử động · Q6 `truc-ong` khối tạm. Không dùng híp ^^ (mí thưa góc cạnh).
+- Sửa kiểm kê: `go-mo`, `su-phu`, `chuong-quy` không chớp là **đúng thiết kế** — mắt vẽ nhắm cười (`MAT_CHINH` tắt), không phải thiếu dò.
+
+## Giả định / cần quyết định (bản đầu — xem "Đã quyết")
 1. **Thân NPC người có quay nhìn không?** R-NPC-1 bắt thân giữ hướng (để sau này nhiều người chơi). Đề xuất **"nửa thân"**: chân / hông
    giữ hướng, ngực + đầu quay tổng tối đa ±90° (ngực ±20°) — gần cảm giác Long Cung mà không phá R-NPC-1. Phương án khác: quay
    cả thân như Long Cung (sửa R-NPC-1). **Đề xuất: nửa thân.**
@@ -144,22 +150,22 @@ Chia đợt: **đợt 1** bộ chung + Khởi Nguyên Trấn NPC đứng (vùng 
 chạy **song song** được.
 
 **Đợt 1 — bộ chung + vùng mẫu Trấn (NPC đứng: `tieu-mac`, `thu-thu`, `tran-su`, `quan-su`, `tho-may`, `chuong-quy`)**
-- [ ] 1. Sổ luật trước: sửa R-NPC-1 (theo quyết định 1), R-NPC-10 (rảnh theo vai, nhìn nửa thân, nhún khi thoại), R-MAT-1 (mọi
+- [x] 1. Sổ luật trước: sửa R-NPC-1 (theo quyết định 1), R-NPC-10 (rảnh theo vai, nhìn nửa thân, nhún khi thoại), R-MAT-1 (mọi
   NPC có mắt mở — thêm `go-mo`, `su-phu`, `chuong-quy`), R-MAT-3 / R-MAT-4 (mở rộng sang NPC người, biên độ theo mục), **thêm
   R-NPC-15 "Chuẩn cử chỉ mọi NPC"** (7 phần a–g, ngoại lệ làm việc / giữ tay / khối, LOD 20 m / 35 m, mỗi NPC một mục `CU_CHI`);
   R-NPC-12 trỏ về R-NPC-15 → `/dong-bo-quy-tac` (phiên chính chép online sau gộp). (sổ · xong khi `rule_trace --pending` liệt kê đủ)
-- [ ] 2. `player/cuChi.ts` + test: bảng `CU_CHI` mọi mã ở mục 1, `mucCuChi(d)` (LOD), xuất lại `NPC_TINH` / `NPC_GIU_TAY` / `KIEU_RANH`.
+- [x] 2. `player/cuChi.ts` + test: bảng `CU_CHI` mọi mã ở mục 1, `mucCuChi(d)` (LOD), xuất lại `NPC_TINH` / `NPC_GIU_TAY` / `KIEU_RANH`.
   Test **chốt chuẩn**: mọi `npcs[].id` trong mọi `design/scene/*.json` + mọi `gameTables[].npc` + `cam-nu` bục đàn đều có mục `CU_CHI`
   với 2–3 `ranh` (trừ `lamViec`) — NPC mới thiếu mục → test đỏ. (player · `cuChi.test.ts` · xong khi xanh)
-- [ ] 3. `dongTac.ts`: lớp `RANH_XUONG` (bộ góc từng kiểu, kẹp giới hạn khớp, bỏ khớp tay khi `giuTay`), nhìn nửa thân, nhún một
+- [x] 3. `dongTac.ts`: lớp `RANH_XUONG` (bộ góc từng kiểu, kẹp giới hạn khớp, bỏ khớp tay khi `giuTay`), nhìn nửa thân, nhún một
   nhịp khi `nodOnce` lần đầu. (player · `dongTac.test.ts`: lịch 4–9 s, kẹp, giữ tay không đổi góc tay · xong khi xanh)
-- [ ] 4. Mắt người: mở rộng `conNguoiDo.ts` + `mat-do.mjs` dò con ngươi mắt người; chạy `npm run model:mat` cho mọi model X (thêm
+- [x] 4. Mắt người: mở rộng `conNguoiDo.ts` + `mat-do.mjs` dò con ngươi mắt người; chạy `npm run model:mat` cho mọi model X (thêm
   `go-mo`, `su-phu`, `chuong-quy`); chụp `?mat=` từng model → ảnh so cho người dùng duyệt. (player + scripts · `conNguoi.test.ts`
   thêm ca mắt người · xong khi `mat.json` có mí cho 3 model thiếu, `con` cho model đã duyệt)
-- [ ] 5. `npc.ts` `standingMixamoNpc`: đọc `CU_CHI` (rảnh, nhìn, gật + nhún), `BieuCamMat` + `MatNhin` khi có `con`, LOD theo
+- [x] 5. `npc.ts` `standingMixamoNpc`: đọc `CU_CHI` (rảnh, nhìn, gật + nhún), `BieuCamMat` + `MatNhin` khi có `con`, LOD theo
   khoảng cách; Canvas 3D `?dang=dong-tac&ranh=` xem từng động tác. Đo fps Trấn trước / sau. (player · `npcVisibility.test.ts`
   thêm LOD · xong khi 6 NPC đứng ở Trấn đủ a–g, fps không tụt quá 2)
-- [ ] 6. Build + kiểm cuối đợt 1, ảnh / clip mẫu cho người dùng duyệt cảm giác trước khi làm đợt 2–3.
+- [x] 6. Build + kiểm cuối đợt 1, ảnh / clip mẫu cho người dùng duyệt cảm giác trước khi làm đợt 2–3.
 
 **Đợt 2 — NPC đi / làm việc ở Trấn** (file: `mixamoCharacter.ts`, `townNpcs.ts`, `danTranh.ts`, `gamePlay.ts`, `tieuNhi.ts`, `buoiGiang.ts`, + mục `CU_CHI`)
 - [ ] 7. `mixamoCharacter.ts`: rảnh + mắt động khi đứng yên và không làm việc (cờ `lamViec`; nhân vật chính tắt); `townNpcs.ts`
@@ -175,8 +181,25 @@ chạy **song song** được.
 Đợt 2 và 3 **song song được** (khác file); chỉ cùng thêm mục vào `cuChi.ts` (bảng — xung đột rebase dễ gộp) và đợt 3 sửa
 `npc.ts` mà đợt 2 không sửa. Không chạy song song với đợt 1 (đợt 1 dựng `cuChi.ts`, `dongTac.ts`, `npc.ts`).
 
+**Ghi chú đợt 1 (đã làm)**
+- Luật: R-NPC-1, R-NPC-10, R-MAT-3, R-MAT-4 sửa; **R-NPC-15** mới (chờ đồng bộ online — phiên chính chép). R-NPC-12 không đụng
+  (nhánh `viec/long-cung-dot1` đang sửa).
+- Code: `player/cuChi.ts` (bảng `CU_CHI`, `CHUA_CU_CHI` = mã đợt 2/3), `player/ranhXuong.ts` (18 động tác rảnh xương — file riêng thay vì
+  thêm vào `dongTac.ts`, giữ file < 400 dòng), `player/npcDung.ts` (`standingMixamoNpc` chuyển ra từ `npc.ts`: quay cả thân, rảnh, nhún,
+  mắt động khi có `con`, LOD 20 m), `npc.ts` (`NPC_TINH` / `NPC_GIU_TAY` lấy từ `CU_CHI`), Canvas 3D `?nhin-npc=<mã>[&lech=]` +
+  `?ranh=<kiểu>@<k>`.
+- Động tác đổi sau soát ảnh: gãi đầu → **vẫy chào** (tay chibi không tới đầu), chắp tay sau lưng → **khoanh tay trước bụng**, chống cằm
+  → **đưa tay mời** (cùng lý do).
+- Mắt (nhiệm vụ 4): soát 6 model (`docs/tasks/anh/V276-mat-soat.jpg`) — không model nào có lòng trắng cho con ngươi đi → `conNguoi: false`
+  cả 6, không chạy ghi `model:mat`. Muốn con ngươi động cho thủ thư / Tô đại nương (con ngươi đen trên nền da) cần kiểu dò mới `da`
+  (vá màu da, con ngươi đi trong elip mắt) — việc riêng, chờ người dùng chọn.
+- NPC `quan-su` ở bàn cờ (`gamePlay`) dùng cùng `standingMixamoNpc` → cũng có động tác rảnh; chưa quay / nhìn (gamePlay chưa gọi
+  `watch` — đợt 2).
+- Hiệu năng: +0 draw call, +0 tam giác (không thêm lưới); CPU `DongTac` + rảnh ≈ 1,3 µs / NPC / khung (trước 0,3 µs — đo vitest trên
+  máy dev, 200k khung), 6 NPC ≈ 8 µs / khung. Chưa đo fps trên Android.
+
 **Chuẩn cho NPC mới (từ giờ)**
-- [ ] 9. Ghi chuẩn vào tài liệu dev: `.claude/skills/hoc-xa-3d-dev/references/web_scene.md` mục NPC (sửa đoạn "giữ hướng đặc tả,
+- [x] 9. Ghi chuẩn vào tài liệu dev: `.claude/skills/hoc-xa-3d-dev/references/web_scene.md` mục NPC (sửa đoạn "giữ hướng đặc tả,
   không quay theo người chơi" cho khớp R-NPC-15; thêm: "NPC mới = thêm một mục `CU_CHI` (tính, 2–3 động tác rảnh hợp vai, nhìn,
   mắt) + chạy `npm run model:mat` + ảnh so `?mat=`; test `cuChi.test.ts` đỏ nếu thiếu"); Bản đồ tính năng của skill `lead`
   (dòng NPC thêm `cuChi`, `CU_CHI`, `RANH_XUONG`, `?dang=dong-tac&ranh=`); skill `tai-nguyen` bước cuối khi giao model NPC: nhắc

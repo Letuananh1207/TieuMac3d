@@ -106,6 +106,9 @@ cho màu sạch, xương Mixamo chuẩn. Quyết định 0003 mục "Cập nhậ
 4. **Mắt** (nhân vật xương Mixamo — R-MAT-1): `tripo.sh` bước 4 dò mắt cho mí chớp (`npm run model:mat`) — Read ảnh soát
    `<tên>-mat-do.png` (elip đỏ phải ôm đúng hai mắt, không lông mày / tóc). `--dat` ghi `design/models/mat.json` (file sinh, commit
    cùng model). Dò lệch → `MAT_CHINH` trong `web/src/player/matDo.ts`; mắt vẽ sẵn nhắm (^^) → `tat`. Thiếu mục → nhân vật không chớp.
+5. **Cử chỉ** (NPC — R-NPC-15, chuẩn từ 2026-11-24): NPC mới phải có một mục `CU_CHI` (`web/src/player/cuChi.ts`: tính cách, 2–3
+   động tác rảnh hợp vai, cách nhìn, mắt) — việc code, ghi vào kế hoạch `/lead` khi giao model; ảnh soát mắt cho người dùng duyệt
+   con ngươi động (chỉ mắt có lòng trắng / mống).
 - **Không** giảm lưới Tripo bằng meshopt sau khi xuất (cắt đường UV → xé màu). File lỡ ra 2 000 000 mặt → nhờ người dùng
   Retopo (20) trên chính model đó (Triangle ~16 000, giữ texture), không tạo lại.
 - Thứ tự làm model theo lúc cần dùng (người dùng chốt 2026-11-16: không trả coin cho model nằm chờ): NPC cần dáng riêng

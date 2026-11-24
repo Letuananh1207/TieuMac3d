@@ -299,6 +299,15 @@ async function boot(): Promise<void> {
     camera.position.set(cx, cy, cz);
     controls.target.set(tx, Number.isFinite(ty) ? ty : 1.5, tz);
   }
+  // ?nhin-npc=<mã>[&lech=<m>] — camera trước mặt NPC theo hướng đặc tả, đúng độ cao nền (chụp dãy khung cử chỉ — V-276)
+  const npcNhin = npcSet.npcs.find((n) => n.id === params.get('nhin-npc'));
+  if (npcNhin) {
+    const a = THREE.MathUtils.degToRad(spec.npcs.find((n) => n.id === npcNhin.id)?.rotY ?? 0);
+    const lech = Number(params.get('lech')) || 0;
+    const p = npcNhin.root.position;
+    controls.target.set(p.x, p.y + 1.1, p.z);
+    camera.position.set(p.x + Math.sin(a) * 3.4 + Math.cos(a) * lech, p.y + 1.75, p.z + Math.cos(a) * 3.4 - Math.sin(a) * lech);
+  }
 
   // ?dang=go-mo — bản thử Tiểu Líu Lo + Lão Canh (model thế nhan-vat.glb hoặc `&nhan-vat=<mã>` — playerModelUrl), đường vòng B, &gio=08:59:50, &theo (townPreview.ts)
   // Lão Canh đã có trong đặc tả → đi theo đồng hồ như app ở mọi trang (`&gio`, `&theo` dùng được không cần ?dang=go-mo)

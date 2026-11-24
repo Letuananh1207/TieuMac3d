@@ -25,3 +25,4 @@
 - 2026-11-16 — Mắt nhân vật (V-93): web_scene.md thêm mí bằng code (`miMat`, `chopMat`, dựng lúc nạp); tai_nguyen.md thêm `npm run model:mat` → file sinh `design/models/mat.json` (`MAT_CHINH`).
 - 2026-11-22 — Bỏ luồng học cũ (V-250): bỏ nút học nổi / bảng bài HTML / `zones/zones.ts` / `openLesson` / màn bài một chữ Flutter; SKILL.md, architecture.md, web_scene.md theo hai nguồn học (lớp học + từ trên vật).
 - 2026-11-22 — Trang phục (V-240 A): decisions/0007 (tách nhân vật theo vùng xương, món lưới gắn chung bộ xương, vật cứng gắn xương — PoC đạt); tai_nguyen.md thêm `model-tach.mjs` / `trangPhucRig.ts`.
+- 2026-11-24 — Chuẩn cử chỉ NPC (V-276, R-NPC-15): web_scene.md — NPC mới = một mục `CU_CHI` (`player/cuChi.ts`), NPC đứng có xương ở `npcDung.ts`, động tác rảnh `ranhXuong.ts`.

@@ -5,11 +5,12 @@ import { GAME_NPC_IDS, type NpcSpec } from '../scene/spec';
 import { autoRig, type RigShape } from './autoRig';
 import type { Character, CharacterState } from './character';
 import { createDiscipleCharacter, type DiscipleColors } from './discipleCharacter';
-import { DongTac, lookYaw, TINH, type Joint, type TinhId } from './dongTac';
+import { lookYaw, type DongTac, type TinhId } from './dongTac';
+import { CU_CHI } from './cuChi';
+import { standingMixamoNpc } from './npcDung';
 import { GLB_HEIGHT, loadGlbCharacter, loadGlbModel } from './glbCharacter';
 import { mixamoRig } from './mixamoRig';
-import { createMiMat, type MiMat } from './miMat';
-import { ChopMat } from './chopMat';
+import { createMiMat } from './miMat';
 import { createLongCungBlock, hasLongCungBlock } from './npcLongCung';
 import { songDong } from './npcSong';
 
@@ -37,27 +38,19 @@ const NPC_RIGS: Record<string, { shape: Partial<RigShape>; armDown: number }> = 
   'tieu-mac': { shape: { hip: 0.3, neck: 0.53, shoulderY: 0.49, shoulderX: 0.18, torsoLowX: 0.22, handY: 0.23, legTop: 0.11 }, armDown: 0.45 },
 };
 
-/** R-NPC-10: tính cách dáng của NPC có xương chuẩn (model Tripo); thiếu → điềm tĩnh. */
-export const NPC_TINH: Readonly<Record<string, TinhId>> = {
-  'thu-thu': 'diem-tinh',
-  'cam-nu': 'diem-tinh',
-  'tieu-nhi': 'hoat-bat',
-  'khat-nhi': 'hoat-bat',
-  'tieu-mac': 'hoat-bat',
-  'go-mo': 'gia',
-  'su-phu': 'gia',
-  'quan-su': 'hoat-bat', // thiếu nữ chủ trò ≈ 16 tuổi, nhanh nhẹn (hồ sơ npc-ky-van-uyen.md — mặt dịu là nét mặt, không phải dáng)
-  'tran-su': 'nghiem',
-};
+/** R-NPC-10: tính cách dáng của NPC có xương chuẩn (model Tripo); thiếu → điềm tĩnh. Nguồn: `CU_CHI` (`cuChi.ts`, R-NPC-15). */
+export const NPC_TINH: Readonly<Record<string, TinhId>> = Object.fromEntries(
+  Object.entries(CU_CHI).flatMap(([id, m]) => (m.tinh ? [[id, m.tinh]] : [])),
+);
 
 /** NPC ngồi xin (R-NPC-6): model cầm sẵn bát + gậy → dáng tay `xinDang.ts` khi ngồi. */
 const NPC_XIN: readonly string[] = ['khat-nhi'];
 
 /**
  * NPC đứng cầm đồ bằng tay (R-NPC-1 ngoại lệ, V-252): model Tripo nặn sẵn dáng tay cầm (bàn tính hai tay, kéo + chống hông) —
- * giữ nguyên tay như model, không hạ / đung đưa (hạ tay kéo méo đồ cầm vì đồ bám xương bàn tay).
+ * giữ nguyên tay như model, không hạ / đung đưa (hạ tay kéo méo đồ cầm vì đồ bám xương bàn tay). Nguồn: `CU_CHI` `giuTay`.
  */
-export const NPC_GIU_TAY: readonly string[] = ['chuong-quy', 'tho-may'];
+export const NPC_GIU_TAY: readonly string[] = Object.keys(CU_CHI).filter((id) => CU_CHI[id].giuTay);
 
 /**
  * Model Tripo không xương của chủ trò Long Cung (V-264b, R-NPC-12): thân không gắn xương người (tay áo rộng, dải lụa, đuôi,
@@ -78,7 +71,6 @@ export const npcModelScale = (spec: NpcSpec): number => (spec.scale ?? 1) * (NPC
 
 /** NPC [spec] dựng bằng `Character` (đi / ngồi / phục vụ) — trừ model tĩnh Long Cung đã có file (đứng dù đặc tả ngồi). */
 const dungCharacter = (spec: NpcSpec): boolean => isMovingSpec(spec) && !(spec.id in NPC_MODEL_TINH && npcModelUrl(spec.id));
-const TAY: readonly Joint[] = ['armL', 'armR', 'foreL', 'foreR', 'handL', 'handR'];
 
 export interface Npc {
   /** mã NPC (đặc tả cảnh `npcs[].id`) — dùng tra hội thoại */
@@ -99,7 +91,10 @@ export interface Npc {
   im?: boolean;
   /** phòng thử Canvas 3D `?mat=…` (chụp soát — V-272): ghim hướng con ngươi, độ khép mí trên, mở to; `null` = thả */
   epMat?(ep: { gx: number; gy: number; tren: number; to: number } | null): void;
-  /** phòng thử Canvas 3D `?ranh=…` (chụp dãy khung — V-274): chạy mãi một động tác rảnh của chủ trò Long Cung; `null` = thả */
+  /**
+   * phòng thử Canvas 3D `?ranh=…` (chụp dãy khung — V-274, V-276): chạy mãi một động tác rảnh (chủ trò Long Cung; NPC đứng có
+   * xương: `tên@k` ghim độ 0…1); `null` = thả
+   */
   epRanh?(ten: string | null): void;
 }
 
@@ -167,8 +162,8 @@ export async function createMovingNpc(spec: NpcSpec, url: string): Promise<Movin
 export const npcModelUrl = (id: string): string | undefined => MODELS[`../../../design/models/${id}.glb`];
 
 /**
- * NPC đứng tại chỗ, giữ hướng theo đặc tả (R-NPC-1) — không quay theo người chơi (sau này nhiều người chơi cùng
- * cảnh). Model AI ở tư thế chữ A → tự gắn xương theo dáng riêng (`NPC_RIGS`) để buông tay xuôi. Thiếu file → `null`.
+ * NPC đứng tại chỗ theo đặc tả (R-NPC-1). Model có xương chuẩn → cử chỉ chung (`npcDung.ts`, R-NPC-15: quay thân nhìn người
+ * chơi trong tầm nói, động tác rảnh…); model không xương cũ → giữ hướng đặc tả. Model AI ở tư thế chữ A → tự gắn xương theo dáng riêng (`NPC_RIGS`) để buông tay xuôi. Thiếu file → `null`.
  * Đặt vị trí (`root`) và vật cản là việc của nơi gọi.
  */
 export async function createNpc(spec: NpcSpec): Promise<Npc | null> {
@@ -201,50 +196,6 @@ export async function createNpc(spec: NpcSpec): Promise<Npc | null> {
       // nhìn quanh chậm: hai nhịp sin lệch nhau → không lặp đều
       r.head.rotation.y = Math.sin(time * 0.31) * Math.sin(time * 0.13) * 0.18;
       r.head.rotation.x = Math.sin(time * 0.5) * 0.03;
-    },
-  };
-}
-
-/** NPC đứng có xương chuẩn (R-NPC-10): thở, dồn trọng tâm, nhìn quanh, nhìn người chơi, gật khi thoại (+ chớp — R-MAT-1) — thân giữ hướng. */
-function standingMixamoNpc(
-  spec: NpcSpec,
-  root: THREE.Group,
-  body: THREE.Group,
-  bob: THREE.Group,
-  model: THREE.Object3D,
-  mx: NonNullable<ReturnType<typeof mixamoRig>>,
-  mi: MiMat | null,
-): Npc {
-  bob.add(model);
-  const rotY = THREE.MathUtils.degToRad(spec.rotY ?? 0);
-  body.rotation.y = rotY;
-  const seed = spec.x * 0.37 + spec.z * 0.11;
-  const dong = new DongTac(TINH[NPC_TINH[spec.id] ?? 'diem-tinh'], seed);
-  const chop = new ChopMat(seed); // mắt (R-MAT-1): chớp lệch nhịp theo vị trí
-  const giuTay = NPC_GIU_TAY.includes(spec.id);
-  let look: number | null = null;
-  let lastLine: string | null = null;
-  return {
-    id: spec.id,
-    root,
-    dong,
-    watch(px, pz, line) {
-      look = lookYaw(root.position.x, root.position.z, rotY, px, pz, line !== null);
-      if (line !== null && line !== lastLine) {
-        dong.nodOnce();
-        chop.chopNgay(); // gật thì chớp cùng lúc (R-MAT-1)
-      }
-      lastLine = line;
-    },
-    update(dt) {
-      const pose = dong.update(dt, { mps: 0, look });
-      if (giuTay) for (const k of TAY) pose.j[k].fill(0);
-      mx.apply(pose);
-      bob.position.y = pose.lift;
-      if (mi) {
-        const m = chop.update(dt);
-        mi.dat(m.tren, m.duoi);
-      }
     },
   };
 }

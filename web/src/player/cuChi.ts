@@ -1,0 +1,120 @@
+/**
+ * Chuẩn cử chỉ mọi NPC (R-NPC-15, V-276 — người dùng 2026-11-24: "áp dụng cho các nơi khác và từ bây giờ"): bảng `CU_CHI` là
+ * **nguồn duy nhất** cử chỉ của từng mã NPC — tính cách dáng, 2–3 động tác rảnh hợp vai, cách nhìn người chơi, gật / nhún khi
+ * thoại, mắt (con ngươi động, độ mở to). NPC mới = thêm một mục (test `cuChi.test.ts` đỏ khi NPC trong đặc tả thiếu mục).
+ * Bảy phần của chuẩn (gốc: chủ trò Long Cung V-266 → V-274): (a) cử động nhẹ liên tục · (b) động tác rảnh mỗi 4–9 s ·
+ * (c) quay nhìn người chơi · (d) nhún / gật khi thoại · (e) chớp mắt · (f) con ngươi động · (g) mở to khi tới gần. Thuần.
+ */
+import type { TinhId } from './dongTac';
+import { KIEU_RANH, type KieuRanh } from './npcCuDong';
+
+/** Nhìn người chơi: `ca-than` quay cả thân (trong 2,5 m) + đầu dẫn · `dau` chỉ quay đầu (thân giữ hướng đặc tả) · `khong`. */
+export type CachNhin = 'ca-than' | 'dau' | 'khong';
+
+/** Việc NPC đang làm — chỉ thêm phần không phá dáng (đầu nhìn, mắt), không động tác rảnh tay / thân. */
+export type LamViec = 'go-mo' | 'gay-dan' | 'phuc-vu' | 'giang' | 'ngoi-xin';
+
+export interface MatCuChi {
+  /** con ngươi động (R-MAT-3) — chỉ bật cho model đã được người dùng duyệt ảnh soát mắt */
+  conNguoi: boolean;
+  /** độ mở to khi tới gần / thoại (R-MAT-4), 0…1 — chủ trò Long Cung 1 (cường điệu), NPC người 0,3–0,6 */
+  moTo: number;
+  /** rảnh lâu thì lim dim thoáng qua */
+  limDim?: boolean;
+}
+
+export interface CuChiMuc {
+  /** tính cách dáng (NPC có xương chuẩn — R-NPC-10); thiếu → điềm tĩnh */
+  tinh?: TinhId;
+  /** 2–3 động tác rảnh hợp vai (tên trong `RANH_XUONG` cho NPC có xương; Long Cung: `npcCuDong.ts`) */
+  ranh: readonly KieuRanh[];
+  nhin: CachNhin;
+  /** gật khi sang câu + nhún một nhịp khi mở thoại */
+  gat: boolean;
+  mat: MatCuChi;
+  /** model nặn sẵn tay cầm đồ (R-NPC-1 ngoại lệ, V-252): giữ nguyên tay như model; động tác rảnh không dùng tay */
+  giuTay?: boolean;
+  lamViec?: LamViec;
+}
+
+/** R-NPC-15: từ khoảng này (m) trở đi NPC tắt động tác rảnh, con ngươi, biểu cảm mắt; cử động liên tục cập nhật cách khung. */
+export const CU_CHI_XA = 20;
+/** NPC trong tầm cử chỉ đầy đủ không. */
+export const cuChiGan = (d: number): boolean => d < CU_CHI_XA;
+
+const r = (ten: string, dai: number): KieuRanh => ({ ten, dai });
+const MAT_NGUOI = (moTo: number): MatCuChi => ({ conNguoi: false, moTo });
+
+/**
+ * Cử chỉ từng mã NPC. `conNguoi: false` ở NPC người: ảnh soát mắt V-276 (`docs/tasks/anh/V276-mat-soat.jpg`) — mắt vẽ là
+ * hạt đậu đặc (Tiểu Mặc, La đại thúc, Kỳ Muội) hoặc con ngươi đen trên nền da không lòng trắng (thủ thư, Tô đại nương) —
+ * chưa có chỗ cho con ngươi đi; Phúc đại thúc / Mặc Ông / Lão Canh mắt vẽ nhắm cười (`MAT_CHINH` tắt chớp).
+ */
+export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
+  // ---- Khởi Nguyên Trấn, NPC đứng (đợt 1) ----
+  'tieu-mac': {
+    tinh: 'hoat-bat',
+    ranh: [r('vuon-vai', 2.6), r('nhon-ngo', 2.4), r('vay-chao', 2.4)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0.6),
+  },
+  'thu-thu': {
+    tinh: 'diem-tinh',
+    ranh: [r('chinh-ao', 2.4), r('cui-doc', 3), r('chap-tay', 2.6)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0.4),
+  },
+  'tran-su': {
+    tinh: 'nghiem',
+    ranh: [r('khoanh-tay', 3.2), r('vuot-rau', 2.8), r('gat-gu', 2.4)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0.3),
+  },
+  'quan-su': {
+    tinh: 'hoat-bat', // thiếu nữ chủ trò ≈ 16 tuổi, nhanh nhẹn (hồ sơ npc-ky-van-uyen.md — mặt dịu là nét mặt, không phải dáng)
+    ranh: [r('nghieng-dau', 2.4), r('moi-tay', 3), r('xoay-vai', 3)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0.6),
+  },
+  'tho-may': {
+    ranh: [r('ngam-keo', 2.6), r('doi-hong', 2.4), r('ngo-quanh', 3)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0.4),
+    giuTay: true,
+  },
+  'chuong-quy': {
+    ranh: [r('nhin-ban-tinh', 2.8), r('gat-dem', 2.4), r('ngo-cua', 2.6)],
+    nhin: 'ca-than',
+    gat: true,
+    mat: MAT_NGUOI(0),
+    giuTay: true,
+  },
+  // ---- đi / làm việc / Thung Trúc / khối — đợt 2, 3 (giữ cử chỉ cũ tới khi làm: `CHUA_CU_CHI`) ----
+  'tieu-nhi': { tinh: 'hoat-bat', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.6), lamViec: 'phuc-vu' },
+  'su-phu': { tinh: 'gia', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0), lamViec: 'giang' },
+  'go-mo': { tinh: 'gia', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0), lamViec: 'go-mo' },
+  'khat-nhi': { tinh: 'hoat-bat', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.6), lamViec: 'ngoi-xin' },
+  'cam-nu': { tinh: 'diem-tinh', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.4) },
+  'truc-ong': { ranh: [], nhin: 'khong', gat: false, mat: MAT_NGUOI(0) },
+  // ---- chủ trò Long Cung (V-274 — chuẩn gốc; cử động ở `npcCuDong.ts` / `npcSong.ts`) ----
+  'quy-thua-tuong': { ranh: KIEU_RANH['quy-thua-tuong'], nhin: 'ca-than', gat: true, mat: { conNguoi: false, moTo: 1 } },
+  'cua-tuong': { ranh: KIEU_RANH['cua-tuong'], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
+  'tom-binh': { ranh: KIEU_RANH['tom-binh'], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1, limDim: true } },
+  'long-nu': { ranh: KIEU_RANH['long-nu'], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
+};
+
+/**
+ * Mã chưa theo chuẩn (giữ cử chỉ cũ — chờ đợt sau của V-276, kế hoạch `docs/tasks/2026-11-24-npc-cu-chi-moi-noi.md`). Làm xong
+ * mã nào thì bỏ khỏi đây; NPC **mới** không được thêm vào đây.
+ */
+export const CHUA_CU_CHI: readonly string[] = ['tieu-nhi', 'su-phu', 'go-mo', 'khat-nhi', 'cam-nu', 'truc-ong'];
+
+/** Mục thiếu → mặc định: chỉ quay đầu, gật, không động tác rảnh. */
+export const CU_CHI_MAC_DINH: CuChiMuc = { ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.4) };
+
+export const cuChiCua = (id: string): CuChiMuc => CU_CHI[id] ?? CU_CHI_MAC_DINH;

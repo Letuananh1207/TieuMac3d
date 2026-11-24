@@ -71,7 +71,12 @@ export interface Character {
 
 `PlayerController` chỉ biết `Character`. Có sẵn: `discipleCharacter.ts` (đệ tử khối), `blockCharacter.ts` (gấu),
 `glbCharacter.ts` (model .glb — `references/tai_nguyen.md`); chọn ở `playerCharacter.ts`. NPC (`npc.ts`, R-NPC-1)
-dùng chung `loadGlbModel` + `autoRig` với dáng riêng từng model (`NPC_RIGS` — NPC mới phải đo vai / tay trên ảnh `-truoc.png`, chưa đo thì chỉ thở), tay buông, giữ hướng đặc tả (không quay theo người chơi); đặt theo `spec.npcs` qua `placeNpcs`. Nhân vật mới = một hàm trả
+dùng chung `loadGlbModel`; đặt theo `spec.npcs` qua `placeNpcs`. **Cử chỉ NPC theo một chuẩn chung** (R-NPC-15): bảng `CU_CHI`
+(`player/cuChi.ts`) — **NPC mới = thêm một mục** (tính cách, 2–3 động tác rảnh hợp vai, `nhin`, `gat`, mắt; `giuTay` / `lamViec`),
+test `cuChi.test.ts` đỏ khi NPC trong đặc tả thiếu mục. Có xương chuẩn → `npcDung.ts` (quay cả thân nhìn người chơi < 2,5 m, động tác
+rảnh `ranhXuong.ts` + `LichRanh`, nhún / gật khi thoại, mắt; xa từ 20 m tắt rảnh / mắt động); không xương → `npcSong.ts` +
+`npcCuDong.ts` / `npcUon.ts`; khối → `createBlockNpc`. Thử động tác: Canvas 3D `?nhin-npc=<mã>&ranh=<kiểu>@<0..1>`. Model cũ không
+xương người (`NPC_RIGS` + `autoRig`) chỉ thở. Nhân vật mới = một hàm trả
 về `Character`; không sửa controller.
 
 Mắt (R-MAT-1/2): nhân vật xương chuẩn có **mí bằng code** gắn xương `Head` (`player/miMat.ts`, số dò sẵn
