@@ -123,6 +123,14 @@ Công trình nổi bật cho Tripo (decisions/0003) — **để sau, tuỳ chọ
    trò + cụm vật về bốn góc theo sơ đồ A, trục ngự thẳng + 4 lối nhánh (`paths`), vẽ lại bãi cát / san hô / rong, dời hang
    (22,5; 13). Không thêm công trình. Sửa sổ R-TRO-1, R-NPC-12, R-HANH-10 trước → `/dong-bo-quy-tac` → `cungNgoc.test.ts` → json.
    Cỡ nhỏ (một việc `/canh`), sửa ngay "co cụm"; "chơi vơi" còn tới đợt 2.
+   **Đã làm (2026-11-24, nhánh `viec/long-cung-dot0`)**: Cua Tướng (−14; 10) nhìn 55° (+ hai Tôm Binh (−14,5; 11,25) · (−13; 9,1)),
+   Quy Thừa Tướng (−16; 31) nhìn 93°, Long Nữ (19; 14) nhìn −73°, Tôm Binh Tuần Biển (20; 33) nhìn −99° — mỗi NPC nhìn dọc lối
+   nhánh của mình, lối dừng trước mặt 2,3 m. `paths`: trục (0,2; 35) → (0,7; 14,4), lối cổng Chợ Đêm → bãi hạc, 4 nhánh từ hai ngã
+   z 30 / z 20. Dời hang (−18; 7) → (−23; 5), (22,5; 13) → (30; 10); vỏ trai (−21; 28) → (−24; 24), (12,6; 29,2) → (11; 41),
+   (22; 31) → (27; 38); san hô / rong / bọt dời khỏi lối và trước mặt NPC; bãi cát 6 đĩa (4 dưới chủ trò + 2 nhỏ giữa nhánh),
+   không đè lối. Cổng (1; 34), quảng trường (2; 20) để trống. Không thêm vật / lưới mới (lối vẽ vào màu đất). Sổ R-HANH-10,
+   R-TRO-1, R-NPC-12 đã sửa — **chưa chép online** (phiên chính chép). Test `cungNgoc.test.ts` (lối nhánh, hướng, trước mặt thoáng,
+   cách nhau ≥ 18 m, chừa chỗ công trình). Ảnh `anh/V275-dot0-{tren,nguoi,tay,dong}.jpg`.
 1. **Ảnh concept** (bắt buộc — công trình / kiến trúc mới): phiếu `2026-11-24-concept-long-cung-cong-trinh.md`, 6 ảnh (toàn cảnh,
    4 công trình chủ trò, cổng + quảng trường). Làm: Claude Desktop. Người dùng chốt → `design/concept/long-cung-cong-trinh/` + CHANGELOG.
 2. **Đặc tả + code theo concept** (`/canh` + `/lead tiếp`), mỗi bước đo fps / draw call / tam giác trước – sau:
