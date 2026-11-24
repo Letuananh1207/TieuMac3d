@@ -553,6 +553,10 @@ export interface GateSpec {
   height?: number;
   /** chữ biển mặt sau (−z trước khi quay); thiếu → mặt sau không biển (như cũ) */
   backTitle?: string;
+  /** `true` = biển trống (tấm biển viền kim, không chữ — cổng Long Cung, V-275; R-HUD-4); thiếu = biển ghi chữ như cũ */
+  blank?: boolean;
+  /** `true` = ngọc trai trắng sáng trên nóc mái giữa (cổng Long Cung, V-275); thiếu = không */
+  pearl?: boolean;
 }
 
 /** Một khu có tên (hình chữ nhật từ góc `from` tới góc `to`) (dữ liệu; thẻ tên khu khi bước vào đã bỏ — R-HUD-3). */

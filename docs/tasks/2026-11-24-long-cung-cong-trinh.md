@@ -134,12 +134,19 @@ Công trình nổi bật cho Tripo (decisions/0003) — **để sau, tuỳ chọ
 1. **Ảnh concept** (bắt buộc — công trình / kiến trúc mới): phiếu `2026-11-24-concept-long-cung-cong-trinh.md`, 6 ảnh (toàn cảnh,
    4 công trình chủ trò, cổng + quảng trường). Làm: Claude Desktop. Người dùng chốt → `design/concept/long-cung-cong-trinh/` + CHANGELOG.
 2. **Đặc tả + code theo concept** (`/canh` + `/lead tiếp`), mỗi bước đo fps / draw call / tam giác trước – sau:
-   - [ ] 2a. Đặc tả: `buildings[]` (Thuỷ Tạ, Ngọc Các, lầu chuông, lầu trống — `dinh` đổi màu), `gates[]` (cổng, không biển),
+   - [x] 2a. Đặc tả: `buildings[]` (Thuỷ Tạ, Ngọc Các, lầu chuông, lầu trống — `dinh` đổi màu), `gates[]` (cổng, không biển),
      `site.areas` (5 khu mới có tên), toạ độ cụm / NPC khớp công trình. Mặc định trường mới giữ cảnh cũ (quy tắc 8).
-   - [ ] 2b. Code nhỏ trong `web/src/scene/`: cổng không biển, `seaFloor.pits` (vực), `corals.scale`, đèn đỉnh cầu, nền quảng trường.
-   - [ ] 2c. Kiểu mới `thuy-trai`, `choi-canh`, `cot-rong`, `chuong` / `trong-lon`, bệ Định Hải, nhà ốc (`seaFloor.shells`) — gộp lưới.
-   - [ ] 2d. Gộp lưới tĩnh theo khu + ẩn theo tầm; giảm model chủ trò nếu đo thấy nặng.
-   - [ ] 2e. Ảnh so concept 3 góc (`docs/tasks/anh/V275-*.jpg`); `scene:check` (chạm, khoảng cách chỗ trò ≥ 8 m, không chữ Hán).
+   - [x] 2b. Code nhỏ trong `web/src/scene/`: cổng không biển, `seaFloor.pits` (vực), `corals.scale`, đèn đỉnh cầu, nền quảng trường.
+   - [x] 2c. Kiểu mới `thuy-trai`, `choi-canh`, `cot-rong`, `chuong` / `trong-lon`, bệ Định Hải, nhà ốc (`seaFloor.shells`) — gộp lưới.
+   - [x] 2d. Gộp lưới tĩnh theo khu + ẩn theo tầm; giảm model chủ trò nếu đo thấy nặng.
+   - [x] 2e. Ảnh so concept 3 góc (`docs/tasks/anh/V275-*.jpg`); `scene:check` (chạm, khoảng cách chỗ trò ≥ 8 m, không chữ Hán).
+   **Đợt 1 đã làm (2026-11-24, nhánh `viec/long-cung-dot1`)** — 2a–2e: `gates[]` cổng (0,3; 33,6) `blank` + `pearl`; `buildings[]` 4 đình
+   (Thuỷ Tạ có ghế, lầu trống, lầu chuông, Ngọc Các 6 cạnh 2 mái); `seaFloor` thêm `plazas` `pits` `decks` `rounds` `altars`
+   `dragonPillars` `shellHouses` `lamps` `bells` `camps` `towers` + `townColors` (`congTrinhBienSpec.ts`, dựng `congTrinhBien.ts`,
+   `traiChoiBien.ts` — khối Lambert, `mergeSoft` gộp chung); khu bản đồ: Quảng Trường, Thuỷ Trại, Chòi Tuần Biển (bỏ Sân Cát Trắng,
+   Hang Cá; Thuỷ Tạ / Ngọc Các ghi bằng tên đình). Hiệu năng Canvas 3D (SwiftShader): góc chơi 71 → 72 draw call, 111,6k → 125,2k
+   tam giác; góc nặng nhất (trên cao) 92 → 94, 123,7k → 137,3k — dưới trần, chưa cần ẩn theo tầm. Test `longCungCongTrinh.test.ts`.
+   Ảnh `anh/V275-dot1-*-so.jpg`. Sổ R-HANH-10, R-TRO-1, R-NPC-12, R-NGOI-1, R-BANDO-2 đã sửa — chưa chép online.
 3. (Tuỳ) Tripo cho Cổng / Ngọc Các · Long Vương ở cửa cung (phiếu riêng, để dành).
 
 ## Luật sẽ đổi (sổ trước → `/dong-bo-quy-tac` → test → code)

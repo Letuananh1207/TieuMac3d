@@ -4,6 +4,7 @@ import type { Style } from './buildings';
 import { addFlatSign, hk } from './kien_truc/chi_tiet';
 import { box } from './kien_truc/hinh';
 import { hipRoof } from './kien_truc/mai';
+import { dayNightTag } from './materials';
 import { rotateXZ, type GateSpec } from './spec';
 import { squashFeet } from './gateFeet';
 import { bakeTransforms, footprints, loadStaticModel } from './staticModel';
@@ -123,14 +124,20 @@ export function addGate(scene: THREE.Scene, colliders: Colliders, gate: GateSpec
   g.add(box(midSpan + 0.04, 0.12, 0.64, style.beamBlue, 0, low + 0.25, 0));
   g.add(box(midSpan, 0.4, 0.55, style.eave, 0, L.upperBeam, 0));
   // biển giữ cỡ, nằm giữa khoảng hai xà; mặt sau (nếu có) quay ngược
-  addFlatSign(g, gate.hanTitle ?? gate.title, L.signY, 0.32, L.signScale);
-  if (gate.backTitle) {
+  if (gate.blank) blankSign(g, L.signY, L.signScale, style);
+  else addFlatSign(g, gate.hanTitle ?? gate.title, L.signY, 0.32, L.signScale);
+  if (gate.backTitle && !gate.blank) {
     const back = new THREE.Group();
     back.rotation.y = Math.PI;
     addFlatSign(back, gate.backTitle, L.signY, 0.32, L.signScale);
     g.add(back);
   }
   hipRoof(g, { y: midTop, w: 2 * inner + P, ...L.mainRoof, color: roofColor, ridgeColor: style.ridge });
+  if (gate.pearl) {
+    const pearl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 1), dayNightTag(new THREE.MeshBasicMaterial({ color: '#fbf8f2' }), 'bo'));
+    pearl.position.y = midTop + L.mainRoof.h + 0.55;
+    g.add(pearl);
+  }
   // hai gian bên: xà + mái thấp hơn
   for (const s of [-1, 1]) {
     const cx = (s * (inner + outer)) / 2;
@@ -147,6 +154,12 @@ export function addGate(scene: THREE.Scene, colliders: Colliders, gate: GateSpec
     const [dx, dz] = rotateXZ(x, 0, rot);
     colliders.add(gate.x + dx, gate.z + dz, P + 0.5, P + 0.5, L.midTop); // trụ cổng che tầm nhìn camera (R-DIEU-4, V-203)
   }
+}
+
+/** Biển trống (`gate.blank`, V-275): tấm viền kim, lòng kem, cùng cỡ biển chữ — hai mặt, không chữ (R-HUD-4). */
+function blankSign(g: THREE.Group, y: number, scale: number, style: Style): void {
+  g.add(box(2.9 * scale, 1.0 * scale, 0.22, style.ridge, 0, y, 0));
+  g.add(box(2.5 * scale, 0.7 * scale, 0.26, '#f4e9dc', 0, y, 0));
 }
 
 /**

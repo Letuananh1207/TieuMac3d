@@ -1,11 +1,12 @@
-/** Long Cung (V-110 — `cungNgocSpec.ts`): Cung Vỏ Sò, bãi cát, hang đá, trai ngọc, san hô, rong, vệt nắng, bong bóng, cá — rỗng / tắt = như cũ. */
+/** Long Cung (V-110 — `cungNgocSpec.ts`): Cung Vỏ Sò, bãi cát, hang đá, trai ngọc, san hô, rong, vệt nắng, bong bóng, cá; công trình
+ *  V-275 (quảng trường, nhà ốc, cột rồng, đèn, thuỷ trại, chòi — `congTrinhBienSpec.ts`) — rỗng / tắt = như cũ. */
 import { checkSeaFloor, DEFAULT_SEA_FLOOR, type SeaFloorSpec } from '../cungNgocSpec';
 import { definePart } from '../sceneParts';
 
 export const seaFloorPart = definePart({
   key: 'seaFloor',
   defaults: { seaFloor: DEFAULT_SEA_FLOOR as SeaFloorSpec }, // không có đáy biển — cảnh cũ không đổi
-  lists: ({ item, all, positive, range }) => ({
+  lists: ({ item, all, positive, range, oneOf }) => ({
     'seaFloor.sand': item({ x: 0, z: 0, r: 0 }, {}, positive('r')),
     'seaFloor.caves': item({ x: 0, z: 0, r: 0 }, { rotY: 0 }, range('r', 1, 8)),
     'seaFloor.clams': item({ x: 0, z: 0 }, { rotY: 0, s: 0 }, range('s', 0.4, 3)),
@@ -15,6 +16,18 @@ export const seaFloorPart = definePart({
     'seaFloor.beams': item({ x: 0, z: 0, w: 0 }, { tilt: 0 }, all(positive('w'), range('tilt', -45, 45))),
     'seaFloor.bubbles': item({ x: 0, z: 0, count: 0 }, { spread: 0 }, positive('count')),
     'seaFloor.fish': item({ x: 0, y: 0, z: 0, r: 0, count: 0, speed: 0 }, {}, positive('r', 'count')),
+    // công trình V-275 đợt 1 (`congTrinhBienSpec.ts`)
+    'seaFloor.plazas': item({ x: 0, z: 0, r: 0 }, {}, positive('r')),
+    'seaFloor.pits': item({ x: 0, z: 0, r: 0 }, {}, range('r', 0.8, 8)),
+    'seaFloor.decks': item({ x: 0, z: 0, w: 0, d: 0, h: 0 }, { rotY: 0 }, positive('w', 'd', 'h')),
+    'seaFloor.rounds': item({ x: 0, z: 0, r: 0, h: 0 }, {}, positive('r', 'h')),
+    'seaFloor.altars': item({ x: 0, z: 0, r: 0 }, {}, range('r', 0.5, 4)),
+    'seaFloor.dragonPillars': item({ x: 0, z: 0, h: 0 }, { rotY: 0 }, range('h', 2, 8)),
+    'seaFloor.shellHouses': item({ x: 0, z: 0, r: 0, h: 0 }, { rotY: 0 }, all(range('r', 1, 5), range('h', 2, 8))),
+    'seaFloor.lamps': item({ x: 0, z: 0 }, { h: 0 }, positive('h')),
+    'seaFloor.bells': item({ x: 0, z: 0, kind: 'chuong', y: 0 }, { rotY: 0 }, all(oneOf('kind', ['chuong', 'trong']), range('y', 0.5, 4))),
+    'seaFloor.camps': item({ x: 0, z: 0, w: 0, d: 0 }, { rotY: 0 }, positive('w', 'd')),
+    'seaFloor.towers': item({ x: 0, z: 0, h: 0, size: 0 }, { rotY: 0 }, positive('h', 'size')),
   }),
   check: (s): string[] => checkSeaFloor(s.seaFloor),
 });

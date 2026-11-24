@@ -5,6 +5,8 @@
  * `spec.ts` gộp vào `SceneSpec`, `vat_cung_ngoc.ts` dựng. Mặc định rỗng / tắt = cảnh cũ không đổi.
  */
 
+import { checkSeaTown, DEFAULT_SEA_TOWN, DEFAULT_SEA_TOWN_COLORS, type SeaTownColors, type SeaTownSpec } from './congTrinhBienSpec';
+
 type XZ = [number, number];
 
 /**
@@ -95,7 +97,8 @@ export interface FishSchoolSpec {
   speed: number;
 }
 
-export interface SeaFloorSpec {
+/** Công trình (V-275 đợt 1): danh sách ở `congTrinhBienSpec.ts` — rỗng = như cũ. */
+export interface SeaFloorSpec extends SeaTownSpec {
   palace: SeaPalaceSpec;
   sand: SandPatchSpec[];
   caves: SeaCaveSpec[];
@@ -138,6 +141,8 @@ export interface SeaFloorSpec {
     bubble: string;
     fish: [string, string];
   };
+  /** màu công trình (V-275) */
+  townColors: SeaTownColors;
 }
 
 /** Mặc định: không có đáy biển (cảnh cũ không đổi). */
@@ -157,6 +162,8 @@ export const DEFAULT_SEA_FLOOR: SeaFloorSpec = {
     columnH: 4.4,
     crownH: 4.5,
   },
+  ...DEFAULT_SEA_TOWN,
+  townColors: DEFAULT_SEA_TOWN_COLORS,
   sand: [],
   caves: [],
   clams: [],
@@ -201,7 +208,7 @@ export function palaceToWorld(p: SeaPalaceSpec, lx: number, lz: number): XZ {
 
 /** Kiểm đáy biển: nền cung bước lên được (mỗi bậc ≤ 0,6 m), thân ốc + cửa nằm trên nền, cột không đè cửa. */
 export function checkSeaFloor(f: SeaFloorSpec): string[] {
-  const out: string[] = [];
+  const out: string[] = checkSeaTown(f);
   if (!(f.beamOpacity >= 0 && f.beamOpacity <= 1)) out.push(`seaFloor.beamOpacity: 0…1 (đang ${f.beamOpacity})`);
   const p = f.palace;
   if (!p.enabled) return out;

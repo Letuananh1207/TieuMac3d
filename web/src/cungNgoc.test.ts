@@ -113,9 +113,12 @@ describe('Long Cung — cảnh (V-110)', () => {
     expect(spec.farMountains.layers).toEqual([]);
   });
 
-  it('R-BANDO-2: bản đồ lớn — 4 tên khu, dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
+  it('R-BANDO-2: bản đồ lớn — 5 tên khu + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
     const m = buildAreaMap(spec, { sceneNames: {} });
-    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Sân Cát Trắng', 'Hang Cá']);
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Quảng Trường', 'Thuỷ Trại', 'Chòi Tuần Biển']);
+    // đình / lầu ghi tên nhà (không trùng tên khu); cổng Long Cung là dấu cổng
+    expect(m.labels.filter((l) => l.kind === 'nha').map((l) => l.text)).toEqual(['Thuỷ Tạ', 'Lầu Trống', 'Lầu Chuông', 'Ngọc Các']);
+    expect(m.icons.filter((i) => i.kind === 'son-mon')).toHaveLength(1);
     expect(m.icons.filter((i) => i.kind === 'cong-canh')).toHaveLength(1);
     expect(m.icons.some((i) => i.kind === 'vong-tran')).toBe(false);
   });
@@ -180,7 +183,7 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
       // Long Nữ đứng sau án ngọc (quầy chắn ngay trước mặt) — thoáng từ 2,3 m
       for (const d of t.game === 'xau-chuoi' ? [2.3, 2.6, 3] : [1.5, 2, 2.5, 3]) expect([t.name, d, clearanceAt(colliders, ...truocMat(n, d)) > 0.3]).toEqual([t.name, d, true]);
     }
-    for (const z of [32, 26, 20]) expect(at(0.4, z)).toBe(true); // trục
+    for (const z of [32, 26, 16]) expect(at(0.4, z)).toBe(true); // trục (z 20 là bệ Định Hải giữa quảng trường — đi vòng)
     expect(at(-6, 30.5)).toBe(true); // lối nhánh tây nam
     expect(at(8, 31)).toBe(true); // lối nhánh đông nam
     expect(at(-6, 15.8)).toBe(true); // lối nhánh tây bắc
@@ -205,16 +208,14 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
     ]);
   });
 
-  it('R-TRO-1: chừa chỗ công trình đợt sau (V-275) — cổng (1; 34), quảng trường (2; 20) không có vật chặn', () => {
-    for (const [x, z] of [[1, 34], [2, 20], [-3, 20], [7, 20], [2, 25]] as const) expect(clearanceAt(colliders, x, z)).toBeGreaterThan(1.5);
-  });
-
-  it('R-TRO-1: Bến Câu (−16; 31) đứng ngoài khu "Hang Cá" (khu tới z 26) — nhãn khu không gọi Bến Câu là Hang Cá', () => {
-    const hang = spec.site.areas.find((a) => a.name === 'Hang Cá')!;
-    const trong = (x: number, z: number): boolean => x >= hang.from[0] && x <= hang.to[0] && z >= hang.from[1] && z <= hang.to[1];
-    const ben = spec.troTuVung.find((t) => t.game === 'cau-ca')!;
-    expect(trong(ben.x, ben.z)).toBe(false);
-    expect(trong(...truocMat(chuTro(ben), 2))).toBe(false);
-    expect(trong(-14, 10)).toBe(true); // Hang Cá vẫn trong khu Hang Cá
+  it('R-TRO-1: mỗi chủ trò ở nha môn của mình (tên trên bản đồ — khu hoặc đình V-275): Bến Câu ở Thuỷ Tạ, Hang Cá ở Thuỷ Trại, Án Ngọc ở Ngọc Các, Bãi Trai ở Chòi Tuần Biển', () => {
+    const khu = (x: number, z: number): string | undefined => spec.site.areas.find((a) => x >= a.from[0] && x <= a.to[0] && z >= a.from[1] && z <= a.to[1])?.name;
+    const dinh = (x: number, z: number): string | undefined => spec.buildings.find((b) => Math.hypot(b.x - x, b.z - z) < 5)?.title;
+    expect(spec.troTuVung.map((t) => [t.name, khu(t.x, t.z) ?? dinh(t.x, t.z)])).toEqual([
+      ['Bến Câu', 'Thuỷ Tạ'],
+      ['Hang Cá', 'Thuỷ Trại'],
+      ['Án Ngọc', 'Ngọc Các'],
+      ['Bãi Trai', 'Chòi Tuần Biển'],
+    ]);
   });
 });
