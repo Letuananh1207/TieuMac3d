@@ -4,6 +4,8 @@
  * về hang / Xâu chuỗi ngọc (R-TRO-6/10/11) → hết ván
  * lưu sao + thưởng sao mới (Flutter `troAct` / ví thử) → thẻ kết quả. Màn trò phủ cảnh: cảnh dừng vẽ (`cover`), app khoá ngang
  * (`setOrientation`). Cùng tầng `main.ts` — tách cho `main.ts` chỉ vài dòng. Thử: `?tro=cau-ca` mở thẳng, Console `__hocXaTro`.
+ * V-263: tiếng + nhạc nền + nút nhạc / tiếng (R-TRO-12 — `ui/tro/troAm.ts`), luồng kết thúc (R-TRO-14), đóng băng + hẹn giờ có khoá
+ * (R-TRO-15): mỗi ván một số `van` — kết quả / hẹn giờ của ván cũ không lọt sang ván mới.
  */
 import type { TrialStore } from './bridge/browserStore';
 import { getTro, setOrientation, troAct } from './bridge/troBridge';
@@ -17,8 +19,12 @@ import type { TroTuVungSpec } from './scene/spec';
 import { CauCaCanh, ChonManCanh } from './tuVungTroVe';
 import { CuaHangButton } from './ui/cuaHangButton';
 import { ANH_NUT_TRO, napTroArt, type TroArt } from './ui/tro/troArt';
+import { TroAm } from './ui/tro/troAm';
 import { TroCanvas } from './ui/tro/troCanvas';
-import { moTheKetQua } from './ui/tro/troKetQua';
+import { HenGio, KET_THUC } from './ui/tro/troHieuUng';
+import { moTheKetQua, type TuDong } from './ui/tro/troKetQua';
+import { TroNutAm } from './ui/tro/troNutAm';
+import type { TroTieng } from './ui/tro/troSound';
 import { GUIDE_RANGE } from './zones/gameGuides';
 import { laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, troRewardLabel, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
 import { napCap, TU_SO, tuTheoMa, type Tu } from './zones/tuVung/tu';
@@ -42,6 +48,14 @@ interface Dang {
   luu: TroLuu | null;
 }
 
+type DapAn = { han: string; pinyin: string; nghia: string };
+
+/** Từ của ván đang chơi theo thứ tự câu + đáp án câu thứ i (ô "Đáp án câu vừa rồi" — R-TRO-14). */
+interface VanTu {
+  tu: Tu[];
+  dapAn(i: number): DapAn | null;
+}
+
 export class TuVungTro {
   /** một nút mỗi trò (cùng chỗ ở cột phải — chỉ nút của biển đang đứng gần hiện) */
   private readonly btn: Record<TroMa, CuaHangButton>;
@@ -52,12 +66,18 @@ export class TuVungTro {
   private goThe: (() => void) | null = null;
   private rand: () => number = Math.random;
   private dangChoi: { thuTra(dung: boolean): void } | null = null;
+  private readonly am = new TroAm();
+  private readonly hen = new HenGio();
+  /** số ván: tăng mỗi lần vào ván / rời ván — kết quả chờ của ván cũ bỏ (R-TRO-15) */
+  private van = 0;
+  private vanTu: VanTu | null = null;
 
   constructor(
     private readonly host: TroHost,
     private readonly spots: readonly TroTuVungSpec[],
   ) {
-    this.canvas = new TroCanvas(() => this.art);
+    this.canvas = new TroCanvas(() => this.art, new TroNutAm(() => this.art, this.am, () => this.canvas.veLai()));
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.hen.tam() : this.hen.tiep()));
     this.btn = Object.fromEntries(
       TRO_MA.map((g) => [
         g,
@@ -123,6 +143,7 @@ export class TuVungTro {
     this.host.cover();
     setOrientation('ngang');
     this.canvas.show(() => this.close());
+    this.am.nhac(spot.game);
     // Xâu chuỗi tách câu theo sổ cấp 1–4 → nạp đủ các cấp đó
     const [art, , luu] = await Promise.all([napTroArt(), Promise.all([1, 2, 3, 4, spot.cap].map(napCap)), this.docLuu()]);
     if (!this.canvas.open) return;
@@ -134,8 +155,9 @@ export class TuVungTro {
 
   close(): void {
     if (!this.active) return;
-    this.goThe?.();
-    this.goThe = null;
+    this.am.play('tap');
+    this.am.nhac(null);
+    this.boVan();
     this.canvas.hide();
     this.dang = null;
     setOrientation(null);
@@ -147,6 +169,15 @@ export class TuVungTro {
     return (await getTro())?.tro ?? null;
   }
 
+  /** Bỏ ván / thẻ đang có: gỡ thẻ, xoá sạch hẹn giờ, kết quả chờ của ván cũ không còn hiệu lực (R-TRO-15). */
+  private boVan(): void {
+    this.van++;
+    this.hen.xoaHet();
+    this.goThe?.();
+    this.goThe = null;
+    this.vanTu = null;
+  }
+
   private sao(): readonly number[] {
     const d = this.dang;
     return d?.luu ? troCap(d.luu, d.game, d.spot.cap).sao : [];
@@ -156,8 +187,7 @@ export class TuVungTro {
     const d = this.dang;
     const art = this.art;
     if (!d || !art) return;
-    this.goThe?.();
-    this.goThe = null;
+    this.boVan();
     this.canvas.set(
       new ChonManCanh(art, {
         ten: `${TEN_TRO[d.game]} · HSK ${d.spot.cap}`,
@@ -165,6 +195,7 @@ export class TuVungTro {
         sao: () => this.sao(),
         chon: (man) => this.choi(man),
         dong: () => this.close(),
+        am: (id) => this.am.play(id),
       }),
     );
   }
@@ -173,31 +204,41 @@ export class TuVungTro {
     const d = this.dang;
     const art = this.art;
     if (!d || !art) return;
-    this.goThe?.();
-    this.goThe = null;
+    this.boVan();
+    const so = this.van;
     const tu = d.man[man - 1] ?? [];
     const pool = d.man.flat();
     const saiTruoc = d.luu ? (troCap(d.luu, d.game, d.spot.cap).sai[String(man)] ?? []) : [];
-    const xong = (kq: KetQuaVan) => void this.xong(man, kq);
+    const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
     const dong = () => this.close();
+    const am = (id: TroTieng) => this.am.play(id);
+    const dapTu = (t: Tu | undefined): DapAn | null => (t ? { han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning) } : null);
     let canh: CauCaCanh | DuaCaCanh | XauNgocCanh;
     if (d.game === 'dua-ca') {
       const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauChuNghia(t, pool, this.rand));
-      canh = new DuaCaCanh(art, { man, cau, xong, dong });
+      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: (i) => dapTu(cau[i]?.tu) };
+      canh = new DuaCaCanh(art, { man, cau, xong, dong, am });
     } else if (d.game === 'xau-chuoi') {
       const tuDien = new Set(TU_SO.filter((t) => t.cap >= 1 && t.cap <= 4).map((t) => t.han));
-      canh = new XauNgocCanh(art, { cau: chonCauXau(tu, saiTruoc, tuDien, this.rand), xong, dong });
+      const cau = chonCauXau(tu, saiTruoc, tuDien, this.rand);
+      const dapCau = (i: number): DapAn | null => {
+        const ex = cau[i]?.tu.example;
+        return ex ? { han: ex.han, pinyin: ex.pinyin, nghia: ex.meaning } : null;
+      };
+      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: dapCau };
+      canh = new XauNgocCanh(art, { cau, xong, dong, am });
     } else {
       const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauNghiaChu(t, pool, this.rand));
-      canh = new CauCaCanh(art, { ten: TEN_TRO[d.game], man, cau, xong, dong }, this.rand);
+      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: (i) => dapTu(cau[i]?.tu) };
+      canh = new CauCaCanh(art, { ten: TEN_TRO[d.game], man, cau, xong, dong, am }, this.rand);
     }
     this.dangChoi = canh;
     this.canvas.set(canh);
   }
 
-  private async xong(man: number, kq: KetQuaVan): Promise<void> {
+  private async xong(man: number, kq: KetQuaVan, so: number): Promise<void> {
     const d = this.dang;
-    if (!d) return;
+    if (!d || so !== this.van) return;
     const v = { game: d.game, cap: d.spot.cap, man, sao: kq.sao, sai: kq.sai };
     const saoMoi = Math.max(0, kq.sao - (this.sao()[man - 1] ?? 0));
     let r: TroActReply | null;
@@ -207,12 +248,19 @@ export class TuVungTro {
       trial.update(() => t.wallet);
       r = t.reply;
     } else r = d.luu ? await troAct(v) : null;
-    if (!this.dang) return;
+    if (!this.dang || so !== this.van) return;
     if (r?.ok) {
       d.luu = r.tro;
       if (r.amount > 0) this.host.coins(r.amount, troRewardLabel(d.game, man, r.amount), r.balance);
     }
-    const sai = kq.sai.map((id) => tuTheoMa(id)).filter((t): t is Tu => !!t);
+    // luồng kết thúc (R-TRO-14): đồng hồ đóng băng, tiếng thắng / thua, tiếng sao sau 600 ms
+    this.canvas.dongBang('the', true);
+    this.am.play(kq.thua ? 'thua' : 'thang');
+    if (!kq.thua && kq.sao > 0) this.hen.dat('sao', KET_THUC.amSaoMs, () => this.am.play('sao'));
+    const saiSet = new Set(kq.sai);
+    const vt = this.vanTu;
+    const daGap = vt ? vt.tu.slice(0, kq.thua ? kq.xong + 1 : vt.tu.length) : kq.sai.map((id) => tuTheoMa(id)).filter((t): t is Tu => !!t);
+    const tuDong: TuDong[] = daGap.map((t) => ({ han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning), sai: saiSet.has(t.id), tu: t }));
     this.goThe = moTheKetQua(
       this.canvas.layer,
       {
@@ -224,11 +272,13 @@ export class TuVungTro {
         thua: kq.thua,
         dung: kq.dungLanDau,
         tong: kq.tong,
-        sai: sai.map((t) => ({ han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning) })),
+        tu: tuDong,
+        dapAn: kq.thua ? (vt?.dapAn(kq.xong) ?? null) : null,
         thuong: r?.ok ? { amount: r.amount, du: r.capped && r.amount < saoMoi } : null,
         coManSau: man < d.man.length,
       },
-      { manSau: () => this.choi(man + 1), choiLai: () => this.choi(man), chonMan: () => this.chonMan() },
+      { manSau: () => this.choi(man + 1), choiLai: () => this.choi(man), chonMan: () => this.chonMan(), tap: () => this.am.play('tap') },
+      this.rand,
     );
   }
 }

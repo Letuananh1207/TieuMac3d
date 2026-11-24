@@ -2,8 +2,11 @@
  * Màn trò từ vựng 2D phủ lên cảnh (R-TRO-1/9, V-262): một `<canvas>` toàn màn, nền đáy biển phủ kín (cover), nội dung dựng
  * trong **khung 844 × 390** (toạ độ như ảnh mẫu thiết kế 2026-11-24.2) co vừa vùng an toàn (contain), DPR ≤ 1,5 (rule 4). Vòng
  * vẽ `requestAnimationFrame` chỉ chạy khi mở. Chạm → toạ độ khung → cảnh đang mở. Esc → đóng. DOM dựng bằng `createElement`.
+ * Đồng hồ màn **đóng băng** khi tab ẩn / thẻ kết quả hiện (R-TRO-15 — vòng vẽ ngừng, mở lại chạy tiếp đúng chỗ). Lớp nút phủ
+ * (nút nhạc / tiếng — R-TRO-12) vẽ trên mọi màn, nhận chạm trước màn.
  */
 import type { Anh, NenTro, TroArt, ViTri } from './troArt';
+import { DongHo } from './troHieuUng';
 import './tro.css';
 
 /** Khung thiết kế: ảnh mẫu ngang 844 × 390 (`games/tuVungTro/cauCa.ts` dùng cùng số — ui không import games). */
@@ -27,6 +30,12 @@ export interface TroCanh {
   readonly nen?: NenTro;
 }
 
+/** Lớp phủ trên mọi màn (nút nhạc / tiếng): vẽ sau màn, nhận chạm trước (trả `true` = đã dùng chạm). */
+export interface TroPhu {
+  ve(g: CanvasRenderingContext2D): void;
+  cham(x: number, y: number): boolean;
+}
+
 /** Chữ: Việt (Lora đậm — như tên trò HUD), Hán (Noto Serif SC đậm đóng gói). */
 export const FONT_VIET = '"Lora", Georgia, serif';
 export const FONT_HAN = '"Han Serif", "Noto Serif SC", serif';
@@ -41,7 +50,7 @@ export class TroCanvas {
   private readonly canvas = document.createElement('canvas');
   private readonly g: CanvasRenderingContext2D;
   private canh: TroCanh | null = null;
-  private t0 = 0;
+  private readonly dongHo = new DongHo();
   private raf = 0;
   private k = 1;
   private ox = 0;
@@ -49,7 +58,10 @@ export class TroCanvas {
   private dpr = 1;
   private onEsc: (() => void) | null = null;
 
-  constructor(private readonly art: () => TroArt | null) {
+  constructor(
+    private readonly art: () => TroArt | null,
+    private readonly phu: TroPhu | null = null,
+  ) {
     this.root.id = 'tro';
     this.root.hidden = true;
     this.canvas.setAttribute('aria-label', 'Màn trò chơi');
@@ -66,7 +78,9 @@ export class TroCanvas {
       if (!this.canh) return;
       e.preventDefault();
       this.canvas.setPointerCapture?.(e.pointerId);
-      this.canh.cham(...kh(e), this.now());
+      const [x, y] = kh(e);
+      if (this.phu?.cham(x, y)) return;
+      this.canh.cham(x, y, this.now());
     });
     this.canvas.addEventListener('pointermove', (e) => {
       if (this.canh?.keo && e.buttons) this.canh.keo(...kh(e), this.now());
@@ -80,7 +94,29 @@ export class TroCanvas {
         this.onEsc();
       }
     });
-    window.addEventListener('resize', () => this.doKhung());
+    window.addEventListener('resize', () => {
+      this.doKhung();
+      if (this.open && !this.raf) this.veKhung();
+    });
+    document.addEventListener('visibilitychange', () => this.dongBang('an', document.hidden));
+  }
+
+  /**
+   * Đóng băng đồng hồ màn vì [lyDo] ('an' = tab ẩn, 'the' = thẻ kết quả — R-TRO-15): dừng vòng vẽ; hết mọi lý do → chạy tiếp.
+   */
+  dongBang(lyDo: 'an' | 'the', on: boolean): void {
+    const ms = performance.now();
+    if (on) this.dongHo.dong(lyDo, ms);
+    else this.dongHo.mo(lyDo, ms);
+    if (this.dongHo.dangDong) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    } else if (this.open && !this.raf) this.raf = requestAnimationFrame(this.loop);
+  }
+
+  /** Vẽ lại một khung (đổi lớp phủ lúc đang đóng băng). */
+  veLai(): void {
+    if (this.open && !this.raf) this.veKhung();
   }
 
   /** Lớp DOM phủ trên canvas (thẻ kết quả). */
@@ -97,25 +133,27 @@ export class TroCanvas {
     this.onEsc = onEsc;
     this.root.hidden = false;
     this.doKhung();
-    if (!this.raf) this.raf = requestAnimationFrame(this.loop);
+    if (!this.raf && !this.dongHo.dangDong) this.raf = requestAnimationFrame(this.loop);
   }
 
   /** Đổi màn đang vẽ (đặt lại đồng hồ màn). */
   set(canh: TroCanh | null): void {
     this.canh = canh;
-    this.t0 = performance.now();
+    this.dongHo.datLai(performance.now());
+    this.dongBang('the', false);
   }
 
   hide(): void {
     this.root.hidden = true;
     this.canh = null;
     this.onEsc = null;
+    this.dongHo.mo('the', performance.now());
     cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
 
   private now(): number {
-    return (performance.now() - this.t0) / 1000;
+    return this.dongHo.gio(performance.now());
   }
 
   /** Cỡ canvas theo cửa sổ + vùng an toàn: khung 844 × 390 co vừa (contain), giữa vùng an toàn. */
@@ -136,6 +174,10 @@ export class TroCanvas {
 
   private readonly loop = (): void => {
     this.raf = requestAnimationFrame(this.loop);
+    this.veKhung();
+  };
+
+  private veKhung(): void {
     const g = this.g;
     const W = this.canvas.width;
     const H = this.canvas.height;
@@ -156,11 +198,12 @@ export class TroCanvas {
     // nền vẽ lại đúng khung 844 × 390 (hang, án trong nền khớp chỗ nhãn / ngọc code vẽ, kể cả màn khác tỉ lệ)
     if (art) g.drawImage(art[this.canh.nen ?? 'nen'].img, 0, 0, KHUNG_W, KHUNG_H);
     this.canh.ve(g, this.now());
-  };
+    this.phu?.ve(g);
+  }
 }
 
-/** Vẽ hình [a] vào ô [v] (khung), lật ngang nếu [lat]; [xam] = bản xám; [k] = phóng quanh tâm; [alpha]. */
-export function veHinh(g: CanvasRenderingContext2D, a: Anh, v: ViTri, o: { lat?: boolean; xam?: boolean; k?: number; alpha?: number } = {}): void {
+/** Vẽ hình [a] vào ô [v] (khung), lật ngang nếu [lat]; [xam] = bản xám; [k] = phóng quanh tâm; [xoay] (rad); [alpha]. */
+export function veHinh(g: CanvasRenderingContext2D, a: Anh, v: ViTri, o: { lat?: boolean; xam?: boolean; k?: number; alpha?: number; xoay?: number } = {}): void {
   const [x, y, w, h] = v;
   const k = o.k ?? 1;
   const cx = x + w / 2;
@@ -168,6 +211,7 @@ export function veHinh(g: CanvasRenderingContext2D, a: Anh, v: ViTri, o: { lat?:
   g.save();
   if (o.alpha !== undefined) g.globalAlpha = o.alpha;
   g.translate(cx, cy);
+  if (o.xoay) g.rotate(o.xoay);
   g.scale(o.lat ? -k : k, k);
   g.drawImage(o.xam ? a.xam : a.img, -w / 2, -h / 2, w, h);
   g.restore();

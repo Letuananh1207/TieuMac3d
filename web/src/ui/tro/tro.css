@@ -11,3 +11,33 @@
 #tro .dc-result{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));margin:0;overflow:visible;font-family:var(--ui);color:var(--slate)}
 #tro button{font:inherit;cursor:pointer;touch-action:manipulation}
 #tro .dc-badge img{width:44px;height:auto}
+/* V-263 (R-TRO-14): luồng kết thúc trên thẻ tạm — lớp tối hiện dần 200 ms, thẻ phóng 95 → 100 %, sao bật lần lượt, pháo giấy,
+   danh sách từ của ván, ô "Đáp án câu vừa rồi". Chờ phiếu P1 (mục "Bổ sung V-263") vẽ hình cuối. */
+#tro .dc-dim.tro-hien{animation:tro-mo .2s ease-out both}
+#tro .dc-result.tro-the{max-height:calc(100% - var(--sa-top) - var(--sa-bottom) - 56px);top:calc(50% + 14px);gap:8px;padding-top:30px}
+#tro .dc-result.tro-hien{animation:tro-phong .2s ease-out both}
+@keyframes tro-mo{from{opacity:0}}
+@keyframes tro-phong{from{opacity:0;transform:translate(-50%,-50%) scale(.95)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#tro .tro-tieu{font:700 20px var(--display);color:var(--jade);letter-spacing:.5px;line-height:1.1}
+#tro .tro-sao span{display:inline-block}
+#tro .tro-sao .bat{animation:tro-sao .42s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes tro-sao{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none;opacity:1}}
+#tro .tro-nhan{font-size:12px;font-weight:700;color:var(--slate-muted);margin-bottom:3px}
+#tro .tro-dap{padding:6px 10px;border-radius:10px;background:rgba(168,50,42,.07);border:1px solid rgba(168,50,42,.22)}
+#tro .tro-dap .han{font:700 18px var(--han);color:var(--slate)}
+#tro .tro-dap .py{font-size:13px;color:var(--slate-muted)}
+#tro .tro-tu{display:flex;flex-direction:column;min-height:64px;flex:0 1 auto;overflow:hidden}
+#tro .tro-tu ul{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain;max-height:150px;border-radius:10px;background:rgba(255,255,255,.5);border:1px solid rgba(36,50,58,.1)}
+#tro .tro-tu li+li{border-top:1px solid rgba(36,50,58,.08)}
+#tro .tro-tu button{width:100%;display:flex;align-items:baseline;gap:8px;padding:5px 10px;border:0;background:none;text-align:left;color:var(--slate);-webkit-tap-highlight-color:transparent}
+#tro .tro-tu button:disabled{cursor:default;color:var(--slate)}
+#tro .tro-tu button svg{margin-left:auto;align-self:center;flex:none;color:var(--jade)}
+#tro .tro-tu .han{font:700 16px var(--han)}
+#tro .tro-tu .py{font-size:13px;color:var(--slate-muted)}
+#tro .tro-tu .ng{font-size:13px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tro .tro-tu .dau-sai{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--lacquer);border-radius:999px;padding:1px 7px;align-self:center}
+#tro .tro-tu button.sai .han{color:var(--lacquer)}
+#tro .tro-phao{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#tro .tro-phao i{position:absolute;top:-14px;left:var(--x);width:var(--w);height:var(--h);background:var(--c);border-radius:1px;opacity:0;animation:tro-roi var(--d) ease-in var(--dl) both}
+@keyframes tro-roi{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),105vh) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){#tro .dc-dim.tro-hien,#tro .dc-result.tro-hien,#tro .tro-sao .bat{animation:none}#tro .tro-phao{display:none}}

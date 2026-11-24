@@ -47,3 +47,30 @@ Dùng lại được: nút son × + ô điểm + khung mây đề (bộ 2026-11-
 App đang có: màn chọn màn + màn Câu cá dựng theo ảnh mẫu (web/src/ui/tro/), thẻ kết quả tạm = thẻ kết quả bài Đàn cầm (.dc-result).
 Lưu: design/screens/TroCungNgoc-ket-qua-{3-sao,1-sao,thua,khong-sao-moi,du-thuong}-ngang.png, TroCungNgoc-{dung-sai,roi-van,bien-soan}-ngang.png.
 ```
+
+## Bổ sung V-263 (2026-11-24) — phần tử mới cần vẽ
+Code đã dựng tạm (V-263, luật R-TRO-12…15 ở `docs/testing/quy_tac/TRO.md`) trên thẻ `.dc-result` đang mượn và khung tròn ô điểm;
+ảnh tạm: `docs/tasks/anh/V263-ket-qua.jpg`. Nhờ thiết kế vẽ hình cuối cho các phần tử dưới (giữ nhịp / con số — chỉ đổi hình):
+
+```text
+BỔ SUNG PHIẾU (V-263): thẻ kết quả + HUD trò Cung Ngọc — phần tử mới (ngang 844×390, phong cách bộ 2026-11-24.2)
+
+1. Chữ "Hoàn thành!" — tiêu đề thẻ khi thắng (trên hàng sao). Thua giữ chữ thua có sẵn ("Hết mồi câu" / "Hết ngọc hộ mệnh").
+2. SAO BẬT — 3 sao lớn bật lần lượt ở 120 / 250 / 380 ms (mỗi sao 420 ms: phóng 0,2 → 1,25 → 1, xoay −25° → 8° → 0°); sao chưa
+   đạt xám. Vẽ: sao đạt + sao chưa đạt (cỡ trên thẻ) — có thể dùng lại sao của màn chọn màn phóng to.
+3. PHÁO GIẤY — 26 mảnh giấy chữ nhật (5×7 / 7×11), 5 màu, rơi từ đỉnh màn khi thắng (1,3–1,84 s). Thiết kế chọn 5 màu (đang tạm:
+   vàng gold, ngọc lục jade, son lacquer, vàng notice-trail, chàm book-indigo-light) hoặc đổi sang cánh hoa / bong bóng hợp đáy biển.
+4. DANH SÁCH TỪ CỦA VÁN — khung cuộn trong thẻ, tiêu đề "Từ trong ván"; mỗi dòng: chữ Hán · pinyin · nghĩa ngắn · loa (từ có âm,
+   chạm nghe); từ sai có nhãn "sai" (viên son) + chữ Hán màu son. Thắng: mọi từ (10 dòng, Xâu ngọc 3); thua: các từ tới câu thua.
+5. Ô "ĐÁP ÁN CÂU VỪA RỒI" — chỉ khi thua, trên danh sách từ: nhãn "Đáp án câu vừa rồi" + chữ Hán (Xâu ngọc: cả câu) + dòng
+   "pinyin · nghĩa". Đang tạm: ô nền son nhạt viền son.
+6. NÚT NHẠC / TIẾNG — hai nút tròn ngay dưới nút son × (mọi màn trò, cả màn chọn màn): hình nốt nhạc / loa; trạng thái bật và tắt
+   (tắt đang tạm: khung xám + gạch chéo son). Đang tạm dùng khung tròn ô điểm thu nhỏ (đường kính ~36).
+7. PHẢN HỒI ĐÚNG / SAI (bổ sung mục 2 phiếu gốc) — viền ô đề xanh (đúng) / đỏ (sai) mờ dần 0,6 s; viên chữ dưới ô đề
+   "Chính xác! <pinyin> · <nghĩa>" (xanh) / "Chưa đúng, thử lại nhé!" (son), hiện 1,3 s.
+
+Chuỗi mới: "Hoàn thành!", "Từ trong ván", "sai", "Đáp án câu vừa rồi", "Chính xác! {pinyin} · {nghĩa}", "Chưa đúng, thử lại nhé!",
+"Nhạc", "Tiếng".
+Lưu thêm: design/screens/TroCungNgoc-ket-qua-thang-phao-ngang.png, TroCungNgoc-ket-qua-thua-dap-an-ngang.png,
+TroCungNgoc-nut-nhac-tieng.png (bật / tắt).
+```

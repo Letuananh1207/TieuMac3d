@@ -2,7 +2,8 @@
  * Màn kéo thả **Đưa cá về hang** của trò từ vựng 2D (V-262 đợt 2) theo ảnh mẫu 2026-11-24.2
  * (`TroCungNgoc-dua-ca-ve-hang-ngang.png` — R-TRO-10) + phần vẽ dùng chung với Xâu chuỗi ngọc (`tuVungTroXau.ts`).
  * Hang, án xà cừ, nút mây là cảnh tĩnh trong nền của màn; cá, ngọc, mạng cắt từ ảnh mẫu (`ui/tro/troArt.ts`); chữ, nhãn, dây,
- * chỗ trống do code vẽ. Cùng tầng `main.ts` (ghép games + ui).
+ * chỗ trống do code vẽ. Cùng tầng `main.ts` (ghép games + ui). V-263: "vút" nhấc cá, bong bóng vào hang (R-TRO-12), hiệu ứng
+ * đúng / sai + chuyển câu (R-TRO-13), nhịp hết ván (R-TRO-14).
  */
 import { HANG, NHAN_HANG, caHetLan, hangTaiDiem, viTriCaBoi } from './games/tuVungTro/duaCa';
 import { nghiaNgan, type CauTro } from './games/tuVungTro/de';
@@ -10,11 +11,13 @@ import { Van, type KetQuaVan } from './games/tuVungTro/van';
 import { MAU_CHU, trungNutDong, veDauMan } from './tuVungTroVe';
 import { VI_TRI, type TroArt } from './ui/tro/troArt';
 import { FONT_HAN, FONT_VIET, napChu, taiTam, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
+import { KET_THUC, lacGoc, phongVao, PhanHoi } from './ui/tro/troHieuUng';
+import type { TroTieng } from './ui/tro/troSound';
 
-/** Ba ngọc hộ mệnh góc trên trái (như mẫu: cách nhau 41). */
-export function veMang(g: CanvasRenderingContext2D, art: TroArt, con: number): void {
+/** Ba ngọc hộ mệnh góc trên trái (như mẫu: cách nhau 41); ngọc vừa mất nảy (R-TRO-13). */
+export function veMang(g: CanvasRenderingContext2D, art: TroArt, con: number, ph?: PhanHoi, t = 0): void {
   const [x, y, w, h] = VI_TRI['ngoc-mang'];
-  for (let i = 0; i < 3; i++) veHinh(g, art['ngoc-mang'], [x + i * 41.5, y, w, h], { xam: i >= con });
+  for (let i = 0; i < 3; i++) veHinh(g, art['ngoc-mang'], [x + i * 41.5, y, w, h], { xam: i >= con, k: ph?.mangK(t, i) });
 }
 
 /** Viên nhãn kem viền nâu (màu bảng nhãn trong mẫu) vừa chữ, tâm (x, y). */
@@ -44,6 +47,7 @@ export interface DuaCaMo {
   cau: readonly CauTro[];
   xong(kq: KetQuaVan): void;
   dong(): void;
+  am(id: TroTieng): void;
 }
 
 export class DuaCaCanh implements TroCanh {
@@ -55,6 +59,11 @@ export class DuaCaCanh implements TroCanh {
   private giu: { x: number; y: number } | null = null;
   private veLai: { x: number; y: number; t: number } | null = null;
   private vaoHang: { k: number; x: number; y: number; t: number; chu: string } | null = null;
+  private readonly ph = new PhanHoi();
+  /** lúc cá hiện ra (phóng vào) */
+  private tRa = 0;
+  /** lúc thả sai hang (cá lắc) */
+  private tSai = -99;
   private hetLuc = -1;
   private daBao = false;
   private tNow = 0;
@@ -86,8 +95,15 @@ export class DuaCaCanh implements TroCanh {
   private caMoi(t: number): void {
     this.sDa = 0;
     this.tDoan = t;
+    this.tRa = t;
     this.giu = null;
     this.veLai = null;
+  }
+
+  /** Mất ngọc (sai hang / lỡ làn): rung đề, ngọc vừa mất nảy, tiếng sai. */
+  private matNgoc(t: number): void {
+    this.ph.sai(t, this.van.mang);
+    this.m.am('sai');
   }
 
   ve(g: CanvasRenderingContext2D, t: number): void {
@@ -104,6 +120,7 @@ export class DuaCaCanh implements TroCanh {
     // cá lỡ: bơi hết làn → mất ngọc, quay lại đầu làn
     if (c && !this.giu && !this.vaoHang && caHetLan(this.soGiay(t), this.m.man)) {
       this.van.lo();
+      this.matNgoc(t);
       if (!this.van.ketThuc) this.caMoi(t);
     }
     // gợi ý kéo (màn 1, cá đầu, chưa chạm): đường chấm + bàn tay
@@ -129,28 +146,37 @@ export class DuaCaCanh implements TroCanh {
       this.veCa(g, v.x + (h.x - v.x) * k, v.y + (h.y - v.y) * k, v.chu, 1 - 0.7 * k, 1 - k);
       if (k >= 1) {
         this.vaoHang = null;
-        if (!this.van.ketThuc) this.caMoi(t);
+        if (!this.van.ketThuc) {
+          this.caMoi(t);
+          this.ph.doiCau(t);
+        }
       }
     } else if (c) {
       const p = this.viTriCa(t);
-      this.veCa(g, p.x, p.y, c.tu.han, this.giu ? 1.06 : 1, 1);
+      const pv = phongVao(t - this.tRa, this.ph.giam);
+      this.veCa(g, p.x, p.y, c.tu.han, this.giu ? 1.06 : pv.k, pv.alpha, lacGoc(t - this.tSai, this.ph.giam));
     }
-    veDauMan(g, art, c ? c.tu.han : '', `${this.van.daXong} / ${this.van.tong}`, FONT_HAN);
-    veMang(g, art, this.van.mang);
+    veDauMan(g, art, this.vaoHang?.chu ?? c?.tu.han ?? '', `${this.van.daXong} / ${this.van.tong}`, { font: FONT_HAN, ph: this.ph, t });
+    veMang(g, art, this.van.mang, this.ph, t);
     if (this.van.ketThuc && !this.vaoHang) {
       if (this.hetLuc < 0) this.hetLuc = t;
-      if (!this.daBao && t - this.hetLuc > 0.7) {
+      if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
         this.daBao = true;
         this.m.xong(this.van.ketQua());
       }
     }
   }
 
-  private veCa(g: CanvasRenderingContext2D, x: number, y: number, chu: string, k: number, alpha: number): void {
+  private veCa(g: CanvasRenderingContext2D, x: number, y: number, chu: string, k: number, alpha: number, xoay = 0): void {
     const v = VI_TRI['ca-1'];
-    veHinh(g, this.art['ca-1'], taiTam(v, x, y), { k, alpha });
+    veHinh(g, this.art['ca-1'], taiTam(v, x, y), { k, alpha, xoay });
     g.save();
     g.globalAlpha = alpha;
+    if (xoay) {
+      g.translate(x, y);
+      g.rotate(xoay);
+      g.translate(-x, -y);
+    }
     vietChu(g, chu, x + 0.04 * v[2] * k, y - 0.01 * v[3] * k, { size: 21 * k, font: FONT_HAN, color: '#5B3B26', maxW: 62 * k });
     g.restore();
   }
@@ -174,6 +200,7 @@ export class DuaCaCanh implements TroCanh {
     this.sDa = this.soGiay(t);
     this.tDoan = null;
     this.giu = { x: p.x, y: p.y };
+    this.m.am('vut');
   }
 
   keo(x: number, y: number): void {
@@ -191,7 +218,14 @@ export class DuaCaCanh implements TroCanh {
       if (kq === 'dung') {
         this.vaoHang = { k, x: tu.x, y: tu.y, t, chu: c.tu.han };
         this.tDoan = null;
+        this.ph.dung(t, c.tu.pinyin, nghiaNgan(c.tu.meaning));
+        this.m.am('bong');
+        this.m.am('dung');
         return;
+      }
+      if (kq === 'sai') {
+        this.matNgoc(t);
+        this.tSai = t;
       }
     }
     // sai hang / thả giữa nước → cá quay về làn, bơi tiếp
