@@ -29,7 +29,8 @@ import { moTheKetQua, type TuDong } from './ui/tro/troKetQua';
 import { TroNutAm } from './ui/tro/troNutAm';
 import type { TroTieng } from './ui/tro/troSound';
 import { GUIDE_RANGE } from './zones/gameGuides';
-import { laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, troRewardLabel, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
+import { laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
+import { diemLine } from './zones/diemTro';
 import { napCap, TU_SO, tuTheoMa, type Tu } from './zones/tuVung/tu';
 import { troTrialAct } from './zones/walletRules';
 
@@ -39,8 +40,6 @@ export interface TroHost {
   /** màn trò mở: cảnh dừng vẽ, nhân vật đứng yên (R-TRO-1) */
   cover(): void;
   uncover(): void;
-  /** tiền vừa cộng (R-TIEN-5 — hiện khi về cảnh) */
-  coins(amount: number, label: string, balance: number): void;
 }
 
 interface Dang {
@@ -267,19 +266,15 @@ export class TuVungTro {
     const d = this.dang;
     if (!d || so !== this.van) return;
     const v = { game: d.game, cap: d.spot.cap, man, sao: kq.sao, sai: kq.sai };
-    const saoMoi = Math.max(0, kq.sao - (this.sao()[man - 1] ?? 0));
     let r: TroActReply | null;
     const trial = this.host.trial;
     if (trial) {
-      const t = troTrialAct(trial.wallet, v, new Date());
+      const t = troTrialAct(trial.wallet, v, Date.now());
       trial.update(() => t.wallet);
       r = t.reply;
     } else r = d.luu ? await troAct(v) : null;
     if (!this.dang || so !== this.van) return;
-    if (r?.ok) {
-      d.luu = r.tro;
-      if (r.amount > 0) this.host.coins(r.amount, troRewardLabel(d.game, man, r.amount), r.balance);
-    }
+    if (r?.ok) d.luu = r.tro; // điểm của trò ghi trên thẻ kết quả, không Văn tiền (R-TRO-7, R-DIEM-7)
     // luồng kết thúc (R-TRO-14): đồng hồ đóng băng, tiếng thắng / thua, tiếng sao sau 600 ms
     this.canvas.dongBang('the', true);
     this.am.play(kq.thua ? 'thua' : 'thang');
@@ -301,7 +296,7 @@ export class TuVungTro {
         tong: kq.tong,
         tu: tuDong,
         dapAn: kq.thua ? (vt?.dapAn(kq.xong) ?? null) : null,
-        thuong: r?.ok ? { amount: r.amount, du: r.capped && r.amount < saoMoi } : null,
+        diem: r?.ok ? diemLine(r.diem) : null,
         coManSau: man < d.man.length,
       },
       { manSau: () => this.choi(man + 1), choiLai: () => this.choi(man), chonMan: () => this.chonMan(), tap: () => this.am.play('tap') },

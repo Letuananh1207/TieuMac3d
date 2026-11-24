@@ -20,10 +20,10 @@ describe('Biển tên trò chơi — R-GIAO-2', () => {
   it('R-GIAO-2: bảng cách chơi — đủ 4 mục theo thứ tự, mẹo của NPC bàn; Đấu chữ / Lưu Thương đã bỏ (V-206)', () => {
     for (const kind of ['co']) {
       const g = gameGuide(kind)!;
-      expect(g.sections.map((x) => x.title)).toEqual(['Mục tiêu', 'Mỗi lượt', 'Thắng · thua · hoà', 'Vào bàn · rời bàn']);
+      expect(g.sections.map((x) => x.title)).toEqual(['Mục tiêu', 'Mỗi lượt', 'Thắng · thua · hoà', 'Vào bàn · rời bàn', 'Quân cờ']);
       expect(JSON.stringify(g)).not.toMatch(/[\u4e00-\u9fff]{2}/); // tên bảng không kèm chữ Hán (R-HUD-4); mẹo một chữ 木 là nội dung học
     }
-    expect(gameGuide('co')!.tipBy).toBe('tieu-mac');
+    expect(gameGuide('co')!.tipBy).toBe('quan-su'); // Kỳ Muội — đối thủ mọi bàn cờ (R-NPC-13)
     expect(gameGuide('dau-chu')).toBeNull();
     expect(gameGuide('luu-thuong')).toBeNull();
     expect(gameGuide('khac')).toBeNull();

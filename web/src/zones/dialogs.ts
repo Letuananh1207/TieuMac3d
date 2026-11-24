@@ -4,6 +4,7 @@
  */
 import { placeName } from './journeyMap';
 import { LONG_CUNG_DIALOGS } from './longCungThoai';
+import { CHU_TRO_DIALOGS, doiQuaChoice } from './chuTroThoai';
 
 /** vùng học bài từ: tên lấy từ bản đồ (R-HANH-1), không viết cứng */
 const FOREST = placeName('rung-truc');
@@ -16,7 +17,7 @@ export interface DialogChoice {
   /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `sach-mau` = Tô đại nương mở Sách mẫu trang phục (R-TP-7 — `sachMauGhep.ts`); `alms` = cho
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro';
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro' | 'doi-qua';
   /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · "Thi ngay" (R-LOP-2) */
   lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'thi-ngay';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
@@ -26,6 +27,8 @@ export interface DialogChoice {
    *  `troCach` = mở bảng "Cách chơi" của trò thay vì vào chơi */
   tro?: string;
   troCach?: boolean;
+  /** "Đổi quà" của chủ trò cho `action: 'doi-qua'` (R-DIEM-5 — `doiQua.ts`): mã trò có quỹ điểm (`DIEM_TRO`) */
+  qua?: string;
 }
 
 /** Một câu NPC nói, kèm các lựa chọn (1–3; câu nào cũng có "Tạm biệt"). */
@@ -168,11 +171,11 @@ export const DIALOGS: Dialog[] = [
       {
         id: 'chao',
         text: 'Em đến chơi à? Tỷ trông sân Kỳ Văn Uyển đó. Trong sân có bàn đá dài Ngũ Tử Kỳ — ba chỗ, ai đến trước ngồi trước nha.',
-        choices: [{ text: 'Ngũ Tử Kỳ chơi thế nào?', next: 'co' }, BYE],
+        choices: [{ text: 'Ngũ Tử Kỳ chơi thế nào?', next: 'co' }, doiQuaChoice('co'), BYE], // Kỳ Muội — chủ trò Cờ caro: Đổi quà (R-DIEM-5, R-NPC-13)
       },
       {
         id: 'co',
-        text: 'Em cầm quân đen, đi trước; Tiểu Mặc cầm quân trắng. Mỗi lượt đặt một quân vào giao điểm trống. Bên nào có 5 quân liền nhau theo hàng ngang, dọc hay chéo trước thì thắng — dễ lắm, em thử một ván nhé.',
+        text: 'Em cầm quân đen, đi trước; tỷ cầm quân trắng — ngồi bàn nào cũng gặp tỷ. Mỗi lượt đặt một quân vào giao điểm trống. Bên nào có 5 quân liền nhau theo hàng ngang, dọc hay chéo trước thì thắng — dễ lắm, em thử một ván nhé.',
         choices: [{ text: 'Vào bàn thế nào?', next: 'vao' }, { text: 'Hỏi chuyện khác', next: 'chao' }, BYE],
       },
       {
@@ -284,6 +287,7 @@ export const DIALOGS: Dialog[] = [
     ],
   },
   ...LONG_CUNG_DIALOGS, // chủ trò Long Cung ở Cung Ngọc (V-264)
+  ...CHU_TRO_DIALOGS, // Cầm Nương (đàn) — chủ trò đổi quà (V-265); Kỳ Muội (cờ) ở trên
 ];
 
 /** Lỗi dữ liệu hội thoại: câu bắt đầu / câu tiếp không tồn tại, câu thiếu "Tạm biệt", quá 3 lựa chọn, mã trùng. */
@@ -296,7 +300,9 @@ export function checkDialog(d: Dialog): string[] {
   }
   if (!ids.has(d.start)) out.push(`${d.npc}: câu bắt đầu "${d.start}" không có`);
   for (const l of d.lines) {
-    if (l.choices.length < 1 || l.choices.length > 3) out.push(`${d.npc}/${l.id}: cần 1–3 lựa chọn`);
+    // 1–3 lựa chọn; chủ trò có "Đổi quà" được 4 (Chơi · Cách chơi · Đổi quà · Tạm biệt — R-DIEM-5)
+    const max = l.choices.some((c) => c.action === 'doi-qua') ? 4 : 3;
+    if (l.choices.length < 1 || l.choices.length > max) out.push(`${d.npc}/${l.id}: cần 1–${max} lựa chọn`);
     if (!l.choices.some((c) => c.next === null)) out.push(`${d.npc}/${l.id}: thiếu lựa chọn đóng (Tạm biệt)`);
     for (const c of l.choices) if (c.next !== null && !ids.has(c.next)) out.push(`${d.npc}/${l.id}: "${c.text}" trỏ tới câu không có "${c.next}"`);
   }

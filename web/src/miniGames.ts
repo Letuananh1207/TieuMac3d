@@ -22,7 +22,8 @@ import { fluteVolume, LamSound, ramp, RAIN_LEVEL, RAIN_RAMP_SECONDS, waterVolume
 import type { Dialog, DialogChoice } from './zones/dialogs';
 import { miniGameSigns, type GameSign } from './zones/gameGuides';
 import type { SeatSpot } from './zones/seats';
-import type { GameEarning, GameKind, GameOutcome } from './zones/wallet';
+import type { GameKind, GameOutcome } from './zones/wallet';
+import type { DiemCong } from './zones/diemTro';
 
 /** Chỗ dựa `main.ts` đưa cho các trò. */
 export interface MiniHost {
@@ -48,8 +49,8 @@ export interface MiniHost {
   openGuide(kind: string): void;
   /** ngồi xuống chỗ [spot] (không góc từ mắt): camera ngôi 3 lùi [view.dist], ngẩng [view.pitch], lệch [view.side] rad */
   sit(spot: { x: number; y: number; z: number; rotY: number }, view: { dist: number; pitch: number; side?: number }): void;
-  /** hết ván / bài: ghi thưởng (Flutter hoặc ví thử) + ví HUD "+n · …" */
-  earn(game: GameKind, outcome: GameOutcome, song?: string): Promise<GameEarning | null>;
+  /** hết bài: ghi điểm của trò (Flutter hoặc ví thử — R-DIEM-2), không Văn tiền */
+  earn(game: GameKind, outcome: GameOutcome, song?: string): Promise<DiemCong | null>;
   /** tiền cộng ngoài trò (bán măng): xu to "+n Văn tiền" / "Bán măng" (V-201) */
   coins(amount: number, label: string, balance: number): void;
 }

@@ -1,11 +1,11 @@
 /**
  * Kho ví thử trong trình duyệt (R-TIEN-7 — chạy không có Flutter, vd. `npm run dev`): một khoá `localStorage`
- * `hoc-xa.thu.v1` giữ `TrialWallet` (số dư, thưởng trò hôm nay, đồ sở hữu, nhà, bài đã học). Đọc / ghi bọc `try/catch`:
+ * `hoc-xa.thu.v1` giữ `TrialWallet` (số dư, đồ sở hữu, nhà, bài đã học, điểm trò chơi…). Đọc / ghi bọc `try/catch`:
  * bị chặn (ẩn danh, chặn dữ liệu trang) → giữ trong bộ nhớ, trang vẫn chạy. Tách hẳn dữ liệu app (`ProgressStore` của
- * Flutter) — không chép qua lại. `?tien=xoa` xoá kho thử. Luật: `zones/walletRules.ts`.
+ * Flutter) — không chép qua lại. `?tien=xoa` xoá kho thử, `?diem=<số>` đặt mọi quỹ điểm thử (R-DIEM-4). Luật: `zones/walletRules.ts`.
  */
 import { chooseGender, type GenderResult } from '../zones/gioiTinh';
-import { newTrial, parseTrial, type TrialWallet } from '../zones/walletRules';
+import { newTrial, parseTrial, setTrialDiem, type TrialWallet } from '../zones/walletRules';
 
 /** Khoá lưu (đổi dạng dữ liệu → đổi số phiên bản). */
 export const TRIAL_KEY = 'hoc-xa.thu.v1';
@@ -26,6 +26,12 @@ export function wantsReset(search: string): boolean {
 export function wantsCoins(search: string): number | null {
   const v = new URLSearchParams(search).get('tien');
   return v !== null && /^\d{1,9}$/.test(v) ? Number(v) : null;
+}
+
+/** URL có `diem=<số nguyên ≥ 0>` → đặt mọi quỹ điểm thử (R-DIEM-4); không có / sai dạng → `null`. */
+export function wantsDiem(search: string): number | null {
+  const v = new URLSearchParams(search).get('diem');
+  return v !== null && /^\d{1,6}$/.test(v) ? Number(v) : null;
 }
 
 export class TrialStore {
@@ -94,11 +100,14 @@ function browserStorage(): KeyValue | null {
 export function openTrialStore(): TrialStore {
   const store = new TrialStore(browserStorage());
   const coins = wantsCoins(location.search);
-  if (wantsReset(location.search) || coins !== null) {
-    if (coins === null) store.reset();
-    else store.update((w) => ({ ...w, coins })); // nạp thử để mua sắm — giữ mọi dữ liệu khác
+  const diem = wantsDiem(location.search);
+  if (wantsReset(location.search) || coins !== null || diem !== null) {
+    if (wantsReset(location.search)) store.reset();
+    else if (coins !== null) store.update((w) => ({ ...w, coins })); // nạp thử để mua sắm — giữ mọi dữ liệu khác
+    if (diem !== null) store.update((w) => setTrialDiem(w, diem, Date.now())); // mọi quỹ điểm thử = n, để thử đổi quà (R-DIEM-4)
     const q = new URLSearchParams(location.search);
     q.delete('tien');
+    q.delete('diem');
     const s = q.toString();
     history.replaceState(history.state, '', `${location.pathname}${s ? `?${s}` : ''}${location.hash}`);
   }

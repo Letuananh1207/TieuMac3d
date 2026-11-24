@@ -1,8 +1,10 @@
 /**
- * Tiến độ trò từ vựng theo vùng (R-TRO-3/7/8, V-262): sao từng màn + từ sai ván gần nhất, thưởng **+1 mỗi sao mới** trong trần
- * trò chơi 60 / ngày (R-TIEN-3). **Chép** `app/lib/journey/tro.dart` (gốc — Flutter lưu + thưởng, `troAct`); trang chỉ tự tính khi
+ * Tiến độ trò từ vựng theo vùng (R-TRO-3/7/8, V-262): sao từng màn + từ sai ván gần nhất, đếm **sao mới** (điểm của trò ở
+ * `diemTro.ts` — R-TRO-7, R-DIEM-2). **Chép** `app/lib/journey/tro.dart` (gốc — Flutter lưu + tính điểm, `troAct`); trang chỉ tự tính khi
  * không có Flutter (ví thử R-TIEN-7). Đổi luật → sửa cả hai, test hai phía cùng ví dụ sổ. Thuần, không DOM.
  */
+import { parseDiemCong, type DiemCong } from './diemTro';
+
 /** Mã trò (docs/bridge.md `troAct.game`); trò mới thêm vào đây + `troGames` của `tro.dart`. Mò ngọc trai (`mo-ngoc`) — R-TRO-16. */
 export const TRO_MA = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'] as const;
 export type TroMa = (typeof TRO_MA)[number];
@@ -74,14 +76,14 @@ export interface VanXong {
 }
 
 export type KetThucVan =
-  | { ok: true; luu: TroLuu; amount: number; capped: boolean; saoMoi: number }
+  | { ok: true; luu: TroLuu; saoMoi: number }
   | { ok: false; reason: 'khoa' | 'bad' };
 
 /**
- * Ghi một ván vừa xong (R-TRO-7/8): giữ sao cao nhất, ghi từ sai ván này, thưởng +1 mỗi sao mới cắt cho vừa trần
- * (`earnedToday` = Văn tiền trò hôm nay, [tran] = trần ngày `GAME_DAILY_CAP` của `walletRules.ts`). Màn chưa mở → `khoa`; sai dạng → `bad`.
+ * Ghi một ván vừa xong (R-TRO-8): giữ sao cao nhất, ghi từ sai ván này, đếm sao mới (điểm: `diemSao` ở `diemTro.ts`). Màn chưa mở →
+ * `khoa`; sai dạng → `bad`.
  */
-export function ketThucVan(luu: TroLuu, v: VanXong, earnedToday: number, tran: number): KetThucVan {
+export function ketThucVan(luu: TroLuu, v: VanXong): KetThucVan {
   const okSo = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
   if (!laTroMa(v.game) || !okSo(v.cap, 0, 9) || !okSo(v.man, 1, 9999) || !okSo(v.sao, 0, 3)) return { ok: false, reason: 'bad' };
   const cu = troCap(luu, v.game, v.cap);
@@ -96,37 +98,20 @@ export function ketThucVan(luu: TroLuu, v: VanXong, earnedToday: number, tran: n
   const ids = [...new Set(v.sai.filter((x) => typeof x === 'string' && x.length > 0))];
   if (ids.length) sai[String(v.man)] = ids;
   else delete sai[String(v.man)];
-  const room = Math.max(0, tran - earnedToday);
-  const amount = Math.min(saoMoi, room);
-  return {
-    ok: true,
-    luu: { ...luu, [v.game]: { ...(luu[v.game] ?? {}), [String(v.cap)]: { sao, sai } } },
-    amount,
-    capped: earnedToday + amount >= tran,
-    saoMoi,
-  };
+  return { ok: true, luu: { ...luu, [v.game]: { ...(luu[v.game] ?? {}), [String(v.cap)]: { sao, sai } } }, saoMoi };
 }
 
-/** Câu trả lời `troAct` (docs/bridge.md) — Flutter hoặc ví thử. */
-export type TroActReply =
-  | { ok: true; tro: TroLuu; amount: number; balance: number; gameToday: number; capped: boolean }
-  | { ok: false; reason: string; balance: number | null };
+/** Câu trả lời `troAct` (docs/bridge.md) — Flutter hoặc ví thử; `diem` = điểm của trò vừa cộng (R-TRO-7), thiếu → không dòng điểm. */
+export type TroActReply = { ok: true; tro: TroLuu; saoMoi: number; diem: DiemCong | null } | { ok: false; reason: string };
 
 /** Đọc câu trả lời `troAct`; sai dạng → `null`. */
 export function parseTroActReply(raw: unknown): TroActReply | null {
   if (!raw || typeof raw !== 'object') return null;
   const o = raw as Record<string, unknown>;
-  const n = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.floor(v) : null);
   if (o.ok === true) {
-    const balance = n(o.balance);
-    if (balance === null) return null;
-    return { ok: true, tro: parseTroLuu(o.tro), amount: Math.max(0, n(o.amount) ?? 0), balance, gameToday: n(o.gameToday) ?? 0, capped: o.capped === true };
+    const saoMoi = typeof o.saoMoi === 'number' && Number.isInteger(o.saoMoi) && o.saoMoi > 0 ? o.saoMoi : 0;
+    return { ok: true, tro: parseTroLuu(o.tro), saoMoi, diem: parseDiemCong(o) };
   }
-  if (o.ok === false) return { ok: false, reason: typeof o.reason === 'string' ? o.reason : 'bad', balance: n(o.balance) };
+  if (o.ok === false) return { ok: false, reason: typeof o.reason === 'string' ? o.reason : 'bad' };
   return null;
-}
-
-/** Lý do trên xu thưởng (R-TIEN-5, R-TRO-7): "Câu cá · Màn 12"; đủ trần → nhãn đủ thưởng. */
-export function troRewardLabel(game: TroMa, man: number, amount: number): string {
-  return amount > 0 ? `${TEN_TRO[game]} · Màn ${man}` : 'Hôm nay trò chơi đã đủ thưởng';
 }

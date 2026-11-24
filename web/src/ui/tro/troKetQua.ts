@@ -8,7 +8,6 @@
 import '../danCamHud.css';
 import { phatTu } from '../amTu';
 import { ICON_AGAIN, ICON_LIST, strokeIcon } from '../trucLamIcons';
-import { coinIcon } from '../wallet';
 import type { Tu } from '../../zones/tuVung/tu';
 import { KET_THUC, phaoGiay } from './troHieuUng';
 
@@ -35,8 +34,8 @@ export interface KetQuaThe {
   tu: readonly TuDong[];
   /** thua: đáp án câu đang hỏi lúc thua */
   dapAn: { han: string; pinyin: string; nghia: string } | null;
-  /** dòng thưởng: số Văn tiền (0 = không có sao mới), `du` = đủ trần, `null` = không lưu (bản cũ) */
-  thuong: { amount: number; du: boolean } | null;
+  /** dòng điểm của trò "+4 Vảy cá" (đủ trần: "Hôm nay đã đủ 30 Vảy cá", `off`) — R-DIEM-7; `null` = không dòng */
+  diem: { text: string; off: boolean } | null;
   coManSau: boolean;
 }
 
@@ -123,10 +122,10 @@ export function moTheKetQua(layer: HTMLElement, k: KetQuaThe, on: KetQuaNut, ran
   }
   head.append(k.thua ? el('span', 'dc-rank', k.thuaChu) : sao, el('span', 'dc-pct', `${k.dung} / ${k.tong}`));
   const reward = el('div', 'dc-reward');
-  if (k.thuong && k.thuong.amount > 0) reward.append(coinIcon(20), `+${k.thuong.amount} Văn tiền`);
-  else if (k.thuong?.du) {
-    reward.classList.add('off');
-    reward.append('Hôm nay trò chơi đã đủ thưởng');
+  // biểu tượng đơn vị điểm chờ thiết kế (phiếu 2026-11-24-doi-qua-diem-tro) — tạm chỉ chữ
+  if (k.diem) {
+    if (k.diem.off) reward.classList.add('off');
+    reward.append(k.diem.text);
   }
   const btns = el('div', 'dc-btns');
   const nut = (icon: Element | null, text: string, act: () => void, cls: string): HTMLButtonElement => {

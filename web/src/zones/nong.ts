@@ -298,6 +298,9 @@ export const pondOrder = (p: readonly Fish[]): Fish[] => [...p].sort((a, b) => F
 
 const goodPrice = (item: string): number | null => FARM_GOODS.find((g) => g.item === item)?.price ?? null;
 
+/** +1 vật nuôi [item] vào Kho nông trại (chưa thả) — quà đổi điểm trò chơi (R-DIEM-6); không phải vật nuôi → giữ nguyên. */
+export const addAnimal = (s: NongState, item: string): NongState => (isAnimal(item) ? { ...s, nuoi: add(s.nuoi, item, 1) } : s);
+
 /** Mua [count] món ở Cửa hàng nông trại với [coins] Văn (R-NONG-11): vật nuôi → Kho nông trại (chưa thả), thức ăn cá → kho. */
 export function buyNong(s: NongState, item: string, coins: number, count = 1): NongResult {
   const n = Math.max(1, Math.floor(count));

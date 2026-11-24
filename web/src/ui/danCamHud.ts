@@ -6,8 +6,7 @@
  */
 import './danCamHud.css';
 import { keyCap } from './trucLamFaces';
-import { ICON_AGAIN, ICON_BACK, ICON_LIST, ICON_NOTE, ICON_PAUSE, ICON_STAND, ICON_TICK, qinIcon, strokeIcon } from './trucLamIcons';
-import { coinIcon } from './wallet';
+import { ICON_AGAIN, ICON_BACK, ICON_LIST, ICON_NOTE, ICON_PAUSE, ICON_STAND, qinIcon, strokeIcon } from './trucLamIcons';
 
 export const CUNG = ['Cung', 'Thương', 'Giốc', 'Chuỷ', 'Vũ'] as const;
 
@@ -18,10 +17,10 @@ export interface DanSongRow {
   len: string;
   /** hạng tốt nhất hôm nay ("Thanh nhã"), chưa đàn → không có */
   best?: string;
-  rewarded: boolean;
 }
 
-export type DanReward = { kind: 'coins'; n: number } | { kind: 'song' } | { kind: 'capped' };
+/** Dòng điểm trên thẻ kết quả bài (R-DIEM-7): "+3 Nốt nhạc"; đủ trần → `off`. */
+export type DanReward = { text: string; off: boolean };
 
 export type DanView =
   | { mode: 'chon' }
@@ -59,10 +58,8 @@ const T = {
   songSub: '3 bài · chạm đúng lúc nốt rơi',
   stand: 'Đứng dậy',
   standSub: 'Rời tảng đá',
-  note: 'mỗi bài thưởng 1 lần / ngày',
   best: (g: string) => `Tốt nhất: ${g}`,
   notToday: 'Chưa đàn hôm nay',
-  rewarded: 'Đã thưởng hôm nay',
   high: 'Bổng',
   low: 'Trầm',
   hay: 'Hay',
@@ -70,9 +67,6 @@ const T = {
   miss: 'Trượt',
   again: 'Đàn lại',
   other: 'Chọn bài khác',
-  songRewarded: 'Bài này hôm nay đã thưởng',
-  capped: 'Hôm nay trò chơi đã đủ thưởng',
-  reward: (n: number) => `+${n} Văn tiền`,
   pause: 'Tạm dừng',
   back: 'Quay lại',
 } as const;
@@ -220,19 +214,14 @@ export class DanCamHud {
     const back = button('dc-round', T.back);
     back.append(strokeIcon(18, ICON_BACK, 2.4));
     back.addEventListener('click', () => this.on.back());
-    head.append(back, node('span', 'dc-title', T.song), node('span', 'dc-sub', T.note));
+    head.append(back, node('span', 'dc-title', T.song)); // bỏ "mỗi bài thưởng 1 lần / ngày" (R-CAM-4, V-265)
     const ul = node('ul', 'dc-songs');
     songs.forEach((s, i) => {
       const li = node('li');
       const b = button('dc-song');
       const tags = node('span', 'dc-tags');
       if (s.best) tags.append(node('span', 'dc-best', T.best(s.best)));
-      if (s.rewarded) {
-        const r = node('span', 'dc-rewarded');
-        r.append(strokeIcon(12, ICON_TICK, 3), T.rewarded);
-        tags.append(r);
-      }
-      if (!s.best && !s.rewarded) tags.append(node('span', 'dc-not', T.notToday));
+      if (!s.best) tags.append(node('span', 'dc-not', T.notToday));
       const mid = node('span', 'dc-song-t');
       mid.append(node('b', '', s.name), tags);
       b.append(node('span', 'dc-num', String(i + 1)), mid, node('span', 'dc-len', s.len));
@@ -376,10 +365,10 @@ export class DanCamHud {
     };
     counts.append(cell(v.hay, T.hay, 'hay'), cell(v.duoc, T.duoc, 'duoc'), cell(v.miss, T.miss, 'miss'));
     const reward = node('div', 'dc-reward');
-    if (v.reward?.kind === 'coins') reward.append(coinIcon(20), T.reward(v.reward.n));
-    else if (v.reward) {
-      reward.classList.add('off');
-      reward.append(v.reward.kind === 'song' ? T.songRewarded : T.capped);
+    // điểm của trò "+3 Nốt nhạc" (R-DIEM-7); biểu tượng đơn vị chờ thiết kế (phiếu 2026-11-24-doi-qua-diem-tro)
+    if (v.reward) {
+      if (v.reward.off) reward.classList.add('off');
+      reward.append(v.reward.text);
     }
     const btns = node('div', 'dc-btns');
     btns.append(

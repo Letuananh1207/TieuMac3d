@@ -19,12 +19,11 @@ describe('getProgress (docs/bridge.md)', () => {
 });
 
 describe('Văn tiền (docs/bridge.md)', () => {
-  it('R-TIEN-1: getProgress đọc số dư + trò hôm nay; thiếu coins → ví ẩn (null)', () => {
+  it('R-TIEN-1: getProgress đọc số dư (bản cũ còn gửi gameCoinsToday → bỏ qua); thiếu coins → ví ẩn (null)', () => {
     const p = parseProgress({ lessons: [], coins: 1280, gameCoinsToday: 24 });
     expect(p?.coins).toBe(1280);
-    expect(p?.gameCoinsToday).toBe(24);
+    expect(p && 'gameCoinsToday' in p).toBe(false);
     expect(parseProgress({ lessons: [] })?.coins).toBeNull();
-    expect(parseProgress({ lessons: [] })?.gameCoinsToday).toBe(0);
     expect(parseProgress({ lessons: [], coins: -3 })?.coins).toBe(0);
   });
 

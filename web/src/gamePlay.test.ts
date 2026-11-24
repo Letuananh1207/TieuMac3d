@@ -282,7 +282,7 @@ describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
     return { game, ended };
   }
 
-  it('R-TIEN-3: thắng ván cờ → báo một lần (co, thang); thẻ kết quả ghi "+3 Văn tiền" khi Flutter trả lời', () => {
+  it('R-DIEM-7: thắng ván cờ → báo một lần (co, thang); thẻ kết quả ghi "+3 Quân cờ" khi Flutter trả lời', () => {
     const { game, ended } = setupEarn(-22, 36);
     game.trySit();
     const g = game.gomoku!;
@@ -292,11 +292,11 @@ describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
     game.playAt({ x: 7, y: 7 });
     expect(ended).toHaveLength(1);
     expect(ended[0]).toMatchObject({ game: 'co', outcome: 'thang' });
-    expect(game.setReward(ended[0].result, '+3 Văn tiền')).toBe(true);
-    expect(game.view()).toMatchObject({ result: { outcome: 'thang', reward: '+3 Văn tiền' } });
+    expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(true);
+    expect(game.view()).toMatchObject({ result: { outcome: 'thang', reward: { text: '+3 Quân cờ' } } });
   });
 
-  it('R-TIEN-3: không thưởng (đủ trần) → thẻ không có dòng; trả lời đến sau "Ván mới" / "Rời bàn" → bỏ', () => {
+  it('R-DIEM-7: không có dòng → thẻ không có dòng; trả lời đến sau "Ván mới" / "Rời bàn" → bỏ', () => {
     const { game, ended } = setupEarn(-22, 36);
     game.trySit();
     const g = game.gomoku!;
@@ -306,8 +306,8 @@ describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
     expect(game.setReward(ended[0].result, null)).toBe(false);
     expect(game.view()?.result?.reward).toBeUndefined();
     game.newRound();
-    expect(game.setReward(ended[0].result, '+3 Văn tiền')).toBe(false);
+    expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(false);
     game.stand();
-    expect(game.setReward(ended[0].result, '+3 Văn tiền')).toBe(false);
+    expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(false);
   });
 });

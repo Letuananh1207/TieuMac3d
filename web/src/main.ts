@@ -12,6 +12,7 @@ import { attachCheDoNhap, troChuyenTrenThanh } from './input/cheDoNhap';
 import { Keyboard } from './input/keyboard';
 import { ChatRoom } from './chatRoom';
 import { WalletRoom } from './walletRoom';
+import { DoiQua } from './doiQua';
 import { AreaMapRoom } from './areaMapRoom';
 import { OrbitCamera } from './input/orbitCamera';
 import { attachPointerInput } from './input/pointers';
@@ -585,6 +586,7 @@ async function boot(): Promise<void> {
       if (c && sachMau.handles(c)) afterSay = () => sachMau.act(c); // Tô đại nương mở Sách mẫu trang phục (R-TP-7)
       if (c && walletRoom.handles(c)) afterSay = () => walletRoom.act(c); // Phúc đại thúc mở Tạp hoá (R-TIEN-6)
       if (c?.action === 'tro' && c.tro) afterSay = troChon(c.tro, !!c.troCach); // chủ trò Long Cung: Chơi / Cách chơi (V-264, R-TRO-1)
+      if (c && doiQua.handles(c) && runner) { const npc = runner.dialog.npc; afterSay = () => void doiQua.act(c, npc); } // chủ trò: Đổi quà (R-DIEM-5)
       return runner?.choose(i) ?? null;
     },
     () => {
@@ -715,7 +717,7 @@ async function boot(): Promise<void> {
     ended: (game, outcome, result) => walletRoom.gameEnded(game, outcome, result), // R-TIEN-3
     xungHo: (t) => xungHo(t, gioi),
   });
-  // Văn tiền (R-TIEN-1..7): ví HUD, thưởng trò, Tạp hoá qua chưởng quỹ — walletRoom.ts
+  // Văn tiền (R-TIEN-1..7): ví HUD, điểm trò chơi (R-DIEM-2), Tạp hoá qua chưởng quỹ — walletRoom.ts
   const walletRoom = new WalletRoom({
     bridge,
     trial,
@@ -728,6 +730,8 @@ async function boot(): Promise<void> {
     setReward: (result, line) => gamePlay.setReward(result, line),
   });
   walletRoom.sync(progress);
+  // điểm trò chơi + "Đổi quà" ở chủ trò (R-DIEM-5/6, V-265) — doiQua.ts
+  const doiQua = new DoiQua({ trial, say: (npc, text) => say(npc, text, () => {}) });
   // trò từ vựng 2D (V-262, R-TRO-1…9): biển chỗ vào → màn 2D phủ cảnh — tuVungTro.ts
   if (spec.troTuVung.length) {
     tro = new TuVungTro(
@@ -739,10 +743,6 @@ async function boot(): Promise<void> {
           player.moveTarget = null;
         },
         uncover: closeLesson,
-        coins: (amount, label, balance) => {
-          walletRoom.gardenCoins(amount, label, balance);
-          if (progress) progress = { ...progress, coins: balance };
-        },
       },
       spec.troTuVung,
     );
@@ -832,7 +832,7 @@ async function boot(): Promise<void> {
     groundAt,
     say: (id, text) => say(id, text, () => {}),
     chatSay: npcSay,
-    spent: (amount, label, balance, gameToday) => walletRoom.spent(amount, label, balance, gameToday),
+    spent: (amount, label, balance) => walletRoom.spent(amount, label, balance),
     almsSaved: (coins, alms) => {
       if (progress) progress = { ...progress, coins, alms };
     },

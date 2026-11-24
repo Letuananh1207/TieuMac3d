@@ -297,10 +297,10 @@ function checkScene(rel, raw, opt = {}) {
   all.push(...checkNpcRoutes(spec));
   all.push(...checkMang(spec));
   all.push(...checkGrass(spec));
-  // bàn chơi khu giao lưu (R-GIAO-1): NPC bàn cũng cần model
+  // bàn chơi khu giao lưu (R-GIAO-1): NPC bàn cũng cần model — trừ NPC trò chơi (`GAME_NPC_IDS`): thế bằng khối
   for (const t of spec.gameTables) {
     const has = existsSync(resolve(web, '..', 'design', 'models', `${t.npc}.glb`));
-    if (!has) all.push(`gameTables: thiếu design/models/${t.npc}.glb — bàn "${t.id}" không có NPC`);
+    if (!has && !GAME_NPCS.has(t.npc)) all.push(`gameTables: thiếu design/models/${t.npc}.glb — bàn "${t.id}" không có NPC`);
     console.log(`Bàn chơi ${t.id} (${t.kind}): tâm (${n(t.x)}; ${n(t.z)}) quay ${t.rotY ?? 0}° · NPC ${t.npc}${has ? '' : ' — THIẾU MODEL'}`);
   }
   // vùng đặt đồ trang trí tự do (R-NHA-7) — lỗi đã kiểm trong resolveSceneSpec (scene/decorArea.ts)

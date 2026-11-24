@@ -13,30 +13,30 @@ thần thoại Tây Du Ký (bộ concept chủ trò `design/concept/chu-tro-cung
 gấm loè loẹt. **Không chữ, không số, không chữ Hán** (R-HUD-4).
 
 ## Bảng món
-| Ô | Mã hình | Món · loại · trò (chủ trò) | Giá đề xuất |
+| Ô | Mã hình | Món · loại · trò (chủ trò) | Giá (đơn vị của trò — R-DIEM-1) |
 |---|---|---|---|
-| A1 | qua-can-cau-tre | Cần câu tre · trang phục (tay) · Câu cá (Quy Thừa Tướng) | 60 |
-| A2 | qua-ao-toi | Áo tơi ngư phủ · trang phục (thân) · Câu cá | 120 |
-| A3 | qua-den-ca-chep | Đèn cá chép · vườn · Câu cá | 90 |
-| A4 | qua-co-lenh | Cờ lệnh cam · vườn · Đưa cá (Cua Tướng) | 40 |
-| A5 | qua-trong-cua | Trống cua đỏ · trong nhà · Đưa cá | 70 |
-| A6 | qua-be-ca-tron | Bể cá tròn · trong nhà · Đưa cá | 140 |
-| A7 | qua-non-bo-san-ho | Hòn non bộ san hô · vườn · Đưa cá | 200 |
-| A8 | qua-vong-ngoc-trai | Vòng ngọc trai · trang phục (cổ) · Xâu ngọc (Long Nữ) | 70 |
-| A9 | qua-tram-ngoc-rong | Trâm ngọc rồng · trang phục (đầu) · Xâu ngọc | 110 |
-| A10 | qua-den-ngoc | Đèn ngọc xà cừ · trong nhà · Xâu ngọc | 120 |
-| A11 | qua-ruong-xa-cu | Rương xà cừ · trong nhà · Xâu ngọc | 180 |
-| A12 | qua-tui-luoi | Túi lưới mò ngọc · trang phục (trang trí) · Mò ngọc (Tôm Binh Tuần Biển) | 50 |
-| A13 | qua-den-vo-so | Đèn vỏ sò · vườn · Mò ngọc | 80 |
-| A14 | qua-vo-trai-lon | Vỏ trai khổng lồ có ngọc · vườn · Mò ngọc | 200 |
-| B1 | qua-hop-quan-co | Hộp quân cờ trúc · trong nhà · Cờ caro (Tiểu Mặc) | 40 |
-| B2 | qua-tranh-danh-co | Tranh hai lão đánh cờ · trong nhà (treo) · Cờ caro | 80 |
-| B3 | qua-ban-co-go | Bàn cờ gỗ có đệm · trong nhà · Cờ caro | 130 |
-| B4 | qua-ban-co-da | Bàn cờ đá dưới tùng · vườn · Cờ caro | 220 |
-| B5 | qua-chuong-gio | Chuông gió trúc · vườn · Đàn cầm (Cầm Nương) | 50 |
-| B6 | qua-sao-truc | Sáo trúc · trang phục (tay) · Đàn cầm | 60 |
-| B7 | qua-ao-cam-su | Áo cầm sư · trang phục (thân) · Đàn cầm | 150 |
-| B8 | qua-co-cam | Cổ cầm trên án · trong nhà · Đàn cầm | 180 |
+| A1 | qua-can-cau-tre | Cần câu tre · trang phục (tay) · Câu cá (Quy Thừa Tướng) | 60 Vảy cá |
+| A2 | qua-ao-toi | Áo tơi ngư phủ · trang phục (thân) · Câu cá | 120 Vảy cá |
+| A3 | qua-den-ca-chep | Đèn cá chép · vườn · Câu cá | 90 Vảy cá |
+| A4 | qua-co-lenh | Cờ lệnh cam · vườn · Đưa cá (Cua Tướng) | 40 Bọt biển |
+| A5 | qua-trong-cua | Trống cua đỏ · trong nhà · Đưa cá | 70 Bọt biển |
+| A6 | qua-be-ca-tron | Bể cá tròn · trong nhà · Đưa cá | 140 Bọt biển |
+| A7 | qua-non-bo-san-ho | Hòn non bộ san hô · vườn · Đưa cá | 200 Bọt biển |
+| A8 | qua-vong-ngoc-trai | Vòng ngọc trai · trang phục (cổ) · Xâu ngọc (Long Nữ) | 70 Hạt ngọc |
+| A9 | qua-tram-ngoc-rong | Trâm ngọc rồng · trang phục (đầu) · Xâu ngọc | 110 Hạt ngọc |
+| A10 | qua-den-ngoc | Đèn ngọc xà cừ · trong nhà · Xâu ngọc | 120 Hạt ngọc |
+| A11 | qua-ruong-xa-cu | Rương xà cừ · trong nhà · Xâu ngọc | 180 Hạt ngọc |
+| A12 | qua-tui-luoi | Túi lưới mò ngọc · trang phục (trang trí) · Mò ngọc (Tôm Binh Tuần Biển) | 50 Ngọc trai |
+| A13 | qua-den-vo-so | Đèn vỏ sò · vườn · Mò ngọc | 80 Ngọc trai |
+| A14 | qua-vo-trai-lon | Vỏ trai khổng lồ có ngọc · vườn · Mò ngọc | 200 Ngọc trai |
+| B1 | qua-hop-quan-co | Hộp quân cờ trúc · trong nhà · Cờ caro (Kỳ Muội) | 40 Quân cờ |
+| B2 | qua-tranh-danh-co | Tranh hai lão đánh cờ · trong nhà (treo) · Cờ caro | 80 Quân cờ |
+| B3 | qua-ban-co-go | Bàn cờ gỗ có đệm · trong nhà · Cờ caro | 130 Quân cờ |
+| B4 | qua-ban-co-da | Bàn cờ đá dưới tùng · vườn · Cờ caro | 220 Quân cờ |
+| B5 | qua-chuong-gio | Chuông gió trúc · vườn · Đàn cầm (Cầm Nương) | 50 Nốt nhạc |
+| B6 | qua-sao-truc | Sáo trúc · trang phục (tay) · Đàn cầm | 60 Nốt nhạc |
+| B7 | qua-ao-cam-su | Áo cầm sư · trang phục (thân) · Đàn cầm | 150 Nốt nhạc |
+| B8 | qua-co-cam | Cổ cầm trên án · trong nhà · Đàn cầm | 180 Nốt nhạc |
 
 ## Câu lệnh Gemini
 

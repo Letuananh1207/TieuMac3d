@@ -11,20 +11,20 @@ const host = () => {
 };
 
 /** Tiến độ trò đã lưu (`getTro`); không có Flutter / lỗi / bản cũ → `null` (chỉ xem). */
-export async function getTro(): Promise<{ tro: TroLuu; gameToday: number } | null> {
+export async function getTro(): Promise<{ tro: TroLuu } | null> {
   const h = host();
   if (!h) return null;
   try {
     const r = await h.callHandler(HANDLER, { type: 'getTro', payload: {} });
     if (!r || typeof r !== 'object') return null;
     const o = r as Record<string, unknown>;
-    return { tro: parseTroLuu(o.tro), gameToday: typeof o.gameToday === 'number' ? o.gameToday : 0 };
+    return { tro: parseTroLuu(o.tro) };
   } catch {
     return null;
   }
 }
 
-/** Hết một ván (`troAct {act: 'xong'}`): Flutter ghi sao + thưởng sao mới. `null` = không lưu. */
+/** Hết một ván (`troAct {act: 'xong'}`): Flutter ghi sao + điểm của trò (R-TRO-7). `null` = không lưu. */
 export async function troAct(v: VanXong): Promise<TroActReply | null> {
   const h = host();
   if (!h) return null;

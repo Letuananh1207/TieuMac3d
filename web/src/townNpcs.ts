@@ -37,7 +37,7 @@ export interface TownNpcsHost {
   /** NPC nói lên kênh chung */
   chatSay(npcId: string, text: string): void;
   /** ví HUD "−n · …" */
-  spent(amount: number, label: string, balance: number, gameToday: number): void;
+  spent(amount: number, label: string, balance: number): void;
   /** vừa cho được: số dư + bản ghi mới (giữ bản tiến độ đang có cho khớp tới lần `getProgress` sau) */
   almsSaved(balance: number, alms: AlmsRecord): void;
 }
@@ -195,7 +195,7 @@ export class TownNpcs {
     }
     if (r?.ok) {
       this.host.almsSaved(r.balance, r.alms);
-      this.host.spent(ALMS_COINS, almsLabel(), r.balance, this.host.progress()?.gameCoinsToday ?? 0);
+      this.host.spent(ALMS_COINS, almsLabel(), r.balance);
       this.host.say(KHAT_NHI, almsThanks(today));
     } else if (r?.reason === 'given') this.host.say(KHAT_NHI, almsGreeting('da-cho', this.wallet().alms.count));
     else this.host.say(KHAT_NHI, ALMS_SHORT_REPLY); // thiếu tiền / Flutter lỗi / bản cũ

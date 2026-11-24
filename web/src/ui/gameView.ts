@@ -15,8 +15,8 @@ export interface GameResult {
   you: number;
   npc: number;
   line: string;
-  /** dòng nhỏ "+8 Văn tiền" khi Flutter đã ghi thưởng ván (R-TIEN-3, quyết định 4); chưa / không thưởng → không có */
-  reward?: string;
+  /** dòng nhỏ điểm của trò "+3 Quân cờ" (đủ trần: "Hôm nay đã đủ 30 Quân cờ", `off`) khi đã ghi (R-DIEM-7); chưa / 0 → không có */
+  reward?: { text: string; off: boolean };
 }
 
 /** Ngũ Tử Kỳ (R-CO-1..3). */

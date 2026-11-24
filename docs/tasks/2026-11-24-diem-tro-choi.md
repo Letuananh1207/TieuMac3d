@@ -1,17 +1,24 @@
 # Điểm trò chơi riêng từng trò + đổi quà ở NPC chủ trò (V-265)
 - Yêu cầu: "bây giờ tôi muốn chơi game sẽ không được tiền mà sẽ được điểm riêng, mỗi game 1 điểm tích lũy riêng, dùng điểm đổi lấy trang phục hoặc đồ trang trí trong nhà, vườn, vật nuôi tùy chứ không phải trò nào cũng đầy đủ cho cả 4"
-- Loại: sửa hành vi + thêm (luật thưởng, lưu, cầu nối, giao diện mới) · Cỡ: lớn · Trạng thái: chờ duyệt
+- Loại: sửa hành vi + thêm (luật thưởng, lưu, cầu nối, giao diện mới) · Cỡ: lớn · Trạng thái: đang làm — đợt 1 (nhiệm vụ 1–9) xong trên nhánh `viec/diem-tro`; 10–11 chờ thiết kế
 - Người dùng đã chốt (2026-11-24): (1) mọi trò mỗi trò một quỹ điểm, trò **không còn cho Văn tiền** (Văn tiền đã có giữ nguyên, không quy
   đổi); (2) cách tính: trò có sao → điểm = số sao đạt (1–3), chơi lại vẫn được, sao mới lần đầu thưởng thêm; Ngũ Tử Kỳ thắng 3 / hoà 2 /
   thua 1; Đàn cầm Tri âm 3 / Thanh nhã 2 / Tập đàn 1; trần **30 điểm / trò / ngày** (giờ VN); rời giữa ván không điểm; (3) đổi quà ở NPC
   chủ trò (lựa chọn "Đổi quà" cạnh Chơi / Cách chơi / Tạm biệt), bảng quà là giao diện mới → phiếu; (4) quà riêng theo chủ đề trò, mỗi trò
   1–3 loại trong 4 (trang phục · đồ trong nhà · đồ vườn · vật nuôi).
 
+- Người dùng duyệt (2026-11-24): kế hoạch + bảng quà; Q3/Q4/Q5 theo đề xuất; Q6 để phiếu giao diện quyết; Q7 đợt 1 không giao diện mới.
+  **Q1 chốt**: mỗi trò một vật làm đơn vị — Câu cá **Vảy cá** · Đưa cá **Bọt biển** · Xâu ngọc **Hạt ngọc** · Mò ngọc **Ngọc trai** · Ngũ Tử Kỳ
+  **Quân cờ** · Đàn cầm **Nốt nhạc** (nghiên cứu `docs/tham_khao/moly/diem-tro-choi.md`); tên một chỗ: `DIEM_TRO` (web `zones/diemTro.ts`) ↔
+  `diemTro` (Dart `journey/diem_tro.dart`). **Q2 khác đề xuất**: "ở khu cờ thì tất cả chung đều là kỳ nữ" → phiên code dùng **Kỳ Muội**
+  (`quan-su` — thiếu nữ chơi cờ đã có, có model) làm đối thủ mọi bàn cờ + chủ trò; NPC kỳ nữ riêng chỉ khi người dùng muốn (phiếu
+  `2026-11-24-concept-ky-nu.md`, phương án B).
+
 ## Khái niệm (thuật ngữ dùng trong luật + code)
 - **Quỹ điểm** của một trò = số điểm tích luỹ của riêng trò đó (mã trò như cầu nối: `co`, `dan-cam`, `cau-ca`, `dua-ca`, `xau-chuoi`,
-  `mo-ngoc`; trò sau này thêm mã vào danh mục `DIEM_TRO`). Tên hiển thị: **"Điểm Câu cá"**, **"Điểm Cờ caro"**… (không đặt tên tiền
-  tệ riêng mỗi trò — đỡ rối cho trẻ; điểm cần quyết Q1).
-- Một quỹ dùng chung mọi cấp HSK của trò đó (Câu cá HSK 4 và sau này HSK 5 cộng cùng quỹ "Điểm Câu cá").
+  `mo-ngoc`; trò sau này thêm mã vào danh mục `DIEM_TRO`). Đơn vị theo Q1 (Vảy cá, Quân cờ…); chuỗi "+3 Vảy cá", NPC "Cháu đang có
+  42 Vảy cá".
+- Một quỹ dùng chung mọi cấp HSK của trò đó (Câu cá HSK 4 và sau này HSK 5 cộng cùng quỹ Vảy cá).
 - Quà vào **kho có sẵn**: trang phục → đồ sở hữu (`phuc.co`, R-TP); đồ trong nhà / vườn → túi đồ trang trí (`nha.so-luong`, R-NHA-4);
   vật nuôi → kho nông trại (R-NONG-12/13). Không có kho mới.
 
@@ -81,13 +88,13 @@ Khoanh bằng `impact.dart wallet walletRules earnGame gamePlay danCam` + Grep `
 Mức giá: trần 30 / ngày → món nhỏ ~2 ngày, món lớn ~1–2 tuần chơi đều. Trang phục đổi **một lần** (như Tiệm May "Đã có"); đồ trang trí và
 vật nuôi đổi **nhiều lần, mỗi lần 1 cái** (như Tạp hoá R-TIEN-4 / cửa hàng nông R-NONG-11) — Q3.
 
-| Trò · chủ trò | Loại (1–3) | Món · giá điểm | Cần thiết kế? |
+| Trò · chủ trò | Loại (1–3) | Món · giá (đơn vị của trò: Vảy cá / Bọt biển / Hạt ngọc / Ngọc trai / Quân cờ / Nốt nhạc) | Cần thiết kế? |
 |---|---|---|---|
 | **Câu cá** · Quy Thừa Tướng | vật nuôi · trang phục · đồ vườn | Cá chép giống · 15 (có sẵn `ca-chep-giong`) · Cá vàng giống · 25 (có sẵn `ca-vang-giong`) · Cần câu tre (tay) · 60 · Áo tơi ngư phủ (thân) · 120 · Đèn cá chép (vườn) · 90 | 2 món có sẵn; 3 món mới |
 | **Đưa cá về hang** · Cua Tướng | đồ vườn · đồ trong nhà | Cờ lệnh cam (vườn, cắm) · 40 · Trống cua đỏ (nhà) · 70 · Bể cá tròn (nhà) · 140 · Hòn non bộ san hô (vườn, chặn đường) · 200 | 4 món mới |
 | **Xâu chuỗi ngọc** · Long Nữ | trang phục · đồ trong nhà | Vòng ngọc trai (cổ) · 70 · Trâm ngọc rồng (đầu) · 110 · Đèn ngọc xà cừ (nhà) · 120 · Rương xà cừ (nhà) · 180 | 4 món mới |
 | **Mò ngọc trai** · Tôm Binh Tuần Biển | đồ vườn · trang phục | Túi lưới mò ngọc (trang trí / lưng) · 50 · Đèn vỏ sò (vườn) · 80 · Vỏ trai khổng lồ có ngọc (vườn, chặn đường) · 200 | 3 món mới (đợt sau có thể thêm vật nuôi "Rùa con" ở ao — cần luật NONG mới) |
-| **Ngũ Tử Kỳ (Cờ caro)** · Tiểu Mặc (bàn cờ) | đồ trong nhà · đồ vườn | Hộp quân cờ trúc (nhà) · 40 · Tranh hai lão đánh cờ (nhà, treo) · 80 · Bàn cờ gỗ có đệm (nhà) · 130 · Bàn cờ đá dưới tùng (vườn, chặn đường) · 220 | 4 món mới |
+| **Ngũ Tử Kỳ (Cờ caro)** · Kỳ Muội | đồ trong nhà · đồ vườn | Hộp quân cờ trúc (nhà) · 40 · Tranh hai lão đánh cờ (nhà, treo) · 80 · Bàn cờ gỗ có đệm (nhà) · 130 · Bàn cờ đá dưới tùng (vườn, chặn đường) · 220 | 4 món mới |
 | **Đàn cầm** · Cầm Nương | trang phục · đồ trong nhà · đồ vườn | Chuông gió trúc (vườn) · 50 · Sáo trúc (tay) · 60 · Áo cầm sư (thân) · 150 · Cổ cầm trên án (nhà) · 180 | 4 món mới |
 
 Tổng: 23 món, 2 có sẵn (cá giống — làm được ngay), 21 món mới cần ảnh concept + hình minh hoạ + model (phiếu
@@ -96,7 +103,7 @@ Tổng: 23 món, 2 có sẵn (cá giống — làm được ngay), 21 món mới
 
 ## Chủ trò (người phát quà)
 - Câu cá / Đưa cá / Xâu ngọc / Mò ngọc: 4 chủ trò Long Cung có sẵn (R-NPC-12, R-TRO-1) — thêm **"Đổi quà"** vào `longCungThoai.ts`.
-- **Ngũ Tử Kỳ → Tiểu Mặc ngồi bàn cờ** (đề xuất A — đã là đối thủ ở `gameTables[ban-co].npc`, có model `tieu-mac.glb`): hiện NPC bàn cờ do
+- *(Đã đổi theo Q2: dùng **Kỳ Muội** `quan-su` — đoạn dưới là đề xuất cũ.)* **Ngũ Tử Kỳ → Tiểu Mặc ngồi bàn cờ** (đề xuất A — đã là đối thủ ở `gameTables[ban-co].npc`, có model `tieu-mac.glb`): hiện NPC bàn cờ do
   `gamePlay.ts` tạo, **không nói chuyện được**. Làm: đứng cạnh bàn (không ngồi) ≤ tầm nói chuyện → "Nói chuyện" → thoại riêng "Tiểu Mặc ·
   bàn cờ" (không lẫn thoại đón khách ở cổng trấn): "Chơi Cờ caro" (đi tới ghế + ngồi như bấm "Ngồi") · "Cách chơi" (bảng cách chơi — như nút
   trên biển R-GIAO-2) · **"Đổi quà"** · "Tạm biệt". Phương án B: NPC mới "Kỳ lão" đứng cạnh biển — cần ảnh 4 góc + model, chậm hơn (Q2).
@@ -140,31 +147,31 @@ Tổng: 23 món, 2 có sẵn (cá giống — làm được ngay), 21 món mới
 ## Nhiệm vụ
 Thứ tự lớp: sổ luật → cầu nối → Flutter gốc luật → web chép → thoại / ghép → HUD (chờ thiết kế) → build.
 
-- [ ] 1. **Sổ luật**: viết `DIEM.md` (R-DIEM-1…7) + mục lục; sửa R-TIEN-1/3/5/7, R-TRO-1/7/8, R-CAM-4, R-GIAO-2, R-NPC-12 (+13) theo câu trả lời
+- [x] 1. **Sổ luật**: viết `DIEM.md` (R-DIEM-1…7) + mục lục; sửa R-TIEN-1/3/5/7, R-TRO-1/7/8, R-CAM-4, R-GIAO-2, R-NPC-12 (+13) theo câu trả lời
   Q1–Q5 → `/dong-bo-quy-tac` (phiên chính chép một lượt). (`docs/testing/quy_tac/` · xong khi `dart tool/rule_trace.dart --pending` liệt đủ.)
-- [ ] 2. **Cầu nối**: `docs/bridge.md` — `earnGame` / `troAct` trả `{diem, tong, homNay, du}` (bỏ `amount`/`balance`/`gameToday`/`capped` của tiền
+- [x] 2. **Cầu nối**: `docs/bridge.md` — `earnGame` / `troAct` trả `{diem, tong, homNay, du}` (bỏ `amount`/`balance`/`gameToday`/`capped` của tiền
   trò; giữ `balance` chỉ để HUD ví không đổi), `getTro` bỏ `gameToday`; **mới** `getDiem {}` → `{diem: {'cau-ca': {tong, homNay}, …}, doi:
   {'cau-ca': ['ao-to-ngu-phu']}}`, `doiQua {game, qua}` → `{ok: true, tong, …}` · `{ok: false, reason: 'thieu' | 'da-doi' | 'bad'}`.
   (xong khi hai phía cùng tên — sửa trước nhiệm vụ 3, 4.)
-- [ ] 3. **Flutter gốc luật**: `app/lib/journey/diem_tro.dart` (danh mục trò + bảng điểm + trần + danh mục quà + `doiQua` thuần); `wallet.dart` bỏ
+- [x] 3. **Flutter gốc luật**: `app/lib/journey/diem_tro.dart` (danh mục trò + bảng điểm + trần + danh mục quà + `doiQua` thuần); `wallet.dart` bỏ
   thưởng trò; `tro.dart` trả điểm; `progress_store.dart` khoá `diem.tro`, `earnGame`/`troAct`/`doiQua`, quà vào `phuc.co` / `nha.so-luong` / kho
   nông. Test **trước**: `app/test/rules/diem_test.dart` (ví dụ sổ R-DIEM-2/3/6, ngày VN qua 0 giờ, đủ trần, thiếu điểm, đã đổi), sửa
   `tien_test.dart`, `tro_test.dart`. (lớp `app/lib/journey` · xong khi `flutter test test/rules` xanh.)
-- [ ] 4. **Flutter cầu nối**: `diem_event.dart` (mới), `tro_event.dart`, `scene_event.dart`, `scene_view.dart`, `main.dart`; `reward_overlay.dart`
+- [x] 4. **Flutter cầu nối**: `diem_event.dart` (mới), `tro_event.dart`, `scene_event.dart`, `scene_view.dart`, `main.dart`; `reward_overlay.dart`
   bỏ dòng tiền trò. Test `app/test/scene/scene_event_test.dart`. (xong khi `flutter analyze` sạch.)
-- [ ] 5. **Web chép luật + ví thử**: `zones/diemTro.ts` (+ test cùng ví dụ sổ), `walletRules.ts` bỏ tiền trò, `troLuu.ts`, `wallet.ts`,
+- [x] 5. **Web chép luật + ví thử**: `zones/diemTro.ts` (+ test cùng ví dụ sổ), `walletRules.ts` bỏ tiền trò, `troLuu.ts`, `wallet.ts`,
   `bridge/browserStore.ts` (điểm thử, `?tien=xoa`, `?diem=`), `bridge/flutterBridge.ts`, `bridge/troBridge.ts`, `bridge/diemBridge.ts` (mới);
   Console `__hocXaDiem` (xem quỹ, `doi('cau-ca','ca-vang-giong')`). (lớp `zones/`, `bridge/` · xong khi `npm test` xanh.)
-- [ ] 6. **Danh mục quà có sẵn**: đánh dấu `ca-chep-giong`, `ca-vang-giong` đổi được ở quỹ Câu cá (món vẫn bán ở cửa hàng nông bằng Văn tiền).
+- [x] 6. **Danh mục quà có sẵn**: đánh dấu `ca-chep-giong`, `ca-vang-giong` đổi được ở quỹ Câu cá (món vẫn bán ở cửa hàng nông bằng Văn tiền).
   Món mới (21) **chưa** thêm vào danh mục — chờ concept (nhiệm vụ 10). (`zones/nong.ts` ↔ `nong.dart` · xong khi đổi thử ra cá giống vào kho.)
-- [ ] 7. **Thoại + ghép "Đổi quà"**: `dialogs.ts` action `doi-qua` + `qua`; `longCungThoai.ts` thêm "Đổi quà" 4 NPC; thoại Tiểu Mặc bàn cờ +
+- [x] 7. **Thoại + ghép "Đổi quà"**: `dialogs.ts` action `doi-qua` + `qua`; `longCungThoai.ts` thêm "Đổi quà" 4 NPC; thoại Tiểu Mặc bàn cờ +
   Cầm Nương Thung Trúc; `gamePlay.ts` cho NPC bàn cờ vào bộ nói chuyện (Q2-A); ghép `web/src/doiQua.ts` + vài dòng `main.ts`. Bảng quà **chưa
   có** → bấm "Đổi quà" tạm thời: NPC nói một câu "Quà của {trò} sắp có — {Goi} đang có n điểm {trò}." (thoại, không phải giao diện mới) cho tới
   khi phiếu xong. Test `web/src/doiQua.test.ts` (chọn đúng trò theo NPC). (lớp ghép · xong khi đứng cạnh 6 chủ trò đều có "Đổi quà".)
-- [ ] 8. **Chuỗi trên thẻ kết quả có sẵn**: "+n Văn tiền" → "+n điểm {trò}", "Hôm nay trò chơi đã đủ thưởng" → "Hôm nay {trò} đã đủ điểm"
+- [x] 8. **Chuỗi trên thẻ kết quả có sẵn**: "+n Văn tiền" → "+n điểm {trò}", "Hôm nay trò chơi đã đủ thưởng" → "Hôm nay {trò} đã đủ điểm"
   (`ui/gameHud.ts`, `ui/danCamHud.ts`, `ui/tro/troKetQua.ts`, `walletRoom.ts` bỏ hàng xu trò khi "Rời bàn"). Biểu tượng xu trên dòng đó → bỏ
   (không vẽ biểu tượng mới — chờ phiếu). (lớp `ui/` · xong khi thẻ cờ / đàn / 4 trò Cung Ngọc ghi điểm, ví không đổi.)
-- [ ] 9. **Đặt Cầm Nương ở Thung Trúc** (`/canh`, `design/scene/rung-truc.json` `npcs` + mã thoại) — việc nhỏ đặt NPC, miễn concept; phiên
+- [x] 9. **Đặt Cầm Nương ở Thung Trúc** (`/canh`, `design/scene/rung-truc.json` `npcs` + mã thoại) — việc nhỏ đặt NPC, miễn concept; phiên
   `/canh` làm, không phải phiên code. (xong khi `scene:check` sạch, NPC đứng cạnh đá đàn không chặn chỗ ngồi.)
 - [ ] 10. **chờ thiết kế (`2026-11-24-doi-qua-diem-tro`)**: bảng đổi quà (dọc + ngang), điểm ở màn chọn màn, dòng điểm + biểu tượng trên thẻ
   kết quả, hiệu ứng nhận điểm (Q6). Áp bằng `/ui-apply` khi chốt.
@@ -172,6 +179,18 @@ Thứ tự lớp: sổ luật → cầu nối → Flutter gốc luật → web c
   (`trangPhuc.ts`/`outfit.dart`, `decor.ts`, …) + hình 3D: đồ trang trí dựng khối / model (`scene/decorItems.ts`), trang phục cắt món
   (`/tai-nguyen`, `model-tach.mjs` → `design/models/do/`). Ước ~1 draw call / món trang trí đặt (InstancedMesh sẵn có), không đáng kể.
 - [ ] 12. **Build + kiểm cuối**.
+
+## Đã làm đợt 1 (2026-11-24, nhánh `viec/diem-tro`)
+- Sổ: nhóm mới `DIEM.md` (R-DIEM-1…7) + mục lục; sửa R-TIEN-1/3/5/7, R-TRO-1/7/8, R-CAM-4, R-GIAO-1, R-CO-3, R-NPC-2 (4 lựa chọn cho chủ trò),
+  R-NPC-4, thêm R-NPC-13 (Kỳ Muội đối thủ mọi bàn cờ), R-NPC-14 (Cầm Nương Thung Trúc). **Chưa chép online** (phiên chính chép).
+- Cầu nối `docs/bridge.md`: `earnGame` / `troAct` trả điểm; `getTro` bỏ `gameToday`; `getProgress` bỏ `gameCoinsToday`; mới `getDiem`, `doiQua`.
+- Flutter: `journey/diem_tro.dart` (gốc), `wallet.dart` bỏ thưởng trò (RewardKind chỉ còn learn / certificate), `tro.dart` chỉ đếm sao mới,
+  `progress_store.dart` khoá `diem.tro` + `earnGame` / `troAct` / `doiQua` / `diemReply`, `scene/diem_event.dart`, `scene_view.dart`, `main.dart`.
+- Web: `zones/diemTro.ts` (chép), `walletRules.ts` (ví thử: `earnTrialDiem`, `troTrialAct`, `doiQuaTrial`, `setTrialDiem`; bỏ `cam`,
+  `gameToday`), `?diem=<số>`, `bridge/diemBridge.ts`, ghép `doiQua.ts` (+ Console `__hocXaDiem`), thoại "Đổi quà" (Long Cung, Kỳ Muội, Cầm Nương —
+  `zones/chuTroThoai.ts`), thẻ kết quả cờ / đàn / Cung Ngọc ghi "+n {đơn vị}" (chỉ chữ), Đàn cầm bỏ nhãn "thưởng 1 lần / ngày".
+- Cảnh (việc nhỏ đặt NPC, miễn concept): `design/scene/scene.json` `gameTables[ban-co].npc` → `quan-su`; `design/scene/rung-truc.json` + Cầm Nương
+  (−6,2; −2,6). `web/src/player/npc.ts`, `design/scene/bong-lai.json` **không sửa**.
 
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build · cd app && flutter analyze ·

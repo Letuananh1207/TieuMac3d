@@ -95,14 +95,14 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
     expect(start('thu-thu')).toContain('Em');
   });
 
-  it('R-NPC-11: thay cách gọi xong không còn chỗ giữ `{goi}`; thua cờ → "Công tử / Tiểu thư cao tay quá!"; tiểu nhị, Líu Lo theo giới', () => {
+  it('R-NPC-11: thay cách gọi xong không còn chỗ giữ `{goi}`; thua cờ → Kỳ Muội "Em cao tay quá!"; tiểu nhị, Líu Lo theo giới', () => {
     for (const g of ['nam', 'nu'] as const) {
       const lines = [...npcLines().map((t) => xungHo(t, g)), ...allDialogs().flatMap((d) => xungHoDialog(d, g).lines.flatMap((l) => [l.text, ...l.choices.map((c) => c.text)]))];
       expect(lines.filter((t) => /\{goi\}|\{Goi\}/i.test(t))).toEqual([]);
       expect(lines.filter((t) => BANNED.test(t))).toEqual([]);
     }
-    expect(xungHo(GAME_LINES.coThua, 'nam')).toBe('Công tử cao tay quá!');
-    expect(xungHo(GAME_LINES.coThua, 'nu')).toBe('Tiểu thư cao tay quá!');
+    expect(xungHo(GAME_LINES.coThua, 'nam')).toBe('Em cao tay quá!'); // Kỳ Muội (thanh niên) gọi "em" — R-NPC-13
+    expect(xungHo(GAME_LINES.coThua, 'nu')).toBe('Em cao tay quá!');
     expect(xungHo(TEA_SAY, 'nu')).toBe('Có ngay, tiểu thư đợi chút!');
     expect(xungHo(almsThanks(DAY), 'nu').startsWith('Đa tạ tiểu thư!')).toBe(true);
   });

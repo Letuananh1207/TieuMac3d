@@ -63,9 +63,9 @@ export function addTrucLamHudPreview(params: URLSearchParams, camera: THREE.Came
       d.render({
         mode: 'bai',
         songs: [
-          { id: 'suoi-truc', name: 'Suối trúc', len: '0:45', best: 'Thanh nhã', rewarded: true },
-          { id: 'mua-mang', name: 'Mưa măng', len: '0:52', rewarded: false },
-          { id: 'trang-tren-go', name: 'Trăng trên gò', len: '1:00', best: 'Tri âm', rewarded: false },
+          { id: 'suoi-truc', name: 'Suối trúc', len: '0:45', best: 'Thanh nhã' },
+          { id: 'mua-mang', name: 'Mưa măng', len: '0:52' },
+          { id: 'trang-tren-go', name: 'Trăng trên gò', len: '1:00', best: 'Tri âm' },
         ],
       });
     else if (hud === 'tu-do') {
@@ -83,7 +83,7 @@ export function addTrucLamHudPreview(params: URLSearchParams, camera: THREE.Came
       d.judge(2, 'hay');
       window.setInterval(() => d.judge(2, 'hay'), 450); // giữ chữ "Hay" để chụp
     } else
-      d.render({ mode: 'ketqua', name: 'Suối trúc', rank: 'Tri âm', pct: 92, hay: 21, duoc: 3, miss: 1, reward: { kind: 'coins', n: 5 } });
+      d.render({ mode: 'ketqua', name: 'Suối trúc', rank: 'Tri âm', pct: 92, hay: 21, duoc: 3, miss: 1, reward: { text: '+3 Nốt nhạc', off: false } });
     return `HUD Đàn cầm: ${hud}`;
   }
   return null;

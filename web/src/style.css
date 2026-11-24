@@ -385,6 +385,7 @@ body.at-table #joy,body.at-table #joyGhost,body.at-table #actions,body.at-table 
 .gh-result .out.hoa{color:var(--slate)}
 .gh-result .sc{font-size:14px;font-weight:700}
 .gh-result .coins{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--jade)}
+.gh-result .coins.off{opacity:.6;font-weight:600}
 .gh-result .line{font-size:16px;font-weight:500;line-height:1.5}
 .gh-result .row{display:flex;gap:10px}
 .gh-result button{height:48px;font:inherit;font-weight:700;font-size:15px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}

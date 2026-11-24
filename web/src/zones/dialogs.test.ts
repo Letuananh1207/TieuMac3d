@@ -88,10 +88,21 @@ describe('Hội thoại Lão Canh', () => {
       expect(d.name).toBe(name);
       expect(d.han).toBeUndefined();
       const c = d.lines.find((l) => l.id === d.start)!.choices;
-      expect(c.map((x) => x.text)).toEqual([nut, 'Cách chơi', 'Tạm biệt']);
+      expect(c.map((x) => x.text)).toEqual([nut, 'Cách chơi', 'Đổi quà', 'Tạm biệt']);
       expect(c[0]).toMatchObject({ next: null, action: 'tro', tro: game });
       expect(c[1]).toMatchObject({ next: null, action: 'tro', tro: game, troCach: true });
+      expect(c[2]).toMatchObject({ next: null, action: 'doi-qua', qua: game }); // R-DIEM-5
     }
+    // R-DIEM-5, R-NPC-14: Cầm Nương (đàn) — không có "Chơi", xưng tỷ gọi em
+    const cn = of('cam-nu')!;
+    expect(cn.name).toBe('Cầm Nương');
+    expect(cn.lines[0].choices.map((x) => x.text)).toEqual(['Cách chơi', 'Đổi quà', 'Tạm biệt']);
+    expect(cn.lines[0].choices[0]).toMatchObject({ action: 'tro', tro: 'dan-cam', troCach: true });
+    expect(cn.lines[0].choices[1]).toMatchObject({ action: 'doi-qua', qua: 'dan-cam' });
+    expect(cn.lines[0].text).toMatch(/^Em .*tỷ/);
+    // R-NPC-13: Kỳ Muội (cờ) — thêm "Đổi quà"
+    expect(of('quan-su')!.lines[0].choices.map((x) => x.text)).toEqual(['Ngũ Tử Kỳ chơi thế nào?', 'Đổi quà', 'Tạm biệt']);
+    expect(of('quan-su')!.lines[0].choices[1]).toMatchObject({ action: 'doi-qua', qua: 'co' });
     expect(of('quy-thua-tuong')!.lines[0].text).toMatch(/cháu/);
     expect(of('quy-thua-tuong')!.lines[0].text).toMatch(/Lão/);
     expect(of('long-nu')!.lines[0].text).toMatch(/^Em /);

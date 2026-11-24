@@ -2,7 +2,8 @@ import type { DecorItem, PlacedDecor } from '../zones/decor';
 import { parseGender, type Gender } from '../zones/gioiTinh';
 import type { BaiHoc } from '../zones/tuVung/bai';
 import type { Tu } from '../zones/tuVung/tu';
-import { parseGameEarning, type GameEarning, type GameKind, type GameOutcome } from '../zones/wallet';
+import type { GameKind, GameOutcome } from '../zones/wallet';
+import { parseDiemCong, type DiemCong } from '../zones/diemTro';
 import { parseActReply, parseGarden, type Garden, type GardenAct } from '../zones/vuon';
 import { parseMang, parseMangReply, type MangAct, type MangState } from '../zones/mang';
 import { parseNong, parseNongReply, type NongAct, type NongState } from '../zones/nong';
@@ -54,8 +55,6 @@ export interface JourneyProgress {
   words: string[];
   /** số dư Văn tiền (R-TIEN-1); `null` = Flutter không gửi (bản cũ / không có ví) → ví ẩn */
   coins: number | null;
-  /** Văn tiền trò chơi đã nhận hôm nay (trần 60 — R-TIEN-3) */
-  gameCoinsToday: number;
   /** đã cho Tiểu Líu Lo (R-NPC-6, R-TIEN-8); Flutter bản cũ không gửi → chưa cho lần nào */
   alms: AlmsRecord;
   /** giới tính nhân vật chính (R-NV-1…3): `null` = máy mới chưa chọn; Flutter bản cũ không gửi → `'nam'` */
@@ -181,13 +180,12 @@ export async function getHome(): Promise<unknown> {
 export function parseProgress(v: unknown): JourneyProgress | null {
   if (typeof v !== 'object' || v === null) return null;
   // trường của luồng đã bỏ (`due`, `dueSteps`, `daily`, `book` — V-206) Flutter bản cũ còn gửi: bỏ qua
-  const { lessons, words, coins, gameCoinsToday, alms, gender } = v as Record<string, unknown>;
+  const { lessons, words, coins, alms, gender } = v as Record<string, unknown>;
   const strs = (a: unknown): string[] => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []);
   return {
     lessons: strs(lessons),
     words: strs(words),
     coins: typeof coins === 'number' && Number.isFinite(coins) ? Math.max(0, coins) : null,
-    gameCoinsToday: typeof gameCoinsToday === 'number' && gameCoinsToday > 0 ? gameCoinsToday : 0,
     alms: parseAlms(alms),
     gender: 'gender' in v ? parseGender(gender) : 'nam',
   };
@@ -224,15 +222,15 @@ export class FlutterBridge {
   }
 
   /**
-   * Hết một ván ở bàn chơi (R-TIEN-3): Flutter tính thưởng (bảng + trần 60 / ngày) và ghi ngay. `null` = không có
-   * Flutter / lỗi → không thưởng, ví ẩn.
+   * Hết một ván cờ / một bài Đàn cầm (R-DIEM-2/3): Flutter cộng điểm của trò (trần 30 / ngày) và ghi ngay — không Văn tiền.
+   * `null` = không có Flutter / lỗi / bản cũ → không dòng điểm.
    */
-  async earnGame(game: GameKind, outcome: GameOutcome, song?: string): Promise<GameEarning | null> {
+  async earnGame(game: GameKind, outcome: GameOutcome, song?: string): Promise<DiemCong | null> {
     const host = window.flutter_inappwebview;
     if (!host || typeof host.callHandler !== 'function') return null;
     try {
-      // `song`: mã bài Đàn cầm (R-CAM-4) — chỉ gửi khi có
-      return parseGameEarning(await host.callHandler(HANDLER, { type: 'earnGame', payload: { game, outcome, ...(song ? { song } : {}) } }));
+      // `song`: mã bài Đàn cầm (chỉ để ghi — R-CAM-4) — chỉ gửi khi có
+      return parseDiemCong(await host.callHandler(HANDLER, { type: 'earnGame', payload: { game, outcome, ...(song ? { song } : {}) } }));
     } catch {
       return null;
     }

@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import type { Colliders } from './collision/colliders';
 import { BLACK, Gomoku, WHITE, npcMove } from './games/gomoku';
 import type { GameNpc, GameResult, GameView } from './ui/gameView';
-import { NPC_RADIUS, createNpc, type Npc } from './player/npc';
+import { NPC_RADIUS, createBlockNpc, createNpc, npcModelUrl, type Npc } from './player/npc';
+import { GAME_NPC_IDS } from './scene/spec';
 import type { BoardPoint, GameTable } from './scene/gameTable';
 import type { SeatSpot } from './zones/seats';
 
@@ -19,10 +20,10 @@ export interface TableSeat extends SeatSpot {
   seat: number;
 }
 
-/** Lời NPC (R-CO-3). `coThua` = NPC thua (người thắng). */
+/** Lời Kỳ Muội — đối thủ mọi bàn cờ, xưng "tỷ", gọi "em" (R-CO-3, R-NPC-13). `coThua` = NPC thua (người thắng). */
 export const GAME_LINES = {
-  coThua: '{Goi} cao tay quá!',
-  coThang: 'Ha, lần này đệ thắng rồi!',
+  coThua: 'Em cao tay quá!',
+  coThang: 'Ha, ván này tỷ thắng rồi!',
   coHoa: 'Ngang tài ngang sức!',
 } as const;
 
@@ -43,7 +44,7 @@ export interface GamePlayHost {
   groundAt(x: number, z: number): number;
   /** tên NPC theo mã (thẻ kết quả, thẻ điểm) */
   npcInfo?(npcId: string): { name: string; han?: string } | undefined;
-  /** hết một ván (R-TIEN-3): trò + kết quả phía người chơi; thẻ kết quả [result] nhận dòng thưởng qua `setReward` */
+  /** hết một ván (R-DIEM-2): trò + kết quả phía người chơi; thẻ kết quả [result] nhận dòng điểm qua `setReward` */
   ended?(game: 'co', outcome: GameResult['outcome'], result: GameResult): void;
   /** thay cách gọi người chơi theo giới trong lời NPC (`{goi}` — R-NPC-11, `zones/xungHo.ts`); không có → giữ nguyên */
   xungHo?(text: string): string;
@@ -82,7 +83,9 @@ export class GamePlay {
       if (!t.npcSpot) continue; // bàn dài: NPC không đứng ở bàn, chỉ nói qua khung thoại (R-GIAO-1)
       const { x, z, rotY } = t.npcSpot;
       try {
-        const npc = await createNpc({ id: t.spec.npc, x, z, rotY });
+        const spec = { id: t.spec.npc, x, z, rotY };
+        // NPC trò chơi chưa có model → thế bằng khối (R-NPC-1)
+        const npc = GAME_NPC_IDS.includes(spec.id) && !npcModelUrl(spec.id) ? createBlockNpc(spec) : await createNpc(spec);
         if (!npc) {
           problems.push(`gameTables: thiếu model "${t.spec.npc}" — bàn "${t.spec.id}" không có NPC`);
           continue;
@@ -251,10 +254,11 @@ export class GamePlay {
     this.host.ended?.('co', outcome, s.result);
   }
 
-  /** Dòng "+8 Văn tiền" lên thẻ kết quả [result] khi thẻ còn hiện (R-TIEN-3); đã "Ván mới" / rời bàn / `null` → bỏ. */
-  setReward(result: GameResult, line: string | null): boolean {
+  /** Dòng điểm "+3 Quân cờ" lên thẻ kết quả [result] khi thẻ còn hiện (R-DIEM-7); đã "Ván mới" / rời bàn / `null` → bỏ. */
+  setReward(result: GameResult, line: { text: string; off: boolean } | null): boolean {
     if (!line || this.seated?.result !== result) return false;
-    return !!(result.reward = line);
+    result.reward = line;
+    return true;
   }
 
   private npcOf(s: Seated): GameNpc {

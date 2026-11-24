@@ -2,7 +2,7 @@
  * Ghép Đàn cầm ở bãi giữa Trúc Lâm (R-CAM-1…4): đệm cỏ sau tảng đá đàn + nút nổi "Ngồi đàn" (R-NGOI-1) → ngồi, camera thấp
  * chếch sau vai, dáng gảy → tấm chọn "Đàn tự do" · "Theo bài" · "Đứng dậy" (máy tính 1 / 2 / Esc). **Đàn tự do**: bàn dây 10
  * phím (chạm / lướt) hoặc phím 1–5 / Q W E R T (tiếng cổ cầm tự tổng hợp — `ZitherSound('cam')`). **Theo bài**: chọn 1 trong 3
- * bài, nốt rơi 5 làn (chạm làn / phím 1–5), hết bài → thẻ kết quả + `earnGame` `dan-cam` (1 lần / bài / ngày). HUD thiết kế
+ * bài, nốt rơi 5 làn (chạm làn / phím 1–5), hết bài → thẻ kết quả + `earnGame` `dan-cam` (điểm Nốt nhạc — R-CAM-4, R-DIEM-2). HUD thiết kế
  * 2026-11-16.13 (`ui/danCamHud.ts`). Thử trên Console: `__hocXaDanCam.bai('suoi-truc', true)`.
  */
 import { CAM_HIGH, CAM_KEYS, CAM_LOW, camSeatAt, RANK_NAME, rankOutcome, songById, songClock, songLaneOfKey, SongPlay, SONGS, type CamRank, type CamSong } from './games/danCam';
@@ -11,7 +11,7 @@ import { addCushion } from './scene/daiDa';
 import type { MiniGameSpec } from './scene/spec';
 import { DanCamHud, type DanNote, type DanReward, type DanView } from './ui/danCamHud';
 import { ZitherSound } from './ui/zitherSound';
-import { camSongDone } from './zones/walletRules';
+import { diemLine } from './zones/diemTro';
 import type { SeatSpot } from './zones/seats';
 
 type DanSpec = Extract<MiniGameSpec, { kind: 'dan-cam' }>;
@@ -43,7 +43,6 @@ export class DanCam {
   private autoNext = 0;
   /** hạng tốt nhất / bài đã thưởng hôm nay (trong phiên; ví thử đọc thêm từ ví) */
   private best = new Map<string, CamRank>();
-  private rewarded = new Set<string>();
   private memoDay = -1;
   private readonly zither = new ZitherSound('cam');
   private readonly hud: DanCamHud;
@@ -163,18 +162,16 @@ export class DanCam {
     if (d === this.memoDay) return;
     this.memoDay = d;
     this.best.clear();
-    this.rewarded.clear();
   }
 
   private view(): DanView {
     if (this.mode === 'bai') {
       this.memo();
-      const cam = this.h.trial?.wallet.cam;
       return {
         mode: 'bai',
         songs: SONGS.map((s) => {
           const b = this.best.get(s.id);
-          return { id: s.id, name: s.name, len: songClock(s), ...(b ? { best: RANK_NAME[b] } : {}), rewarded: this.rewarded.has(s.id) || (!!cam && camSongDone(cam, this.memoDay, s.id)) };
+          return { id: s.id, name: s.name, len: songClock(s), ...(b ? { best: RANK_NAME[b] } : {}) };
         }),
       };
     }
@@ -245,9 +242,7 @@ export class DanCam {
     if (!prev || RANK_ORDER.indexOf(rank) < RANK_ORDER.indexOf(prev)) this.best.set(p.song.id, rank);
     this.mode = 'ketqua';
     this.result = result;
-    const e = await this.h.earn('dan-cam', rankOutcome(rank), p.song.id);
-    if (e && (e.amount > 0 || e.songDone)) this.rewarded.add(p.song.id);
-    const reward: DanReward | undefined = !e ? undefined : e.amount > 0 ? { kind: 'coins', n: e.amount } : e.songDone ? { kind: 'song' } : e.capped ? { kind: 'capped' } : undefined;
+    const reward: DanReward | null = diemLine(await this.h.earn('dan-cam', rankOutcome(rank), p.song.id)); // "+3 Nốt nhạc" (R-CAM-4, R-DIEM-7)
     if (this.result === result) this.result = { ...result, ...(reward ? { reward } : {}) };
   }
 

@@ -1,7 +1,7 @@
 /**
  * Luật Văn tiền 文錢 cho **chế độ thử trên trình duyệt** (R-TIEN-7 — không có Flutter): bản TypeScript của phần luật cần dùng
- * trong `app/lib/journey/wallet.dart` (thưởng trò + trần 60 / ngày — R-TIEN-3, +10 học bài mới — R-TIEN-2, mua — R-TIEN-4)
- * + ví thử `TrialWallet`. **Đổi luật tiền → sửa sổ → sửa cả hai file** (test hai phía dùng cùng ví dụ sổ:
+ * trong `app/lib/journey/wallet.dart` (+10 học bài mới — R-TIEN-2, mua — R-TIEN-4) + ví thử `TrialWallet`; điểm trò chơi ở ví thử
+ * (R-DIEM-4) theo `diemTro.ts` (trò không cho Văn tiền — R-TIEN-3 bỏ). **Đổi luật tiền → sửa sổ → sửa cả hai file** (test hai phía dùng cùng ví dụ sổ:
  * `walletRules.test.ts` ↔ `app/test/rules/tien_test.dart`). Có Flutter thì Dart là nguồn thật, file này không chạy.
  * Thuần — không DOM, không lưu (lưu: `bridge/browserStore.ts`). Giá một nguồn ở `decor.ts`.
  */
@@ -15,54 +15,15 @@ import { freshOutfit, outfitItem, owns, parseOutfit, takeOffOutfit, wearOutfit, 
 import { pickGender, type Gender } from './gioiTinh';
 import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
-import type { GameEarning } from './wallet';
 import { ketThucVan, parseTroLuu, type TroActReply, type TroLuu, type VanXong } from './troLuu';
+import { congDiem, DIEM_TRO, diemKetQua, diemSao, diemTrong, doiQua, laDiemMa, parseDiemLuu, quaCuaTro, type DiemCong, type DiemLuu, type DiemMa, type DoiKetQua } from './diemTro';
+import { addAnimal } from './nong';
 
 /** Học 1 bài từ mới (R-TIEN-2) — `learnCoins` ở Dart. */
 export const LEARN_COINS = 10;
 
-/** Trò chơi cộng lại tối đa chừng này mỗi ngày (R-TIEN-3) — `gameDailyCap` ở Dart. */
-export const GAME_DAILY_CAP = 60;
-
 /** Ví thử mới mở có sẵn chừng này để thử mua (R-TIEN-7, quyết định 2); app thật bắt đầu 0. */
 export const TRIAL_START_COINS = 300;
-
-/** Thưởng gốc của một ván (chưa tính trần): `co` 3, `dan-cam` 5 / 3 / 1 (R-CAM-4); lạ (kể cả `dau-chu`, `luu-thuong` đã
- *  bỏ — V-206) → 0. */
-export function gameBase(game: string, outcome: string): number {
-  if (game === 'dan-cam') return ({ thang: 5, hoa: 3, thua: 1 } as Record<string, number>)[outcome] ?? 0;
-  if (game === 'co') return outcome === 'thang' || outcome === 'hoa' || outcome === 'thua' ? 3 : 0;
-  return 0;
-}
-
-/** Ba bài Đàn cầm theo bài (R-CAM-3) — `camSongs` ở Dart, `SONGS` ở `games/danCam.ts`. */
-export const CAM_SONGS = ['suoi-truc', 'mua-mang', 'trang-tren-go'] as const;
-
-/** Bài đàn đã thưởng trong ngày giờ VN `day` (R-CAM-4). */
-export interface CamRecord {
-  day: number;
-  songs: string[];
-}
-
-export const NO_CAM: CamRecord = { day: -1, songs: [] };
-
-/** Bài [song] hôm [today] (mã ngày VN) đã thưởng chưa (mỗi bài 1 lần / ngày — R-CAM-4). */
-export const camSongDone = (r: CamRecord, today: number, song: string): boolean => r.day === today && r.songs.includes(song);
-
-/** Thưởng một ván khi hôm nay trò đã cho [earnedToday]: cắt cho vừa trần 60; `capped` = sau ván này đã đủ trần. */
-export function gameEarn(game: string, outcome: string, earnedToday: number): { amount: number; capped: boolean } {
-  const base = gameBase(game, outcome);
-  if (base === 0) return { amount: 0, capped: earnedToday >= GAME_DAILY_CAP };
-  const room = Math.min(GAME_DAILY_CAP, Math.max(0, GAME_DAILY_CAP - earnedToday));
-  const amount = Math.min(base, room);
-  return { amount, capped: earnedToday + amount >= GAME_DAILY_CAP };
-}
-
-/** Mã ngày theo giờ máy (ngày mới lúc 0 giờ — R-TIEN-3): "2026-11-14". */
-export function dayKey(d: Date): string {
-  const p = (n: number): string => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
 
 /** Nhãn thưởng học (R-TIEN-5, chuỗi `rewardLearn`): "+10 · Học bài Chào hỏi". */
 export function learnRewardLabel(title: string, amount: number): string {
@@ -81,12 +42,9 @@ export function buyDecor(a: { balance: number; owned: DecorCounts; item: string;
   return { ok: true, balance: a.balance - a.price, owned: { ...a.owned, [a.item]: (a.owned[a.item] ?? 0) + 1 } };
 }
 
-/** Ví thử lưu trong trình duyệt (R-TIEN-7): số dư, thưởng trò hôm nay, đồ sở hữu, nhà, bài đã học trên bảng HTML. */
+/** Ví thử lưu trong trình duyệt (R-TIEN-7): số dư, đồ sở hữu, nhà, bài đã học, điểm trò chơi (R-DIEM-4)… */
 export interface TrialWallet {
   coins: number;
-  /** ngày của `gameToday` (`dayKey`) */
-  gameDay: string;
-  gameToday: number;
   /** số cái mỗi vật trang trí (đang đặt + trong túi — R-NHA-4) */
   owned: DecorCounts;
   /** món đang đặt ở nhà (như `getHome.items`) */
@@ -101,8 +59,6 @@ export interface TrialWallet {
   garden: Garden;
   /** măng Trúc Lâm: đã hái hôm nay + túi Lâm sản (R-MANG-3/5) */
   mang: MangState;
-  /** bài đàn cầm đã thưởng hôm nay (R-CAM-4) */
-  cam: CamRecord;
   /** nông trại Nhà của ta (R-NONG-1…8) */
   nong: NongState;
   /** học từ vật: từ đã nhặt / nói được (R-VAT-7) */
@@ -115,17 +71,13 @@ export interface TrialWallet {
   gioi: Gender | null;
   /** tiến độ trò từ vựng: sao từng màn + từ sai (R-TRO-8) */
   tro: TroLuu;
+  /** điểm trò chơi từng trò + quà một lần đã đổi (R-DIEM-4) */
+  diem: DiemLuu;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, gameDay: '', gameToday: 0, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), cam: { ...NO_CAM, songs: [] }, nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {} };
-}
-
-function parseCam(v: unknown): CamRecord {
-  if (!v || typeof v !== 'object') return { ...NO_CAM, songs: [] };
-  const o = v as Record<string, unknown>;
-  return { day: typeof o.day === 'number' && Number.isInteger(o.day) ? o.day : -1, songs: strings(o.songs) };
+  return { coins: TRIAL_START_COINS, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {}, diem: diemTrong() };
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -142,8 +94,6 @@ export function parseTrial(raw: unknown): TrialWallet {
   const home = cleanHome({ items: o.items, placed: o.placed, owned: o.owned });
   return {
     coins: Math.floor(o.coins),
-    gameDay: typeof o.gameDay === 'string' ? o.gameDay : '',
-    gameToday: count(o.gameToday),
     owned: home.owned,
     items: [...home.items],
     placed: { ...home.legacy },
@@ -151,56 +101,53 @@ export function parseTrial(raw: unknown): TrialWallet {
     alms: parseAlms(o.alms),
     garden: parseGarden(o.garden),
     mang: parseMang(o.mang),
-    cam: parseCam(o.cam),
     nong: parseNong(o.nong),
     tuVat: nhatNhieu(parseTuVat(o.tuVat), tuCuaBaiDaHoc(strings(o.lessons)), 'cu'), // từ đã học trước V-161 → Sổ từ (R-VAT-8)
     course: parseKhoa(o.course),
     outfit: parseOutfit(o.outfit),
     gioi: pickGender(o.gioi, true), // ví thử đã có dữ liệu mà chưa có giới tính → Nam (R-NV-3)
     tro: parseTroLuu(o.tro),
+    diem: parseDiemLuu(o.diem),
   };
 }
 
 /** Từ của các bài đã học (thứ tự giáo trình). */
 const tuCuaBaiDaHoc = (lessons: readonly string[]): string[] => BAI_HOC.filter((b) => lessons.includes(b.id)).flatMap((b) => b.tu);
 
-/** Thưởng trò đã nhận trong ngày [day]; ví ghi ngày khác → 0. */
-export function gameTodayOn(w: TrialWallet, day: string): number {
-  return w.gameDay === day ? w.gameToday : 0;
+/* ---------- Điểm trò chơi (R-DIEM-1…6) — luật ở `diemTro.ts` (chép `diem_tro.dart`) ---------- */
+
+/** Hết một ván cờ / một bài Đàn cầm ở chế độ thử (R-DIEM-2/3): như `earnGame` của Flutter — điểm của trò, không Văn tiền. */
+export function earnTrialDiem(w: TrialWallet, game: string, outcome: string, nowMs: number): { wallet: TrialWallet; cong: DiemCong | null } {
+  if (!laDiemMa(game)) return { wallet: w, cong: null };
+  const r = congDiem(w.diem, game, diemKetQua(game, outcome), maNgayVN(nowMs));
+  return { wallet: { ...w, diem: r.luu }, cong: r.cong };
 }
 
-/**
- * Hết một ván (R-TIEN-3) ở chế độ thử: tính như `earnGame` của Flutter, trả ví mới + câu trả lời cùng dạng. `dan-cam` cần
- * [song]; bài đã thưởng hôm nay (ngày giờ VN) → 0 + `songDone` (R-CAM-4).
- */
-export function earnTrialGame(w: TrialWallet, game: string, outcome: string, now: Date, song?: string): { wallet: TrialWallet; earning: GameEarning } {
-  const day = dayKey(now);
-  const today = gameTodayOn(w, day);
-  const vn = Math.floor((now.getTime() + 7 * 3_600_000) / 86_400_000);
-  const cam = game === 'dan-cam';
-  const none = (songDone: boolean): { wallet: TrialWallet; earning: GameEarning } => ({
-    wallet: w,
-    earning: { amount: 0, balance: w.coins, gameToday: today, capped: today >= GAME_DAILY_CAP, ...(songDone ? { songDone } : {}) },
-  });
-  if (cam && (!song || !(CAM_SONGS as readonly string[]).includes(song))) return none(false);
-  if (cam && song && camSongDone(w.cam, vn, song)) return none(true);
-  const { amount, capped } = gameEarn(game, outcome, today);
-  const camNext = cam && song && amount > 0 ? { day: vn, songs: [...(w.cam.day === vn ? w.cam.songs : []), song] } : w.cam;
-  const wallet = { ...w, coins: w.coins + amount, gameDay: day, gameToday: today + amount, cam: camNext };
-  return { wallet, earning: { amount, balance: wallet.coins, gameToday: wallet.gameToday, capped } };
+/** Hết một ván trò từ vựng ở chế độ thử (R-TRO-7/8): như `troAct` của Flutter — ghi sao cao nhất + từ sai, điểm = sao + sao mới. */
+export function troTrialAct(w: TrialWallet, v: VanXong, nowMs: number): { wallet: TrialWallet; reply: TroActReply } {
+  const r = ketThucVan(w.tro, v);
+  if (!r.ok) return { wallet: w, reply: { ok: false, reason: r.reason } };
+  const d = congDiem(w.diem, v.game, diemSao(v.sao, r.saoMoi), maNgayVN(nowMs));
+  return { wallet: { ...w, tro: r.luu, diem: d.luu }, reply: { ok: true, tro: r.luu, saoMoi: r.saoMoi, diem: d.cong } };
 }
 
-/**
- * Hết một ván trò từ vựng ở chế độ thử (R-TRO-7/8): như `troAct` của Flutter — ghi sao cao nhất + từ sai, +1 mỗi sao mới trong
- * trần 60 / ngày (R-TIEN-3).
- */
-export function troTrialAct(w: TrialWallet, v: VanXong, now: Date): { wallet: TrialWallet; reply: TroActReply } {
-  const day = dayKey(now);
-  const today = gameTodayOn(w, day);
-  const r = ketThucVan(w.tro, v, today, GAME_DAILY_CAP);
-  if (!r.ok) return { wallet: w, reply: { ok: false, reason: r.reason, balance: w.coins } };
-  const wallet = { ...w, tro: r.luu, coins: w.coins + r.amount, gameDay: day, gameToday: today + r.amount };
-  return { wallet, reply: { ok: true, tro: r.luu, amount: r.amount, balance: wallet.coins, gameToday: wallet.gameToday, capped: r.capped } };
+/** Đổi quà ở chế độ thử (R-DIEM-6): như `doiQua` của Flutter — trừ điểm, quà vào kho (trang phục / túi trang trí / Kho nông trại). */
+export function doiQuaTrial(w: TrialWallet, game: string, qua: string): { wallet: TrialWallet; result: DoiKetQua } {
+  const q = quaCuaTro(game, qua);
+  const result = doiQua(w.diem, game, qua, !!q && q.loai === 'trang-phuc' && owns(w.outfit, qua));
+  if (!result.ok) return { wallet: w, result };
+  const next = { ...w, diem: result.luu };
+  if (result.qua.loai === 'trang-phuc') next.outfit = { co: [...w.outfit.co, qua], mac: w.outfit.mac };
+  else if (result.qua.loai === 'vat-nuoi') next.nong = addAnimal(w.nong, qua);
+  else next.owned = { ...w.owned, [qua]: (w.owned[qua] ?? 0) + 1 };
+  return { wallet: next, result };
+}
+
+/** Đặt mọi quỹ điểm thử bằng [n] (`?diem=<số>` — R-DIEM-4), giữ quà đã đổi. */
+export function setTrialDiem(w: TrialWallet, n: number, nowMs: number): TrialWallet {
+  const today = maNgayVN(nowMs);
+  const quy = Object.fromEntries((Object.keys(DIEM_TRO) as DiemMa[]).map((ma) => [ma, { tong: n, ngay: today, homNay: w.diem.quy[ma]?.ngay === today ? w.diem.quy[ma]!.homNay : 0 }]));
+  return { ...w, diem: { ...w.diem, quy } };
 }
 
 /* ---------- Măng Trúc Lâm (R-MANG-3/5) — luật ở `mang.ts` (chép `mang.dart`) ---------- */

@@ -1,6 +1,6 @@
 /**
- * Ghép Văn tiền 文錢 trên cảnh (R-TIEN-1…7; thiết kế 2026-11-14.12): ví HUD theo `getProgress`, thưởng trò khi hết ván
- * (`earnGame` → dòng "+n Văn tiền" trên thẻ kết quả, xu to giữa màn bay vào Túi đồ khi "Rời bàn" — V-201), "Cho xem hàng" của chưởng quỹ Phúc đại thúc
+ * Ghép Văn tiền 文錢 trên cảnh (R-TIEN-1…7; thiết kế 2026-11-14.12): ví HUD theo `getProgress`; hết ván cờ / bài Đàn cầm → **điểm của
+ * trò** (`earnGame` → dòng "+n Quân cờ" / "+n Nốt nhạc" trên thẻ kết quả — R-DIEM-2/7, không Văn tiền, không xu bay), "Cho xem hàng" của chưởng quỹ Phúc đại thúc
  * (thoại `tap-hoa` — R-TIEN-6, V-253; nút nổi "Vào tiệm" đã bỏ) → `openShop`. Tách khỏi main.ts như chatRoom.ts. Có Flutter: luật tiền ở Flutter (`journey/wallet.dart`), trang chỉ hiện.
  * **Không có Flutter → chế độ thử** (R-TIEN-7): ví thử `bridge/browserStore.ts`, luật `zones/walletRules.ts`, Tạp hoá bản web
  * `ui/shopPanel.ts`, +10 khi lần đầu mở bài từ trên bảng HTML.
@@ -13,8 +13,9 @@ import { ShopPanel } from './ui/shopPanel';
 import { WalletHud } from './ui/wallet';
 import { DECOR_ITEMS, placedCount, SHOP_ITEMS } from './zones/decor';
 import { DECOR_ENTRIES } from './zones/shopView';
-import { gameResultLine, gameRewardLabel, type GameEarning, type GameKind, type GameOutcome } from './zones/wallet';
-import { buyTrial, dayKey, earnTrialGame, gameTodayOn, type BuyResult } from './zones/walletRules';
+import type { GameKind, GameOutcome } from './zones/wallet';
+import { diemLine, type DiemCong } from './zones/diemTro';
+import { buyTrial, earnTrialDiem, type BuyResult } from './zones/walletRules';
 
 export interface WalletRoomHost {
   bridge: Pick<FlutterBridge, 'earnGame' | 'openShop'>;
@@ -24,8 +25,8 @@ export interface WalletRoomHost {
   cover(): void;
   /** Tạp hoá bản web vừa đóng → cảnh chạy tiếp (như `resume`) */
   uncover(): void;
-  /** gắn dòng "+n Văn tiền" lên thẻ kết quả ván (`GamePlay.setReward`) */
-  setReward(result: GameResult, line: string | null): void;
+  /** gắn dòng "+n Quân cờ" lên thẻ kết quả ván (`GamePlay.setReward`) — R-DIEM-7 */
+  setReward(result: GameResult, line: { text: string; off: boolean } | null): void;
 }
 
 export interface WalletFrame {
@@ -64,49 +65,38 @@ export class WalletRoom {
    */
   sync(p: JourneyProgress | null): void {
     if (this.host.trial) this.syncTrial();
-    else this.wallet.sync(p?.coins ?? null, p?.gameCoinsToday ?? 0);
+    else this.wallet.sync(p?.coins ?? null, 0);
   }
 
-  /** Hết một ván ở bàn chơi (R-TIEN-3): ghi tiền ngay; thẻ kết quả thêm "+n Văn tiền"; xu to báo khi rời bàn (V-201). */
+  /** Hết một ván cờ (R-DIEM-2): ghi điểm của trò ngay; thẻ kết quả thêm "+n Quân cờ" (R-DIEM-7). Không Văn tiền. */
   gameEnded(game: GameKind, outcome: GameOutcome, result: GameResult): void {
-    const trial = this.host.trial;
-    if (trial) {
-      const r = earnTrialGame(trial.wallet, game, outcome, new Date());
-      trial.update(() => r.wallet);
-      this.showEarning(game, outcome, result, r.earning);
-      return;
-    }
-    void this.host.bridge.earnGame(game, outcome).then((e) => {
-      if (e) this.showEarning(game, outcome, result, e); // Flutter lỗi / bản cũ → không thưởng, ví ẩn
+    void this.earn(game, outcome).then((c) => {
+      const line = diemLine(c);
+      if (line) this.host.setReward(result, line); // Flutter lỗi / bản cũ → không dòng
     });
   }
 
-  /**
-   * Hết một bài Đàn cầm (R-CAM-4): ghi thưởng (ví thử hoặc Flutter `earnGame`) rồi ví HUD
-   * xu to "+n Văn tiền" giữa màn (khi hết bận). Thẻ kết quả trò chờ thiết kế — trả câu trả lời để nơi gọi ghi.
-   */
-  async miniEarn(game: GameKind, outcome: GameOutcome, song?: string): Promise<GameEarning | null> {
+  /** Hết một bài Đàn cầm (R-CAM-4, R-DIEM-2): ghi điểm của trò (ví thử hoặc Flutter `earnGame`); trả câu trả lời để thẻ kết quả ghi. */
+  miniEarn(game: GameKind, outcome: GameOutcome, song?: string): Promise<DiemCong | null> {
+    return this.earn(game, outcome, song);
+  }
+
+  private async earn(game: GameKind, outcome: GameOutcome, song?: string): Promise<DiemCong | null> {
     const trial = this.host.trial;
-    let e: GameEarning | null;
-    if (trial) {
-      const r = earnTrialGame(trial.wallet, game, outcome, new Date(), song);
-      trial.update(() => r.wallet);
-      e = r.earning;
-    } else e = await this.host.bridge.earnGame(game, outcome, song);
-    if (e) this.wallet.push({ amount: e.amount, label: gameRewardLabel(game, outcome, e.amount, e.songDone)}, e.balance, e.gameToday);
-    return e;
+    if (!trial) return this.host.bridge.earnGame(game, outcome, song);
+    const r = earnTrialDiem(trial.wallet, game, outcome, Date.now());
+    trial.update(() => r.wallet);
+    return r.cong;
   }
 
   /** Vừa trừ tiền ngoài Tạp hoá (cho Tiểu Líu Lo — R-TIEN-8): ví HUD "−n" + nhãn khi ví hiện lại; [balance] = số dư mới. */
-  spent(amount: number, label: string, balance: number, gameToday: number): void {
-    const w = this.host.trial?.wallet;
-    this.wallet.push({ amount: -amount, label }, balance, w ? gameTodayOn(w, dayKey(new Date())) : gameToday);
+  spent(amount: number, label: string, balance: number): void {
+    this.wallet.push({ amount: -amount, label }, balance, 0);
   }
 
   /** Tiền đổi ở vườn rau / nông trại (R-VUON-7/8/9, R-TIEN-5): bán → xu to "+n Văn tiền" / "Bán nông sản"; mở ô / hạt → dòng "−n Văn tiền · …". */
   gardenCoins(amount: number, label: string, balance: number): void {
-    const w = this.host.trial?.wallet;
-    this.wallet.push({ amount, label }, balance, w ? gameTodayOn(w, dayKey(new Date())) : 0);
+    this.wallet.push({ amount, label }, balance, 0);
   }
 
   /** Tạp hoá bản web đang mở (Esc do `ShopPanel` tự bắt). */
@@ -127,14 +117,9 @@ export class WalletRoom {
     this.openShop();
   }
 
-  private showEarning(game: GameKind, outcome: GameOutcome, result: GameResult, e: GameEarning): void {
-    this.host.setReward(result, gameResultLine(e.amount));
-    this.wallet.push({ amount: e.amount, label: gameRewardLabel(game, outcome, e.amount) }, e.balance, e.gameToday);
-  }
-
   private syncTrial(): void {
     const w = this.host.trial?.wallet;
-    if (w) this.wallet.sync(w.coins, gameTodayOn(w, dayKey(new Date())));
+    if (w) this.wallet.sync(w.coins, 0);
   }
 
   private openShop(): void {
