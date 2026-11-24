@@ -1,8 +1,9 @@
 /**
  * Hình + tiện ích dùng chung cho Long Cung (V-110): màu đỉnh theo độ cao, ống thon, cửa vòm, vật liệu InstancedMesh,
- * kiểm điểm trên lối đi. Dùng ở `cungVoSo.ts`, `dongBien.ts`, `vat_cung_ngoc.ts`.
+ * kiểm điểm trên lối đi, hình san hô cành / ống (V-278: dùng chung với `trangTriBien.ts`). Dùng ở `cungVoSo.ts`, `dongBien.ts`, `vat_cung_ngoc.ts`.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { isSoft, type LookSpec } from './look';
 import { softMaterial } from './materials';
 import type { PathSpec } from './spec';
@@ -121,5 +122,46 @@ export function pebbleGeometry(): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
+  return g;
+}
+
+/* ---------- san hô ---------- */
+export function branchCoralGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [taperTube([v3(0, 0, 0), v3(0, 0.35, 0), v3(0, 0.5, 0)], 0.13, 0.1, 6)];
+  const arms: [number, number, number][] = [
+    [0.38, 0.95, 0.05],
+    [-0.36, 0.9, 0.12],
+    [0.08, 1.05, -0.32],
+    [-0.12, 1.0, -0.3],
+    [0.02, 1.1, 0.34],
+  ];
+  for (const [x, y, z] of arms) {
+    const pts = new THREE.CatmullRomCurve3([v3(0, 0.4, 0), v3(x * 0.55, 0.6, z * 0.55), v3(x * 0.85, y * 0.85, z * 0.85), v3(x, y, z)]).getPoints(3);
+    parts.push(taperTube(pts, 0.085, 0.05, 4)); // V-277: 3 đoạn × 4 cạnh (map rộng, nhiều cụm hơn — ≈ 150 tam giác một cây)
+  }
+  return shadeY(mergeGeometries(parts.map(plain))!, 0.9);
+}
+
+/** San hô ống (organ pipe): 5 ống nghiêng toả ra, miệng ống tối (màu đỉnh), cao ≈ 1 m. */
+export function tubeCoralGeometry(): THREE.BufferGeometry {
+  const tubes: [number, number, number, number][] = [
+    [0, 0, 1.0, 0],
+    [0.22, 0.05, 0.8, 0.25],
+    [-0.2, 0.1, 0.72, -0.25],
+    [0.05, -0.22, 0.6, 0.18],
+    [-0.08, 0.24, 0.52, -0.2],
+  ];
+  const parts = tubes.map(([x, z, h, lean]) => {
+    const c = new THREE.CylinderGeometry(0.11, 0.13, h, 6).translate(0, h / 2, 0);
+    c.rotateZ(-lean * 0.35).rotateX(z * 0.8).translate(x, 0, z);
+    return plain(c);
+  });
+  const g = mergeGeometries(parts)!;
+  shadeY(g, 0.7, 0.72);
+  // miệng ống: mặt hướng lên ở đỉnh ống tối như lỗ
+  const pos = g.getAttribute('position');
+  const nrm = g.getAttribute('normal');
+  const col = g.getAttribute('color');
+  for (let i = 0; i < pos.count; i++) if (nrm.getY(i) > 0.8 && pos.getY(i) > 0.4) col.setXYZ(i, 0.45, 0.45, 0.45);
   return g;
 }

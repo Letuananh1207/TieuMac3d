@@ -14,7 +14,7 @@ import type { GroundY } from './terrainHeight';
 export function addBubbles(scene: THREE.Scene, f: SeaFloorSpec, groundY: GroundY): (dt: number) => void {
   const total = f.bubbles.reduce((a, b) => a + b.count, 0);
   if (!total) return () => {};
-  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: f.colors.bubble, transparent: true, opacity: 0.55, depthWrite: false }), total);
+  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: f.colors.bubble, transparent: true, opacity: 0.55, depthWrite: false }), total); // V-278: 20 tam giác (bóng ≤ 0,25 m — nhiều cột bóng hơn)
   markDynamic(mesh);
   const rand = seededRandom(f.seed + 29);
   const RISE = 16;
@@ -49,7 +49,7 @@ export function addBubbles(scene: THREE.Scene, f: SeaFloorSpec, groundY: GroundY
 }
 
 function fishGeometry(): THREE.BufferGeometry {
-  const body = new THREE.SphereGeometry(1, 6, 4).scale(0.11, 0.13, 0.3);
+  const body = new THREE.SphereGeometry(1, 5, 3).scale(0.11, 0.13, 0.3); // V-278: 20 tam giác (nhiều đàn hơn)
   const tail = new THREE.ConeGeometry(0.13, 0.18, 3).rotateX(-Math.PI / 2).scale(0.4, 1, 1).translate(0, 0, -0.36);
   const g = mergeGeometries([plain(body), plain(tail)])!;
   const col = new Float32Array(g.getAttribute('position').count * 3).fill(1);

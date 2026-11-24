@@ -6,13 +6,13 @@ import { definePart } from '../sceneParts';
 export const seaFloorPart = definePart({
   key: 'seaFloor',
   defaults: { seaFloor: DEFAULT_SEA_FLOOR as SeaFloorSpec }, // không có đáy biển — cảnh cũ không đổi
-  lists: ({ item, all, positive, range, oneOf }) => ({
+  lists: ({ item, all, positive, range, oneOf, XZ0 }) => ({
     'seaFloor.sand': item({ x: 0, z: 0, r: 0 }, {}, positive('r')),
     'seaFloor.caves': item({ x: 0, z: 0, r: 0 }, { rotY: 0 }, range('r', 1, 8)),
     'seaFloor.clams': item({ x: 0, z: 0 }, { rotY: 0, s: 0 }, range('s', 0.4, 3)),
     'seaFloor.pillars': item({ x: 0, z: 0, h: 0 }, {}, range('h', 1, 8)),
     'seaFloor.corals': item({ x: 0, z: 0, r: 0, count: 0 }, {}, positive('r', 'count')),
-    'seaFloor.kelp': item({ x: 0, z: 0, r: 0, count: 0 }, {}, positive('r', 'count')),
+    'seaFloor.kelp': item({ x: 0, z: 0, r: 0, count: 0 }, { h: 0 }, all(positive('r', 'count'), range('h', 0.5, 3))),
     'seaFloor.beams': item({ x: 0, z: 0, w: 0 }, { tilt: 0 }, all(positive('w'), range('tilt', -45, 45))),
     'seaFloor.bubbles': item({ x: 0, z: 0, count: 0 }, { spread: 0 }, positive('count')),
     'seaFloor.fish': item({ x: 0, y: 0, z: 0, r: 0, count: 0, speed: 0 }, {}, positive('r', 'count')),
@@ -28,6 +28,14 @@ export const seaFloorPart = definePart({
     'seaFloor.bells': item({ x: 0, z: 0, kind: 'chuong', y: 0 }, { rotY: 0 }, all(oneOf('kind', ['chuong', 'trong']), range('y', 0.5, 4))),
     'seaFloor.camps': item({ x: 0, z: 0, w: 0, d: 0 }, { rotY: 0, gate: 0 }, positive('w', 'd')),
     'seaFloor.towers': item({ x: 0, z: 0, h: 0, size: 0 }, { rotY: 0 }, positive('h', 'size')),
+    // trang trí V-278 (`trangTriBienSpec.ts`)
+    'seaFloor.coralTrees': item({ x: 0, z: 0, r: 0, count: 0 }, { s: 0 }, positive('r', 'count')),
+    'seaFloor.fans': item({ x: 0, z: 0, r: 0, count: 0 }, { s: 0 }, positive('r', 'count')),
+    'seaFloor.shells': item({ x: 0, z: 0, r: 0, count: 0 }, { s: 0 }, positive('r', 'count')),
+    'seaFloor.boulders': item({ x: 0, z: 0, s: 0 }, { rotY: 0 }),
+    'seaFloor.fences': item({ from: XZ0, to: XZ0 }),
+    'seaFloor.chests': item({ x: 0, z: 0 }, { rotY: 0, s: 0 }, range('s', 0.4, 2.5)),
+    'seaFloor.pots': item({ x: 0, z: 0 }, { s: 0 }, range('s', 0.4, 2.5)),
   }),
   check: (s): string[] => checkSeaFloor(s.seaFloor),
 });

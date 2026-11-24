@@ -5,6 +5,7 @@
  * `spec.ts` gộp vào `SceneSpec`, `vat_cung_ngoc.ts` dựng. Mặc định rỗng / tắt = cảnh cũ không đổi.
  */
 
+import { checkSeaDecor, DEFAULT_SEA_DECOR, type SeaDecorSpec } from './trangTriBienSpec';
 import { checkSeaTown, DEFAULT_SEA_TOWN, DEFAULT_SEA_TOWN_COLORS, type SeaTownColors, type SeaTownSpec } from './congTrinhBienSpec';
 
 type XZ = [number, number];
@@ -67,6 +68,8 @@ export interface ScatterSpec {
   z: number;
   r: number;
   count: number;
+  /** nhân chiều cao (rong cao đung đưa — V-278); thiếu = 1 */
+  h?: number;
 }
 
 /** Vệt nắng xiên: dải sáng cộng màu từ trên xuống, chân ở (x, z), đầu trên nghiêng `tilt` độ về phía −x (nắng từ tây). */
@@ -97,8 +100,8 @@ export interface FishSchoolSpec {
   speed: number;
 }
 
-/** Công trình (V-275 đợt 1): danh sách ở `congTrinhBienSpec.ts` — rỗng = như cũ. */
-export interface SeaFloorSpec extends SeaTownSpec {
+/** Công trình (V-275 đợt 1): danh sách ở `congTrinhBienSpec.ts`; trang trí (V-278): `trangTriBienSpec.ts` — rỗng = như cũ. */
+export interface SeaFloorSpec extends SeaTownSpec, SeaDecorSpec {
   palace: SeaPalaceSpec;
   sand: SandPatchSpec[];
   caves: SeaCaveSpec[];
@@ -163,6 +166,7 @@ export const DEFAULT_SEA_FLOOR: SeaFloorSpec = {
     crownH: 4.5,
   },
   ...DEFAULT_SEA_TOWN,
+  ...DEFAULT_SEA_DECOR,
   townColors: DEFAULT_SEA_TOWN_COLORS,
   sand: [],
   caves: [],
@@ -208,7 +212,7 @@ export function palaceToWorld(p: SeaPalaceSpec, lx: number, lz: number): XZ {
 
 /** Kiểm đáy biển: nền cung bước lên được (mỗi bậc ≤ 0,6 m), thân ốc + cửa nằm trên nền, cột không đè cửa. */
 export function checkSeaFloor(f: SeaFloorSpec): string[] {
-  const out: string[] = checkSeaTown(f);
+  const out: string[] = [...checkSeaTown(f), ...checkSeaDecor(f)];
   if (!(f.beamOpacity >= 0 && f.beamOpacity <= 1)) out.push(`seaFloor.beamOpacity: 0…1 (đang ${f.beamOpacity})`);
   const p = f.palace;
   if (!p.enabled) return out;

@@ -198,3 +198,29 @@ Làm 2026-11-24, nhánh `viec/long-cung-rong` — nới dần theo hướng B nh
 - Màu: sương 26 / 120 → **40 / 150**; nền đáy biển `#7fbab0…` → `#5aa6a3…` (chỉ `bong-lai.json`).
 - Hiệu năng (Canvas 3D, SwiftShader): nhìn trên cao 71 DC / 158,0k ▲ (đã vượt trước việc) → **62 DC / 148,6k**; góc chơi 49 / 136,5k → 44 / 128,9k. Bù tam giác: cuội 20 → 15 tam giác + giãn 0,55 → 0,7 m, san hô nhánh ≈ 300 → 170, san hô ống 7 → 6 cạnh, ô địa hình 2 → 3 m. Chưa cần ẩn công trình xa.
 - Sổ: R-HANH-10, R-HANH-4, R-TRO-1, R-NPC-12, R-NGOI-1, R-BANDO-2, R-MAT-3 — **chưa chép online**. Ảnh `anh/V277-{toan-canh,cong-quang-truong,nguoi}-so.jpg`, `anh/V277-tren.jpg`.
+
+## V-278 — lượt trang trí dày như concept (người dùng 2026-11-24: "rộng mà trống")
+
+Làm 2026-11-24, nhánh `viec/long-cung-trang-tri`. Camera giữ chuẩn.
+
+- Trường mới `seaFloor` (`trangTriBienSpec.ts`, mặc định rỗng = cảnh cũ): `coralTrees` (cây san hô lớn 2,4–3,8 m), `fans` (san hô
+  quạt), `shells` (sò / ốc / sao biển), `boulders` (đá xám to + tảng kề, chặn), `fences` (đoạn rào cọc san hô, chặn), `chests`
+  (rương gỗ), `pots` (chậu san hô, chặn); `kelp[].h` (rong cao). Dựng `trangTriBien.ts`.
+- Đặc tả `bong-lai.json`: 25 đá (21 dọc mép + 4 giữa các bãi), 5 đoạn rào vòng sau Thuỷ Trại, 21 cụm cây san hô lớn, 15 cụm quạt,
+  16 cụm sò ốc, 7 rương, 4 chậu hai bên cổng; thêm 12 đèn minh châu hai bên 4 lối nhánh, 11 cụm san hô, 10 cụm rong cao, 7 cột
+  bong bóng, 5 đàn cá. Giữ trống: lối, quảng trường, bãi hạc, sân trước chủ trò (vật to cách ≥ r + 1,5 m mọi điểm 0–3 m trước
+  mặt; vật nhỏ tránh vòng 2 m quanh + 3 m trước mặt), dải nhìn trục x −3,5 … 4,5.
+- Ẩn xa: vật nhỏ (san hô rải, cây san hô, quạt, sò ốc, rương, chậu, rong, cuội) gộp theo ô 18 m — mỗi ô 1 khối màu đỉnh + rong +
+  cuội; ô có tâm cách nhân vật ≥ 38 m ẩn (như NPC 35 m). Đá, rào, đèn, ngọn san hô của cung luôn hiện.
+- Bù tam giác: bong bóng 80 → 20, ngọc / đèn 180 → 80, cá 42 → 26, cọc rào 18.
+
+| Đo (Canvas 3D, SwiftShader) | trước | sau |
+|---|---|---|
+| Trên cao (`view=tren`, nhân vật ở bãi hạc) — góc nặng nhất | 62 DC · 148,9k | **85 DC · 147,2k** |
+| Góc chơi (bãi hạc nhìn cổng) | 44 DC · 128,9k | **54 DC · 121,1k** |
+| Góc chơi giữa map (0,5; 40) · (−6; 29) · tây (−14; 22) | — | 48 · 121,1k · 43 · 103,4k · 42 · 103,6k |
+| Toàn cảnh camera 100 m, nhân vật ở quảng trường (không phải góc chơi) | — | 96 · 154,1k ▲ — Canvas 3D vẽ cả NPC xa (≈ 32k) app ẩn (R-NPC-1) |
+
+- Sổ: R-HANH-10 (trang trí, chặn / đi qua, ẩn xa) — **chưa chép online**. Test `longCungTrangTri.test.ts`; `longCungCongTrinh.test.ts`
+  (đèn phố đếm riêng). Ảnh `anh/V278-{toan-canh,nguoi}-so.jpg` (toàn cảnh: nhân vật ở Phố San Hô), `anh/V278-tren.jpg` (nhân vật ở
+  bãi hạc | ở quảng trường — thấy ô ẩn / hiện).

@@ -89,7 +89,7 @@ describe('Long Cung — cổng + quảng trường + phố (V-275 đợt 1)', ()
       expect(Math.abs(h.x - 0.5)).toBeGreaterThanOrEqual(5);
     }
     expect(sea.shellHouses.filter((h) => h.x < 0.5)).toHaveLength(2);
-    expect(sea.lamps).toHaveLength(8);
+    expect(sea.lamps.filter((l) => Math.abs(l.x - 0.5) < 14 && l.z > 36)).toHaveLength(8); // phố (V-278: + 12 đèn hai bên lối nhánh)
     expect(world.surface.heightAt(0.5, 45)).toBeCloseTo(0, 5); // trục không có bậc / sàn chắn
   });
 
