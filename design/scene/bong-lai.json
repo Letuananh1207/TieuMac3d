@@ -582,5 +582,27 @@
       { "kieu": "an-ngoc", "x": 28, "z": 16, "rotY": -65, "vong": "#c9a6e8" },
       { "kieu": "bai-trai", "x": 28, "z": 53, "rotY": -92, "vong": "#f6b0a0" }
     ]
+  },
+  "signposts": {
+    "posts": [
+      {
+        "x": 5.2, "z": 56,
+        "blades": [
+          { "text": "Cung Vỏ Sò", "to": [0.7, 14.4] },
+          { "text": "Thuỷ Tạ", "to": [-21.7, 52.88] },
+          { "text": "Chòi Tuần Biển", "to": [25.7, 52.92] },
+          { "text": "Chợ Đêm Đèn Hoa", "to": [0.5, 76] }
+        ]
+      },
+      {
+        "x": 5.5, "z": 35.2,
+        "blades": [
+          { "text": "Cung Vỏ Sò", "to": [0.7, 14.4] },
+          { "text": "Thuỷ Trại", "to": [-22.12, 13.32] },
+          { "text": "Ngọc Các", "to": [25.92, 16.97] },
+          { "text": "Chợ Đêm Đèn Hoa", "to": [0.5, 64] }
+        ]
+      }
+    ]
   }
 }
