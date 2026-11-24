@@ -48,17 +48,10 @@ const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), M
 const blocked = (x: number, z: number): boolean => clearanceAt(colliders, x, z) <= 0;
 const building = (id: string) => spec.buildings.find((b) => b.id === id)!;
 
-describe('Long Cung — cổng + quảng trường + phố (V-275 đợt 1)', () => {
-  it('R-HANH-10, R-HUD-4: cổng bài phường ba gian ở (0,5; 56) trên trục — biển trống (không chữ), đi qua lòng cổng được, trụ chặn; cách chỗ xuất phát ≥ 10 m (V-277)', () => {
-    expect(spec.gates).toHaveLength(1);
-    expect(spec.gates[0]).toMatchObject({ x: 0.5, z: 56, blank: true });
-    expect(spec.gates[0].hanTitle).toBeUndefined();
-    expect(at(0.5, 56)).toBe(true);
-    expect(blocked(0.5 - 1.85, 56)).toBe(true); // trụ trong
-    expect(blocked(0.5 + 1.85, 56)).toBe(true);
-    expect(spec.player.start[1] - spec.gates[0].z).toBeGreaterThanOrEqual(10); // vừa vào thấy cổng + trục + cung, cổng không chiếm hết khung
-    expect(spec.portals[0].arrive.at[1] - spec.gates[0].z).toBeGreaterThanOrEqual(10);
-    expect(spec.gates[0].roof).toBe('cong'); // mái cong vểnh, không đầu đao gai
+describe('Long Cung — quảng trường + phố (V-275 đợt 1; cổng bỏ V-279)', () => {
+  it('R-HANH-10: không có cổng — trục (0,5; 56) liền mạch, đi qua được; chỗ xuất phát cách quảng trường xa (V-279)', () => {
+    expect(spec.gates).toHaveLength(0);
+    for (const x of [-1.35, 0.5, 2.35]) expect([x, at(x, 56)]).toEqual([x, true]);
   });
 
   it('R-HANH-10: quảng trường tròn ∅ 18 (0,5; 29) — bệ Định Hải giữa chặn, đi vòng được; 4 cột rồng chặn; lầu trống tây / lầu chuông đông là đình đi vào được', () => {
@@ -85,7 +78,7 @@ describe('Long Cung — cổng + quảng trường + phố (V-275 đợt 1)', ()
     for (const h of sea.shellHouses) {
       expect(blocked(h.x, h.z)).toBe(true);
       expect(h.z).toBeGreaterThan(plaza.z + plaza.r);
-      expect(h.z).toBeLessThan(spec.gates[0].z);
+      expect(h.z).toBeLessThan(spec.player.start[1]);
       expect(Math.abs(h.x - 0.5)).toBeGreaterThanOrEqual(5);
     }
     expect(sea.shellHouses.filter((h) => h.x < 0.5)).toHaveLength(2);

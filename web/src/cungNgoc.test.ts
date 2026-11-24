@@ -120,9 +120,9 @@ describe('Long Cung — cảnh (V-110)', () => {
   it('R-BANDO-2: bản đồ lớn — 6 tên khu (V-277 thêm Phố San Hô) + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
     const m = buildAreaMap(spec, { sceneNames: {} });
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Quảng Trường', 'Phố San Hô', 'Thuỷ Trại', 'Chòi Tuần Biển']);
-    // đình / lầu ghi tên nhà (không trùng tên khu); cổng Long Cung là dấu cổng
+    // đình / lầu ghi tên nhà (không trùng tên khu)
     expect(m.labels.filter((l) => l.kind === 'nha').map((l) => l.text)).toEqual(['Thuỷ Tạ', 'Lầu Trống', 'Lầu Chuông', 'Ngọc Các']);
-    expect(m.icons.filter((i) => i.kind === 'son-mon')).toHaveLength(1);
+    expect(m.icons.filter((i) => i.kind === 'son-mon')).toHaveLength(0); // V-279: bỏ cổng Long Cung
     expect(m.icons.filter((i) => i.kind === 'cong-canh')).toHaveLength(1);
     expect(m.icons.some((i) => i.kind === 'vong-tran')).toBe(false);
   });
