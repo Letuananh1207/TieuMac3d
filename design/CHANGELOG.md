@@ -17,6 +17,10 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
     trước + sau. Tôm Binh đủ 4 góc (trái = mặt chỉ trái, phải = mặt chỉ phải).
   - Long Nữ góc sau: đuôi rồng ló bên trái ảnh (bên trái của nàng), khớp góc trước.
   - Quy Thừa Tướng góc sau vẽ lại (người dùng báo mai sai): mai lớn phủ kín lưng từ gáy tới gần đầu gối, rộng hơn thân — khớp góc trước.
+  - **Bổ sung góc trái / phải** cho Quy Thừa Tướng, Cua Tướng, Long Nữ (người dùng: "nghiên cứu thêm để đảm bảo an toàn"): Gemini vẽ **bảng xoay
+    4 hình** (trước · nghiêng trái · sau · nghiêng phải, gửi kèm ảnh trước + sau đã duyệt) → ra nghiêng thật 90°; hình nghiêng cắt từ bảng (~250 px)
+    phóng lên 1024, nền về #DDDDDD → `-trai` / `-phai` (hơi mềm nét — người dùng chọn dùng ngay). Bài học: góc nghiêng cho dáng tròn → dùng
+    bảng xoay, không xin từng góc. Giờ cả 4 NPC đủ 4 góc cho Tripo.
 - Cách làm: Gemini web (Claude Desktop lái trên Chrome của người dùng); mỗi góc một chat, góc sau / bên / so cỡ gửi kèm ảnh góc trước đã duyệt.
   Chrome chặn tải nhiều tệp → ảnh lấy qua nút "Sao chép hình ảnh" + clipboard (1024). Chuẩn hoá: Pillow (nền → #DDDDDD, cắt sao Gemini, thu chung).
 - Bước kế: người dùng chạy Tripo theo mục "Sau khi chốt" của phiếu (rùa / cua / Long Nữ: Front + Back) → phiên VS Code `tripo.sh` / `model:clean`.

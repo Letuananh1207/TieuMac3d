@@ -1,7 +1,7 @@
 # Phiếu ảnh 4 góc: bốn NPC Long Cung — Quy Thừa Tướng, Cua Tướng, Tôm Binh, Long Nữ (V-264)
 - Trạng thái: đã chốt ảnh (2026-11-24.7) → chờ người dùng chạy Tripo
 - Đã vẽ: 2026-11-24.7 — **thay đổi khi duyệt:** Quy Thừa Tướng **đứng** chữ A (không ngồi); Cua Tướng không nét viền; tỉ lệ cao: Cua ≈ 1,3 (mũ), Tôm ≈ 1,05 (mũ),
-  Quy ≈ 1,1, Long Nữ ≈ 1,05–1,2; **chỉ Tôm Binh có góc trái / phải** — ba NPC kia Tripo chạy Front + Back (Gemini không ra nghiêng 90°).
+  Quy ≈ 1,1, Long Nữ ≈ 1,05–1,2; bổ sung sau: góc trái / phải của rùa, cua, Long Nữ lấy từ **bảng xoay 4 hình** (nghiêng thật 90°, hơi mềm nét) → **cả 4 NPC đủ 4 góc** cho Tripo.
 - Từ concept đã chốt design 2026-11-24.5: `design/concept/chu-tro-cung-ngoc/{cau-ca,dua-ca,xau-ngoc,mo-ngoc}.png` (phiếu concept `2026-11-24-concept-chu-tro-cung-ngoc.md`).
 - Phong cách khoá: hoạt hình 3D cường điệu 4–5 đầu (không chibi đầu to), đầu / thân là con vật biển thật (trừ Long Nữ), mặc áo quan / giáp / cung phục cổ trang,
   nét mặt biểu cảm riêng từng NPC. Không chữ, không chữ Hán trên áo / cờ / mũ (R-HUD-4).
