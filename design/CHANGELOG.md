@@ -3,6 +3,26 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-11-24.5 — Concept chủ trò Cung Ngọc: 4 NPC Long Cung (Tây Du Ký) + cụm vật đặc trưng từng trò (V-264)
+
+- Loại: concept · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-chu-tro-cung-ngoc.md`. Ảnh `design/concept/chu-tro-cung-ngoc/{tong-quan,cau-ca,dua-ca,xau-ngoc,mo-ngoc}.png`
+  (Gemini web, Claude Desktop lái trên Chrome; tham chiếu `concept/cung-ngoc-day-bien/toan-canh.png` + `models/anh/nhan-vat-truoc.png` chỉ làm thước cỡ).
+- **Phong cách NPC đã chốt (người dùng duyệt qua 5 lượt):** hoạt hình 3D cường điệu kiểu game tiên hiệp / Tây Du Ký Trung Quốc — khoảng **4–5 đầu**
+  (không chibi đầu to, không tỉ lệ người thật), nét mặt nhiều biểu cảm, **mỗi NPC một cá tính**, đầu và thân là **con vật biển thật** (không mặt người,
+  trừ Long Nữ), mặc áo quan / giáp / cung phục cổ trang. Loại bỏ: bản 1 chibi trẻ con giống người; bản 2 bán nhân quá thật ("quá thật, tham khảo game
+  Trung"); Long Nữ tinh nghịch nháy mắt ("không đẹp, không uy"); Long Nữ thanh mảnh kiểu tranh ("nét không hợp các nhân vật còn lại").
+- NPC theo ảnh: **Quy Thừa Tướng** (`cau-ca`) — rùa béo tròn vui tính hơi ranh, mũ ô sa hai cánh, áo quan lam viền vàng, lông mày + râu trắng dài, ngồi
+  đệm tròn đầu bến câu cá. **Cua Tướng** (`dua-ca`) — cua đỏ ưỡn ngực oai vệ, mũ trụ vàng chùm lông đỏ, áo choàng đỏ, giơ cờ lệnh cam; hai **Tôm Binh**
+  nhỏ (một chào, một cầm vợt). **Long Nữ** (`xau-ngoc`) — dáng gọn cùng nét ba NPC kia, mũ ngọc vàng, sừng rồng ngọc vàng, cung phục xanh ngọc thêu vàng,
+  đuôi rồng ngọc, nâng minh châu, ánh mắt điềm tĩnh có uy. **Tôm Binh Tuần Biển** (`mo-ngoc`) — tôm háo hức, mũ lam sao biển, áp ốc vào tai, giơ ngọc, giáo
+  đầu tròn cắm cát.
+- Cụm vật + dấu hiệu như phiếu: bến gỗ / giỏ cá / lưới / đèn cá chép; ba hang đỏ-lam-lục có cờ + máng bi + trống trận; quầy ngọc / giá chuỗi / rương /
+  đèn ngọc / thảm tím; ba vỏ trai / ốc loa / vòng sóng âm. Bong bóng biểu tượng + vòng cát sáng đủ 4 chỗ. Không chữ (R-HUD-4).
+- **Lệch phiếu cần phiên code để ý:** tính cách trong ảnh khác lời phiếu ở hai NPC — Cua Tướng "hống hách mà đáng yêu" (phiếu: "nghiêm mà hiền"), Long Nữ
+  "uy nghi, điềm tĩnh" (phiếu: "hiền dịu", ≈ 17 tuổi) — lời thoại / R-NPC soạn theo ảnh. Ảnh tổng quan: bong bóng cá chép lệch khỏi đầu Quy Thừa Tướng
+  (dựng: bong bóng ngay trên đầu NPC). Sao Gemini góc phải dưới giữ nguyên (ảnh concept, không vá).
+- Bước kế: `/canh` + `/lead` theo mục "Sau khi chốt" của phiếu (cụm vật bằng khối, NPC khối trước, model sau).
+
 ## 2026-11-24.4 — Biển "Hang Cá" và "Án Ngọc" ở Cung Ngọc Đáy Biển: chỗ vào Đưa cá về hang, Xâu chuỗi ngọc (V-262 đợt 2)
 
 - Loại: cảnh 3D (bố cục nhỏ — miễn concept) · thêm 2 mục `troTuVung` trong `design/scene/bong-lai.json`: biển gỗ **"Hang Cá"** ở (−9,5; 6,5)

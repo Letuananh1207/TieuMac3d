@@ -1,6 +1,9 @@
 # Phiếu concept: NPC chủ trò (dân Long Cung) + cụm vật đặc trưng cho 4 trò ở Cung Ngọc Đáy Biển (vùng `bong-lai`, HSK 4)
 
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã chốt (2026-11-24.5)
+- Đã vẽ: 2026-11-24.5 — 5 ảnh `design/concept/chu-tro-cung-ngoc/`. **Phong cách NPC chốt khác khối "gemini chung" dưới:** hoạt hình 3D cường điệu kiểu game
+  Trung (≈ 4–5 đầu, không chibi, không quá thật), mỗi NPC một cá tính (Quy Thừa Tướng vui tính hơi ranh, Cua Tướng hống hách đáng yêu, Long Nữ uy nghi
+  điềm tĩnh, Tôm Binh háo hức); câu lệnh dùng thật tóm tắt ở mục CHANGELOG 2026-11-24.5.
 - Nơi lưu khi chốt: `design/concept/chu-tro-cung-ngoc/` — `tong-quan.png`, `cau-ca.png`, `dua-ca.png`, `xau-ngoc.png`, `mo-ngoc.png` (nháp `C:/ai3d/gemini/ra/chu-tro-cung-ngoc/`).
 - Quyết định 0006 (ảnh concept trước). Liên quan: `docs/phieu_thiet_ke/2026-11-23-concept-tro-cung-ngoc.md` (ảnh màn chơi 2D, đã chốt), luật R-TRO-1.
 - Không `/khao-cuu` riêng: dùng `docs/tham_khao/bong-lai.md`, `npc-ky-van-uyen.md` (mẫu "chủ trò").
