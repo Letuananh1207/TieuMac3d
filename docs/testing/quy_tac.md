@@ -53,6 +53,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | THANH | thanh công cụ đáy màn | [quy_tac/THANH.md](quy_tac/THANH.md) | 4 |
 | BIEU | biểu cảm nhân vật | [quy_tac/BIEU.md](quy_tac/BIEU.md) | 3 |
 | NV | nhân vật chính: giới tính Nam / Nữ (chọn một lần, người chơi cũ giữ Nam, model theo giới) | [quy_tac/NV.md](quy_tac/NV.md) | 4 |
+| NHIEM | tuyến nhiệm vụ theo mục tiêu HSK: chương chính (Bộ thủ → HSK n), việc phụ của NPC, câu đố trong thoại, danh hiệu, dấu chỉ đường | [quy_tac/NHIEM.md](quy_tac/NHIEM.md) | 11 |
 | TUI | túi đồ | [quy_tac/TUI.md](quy_tac/TUI.md) | 1 |
 | TP | trang phục: sách mẫu, mua, mặc / cởi, đồ đang mặc, Tiệm May | [quy_tac/TP.md](quy_tac/TP.md) | 7 |
 | MAN | màn hình | [quy_tac/MAN.md](quy_tac/MAN.md) | 2 |

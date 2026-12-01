@@ -10,12 +10,26 @@
     [docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md](../phieu_thiet_ke/2026-12-02-nhiem-vu.md), không dựng tạm.
   - **Thưởng**: **danh hiệu** (hiện dưới tên nhân vật, theo cấp đã qua). **Cách hiểu của kế hoạch này (người dùng xác nhận khi
     duyệt):** Văn tiền, điểm trò, đồ… **tạm để sau** — đợt này nhiệm vụ chỉ cho danh hiệu (chính) và lời cảm ơn của NPC (phụ).
-- Loại: thêm tính năng (luật + dữ liệu + lưu + cầu nối + thoại; giao diện chờ thiết kế) · Cỡ: **lớn** · Trạng thái: **chờ duyệt**
+- Loại: thêm tính năng (luật + dữ liệu + lưu + cầu nối + thoại; giao diện chờ thiết kế) · Cỡ: **lớn** · Trạng thái: **đang làm** (duyệt 2026-12-02 — đợt 1 + 2 làm xong, đợt 3 chờ thiết kế, đợt 4 chờ nội dung)
 - Bối cảnh: học theo vùng (V-261 — `docs/tasks/2026-11-23-hoc-theo-vung.md`): Khởi Nguyên Trấn = 214 bộ thủ (khoá Bộ thủ ở Học
   Đường), Thung Trúc Gió Hát HSK 1–2, Chợ Đêm Đèn Hoa HSK 3, Long Cung HSK 4, Rừng Nấm Tiên HSK 5, Đỉnh Hạc Bay HSK 6, Thành Cát
   Ngủ Quên HSK 7–9 (HSK 3.0); **không khoá vùng / khoá học** (R-HANH-1, R-LOP-2) — tuyến nhiệm vụ **chỉ dẫn đường**, không khoá gì.
 - Lịch sử cần nhớ: nhiệm vụ hằng ngày 日課榜 (2026-11-13) đã bỏ ở V-206 — khoá lưu cũ `nhiem-vu.ngay-xong` **cất, không đọc, không
   dùng lại tên** (R-TU-5). Nút "Nhiệm vụ" trên thanh công cụ đã đổi thành "Sổ từ" ở V-153 (R-THANH-1) — xem điểm quyết định Q1.
+
+## Quyết định (người dùng duyệt 2026-12-02)
+
+- **Q0**: thưởng **chỉ danh hiệu**; Văn tiền / đồ làm sau.
+- **Q1 — khác đề xuất**: **không thêm nút thứ 6** trên thanh công cụ. Thay bằng **"Khung nhiệm vụ góc màn"**: một khung nhỏ luôn hiện
+  việc đang theo dõi ở góc màn (kiểu game nhập vai), chạm → mở sổ nhiệm vụ. Giao diện mới → phiếu `2026-12-02-nhiem-vu` (đã sửa theo
+  hướng này), không dựng tạm. Luật R-NHIEM-11 (chờ thiết kế).
+- **Q2 … Q10**: theo đề xuất — chọn mục tiêu 3 trang thoại; danh hiệu thang khoa cử; chương HSK 4 bước ⑥ = 30 sao; chủ trò không thêm
+  lựa chọn vượt khung (việc thay chỗ "Cách chơi"); luật một nguồn TS, Flutter chỉ lưu; việc phụ chưa thưởng; việc phụ cấp > mục tiêu
+  không "!"; mũi tên chỉ khi bấm "Theo dõi"; chương Bộ thủ có trong mọi tuyến ("Thi ngay" đạt → xong cả chương).
+- **Chỉnh khi làm** (không đổi ý duyệt): bước "bán 5 măng" → **"Bán măng cho Măng bà bà"** (một lần — `MangState` không đếm số đã bán,
+  ghi sự kiện `ban-mang` khi chọn "Bán măng"); chương chờ nội dung = chương có **bước kiểm tra Sắp có** (thay "toàn Sắp có"), không chặn
+  chương sau; Flutter kiểm **dạng mã** (không giữ bảng mã chép từ TS — đúng Q6 "chỉ lưu"); khung thoại NPC thường được thêm 1 lựa chọn
+  (tối đa 4, như "Đổi quà"); chọn mục tiêu lần đầu trả luôn Chương 0 (danh hiệu "Đệ tử nhập môn").
 
 ## Hiện trạng nội dung (để biết chương nào làm được ngay)
 
@@ -84,7 +98,7 @@ luôn.
 | 0 | **Nhập môn** · Khởi Nguyên Trấn | ① Lên Học Đường gặp Mặc Ông (`gap su-phu`) ② Chọn mục tiêu (`muc-tieu`) | tự có khi vào game (Tiểu Mặc nhắc "lên gặp Mặc Ông") / Mặc Ông | **Đệ tử nhập môn** |
 | 1 | **Bộ thủ** · Khởi Nguyên Trấn | ① Đăng ký khoá Bộ thủ ② Chạm 5 vật có chữ quanh trấn (`nhat` 水 门 家 茶 书 — từ vật R-VAT-1 có ở trấn; danh sách đúng lấy theo `scene.json` lúc làm) ③ Học 12 buổi ④ Học đủ 36 buổi ⑤ Qua bài kiểm tra Bộ thủ ⑥ Về báo Mặc Ông | Mặc Ông | **Đồng sinh** |
 | 2 | **HSK 1** · Thung Trúc Gió Hát | ① Đăng ký HSK 1 ② Đến Thung Trúc Gió Hát, chào Măng bà bà (`gap truc-ong`) ③ Học 10 buổi ④ Nhặt 40 từ HSK 1 vào Sổ từ ⑤ Chơi Đàn cầm một bài với Cầm Nương (`diem dan-cam ≥ 1`) ⑥ *Trò từ vựng HSK 1 ở Thung Trúc — Sắp có* ⑦ Học đủ 25 buổi ⑧ Qua kiểm tra HSK 1 ⑨ Về báo Mặc Ông | Mặc Ông | **Tú tài** |
-| 3 | **HSK 2** · Thung Trúc Gió Hát | ① Đăng ký HSK 2 ② Giúp Măng bà bà bán 5 măng (`mang 5`) ③ Học 10 buổi ④ Nhặt 40 từ HSK 2 ⑤ *Trò từ vựng HSK 2 — Sắp có* ⑥ Học đủ 25 buổi ⑦ Qua kiểm tra HSK 2 ⑧ Về báo Mặc Ông | Mặc Ông | **Cử nhân** |
+| 3 | **HSK 2** · Thung Trúc Gió Hát | ① Đăng ký HSK 2 ② Bán măng cho Măng bà bà (sự kiện `ban-mang`) ③ Học 10 buổi ④ Nhặt 40 từ HSK 2 ⑤ *Trò từ vựng HSK 2 — Sắp có* ⑥ Học đủ 25 buổi ⑦ Qua kiểm tra HSK 2 ⑧ Về báo Mặc Ông | Mặc Ông | **Cử nhân** |
 | 4 | **HSK 3** · Chợ Đêm Đèn Hoa | ① Đến Chợ Đêm Đèn Hoa ② *Đăng ký HSK 3 — Sắp có* ③ *Gặp chủ trò Chợ Đêm — Sắp có* ④ *Trò từ vựng HSK 3 — Sắp có* ⑤ *Học đủ buổi — Sắp có* ⑥ *Qua kiểm tra HSK 3 — Sắp có* ⑦ Về báo Mặc Ông | Mặc Ông | **Cống sĩ** |
 | 5 | **HSK 4** · Long Cung | ① Đến Long Cung, chào Quy Thừa Tướng ② Câu cá qua màn 3 ③ Đưa cá về hang qua màn 3 ④ Xâu chuỗi ngọc qua màn 3 ⑤ Mò ngọc trai qua màn 3 ⑥ Tổng 30 sao ở 4 trò HSK 4 *(hoặc "Nhặt 60 từ HSK 4" — Q4)* ⑦ *Đăng ký + học HSK 4 — Sắp có* ⑧ *Qua kiểm tra HSK 4 — Sắp có (chặn trả chương)* ⑨ Về báo Mặc Ông | Mặc Ông | **Tiến sĩ** |
 | 6 | **HSK 5** · Rừng Nấm Tiên | khung như chương 5 (đến vùng · gặp chủ trò · 2–4 trò qua màn 3 · học · kiểm tra · báo) — **toàn Sắp có** | Mặc Ông | **Thám hoa** |
@@ -129,7 +143,7 @@ luôn.
 | Lão Canh · đi quanh trấn | HSK 1 | **Hỏi giờ**: đố 3 câu giờ giấc (点 分 早上 晚上 今天) | — | — |
 | Tô đại nương · tiệm may | HSK 1–2 | **Màu vải**: đố 3 câu màu (红 白 黑 颜色) | **Đồ mặc**: đố 3 câu (衣服 穿 买) | — |
 | Phúc đại thúc · Tạp hoá | HSK 1 | **Kiểm hàng**: đố 3 câu tiền / mua bán (块 钱 买 卖 多少) | **Nhặt hàng**: chạm 3 vật có chữ ở phố | — |
-| Măng bà bà · Thung Trúc | HSK 1–2 | **Hái măng giúp bà**: bán 5 măng (`mang 5`) | **Tên rau quả**: đố 3 câu (菜 水果 米饭) | **Mưa chiều**: đố 3 câu thời tiết (天气 下雨 冷 热) |
+| Măng bà bà · Thung Trúc | HSK 1–2 | **Hái măng giúp bà**: bán măng cho bà (`su ban-mang`) | **Tên rau quả**: đố 3 câu (菜 水果 米饭) | **Mưa chiều**: đố 3 câu thời tiết (天气 下雨 冷 热) |
 | Cầm Nương · Thung Trúc | HSK 1–2 | **Tri âm**: một bài Đàn cầm theo bài (`diem dan-cam`) | **Lời bài hát**: đố 3 câu (唱歌 听 音乐) | — |
 | Quy Thừa Tướng · Long Cung | HSK 4 | **Cá cho Long Vương**: Câu cá đạt 9 sao HSK 4 (`sao`) | **Sổ cá**: đố 3 câu từ HSK 4 (`do cap 4`) | — |
 | Cua Tướng · Long Cung | HSK 4 | **Luyện binh**: Đưa cá qua màn 5 | **Quân lệnh**: đố 3 câu HSK 4 | — |
@@ -161,7 +175,7 @@ Ghi vào sổ `docs/testing/quy_tac/NHIEM.md` + dòng mục lục ở nhiệm v�
 | Sự kiện | Hướng | Dạng |
 |---|---|---|
 | `getNhiemVu` | JS → Flutter | `{}` → `{mucTieu: 1..7 \| null, gap: ['su-phu@scene', …], den: ['rung-truc', …], do: {'<việc>#<bước>': true}, mang: {'<việc>': <số măng đã bán lúc nhận>}, phu: {'<mã việc>': 'nhan' \| 'xong'}, chuong: {'<mã chương>': '<ngày VN>'}, deo: '<mã danh hiệu>' \| null}` · `null` = không có Flutter → ví thử |
-| `nhiemVuAct` | JS → Flutter | `{act: 'muc-tieu', cap}` · `{act: 'gap', npc, canh}` · `{act: 'den', canh}` · `{act: 'do', viec, buoc}` · `{act: 'nhan', viec}` · `{act: 'tra', viec}` (việc phụ hoặc chương — trang đã kiểm đủ điều kiện) · `{act: 'deo', danhHieu \| null}` → `{ok: true, state}` · `{ok: false, reason: 'bad' \| 'da-xong' \| 'chua-nhan'}` |
+| `nhiemVuAct` | JS → Flutter | `{act: 'muc-tieu', cap}` · `{act: 'gap', npc, canh}` · `{act: 'den', canh}` · `{act: 'su', su}` (bán măng, câu đố xong `do:<việc>#<bước>`) · `{act: 'nhan', viec}` · `{act: 'tra', viec, chuong?}` (việc phụ hoặc chương — trang đã kiểm đủ điều kiện) · `{act: 'deo', danhHieu \| null}` → `{ok: true, state}` · `{ok: false, reason: 'bad' \| 'da-xong' \| 'chua-nhan'}` |
 
 Flutter kiểm dạng bằng một bảng mã chương / việc / danh hiệu hợp lệ chép từ TS (test đối chiếu hai bảng, như `tro.dart`
 `troGames`); mã lạ → `bad`, không ghi. Việc `mang`: lúc nhận ghi số măng đã bán (từ `mang.state`) để đếm phần bán thêm.
@@ -169,7 +183,7 @@ Flutter kiểm dạng bằng một bảng mã chương / việc / danh hiệu h�
 ## Phạm vi
 
 **Sẽ sửa / thêm**
-- Mới (thuần, vitest): `web/src/zones/nhiemVu/{kieu,chuong,viecPhu,trangThai,danhHieu,cauDo,dauChi}.ts` — kiểu, dữ liệu chương + việc
+- Mới (thuần, vitest): `web/src/zones/nhiemVu/{kieu,chuong,viecPhu,trangThai,thoai,cauDo,luu}.ts` — kiểu, dữ liệu chương + việc
   phụ, tính trạng thái từ bản chụp tiến độ, thang danh hiệu, câu đố (dùng `zones/tuVung/cauHoi.ts`), NPC nào "!" / "?".
 - Thoại: `web/src/zones/dialogs.ts` (Mặc Ông `su-phu`, Tiểu Mặc nhắc), `zones/lopHocThoai.ts` (Mặc Ông ở lớp — lựa chọn mục tiêu / báo
   chương), `zones/longCungThoai.ts`, `zones/chuTroThoai.ts`, `zones/trucLamThoai.ts`; `DialogChoice.action` thêm `'nhiem-vu'` + trường
@@ -178,7 +192,7 @@ Flutter kiểm dạng bằng một bảng mã chương / việc / danh hiệu h�
   `app/lib/journey/nhiem_vu.dart` (dạng lưu + kiểm), `app/lib/scene/nhiem_vu_event.dart`, `progress_store.dart` (khoá `nhiem-vu.tuyen`).
 - Sổ luật `docs/testing/quy_tac/NHIEM.md` + `quy_tac.md`; bảng "Bản đồ tính năng" trong `.claude/skills/lead/SKILL.md` thêm một dòng.
 - Đợt 3 (chờ thiết kế): `web/src/ui/` sổ nhiệm vụ, dấu trên đầu NPC, `ui/miniMap.ts` / `areaMapPaint.ts`, `ui/hud.ts` (danh hiệu dưới
-  `#nameTag`), `ui/toolbar.ts` + `zones/thanhCongCu.ts` (nút), thông báo dùng bộ V-201.
+  `#nameTag`), khung nhiệm vụ góc màn (mới, `web/src/ui/`), thông báo dùng bộ V-201.
 
 **Cần kiểm tra**: `zones/lopHoc.ts` (khoá có bài / trạng thái khoá — đầu vào), `zones/troLuu.ts` (`TRO_MA`, sao theo cấp),
 `zones/diemTro.ts`, `zones/mang.ts`, Sổ từ (`tuVat.ts`, `getTuVat`), `player/npc.ts` (điểm neo trên đầu NPC — đợt 3), luật R-NPC-2
@@ -191,19 +205,19 @@ dựng nội dung (không tạo nội dung Chợ Đêm / Rừng Nấm… trong v
 ## Nhiệm vụ
 
 **Đợt 1 — làm được ngay, không cần thiết kế** (dữ liệu + luật + Mặc Ông hỏi mục tiêu + chương 0–1)
-- [ ] A. Sổ luật: tạo `docs/testing/quy_tac/NHIEM.md` (R-NHIEM-1…10, App `sửa`), dòng mục lục; `/dong-bo-quy-tac` (phiên chính). Xong khi `rule_trace` thấy mã.
-- [ ] B. Luật thuần `web/src/zones/nhiemVu/` (kiểu, chương 0–8 + bước Sắp có, trạng thái, danh hiệu, đổi mục tiêu) · lớp `zones/` · test `nhiemVu/*.test.ts` (R-NHIEM-2/3/4/5/8, mỗi loại bước, người cũ có chứng chỉ → tự xong, "Thi ngay", đổi mục tiêu lên / xuống). Xong khi vitest xanh.
-- [ ] C. Cầu nối + lưu: `docs/bridge.md` (`getNhiemVu`, `nhiemVuAct`) → Flutter `nhiem_vu.dart` + `nhiem_vu_event.dart` + `progress_store.dart`, test `app/test/journey/nhiem_vu_test.dart` (dạng hỏng, mã lạ, R-NHIEM-10); web `bridge/nhiemVuBridge.ts` + ví thử. Xong khi `flutter test` + vitest xanh.
-- [ ] D. Thoại Mặc Ông: lựa chọn chọn / đổi mục tiêu (R-NHIEM-1), "Việc của con bây giờ là gì ạ?" → Mặc Ông **nói bước hiện tại bằng lời** (thay sổ tạm thời — không phải giao diện mới), báo chương 0 / 1 → danh hiệu được ghi (chưa hiện dưới tên). Tiểu Mặc nhắc lên gặp Mặc Ông khi chưa chọn mục tiêu. Ghi `gap`, `den` từ ghép `web/src/nhiemVu.ts`. Test thoại (`zones/*.test.ts`). Xong khi trên trình duyệt (`npm run dev`, ví thử): gặp Mặc Ông → chọn HSK 2 → hỏi việc → "Đăng ký khoá Bộ thủ"; có chứng chỉ Bộ thủ thử → "Về báo" → danh hiệu Đồng sinh.
-- [ ] E. Kiểm cuối đợt 1 (mục "Kiểm tra cuối") + `npm run build`.
+- [x] A. Sổ luật: tạo `docs/testing/quy_tac/NHIEM.md` (R-NHIEM-1…11), dòng mục lục; **chép online: phiên chính**. Xong khi `rule_trace` thấy mã.
+- [x] B. Luật thuần `web/src/zones/nhiemVu/` (kiểu, chương 0–8 + bước Sắp có, trạng thái, danh hiệu, đổi mục tiêu) · lớp `zones/` · test `nhiemVu/*.test.ts` (R-NHIEM-2/3/4/5/8, mỗi loại bước, người cũ có chứng chỉ → tự xong, "Thi ngay", đổi mục tiêu lên / xuống). Xong khi vitest xanh.
+- [x] C. Cầu nối + lưu: `docs/bridge.md` (`getNhiemVu`, `nhiemVuAct`) → Flutter `nhiem_vu.dart` + `nhiem_vu_event.dart` + `progress_store.dart`, test `app/test/rules/nhiem_vu_test.dart` (dạng hỏng, mã lạ, R-NHIEM-10); web `bridge/nhiemVuBridge.ts` + ví thử. Xong khi `flutter test` + vitest xanh.
+- [x] D. Thoại Mặc Ông: lựa chọn chọn / đổi mục tiêu (R-NHIEM-1), "Việc của con bây giờ là gì ạ?" → Mặc Ông **nói bước hiện tại bằng lời** (thay sổ tạm thời — không phải giao diện mới), báo chương 0 / 1 → danh hiệu được ghi (chưa hiện dưới tên). Tiểu Mặc nhắc lên gặp Mặc Ông khi chưa chọn mục tiêu. Ghi `gap`, `den` từ ghép `web/src/nhiemVu.ts`. Test thoại (`zones/*.test.ts`). Xong khi trên trình duyệt (`npm run dev`, ví thử): gặp Mặc Ông → chọn HSK 2 → hỏi việc → "Đăng ký khoá Bộ thủ"; có chứng chỉ Bộ thủ thử → "Về báo" → danh hiệu Đồng sinh.
+- [x] E. Kiểm cuối đợt 1 (mục "Kiểm tra cuối") + `npm run build`.
 
 **Đợt 2 — không cần thiết kế, làm sau đợt 1** (chương 2–3, 5 + việc phụ qua thoại)
-- [ ] F. Chương 2, 3, 5 vào dữ liệu (bước `nhat-tu`, `tro`, `sao`, `diem`, `mang`) + test với bản chụp tiến độ mẫu.
-- [ ] G. Việc phụ: dữ liệu bảng trên (soát từ với `hsk30-*.ts`), lựa chọn "Có việc gì cần giúp không?" / "Việc … xong rồi" trong thoại 15 NPC, câu đố trong thoại (R-NHIEM-6/7) — `cauDo.ts` + ghép; giữ thứ tự lựa chọn chủ trò R-NPC-12.
-- [ ] H. Kiểm cuối đợt 2.
+- [x] F. Chương 2, 3, 5 vào dữ liệu (bước `nhat-tu`, `tro`, `sao`, `diem`, `mang`) + test với bản chụp tiến độ mẫu.
+- [x] G. Việc phụ: dữ liệu bảng trên (soát từ với `hsk30-*.ts`), lựa chọn "Có việc gì cần giúp không?" / "Việc … xong rồi" trong thoại 15 NPC, câu đố trong thoại (R-NHIEM-6/7) — `cauDo.ts` + ghép; giữ thứ tự lựa chọn chủ trò R-NPC-12.
+- [x] H. Kiểm cuối đợt 2.
 
 **Đợt 3 — chờ thiết kế (phiếu `docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md`)**
-- [ ] I. Sổ nhiệm vụ + nút trên thanh công cụ — `chờ thiết kế (2026-12-02-nhiem-vu)`.
+- [ ] I. **Khung nhiệm vụ góc màn** + sổ nhiệm vụ mở từ khung (Q1 — không thêm nút thanh công cụ) — `chờ thiết kế (2026-12-02-nhiem-vu)`.
 - [ ] J. Dấu "!" / "?" trên đầu NPC (DOM neo như bong bóng chat — 0 draw call) — `chờ thiết kế`.
 - [ ] K. Đánh dấu trên bản đồ nhỏ / lớn + mũi tên hướng khi theo dõi — `chờ thiết kế`.
 - [ ] L. Thông báo nhận việc / xong bước / xong việc / nhận danh hiệu (bộ thông báo V-201, không dải đỉnh màn) — `chờ thiết kế`.
@@ -221,7 +235,7 @@ chạy mỗi khung. Đợt 3: dấu trên đầu NPC đề xuất **DOM** (như 
 / cảnh (Long Cung nhiều nhất); nếu thiết kế chọn sprite 3D → ≤ 6 draw call (gộp `InstancedMesh` → 1). Bản đồ nhỏ: vẽ thêm ≤ 6 điểm
 trên canvas 2D đang có. Mũi tên: 1 phần tử DOM. Không ảnh hưởng fps đáng kể (đo trước / sau ở đợt 3 theo quy tắc 4).
 
-## Điểm cần người dùng quyết (kèm đề xuất)
+## Điểm đã hỏi người dùng (đề xuất lúc lập kế hoạch — đã quyết, xem mục "Quyết định" đầu file)
 
 - **Q0 — Thưởng**: hiểu là đợt này **chỉ danh hiệu** (chính) + lời cảm ơn (phụ); Văn tiền / đồ để sau. *Đề xuất: đúng vậy.*
 - **Q1 — Nút sổ nhiệm vụ trên thanh công cụ**: V-153 đã đổi nút "Nhiệm vụ" thành "Sổ từ". *Đề xuất: thêm nút thứ 6 "Nhiệm vụ"* (hình
