@@ -13,6 +13,7 @@ import { Keyboard } from './input/keyboard';
 import { ChatRoom } from './chatRoom';
 import { WalletRoom } from './walletRoom';
 import { DoiQua } from './doiQua';
+import { NhiemVu } from './nhiemVu';
 import { AreaMapRoom } from './areaMapRoom';
 import { OrbitCamera } from './input/orbitCamera';
 import { attachPointerInput } from './input/pointers';
@@ -589,6 +590,8 @@ async function boot(): Promise<void> {
       if (c && walletRoom.handles(c)) afterSay = () => walletRoom.act(c); // Phúc đại thúc mở Tạp hoá (R-TIEN-6)
       if (c?.action === 'tro' && c.tro) afterSay = troChon(c.tro, !!c.troCach); // chủ trò Long Cung: Chơi / Cách chơi (V-264, R-TRO-1)
       if (c && doiQua.handles(c) && runner) { const npc = runner.dialog.npc; afterSay = () => void doiQua.act(c, npc); } // chủ trò: Đổi quà (R-DIEM-5)
+      const nvSau = runner ? nhiemVu.chon(c, runner.dialog.npc) : null; // nhiệm vụ: mục tiêu, trả chương, việc phụ, câu đố (R-NHIEM-1…7)
+      if (nvSau) afterSay = nvSau;
       return runner?.choose(i) ?? null;
     },
     () => {
@@ -601,6 +604,7 @@ async function boot(): Promise<void> {
     },
   );
   const startTalk = (d: Dialog): void => {
+    nhiemVu.gap(d.npc); // đã gặp NPC (R-NHIEM-3)
     runner = new DialogRunner(d);
     talking = true;
     player.moveTarget = null;
@@ -686,11 +690,20 @@ async function boot(): Promise<void> {
           fov: spec.camera.fov,
         })
       : null;
+  // tuyến nhiệm vụ theo mục tiêu HSK (V-281, R-NHIEM-*): thoại Mặc Ông / NPC có việc, câu đố — nhiemVu.ts
+  const nhiemVu = new NhiemVu({
+    trial,
+    canh: SCENE.id,
+    khoa: () => lopHoc.views,
+    open: (d) => startTalk(xungHoDialog(d, gioi)),
+    say: (npc, text) => say(npc, text, () => {}),
+    ten: (npc) => dialogFor(npc)?.name ?? npc,
+  });
   const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
   // lời NPC gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — R-NPC-11)
   const dialogFor = (npcId: string): Dialog | undefined => {
     const d = town?.dialog(npcId) ?? mini?.dialog(npcId) ?? baseDialog(npcId);
-    return d && xungHoDialog(d, gioi);
+    return d && xungHoDialog(nhiemVu.wrap(d), gioi);
   };
   const npcSay = (id: string, text: string): void => chat.npcSay(id, xungHo(text, gioi));
 
@@ -819,6 +832,7 @@ async function boot(): Promise<void> {
   await vat.load();
   tuVat = vat;
   await lopHoc.load(); // khoá học đã lưu — thoại Mặc Ông, chứng chỉ (R-LOP-6)
+  void nhiemVu.init(); // tuyến nhiệm vụ: bản lưu + đã đến cảnh này + tiến độ (R-NHIEM-3/10)
   await sachMau.load(); // đồ đã có / đang mặc (R-TP-6)
   // ?lop=6[&buoc=giang|tam-dung|hoi|sai|het] · ?lop=thi — thử buổi giảng ngồi sẵn (chụp so thiết kế BuoiGiang-*); chỉ gỡ lỗi
   const lopThu = params.get('lop');

@@ -12,6 +12,7 @@ import 'garden_event.dart';
 import 'gender_event.dart';
 import 'mang_event.dart';
 import 'micro.dart';
+import 'nhiem_vu_event.dart';
 import 'tu_vat_event.dart';
 import 'nong_event.dart';
 import 'outfit_event.dart';
@@ -51,6 +52,8 @@ class SceneView extends StatefulWidget {
     this.onTroAct,
     this.onGetDiem,
     this.onDoiQua,
+    this.onGetNhiemVu,
+    this.onNhiemVuAct,
   });
 
   final WebUri url;
@@ -132,6 +135,12 @@ class SceneView extends StatefulWidget {
 
   /// Đổi quà (`doiQua` — R-DIEM-6): Flutter trừ điểm + cho quà vào kho, trả `doiQuaReply`. `null` → trả `null` (không đổi).
   final Future<Map<String, Object?>> Function(String game, String qua)? onDoiQua;
+
+  /// Trả lời `getNhiemVu` — bản lưu tuyến nhiệm vụ (R-NHIEM-10). `null` → trả `null`.
+  final Map<String, Object?> Function()? onGetNhiemVu;
+
+  /// Ghi một thao tác nhiệm vụ (`nhiemVuAct`), trả `nhiemVuReply`. `null` → trả `null` (không ghi).
+  final Future<Map<String, Object?>> Function(Map<String, Object?> act)? onNhiemVuAct;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -228,6 +237,12 @@ class _SceneViewState extends State<SceneView> {
       final a = doiQuaArgs(args);
       final doi = widget.onDoiQua;
       return doi != null && a != null ? doi(a.game, a.qua) : null;
+    }
+    if (type == 'getNhiemVu' && isGetNhiemVu(args)) return widget.onGetNhiemVu?.call();
+    if (type == 'nhiemVuAct') {
+      final a = nhiemVuActArgs(args);
+      final act = widget.onNhiemVuAct;
+      return act != null && a != null ? act(a) : null;
     }
     if (type == 'setOrientation') {
       final lock = setOrientationArg(args);

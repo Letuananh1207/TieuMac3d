@@ -5,6 +5,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'journey/home.dart' show placedCounts;
 import 'journey/journey.dart';
+import 'journey/nhiem_vu.dart' show nhiemVuReply;
 import 'journey/progress_store.dart';
 import 'journey/wallet.dart' show vnDay;
 import 'lesson/reward_overlay.dart';
@@ -177,6 +178,9 @@ class HocXaApp extends StatelessWidget {
               // điểm trò chơi + đổi quà ở chủ trò (R-DIEM-4/6)
               onGetDiem: progress == null ? null : () => progress!.diemReply,
               onDoiQua: progress == null ? null : (game, qua) async => doiQuaReply(game, await progress!.doiQua(game, qua)),
+              // tuyến nhiệm vụ (R-NHIEM-10): chỉ lưu — luật ở trang
+              onGetNhiemVu: progress == null ? null : () => progress!.nhiemVu.toJson(),
+              onNhiemVuAct: progress == null ? null : (a) async => nhiemVuReply(await progress!.nhiemVuAct(a)),
               onSetHome: (items) async => await progress?.setHomeItems(items) ?? false,
             )
           : Scaffold(body: SceneErrorView(detail: startError!)),

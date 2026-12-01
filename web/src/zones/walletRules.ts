@@ -5,6 +5,7 @@
  * `walletRules.test.ts` ↔ `app/test/rules/tien_test.dart`). Có Flutter thì Dart là nguồn thật, file này không chạy.
  * Thuần — không DOM, không lưu (lưu: `bridge/browserStore.ts`). Giá một nguồn ở `decor.ts`.
  */
+import { docNv, nvMoi, type NhiemVuLuu } from './nhiemVu/luu';
 import { cleanHome, decorItem, STARTER_COUNTS, type DecorCounts, type PlacedDecor } from './decor';
 import { applyAct, freshGarden, parseGarden, type Garden, type GardenAct, type GardenResult } from './vuon';
 import { addHay, applyNongAct, freshNong, parseNong, withStarterPond, type NongAct, type NongResult, type NongState } from './nong';
@@ -73,11 +74,13 @@ export interface TrialWallet {
   tro: TroLuu;
   /** điểm trò chơi từng trò + quà một lần đã đổi (R-DIEM-4) */
   diem: DiemLuu;
+  /** tuyến nhiệm vụ: mục tiêu, sự kiện, việc phụ, chương đã trả (R-NHIEM-10) */
+  nv: NhiemVuLuu;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {}, diem: diemTrong() };
+  return { coins: TRIAL_START_COINS, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {}, diem: diemTrong(), nv: nvMoi() };
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -108,6 +111,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     gioi: pickGender(o.gioi, true), // ví thử đã có dữ liệu mà chưa có giới tính → Nam (R-NV-3)
     tro: parseTroLuu(o.tro),
     diem: parseDiemLuu(o.diem),
+    nv: docNv(o.nv),
   };
 }
 

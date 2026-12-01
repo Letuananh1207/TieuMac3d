@@ -14,6 +14,7 @@ import 'home.dart';
 import 'journey.dart';
 import 'mang.dart';
 import 'nhan_vat.dart';
+import 'nhiem_vu.dart';
 import 'nong.dart';
 import 'outfit.dart';
 import 'tro.dart';
@@ -61,6 +62,8 @@ class ProgressStore {
   static const _troKey = 'tro.sao';
   // Văn tiền trò hôm nay 'tien.tro-ngay' + bài đàn đã thưởng 'tien.dan-cam' (trước V-265) — cất, không đọc (R-DIEM-4).
   static const _diemKey = 'diem.tro';
+  // tuyến nhiệm vụ (R-NHIEM-10) — khoá mới; 'nhiem-vu.ngay-xong' của nhiệm vụ hằng ngày cũ vẫn cất, không đọc (R-TU-5)
+  static const _nhiemVuKey = 'nhiem-vu.tuyen';
   static const _tuVatKey = 'tu-vat.state';
   /// lớp học (R-LOP-6): cấp đã đăng ký (JSON danh sách) · kết quả thi theo cấp (JSON {cấp: {passDay, best, failDay}})
   static const _courseRegKey = 'lop-hoc.dang-ky';
@@ -217,6 +220,16 @@ class ProgressStore {
 
   /// Điểm trò chơi (R-DIEM-1/4, khoá `diem.tro`); chưa có / hỏng → 0 mọi quỹ.
   DiemLuu get diem => DiemLuu.fromJson(_json(_diemKey));
+
+  /// Tuyến nhiệm vụ đã lưu (R-NHIEM-10, khoá `nhiem-vu.tuyen`); chưa có / hỏng → như mới.
+  NhiemVuLuu get nhiemVu => NhiemVuLuu.fromJson(_json(_nhiemVuKey));
+
+  /// Áp thao tác `nhiemVuAct` (docs/bridge.md) rồi ghi ngay.
+  Future<NvKetQua> nhiemVuAct(Map<String, Object?> a) async {
+    final r = apNv(nhiemVu, a, vnDay(_clock()));
+    if (r is NvGhi) await _prefs.setString(_nhiemVuKey, jsonEncode(r.luu.toJson()));
+    return r;
+  }
 
   /// Trả lời `getDiem` (docs/bridge.md): quỹ từng trò, đã nhận hôm nay theo ngày giờ VN.
   Map<String, Object?> get diemReply => diem.reply(vnDay(_clock()));
