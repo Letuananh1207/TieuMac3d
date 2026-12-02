@@ -25,7 +25,8 @@ export type PhimNutId =
   | 'datDiDao' // thẻ con / chỉ báo: Dắt đi dạo · Thả về · Dắt con này (R-NONG-20)
   | 'quayLai' // trang từ → lưới
   | 'tamDung' // buổi giảng: Tạm dừng ↔ Tiếp tục (R-LOP-8)
-  | 'ngheGiang'; // buổi giảng: Nghe lại / Nghe đề
+  | 'ngheGiang' // buổi giảng: Nghe lại / Nghe đề
+  | 'soNhiemVu'; // khung nhiệm vụ góc màn → sổ nhiệm vụ (R-NHIEM-11)
 
 export const PHIM_NUT: Readonly<Record<PhimNutId, string>> = {
   nhay: ' ',
@@ -47,6 +48,7 @@ export const PHIM_NUT: Readonly<Record<PhimNutId, string>> = {
   datDiDao: 't',
   tamDung: ' ',
   ngheGiang: 'r',
+  soNhiemVu: 'l',
 };
 
 const TEN_PHIM: Readonly<Record<string, string>> = { ' ': 'Space', escape: 'Esc', enter: 'Enter', arrowleft: '‹', arrowright: '›', arrowup: '▲', arrowdown: '▼', delete: 'Delete', backspace: '⌫', tab: 'Tab' };

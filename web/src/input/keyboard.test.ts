@@ -28,6 +28,12 @@ describe('Keyboard — phím máy tính', () => {
     expect(phimHanhDong('`', 'IntlBackslash')).toBe('`'); // bố cục đặt ` chỗ khác: vẫn theo key
   });
 
+  it('R-NHIEM-11: L mở / đóng sổ nhiệm vụ (J là Sổ từ, N là bản đồ lớn — không trùng)', () => {
+    expect(actionForKey('l')).toBe('quest');
+    expect(RESERVED).not.toContain('l');
+    expect(['m', 'h', 'g', 'b', 'j', 'n', '`']).not.toContain('l');
+  });
+
   it('R-BANDO-5: N mở / đóng bản đồ lớn', () => {
     expect(actionForKey('n')).toBe('map');
   });

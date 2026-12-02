@@ -7,6 +7,7 @@ import type { SceneSpec } from './scene/spec';
 import { loadScene } from './scene/loadSpec';
 import { AreaMapPanel } from './ui/areaMapPanel';
 import { MiniMap } from './ui/miniMap';
+import type { MapNv } from './ui/nhiemVuMapIcons';
 import { buildAreaMap, type AreaMap } from './zones/areaMap';
 import { BigMapState, miniMapShown, UPPER_FLOOR_MIN, whereAmI, type MapBusy } from './zones/areaMapView';
 import { shopDoor } from './zones/shop';
@@ -65,6 +66,22 @@ export class AreaMapRoom {
   /** Bản đồ lớn đang mở: nhân vật đứng yên, joystick + cụm nút ẩn, kéo màn không xoay camera (R-BANDO-5). */
   get open(): boolean {
     return this.state.open;
+  }
+
+  /** Bản đồ nhỏ đang hiện (khung nhiệm vụ góc màn + dấu nhiệm vụ ẩn cùng — R-NHIEM-11). */
+  get miniShown(): boolean {
+    return !this.state.open && miniMapShown({ ...this.busy, bigMap: false });
+  }
+
+  /** Dấu nhiệm vụ trên bản đồ nhỏ / lớn (R-NHIEM-9). */
+  setNv(nv: MapNv): void {
+    this.mini.setNv(nv);
+    this.panel.setNv(nv);
+  }
+
+  /** Mở bản đồ lớn (nút "Đi tới" của sổ nhiệm vụ); đang mở → giữ. */
+  openBig(): void {
+    if (!this.state.open) this.toggle();
   }
 
   /** Chạm bản đồ nhỏ / phím N (R-BANDO-5). */

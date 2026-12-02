@@ -9,6 +9,7 @@ import { bigArrow, placeLabels, toMap, type Box } from '../zones/areaMapView';
 import { drawMapIcon, drawMe, legendIcon, MAP_PAPER } from './areaMapIcons';
 import { paintAreaMap } from './areaMapPaint';
 import { AreaMapHover } from './areaMapHover';
+import { MAP_NV_TRONG, veDau, veDich, veNhan, type MapNv } from './nhiemVuMapIcons';
 import { MapHoverCard } from './mapHoverCard';
 import type { HoverNpc } from '../zones/mapHover';
 
@@ -78,6 +79,7 @@ export class AreaMapPanel {
   private readonly cardTitle = node('div', 'bm-card-title');
   private map: AreaMap | null = null;
   private open = false;
+  private nv: MapNv = MAP_NV_TRONG;
   /** mục chú giải (hai bản: dưới giấy + cột phải) — ẩn loại không có trên bản đồ */
   private readonly legendItems: { kind: IconKind; el: HTMLElement }[] = [];
   /** trỏ / chạm khu: quầng vàng + thẻ thông tin (R-BANDO-6) */
@@ -142,6 +144,11 @@ export class AreaMapPanel {
     this.hover.setNpcs(npcs);
   }
 
+  /** Dấu nhiệm vụ (R-NHIEM-9): "!" / "?" 22 ở chỗ NPC + đích ngọc 34 kèm nhãn "{nơi} · {bước}". */
+  setNv(nv: MapNv): void {
+    this.nv = nv;
+  }
+
   get isOpen(): boolean {
     return this.open;
   }
@@ -191,6 +198,15 @@ export class AreaMapPanel {
     }
     const me = at(f.x, f.z);
     this.paintLabels(c, map, view, scale, fh, blocks);
+    for (const d of this.nv.dau) {
+      const q = at(d.x, d.z);
+      veDau(c, d.dau, q.x, q.y - 14, 22);
+    }
+    if (this.nv.dich) {
+      const q = at(this.nv.dich.x, this.nv.dich.z);
+      veDich(c, q.x, q.y, 34);
+      veNhan(c, this.nv.dich.nhan, q.x, q.y + 22);
+    }
     drawMe(c, me.x, me.y, bigArrow(f.facing), 1.15, true);
     this.compass(c, fw);
   }

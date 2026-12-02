@@ -26,6 +26,10 @@ export interface MonNhan {
   taiCho?: boolean;
   /** chữ dòng chính thay "{Tên} x{n}" (vd "Đã mua {món}" — sách mẫu trang phục, thiết kế 2026-11-22.28) */
   chu?: string;
+  /** phần chữ vàng sau [chu] ("Danh hiệu mới: **Tú tài**" — thiết kế 2026-12-02.1 (E)) */
+  vang?: string;
+  /** đích bay thay nút Túi đồ (danh hiệu mới → khung nhiệm vụ góc màn — R-NHIEM-8); trả `null` → mờ tại chỗ */
+  dich?: () => Element | null;
 }
 
 type Mon = MonBao & Omit<MonNhan, 'n'>;
@@ -180,6 +184,7 @@ class ThongBao {
     const ten = el.querySelector('.tb-ten');
     const so = h('b', 'tb-so', m.tien ? `+${m.n}` : `x${m.n}`);
     if (m.tien) ten?.replaceChildren(so, ' Văn tiền'); // noticeCoin
+    else if (m.chu && m.vang) ten?.replaceChildren(m.chu, h('span', 'tb-vang', m.vang)); // questNewTitle
     else if (m.chu) ten?.replaceChildren(m.chu); // outfitBought
     else if (m.id === MA_NHIEU_MON) ten?.replaceChildren(h('b', 'tb-so', String(m.n)), ' món vào túi'); // noticeManyToBag
     else ten?.replaceChildren(`${m.ten} `, so); // noticeItemCount
@@ -197,7 +202,7 @@ class ThongBao {
     const than = el?.querySelector<HTMLElement>('.tb-than');
     const hinh = el?.querySelector<HTMLElement>('.tb-hinh');
     if (!el || !than || !hinh || !canAnimate(than)) return;
-    const dich = d.mon.taiCho || el.classList.contains('tb-tren-bang') ? null : dichTuiDo();
+    const dich = d.mon.taiCho || el.classList.contains('tb-tren-bang') ? null : d.mon.dich ? d.mon.dich() : dichTuiDo();
     if (this.giam || !dich) {
       than.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${this.giam ? 1 : 0.7})` }], {
         duration: this.giam ? NHIP_GIAM.bay : NHIP.bay,
@@ -344,6 +349,11 @@ export function baoNhan(m: MonNhan): void {
 /** (b) Lỗi — chữ đỏ ấm viền nâu son + rung; [phu] lý do / cách gỡ; [ve] hình món (xám + ✕). */
 export function baoLoi(chinh: string, phu: string | null = null, ve?: VeHinh): void {
   tb().dongBao('loi', chinh, phu, ve);
+}
+
+/** (c) Thông tin có dòng phụ ("Nhận nhiệm vụ: …" / "Bước 1: …" — thiết kế 2026-12-02.1 (E)); [ve] = dấu 30 bên trái. */
+export function baoTinPhu(chu: string, phu: string | null, ve?: VeHinh): void {
+  tb().dongBao('tin', chu, phu, ve);
 }
 
 /** (c) Thông tin — chữ trắng viền; [ve] hình nhỏ bên trái; [bayVao] = đích hình mini (ô dải kho). */

@@ -14,6 +14,7 @@ import { ChatRoom } from './chatRoom';
 import { WalletRoom } from './walletRoom';
 import { DoiQua } from './doiQua';
 import { NhiemVu } from './nhiemVu';
+import { NhiemVuHud, tenNpcMoiCanh } from './nhiemVuHud';
 import { AreaMapRoom } from './areaMapRoom';
 import { OrbitCamera } from './input/orbitCamera';
 import { attachPointerInput } from './input/pointers';
@@ -501,7 +502,7 @@ async function boot(): Promise<void> {
   const keyboard = new Keyboard((a, key) => {
     if (a === 'back') {
       if (buoiGiang?.back()) return; // buổi giảng: Esc = bảng "Dừng buổi học?" (R-LOP-8)
-      if (!lopHoc.back() && !tuVat?.back() && !mapBack() && !decor?.back() && !garden?.back() && !mini?.back()) gamePlay.stand(); // Esc: đóng bảng / thoại / bản đồ, không có thì rời bàn / tiệc / đàn (R-GIAO-1)
+      if (!nvHud.back() && !lopHoc.back() && !tuVat?.back() && !mapBack() && !decor?.back() && !garden?.back() && !mini?.back()) gamePlay.stand(); // Esc: đóng bảng / thoại / bản đồ, không có thì rời bàn / tiệc / đàn (R-GIAO-1)
       return;
     }
     // M / H / G / B / J: thanh công cụ (R-THANH-1; luật ẩn / ngồi / nhảy ở zones/thanhCongCu.ts); G rồi 1…8: biểu cảm.
@@ -518,6 +519,7 @@ async function boot(): Promise<void> {
       return;
     }
     if (paused || loading.active || mapOpen || talking || decor?.active || garden?.active) return;
+    if (a === 'quest') return void nvHud.toggleSo(); // L: sổ nhiệm vụ (R-NHIEM-11)
     if (a === 'chat') {
       if (!gamePlay.active) chat.open(); // Enter: mở ô nhập (gửi do ô nhập tự lo)
       return;
@@ -532,7 +534,7 @@ async function boot(): Promise<void> {
       if (spot) sitAt(spot); // phím E = nút nổi Ngồi (R-NGOI-1)
       else exitAction(); // không có chỗ ngồi: E = nút nổi ra cửa (V-71)
     } else player.toggleSit(); // C: ngồi ôn tại chỗ (R-DIEU-7)
-  }, (key, e) => !!buoiGiang?.key(key) || sachMau.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
+  }, (key, e) => nvHud.key(key) || !!buoiGiang?.key(key) || sachMau.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
   attachPointerInput(canvas, {
     joystick,
     orbit,
@@ -697,7 +699,7 @@ async function boot(): Promise<void> {
     khoa: () => lopHoc.views,
     open: (d) => startTalk(xungHoDialog(d, gioi)),
     say: (npc, text) => say(npc, text, () => {}),
-    ten: (npc) => dialogFor(npc)?.name ?? npc,
+    ten: (npc) => dialogFor(npc)?.name ?? tenNpcMoiCanh(npc) ?? npc,
   });
   const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
   // lời NPC gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — R-NPC-11)
@@ -901,6 +903,21 @@ async function boot(): Promise<void> {
       joystick.end();
     },
   });
+  // giao diện nhiệm vụ (V-281 đợt 3, R-NHIEM-8/9/11): khung góc màn, sổ (L), dấu NPC, bản đồ, thông báo, danh hiệu dưới tên — nhiemVuHud.ts
+  const nvHud = new NhiemVuHud({
+    nv: nhiemVu,
+    spec,
+    canh: SCENE.id,
+    npcs: npcSet.npcs,
+    areaMap,
+    groundAt,
+    tenNpc: (n) => dialogFor(n)?.name ?? tenNpcMoiCanh(n) ?? n,
+    dinhBong: (n) => chat.dinhBong(n),
+    soDoi: () => {
+      player.moveTarget = null;
+      joystick.end();
+    },
+  });
   // HUD trò chơi (thiết kế 2026-11-13.27): "Rời bàn", tỉ số, lượt, câu hỏi Đấu chữ, thẻ kết quả
   const gameHud = new GameHud({
     leave: () => gamePlay.stand(),
@@ -940,6 +957,7 @@ async function boot(): Promise<void> {
       return true;
     }
     if (thanh?.back()) return true; // đang chờ chọn biểu cảm (tạm — R-BIEU-1)
+    if (nvHud.back()) return true; // sổ nhiệm vụ (R-NHIEM-11)
     if (areaMap.back()) return true; // bản đồ lớn (R-BANDO-5)
     if (scrollOpen && !covered) {
       standFromScroll(); // Esc / nút quay lại khi cuộn sách mở = "Đứng dậy" (R-ON-8)
@@ -1117,7 +1135,7 @@ async function boot(): Promise<void> {
     // cưỡi hạc: hoạt cảnh giữ nhân vật + camera (không đi, camera không bám)
     const riding = !!ride?.owns;
     if (buoiGiang?.locked) input.x = input.y = 0; // tự đi vào lớp: bỏ joystick / phím (R-LOP-9)
-    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen || sachMau.frozen);
+    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen || sachMau.frozen || nvHud.frozen);
     const pos = player.position;
     // camera bám êm: dây kéo + tự về sau lưng chậm (R-DIEU-3)
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);
@@ -1215,6 +1233,7 @@ async function boot(): Promise<void> {
         decorating: !!decor?.active,
       },
     });
+    nvHud.frame({ camera, player: pos, busy: paused || covered || loading.active || travelling }); // khung nhiệm vụ + dấu NPC + đích (R-NHIEM-9/11)
     seatGlow.set(spot);
     decor?.update(dt, camera, seatFree); // nút "Trang trí" ẩn khi bản đồ / thoại / ngồi / màn Flutter
     garden?.update(dt, pos);

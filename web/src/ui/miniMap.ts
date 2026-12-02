@@ -10,6 +10,7 @@ import type { AreaMap } from '../zones/areaMap';
 import { EDGE_KINDS, edgeMarks, MINI_RADIUS, EDGE_MARGIN, inMiniSquare, miniArrow, miniPoint, miniRotation, squareEdge, toMap } from '../zones/areaMapView';
 import { drawEdgeMark, drawMapIcon, drawMe } from './areaMapIcons';
 import { paintAreaMap } from './areaMapPaint';
+import { MAP_NV_TRONG, veDau, veDich, veGhimMep, type MapNv } from './nhiemVuMapIcons';
 import './areaMap.css';
 
 const MOVE_EPS = 0.05;
@@ -47,6 +48,8 @@ export class MiniMap {
   private here: string | null = null;
   private last = { x: NaN, z: NaN, facing: NaN, view: NaN, size: 0 };
   private shown = false;
+  private nv: MapNv = MAP_NV_TRONG;
+  private nvKhoa = '';
 
   constructor(onOpen: () => void) {
     this.btn.type = 'button';
@@ -81,6 +84,15 @@ export class MiniMap {
     this.root.hidden = !on;
   }
 
+  /** Dấu nhiệm vụ: "!" / "?" ở chỗ NPC + đích theo dõi (R-NHIEM-9); đổi → vẽ lại lớp trên. */
+  setNv(nv: MapNv): void {
+    const khoa = JSON.stringify(nv);
+    if (khoa === this.nvKhoa) return;
+    this.nvKhoa = khoa;
+    this.nv = nv;
+    this.last.size = -1;
+  }
+
   update(_dt: number, f: MiniFrame): void {
     if (!this.map || !this.shown) return;
     const size = this.btn.clientWidth || DEFAULT_SIZE;
@@ -94,9 +106,25 @@ export class MiniMap {
     const moved = Math.hypot(f.x - l.x, f.z - l.z) > MOVE_EPS || Number.isNaN(l.x);
     const turned = Math.abs(f.view - l.view) > TURN_EPS || Math.abs(f.facing - l.facing) > TURN_EPS;
     if (!moved && !turned && size === l.size) return;
-    if (size !== l.size) this.repaint(size);
+    if (size !== l.size && l.size !== -1) this.repaint(size);
     this.last = { x: f.x, z: f.z, facing: f.facing, view: f.view, size };
     this.place(f, size);
+  }
+
+  /** "!" / "?" tròn 16 ở chỗ NPC trong khung; đích ngọc 26 (ngoài khung → ghim 20 ở mép + mũi nhọn). */
+  private veNv(c: CanvasRenderingContext2D, me: { x: number; z: number }, view: number, half: number, inner: number): void {
+    for (const d of this.nv.dau) {
+      const q = miniPoint(me, view, d.x, d.z);
+      if (inMiniSquare(q, inner)) veDau(c, d.dau, half + q.x * half, half + q.y * half, 16);
+    }
+    const t = this.nv.dich;
+    if (!t) return;
+    const q = miniPoint(me, view, t.x, t.z);
+    if (inMiniSquare(q, inner)) return veDich(c, half + q.x * half, half + q.y * half, 26);
+    const goc = Math.atan2(q.x, -q.y);
+    const e = squareEdge(goc);
+    const r = half - 13;
+    veGhimMep(c, half + r * e.x, half + r * e.y, goc);
   }
 
   private scale(size: number): number {
@@ -139,6 +167,7 @@ export class MiniMap {
       const r = half - 9;
       drawEdgeMark(c, m.kind, half + r * m.edge.x, half + r * m.edge.y, m.angle);
     }
+    this.veNv(c, me, f.view, half, inner);
     drawMe(c, half, half, miniArrow(f.facing, f.view), 0.9);
   }
 }

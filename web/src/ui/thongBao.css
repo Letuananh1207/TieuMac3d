@@ -28,6 +28,10 @@
 .tb-ten{position:relative;margin-top:6px;font-size:22px;font-weight:800;line-height:1.2;white-space:nowrap}
 .tb-so{font-weight:800;display:inline-block}
 .tb-tien .tb-so{color:var(--notice-count)}
+.tb-vang{color:#FFE08A}
+.tb-hinh>.tb-bien{display:flex;align-items:center;justify-content:center;overflow:visible}
+.tb-tin .tb-dong-chu{align-items:flex-start;text-align:left}
+.tb-tin .tb-dong-phu{font-size:13px}
 .tb-lydo:empty{display:none}
 .tb-lydo{position:relative;margin-top:2px;font-size:14px;font-weight:700;white-space:nowrap}
 .tb-vet{position:fixed;z-index:8;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--notice-trail);box-shadow:0 0 6px 2px rgba(255,214,120,.8);pointer-events:none}

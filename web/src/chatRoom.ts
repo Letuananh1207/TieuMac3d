@@ -114,6 +114,11 @@ export class ChatRoom {
     this.emoteBubble.update(me?.at ?? f.player, ABOVE_NAME_TAG, f.camera, t, f.busy || !me);
   }
 
+  /** Đỉnh bong bóng chat của NPC [id] (px màn) nếu đang hiện. */
+  dinhBong(id: string): number | null {
+    return this.bubbles.dinh(id);
+  }
+
   private npcSpeaker(id: string): Speaker {
     const n = this.npcNames(id);
     return { id, name: n?.name ?? id, han: n?.han, kind: 'npc' };

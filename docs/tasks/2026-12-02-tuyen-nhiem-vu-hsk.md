@@ -10,7 +10,7 @@
     [docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md](../phieu_thiet_ke/2026-12-02-nhiem-vu.md), không dựng tạm.
   - **Thưởng**: **danh hiệu** (hiện dưới tên nhân vật, theo cấp đã qua). **Cách hiểu của kế hoạch này (người dùng xác nhận khi
     duyệt):** Văn tiền, điểm trò, đồ… **tạm để sau** — đợt này nhiệm vụ chỉ cho danh hiệu (chính) và lời cảm ơn của NPC (phụ).
-- Loại: thêm tính năng (luật + dữ liệu + lưu + cầu nối + thoại; giao diện chờ thiết kế) · Cỡ: **lớn** · Trạng thái: **đang làm** (duyệt 2026-12-02 — đợt 1 + 2 làm xong, đợt 3 chờ thiết kế, đợt 4 chờ nội dung)
+- Loại: thêm tính năng (luật + dữ liệu + lưu + cầu nối + thoại; giao diện chờ thiết kế) · Cỡ: **lớn** · Trạng thái: **đang làm** (duyệt 2026-12-02 — đợt 1 + 2 + 3 làm xong (đợt 3 áp thiết kế 2026-12-02.1, chờ thử máy), đợt 4 chờ nội dung)
 - Bối cảnh: học theo vùng (V-261 — `docs/tasks/2026-11-23-hoc-theo-vung.md`): Khởi Nguyên Trấn = 214 bộ thủ (khoá Bộ thủ ở Học
   Đường), Thung Trúc Gió Hát HSK 1–2, Chợ Đêm Đèn Hoa HSK 3, Long Cung HSK 4, Rừng Nấm Tiên HSK 5, Đỉnh Hạc Bay HSK 6, Thành Cát
   Ngủ Quên HSK 7–9 (HSK 3.0); **không khoá vùng / khoá học** (R-HANH-1, R-LOP-2) — tuyến nhiệm vụ **chỉ dẫn đường**, không khoá gì.
@@ -216,12 +216,13 @@ dựng nội dung (không tạo nội dung Chợ Đêm / Rừng Nấm… trong v
 - [x] G. Việc phụ: dữ liệu bảng trên (soát từ với `hsk30-*.ts`), lựa chọn "Có việc gì cần giúp không?" / "Việc … xong rồi" trong thoại 15 NPC, câu đố trong thoại (R-NHIEM-6/7) — `cauDo.ts` + ghép; giữ thứ tự lựa chọn chủ trò R-NPC-12.
 - [x] H. Kiểm cuối đợt 2.
 
-**Đợt 3 — chờ thiết kế (phiếu `docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md`)**
-- [ ] I. **Khung nhiệm vụ góc màn** + sổ nhiệm vụ mở từ khung (Q1 — không thêm nút thanh công cụ) — `chờ thiết kế (2026-12-02-nhiem-vu)`.
-- [ ] J. Dấu "!" / "?" trên đầu NPC (DOM neo như bong bóng chat — 0 draw call) — `chờ thiết kế`.
-- [ ] K. Đánh dấu trên bản đồ nhỏ / lớn + mũi tên hướng khi theo dõi — `chờ thiết kế`.
-- [ ] L. Thông báo nhận việc / xong bước / xong việc / nhận danh hiệu (bộ thông báo V-201, không dải đỉnh màn) — `chờ thiết kế`.
-- [ ] M. Danh hiệu dưới nhãn tên + chọn danh hiệu trong sổ — `chờ thiết kế`.
+**Đợt 3 — áp thiết kế 2026-12-02.1 (phiếu `docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md` — đã áp)** · luật đã duyệt: R-NHIEM-8 (đích bay khung), R-NHIEM-9 ("?" mép màn ≤ 25 m khi không theo dõi), R-NHIEM-11 (khung vẫn hiện khi đạt mục tiêu); phím sổ **L** (J là Sổ từ, N là bản đồ lớn). Ghép `web/src/nhiemVuHud.ts`; luật thuần `zones/nhiemVu/xem.ts` (+ test); ảnh so `docs/tasks/anh/V281-*-so.jpg`.
+- [x] I. **Khung nhiệm vụ góc màn** + sổ nhiệm vụ mở từ khung (Q1 — không thêm nút thanh công cụ) — `ui/nhiemVuKhung.ts`, `ui/nhiemVuSo.ts` + `nhiemVuSoTrang.ts`.
+- [x] J. Dấu "!" / "?" trên đầu NPC (DOM neo như bong bóng chat — 0 draw call, đo 74 dc trước / sau) — `ui/nhiemVuCanh.ts`.
+- [x] K. Đánh dấu trên bản đồ nhỏ / lớn + mũi tên hướng khi theo dõi — `ui/nhiemVuMapIcons.ts`, `ui/nhiemVuCanh.ts`.
+- [x] L. Thông báo nhận việc / xong bước / xong việc / nhận danh hiệu (bộ thông báo V-201, không dải đỉnh màn) — `ui/thongBao.ts` (`dich`, `vang`, `baoTinPhu`).
+- [x] M. Danh hiệu dưới nhãn tên + chọn danh hiệu trong sổ — `#nvDanhHieu` (nhiemVuHud.ts), tab Danh hiệu.
+- [ ] N. Thử máy thật (Android dọc + ngang): khung, sổ, dấu, mũi tên, thông báo — `chờ thử máy`.
 
 **Đợt 4 — chờ nội dung vùng** (không phải việc của kế hoạch này; tự thành bước thường khi có — R-NHIEM-4)
 - Chương 2–3 bước trò từ vựng HSK 1 / 2 ở Thung Trúc (chưa có trò); chương 4 (Chợ Đêm: NPC, trò, khoá HSK 3); chương 5 bước học +

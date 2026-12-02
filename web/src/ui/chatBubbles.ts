@@ -89,6 +89,12 @@ export class ChatBubbles {
     }
   }
 
+  /** Đỉnh bong bóng đang hiện của người nói [id] (px màn); không có → `null` (dấu nhiệm vụ đẩy lên trên — R-NHIEM-9). */
+  dinh(id: string): number | null {
+    const s = this.slots.get(id);
+    return s ? s.box.getBoundingClientRect().top : null;
+  }
+
   private slot(b: Bubble, speaker: Speaker): Slot {
     let s = this.slots.get(b.speakerId);
     if (!s) {
