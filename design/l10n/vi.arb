@@ -2542,5 +2542,169 @@
   "lectureBoThuTest": "Bài kiểm tra Bộ thủ",
   "@lectureBoThuTest": {
     "description": "Khoá Bộ thủ + cột 8 ô — 2026-11-24.1 (LopBoThu-*, V-261)"
+  },
+  "questTitle": "Nhiệm vụ",
+  "@questTitle": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questTabDoing": "Đang làm",
+  "@questTabDoing": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questTabDone": "Đã xong",
+  "@questTabDone": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questTabTitles": "Danh hiệu",
+  "@questTabTitles": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questTabCount": "{n} việc",
+  "@questTabCount": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questGoal": "Mục tiêu: HSK {n}",
+  "@questGoal": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questNoGoal": "Chưa chọn mục tiêu",
+  "@questNoGoal": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questNoGoalHint": "Lên Học Đường gặp Mặc Ông để chọn",
+  "@questNoGoalHint": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questWearing": "Đang đeo",
+  "@questWearing": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questChapterProgress": "đã xong {x} / {y} chương",
+  "@questChapterProgress": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questMain": "NHIỆM VỤ CHÍNH",
+  "@questMain": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questSide": "VIỆC PHỤ",
+  "@questSide": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questSteps": "{x} / {y} bước",
+  "@questSteps": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questReceive": "Nhận",
+  "@questReceive": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questLockedUntil": "Xong Chương {n} để mở",
+  "@questLockedUntil": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questComingSoon": "Sắp có",
+  "@questComingSoon": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questTrack": "Theo dõi",
+  "@questTrack": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questTracking": "Đang theo dõi",
+  "@questTracking": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questGoTo": "Đi tới",
+  "@questGoTo": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questGiver": "Giao việc",
+  "@questGiver": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questReward": "Phần thưởng",
+  "@questReward": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questStepsTitle": "CÁC BƯỚC",
+  "@questStepsTitle": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questBack": "Nhiệm vụ",
+  "@questBack": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questReportTo": "Về báo {npc}",
+  "@questReportTo": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questWaitingContent": "Chương đang chờ nội dung",
+  "@questWaitingContent": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questDoSideMeanwhile": "Làm việc phụ trong lúc chờ",
+  "@questDoSideMeanwhile": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questGoalReached": "Đã đạt mục tiêu HSK {n}",
+  "@questGoalReached": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questRaiseGoalHint": "Nâng mục tiêu ở Học Đường",
+  "@questRaiseGoalHint": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questRaiseGoal": "Nâng mục tiêu: HSK {n}",
+  "@questRaiseGoal": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questLater": "Để sau",
+  "@questLater": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questWear": "Đeo {ten}",
+  "@questWear": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questTitlesCount": "{x} / 9 · thang khoa cử",
+  "@questTitlesCount": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questSideEmpty": "Chưa nhận việc phụ — NPC có dấu ! đang có việc cho con.",
+  "@questSideEmpty": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questNewTitle": "Danh hiệu mới: {ten}",
+  "@questNewTitle": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questAccepted": "Nhận nhiệm vụ: {ten}",
+  "@questAccepted": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questStepDone": "Xong: {buoc}",
+  "@questStepDone": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questNext": "Tiếp: {buoc}",
+  "@questNext": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questInArea": "Ở {vung}",
+  "@questInArea": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questGoalLabel": "MỤC TIÊU",
+  "@questGoalLabel": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questReached": "ĐẠT",
+  "@questReached": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "questNextHeader": "TIẾP THEO",
+  "@questNextHeader": {
+    "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
   }
 }

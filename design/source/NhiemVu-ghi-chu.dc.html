@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>NhiemVu-ghi-chu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&amp;family=Lora:ital,wght@0,600;0,700;1,600&amp;family=Noto+Serif+SC:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+.tb-chu{color:#fff;font-weight:800;white-space:nowrap;text-shadow:0 0 1px rgba(36,50,58,.92),2px 0 0 rgba(36,50,58,.92),-2px 0 0 rgba(36,50,58,.92),0 2px 0 rgba(36,50,58,.92),0 -2px 0 rgba(36,50,58,.92),1.5px 1.5px 0 rgba(36,50,58,.92),-1.5px 1.5px 0 rgba(36,50,58,.92),1.5px -1.5px 0 rgba(36,50,58,.92),-1.5px -1.5px 0 rgba(36,50,58,.92),0 3px 8px rgba(0,0,0,.35)}
+.tb-mong{font-weight:700;text-shadow:0 0 1px rgba(36,50,58,.92),1.5px 0 0 rgba(36,50,58,.92),-1.5px 0 0 rgba(36,50,58,.92),0 1.5px 0 rgba(36,50,58,.92),0 -1.5px 0 rgba(36,50,58,.92),1px 1px 0 rgba(36,50,58,.92),-1px 1px 0 rgba(36,50,58,.92),1px -1px 0 rgba(36,50,58,.92),-1px -1px 0 rgba(36,50,58,.92),0 2px 6px rgba(0,0,0,.3)}
+.han{font-family:'Noto Serif SC',serif;font-weight:700}
+</style>
+</helmet>
+<div style="position:relative;width:1500px;height:640px;overflow:hidden"><div style="position:absolute;inset:0;background:#FBF5EA;padding:28px 32px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;font:600 13px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:#5B3B26">
+<div><b style="font:700 22px Lora,Georgia,serif">Sổ nhiệm vụ (A)</b>
+<div style="padding:3px 0">• <b>Khung = sổ Lớp học / Sổ từ</b> (gỗ đệm 20 bo 28, giấy bo 17, dải son tên "Nhiệm vụ", nút đóng son 48 · Esc). Cỡ gốc 464 × 826 dọc / 792 × 632 ngang, co như sổ lớp học. Mở thì cảnh dừng như Túi đồ.</div>
+<div style="padding:3px 0">• <b>Cột tab phải</b> (kiểu tab HSK của sổ lớp học, 72 / 79): <b>Đang làm</b> (nhãn phụ "{n} việc", chấm son số việc trả được) · <b>Đã xong</b> · <b>Danh hiệu</b> (nhãn phụ = danh hiệu đang đeo).</div>
+<div style="padding:3px 0">• <b>Đầu sổ</b>: chip ngọc "Mục tiêu: HSK n" + "Đang đeo" + biển danh hiệu nhỏ; "Chương n · đã xong x / y chương" + % + vạch ngọc 8.</div>
+<div style="padding:3px 0">• <b>Nhiệm vụ chính</b>: chương đang làm = thẻ viền son 2 + quầng (kiểu buổi kế của lộ trình) gồm vùng, danh hiệu sẽ nhận, "x / y bước", vạch son, dòng bước hiện tại + số đếm; huy hiệu "Theo dõi". Chương sau = dòng nét đứt + ổ khoá "Xong Chương n để mở". Chương toàn Sắp có = dòng mờ + "Sắp có" (không khoá chương sau).</div>
+<div style="padding:3px 0">• <b>Việc phụ</b>: gom theo nơi (thanh thu gọn ›/⌄); dòng = ảnh NPC 30 · "NPC · nơi" 10,5 · việc 12,5/800 · số đếm son / "?" trả được / "Sắp có".</div>
+<div style="padding:3px 0">• <b>Ngang</b>: trang trái danh sách, trang phải thẻ chi tiết việc đang chọn (mặc định việc theo dõi).</div>
+</div>
+<div><b style="font:700 22px Lora,Georgia,serif">Chi tiết · danh hiệu · đạt</b>
+<div style="padding:3px 0">• <b>Thẻ chi tiết</b>: "‹ Nhiệm vụ" · tên chương 19/800 · nơi · ô NPC giao (ảnh tròn viền gỗ + tên son + ghim nơi) + phần thưởng (biển danh hiệu + Văn tiền). Danh sách bước: ✓ ngọc · <b>đang làm</b> nền son nhạt viền + số đếm + vạch · chưa tới (vòng giấy số) · Sắp có (mờ, đồng hồ cát, nhãn).</div>
+<div style="padding:3px 0">• Nút <b>Theo dõi</b> son (đang theo dõi = "Đang theo dõi", chạm lần nữa bỏ) + <b>Đi tới</b> giấy viền son = mở bản đồ lớn / truyền tống chỉ nơi đó (không tự dịch chuyển).</div>
+<div style="padding:3px 0">• <b>Danh hiệu</b>: lưới 3 × 3 thang khoa cử; có = biển gỗ chữ Lora + ấn son nhỏ; chưa có = biển xám + ổ khoá + chương mở. Đang đeo = viền son + nhãn "Đang đeo". Chạm biển khác → nút "Đeo {tên}". Xem trước nhãn tên.</div>
+<div style="padding:3px 0">• <b>Đạt mục tiêu</b>: ô giấy "MỤC TIÊU HSK n" + ấn tròn son "ĐẠT" + biển danh hiệu to, lời Mặc Ông, chương kế (mở khi nâng), nút "Nâng mục tiêu: HSK n+1" (= Đi tới Học Đường) + "Để sau".</div>
+<div style="padding:3px 0">• <b>Trống</b>: "Chưa chọn mục tiêu" + Chương 0 "Lên Học Đường gặp Mặc Ông" (đang theo dõi sẵn) + lời Mặc Ông; Việc phụ trống = khung nét đứt chỉ dấu "!".</div>
+</div>
+<div><b style="font:700 22px Lora,Georgia,serif">Khác</b>
+<div style="padding:3px 0">• <b>Biển danh hiệu</b> (mới): triện gỗ bo 7, nền kem, viền gỗ 3 + chỉ trong, chữ Lora 700 mực, ấn son vuông nhỏ góc dưới phải. Tiến sĩ trở lên: nền vàng nhạt, viền đồng. Dùng ở sổ, khung báo, danh sách.</div>
+<div style="padding:3px 0">• <b>Thông báo</b> (bộ V-201): nhận danh hiệu = kiểu sự kiện (vầng sáng + sao + biển danh hiệu cỡ 1,5 / 1,25 / 1,75 × ở khe sự kiện; "Danh hiệu mới: {tên}" + dòng "Xong Chương n · +50 Văn tiền") rồi bay vào <b>khung nhiệm vụ góc màn</b> (đích mới; khung thu gọn → bay vào hình tròn). Nhận việc / xong bước / trả được = dòng thông tin + dấu 30. Đạt mục tiêu = sự kiện như danh hiệu + mở sổ trang "Đạt mục tiêu" khi chạm khung.</div>
+<div style="padding:3px 0">• <b>Phím máy tính</b>: đề xuất <b>N</b> mở / đóng sổ (kiểm trùng phimNut.ts; m h g b j đã dùng cho thanh công cụ).</div>
+<div style="padding:3px 0">• Chữ chỉ tiếng Việt; chữ Hán chỉ trong bước là nội dung học (<span class="han">茶</span>, <span class="han">门</span>…). Thanh công cụ giữ 5 nút (R-THANH-1).</div>
+<div style="padding:3px 0">• Chuỗi mới: xem phiếu mục "Chuỗi mới cần đặt" + "Đang theo dõi", "Phần thưởng", "Giao việc", "Các bước", "Tiếp: {bước}", "Nâng mục tiêu: HSK {n}", "Để sau", "Chương đang chờ nội dung", "Đã đạt mục tiêu HSK {n}", "Nâng mục tiêu ở Học Đường".</div>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1500,"height":640}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

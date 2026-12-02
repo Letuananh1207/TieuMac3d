@@ -1599,3 +1599,59 @@ Mẫu một mục:
 - Chuỗi: khoá `courseBoThu*`, `courseRewardHang*`, `courseTestNow`, `courseLevelTabHigh`, `boardBoThu*`, `lectureBoThu*` trong `l10n/vi.arb`.
   Ảnh `screens/LopBoThu-*.png` (16, 2×). Nguồn `source/LopBoThu-*.dc.html` (bảng đen: nền `../concept/lop-hoc/trong-lop.png`; trang lớp: ảnh Mặc Ông
   `/_blob/` trên canvas như `LopHoc-*`). Luật: R-LOP-2/3/4/5/8, R-HUD-4/5, R-TU-2.
+
+## Nhiệm vụ — sổ nhiệm vụ, khung góc màn, dấu "!" / "?" NPC, bản đồ + mũi tên, thông báo, danh hiệu dưới tên · artboard `NhiemVu-{so-trong-doc,so-doc,so-dai-doc,chi-tiet-doc,so-xong-doc,danh-hieu-doc,dat-muc-tieu-doc,so-ngang,khung-trang-thai,HUD-doc,HUD-ngang,HUD-may,dau-npc,ban-do,bao-danh-hieu-doc,bao-danh-hieu-ngang,bao-danh-hieu-may,bao-tin-doc,ghi-chu}.dc.html` · từ mục 2026-12-02.1 (phiếu `docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md`, V-281)
+
+Khác "Bảng nhiệm vụ hằng ngày" (`NhiemVu-doc*`, 2026-11-13.25). Luật: `docs/testing/quy_tac/NHIEM.md` R-NHIEM-1…11, R-BANDO-1, R-HUD-4, R-THANH-1 (thanh công cụ giữ 5 nút).
+
+### (A) Sổ nhiệm vụ — bảng giữa màn
+- **Khung = sổ Lớp học** (`LopHoc-lo-trinh-*`): gỗ đệm 20 bo 28 `linear-gradient(#A8714A,#7E4F31)`, giấy `#FBF5EA` bo 17, dải son tên "Nhiệm vụ" 22/800 đỉnh −14,
+  nút đóng son 48 viền trắng 3 góc trên phải (× · chạm ngoài · Esc · quay lại). Cỡ gốc **464 × 826 dọc** (co 0,7888, giữa vùng an toàn) / **792 × 632 ngang** (co 0,58, đỉnh 14, hai trang).
+  Mở → cảnh dừng như Túi đồ.
+- **Cột tab phải** (dọc 72 / ngang 79, ô 66 cao, bo phải 14, chọn = son + lệch trái 8): **Đang làm** (phụ "{n} việc", chấm son 20 = số việc trả được) · **Đã xong** · **Danh hiệu** (phụ = danh hiệu đang đeo).
+- **Đầu sổ** (ô `#F3E9D8` viền `#D6BC9C` bo 12): chip ngọc "Mục tiêu: HSK n" (nền `#DDEFE5` viền `#3E8C6A` chữ jade 12/800) · "Đang đeo" + biển danh hiệu 0,62 ·
+  "Chương n" 17/800 + "· đã xong x / y chương" 12 + % ngọc · vạch ngọc 8. Chưa có mục tiêu → chip xám "Chưa chọn mục tiêu" + "Lên **Học Đường** gặp Mặc Ông để chọn".
+- **Tiêu đề mục** "NHIỆM VỤ CHÍNH" / "VIỆC PHỤ" 11,5/800 son đậm giãn 0,08em + gạch `#D6BC9C` + số việc bên phải.
+- **Dòng chương đang làm**: thẻ `#FFF7F1` viền son 2 + quầng 4 son 12 %, bo 12: tên 14,5/800 · huy hiệu "Theo dõi" (mắt, ngọc) · "x / y bước ›" · vùng · "Nhận {biển}" · vạch son 5 ·
+  ô trắng bước hiện tại (chấm son 8 + chữ 12,5/700 + số đếm son 800).
+- **Chương khoá**: `#EFE6D8` nét đứt `#CDB898`, ổ khoá trong tròn 30, chữ `#8E7B64`, phải "Xong Chương n để mở". **Chương Sắp có**: mờ 70 %, đồng hồ cát, nhãn "Sắp có" — không khoá chương sau (R-NHIEM-4).
+  **Chương xong** (tab Đã xong): tròn ngọc ✓ 30 + biển danh hiệu nhận được 0,55.
+- **Việc phụ**: gom theo **nơi** (thanh "⌄ {nơi}" 12/800 thu gọn được); dòng trắng bo 11: ảnh NPC tròn 30 viền gỗ · "NPC · nơi" 10,5/700 · việc 12,5/800 · phải: số đếm son / dấu "?" 22 (trả được — dòng nền son nhạt viền son) / "Sắp có" / ✓ (Đã xong).
+- **Trống** (`so-trong-doc`): Chương 0 "Lên Học Đường gặp Mặc Ông" đang theo dõi sẵn + lời Mặc Ông (avatar 40 viền gỗ + bóng thoại `#F3E9D8`) + Việc phụ trống = khung nét đứt "NPC có dấu ! đang có việc cho con".
+- **Dài** (`so-dai-doc`): cuộn dọc trong trang giấy, mờ dần đáy 70, thanh cuộn 4.
+- **Thẻ chi tiết** (`chi-tiet-doc`; ngang = trang phải): "‹ Nhiệm vụ" + "x / y bước" · tên 19/800 · nơi · ô giao việc (Mặc Ông avatar 36, tên son, ghim nơi) + **Phần thưởng** (biển danh hiệu + "+50 Văn tiền") ·
+  **CÁC BƯỚC**: tròn 24 — ✓ ngọc · **đang làm** (số trắng trên son + quầng, dòng nền `#FFF1EA` viền `#F2B6A4`, vạch + "12 / 25 buổi") · chưa tới (vòng giấy viền `#D6BC9C`) · Sắp có (đồng hồ cát, mờ, nhãn) ·
+  đáy: nút son **"Theo dõi"** / "Đang theo dõi" (mắt; chạm lại = bỏ) + nút giấy viền son **"Đi tới"** (bản đồ) = mở bản đồ lớn / truyền tống chỉ nơi đó, không tự dịch chuyển.
+- **Danh hiệu** (`danh-hieu-doc`): "Danh hiệu 3 / 9 · thang khoa cử"; lưới 3 × 3 (Đệ tử nhập môn · Đồng sinh · Tú tài · Cử nhân · Cống sĩ · Tiến sĩ · Thám hoa · Bảng nhãn · Trạng nguyên), mỗi ô biển + chương mở;
+  chưa có = biển xám + ổ khoá; đang đeo = viền son + nhãn "Đang đeo". Chạm biển đã có → xem trước nhãn tên trên cảnh + nút giấy "Đeo {tên}". Mặc định đeo danh hiệu cao nhất.
+- **Đạt mục tiêu** (`dat-muc-tieu-doc`): ô kem "MỤC TIÊU / HSK n" Lora 34 ngọc + "6 / 6 chương · 41 bước · 9 việc phụ" + biển danh hiệu 1,2 + ấn tròn son "ĐẠT" 70 xoay −12° · lời Mặc Ông ·
+  TIẾP THEO (chương kế, mở khi nâng) · nút son "Nâng mục tiêu: HSK n+1" (= Đi tới Học Đường) + giấy "Để sau".
+
+### (B) Khung nhiệm vụ góc màn (R-NHIEM-11)
+- Chỗ: **ngay dưới bản đồ nhỏ**, cùng mép trái — dọc trái 16 đỉnh 211 rộng 200 · ngang trái 56 đỉnh 146 rộng 206 (**ngang chỉ dòng chương chính**, việc phụ ẩn — không chạm joystick 262) · máy trái 24 đỉnh 196 rộng 236.
+- Chất liệu: giấy kính `rgba(251,245,234,.94)` viền `#D6BC9C` 1,5 bo 12, bóng `0 4 12 rgba(36,50,58,.22)`, đệm 8 10 9, khoảng 6.
+- Đầu: hình sổ 20 + "Nhiệm vụ" 11,5/800 son đậm + chấm son 16 số việc trả được + tai "‹" 20 (thu gọn).
+- Dòng chính: tên chương 10,5/700 muted + mắt ngọc · bước hiện tại 12,5/800 (tối đa 2 dòng rồi "…") · số đếm son 12/800 · vạch son 5. Việc phụ (tối đa 2): chấm vàng 6 + 11,5/600 cắt "…" + số đếm.
+- Trạng thái (`khung-trang-thai`): 1 đang theo dõi chương · 2 có việc phụ · 3 việc phụ trả được (dòng nền son nhạt + "?" 16 + "Về báo {NPC}") · 3b chương trả được (ô son nhạt viền + "?" 22 "Về báo Mặc Ông", đẩy việc phụ) ·
+  4 chương chờ nội dung (mờ + "Sắp có" + "Làm việc phụ trong lúc chờ") · 5 chưa chọn mục tiêu ("!" 22 + "Lên Học Đường gặp Mặc Ông") · 6 không còn việc (✓ "Đã đạt mục tiêu HSK n" + "Nâng mục tiêu ở Học Đường") ·
+  7 thu gọn (tròn 44 + hình sổ 30 + chấm son + tai "›" như tai thanh công cụ R-THANH-3; nhớ trạng thái) · 8 dòng dài (line-clamp 2).
+- Chạm khung → mở sổ (Đang làm, cuộn tới việc theo dõi). Ẩn cùng lúc bản đồ nhỏ (R-BANDO-1). Máy tính: phím **N** mở / đóng sổ (đề xuất — kiểm trùng `phimNut.ts`).
+
+### (C) Dấu "!" / "?" trên đầu NPC (R-NHIEM-9)
+- "!" có việc mới: tròn `linear-gradient(#FFE08A,#E6B33E)` viền trắng 3, chữ "!" 900 `#5B3B10` · "?" trả được: tròn `linear-gradient(#F0745A,#E0533B)`, chữ trắng. Cỡ 36 dọc / 32 ngang / 40 máy, cách đỉnh đầu 6, nhún 4 px chu kỳ 1,6 s.
+- "?" ưu tiên hơn "!". Việc đã nhận chưa xong: không dấu. Chủ trò có bong bóng trò (R-TRO-1): dấu thành huy hiệu 30 gắn góc trên phải bong bóng. Nút "Nói chuyện" dưới chân không chạm dấu; bong bóng chat hiện → dấu lên trên bong bóng.
+- NPC "?" ngoài màn trong 25 m (chỉ khi không theo dõi việc nào): dấu 26 ở mép màn + mũi nhọn son. "!" ngoài màn không hiện ở mép.
+
+### (D) Bản đồ + mũi tên (`ban-do`)
+- Bản đồ nhỏ: "!" / "?" tròn 16 ở chỗ NPC; đích theo dõi (màu **ngọc**) — trong khung: vòng 26 + cờ + quầng; ngoài khung: ghim tròn 20 ở mép + mũi nhọn hướng. Bản đồ lớn: vòng 34 + cờ + nhãn "{nơi} · {bước}"; "!" / "?" 22.
+- Mũi tên chỉ khi **Theo dõi**: hai chữ V ngọc (26 + 20 mờ) nằm trên đất quanh chân, cách 34, quay về đích; ≤ 5 m tắt. Đích ngoài màn: tròn ngọc 34 ở mép + chevron xoay + "{nơi} · {m} m".
+  Đích ở cảnh khác: chỉ về cổng / Truyền Tống Đài gần nhất, nhãn "Ở {vùng}". Ẩn khi ẩn bản đồ nhỏ.
+
+### (E) Thông báo (bộ V-201, không viên thuốc đỉnh màn)
+- **Danh hiệu mới** (`bao-danh-hieu-*`): kiểu sự kiện — vầng sáng + 6 sao + biển danh hiệu cỡ 1,5 / 1,25 / 1,75 × ở khe sự kiện (195;300 · 422;124 · 640;250), "Danh hiệu mới: {tên}" 22 / 19 / 26 (tên vàng `#FFE08A`)
+  + dòng "Xong Chương n · HSK … · +50 Văn tiền" → bay theo vệt vàng vào **khung nhiệm vụ góc màn** (thu gọn → vào hình tròn). Đạt mục tiêu: cùng kiểu, chạm khung mở trang Đạt mục tiêu.
+- **Nhận việc / xong bước / trả được** (`bao-tin-doc`): dòng thông tin V-201 (16/700 dọc, y 400) + dấu 30 bên trái ("!" · ✓ ngọc · "?") + dòng phụ 13 ("Bước 1: …" · "Tiếp: …" · "Chương 2 đã đủ bước"). Số đếm khung góc nảy 1,18×.
+
+### (F) Danh hiệu dưới nhãn tên (R-NHIEM-8)
+- Tên giữ nguyên. Dòng dưới cách 1: 11/700 `#F3D9A0` viền mực mỏng (Đệ tử nhập môn → Cống sĩ); Tiến sĩ / Thám hoa / Bảng nhãn `#FFE08A` + "◆ … ◆"; Trạng nguyên dải son nhỏ chữ `#FFF3C8`. Chưa có → không dòng.
+  Bong bóng chat / biểu cảm neo lên đỉnh khối tên + danh hiệu.

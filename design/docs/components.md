@@ -274,3 +274,14 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Ô thưởng "Treo ở Nhà của ta" (hình nhà nhỏ) — ô thứ ba hàng thưởng, thay "Mở HSK n+1" | `LopBoThu-chon-*`, `-ket-qua-dat-doc` | slot, son |
 | Ô buổi **có bộ tiêu biểu** (Hán + số) lưới 6 × 6 · chip bộ thủ (gốc + biến thể + Hán Việt) | `LopBoThu-lo-trinh-*` | slot, line |
 | Bảng đen bộ thủ: dạng gốc + biến thể vàng + Hán Việt + chữ ví dụ **tô phấn vàng phần bộ** (chồng chữ cắt `clip-path`) · ô đáp án Hán + Hán Việt | `LopBoThu-giang-*`, `-kiem-tra-*` | phấn (Buổi giảng) |
+
+## Thêm ở 2026-12-02.1 (nhiệm vụ, V-281)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Biển danh hiệu (triện gỗ bo 7, nền kem, viền gỗ 3 + chỉ trong, chữ Lora 700, ấn son vuông góc; Tiến sĩ trở lên nền vàng viền đồng; chưa có = xám) | `NhiemVu-danh-hieu-doc`, `NhiemVu-bao-danh-hieu-*` | `#A8714A`, `#B8862E`, lacquer |
+| Dấu "!" vàng / "?" son (tròn viền trắng, 16–40) | `NhiemVu-dau-npc`, `NhiemVu-khung-trang-thai` | gold, lacquer |
+| Khung nhiệm vụ góc màn (giấy kính dưới bản đồ nhỏ, 8 trạng thái + thu gọn) | `NhiemVu-khung-trang-thai`, `NhiemVu-HUD-*` | `#FBF5EA`, `#D6BC9C`, lacquer |
+| Dòng chương (đang làm viền son / khoá nét đứt / Sắp có / xong ✓) + dòng việc phụ (ảnh NPC 30) | `NhiemVu-so-*` | lacquer, jade |
+| Danh sách bước 4 trạng thái (xong · đang làm · chưa tới · Sắp có) | `NhiemVu-chi-tiet-doc` | jade, lacquer |
+| Đích theo dõi ngọc (vòng + cờ) · mũi tên chữ V dưới chân · nút mép màn | `NhiemVu-ban-do` | jade |
+| Dòng danh hiệu dưới nhãn tên | `NhiemVu-dau-npc` | `#F3D9A0`, `#FFE08A`, lacquer |

@@ -3,6 +3,21 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-02.1 — Nhiệm vụ: sổ nhiệm vụ, khung góc màn, dấu "!" / "?" NPC, bản đồ + mũi tên, thông báo, danh hiệu dưới tên (V-281)
+
+- Loại: giao diện · chuỗi · luồng/luật (đề xuất) · Phiếu `docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md` · Kế hoạch `docs/tasks/2026-12-02-tuyen-nhiem-vu-hsk.md` (đợt 3).
+- Phiên thiết kế (Claude Desktop) vẽ, người dùng duyệt 2026-12-02 ("Ổn, chốt"). Đặc tả: `design/docs/screen_specs.md` mục "Nhiệm vụ — …".
+- 19 artboard `design/source/NhiemVu-{so-trong-doc,so-doc,so-dai-doc,chi-tiet-doc,so-xong-doc,danh-hieu-doc,dat-muc-tieu-doc,so-ngang,khung-trang-thai,HUD-doc,HUD-ngang,HUD-may,dau-npc,ban-do,bao-danh-hieu-doc,bao-danh-hieu-ngang,bao-danh-hieu-may,bao-tin-doc,ghi-chu}.dc.html`
+  + ảnh cùng tên `design/screens/NhiemVu-*.png` (chụp bản xem trên máy; ảnh nền / NPC / bản đồ lớn chỉ giữ chỗ). Khác bảng nhiệm vụ hằng ngày `NhiemVu-doc*` cũ (2026-11-13.25).
+- (A) Sổ = khung sổ Lớp học + cột tab Đang làm · Đã xong · Danh hiệu; thẻ chi tiết 4 trạng thái bước + Theo dõi / Đi tới; lưới danh hiệu 3 × 3; trang Đạt mục tiêu.
+- (B) Khung nhiệm vụ góc màn **dưới bản đồ nhỏ** (dọc 16;211 rộng 200 · ngang 56;146 rộng 206, chỉ dòng chính · máy 24;196 rộng 236), 8 trạng thái + thu gọn.
+- (C) "!" vàng / "?" son, "?" ưu tiên, việc đang làm không dấu; chủ trò → huy hiệu trên bong bóng trò. (D) đích theo dõi màu ngọc, mũi tên chữ V dưới chân chỉ khi Theo dõi, ≤ 5 m tắt, cảnh khác → chỉ Truyền Tống Đài "Ở {vùng}".
+- (E) Danh hiệu mới = thông báo sự kiện V-201 với biển danh hiệu, bay vào khung góc (đích bay mới ngoài Túi đồ); nhận việc / xong bước / trả được = dòng thông tin + dấu 30. (F) dòng danh hiệu dưới tên, 3 bậc kiểu.
+- Thành phần mới (`components.md`): biển danh hiệu, dấu "!" / "?", khung góc, dòng chương / việc phụ, danh sách bước, đích ngọc + mũi tên, dòng danh hiệu. Chuỗi mới `quest*` trong `design/l10n/vi.arb`.
+- Luật cần phiên code xem (đề xuất, chưa sửa sổ): R-NHIEM-11 — khung góc **vẫn hiện** khi đã đạt mục tiêu ("Đã đạt mục tiêu HSK n"), ngang chỉ dòng chính; R-NHIEM-9 — "?" ngoài màn ≤ 25 m hiện ở mép khi không theo dõi;
+  đích bay thông báo danh hiệu = khung nhiệm vụ (bổ sung bộ V-201); phím máy tính **N** mở sổ (kiểm trùng `phimNut.ts`).
+- Sau: `/ui-apply` (VS Code) → V-281 đợt 3.
+
 ## 2026-11-24.12 — Concept công trình Long Cung: 4 nha môn chủ trò + cổng + quảng trường (V-275)
 
 - Loại: concept (bối cảnh / kiến trúc) · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-long-cung-cong-trinh.md` · Kế hoạch `docs/tasks/2026-11-24-long-cung-cong-trinh.md`.
