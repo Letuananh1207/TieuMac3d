@@ -1,5 +1,6 @@
 # Phiếu: Điểm trò chơi + bảng Đổi quà ở NPC chủ trò (V-265)
 - Trạng thái: chờ thiết kế
+- Đã vẽ: 2026-12-02.2
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-24-diem-tro-choi.md` (nhiệm vụ 10) · việc V-265
 - Liên quan: phiếu `2026-11-24-tro-cung-ngoc-ket-qua.md` (chờ thiết kế) — dòng "+n Văn tiền" / "Hôm nay trò chơi đã đủ thưởng" trên thẻ kết
   quả ván **thay bằng dòng điểm của phiếu này** (mục 2); hai phiếu vẽ cùng lúc thì vẽ thẻ kết quả một lần.

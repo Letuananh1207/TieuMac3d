@@ -1,5 +1,6 @@
 # Phiếu: Trò từ vựng 2D Cung Ngọc — thẻ kết quả ván, phản hồi đúng / sai, hỏi rời ván, "Đang biên soạn"
 - Trạng thái: chờ thiết kế
+- Đã vẽ: 2026-12-02.2
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md` (K4.3 thẻ kết quả T1; T2–T4 dùng chung) · việc V-262
 - Bộ ảnh nền đã chốt: thiết kế **2026-11-24.2** (`design/screens/TroCungNgoc-{cau-ca,dua-ca-ve-hang,mo-ngoc-trai,xau-chuoi-ngoc,chon-man}-ngang.png`)
   — các phần dưới **chưa có** trong 5 ảnh đó.

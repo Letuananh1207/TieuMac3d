@@ -285,3 +285,14 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Danh sách bước 4 trạng thái (xong · đang làm · chưa tới · Sắp có) | `NhiemVu-chi-tiet-doc` | jade, lacquer |
 | Đích theo dõi ngọc (vòng + cờ) · mũi tên chữ V dưới chân · nút mép màn | `NhiemVu-ban-do` | jade |
 | Dòng danh hiệu dưới nhãn tên | `NhiemVu-dau-npc` | `#F3D9A0`, `#FFE08A`, lacquer |
+
+## Thêm ở 2026-12-02.2 (điểm trò + đổi quà V-265, kết quả trò Cung Ngọc V-262/263)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| 6 hình đơn vị điểm trò (SVG `design/icons/diem/`) — không đĩa tròn, khác xu Văn tiền | `DoiQua-don-vi` | riêng từng trò |
+| Dòng điểm trên thẻ kết quả (7 trạng thái) | `DoiQua-don-vi`, `TroCungNgoc-ket-qua-*` | jade, muted |
+| Bảng Đổi quà (khung gỗ / trúc + băng tên theo vùng + ô điểm đầu bảng) | `DoiQua-*` | `#A8714A`, `#8DB873`, `#FBF5EA` |
+| Thẻ món quà nằm / đứng (Đổi · Còn thiếu n · Đã có; Trong túi / kho) + nhãn loại 4 màu | `DoiQua-doc`, `DoiQua-ngang` | jade, lacquer |
+| Lựa chọn thoại có hình đơn vị + số đang có | `DoiQua-thoai-*` | — |
+| Thẻ kết quả trò kem viền mây + ô đề mây tiêu đề + sao 50/64 + danh sách từ cuộn + ô đáp án | `TroCungNgoc-ket-qua-*` | `#FBF3E1`, `#E7B98F` |
+| Nút trò son / kem (bộ đáy biển) · nút tròn Nhạc / Tiếng | `TroCungNgoc-*` | `#F68A78`, `#C99D74` |

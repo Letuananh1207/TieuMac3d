@@ -2706,5 +2706,237 @@
   "questNextHeader": "TIẾP THEO",
   "@questNextHeader": {
     "description": "Nhiệm vụ — 2026-12-02.1 (NhiemVu-*, V-281)"
+  },
+  "giftExchange": "Đổi quà",
+  "@giftExchange": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftTitle": "Quà {tro}",
+  "@giftTitle": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "pointsGain": "+{n} {donVi}",
+  "@pointsGain": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "pointsCapReached": "Hôm nay đã đủ 30 {donVi}",
+  "@pointsCapReached": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "pointsCapShort": "Hôm nay đã đủ 30",
+  "@pointsCapShort": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "pointsNpcHave": "{xung} đang có {n} {donVi}",
+  "@pointsNpcHave": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "pointsToday": "Hôm nay {n} / 30",
+  "@pointsToday": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "pointsNewStars": "gồm {n} sao mới",
+  "@pointsNewStars": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "pointsNoNewStar": "không có sao mới",
+  "@pointsNoNewStar": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftDo": "Đổi",
+  "@giftDo": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftDoPrice": "Đổi · {n}",
+  "@giftDoPrice": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftConfirm": "Đổi {mon}?",
+  "@giftConfirm": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftDone": "Đã đổi {mon}",
+  "@giftDone": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftMissing": "Còn thiếu {n}",
+  "@giftMissing": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftInStorage": "Trong kho: {n}",
+  "@giftInStorage": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftOnce": "Đổi một lần",
+  "@giftOnce": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftOwnedWear": "Đã đổi · mặc ở Túi đồ",
+  "@giftOwnedWear": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftKindOutfit": "Trang phục",
+  "@giftKindOutfit": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftKindIndoor": "Trong nhà",
+  "@giftKindIndoor": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftKindGarden": "Vườn",
+  "@giftKindGarden": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftKindPet": "Vật nuôi",
+  "@giftKindPet": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftToBag": "Mặc ở Túi đồ",
+  "@giftToBag": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftToDecor": "Trong túi · về nhà để đặt",
+  "@giftToDecor": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftToFarm": "Vào Kho nông trại",
+  "@giftToFarm": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftCount": "{n} MÓN",
+  "@giftCount": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftOnlyHere": "{donVi} chỉ đổi quà {tro} · không đổi ra Văn tiền",
+  "@giftOnlyHere": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftNewHint": "Chơi {tro} để có {donVi} — mỗi sao 1, sao mới thêm 1, tối đa 30 mỗi ngày.",
+  "@giftNewHint": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "giftPlaceholder": "hình chờ concept",
+  "@giftPlaceholder": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "unitVayCa": "Vảy cá",
+  "@unitVayCa": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "unitBotBien": "Bọt biển",
+  "@unitBotBien": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "unitHatNgoc": "Hạt ngọc",
+  "@unitHatNgoc": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "unitNgocTrai": "Ngọc trai",
+  "@unitNgocTrai": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "unitQuanCo": "Quân cờ",
+  "@unitQuanCo": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "unitNotNhac": "Nốt nhạc",
+  "@unitNotNhac": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troLevel": "Màn {n}",
+  "@troLevel": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troCorrectOf": "{dung} / {tong}",
+  "@troCorrectOf": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troCorrectLabel": "câu đúng",
+  "@troCorrectLabel": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troDone": "Hoàn thành!",
+  "@troDone": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troWordsInRound": "Từ trong ván",
+  "@troWordsInRound": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troWrongTag": "sai",
+  "@troWrongTag": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troLastAnswer": "Đáp án câu vừa rồi",
+  "@troLastAnswer": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troNextLevel": "Màn sau",
+  "@troNextLevel": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troReplay": "Chơi lại",
+  "@troReplay": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troChooseLevel": "Chọn màn",
+  "@troChooseLevel": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troOutOfBait": "Hết mồi câu",
+  "@troOutOfBait": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troOutOfPearls": "Hết ngọc hộ mệnh",
+  "@troOutOfPearls": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troLeaveQ": "Rời ván?",
+  "@troLeaveQ": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troLeaveNote": "Ván này không được tính.",
+  "@troLeaveNote": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troLeaveSub": "Đang câu được {x} / {y} — sao và điểm sẽ mất.",
+  "@troLeaveSub": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troStay": "Ở lại",
+  "@troStay": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troLeave": "Rời ván",
+  "@troLeave": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troDrafting": "Đang biên soạn",
+  "@troDrafting": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troDraftingSoon": "Đang biên soạn — sắp có",
+  "@troDraftingSoon": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troComingSoon": "Sắp có",
+  "@troComingSoon": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troRight": "Chính xác! {pinyin} · {nghia}",
+  "@troRight": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troWrong": "Chưa đúng, thử lại nhé!",
+  "@troWrong": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troMusic": "Nhạc",
+  "@troMusic": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "troSound": "Tiếng",
+  "@troSound": {
+    "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
   }
 }

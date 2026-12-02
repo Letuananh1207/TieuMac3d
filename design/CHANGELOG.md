@@ -3,6 +3,21 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-02.2 — Điểm trò + bảng Đổi quà (V-265) · thẻ kết quả / đúng sai / rời ván / biên soạn trò Cung Ngọc (V-262, V-263)
+
+- Loại: giao diện · chuỗi · dữ liệu (hình đơn vị) · Phiếu `docs/phieu_thiet_ke/2026-11-24-doi-qua-diem-tro.md` + `docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-ket-qua.md` (vẽ chung — thẻ kết quả một lần).
+  Kế hoạch `docs/tasks/2026-11-24-diem-tro-choi.md` (nhiệm vụ 10), `docs/tasks/2026-11-24-tro-cung-ngoc.md` (K4.3).
+- Phiên thiết kế (Claude Desktop) vẽ, người dùng duyệt 2026-12-02 ("Ổn, chốt"). Đặc tả: `design/docs/screen_specs.md` mục "Điểm trò + bảng Đổi quà …" và "Trò Cung Ngọc — thẻ kết quả …".
+- 23 artboard `design/source/{DoiQua-*,TroCungNgoc-ket-qua-*,TroCungNgoc-{dung,sai,roi-van,bien-soan,chon-man-diem}-ngang,TroCungNgoc-nut-trang-thai}.dc.html` + ảnh cùng tên `design/screens/`
+  (chụp bản xem trên máy). Chi tiết cắt từ bộ ảnh trò 2026-11-24.2 (ô đề mây, ô điểm, ×, vỏ sò, móc câu, biển gỗ, phân trang) — đăng làm tài sản canvas.
+- **Hình đơn vị điểm** (mới): 6 SVG `design/icons/diem/diem-{vay-ca,bot-bien,hat-ngoc,ngoc-trai,quan-co,not-nhac}.svg` — vật của trò, không đĩa tròn (khác xu Văn tiền), nét 1,4 + điểm sáng.
+- Quyết định thay phiếu: dòng điểm **gộp** + dòng phụ "gồm n sao mới"; nhận điểm **chỉ dòng trên thẻ** (không bay); **không** nút Đổi quà ở màn chọn màn; Đổi quà xong = sự kiện V-201 trên bảng, **không bay**;
+  bỏ màn đếm bắt đầu ván; bảng quà không tab; khung + băng tên đổi theo vùng (Long Cung mây · Thung Trúc trúc · Kỳ Văn Uyển biển gỗ).
+- Thẻ kết quả Cung Ngọc thay thẻ `.dc-result` mượn tạm: kem viền mây + ô đề mây, sao, dòng điểm, "Từ trong ván", ô đáp án khi thua; nút son / kem theo bộ trò; pháo giấy 5 màu đáy biển + bong bóng.
+- Hình món quà: ô giữ chỗ — chờ phiếu concept `2026-11-24-concept-qua-diem-tro.md`.
+- Chuỗi mới `gift*`, `points*`, `unit*`, `tro*` trong `design/l10n/vi.arb`. Không đổi luật; R-DIEM-2 (cờ thua +1) và R-DIEM-3 (trần 30) đã thể hiện đúng.
+- Sau: `/ui-apply` (VS Code) → V-265 nhiệm vụ 10 + V-262 K4.3 / V-263.
+
 ## 2026-12-02.1 — Nhiệm vụ: sổ nhiệm vụ, khung góc màn, dấu "!" / "?" NPC, bản đồ + mũi tên, thông báo, danh hiệu dưới tên (V-281)
 
 - Loại: giao diện · chuỗi · luồng/luật (đề xuất) · Phiếu `docs/phieu_thiet_ke/2026-12-02-nhiem-vu.md` · Kế hoạch `docs/tasks/2026-12-02-tuyen-nhiem-vu-hsk.md` (đợt 3).

@@ -1655,3 +1655,58 @@ Khác "Bảng nhiệm vụ hằng ngày" (`NhiemVu-doc*`, 2026-11-13.25). Luật
 ### (F) Danh hiệu dưới nhãn tên (R-NHIEM-8)
 - Tên giữ nguyên. Dòng dưới cách 1: 11/700 `#F3D9A0` viền mực mỏng (Đệ tử nhập môn → Cống sĩ); Tiến sĩ / Thám hoa / Bảng nhãn `#FFE08A` + "◆ … ◆"; Trạng nguyên dải son nhỏ chữ `#FFF3C8`. Chưa có → không dòng.
   Bong bóng chat / biểu cảm neo lên đỉnh khối tên + danh hiệu.
+
+## Điểm trò + bảng Đổi quà ở NPC chủ trò · artboard `DoiQua-{doc,moi-choi-doc,da-doi-doc,xac-nhan-doc,vua-doi-doc,thoai-doc,ngang,xac-nhan-ngang,vua-doi-ngang,thoai-ngang,don-vi,ghi-chu}.dc.html` · từ mục 2026-12-02.2 (phiếu `docs/phieu_thiet_ke/2026-11-24-doi-qua-diem-tro.md`, V-265)
+
+Luật: R-DIEM-1…6 (`docs/testing/quy_tac/DIEM.md`), R-NPC-2, R-HUD-4, R-TIEN-5.
+
+### Hình đơn vị điểm (`DoiQua-don-vi`, SVG `design/icons/diem/diem-*.svg`)
+- 6 hình: **Vảy cá** (cam, vảy hình giọt có hoa văn vảy) · **Bọt biển** (3 bọt lam nhạt) · **Hạt ngọc** (hạt ngọc lục có lỗ + dây) · **Ngọc trai** (ngọc trắng hồng trên vỏ) ·
+  **Quân cờ** (quân đen + trắng chồng) · **Nốt nhạc** (nốt đôi lục trúc). viewBox 24, nét 1,4 cùng tông đậm, 1–2 màu + điểm sáng trắng trên trái, bóng `drop-shadow(0 1 1 rgba(60,36,20,.28))` (≥ 24: 0 2 2).
+- **Không đặt trên đĩa tròn**, không lỗ vuông — đĩa vàng lỗ vuông chỉ dành Văn tiền. Cỡ 18–22 trên dòng chữ, 26–32 đầu bảng quà.
+- Trò mới: một vật nhận ra ngay của trò, ≤ 3 phần, cùng nét + điểm sáng.
+
+### Dòng điểm trên thẻ kết quả (mọi trò: Cờ caro, Đàn cầm, 4 trò Cung Ngọc — thay "+n Văn tiền")
+- (a) hình 22 + "+n {đơn vị}" 16/800 · (b) **gộp** + dòng phụ "gồm n sao mới" 12/700 muted · (c) chạm trần: "+n {đơn vị}" + "· Hôm nay đã đủ 30" ngọc ·
+  (d) đủ trần từ trước: "Hôm nay đã đủ 30 {đơn vị}" mờ, không dấu + · (e) thua trò có sao: không dòng · (f) thua cờ "+1 Quân cờ" · (g) Đàn cầm "+3 Nốt nhạc".
+- Nhận điểm **chỉ là dòng trên thẻ** — không bay khi về cảnh (xu Văn tiền giữ hiệu ứng bay riêng).
+- Màn chọn màn Cung Ngọc (`TroCungNgoc-chon-man-diem-ngang`): viên kem trên trái (x 59 y 14, cùng chất nút phân trang) — hình 26 + số 15/800 + tên đơn vị 11 + "Hôm nay n / 30" 10. **Không** có nút Đổi quà ở đây.
+  Cờ caro / Đàn cầm: điểm chỉ ở thẻ kết quả + bảng quà.
+
+### Bảng Đổi quà
+- Mở: thoại NPC chủ trò → "Đổi quà" (khung thoại đóng, bảng mở, nhân vật đứng yên). Đóng: × · Esc · quay lại → đứng trước NPC. Nền cảnh tối 42 %.
+- **Khung**: gỗ `linear-gradient(#A8714A,#7E4F31)` đệm 10 (ngang 8) bo 22 + giấy `#FBF5EA` bo 15; Thung Trúc khung `linear-gradient(#8DB873,#5F8F4E)`.
+  **Băng tên** "Quà {trò}" Lora 700 theo vùng: Long Cung = ô đề mây son–kem cắt từ bộ trò 2026-11-24.2 (rộng 230 dọc / 210 ngang, chữ `#8A3B2A`); Thung Trúc = băng trúc lục viền `#4F7F43`;
+  Kỳ Văn Uyển = biển gỗ treo (cắt từ màn Câu cá). Nút đóng = nút son × của bộ trò 46, góc trên phải (−12; −14).
+- Chỗ: dọc x 14 y 92, 362 × 700 · ngang x 68 y 34, 708 × 334.
+- **Đầu bảng**: chân dung NPC tròn 50 (ngang 40) viền gỗ 3 + tên 13,5/800 + nơi 11 muted; ô giấy `#F3E9D8` viền `#D6BC9C` bo 12 bên phải: hình đơn vị 28 + số 20/800 · "Hôm nay n / 30" 10,5 + vạch ngọc 44 × 5
+  (đủ → "Hôm nay đã đủ 30" ngọc). Dọc: "{n} MÓN" son 11,5/800 + các loại + gạch.
+- **Thẻ món** — dọc: thẻ nằm (trắng bo 14 viền `#EADBC4` bóng 0 2 0): ô hình 74 · nhãn loại · tên 13,5/800 (2 dòng) · dòng phụ 11 · cột phải 96: giá (hình 18 + số 15/800) + nút 34.
+  Ngang: 5 thẻ đứng ≤ 150 (ô hình 54 cao). **Nhãn loại** viên 10/800: Trang phục `#EADCF3`/`#6B4A86` · Trong nhà `#F8E3CF`/`#8A4E22` · Vườn `#DDEFD8`/`#2F6A33` · Vật nuôi `#D8ECF4`/`#2C6A86`.
+- Nút: **Đổi** ngọc `jade` (như "Mua") · **Còn thiếu n** + hình đơn vị (nét đứt `#D9A28F`, chữ son) · **Đã có ✓** (nền `#E4F0E9` chữ jade). Dòng phụ: trang phục "Đổi một lần" / "Đã đổi · mặc ở Túi đồ";
+  trang trí "Trong túi: n"; vật nuôi "Trong kho: n". Không tab (≤ 5 món). Chân bảng dọc: "{đơn vị} chỉ đổi quà {trò} · không đổi ra Văn tiền".
+- Mới chơi (0 điểm): mọi thẻ "Còn thiếu", ô gợi ý nét đứt "Chơi {trò} để có {đơn vị} — mỗi sao 1, sao mới thêm 1, tối đa 30 mỗi ngày."
+- **Xác nhận** (= hộp xác nhận sách mẫu): kem `#FBF3E1` viền gỗ 4 `#B07A50` bo 20, dọc rộng 330 / ngang 420: ô hình + "Đổi {món}?" 18/800 + nơi nhận 11,5; gạch đứt; Đang có / Giá (−, son) / Còn lại có hình đơn vị; "Thôi" (trắng viền) · "Đổi · n" (ngọc + hình đơn vị).
+- **Vừa đổi**: thông báo sự kiện V-201 giữa bảng (vầng sáng + sao + hình món 96 / 80, "Đã đổi {món}" + nơi nhận có biểu tượng) — **không bay**; tan xong số đầu bảng trừ, dòng phụ thẻ nảy 1,18×.
+  Nơi nhận: trang phục "Mặc ở Túi đồ" · trang trí "Trong túi · về nhà để đặt" · vật nuôi "Vào Kho nông trại".
+- **Thoại** (khung thoại có sẵn): lựa chọn "Chơi {trò}" · "{Trò} chơi thế nào?" · **"Đổi quà"** (hình đơn vị 20 thay chấm vàng + số đang có muted bên phải) · "Tạm biệt". Dọc cao 46, ngang 40 (cột 270) — vừa 4 dòng.
+- Hình món: chờ phiếu concept `2026-11-24-concept-qua-diem-tro.md` (ô giữ chỗ "hình chờ concept").
+
+## Trò Cung Ngọc — thẻ kết quả, đúng / sai, rời ván, đang biên soạn, nút nhạc / tiếng · artboard `TroCungNgoc-{ket-qua-3-sao,ket-qua-1-sao,ket-qua-khong-sao-moi,ket-qua-du-thuong,ket-qua-thua,dung,sai,roi-van,bien-soan,chon-man-diem}-ngang.dc.html`, `TroCungNgoc-nut-trang-thai.dc.html` · từ mục 2026-12-02.2 (phiếu `docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-ket-qua.md`, V-262 / V-263)
+
+Chỉ ngang 844 × 390 (R-TRO-9). Chi tiết cắt từ bộ ảnh 2026-11-24.2 (ô đề mây, ô điểm ngọc trai, nút ×, vỏ sò, móc câu, biển gỗ, phân trang). Luật R-TRO-3/4/12…15, R-DIEM-2/3.
+
+- **Thẻ kết quả** 600 × 340 tại x 122 y 30, nền cảnh tối `rgba(20,50,60,.38)`: kem `#FBF3E1` viền 3 `#E7B98F` + chỉ trong `#FFF9EE` / `#F3D2B4`, bo 26.
+  Tiêu đề trong **ô đề mây** 290 × 76 chồng mép trên (−24): "Hoàn thành!" Lora 26 `#8A3B2A` / "Hết mồi câu" · "Hết ngọc hộ mệnh" 22. Chip "Câu cá · Màn n" 11,5/800 trên trái.
+- Cột trái 210: 3 sao (giữa 64, hai bên 50, vàng `#FFD84A` viền `#C98A1E` bóng cam / xám `#D5DBDE`) bật 120 / 250 / 380 ms; "x / 10 câu đúng" 22/800; **dòng điểm** đơn vị trò (ô trắng viền `#EED6BC`).
+- Cột phải: (thua) ô **"Đáp án câu vừa rồi"** nền `#FFF0EA` viền `#F2B6A4`: nhãn 10,5 son + chữ Hán 22 + pinyin · nghĩa + loa; **"Từ trong ván"** khung trắng cuộn: chữ Hán 18 · pinyin Lora nghiêng 13 · nghĩa 12,5 · loa 15;
+  từ sai chữ son + viên "sai" son 10/800.
+- Nút (đáy, giữa, cách 12): thắng **"Màn sau"** son (nút son: `linear-gradient(#F68A78,#D44A3A)` viền kem 2,5 + viền ngoài `#B0473A` + bóng đáy) · "Chơi lại" · "Chọn màn" kem (`#FFFBF1→#F6E8CF` viền `#C99D74`);
+  thua **"Chơi lại"** son · "Chọn màn".
+- **Pháo giấy** khi thắng: 26 mảnh 5×7 / 7×11 màu san hô `#F07A6A` · vàng `#FFD84A` · ngọc biển `#4FC3B5` · hồng `#F5A8C0` · kem `#FFF3D6` + 6 bong bóng trong; rơi 1,3–1,84 s.
+- **Đúng** (≤ 0,6 s): quầng ngọc `#3FB27F` quanh biển đề mờ dần; cá đúng nổi lên + 3 lấp lánh; "+1" ngọc nảy dưới ô điểm; viên "Chính xác! {pinyin} · {nghĩa}" (nền `#E5F6EC` viền ngọc) dưới biển đề 1,3 s.
+  **Sai**: quầng son; móc câu cuối chuyển xám (rung 0,3 s + quầng son, "−1"); cá sai lắc + mờ 60 % rồi bơi đi; viên "Chưa đúng, thử lại nhé!" (nền `#FFE9E4` viền son).
+- **Rời ván?** (bấm × giữa ván): thẻ kem 320 giữa màn + ô đề mây "Rời ván?"; "Ván này không được tính." 15 + dòng phụ "Đang câu được x / 10 — sao và điểm sẽ mất."; **"Ở lại"** son · "Rời ván" kem.
+- **Đang biên soạn**: màn chọn màn rỗng (ẩn vỏ sò, dây, phân trang) + thẻ kem: vỏ sò xám + "Đang biên soạn — sắp có" 18/800 + lời gợi ý. Nút vào trò ở cột phải: mờ 55 % + xám, huy hiệu đồng hồ cát 20, nhãn "Đang biên soạn".
+- **Nhạc / Tiếng**: tròn 34 kem (`#FFF8E8→#F1DDB9`) viền `#C99D74` 2 + bóng 2, dưới nút ×; bật = hình nâu; tắt = hình nhạt + gạch son chéo 26.
+- Bỏ màn đếm bắt đầu ván (mục 5 tuỳ chọn).
