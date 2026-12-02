@@ -41,15 +41,7 @@ import type { DauBanDo, MapNv } from './ui/nhiemVuMapIcons';
 import { bienDanhHieu, dauTron } from './ui/nhiemVuNet';
 import { NhiemVuSo, type SoData } from './ui/nhiemVuSo';
 import { baoNhan, baoTinPhu } from './ui/thongBao';
-import { CHU_TRO_DIALOGS } from './zones/chuTroThoai';
-import { LONG_CUNG_DIALOGS } from './zones/longCungThoai';
-import { npcDisplayName } from './zones/mapHover';
-import { trucOngDialog } from './zones/trucLamThoai';
-
-/** Tên NPC ở mọi cảnh (việc phụ / đích ở cảnh khác — sổ ghi "Măng bà bà · Thung Trúc Gió Hát"). */
-export function tenNpcMoiCanh(id: string): string | undefined {
-  return npcDisplayName(id) ?? [...LONG_CUNG_DIALOGS, ...CHU_TRO_DIALOGS, trucOngDialog({})].find((d) => d.npc === id)?.name;
-}
+export { tenNpcMoiCanh } from './zones/nhiemVu/tenNpc';
 
 export interface NhiemVuHudHost {
   nv: NhiemVu;

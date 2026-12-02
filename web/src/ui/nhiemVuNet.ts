@@ -19,6 +19,8 @@ export const NV_BAN_DO: readonly SvgNode[] = [p('M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-
 export const NV_GHIM: readonly SvgNode[] = [p('M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z'), ['circle', { cx: '12', cy: '11', r: '2.2' }]];
 export const NV_TRAI: readonly SvgNode[] = [p('M15 6l-6 6 6 6')];
 export const NV_PHAI: readonly SvgNode[] = [p('M9 6l6 6-6 6')];
+/** Người giữ chỗ (NPC chưa có ảnh mặt). */
+export const NV_NGUOI: readonly SvgNode[] = [['circle', { cx: '12', cy: '8.5', r: '3.6' }], p('M5 20c.8-4 3.6-6.2 7-6.2s6.2 2.2 7 6.2')];
 export const NV_XUONG: readonly SvgNode[] = [p('M6 9l6 6 6-6')];
 
 /** Biểu tượng nét màu [mau], cỡ [size], nét [w]. */

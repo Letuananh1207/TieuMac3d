@@ -8,7 +8,7 @@ import type { Chuong } from '../zones/nhiemVu/kieu';
 import { tenCapNv } from '../zones/nhiemVu/kieu';
 import { buocHienTai, chuDanhHieu, bacDanhHieu, demBuoc, tenChuong, type BuocTd, type TuyenXem, type ViecTd } from '../zones/nhiemVu/xem';
 import { h } from './chatText';
-import { bienDanhHieu, chuHan, dauTron, net, NV_BAN_DO, NV_CAT, NV_GHIM, NV_KHOA, NV_MAT, NV_PHAI, NV_TRAI, NV_XONG, NV_XUONG } from './nhiemVuNet';
+import { bienDanhHieu, chuHan, dauTron, net, NV_BAN_DO, NV_CAT, NV_GHIM, NV_KHOA, NV_MAT, NV_PHAI, NV_NGUOI, NV_TRAI, NV_XONG, NV_XUONG } from './nhiemVuNet';
 import { npcFace } from './npcFace';
 
 /** Dữ liệu sổ (nơi gọi tính lại mỗi lần vẽ). */
@@ -36,8 +36,8 @@ function vach(ti: number, cls: string): HTMLElement {
   return v;
 }
 
-/** Ảnh NPC tròn viền gỗ ([d] px); không có ảnh → chữ cái đầu. */
-export function anhNpc(npc: string, ten: string, d: number): HTMLElement {
+/** Ảnh NPC tròn viền gỗ ([d] px); NPC chưa có ảnh (NPC khối) → hình người giữ chỗ (không chữ mã). */
+export function anhNpc(npc: string, _ten: string, d: number): HTMLElement {
   const e = h('span', 'nvs-anh');
   e.style.width = e.style.height = `${d}px`;
   const f = npcFace(npc);
@@ -47,7 +47,7 @@ export function anhNpc(npc: string, ten: string, d: number): HTMLElement {
     img.alt = '';
     if (f.kind === 'chan-dung') img.classList.add('cd');
     e.append(img);
-  } else e.textContent = ten.slice(0, 1);
+  } else e.append(net(NV_NGUOI, Math.round(d * 0.62), '#A8714A', '2'));
   return e;
 }
 
