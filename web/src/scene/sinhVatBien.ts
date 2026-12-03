@@ -292,7 +292,7 @@ const BUILD: Record<SeaCreatureKind, (c: THREE.Color[]) => Shape> = { 'than-tien
  */
 const GROUPS: SeaCreatureKind[][] = SEA_CREATURE_KINDS.map((k) => [k]);
 /** cỡ (m / đơn vị hình) + nhịp vẫy (rad/s) từng loài */
-const SIZE: Record<SeaCreatureKind, number> = { 'than-tien': 0.85, he: 0.6, noc: 0.7, duoi: 1.5, 'ca-ngua': 0.75, rua: 1.2, sua: 1 };
+export const CREATURE_SIZE: Record<SeaCreatureKind, number> = { 'than-tien': 1.1, he: 0.8, noc: 0.9, duoi: 1.95, 'ca-ngua': 1, rua: 1.55, sua: 1.3 }; // V-311: to hơn ~30 %
 const BEAT: Record<SeaCreatureKind, number> = { 'than-tien': 6, he: 9.5, noc: 7, duoi: 3, 'ca-ngua': 5, rua: 2.6, sua: 4.2 };
 
 /** Số tam giác của một hình loài (để test ngân sách). */
@@ -405,7 +405,7 @@ export function spawnCreatures(list: SeaCreatureSpec[], seed: number): Creature[
           p,
           s: rand() * 20,
           side,
-          size: SIZE[sp.kind] * (0.88 + rand() * 0.24),
+          size: CREATURE_SIZE[sp.kind] * (0.88 + rand() * 0.24),
           beat: BEAT[sp.kind] * (0.85 + rand() * 0.3),
           head: rand() * 6.28,
           pitch: 0,

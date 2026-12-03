@@ -202,7 +202,7 @@ export function addFish(scene: THREE.Scene, f: SeaFloorSpec, look: LookSpec, gro
       ox: (rand() - 0.5) * 1.4,
       oy: (rand() - 0.5) * 0.9,
       oz: (rand() - 0.5) * 1.4,
-      size: 0.9 + rand() * 0.45,
+      size: (0.9 + rand() * 0.45) * 1.3, // V-311: to hơn ~30 %
       ph: rand() * 6.28,
       kind: (si + j) % kinds.length,
       head: 0,

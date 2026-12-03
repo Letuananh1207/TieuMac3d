@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SEA_CREATURE_ACTS, SEA_CREATURE_KINDS, type SeaCreatureSpec } from './cungNgocSpec';
 import { onPath } from './hinhBien';
 import { loadScene } from './loadSpec';
-import { creatureTriangles, spawnCreatures, stepCreature } from './sinhVatBien';
+import { CREATURE_SIZE, creatureTriangles, spawnCreatures, stepCreature } from './sinhVatBien';
 
 /**
  * Long Cung — sinh vật biển (V-311): nhiều loài khác dáng, bơi đủ kiểu (không chỉ đàn), rải khắp vùng, không chui xuyên
@@ -13,7 +13,8 @@ const sea = spec.seaFloor;
 const list = sea.creatures;
 
 /** Bán kính quét ngang của một nhóm (vùng bơi + biên đuôi / dao động). */
-const sweep = (c: SeaCreatureSpec): number => (c.act === 'quanh' ? c.r * 1.18 : c.act === 'luon' ? c.r * 1.15 : c.r) + (c.act === 'dung' ? 0.3 : 0.7);
+const sweep = (c: SeaCreatureSpec): number =>
+  (c.act === 'quanh' ? c.r * 1.18 : c.act === 'luon' ? c.r * 1.15 : c.r) + (c.act === 'cap-doi' ? 0.45 : 0) + 0.15 + CREATURE_SIZE[c.kind] * 0.75; // + nửa thân (con to nhất +12 %)
 
 describe('Sinh vật biển Long Cung (V-311)', () => {
   it('đủ 7 loài và 6 kiểu bơi, nhiều nhóm rải rác', () => {
