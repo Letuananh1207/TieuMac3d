@@ -3,7 +3,7 @@
  * bong bóng trên đầu + khung kênh / ô nhập. Tách khỏi main.ts như gamePlay.ts.
  */
 import * as THREE from 'three';
-import { BubbleTimer } from './chat/bubbleTimer';
+import { BubbleTimer, bubbleStyle } from './chat/bubbleTimer';
 import { LocalChannel, type ChatChannel } from './chat/chatChannel';
 import { MIN_SEND_GAP_S, type Speaker } from './chat/chatMessage';
 import { NpcChatter } from './chat/npcChatter';
@@ -38,7 +38,9 @@ export interface ChatFrame {
 export class ChatRoom {
   private readonly channel: ChatChannel = new LocalChannel();
   private readonly timer = new BubbleTimer();
-  private readonly bubbles = new ChatBubbles(document.body);
+  /** kiểu bong bóng thử (V-328, `?bong=1|2|3`) — áp cả bong bóng chat lẫn thoại NPC (class `bong-N` trên body) */
+  private readonly style = bubbleStyle(location.search);
+  private readonly bubbles = new ChatBubbles(document.body, this.style);
   /** bong bóng hình khi diễn biểu cảm — chỉ trên máy mình, không gửi lên kênh (R-BIEU-3) */
   private readonly emoteBubble = new EmoteBubble();
   private readonly panel: ChatPanel;
@@ -48,6 +50,11 @@ export class ChatRoom {
   private lastSent: number | undefined;
 
   constructor(private readonly npcNames: (id: string) => { name: string; han?: string } | undefined) {
+    if (this.style) document.body.classList.add(`bong-${this.style}`);
+    if (new URLSearchParams(location.search).has('debug')) {
+      // thử bong bóng từ console: __hocXaChat.noi('câu') · __hocXaChat.npc('<mã NPC>', 'câu')
+      Object.assign(window, { __hocXaChat: { noi: (t: string) => this.channel.send(this.me, t, now()), npc: (id: string, t: string) => this.npcSay(id, t) } });
+    }
     this.panel = new ChatPanel({
       send: (raw) => {
         const r = this.channel.send(this.me, raw, now());
