@@ -72,6 +72,9 @@
 .dc-note.miss{background:rgba(244,236,210,.25);border:2px solid rgba(244,236,210,.3);box-shadow:none}
 .dc-flash{position:absolute;top:var(--hit-y);width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,190,.95),rgba(212,166,74,.5) 60%,rgba(212,166,74,0));pointer-events:none;animation:dc-fade .5s ease-out forwards}
 .dc-judge{position:absolute;top:calc(var(--hit-y) - 52px);transform:translateX(-50%);height:28px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:800;display:flex;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25);pointer-events:none;animation:dc-fade .5s ease-out forwards}
+.dc-combo{position:absolute;left:50%;top:calc(var(--hit-y) - 96px);transform:translateX(-50%);font-size:18px;font-weight:800;color:var(--gold);text-shadow:0 0 3px rgba(43,40,30,.9),0 2px 6px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;animation:dc-combo .9s ease-out forwards}
+@keyframes dc-combo{0%{opacity:0;transform:translateX(-50%) scale(.6)}20%{opacity:1;transform:translateX(-50%) scale(1.15)}40%{transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.dc-combo{animation:dc-fade .9s ease-out forwards;transform:translateX(-50%)}}
 .dc-judge.hay{background:var(--gold);color:var(--slate)}
 .dc-judge.duoc{background:var(--jade);color:#fff}
 @keyframes dc-fade{0%,60%{opacity:1}100%{opacity:0}}

@@ -11,6 +11,8 @@ import { addCushion } from './scene/daiDa';
 import type { MiniGameSpec } from './scene/spec';
 import { DanCamHud, type DanNote, type DanReward, type DanView } from './ui/danCamHud';
 import { ZitherSound } from './ui/zitherSound';
+import { troAm } from './ui/tro/troAm';
+import { MAU_PHAO_CHUNG, thaPhao } from './ui/phaoChung';
 import { diemLine } from './zones/diemTro';
 import type { SeatSpot } from './zones/seats';
 
@@ -45,6 +47,9 @@ export class DanCam {
   private best = new Map<string, CamRank>();
   private memoDay = -1;
   private readonly zither = new ZitherSound('cam');
+  /** gảy trúng liên tiếp (combo) + số nốt đã chấm trượt (tiếng "trượt" mỗi nốt mới lỡ — R-TRO-18) */
+  private chuoi = 0;
+  private daTruot = 0;
   private readonly hud: DanCamHud;
 
   constructor(
@@ -127,6 +132,9 @@ export class DanCam {
     this.t0 = now();
     this.auto = tuDong;
     this.autoNext = 0;
+    this.chuoi = 0;
+    this.daTruot = 0;
+    troAm().play('tap');
     return true;
   }
 
@@ -154,7 +162,19 @@ export class DanCam {
     if (!p || this.pausedAt !== null) return;
     const j = p.hit(i, this.songTime());
     this.strum(CAM_LOW[i]);
-    if (j) this.hud.judge(i, j);
+    if (j) this.danhGia(i, j);
+  }
+
+  /** Gảy trúng: chữ "Hay" / "Được" + tiếng chuông nhẹ (không nhạc nền đè tiếng đàn); trúng liên tiếp từ 5 → combo (R-TRO-18). */
+  private danhGia(i: number, j: 'hay' | 'duoc'): void {
+    this.hud.judge(i, j);
+    const am = troAm();
+    am.play(j);
+    this.chuoi++;
+    if (this.chuoi >= 5 && this.chuoi % 5 === 0) {
+      this.hud.combo(this.chuoi);
+      am.play('combo', Math.min(1.35, 1 + 0.05 * (this.chuoi / 5 - 1)));
+    }
   }
 
   private memo(): void {
@@ -209,10 +229,16 @@ export class DanCam {
         const n = p.notes[this.autoNext++];
         const j = p.hit(n.lane, n.t);
         this.strum(CAM_LOW[n.lane]);
-        if (j) this.hud.judge(n.lane, j);
+        if (j) this.danhGia(n.lane, j);
       }
     }
     p.update(t);
+    const truot = p.marks.filter((m) => m === null).length;
+    if (truot > this.daTruot) {
+      this.daTruot = truot;
+      this.chuoi = 0;
+      troAm().play('truot');
+    }
     const notes: DanNote[] = [];
     p.notes.forEach((n, i) => {
       const ahead = n.t - t;
@@ -242,6 +268,9 @@ export class DanCam {
     if (!prev || RANK_ORDER.indexOf(rank) < RANK_ORDER.indexOf(prev)) this.best.set(p.song.id, rank);
     this.mode = 'ketqua';
     this.result = result;
+    // hết bài: Tri âm / Thanh nhã → tiếng thắng + cánh hoa rơi; Tạp đàn → tiếng nhẹ (R-TRO-18)
+    troAm().play(rank === 'tap-dan' ? 'hoa' : 'thang');
+    if (rank !== 'tap-dan') thaPhao(MAU_PHAO_CHUNG.dan, { tron: true });
     const reward: DanReward | null = diemLine(await this.h.earn('dan-cam', rankOutcome(rank), p.song.id)); // "+3 Nốt nhạc" (R-CAM-4, R-DIEM-7)
     if (this.result === result) this.result = { ...result, ...(reward ? { reward } : {}) };
   }

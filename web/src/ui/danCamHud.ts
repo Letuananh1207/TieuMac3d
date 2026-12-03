@@ -167,6 +167,17 @@ export class DanCamHud {
     });
   }
 
+  /** Chữ "Liên tiếp ×n" to dần giữa các làn khi gảy trúng liên tiếp (V-309 — R-TRO-18). */
+  combo(n: number): void {
+    const box = this.lanes;
+    if (!box) return;
+    box.querySelector('.dc-combo')?.remove();
+    const tag = node('span', 'dc-combo', `Liên tiếp ×${n}`);
+    tag.setAttribute('aria-hidden', 'true');
+    box.append(tag);
+    window.setTimeout(() => tag.remove(), 900);
+  }
+
   /** Chữ "Hay" / "Được" trên vạch ở làn [lane] + loé vàng. */
   judge(lane: number, j: 'hay' | 'duoc'): void {
     const box = this.lanes;
