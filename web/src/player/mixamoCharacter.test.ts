@@ -21,6 +21,7 @@ describe('Nhân vật chính xương chuẩn (R-DIEU-7, R-DIEU-8)', () => {
   it('R-DIEU-7: ngồi hạ thân theo độ cao háng của model — háng thấp hạ ít, không âm', () => {
     expect(sitDropFor(0.6)).toBeGreaterThan(sitDropFor(0.45));
     expect(sitDropFor(0.05)).toBe(0);
+    expect(sitDropFor(0.6, true)).toBeGreaterThan(sitDropFor(0.6)); // người chơi xếp bằng hạ sâu hơn: gấu áo chạm đệm (V-288)
   });
 });
 

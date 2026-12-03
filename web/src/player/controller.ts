@@ -106,7 +106,7 @@ export class PlayerController {
     return this.bowLeft > 0;
   }
 
-  /** đang diễn biểu cảm (R-BIEU-2) — kể cả Ngồi nghỉ (không tính là ngồi: không cuộn sách, không học) */
+  /** đang diễn biểu cảm (R-BIEU-2) — kể cả Ngồi nghỉ (không tính là ngồi, không học) */
   get emoting(): boolean {
     return !!this.state.emote;
   }

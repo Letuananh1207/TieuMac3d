@@ -36,7 +36,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm, con ngươi động) | [quy_tac/MAT.md](quy_tac/MAT.md) | 4 |
 | HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 6 |
 | HANH | hành trình nhiều vùng | [quy_tac/HANH.md](quy_tac/HANH.md) | 9 |
-| ON | cuộn Tĩnh toạ (ôn theo lịch đã bỏ — V-206) | [quy_tac/ON.md](quy_tac/ON.md) | 1 |
+| ON | cuộn Tĩnh toạ (đã bỏ hết — V-206, V-288) | [quy_tac/ON.md](quy_tac/ON.md) | 0 |
 | GIAO | khu giao lưu Kỳ Văn Uyển (Ngũ Tử Kỳ) | [quy_tac/GIAO.md](quy_tac/GIAO.md) | 5 |
 | MANG | hái măng sau mưa (rừng trúc Thung Trúc Gió Hát) | [quy_tac/MANG.md](quy_tac/MANG.md) | 4 |
 | CAM | đàn cầm ở bãi giữa (Thung Trúc Gió Hát) | [quy_tac/CAM.md](quy_tac/CAM.md) | 4 |

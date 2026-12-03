@@ -35,7 +35,7 @@ export interface MonNhan {
 type Mon = MonBao & Omit<MonNhan, 'n'>;
 
 /** Bảng đang mở → không bay, mờ tại chỗ (thiết kế: "bảng khác đang mở"). */
-const BANG_MO = ['bag-open', 'sach-mau-open', 'thung-open', 'kho-nong-open', 'cua-hang-nong-open', 'cua-hang', 'ao-open', 'map-open', 'area-map', 'scroll-open', 'garden-panel', 'talking', 'at-table'];
+const BANG_MO = ['bag-open', 'sach-mau-open', 'thung-open', 'kho-nong-open', 'cua-hang-nong-open', 'cua-hang', 'ao-open', 'map-open', 'area-map', 'garden-panel', 'talking', 'at-table'];
 
 const giamChuyenDong = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const banMay = (): boolean => document.body.classList.contains('ban-may');

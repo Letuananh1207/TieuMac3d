@@ -44,7 +44,6 @@ import { signText } from './scene/signAtlas';
 import { buildWorld, buildWorldStepped, type StepTimes } from './scene/world';
 import { waitHouses } from './scene/nhaModel';
 import { CraneFlight, CraneRide, cameraPose, clearCraneParam, craneArrives, craneDeparts, craneHud, craneParams, dropCraneVeil, preloadCrane, uncoverVeil } from './cuoiHac';
-import { NHAP_DINH_OPEN_AT, NhapDinh } from './scene/nhapDinh';
 import { NgoiMat, type SitPlace } from './ngoiMat';
 import { el } from './ui/dom';
 import { FpsCounter, NameTag } from './ui/hud';
@@ -77,7 +76,6 @@ import { gioiLucVao } from './gioiTinh';
 import { LopHoc } from './lopHoc';
 import { SachMauGhep } from './sachMauGhep';
 import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
-import { cuonView, type CuonRowId } from './zones/cuonMuc';
 import { BAI_HOC } from './zones/tuVung/bai';
 import { napMoiCap, TU_VUNG } from './zones/tuVung/tu';
 import { musicVolume, TRACKS } from './zones/music';
@@ -243,9 +241,8 @@ async function boot(): Promise<void> {
   let ride: CraneRide | null = null; // cưỡi hạc: cất cánh (trang cũ) / hạ cánh (trang mới) — R-HANH-5
   let thanh: ThanhCongCu | null = null; // thanh công cụ (R-THANH-1/2) — thanhCongCu.ts, dựng ở phần truyền tống
   let covered = false; // màn bài học Flutter đang che cảnh → ngừng vẽ (docs/bridge.md)
-  let scrollOpen = false; // cuộn Tĩnh toạ đang mở (R-ON-8) — đóng màn Flutter thì vẫn ngồi
   const closeLesson = (): void => {
-    paused = scrollOpen;
+    paused = false;
     covered = false;
     void getProgress().then((p) => {
       if (p) {
@@ -299,10 +296,8 @@ async function boot(): Promise<void> {
     onResume: (stand) => {
       closeLesson();
       void phuc.tai(); // màn Flutter có thể đã đổi đồ đang mặc (R-TP-6)
-      // "Đứng dậy" / "Xuất định" → cuộn sách cuộn lại 0,25 s rồi đứng dậy (R-HANH-3, thiết kế 2026-11-14.10)
-      if (stand && player.isSitting) {
-        nhapDinh.rollUpThen(() => player.isSitting && player.toggleSit());
-      }
+      // "Xuất định" → nhân vật đang ngồi đứng dậy (R-HANH-3)
+      if (stand && player.isSitting) player.toggleSit();
     },
     onVisible: (visible) => {
       appHidden = !visible;
@@ -313,87 +308,39 @@ async function boot(): Promise<void> {
     onBack: (): boolean => !!buoiGiang?.back() || sachMau.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back() || !!tro?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
 
-  /* ---------- tĩnh toạ: ngồi 1 giây → cuộn Tĩnh toạ (R-ON-8) ---------- */
+  /* ---------- tĩnh toạ / chỗ ngồi: chỉ tư thế ngồi + góc toàn cảnh (R-DIEU-7 — cuộn Tĩnh toạ bỏ V-288) ---------- */
   // Bài học là lớp riêng của người học (theo tiến độ của họ) — cảnh không đổi theo tiến độ (R-VUNG-1).
   let learnedLessons = new Set(progress?.lessons ?? trial?.wallet.lessons ?? []); // chế độ thử: bài đã mở bảng HTML (R-TIEN-7)
   /** từ đã học = từ của các bài đã học (R-TU-1) */
   const learnedWords = (): Set<string> => new Set(BAI_HOC.filter((b) => learnedLessons.has(b.id)).flatMap((b) => b.tu));
-  // ngồi ôn 1 s → cuộn Tĩnh toạ (R-ON-8, thiết kế 2026-11-14.10 — scene/nhapDinh.ts)
-  const SIT_TO_LEARN = NHAP_DINH_OPEN_AT;
-  let sitTime = 0;
-  let sitOpened = false; // lần ngồi này đã mở cuộn → đứng dậy rồi ngồi lại mới mở cuộn sau
-  let onSeat = false; // ngồi bằng nút nổi "Ngồi" / "Vào bàn" (R-NGOI-1) → không mở cuộn sách (R-ON-8)
-  let seatStudy = false; // … trừ bồ đoàn khu tự học Tàng Thư Các: vẫn nhập định + cuộn sách (R-VA-4)
+  let onSeat = false; // ngồi bằng nút nổi "Ngồi" / "Vào bàn" (R-NGOI-1)
+  let seatStudy = false; // bồ đoàn khu tự học Tàng Thư Các: góc như Tĩnh toạ (R-VA-4)
   let seatHold: Pick<SeatSpot, 'hold' | 'rail'> = {}; // vật cầm / lan can ở chỗ ngồi khi nhìn từ mắt (R-NGOI-1, R-VA-4)
-  let miniSeated = false; // ngồi đàn cầm (V-66 B4): camera ngôi 3 (không từ mắt), không cuộn sách
-  /** Chỗ đang ngồi cho góc nhìn từ mắt (R-DIEU-7): bàn chơi · chỗ ngồi · Ngồi ôn / bồ đoàn khu tự học (cuộn sách). */
+  let miniSeated = false; // ngồi đàn cầm (V-66 B4): camera ngôi 3 (không góc toàn cảnh)
+  /** Chỗ đang ngồi cho góc camera (R-DIEU-7): bàn chơi · chỗ ngồi · Tĩnh toạ / bồ đoàn khu tự học. */
   const sitPlace = (): SitPlace => {
     const g = gamePlay.seatedAt;
     if (g) return { kind: 'ban-choi', ...g };
     if (onSeat && !seatStudy) return { kind: 'ngoi', ...seatHold };
     return { kind: 'on' };
   };
-  /** Mỗi khung: đếm thời gian ngồi ôn tại chỗ, ở bất kỳ đâu; đủ `SIT_TO_LEARN` thì mở cuộn sách Ngồi ôn (R-ON-8). */
-  const meditate = (dt: number, busy: boolean): void => {
+  /** Mỗi khung: ngồi → camera góc toàn cảnh; đứng dậy → camera về ngôi 3 (R-DIEU-7). */
+  const meditate = (): void => {
     if (miniSeated && !player.isSitting) {
       miniSeated = false; // đứng dậy khỏi đàn: camera về như trước (V-66 B4)
       orbit.sit(false);
     }
     if (!player.isSitting) {
-      if (scrollOpen) {
-        scrollOpen = false; // đứng dậy (Xuất định / phím) khi cuộn còn mở
-        ngoiMat.setMenu(null);
-        paused = false;
-      }
-      sitTime = 0;
-      sitOpened = false;
       onSeat = false;
       seatStudy = false;
       if (ngoiMat.seated) ngoiMat.stand(); // đứng dậy: camera trượt về ngôi 3 như trước khi ngồi (R-DIEU-7)
       tieuNhi?.stand(); // tiểu nhị quay về / chén mất (R-TRA-1)
       return;
     }
-    if (miniSeated) return; // đàn cầm: camera ngôi 3, không cuộn sách (R-CAM-1)
+    if (miniSeated) return; // đàn cầm: camera ngôi 3 (R-CAM-1)
     if (!ngoiMat.seated) ngoiMat.sit(sitPlace()); // mọi kiểu ngồi: góc toàn cảnh (R-DIEU-7, R-NGOI-1, R-GIAO-1 — V-181)
-    if ((onSeat && !seatStudy) || sitOpened || busy) return;
-    sitTime += dt;
-    if (sitTime < SIT_TO_LEARN) return;
-    sitOpened = true;
-    study();
   };
-  /** Dòng nơi đang ngồi trên đầu cuộn: "Khởi Nguyên Trấn · Quảng Trường" (khu `site.areas` chứa chỗ ngồi). */
-  const sitPlaceName = (): string => {
-    const { x, z } = player.position;
-    const a = spec.site.areas.find((q) => x >= Math.min(q.from[0], q.to[0]) && x <= Math.max(q.from[0], q.to[0]) && z >= Math.min(q.from[1], q.to[1]) && z <= Math.max(q.from[1], q.to[1]));
-    return a ? `${spec.site.name} · ${a.name}` : spec.site.name;
-  };
-  /** Cuộn Tĩnh toạ (R-ON-8): ô "Sắp có" chờ chức năng mới (luồng học cũ đã bỏ — V-206). */
-  const showScroll = (): void => {
-    ngoiMat.setMenu(cuonView(sitPlaceName()), pickScroll);
-  };
-  /**
-   * Cuộn sách Ngồi ôn (R-ON-8, thiết kế 2026-11-14.21): các mục in thẳng trên cuộn trước mắt; nhân vật đứng yên, cần điều
-   * khiển / cụm nút / nút Trò chuyện ẩn tới khi "Đứng dậy". Chọn mục → màn Flutter đè (đóng → cuộn hiện lại, mục cập nhật).
-   */
-  const study = (): void => {
-    scrollOpen = true;
-    paused = true;
-    player.moveTarget = null;
-    joystick.end();
-    showScroll();
-  };
-  const pickScroll = (id: CuonRowId): void => {
-    if (id === 'stand') standFromScroll();
-  };
-  /** "Đứng dậy" trên cuộn / Esc / nút quay lại: chữ đã mờ → cuộn lại 0,25 s → đứng dậy (R-ON-8). */
-  const standFromScroll = (): void => {
-    scrollOpen = false;
-    ngoiMat.setMenu(null);
-    paused = false;
-    nhapDinh.rollUpThen(() => player.isSitting && player.toggleSit());
-  };
-  const nhapDinh = new NhapDinh(scene);
-  // ngồi → góc toàn cảnh nghiêng (bàn chơi: sau lưng ngắm bàn), cuộn bảng chọn treo trái (ngoiMat.ts — V-181)
+  // ngồi → góc toàn cảnh nghiêng (bàn chơi: sau lưng ngắm bàn) (ngoiMat.ts — V-181)
   const ngoiMat = new NgoiMat(character, spec.camera);
   /** camera phụ: OrbitCamera (ngôi 3) và bàn chơi vẽ vào đây, `ngoiMat` trộn ra camera thật */
   const tpCam = new THREE.PerspectiveCamera(spec.camera.fov, 1, 0.1, 10);
@@ -542,7 +489,7 @@ async function boot(): Promise<void> {
     tapOnly: () => mapOpen || areaMap.open || talking || gamePlay.active || chat.typing, // ngồi chơi: chạm là chạm bàn (R-GIAO-1, R-DIEU-1)
     lookMode: () => ngoiMat.seated, // ngồi: kéo = xoay quanh chỗ ngồi, chụm không zoom (R-DIEU-7, R-DIEU-1)
     onLook: (dx, dy) => ngoiMat.drag(dx, dy),
-    noJoystick: () => !!decor?.active || !!garden?.active || scrollOpen, // trang trí: kéo đâu cũng xoay camera (R-NHA-2); cuộn mở: kéo = nhìn quanh (R-ON-8)
+    noJoystick: () => !!decor?.active || !!garden?.active, // trang trí: kéo đâu cũng xoay camera (R-NHA-2)
     decorDrag: decor
       ? { start: (x, y, mouse) => decor.dragStart(x, y, mouse), move: (x, y) => decor.dragMove(x, y), end: () => decor.dragEnd(), hover: (x, y) => decor.hoverAt(x, y) }
       : undefined, // kéo / di chuột món trang trí (R-NHA-6)
@@ -558,7 +505,6 @@ async function boot(): Promise<void> {
       const gp = garden?.picks ? picker.pick(x, y) : null;
       const onHouse = !!gp && !!houseDoor && tapHitsHouse(picker.hitsBox(x, y, houseDoor.box), gp.distanceTo(camera.position));
       if (garden?.tap(onHouse ? null : gp)) return;
-      if (scrollOpen && !covered && !talking) return; // cuộn treo trái mở: chạm cảnh không làm gì (chạm ô ngay trên cuộn — R-ON-8)
       if (paused || talking) return;
       if (nong?.tap(picker.pick(x, y), x, y)) return; // chạm gà / bò → thẻ con, thùng thức ăn → bảng thùng, ao cá → bảng ao (R-NONG-9/14/15)
       if (gamePlay.tap(x, y, camera)) {
@@ -959,10 +905,6 @@ async function boot(): Promise<void> {
     if (thanh?.back()) return true; // đang chờ chọn biểu cảm (tạm — R-BIEU-1)
     if (nvHud.back()) return true; // sổ nhiệm vụ (R-NHIEM-11)
     if (areaMap.back()) return true; // bản đồ lớn (R-BANDO-5)
-    if (scrollOpen && !covered) {
-      standFromScroll(); // Esc / nút quay lại khi cuộn sách mở = "Đứng dậy" (R-ON-8)
-      return true;
-    }
     if (chat.close()) return true; // nút quay lại / Esc: đóng ô nhập trò chuyện trước
     if (guidePanel.close()) return true;
     if (dialogBox.isOpen) {
@@ -1015,7 +957,7 @@ async function boot(): Promise<void> {
     context: () => ({
       loading: loading.active || travelling,
       crane: !!ride?.owns,
-      covered: covered || (paused && !scrollOpen) || lopHoc.isOpen || sachMau.isOpen, // cuộn sách Ngồi ôn mở: thanh vẫn hiện (đứng dậy rồi làm — R-THANH-2)
+      covered: covered || paused || lopHoc.isOpen || sachMau.isOpen,
       travelMap: mapOpen,
       areaMap: areaMap.open,
       talking,
@@ -1030,7 +972,7 @@ async function boot(): Promise<void> {
       soTuMoi: tuVat?.moi ?? null, // chấm son Sổ từ: từ mới nhặt chưa xem (V-153)
       soTuOpen: !!tuVat?.soTuOpen,
     }),
-    standUp: () => (scrollOpen && !covered ? standFromScroll() : player.isSitting && player.toggleSit()),
+    standUp: () => player.isSitting && player.toggleSit(),
     halt: () => {
       player.moveTarget = null;
       joystick.end();
@@ -1112,7 +1054,7 @@ async function boot(): Promise<void> {
   character.facing.rotation.y = orbit.yaw + Math.PI; // vào game: nhân vật quay lưng về camera, nhìn về phía trước
   orbit.viewAspect = camera.aspect; // khung phòng (gian trong — V-71) tính theo màn thật
   orbit.update(tpCam, player.position, 0, true, groundAt, undefined, sight);
-  ngoiMat.update(0, camera, tpCam, null);
+  ngoiMat.update(0, camera, tpCam);
 
   function tick(): void {
     if (!running) return; // vòng lặp tự tắt; setRunning gọi lại khi hiện
@@ -1173,23 +1115,20 @@ async function boot(): Promise<void> {
     if (!riding) orbit.update(tpCam, pos, dt, false, groundAt, room?.floor, sight);
     cayMo.update(dt, headAt.set(pos.x, pos.y + 1.2, pos.z), tpCam.position, !riding && !baoQuat.active && !player.isSitting && !orbit.framed);
     // ngồi: trượt 0,4 s ra góc toàn cảnh / sau lưng ngắm bàn chơi (R-DIEU-7, R-GIAO-1 — V-181); đứng: camera ngôi 3 như cũ
-    ngoiMat.update(dt, camera, tpCam, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
+    ngoiMat.update(dt, camera, tpCam);
     buoiGiang?.camera(camera); // ngồi án nghe giảng: camera cố định nhìn bảng (R-LOP-9, ngoại lệ R-DIEU-4)
     ride?.update(dt, camera); // hạc, nhân vật trên lưng, camera hoạt cảnh (R-HANH-5)
     if (ride?.finished) ride = null;
     if (!covered) renderer.render(scene, camera);
     nameTag.update(pos, camera, NAME_TAG_HEIGHT);
     const busy = paused || covered || loading.active || mapOpen || talking;
-    meditate(dt, busy);
-    // nhập định khi Ngồi ôn (R-ON-8, thiết kế 2026-11-14.10): vòng sáng + cuộn sách trên tay; đứng dậy → tắt / cuộn lại
-    nhapDinh.update(dt, pos, character.facing.rotation.y, player.isSitting && (!onSeat || seatStudy) ? sitTime : null);
+    meditate();
     // ẩn khi bản đồ / màn tải / bài học phủ cảnh (L-11: nhãn HTML luôn đè lên cuộn bản đồ 3D)
     nameTag.setVisible(!mapOpen && !loading.active && !covered && !baoQuat.active);
-    // màn Flutter đè cảnh (bảng chọn cuộn sách, thẻ học, màn ôn…) → ẩn cần điều khiển (R-ON-8)
+    // màn Flutter đè cảnh (thẻ học, màn bài…) → ẩn cần điều khiển
     // cưỡi hạc cũng ẩn cần điều khiển (R-HANH-5)
     const hideHud = covered || riding;
     if (document.body.classList.contains('covered') !== hideHud) document.body.classList.toggle('covered', hideHud);
-    if (document.body.classList.contains('scroll-open') !== scrollOpen) document.body.classList.toggle('scroll-open', scrollOpen);
     chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: baoQuat.active, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
     // nút "Nói chuyện": NPC gần nhất trong 2,5 m, không đang học / ngồi / bản đồ / thoại / màn tải (R-NPC-2)
     const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(npcSet.npcs.filter((n) => !(tieuNhi?.canTalk === false && n === tieuNhi.npc) && !(thayGiang?.ban && n === thayGiang.npc)), pos); // tiểu nhị đi / rót: không nút (R-NPC-3)

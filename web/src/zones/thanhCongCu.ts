@@ -57,7 +57,7 @@ export interface ToolContext {
   chatDocked?: boolean;
   /** bảng đang mở từ thanh (Túi đồ mở → thanh ẩn — R-THANH-1, R-TUI-1) */
   panel: ToolPanel | null;
-  /** đang ngồi (Ngồi ôn kể cả cuộn sách mở, chỗ ngồi, bồ đoàn, đôn trà) — không tính bàn chơi (đã ẩn) */
+  /** đang ngồi (Tĩnh toạ, chỗ ngồi, bồ đoàn, đôn trà) — không tính bàn chơi (đã ẩn) */
   sitting: boolean;
   /** đang nhảy (trên không) */
   air: boolean;

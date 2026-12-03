@@ -82,7 +82,7 @@ describe('biểu cảm (R-BIEU-2)', () => {
     run(player, 10);
     expect(last()?.emote?.id).toBe('ngoi-nghi');
     expect(last()?.sit).toBeGreaterThan(0.95);
-    expect(player.isSitting).toBe(false); // không cuộn sách, không học (R-ON-8)
+    expect(player.isSitting).toBe(false); // chỉ dáng, không tính là ngồi (R-BIEU-2)
     run(player, 1 / 60, { x: 0, y: -1 });
     expect(player.emoting).toBe(false);
     run(player, 1);

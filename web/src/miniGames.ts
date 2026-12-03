@@ -120,7 +120,7 @@ export class MiniGames {
     return !!this.mang?.walletFlash;
   }
 
-  /** Đang ngồi ở chỗ của một trò (không góc từ mắt, không cuộn sách Ngồi ôn). */
+  /** Đang ngồi ở chỗ của một trò (camera ngôi 3, không góc toàn cảnh). */
   get seated(): boolean {
     return !!this.dan?.seated;
   }

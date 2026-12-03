@@ -11,7 +11,6 @@ import { OrbitCamera } from './input/orbitCamera';
 import { overviewView } from './baoQuat';
 import { CayAn } from './scene/cayAn';
 import { NgoiMat, type SitPlace } from './ngoiMat';
-import { LAYER_THAN } from './scene/layers';
 import { createPlayerCharacter } from './player/playerCharacter';
 import { genderFromUrl } from './zones/gioiTinh';
 import { createDiscipleCharacter } from './player/discipleCharacter';
@@ -22,10 +21,8 @@ import type { CharacterState } from './player/character';
 import { RUN_SPEED, WALK_SPEED } from './player/controller';
 import { HOME_SCENE, loadScene } from './scene/loadSpec';
 import { createMapScroll } from './scene/banDo';
-import { CuonSach } from './scene/cuonSach';
 import { JOURNEY_MAP, placeStates } from './zones/journeyMap';
 import { TU_VUNG } from './zones/tuVung/tu';
-import { cuonView } from './zones/cuonMuc';
 import { viewDistance } from './scene/farMountains';
 import { mergeStatic } from './scene/merge';
 import { portalRect } from './scene/portals';
@@ -251,7 +248,7 @@ async function boot(): Promise<void> {
     if (far) orbit.toggleView();
     const focus = character.root.position;
     character.facing.rotation.y = orbit.yaw + Math.PI; // như app: quay lưng về camera
-    // ?dang=ngoi: camera Ngồi ôn như app — lùi ra sau vai thấy cuộn sách (R-DIEU-7)
+    // ?dang=ngoi: camera Tĩnh toạ như app (R-DIEU-7)
     if (!far && new URLSearchParams(location.search).get('dang') === 'ngoi') orbit.sit(true, character.facing.rotation.y);
     // ?bq=trang-tri | kho-nong: camera bao quát cố định theo khu như app (V-182 — R-NHA-6, R-NONG-12), ẩn nhân vật
     const bq = new URLSearchParams(location.search).get('bq');
@@ -450,10 +447,8 @@ async function boot(): Promise<void> {
   else if (pose === 'nhin') poseState.idle = 14.6;
   /** trạng thái mỗi khung: dáng chọn sẵn, hoặc đi bộ tại chỗ (?di / ô Đi tại chỗ — tốc độ 1 = đi bộ hết tốc) */
   const stateNow = (): CharacterState => (pose || fishSit ? poseState : { ...poseState, mps: walkSpeed * WALK_SPEED });
-  // ?dang=ngoi: cuộn sách Ngồi ôn mở hết như app (R-ON-8) — xem tay cầm cuộn
-  const cuon = pose === 'ngoi' ? new CuonSach(scene) : null;
-  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co][&so=<n>] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Ngồi ôn tại chỗ
-  // (cuộn treo trái), bồ đoàn tầng 2 Tàng Thư Các, đôn bàn trà trà lâu, ghế lan can tầng 2 trà lâu, bàn cờ.
+  // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co][&so=<n>] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Tĩnh toạ tại chỗ,
+  // bồ đoàn tầng 2 Tàng Thư Các, đôn bàn trà trà lâu, ghế lan can tầng 2 trà lâu, bàn cờ.
   // ?dang=tieu-nhi&cho=<0…29>[&t=…][&ngoai] — ngồi chỗ trà lâu, tiểu nhị mang trà như app (tieuNhiPreview.ts, R-TRA-1)
   const tn = addTieuNhiPreview(params, world, npcSet.npcs, colliders);
   if (tn) {
@@ -495,13 +490,6 @@ async function boot(): Promise<void> {
         t.setStones(Array.from({ length: 169 }, (_, i) => ([84, 85, 71, 98].includes(i) ? 1 : [70, 72, 86].includes(i) ? 2 : 0)));
       }
     } else character.facing.rotation.y = 0;
-    if (place.kind === 'on') {
-      // cuộn Tĩnh toạ như app (R-ON-8, thiết kế 2026-11-16.12 `Cuon-*`): 4 ô "Sắp có" (V-206); &nhan=stand — "Đứng dậy" đang nhấn
-      const { x, z } = character.root.position; // dòng nơi như app (`main.ts` sitPlaceName): khu chứa chỗ ngồi
-      const area = spec.site.areas.find((q) => x >= Math.min(q.from[0], q.to[0]) && x <= Math.max(q.from[0], q.to[0]) && z >= Math.min(q.from[1], q.to[1]) && z <= Math.max(q.from[1], q.to[1]));
-      const placeName = area ? `${spec.site.name} · ${area.name}` : spec.site.name;
-      ngoi.setMenu(cuonView(placeName));
-    }
     world.update(1, character.root.position); // trong nhà: mái mờ sẵn
     // camera ngôi 3 lúc trước khi ngồi: sau lưng như app
     const orbit = new OrbitCamera(spec.camera);
@@ -510,23 +498,17 @@ async function boot(): Promise<void> {
     orbit.update(third, character.root.position, 0, true, (x, z) => world.surface.heightAt(x, z));
     controls.enabled = false;
     // &ngoai — cùng chỗ, cùng dáng ngồi nhưng nhìn từ ngoài (như người khác thấy / trước khi ngồi): so ảnh + draw call
-    if (params.has('ngoai')) {
-      if (place.kind === 'on') new CuonSach(scene, { layer: LAYER_THAN }).update(2, character.root.position, character.facing.rotation.y, 2);
-    } else ngoi.sit(place);
+    if (!params.has('ngoai')) ngoi.sit(place);
     // ảnh chụp: vào hẳn mắt ngay (không đợi trượt 0,4 s — thời gian ảo của Chrome headless trôi không đều)
-    for (let i = 0; i < 4; i++) ngoi.update(0.2, camera, third, 2);
-    const nhan = params.get('nhan');
-    if (nhan === 'stand') ngoi.previewPress(nhan);
+    for (let i = 0; i < 4; i++) ngoi.update(0.2, camera, third);
     return { ngoi, third };
   }
-  let sat = 0;
   function tick(): void {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (mat) {
       // chụp headless: thời gian ảo có thể không trôi giữa các khung → mỗi khung ít nhất 1/30 s để chuyển ngôi xong
       const step = Math.max(dt, 1 / 30);
-      sat += step;
-      mat.ngoi.update(step, camera, mat.third, sat + 2); // cuộn hiện ngay (như đã ngồi > 1 s)
+      mat.ngoi.update(step, camera, mat.third);
     } else controls.update();
     world.update(dt, character.root.position, camera.position);
     world.datGioNhatQuy(gioKhacNhatQuy(Date.now()), chiSoCanhGio(Math.floor(giayTrongNgayVN(Date.now()) / 3600))); // R-HUD-6 như app
@@ -538,7 +520,6 @@ async function boot(): Promise<void> {
     }
     vuon?.update(dt, poseState);
     if (!freeze) character.animate(dt, stateNow().mps / RUN_SPEED, stateNow());
-    cuon?.update(dt, character.root.position, character.facing.rotation.y, 2);
     tn?.update(dt);
     for (const npc of npcSet.npcs) {
       // như app: NPC nhìn nhân vật; `?thoai=<mã NPC>` giả đang thoại với NPC đó (chụp — V-266)

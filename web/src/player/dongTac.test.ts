@@ -174,6 +174,21 @@ describe('R-DIEU-5/6/7: chạy, nhảy, ngồi (nhân vật chính xương chu�
     for (let i = 0; i < 60; i++) e.update(1 / 60, { mps: 0, sit: 1 });
     expect(e.pose.lift).toBeCloseTo(-SIT_DROP, 1);
   });
+  it('R-DIEU-7: ngồi xếp bằng thật — gối mở rộng hai bên, tay buông thấp không chìa ra trước ngực, lưng tròn + thở nhẹ (V-288)', () => {
+    const d = new DongTac(TINH['hoat-bat']);
+    for (let i = 0; i < 60; i++) d.update(1 / 60, { mps: 0, sit: 1 });
+    expect(d.pose.j.upLegL[2]).toBeGreaterThan(0.9); // đùi mở sang hai bên
+    expect(d.pose.j.upLegR[2]).toBeLessThan(-0.9);
+    expect(d.pose.j.legL[0]).toBeGreaterThan(2.3); // gối gập sâu — cẳng chân bắt chéo trước bụng
+    expect(d.pose.j.armL[0]).toBeGreaterThan(-0.45); // cánh tay không nâng ra trước (không "cầm cuộn")
+    expect(d.pose.j.armR[0]).toBeGreaterThan(-0.45);
+    expect(d.pose.j.spine[0]).toBeGreaterThan(0.05); // lưng hơi tròn
+    expect(d.pose.j.head[0]).toBeGreaterThan(0.08); // đầu hơi cúi
+    // thở: ngực nhấp nhô theo thời gian
+    const seen: number[] = [];
+    for (let i = 0; i < 120; i++) seen.push(d.update(1 / 60, { mps: 0, sit: 1 }).j.upperChest[0]);
+    expect(Math.max(...seen) - Math.min(...seen)).toBeGreaterThan(0.03);
+  });
   it('R-DIEU-7: sit = 0 không đổi dáng đứng', () => {
     const a = new DongTac(TINH['diem-tinh'], 4);
     const b = new DongTac(TINH['diem-tinh'], 4);

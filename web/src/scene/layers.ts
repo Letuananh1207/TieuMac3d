@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 
 /**
  * Lớp vẽ (`Object3D.layers`) cho góc nhìn từ mắt khi ngồi (R-DIEU-7):
- * - `LAYER_THAN`: thân nhân vật của mình + cuộn sách trước ngực — dáng "người ngoài nhìn". Camera ngôi 3 bật lớp này,
+ * - `LAYER_THAN`: thân nhân vật của mình — dáng "người ngoài nhìn". Camera ngôi 3 bật lớp này,
  *   ngôi 1 tắt (không thấy đầu / thân mình); dáng ngồi không đổi.
  * - `LAYER_MAT`: hai bàn tay + cuộn sách trước mắt + vật cầm — chỉ camera ngôi 1 bật.
  * Lớp 0 = cảnh chung. Tia dò (`Raycaster`) mặc định chỉ lớp 0 → không trúng thân / tay mình.

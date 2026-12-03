@@ -3,9 +3,8 @@
  * trạng thái của `CharacterState` (chạy R-DIEU-5, nhảy R-DIEU-6, ngồi xếp bằng / chào R-DIEU-7, đứng lâu R-DIEU-8).
  * Mỗi dáng là một bộ góc đích; dáng cuối = dáng đi / đứng, lần lượt nội suy tuyến tính sang nhảy → ngồi → chào →
  * vươn vai theo độ hoà 0..1 (độ hoà đã mượt sẵn — controller / `chibiCharacter.ts`), nên chuyển dáng không giật.
- * Ngồi: tay cầm hai đầu cuộn sách Ngồi ôn ở đúng chỗ `cuonSach.ts` đặt nó (`CUON_CAO`, `CUON_TRUOC`).
+ * Ngồi: hai bàn tay đặt trên hai đầu gối (V-288 — không còn cầm cuộn sách).
  */
-import { CUON_CAO, CUON_NUA_NGANG, CUON_TRUOC } from '../scene/cuonSachNhip';
 
 /** Khớp vai trong khung thân (m): (±x, y, 0). */
 export const SHOULDER_X = 0.25;
@@ -19,8 +18,6 @@ export const HIP_X = 0.15;
 export const HIP_Y = 0.36;
 /** Ngồi xếp bằng: thân hạ xuống (m) — như nhân vật cũ / camera (`orbitCamera.ts` SIT_DROP 0,3); gấu áo lún nhẹ vào đệm. */
 export const SIT_DROP = 0.28;
-/** Bán kính bàn tay (m) — tay cầm ngoài đầu trục cuộn chừng này. */
-const HAND_R = 0.075;
 /** Độ cao điểm xoay khi cúi / đổ người (m) — quanh hông: gấu áo không văng ra sau. */
 export const LEAN_Y = 0.45;
 
@@ -111,15 +108,15 @@ export function handAt(s: -1 | 1, a: ArmPose): Vec3 {
   };
 }
 
-/** Chỗ đặt tay phía `s` khi cầm cuộn (khung thân của người đang ngồi — thân hạ `SIT_DROP`). */
-export function scrollGrip(s: -1 | 1): Vec3 {
-  return { x: s * (CUON_NUA_NGANG + HAND_R * 0.8), y: CUON_CAO + SIT_DROP, z: CUON_TRUOC };
+/** Chỗ đặt tay phía `s` khi ngồi xếp bằng: trên đầu gối (khung thân của người đang ngồi — thân hạ `SIT_DROP`). */
+export function lapGrip(s: -1 | 1): Vec3 {
+  return { x: s * 0.3, y: 0.3 + SIT_DROP, z: 0.38 };
 }
 
 const towards = (s: -1 | 1, p: Vec3): ArmPose => aimArm({ x: p.x - s * SHOULDER_X, y: p.y - SHOULDER_Y, z: p.z });
 const SIDES = [-1, 1] as const;
-/** ngồi: hai tay cầm hai đầu cuộn sách trước ngực */
-const SIT_ARMS = SIDES.map((s) => towards(s, scrollGrip(s)));
+/** ngồi: hai bàn tay đặt trên gối */
+const SIT_ARMS = SIDES.map((s) => towards(s, lapGrip(s)));
 /** chào 拱手: hai tay chắp trước ngực, ống tay chạm nhau */
 const BOW_ARMS = SIDES.map((s) => towards(s, { x: s * 0.06, y: 0.98, z: 0.46 }));
 
@@ -166,7 +163,7 @@ export function chibiPose(m: PoseMix): ChibiPose {
   legs[1].x = lerp(legs[1].x, 0.35, m.air);
   body.rx = lerp(body.rx, 0.1, m.air);
 
-  /* ---- ngồi xếp bằng: thân hạ, hai chân gập ra trước, ống chân bắt chéo; tay cầm cuộn, cúi nhìn ---- */
+  /* ---- ngồi xếp bằng: thân hạ, hai chân gập ra trước, ống chân bắt chéo; tay đặt trên gối, cúi nhìn ---- */
   body.y = lerp(body.y, -SIT_DROP, m.sit);
   body.rx = lerp(body.rx, 0.04, m.sit);
   body.ry = lerp(body.ry, 0, m.sit);

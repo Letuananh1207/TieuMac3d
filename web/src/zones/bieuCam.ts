@@ -12,7 +12,7 @@ export interface Emote {
   name: string;
   /** số giây diễn; `Infinity` = giữ tới khi đi (Ngồi nghỉ) */
   seconds: number;
-  /** ngồi xếp bằng (Ngồi nghỉ) — không mở cuộn sách, không tính học, nút Ngồi ôn không sáng */
+  /** ngồi xếp bằng (Ngồi nghỉ) — không tính học, nút Ngồi ôn không sáng */
   sits: boolean;
   /** gọi đúng động tác Chào có sẵn (`PlayerController.bow` — R-DIEU-7) thay vì dáng riêng */
   asBow: boolean;

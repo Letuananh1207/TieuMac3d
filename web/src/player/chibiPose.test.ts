@@ -10,10 +10,9 @@ import {
   idleAction,
   lerp,
   type PoseMix,
-  scrollGrip,
+  lapGrip,
   SIT_DROP,
 } from './chibiPose';
-import { CUON_CAO, CUON_NUA_NGANG, CUON_TRUOC } from '../scene/cuonSachNhip';
 
 const REST: PoseMix = { move: 0, run: 0, air: 0, sit: 0, bow: 0, stretch: 0, look: 0, walkT: 0, time: 0 };
 const pose = (m: Partial<PoseMix>): ReturnType<typeof chibiPose> => chibiPose({ ...REST, ...m });
@@ -54,7 +53,7 @@ describe('Dáng chibi — tay chỉ đúng chỗ (aimArm / handAt)', () => {
   });
 });
 
-describe('Dáng chibi — trạng thái R-DIEU-5…8, R-ON-8', () => {
+describe('Dáng chibi — trạng thái R-DIEU-5…8', () => {
   it('đứng yên (pha 0): tay chữ A, chân thẳng, thân không hạ', () => {
     const p = pose({});
     expect(p.arms[0].z).toBeCloseTo(-ARM_A);
@@ -103,19 +102,19 @@ describe('Dáng chibi — trạng thái R-DIEU-5…8, R-ON-8', () => {
     }
   });
 
-  it('ngồi: hai bàn tay ở hai đầu cuộn sách Ngồi ôn, trước ngực (R-ON-8 — cuonSach.ts)', () => {
+  it('R-DIEU-7: ngồi xếp bằng — hai bàn tay buông trên gối, thấp trước bụng, không cầm gì (V-288)', () => {
     const p = pose({ sit: 1 });
     for (const [i, s] of [
       [0, -1],
       [1, 1],
     ] as const) {
       const hand = handAt(s, p.arms[i]);
-      // khung thân của người ngồi hạ SIT_DROP → đổi về khung `facing` (gốc = chân)
-      const inFacing = { ...hand, y: hand.y - SIT_DROP };
-      expect(dist(inFacing, { x: s * CUON_NUA_NGANG, y: CUON_CAO, z: CUON_TRUOC })).toBeLessThan(0.12);
-      expect(dist(hand, scrollGrip(s))).toBeLessThan(0.05);
-      expect(s * hand.x).toBeGreaterThan(CUON_NUA_NGANG); // ngoài đầu trục, không xuyên giấy
-      expect(hand.z).toBeGreaterThan(0.4); // trước thân áo (bán kính ~0,35 ở ngực)
+      const inFacing = { ...hand, y: hand.y - SIT_DROP }; // khung `facing` (gốc = chân)
+      expect(inFacing.y).toBeLessThan(0.45); // trên đùi / gối, không còn trước ngực
+      expect(inFacing.y).toBeGreaterThan(0.1); // không xuyên đệm
+      expect(hand.z).toBeGreaterThan(0.2); // trước thân
+      expect(s * hand.x).toBeGreaterThan(0.15); // mỗi tay một bên gối
+      expect(dist(hand, lapGrip(s))).toBeLessThan(0.15);
     }
   });
 

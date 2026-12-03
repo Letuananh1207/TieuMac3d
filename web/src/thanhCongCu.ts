@@ -20,7 +20,7 @@ const PENDING_MAX = 2;
 export interface ThanhDeps {
   /** ngữ cảnh mỗi lần hỏi (cờ của `main.ts`) — bảng đang mở do lớp này giữ */
   context(): Omit<ToolContext, 'panel'>;
-  /** đứng dậy (Ngồi ôn: cuộn lại rồi đứng — R-THANH-2) */
+  /** đứng dậy (R-THANH-2) */
   standUp(): void;
   /** dừng đi / thôi chào / thôi biểu cảm trước khi làm (R-THANH-2) */
   halt(): void;

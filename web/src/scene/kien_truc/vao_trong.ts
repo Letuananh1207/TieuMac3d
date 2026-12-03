@@ -47,7 +47,7 @@ export interface Shell {
   upperY?: number;
   /**
    * chỗ ngồi (bồ đoàn) — bấm Ngồi khi đứng gần thì dời lên đó (R-VA-4); `y` từ chân nhà, `rotY` hướng nhìn (0 = +z);
-   * `study` = bồ đoàn khu tự học: ngồi đủ 1 giây mở cuộn sách như Ngồi ôn (R-ON-8)
+   * `study` = bồ đoàn khu tự học: ngồi xếp bằng, góc camera như Tĩnh toạ (R-VA-4)
    */
   seats?: { x: number; z: number; y: number; rotY: number; study?: boolean; hold?: 'tra' | 'sach' | 'lan-can'; rail?: { d: number; h: number } }[];
   /** trà lâu: mốc cho tiểu nhị mang trà (R-TRA-1) — cùng thứ tự `seats` */

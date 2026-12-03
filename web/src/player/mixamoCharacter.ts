@@ -27,6 +27,8 @@ const ARM_DOWN_GAP = 0.06;
 const ARM_STAND_OUT = (15 * Math.PI) / 180;
 /** Ngồi: tâm khớp háng cách mặt ngồi bấy nhiêu (m, khung model) — đáy hông chạm mặt ngồi như dáng 7 khớp cũ. */
 const SIT_SEAT = 0.13;
+/** Người chơi ngồi xếp bằng (V-288): hông hạ sâu hơn cho gấu áo chạm đệm / mặt đất, không lơ lửng. */
+const SIT_SEAT_PLAYER = 0.07;
 
 export interface MixamoOpts {
   /** tính cách dáng (NPC — R-NPC-10); thiếu = `diem-tinh` */
@@ -45,7 +47,7 @@ export function tinhFor(opts: MixamoOpts, aPose: number): Tinh {
 }
 
 /** Độ hạ thân khi ngồi (m): tâm khớp háng xuống còn `SIT_SEAT` trên mặt ngồi. */
-export const sitDropFor = (hipY: number): number => Math.max(0, hipY - SIT_SEAT);
+export const sitDropFor = (hipY: number, player = false): number => Math.max(0, hipY - (player ? SIT_SEAT_PLAYER : SIT_SEAT));
 
 const ease = (x: number): number => {
   const t = Math.min(1, Math.max(0, x));
@@ -64,7 +66,7 @@ export function mixamoCharacter(
   const phuc = opts.player ? new TrangPhucRig(model) : null;
   bob.add(model);
   const dong = new DongTac(tinhFor(opts, mx.aPose), opts.seed ?? 0);
-  const sitDrop = sitDropFor(mx.hipY);
+  const sitDrop = sitDropFor(mx.hipY, !!opts.player);
   const hand = mx.bone('handR') ?? mx.bone('foreR');
   let props: GardenProps | null = null;
   let lastYaw = body.rotation.y;

@@ -110,7 +110,7 @@ export const napMoiCap = (): Promise<void> => Promise.all(Object.keys(NAP_CAP).m
 /** Mọi từ theo **thứ tự giáo trình** (bài 1 → 50, trong bài theo trang) (R-TU-1). */
 export const TU_VUNG: readonly Tu[] = BAI_HOC.flatMap((b) => b.tu.map((id) => BY_ID.get(id)).filter((t): t is Tu => !!t));
 
-/** Tổng số từ của giáo trình (cuộn "n / 303 từ" — R-ON-8; Flutter `tuVungWordCount`). */
+/** Tổng số từ của giáo trình (Flutter `tuVungWordCount`). */
 export const TONG_TU = TU_VUNG.length;
 
 export const tuTheoMa = (id: string): Tu | undefined => BY_ID.get(id);

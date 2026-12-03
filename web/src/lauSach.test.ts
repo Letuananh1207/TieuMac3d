@@ -190,7 +190,7 @@ describe('Tàng Thư Các lên được tầng 2', () => {
     expect(player.position.y).toBeCloseTo(yf, 2);
   });
 
-  it('R-VA-4: mọi bồ đoàn tầng 2 là chỗ ngồi khu tự học (ngồi đủ 1 giây → cuộn sách, R-ON-8)', () => {
+  it('R-VA-4: mọi bồ đoàn tầng 2 là chỗ ngồi khu tự học (ngồi xếp bằng như Tĩnh toạ — V-288)', () => {
     const { room } = setup();
     const seats = room.seats ?? [];
     expect(seats.length).toBeGreaterThan(0);

@@ -23,7 +23,7 @@ export interface SeatSpot {
   /** hướng nhìn khi ngồi (radian) */
   rotY: number;
   kind: SeatKind;
-  /** chỗ ngồi khu tự học: ngồi đủ 1 giây mở cuộn sách Ngồi ôn (R-VA-4, R-ON-8) — nút vẫn ghi "Ngồi" */
+  /** chỗ ngồi khu tự học: ngồi xếp bằng, góc camera như Tĩnh toạ (R-VA-4) — nút vẫn ghi "Ngồi" */
   study?: boolean;
   /** vật cầm khi nhìn từ mắt (R-NGOI-1) — như `Seat.hold` của cảnh */
   hold?: 'tra' | 'sach' | 'lan-can';

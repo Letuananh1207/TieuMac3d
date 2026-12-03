@@ -163,8 +163,16 @@ export const NHAY = { dui: -0.8, goi: 1.3, duiSau: 0.35, goiSau: 0.5, giangTay: 
 
 /** Ngồi xếp bằng: hạ thân mặc định (m — như dáng 7 khớp cũ). */
 export const SIT_DROP = 0.3;
-/** Ngồi xếp bằng: đùi ra trước + dạng + xoay, gối gập vào giữa, tay đặt lên gối, thân hơi cúi. */
-export const NGOI = { dui: -1.4, dang: 0.75, xoayDui: 0.35, goi: 2.3, tayTruoc: 0.55, tayKhep: 0.05, khuyu: 0.75, cui: 0.1, dau: 0.12 };
+/**
+ * Ngồi xếp bằng (V-288 — chỉ tư thế, không cầm gì): đùi gần nằm ngang, mở rộng sang hai bên, gối gập sâu cho hai cẳng chân
+ * bắt chéo trước bụng; lưng hơi tròn, vai buông, đầu hơi cúi; cánh tay buông sát thân, khuỷu gập, cẳng tay xoay vào trong
+ * cho hai bàn tay úp trong lòng / trên gối; thở nhẹ (ngực / vai nhấp nhô theo `nhipTho`).
+ */
+export const NGOI = {
+  dui: -1.35, dang: 1.15, xoayDui: 0.55, goi: 2.55, ban: 0.35,
+  tayTruoc: 0.3, tayDang: 0.04, tayVao: 0.35, khuyu: 1.05, banTay: 0.2,
+  cui: 0.12, nguc: 0.1, vai: 0.06, co: 0.04, dau: 0.14, tho: 0.035,
+};
 
 const WALK_REF = 3.2; // = WALK_SPEED (controller.ts) — m/s ứng với bước đủ biên độ
 const NPC_WALK = 1.1; // tốc độ đi thường của NPC (R-NPC-7) — dưới mức này biên độ giảm dần
@@ -335,23 +343,32 @@ export class DongTac {
     mixTo(j.foreR, [-NHAY.khuyu, 0, 0], w);
   }
 
-  /** ngồi xếp bằng: đùi ra trước + dạng, gối gập vào giữa, tay đặt lên gối; hạ thân `drop` — trộn theo `w` */
+  /** ngồi xếp bằng (`NGOI`): chân khoanh, lưng tròn nhẹ, tay úp trên gối, thở nhẹ; hạ thân `drop` — trộn theo `w` */
   private sit(w: number, drop: number): void {
     const j = this.pose.j;
     const t = this.tinh;
+    const br = Math.sin(this.time * t.nhipTho) * NGOI.tho; // thở: ngực phồng / vai nhấp nhô
     mixTo(j.upLegL, [NGOI.dui, NGOI.xoayDui, NGOI.dang], w);
     mixTo(j.upLegR, [NGOI.dui, -NGOI.xoayDui, -NGOI.dang], w);
     mixTo(j.legL, [NGOI.goi, 0, 0], w);
     mixTo(j.legR, [NGOI.goi, 0, 0], w);
-    mixTo(j.footL, [0, 0, 0], w);
-    mixTo(j.footR, [0, 0, 0], w);
+    mixTo(j.footL, [NGOI.ban, 0, 0], w);
+    mixTo(j.footR, [NGOI.ban, 0, 0], w);
     mixTo(j.hips, [0, 0, 0], w);
-    j.spine[0] += NGOI.cui * w;
-    j.head[0] += NGOI.dau * w;
-    mixTo(j.armL, [-NGOI.tayTruoc, 0, -t.haTay - NGOI.tayKhep], w);
-    mixTo(j.armR, [-NGOI.tayTruoc, 0, t.haTay + NGOI.tayKhep], w);
+    // lưng tròn nhẹ + thở (chỉ trục cúi — giữ hướng nhìn của cổ / đầu)
+    mixX(j.spine, NGOI.cui - br * 0.3, w);
+    mixX(j.chest, NGOI.nguc - br * 0.5, w);
+    mixX(j.upperChest, NGOI.vai - br, w);
+    mixX(j.neck, NGOI.co, w);
+    mixX(j.head, NGOI.dau + br * 0.3, w);
+    // tay buông sát thân, cẳng tay xoay vào, bàn tay úp trong lòng; vai nâng / hạ nhẹ theo nhịp thở
+    const out = NGOI.tayDang + br * 0.4;
+    mixTo(j.armL, [-NGOI.tayTruoc, -NGOI.tayVao, -t.haTay + out], w);
+    mixTo(j.armR, [-NGOI.tayTruoc, NGOI.tayVao, t.haTay - out], w);
     mixTo(j.foreL, [-NGOI.khuyu, 0, 0], w);
     mixTo(j.foreR, [-NGOI.khuyu, 0, 0], w);
+    mixTo(j.handL, [NGOI.banTay, 0, 0], w);
+    mixTo(j.handR, [NGOI.banTay, 0, 0], w);
     this.pose.lift -= drop * w;
   }
 
@@ -365,6 +382,11 @@ export class DongTac {
 function smooth(x: number): number {
   const v = Math.min(1, Math.max(0, x));
   return v * v * (3 - 2 * v);
+}
+
+/** trộn riêng trục `x` (cúi) của khớp [e] về [x] theo trọng số [w] (tại chỗ) */
+function mixX(e: Euler3, x: number, w: number): void {
+  e[0] += (x - e[0]) * w;
 }
 
 /** trộn góc khớp [e] về [to] theo trọng số [w] (tại chỗ) */

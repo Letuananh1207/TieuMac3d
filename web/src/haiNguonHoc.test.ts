@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_SCENE, loadScene } from './scene/loadSpec';
-import { cuonView } from './zones/cuonMuc';
 import { DIALOGS } from './zones/dialogs';
 import { gameGuide } from './zones/gameGuides';
 
@@ -16,7 +15,6 @@ describe('Hai nguồn học (R-VUNG-1, R-VUNG-2)', () => {
     expect(tran.gameTables.map((t) => t.kind as string)).not.toContain('dau-chu');
     expect(truc.miniGames.map((m) => m.kind as string)).not.toContain('luu-thuong');
     expect(tran.props.some((p) => p.kind === 'bang' && p.text === 'Nhiệm vụ hằng ngày')).toBe(false);
-    expect(cuonView('x').tiles.every((t) => t.id === 'soon')).toBe(true);
     const texts = DIALOGS.flatMap((d) => d.lines.flatMap((l) => l.choices.map((c) => c.text))).join(' | ');
     expect(texts).not.toMatch(/Mượn sách|Học bài mới|Ôn từ|Hôm nay có việc gì|Dự tiệc/);
   });
