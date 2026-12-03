@@ -75,6 +75,10 @@ export class MoNgocCanh implements TroCanh {
   readonly phuDy = 74;
   private readonly hud = HUD.mn;
   private readonly van: VanMo;
+  /** Câu đã xong / tổng câu của ván (hộp "Rời ván?" — thiết kế 2026-12-02.2). */
+  tienDo(): [number, number] {
+    return [this.van.daXong, this.van.tong];
+  }
   /** câu đang hiện trên trai (giữ câu vừa xong tới lúc trai khép) */
   private cau: CauTro | null;
   private vo: Vo[] = [];

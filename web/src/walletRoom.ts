@@ -14,7 +14,7 @@ import { WalletHud } from './ui/wallet';
 import { DECOR_ITEMS, placedCount, SHOP_ITEMS } from './zones/decor';
 import { DECOR_ENTRIES } from './zones/shopView';
 import type { GameKind, GameOutcome } from './zones/wallet';
-import { diemLine, type DiemCong } from './zones/diemTro';
+import { diemLine, type DiemCong, type DiemDong } from './zones/diemTro';
 import { buyTrial, earnTrialDiem, type BuyResult } from './zones/walletRules';
 
 export interface WalletRoomHost {
@@ -26,7 +26,7 @@ export interface WalletRoomHost {
   /** Tạp hoá bản web vừa đóng → cảnh chạy tiếp (như `resume`) */
   uncover(): void;
   /** gắn dòng "+n Quân cờ" lên thẻ kết quả ván (`GamePlay.setReward`) — R-DIEM-7 */
-  setReward(result: GameResult, line: { text: string; off: boolean } | null): void;
+  setReward(result: GameResult, line: DiemDong | null): void;
 }
 
 export interface WalletFrame {

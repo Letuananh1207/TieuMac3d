@@ -58,6 +58,10 @@ export class DuaCaCanh implements TroCanh {
   readonly nen = 'dc-nen' as const;
   private readonly hud = HUD.dc;
   private readonly van: Van;
+  /** Câu đã xong / tổng câu của ván (hộp "Rời ván?" — thiết kế 2026-12-02.2). */
+  tienDo(): [number, number] {
+    return [this.van.daXong, this.van.tong];
+  }
   /** giây cá đã bơi trước đoạn đang chạy; lúc bắt đầu đoạn (`null` = đang bị giữ / chờ) */
   private sDa = 0;
   private tDoan: number | null = null;

@@ -230,6 +230,8 @@ body.talking #dialogDim{display:block}
 #dialog .choices:empty{display:none}
 #dialog .choices button{min-height:46px;box-sizing:border-box;padding:10px 16px;font:inherit;font-size:15px;font-weight:700;text-align:left;border-radius:12px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.7);border:1px solid rgba(36,50,58,.18);color:var(--slate);box-shadow:0 2px 6px rgba(36,50,58,.08)}
 #dialog .choices .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
+#dialog .choices .hinh-chon{flex:none;display:flex;width:20px;height:20px}
+#dialog .choices .dlg-so{margin-left:auto;font-size:13px;font-weight:700;color:var(--slate-muted)}
 #dialog .choices button.bye{background:transparent;border-color:rgba(36,50,58,.3);box-shadow:none}
 #dialog .choices .x{font-size:18px;line-height:1;width:16px;text-align:center;flex:none}
 body.talking #joy,body.talking #joyGhost,body.talking #actions,body.talking #talk,body.talking #seat,body.talking #exit{display:none}
@@ -384,8 +386,6 @@ body.at-table #joy,body.at-table #joyGhost,body.at-table #actions,body.at-table 
 .gh-result .out.thua{color:var(--lacquer)}
 .gh-result .out.hoa{color:var(--slate)}
 .gh-result .sc{font-size:14px;font-weight:700}
-.gh-result .coins{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--jade)}
-.gh-result .coins.off{opacity:.6;font-weight:600}
 .gh-result .line{font-size:16px;font-weight:500;line-height:1.5}
 .gh-result .row{display:flex;gap:10px}
 .gh-result button{height:48px;font:inherit;font-weight:700;font-size:15px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}

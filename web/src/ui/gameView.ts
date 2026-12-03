@@ -1,6 +1,7 @@
 /**
  * Dữ liệu HUD trò chơi Kỳ Văn Uyển (thiết kế 2026-11-13.27): `gamePlay.ts` dựng, `ui/gameHud.ts` vẽ. Thuần — không DOM.
  */
+import type { DiemDong } from '../zones/diemTro';
 
 /** NPC của bàn (chân dung theo `id`). */
 export interface GameNpc {
@@ -16,7 +17,8 @@ export interface GameResult {
   npc: number;
   line: string;
   /** dòng nhỏ điểm của trò "+3 Quân cờ" (đủ trần: "Hôm nay đã đủ 30 Quân cờ", `off`) khi đã ghi (R-DIEM-7); chưa / 0 → không có */
-  reward?: { text: string; off: boolean };
+  /** dòng điểm "+3 Quân cờ" (R-DIEM-7) */
+  reward?: DiemDong;
 }
 
 /** Ngũ Tử Kỳ (R-CO-1..3). */

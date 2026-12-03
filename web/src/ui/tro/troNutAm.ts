@@ -1,21 +1,20 @@
 /**
- * Hai nút tròn **Nhạc** / **Tiếng** ngay dưới nút son × của màn trò (R-TRO-12, V-263): dùng lại khung tròn ô điểm của bộ ảnh
- * 2026-11-24.2 (thu nhỏ, không vẽ kiểu mới) + hình nốt nhạc / loa do code vẽ; tắt = khung xám + gạch chéo son. Lớp phủ của
- * `TroCanvas` (vẽ mọi màn, nhận chạm trước màn). Chờ phiếu P1 vẽ hình cuối.
+ * Hai nút tròn **Nhạc** / **Tiếng** ngay dưới nút son × của màn trò (R-TRO-12, V-263) — thiết kế 2026-12-02.2
+ * (`TroCungNgoc-nut-trang-thai`): tròn 34 kem viền nâu + hình nốt nhạc / loa nâu; tắt = hình nhạt + gạch chéo son. Lớp phủ của
+ * `TroCanvas` (vẽ mọi màn, nhận chạm trước màn).
  */
 import { VI_TRI, type TroArt } from './troArt';
 import type { TroAm } from './troAm';
-import { veHinh, type TroPhu } from './troCanvas';
+import type { TroPhu } from './troCanvas';
 import { MAU_SAI } from './troHieuUng';
 
-const MAU_HINH = '#7A4A2E';
+const MAU_HINH = '#8A5A3B';
+const VIEN = '#C99D74';
 /** Tâm hai nút (cột dưới nút son ×) + bán kính chạm. */
 const [DX, DY, DW, DH] = VI_TRI['nut-dong'];
 const CX = DX + DW / 2;
 export const NUT_AM = { nhac: { x: CX, y: DY + DH + 22 }, tieng: { x: CX, y: DY + DH + 62 } } as const;
 const R = 18;
-/** Cỡ ô điểm thu về đường kính ~36. */
-const K = 36 / VI_TRI['o-diem'][2];
 
 export class TroNutAm implements TroPhu {
   constructor(
@@ -33,12 +32,29 @@ export class TroNutAm implements TroPhu {
     this.nut(g, art, { x: NUT_AM.tieng.x, y: NUT_AM.tieng.y + dy }, this.am.tiengBat, veLoa);
   }
 
-  private nut(g: CanvasRenderingContext2D, art: TroArt, p: { x: number; y: number }, bat: boolean, hinh: (g: CanvasRenderingContext2D) => void): void {
-    const [, , w, h] = VI_TRI['o-diem'];
-    veHinh(g, art['o-diem'], [p.x - w / 2, p.y - h / 2, w, h], { k: K, xam: !bat });
+  /** Tròn 34 kem (`#FFF8E8 → #F1DDB9`) viền `#C99D74` 2 + bóng nâu 2 (thiết kế 2026-12-02.2 `TroCungNgoc-nut-trang-thai`). */
+  private nut(g: CanvasRenderingContext2D, _art: TroArt, p: { x: number; y: number }, bat: boolean, hinh: (g: CanvasRenderingContext2D) => void): void {
+    const r = 16;
     g.save();
-    g.translate(p.x, p.y - 1);
-    g.globalAlpha = bat ? 1 : 0.6;
+    g.beginPath();
+    g.arc(p.x, p.y + 2, r + 1, 0, Math.PI * 2);
+    g.fillStyle = VIEN;
+    g.fill();
+    const nen = g.createRadialGradient(p.x - 3.5, p.y - 5, 1, p.x, p.y, r + 1);
+    nen.addColorStop(0, '#FFF8E8');
+    nen.addColorStop(1, '#F1DDB9');
+    g.beginPath();
+    g.arc(p.x, p.y, r, 0, Math.PI * 2);
+    g.fillStyle = nen;
+    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = VIEN;
+    g.stroke();
+    g.restore();
+    g.save();
+    g.translate(p.x, p.y);
+    g.scale(0.85, 0.85);
+    g.globalAlpha = bat ? 1 : 0.4;
     g.fillStyle = MAU_HINH;
     g.strokeStyle = MAU_HINH;
     g.lineWidth = 1.8;
@@ -49,8 +65,8 @@ export class TroNutAm implements TroPhu {
     if (!bat) {
       g.save();
       g.beginPath();
-      g.moveTo(p.x - 9, p.y - 10);
-      g.lineTo(p.x + 9, p.y + 8);
+      g.moveTo(p.x - 9.2, p.y - 9.2);
+      g.lineTo(p.x + 9.2, p.y + 9.2);
       g.lineWidth = 2.4;
       g.lineCap = 'round';
       g.strokeStyle = MAU_SAI;

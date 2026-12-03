@@ -38,6 +38,10 @@ export type MaTroV2 = 'cc' | 'dc' | 'xn' | 'mn';
 
 /** Ảnh cá cho nút vào trò (R-TRO-1). */
 export const ANH_NUT_CAU_CA: string = FILES['./ca-1.webp'] ?? '';
+/** Ô đề mây của bộ trò (thẻ kết quả, hộp "Rời ván?" — thiết kế 2026-12-02.2). */
+export const ANH_KHUNG_DE: string = FILES['./khung-de.webp'] ?? '';
+/** Vỏ sò (thẻ "Đang biên soạn" — vẽ xám bằng CSS). */
+export const ANH_VO_SO: string = FILES['./vo-so.webp'] ?? '';
 /** Ảnh trên nút vào từng trò (R-TRO-1). */
 export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'mo-ngoc', string>> = {
   'cau-ca': FILES['./ca-1.webp'] ?? '',

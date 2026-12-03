@@ -26,12 +26,14 @@ import { ANH_NUT_TRO, napTroArt, type TroArt } from './ui/tro/troArt';
 import { TroAm } from './ui/tro/troAm';
 import { TroCanvas } from './ui/tro/troCanvas';
 import { HenGio, KET_THUC } from './ui/tro/troHieuUng';
-import { moTheKetQua, type TuDong } from './ui/tro/troKetQua';
+import { moHopRoiVan, moTheKetQua, theBienSoan, vienDiem, type TuDong } from './ui/tro/troKetQua';
 import { TroNutAm } from './ui/tro/troNutAm';
 import type { TroTieng } from './ui/tro/troSound';
 import { GUIDE_RANGE } from './zones/gameGuides';
 import { laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
-import { diemLine } from './zones/diemTro';
+import { DIEM_TRAN_NGAY, diemLine, diemXem, donDiem } from './zones/diemTro';
+import { getDiem } from './bridge/diemBridge';
+import { maNgayVN } from './zones/gioVN';
 import { napCap, TU_SO, tuTheoMa, type Tu } from './zones/tuVung/tu';
 import { troTrialAct } from './zones/walletRules';
 
@@ -67,8 +69,14 @@ export class TuVungTro {
   private near: TroTuVungSpec | null = null;
   private dang: Dang | null = null;
   private goThe: (() => void) | null = null;
+  /** hộp "Rời ván?" đang mở (gỡ) */
+  private goHop: (() => void) | null = null;
+  /** lớp DOM của màn chọn màn (viên điểm, thẻ "Đang biên soạn") */
+  private goChonMan: (() => void) | null = null;
+  /** điểm của trò đang mở (viên điểm màn chọn màn — R-DIEM-7); `null` = chưa biết */
+  private diem: { tong: number; homNay: number } | null = null;
   private rand: () => number = Math.random;
-  private dangChoi: { thuTra(dung: boolean): void } | null = null;
+  private dangChoi: { thuTra(dung: boolean): void; tienDo(): [number, number] } | null = null;
   private readonly am = new TroAm();
   private readonly hen = new HenGio();
   /** số ván: tăng mỗi lần vào ván / rời ván — kết quả chờ của ván cũ bỏ (R-TRO-15) */
@@ -141,11 +149,34 @@ export class TuVungTro {
     if (s) void this.open(s);
   }
 
-  /** Nút quay lại / Esc: đóng màn trò (R-TRO-1). */
+  /** Nút quay lại / Esc: hộp "Rời ván?" đang mở → Ở lại; giữa ván → hỏi "Rời ván?"; còn lại đóng màn trò (R-TRO-1). */
   back(): boolean {
     if (!this.active) return false;
-    this.close();
+    if (this.goHop) this.oLai();
+    else this.yeuCauRoi();
     return true;
+  }
+
+  /** Chạm × / Esc: giữa ván (chưa hết, chưa có thẻ kết quả) → hộp "Rời ván?" (thiết kế 2026-12-02.2); không thì đóng như cũ. */
+  private yeuCauRoi(): void {
+    const c = this.dangChoi;
+    const d = this.dang;
+    if (!c || !d || this.goThe || this.goHop) return this.goHop ? undefined : this.close();
+    const [x, y] = c.tienDo();
+    const dongTu = d.game === 'dua-ca' ? 'đưa' : d.game === 'xau-chuoi' ? 'xâu' : d.game === 'mo-ngoc' ? 'mò' : 'câu';
+    this.am.play('tap');
+    this.canvas.dongBang('hop', true);
+    this.goHop = moHopRoiVan(this.canvas, `Đang ${dongTu} được ${x} / ${y} — sao và điểm sẽ mất.`, {
+      oLai: () => this.oLai(),
+      roi: () => this.close(),
+    });
+  }
+
+  private oLai(): void {
+    this.am.play('tap');
+    this.goHop?.();
+    this.goHop = null;
+    this.canvas.dongBang('hop', false);
   }
 
   /** Mở màn chọn màn của trò ở [spot]; [man] (thử — `?tro=cau-ca&man=3`) = vào thẳng màn đó nếu đã mở. */
@@ -153,10 +184,11 @@ export class TuVungTro {
     if (this.active || !laTroMa(spot.game)) return;
     this.host.cover();
     setOrientation('ngang');
-    this.canvas.show(() => this.close());
+    this.canvas.show(() => this.back());
     this.am.nhac(spot.game);
     // Xâu chuỗi tách câu theo sổ cấp 1–4 → nạp đủ các cấp đó
-    const [art, , luu] = await Promise.all([napTroArt(), Promise.all([1, 2, 3, 4, spot.cap].map(napCap)), this.docLuu()]);
+    const [art, , luu, diem] = await Promise.all([napTroArt(), Promise.all([1, 2, 3, 4, spot.cap].map(napCap)), this.docLuu(), this.docDiem(spot.game)]);
+    this.diem = diem;
     if (!this.canvas.open) return;
     this.art = art;
     this.dang = { spot, game: spot.game, man: chiaMan(tuCuaCap(TU_SO, spot.cap)), luu };
@@ -176,6 +208,13 @@ export class TuVungTro {
     this.host.uncover();
   }
 
+  /** Điểm của trò (ví thử / Flutter `getDiem`) cho viên điểm màn chọn màn; lỗi / bản cũ → `null` (không viên). */
+  private async docDiem(game: TroMa): Promise<{ tong: number; homNay: number } | null> {
+    const w = this.host.trial?.wallet;
+    const xem = w ? diemXem(w.diem, maNgayVN(Date.now())) : await getDiem();
+    return xem ? (xem[game] ?? { tong: 0, homNay: 0 }) : null;
+  }
+
   private async docLuu(): Promise<TroLuu | null> {
     if (this.host.trial) return this.host.trial.wallet.tro;
     return (await getTro())?.tro ?? null;
@@ -187,6 +226,12 @@ export class TuVungTro {
     this.hen.xoaHet();
     this.goThe?.();
     this.goThe = null;
+    this.goHop?.();
+    this.goHop = null;
+    this.canvas.dongBang('hop', false);
+    this.goChonMan?.();
+    this.goChonMan = null;
+    this.dangChoi = null;
     this.vanTu = null;
   }
 
@@ -206,10 +251,17 @@ export class TuVungTro {
     const art = this.art;
     if (!d || !art) return;
     this.boVan();
+    // trò chưa có màn chơi được (mọi màn thiếu âm — R-TRO-16): màn chọn màn rỗng + thẻ "Đang biên soạn — sắp có"
+    const rong = d.man.length > 0 && d.man.every((_, i) => this.bienSoan(i + 1));
+    const go: (() => void)[] = [];
+    if (this.diem) go.push(vienDiem(this.canvas.khung, d.game, donDiem(d.game), this.diem.tong, this.diem.homNay, DIEM_TRAN_NGAY));
+    if (rong) go.push(theBienSoan(this.canvas.khung, `Màn ${TEN_TRO[d.game]} cho HSK ${d.spot.cap} đang được soạn âm. Chơi trò khác ở Long Cung trong lúc chờ nhé!`));
+    this.goChonMan = () => go.forEach((f) => f());
     this.canvas.set(
       new ChonManCanh(art, {
         ten: `${TEN_TRO[d.game]} · HSK ${d.spot.cap}`,
         soMan: d.man.length,
+        rong,
         sao: () => this.sao(),
         chon: (man) => this.choi(man),
         dong: () => this.close(),
@@ -229,7 +281,7 @@ export class TuVungTro {
     const pool = d.man.flat();
     const saiTruoc = d.luu ? (troCap(d.luu, d.game, d.spot.cap).sai[String(man)] ?? []) : [];
     const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
-    const dong = () => this.close();
+    const dong = () => this.yeuCauRoi();
     const am = (id: TroTieng) => this.am.play(id);
     const dapTu = (t: Tu | undefined): DapAn | null => (t ? { han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning) } : null);
     let canh: CauCaCanh | DuaCaCanh | XauNgocCanh | MoNgocCanh;
@@ -276,6 +328,11 @@ export class TuVungTro {
     } else r = d.luu ? await troAct(v) : null;
     if (!this.dang || so !== this.van) return;
     if (r?.ok) d.luu = r.tro; // điểm của trò ghi trên thẻ kết quả, không Văn tiền (R-TRO-7, R-DIEM-7)
+    if (r?.ok && r.diem) this.diem = { tong: r.diem.tong, homNay: r.diem.homNay }; // viên điểm màn chọn màn
+    this.dangChoi = null; // hết ván: × không hỏi "Rời ván?" nữa
+    this.goHop?.();
+    this.goHop = null;
+    this.canvas.dongBang('hop', false);
     // luồng kết thúc (R-TRO-14): đồng hồ đóng băng, tiếng thắng / thua, tiếng sao sau 600 ms
     this.canvas.dongBang('the', true);
     this.am.play(kq.thua ? 'thua' : 'thang');
@@ -285,11 +342,10 @@ export class TuVungTro {
     const daGap = vt ? vt.tu.slice(0, kq.thua ? kq.xong + 1 : vt.tu.length) : kq.sai.map((id) => tuTheoMa(id)).filter((t): t is Tu => !!t);
     const tuDong: TuDong[] = daGap.map((t) => ({ han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning), sai: saiSet.has(t.id), tu: t }));
     this.goThe = moTheKetQua(
-      this.canvas.layer,
+      { layer: this.canvas.layer, khung: this.canvas.khung },
       {
         ten: TEN_TRO[d.game],
         man,
-        anh: ANH_NUT_TRO[d.game],
         thuaChu: d.game === 'cau-ca' ? 'Hết mồi câu' : d.game === 'mo-ngoc' ? 'Hết ngọc trai' : 'Hết ngọc hộ mệnh',
         sao: kq.sao,
         thua: kq.thua,
@@ -297,7 +353,7 @@ export class TuVungTro {
         tong: kq.tong,
         tu: tuDong,
         dapAn: kq.thua ? (vt?.dapAn(kq.xong) ?? null) : null,
-        diem: r?.ok ? diemLine(r.diem) : null,
+        diem: r?.ok ? diemLine(r.diem, r.saoMoi) : null,
         coManSau: man < d.man.length,
       },
       { manSau: () => this.choi(man + 1), choiLai: () => this.choi(man), chonMan: () => this.chonMan(), tap: () => this.am.play('tap') },

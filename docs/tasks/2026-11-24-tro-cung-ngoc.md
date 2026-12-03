@@ -112,7 +112,7 @@ không khu mới), các vùng khác (khung dùng chung nhưng chỉ bật ở `b
   đề = nghĩa ngắn; chạm cá đúng → câu lên (+1 điểm); chạm sai → −1 mồi, cá sai mất ô chữ + bơi đi (gợi ý); 10 câu / ván (mỗi từ của màn một
   câu), 3 mồi. Test.
 - [x] 4.2 `cauCaPaint.ts`: cá sprite lật theo hướng bơi, ô chữ code, dây câu + phao kéo cá lên khi đúng, mồi xám khi mất. Ảnh so mẫu.
-- [~] 4.3 Kết quả + thưởng + lưu (`troAct`) — lưu + thưởng xong; thẻ **tạm** bằng `.dc-result` Đàn cầm — **chờ thiết kế** thẻ kết quả (phiếu P1); trong lúc chờ: luật + lưu xong, thẻ chưa dựng.
+- [x] 4.3 Kết quả + thưởng + lưu (`troAct`) — thẻ kết quả theo thiết kế 2026-12-02.2 (V-284: `ui/tro/troKetQua.ts`, hộp Rời ván, viên điểm). Cũ: thẻ **tạm** bằng `.dc-result` Đàn cầm — **chờ thiết kế** thẻ kết quả (phiếu P1); trong lúc chờ: luật + lưu xong, thẻ chưa dựng.
 - xong khi chơi trọn màn 1 → màn 2 mở, sao lưu, fps ≥ 30 (Android tầm trung), 60 trên máy bàn.
 
 ### K5 — T2 Đưa Cá Về Hang (màn kéo-thả dùng chung với T4)

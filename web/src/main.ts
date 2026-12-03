@@ -305,7 +305,7 @@ async function boot(): Promise<void> {
       setRunning();
     },
     onDebug: (on) => fps.setEnabled(on),
-    onBack: (): boolean => !!buoiGiang?.back() || sachMau.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back() || !!tro?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
+    onBack: (): boolean => !!buoiGiang?.back() || doiQua.back() || sachMau.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back() || !!tro?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
 
   /* ---------- tĩnh toạ / chỗ ngồi: chỉ tư thế ngồi + góc toàn cảnh (R-DIEU-7 — cuộn Tĩnh toạ bỏ V-288) ---------- */
@@ -481,7 +481,7 @@ async function boot(): Promise<void> {
       if (spot) sitAt(spot); // phím E = nút nổi Ngồi (R-NGOI-1)
       else exitAction(); // không có chỗ ngồi: E = nút nổi ra cửa (V-71)
     } else player.toggleSit(); // C: ngồi ôn tại chỗ (R-DIEU-7)
-  }, (key, e) => nvHud.key(key) || !!buoiGiang?.key(key) || sachMau.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
+  }, (key, e) => nvHud.key(key) || !!buoiGiang?.key(key) || doiQua.key(key) || sachMau.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
   attachPointerInput(canvas, {
     joystick,
     orbit,
@@ -537,7 +537,7 @@ async function boot(): Promise<void> {
       if (c && sachMau.handles(c)) afterSay = () => sachMau.act(c); // Tô đại nương mở Sách mẫu trang phục (R-TP-7)
       if (c && walletRoom.handles(c)) afterSay = () => walletRoom.act(c); // Phúc đại thúc mở Tạp hoá (R-TIEN-6)
       if (c?.action === 'tro' && c.tro) afterSay = troChon(c.tro, !!c.troCach); // chủ trò Long Cung: Chơi / Cách chơi (V-264, R-TRO-1)
-      if (c && doiQua.handles(c) && runner) { const npc = runner.dialog.npc; afterSay = () => void doiQua.act(c, npc); } // chủ trò: Đổi quà (R-DIEM-5)
+      if (c && doiQua.handles(c) && runner) { const { npc, name } = runner.dialog; afterSay = () => void doiQua.act(c, npc, name); } // chủ trò: Đổi quà (R-DIEM-5)
       const nvSau = runner ? nhiemVu.chon(c, runner.dialog.npc) : null; // nhiệm vụ: mục tiêu, trả chương, việc phụ, câu đố (R-NHIEM-1…7)
       if (nvSau) afterSay = nvSau;
       return runner?.choose(i) ?? null;
@@ -694,7 +694,8 @@ async function boot(): Promise<void> {
   });
   walletRoom.sync(progress);
   // điểm trò chơi + "Đổi quà" ở chủ trò (R-DIEM-5/6, V-265) — doiQua.ts
-  const doiQua = new DoiQua({ trial, say: (npc, text) => say(npc, text, () => {}) });
+  const doiQua = new DoiQua({ trial, say: (npc, text) => say(npc, text, () => {}), doiXong: (q) => { if (q.loai === 'trang-phuc') void sachMau.load(); } });
+  dialogBox.trangTri = (c) => doiQua.trangTri(c); // "Đổi quà": hình đơn vị + số đang có (thiết kế 2026-12-02.2)
   // trò từ vựng 2D (V-262, R-TRO-1…9): biển chỗ vào → màn 2D phủ cảnh — tuVungTro.ts
   if (spec.troTuVung.length) {
     tro = new TuVungTro(
@@ -957,7 +958,7 @@ async function boot(): Promise<void> {
     context: () => ({
       loading: loading.active || travelling,
       crane: !!ride?.owns,
-      covered: covered || paused || lopHoc.isOpen || sachMau.isOpen,
+      covered: covered || paused || lopHoc.isOpen || sachMau.isOpen || doiQua.isOpen,
       travelMap: mapOpen,
       areaMap: areaMap.open,
       talking,
@@ -1077,7 +1078,7 @@ async function boot(): Promise<void> {
     // cưỡi hạc: hoạt cảnh giữ nhân vật + camera (không đi, camera không bám)
     const riding = !!ride?.owns;
     if (buoiGiang?.locked) input.x = input.y = 0; // tự đi vào lớp: bỏ joystick / phím (R-LOP-9)
-    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen || sachMau.frozen || nvHud.frozen);
+    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen || sachMau.frozen || doiQua.isOpen || nvHud.frozen);
     const pos = player.position;
     // camera bám êm: dây kéo + tự về sau lưng chậm (R-DIEU-3)
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);
@@ -1164,7 +1165,7 @@ async function boot(): Promise<void> {
       busy: {
         loading: loading.active || travelling,
         travelMap: mapOpen,
-        covered: paused || covered || sachMau.isOpen, // sách mẫu mở: bản đồ nhỏ ẩn
+        covered: paused || covered || sachMau.isOpen || doiQua.isOpen, // sách mẫu / bảng Đổi quà mở: bản đồ nhỏ ẩn
         talking,
         gameTable: gamePlay.active || !!mini?.active,
         sitting: player.isSitting,

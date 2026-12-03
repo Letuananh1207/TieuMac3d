@@ -107,11 +107,31 @@ export function parseDiemCong(raw: unknown): DiemCong | null {
   return { game: o.game, don: donDiem(o.game), diem, tong, homNay: n(o.homNay) ?? 0, du: o.du === true };
 }
 
-/** Dòng trên thẻ kết quả (R-DIEM-7): "+3 Quân cờ"; đủ trần → "Hôm nay đã đủ 30 Quân cờ" (`off`); 0 không vì trần → `null`. */
-export function diemLine(c: DiemCong | null): { text: string; off: boolean } | null {
+/**
+ * Dòng điểm trên thẻ kết quả (R-DIEM-7, thiết kế 2026-12-02.2 "Dòng điểm trên thẻ kết quả"): (a) "+3 Quân cờ"; (b) trò có sao có sao mới →
+ * dòng phụ "gồm n sao mới" ([saoMoi]); (c) vừa chạm trần → [du] "· Hôm nay đã đủ 30"; (d) đủ trần từ trước → "Hôm nay đã đủ 30 Vảy cá"
+ * (`off`, không dấu +); (e) 0 không vì trần → `null`. [game] để vẽ hình đơn vị.
+ */
+export interface DiemDong {
+  game: DiemMa;
+  text: string;
+  off: boolean;
+  du: string | null;
+  phu: string | null;
+}
+
+export function diemLine(c: DiemCong | null, saoMoi = 0): DiemDong | null {
   if (!c) return null;
-  if (c.diem > 0) return { text: `+${c.diem} ${c.don}`, off: false };
-  return c.du ? { text: `Hôm nay đã đủ ${DIEM_TRAN_NGAY} ${c.don}`, off: true } : null;
+  if (c.diem > 0) {
+    return {
+      game: c.game,
+      text: `+${c.diem} ${c.don}`,
+      off: false,
+      du: c.du ? `· Hôm nay đã đủ ${DIEM_TRAN_NGAY}` : null,
+      phu: saoMoi > 0 ? `gồm ${saoMoi} sao mới` : null,
+    };
+  }
+  return c.du ? { game: c.game, text: `Hôm nay đã đủ ${DIEM_TRAN_NGAY} ${c.don}`, off: true, du: null, phu: null } : null;
 }
 
 /** Loại quà (R-DIEM-6) — chuỗi cầu nối. */
@@ -172,6 +192,12 @@ export function parseDiemXem(raw: unknown): DiemXem | null {
     out[k] = { tong: so(o.tong), homNay: so(o.homNay) };
   }
   return out;
+}
+
+/** Quà một lần đã đổi trong câu trả lời `getDiem` (`doi`); sai dạng → rỗng. */
+export function parseDiemDoi(raw: unknown): DiemLuu['doi'] {
+  if (!raw || typeof raw !== 'object') return {};
+  return parseDiemLuu({ doi: (raw as Record<string, unknown>).doi }).doi;
 }
 
 /**

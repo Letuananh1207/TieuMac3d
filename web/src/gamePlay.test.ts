@@ -293,7 +293,7 @@ describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
     game.playAt({ x: 7, y: 7 });
     expect(ended).toHaveLength(1);
     expect(ended[0]).toMatchObject({ game: 'co', outcome: 'thang' });
-    expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(true);
+    expect(game.setReward(ended[0].result, { game: 'co', text: '+3 Quân cờ', off: false, du: null, phu: null })).toBe(true);
     expect(game.view()).toMatchObject({ result: { outcome: 'thang', reward: { text: '+3 Quân cờ' } } });
   });
 
@@ -307,9 +307,9 @@ describe('Văn tiền khi ngồi bàn (R-TIEN-3, quyết định 4)', () => {
     expect(game.setReward(ended[0].result, null)).toBe(false);
     expect(game.view()?.result?.reward).toBeUndefined();
     game.newRound();
-    expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(false);
+    expect(game.setReward(ended[0].result, { game: 'co', text: '+3 Quân cờ', off: false, du: null, phu: null })).toBe(false);
     game.stand();
-    expect(game.setReward(ended[0].result, { text: '+3 Quân cờ', off: false })).toBe(false);
+    expect(game.setReward(ended[0].result, { game: 'co', text: '+3 Quân cờ', off: false, du: null, phu: null })).toBe(false);
   });
 });
 

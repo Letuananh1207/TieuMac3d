@@ -10,6 +10,7 @@ import { NPC_RADIUS, createBlockNpc, createNpc, npcModelUrl, showNearNpcs, type 
 import { GAME_NPC_IDS } from './scene/spec';
 import type { BoardPoint, GameTable } from './scene/gameTable';
 import type { SeatSpot } from './zones/seats';
+import type { DiemDong } from './zones/diemTro';
 
 /** R-GIAO-1: đứng cách ghế dưới khoảng này (m) thì Ngồi = ngồi vào bàn. */
 export const TABLE_SIT_DIST = 1.5;
@@ -265,7 +266,7 @@ export class GamePlay {
   }
 
   /** Dòng điểm "+3 Quân cờ" lên thẻ kết quả [result] khi thẻ còn hiện (R-DIEM-7); đã "Ván mới" / rời bàn / `null` → bỏ. */
-  setReward(result: GameResult, line: { text: string; off: boolean } | null): boolean {
+  setReward(result: GameResult, line: DiemDong | null): boolean {
     if (!line || this.seated?.result !== result) return false;
     result.reward = line;
     return true;

@@ -2,7 +2,7 @@
  * Cầu nối điểm trò chơi (docs/bridge.md `getDiem`, `doiQua` — R-DIEM-4/6, V-265). Chỉ gọi khi có Flutter (không có → trang dùng ví
  * thử `walletRules.doiQuaTrial`, không gọi tới đây). Lỗi / bản cũ → `null`.
  */
-import { parseDiemXem, type DiemXem } from '../zones/diemTro';
+import { parseDiemDoi, parseDiemXem, type DiemLuu, type DiemXem } from '../zones/diemTro';
 import { HANDLER } from './flutterBridge';
 
 const host = () => {
@@ -16,6 +16,19 @@ export async function getDiem(): Promise<DiemXem | null> {
   if (!h) return null;
   try {
     return parseDiemXem(await h.callHandler(HANDLER, { type: 'getDiem', payload: {} }));
+  } catch {
+    return null;
+  }
+}
+
+/** Quỹ + quà một lần đã đổi (`getDiem` đủ — bảng Đổi quà); `null` như [getDiem]. */
+export async function getDiemDay(): Promise<{ xem: DiemXem; doi: DiemLuu['doi'] } | null> {
+  const h = host();
+  if (!h) return null;
+  try {
+    const raw: unknown = await h.callHandler(HANDLER, { type: 'getDiem', payload: {} });
+    const xem = parseDiemXem(raw);
+    return xem ? { xem, doi: parseDiemDoi(raw) } : null;
   } catch {
     return null;
   }

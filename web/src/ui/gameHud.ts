@@ -4,6 +4,7 @@
  */
 import { portraitOf } from './dialogBox';
 import { el } from './dom';
+import { diemDong } from './diemHinh';
 import { hinhImg } from './hinh';
 import type { GameNpc, GameResult, GameView, GomokuView } from './gameView';
 
@@ -148,10 +149,8 @@ export class GameHud {
     row.append(again, leave);
     c.append(avatar(npc.id, 56, 'big'), tag, head);
     if (r.reward) {
-      // dòng nhỏ "+3 Quân cờ" — điểm của trò đã ghi (R-DIEM-7); biểu tượng đơn vị chờ thiết kế (phiếu 2026-11-24-doi-qua-diem-tro)
-      const coins = node('div', r.reward.off ? 'coins off' : 'coins');
-      coins.append(r.reward.text);
-      c.append(coins);
+      // "+3 Quân cờ" + hình đơn vị — điểm của trò đã ghi (R-DIEM-7, thiết kế 2026-12-02.2 (a)/(f))
+      c.append(diemDong(r.reward, 22));
     }
     c.append(line, row);
     return c;

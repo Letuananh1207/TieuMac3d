@@ -59,6 +59,8 @@ export interface ChonManMo {
   am(id: TroTieng): void;
   /** màn chưa chơi được (Mò ngọc thiếu âm — R-TRO-16): vỏ mờ + "Đang biên soạn", chạm không mở */
   bienSoan?(man: number): boolean;
+  /** cả trò chưa có màn chơi được → màn rỗng: ẩn vỏ sò, dây, phân trang (thẻ "Đang biên soạn" DOM — thiết kế 2026-12-02.2) */
+  rong?: boolean;
 }
 
 export class ChonManCanh implements TroCanh {
@@ -98,6 +100,7 @@ export class ChonManCanh implements TroCanh {
     // sao nhỏ trên số ở ô điểm (tổng sao đã đạt)
     const [ox, oy, ow] = VI_TRI['o-diem'];
     veHinh(g, art.sao, taiTam(VI_TRI.sao, ox + ow / 2, oy + 33), { k: 0.9 });
+    if (this.m.rong) return;
     const n = this.soNut;
     // dây thừng nối các vỏ theo đường rắn
     g.save();
@@ -182,6 +185,7 @@ export class ChonManCanh implements TroCanh {
 
   cham(x: number, y: number, t: number): void {
     if (trungNutDong(x, y)) return this.m.dong();
+    if (this.m.rong) return;
     const pt = this.phanTrang();
     const so = pt.cham.length;
     const doi = (p: number) => {

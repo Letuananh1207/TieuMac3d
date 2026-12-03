@@ -5,6 +5,8 @@
  * Không biết tới luật — nơi ghép (`web/src/danCam.ts`) đưa dữ liệu. DOM dựng bằng createElement.
  */
 import './danCamHud.css';
+import type { DiemDong } from '../zones/diemTro';
+import { diemDong } from './diemHinh';
 import { keyCap } from './trucLamFaces';
 import { ICON_AGAIN, ICON_BACK, ICON_LIST, ICON_NOTE, ICON_PAUSE, ICON_STAND, qinIcon, strokeIcon } from './trucLamIcons';
 
@@ -20,7 +22,7 @@ export interface DanSongRow {
 }
 
 /** Dòng điểm trên thẻ kết quả bài (R-DIEM-7): "+3 Nốt nhạc"; đủ trần → `off`. */
-export type DanReward = { text: string; off: boolean };
+export type DanReward = DiemDong;
 
 export type DanView =
   | { mode: 'chon' }
@@ -365,11 +367,8 @@ export class DanCamHud {
     };
     counts.append(cell(v.hay, T.hay, 'hay'), cell(v.duoc, T.duoc, 'duoc'), cell(v.miss, T.miss, 'miss'));
     const reward = node('div', 'dc-reward');
-    // điểm của trò "+3 Nốt nhạc" (R-DIEM-7); biểu tượng đơn vị chờ thiết kế (phiếu 2026-11-24-doi-qua-diem-tro)
-    if (v.reward) {
-      if (v.reward.off) reward.classList.add('off');
-      reward.append(v.reward.text);
-    }
+    // điểm của trò "+3 Nốt nhạc" + hình đơn vị (R-DIEM-7, thiết kế 2026-12-02.2 (g))
+    if (v.reward) reward.append(diemDong(v.reward, 22));
     const btns = node('div', 'dc-btns');
     btns.append(
       this.pill(strokeIcon(18, ICON_AGAIN, 2.2), T.again, () => this.on.again(), 'dc-again'),

@@ -83,7 +83,7 @@ export function addTrucLamHudPreview(params: URLSearchParams, camera: THREE.Came
       d.judge(2, 'hay');
       window.setInterval(() => d.judge(2, 'hay'), 450); // giữ chữ "Hay" để chụp
     } else
-      d.render({ mode: 'ketqua', name: 'Suối trúc', rank: 'Tri âm', pct: 92, hay: 21, duoc: 3, miss: 1, reward: { text: '+3 Nốt nhạc', off: false } });
+      d.render({ mode: 'ketqua', name: 'Suối trúc', rank: 'Tri âm', pct: 92, hay: 21, duoc: 3, miss: 1, reward: { game: 'dan-cam', text: '+3 Nốt nhạc', off: false, du: null, phu: null } });
     return `HUD Đàn cầm: ${hud}`;
   }
   return null;

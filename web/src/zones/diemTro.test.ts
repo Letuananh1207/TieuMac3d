@@ -39,7 +39,7 @@ describe('điểm trò chơi (R-DIEM)', () => {
     expect(a.cong).toMatchObject({ diem: 2, homNay: 30, du: true, tong: 52 });
     const b = congDiem(a.luu, 'cau-ca', 3, DAY);
     expect(b.cong).toMatchObject({ diem: 0, du: true });
-    expect(diemLine(b.cong)).toEqual({ text: 'Hôm nay đã đủ 30 Vảy cá', off: true });
+    expect(diemLine(b.cong)).toMatchObject({ text: 'Hôm nay đã đủ 30 Vảy cá', off: true });
     expect(congDiem(a.luu, 'co', 3, DAY).cong.diem).toBe(3);
     const mai = maNgayVN(Date.UTC(2026, 10, 24, 17, 1)); // 0:01 ngày 25 giờ VN
     expect(mai).toBe(DAY + 1);
@@ -79,7 +79,8 @@ describe('điểm trò chơi (R-DIEM)', () => {
 
   it('R-DIEM-7: dòng trên thẻ kết quả "+n {đơn vị}"; 0 không vì trần → không dòng; đọc câu trả lời cầu nối', () => {
     const c = parseDiemCong({ game: 'co', don: 'Quân cờ', diem: 3, tong: 128, homNay: 15, du: false });
-    expect(diemLine(c)).toEqual({ text: '+3 Quân cờ', off: false });
+    expect(diemLine(c)).toEqual({ game: 'co', text: '+3 Quân cờ', off: false, du: null, phu: null });
+    expect(diemLine({ game: 'cau-ca', don: 'Vảy cá', diem: 2, tong: 52, homNay: 30, du: true }, 1)).toMatchObject({ text: '+2 Vảy cá', du: '· Hôm nay đã đủ 30', phu: 'gồm 1 sao mới' });
     expect(diemLine(parseDiemCong({ game: 'cau-ca', diem: 0, tong: 4, homNay: 4, du: false }))).toBeNull();
     expect(parseDiemCong({ game: 'la', diem: 3, tong: 3 })).toBeNull();
     expect(parseDiemCong(null)).toBeNull();

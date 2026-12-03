@@ -64,6 +64,10 @@ export class XauNgocCanh implements TroCanh {
   readonly nen = 'xn-nen' as const;
   private readonly hud = HUD.xn;
   private readonly van: VanXau;
+  /** Câu đã xong / tổng câu của ván (hộp "Rời ván?" — thiết kế 2026-12-02.2). */
+  tienDo(): [number, number] {
+    return [this.van.daXong, this.van.tong];
+  }
   /** câu đang hiện (giữ câu vừa xâu xong thêm một nhịp để đọc pinyin) */
   private cau: CauXau | null;
   private daXau: number[] = [];

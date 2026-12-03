@@ -48,6 +48,10 @@ export class CauCaCanh implements TroCanh {
   readonly nen = 'cc-nen' as const;
   private readonly hud = HUD.cc;
   private readonly van: Van;
+  /** Câu đã xong / tổng câu của ván (hộp "Rời ván?" — thiết kế 2026-12-02.2). */
+  tienDo(): [number, number] {
+    return [this.van.daXong, this.van.tong];
+  }
   private ca: CaBoi[] = [];
   private tCau = 0;
   private chay = new Map<number, { t: number; x: number; y: number; huong: 1 | -1; kieu: number }>();

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Dialog, DialogLine } from '../zones/dialogs';
+import type { Dialog, DialogChoice, DialogLine } from '../zones/dialogs';
 import { el } from './dom';
 import { npcFace } from './npcFace';
 
@@ -55,6 +55,8 @@ export class DialogBox {
   private readonly text = el('dlgText');
   private readonly end = el('dlgEnd');
   private readonly choices = el('dlgChoices');
+  /** trang trí một lựa chọn: hình thay chấm vàng + chữ phụ bên phải ("Đổi quà" — hình đơn vị + số đang có, thiết kế 2026-12-02.2) */
+  trangTri: ((c: DialogChoice) => { hinh: Element; phu: HTMLElement } | null) | null = null;
 
   constructor(
     private readonly onChoose: (i: number) => DialogLine | null,
@@ -101,7 +103,12 @@ export class DialogBox {
         if (bye) mark.textContent = '×';
         const t = document.createElement('span');
         t.textContent = c.text;
-        b.append(mark, t);
+        const tt = bye ? null : this.trangTri?.(c);
+        if (tt) {
+          mark.className = 'hinh-chon';
+          mark.append(tt.hinh);
+          b.append(mark, t, tt.phu);
+        } else b.append(mark, t);
         b.addEventListener('click', () => {
           const next = this.onChoose(i);
           if (next) this.show(next);

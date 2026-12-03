@@ -50,6 +50,8 @@ const saPx = (name: string): number => {
 export class TroCanvas {
   private readonly root = document.createElement('div');
   private readonly canvas = document.createElement('canvas');
+  /** lớp DOM theo khung 844 × 390 (toạ độ như artboard — thẻ kết quả, hộp "Rời ván?", viên điểm), co theo [k] */
+  private readonly khungEl = document.createElement('div');
   private readonly g: CanvasRenderingContext2D;
   private canh: TroCanh | null = null;
   private readonly dongHo = new DongHo();
@@ -67,7 +69,8 @@ export class TroCanvas {
     this.root.id = 'tro';
     this.root.hidden = true;
     this.canvas.setAttribute('aria-label', 'Màn trò chơi');
-    this.root.append(this.canvas);
+    this.khungEl.className = 'tro-khung';
+    this.root.append(this.canvas, this.khungEl);
     document.body.append(this.root);
     const g = this.canvas.getContext('2d');
     if (!g) throw new Error('canvas 2D không có');
@@ -104,9 +107,10 @@ export class TroCanvas {
   }
 
   /**
-   * Đóng băng đồng hồ màn vì [lyDo] ('an' = tab ẩn, 'the' = thẻ kết quả — R-TRO-15): dừng vòng vẽ; hết mọi lý do → chạy tiếp.
+   * Đóng băng đồng hồ màn vì [lyDo] ('an' = tab ẩn, 'the' = thẻ kết quả, 'hop' = hộp "Rời ván?" — R-TRO-15): dừng vòng vẽ;
+   * hết mọi lý do → chạy tiếp.
    */
-  dongBang(lyDo: 'an' | 'the', on: boolean): void {
+  dongBang(lyDo: 'an' | 'the' | 'hop', on: boolean): void {
     const ms = performance.now();
     if (on) this.dongHo.dong(lyDo, ms);
     else this.dongHo.mo(lyDo, ms);
@@ -121,9 +125,14 @@ export class TroCanvas {
     if (this.open && !this.raf) this.veKhung();
   }
 
-  /** Lớp DOM phủ trên canvas (thẻ kết quả). */
+  /** Lớp DOM phủ cả màn (nền tối, pháo giấy). */
   get layer(): HTMLElement {
     return this.root;
+  }
+
+  /** Lớp DOM theo khung 844 × 390 (đặt bằng toạ độ artboard). */
+  get khung(): HTMLElement {
+    return this.khungEl;
   }
 
   get open(): boolean {
@@ -150,6 +159,8 @@ export class TroCanvas {
     this.canh = null;
     this.onEsc = null;
     this.dongHo.mo('the', performance.now());
+    this.dongHo.mo('hop', performance.now());
+    this.khungEl.replaceChildren();
     cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
@@ -172,6 +183,7 @@ export class TroCanvas {
     this.k = Math.min(w / KHUNG_W, h / KHUNG_H);
     this.ox = l + (w - KHUNG_W * this.k) / 2;
     this.oy = t + (h - KHUNG_H * this.k) / 2;
+    this.khungEl.style.transform = `translate(${this.ox}px, ${this.oy}px) scale(${this.k})`;
   }
 
   private readonly loop = (): void => {

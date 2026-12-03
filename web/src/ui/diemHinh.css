@@ -1,0 +1,10 @@
+/* dòng điểm trò trên thẻ kết quả (R-DIEM-7, thiết kế 2026-12-02.2 — ui/diemHinh.ts): hình đơn vị + "+n {đơn vị}" 16/800, phụ 12/700 */
+.diem-dong{display:flex;flex-direction:column;align-items:center;gap:1px;color:#5B3B26}
+.diem-dong .diem-hang{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.diem-dong b{font-size:16px;font-weight:800}
+.diem-dong .diem-du{font-size:12px;font-weight:700;color:var(--jade)}
+.diem-dong .diem-phu{font-size:12px;font-weight:700;color:var(--slate-muted)}
+.diem-dong.off{color:var(--slate-muted)}
+.diem-dong.off b{font-size:13px;font-weight:700}
+.diem-dong.off .diem-hinh{opacity:.7}
+.diem-hinh{flex:none;display:block}
