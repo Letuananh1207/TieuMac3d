@@ -311,3 +311,4 @@ ha-ta-lowpoly.glb` |
 | V-305 | Cú gõ mõ Lão Canh chưa rõ (dùi nằm ngang đè tay cầm mõ) — sửa tiếp sau V-302 | lead | chờ thử máy — đã gộp main | docs/tasks/anh/V302-sau-go.jpg | — |
 | V-300 | L-43 tay gõ mõ đầu giờ + tiếng gõ nhỏ khi đi (≤ 12 m) | loi | chờ thử máy — đã gộp main | — | — |
 | V-303 | Sổ nhiệm vụ màn ngang dùng khung to (ngoại lệ R-HUD-5, người dùng chọn) | ui-apply | chờ thử máy — đã gộp main | — | — |
+| V-306 | Khung nhiệm vụ quá gần bản đồ nhỏ — nới khoảng cách | ui | chờ thử máy — đã gộp main (8 → 20 px; ngang 2 → 12 px) | — | — |
