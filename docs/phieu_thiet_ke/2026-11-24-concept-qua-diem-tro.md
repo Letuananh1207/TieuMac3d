@@ -173,7 +173,7 @@ Concept art for a cozy children's mobile game, soft low-poly clay 3D exactly lik
 Interior of the same player's home, same soft low-poly clay style: a warm wooden room seen from the doorway, decorated with these indoor prizes exactly as drawn in the third and fourth attached pictures: a crab-shaped red drum (about 0.5 m), a round sea-teal fish bowl with goldfish on a stand (about 0.8 m), a mother-of-pearl orb table lamp, a mother-of-pearl inlaid chest, a pair of go-stone boxes on a low go board with cushions, a hanging scroll painting of two old men playing go, a guqin zither on a low table. A chibi child in a pale-blue hanfu stands for scale. NO letters, NO Chinese characters, NO numbers, no text anywhere. Landscape 16:9.
 ```
 
-### (C) Trang phục (7 món: A1, A2, A8, A9, A12, B6, B7) — không làm ở phiếu này
+### (C) Trang phục (7 món: A1, A2, A8, A9, A12, B6, B7) — không làm ở phiếu này → phiếu riêng `2026-12-03-anh-trang-phuc-qua.md` (V-287, chờ ảnh Gemini)
 Sau khi chốt (A): áo thân (Áo tơi ngư phủ, Áo cầm sư) cần **2 bản Nam / Nữ** (`BAN_NU`, R-TP / R-NV) → ảnh 4 góc nhân vật mặc + cắt món
 (`/tai-nguyen`, `model-tach.mjs` → `design/models/do/`), theo phiếu kiểu `2026-11-22-hinh-trang-phuc.md`. Món gắn xương (cần câu, sáo, trâm,
 vòng, túi lưới) dùng `kieu: 'cung'` — model nhỏ một khối.
