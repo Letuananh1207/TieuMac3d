@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-03.1 — Hình minh hoạ 22 món quà đổi điểm trò (V-265, phiếu concept quà phần A)
+
+- Loại: dữ liệu (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-qua-diem-tro.md` phần (A) · bảng quà người dùng duyệt 2026-11-24 (kế hoạch `docs/tasks/2026-11-24-diem-tro-choi.md` nhiệm vụ 11).
+- Claude Desktop lái Gemini web (gói Pro) trên Chrome người dùng, một tab, 2 chat: lưới **Long Cung 5 × 3** (14 món; đính kèm `dan-tranh-cheo.png`, `chu-tro-cung-ngoc/tong-quan.png`,
+  `icons/nguon/trang-phuc.png`) và lưới **cờ + đàn 4 × 2** (8 món; đính kèm thêm lưới Long Cung để cùng một bộ). Ảnh gốc `C:/ai3d/gemini/ra/hinh-qua-{long-cung,co-dan}/luoi-1.png` (ngoài repo).
+- **Người dùng chọn giữ kiểu tranh vẽ mềm có viền** (giống bộ ảnh trò Cung Ngọc / bảng Đổi quà 2D) thay vì khối đất sét của ảnh neo đàn tranh — chỉ cho nhóm `qua-diem-tro`.
+- Cắt lưới đều + tách nền loang từ mép (ngưỡng 26), vuông đệm 8 %; ô `qua-co-cam` xoá dấu sao Gemini góc dưới phải. Ra `design/icons/nguon/qua-*.png` (512) +
+  `design/icons/xuat/qua-*.webp` (160, ≤ 16 KB, tổng 153 KB) + 22 dòng `design/icons/hinh.json` (nhóm `qua-diem-tro`, đợt 4). Kiểm `kiemHinh`: 0 lỗi.
+- Mã: qua-{can-cau-tre, ao-toi, den-ca-chep, co-lenh, trong-cua, be-ca-tron, non-bo-san-ho, vong-ngoc-trai, tram-ngoc-rong, den-ngoc, ruong-xa-cu, tui-luoi, den-vo-so, vo-trai-lon,
+  hop-quan-co, tranh-danh-co, ban-co-go, ban-co-da, chuong-gio, sao-truc, ao-cam-su, co-cam}. Thay ô "hình chờ concept" của bảng Đổi quà (2026-12-02.2).
+- Còn của phiếu: (B) concept dáng đồ trang trí ở Nhà của ta (`san-vuon`, `trong-nha`) — làm sau; (C) trang phục → `/tai-nguyen`.
+- Sau: `/ui-apply` → V-265 nhiệm vụ 10–11 (hình món vào bảng quà + túi đồ; `npm run hinh` chép vào app).
+
 ## 2026-12-02.3 — Câu nghe b / e trên bảng buổi giảng + nút loa 3 trạng thái (phiếu Học từ vựng, phần còn lại)
 
 - Loại: giao diện · chuỗi · luồng/luật (đề xuất) · Phiếu `docs/phieu_thiet_ke/2026-11-17-hoc-tu-vung.md` (V-80 nhiệm vụ 16 + nút loa của 15/19).
