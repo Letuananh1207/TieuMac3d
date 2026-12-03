@@ -188,6 +188,8 @@ export interface DongPhu {
   /** trả được: "Về báo {NPC}" */
   tra: boolean;
   npc: string;
+  /** tên NPC giao (khung phương án — V-308) */
+  giaoTen: string;
 }
 
 export interface DongChinh {
@@ -202,6 +204,9 @@ export interface DongChinh {
   tra: boolean;
   /** chương chờ nội dung (4) */
   cho: boolean;
+  /** tên ngắn của việc (tên chương / việc phụ) + bước đã xong / tổng — khung phương án (V-308) */
+  ten: string;
+  soBuoc: [number, number];
 }
 
 export type KhungXem =
@@ -218,9 +223,13 @@ const tiLeCua = (b: BuocTd | null, v: ViecTd): number => {
 function dongChinh(v: ViecTd, theoDoi: boolean): DongChinh {
   const b = buocHienTai(v);
   const [x, y] = demBuoc(v);
-  if (v.duTra) return { nhan: `${v.ten} · xong ${x} / ${y} bước`, theoDoi, buoc: b?.ten ?? `Về báo ${v.giaoTen}`, dem: null, tiLe: 1, tra: true, cho: false };
-  if (v.cho) return { nhan: `${v.ten} · ${v.phu}`, theoDoi, buoc: 'Chương đang chờ nội dung', dem: null, tiLe: 0, tra: false, cho: true };
+  const ten = v.chuong?.ten ?? v.ten;
+  const soBuoc: [number, number] = [x, y];
+  if (v.duTra) return { nhan: `${v.ten} · xong ${x} / ${y} bước`, theoDoi, buoc: b?.ten ?? `Về báo ${v.giaoTen}`, dem: null, tiLe: 1, tra: true, cho: false, ten, soBuoc };
+  if (v.cho) return { nhan: `${v.ten} · ${v.phu}`, theoDoi, buoc: 'Chương đang chờ nội dung', dem: null, tiLe: 0, tra: false, cho: true, ten, soBuoc };
   return {
+    ten,
+    soBuoc,
     nhan: v.loai === 'chuong' ? nhanBayGio(v) : `${v.phu} · ${v.ten}`,
     theoDoi,
     buoc: b?.ten ?? '',
@@ -233,7 +242,7 @@ function dongChinh(v: ViecTd, theoDoi: boolean): DongChinh {
 
 const dongPhu = (v: ViecTd): DongPhu => {
   const b = buocHienTai(v);
-  return { id: v.id, ten: v.duTra ? `Về báo ${v.giaoTen}` : v.ten, dem: v.duTra ? null : (b?.dem ?? null), tra: v.duTra, npc: v.giao };
+  return { id: v.id, ten: v.duTra ? `Về báo ${v.giaoTen}` : v.ten, dem: v.duTra ? null : (b?.dem ?? null), tra: v.duTra, npc: v.giao, giaoTen: v.giaoTen };
 };
 
 /** Nhãn dòng chính của khung khi là chương: "Việc bây giờ · HSK 1" (cùng cách gọi với sổ — thiết kế 2026-12-03.3). */

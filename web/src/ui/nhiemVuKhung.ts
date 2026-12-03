@@ -7,7 +7,7 @@ import type { KhungXem, DongChinh, DongPhu } from '../zones/nhiemVu/xem';
 import { nhanNut } from '../zones/phimNut';
 import { h } from './chatText';
 import { hinhImg } from './hinh';
-import { chuHan, dauTron, net, NV_MAT, NV_PHAI, NV_TRAI } from './nhiemVuNet';
+import { chuHan, dauTron, net, NV_GHIM, NV_MAT, NV_PHAI, NV_TRAI } from './nhiemVuNet';
 import { phimNho } from './phimNho';
 
 export interface KhungHooks {
@@ -17,15 +17,34 @@ export interface KhungHooks {
   gon(on: boolean): void;
 }
 
+/** Nơi của bước đang làm (khung phương án): tên NPC / nhà / vùng; [npc] = đích là người. */
+export interface NoiKhung {
+  ten: string;
+  npc: boolean;
+}
+
+/** Phương án bố cục thử (V-308, `?khung-nv=1..4`); 0 = bản hiện tại. */
+export const kieuKhung = (search: string): number => {
+  const n = Number(new URLSearchParams(search).get('khung-nv'));
+  return n >= 1 && n <= 4 ? n : 0;
+};
+
+const MUI_TEN: Parameters<typeof net>[0] = [['path', { d: 'M12 4v16M5 11l7-7 7 7' }]];
+
 export class NhiemVuKhung {
+  readonly kieu = kieuKhung(location.search);
   readonly root = h('div');
   private readonly the = h('div', 'nvk-the');
   private readonly cham = h('span', 'nvk-cham');
   private readonly chamGon = h('span', 'nvk-cham');
   private readonly than = h('div', 'nvk-than');
   private readonly gonBtn = h('button', 'nvk-gon');
+  private readonly tenDau = h('b', 'nvk-ten', 'Nhiệm vụ');
   private khoa = '';
   private shown = false;
+  private muiTen: HTMLElement | null = null;
+  private cachEl: HTMLElement | null = null;
+  private huongCu = '';
 
   constructor(private readonly hooks: KhungHooks, gon: boolean) {
     this.root.id = 'nvKhung';
@@ -42,7 +61,8 @@ export class NhiemVuKhung {
       e.stopPropagation();
       this.datGon(true);
     });
-    dau.append(hinhImg('nhiem-vu', 20), h('b', 'nvk-ten', 'Nhiệm vụ'), this.cham, tai);
+    if (this.kieu === 1) this.tenDau.textContent = 'Việc bây giờ';
+    dau.append(hinhImg('nhiem-vu', 20), this.tenDau, this.cham, tai);
     this.the.append(dau, this.than, phimNho(nhanNut('soNhiemVu'), 'tp'));
     this.the.addEventListener('click', () => this.hooks.mo());
     this.gonBtn.type = 'button';
@@ -55,6 +75,7 @@ export class NhiemVuKhung {
     this.gonBtn.addEventListener('click', () => this.datGon(false));
     this.root.append(this.the, this.gonBtn);
     this.root.classList.toggle('gon', gon);
+    if (this.kieu) this.root.classList.add('pa', `pa-${this.kieu}`);
     document.body.append(this.root);
   }
 
@@ -82,8 +103,8 @@ export class NhiemVuKhung {
   }
 
   /** Vẽ theo trạng thái (chỉ khi đổi). */
-  ve(k: KhungXem): void {
-    const khoa = JSON.stringify(k);
+  ve(k: KhungXem, noi: NoiKhung | null = null): void {
+    const khoa = JSON.stringify([k, this.kieu ? noi : null]);
     if (khoa === this.khoa) return;
     this.khoa = khoa;
     for (const c of [this.cham, this.chamGon]) {
@@ -97,6 +118,12 @@ export class NhiemVuKhung {
       out.push(o);
       if (k.phu.length) out.push(h('div', 'nvk-gach'), this.phus(k.phu));
     } else {
+      this.muiTen = this.cachEl = null;
+      this.huongCu = '';
+      if (this.kieu && k.chinh && !k.chinh.tra && !k.chinh.cho) {
+        this.than.replaceChildren(...this.phuongAn(k.chinh, k.phu, noi));
+        return;
+      }
       if (k.chinh) out.push(k.chinh.tra ? this.o('?', k.chinh.nhan, k.chinh.buoc, 'tra') : this.chinh(k.chinh));
       if (k.phu.length) {
         if (k.chinh) out.push(h('div', 'nvk-gach'));
@@ -105,6 +132,91 @@ export class NhiemVuKhung {
       if (!k.chinh && !k.phu.length) out.push(h('div', 'nvk-goi-y', 'NPC có dấu ! đang có việc cho con.'));
     }
     this.than.replaceChildren(...out);
+  }
+
+  /** Phương án 3: mũi tên chỉ hướng (độ, 0 = thẳng lên màn) + khoảng cách m; `null` = ẩn. Gọi mỗi khung — chỉ ghi khi đổi. */
+  huong(goc: number | null, m: number | null): void {
+    if (!this.muiTen || !this.cachEl) return;
+    const khoa = goc === null ? '' : `${Math.round(goc / 5) * 5}|${m === null ? '' : m < 20 ? Math.round(m) : Math.round(m / 5) * 5}`;
+    if (khoa === this.huongCu) return;
+    this.huongCu = khoa;
+    this.muiTen.hidden = goc === null;
+    if (goc !== null) this.muiTen.style.transform = `rotate(${khoa.split('|')[0]}deg)`;
+    this.cachEl.textContent = goc === null || m === null ? '' : m < 4 ? 'Ngay đây' : `Cách ${khoa.split('|')[1]} m`;
+  }
+
+  /** Phương án bố cục 1–4 (V-308): việc bây giờ to nhất, tiến độ có số, phụ nhỏ / mờ. */
+  private phuongAn(c: DongChinh, phu: readonly DongPhu[], noi: NoiKhung | null): HTMLElement[] {
+    const [xong, tong] = c.soBuoc;
+    const so = c.dem ? `${c.dem[0]}/${c.dem[1]}` : `${xong}/${tong} bước`;
+    const tien = (): HTMLElement => {
+      const r = h('div', 'nvk-tien');
+      const vach = h('div', 'nvk-vach');
+      const i = h('i');
+      i.style.width = `${Math.round(c.tiLe * 100)}%`;
+      vach.append(i);
+      r.append(vach, h('b', 'nvk-dem', so));
+      return r;
+    };
+    const viec = (): HTMLElement => chuHan('b', 'nvk-viec', c.buoc);
+    const ghim = (text: string): HTMLElement => {
+      const m = h('div', 'nvk-meta');
+      m.append(net(NV_GHIM, 14, '#8A6A52', '2.4'), chuHan('span', '', text));
+      return m;
+    };
+    const them = (): HTMLElement[] => (phu.length ? [h('div', 'nvk-them', `+${phu.length} việc phụ`)] : []);
+    switch (this.kieu) {
+      case 1:
+        return [viec(), ghim(noi ? `${noi.ten} · ${c.ten}` : c.ten), tien(), ...them()];
+      case 2: {
+        const nhan = h('div', 'nvk-nhan');
+        if (c.theoDoi) nhan.append(net(NV_MAT, 14, '#3E8C6A'));
+        nhan.append(chuHan('span', '', noi ? `${c.ten} · ${noi.ten}` : c.ten));
+        const out: HTMLElement[] = [nhan, viec(), tien()];
+        if (phu.length) {
+          const box = h('div', 'nvk-phus');
+          for (const p of phu.slice(0, 2)) {
+            const row = h('div', `nvk-phu${p.tra ? ' tra' : ''}`);
+            const chu = h('div', 'nvk-phu-chu');
+            chu.append(chuHan('span', 'nvk-phu-ten', p.ten), h('small', '', `Việc phụ · ${p.giaoTen}`));
+            row.append(p.tra ? dauTron('?', 18) : h('i'), chu);
+            if (p.dem) row.append(h('b', '', `${p.dem[0]}/${p.dem[1]}`));
+            box.append(row);
+          }
+          out.push(h('div', 'nvk-gach'), box);
+        }
+        return out;
+      }
+      case 3: {
+        const dong = h('div', 'nvk-chi');
+        const tron = h('span', 'nvk-huong');
+        const mui = h('span', 'nvk-mui');
+        mui.append(net(MUI_TEN, 20, '#fff', '3'));
+        tron.append(mui);
+        const chu = h('div', 'nvk-chi-chu');
+        const cach = h('small', 'nvk-cach');
+        chu.append(chuHan('b', 'nvk-viec', noi ? `${noi.npc ? 'Tìm' : 'Đi tới'} ${noi.ten}` : c.buoc), cach);
+        if (noi) {
+          this.muiTen = mui;
+          this.cachEl = cach;
+          mui.hidden = true;
+        } else tron.append(net(NV_GHIM, 18, '#fff', '2.6'));
+        dong.append(tron, chu);
+        const sau = h('div', 'nvk-sau');
+        sau.append(chuHan('span', '', noi ? c.buoc : c.ten), h('b', 'nvk-dem', so));
+        return [dong, sau, ...them()];
+      }
+      default: {
+        const dong2 = h('div', 'nvk-tien4');
+        dong2.append(h('b', 'nvk-dem', so));
+        if (noi) dong2.append(h('span', '', `· ${noi.ten}`));
+        const vach = h('div', 'nvk-vach');
+        const i = h('i');
+        i.style.width = `${Math.round(c.tiLe * 100)}%`;
+        vach.append(i);
+        return [viec(), dong2, vach];
+      }
+    }
   }
 
   /** Ô có dấu tròn bên trái (5 chưa chọn · 3b trả được · 6 đạt). [dao] = chữ to trên, nhỏ dưới. */

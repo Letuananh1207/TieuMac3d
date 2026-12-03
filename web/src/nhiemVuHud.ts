@@ -21,6 +21,7 @@ import {
   chuDanhHieu,
   dichBuoc,
   chup,
+  chuongChinh,
   dichViec,
   docTheoDoi,
   ghiTheoDoi,
@@ -107,6 +108,9 @@ export class NhiemVuHud {
   private anh: AnhChup | null = null;
   private dauNpcs: { npc: Npc; dau: '!' | '?'; huy?: { at: THREE.Vector3; r: number } }[] = [];
   private dichCanh: DichCanh | null = null;
+  /** chỗ của bước dòng chính khung (phương án 3 — mũi tên + mét, V-308) */
+  private dichKhung: DichCanh | null = null;
+  private readonly huongTam = new THREE.Vector3();
   private lucLamMoi = 0;
   private lucDau = 0;
   private readonly tenCanhNho = new Map<string, string>();
@@ -256,6 +260,7 @@ export class NhiemVuHud {
       theoDoi,
       hidden: !mini || this.so.isOpen,
     });
+    if (this.khung.kieu === 3) this.huongKhung(f);
     this.host.muiTen.update(f.player, theoDoi ? this.dichCanh : null, mini && !this.so.isOpen);
     this.veDanhHieu();
   }
@@ -266,7 +271,10 @@ export class NhiemVuHud {
     this.ver = nv.ver;
     const t = tuyenXem(nv.luu, nv.td, this.host.tenNpc);
     this.t = t;
-    this.khung.ve(khungXem(t, this.chon));
+    const dk = dichViec(viecTheoDoi(t, this.chon) ?? chuongChinh(t));
+    this.dichKhung = this.khung.kieu ? this.viTri(dk) : null;
+    const noi = dk && this.dichKhung ? { ten: dk.canh === this.host.canh ? this.dichKhung.nhan : this.tenCanh(dk.canh), npc: dk.canh === this.host.canh && !!dk.npc } : null;
+    this.khung.ve(khungXem(t, this.chon), noi);
     this.so.lamMoi();
     // dấu trên đầu NPC của cảnh này
     const cum = this.host.spec.chuTro;
@@ -282,6 +290,17 @@ export class NhiemVuHud {
     this.dichCanh = this.viTri(this.dichTheoDoi(t));
     this.veBanDo();
     this.baoSuKien(t);
+  }
+
+  /** Phương án 3: góc (so với hướng nhìn camera) + khoảng cách từ người chơi tới chỗ của bước. */
+  private huongKhung(f: NhiemVuFrame): void {
+    const d = this.dichKhung;
+    if (!d) return this.khung.huong(null, null);
+    const dx = d.x - f.player.x;
+    const dz = d.z - f.player.z;
+    const fw = f.camera.getWorldDirection(this.huongTam);
+    const goc = (Math.atan2(fw.x * dz - fw.z * dx, fw.x * dx + fw.z * dz) * 180) / Math.PI;
+    this.khung.huong(goc, Math.hypot(dx, dz));
   }
 
   /** Đích theo dõi: bước hiện tại của việc theo dõi; đạt mục tiêu → Mặc Ông (nâng mục tiêu ở Học Đường). */

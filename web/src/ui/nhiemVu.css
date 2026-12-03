@@ -68,6 +68,77 @@ body.ban-may #nvKhung{top:calc(16px + var(--minimap) + 20px);width:236px}
 body.ban-may #nvKhung .nvk-phus,body.ban-may #nvKhung .nvk-gach{display:flex}
 body.ban-may #nvKhung .nvk-gach{display:block}
 
+/* ---------- phương án bố cục thử (V-308, ?khung-nv=1..4) — chính 16, phụ ≥ 13, tiến độ có số, chạm ≥ 44 ---------- */
+#nvKhung.pa{width:224px}
+#nvKhung.pa .nvk-the{gap:7px;padding:10px 12px 12px;border-radius:14px}
+#nvKhung.pa .nvk-dau{min-height:24px}
+#nvKhung.pa .nvk-ten{font-size:13px}
+#nvKhung.pa .nvk-tai{position:relative;width:44px;height:44px;margin:-12px -14px -12px auto;background:none}
+#nvKhung.pa .nvk-tai::before{content:'';position:absolute;inset:9px;border-radius:8px;background:rgba(91,59,38,.08)}
+#nvKhung.pa .nvk-tai svg{position:relative}
+#nvKhung.pa .nvk-cham{min-width:18px;height:18px;font-size:11px;line-height:15px}
+#nvKhung.pa .nvk-viec{font-size:16px;font-weight:800;line-height:1.3;color:var(--nv-muc);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nvKhung.pa .nvk-meta,#nvKhung.pa .nvk-nhan{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--nv-muted);min-width:0}
+#nvKhung.pa .nvk-meta>span,#nvKhung.pa .nvk-nhan>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nvKhung.pa .nvk-meta>svg,#nvKhung.pa .nvk-nhan>svg{flex:none}
+#nvKhung.pa .nvk-tien{display:flex;align-items:center;gap:8px}
+#nvKhung.pa .nvk-tien .nvk-vach{flex:1}
+#nvKhung.pa .nvk-vach{height:6px}
+#nvKhung.pa .nvk-dem{font-size:13px;color:var(--nv-son-dam)}
+#nvKhung.pa .nvk-them{font-size:13px;font-weight:600;color:var(--nv-muted);opacity:.85}
+#nvKhung.pa .nvk-o-chu small,#nvKhung.pa .nvk-goi-y,#nvKhung.pa .nvk-nhan{font-size:13px}
+#nvKhung.pa .nvk-o-chu b,#nvKhung.pa .nvk-buoc{font-size:16px}
+/* 2 · danh sách 2 tầng */
+#nvKhung.pa-2 .nvk-gach{opacity:.7}
+#nvKhung.pa-2 .nvk-phus{gap:8px}
+#nvKhung.pa-2 .nvk-phu{align-items:flex-start;gap:8px}
+#nvKhung.pa-2 .nvk-phu>i{width:8px;height:8px;margin:6px 5px 0}
+#nvKhung.pa-2 .nvk-phu-chu{flex:1;min-width:0;display:flex;flex-direction:column}
+#nvKhung.pa-2 .nvk-phu-ten{font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nvKhung.pa-2 .nvk-phu small{font-size:13px;font-weight:600;color:var(--nv-muted);opacity:.85}
+#nvKhung.pa-2 .nvk-phu>b{font-size:13px;margin-top:1px}
+#nvKhung.pa-2 .nvk-phu.tra .nvk-phu-ten{color:var(--nv-son-dam)}
+/* 3 · thẻ chỉ đường */
+#nvKhung.pa-3 .nvk-chi{display:flex;align-items:center;gap:10px}
+#nvKhung.pa-3 .nvk-huong{flex:none;width:38px;height:38px;border-radius:50%;background:var(--nv-ngoc);border:2px solid #fff;box-shadow:0 2px 6px rgba(36,50,58,.25);display:flex;align-items:center;justify-content:center}
+#nvKhung.pa-3 .nvk-mui{display:flex;transition:transform .15s linear}
+#nvKhung.pa-3 .nvk-mui[hidden]{display:none}
+#nvKhung.pa-3 .nvk-chi-chu{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#nvKhung.pa-3 .nvk-cach{font-size:13px;font-weight:700;color:var(--nv-ngoc-dam)}
+#nvKhung.pa-3 .nvk-cach:empty{display:none}
+#nvKhung.pa-3 .nvk-sau{display:flex;align-items:baseline;gap:8px;padding-top:7px;border-top:1px solid rgba(214,188,156,.7);font-size:13px;font-weight:600;color:var(--nv-muted)}
+#nvKhung.pa-3 .nvk-sau>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 4 · tối giản: không đầu khung, chỉ nút thu ở góc */
+#nvKhung.pa-4 .nvk-the{padding:12px 40px 12px 14px;gap:6px}
+#nvKhung.pa-4 .nvk-dau{position:absolute;top:2px;right:2px;min-height:0}
+#nvKhung.pa-4 .nvk-dau>img,#nvKhung.pa-4 .nvk-ten{display:none}
+#nvKhung.pa-4 .nvk-tai{margin:0}
+#nvKhung.pa-4 .nvk-cham{position:absolute;top:4px;left:-10px}
+#nvKhung.pa-4 .nvk-tien4{display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:700;color:var(--nv-muted);white-space:nowrap;overflow:hidden}
+#nvKhung.pa-4 .nvk-tien4 .nvk-dem{font-size:15px}
+#nvKhung.pa-4 .nvk-tien4>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* màn ngang (cao 390 — không chạm cần đi): bỏ đầu khung (nút thu lên góc như 4), bỏ dòng việc phụ */
+@media (orientation:landscape){
+  #nvKhung.pa{width:240px}
+  #nvKhung.pa .nvk-the{padding:10px 40px 10px 12px;gap:5px}
+  #nvKhung.pa .nvk-dau{position:absolute;top:2px;right:2px;min-height:0}
+  #nvKhung.pa .nvk-dau>img,#nvKhung.pa .nvk-ten,#nvKhung.pa .nvk-them{display:none}
+  #nvKhung.pa .nvk-tai{margin:0}
+  #nvKhung.pa .nvk-cham{position:absolute;top:4px;left:-10px}
+}
+body.ban-may #nvKhung.pa .nvk-the{padding:10px 12px 12px;gap:7px}
+body.ban-may #nvKhung.pa .nvk-dau{position:static;min-height:24px}
+body.ban-may #nvKhung.pa .nvk-dau>img,body.ban-may #nvKhung.pa .nvk-ten{display:block}
+body.ban-may #nvKhung.pa .nvk-them{display:block}
+body.ban-may #nvKhung.pa .nvk-tai{margin:-12px -14px -12px auto}
+body.ban-may #nvKhung.pa .nvk-cham{position:static}
+body.ban-may #nvKhung.pa-4 .nvk-the{padding:12px 40px 12px 14px}
+body.ban-may #nvKhung.pa-4 .nvk-dau{position:absolute}
+body.ban-may #nvKhung.pa-4 .nvk-dau>img,body.ban-may #nvKhung.pa-4 .nvk-ten{display:none}
+body.ban-may #nvKhung.pa-4 .nvk-tai{margin:0}
+body.ban-may #nvKhung.pa-4 .nvk-cham{position:absolute}
+body.ban-may #nvKhung.pa{width:240px}
+
 /* ---------- dấu trên đầu NPC + mép màn + mũi tên (DOM — 0 draw call) ---------- */
 #nvCanh{position:fixed;inset:0;z-index:3;pointer-events:none}
 #nvCanh[hidden]{display:none}
