@@ -704,6 +704,8 @@ export interface WaterSpec {
   shape?: 'trang';
   /** ao chữ nhật: cạnh không xây bờ (nối liền ao khác — ngã ba kênh): bac (−z) · nam (+z) · dong (+x) · tay (−x) */
   open?: (typeof SIDES)[number][];
+  /** ao cảnh chữ nhật (V-326): tâm các cụm sen thêm (toạ độ cảnh) — lá súng to + sen hồng nở cao + lá sen đứng; thiếu = như cũ */
+  sen?: [number, number][];
 }
 
 /**

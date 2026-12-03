@@ -374,7 +374,7 @@
       "rotY": 270,
       "title": "Mặc Trì Thuỷ Tạ",
       "roofColor": "#3a3e46",
-      "pillarH": 2.8,
+      "pillarH": 4.2,
       "pillarR": 0.2,
       "plinthH": 0.45,
       "benches": true,
@@ -382,7 +382,7 @@
         "over": 3,
         "bodyW": 7.2,
         "bodyD": 4.8,
-        "roofH": 1.25
+        "roofH": 1.8
       }
     },
     {
@@ -428,7 +428,8 @@
       "x": 31.3,
       "z": 15,
       "w": 12,
-      "d": 9
+      "d": 9,
+      "sen": [[26.5, 18.3], [33.0, 11.4], [32.7, 18.6]]
     }
   ],
   "seats": [
@@ -1127,6 +1128,24 @@
         "d": 26,
         "count": 3,
         "collide": false
+      },
+      {
+        "kind": "truc",
+        "x": 43.1,
+        "z": 15,
+        "w": 2.6,
+        "d": 10.4,
+        "count": 16,
+        "scale": 1.5
+      },
+      {
+        "kind": "tung",
+        "x": 44,
+        "z": 15,
+        "w": 1,
+        "d": 8,
+        "count": 3,
+        "scale": 1.7
       }
     ],
     "ring": {

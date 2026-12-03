@@ -14,7 +14,7 @@ import { CHAO, diCuDang, diCuMoi, diCuTien, dungLauDang, gayDanDang, goMoDang, N
 import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
 import { GO_MO_DI, soTiengGoDi, tayGo, tocGoDi, tronGoMoDi } from './goMoDi';
-import { QUY_NGOI } from './dangNgoi';
+import { QUY_NGOI, quyMotGoi } from './dangNgoi';
 import { DongTac, TINH, tinhTheoModel, type Tinh, type TinhId } from './dongTac';
 import { propFor, workPose } from './lamVuonDang';
 import { themRanh } from './ranhXuong';
@@ -157,6 +157,8 @@ export function mixamoCharacter(
       const em = state?.emote ? emotePose(state.emote.id, state.emote.t, state.emote.len) : wp;
       const ew = em ? em.w * (1 - move) * (1 - airB) : 0;
       if (em) tronDang7(pose, em, ew, cal);
+      // rắc mồi cho cá (V-326): quỳ một gối — chân + hạ thân theo cao háng model
+      if (wp?.quy && !state?.emote) quyMotGoi(pose, wp.quy * ew, mx.hipY);
       // mắt (R-MAT-2): híp / nhắm theo biểu cảm, chào, vươn vai, gảy đàn; ngồi nghỉ lâu → ngủ gật, đầu gục theo nhịp thở
       // nhạc công (V-289): mí theo chỗ nhìn (dây → khép hờ, câu chậm → khép thêm, ngước → mở), chớp khi đổi hướng nhìn
       const g = state?.gay;

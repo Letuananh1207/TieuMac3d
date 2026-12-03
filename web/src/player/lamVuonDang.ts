@@ -37,6 +37,15 @@ export const isWork = (id: string): id is WorkId => (WORK_IDS as readonly string
 export const ROT = 'rot';
 export const ROT_LEN = 2;
 
+/**
+ * Rắc mồi cho cá (R-AO-1, V-326): quỳ một gối trên bậc đá (gối phải chạm bậc, chân trái co phía trước), tay trái tựa gối, tay phải
+ * vốc rắc hai nắm thấp ra mặt nước (tay áo giữ thấp — không giơ cao), đầu cúi nhìn cá. Hạ người 0,35 s, đứng dậy 0,4 s cuối.
+ */
+export const RAC_MOI = 'rac-moi';
+export const RAC_LEN = 2.2;
+/** mốc hai nắm mồi rơi (s) */
+export const RAC_FX: readonly number[] = [0.95, 1.5];
+
 /** Thầy giảng (R-LOP-8, V-243): viết bảng (quay vào bảng, tay phải đưa lên mặt bảng, rung nhẹ theo nét) · chỉ bảng (tay trái duỗi về bảng). */
 export const VIET_BANG = 'viet-bang';
 export const CHI_BANG = 'chi-bang';
@@ -48,6 +57,8 @@ export const propFor = (id: string): PropId | null => (isWork(id) ? PROP_OF[id] 
 /** Dáng làm vườn = dáng biểu cảm + độ nghiêng đồ cầm tay `tilt` (0 thẳng … 1 nghiêng hết — miệng bình chúc xuống). */
 export interface WorkPose extends EmotePose {
   tilt: number;
+  /** quỳ một gối (0 … 1) — chỉ nhân vật xương Mixamo dựng chân (`dangNgoi.ts` `quyMotGoi`); thiếu = đứng */
+  quy?: number;
 }
 
 const REST = 0.4;
@@ -68,11 +79,29 @@ export function workWeight(t: number, len: number): number {
 const bump = (t: number, c: number, w: number): number => Math.max(0, 1 - Math.abs(t - c) / w);
 
 /** Dáng việc `id` ở giây `t` (thời lượng `len`, mặc định `WORK_LEN`). Mã lạ → null. */
-export function workPose(id: string, t: number, len = isWork(id) ? WORK_LEN[id] : id === ROT ? ROT_LEN : 1): WorkPose | null {
-  if (!isWork(id) && id !== ROT && !isGiang(id)) return null;
+export function workPose(id: string, t: number, len = isWork(id) ? WORK_LEN[id] : id === ROT ? ROT_LEN : id === RAC_MOI ? RAC_LEN : 1): WorkPose | null {
+  if (!isWork(id) && id !== ROT && !isGiang(id) && id !== RAC_MOI) return null;
   const p: WorkPose = { w: workWeight(t, len), aLx: -0.12, aLz: -REST, aRx: -0.12, aRz: REST, hipsX: 0, hipsY: 0, headX: 0, headY: 0, headZ: 0, lift: 0, tilt: 0 };
   const k = Math.min(1, Math.max(0, t / len));
   switch (id) {
+    case RAC_MOI: {
+      // quỳ: hạ / đứng chậm hơn việc vườn; tay phải vốc → vung thấp ra trước-dưới ở hai mốc; tay trái tựa gối trái
+      p.w = smooth(Math.min(1, t / 0.35, (len - t) / 0.4));
+      p.quy = 1;
+      const sw = Math.max(bump(t, RAC_FX[0], 0.2), bump(t, RAC_FX[1], 0.2));
+      p.aLx = -0.55;
+      p.aLz = -(REST + 0.05);
+      p.aLxE = -0.35;
+      p.eL = -0.75;
+      p.aRx = -0.55 - 0.35 * sw;
+      p.aRz = REST + 0.12;
+      p.aRxE = -0.45 - 0.3 * sw;
+      p.eR = -0.55 + 0.35 * sw;
+      p.hipsX = 0.32;
+      p.hipsY = -0.08 * sw;
+      p.headX = 0.42;
+      break;
+    }
     case 'gieo':
     case 'bon': {
       // tay trái ôm túi trước bụng; tay phải vốc rồi vung rắc 2 lần (đúng mốc WORK_FX); cúi vừa, đầu nhìn xuống luống

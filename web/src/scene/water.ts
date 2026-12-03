@@ -103,18 +103,24 @@ function pondDecor(style: Style, soft?: SoftWater) {
     top: [lambert(top), lambert(top.clone().lerp(stone, 0.45))],
     side: lambert(side),
     stones: [lambert(side.clone().multiplyScalar(0.9)), lambert(stone.clone().multiplyScalar(0.85)), lambert(side.clone().lerp(stone, 0.5))],
-    pad: lambert(pl.pad),
+    pad: lambert(pl.pad, { side: THREE.DoubleSide }), // lá sen đứng hình ô nhìn từ dưới (V-326)
     lotus: lambert(pl.lotus),
   };
   const reeds: THREE.BufferGeometry[] = [];
   return {
-    add(g: THREE.Group, o: PondOutline, seed: number, waterY: number): void {
-      const parts = pondBank(o, seed, waterY);
+    add(g: THREE.Group, o: PondOutline, seed: number, waterY: number, sen: readonly [number, number][] = [], cuts: readonly Rect[] = []): void {
+      const parts = pondBank(o, seed, waterY, sen);
       g.add(new THREE.Mesh(parts.top[0], mats.top[0]), new THREE.Mesh(parts.top[1], mats.top[1]), new THREE.Mesh(parts.side, mats.side));
       parts.stones.forEach((geo, i) => geo && g.add(new THREE.Mesh(geo, mats.stones[i])));
       if (parts.pads) g.add(new THREE.Mesh(parts.pads, mats.pad));
       if (parts.flowers) g.add(new THREE.Mesh(parts.flowers, mats.lotus));
-      const r = pondReeds(o, seed, new THREE.Color(pl.reed), new THREE.Color(pl.reedTip));
+      // khóm lau không mọc dưới sàn thuỷ tạ (vùng `cuts` nới 1,2 m ra bờ — V-326)
+      const [px, pz, ry] = [g.position.x, g.position.z, g.rotation.y];
+      const duoiSan = (x: number, z: number): boolean => {
+        const [wx, wz] = [px + x * Math.cos(ry) + z * Math.sin(ry), pz - x * Math.sin(ry) + z * Math.cos(ry)];
+        return cuts.some((c) => wx > c.minX - 1.2 && wx < c.maxX + 1.2 && wz > c.minZ - 1.2 && wz < c.maxZ + 1.2);
+      };
+      const r = pondReeds(o, seed, new THREE.Color(pl.reed), new THREE.Color(pl.reedTip), duoiSan);
       if (r) {
         g.updateWorldMatrix(true, false);
         reeds.push(r.applyMatrix4(g.matrixWorld));
@@ -213,7 +219,13 @@ export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSp
         ['tay', -p.w / 2 + k, 0, t, p.d + t],
         ['dong', p.w / 2 - k, 0, t, p.d + t],
       ];
-      if (pond) decor.add(g, outline, idx + 1, 0.06);
+      // cụm sen thêm (V-326): toạ độ cảnh → cục bộ ao
+      const a = (rot * Math.PI) / 180;
+      const sen = (p.sen ?? []).map(([x, z]): [number, number] => {
+        const [dx, dz] = [x - p.x, z - p.z];
+        return [dx * Math.cos(a) - dz * Math.sin(a), dx * Math.sin(a) + dz * Math.cos(a)];
+      });
+      if (pond) decor.add(g, outline, idx + 1, 0.06, sen, cuts);
       else for (const [side, x, z, w, d] of edges) {
         if (p.open?.includes(side as (typeof SIDES)[number])) continue;
         // kè: từ dưới mặt nước lên cao 0,15 trên mặt đất

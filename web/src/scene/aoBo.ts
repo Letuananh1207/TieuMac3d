@@ -175,7 +175,11 @@ export interface PondBankParts {
   flowers: THREE.BufferGeometry | null;
 }
 
-export function pondBank(o: PondOutline, seed: number, waterY: number): PondBankParts {
+/**
+ * `sen` (V-326, `WaterSpec.sen`): tâm các cụm sen thêm (toạ độ cục bộ của ao) — mỗi cụm 5 lá súng to (0,3…0,5 m) + 1–2 bông sen hồng
+ * nở trên cuống cao 0,3…0,5 m (hai vòng cánh xoè, đài sen xanh) + 1 lá sen đứng hình ô. Nơi gọi tự chọn chỗ tránh vòng bơi ngỗng / cá.
+ */
+export function pondBank(o: PondOutline, seed: number, waterY: number, sen: readonly [number, number][] = []): PondBankParts {
   const loop = outlineLoop(o);
   const top = ringBand(loop, o.R, TOP_FROM, TOP_TO, seed);
   const parts = [...ringBand(loop, o.R, 0, TOP_FROM, seed), ...ringBand(loop, o.R, TOP_TO, PROFILE.length - 1, seed)].map((g) => {
@@ -266,17 +270,72 @@ export function pondBank(o: PondOutline, seed: number, waterY: number): PondBank
       }
     }
   });
+  sen.forEach(([cx, cz], ci) => lotusCluster(cx, cz, seed * 23 + ci * 41, waterY, padList, flowerList));
   const pads = padList.length ? mergeGeometries(padList) : null;
   const flowers = flowerList.length ? mergeGeometries(flowerList) : null;
   for (const g of [...padList, ...flowerList]) g.dispose();
   return { top, side, stones, pads, flowers };
 }
 
+/** Một bông sen nở: 6 cánh ngoài xoè + 5 cánh trong khum, gốc ở (0; 0; 0), cao ~0,2 m. Cánh = bầu dục dẹt 6 × 3 mặt. */
+function lotusBloom(): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const ring = (n: number, tilt: number, len: number, off: number): void => {
+    for (let i = 0; i < n; i++) {
+      const p = new THREE.SphereGeometry(1, 6, 3);
+      p.scale(0.055, len, 0.022);
+      p.translate(0, len, 0);
+      p.rotateX(tilt);
+      p.rotateY(off + (i / n) * Math.PI * 2);
+      out.push(p);
+    }
+  };
+  ring(6, 0.95, 0.1, 0);
+  ring(5, 0.4, 0.09, 0.5);
+  return out;
+}
+
+/** Cụm sen (V-326): lá súng to quanh tâm, bông sen hồng nở trên cuống cao, một lá sen đứng hình ô. Cuống + đài cùng màu lá. */
+function lotusCluster(cx: number, cz: number, k0: number, waterY: number, pads: THREE.BufferGeometry[], flowers: THREE.BufferGeometry[]): void {
+  for (let j = 0; j < 5; j++) {
+    const k = k0 + j * 4.7;
+    const ang = (j / 5) * Math.PI * 2 + hash(k) * 0.9;
+    const d = j === 0 ? 0 : 0.45 + hash(k + 1) * 0.35;
+    const r = 0.3 + hash(k + 2) * 0.2;
+    const pad = new THREE.CircleGeometry(r, 10, 0.35, Math.PI * 2 - 0.35);
+    pad.rotateX(-Math.PI / 2);
+    pad.rotateY(hash(k + 3) * Math.PI * 2);
+    pad.translate(cx + Math.cos(ang) * d, waterY + 0.014 + j * 0.002, cz + Math.sin(ang) * d);
+    pads.push(pad);
+  }
+  const blooms = 1 + (hash(k0 + 9) < 0.6 ? 1 : 0);
+  for (let b = 0; b < blooms; b++) {
+    const k = k0 + 30 + b * 7.1;
+    const ang = hash(k) * Math.PI * 2;
+    const [x, z] = [cx + Math.cos(ang) * 0.3 * b, cz + Math.sin(ang) * 0.3 * b];
+    const h = 0.3 + hash(k + 1) * 0.2;
+    const stem = new THREE.CylinderGeometry(0.012, 0.016, h, 4).translate(x, waterY + h / 2, z);
+    pads.push(stem);
+    const pod = new THREE.CylinderGeometry(0.035, 0.02, 0.05, 6).translate(x, waterY + h + 0.035, z);
+    pads.push(pod);
+    for (const p of lotusBloom()) flowers.push(p.translate(x, waterY + h, z));
+  }
+  // lá sen đứng: ô nông trên cuống cao 0,55…0,7 m, lệch về một phía cụm
+  const k = k0 + 60;
+  const ang = hash(k) * Math.PI * 2;
+  const [x, z] = [cx + Math.cos(ang) * 0.55, cz + Math.sin(ang) * 0.55];
+  const h = 0.55 + hash(k + 1) * 0.15;
+  pads.push(new THREE.CylinderGeometry(0.012, 0.016, h, 4).translate(x, waterY + h / 2, z));
+  const leaf = new THREE.ConeGeometry(0.34, 0.1, 10).rotateX(Math.PI).translate(x, waterY + h + 0.03, z);
+  pads.push(leaf);
+}
+
 /**
  * Khóm cỏ lau ven bờ (ngoài vành đá): 2–3 khóm ở góc, mỗi khóm 13 lá cao 0,95…1,55 m nghiêng ra ngoài. Màu đỉnh gốc xanh →
  * ngọn vàng rơm; thuộc tính `aSway` (0 gốc → 1 ngọn) cho gió. `green`, `straw`: màu gốc / ngọn.
  */
-export function pondReeds(o: PondOutline, seed: number, green: THREE.Color, straw: THREE.Color): THREE.BufferGeometry | null {
+/** `bo` (V-326): bỏ khóm có gốc (toạ độ cục bộ) rơi vào chỗ này — vd. dưới sàn thuỷ tạ. */
+export function pondReeds(o: PondOutline, seed: number, green: THREE.Color, straw: THREE.Color, bo: (x: number, z: number) => boolean = () => false): THREE.BufferGeometry | null {
   const loop = outlineLoop(o);
   const pos: number[] = [];
   const col: number[] = [];
@@ -287,6 +346,7 @@ export function pondReeds(o: PondOutline, seed: number, green: THREE.Color, stra
     const r = o.R + 0.45;
     const bx = p.cx + p.nx * r;
     const bz = p.cz + p.nz * r;
+    if (bo(bx, bz)) return;
     for (let b = 0; b < 13; b++) {
       const k = seed * 19 + si * 23 + b * 3.7;
       const h = 0.95 + hash(k) * 0.6;

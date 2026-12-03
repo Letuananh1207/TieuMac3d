@@ -136,7 +136,8 @@ export function taLayout(b: Ta): TaLayout {
     cushion,
     brushPot: { x: desk.w / 2 - 0.22, z: desk.z - 0.12 },
     inkstone: { x: -desk.w / 2 + 0.28, z: desk.z },
-    wall: { z: zB - 0.05, w: ta.bodyW, h: colH - 0.35, moonY: 1.45, moonR: 0.8 },
+    // cửa sổ tròn theo cao cột (V-326 nâng trần: cột 2,8 → 4,2 m; 2,8 m giữ đúng số cũ 1,45 / 0,8)
+    wall: { z: zB - 0.05, w: ta.bodyW, h: colH - 0.35, moonY: colH * 0.5 + 0.05, moonR: Math.min(1.1, (0.8 * colH) / 2.8) },
     feed: { x: 0, z: gapSteps[0].z, h: gapSteps[0].h },
     lure: { x: 0, z: lastStep.z + STEP_D / 2 + 0.9 },
     cuts: [

@@ -1,19 +1,19 @@
 /**
  * Ghép "Cho cá ăn" ở Mặc Trì Thuỷ Tạ (R-AO-1, V-317): đàn cá chép trên ao có thuỷ tạ (`scene/caAo.ts`), nút nổi "Cho cá ăn" trên khe
- * bậc (`ui/choCaButton.ts`, phím E — R-DIEU-10), bấm → nhân vật tự bước lên bậc trên, quay ra ao, rắc mồi 2 lần (dáng gieo hạt
- * R-VUON-13) → hạt rơi + gợn, cả đàn cá tụ lại 8 giây. Luật thuần `zones/choCa.ts`. Mồi miễn phí, không đụng ví. Cảnh không có chỗ cho
+ * bậc (`ui/choCaButton.ts`, phím E — R-DIEU-10), bấm → nhân vật tự bước lên bậc trên, quay ra ao, quỳ một gối rắc mồi 2 nắm (dáng
+ * `RAC_MOI`, V-326) → hạt rơi + gợn, cả đàn cá tụ lại 8 giây. Luật thuần `zones/choCa.ts`. Mồi miễn phí, không đụng ví. Cảnh không có chỗ cho
  * cá (`world.feeds` rỗng) → không dựng gì.
  */
 import * as THREE from 'three';
 import type { PlayerController } from './player/controller';
-import { WORK_FX, WORK_LEN } from './player/lamVuonDang';
+import { RAC_FX, RAC_LEN, RAC_MOI } from './player/lamVuonDang';
 import type { FeedSpot } from './scene/buildings';
 import { addKoi, type KoiPond } from './scene/caAo';
 import type { WaterSpec } from './scene/spec';
 import type { GroundY } from './scene/terrainHeight';
 import { waterSurfaceAt } from './scene/water';
 import { ChoCaButton } from './ui/choCaButton';
-import { batDauRac, caDangTu, choCaGan, choCaMoi, nutChoCa, racXong, roiMoi, SO_CA, SO_LAN_RAC, troiGio, vongCa, type ChoCaState } from './zones/choCa';
+import { batDauRac, caDangTu, choCaGan, choCaMoi, nutChoCa, racXong, roiMoi, SO_CA, troiGio, vongCa, type ChoCaState } from './zones/choCa';
 
 interface Ao {
   feed: FeedSpot;
@@ -69,7 +69,7 @@ export class ChoCa {
     const next = batDauRac(this.s);
     const ao = this.aos.find((a) => a.feed === f);
     if (!next || !ao) return false;
-    const ok = this.player.walkTo(f.x, f.z, f.lure.x, f.lure.z, () => this.rac(ao, 1), () => (this.s = racXong(this.s)));
+    const ok = this.player.walkTo(f.x, f.z, f.lure.x, f.lure.z, () => this.rac(ao), () => (this.s = racXong(this.s)));
     if (!ok) return false;
     this.s = next;
     this.dang = ao;
@@ -77,20 +77,15 @@ export class ChoCa {
     return true;
   }
 
-  private rac(ao: Ao, lan: number): void {
-    let huy = false; // điều khiển đi giữa chừng: diễn nốt lần này rồi thôi (R-AO-1)
-    const ok = this.player.work(
-      'gieo',
-      WORK_LEN.gieo,
-      () => (lan < SO_LAN_RAC && !huy ? this.rac(ao, lan + 1) : (this.s = racXong(this.s))),
-      () => (huy = true),
-    );
+  private rac(ao: Ao): void {
+    // một lần diễn = quỳ xuống, rắc 2 nắm (SO_LAN_RAC), đứng dậy; điều khiển đi giữa chừng: diễn nốt rồi thôi (R-AO-1)
+    const ok = this.player.work(RAC_MOI, RAC_LEN, () => (this.s = racXong(this.s)));
     if (!ok) {
       this.s = racXong(this.s);
       return;
     }
     this.dang = ao;
-    this.hen = [...WORK_FX.gieo.at];
+    this.hen = [...RAC_FX];
   }
 
   /** Mỗi khung: `ranh` = không ngồi / thoại / bay / bảng / màn tải (như nút "Ngồi"). */
@@ -103,7 +98,7 @@ export class ChoCa {
       while (this.hen.length && this.hen[0] <= 0) {
         this.hen.shift();
         const f = ao.feed;
-        const hand = new THREE.Vector3(p.x + Math.sin(f.rotY) * 0.45, p.y + 0.75, p.z + Math.cos(f.rotY) * 0.45);
+        const hand = new THREE.Vector3(p.x + Math.sin(f.rotY) * 0.5, p.y + 0.45, p.z + Math.cos(f.rotY) * 0.5); // tay khi quỳ
         ao.koi.rac(hand, f.lure);
         this.s = roiMoi(this.s);
       }

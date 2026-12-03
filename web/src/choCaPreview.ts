@@ -1,11 +1,11 @@
 /**
  * Canvas 3D — đàn cá chép ao Mặc Trì như app (V-317, R-AO-1): mọi trang có đàn cá lượn; `?dang=cho-ca[&t=<giây>]` — nhân vật đứng bậc
- * khe thuỷ tạ, dáng rắc mồi (gieo hạt R-VUON-13, khung tay vung), đã rắc 2 nắm, chạy trước `t` giây (mặc định 2,5) → hạt trên mặt nước,
+ * khe thuỷ tạ, dáng quỳ một gối rắc mồi (`RAC_MOI` V-326, khung tay vung), đã rắc 2 nắm, chạy trước `t` giây (mặc định 2,5) → hạt trên mặt nước,
  * gợn, cá xoáy quanh mồi (chụp so concept).
  */
 import * as THREE from 'three';
 import type { CharacterState } from './player/character';
-import { WORK_FX, WORK_LEN } from './player/lamVuonDang';
+import { RAC_FX, RAC_LEN, RAC_MOI } from './player/lamVuonDang';
 import type { FeedSpot } from './scene/buildings';
 import { addKoi } from './scene/caAo';
 import type { WaterSpec } from './scene/spec';
@@ -35,8 +35,8 @@ export function addChoCaPreview(
     const { f, koi } = kois[0];
     root.position.set(f.x, f.y, f.z);
     facing.rotation.y = f.rotY;
-    pose.work = { id: 'gieo', t: WORK_FX.gieo.at[1], len: WORK_LEN.gieo };
-    const hand = new THREE.Vector3(f.x + Math.sin(f.rotY) * 0.45, f.y + 0.75, f.z + Math.cos(f.rotY) * 0.45);
+    pose.work = { id: RAC_MOI, t: RAC_FX[1], len: RAC_LEN };
+    const hand = new THREE.Vector3(f.x + Math.sin(f.rotY) * 0.45, f.y + 0.45, f.z + Math.cos(f.rotY) * 0.45);
     const t = Number(params.get('t')) || 2.5;
     for (let i = 0; i < t * 30; i++) {
       if (i === 0 || i === 20) koi.rac(hand, f.lure);

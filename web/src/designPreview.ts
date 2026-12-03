@@ -518,6 +518,11 @@ async function boot(): Promise<void> {
     for (let i = 0; i < 4; i++) ngoi.update(0.2, camera, third);
     return { ngoi, third };
   }
+  // ?tua=<giây> — chạy trước cảnh động (vật bơi / bay, đàn cá) rồi mới chụp: chụp headless thời gian ảo gần như không trôi (V-326)
+  for (let i = 0; i < Math.min(3600, (Number(params.get('tua')) || 0) * 30); i++) {
+    world.update(1 / 30, character.root.position, camera.position);
+    choCa?.(1 / 30);
+  }
   function tick(): void {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (mat) {

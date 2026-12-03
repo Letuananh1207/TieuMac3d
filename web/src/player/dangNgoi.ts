@@ -9,7 +9,7 @@
  * dương = dạng ra, tay phải ngược dấu. Bộ số giải từ hướng đùi / ống chân / bàn chân / cánh tay mong muốn (khung nhân vật,
  * số xương model `nhan-vat.glb`) rồi chỉnh theo ảnh chụp; tay chibi ngắn (vai cao ~0,7 m trên mặt ngồi, cả tay ~0,5 m).
  */
-import type { Euler3, Joint } from './dongTac';
+import type { Euler3, Joint, Pose } from './dongTac';
 
 export interface DangNgoi {
   /** tâm khớp háng cách mặt ngồi (m, khung model đã co giãn — như `SIT_SEAT_PLAYER`) */
@@ -62,4 +62,27 @@ function mixTo(e: Euler3, to: Euler3, w: number): void {
 /** trộn riêng trục `x` (cúi) */
 function mixX(e: Euler3, x: number, w: number): void {
   e[0] += (x - e[0]) * w;
+}
+
+/**
+ * Quỳ một gối (rắc mồi cho cá — V-326): chân trái co phía trước (đùi ngang, ống chân đứng, bàn chân phẳng), gối phải chạm đất (đùi
+ * gần đứng, ống chân nằm ra sau, mũi chân chống). `tiLe` = cao khớp háng khi quỳ / khi đứng (≈ ống chân / cả chân).
+ */
+export const QUY_MOT_GOI = {
+  tiLe: 0.55,
+  j: {
+    upLegL: [-1.45, 0, 0.06],
+    legL: [1.45, 0, 0],
+    footL: [0, 0, 0],
+    upLegR: [0.12, 0, -0.06],
+    legR: [1.55, 0, 0],
+    footR: [0.5, 0, 0],
+  } as Partial<Record<Joint, Euler3>>,
+};
+
+/** trộn chân quỳ một gối vào [pose] theo [w], hạ thân theo cao háng [hipY] của model */
+export function quyMotGoi(pose: Pose, w: number, hipY: number): void {
+  if (!(w > 0)) return;
+  for (const [k, e] of Object.entries(QUY_MOT_GOI.j) as [Joint, Euler3][]) mixTo(pose.j[k], e, w);
+  pose.lift -= hipY * (1 - QUY_MOT_GOI.tiLe) * w;
 }

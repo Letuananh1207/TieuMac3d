@@ -151,15 +151,32 @@ export function thuyTa(g: THREE.Group, b: BuildingSpec, style: Style): void {
     const m = new THREE.Mesh(geo, lambert(WOOD_DARK, { side: THREE.DoubleSide }));
     roof.add(m);
   }
+  // bờ nóc (V-326): ống mềm thay khối hộp, hai đầu cong vểnh lên cuộn; đầu hồi có ván gió viền hai cạnh dốc
+  // + bờ hồi chạy từ đầu nóc xuống mái — cùng vật liệu viền, gộp theo vật liệu nên không thêm lượt vẽ
   const ridge = lambert(b.trim ?? style.ridge);
-  const rb = new THREE.Mesh(new THREE.BoxGeometry(2 * a + 0.4, 0.2, 0.26), ridge);
-  rb.position.set(0, roofY + rh + 0.06, 0);
-  roof.add(rb);
+  const ry = roofY + rh + 0.04;
+  const tube = (pts: [number, number, number][], r: number, seg = 14): void => {
+    const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+    roof.add(new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r, 6, false), ridge));
+  };
+  const e = gx; // bờ nóc chạy tới đỉnh tam giác hồi
+  tube([[-e - 0.22, ry + 0.42, 0], [-e - 0.12, ry + 0.2, 0], [-e + 0.15, ry + 0.06, 0], [-a * 0.5, ry, 0], [a * 0.5, ry, 0], [e - 0.15, ry + 0.06, 0], [e + 0.12, ry + 0.2, 0], [e + 0.22, ry + 0.42, 0]], 0.12, 24);
   for (const sx of [-1, 1]) {
-    const end = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.3), ridge);
-    end.position.set(sx * (a + 0.2), roofY + rh + 0.16, 0);
-    end.rotation.z = -sx * 0.35; // đầu nóc cuộn nhẹ lên
+    const end = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 5), ridge); // chỏm cuộn đầu nóc
+    end.position.set(sx * (e + 0.2), ry + 0.46, 0);
     roof.add(end);
+    // ván gió: hai cạnh dốc của tam giác hồi, nhô ra ngoài mặt hồi 0,04 m, hơi võng
+    const x = sx * (gx + 0.04);
+    const apex: [number, number, number] = [x, roofY + rh + 0.02, 0];
+    for (const sz of [-1, 1]) {
+      const foot: [number, number, number] = [x, gableY - 0.04, sz * (gz + 0.08)];
+      const mid: [number, number, number] = [x, (apex[1] + foot[1]) / 2 - 0.04, (sz * gz) / 2];
+      tube([apex, mid, foot], 0.055, 8);
+      // bờ hồi: từ chân ván gió chạy xuống mặt mái chái, cong nhẹ ra góc
+      tube([foot, [x + sx * 0.25, gableY - 0.16, sz * (gz + 0.3)], [x + sx * 0.5, gableY - 0.34, sz * (gz + 0.55)]], 0.07, 8);
+    }
+    // diềm chân hồi
+    tube([[x, gableY - 0.02, -gz], [x, gableY - 0.02, gz]], 0.04, 4);
   }
   gopTheoVatLieu(roof);
 }

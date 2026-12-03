@@ -394,6 +394,33 @@ const withSides =
     return res ? { ...res, open: sides } : null;
   };
 
+/** `water[].sen` (V-326): danh sách tâm cụm sen [x, z] — ao chữ nhật, mỗi tâm nằm trong lòng ao (cách bờ ≥ 0,6 m). */
+const withSen =
+  (rest: ItemParser): ItemParser =>
+  (raw, path, out) => {
+    if (!isObj(raw) || raw.sen === undefined) return rest(raw, path, out);
+    const sen = raw.sen;
+    const res = rest(Object.fromEntries(Object.entries(raw).filter(([k]) => k !== 'sen')), path, out);
+    if (!res) return null;
+    const o = res as Obj;
+    const ok =
+      Array.isArray(sen) &&
+      typeof o.w === 'number' &&
+      typeof o.d === 'number' &&
+      sen.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && Number.isFinite(v)));
+    const inside = ok && (sen as number[][]).every(([x, z]) => {
+      const a = (((o.rotY as number) ?? 0) * Math.PI) / 180;
+      const [dx, dz] = [x - (o.x as number), z - (o.z as number)];
+      const [lx, lz] = [dx * Math.cos(a) - dz * Math.sin(a), dx * Math.sin(a) + dz * Math.cos(a)];
+      return Math.abs(lx) <= (o.w as number) / 2 - 0.6 && Math.abs(lz) <= (o.d as number) / 2 - 0.6;
+    });
+    if (!inside) {
+      out.push(`${path}.sen: ${ok ? 'tâm cụm sen phải trong lòng ao (cách bờ ≥ 0,6 m)' : 'cần danh sách [x, z] trên ao chữ nhật (w, d)'} — bỏ sen`);
+      return res;
+    }
+    return { ...o, sen };
+  };
+
 /** `ramparts[].ramps`: danh sách mã đạo dài tuỳ ý, mỗi cái { at, dir: ±1, length?, width? }. */
 const rampItem = item({ at: 0, dir: 0 }, { length: 0, width: 0 }, all(oneOf('dir', [1, -1]), positive('length', 'width')));
 const withRamps =
@@ -455,7 +482,7 @@ const LISTS: Record<string, ItemParser> = {
     all(rot, positive('width', 'modelScale'), gateHeightOk, oneOf('roof', ['cong'])),
   ),
   'site.areas': item({ name: '', from: XZ0, to: XZ0 }, { han: '' }),
-  water: withSides(item({ x: 0, z: 0 }, { r: 0, w: 0, d: 0, rotY: 0, sunk: 0, shape: 'trang' }, all(waterShape, rot, positive('r', 'w', 'd')))),
+  water: withSen(withSides(item({ x: 0, z: 0 }, { r: 0, w: 0, d: 0, rotY: 0, sunk: 0, shape: 'trang' }, all(waterShape, rot, positive('r', 'w', 'd'))))),
   props: item({ kind: '', x: 0, z: 0 }, { rotY: 0, scale: 0, text: '', y: 0, vat: '' }, all(oneOf('kind', PROP_KINDS), rot, positive('scale'), oneOf('vat', VAT_KINDS))),
   channels: withPoints('points', item({}, { width: 0, cups: 0, speed: 0 }, positive('width', 'speed'))),
   bridges: item(

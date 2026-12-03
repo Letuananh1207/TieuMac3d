@@ -1,25 +1,29 @@
 /**
- * Đàn cá chép ao Mặc Trì (V-317, R-AO-1 — concept `design/concept/mac-tri-dinh/a-thuy-ta.png`): cá đỏ cam / trắng / vàng bơi lượn sát
- * mặt nước (lưng nhô khỏi mặt — nước cảnh mềm không trong suốt), chuyển động `FishSchool` (`aoCaNuoc.ts`, dùng chung cá ao Nông trại);
- * cho cá ăn → hạt mồi rơi xuống mặt nước, gợn tròn loang ra, cả đàn bơi nhanh lại xoáy quanh chỗ mồi. Ba InstancedMesh / lưới nhỏ
- * (cá, hạt, gợn) — 3 draw call; Lambert / Basic, không bóng thật.
+ * Đàn cá chép koi ao Mặc Trì (V-317, R-AO-1 — concept `design/concept/mac-tri-dinh/a-thuy-ta.png`; V-326 đẹp + tự nhiên hơn): koi cách
+ * điệu nhiều kiểu màu (`koiHinh.ts`) lượn sát mặt nước (lưng + vây nhô khỏi mặt — nước cảnh mềm không trong suốt), cách bơi
+ * `FishSchool` (`caBoi.ts`, dùng chung bóng cá ao Nông trại): uốn thân, đổi tốc độ, dừng lơ lửng vẫn quạt vây, nghiêng theo vòng
+ * rẽ, có con lặn sâu mờ dần, thỉnh thoảng ngóc đầu đớp mặt nước (gợn nhỏ). Cho cá ăn → hạt mồi rơi xuống mặt nước, gợn tròn
+ * loang ra, cả đàn bơi nhanh dần lại chen nhau đớp rồi tản từ từ. Ba InstancedMesh / lưới nhỏ (cá, hạt, gợn) — đàn cá 1 draw
+ * call; Lambert / Basic, không bóng thật.
  */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FishSchool } from './aoCaNuoc';
+import { FishSchool, GULP_T } from './caBoi';
+import { koiGeometry, koiInstances, koiMaterial } from './koiHinh';
 import { lambert } from './materials';
 import { markDynamic } from './merge';
 
-/** Màu cá chép: đỏ cam, trắng kem, vàng, cam nhạt. */
-const KOI = ['#e8642c', '#f4eee2', '#f0a53c', '#e9855a'];
 const MAX_HAT = 24;
 const GON = 3;
 /** hạt mồi: rơi (s), nổi trên mặt nước (s) */
 const ROI = 0.45;
 const NOI = 4.5;
-/** gợn: loang trong (s), tới bán kính (m) */
+/** gợn: loang trong (s), tới bán kính (m) — gợn rắc mồi / gợn cá đớp */
 const GON_T = 1.6;
 const GON_R = 1.1;
+const DOP_R = 0.45;
+/** cá lặn sâu nhất dưới mặt nước (m) — tâm thân; sát mặt: lưng + vây nhô lên */
+const LAN = 0.17;
+const NOI_CA = 0.018;
 
 export interface KoiPond {
   /** mỗi khung: `lure` = chỗ mồi khi cá đang tụ (null = lượn tự do) */
@@ -30,21 +34,14 @@ export interface KoiPond {
   positions(): { x: number; z: number }[];
 }
 
-function koiGeometry(): THREE.BufferGeometry {
-  const body = new THREE.SphereGeometry(1, 10, 6).scale(0.34, 0.09, 0.13);
-  const tail = new THREE.ConeGeometry(0.14, 0.26, 4).rotateZ(Math.PI / 2).scale(1, 0.35, 1).translate(-0.42, 0, 0);
-  const fins = new THREE.BoxGeometry(0.1, 0.012, 0.38).translate(0.08, -0.02, 0);
-  for (const g of [body, tail, fins]) g.deleteAttribute('uv');
-  return mergeGeometries([body.toNonIndexed(), tail.toNonIndexed(), fins.toNonIndexed()])!;
-}
-
 /** Thêm đàn `n` cá trong vòng (tâm, bán kính) trên mặt nước cao `waterY`. */
 export function addKoi(scene: THREE.Scene, vong: { x: number; z: number; r: number }, waterY: number, n: number, seed = 23): KoiPond {
   const slots = Array.from({ length: n }, () => new THREE.Vector4());
   const school = new FishSchool(n, vong.x, vong.z, vong.r, slots, seed);
-  const fish = new THREE.InstancedMesh(koiGeometry(), lambert('#ffffff'), n);
-  const color = new THREE.Color();
-  for (let i = 0; i < n; i++) fish.setColorAt(i, color.set(KOI[i % KOI.length]));
+  const geo = koiGeometry();
+  const swim = koiInstances(geo, n);
+  const fish = new THREE.InstancedMesh(geo, koiMaterial(), n);
+  fish.frustumCulled = false; // cá bơi khắp ao — hộp bao tính một lần sẽ sai
   markDynamic(fish);
   scene.add(fish);
 
@@ -60,25 +57,45 @@ export function addKoi(scene: THREE.Scene, vong: { x: number; z: number; r: numb
     m.visible = false;
     markDynamic(m);
     scene.add(m);
-    return { m, t: -1 };
+    return { m, t: -1, r: GON_R };
   });
   let gonNext = 0;
+  /** gợn tròn ở (x, z) loang tới bán kính `r` (m) */
+  const gon = (x: number, z: number, r: number): void => {
+    const g = gons[gonNext];
+    gonNext = (gonNext + 1) % GON;
+    g.t = 0;
+    g.r = r;
+    g.m.visible = true;
+    g.m.position.set(x, waterY + 0.025, z);
+  };
+  school.onGulp = (x, z, size) => gon(x, z, DOP_R * size);
 
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
-  const up = new THREE.Vector3(0, 1, 0);
+  const e = new THREE.Euler(0, 0, 0, 'YZX');
   const p = new THREE.Vector3();
   const s = new THREE.Vector3();
   let time = 0;
 
   const draw = (): void => {
-    slots.forEach((v, i) => {
-      const bob = Math.sin(time * 2 + i) * 0.008;
-      q.setFromAxisAngle(up, -v.z);
-      m4.compose(p.set(v.x, waterY + 0.012 + bob, v.y), q, s.setScalar(v.w || 0.0001));
+    for (let i = 0; i < n; i++) {
+      const f = i < school.count ? school.swim(i) : null;
+      if (!f) {
+        fish.setMatrixAt(i, m4.makeScale(0, 0, 0));
+        continue;
+      }
+      const dop = f.gulp > 0 ? Math.sin((1 - f.gulp / GULP_T) * Math.PI) : 0; // ngóc đầu đớp
+      const bob = Math.sin(time * 1.7 + i * 1.3) * 0.004;
+      // hướng (yaw) · ngóc đầu (quanh trục ngang) · nghiêng mình theo vòng rẽ (quanh trục thân)
+      e.set(f.w * 0.12, -f.a, 0.35 * dop - f.depth * 0.08);
+      q.setFromEuler(e);
+      m4.compose(p.set(f.x, waterY + NOI_CA - f.depth * LAN + 0.03 * dop + bob, f.z), q, s.setScalar(f.size));
       fish.setMatrixAt(i, m4);
-    });
+      swim.setXYZW(i, f.tail, f.amp * 0.55, THREE.MathUtils.clamp(f.w * 0.05, -0.07, 0.07), THREE.MathUtils.smoothstep(f.depth, 0.15, 0.85) * 0.7);
+    }
     fish.instanceMatrix.needsUpdate = true;
+    swim.needsUpdate = true;
   };
   draw();
   for (let i = 0; i < MAX_HAT; i++) hat.setMatrixAt(i, m4.makeScale(0, 0, 0));
@@ -115,7 +132,7 @@ export function addKoi(scene: THREE.Scene, vong: { x: number; z: number; r: numb
           g.m.visible = false;
           continue;
         }
-        g.m.scale.setScalar(0.15 + k * GON_R);
+        g.m.scale.setScalar(0.15 + k * g.r);
         (g.m.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - k);
       }
     },
@@ -129,11 +146,7 @@ export function addKoi(scene: THREE.Scene, vong: { x: number; z: number; r: numb
         h.from.copy(from);
         h.to.set(at.x + Math.cos(a) * r, waterY + 0.02, at.z + Math.sin(a) * r);
       }
-      const g = gons[gonNext];
-      gonNext = (gonNext + 1) % GON;
-      g.t = 0;
-      g.m.visible = true;
-      g.m.position.set(at.x, waterY + 0.025, at.z);
+      gon(at.x, at.z, GON_R);
     },
     positions: () => school.positions(),
   };

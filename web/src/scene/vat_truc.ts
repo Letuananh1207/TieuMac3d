@@ -1,13 +1,13 @@
 /**
  * Vật của Rừng trúc — hướng "Lan Đình nhã tập" (hồ sơ `docs/tham_khao/rung-truc.md`, mục Công phu hơn):
- * cổng trúc, giá phơi thẻ trúc, bó trúc chẻ, đèn trúc, đá khắc, ngỗng bơi, chỗ ngồi văn nhân. Mỗi hàm dựng vào `g`
+ * cổng trúc, giá phơi thẻ trúc, bó trúc chẻ, đèn trúc, đá khắc, thiên nga bơi, chỗ ngồi văn nhân. Mỗi hàm dựng vào `g`
  * (gốc ở chân vật, mặt trước +z) và trả về cỡ va chạm; `props.ts` đặt va chạm.
  */
 import * as THREE from 'three';
 import type { Style } from './buildings';
 import { lambert, lampMaterial } from './materials';
-import { markDynamic } from './merge';
 import { signMesh } from './signAtlas';
+import { addThienNga } from './thienNga';
 import { drawStoneSign, textUnits } from './textures';
 
 type Updater = (dt: number) => void;
@@ -110,24 +110,9 @@ export function daKhac(g: THREE.Group, style: Style, text: string): [number, num
   return [2.8, 1.1];
 }
 
-/** Ngỗng trắng (鵝) bơi vòng chậm quanh gốc, bán kính 1,5 m; cổ cong, mỏ cam. Không va chạm. */
+/** Đôi thiên nga (V-326 — thay ngỗng khối cũ): bơi lượn quanh gốc trong elip ≈ 1,7 × 1,35 m (`thienNga.ts`). Không va chạm. */
 export function ngong(g: THREE.Group, seed: number, updaters: Updater[]): void {
-  const bird = new THREE.Group();
-  const white = lambert('#f2f0e8');
-  put(bird, new THREE.SphereGeometry(0.28, 8, 5).scale(0.8, 0.55, 1.3), white, 0, 0.08, 0);
-  const neck = put(bird, new THREE.CylinderGeometry(0.05, 0.07, 0.5, 5), white, 0, 0.36, 0.28);
-  neck.rotation.x = -0.25;
-  put(bird, new THREE.SphereGeometry(0.08, 6, 4), white, 0, 0.6, 0.34);
-  const beak = put(bird, new THREE.ConeGeometry(0.035, 0.14, 4), lambert('#d98a2b'), 0, 0.59, 0.46);
-  beak.rotation.x = Math.PI / 2;
-  bird.traverse((o) => markDynamic(o));
-  g.add(bird);
-  let t = seed;
-  updaters.push((dt) => {
-    t += dt * 0.25;
-    bird.position.set(Math.cos(t) * 1.5, Math.sin(t * 3) * 0.02, Math.sin(t) * 1.5);
-    bird.rotation.y = -t; // bơi theo tiếp tuyến
-  });
+  updaters.push(addThienNga(g, seed));
 }
 
 /** Chỗ ngồi văn nhân: đá phẳng 0,9 × 0,25, bồ đoàn rơm, án nhỏ có nghiên + giấy phía trước (+z). Va chạm hộp. */

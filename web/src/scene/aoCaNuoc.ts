@@ -2,7 +2,7 @@
  * Mặt nước ao cá Nhà của ta (V-117, ảnh đích `design/concept/nong-trai-nha/ao-ca-dich.png`): xanh ngọc trong — giữa ao `water`
  * → sát bờ `waterEdge`, lờ mờ đáy (vệt sáng tối lớn), vân sáng lăn tăn (caustic giả: hiệu hai lớp nhiễu trôi chậm), mép sáng
  * quanh đá, **bóng cá** và **gợn tròn** (phao, một lá súng) vẽ ngay trong shader theo uniform — không thêm hình, không trong
- * suốt, không phản chiếu, không hậu kỳ (decisions/0005: shader nước được phép trong `scene/`). Cá bơi tính trên CPU (`FishSchool`).
+ * suốt, không phản chiếu, không hậu kỳ (decisions/0005: shader nước được phép trong `scene/`). Cá bơi tính trên CPU (`FishSchool`, `caBoi.ts`).
  */
 import * as THREE from 'three';
 import { WIND_TIME } from './materials';
@@ -137,105 +137,4 @@ export function pondWaterMaterial(cx: number, cz: number, r: number, look: PondW
   return m;
 }
 
-interface Fish {
-  x: number;
-  z: number;
-  a: number;
-  tx: number;
-  tz: number;
-  size: number;
-  phase: number;
-}
-
-/**
- * Đàn cá bơi lượn chậm trong lòng ao (bán kính `radius` quanh tâm): mỗi con lượn về một đích ngẫu nhiên, quay đầu mềm (giới
- * hạn tốc độ quay), lắc đuôi; `attract` (phao đang thả) → nửa đàn đổi đích quanh phao, bơi chậm lại. Ghi `[x, z, hướng, cỡ]` vào `out`.
- */
-export class FishSchool {
-  attract: { x: number; z: number } | null = null;
-  /** cả đàn tụ về `attract` và bơi nhanh tới (cho cá ăn — R-AO-1); thiếu = nửa đàn, bơi chậm lại (phao câu) */
-  attractAll = false;
-  private readonly fish: Fish[] = [];
-  private seed: number;
-  private t = 0;
-  /** số con đang hiện (L-32: = số cá thật trong ao, tối đa [n] dựng sẵn) */
-  private shown: number;
-
-  constructor(
-    n: number,
-    private readonly cx: number,
-    private readonly cz: number,
-    private readonly radius: number,
-    private readonly out: THREE.Vector4[],
-    seed = 11,
-  ) {
-    this.seed = seed;
-    this.shown = Math.min(n, out.length);
-    for (let i = 0; i < this.shown; i++) {
-      const p = this.pick();
-      const q = this.pick();
-      this.fish.push({ x: p.x, z: p.z, a: Math.atan2(q.z - p.z, q.x - p.x), tx: q.x, tz: q.z, size: 0.75 + this.rand() * 0.25, phase: this.rand() * 6.28 });
-    }
-    this.update(0);
-  }
-
-  private rand(): number {
-    this.seed = (this.seed * 16807) % 2147483647;
-    return this.seed / 2147483647;
-  }
-
-  private pick(): { x: number; z: number } {
-    const a = this.rand() * Math.PI * 2;
-    const r = Math.sqrt(this.rand()) * this.radius;
-    return { x: this.cx + Math.cos(a) * r, z: this.cz + Math.sin(a) * r };
-  }
-
-  /** Đích quanh phao: vòng 0,45–1,05 m, vẫn trong lòng ao. */
-  private near(at: { x: number; z: number }): { x: number; z: number } {
-    const a = this.rand() * Math.PI * 2;
-    const r = 0.45 + this.rand() * 0.6;
-    const x = at.x + Math.cos(a) * r;
-    const z = at.z + Math.sin(a) * r;
-    const d = Math.hypot(x - this.cx, z - this.cz);
-    const k = d > this.radius ? this.radius / d : 1;
-    return { x: this.cx + (x - this.cx) * k, z: this.cz + (z - this.cz) * k };
-  }
-
-  /** Hiện đúng [n] con (số cá trong ao — R-NONG-10, L-32); con dư tắt (cỡ 0 = không có cá). */
-  setCount(n: number): void {
-    this.shown = Math.max(0, Math.min(n, this.fish.length));
-    for (let i = this.shown; i < this.out.length; i++) this.out[i].w = 0;
-  }
-
-  update(dt: number): void {
-    this.t += dt;
-    this.fish.forEach((f, i) => {
-      if (i >= this.shown) return;
-      const lure = this.attractAll || i % 2 === 0 ? this.attract : null; // nửa đàn tụ về phao, nửa vẫn lượn (cho cá ăn: cả đàn)
-      if (lure && Math.hypot(f.tx - lure.x, f.tz - lure.z) > 0.85) ({ x: f.tx, z: f.tz } = this.near(lure));
-      const dx = f.tx - f.x;
-      const dz = f.tz - f.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.35) ({ x: f.tx, z: f.tz } = lure ? this.near(lure) : this.pick());
-      const want = Math.atan2(dz, dx);
-      const turn = Math.atan2(Math.sin(want - f.a), Math.cos(want - f.a));
-      f.a += Math.max(-1, Math.min(1, turn)) * Math.min(1, dt * (lure && this.attractAll ? 2.6 : 1.1));
-      const speed = (lure ? (this.attractAll ? 0.75 : 0.18) : 0.3) * (0.6 + 0.4 * Math.max(0, Math.cos(turn)));
-      f.x += Math.cos(f.a) * speed * dt;
-      f.z += Math.sin(f.a) * speed * dt;
-      // không ra khỏi lòng ao
-      const r = Math.hypot(f.x - this.cx, f.z - this.cz);
-      if (r > this.radius) {
-        f.x = this.cx + ((f.x - this.cx) * this.radius) / r;
-        f.z = this.cz + ((f.z - this.cz) * this.radius) / r;
-      }
-      const wag = Math.sin(this.t * 5 + f.phase) * 0.12;
-      this.out[i].set(f.x, f.z, f.a + wag, f.size);
-    });
-  }
-
-  /** Vị trí hiện tại (test / chụp). */
-  positions(): { x: number; z: number }[] {
-    return this.fish.slice(0, this.shown).map((f) => ({ x: f.x, z: f.z }));
-  }
-}
+export { FishSchool, MAX_TURN, type FishSwim } from './caBoi';
