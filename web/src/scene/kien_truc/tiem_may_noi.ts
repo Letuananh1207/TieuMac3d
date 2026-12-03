@@ -7,6 +7,7 @@
  */
 import type * as THREE from 'three';
 import type { Style } from './chi_tiet';
+import { bambooStool } from './ban_ghe';
 import { box, column, windowBox } from './hinh';
 import type { LocalBox } from './noi_that';
 
@@ -177,8 +178,7 @@ export function addTiemMayInterior(g: THREE.Object3D, room: TiemMayRoom, style: 
   mannequin(g, -2.55, -1.1, y, '#c0623a', '#d9a35a', style);
   mannequin(g, hx - 1.3, -1.7, y, '#5f8f9a', '#a8322a', style);
   // ghế đẩu + giỏ chỉ góc trước trái
-  g.add(column(0.24, 0.06, WOOD_TOP, -2.7, y + 0.44, 0.7, 10));
-  for (const [dx, dz] of [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]]) g.add(box(0.05, 0.44, 0.05, WOOD, -2.7 + dx, y + 0.22, 0.7 + dz));
+  bambooStool(g, -2.7, 0.7, y, 0.5, 0.24); // ghế đẩu trúc (V-312)
   g.add(column(0.3, 0.32, WICKER, -hx + 0.55, y, zf - 0.6, 10));
   for (const [i, c] of [CURTAIN, '#3e5f8a', TAPE].entries()) g.add(column(0.06, 0.16, c, -hx + 0.45 + i * 0.1, y + 0.32, zf - 0.6, 6));
   return {

@@ -69,10 +69,13 @@ function rack(g: THREE.Group, x: number, z: number, y0: number, len: number, see
   return { x, z, w: len + 0.2, d: 0.6 };
 }
 
+/** Cao cột / tường thân (× hệ số cao `hk`) — V-312: 2,3 → 2,8 (3,68 → 4,48 m với hệ số 1,6) cho thoáng. */
+export const TIEM_MAY_H = 2.8;
+
 export function tiemMay(g: THREE.Group, b: BuildingSpec, style: Style, fade: THREE.Group): Shell {
   const { w, d } = b;
   const k = hk(style);
-  const h = 2.3 * k; // cao cột / tường thân
+  const h = TIEM_MAY_H * k; // cao cột / tường thân
   const zb = -d / 2; // tường sau
   const zf = d / 2 - PORCH; // mặt tiền
   const hx = w / 2;
@@ -129,9 +132,10 @@ export function tiemMay(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
 
   /* ---------- trong tiệm ---------- */
   const inner = addTiemMayInterior(g, { hx: hx - WALL, zb: zb + WALL, zf, y: y0 + 0.03 }, style);
-  // đèn (V-307): hai đèn lồng treo trước quầy, đèn dầu đầu quầy phải, ánh ấm phủ sàn
+  // đèn (V-307): hai cung đăng, đèn dầu đầu quầy phải, ánh ấm phủ sàn. V-312: đèn không treo giữa gian trước quầy (che
+  // camera) — dời sát hai góc mặt tiền trong tiệm, dây ngắn, đáy trên tầm camera (`LAMP_CLEAR`)
   const lights: LocalLight[] = [];
-  for (const x of [-1.8, 1.8]) hangingLantern(g, lights, x, y0 + h, 0.5, y0 + 0.03, style, 0.85, 2.2);
+  for (const s of [-1, 1]) hangingLantern(g, lights, s * (hx - 1.0), y0 + h, zf - 0.8, y0 + 0.03, style, 0.06, 2.2, 0.75);
   tableLamp(g, lights, 1.65, y0 + 0.03 + 1.0, -0.95, y0 + 0.03, 1.6);
   roomWash(lights, 0, (zf + zb) / 2, y0 + 0.03, w - 2 * WALL, zf - zb - WALL, 0.35, h - 0.03);
 

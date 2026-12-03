@@ -11,6 +11,7 @@ import type { BuildingSpec } from '../spec';
 import { drawBanner } from '../textures';
 import { addLanterns, addSign, hk, type Style } from './chi_tiet';
 import { hangingLantern, roomWash, tableLamp, type LocalLight } from './den_trong';
+import { bambooStool, GO } from './ban_ghe';
 import { box, column } from './hinh';
 import { gableRoof } from './mai';
 import type { LocalBox } from './noi_that';
@@ -20,6 +21,11 @@ import { frontRamp, type Shell } from './vao_trong';
 const PLAT = 0.25;
 const RAMP = 0.7;
 const WALL = 0.22;
+/** Cao tầng 1 (× hệ số cao `hk`) — V-312: 2,2 → 2,75 (3,52 → 4,4 m với hệ số 1,6): gian bán hàng thoáng, đèn treo trên tầm camera. */
+export const CUA_HANG_H1 = 2.75;
+/** cung đăng trong gian: cỡ thu + dây ngắn (mép dưới ≥ sàn + `LAMP_CLEAR`) */
+const LANTERN_SCALE = 0.7;
+const LANTERN_DROP = 0.06;
 /** Màu hàng bày (đồ vật — như màu đồ đạc ở `noi_that.ts`). */
 const SHUTTER = '#6b4a2e';
 const CLOTH = ['#3f5fa0', '#e88aa4', '#e8e1d2', '#2f6f73'];
@@ -65,7 +71,7 @@ export function cuaHangOwner(d: number): { x: number; z: number } {
 export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THREE.Group): Shell {
   const { w, d } = b;
   const k = hk(style);
-  const h1 = 2.2 * k;
+  const h1 = CUA_HANG_H1 * k;
   const h2 = 1.8 * k;
   const trim = b.trim ?? style.ridge;
   const boxes: LocalBox[] = [];
@@ -91,8 +97,15 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const counterZ = -d / 2 + 2;
   const shelfZ = -d / 2 + 0.45;
   const cw = Math.max(1.6, w - 1.8);
-  g.add(box(cw, 0.9, 0.6, style.timber, 0, PLAT + 0.45, counterZ));
-  boxes.push({ x: 0, z: counterZ, w: cw, d: 0.7 });
+  // quầy 柜台 (V-312): thân lùi trên chân đế tối, mặt quầy dày nhô ra, mặt trước chia ô bằng đố đứng
+  g.add(box(cw, 0.775, 0.6, style.timber, 0, PLAT + 0.08 + 0.3875, counterZ));
+  g.add(box(cw - 0.1, 0.07, 0.5, GO.hongMocToi, 0, PLAT + 0.075, counterZ)); // chân đế lùi (đứng trên sàn ván)
+  g.add(box(cw + 0.12, 0.04, 0.72, GO.hongMoc, 0, PLAT + 0.88, counterZ)); // mặt quầy
+  const panels = Math.max(2, Math.round(cw / 1.1));
+  for (let i = 0; i <= panels; i++) g.add(box(0.06, 0.7, 0.03, GO.hongMoc, -cw / 2 + 0.05 + (i * (cw - 0.1)) / panels, PLAT + 0.47, counterZ + 0.31));
+  g.add(box(cw - 0.04, 0.05, 0.03, GO.hongMoc, 0, PLAT + 0.8, counterZ + 0.31)); // đố ngang trên
+  bambooStool(g, -cw / 2 + 0.35, counterZ + 0.8, PLAT + 0.04); // ghế đẩu trúc cho khách trước quầy
+  boxes.push({ x: 0, z: counterZ, w: cw, d: 0.7 }, { x: -cw / 2 + 0.35, z: counterZ + 0.8, w: 0.46, d: 0.46 });
   for (const y of [0.9, 1.45, 2.05]) g.add(box(w - 0.6, 0.06, 0.5, SHUTTER, 0, PLAT + y, shelfZ));
   g.add(box(w - 0.6, 2.2, 0.06, style.timber, 0, PLAT + 1.1, shelfZ - 0.25));
   boxes.push({ x: 0, z: shelfZ, w: w - 0.6, d: 0.5 });
@@ -110,9 +123,10 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   g.add(box(0.5, 0.36, 0.42, PAPER, crateX - 0.1, floorTop + 0.78, crateZ - 0.25)); // bao hàng trên thùng
   boxes.push({ x: crateX, z: crateZ, w: 0.75, d: 1.2 });
   boxes.push(pottedPlant(g, side - 0.5, counterZ + 0.9, floorTop, 1.2));
-  painting(g, 'x', -side, PLAT + 2.1, 0.6, 0.7, 1.4, 'cuon', 1);
-  painting(g, '-x', side, PLAT + 2.1, -0.2, 0.8, 1.1, 'khung', 0);
-  hangingLantern(g, lights, 0, PLAT + h1, counterZ + 1.6, floorTop, style, 0.6, 2.4);
+  painting(g, 'x', -side, PLAT + 2.4, 0.6, 0.7, 1.4, 'cuon', 1);
+  painting(g, '-x', side, PLAT + 2.4, -0.2, 0.8, 1.1, 'khung', 0);
+  // V-312: không treo đèn giữa gian (trước quầy — che camera): hai cung đăng nhỏ sát hai góc mặt tiền, đáy trên tầm camera
+  for (const s of [-1, 1]) hangingLantern(g, lights, s * (w / 2 - 1.3), PLAT + h1, d / 2 - 0.8, floorTop, style, LANTERN_DROP, 2.2, LANTERN_SCALE);
   tableLamp(g, lights, cw / 2 - 0.35, PLAT + 0.9, counterZ, floorTop, 1.6);
   roomWash(lights, 0, 0, floorTop, w - 2 * WALL, d - 2 * WALL, 0.35, h1 - 0.04);
 
