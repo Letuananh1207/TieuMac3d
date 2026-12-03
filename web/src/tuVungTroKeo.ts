@@ -15,7 +15,7 @@ import { VI_TRI, type TroArt } from './ui/tro/troArt';
 import { FONT_HAN, FONT_VIET, napChu, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, lacGoc, phongVao, PhanHoi } from './ui/tro/troHieuUng';
 import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
-import type { TroTieng } from './ui/tro/troSound';
+import type { AmTro } from './ui/tro/troBoAm';
 
 /** Viên nhãn kem viền nâu (màu bảng nhãn trong mẫu) vừa chữ, tâm (x, y). */
 export function vienNhan(g: CanvasRenderingContext2D, text: string, x: number, y: number, o: { size: number; font: string; minW: number; h: number; mo?: boolean; maxW?: number }): void {
@@ -51,7 +51,7 @@ export interface DuaCaMo {
   cau: readonly CauTro[];
   xong(kq: KetQuaVan): void;
   dong(): void;
-  am(id: TroTieng): void;
+  am(id: AmTro): void;
 }
 
 export class DuaCaCanh implements TroCanh {
@@ -111,9 +111,10 @@ export class DuaCaCanh implements TroCanh {
   }
 
   /** Mất đèn (sai hang / lỡ làn): rung đề, đèn vừa tắt nảy, tiếng sai, Tiểu Mặc buồn. */
-  private matDen(t: number): void {
+  private matDen(t: number, tieng: 'dap' | 'lo'): void {
     this.ph.sai(t, this.van.mang);
     this.tt.ketQua(t, false, false);
+    this.m.am(tieng);
     this.m.am('sai');
   }
 
@@ -140,7 +141,7 @@ export class DuaCaCanh implements TroCanh {
     // cá lỡ: bơi hết làn → mất đèn, quay lại đầu làn
     if (c && !this.giu && !this.vaoHang && caHetLan(this.soGiay(t), this.m.man)) {
       this.van.lo();
-      this.matDen(t);
+      this.matDen(t, 'lo');
       if (!this.van.ketThuc) this.caMoi(t);
     }
     const caNay = this.vaoHang ? null : c ? this.viTriCa(t) : null;
@@ -249,7 +250,7 @@ export class DuaCaCanh implements TroCanh {
     this.tDoan = null;
     this.giu = { x: p.x, y: p.y };
     this.tt.batDau(t);
-    this.m.am('vut');
+    this.m.am('nhac');
   }
 
   keo(x: number, y: number): void {
@@ -274,10 +275,13 @@ export class DuaCaCanh implements TroCanh {
         return;
       }
       if (kq === 'sai') {
-        this.matDen(t);
+        this.matDen(t, 'dap');
         this.tSai = t;
       }
-    } else this.tt.thoi();
+    } else {
+      this.tt.thoi();
+      this.m.am('nuoc');
+    }
     // sai hang / thả giữa nước → cá quay về làn, bơi tiếp
     this.veLai = { x: tu.x, y: tu.y, t };
     this.tDoan = t;

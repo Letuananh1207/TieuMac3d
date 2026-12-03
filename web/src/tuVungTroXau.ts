@@ -15,7 +15,7 @@ import { VI_TRI, type TroArt } from './ui/tro/troArt';
 import { FONT_HAN, FONT_VIET, napChu, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, moRa, NHIP, phongVao, PhanHoi } from './ui/tro/troHieuUng';
 import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
-import type { TroTieng } from './ui/tro/troSound';
+import type { AmTro } from './ui/tro/troBoAm';
 
 /** Chữ nhiều dòng giữa khung đề (nghĩa câu dài — Xâu chuỗi): co cỡ tới khi vừa [dong] dòng. */
 function vietNhieuDong(g: CanvasRenderingContext2D, text: string, cx: number, cy: number, maxW: number, dong: number): void {
@@ -57,7 +57,7 @@ export interface XauNgocMo {
   cau: readonly CauXau[];
   xong(kq: KetQuaVan): void;
   dong(): void;
-  am(id: TroTieng): void;
+  am(id: AmTro, toc?: number): void;
 }
 
 export class XauNgocCanh implements TroCanh {
@@ -229,16 +229,19 @@ export class XauNgocCanh implements TroCanh {
       this.daXau.push(k);
       this.bay = { k, t, x, y };
       this.tt.ketQua(t, true, false);
-      this.m.am('tinh');
+      this.m.am('nhat');
+      this.m.am('tinh', 1 + 0.06 * Math.min(6, this.daXau.length - 1)); // ngọc sau cao dần
       if (this.van.daXong > truoc || this.van.ketThuc) {
         this.xongCau = t + T_BAY;
         this.ph.dung(t, c.tu.pinyin, nghiaNgan(c.tu.meaning));
+        this.m.am('du-cau');
         this.m.am('dung');
       }
     } else if (kq === 'sai') {
       this.lac = { k, t };
       this.ph.sai(t, this.van.mang);
       this.tt.ketQua(t, false, false);
+      this.m.am('lac');
       this.m.am('sai');
     } else this.tt.thoi();
   }

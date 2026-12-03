@@ -9,7 +9,7 @@ import type { TroArt } from './ui/tro/troArt';
 import { VI_TRI } from './ui/tro/troArt';
 import { FONT_VIET, taiTam, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import type { PhanHoi } from './ui/tro/troHieuUng';
-import type { TroTieng } from './ui/tro/troSound';
+import type { AmTro } from './ui/tro/troBoAm';
 
 /* ---------- chung: khung đề, ô điểm, nút đóng (cùng chỗ mọi màn — ảnh mẫu) ---------- */
 
@@ -37,6 +37,7 @@ export function veDauMan(g: CanvasRenderingContext2D, art: TroArt, de: string, d
   const k = o.ph?.diemK(t) ?? 1;
   veHinh(g, art['o-diem'], VI_TRI['o-diem'], { k });
   vietChu(g, diem, ox + ow / 2, oy + oh * 0.43, { size: 14 * k, font: FONT_VIET, color: MAU_CHU, maxW: (ow - 14) * k });
+  o.ph?.veDiem(g, t, ox + ow / 2, oy + oh * 0.43, FONT_VIET);
   veHinh(g, art['nut-dong'], VI_TRI['nut-dong']);
 }
 
@@ -56,7 +57,7 @@ export interface ChonManMo {
   chon(man: number): void;
   dong(): void;
   /** tiếng bấm nút (R-TRO-12) */
-  am(id: TroTieng): void;
+  am(id: AmTro): void;
   /** màn chưa chơi được (Mò ngọc thiếu âm — R-TRO-16): vỏ mờ + "Đang biên soạn", chạm không mở */
   bienSoan?(man: number): boolean;
   /** cả trò chưa có màn chơi được → màn rỗng: ẩn vỏ sò, dây, phân trang (thẻ "Đang biên soạn" DOM — thiết kế 2026-12-02.2) */

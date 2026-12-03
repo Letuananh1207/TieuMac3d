@@ -23,12 +23,12 @@ import { CauCaCanh } from './tuVungTroCau';
 import { ChonManCanh } from './tuVungTroVe';
 import { CuaHangButton } from './ui/cuaHangButton';
 import { ANH_NUT_TRO, napTroArt, type TroArt } from './ui/tro/troArt';
-import { TroAm } from './ui/tro/troAm';
+import { troAm } from './ui/tro/troAm';
 import { TroCanvas } from './ui/tro/troCanvas';
 import { HenGio, KET_THUC } from './ui/tro/troHieuUng';
 import { moHopRoiVan, moTheKetQua, theBienSoan, vienDiem, type TuDong } from './ui/tro/troKetQua';
 import { TroNutAm } from './ui/tro/troNutAm';
-import type { TroTieng } from './ui/tro/troSound';
+import type { AmTro } from './ui/tro/troBoAm';
 import { GUIDE_RANGE } from './zones/gameGuides';
 import { laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
 import { DIEM_TRAN_NGAY, diemLine, diemXem, donDiem } from './zones/diemTro';
@@ -77,7 +77,7 @@ export class TuVungTro {
   private diem: { tong: number; homNay: number } | null = null;
   private rand: () => number = Math.random;
   private dangChoi: { thuTra(dung: boolean): void; tienDo(): [number, number] } | null = null;
-  private readonly am = new TroAm();
+  private readonly am = troAm();
   private readonly hen = new HenGio();
   /** số ván: tăng mỗi lần vào ván / rời ván — kết quả chờ của ván cũ bỏ (R-TRO-15) */
   private van = 0;
@@ -276,13 +276,14 @@ export class TuVungTro {
     const art = this.art;
     if (!d || !art) return;
     this.boVan();
+    this.am.vanMoi();
     const so = this.van;
     const tu = d.man[man - 1] ?? [];
     const pool = d.man.flat();
     const saiTruoc = d.luu ? (troCap(d.luu, d.game, d.spot.cap).sai[String(man)] ?? []) : [];
     const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
     const dong = () => this.yeuCauRoi();
-    const am = (id: TroTieng) => this.am.play(id);
+    const am = (id: AmTro, toc?: number) => this.am.play(id, toc);
     const dapTu = (t: Tu | undefined): DapAn | null => (t ? { han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning) } : null);
     let canh: CauCaCanh | DuaCaCanh | XauNgocCanh | MoNgocCanh;
     if (d.game === 'dua-ca') {

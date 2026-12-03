@@ -116,6 +116,7 @@ export function veHud(
     g.restore();
   }
   vietChu(g, o.diem, ox, oy, { size: 13 * k, font: FONT_VIET, color: MAU_CHU_HUD, maxW: ow * k });
+  o.ph?.veDiem(g, t, ox, oy, FONT_VIET);
   veHinh(g, art[h.dong], VI_TRI[h.dong as keyof typeof VI_TRI]);
   const mv = VI_TRI[h.mang as keyof typeof VI_TRI];
   for (let i = 0; i < 3; i++) {

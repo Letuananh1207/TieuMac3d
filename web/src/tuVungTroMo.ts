@@ -15,7 +15,7 @@ import { VI_TRI, type TroArt } from './ui/tro/troArt';
 import { FONT_HAN, napChu, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, lacGoc, NHIP, PhanHoi } from './ui/tro/troHieuUng';
 import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
-import type { TroTieng } from './ui/tro/troSound';
+import type { AmTro } from './ui/tro/troBoAm';
 import type { Tu } from './zones/tuVung/tu';
 
 /** 3 trai như ảnh mẫu v2: góc trên trái hình `mn-trai` (trai trái cắt từ mẫu); trai giữa nằm xa hơn (cao hơn 25). */
@@ -55,7 +55,7 @@ export interface MoNgocMo {
   cau: readonly CauTro[];
   xong(kq: KetQuaVan): void;
   dong(): void;
-  am(id: TroTieng): void;
+  am(id: AmTro): void;
   /** đọc âm từ (R-AM-5) — hạ nhạc nền lúc đọc */
   doc(t: Tu): void;
 }
@@ -175,6 +175,7 @@ export class MoNgocCanh implements TroCanh {
     this.vo = this.vo.map((v, i) => (moi || !this.van.daBo.has(i) ? { tu: t, mo: true, xam: false } : v));
     this.moLuc = t;
     this.batDauDoc = true;
+    this.m.am('mo-trai');
     if (moi) this.ph.doiCau(t);
   }
 
@@ -189,6 +190,7 @@ export class MoNgocCanh implements TroCanh {
     this.vo = this.vo.map((v) => (v.mo ? { tu: t, mo: false, xam: false } : v));
     this.ph.sai(t, this.van.mang);
     this.tt.ketQua(t, false, false);
+    this.m.am('het-gio');
     this.m.am('sai');
     this.m.am('khep');
     if (!this.van.ketThuc) this.cho = t + T_SAU_HET;
@@ -213,6 +215,7 @@ export class MoNgocCanh implements TroCanh {
       this.vo[k] = { tu: t + NHIP.lac, mo: false, xam: true };
       this.ph.sai(t, this.van.mang);
       this.tt.ketQua(t, false);
+      this.m.am('khep');
       this.m.am('sai');
       if (this.van.ketThuc) this.vo = this.vo.map((v) => (v.mo ? { tu: t + NHIP.lac, mo: false, xam: v.xam } : v));
     }

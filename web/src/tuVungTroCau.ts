@@ -12,7 +12,7 @@ import { VI_TRI, type TroArt } from './ui/tro/troArt';
 import { FONT_HAN, FONT_VIET, napChu, taiTam, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, lacGoc, moRa, phongVao, PhanHoi } from './ui/tro/troHieuUng';
 import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
-import type { TroTieng } from './ui/tro/troSound';
+import type { AmTro } from './ui/tro/troBoAm';
 
 /** Hình cá v2 + hướng mặt trong ảnh mẫu (1 = nhìn sang phải) + tâm ô chữ trên thân (tỉ lệ hình). */
 const KIEU_CA = [
@@ -39,7 +39,7 @@ export interface CauCaMo {
   /** hết ván (sau một nhịp để thấy cá cuối lên thuyền) */
   xong(kq: KetQuaVan): void;
   dong(): void;
-  am(id: TroTieng): void;
+  am(id: AmTro): void;
 }
 
 type CaVe = { ca: CaBoi; x: number; y: number; huong: 1 | -1; chu: string };
@@ -250,13 +250,15 @@ export class CauCaCanh implements TroCanh {
       this.cu = { t, ca: con.map((x) => ({ ca: x, ...viTriCa(x, tc), chu: c.phuongAn[x.phuongAn].han })) };
       this.ph.dung(t, c.tu.pinyin, nghiaNgan(c.tu.meaning));
       this.tt.ketQua(t, true);
-      this.m.am('tom');
+      this.m.am('can');
+      this.m.am('nuoc');
       this.m.am('dung');
     } else if (kq === 'sai') {
       this.chay.set(ca.phuongAn, { t, x: p.x, y: p.y, huong: p.huong, kieu: ca.kieu });
       this.daySai = { t, x: p.x, y: p.y };
       this.ph.sai(t, this.van.mang);
       this.tt.ketQua(t, false);
+      this.m.am('hoang');
       this.m.am('sai');
     }
   }
