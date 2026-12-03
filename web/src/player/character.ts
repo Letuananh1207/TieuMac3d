@@ -22,6 +22,31 @@ export interface Character {
   readonly palette?: { sleeve: string; cuff: string; skin: string };
 }
 
+/** Một khung gảy đàn của nhạc công (R-NPC-9, V-289). Số do `zones/nhacCong.ts` tính từ bản nhạc theo đồng hồ thật. */
+export interface GayDan {
+  /** tay phải ở dây nào: 0 dây trầm sát người … 1 dây cao xa người (đã lướt mượt giữa hai nốt) */
+  viTri: number;
+  /** tay trái (theo sau tay phải, chậm) — cùng thang */
+  viTriTrai: number;
+  /** giây kể từ tiếng gảy gần nhất · tới tiếng gảy kế · lực nốt vừa gảy 0…1 · khoảng hai nốt (s) */
+  sau: number;
+  toi: number;
+  luc: number;
+  khoang: number;
+  /** tay trái nhấn dây 0…1 và rung (−1…1, đã nhân độ) sau tiếng gảy */
+  nhan: number;
+  rung: number;
+  /** thân lắc theo câu nhạc −1…1 */
+  lac: number;
+  /** 0 nhìn xuống dây … 1 ngước nhìn; góc quay đầu khi ngước (rad, dương = sang trái) */
+  nhin: number;
+  nhinGoc: number;
+  /** mí trên khép 0…1 · chớp chậm (câu chậm) · đếm chớp (tăng → chớp ngay) */
+  mi: number;
+  cham: boolean;
+  chop: number;
+}
+
 /** Trạng thái hành động do `PlayerController` tính (vật lý), nhân vật chỉ dựng dáng theo đó. */
 export interface CharacterState {
   /** tốc độ thật (m/s) — đi bộ ≤ `WALK_SPEED`, chạy tới `RUN_SPEED` */
@@ -42,6 +67,9 @@ export interface CharacterState {
   /** đang gảy đàn (nhạc công `cam-nu` — R-NPC-9): có = ngồi, hai tay đưa ra trước đặt trên dây đàn; số 0…1 = tay phải
    *  nhấc lên (0 vừa gảy, 1 nhấc cao). Không có = dáng thường. Không bắt buộc — nhân vật người chơi bỏ qua */
   pluck?: number;
+  /** nhạc công bục đàn gảy như người thật (R-NPC-9, V-289 — `zones/nhacCong.ts` tính, `gayDanNhac.ts` dựng): có thì thay
+   *  dáng `pluck` (nhân vật xương Mixamo) — tay theo từng nốt, thân theo câu, đầu / mí nhìn dây hay ngước. Nhân vật khác bỏ qua */
+  gay?: GayDan;
   /** đang ngồi xin (Tiểu Líu Lo — R-NPC-6, model cầm sẵn bát + gậy): 0…1 = trọng số dáng tay `xinDang.ts` (nhân với độ
    *  ngồi). Không có = dáng thường. Không bắt buộc — nhân vật khác bỏ qua */
   beg?: number;

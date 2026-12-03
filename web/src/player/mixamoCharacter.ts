@@ -6,6 +6,7 @@
  */
 import type * as THREE from 'three';
 import { emotePose } from './bieuCamDang';
+import { gayDanNhac } from './gayDanNhac';
 import type { Character, MacDo, ToolTip } from './character';
 import { ChopMat, mucBieuCam } from './chopMat';
 import { RUN_SPEED } from './controller';
@@ -71,6 +72,7 @@ export function mixamoCharacter(
   let props: GardenProps | null = null;
   let lastYaw = body.rotation.y;
   let nods = 0;
+  let chops = 0;
   let time = 0;
   // nhân vật chính: dáng đi cũ (L-18) — trạng thái riêng, `dongTac` chỉ dựng dáng đứng / nhảy / ngồi
   const di = opts.player ? diCuMoi() : null;
@@ -119,7 +121,9 @@ export function mixamoCharacter(
       pose.j.head[1] += look * NHIN_QUANH * 0.6;
       // gõ mõ (R-NPC-8) / gảy đàn (R-NPC-9): đè hẳn dáng tay
       if (state?.strike !== undefined) tronDang7(pose, goMoDang(state.strike), 1, cal);
-      if (state?.pluck !== undefined) tronDang7(pose, gayDanDang(state.pluck, time), 1, cal);
+      // nhạc công bục đàn (V-289): gảy theo từng nốt, thân theo câu, đầu nhìn dây / ngước — thay dáng `pluck`
+      if (state?.gay) gayDanNhac(pose, state.gay, cal, time);
+      else if (state?.pluck !== undefined) tronDang7(pose, gayDanDang(state.pluck, time), 1, cal);
       // ngồi xin (R-NPC-6): bát trước bụng, gậy chống đất bên trái — chỉ khi ngồi
       if (state?.beg) tronXin(pose, dong.tinh.haTay, state.beg * ease(state.sit ?? 0));
       // cưỡi hạc (R-HANH-5): chân dạng hai bên thân hạc, tay đặt trên cổ — thay ngồi xếp bằng
@@ -131,7 +135,13 @@ export function mixamoCharacter(
       const ew = em ? em.w * (1 - move) * (1 - airB) : 0;
       if (em) tronDang7(pose, em, ew, cal);
       // mắt (R-MAT-2): híp / nhắm theo biểu cảm, chào, vươn vai, gảy đàn; ngồi nghỉ lâu → ngủ gật, đầu gục theo nhịp thở
-      const muc = mucBieuCam({ emote: state?.emote, bow: ease(state?.bow ?? 0), stretch, pluck: state?.pluck }, dong.tinh.nhipTho);
+      // nhạc công (V-289): mí theo chỗ nhìn (dây → khép hờ, câu chậm → khép thêm, ngước → mở), chớp khi đổi hướng nhìn
+      const g = state?.gay;
+      const muc = g ? { tren: g.mi, duoi: 0, cham: g.cham, guc: 0 } : mucBieuCam({ emote: state?.emote, bow: ease(state?.bow ?? 0), stretch, pluck: state?.pluck }, dong.tinh.nhipTho);
+      if (g && g.chop !== chops) {
+        chops = g.chop;
+        chop.chopNgay();
+      }
       pose.j.neck[0] += muc.guc * 0.4;
       pose.j.head[0] += muc.guc * 0.6;
       if (mi) {

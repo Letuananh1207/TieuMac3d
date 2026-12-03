@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import type { Style } from './buildings';
-import { BUC_DAN, DAN_SEAT_Z, DAN_TRANH } from './bucDan';
+import { BUC_DAN, DAN_SEAT_Z, DAN_SON, DAN_TRANH, danNhanX } from './bucDan';
 import { lambert } from './materials';
 import type { PropCollide } from './vat_truc';
 
@@ -49,20 +49,20 @@ function body(): THREE.BufferGeometry {
 
 /** Đàn cổ tranh đặt trên giá thấp; gốc ở sàn bục dưới tâm đàn. */
 function danTranh(g: THREE.Group): void {
-  const { len, wide, top, strings } = DAN_TRANH;
+  const { wide, top, strings } = DAN_TRANH;
   const y0 = top - THICK - ARCH; // đáy thân đàn
   // giá đàn: hai chân gỗ
   const leg = new THREE.BoxGeometry(0.09, y0, wide * 0.9);
-  for (const x of [-0.55, 0.55]) put(g, leg, EBONY, x, y0 / 2, 0);
+  for (const x of [-0.7, 0.7]) put(g, leg, EBONY, x, y0 / 2, 0); // chân giá ra hai đầu — gối nhạc công ngồi sát đàn không chạm
   put(g, body(), BODY, 0, y0, 0);
-  // nhạc sơn (gờ gác dây) hai đầu: đầu phải (dây ngắn, tay phải gảy) và đầu trái (trục lên dây)
+  // nhạc sơn (gờ gác dây) hai đầu: đầu phải nhạc công (−x — dây ngắn, tay phải gảy) và đầu trái (trục lên dây)
   const ridge = new THREE.BoxGeometry(0.035, 0.03, wide * 0.92);
-  const xR = len / 2 - 0.16;
-  const xL = -len / 2 + 0.2;
+  const xR = DAN_SON.phai;
+  const xL = DAN_SON.trai;
   put(g, ridge, EBONY, xR, y0 + THICK + ARCH + 0.01, 0);
   put(g, ridge, EBONY, xL, y0 + THICK + ARCH + 0.01, 0);
   // dây tơ: tấm phẳng mảnh căng giữa hai nhạc sơn (2 tam giác mỗi dây), hơi cao hơn mặt đàn
-  const span = xR - xL;
+  const span = xL - xR;
   const strip = new THREE.PlaneGeometry(span, 0.005).rotateX(-Math.PI / 2);
   // nhạn đàn: xếp chéo — dây trầm (phía nhạc công, −z) nhạn xa đầu phải, dây cao (+z) gần đầu phải
   const bridge = new THREE.BoxGeometry(0.018, 0.035, 0.022);
@@ -71,7 +71,7 @@ function danTranh(g: THREE.Group): void {
     const z = -wide / 2 + 0.03 + (wide - 0.06) * t;
     const y = y0 + faceY(z);
     put(g, strip, SILK, (xL + xR) / 2, y + 0.03, z);
-    put(g, bridge, BRIDGE, xR - 0.62 + 0.42 * t, y + 0.015, z);
+    put(g, bridge, BRIDGE, danNhanX(i), y + 0.015, z);
   }
 }
 
@@ -94,7 +94,7 @@ export function bucDan(g: THREE.Group, style: Style): [number, number] {
   put(g, new THREE.CylinderGeometry(0.38, 0.4, 0.08, 8), CUSHION, 0, h + 0.04, DAN_SEAT_Z);
   screen(g, style, -d / 2 + 0.2);
   const dan = new THREE.Group();
-  dan.position.set(0, h, DAN_TRANH.z);
+  dan.position.set(DAN_TRANH.x, h, DAN_TRANH.z);
   danTranh(dan);
   g.add(dan);
   return [w, d];

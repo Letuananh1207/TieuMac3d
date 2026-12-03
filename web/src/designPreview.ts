@@ -320,7 +320,7 @@ async function boot(): Promise<void> {
   // ?dang=vuon-rau — vườn rau điền sẵn + bảng mẫu 8 cây × 4 dáng (vuonPreview.ts, R-VUON-4)
   // ?dang=dan-tranh — nhạc công thế (nhan-vat.glb hoặc `&nhan-vat=<mã>`; artifact không có .glb → đệ tử khối đứng) ngồi gảy trên bục đàn + tiếng đàn, để duyệt chỗ (R-NPC-9, R-AM-2)
   const dan = params.get('dang') === 'dan-tranh' ? await DanTranh.create(scene, spec, (x, z) => world.surface.heightAt(x, z), { url: playerModelUrl(params.get('nhan-vat')), block: () => createDiscipleCharacter() }) : null;
-  dan?.epRanh(epRanh); // ?ranh=theo-nhac@k — ghim đầu theo nhạc (chụp dãy khung V-276)
+  dan?.epRanh(epRanh); // ?ranh=ngang@k — ghim nhạc công ngước nhìn (1) / nhìn dây (0) (chụp dãy khung V-289)
   // ?dang=lam-vuon[&viec=…][&t=…] — nhân vật diễn 6 việc làm vườn + hạt / nước / sâu / cỏ / quả bay (vuonPreview.ts, R-VUON-13)
   const vuon = addGardenPreview(scene, spec, world.garden, params, (x, z) => world.surface.heightAt(x, z), character);
   let fishSit = false; // &nong-ngoi: ngồi xếp bằng câu ở đệm (dáng Ngồi nghỉ)
