@@ -11,6 +11,8 @@ import { hk, STEP_DEPTH, stepCount, type Style } from './chi_tiet';
 import { columnXs, giangDuong, hallFloor } from './dien';
 import { box, column } from './hinh';
 import { addInterior, shelf, type BoardSize, type LocalBox } from './noi_that';
+import { hangingLantern, roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
+import { bookStack, brushSet, painting, pottedPlant, rug } from './trang_tri_trong';
 import { frontRamp, type Shell } from './vao_trong';
 
 /** Tên nhóm hình ngoài (mái + mặt trước) — `hocDuongModel.ts` ẩn nhóm này khi model đã nạp. */
@@ -128,6 +130,7 @@ export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: TH
   const xi = (b.w - 0.8) / 2 - 0.25;
   const shelfLen = Math.min(3, b.d - 4.5);
   shelf(g, shelfLen, -xi + 0.225, 0.6, Math.PI / 2, floor, 5);
+  const decor = addClassDecor(g, b, style, floor, k, board);
 
   const pw = b.w + 2;
   const pd = b.d + 2;
@@ -151,6 +154,7 @@ export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: TH
     ...furnished.boxes,
     rock,
     { x: -xi + 0.225, z: 0.6, w: 0.45, d: shelfLen },
+    ...decor.boxes,
   ];
   const t = teacherSpot(b, style, board);
   return {
@@ -163,5 +167,61 @@ export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: TH
       frontRamp(STEP_WIDTH, pd / 2, run, floor),
     ],
     floor: { x: 0, z: 0, w: iw - 0.3, d: id - 0.3 },
+    lights: decor.lights,
   };
+}
+
+const DESK_WOOD = '#3a2418';
+
+/**
+ * Đồ bày lớp (V-307): án thầy trên bục bên phải bảng (giá bút, chồng sách, đèn dầu), sách + bút trên án trò, kệ sách tường phải,
+ * tranh sơn thuỷ hai vách, chậu cây góc trước, thảm lối giữa, đèn lồng treo trên hai dãy án, đèn giấy đứng góc sau – phải.
+ * Lối giữa (cửa → bục, mốc buổi giảng R-LOP-8) + phía trái bảng (chỗ thầy) để trống.
+ */
+function addClassDecor(g: THREE.Group, b: BuildingSpec, style: Style, floor: number, k: number, board: BoardSize): { boxes: LocalBox[]; lights: LocalLight[] } {
+  const lights: LocalLight[] = [];
+  const boxes: LocalBox[] = [];
+  const zi = -(b.d - 0.8) / 2 + 0.25;
+  const xi = (b.w - 0.8) / 2 - 0.25;
+  const zFront = (b.d - 0.8) / 2 - 0.25;
+  const top = floor + 0.06; // trên tấm sàn gỗ
+  const podiumZ = zi + 0.7;
+  // thảm lối giữa: cửa → bục
+  rug(g, 0, (podiumZ + 0.5 + zFront) / 2, top, 1.8, zFront - podiumZ - 0.5, '#7a3e32', '#c9a86a');
+  // án thầy trên bục, phải bảng
+  const dx = board.w / 2 + 1.1;
+  const deskTop = floor + 0.2 + 0.75;
+  g.add(box(1.3, 0.06, 0.55, DESK_WOOD, dx, deskTop - 0.03, podiumZ));
+  for (const e of [-1, 1]) g.add(box(0.06, 0.72, 0.5, DESK_WOOD, dx + e * 0.6, floor + 0.2 + 0.36, podiumZ));
+  brushSet(g, dx - 0.2, podiumZ - 0.1, deskTop);
+  bookStack(g, dx + 0.42, podiumZ + 0.05, deskTop, 3, 1);
+  tableLamp(g, lights, dx + 0.45, deskTop + 0.18, podiumZ - 0.15, top, 1.8);
+  // sách + bút trên án trò (án 1,6 × 0,6 cao 0,41 — `noi_that.ts` `lopHoc`): theo cùng lưới hàng / cột
+  const rows: number[] = [];
+  for (let z = zi + 2.85; z <= zFront - 1.25 + 1e-6; z += 1.6) rows.push(z);
+  const cols: number[] = [];
+  for (let x = 2.6; x + 0.8 <= xi - 0.6 + 1e-6 || x === 2.6; x += 2.2) cols.push(-x, x);
+  rows.forEach((z, i) =>
+    cols.forEach((x, j) => {
+      const y = floor + 0.41;
+      g.add(box(0.36, 0.008, 0.26, '#efe2c2', x - 0.3, y + 0.004, z)); // giấy
+      g.add(box(0.012, 0.012, 0.22, '#3a2418', x - 0.05, y + 0.014, z - 0.02)); // bút lông
+      if ((i + j) % 2 === 0) bookStack(g, x + 0.45, z - 0.05, y, 2, i + j);
+    }),
+  );
+  // đèn lồng treo trên hai dãy án (ngoài lối giữa)
+  const yTop = floor + 3.2 * k - 0.2;
+  for (const x of [-3.7, 3.7]) for (const z of [rows[0] + 0.8, rows[rows.length - 1] - 0.8]) hangingLantern(g, lights, x, yTop, z, top, style, 1.7, 2.4);
+  // kệ sách tường phải, tranh hai vách, chậu cây góc trước, đèn giấy góc sau – phải
+  const shelfLen = Math.min(3, b.d - 4.5);
+  shelf(g, shelfLen, xi - 0.225, 0.6, -Math.PI / 2, floor, 11);
+  boxes.push({ x: xi - 0.225, z: 0.6, w: 0.45, d: shelfLen });
+  painting(g, 'x', -xi, floor + 2.6, zFront - 0.9, 1.0, 1.5);
+  painting(g, '-x', xi, floor + 2.6, zFront - 0.9, 1.0, 1.5);
+  painting(g, 'x', -xi, floor + 3.2, -1.6, 0.9, 1.2);
+  for (const s of [-1, 1]) boxes.push(pottedPlant(g, s * (xi - 0.5), zFront - 0.5, top, 1.4));
+  standingLamp(g, lights, xi - 0.5, top, zi + 0.6, 2.2);
+  boxes.push({ x: xi - 0.5, z: zi + 0.6, w: 0.5, d: 0.5 });
+  roomWash(lights, 0, 0, top, 2 * xi, zFront - zi);
+  return { boxes, lights };
 }
