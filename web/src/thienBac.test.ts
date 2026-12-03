@@ -55,7 +55,7 @@ describe('Thiên Bậc → Truyền Tống Đài (V-41)', () => {
     expect(npc.z).toBeLessThan(-60); // trong Học Đường sau đài (hocDuong.test.ts)
   });
 
-  it('R-VA-2: mép đông bục đài là vách xuống hai bậc chè dưới (cao 0,9 / 2,7) — đi về đông thì dừng ở mép; bậc chè trên cùng (4,5 m) liền bục → đi sang được', () => {
+  it('R-VA-2: mép đông bục đài là vách xuống hai bậc chè dưới (cao 0,9 / 2,7) — đi về đông thì dừng ở mép; bậc chè trên cùng (V-296: phẳng 5,5 m) liền bục → đi sang được', () => {
     for (const z of [-38, -43]) {
       const p = walk(6, z, 1, 0, 8);
       expect(p.x).toBeLessThan(10);
@@ -63,13 +63,13 @@ describe('Thiên Bậc → Truyền Tống Đài (V-41)', () => {
     }
     const top = walk(6, -48, 1, 0, 8);
     expect(top.x).toBeCloseTo(14, 1);
-    expect(top.y).toBeCloseTo(4.5, 1);
+    expect(top.y).toBeCloseTo(5.5, 1);
   });
 
-  it('Đồi Chè và Vườn Bia giữ nguyên độ cao: ruộng chè 0,9 / 2,7 / 4,5 m, Vườn Bia 0 m', () => {
+  it('Đồi Chè và Vườn Bia giữ nguyên độ cao: ruộng chè 0,9 / 2,7 m, lối trên cùng 5,5 m (V-296), Vườn Bia 0 m', () => {
     expect(hf.heightAt(16, -38)).toBeCloseTo(0.9, 1);
     expect(hf.heightAt(16, -43)).toBeCloseTo(2.7, 1);
-    expect(hf.heightAt(16, -47.7)).toBeCloseTo(4.5, 1);
+    expect(hf.heightAt(16, -47.7)).toBeCloseTo(5.5, 1);
     expect(hf.heightAt(-33, -43)).toBeCloseTo(0, 1);
   });
 });
