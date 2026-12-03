@@ -115,12 +115,13 @@ export function pottedPlant(g: THREE.Object3D, x: number, z: number, y: number, 
 /** Mành trúc cuộn nửa chừng treo dưới xà: rộng `w` dọc x, từ `yTop` xuống `drop` m, tại z. */
 export function bambooBlind(g: THREE.Object3D, x: number, z: number, yTop: number, w: number, drop: number): void {
   g.add(box(w, drop, 0.03, BAMBOO, x, yTop - drop / 2, z));
-  for (let i = 1; i < 6; i++) g.add(box(w, 0.025, 0.04, BAMBOO_DARK, x, yTop - (drop * i) / 6, z));
-  const roll = column(0.06, w, BAMBOO_DARK, 0, 0, 0, 6); // ống cuộn
+  // nan + ống cuộn dài hơn tấm mành 1–2 cm mỗi đầu (V-314: đầu trùng mặt → chớp)
+  for (let i = 1; i < 6; i++) g.add(box(w + 0.02, 0.025, 0.04, BAMBOO_DARK, x, yTop - (drop * i) / 6, z));
+  const roll = column(0.06, w + 0.04, BAMBOO_DARK, 0, 0, 0, 6); // ống cuộn
   roll.rotation.z = Math.PI / 2;
   roll.position.set(x, yTop - drop, z);
   g.add(roll);
-  for (const s of [-1, 1]) g.add(box(0.02, drop + 0.1, 0.05, '#8a3b2c', x + s * w * 0.3, yTop - drop / 2 - 0.05, z + 0.02)); // dây buộc
+  for (const s of [-1, 1]) g.add(box(0.02, drop + 0.09, 0.05, '#8a3b2c', x + s * w * 0.3, yTop - drop / 2 - 0.055, z + 0.02)); // dây buộc (đỉnh thấp hơn mép mành 1 cm)
 }
 
 /** Khăn trải bàn: dải vải chạy giữa mặt bàn vuông cạnh `w`, thõng hai đầu. Mặt bàn ở `top`. */
@@ -129,10 +130,15 @@ export function tableRunner(g: THREE.Object3D, x: number, z: number, top: number
   for (const s of [-1, 1]) g.add(box(w * 0.38, 0.2, 0.012, color, x, top - 0.09, z + s * (w / 2 + 0.02)));
 }
 
+/** Mặt trên viền thảm / lòng thảm cao hơn sàn (m) — V-314: các mặt ngang cách nhau ≥ 1 cm (dưới 1 cm chớp khi nhìn xa). */
+export const RUG_BORDER_TOP = 0.012;
+export const RUG_TOP = 0.024;
+
 /** Thảm / chiếu sàn `w` × `d` có viền, nằm trên sàn `y`. */
 export function rug(g: THREE.Object3D, x: number, z: number, y: number, w: number, d: number, color: string, border: string): void {
-  g.add(box(w, 0.012, d, border, x, y + 0.006, z));
-  g.add(box(w - 0.24, 0.016, d - 0.24, color, x, y + 0.008, z));
+  // đáy nhấc 4 / 8 mm: không trùng mặt sàn, đáy đồ đặt trên sàn hay đáy nhau
+  g.add(box(w, RUG_BORDER_TOP - 0.004, d, border, x, y + (RUG_BORDER_TOP + 0.004) / 2, z));
+  g.add(box(w - 0.24, RUG_TOP - 0.008, d - 0.24, color, x, y + (RUG_TOP + 0.008) / 2, z));
 }
 
 /** Tủ ấm chén sát tường sau (mặt nhìn +z): khung gỗ 3 tầng, ấm + chén + bình men ngọc. Trả hộp va chạm. */

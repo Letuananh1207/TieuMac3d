@@ -78,12 +78,13 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   for (const s of [-1, 1]) {
     g.add(box(WALL, h1, d, style.wall, s * (w / 2 - WALL / 2), PLAT + h1 / 2, 0));
     boxes.push({ x: s * (w / 2 - WALL / 2), z: 0, w: 0.3, d, h: Infinity });
-    g.add(box(0.26, h1, 0.26, style.timber, s * (w / 2 - 0.13), PLAT + h1 / 2, d / 2 - 0.13));
+    // cột góc nhô 1 cm khỏi mặt vách bên + mặt đầu vách (V-314: trùng mặt → sọc chớp trên cột)
+    g.add(box(0.28, h1, 0.28, style.timber, s * (w / 2 - 0.13), PLAT + h1 / 2, d / 2 - 0.13));
   }
-  g.add(box(w, 0.3, 0.3, style.timber, 0, PLAT + h1 - 0.15, d / 2 - 0.15)); // xà mặt tiền
+  g.add(box(w + 0.04, 0.3, 0.32, style.timber, 0, PLAT + h1 - 0.15, d / 2 - 0.15)); // xà mặt tiền (nhô 1–2 cm, V-314)
   // ván cửa xếp chồng sát mép trái mặt tiền
   g.add(box(0.5, h1 - 0.4, 0.32, SHUTTER, -w / 2 + 0.55, PLAT + (h1 - 0.4) / 2, d / 2 - 0.45));
-  for (const f of [-0.15, 0, 0.15]) g.add(box(0.04, h1 - 0.4, 0.34, style.timber, -w / 2 + 0.55 + f, PLAT + (h1 - 0.4) / 2, d / 2 - 0.45));
+  for (const f of [-0.15, 0, 0.15]) g.add(box(0.04, h1 - 0.38, 0.34, style.timber, -w / 2 + 0.55 + f, PLAT + (h1 - 0.4) / 2, d / 2 - 0.45));
   boxes.push({ x: -w / 2 + 0.55, z: d / 2 - 0.45, w: 0.55, d: 0.4 });
 
   /* ---------- quầy + kệ + hàng ---------- */
@@ -124,12 +125,12 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   fade.add(lean);
   const yf = y1 + 0.22;
   fade.add(box(w, h2, d, style.wall, 0, yf + h2 / 2, 0.1));
-  for (const s of [-1, 1]) fade.add(box(0.24, h2, 0.24, style.timber, s * (w / 2 - 0.12), yf + h2 / 2, d / 2 + 0.1));
-  fade.add(box(w, 0.2, 0.26, style.timber, 0, yf + h2 - 0.1, d / 2 + 0.1));
+  for (const s of [-1, 1]) fade.add(box(0.26, h2, 0.24, style.timber, s * (w / 2 - 0.12), yf + h2 / 2, d / 2 + 0.1));
+  fade.add(box(w + 0.04, 0.2, 0.26, style.timber, 0, yf + h2 - 0.1, d / 2 + 0.1));
   const ww = Math.min(w - 1.2, 2.6);
   fade.add(box(ww, h2 * 0.5, 0.08, style.floor, 0, yf + h2 * 0.55, d / 2 + 0.16));
-  for (const f of [-1 / 3, 0, 1 / 3]) fade.add(box(0.05, h2 * 0.5, 0.12, style.timber, ww * f, yf + h2 * 0.55, d / 2 + 0.18));
-  fade.add(box(ww, 0.05, 0.12, style.timber, 0, yf + h2 * 0.55, d / 2 + 0.18));
+  for (const f of [-1 / 3, 0, 1 / 3]) fade.add(box(0.05, h2 * 0.5 + 0.03, 0.1, style.timber, ww * f, yf + h2 * 0.55, d / 2 + 0.19));
+  fade.add(box(ww + 0.03, 0.05, 0.1, style.timber, 0, yf + h2 * 0.55, d / 2 + 0.19)); // song cửa: mặt sau cách mặt sau ô cửa 2 cm (V-314)
   gableRoof(fade, { y: yf + h2, w, d: d + 0.2, over: 0.55, h: 1.4 * k, color: b.roofColor, ridgeColor: trim });
   // hoành phi đứng trên mái hiên: mép dưới cách sàn tầng 2 như biển cũ (cao 0,9 × hệ số), tâm theo chiều cao biển mới
   const ss = Math.min(0.6, w / 6);

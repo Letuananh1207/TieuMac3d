@@ -236,7 +236,7 @@ export function guqinTable(g: THREE.Group, x: number, z: number, y0: number): Lo
   for (const sx of [-1, 1]) g.add(box(0.08, 0.35, 0.4, TABLE, x + sx * 0.6, y0 + 0.175, z));
   g.add(box(1.2, 0.05, 0.18, '#2a1f1a', x, top + 0.025, z)); // thân đàn
   g.add(box(0.25, 0.06, 0.2, '#2a1f1a', x + 0.48, top + 0.03, z)); // đầu đàn (rộng hơn)
-  g.add(box(1.15, 0.008, 0.12, '#e8dcc0', x - 0.02, top + 0.054, z)); // dây
+  g.add(box(0.9, 0.008, 0.12, '#e8dcc0', x - 0.14, top + 0.054, z)); // dây (dừng trước đầu đàn — V-314: trùng mặt trên đầu đàn)
   g.add(column(0.32, 0.12, CUSHION, x, y0, z - 0.65));
   return { x, z: z - 0.2, w: 1.4, d: 1.0 };
 }

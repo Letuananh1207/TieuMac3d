@@ -64,7 +64,8 @@ function rack(g: THREE.Group, x: number, z: number, y0: number, len: number, see
   }
   g.add(box(len + 0.16, 0.06, 0.06, style.timber, x, y0 + top, z));
   const n = Math.max(3, Math.round(len / 0.3));
-  for (let i = 0; i < n; i++) addRobe(g, x - len / 2 + 0.2 + (i * (len - 0.4)) / (n - 1), y0 + top - 0.05, z, ROBES[(seed + i) % ROBES.length], 0.05);
+  // áo kề nhau chồng mép: so le 1,5 cm theo z (V-314 — cùng mặt phẳng thì chớp)
+  for (let i = 0; i < n; i++) addRobe(g, x - len / 2 + 0.2 + (i * (len - 0.4)) / (n - 1), y0 + top - 0.05, z, ROBES[(seed + i) % ROBES.length], 0.05, (i % 2) * 0.015);
   return { x, z, w: len + 0.2, d: 0.6 };
 }
 
@@ -91,7 +92,7 @@ export function tiemMay(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   g.add(box(w, h, WALL, style.wall, 0, y0 + h / 2, zb + WALL / 2));
   for (const s of [-1, 1]) {
     g.add(box(WALL, h, zf - zb, style.wall, s * (hx - WALL / 2), y0 + h / 2, (zf + zb) / 2));
-    g.add(box(WALL + 0.04, 0.5, zf - zb, PANEL, s * (hx - WALL / 2), y0 + 0.25, (zf + zb) / 2)); // chân tường gỗ
+    g.add(box(WALL + 0.04, 0.5, zf - zb + 0.02, PANEL, s * (hx - WALL / 2), y0 + 0.25, (zf + zb) / 2)); // chân tường gỗ
     g.add(column(0.2, h, pillar, s * (hx - 0.2), y0, zb + 0.2, 10)); // cột góc sau
   }
   const cols = [-(hx - 0.25), -DOOR_BAY, DOOR_BAY, hx - 0.25];
@@ -108,7 +109,7 @@ export function tiemMay(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   // lanh tô trên cửa (vôi) + xà mặt tiền + dải đấu củng
   const doorTop = y0 + h - 1.0;
   fade.add(box(DOOR_BAY * 2 - 0.44, y0 + h - doorTop, WALL, style.wall, 0, (doorTop + y0 + h) / 2, zf));
-  fade.add(box(w + 0.3, 0.32, 0.36, pillar, 0, y0 + h + 0.16, zf));
+  fade.add(box(w + 0.34, 0.32, 0.36, pillar, 0, y0 + h + 0.16, zf)); // dài hơn khối gỗ trên 2 cm mỗi đầu (V-314)
   fade.add(box(w + 0.3, 0.26, 0.3, style.timber, 0, y0 + h + 0.45, zf - 0.02));
   for (const x of [...cols, -2.9, 2.9, 0]) fade.add(box(0.36, 0.22, 0.5, pillar, x, y0 + h + 0.69, zf + 0.06));
   // rèm vải chàm ba mảnh dưới lanh tô

@@ -39,12 +39,13 @@ export interface TiemMayRoom {
 }
 
 /** Áo treo trên móc: vai ở `yTop`, mặt nhìn +z; `depth` dày. Lệch z nhẹ theo x để áo chồng mép không chớp mặt. */
-export function addRobe(g: THREE.Object3D, x: number, yTop: number, z: number, color: string, depth: number): void {
-  const dz = (((x * 7.3) % 1) + 1) % 1 * 0.04;
-  g.add(box(0.03, 0.12, 0.03, WOOD_DARK, x, yTop + 0.02, z));
-  g.add(box(0.5, 0.16, depth, color, x, yTop - 0.1, z + dz));
-  g.add(box(0.38, 0.92, depth, color, x, yTop - 0.62, z + dz));
-  g.add(box(0.4, 0.08, depth + 0.02, '#7a3a2a', x, yTop - 0.5, z + dz)); // đai lưng
+export function addRobe(g: THREE.Object3D, x: number, yTop: number, z: number, color: string, depth: number, stagger?: number): void {
+  const dz = stagger ?? (((x * 7.3) % 1) + 1) % 1 * 0.04;
+  const dy = stagger ? stagger * 0.8 : 0; // áo so le: vai lệch cao 1 cm (mặt trên vai không trùng nhau)
+  g.add(box(0.03, 0.1, 0.03, WOOD_DARK, x, yTop + 0.02, z)); // móc: đỉnh nằm trong sào (không trùng mặt trên sào)
+  g.add(box(0.5, 0.16, depth, color, x, yTop - 0.1 - dy, z + dz));
+  g.add(box(0.38, 0.92, depth, color, x, yTop - 0.62 - dy, z + dz));
+  g.add(box(0.4, 0.08, depth + 0.04, '#7a3a2a', x, yTop - 0.5 - dy, z + dz)); // đai lưng (nhô 2 cm mỗi mặt — không trùng mặt chân sào)
 }
 
 /** Ma-nơ-canh gỗ mặc áo (`robe`) thắt đai (`belt`), chân ở (x, `y0`, z), mặt nhìn +z — cao ≈ 1,7 m. */
@@ -170,7 +171,7 @@ export function addTiemMayInterior(g: THREE.Object3D, room: TiemMayRoom, style: 
   const top = y + 2.55;
   g.add(box(1.9, 0.06, 0.06, WOOD_DARK, hx - 1.25, top, rz));
   for (const s of [-1, 1]) g.add(box(0.02, 0.9, 0.02, WICKER, hx - 1.25 + s * 0.85, top + 0.45, rz));
-  [ROBES[2], ROBES[6], ROBES[4], ROBES[1]].forEach((c, i) => addRobe(g, hx - 1.95 + i * 0.47, top - 0.05, rz, c, 0.06));
+  [ROBES[2], ROBES[6], ROBES[4], ROBES[1]].forEach((c, i) => addRobe(g, hx - 1.95 + i * 0.47, top - 0.05, rz, c, 0.06, (i % 2) * 0.015));
   boxes.push({ x: hx - 1.25, z: rz, w: 2.0, d: 0.5 });
   // hai ma-nơ-canh: áo đỏ vàng cạnh quầy trái, áo xanh ngọc cạnh gương
   mannequin(g, -2.55, -1.1, y, '#c0623a', '#d9a35a', style);

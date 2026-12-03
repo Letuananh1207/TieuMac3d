@@ -45,6 +45,9 @@ export function addLanternGlow(scene: THREE.Scene, spots: THREE.Vector3[], look:
   return mesh;
 }
 
+/** Khoảng hở thật (m) giữa đĩa sáng và mặt sàn / trần (V-314: ≥ 1 cm, thảm dày ≤ 2 cm vẫn nằm dưới đĩa). */
+export const ROOM_POOL_GAP = 0.035;
+
 /**
  * Đĩa sáng ấm trên sàn quanh đèn trong gian (V-307) + tấm ấm dưới trần / sát vách: mỗi tấm một ảnh quầng tròn, cộng màu, không ghi độ sâu —
  * "ánh đèn rọi sàn" nướng sẵn, không đèn thật / bóng realtime (decisions/0005). 1 InstancedMesh = 1 draw call cho mọi gian.
@@ -76,8 +79,12 @@ export function addRoomPools(
     transparent: true,
     depthWrite: false,
     blending: tint ? THREE.CustomBlending : THREE.AdditiveBlending,
+    // V-314: KHÔNG polygonOffsetFactor — hệ số nhân độ dốc độ sâu: tấm vách / sàn nhìn gần sát cạnh (đứng ngoài cửa nhìn dọc
+    // vách) bị đẩy lên trước cả cột, khung cửa → sọc lăn tăn, chớp khi camera nhích. Tấm đã cách mặt thật bằng khoảng hở
+    // thật (`ROOM_POOL_GAP`, vách `roomWash` IN) nên chỉ cần đẩy hằng nhỏ (units), không phụ thuộc góc nhìn.
     polygonOffset: true,
-    polygonOffsetFactor: -2,
+    polygonOffsetFactor: 0,
+    polygonOffsetUnits: -1,
     side: THREE.DoubleSide, // đĩa dưới trần nhìn từ dưới lên; tấm vách nhìn từ hai phía
     opacity: dynamic ? 0 : Math.min(1, opacity * strength),
   });
@@ -104,7 +111,7 @@ export function addRoomPools(
     // tấm gốc nằm ngang (pháp tuyến +y); vách: dựng đứng (pháp tuyến +z) rồi quay theo `rotY`, nửa cao `h`
     if (o.kind === 'tuong') q.setFromEuler(e.set(Math.PI / 2, o.rotY ?? 0, 0, 'YXZ'));
     else q.identity();
-    const y = o.kind === 'tuong' ? o.y : o.kind === 'tran' ? o.y - 0.03 : o.y + 0.03;
+    const y = o.kind === 'tuong' ? o.y : o.kind === 'tran' ? o.y - ROOM_POOL_GAP : o.y + ROOM_POOL_GAP;
     mesh.setMatrixAt(i, m.compose(p.set(o.x, y, o.z), q, s.set(o.r, 1, o.kind === 'tuong' ? (o.h ?? o.r) : o.r)));
     mesh.setColorAt(i, c.setScalar(tint ? 1 : (o.k ?? 1))); // độ đậm riêng từng đĩa (cộng màu: nhân màu = nhân độ sáng)
   });

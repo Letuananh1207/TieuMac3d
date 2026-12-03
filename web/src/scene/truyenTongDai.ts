@@ -59,8 +59,9 @@ export function addDais(scene: THREE.Scene, colliders: Colliders, tp: TeleportSp
   // tầng: trụ tròn từ đất lên mặt tầng, gờ đá trắng nhô ra ở mép trên
   L.radii.forEach((r, i) => {
     const top = (i + 1) * dais.tierHeight;
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.06, top, 36), lambert(stone));
-    body.position.y = top / 2;
+    // thân thấp hơn mặt gờ 1 cm (V-314: hai đĩa đỉnh trùng mặt → chớp cả mặt tầng)
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.06, top - 0.01, 36), lambert(stone));
+    body.position.y = (top - 0.01) / 2;
     const lip = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.1, r + 0.1, 0.12, 36), lambert(rail));
     lip.position.y = top - 0.06;
     g.add(body, lip);

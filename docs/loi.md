@@ -19,6 +19,34 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Chớp nháy liên tục ở nhiều toà kiến trúc Khởi Nguyên Trấn (cột gỗ cửa Tạp hoá sọc lăn tăn)
+
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (nhìn thấy rõ, không chặn chơi) · Phần: kiến trúc — `web/src/scene/kien_truc/cua_hang.ts`, `tiem_may.ts`, `tiem_may_noi.ts`, `trang_tri_trong.ts`, `lau_sach.ts`, `do_pho.ts`, `web/src/scene/truyenTongDai.ts`, `props.ts`, `quangDen.ts`
+- Báo: 2026-12-03 (V-314) — "đang bị lỗi chớp nháy liên tục ở rất nhiều toà kiến trúc ở Khởi Nguyên Trấn, hãy kiểm tra và sửa". Ảnh `docs/tasks/anh/V314-chop-nhay.png`: cột gỗ cửa Tạp hoá (cạnh cờ "Tạp hoá") có sọc lăn tăn như nhiễu suốt chiều cao cột, vách trong nhuốm cam ấm (đêm).
+- Các bước: 1. Khởi Nguyên Trấn, ban đêm 2. Đứng ngoài phố trước Tạp hoá nhìn chéo vào cửa 3. Xoay / nhích camera.
+- Mong đợi / thực tế: cột gỗ phẳng màu / sọc nhiễu đổi theo từng nhích camera (Canvas 3D `?gio=21&cam=-3,2.5,24&tam=-8,28` thấy ngay).
+- Bằng chứng: ảnh trên; test đỏ `web/src/scene/kien_truc/chopNhay.test.ts` `'(L-?1): tap-hoa (cua-hang) …'` (cột góc 0,26 × vách bên 0,22 trùng mặt).
+
+**Sửa**
+- Nguyên nhân: **z-fighting hình khối** (không phải lớp nhuộm V-307 — chụp trước / sau bỏ polygonOffset vẫn còn sọc): cột góc mặt tiền
+  Tạp hoá đặt sát mép nên mặt ngoài cột trùng mặt ngoài vách bên + mặt đầu vách; xà mặt tiền / xà tầng 2 dài đúng bằng nhà → đầu xà
+  trùng mặt vách. Cùng kiểu ở nhiều toà: Tiệm May (chân tường gỗ × vách, xà son × khối gỗ trên xà, áo treo kề nhau trùng mặt), Trà
+  lâu (nan / ống / dây mành trúc × tấm mành), Tàng Thư Các (mép thảm × bồ đoàn), thảm V-307 (lòng thảm cao hơn viền chỉ 4 mm),
+  Truyền Tống Đài (đĩa đỉnh thân tầng trùng đĩa gờ đá trắng — chớp cả mặt tầng), nhật quỹ (mặt khắc cách đĩa 1 mm). Máy dò
+  `zfightRegions.test.ts` không thấy vì quét sau `mergeSoft` (hai mặt trùng cùng nằm một khối gộp bị bỏ qua).
+- Thêm: lớp ánh ấm trong gian (V-307, `addRoomPools`) bỏ `polygonOffsetFactor` (đẩy theo độ dốc → tấm vách nhìn sát cạnh vẽ đè
+  lên vật trước nó) — chỉ đẩy hằng `units`, cách mặt thật bằng khoảng hở `ROOM_POOL_GAP` 3,5 cm; diện mạo ấm giữ nguyên.
+- Đã sửa: các mặt lệch nhau ≥ 1 cm (cột / xà nhô 1–2 cm, áo so le 1,5 cm + 1,2 cm, thảm viền 1,2 cm / lòng 2,4 cm, thân tầng đài
+  thấp hơn gờ 1 cm, mặt khắc nhật quỹ cách 1 cm). Quét cả tông môn (không gộp): 119 → 17 cặp, còn lại là mặt đáy úp xuống / địa
+  hình cũ (không thấy được).
+- Test: `web/src/scene/kien_truc/chopNhay.test.ts` — quét riêng Tạp hoá, Tiệm May, Trà lâu, Tàng Thư Các (đỏ → xanh), lớp ánh
+  ấm không `polygonOffsetFactor`, thảm / đĩa sáng cách ≥ 1 cm.
+- Thử máy: Khởi Nguyên Trấn ban đêm, đi dọc phố trước Tạp hoá / Tiệm May, xoay camera quanh cột cửa; lên Truyền Tống Đài nhìn mặt
+  tầng. Ảnh sau: `docs/tasks/anh/V314-sau.jpg` (ô 1: cột trước / sau).
+
+**Lịch sử**
+- 2026-12-03: ghi + sửa (V-314) → chờ thử máy.
+
 ### L-44 · Bậc đá đông Đồi Chè (từ lối lát chè trên cùng xuống bãi biển "Đồi Chè") không đi được
 
 - Trạng thái: chờ thử máy · Mức độ: chặn dùng (nhân vật không đi được) · Phần: mặt đất — `design/scene/scene.json` `terrain.stairs[2]` (x 27,5, z −36,5 … −47,2), `web/src/scene/terrainHeight.ts`, `web/src/player/controller.ts` (`canStep`)

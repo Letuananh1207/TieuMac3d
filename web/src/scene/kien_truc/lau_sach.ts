@@ -205,7 +205,7 @@ function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number, h
   for (const s of [-1, 1]) {
     const x = s * (iw / 2 - 3.6);
     const z = 0.4;
-    rug(g, x, z + 0.2, top, 2.2, 1.9, '#5a4a3a', '#a8b89a');
+    rug(g, x, z + 0.25, top, 2.2, 2.0, '#5a4a3a', '#a8b89a'); // mép thảm vượt mép bồ đoàn 5 cm (V-314)
     g.add(box(LOW_DESK.w, 0.06, LOW_DESK.d, DESK_WOOD, x, top + LOW_DESK.h - 0.03, z));
     for (const e of [-1, 1]) g.add(box(0.06, LOW_DESK.h - 0.06, LOW_DESK.d - 0.1, DESK_WOOD, x + e * (LOW_DESK.w / 2 - 0.1), top + (LOW_DESK.h - 0.06) / 2, z));
     g.add(box(CUSHION_SIDE, CUSHION_H, CUSHION_SIDE, CUSHION, x, top + CUSHION_H / 2, z + 0.75));

@@ -216,11 +216,11 @@ function nhatQuy(g: THREE.Group, style: Style, zodiac: SundialZodiacSpec, update
   disc.rotateZ(Math.PI).rotateX(-Math.PI / 2);
   face.geometry.dispose();
   face.geometry = disc;
-  face.position.y = 0.061;
+  face.position.y = 0.07; // cách mặt đĩa đá 1 cm (V-314: 1 mm → chớp khi nhìn xa)
   // mặt nam cũng khắc (nhật quỹ thật dùng mặt này mùa đông) — người chơi vào từ cổng nam thấy chữ; lật quanh trục z
   // của đĩa: 子 vẫn ở mép cao
   const back = new THREE.Mesh(disc.clone().rotateZ(Math.PI), face.material);
-  back.position.y = -0.061;
+  back.position.y = -0.07;
   dial.add(face, back);
   const gnomon = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 6), lambert(style.bronze));
   dial.add(gnomon);
@@ -230,8 +230,8 @@ function nhatQuy(g: THREE.Group, style: Style, zodiac: SundialZodiacSpec, update
   wedge.rotateZ(Math.PI).rotateX(-Math.PI / 2);
   const glow = new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const chi = [new THREE.Mesh(wedge, glow), new THREE.Mesh(wedge.clone().rotateZ(Math.PI), glow)];
-  chi[0].position.y = 0.066;
-  chi[1].position.y = -0.066;
+  chi[0].position.y = 0.075;
+  chi[1].position.y = -0.075;
   for (const m of chi) {
     markDynamic(m);
     dial.add(m);
