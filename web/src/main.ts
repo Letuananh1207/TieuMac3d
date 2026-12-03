@@ -7,6 +7,8 @@ import { openTrialStore } from './bridge/browserStore';
 import { FlutterBridge, getGarden, getMang, getNong, getProgress, hasFlutter } from './bridge/flutterBridge';
 import { Colliders } from './collision/colliders';
 import { GamePlay, type TableSeat } from './gamePlay';
+import { troAm } from './ui/tro/troAm';
+import { MAU_PHAO_CHUNG, thaPhao } from './ui/phaoChung';
 import { Joystick } from './input/joystick';
 import { attachCheDoNhap, troChuyenTrenThanh } from './input/cheDoNhap';
 import { Keyboard } from './input/keyboard';
@@ -683,6 +685,8 @@ async function boot(): Promise<void> {
     npcInfo: (id) => dialogFor(id),
     ended: (game, outcome, result) => walletRoom.gameEnded(game, outcome, result), // R-TIEN-3
     xungHo: (t) => xungHo(t, gioi),
+    am: troAm(), // nhạc nền bàn cờ + tiếng quân (R-TRO-18)
+    thang: () => thaPhao(MAU_PHAO_CHUNG.co),
   });
   // Văn tiền (R-TIEN-1..7): ví HUD, điểm trò chơi (R-DIEM-2), Tạp hoá qua chưởng quỹ — walletRoom.ts
   const walletRoom = new WalletRoom({

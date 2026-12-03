@@ -1,0 +1,7 @@
+/* Pháo giấy / bong bóng / cánh hoa khi thắng — dùng chung cho trò ngoài màn 2D Long Cung (V-309, R-TRO-18). */
+.phao-chung{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.phao-chung i{position:absolute;top:-14px;left:var(--x);width:var(--w);height:var(--h);background:var(--c);border:.5px solid rgba(80,50,30,.25);border-radius:var(--br,1px);opacity:0;animation:phao-roi var(--d) ease-in var(--dl) both}
+.phao-chung i.bong{top:auto;bottom:-14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(190,235,245,.25));animation-name:phao-noi;animation-timing-function:ease-out}
+@keyframes phao-roi{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),105vh) rotate(var(--r))}}
+@keyframes phao-noi{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-70vh)}}
+@media (prefers-reduced-motion:reduce){.phao-chung{display:none}}

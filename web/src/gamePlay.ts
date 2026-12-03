@@ -11,6 +11,7 @@ import { GAME_NPC_IDS } from './scene/spec';
 import type { BoardPoint, GameTable } from './scene/gameTable';
 import type { SeatSpot } from './zones/seats';
 import type { DiemDong } from './zones/diemTro';
+import type { AmTro, NhacBai } from './ui/tro/troBoAm';
 
 /** R-GIAO-1: đứng cách ghế dưới khoảng này (m) thì Ngồi = ngồi vào bàn. */
 export const TABLE_SIT_DIST = 1.5;
@@ -49,6 +50,10 @@ export interface GamePlayHost {
   ended?(game: 'co', outcome: GameResult['outcome'], result: GameResult): void;
   /** thay cách gọi người chơi theo giới trong lời NPC (`{goi}` — R-NPC-11, `zones/xungHo.ts`); không có → giữ nguyên */
   xungHo?(text: string): string;
+  /** tiếng + nhạc nền bàn cờ (R-TRO-18): nhạc "co" lúc ngồi bàn, tiếng đặt quân / hết ván; không có → im */
+  am?: { play(id: AmTro): void; nhac(bai: NhacBai | null): void; vanMoi(): void };
+  /** thắng ván (R-TRO-18): pháo giấy */
+  thang?(): void;
 }
 
 interface Seated {
@@ -157,6 +162,8 @@ export class GamePlay {
     p.toggleSit();
     this.seated = { table, seat, gomoku: null, npcWait: 0, wins: { you: 0, npc: 0 }, result: null };
     this.newGomoku();
+    this.host.am?.nhac('co');
+    this.host.am?.play('vao-ban');
     return true;
   }
 
@@ -177,6 +184,7 @@ export class GamePlay {
     s.gomoku.reset();
     s.npcWait = 0;
     s.result = null;
+    this.host.am?.vanMoi();
     s.table.setStones(s.gomoku.cells);
     s.table.highlight([]);
     s.table.mark(null);
@@ -191,7 +199,9 @@ export class GamePlay {
 
   /** "Ván mới" trên thẻ kết quả (R-CO-3): bàn dọn, ván mới; vẫn ngồi. */
   newRound(): void {
-    if (this.seated?.result) this.newGomoku();
+    if (!this.seated?.result) return;
+    this.host.am?.play('vao-ban');
+    this.newGomoku();
   }
 
   /** Đứng dậy / rời bàn: ván bỏ, bàn dọn sạch (R-GIAO-1). */
@@ -202,6 +212,8 @@ export class GamePlay {
     s.table.highlight([]);
     s.table.mark(null);
     this.seated = null;
+    this.host.am?.play('tap');
+    this.host.am?.nhac(null);
   }
 
   /** Chạm màn hình khi đang ngồi chơi: chạm vào bàn (không đi). Trả `true` = đã dùng chạm. */
@@ -238,6 +250,7 @@ export class GamePlay {
     if (!g.play(pt.x, pt.y)) return false;
     s.table.setStones(g.cells);
     s.table.mark(pt); // chấm son: nước vừa đi
+    this.host.am?.play('quan');
     if (g.result) this.endGomoku();
     else s.npcWait = 0.5 + Math.random() * 0.5; // R-CO-2: 0,5–1 giây
     return true;
@@ -262,6 +275,11 @@ export class GamePlay {
     const raw = w === BLACK ? GAME_LINES.coThua : w === WHITE ? GAME_LINES.coThang : GAME_LINES.coHoa;
     const line = this.host.xungHo?.(raw) ?? raw;
     s.result = { outcome, you: s.wins.you, npc: s.wins.npc, line };
+    // 5 quân sáng → chuông; thắng: tiếng thắng + pháo giấy; thua / hoà: tiếng riêng (R-TRO-18)
+    const am = this.host.am;
+    if (g.result.line.length) am?.play('sang');
+    am?.play(outcome === 'thang' ? 'thang' : outcome === 'thua' ? 'thua' : 'hoa');
+    if (outcome === 'thang') this.host.thang?.();
     this.host.ended?.('co', outcome, s.result);
   }
 
@@ -317,6 +335,7 @@ export class GamePlay {
     g.play(m.x, m.y);
     s.table.setStones(g.cells);
     s.table.mark(m); // chấm son: nước NPC vừa đi
+    this.host.am?.play('quan-npc');
     if (g.result) this.endGomoku();
   }
 

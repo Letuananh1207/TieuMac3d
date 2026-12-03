@@ -351,3 +351,29 @@ describe('Khu giao lưu — NPC bàn theo chuẩn cử chỉ (V-276 đợt 2)', 
     expect(last(b.seen)).toBe('ban-co:1');
   });
 });
+
+describe('Âm thanh bàn cờ (R-TRO-18)', () => {
+  it('R-TRO-18: ngồi bàn → nhạc nền "co" + tiếng vào bàn; đặt quân / NPC đáp có tiếng; thắng → chuông + tiếng thắng + pháo giấy; rời → tắt nhạc', () => {
+    const co = fakeTable({ id: 'ban-co', kind: 'co', x: -22, z: 34, npc: 'tieu-mac' });
+    const player = fakePlayer(-22, 36);
+    const nghe: string[] = [];
+    let phao = 0;
+    const game = new GamePlay([co.table], {
+      ...host(player),
+      am: { play: (id) => nghe.push(id), nhac: (b) => nghe.push(`nhac:${b}`), vanMoi: () => {} },
+      thang: () => phao++,
+    });
+    game.trySit();
+    expect(nghe).toEqual(['nhac:co', 'vao-ban']);
+    game.playAt({ x: 2, y: 2 });
+    npcThink(game);
+    expect(nghe.slice(2)).toEqual(['quan', 'quan-npc']);
+    const g = game.gomoku!;
+    for (const x of [3, 4, 5, 6]) g.cells[7 * 13 + x] = BLACK;
+    game.playAt({ x: 7, y: 7 });
+    expect(nghe.slice(4)).toEqual(['quan', 'sang', 'thang']);
+    expect(phao).toBe(1);
+    game.stand();
+    expect(last(nghe)).toBe('nhac:null');
+  });
+});
