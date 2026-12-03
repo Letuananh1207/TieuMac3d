@@ -310,3 +310,4 @@ ha-ta-lowpoly.glb` |
 | V-304 | Lỗi: cầu thang gần Đồi Chè vẫn chưa đi được (ảnh) | loi | chờ thử máy — đã gộp main | docs/tasks/anh/V304-cau-thang-che.png | — |
 | V-305 | Cú gõ mõ Lão Canh chưa rõ (dùi nằm ngang đè tay cầm mõ) — sửa tiếp sau V-302 | lead | chờ thử máy — đã gộp main | docs/tasks/anh/V302-sau-go.jpg | — |
 | V-300 | L-43 tay gõ mõ đầu giờ + tiếng gõ nhỏ khi đi (≤ 12 m) | loi | chờ thử máy — đã gộp main | — | — |
+| V-303 | Sổ nhiệm vụ màn ngang dùng khung to (ngoại lệ R-HUD-5, người dùng chọn) | ui-apply | chờ thử máy — đã gộp main | — | — |
