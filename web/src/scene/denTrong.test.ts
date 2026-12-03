@@ -1,0 +1,64 @@
+import * as THREE from 'three';
+import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_SCENE } from './spec';
+import { setLampMode } from './materials';
+import { addRoomPools } from './quangDen';
+import { hangingLantern, roomWash, type LocalLight } from './kien_truc/den_trong';
+import { buildWalkIn, worldLights, WALK_IN } from './rooms';
+
+// ảnh quầng vẽ bằng canvas 2D: Node không có — canvas giả
+const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'createRadialGradient' ? () => ({ addColorStop: () => undefined }) : () => ctx) });
+vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) });
+
+const style = DEFAULT_SCENE.buildingStyle;
+const b = (kind: NonNullable<(typeof DEFAULT_SCENE.buildings)[number]['kind']>, w: number, d: number) =>
+  ({ id: kind, kind, x: 10, z: -4, w, d, rotY: 90, title: 'Thử', roofColor: '#333333' }) as (typeof DEFAULT_SCENE.buildings)[number];
+
+describe('R-NGAY-3: đèn trong gian (V-307)', () => {
+  it('mọi gian vào được có đèn: lòng đèn + vũng sáng sàn; Tàng Thư Các không đèn lồng treo (kỵ lửa)', () => {
+    setLampMode(true);
+    for (const [kind, w, d] of [['tra-lau', 19.2, 11.2], ['lau-sach', 18, 9], ['hoc-duong', 17, 9], ['cua-hang', 8, 6], ['tiem-may', 10, 8], ['gian-trong', 14, 10]] as const) {
+      const { group, shell } = buildWalkIn(b(kind, w, d), style, WALK_IN[kind]!);
+      expect(shell.lights?.some((l) => l.y >= 0 && l.pool), kind).toBe(true);
+      // lòng đèn sáng theo giờ (`userData.lamp`) — apGio bật ban đêm, ngày tắt
+      let lamps = 0;
+      group.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+        if (m && !Array.isArray(m) && m.userData.lamp === 'den') lamps++;
+      });
+      expect(lamps, kind).toBeGreaterThan(0);
+    }
+    setLampMode(false);
+  });
+
+  it('đổi sang toạ độ cảnh theo hướng nhà; ánh phủ sàn không có quầng giả', () => {
+    const lights: LocalLight[] = [];
+    hangingLantern(new THREE.Group(), lights, 1, 4, 0, 0.3, style);
+    roomWash(lights, 0, 0, 0.3, 8, 4);
+    const w = worldLights({ ...b('cua-hang', 8, 4), rotY: 90 }, lights, 2);
+    expect(w.glow).toHaveLength(1); // chỉ đèn lồng
+    expect(w.pools).toHaveLength(3); // đèn + 2 đĩa phủ dọc cạnh dài
+    expect(w.glow[0].x).toBeCloseTo(10);
+    expect(w.glow[0].z).toBeCloseTo(-5); // rotY 90: x nhà +1 → z cảnh −1
+    expect(w.pools[0].y).toBeCloseTo(2.3);
+  });
+
+  it('vũng sáng sàn: 1 draw call cộng màu; ngày đêm → ẩn ban ngày, độ đậm theo giờ (apGio); cảnh không ngày đêm, đèn tắt → không dựng', () => {
+    const scene = new THREE.Scene();
+    const pools = [
+      { x: 0, y: 0, z: 0, r: 2 },
+      { x: 3, y: 0, z: 1, r: 5, k: 0.3 },
+    ];
+    const mesh = addRoomPools(scene, pools, '#ff9e48', 0.6, true);
+    expect(mesh?.count).toBe(2);
+    const mat = mesh?.material as THREE.MeshBasicMaterial;
+    expect(mat.blending).toBe(THREE.AdditiveBlending);
+    expect(mat.userData.lampOpacity).toBe(0.6);
+    expect(mat.visible).toBe(false);
+    const c = new THREE.Color();
+    mesh?.getColorAt(1, c);
+    expect(c.r).toBeCloseTo(0.3);
+    expect(addRoomPools(new THREE.Scene(), pools, '#ff9e48', 0.6, false, 0)).toBeNull();
+    expect(addRoomPools(new THREE.Scene(), pools, '#ff9e48', 0, true)).toBeNull();
+  });
+});
