@@ -19,6 +19,30 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
+
+- Trạng thái: chờ thử máy · Mức độ: nhỏ · Phần: ảnh — `design/scene/ban-do/ban-do-nen.webp`, `web/src/ui/tro/nen.webp`,
+  `design/icons/chon-de-tu/nen-{doc,ngang}.jpg`, `design/icons/nguon/` + `xuat/` `tu-516b`, `tu-518d-89c1`, `tu-9c7c`
+- Báo: 2026-12-04 (V-327) — "ở map đang có dấu watermark của Gemini, hãy xoá". Ảnh `docs/tasks/anh/V327-watermark.png`: góc nền xanh
+  ngọc, sao 4 cánh trắng mờ sát mép phải (vệt cong bên dưới là sóng vẽ của bản đồ, có ở nhiều chỗ khác trên biển — giữ).
+- Mong đợi / thực tế: ảnh sạch / sao Gemini trắng mờ ở góc dưới phải.
+
+**Sửa**
+- Dò: script Pillow + scipy quét góc dưới phải mọi ảnh game nạp (`web/src/**`, `design/scene/ban-do/`, `design/icons/xuat|chon-de-tu`,
+  `design/models/anh/*-chan-dung|mat`) + tìm mảnh trắng rời ở góc hình nền trong suốt; xem tay từng ảnh nghi.
+- Dính dấu (đã sửa): `ban-do-nen.webp` (bản đồ — chỗ người dùng thấy) · `ui/tro/nen.webp` (nền chung trò Long Cung: 2 sao đè rong) ·
+  `chon-de-tu/nen-doc.jpg`, `nen-ngang.jpg` (nửa sao còn sót sau lần vá trước) · hình từ `tu-516b` (八: sao nhỏ rời), `tu-9c7c` (鱼: mảnh
+  sao), `tu-518d-89c1` (đường viền sao + mũi sao lẹm vào đế đất).
+- Cách xoá: bản đồ — đo độ trong của sao trên nền biển phẳng (≈ 0,5), lấp bằng mặt nền nội suy + hạt nhiễu, giữ nét sóng; nền trò —
+  trừ lớp trắng bán trong (giữ rong phía sau), sao nhỏ mất nội dung → lấp nội suy; JPG chọn đề tử — chép mảng đá / cỏ kề bên, giữ
+  bảng lượng tử gốc; hình minh hoạ — xoá mảnh trắng rời ở bản nguồn 512, dựng lại mép đế đất, xuất lại 160 WebP q80 (như
+  `gemini_anh.py`). Cùng kích thước / định dạng. Không sửa: `ban-do-goc.png` (không nạp), `models/anh/nhan-vat.webp` (không nạp).
+- Ảnh so: `docs/tasks/anh/V327-sau.jpg` (bản đồ trước / sau), `V327-luoi.jpg` (cận góc 7 ảnh).
+- Commit: —
+
+**Lịch sử**
+- 2026-12-04: ghi + sửa (V-327).
+
 ### L-45 · Chớp nháy liên tục ở nhiều toà kiến trúc Khởi Nguyên Trấn (cột gỗ cửa Tạp hoá sọc lăn tăn)
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (nhìn thấy rõ, không chặn chơi) · Phần: kiến trúc — `web/src/scene/kien_truc/cua_hang.ts`, `tiem_may.ts`, `tiem_may_noi.ts`, `trang_tri_trong.ts`, `lau_sach.ts`, `do_pho.ts`, `web/src/scene/truyenTongDai.ts`, `props.ts`, `quangDen.ts`
