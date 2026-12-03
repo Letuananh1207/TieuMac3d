@@ -26,6 +26,8 @@ export interface TroCanh {
   keo?(x: number, y: number, t: number): void;
   /** nhấc ngón ở (x, y) */
   tha?(x: number, y: number, t: number): void;
+  /** phím (bản máy tính — Cua về vỏ: 1–4); `true` = đã dùng */
+  phim?(key: string, t: number): boolean;
   /** hình nền của màn (thiếu = nền chung) */
   readonly nen?: NenTro;
   /** dời cột nút Nhạc / Tiếng xuống (điểm khung) — màn có nút riêng ngay dưới nút đóng (loa Mò ngọc v2) */
@@ -97,7 +99,7 @@ export class TroCanvas {
       if (!this.root.hidden && e.key === 'Escape' && this.onEsc) {
         e.preventDefault();
         this.onEsc();
-      }
+      } else if (!this.root.hidden && this.canh?.phim?.(e.key, this.now())) e.preventDefault();
     });
     window.addEventListener('resize', () => {
       this.doKhung();

@@ -276,6 +276,11 @@ export class PhanHoi {
     this.chuoi = 0;
   }
 
+  /** Cắt chuỗi đúng (Cua về vỏ: Sóng tràn — R-TRO-10). */
+  catChuoi(): void {
+    this.chuoi = 0;
+  }
+
   /** Sang câu mới lúc [t]: chữ đề hiện dần. */
   doiCau(t: number): void {
     this.doiLuc = t;

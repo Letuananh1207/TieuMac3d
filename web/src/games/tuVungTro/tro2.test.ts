@@ -1,9 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { napCap, TU_SO, type Tu } from '../../zones/tuVung/tu';
-import { cauChuNghia, nghiaNgan, tuCuaCap } from './de';
-import { caHetLan, giayMoiCa, hangTaiDiem, HANG, viTriCaBoi } from './duaCa';
+import { tuCuaCap } from './de';
 import { chonCauXau, chuTrenNgoc, tachCau, VanXau } from './xauChuoi';
-import { Van } from './van';
 
 function rng(seed = 7) {
   let s = seed;
@@ -16,35 +14,6 @@ beforeAll(async () => {
   await Promise.all([napCap(3), napCap(4)]);
   hsk4 = tuCuaCap(TU_SO, 4);
   tuDien = new Set(TU_SO.filter((t) => t.cap >= 1 && t.cap <= 4).map((t) => t.han));
-});
-
-describe('R-TRO-10: Đưa cá về hang', () => {
-  test('3 hang mang 3 nghĩa ngắn khác nhau, đúng 1', () => {
-    const r = rng(3);
-    for (const t of hsk4.slice(0, 80)) {
-      const c = cauChuNghia(t, hsk4, r);
-      expect(c.phuongAn).toHaveLength(3);
-      expect(c.phuongAn[c.dung]).toBe(t);
-      expect(new Set(c.phuongAn.map((x) => nghiaNgan(x.meaning).toLowerCase())).size).toBe(3);
-      expect(c.hoi).toBe(t.han);
-    }
-  });
-  test('thả gần miệng hang → hang đó; xa → không', () => {
-    expect(hangTaiDiem(HANG[1].x + 20, HANG[1].y - 30)).toBe(1);
-    expect(hangTaiDiem(422, 60)).toBeNull();
-  });
-  test('cá bơi hết làn trong 9 s ở màn 1, 5 s từ màn 60; lỡ = lượt tính sai (không mạng), không loại hang, câu vẫn hỏi', () => {
-    expect(giayMoiCa(1)).toBe(9);
-    expect(giayMoiCa(80)).toBe(5);
-    expect(caHetLan(8.9, 1)).toBe(false);
-    expect(caHetLan(9, 1)).toBe(true);
-    expect(viTriCaBoi(0, 1).x).toBeLessThan(0);
-    const v = new Van([cauChuNghia(hsk4[0], hsk4, rng(1))]);
-    expect(v.lo()).toBe('sai');
-    expect(v.ketThuc).toBe(false);
-    expect(v.daBo.size).toBe(0);
-    expect(v.ketQua().sai).toEqual([hsk4[0].id]);
-  });
 });
 
 describe('R-TRO-11: Xâu chuỗi ngọc', () => {

@@ -2,8 +2,8 @@
  * V-324: trò Long Cung ôn giáo trình 《新HSK教程4》 theo bài — màn chọn bài (không khoá), ván 12 lượt chỉ từ của bài, không mạng, sao theo
  * % đúng lần đầu, tên trò mới (R-TRO-2/3/4/8/19); luật `games/tuVungTro/bai.ts`.
  * Ghép trò từ vựng 2D theo vùng (V-262, R-TRO-1…9 — kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md`): đứng gần NPC chủ trò / biển chỗ vào
- * trò (`troTuVung` của đặc tả cảnh) → nút tròn trắng + nhãn ở cột phải (kiểu nút Cửa hàng) → màn chọn màn 2D → Câu cá / Đưa cá
- * về hang / Xâu chuỗi ngọc (R-TRO-6/10/11) → hết ván
+ * trò (`troTuVung` của đặc tả cảnh) → nút tròn trắng + nhãn ở cột phải (kiểu nút Cửa hàng) → màn chọn màn 2D → Câu cá / Cua về
+ * vỏ (V-325) / Xâu chuỗi ngọc (R-TRO-6/10/11) → hết ván
  * lưu sao + thưởng sao mới (Flutter `troAct` / ví thử) → thẻ kết quả. Màn trò phủ cảnh: cảnh dừng vẽ (`cover`), app khoá ngang
  * (`setOrientation`). Cùng tầng `main.ts` — tách cho `main.ts` chỉ vài dòng. Thử: `?tro=cau-ca` mở thẳng, Console `__hocXaTro`.
  * V-263: tiếng + nhạc nền + nút nhạc / tiếng (R-TRO-12 — `ui/tro/troAm.ts`), luồng kết thúc (R-TRO-14), đóng băng + hẹn giờ có khoá
@@ -13,11 +13,11 @@
 import type { TrialStore } from './bridge/browserStore';
 import { getTro, setOrientation, troAct } from './bridge/troBridge';
 import { baiDung, chonTuVan, LUOT_VAN, SO_BAI, tuCuaBaiGT } from './games/tuVungTro/bai';
-import { cauChuNghia, cauNghiaChu, nghiaNgan } from './games/tuVungTro/de';
+import { cauNghiaChu, nghiaNgan } from './games/tuVungTro/de';
 import { chonCauXau } from './games/tuVungTro/xauChuoi';
 import { baiDuAm, cauNgheChu } from './games/tuVungTro/moNgoc';
 import { GIAO_TRINH_HSK4 } from './zones/giaoTrinh/hskK4';
-import { DuaCaCanh } from './tuVungTroKeo';
+import { CuaVeVoCanh } from './tuVungTroCua';
 import { MoNgocCanh } from './tuVungTroMo';
 import { XauNgocCanh } from './tuVungTroXau';
 import type { KetQuaVan } from './games/tuVungTro/van';
@@ -183,7 +183,7 @@ export class TuVungTro {
     const d = this.dang;
     if (!c || !d || this.goThe || this.goHop) return this.goHop ? undefined : this.close();
     const [x, y] = c.tienDo();
-    const dongTu = d.game === 'dua-ca' ? 'đưa' : d.game === 'xau-chuoi' ? 'xâu' : d.game === 'mo-ngoc' ? 'lặn' : 'câu';
+    const dongTu = d.game === 'dua-ca' ? 'ghép' : d.game === 'xau-chuoi' ? 'xâu' : d.game === 'mo-ngoc' ? 'lặn' : 'câu';
     this.am.play('tap');
     this.canvas.dongBang('hop', true);
     this.goHop = moHopRoiVan(this.canvas, `Đang ${dongTu} được ${x} / ${y} — sao và điểm sẽ mất.`, {
@@ -328,13 +328,13 @@ export class TuVungTro {
     const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
     const dong = () => this.yeuCauRoi();
     const am = (id: AmTro, toc?: number) => this.am.play(id, toc);
-    let canh: CauCaCanh | DuaCaCanh | XauNgocCanh | MoNgocCanh;
+    let canh: CauCaCanh | CuaVeVoCanh | XauNgocCanh | MoNgocCanh;
     if (d.game === 'dua-ca') {
       const chon = chonTuVan(tu, hoi, this.rand);
       ghiHoi(chon, tu.length);
-      const cau = chon.map((t) => cauChuNghia(t, pool, this.rand));
-      this.vanTu = { tu: cau.map((c) => c.tu) };
-      canh = new DuaCaCanh(art, { man, cau, xong, dong, am });
+      // Cua về vỏ (R-TRO-10): 12 cặp ghép đôi, vỏ mang nghĩa / pinyin của chính các cua trên bàn
+      this.vanTu = { tu: chon };
+      canh = new CuaVeVoCanh(art, { tu: chon, rand: this.rand, xong, dong, am, doc: (t) => void this.am.docTu(t), catChuoi: () => this.am.vanMoi() });
     } else if (d.game === 'mo-ngoc') {
       const coAm = (t: Tu) => t.am;
       const chon = chonTuVan(tu, hoi, this.rand, LUOT_VAN, coAm);
