@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SEA_CREATURE_ACTS, SEA_CREATURE_KINDS, type SeaCreatureSpec } from './cungNgocSpec';
 import { onPath } from './hinhBien';
 import { loadScene } from './loadSpec';
-import { CREATURE_SIZE, creatureTriangles, spawnCreatures, stepCreature } from './sinhVatBien';
+import { CREATURE_SIZE, creatureTriangles, orientCreature, spawnCreatures, stepCreature, TURN_MAX } from './sinhVatBien';
 
 /**
  * Long Cung — sinh vật biển (V-311): nhiều loài khác dáng, bơi đủ kiểu (không chỉ đàn), rải khắp vùng, không chui xuyên
@@ -85,5 +85,57 @@ describe('Sinh vật biển Long Cung (V-311)', () => {
     expect(out).toBeLessThanOrEqual(0);
     expect(jump).toBeLessThan(0.5); // không nhảy cóc (≤ 5 m/s)
     expect(paused).toBeGreaterThan(0);
+  });
+
+  it('mỗi loài ở đúng chỗ sống (V-323)', () => {
+    const near = (c: SeaCreatureSpec, pts: { x: number; z: number }[], d: number): boolean => pts.some((p) => Math.hypot(c.x - p.x, c.z - p.z) <= d);
+    const bad: string[] = [];
+    for (const c of list) {
+      const at = `${c.kind} (${c.x}, ${c.z})`;
+      if (c.kind === 'he' && !(c.r <= 1 && c.y <= 1.2 && near(c, sea.anemones, 0.3))) bad.push(`${at}: cá hề phải ở ngay trên hải quỳ, quanh ≤ 1 m`);
+      if (c.kind === 'ca-ngua' && !(c.act === 'dung' && c.y <= 1.6 && (sea.kelp.some((k) => Math.hypot(c.x - k.x, c.z - k.z) <= k.r) || sea.coralTrees.some((k) => Math.hypot(c.x - k.x, c.z - k.z) <= k.r + 2))))
+        bad.push(`${at}: cá ngựa phải quấn đuôi trong cụm rong / cạnh cây san hô`);
+      if (c.kind === 'duoi' && !(c.act === 'luon' && c.y <= 1)) bad.push(`${at}: đuối lượn sát nền`);
+      if (c.kind === 'noc' && !(c.y <= 1.6 && [...sea.caves.map((k) => ({ ...k, e: k.r })), ...sea.boulders.map((b) => ({ ...b, e: b.s / 2 }))].some((k) => Math.hypot(c.x - k.x, c.z - k.z) - k.e <= 5)))
+        bad.push(`${at}: cá nóc sát đá / hang`);
+      if ((c.kind === 'rua' || c.kind === 'sua') && c.y < 4) bad.push(`${at}: rùa / sứa ở tầng giữa – trên`);
+      if (c.kind === 'than-tien' && c.y < 3) bad.push(`${at}: cá thần tiên tầng giữa`);
+    }
+    for (const s of sea.fish) if (s.y < 3) bad.push(`đàn (${s.x}, ${s.z}): đàn cá tầng trên`);
+    expect(bad).toEqual([]);
+    expect(sea.anemones.length).toBeGreaterThanOrEqual(list.filter((c) => c.kind === 'he').length);
+  });
+
+  it('không đứng yên tuyệt đối, quay thân mượt, bật đi bằng cú quẫy (V-323)', () => {
+    const all = spawnCreatures(list, 5);
+    const dt = 1 / 30;
+    const still: string[] = [];
+    let jerk = 0, burst = 0, flipSway = 0;
+    for (const c of all) {
+      let wx = 0, wz = 0, wy = 0, prevHead = NaN;
+      const rolls: number[] = [];
+      for (let f = 0; f < 30 * 60; f++) {
+        const t = f * dt;
+        stepCreature(c, t, dt);
+        orientCreature(c, t, dt);
+        if (!Number.isNaN(prevHead)) jerk = Math.max(jerk, Math.abs(Math.atan2(Math.sin(c.head - prevHead), Math.cos(c.head - prevHead))) / dt / TURN_MAX[c.kind]);
+        prevHead = c.head;
+        if (c.go > 1.3) burst++;
+        if (c.act === 'dung') rolls.push(c.roll);
+        if (f % 30 === 0) {
+          // mỗi giây phải dịch ít nhất 2 cm (trừ đuối đang nằm, cá ngựa quấn đuôi, sứa trôi theo nhịp co bóp)
+          const moved = Math.hypot(c.at.x - wx, c.at.y - wy, c.at.z - wz);
+          if (f > 0 && moved < 0.02 && c.act !== 'dung' && c.kind !== 'sua' && c.lie < 0.5) still.push(`${c.kind} ${c.act} t=${t.toFixed(0)}`);
+          wx = c.at.x;
+          wy = c.at.y;
+          wz = c.at.z;
+        }
+      }
+      if (c.act === 'dung') flipSway = Math.max(flipSway, Math.max(...rolls) - Math.min(...rolls));
+    }
+    expect(still.slice(0, 5)).toEqual([]);
+    expect(jerk).toBeLessThanOrEqual(1.001); // không xoay nhanh hơn trần từng loài
+    expect(burst).toBeGreaterThan(0); // có cú quẫy tăng tốc
+    expect(flipSway).toBeGreaterThan(0.15); // cá ngựa đung đưa quanh điểm quấn đuôi
   });
 });

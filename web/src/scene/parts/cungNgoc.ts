@@ -16,6 +16,8 @@ export const seaFloorPart = definePart({
     'seaFloor.beams': item({ x: 0, z: 0, w: 0 }, { tilt: 0 }, all(positive('w'), range('tilt', -45, 45))),
     'seaFloor.bubbles': item({ x: 0, z: 0, count: 0 }, { spread: 0 }, positive('count')),
     'seaFloor.creatures': item({ kind: 'he', act: 'lang-thang', x: 0, y: 0, z: 0, r: 0 }, { count: 0, speed: 0, rotY: 0 }, all(oneOf('kind', SEA_CREATURE_KINDS), oneOf('act', SEA_CREATURE_ACTS), range('y', 0.2, 12), range('r', 0, 20))),
+    'seaFloor.anemones': item({ x: 0, z: 0, r: 0, count: 0 }, { h: 0 }, all(positive('r', 'count'), range('h', 0.5, 2))), // V-323 hải quỳ
+    'seaFloor.anemoneColors': item({ body: '', tip: '', foot: '' }),
     'seaFloor.fish': item({ x: 0, y: 0, z: 0, r: 0, count: 0, speed: 0 }, {}, positive('r', 'count')),
     // công trình V-275 đợt 1 (`congTrinhBienSpec.ts`)
     'seaFloor.plazas': item({ x: 0, z: 0, r: 0 }, {}, positive('r')),

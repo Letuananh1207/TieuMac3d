@@ -165,3 +165,39 @@ export function tubeCoralGeometry(): THREE.BufferGeometry {
   for (let i = 0; i < pos.count; i++) if (nrm.getY(i) > 0.8 && pos.getY(i) > 0.4) col.setXYZ(i, 0.45, 0.45, 0.45);
   return g;
 }
+
+/**
+ * Hải quỳ (V-323 — nhà cá hề): chân trụ ngắn + đĩa miệng + 16 xúc tu búp thon toả lên, ngọn nhạt. Màu đỉnh đã tô (`body` xúc tu,
+ * `tip` ngọn, `foot` chân) — gộp vào ô trang trí như san hô (không thêm draw call). Cao ≈ 0,45 m, ∅ ≈ 0,9 m, ≈ 70 tam giác.
+ */
+export function anemoneGeometry(body: THREE.Color, tip: THREE.Color, foot: THREE.Color, seed = 1): THREE.BufferGeometry {
+  const paint = (g: THREE.BufferGeometry, f: (y: number) => THREE.Color): THREE.BufferGeometry => {
+    const p = plain(g);
+    const pos = p.getAttribute('position');
+    const col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const c = f(pos.getY(i));
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    p.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return p;
+  };
+  const tmp = new THREE.Color();
+  const parts = [
+    paint(new THREE.CylinderGeometry(0.2, 0.24, 0.16, 6, 1, true).translate(0, 0.08, 0), (y) => tmp.copy(foot).multiplyScalar(0.8 + y)),
+    paint(new THREE.CircleGeometry(0.2, 6).rotateX(-Math.PI / 2).translate(0, 0.16, 0), () => tmp.copy(body).lerp(foot, 0.5)),
+  ];
+  let s = seed * 9301 + 49297;
+  const r = (): number => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + r() * 0.3;
+    const ring = i % 2 ? 0.17 : 0.09;
+    const len = 0.24 + r() * 0.12;
+    const lean = (i % 2 ? 0.75 : 0.4) + r() * 0.2; // vòng ngoài ngả nhiều
+    const g = new THREE.ConeGeometry(0.035, len, 3, 1, true).translate(0, len / 2, 0).rotateX(lean).rotateY(a).translate(Math.sin(a) * ring, 0.15, Math.cos(a) * ring);
+    parts.push(paint(g, (y) => tmp.copy(body).lerp(tip, Math.min(1, Math.max(0, (y - 0.2) / 0.2)))));
+  }
+  const out = mergeGeometries(parts)!;
+  out.computeVertexNormals();
+  return out;
+}

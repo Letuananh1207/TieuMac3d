@@ -15,9 +15,9 @@ import { addSeaTown } from './congTrinhBien';
 import { addPalace } from './cungVoSo';
 import { addBubbles, addFish } from './dongBien';
 import { addCreatures } from './sinhVatBien';
-import { branchCoralGeometry, instMaterial, onPath, PEBBLE_GAP, pebbleGeometry, shadeY, tubeCoralGeometry, v3, type V3 } from './hinhBien';
 import { dayNightTag, lambert } from './materials';
 import { addBioGlow, addPlankton, type GlowSpot } from './phatSangBien';
+import { anemoneGeometry, branchCoralGeometry, instMaterial, onPath, PEBBLE_GAP, pebbleGeometry, shadeY, tubeCoralGeometry, v3, type V3 } from './hinhBien';
 import { seededRandom } from './random';
 import type { SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
@@ -138,6 +138,29 @@ function addPillar(scene: THREE.Scene, colliders: Colliders, pl: SeaFloorSpec['p
   colliders.addCircle(pl.x, pl.z, 0.62);
 }
 
+/** Hải quỳ (V-323): rải theo `f.anemones`, tránh chỗ chặn, gộp vào ô trang trí (không thêm draw call). Số ngẫu nhiên riêng — cảnh cũ không đổi. */
+function addAnemones(f: SeaFloorSpec, cells: DecorCells, blocked: (x: number, z: number) => boolean, floorY: (x: number, z: number) => number): void {
+  if (!f.anemones.length || !f.anemoneColors.length) return;
+  const rand = seededRandom(f.seed + 71);
+  const geos = f.anemoneColors.map((c, i) => anemoneGeometry(new THREE.Color(c.body), new THREE.Color(c.tip), new THREE.Color(c.foot), i + 1));
+  const q = new THREE.Quaternion();
+  const tint = new THREE.Color();
+  for (const sc of f.anemones) {
+    const pick = Math.floor(rand() * geos.length); // một cụm cùng màu (như hải quỳ thật mọc vô tính)
+    for (let i = 0; i < sc.count; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = Math.sqrt(rand()) * sc.r;
+      const x = sc.x + Math.sin(a) * d;
+      const z = sc.z + Math.cos(a) * d;
+      const s = (0.85 + rand() * 0.5) * (sc.h ?? 1);
+      q.setFromAxisAngle(v3(0, 1, 0), rand() * Math.PI * 2);
+      const k = 0.92 + rand() * 0.12;
+      if (blocked(x, z)) continue;
+      cells.addPiece(geos[pick], new THREE.Matrix4().compose(v3(x, floorY(x, z), z), q, v3(s, s, s)), tint.setScalar(k));
+    }
+  }
+}
+
 /* ---------- ghép ---------- */
 
 /**
@@ -162,7 +185,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   const p = f.palace;
   const town = townFootprints(f); // công trình V-275 (vòng chiếm chỗ — san hô / rong không mọc vào)
   const decor = f.coralTrees.length + f.fans.length + f.boulders.length + f.fences.length + f.chests.length + f.shells.length + f.pots.length;
-  const empty = !p.enabled && !town.length && !decor && !f.bells.length && !f.sand.length && !f.caves.length && !f.clams.length && !f.pillars.length && !f.corals.length && !f.kelp.length && !f.beams.length && !f.bubbles.length && !f.fish.length;
+  const empty = !p.enabled && !town.length && !decor && !f.bells.length && !f.sand.length && !f.caves.length && !f.clams.length && !f.pillars.length && !f.corals.length && !f.anemones.length && !f.kelp.length && !f.beams.length && !f.bubbles.length && !f.fish.length;
   if (empty) return { pads: [], update: () => {} };
   const rand = seededRandom(f.seed);
   const c = f.colors;
@@ -260,6 +283,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     }
     if (mesh) finish(scene, [mesh]);
   });
+  addAnemones(f, cells, blocked, floorY);
 
   // rong: dải lượn, lay theo gió chung (gốc đứng yên)
   const kelpSpots: { x: number; y: number; z: number; h: number }[] = [];

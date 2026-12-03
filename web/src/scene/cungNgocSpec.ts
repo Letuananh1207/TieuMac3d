@@ -159,6 +159,10 @@ export interface SeaFloorSpec extends SeaTownSpec, SeaDecorSpec {
   fishKinds: FishKindSpec[];
   /** sinh vật biển khác dáng, bơi đủ kiểu (V-311); rỗng = không có (như cũ) */
   creatures: SeaCreatureSpec[];
+  /** cụm hải quỳ (V-323 — nhà cá hề), rải như san hô, chỉ ngắm; rỗng = không có */
+  anemones: ScatterSpec[];
+  /** màu hải quỳ (V-323): mỗi cây chọn một bộ (xúc tu, ngọn xúc tu, chân) */
+  anemoneColors: { body: string; tip: string; foot: string }[];
   /** màu từng loài sinh vật (V-311) */
   creatureColors: SeaCreatureColors;
   /** ẩn sinh vật / cá cách nhân vật xa hơn số này (m, V-311) — 0 = luôn hiện */
@@ -275,6 +279,12 @@ export const DEFAULT_SEA_FLOOR: SeaFloorSpec = {
     { back: '#2f9f9c', belly: '#eef6f6', stripe: '#bfe3e0', fin: '#8fe0d6', eye: '#1c1a22', glint: '#ffffff', pattern: 'soc' }, // xanh ngọc – bạc
   ],
   creatures: [],
+  anemones: [],
+  anemoneColors: [
+    { body: '#f59ab8', tip: '#fff1f6', foot: '#b45f7e' }, // hồng
+    { body: '#b99be8', tip: '#f6efff', foot: '#7b5ea8' }, // tím
+    { body: '#9fd8a8', tip: '#f2ffe8', foot: '#5f9a78' }, // xanh lá nhạt
+  ],
   creatureColors: {
     'than-tien': ['#f4f1e6', '#2c2f3a', '#ffd45e', '#fff7d6'], // thân bạc, sọc đứng, vây vàng, mép vây
     he: ['#ff7a1a', '#fffaf2', '#2a2128', '#ffb15a'], // cam, sọc trắng, viền đen, vây
