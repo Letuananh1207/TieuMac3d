@@ -20,12 +20,14 @@ const { buildAreaMap } = await import('./zones/areaMap');
 const { palaceToWorld, DEFAULT_SEA_FLOOR } = await import('./scene/cungNgocSpec');
 const { DEFAULT_SCENE } = await import('./scene/spec');
 const { addSeaFloor } = await import('./scene/vat_cung_ngoc');
+const { phaNgay, checkDayNight } = await import('./scene/ngayDem');
 
 const spec = loadScene('bong-lai').spec;
 const sea = spec.seaFloor;
 const p = sea.palace;
 const colliders = new Colliders();
-const world = buildWorld(new THREE.Scene(), colliders, spec);
+const scene3d = new THREE.Scene();
+const world = buildWorld(scene3d, colliders, spec);
 
 const STEP = 0.5;
 const key = (i: number, j: number): string => `${i},${j}`;
@@ -109,9 +111,9 @@ describe('Long Cung — đi được (V-110)', () => {
 });
 
 describe('Long Cung — cảnh (V-110)', () => {
-  it('R-NGAY-1: đáy biển luôn sáng — giờ cố định 11:00; không đàn chim, không đảo nổi, không núi xa', () => {
+  it('R-NGAY-7: đáy biển theo giờ thật (không giờ cố định); không đàn chim, không đảo nổi, không núi xa', () => {
     expect(spec.dayNight.enabled).toBe(true);
-    expect(spec.dayNight.gioCoDinh).toBe(11);
+    expect(spec.dayNight.gioCoDinh).toBe(-1);
     expect(spec.flocks).toEqual([]);
     expect(spec.floating.islands).toEqual([]);
     expect(spec.farMountains.layers).toEqual([]);
@@ -135,6 +137,53 @@ describe('Long Cung — cảnh (V-110)', () => {
     expect(scene.children).toHaveLength(0);
     expect(out.pads).toEqual([]);
     expect(c.circles).toHaveLength(0);
+  });
+});
+
+describe('Long Cung theo giờ (V-319)', () => {
+  const mats = (): THREE.Material[] => {
+    const out = new Set<THREE.Material>();
+    scene3d.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      for (const x of Array.isArray(m) ? m : m ? [m] : []) out.add(x);
+    });
+    return [...out];
+  };
+  const hex = (m: THREE.Material): string => `#${(m as THREE.MeshBasicMaterial).color.getHexString()}`;
+  const at = (gio: number): void => world.dayNight!.apply(phaNgay(gio, spec.dayNight.moc), 0);
+  const beam = (): THREE.MeshBasicMaterial => mats().find((m) => m.userData.mauGio) as THREE.MeshBasicMaterial;
+  const bio = (): THREE.Material[] => mats().filter((m) => m.userData.lampOpacity !== undefined && m.blending === THREE.AdditiveBlending);
+  const selfLit = (): THREE.MeshLambertMaterial[] => mats().filter((m): m is THREE.MeshLambertMaterial => m instanceof THREE.MeshLambertMaterial && m.userData.lamp === 'den' && m.emissive.getHexString() === spec.seaFloor.night.coralGlow.slice(1));
+
+  it('R-NGAY-7: bảng màu đêm dưới biển hợp lệ, không tối đen (R-NGAY-4); trời đêm xanh thẫm chứ không đen', () => {
+    expect(checkDayNight(spec.dayNight)).toEqual([]);
+    for (const h of [spec.dayNight.dem.sky.horizon, spec.dayNight.dem.fog]) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      expect((r + g + b) / 765).toBeGreaterThan(0.18); // sRGB — không đen kịt
+      expect(b).toBeGreaterThan(r + 40); // xanh thẫm / tím than
+    }
+  });
+
+  it('R-NGAY-7: 10:00 vệt nắng xanh ngọc, không quầng sinh vật / phù du, san hô không tự sáng', () => {
+    at(10);
+    expect(hex(beam())).toBe(spec.seaFloor.colors.beam);
+    expect(bio().length).toBeGreaterThanOrEqual(2);
+    for (const m of bio()) expect(m.visible).toBe(false);
+    expect(selfLit().length).toBeGreaterThan(0);
+    for (const m of selfLit()) expect(m.emissiveIntensity).toBe(0);
+  });
+
+  it('R-NGAY-7: 17:50 vệt nắng ngả đỏ cam; 21:00 ánh trăng bạc mờ hơn, san hô / rong tự sáng, quầng sinh vật + phù du hiện', () => {
+    at(17.85);
+    const dusk = beam().color;
+    expect(dusk.r).toBeGreaterThan(dusk.b);
+    const dayOpacity = spec.seaFloor.beamOpacity;
+    at(21);
+    expect(hex(beam())).toBe(spec.seaFloor.night.beamDem);
+    expect(beam().opacity).toBeCloseTo(dayOpacity * spec.seaFloor.night.beamDemOpacity, 5);
+    for (const m of bio()) expect(m.visible).toBe(true);
+    for (const m of selfLit()) expect(m.emissiveIntensity).toBeGreaterThan(0.5);
+    at(11); // trả về ngày cho test khác
   });
 });
 

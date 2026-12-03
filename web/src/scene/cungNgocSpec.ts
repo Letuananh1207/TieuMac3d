@@ -197,7 +197,44 @@ export interface SeaFloorSpec extends SeaTownSpec, SeaDecorSpec {
   };
   /** màu công trình (V-275) */
   townColors: SeaTownColors;
+  /** Long Cung theo giờ (V-319, R-NGAY-7) — chỉ dùng khi cảnh bật `dayNight` (không bật → cảnh như cũ) */
+  night: SeaNightSpec;
 }
+
+/**
+ * Đáy biển theo giờ (V-319): vệt nắng đổi màu (ngày `colors.beam` → hoàng hôn đỏ cam → đêm ánh trăng bạc mờ); đêm sinh vật
+ * phát sáng — san hô ngọn cung + rong tự sáng (`emissive`, đổi theo giờ như đèn), đốm quầng nướng sẵn quanh san hô / rong /
+ * ngọc (1 InstancedMesh cộng màu, 1 draw call), hạt phù du lấp lánh (1 `Points`). Ngày: quầng + phù du ẩn hẳn (0 draw call).
+ */
+export interface SeaNightSpec {
+  /** màu vệt nắng lúc hoàng hôn / bình minh đậm nhất, lúc đêm (ánh trăng); độ đậm đêm = `beamOpacity` × `beamDemOpacity` */
+  beamHoang: string;
+  beamDem: string;
+  beamDemOpacity: number;
+  /** màu tự sáng lúc đêm hẳn: san hô (ngọn cung) · rong */
+  coralGlow: string;
+  kelpGlow: string;
+  /** đốm quầng sinh vật: 3 màu (san hô · rong · ngọc), bán kính (m), độ đậm 0…1, tối đa bao nhiêu đốm */
+  glowColors: [string, string, string];
+  glowSize: number;
+  glowOpacity: number;
+  glowMax: number;
+  /** hạt phù du lấp lánh: số hạt (0 = tắt), màu, cỡ (m), cao tối đa trên đáy (m) */
+  plankton: { count: number; color: string; size: number; height: number };
+}
+
+export const DEFAULT_SEA_NIGHT: SeaNightSpec = {
+  beamHoang: '#ff9670',
+  beamDem: '#b8c8f0',
+  beamDemOpacity: 0.6,
+  coralGlow: '#9a4aa0',
+  kelpGlow: '#1f7a66',
+  glowColors: ['#ff6ac8', '#5ff0e0', '#a8dcff'],
+  glowSize: 0.9,
+  glowOpacity: 0.6,
+  glowMax: 120,
+  plankton: { count: 420, color: '#c8fbff', size: 0.12, height: 7 },
+};
 
 /** Mặc định: không có đáy biển (cảnh cũ không đổi). */
 export const DEFAULT_SEA_FLOOR: SeaFloorSpec = {
@@ -219,6 +256,7 @@ export const DEFAULT_SEA_FLOOR: SeaFloorSpec = {
   ...DEFAULT_SEA_TOWN,
   ...DEFAULT_SEA_DECOR,
   townColors: DEFAULT_SEA_TOWN_COLORS,
+  night: DEFAULT_SEA_NIGHT,
   sand: [],
   caves: [],
   clams: [],
@@ -281,6 +319,11 @@ export function palaceToWorld(p: SeaPalaceSpec, lx: number, lz: number): XZ {
 export function checkSeaFloor(f: SeaFloorSpec): string[] {
   const out: string[] = [...checkSeaTown(f), ...checkSeaDecor(f)];
   if (!(f.beamOpacity >= 0 && f.beamOpacity <= 1)) out.push(`seaFloor.beamOpacity: 0…1 (đang ${f.beamOpacity})`);
+  const n = f.night;
+  for (const [k, v] of [['beamDemOpacity', n.beamDemOpacity], ['glowOpacity', n.glowOpacity]] as const) if (!(v >= 0 && v <= 1)) out.push(`seaFloor.night.${k}: 0…1 (đang ${v})`);
+  if (!(n.glowSize > 0 && n.glowSize <= 1.5)) out.push(`seaFloor.night.glowSize: 0 … 1,5 m (quầng to tốn điểm ảnh — đang ${n.glowSize})`);
+  if (!(n.glowMax >= 0 && n.glowMax <= 200)) out.push(`seaFloor.night.glowMax: 0…200 (đang ${n.glowMax})`);
+  if (!(n.plankton.count >= 0 && n.plankton.count <= 1000)) out.push(`seaFloor.night.plankton.count: 0…1000 (đang ${n.plankton.count})`);
   const p = f.palace;
   if (!p.enabled) return out;
   const at = 'seaFloor.palace';

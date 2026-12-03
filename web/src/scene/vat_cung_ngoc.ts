@@ -16,7 +16,8 @@ import { addPalace } from './cungVoSo';
 import { addBubbles, addFish } from './dongBien';
 import { addCreatures } from './sinhVatBien';
 import { branchCoralGeometry, instMaterial, onPath, PEBBLE_GAP, pebbleGeometry, shadeY, tubeCoralGeometry, v3, type V3 } from './hinhBien';
-import { lambert } from './materials';
+import { dayNightTag, lambert } from './materials';
+import { addBioGlow, addPlankton, type GlowSpot } from './phatSangBien';
 import { seededRandom } from './random';
 import type { SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
@@ -143,8 +144,20 @@ function addPillar(scene: THREE.Scene, colliders: Colliders, pl: SeaFloorSpec['p
  * Dựng đáy biển theo `spec.seaFloor`. Không có gì trong đặc tả → không dựng (cảnh cũ không đổi). Trả về tấm đi được (nền
  * cung) và hàm cập nhật (bong bóng, cá).
  */
-export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: SceneSpec, groundY: GroundY): SeaFloor3D {
+export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: SceneSpec, groundY: GroundY, detail = 1): SeaFloor3D {
   const f = spec.seaFloor;
+  // theo giờ (V-319, R-NGAY-7): chỉ khi cảnh bật ngày đêm; quầng sinh vật + phù du bỏ ở mức Thấp (như quầng đèn — R-NGAY-3)
+  const dn = spec.dayNight.enabled;
+  const night = f.night;
+  const glowSpots: GlowSpot[] = [];
+  /** tự sáng ban đêm (đổi theo giờ như đèn — `apGio.ts`, `userData.lamp`) */
+  const nightGlow = <M extends THREE.MeshLambertMaterial>(mat: M, color: string): M => {
+    if (!dn) return mat;
+    mat.emissive.set(color);
+    mat.emissiveIntensity = 0;
+    mat.userData.lamp = 'den';
+    return mat;
+  };
   const look = spec.look;
   const p = f.palace;
   const town = townFootprints(f); // công trình V-275 (vòng chiếm chỗ — san hô / rong không mọc vào)
@@ -224,7 +237,8 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
       coralSpots.push({ at: v3(x, floorY(x, z), z), s, kind });
     }
   }
-  const coralMat = instMaterial(look);
+  const coralMat = nightGlow(instMaterial(look), night.coralGlow);
+  for (const s of coralSpots) glowSpots.push({ at: s.at.clone().setY(s.at.y + 0.55 * s.s), kind: 0, s: 0.8 + 0.4 * s.s });
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const color = new THREE.Color();
@@ -275,7 +289,8 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
       const at = new THREE.Matrix4().compose(v3(s.x, s.y, s.z), q, v3(1 + rand() * 0.3, s.h, 1));
       return { x: s.x, z: s.z, m: at, k: 0.85 + rand() * 0.3 };
     });
-    cells.addInstanced(placed, geo, instMaterial(look, THREE.DoubleSide, { amp: look.wind * 4, tip: 1 }), (s, i, mesh) => {
+    for (const s of kelpSpots) if (s.h > 2.6) glowSpots.push({ at: v3(s.x, s.y + s.h * 0.75, s.z), kind: 1, s: 0.5 });
+    cells.addInstanced(placed, geo, nightGlow(instMaterial(look, THREE.DoubleSide, { amp: look.wind * 4, tip: 1 }), night.kelpGlow), (s, i, mesh) => {
       mesh.setMatrixAt(i, s.m);
       mesh.setColorAt(i, color.set(c.kelp).multiplyScalar(s.k));
     });
@@ -338,7 +353,9 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
 
   // ngọc (trong trai) + đèn ngọc: không chịu sáng → trắng sáng nhẹ, một draw call
   if (pearls.length) {
-    const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: c.pearl }), pearls.length); // V-278: 80 tam giác
+    // đêm vẫn trắng sáng (không nhuộm tối — V-319) + quầng ngọc
+    const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), dayNightTag(new THREE.MeshBasicMaterial({ color: c.pearl }), 'bo'), pearls.length); // V-278: 80 tam giác
+    for (const pr of pearls) glowSpots.push({ at: pr.at, kind: 2, s: 0.35 });
     pearls.forEach((pr, i) => mesh.setMatrixAt(i, m.makeScale(pr.r, pr.r, pr.r).setPosition(pr.at)));
     finish(scene, [mesh]);
   }
@@ -356,6 +373,8 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const mat = new THREE.MeshBasicMaterial({ color: c.beam,
       opacity: f.beamOpacity, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    // ngày xanh ngọc → hoàng hôn đỏ cam → đêm ánh trăng bạc mờ (V-319 — `apGio.ts`)
+    if (dn) mat.userData.mauGio = { ngay: c.beam, hoang: night.beamHoang, dem: night.beamDem, demOpacity: night.beamDemOpacity };
     const mesh = new THREE.InstancedMesh(geo, mat, f.beams.length);
     f.beams.forEach((b, i) => {
       q.setFromAxisAngle(v3(0, 0, 1), ((b.tilt ?? 0) * Math.PI) / 180);
@@ -370,6 +389,10 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   const bubbles = addBubbles(scene, f, groundY);
   const fish = addFish(scene, f, look, groundY);
   const creatures = addCreatures(scene, f, look, groundY);
+  const soft = dn && detail >= 1;
+  if (soft) addBioGlow(scene, glowSpots, night);
+  const b = spec.bounds;
+  const plankton = soft ? addPlankton(scene, b.enabled ? b.from : [-30, -10], b.enabled ? b.to : [30, 50], groundY, night, f.seed) : null;
   return {
     pads,
     glow: built.glow,
@@ -377,6 +400,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
       bubbles(dt);
       fish(dt);
       creatures(dt, player);
+      plankton?.(dt);
       showCells(player);
     },
   };

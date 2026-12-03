@@ -24,6 +24,17 @@ interface Opts {
   hourly?: (gio: number) => void;
 }
 
+/**
+ * Màu theo giờ của vật không chịu sáng cộng màu (`material.userData.mauGio` — vệt nắng Long Cung, V-319): màu ngày, màu lúc
+ * bình minh / hoàng hôn đậm nhất, màu đêm; độ đậm đêm = độ đậm ban ngày × `demOpacity`.
+ */
+export interface MauGio {
+  ngay: string;
+  hoang: string;
+  dem: string;
+  demOpacity: number;
+}
+
 type Tinted = THREE.MeshBasicMaterial | THREE.PointsMaterial;
 /** màu shader nước nhuộm theo đêm; `uKoi` (thân cá koi ao sân nhà — V-177) chỉ ao cá có */
 const WATER_UNIFORMS = ['uShallow', 'uDeep', 'uFoam', 'uSky', 'uKoi'] as const;
@@ -46,6 +57,7 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
   const lamps: { m: THREE.MeshLambertMaterial; k: number }[] = [];
   const lampFades: { m: THREE.Material; base: number }[] = [];
   const dayFades: { m: THREE.Material; base: number }[] = [];
+  const hued: { m: THREE.MeshBasicMaterial; c: MauGio; base: number }[] = [];
   const sunPos = new THREE.Vector3(...L.sunPosition);
   const moonPos = new THREE.Vector3(...dn.dem.moon.position).normalize().multiplyScalar(sunPos.length());
   const near = new THREE.Color();
@@ -71,6 +83,11 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
       lampFades.push({ m, base: m.userData.lampOpacity });
       m.opacity = m.userData.lampOpacity * den;
       m.visible = den > 0.01;
+      return;
+    }
+    if (m.userData.mauGio && m instanceof THREE.MeshBasicMaterial) {
+      // màu theo giờ riêng (vệt nắng Long Cung — V-319): ngày → hoàng hôn → đêm, độ đậm đêm theo `demOpacity`
+      hued.push({ m, c: m.userData.mauGio as MauGio, base: m.opacity });
       return;
     }
     if (tag === 'bo' || m.blending === THREE.AdditiveBlending) return;
@@ -127,7 +144,7 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
       // trời + sương: ngày → (nhuộm cam theo `hoang`) → đêm
       const hor = tronMau(tronMau(spec.sky.horizon, dn.hoang.horizon, h), dn.dem.sky.horizon, k);
       const mid = tronMau(tronMau(spec.sky.middle, dn.hoang.middle, h * 0.6), dn.dem.sky.middle, k);
-      const top = tronMau(spec.sky.top, dn.dem.sky.top, k);
+      const top = tronMau(tronMau(spec.sky.top, dn.hoang.top, h * dn.hoang.topMix), dn.dem.sky.top, k);
       env.setSky(top, mid, hor, k);
       env.fog.color.set(tronMau(spec.fog.color, dn.hoang.fog, h * 0.7)).lerp(lin(dn.dem.fog, tmp), k);
       // hemi: đêm xanh dịu; trong nhà ban đêm vàng ấm
@@ -155,6 +172,10 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
       if (opts.glow) {
         (opts.glow.material as THREE.MeshBasicMaterial).opacity = den;
         opts.glow.visible = den > 0.01;
+      }
+      for (const u of hued) {
+        u.m.color.set(tronMau(tronMau(u.c.ngay, u.c.hoang, h), u.c.dem, k));
+        u.m.opacity = u.base * tronSo(1, u.c.demOpacity, k);
       }
       demNow = k;
       for (const f of dayFades) {

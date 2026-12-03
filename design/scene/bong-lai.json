@@ -222,7 +222,18 @@
   ],
   "dayNight": {
     "enabled": true,
-    "gioCoDinh": 11
+    "dem": {
+      "sky": { "top": "#2c5486", "middle": "#223f72", "horizon": "#1d3364" },
+      "fog": "#1f3866",
+      "light": { "skyColor": "#86a8e6", "groundColor": "#2c3e6a", "hemiScale": 0.62, "moonColor": "#c4d4ff", "moonScale": 0.42 },
+      "tint": { "near": "#b4c4ea", "far": "#4c6098", "water": "#6e80b8" },
+      "windowGlow": 0.8,
+      "vignette": 0.4,
+      "vignetteColor": "#0e1c40",
+      "stars": { "count": 160, "color": "#bff6ff", "size": 1.8 },
+      "moon": { "color": "#e4eeff", "size": 6, "position": [6, 30, -8] }
+    },
+    "hoang": { "horizon": "#e2a466", "middle": "#f0a866", "sunColor": "#ff9a60", "fog": "#c8aa72", "top": "#ffc472", "topMix": 0.9 }
   },
   "boats": [],
   "channels": [],
@@ -267,8 +278,8 @@
       "ripple": 0.4
     },
     "lanternGlow": {
-      "color": "#fff6e0",
-      "size": 1.2
+      "color": "#fff0d0",
+      "size": 0.75
     },
     "vignette": 0.3,
     "vignetteColor": "#1d4a55"

@@ -52,7 +52,18 @@ export interface DayNightSpec {
     moon: { color: string; size: number; position: [number, number, number] };
   };
   /** bình minh / hoàng hôn: chân trời, giữa trời, nắng, sương ngả về các màu này lúc `hoang` = 1 */
-  hoang: { horizon: string; middle: string; sunColor: string; fog: string };
+  hoang: {
+    horizon: string;
+    middle: string;
+    sunColor: string;
+    fog: string;
+    /**
+     * đỉnh trời ngả màu này lúc `hoang` = 1, theo tỉ lệ `topMix` (0 = đỉnh trời không nhuộm — cảnh trên cạn như cũ; đáy biển
+     * Long Cung: mặt nước trên đầu ngả vàng cam — V-319)
+     */
+    top: string;
+    topMix: number;
+  };
   /** trong nhà ban đêm (quyết định 3B): ánh sáng vàng ấm khi đứng trên sàn nhà vào được */
   trongNha: { skyColor: string; groundColor: string; hemiScale: number };
 }
@@ -85,7 +96,7 @@ export const DEFAULT_DAY_NIGHT: DayNightSpec = {
     stars: { count: 320, color: '#eef0ff', size: 2.2 },
     moon: { color: '#fbf4d8', size: 4, position: [14, 16, -12] },
   },
-  hoang: { horizon: '#f2a66e', middle: '#b87896', sunColor: '#ffb27a', fog: '#b98a8c' },
+  hoang: { horizon: '#f2a66e', middle: '#b87896', sunColor: '#ffb27a', fog: '#b98a8c', top: '#f2a66e', topMix: 0 },
   trongNha: { skyColor: '#ffe4b8', groundColor: '#6a4a32', hemiScale: 0.95 },
 };
 
@@ -171,6 +182,7 @@ export function checkDayNight(d: DayNightSpec): string[] {
     ['dem.vignette', d.dem.vignette],
     ['dem.light.hemiScale', d.dem.light.hemiScale],
     ['dem.light.moonScale', d.dem.light.moonScale],
+    ['hoang.topMix', d.hoang.topMix],
   ];
   for (const [k, v] of unit) if (v < 0 || v > 1) out.push(`dayNight.${k}: 0…1 (đang ${v})`);
   if (d.trongNha.hemiScale < 0 || d.trongNha.hemiScale > 1.5) out.push(`dayNight.trongNha.hemiScale: 0…1,5 (đang ${d.trongNha.hemiScale})`);
