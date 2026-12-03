@@ -12,7 +12,7 @@ import type { Dialog, DialogChoice, DialogLine } from '../dialogs';
 import { MAC_ONG_NV } from './chuong';
 import { laMucTieu, tenCapNv, type MucTieu } from './kieu';
 import type { NhiemVuLuu } from './luu';
-import { chuongDangLam, danhHieu, viecCuaNpc, xemTuyen, type ChuongXem, type TienDo, type ViecXem } from './trangThai';
+import { chuongDangLam, danhHieu, dauNpc, viecCuaNpc, xemTuyen, type ChuongXem, type TienDo, type ViecXem } from './trangThai';
 
 export const TRAN_NV = 'tong-mon';
 const TIEU_MAC = 'tieu-mac';
@@ -130,3 +130,15 @@ export function thoaiNhiemVu(d: Dialog, canh: string, luu: NhiemVuLuu, td: TienD
 
 /** Mục tiêu hợp lệ từ lựa chọn thoại. */
 export const mucTieuCua = (c: DialogChoice): MucTieu | null => (c.nv?.loai === 'muc-tieu' && laMucTieu(c.nv.cap) ? c.nv.cap : null);
+
+/**
+ * Trạng thái nhiệm vụ của NPC cho thoại gọn (V-315 — `zones/thoaiGon.ts`): dấu "!" / "?" (R-NHIEM-9) hoặc `dang` = việc phụ đã nhận
+ * mà bước kế là câu đố ở chính NPC này; còn lại `null` (không có việc ở đây → thoại không nói về nhiệm vụ).
+ */
+export function viecTaiNpc(npc: string, canh: string, luu: NhiemVuLuu, td: TienDo): '!' | '?' | 'dang' | null {
+  const dau = dauNpc(npc, canh, luu, td);
+  if (dau) return dau;
+  const v = viecCuaNpc(npc, canh, luu, td);
+  const b = v && v.tt === 'nhan' ? v.buoc.find((x) => x.tt === 'chua') : undefined;
+  return b?.buoc.loai === 'do' ? 'dang' : null;
+}

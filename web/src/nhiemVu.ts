@@ -17,7 +17,7 @@ import { CHUONG, chuongTheoMa } from './zones/nhiemVu/chuong';
 import { taoCauDo, type CauDo } from './zones/nhiemVu/cauDo';
 import { laMucTieu, tenCapNv, type Buoc, type CapNv } from './zones/nhiemVu/kieu';
 import { apNv, docNvAct, nvMoi, type NhiemVuLuu, type NvAct } from './zones/nhiemVu/luu';
-import { loiViecHienTai, mucTieuCua, thoaiNhiemVu } from './zones/nhiemVu/thoai';
+import { loiViecHienTai, mucTieuCua, thoaiNhiemVu, viecTaiNpc } from './zones/nhiemVu/thoai';
 import { chuongDangLam, danhHieu, dauNpc, maDo, tienDoTrong, viecDaNhan, xemTuyen, xemViec, type TienDo } from './zones/nhiemVu/trangThai';
 import { viecTheoMa } from './zones/nhiemVu/viecPhu';
 import { napCap, tuTheoMa } from './zones/tuVung/tu';
@@ -117,6 +117,11 @@ export class NhiemVu {
     const out = thoaiNhiemVu(d, this.host.canh, this.luu_, this.td_);
     this.memo.set(d.npc, { key, d: out });
     return out;
+  }
+
+  /** Trạng thái nhiệm vụ ở NPC cho thoại gọn (V-315): "!" / "?" / câu đố đang chờ ở NPC này / `null`. */
+  viecTai(npc: string): '!' | '?' | 'dang' | null {
+    return viecTaiNpc(npc, this.host.canh, this.luu_, this.td_);
   }
 
   /** Bắt đầu nói chuyện với NPC → ghi "đã gặp" (R-NHIEM-3). */

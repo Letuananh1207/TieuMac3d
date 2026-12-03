@@ -32,6 +32,8 @@ export interface DialogChoice {
   troCach?: boolean;
   /** "Đổi quà" của chủ trò cho `action: 'doi-qua'` (R-DIEM-5 — `doiQua.ts`): mã trò có quỹ điểm (`DIEM_TRO`) */
   qua?: string;
+  /** nút nhiệm vụ nổi bật ở thoại gọn (V-315 — `thoaiGon.ts`) */
+  noiBat?: boolean;
 }
 
 /** Một câu NPC nói, kèm các lựa chọn (1–3; câu nào cũng có "Tạm biệt"). */

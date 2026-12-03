@@ -1,0 +1,158 @@
+/**
+ * Thoại NPC gọn (V-315, kế hoạch `docs/tasks/2026-12-03-thoai-npc-gon.md` — đề xuất, chờ duyệt): biến thoại đầy đủ của NPC (đã ghép
+ * nhiệm vụ — `nhiemVu/thoai.ts`) thành dạng gọn:
+ * - **mặc định**: mở thoại = 1 câu chào ngắn theo tính cách (xoay vòng), tối đa **3 nút** — chức năng chính (nếu có) · "Hỏi chuyện"
+ *   (1–2 câu + chức năng phụ, nếu cần) · "Tạm biệt". Không có việc → lựa chọn nhiệm vụ không lên câu mở đầu.
+ * - **có nhiệm vụ** (NPC có "!" / "?", hoặc bước đang làm ở NPC này): câu mở đầu nói về việc, nút nhiệm vụ đứng đầu (nổi bật), còn
+ *   lại chức năng chính + "Tạm biệt".
+ * Chỉ dùng khi bật `?thoai=1|2|3` (bản cũ giữ nguyên). Thuần — không three, không DOM.
+ */
+import type { Dialog, DialogChoice, DialogLine } from './dialogs';
+
+/** Lời gọn của một NPC: câu chào xoay vòng (≤ 1 dòng) + lời "Hỏi chuyện" (1–2 câu). `{goi}` thay sau (R-NPC-11). */
+export interface LoiGon {
+  chao: readonly string[];
+  hoi?: string;
+}
+
+/** Lời gọn theo mã NPC. NPC không có ở đây → câu đầu của lời chào cũ. */
+export const LOI_GON: Readonly<Record<string, LoiGon>> = {
+  'tieu-mac': {
+    chao: ['{Goi} ơi, hôm nay học chữ nào chưa?', 'Tiểu Mặc vừa thuộc thêm ba chữ đó!', 'Chào {goi}! Trấn hôm nay vui ghê.', 'Đồ vật quanh trấn có chữ đấy, {goi} để ý nha!'],
+    hoi: 'Lên Học Đường trên núi gặp sư phụ Mặc Ông — thầy chỉ cách tu chữ. Truyền Tống Đài ở ngay dưới đó.',
+  },
+  'su-phu': {
+    chao: ['Cháu đến rồi đấy à.', 'Học một chữ, nhớ một chữ — thế là đủ.', 'Ngồi đi cháu, hôm nay học gì nào?'],
+    hoi: 'Muốn đi các vùng thì xuống Truyền Tống Đài. Thấy vật có chữ thì chạm vào mà nghe, mà nhớ.',
+  },
+  'tieu-nhi': {
+    chao: ['{Goi} mời vào, trà vừa pha xong!', 'Hôm nay quán có Long Tỉnh mới về ạ!', 'Ngồi đâu cũng được, đệ mang trà tới ạ!'],
+    hoi: 'Lên lầu theo thang ngoài hồi bên phải. Đến gần chỗ nào ưng thì bấm Ngồi.',
+  },
+  'quan-su': {
+    chao: ['Em đến chơi cờ à?', 'Bàn nào cũng có tỷ ngồi chờ đó.', 'Năm quân liền nhau là thắng, dễ lắm!'],
+    hoi: 'Đến gần một ghế bên bàn, bấm "Vào bàn" là ngồi. Ai có 5 quân liền hàng trước thì thắng.',
+  },
+  'tran-su': {
+    chao: ['Trận đồ hôm nay yên ả.', 'Muốn đi đâu, cứ hỏi ta.', 'Vùng nào sáng là đi được, cháu ạ.'],
+    hoi: 'Bước vào vòng trận giữa đài, đứng yên chốc lát — bản đồ truyền tống sẽ mở.',
+  },
+  'thu-thu': {
+    chao: ['Em ghé Tàng Thư Các chơi à?', 'Nói khẽ thôi em, có người đang đọc.', 'Trên lầu có bồ đoàn, ngồi tĩnh toạ cho yên.'],
+    hoi: 'Sách ở đây cứ xem cho biết. Muốn học chữ thì lên lớp của Mặc Ông trên núi.',
+  },
+  'go-mo': {
+    chao: ['Ồ, cháu đấy à.', 'Lão đi một vòng trấn từ sáng tới đêm.', 'Cốc, cốc… giờ nào lão cũng gõ cả.'],
+    hoi: 'Một ngày chia mười hai giờ, mỗi giờ dài hai tiếng bây giờ. Giờ Tý bắt đầu lúc 11 giờ đêm.',
+  },
+  'tho-may': {
+    chao: ['Cháu vào xem áo đấy à?', 'Vải mới nhuộm xong, đẹp lắm cháu ạ.', 'Áo nào bà may cũng vừa như in.'],
+    hoi: 'Gương lớn bên kia để soi, rèm đỏ trong góc là chỗ thay đồ.',
+  },
+  'chuong-quy': {
+    chao: ['{Goi} vào xem hàng à?', 'Đèn lồng mới về, {goi} xem thử!', 'Đồ bày nhà, tiệm ta có đủ.'],
+    hoi: 'Mua xong {goi} về Nhà của ta mà đặt. Hạt giống, phân bón thì ghé cửa hàng gia viên.',
+  },
+  'cam-nu': {
+    chao: ['Em nghe tiếng trúc hát chưa?', 'Ngồi lên tảng đá kia mà gảy theo bài nhé.', 'Đàn hay thì được Nốt nhạc đó em.'],
+  },
+  'quy-thua-tuong': { chao: ['Ha ha, cháu đến đúng lúc!', 'Suỵt, đừng mách Long Vương lão câu cá nhé!', 'Cá chép ở đây ngậm chữ cả đấy.'] },
+  'cua-tuong': { chao: ['Đứng lại! … À, cháu đến giúp lùa cá à?', 'Bản tướng canh hang cá Long Cung!', 'Cá về hang! Nhanh tay lên nào!'] },
+  'long-nu': { chao: ['Em đến Án Ngọc rồi.', 'Xâu chậm mà chắc, em nhé.', 'Mỗi viên minh châu mang một chữ.'] },
+  'tom-binh': { chao: ['{Goi} ơi, suỵt! Trai đang hát đấy.', 'Nhanh tay kẻo trai khép miệng nha!', 'Hôm nay ngọc trai nhiều lắm!'] },
+  'truc-ong': { chao: ['Măng rừng sau mưa ngọt lắm.', 'Cháu hái được bao nhiêu, bà mua bấy nhiêu.'] },
+};
+
+/** Câu mở đầu khi NPC có việc (lời trung tính — hợp mọi xưng hô). */
+const LOI_VIEC = {
+  moi: 'Đến đúng lúc lắm — đang có việc muốn nhờ đây!',
+  tra: 'Xong việc rồi à? Kể nghe nào!',
+  dang: 'Việc lần trước tới đâu rồi?',
+} as const;
+
+/** Trạng thái nhiệm vụ của NPC lúc mở thoại: dấu trên đầu ("!" / "?") hoặc bước đang làm ở NPC này (vd câu đố). */
+export type ViecTaiNpc = '!' | '?' | 'dang' | null;
+
+export const HOI_CHUYEN = 'Hỏi chuyện';
+const MO_DAU = 'gon-chao';
+const TRANG_HOI = 'gon-hoi';
+const SO_NUT = 3;
+
+/** Lựa chọn đóng (Tạm biệt / Thôi): không làm gì thêm. */
+export const laDong = (c: DialogChoice): boolean => c.next === null && !c.action;
+/** Lựa chọn nhiệm vụ: thao tác nhiệm vụ hoặc trỏ tới câu nhiệm vụ (`nv-…`). */
+export const laNv = (c: DialogChoice): boolean => c.action === 'nhiem-vu' || (c.next?.startsWith('nv-') ?? false);
+/** Chức năng (mở màn / làm việc): có `action`, trừ nhiệm vụ. "Cách chơi" là chức năng phụ. */
+const laChucNang = (c: DialogChoice): boolean => !!c.action && !laNv(c);
+
+/** Câu đầu của [text] (tách theo . ! ? …), cắt gọn. */
+export function cauDau(text: string): string {
+  const m = text.match(/^.*?[.!?…](?=\s|$)/u);
+  return (m ? m[0] : text).trim();
+}
+
+/** Chia [text] thành các trang ≤ [max] ký tự theo câu (một câu dài hơn [max] vẫn để nguyên một trang). */
+export function chiaTrang(text: string, max = 80): string[] {
+  const cau = text.match(/[^.!?…]+[.!?…]+["”»)]*\s*|[^.!?…]+$/gu)?.map((s) => s.trim()).filter(Boolean) ?? [text];
+  const out: string[] = [];
+  for (const c of cau) {
+    const cuoi = out.length - 1;
+    if (cuoi >= 0 && out[cuoi].length + 1 + c.length <= max) out[cuoi] = `${out[cuoi]} ${c}`;
+    else out.push(c);
+  }
+  return out.length ? out : [text];
+}
+
+/** Câu chào thứ [lan] (xoay vòng) của NPC; không có lời gọn → câu đầu lời chào cũ. */
+export function loiChao(npc: string, cu: string, lan: number): string {
+  const ds = LOI_GON[npc]?.chao;
+  return ds?.length ? ds[((lan % ds.length) + ds.length) % ds.length] : cauDau(cu);
+}
+
+/**
+ * Thoại gọn của [d] (đã ghép nhiệm vụ). [viec] = trạng thái nhiệm vụ ở NPC này; [lan] = lần mở thứ mấy (xoay câu chào).
+ * Câu mở đầu mới `gon-chao` (≤ 3 nút), trang "Hỏi chuyện" `gon-hoi` (≤ 3 nút); các câu cũ giữ nguyên để lựa chọn nhiệm vụ / câu đố trỏ tới.
+ */
+export function gonThoai(d: Dialog, viec: ViecTaiNpc, lan: number): Dialog {
+  const dau = d.lines.find((l) => l.id === d.start);
+  if (!dau) return d;
+  const dong = dau.choices.find(laDong) ?? { text: 'Tạm biệt', next: null };
+  const nv = dau.choices.filter(laNv);
+  const cn = dau.choices.filter(laChucNang);
+  const chinh = cn.filter((c) => !c.troCach);
+  // chức năng chính: cái đầu tiên (không phải "Cách chơi"); còn lại → trang Hỏi chuyện
+  const nutChinh = chinh[0] ?? null;
+  const phu: DialogChoice[] = [...chinh.slice(1), ...cn.filter((c) => c.troCach)];
+  const gon = LOI_GON[d.npc];
+  const hoiText = gon?.hoi ?? cauHoiCu(d, dau);
+  const lines: DialogLine[] = [...d.lines];
+  const nut: DialogChoice[] = [];
+  let text: string;
+  if (viec && nv.length) {
+    // có việc: nút nhiệm vụ đứng đầu (nổi bật), lời mở đầu nói về việc; "Hỏi chuyện" thu gọn
+    text = viec === '?' ? LOI_VIEC.tra : viec === '!' ? LOI_VIEC.moi : LOI_VIEC.dang;
+    nut.push({ ...nv[0], noiBat: true });
+    if (nutChinh) nut.push(nutChinh);
+  } else {
+    text = loiChao(d.npc, dau.text, lan);
+    if (nutChinh) nut.push(nutChinh);
+    // không có việc: lựa chọn nhiệm vụ chỉ còn trong "Hỏi chuyện" (Mặc Ông: đổi mục tiêu; việc phụ cấp cao hơn mục tiêu)
+    const nvPhu = nv.filter((c) => c.next === 'nv-viec' || c.next === 'nv-mt-1' || c.next === 'nv-phu').map((c) => (c.next === 'nv-viec' ? { text: 'Đổi mục tiêu học', next: 'nv-mt-1' } : c));
+    const them = [...phu, ...nvPhu].slice(0, SO_NUT - 1);
+    if (hoiText || them.length) {
+      lines.push({ id: TRANG_HOI, text: hoiText || cauDau(dau.text), choices: [...them, { ...dong, text: 'Tạm biệt' }] });
+      nut.push({ text: HOI_CHUYEN, next: TRANG_HOI });
+    }
+  }
+  nut.splice(SO_NUT - 1);
+  nut.push({ ...dong, text: 'Tạm biệt' });
+  lines.push({ id: MO_DAU, text, choices: nut });
+  return { ...d, start: MO_DAU, lines };
+}
+
+/** Lời "Hỏi chuyện" lấy từ thoại cũ khi NPC chưa có lời gọn: câu tiếp đầu tiên mà câu mở đầu trỏ tới (câu đầu của nó). */
+function cauHoiCu(d: Dialog, dau: DialogLine): string {
+  const toi = dau.choices.find((c) => c.next && !c.next.startsWith('nv-'));
+  const l = toi ? d.lines.find((x) => x.id === toi.next) : undefined;
+  return l ? chiaTrang(l.text, 120)[0] : '';
+}

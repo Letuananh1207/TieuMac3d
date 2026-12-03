@@ -54,6 +54,8 @@ import { MapHud } from './ui/mapHud';
 import { JourneyHover } from './banDoHover';
 import { ActionButtons } from './ui/actionButtons';
 import { DialogBox, TalkButton } from './ui/dialogBox';
+import { docKieuThoai, HopThoai } from './ui/hopThoai';
+import { gonThoai } from './zones/thoaiGon';
 import { SeatButton } from './ui/seatButton';
 import { ExitButton } from './ui/exitButton';
 import { HouseDoor, tapHitsHouse } from './vaoNha';
@@ -72,7 +74,7 @@ import { travelParams, type TravelHow } from './zones/cuoiHac';
 import { ThanhCongCu } from './thanhCongCu';
 import { MiniGames } from './miniGames';
 import { PortalTrigger } from './zones/portal';
-import { DIALOGS, DialogRunner, type Dialog } from './zones/dialogs';
+import { DIALOGS, DialogRunner, type Dialog, type DialogLine } from './zones/dialogs';
 import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
 import { gioiLucVao } from './gioiTinh';
@@ -533,8 +535,8 @@ async function boot(): Promise<void> {
     sit: () => player.toggleSit(), // Thiền: luôn tại chỗ (R-DIEU-7)
   });
   let runner: DialogRunner | null = null;
-  const dialogBox = new DialogBox(
-    (i) => {
+  const kieuThoai = docKieuThoai(location.search); // thoại gọn — 3 phương án thử (V-315, `?thoai=1|2|3`); không có = khung cũ
+  const chonThoai = (i: number): DialogLine | null => {
       const c = runner?.current?.choices[i];
       if (c?.action === 'journey') afterSay = () => say('tran-su', journeyLine(progress && { words: progress.words.length, lessons: progress.lessons.length }, JOURNEY_MAP.places, REGION_SCENES), () => {}); // R-NPC-5
       if (town?.handles(c)) afterSay = () => town?.act(c); // cho Tiểu Líu Lo, hỏi giờ Lão Canh (R-NPC-6, R-NPC-7)
@@ -547,16 +549,16 @@ async function boot(): Promise<void> {
       const nvSau = runner ? nhiemVu.chon(c, runner.dialog.npc) : null; // nhiệm vụ: mục tiêu, trả chương, việc phụ, câu đố (R-NHIEM-1…7)
       if (nvSau) afterSay = nvSau;
       return runner?.choose(i) ?? null;
-    },
-    () => {
+  };
+  const dongThoai = (): void => {
       runner?.close();
       runner = null;
       talking = false;
       const then = afterSay;
       afterSay = null;
       then?.();
-    },
-  );
+  };
+  const dialogBox = kieuThoai ? new HopThoai(kieuThoai, chonThoai, dongThoai) : new DialogBox(chonThoai, dongThoai);
   const startTalk = (d: Dialog): void => {
     nhiemVu.gap(d.npc); // đã gặp NPC (R-NHIEM-3)
     runner = new DialogRunner(d);
@@ -565,7 +567,28 @@ async function boot(): Promise<void> {
     joystick.end();
     dialogBox.open(d, runner.start());
   };
-  const talk = new TalkButton(startTalk);
+  // thoại gọn (V-315): câu chào xoay vòng, ≤ 3 nút, nhiệm vụ chỉ khi NPC có việc — zones/thoaiGon.ts
+  let lanChao = 0;
+  let epViec: 'khong' | null = null; // chụp so: ép "không có việc" (`__hocXaThoai.mo(id, 'khong')`)
+  const moiNoi = (d: Dialog): Dialog => (kieuThoai ? xungHoDialog(gonThoai(d, epViec ? null : nhiemVu.viecTai(d.npc), lanChao++), gioi) : d);
+  const talk = new TalkButton((d) => startTalk(moiNoi(d)));
+  // thử tay / chụp so (V-315): `__hocXaThoai.mo('tieu-nhi')` — đứng trước NPC rồi mở thoại như bấm "Nói chuyện"
+  (window as unknown as Record<string, unknown>).__hocXaThoai = {
+    mo: (id: string, ep?: 'khong'): boolean => {
+      const n = npcSet.npcs.find((x) => x.id === id);
+      const d = dialogFor(id);
+      if (!n || !d) return false;
+      const p = n.root.position;
+      const yaw = THREE.MathUtils.degToRad(spec.npcs.find((x) => x.id === id)?.rotY ?? 0);
+      player.position.set(p.x + Math.sin(yaw + 0.6) * 2.2, p.y, p.z + Math.cos(yaw + 0.6) * 2.2);
+      character.facing.rotation.y = Math.atan2(p.x - player.position.x, p.z - player.position.z);
+      orbit.yaw = character.facing.rotation.y - Math.PI + 0.45; // lệch chút để thấy cả NPC lẫn nhân vật
+      epViec = ep ?? null;
+      startTalk(moiNoi(d));
+      epViec = null;
+      return true;
+    },
+  };
   const dialogOf = new Map(DIALOGS.map((d) => [d.npc, d]));
   // nút "Cách chơi" trên biển tên trò chơi Kỳ Văn Uyển → bảng cách chơi, nhân vật đứng yên tới khi đóng (R-GIAO-2)
   // + "Cách chơi" trò Trúc Lâm (R-GIAO-2, V-66 B4)
@@ -1122,6 +1145,10 @@ async function boot(): Promise<void> {
     thayGiang?.update(dt); // Mặc Ông hiên ↔ bục, viết / chỉ bảng (R-LOP-8/9)
     buoiGiang?.update(dt);
     const talkTo = talking ? (runner?.dialog.npc ?? null) : null;
+    if (talkTo && dialogBox instanceof HopThoai) {
+      const n = npcSet.npcs.find((x) => x.id === talkTo);
+      dialogBox.follow(n ? talkAnchor.copy(n.root.position).setY(n.root.position.y + 2.3) : undefined, camera); // bong bóng trên đầu NPC (V-315 phương án 2)
+    }
     const talkLine = runner?.current?.id ?? null;
     for (const npc of showNearNpcs(npcSet.npcs, pos.x, pos.z)) {
       npc.watch?.(pos.x, pos.z, npc.id === talkTo ? talkLine : null); // nhìn người chơi, gật khi sang câu (R-NPC-10)
