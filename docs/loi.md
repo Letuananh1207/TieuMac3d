@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Lão Canh gõ mõ đầu giờ: giơ nhầm tay cầm mõ lên làm dùi
+### L-43 · Lão Canh gõ mõ đầu giờ: giơ nhầm tay cầm mõ lên làm dùi
 
 - Trạng thái: mới · Mức độ: nhỏ (chỉ thấy 12 s đầu giờ, nhìn kỹ) · Phần: NPC Lão Canh (`web/src/player/dang7.ts` `goMoDang`) · Quy tắc: R-NPC-8
 - Báo: 2026-12-03 — phát hiện khi làm V-292 (chưa có người dùng báo)
