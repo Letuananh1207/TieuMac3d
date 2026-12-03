@@ -207,7 +207,7 @@
       ],
       "to": [
         -33,
-        -39.6
+        -42.4
       ],
       "width": 3
     },
@@ -577,55 +577,55 @@
     {
       "kind": "bia-rua",
       "x": -33,
-      "z": -43,
+      "z": -45.5,
       "text": "學而時習之/不亦說乎|xué ér shí xí zhī/bù yì yuè hū|Học mà thường xuyên ôn luyện, chẳng phải là điều vui sao?|Học nhi thời tập chi, bất diệc duyệt hồ|Luận Ngữ · Học nhi"
     },
     {
       "kind": "bia",
-      "x": -43,
-      "z": -39.5,
+      "x": -45,
+      "z": -44,
       "text": "千里之行/始於足下|qiān lǐ zhī xíng/shǐ yú zú xià|Đường nghìn dặm bắt đầu từ bước chân đầu tiên.|Thiên lý chi hành, thuỷ ư túc hạ|Đạo Đức Kinh · chương 64"
     },
     {
       "kind": "bia",
-      "x": -38,
-      "z": -39.5,
+      "x": -39,
+      "z": -44,
       "text": "三人行/必有我師焉|sān rén xíng/bì yǒu wǒ shī yān|Ba người cùng đi, ắt có người là thầy ta.|Tam nhân hành, tất hữu ngã sư yên|Luận Ngữ · Thuật nhi"
     },
     {
       "kind": "bia",
-      "x": -28,
-      "z": -39.5,
+      "x": -27,
+      "z": -44,
       "text": "溫故而知新/可以為師矣|wēn gù ér zhī xīn/kě yǐ wéi shī yǐ|Ôn điều cũ mà biết thêm điều mới, thì có thể làm thầy người khác.|Ôn cố nhi tri tân, khả dĩ vi sư hĩ|Luận Ngữ · Vi chính"
     },
     {
       "kind": "bia",
-      "x": -23,
-      "z": -39.5,
+      "x": -21,
+      "z": -44,
       "text": "知之為知之/不知為不知/是知也|zhī zhī wéi zhī zhī/bù zhī wéi bù zhī/shì zhī yě|Biết thì nói là biết, không biết thì nói là không biết, thế mới thật là biết.|Tri chi vi tri chi, bất tri vi bất tri, thị tri dã|Luận Ngữ · Vi chính"
     },
     {
       "kind": "bia",
-      "x": -45.5,
-      "z": -45.5,
+      "x": -48,
+      "z": -51,
       "text": "書山有路勤為徑/學海無涯苦作舟|shū shān yǒu lù qín wéi jìng/xué hǎi wú yá kǔ zuò zhōu|Núi sách có đường, chăm chỉ là lối; biển học không bờ, chịu khó làm thuyền.|Thư sơn hữu lộ cần vi kính, học hải vô nhai khổ tác chu|Câu đối tương truyền của Hàn Dũ"
     },
     {
       "kind": "bia",
-      "x": -40.5,
-      "z": -45.5,
+      "x": -42,
+      "z": -51,
       "text": "黑髮不知勤學早/白首方悔讀書遲|hēi fà bù zhī qín xué zǎo/bái shǒu fāng huǐ dú shū chí|Tóc còn xanh không biết sớm chăm học, đầu bạc rồi mới hối đọc sách muộn.|Hắc phát bất tri cần học tảo, bạch thủ phương hối độc thư trì|Nhan Chân Khanh · Khuyến học"
     },
     {
       "kind": "bia",
-      "x": -25.5,
-      "z": -45.5,
+      "x": -30,
+      "z": -51,
       "text": "少壯不努力/老大徒傷悲|shào zhuàng bù nǔ lì/lǎo dà tú shāng bēi|Lúc trẻ khoẻ không gắng sức, về già chỉ còn buồn thương.|Thiếu tráng bất nỗ lực, lão đại đồ thương bi|Nhạc phủ Hán · Trường ca hành"
     },
     {
       "kind": "bia",
-      "x": -20.5,
-      "z": -45.5,
+      "x": -36,
+      "z": -51,
       "text": "白日依山盡/黃河入海流/欲窮千里目/更上一層樓|bái rì yī shān jìn/huáng hé rù hǎi liú/yù qióng qiān lǐ mù/gèng shàng yī céng lóu|Mặt trời tựa núi lặn, Hoàng Hà chảy ra biển; muốn nhìn xa nghìn dặm, hãy lên thêm một tầng lầu.|Bạch nhật y sơn tận, Hoàng Hà nhập hải lưu, dục cùng thiên lý mục, cánh thượng nhất tầng lâu|Vương Chi Hoán · Đăng Quán Tước lâu"
     },
     {
@@ -783,8 +783,8 @@
     "yard": [
       {
         "kind": "tung",
-        "x": -18.5,
-        "z": -39.5,
+        "x": -39,
+        "z": -54.5,
         "scale": 1.6
       },
       {
@@ -1458,7 +1458,7 @@
         "name": "Vườn Bia",
         "from": [
           -51,
-          -50
+          -55
         ],
         "to": [
           -17,
@@ -1806,6 +1806,19 @@
         "pave": true,
         "blend": 1,
         "rail": true
+      },
+      {
+        "from": [
+          -51,
+          -55
+        ],
+        "to": [
+          -28,
+          -48
+        ],
+        "y": 0,
+        "pave": false,
+        "blend": 3
       }
     ],
     "peaks": [
