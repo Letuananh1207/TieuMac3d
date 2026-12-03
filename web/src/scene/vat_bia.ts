@@ -27,6 +27,9 @@ const THAN = {
 /** Đế bia [rộng, sâu] (m, chưa phóng `BIA_SCALE`) — tầm nghe ngâm bia đo tới mép đế (R-AM-8, `biaNgam.ts`). */
 export const BIA_THAN_DE = { bia: THAN.bia.de, 'bia-rua': THAN['bia-rua'].de } as const;
 
+/** Đỉnh thân bia (m, chưa phóng `BIA_SCALE`; đầu bia nửa tròn ≈ nửa bề rộng) — nút loa nghe lại nổi trên đây (R-AM-8). */
+export const BIA_CAO = { bia: THAN.bia.y0 + THAN.bia.h + THAN.bia.w / 2, 'bia-rua': THAN['bia-rua'].y0 + THAN['bia-rua'].h + THAN['bia-rua'].w / 2 } as const;
+
 /** Ô chữ trên mặt bia so với thân: rộng / cao (phủ kín ô khắc của mẫu). */
 const MAT_W = 0.74;
 const MAT_H = 0.84;

@@ -159,4 +159,4 @@
 }
 body.cua-hang :is(#cuaHangBtn,#nongShopBtn,#troBtn,#troBtn-dua-ca,#troBtn-xau-chuoi),body.bag-open :is(#cuaHangBtn,#nongShopBtn,#troBtn,#troBtn-dua-ca,#troBtn-xau-chuoi),body.covered :is(#cuaHangBtn,#nongShopBtn,#troBtn,#troBtn-dua-ca,#troBtn-xau-chuoi),body.map-open :is(#cuaHangBtn,#nongShopBtn,#troBtn,#troBtn-dua-ca,#troBtn-xau-chuoi),body.area-map :is(#cuaHangBtn,#nongShopBtn,#troBtn,#troBtn-dua-ca,#troBtn-xau-chuoi),body.talking :is(#cuaHangBtn,#nongShopBtn,#troBtn,#troBtn-dua-ca,#troBtn-xau-chuoi),body.decorating :is(#cuaHangBtn,#nongShopBtn,#troBtn,#troBtn-dua-ca,#troBtn-xau-chuoi),
 body.cua-hang #joy,body.cua-hang #joyGhost,body.cua-hang #actions,body.cua-hang :is(#decorBtn,#nongKhoBtn),body.cua-hang #chatBtn,body.cua-hang #chat,body.cua-hang #gardenLabel,
-body.cua-hang #farmBtn,body.cua-hang #talk,body.cua-hang #seat,body.cua-hang #feed,body.cua-hang #exit{display:none !important}
+body.cua-hang #farmBtn,body.cua-hang #talk,body.cua-hang #seat,body.cua-hang #feed,body.cua-hang #biaLoa,body.cua-hang #exit{display:none !important}

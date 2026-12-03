@@ -875,7 +875,7 @@ async function boot(): Promise<void> {
   }
   // nhạc công + tiếng đàn trên bục đàn (R-NPC-9, R-AM-2): chỉ khi cảnh có `buc-dan` và có model `cam-nu`
   void DanTranh.create(scene, spec, groundAt).then((d) => (danTranh = d));
-  biaNgam = BiaNgam.create(spec);
+  biaNgam = BiaNgam.create(spec, groundAt);
   // bản đồ vùng (R-BANDO-1…5, thiết kế 2026-11-14.20): bản đồ nhỏ góc trên trái + bản đồ lớn — areaMapRoom.ts
   const areaMap = new AreaMapRoom({
     spec,
@@ -1076,6 +1076,7 @@ async function boot(): Promise<void> {
       tro: () => tro?.phimE ?? [],
       ngoi: () => phimCua('seatBtn'),
       choCa: () => (choCa.active ? [choCa.phim] : []),
+      ngheBia: () => (biaNgam?.nutE ? [biaNgam.nutE.phim] : []),
       cachChoi: () => (guideButton ? [guideButton.phim] : []),
       cua: () => phimCua('exitBtn'),
     },
@@ -1088,6 +1089,7 @@ async function boot(): Promise<void> {
         return !!s;
       },
       choCa: () => choCa.bam(), // R-AO-1
+      ngheBia: () => !!biaNgam?.ngheLai(), // nghe lại bia (R-AM-8)
       cachChoi: () => {
         const s = guideButton?.current;
         if (s) openGuide(s);
@@ -1162,7 +1164,7 @@ async function boot(): Promise<void> {
       npc.update(dt); // xa từ 35 m → ẩn (R-NPC-1)
     }
     danTranh?.update({ dt, player: pos, camera, covered: paused || covered || loading.active || travelling }); // R-AM-2
-    biaNgam?.update({ player: pos, covered: paused || covered || loading.active || travelling }); // R-AM-8
+    biaNgam?.update({ player: pos, camera, covered: paused || covered || loading.active || travelling }); // R-AM-8
     mini?.update({ dt, player: pos, camera, covered: paused || covered || loading.active || travelling, busy: paused || mapOpen || talking || loading.active || !!thanh?.busy }); // V-66 B4
     gamePlay.update(dt, pos); // NPC bàn: nhìn người chơi, ẩn từ 35 m (R-NPC-15, R-NPC-1)
     gameHud.render(talking ? null : gamePlay.view());
@@ -1230,12 +1232,14 @@ async function boot(): Promise<void> {
     const bienE = guideButton?.current;
     choCa.update(dt, camera, seatFree && !travelling); // nút "Cho cá ăn" + đàn cá (R-AO-1)
     const caE = choCa.current;
+    const biaE = biaNgam?.nutE;
     const troE = tro?.khoangNut(pos.x, pos.z) ?? null;
     phimE?.chon([
       near && talkE ? { id: 'noiChuyen', khoang: xa(near.root.position.x, near.root.position.z), dau: nvHud.coDau(near.id) } : null,
       troE !== null ? { id: 'tro', khoang: troE } : null,
       ngoiE ? { id: 'ngoi', khoang: xa(ngoiE.x, ngoiE.z) } : null,
       caE ? { id: 'choCa', khoang: xa(caE.x, caE.z) } : null,
+      biaE ? { id: 'ngheBia', khoang: xa(biaE.x, biaE.z) } : null,
       bienE ? { id: 'cachChoi', khoang: xa(bienE.x, bienE.z) } : null,
       cuaE ? { id: 'cua', khoang: xa(cuaE.x, cuaE.z) } : null,
     ]);

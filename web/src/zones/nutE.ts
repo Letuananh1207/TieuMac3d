@@ -8,10 +8,19 @@
  * Nút riêng của vườn / nông trại / hái măng (R-VUON-2, R-NONG-1, R-MANG) chỉ hiện ở chỗ riêng, xét trước (giữ như cũ).
  */
 
-export type NutEId = 'noiChuyen' | 'tro' | 'ngoi' | 'choCa' | 'cachChoi' | 'cua';
+export type NutEId =
+  "noiChuyen" | "tro" | "ngoi" | "choCa" | "ngheBia" | "cachChoi" | "cua";
 
 /** Thứ tự khi hai nút cách gần bằng nhau. */
-export const THU_TU_E: readonly NutEId[] = ['noiChuyen', 'tro', 'ngoi', 'choCa', 'cachChoi', 'cua']; // choCa: "Cho cá ăn" (R-AO-1)
+export const THU_TU_E: readonly NutEId[] = [
+  "noiChuyen",
+  "tro",
+  "ngoi",
+  "choCa",
+  "ngheBia",
+  "cachChoi",
+  "cua",
+]; // choCa: "Cho cá ăn" (R-AO-1); ngheBia: loa nghe lại bia (R-AM-8)
 
 /** Chênh khoảng cách (m) dưới mức này coi như bằng nhau. */
 export const HOA_E = 0.05;
@@ -25,7 +34,9 @@ export interface UngVienE {
 }
 
 /** Nút E sẽ bấm; không nút nào đang hiện → null. */
-export function chonNutE(ds: readonly (UngVienE | null | undefined)[]): NutEId | null {
+export function chonNutE(
+  ds: readonly (UngVienE | null | undefined)[],
+): NutEId | null {
   let best: UngVienE | null = null;
   for (const u of ds) {
     if (!u) continue;

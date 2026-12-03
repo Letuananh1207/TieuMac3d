@@ -9,7 +9,7 @@
 @import '@fontsource/lora/vietnamese-600-italic.css';
 
 /* trong buổi: ẩn thanh công cụ, bản đồ nhỏ, chat, joystick, cụm nút hành động, nút nổi */
-body.buoi-giang :is(#joy,#joyGhost,#actions,#talk,#seat,#feed,#exit,#toolbar,.mini-map,#chat,#chatBtn,#chatBubbles,#nameTag,#learn,#decorBtn,#farmBtn,#mangChip,#tuVatLayer,#emotePanel,#guide,.tb-goi-y){display:none !important}
+body.buoi-giang :is(#joy,#joyGhost,#actions,#talk,#seat,#feed,#biaLoa,#exit,#toolbar,.mini-map,#chat,#chatBtn,#chatBubbles,#nameTag,#learn,#decorBtn,#farmBtn,#mangChip,#tuVatLayer,#emotePanel,#guide,.tb-goi-y){display:none !important}
 
 .lg-chu{--o:var(--notice-outline);position:fixed;z-index:7;color:#fff;pointer-events:none;text-shadow:-2px -2px 0 var(--o),2px -2px 0 var(--o),-2px 2px 0 var(--o),2px 2px 0 var(--o),0 -2px 0 var(--o),0 2px 0 var(--o),-2px 0 0 var(--o),2px 0 0 var(--o),0 3px 8px rgba(0,0,0,.35)}
 .lg-chu[hidden]{display:none}

@@ -201,22 +201,24 @@ html.hac body > :not(#stage):not(#loading):not(#crane){visibility:hidden !import
 #actions .badge[hidden]{display:none}
 #actions[hidden],body.ban-may #actions{display:none}/* bản máy tính ẩn cụm nút: phím Space / F / C vẫn chạy (V-20261122-228) */
 /* nút "Nói chuyện" bám trên NPC — kiểu nút học nổi */
-#talk,#seat,#feed,#exit,#guide{position:fixed;z-index:6;transform:translate(-50%,calc(-100% - 10px));display:flex;flex-direction:column;align-items:center}
-#talk[hidden],#seat[hidden],#feed[hidden],#exit[hidden],#guide[hidden]{display:none}
+#talk,#seat,#feed,#biaLoa,#exit,#guide{position:fixed;z-index:6;transform:translate(-50%,calc(-100% - 10px));display:flex;flex-direction:column;align-items:center}
+#talk[hidden],#seat[hidden],#feed[hidden],#biaLoa[hidden],#exit[hidden],#guide[hidden]{display:none}
 #talkBtn,#seatBtn,#feedBtn,#exitBtn,#guideBtn{height:46px;box-sizing:border-box;padding:0 18px 0 14px;font:inherit;font-size:15px;font-weight:700;color:var(--on-jade);background:var(--jade);border:1px solid var(--frost-line);border-radius:999px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 6px 16px rgba(36,50,58,.3);display:flex;align-items:center;gap:8px;white-space:nowrap}
 #talkBtn:active,#seatBtn:active,#feedBtn:active,#exitBtn:active,#guideBtn:active{background:var(--jade-press)}
 /* hình minh hoạ đợt 2 (2026-11-16.3): hình 28 bên trái nhãn thay biểu tượng nét 20 — lề trái gọn để viên không dài thêm.
    "Nói chuyện", "Cách chơi" / "Hướng dẫn" còn nét (hình đợt 2b) */
 #seatBtn,#feedBtn,#exitBtn{padding-left:9px;gap:6px}
 #seatBtn .hinh,#feedBtn .hinh,#exitBtn .hinh{width:28px;height:28px;flex:none}
-#talk .tip,#seat .tip,#feed .tip,#exit .tip,#guide .tip{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid var(--jade)}
+/* nút loa nghe lại ngâm bia (R-AM-8): nút loa tròn 3 trạng thái của thẻ từ (`.tv-nghe`) nổi trên bia, mũi nhọn kem */
+#biaLoa .tip{border-top-color:#D2B38F}
+#talk .tip,#seat .tip,#feed .tip,#biaLoa .tip,#exit .tip,#guide .tip{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid var(--jade)}
 #talk .who,#guide .who{margin-top:4px;height:24px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;gap:6px;background:rgba(244,247,246,.86);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
 #talk .han{font-family:var(--han);font-weight:700}
 /* khung thoại đáy màn */
 body.talking #dialogDim{display:block}
-body.talking #joy,body.talking #joyGhost,body.talking #actions,body.talking #talk,body.talking #seat,body.talking #feed,body.talking #exit{display:none}
+body.talking #joy,body.talking #joyGhost,body.talking #actions,body.talking #talk,body.talking #seat,body.talking #feed,body.talking #biaLoa,body.talking #exit{display:none}
 body.covered #joy,body.covered #joyGhost{display:none}
-body.map-open #actions,body.map-open #talk,body.map-open #seat,body.map-open #feed,body.map-open #exit{display:none}
+body.map-open #actions,body.map-open #talk,body.map-open #seat,body.map-open #feed,body.map-open #biaLoa,body.map-open #exit{display:none}
 @media (orientation:landscape){
   #actions{right:calc(var(--sa-right) + 12px);bottom:calc(var(--sa-bottom) + 9px)}
 }
@@ -329,7 +331,7 @@ body.map-open #joy,body.map-open #joyGhost{display:none}
 
 /* ---------- HUD trò chơi Kỳ Văn Uyển (R-GIAO-1, R-CO-3) — canvas Co-*, 2026-11-13.27 ---------- */
 /* ngồi chơi: ẩn joystick + cụm nút hành động + nút nổi — cả màn là bàn */
-body.at-table #joy,body.at-table #joyGhost,body.at-table #actions,body.at-table #talk,body.at-table #seat,body.at-table #feed,body.at-table #exit,body.at-table #guide{display:none}
+body.at-table #joy,body.at-table #joyGhost,body.at-table #actions,body.at-table #talk,body.at-table #seat,body.at-table #feed,body.at-table #biaLoa,body.at-table #exit,body.at-table #guide{display:none}
 #game{position:fixed;inset:0;z-index:7;pointer-events:none;color:var(--slate);--gx-l:max(16px,calc(var(--sa-left) + 12px));--gx-r:max(16px,calc(var(--sa-right) + 12px));--gy-t:calc(var(--sa-top) + 8px);--gy-b:calc(var(--sa-bottom) + 12px)}
 #game[hidden]{display:none}
 #game>*{pointer-events:auto}
