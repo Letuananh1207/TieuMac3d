@@ -172,3 +172,24 @@ body.ban-may .nv-npc>.nv-dau{--d:40px}
 body.covered #nvDanhHieu,body.map-open #nvDanhHieu,body.loading #nvDanhHieu{display:none}
 
 @media (prefers-reduced-motion:reduce){.nv-npc>.nv-dau{animation:none}}
+/* hướng 1 — biến thể a / b / c (V-308 vòng 2): tiêu đề = mạch đang theo, dòng phụ = nơi + mét + còn bao nhiêu */
+#nvKhung.pa-1a .nvk-ten,#nvKhung.pa-1b .nvk-ten{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nvKhung.pa-1b .nvk-ten .nvk-dem{font-size:14px}
+#nvKhung.pa .nvk-m.sau:not(:empty)::before{content:' · '}
+#nvKhung.pa-1c .nvk-the{padding:12px 40px 12px 14px;gap:6px}
+#nvKhung.pa-1c .nvk-dau{position:absolute;top:2px;right:2px;min-height:0}
+#nvKhung.pa-1c .nvk-dau>img,#nvKhung.pa-1c .nvk-ten{display:none}
+#nvKhung.pa-1c .nvk-tai{margin:0}
+#nvKhung.pa-1c .nvk-cham{position:absolute;top:4px;left:-10px}
+#nvKhung.pa-1c .nvk-gop{justify-content:space-between}
+#nvKhung.pa-1c .nvk-gop>span{flex:1}
+@media (orientation:landscape){
+  /* 1a / 1b: tiêu đề là nội dung → giữ đầu khung, chỉ thu gọn */
+  #nvKhung.pa-1a .nvk-the,#nvKhung.pa-1b .nvk-the{padding:6px 12px 8px;gap:4px}
+  #nvKhung.pa-1a .nvk-dau,#nvKhung.pa-1b .nvk-dau{position:static;min-height:20px}
+  #nvKhung.pa-1a .nvk-viec,#nvKhung.pa-1b .nvk-viec{line-height:1.22}
+  #nvKhung.pa-1a .nvk-ten,#nvKhung.pa-1b .nvk-ten{display:block}
+  #nvKhung.pa-1a .nvk-dau>img,#nvKhung.pa-1b .nvk-dau>img{display:block;width:18px;height:18px}
+  #nvKhung.pa-1a .nvk-tai,#nvKhung.pa-1b .nvk-tai{margin:-12px -14px -12px auto}
+  #nvKhung.pa-1a .nvk-cham,#nvKhung.pa-1b .nvk-cham{position:static}
+}

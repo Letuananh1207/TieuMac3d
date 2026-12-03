@@ -260,7 +260,7 @@ export class NhiemVuHud {
       theoDoi,
       hidden: !mini || this.so.isOpen,
     });
-    if (this.khung.kieu === 3) this.huongKhung(f);
+    if (this.khung.canHuong) this.huongKhung(f);
     this.host.muiTen.update(f.player, theoDoi ? this.dichCanh : null, mini && !this.so.isOpen);
     this.veDanhHieu();
   }
@@ -273,7 +273,7 @@ export class NhiemVuHud {
     this.t = t;
     const dk = dichViec(viecTheoDoi(t, this.chon) ?? chuongChinh(t));
     this.dichKhung = this.khung.kieu ? this.viTri(dk) : null;
-    const noi = dk && this.dichKhung ? { ten: dk.canh === this.host.canh ? this.dichKhung.nhan : this.tenCanh(dk.canh), npc: dk.canh === this.host.canh && !!dk.npc } : null;
+    const noi = dk && this.dichKhung ? { ten: dk.canh === this.host.canh ? this.dichKhung.nhan : this.tenCanh(dk.canh), npc: dk.canh === this.host.canh && !!dk.npc, khac: dk.canh !== this.host.canh } : null;
     this.khung.ve(khungXem(t, this.chon), noi);
     this.so.lamMoi();
     // dấu trên đầu NPC của cảnh này

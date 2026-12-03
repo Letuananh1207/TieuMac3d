@@ -21,18 +21,25 @@ export interface KhungHooks {
 export interface NoiKhung {
   ten: string;
   npc: boolean;
+  /** ở cảnh khác (đi qua cổng) — không ghi số mét */
+  khac: boolean;
 }
 
 /** Phương án bố cục thử (V-308, `?khung-nv=1..4`); 0 = bản hiện tại. */
-export const kieuKhung = (search: string): number => {
-  const n = Number(new URLSearchParams(search).get('khung-nv'));
-  return n >= 1 && n <= 4 ? n : 0;
+export const kieuKhung = (search: string): { kieu: number; bien: '' | 'a' | 'b' | 'c' } => {
+  const m = /^([1-4])([abc]?)$/.exec(new URLSearchParams(search).get('khung-nv') ?? '');
+  return m ? { kieu: Number(m[1]), bien: m[1] === '1' ? (m[2] as '' | 'a' | 'b' | 'c') : '' } : { kieu: 0, bien: '' };
 };
 
 const MUI_TEN: Parameters<typeof net>[0] = [['path', { d: 'M12 4v16M5 11l7-7 7 7' }]];
 
 export class NhiemVuKhung {
-  readonly kieu = kieuKhung(location.search);
+  private readonly pa = kieuKhung(location.search);
+  readonly kieu = this.pa.kieu;
+  /** biến thể của hướng 1 (V-308 vòng 2: 1a / 1b / 1c — khác tiêu đề + dòng phụ) */
+  readonly bien = this.pa.bien;
+  /** cần góc / khoảng cách mỗi khung (`huong`) */
+  readonly canHuong = this.kieu === 3 || this.bien !== '';
   readonly root = h('div');
   private readonly the = h('div', 'nvk-the');
   private readonly cham = h('span', 'nvk-cham');
@@ -76,6 +83,7 @@ export class NhiemVuKhung {
     this.root.append(this.the, this.gonBtn);
     this.root.classList.toggle('gon', gon);
     if (this.kieu) this.root.classList.add('pa', `pa-${this.kieu}`);
+    if (this.bien) this.root.classList.add(`pa-1${this.bien}`);
     document.body.append(this.root);
   }
 
@@ -120,6 +128,11 @@ export class NhiemVuKhung {
     } else {
       this.muiTen = this.cachEl = null;
       this.huongCu = '';
+      if (this.bien) this.tenDau.textContent = 'Nhiệm vụ';
+      if (this.bien && k.chinh && !k.chinh.tra && !k.chinh.cho) {
+        this.than.replaceChildren(...this.bienThe(k.chinh, noi));
+        return;
+      }
       if (this.kieu && k.chinh && !k.chinh.tra && !k.chinh.cho) {
         this.than.replaceChildren(...this.phuongAn(k.chinh, k.phu, noi));
         return;
@@ -136,13 +149,66 @@ export class NhiemVuKhung {
 
   /** Phương án 3: mũi tên chỉ hướng (độ, 0 = thẳng lên màn) + khoảng cách m; `null` = ẩn. Gọi mỗi khung — chỉ ghi khi đổi. */
   huong(goc: number | null, m: number | null): void {
-    if (!this.muiTen || !this.cachEl) return;
+    if (!this.cachEl) return;
     const khoa = goc === null ? '' : `${Math.round(goc / 5) * 5}|${m === null ? '' : m < 20 ? Math.round(m) : Math.round(m / 5) * 5}`;
     if (khoa === this.huongCu) return;
     this.huongCu = khoa;
-    this.muiTen.hidden = goc === null;
-    if (goc !== null) this.muiTen.style.transform = `rotate(${khoa.split('|')[0]}deg)`;
-    this.cachEl.textContent = goc === null || m === null ? '' : m < 4 ? 'Ngay đây' : `Cách ${khoa.split('|')[1]} m`;
+    if (this.muiTen) {
+      this.muiTen.hidden = goc === null;
+      if (goc !== null) this.muiTen.style.transform = `rotate(${khoa.split('|')[0]}deg)`;
+    }
+    const m2 = goc === null || m === null ? '' : m < 4 ? 'ngay đây' : `${khoa.split('|')[1]} m`;
+    this.cachEl.textContent = this.bien ? m2 : m2 && (m2 === 'ngay đây' ? 'Ngay đây' : `Cách ${m2}`);
+  }
+
+  /**
+   * Hướng 1, biến thể a / b / c (V-308 vòng 2 — `docs/tasks/2026-12-03-khung-nhiem-vu.md`): tiêu đề = mạch đang theo (tên chương / việc),
+   * dòng chính = làm gì ngay, dòng phụ = đi đâu (nơi + mét, chỉ khi có đích) + còn bao nhiêu. Việc phụ không ghi trong khung.
+   */
+  private bienThe(c: DongChinh, noi: NoiKhung | null): HTMLElement[] {
+    const [xong, tong] = c.soBuoc;
+    const so = c.dem ? `${c.dem[0]}/${c.dem[1]}` : `${xong}/${tong}`;
+    // nơi là NPC đã có trong câu việc → chỉ ghi mét, khỏi lặp tên
+    const tenNoi = noi && !(noi.npc && c.buoc.includes(noi.ten)) ? (noi.khac ? `Ở ${noi.ten}` : noi.ten) : '';
+    const cach = h('span', tenNoi || this.bien === 'c' ? 'nvk-m sau' : 'nvk-m');
+    if (noi && !noi.khac) this.cachEl = cach;
+    const noiDong = (): HTMLElement | null => {
+      if (!noi) return null;
+      const m = h('div', 'nvk-meta');
+      const chu = h('span');
+      if (tenNoi) chu.append(chuHan('span', '', tenNoi));
+      if (!noi.khac) chu.append(cach);
+      m.append(net(NV_GHIM, 14, '#8A6A52', '2.4'), chu);
+      return m;
+    };
+    const viec = chuHan('b', 'nvk-viec', c.buoc);
+    const vach = (): HTMLElement => {
+      const v = h('div', 'nvk-vach');
+      const i = h('i');
+      i.style.width = `${Math.round(c.tiLe * 100)}%`;
+      v.append(i);
+      return v;
+    };
+    const coi = <T,>(xs: (T | null)[]): T[] => xs.filter((x): x is T => x !== null);
+    if (this.bien === 'a') {
+      this.tenDau.textContent = c.ten;
+      const tien = h('div', 'nvk-tien');
+      tien.append(vach(), h('b', 'nvk-dem', so));
+      return coi([viec, noiDong(), tien]);
+    }
+    if (this.bien === 'b') {
+      this.tenDau.replaceChildren(chuHan('span', '', c.ten), ' · ', h('b', 'nvk-dem', so));
+      return coi([viec, noiDong()]);
+    }
+    const dong = h('div', 'nvk-meta nvk-gop');
+    const chu = h('span');
+    chu.append(chuHan('span', '', c.ten));
+    if (noi) {
+      if (tenNoi) chu.append(' · ', chuHan('span', '', tenNoi));
+      if (!noi.khac) chu.append(cach);
+    }
+    dong.append(chu, h('b', 'nvk-dem', so));
+    return [viec, dong];
   }
 
   /** Phương án bố cục 1–4 (V-308): việc bây giờ to nhất, tiến độ có số, phụ nhỏ / mờ. */

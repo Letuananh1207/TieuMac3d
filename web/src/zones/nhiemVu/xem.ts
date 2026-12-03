@@ -223,7 +223,7 @@ const tiLeCua = (b: BuocTd | null, v: ViecTd): number => {
 function dongChinh(v: ViecTd, theoDoi: boolean): DongChinh {
   const b = buocHienTai(v);
   const [x, y] = demBuoc(v);
-  const ten = v.chuong?.ten ?? v.ten;
+  const ten = v.chuong ? (v.chuong.so ? tenChuong(v.chuong) : v.chuong.ten) : v.ten;
   const soBuoc: [number, number] = [x, y];
   if (v.duTra) return { nhan: `${v.ten} · xong ${x} / ${y} bước`, theoDoi, buoc: b?.ten ?? `Về báo ${v.giaoTen}`, dem: null, tiLe: 1, tra: true, cho: false, ten, soBuoc };
   if (v.cho) return { nhan: `${v.ten} · ${v.phu}`, theoDoi, buoc: 'Chương đang chờ nội dung', dem: null, tiLe: 0, tra: false, cho: true, ten, soBuoc };
