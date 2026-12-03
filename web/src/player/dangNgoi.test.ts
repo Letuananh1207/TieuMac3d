@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { DANG_NGOI, DANG_NGOI_IDS, dangNgoiTuUrl } from './dangNgoi';
+import { QUY_NGOI } from './dangNgoi';
 import { DongTac, NGOI, TINH, type Joint, type Pose } from './dongTac';
 
 /** Khớp ở tư thế gốc của `nhan-vat.glb` (khung model đã co giãn ×2,125 — chân y = 0, mặt trước +z), bên trái; phải đối xứng. */
@@ -38,40 +38,37 @@ function viTri(pose: Pose): Record<string, THREE.Vector3> {
   return P;
 }
 
-function ngoi(id: (typeof DANG_NGOI_IDS)[number]): Pose {
+function ngoiQuy(): Pose {
   const d = new DongTac({ ...TINH['hoat-bat'], haTay: A_POSE - 0.06 }, 1);
-  d.dangNgoi = DANG_NGOI[id];
-  const drop = HIP_Y - DANG_NGOI[id].ghe;
-  for (let i = 0; i < 120; i++) d.update(1 / 60, { mps: 0, sit: 1, sitDrop: drop, tuDi: true });
+  d.dangNgoi = QUY_NGOI;
+  for (let i = 0; i < 120; i++) d.update(1 / 60, { mps: 0, sit: 1, sitDrop: HIP_Y - QUY_NGOI.ghe, tuDi: true });
   return d.pose;
 }
 
-describe('V-294: phương án dáng ngồi người chơi (?dang-ngoi=a…e)', () => {
-  it('đọc tham số URL: a…e → phương án; không có / lạ → null (giữ dáng hiện tại)', () => {
-    expect(dangNgoiTuUrl('?gioi=nam&dang-ngoi=c')).toBe('c');
-    expect(dangNgoiTuUrl('?dang-ngoi=e')).toBe('e');
-    expect(dangNgoiTuUrl('?dang-ngoi=z')).toBeNull();
-    expect(dangNgoiTuUrl('')).toBeNull();
-  });
-
-  it('không chọn phương án → vẫn xếp bằng `NGOI` như V-288', () => {
+describe('R-DIEU-7 / R-VA-4: Tĩnh toạ / bồ đoàn — quỳ ngồi trên gót (V-294)', () => {
+  it('không đặt dáng quỳ (ghế, đôn, bàn chơi) → vẫn xếp bằng `NGOI`', () => {
     const d = new DongTac(TINH['hoat-bat'], 1);
     for (let i = 0; i < 120; i++) d.update(1 / 60, { mps: 0, sit: 1 });
     expect(d.pose.j.legL[0]).toBeCloseTo(NGOI.goi, 6);
     expect(d.pose.j.upLegL[2]).toBeCloseTo(NGOI.dang, 6);
   });
 
-  for (const id of DANG_NGOI_IDS) {
-    it(`${id} (${DANG_NGOI[id].ten}): hông chạm mặt ngồi, gối / cổ chân không xuyên đệm, tay không giơ cao`, () => {
-      const P = viTri(ngoi(id));
-      const hongY = (P.upLegL.y + P.upLegR.y) / 2;
-      expect(hongY).toBeCloseTo(DANG_NGOI[id].ghe, 1); // tâm khớp háng đúng độ cao trên mặt ngồi (± thở)
-      expect(hongY).toBeLessThan(0.25);
-      for (const k of ['legL', 'legR', 'footL', 'footR']) expect(P[k].y, k).toBeGreaterThan(0.03);
-      for (const s of ['L', 'R']) {
-        expect(P['hand' + s].y, 'cổ tay ' + s).toBeLessThan(P['arm' + s].y - 0.1); // cổ tay thấp hơn vai
-        expect(P['fore' + s].y, 'khuỷu ' + s).toBeLessThan(P['arm' + s].y); // không giơ khuỷu (lộ trong tay áo)
-      }
-    });
-  }
+  it('hông chạm gót đúng độ cao, gối / cổ chân không xuyên đệm, gối ra trước, cổ chân dưới mông', () => {
+    const P = viTri(ngoiQuy());
+    const hongY = (P.upLegL.y + P.upLegR.y) / 2;
+    expect(hongY).toBeCloseTo(QUY_NGOI.ghe, 1);
+    for (const k of ['legL', 'legR', 'footL', 'footR']) expect(P[k].y, k).toBeGreaterThan(0.03);
+    expect(P.legL.z).toBeGreaterThan(0.1); // gối chụm phía trước
+    expect(P.footL.z).toBeLessThan(0.05); // gót dưới mông
+  });
+
+  it('hai tay chồng trong lòng: cổ tay thấp hơn vai, khuỷu không giơ, hai bàn tay gần nhau trước bụng', () => {
+    const P = viTri(ngoiQuy());
+    for (const s of ['L', 'R']) {
+      expect(P['hand' + s].y, 'cổ tay ' + s).toBeLessThan(P['arm' + s].y - 0.1);
+      expect(P['fore' + s].y, 'khuỷu ' + s).toBeLessThan(P['arm' + s].y);
+      expect(P['hand' + s].z, 'trước bụng ' + s).toBeGreaterThan(0.05);
+    }
+    expect(P.handL.distanceTo(P.handR)).toBeLessThan(0.2);
+  });
 });

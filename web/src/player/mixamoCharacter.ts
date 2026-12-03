@@ -14,8 +14,8 @@ import { CHAO, diCuDang, diCuMoi, diCuTien, dungLauDang, gayDanDang, goMoDang, N
 import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
 import { soTiengGoDi, tronGoMoDi } from './goMoDi';
+import { QUY_NGOI } from './dangNgoi';
 import { DongTac, TINH, tinhTheoModel, type Tinh, type TinhId } from './dongTac';
-import { DANG_NGOI, dangNgoiTuUrl } from './dangNgoi';
 import { propFor, workPose } from './lamVuonDang';
 import { themRanh } from './ranhXuong';
 import type { MiMat } from './miMat';
@@ -69,10 +69,9 @@ export function mixamoCharacter(
   const phuc = opts.player ? new TrangPhucRig(model) : null;
   bob.add(model);
   const dong = new DongTac(tinhFor(opts, mx.aPose), opts.seed ?? 0);
-  // phương án dáng ngồi người chơi (V-294 — `?dang-ngoi=a…e`, chờ người dùng chọn): đổi góc xương + độ cao hông trên mặt ngồi
-  const dn = opts.player && typeof location !== 'undefined' ? dangNgoiTuUrl(location.search) : null;
-  if (dn) dong.dangNgoi = DANG_NGOI[dn];
-  const sitDrop = dn ? Math.max(0, mx.hipY - DANG_NGOI[dn].ghe) : sitDropFor(mx.hipY, !!opts.player);
+  const sitDrop = sitDropFor(mx.hipY, !!opts.player);
+  // người chơi Tĩnh toạ / bồ đoàn (`state.quy` — V-294): quỳ ngồi trên gót, hông cao hơn xếp bằng
+  const quyDrop = Math.max(0, mx.hipY - QUY_NGOI.ghe);
   const hand = mx.bone('handR') ?? mx.bone('foreR');
   let props: GardenProps | null = null;
   let lastYaw = body.rotation.y;
@@ -107,7 +106,9 @@ export function mixamoCharacter(
         chop.chopNgay();
       }
       const phaTruoc = dong.stepPhase;
-      const pose = dong.update(dt, { mps, turn: dt > 0 ? dy / dt : 0, air: state?.air, sit: state?.sit, sitDrop, tuDi: !!di, look: state?.look });
+      const quy = !!opts.player && !!state?.quy && !state.ride && !state.beg;
+      dong.dangNgoi = quy ? QUY_NGOI : null;
+      const pose = dong.update(dt, { mps, turn: dt > 0 ? dy / dt : 0, air: state?.air, sit: state?.sit, sitDrop: quy ? quyDrop : sitDrop, tuDi: !!di, look: state?.look });
       const cal = { off: dong.tinh.haTay - REST };
       let move = dong.moving;
       let airB = dong.airborne;

@@ -331,6 +331,9 @@ async function boot(): Promise<void> {
       miniSeated = false; // đứng dậy khỏi đàn: camera về như trước (V-66 B4)
       orbit.sit(false);
     }
+    // Tĩnh toạ tại chỗ / bồ đoàn → quỳ ngồi trên gót (V-294); chỗ ngồi khác xếp bằng. Đứng dậy giữ dáng tới khi hạ hẳn.
+    if (player.isSitting) player.state.quy = !miniSeated && sitPlace().kind === 'on';
+    else if (player.state.sit < 0.01) player.state.quy = false;
     if (!player.isSitting) {
       onSeat = false;
       seatStudy = false;

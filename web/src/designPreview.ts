@@ -442,7 +442,9 @@ async function boot(): Promise<void> {
   if (pose === 'chay') poseState.mps = RUN_SPEED;
   else if (pose === 'nhay') poseState.air = true;
   else if (pose === 'ngoi' || pose === 'ngoi-mat' || pose === 'tieu-nhi' || pose === 'hac') poseState.sit = 1;
-  // &bo-doan — Tĩnh toạ (`ngoi` / `ngoi-mat` chỗ `on`) trên bồ đoàn rơm đặt tại chỗ (so phương án dáng ngồi V-294 — `?dang-ngoi=a…e`)
+  // Tĩnh toạ tại chỗ / bồ đoàn: quỳ ngồi trên gót như app (V-294)
+  if (pose === 'ngoi' || (pose === 'ngoi-mat' && ['on', 'tu-hoc'].includes(params.get('cho') ?? 'on'))) poseState.quy = true;
+  // &bo-doan — Tĩnh toạ (`ngoi` / `ngoi-mat` chỗ `on`) trên bồ đoàn rơm đặt tại chỗ (xem dáng quỳ V-294)
   if ((pose === 'ngoi' || (pose === 'ngoi-mat' && (params.get('cho') ?? 'on') === 'on')) && params.has('bo-doan')) {
     const p = character.root.position;
     addCushion(scene, p.x, p.y, p.z);

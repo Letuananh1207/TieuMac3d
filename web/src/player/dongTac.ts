@@ -212,7 +212,7 @@ export class DongTac {
   private rnd: number;
   private runB = 0;
   private airB = 0;
-  /** phương án dáng ngồi (V-294 — `dangNgoi.ts`); `null` = xếp bằng `NGOI` */
+  /** dáng ngồi khác xếp bằng (quỳ trên gót — `dangNgoi.ts`, V-294); `null` = xếp bằng `NGOI` */
   dangNgoi: DangNgoi | null = null;
 
   constructor(
