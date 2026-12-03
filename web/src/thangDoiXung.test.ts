@@ -137,15 +137,15 @@ describe('Hai thang đối xứng lên Học Đường (V-237)', () => {
   }
 });
 
-describe('bậc đá đông Đồi Chè (L-?1)', () => {
+describe('bậc đá đông Đồi Chè (L-44)', () => {
   // lối lát 5,5 trên cùng ↔ đầu bậc (27,5; −47,2) ↔ chân bậc (27,5; −36,5) cạnh biển "Đồi Chè"
   const down: XZ[] = [[6, -48], [14, -48], [27.5, -48], [27.5, -46.5], [27.5, -38], [27.5, -35.5]];
-  it('R-VA-2 (L-?1): từ sân Truyền Tống Đài theo lối lát chè xuống bậc đá đông tới chân bậc', () => {
+  it('R-VA-2 (L-44): từ sân Truyền Tống Đài theo lối lát chè xuống bậc đá đông tới chân bậc', () => {
     const { pos, stuck } = walk(down);
     expect(stuck, `kẹt trước điểm ${JSON.stringify(stuck)} — đứng ở (${pos.x.toFixed(2)}; ${pos.y.toFixed(2)}; ${pos.z.toFixed(2)})`).toBeNull();
     expect(pos.y).toBeLessThan(2);
   });
-  it('R-VA-2 (L-?1): từ chân bậc đá đông leo lên lối lát chè tới sân Truyền Tống Đài', () => {
+  it('R-VA-2 (L-44): từ chân bậc đá đông leo lên lối lát chè tới sân Truyền Tống Đài', () => {
     const { pos, stuck } = walk([...down].reverse());
     expect(stuck, `kẹt trước điểm ${JSON.stringify(stuck)} — đứng ở (${pos.x.toFixed(2)}; ${pos.y.toFixed(2)}; ${pos.z.toFixed(2)})`).toBeNull();
     expect(pos.y).toBeCloseTo(5.5, 1);
@@ -156,7 +156,7 @@ describe('bậc đá đông Đồi Chè (L-?1)', () => {
     [route(-1), 'thang tây Học Đường', 0],
     [toRing, 'bậc nam đài + Thiên Bậc', 0],
   ] as const) {
-    it(`R-VA-2 (L-?1): đi ngược ${name} về Quảng Trường`, () => {
+    it(`R-VA-2 (L-44): đi ngược ${name} về Quảng Trường`, () => {
       const { pos, stuck } = walk([...pts].reverse());
       expect(stuck, `kẹt trước điểm ${JSON.stringify(stuck)} — đứng ở (${pos.x.toFixed(2)}; ${pos.y.toFixed(2)}; ${pos.z.toFixed(2)})`).toBeNull();
       expect(pos.y).toBeCloseTo(y, 1);
