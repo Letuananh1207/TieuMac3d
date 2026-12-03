@@ -21,7 +21,7 @@ Mức độ:
 
 ### L-43 · Lão Canh gõ mõ đầu giờ: giơ nhầm tay cầm mõ lên làm dùi
 
-- Trạng thái: mới · Mức độ: nhỏ (chỉ thấy 12 s đầu giờ, nhìn kỹ) · Phần: NPC Lão Canh (`web/src/player/dang7.ts` `goMoDang`) · Quy tắc: R-NPC-8
+- Trạng thái: chờ thử máy · Mức độ: nhỏ (chỉ thấy 12 s đầu giờ, nhìn kỹ) · Phần: NPC Lão Canh (`web/src/player/dang7.ts` `goMoDang`) · Quy tắc: R-NPC-8
 - Báo: 2026-12-03 — phát hiện khi làm V-292 (chưa có người dùng báo)
 - Các bước: 1. Khởi Nguyên Trấn, chờ Lão Canh lúc hh:00. 2. Nhìn ông gõ mõ.
 - Mong đợi / thực tế: tay trái (cầm **dùi** gỗ vàng) giơ lên gõ vào mõ ống tay phải đưa ra trước / `goMoDang` giơ **tay phải**
@@ -29,9 +29,14 @@ Mức độ:
 - Bằng chứng: ảnh model `design/models/anh/go-mo-truoc.png`; chú thích `goMoDang` "tay trái đưa mõ, tay phải giơ dùi".
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: `goMoDang` (`web/src/player/dang7.ts`) viết từ trước khi có model — giả định tay trái cầm mõ, tay phải cầm
+  dùi; model `go-mo.glb` ngược lại (mõ ống tay phải, dùi tay trái), dáng đi tuần V-292 đã theo model nhưng dáng đầu giờ chưa.
+- Sửa: đổi tay trong `goMoDang` — tay phải gập khuỷu đưa mõ ra trước ngực (đứng yên), tay trái giơ dùi theo `strike`
+  (`glbCharacter.ts` + `mixamoCharacter.ts` dùng chung). Test `player/dang7.test.ts` 'R-NPC-8 (L-43): …' (đỏ trước, xanh sau).
+- Thử máy: Khởi Nguyên Trấn lúc hh:00 — tay trái (dùi vàng) giơ lên bổ xuống mõ nâu tay phải.
 
 **Lịch sử**
+- 2026-12-03: sửa (V-300) — chờ thử máy.
 - 2026-12-03: ghi từ V-292 (dáng đi tuần mới đã theo đúng tay: mõ phải, dùi trái — `goMoDi.ts`).
 
 ### L-42 · Tay La đại thúc (trận sư) dính liền vào thân — kiểm mọi NPC khác

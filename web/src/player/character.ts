@@ -61,7 +61,7 @@ export interface CharacterState {
   bow: number;
   /** giây đứng yên liên tục (không ngồi, không chào) — động tác khi đứng lâu */
   idle: number;
-  /** đang cầm mõ (NPC Lão Canh — R-NPC-8): có = tay trái đưa mõ ra trước, tay phải giơ dùi cao `strike` (0 chạm mõ … 1 giơ
+  /** đang cầm mõ (NPC Lão Canh — R-NPC-8): có = tay phải đưa mõ ra trước, tay trái giơ dùi cao `strike` (0 chạm mõ … 1 giơ
    *  cao). Không có = dáng thường. Không bắt buộc — nhân vật người chơi bỏ qua */
   strike?: number;
   /** đang gảy đàn (nhạc công `cam-nu` — R-NPC-9): có = ngồi, hai tay đưa ra trước đặt trên dây đàn; số 0…1 = tay phải
@@ -98,6 +98,9 @@ export interface CharacterState {
   /** Lão Canh đi tuần (V-292 — `goMoDi.ts`): tay dùi đung đưa ít, gõ mõ theo nhịp bước, hông lắc, đầu gật theo bước. Chỉ khi
    *  không gõ đầu giờ (`strike`). Nhân vật khác bỏ qua */
   diGoMo?: boolean;
+  /** **Đầu ra** (V-300, chỉ khi `diGoMo`): số cú gõ mõ khi đi đã gõ — nhân vật tăng mỗi lần dùi chạm mõ lúc đang bước (nơi ghép
+   *  so với khung trước để phát tiếng gõ nhỏ). Nhân vật khác không đụng */
+  goDi?: number;
 }
 
 /** Nhân vật có đồ cầm tay làm vườn (`glbCharacter`, đệ tử khối): miệng bình tưới (thế giới) + hướng tia; không cầm bình → false. */

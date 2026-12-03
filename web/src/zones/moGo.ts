@@ -33,6 +33,17 @@ export function moPan(rightX: number, rightZ: number, dx: number, dz: number): n
   return (MO_PAN_MAX * (rightX * dx + rightZ * dz)) / (d * r);
 }
 
+/** Tiếng gõ nhỏ khi đi tuần (V-300, R-NPC-7): chỉ nghe khi gần hơn `GO_DI_XA` m, to nhất `GO_DI_AM` (dùng lại âm mõ đầu giờ). */
+export const GO_DI_XA = 12;
+export const GO_DI_AM = 0.22;
+
+/** Âm lượng tiếng gõ khi đi: ≤ 3 m → `GO_DI_AM`, nhỏ dần, từ 12 m → 0. */
+export function goDiVolume(dist: number): number {
+  if (!(dist > MO_FULL)) return GO_DI_AM;
+  if (dist >= GO_DI_XA) return 0;
+  return (GO_DI_AM * (GO_DI_XA - dist)) / (GO_DI_XA - MO_FULL);
+}
+
 /** Lúc (giây tính từ đầu giờ) của từng tiếng gõ ở đầu giờ `h` — đêm số canh, ngày 3 tiếng (R-NPC-8). */
 export function moStrikes(h: number): number[] {
   return Array.from({ length: soTiengMo(h) }, (_, i) => MO_FIRST + i * MO_GAP);

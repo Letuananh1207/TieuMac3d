@@ -88,9 +88,11 @@ describe('Lớp nối dáng 7 khớp → xương chuẩn (R-BIEU-2, R-VUON-13, R
     expect(l.stretch).toBe(0);
     expect(Math.abs(l.look)).toBeGreaterThan(0.3);
   });
-  it('R-NPC-8: gõ mõ — tay phải giơ dùi cao theo strike, tay trái đỡ mõ trước ngực (khuỷu gập)', () => {
-    expect(goMoDang(1).aRx!).toBeLessThan(goMoDang(0).aRx!);
-    expect(goMoDang(0.5).eL!).toBeLessThan(-0.5);
+  it('R-NPC-8 (L-43): gõ mõ đầu giờ — tay trái (dùi) giơ cao theo strike, tay phải (mõ ống) đưa mõ ra trước ngực, đứng yên', () => {
+    expect(goMoDang(1).aLx!).toBeLessThan(goMoDang(0).aLx!);
+    expect(goMoDang(1).aRx).toBe(goMoDang(0).aRx);
+    expect(goMoDang(1).aRz).toBe(goMoDang(0).aRz);
+    expect(goMoDang(0.5).eR!).toBeLessThan(-0.5);
   });
   it('R-NPC-9: gảy đàn — tay phải nhấc theo pluck', () => {
     expect(gayDanDang(1, 0).aRx!).toBeLessThan(gayDanDang(0, 0).aRx!);

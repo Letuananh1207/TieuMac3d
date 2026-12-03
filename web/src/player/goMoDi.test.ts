@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { DongTac, TINH, type Pose } from './dongTac';
-import { GO_MO_DI, nhipGoDi, tronGoMoDi } from './goMoDi';
+import { GO_MO_DI, nhipGoDi, soTiengGoDi, tronGoMoDi } from './goMoDi';
 import { NPC_WALK_SPEED } from '../scene/spec';
 
 /** Chiều dài chân Lão Canh (hông → cổ chân, m — đo `design/models/go-mo.glb` đã chuẩn cao, đặc tả `scale` 1). */
@@ -91,5 +91,16 @@ describe('R-NPC-7 (V-292): Lão Canh đi tuần', () => {
     const q = sao(p);
     tronGoMoDi(q, 3, 0, TINH.gia);
     expect(q).toEqual(p);
+  });
+  it('R-NPC-7 (V-300): đếm cú gõ khi đi (phát tiếng nhỏ) trùng lúc dùi chạm mõ — 16 bước → 4 tiếng, mỗi tiếng đúng lúc luc = 1', () => {
+    let dem = 0;
+    for (let p = 0; p < 16 * Math.PI; p += 0.01) {
+      const k = soTiengGoDi(p, p + 0.01);
+      if (k) expect(nhipGoDi(p + 0.01).luc).toBeGreaterThan(0.95);
+      dem += k;
+    }
+    expect(dem).toBe(4);
+    expect(soTiengGoDi(0, 16 * Math.PI)).toBe(4);
+    expect(soTiengGoDi(1, 1)).toBe(0);
   });
 });

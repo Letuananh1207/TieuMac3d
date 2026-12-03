@@ -216,7 +216,7 @@ export async function loadGlbCharacter(
       // vươn vai: hai tay giơ cao
       aLz = mix(aLz, VUON_VAI.aLz, stretch);
       aRz = mix(aRz, VUON_VAI.aRz, stretch);
-      // gõ mõ (R-NPC-8, có `strike`): tay trái đưa mõ ra trước ngang ngực, tay phải giơ dùi cao theo `strike` (1 = giơ cao)
+      // gõ mõ (R-NPC-8, có `strike`): tay phải đưa mõ ra trước ngang ngực, tay trái giơ dùi cao theo `strike` (1 = giơ cao)
       const hit = state?.strike;
       if (hit !== undefined) ({ aLx, aLz, aRx, aRz } = goMoDang(hit));
       // gảy đàn (R-NPC-9, có `pluck`): hai tay đưa ra trước, hạ xuống mặt đàn; tay trái nhấn dây đung đưa chậm (rung

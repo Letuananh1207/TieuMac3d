@@ -180,5 +180,6 @@ export function apCuChiDi(npc: Npc): void {
     // động tác đứng lâu cũ (vươn vai + nhìn quanh — R-DIEU-8) nhường chỗ cho động tác rảnh riêng vai
     state.idle = 0;
     character.animate(dt, 0, state);
+    motion.goDi = state.goDi; // V-300: số cú gõ khi đi → `townNpcs.ts` phát tiếng nhỏ
   };
 }

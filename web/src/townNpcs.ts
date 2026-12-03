@@ -15,7 +15,7 @@ import { MoSound } from './ui/moSound';
 import { ALMS_SHORT_REPLY, almsGreeting, almsThanks, KHAT_NHI, khatNhiDialog } from './zones/alms';
 import type { Dialog, DialogChoice } from './zones/dialogs';
 import { cauHoiGio, cauRaoHaiDong, giayTrongNgayVN, lechGioThu, maNgayVN } from './zones/gioVN';
-import { moPan, moStrikes, moVolume, raoAt, strikesBetween } from './zones/moGo';
+import { goDiVolume, moPan, moStrikes, moVolume, raoAt, strikesBetween } from './zones/moGo';
 import { ALMS_COINS, almsLabel, giveTrialAlms, NO_ALMS, type AlmsRecord, type AlmsResult } from './zones/walletRules';
 
 export const GO_MO = 'go-mo';
@@ -58,6 +58,8 @@ interface Walker {
   speed: number;
   /** hướng mặt đang vẽ (mượt — `quayDi`); `null` = chưa có / vừa hiện lại → đặt thẳng */
   yaw: number | null;
+  /** số cú gõ khi đi đã phát tiếng (V-300) — so với `motion.goDi` */
+  goDi: number;
 }
 
 const isMoving = (n: Npc): n is MovingNpc => 'character' in n && 'motion' in n;
@@ -80,7 +82,7 @@ export class TownNpcs {
     for (const n of npcs) {
       if (!isMoving(n) || !n.spec.route) continue;
       const speed = n.spec.speed ?? NPC_WALK_SPEED;
-      this.walkers.push({ npc: n, walker: new RouteWalker(buildRoute(n.spec.route), speed), speed, yaw: null });
+      this.walkers.push({ npc: n, walker: new RouteWalker(buildRoute(n.spec.route), speed), speed, yaw: null, goDi: 0 });
     }
     const k = npcs.find((n) => n.id === KHAT_NHI);
     this.khatNhi = k && isMoving(k) ? k : null;
@@ -146,9 +148,25 @@ export class TownNpcs {
         n.block.z = st.z;
       }
       if (st.sayBlocked) this.host.chatSay(n.id, NHUONG_BUOC);
+      this.goDi(w, f);
     }
     this.hourEvents(hour, inHour, f);
     this.prev = { hour, sec: inHour };
+  }
+
+  /** Tiếng "cốc" nhỏ mỗi cú gõ khi đi tuần (V-300, R-NPC-7): chỉ khi gần (< 12 m), nhỏ dần theo khoảng cách, im khi che. */
+  private goDi(w: Walker, f: TownFrame): void {
+    const k = w.npc.motion.goDi ?? 0;
+    const moi = k - w.goDi;
+    w.goDi = k;
+    if (!(moi > 0) || moi > 2 || f.covered || !this.sound) return; // nhảy nhiều (khung lỡ) → không phát bù
+    const at = w.npc.root.position;
+    const dx = at.x - f.player.x;
+    const dz = at.z - f.player.z;
+    const vol = goDiVolume(Math.hypot(dx, dz));
+    if (!(vol > 0)) return;
+    this.right.setFromMatrixColumn(f.camera.matrixWorld, 0);
+    this.sound.strike(vol, moPan(this.right.x, this.right.z, dx, dz));
   }
 
   /** Đầu giờ: tiếng gõ (theo khoảng cách, im khi che) + rao hai dòng lên kênh chung (R-NPC-8, R-AM-1). */

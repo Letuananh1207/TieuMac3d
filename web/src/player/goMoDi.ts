@@ -3,7 +3,8 @@
  * `design/models/anh/go-mo-truoc.png`): **tay phải cầm mõ ống** (nâu, có khe), **tay trái cầm dùi** (gỗ vàng). Tay mõ đánh
  * ngược pha chân như thường, tay dùi đung đưa ít (giữ dùi hơi trước bụng); **mỗi `buocMoiTieng` bước gõ mõ một cái** theo
  * nhịp chân: tay mõ đưa lên trước bụng, dùi nhấc lên rồi bổ xuống có lực đúng lúc chân chạm đất, nảy nhẹ rồi thả
- * về; hông lắc nhẹ sang chân trụ, đầu gật nhẹ mỗi bước. Chỉ dáng — tiếng mõ vẫn chỉ đầu giờ (R-NPC-8). Thuần. Quy ước góc
+ * về; hông lắc nhẹ sang chân trụ, đầu gật nhẹ mỗi bước. Mỗi cú gõ khi đi kêu một tiếng "cốc" nhỏ, chỉ nghe khi gần (V-300 —
+ * đếm bằng `soTiengGoDi`, âm lượng `zones/moGo.ts` `goDiVolume`). Thuần. Quy ước góc
  * như `dongTac.ts` (tay `x` âm = ra trước; tay trái `z` âm = khép vào thân, tay phải ngược dấu; đầu `x` dương = cúi).
  */
 import type { Pose, Tinh } from './dongTac';
@@ -52,6 +53,13 @@ export function nhipGoDi(phase: number): { nhac: number; mo: number; luc: number
   const mo = u >= n - 1.2 ? muot((u - (n - 1.2)) / 0.4) : 1 - muot(u / 0.7);
   const luc = u < 0.35 ? 1 - u / 0.35 : 0;
   return { nhac, mo, luc };
+}
+
+/** Số cú gõ (dùi chạm mõ — `nhipGoDi` u = 0) khi pha bước đi từ [a] tới [b] (rad, b ≥ a) — để phát tiếng gõ nhỏ khi đi (V-300). */
+export function soTiengGoDi(a: number, b: number): number {
+  if (!(b > a)) return 0;
+  const k = GO_MO_DI.buocMoiTieng * Math.PI;
+  return Math.floor((b - Math.PI / 2) / k) - Math.floor((a - Math.PI / 2) / k);
 }
 
 /** Cộng dáng đi tuần của Lão Canh vào [pose] (đã dựng bởi `DongTac` với tính cách [t]); [m] = cường độ bước 0…1. */

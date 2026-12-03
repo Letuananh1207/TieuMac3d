@@ -13,7 +13,7 @@ import { RUN_SPEED } from './controller';
 import { CHAO, diCuDang, diCuMoi, diCuTien, dungLauDang, gayDanDang, goMoDang, NHIN_QUANH, REST, tronDang7, tronDiCu, VUON_VAI } from './dang7';
 import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
-import { tronGoMoDi } from './goMoDi';
+import { soTiengGoDi, tronGoMoDi } from './goMoDi';
 import { DongTac, TINH, tinhTheoModel, type Tinh, type TinhId } from './dongTac';
 import { propFor, workPose } from './lamVuonDang';
 import { themRanh } from './ranhXuong';
@@ -102,6 +102,7 @@ export function mixamoCharacter(
         dong.nodOnce();
         chop.chopNgay();
       }
+      const phaTruoc = dong.stepPhase;
       const pose = dong.update(dt, { mps, turn: dt > 0 ? dy / dt : 0, air: state?.air, sit: state?.sit, sitDrop, tuDi: !!di, look: state?.look });
       const cal = { off: dong.tinh.haTay - REST };
       let move = dong.moving;
@@ -123,7 +124,11 @@ export function mixamoCharacter(
       // gõ mõ (R-NPC-8) / gảy đàn (R-NPC-9): đè hẳn dáng tay
       if (state?.strike !== undefined) tronDang7(pose, goMoDang(state.strike), 1, cal);
       // Lão Canh đi tuần (V-292): gõ mõ theo nhịp bước, tay dùi đung đưa ít
-      else if (state?.diGoMo) tronGoMoDi(pose, dong.stepPhase, dong.moving, dong.tinh);
+      else if (state?.diGoMo) {
+        tronGoMoDi(pose, dong.stepPhase, dong.moving, dong.tinh);
+        // V-300: đếm cú gõ khi đang bước rõ (tay gõ thấy được) — nơi ghép phát tiếng nhỏ
+        if (dong.moving > 0.5) state.goDi = (state.goDi ?? 0) + soTiengGoDi(phaTruoc, dong.stepPhase);
+      }
       // nhạc công bục đàn (V-289): gảy theo từng nốt, thân theo câu, đầu nhìn dây / ngước — thay dáng `pluck`
       if (state?.gay) gayDanNhac(pose, state.gay, cal, time);
       else if (state?.pluck !== undefined) tronDang7(pose, gayDanDang(state.pluck, time), 1, cal);

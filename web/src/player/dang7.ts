@@ -270,19 +270,19 @@ export const NHAY7 = { legL: -0.8, legR: 0.35, aLz: 0.15, aRz: -0.15 };
 export const NGOI7 = { legs: -1.45, legZ: 0.45, aLx: -0.75, aRx: -0.75, aLz: -(REST + 0.1), aRz: REST + 0.1, headX: 0.15, drop: 0.3 };
 
 /**
- * Gõ mõ (R-NPC-8): tay trái đưa mõ ra trước ngang ngực, tay phải giơ dùi cao theo `strike` (0 chạm mõ … 1 giơ cao). Đè hẳn
- * dáng tay (trọng số 1).
+ * Gõ mõ (R-NPC-8): model Lão Canh **tay phải cầm mõ ống**, **tay trái cầm dùi** (như đi tuần — `goMoDi.ts`, L-43): tay phải
+ * đưa mõ ra trước ngang ngực, tay trái giơ dùi cao theo `strike` (0 chạm mõ … 1 giơ cao). Đè hẳn dáng tay (trọng số 1).
  */
 export function goMoDang(strike: number) {
   return {
-    aLx: -1.1,
-    aLz: -(REST + 0.35),
-    aRx: -0.9 - 0.9 * strike,
-    aRz: REST + 0.25,
-    // Mixamo: tay trái gập khuỷu đỡ mõ trước ngực; tay phải gập nhẹ cầm dùi
-    aLxE: -0.6,
-    eL: -1.0,
-    eR: -0.5,
+    aLx: -0.9 - 0.9 * strike,
+    aLz: -(REST + 0.25),
+    aRx: -1.1,
+    aRz: REST + 0.35,
+    // Mixamo: tay phải gập khuỷu đưa mõ trước ngực; tay trái gập nhẹ cầm dùi
+    aRxE: -0.6,
+    eL: -0.5,
+    eR: -1.0,
   };
 }
 
