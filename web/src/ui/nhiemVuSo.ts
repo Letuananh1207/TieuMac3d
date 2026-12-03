@@ -1,6 +1,7 @@
 /**
  * Sổ nhiệm vụ làm lại (R-NHIEM-8/9/11; thiết kế 2026-12-03.3 — `design/source/SoNhiemVu-*.dc.html`): **khung sổ Lớp học** (gỗ đệm,
- * giấy, dải son, nút đóng son — `bag.css` + khung bảng chung R-HUD-5 qua `bangFit`) **không cột tab**, một màn đọc từ trên xuống:
+ * giấy, dải son, nút đóng son — `bag.css`; dọc: khung bảng chung R-HUD-5 qua `bangFit`; ngang: khổ thiết kế 1180 × 572 qua
+ * `bangFitKho` — ngoại lệ R-HUD-5) **không cột tab**, một màn đọc từ trên xuống:
  * dòng trên (mục tiêu · danh hiệu đang đeo · Thành tích) → thẻ Việc bây giờ (các bước mở trong thẻ) → việc phụ "Bạn đang ở đây" /
  * "Nơi khác" → "Chương khác". Ngang / máy: hai trang khác vai (trái dòng trên + thẻ; phải việc phụ hoặc các bước). Trang Thành tích
  * (Danh hiệu + Đã xong) riêng, "‹ Nhiệm vụ" quay lại. Esc / chạm nền / × đóng; L mở / đóng. Khối dựng ở `nhiemVuSoTrang.ts`, `nhiemVuThanhTich.ts`.
@@ -8,7 +9,7 @@
 import './bag.css';
 import './tuVat.css';
 import './nhiemVuSo.css';
-import { bangFit } from './bang';
+import { bangFit, bangFitKho } from './bang';
 import type { Chuong } from '../zones/nhiemVu/kieu';
 import { chuongChinh, type ViecTd } from '../zones/nhiemVu/xem';
 import { nhanNut } from '../zones/phimNut';
@@ -34,7 +35,7 @@ export interface SoHooks {
   doi(open: boolean): void;
 }
 
-/** Hai trang khi màn ngang (cả máy tính — khung bảng chung R-HUD-5 theo hướng màn); dọc → một trang. */
+/** Hai trang khi màn ngang (cả máy tính — khổ riêng 1180 × 572, ngoại lệ R-HUD-5); dọc → một trang, khung bảng chung. */
 const ngang = (): boolean => matchMedia('(orientation: landscape)').matches;
 
 export class NhiemVuSo {
@@ -42,6 +43,7 @@ export class NhiemVuSo {
   private readonly root = h('section');
   private readonly paper = h('div', 'bg-paper nvs-paper');
   private readonly dai = h('div', 'st-dai nvs-dai', 'Nhiệm vụ');
+  private readonly shut = h('button', 'bg-close');
   private trang: 'chinh' | 'thanh-tich' = 'chinh';
   /** các bước của thẻ Việc bây giờ đang mở */
   private moBuoc = false;
@@ -62,7 +64,7 @@ export class NhiemVuSo {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-label', 'Nhiệm vụ');
     const book = h('div', 'bg-book');
-    const shut = h('button', 'bg-close');
+    const shut = this.shut;
     shut.type = 'button';
     shut.setAttribute('aria-label', 'Đóng sổ nhiệm vụ');
     shut.append(svgIcon(ICON_CLOSE, 22, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho(nhanNut('dong')));
@@ -150,7 +152,9 @@ export class NhiemVuSo {
     const cu = [...this.paper.querySelectorAll<HTMLElement>('.nvs-trang')].map((e) => e.scrollTop);
     this.paper.replaceChildren(box);
     [trai, phai].forEach((e, i) => (e.scrollTop = cu[i] ?? 0));
-    bangFit(this.root);
+    // ngang: ngoại lệ R-HUD-5 — khổ thiết kế (nhiemVuSo.css `.hai`), to nhất trong vùng an toàn, nút đóng không bị cắt
+    if (hai) bangFitKho(this.root, [this.shut, this.dai]);
+    else bangFit(this.root);
   }
 
   private veChinh(d: SoData, trai: HTMLElement, phai: HTMLElement, hai: boolean): void {

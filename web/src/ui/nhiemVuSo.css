@@ -1,7 +1,9 @@
 /* Sổ nhiệm vụ làm lại (thiết kế 2026-12-03.3 — `design/source/SoNhiemVu-*.dc.html`): khung = sổ Lớp học (bag.css — #nhiemVuPanel dùng
-   chung biến, cỡ khung bảng chung R-HUD-5, co bằng --k) **không cột tab**. Dọc: một trang cuộn; ngang / máy tính: hai trang khác vai
+   chung biến, dọc: cỡ khung bảng chung R-HUD-5; ngang: khổ thiết kế 1180 × 572 — ngoại lệ R-HUD-5; co bằng --k) **không cột tab**. Dọc: một trang cuộn; ngang / máy tính: hai trang khác vai
    (gáy giữa). Số px theo artboard. */
 body #nhiemVuPanel{--muted:#8A6A52;--jade:#2B5446;--jade-2:#3E8C6A}
+/* ngang / máy tính: ngoại lệ R-HUD-5 (người dùng 2026-12-03) — khổ artboard 1180 × 572, co bằng --k (bangFitKho — bang.ts) */
+#nhiemVuPanel.hai{width:1180px;height:572px}
 #nhiemVuPanel [hidden]{display:none !important}
 #nhiemVuPanel .bg-book{padding:20px;border-radius:28px}
 #nhiemVuPanel .bg-paper{position:relative;overflow:hidden;background-image:none}

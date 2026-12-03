@@ -19,4 +19,5 @@
 /* khung ngoài của một bảng: đặt đúng chỗ, đúng cỡ */
 .bang-khung{position:fixed;left:var(--bang-x);top:var(--bang-y);width:var(--bang-w);height:var(--bang-h);transform:translate(-50%,-50%)}
 /* que đo (bang.ts) — không hiện */
+#bangVung{position:fixed;left:0;top:0;width:var(--bang-aw);height:var(--bang-ah);visibility:hidden;pointer-events:none}
 #bangDo{position:fixed;left:0;top:0;width:var(--bang-w);height:var(--bang-h);visibility:hidden;pointer-events:none}
