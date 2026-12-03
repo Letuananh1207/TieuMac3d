@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
-// V-314 / L-?1: chớp nháy (z-fighting) ở các toà Khởi Nguyên Trấn. Quét RIÊNG từng toà vào được (trước khi gộp khối —
+// V-314 / L-45: chớp nháy (z-fighting) ở các toà Khởi Nguyên Trấn. Quét RIÊNG từng toà vào được (trước khi gộp khối —
 // quét cả cảnh sau `mergeSoft` không thấy hai mặt trùng nằm chung một khối gộp) + lớp phủ ánh đèn trong gian.
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
 vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx }) });
@@ -20,9 +20,9 @@ const style = spec.buildingStyle as never;
 type B = (g: THREE.Group, b: never, s: never, fade: THREE.Group, low: THREE.Group) => unknown;
 const TOA: Record<string, B> = { 'cua-hang': cuaHang as B, 'tiem-may': tiemMay as B, 'tra-lau': traLau as B, 'lau-sach': lauSach as B };
 
-describe('(L-?1) Khởi Nguyên Trấn — không mặt trùng gây chớp', () => {
+describe('(L-45) Khởi Nguyên Trấn — không mặt trùng gây chớp', () => {
   for (const b of spec.buildings.filter((x) => x.kind && TOA[x.kind])) {
-    it(`(L-?1): ${b.id} (${b.kind}) — không có cặp mặt trùng khác màu`, () => {
+    it(`(L-45): ${b.id} (${b.kind}) — không có cặp mặt trùng khác màu`, () => {
       const g = new THREE.Group();
       const fade = new THREE.Group();
       const low = new THREE.Group();
@@ -33,7 +33,7 @@ describe('(L-?1) Khởi Nguyên Trấn — không mặt trùng gây chớp', () 
     });
   }
 
-  it('(L-?1): lớp ánh ấm trong gian không đẩy độ sâu theo độ dốc (tấm vách nhìn sát cạnh vẽ đè lên cột → sọc)', () => {
+  it('(L-45): lớp ánh ấm trong gian không đẩy độ sâu theo độ dốc (tấm vách nhìn sát cạnh vẽ đè lên cột → sọc)', () => {
     const scene = new THREE.Scene();
     const pools = [
       { x: 0, y: 0, z: 0, r: 1 },
@@ -47,7 +47,7 @@ describe('(L-?1) Khởi Nguyên Trấn — không mặt trùng gây chớp', () 
     expect(ROOM_POOL_GAP).toBeGreaterThanOrEqual(0.01);
   });
 
-  it('(L-?1): thảm — các lớp cách nhau ≥ 1 cm, đĩa sáng sàn nằm trên mặt thảm ≥ 1 cm', () => {
+  it('(L-45): thảm — các lớp cách nhau ≥ 1 cm, đĩa sáng sàn nằm trên mặt thảm ≥ 1 cm', () => {
     expect(RUG_TOP - RUG_BORDER_TOP).toBeGreaterThanOrEqual(0.01);
     expect(ROOM_POOL_GAP - RUG_TOP).toBeGreaterThanOrEqual(0.01);
   });

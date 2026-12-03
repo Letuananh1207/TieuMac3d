@@ -19,13 +19,13 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Chớp nháy liên tục ở nhiều toà kiến trúc Khởi Nguyên Trấn (cột gỗ cửa Tạp hoá sọc lăn tăn)
+### L-45 · Chớp nháy liên tục ở nhiều toà kiến trúc Khởi Nguyên Trấn (cột gỗ cửa Tạp hoá sọc lăn tăn)
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (nhìn thấy rõ, không chặn chơi) · Phần: kiến trúc — `web/src/scene/kien_truc/cua_hang.ts`, `tiem_may.ts`, `tiem_may_noi.ts`, `trang_tri_trong.ts`, `lau_sach.ts`, `do_pho.ts`, `web/src/scene/truyenTongDai.ts`, `props.ts`, `quangDen.ts`
 - Báo: 2026-12-03 (V-314) — "đang bị lỗi chớp nháy liên tục ở rất nhiều toà kiến trúc ở Khởi Nguyên Trấn, hãy kiểm tra và sửa". Ảnh `docs/tasks/anh/V314-chop-nhay.png`: cột gỗ cửa Tạp hoá (cạnh cờ "Tạp hoá") có sọc lăn tăn như nhiễu suốt chiều cao cột, vách trong nhuốm cam ấm (đêm).
 - Các bước: 1. Khởi Nguyên Trấn, ban đêm 2. Đứng ngoài phố trước Tạp hoá nhìn chéo vào cửa 3. Xoay / nhích camera.
 - Mong đợi / thực tế: cột gỗ phẳng màu / sọc nhiễu đổi theo từng nhích camera (Canvas 3D `?gio=21&cam=-3,2.5,24&tam=-8,28` thấy ngay).
-- Bằng chứng: ảnh trên; test đỏ `web/src/scene/kien_truc/chopNhay.test.ts` `'(L-?1): tap-hoa (cua-hang) …'` (cột góc 0,26 × vách bên 0,22 trùng mặt).
+- Bằng chứng: ảnh trên; test đỏ `web/src/scene/kien_truc/chopNhay.test.ts` `'(L-45): tap-hoa (cua-hang) …'` (cột góc 0,26 × vách bên 0,22 trùng mặt).
 
 **Sửa**
 - Nguyên nhân: **z-fighting hình khối** (không phải lớp nhuộm V-307 — chụp trước / sau bỏ polygonOffset vẫn còn sọc): cột góc mặt tiền
