@@ -1,6 +1,6 @@
 # Phiếu concept: Mặc Trì — đình bên ao thành chỗ luyện chữ (V-317)
 
-- Trạng thái: chờ thiết kế (chưa vẽ)
+- Trạng thái: đã chốt (2026-12-03.4, hướng A — `design/concept/mac-tri-dinh/a-thuy-ta.png`; B / C không làm)
 - Làm: Claude Desktop ('làm ảnh Gemini phiếu 2026-12-03-concept-mac-tri-dinh') — một tab Gemini, lần lượt 3 ảnh.
 - Nơi lưu khi chốt: `design/concept/mac-tri-dinh/` — `a-thuy-ta.png`, `b-dinh-giua-ao.png`, `c-tai-cho.png` (nháp `C:/ai3d/gemini/ra/mac-tri-dinh/`).
 - Quyết định 0006 (công trình đổi dáng → ảnh concept trước). Phiếu ý tưởng + hoạt động + số đo: `docs/y_tuong/2026-12-03-mac-tri-dinh.md`.
@@ -55,6 +55,7 @@ One image (3:2), three-quarter view from slightly above, from the north-west acr
 ```
 
 ## Kết quả
+- 2026-12-03.4: người dùng chốt hướng A ("Chốt luôn hướng A"). Ảnh vẽ sa bàn nền be + mái hơi to — dựng theo phiếu (mái nhẹ, đặt trong sân).
 - Chờ Claude Desktop làm 3 ảnh → `C:/ai3d/gemini/ra/mac-tri-dinh/` → người dùng chọn hướng (A / B / C, hoặc ghép: vd. A ban ngày + trăng của B) / sửa
   (màu mái, bỏ / thêm cầu, cỡ ao) → **chốt** `design/concept/mac-tri-dinh/*.png` + mục `design/CHANGELOG.md` (loại: concept).
 

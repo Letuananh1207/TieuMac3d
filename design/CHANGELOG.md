@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-03.4 — Concept Mặc Trì: thuỷ tạ chìa ra ao (V-317, hướng A)
+
+- Loại: concept (công trình đổi dáng) · Phiếu `docs/phieu_thiet_ke/2026-12-03-concept-mac-tri-dinh.md` · người dùng chốt hướng A 2026-12-03 ("Chốt luôn hướng A"); B / C không làm (Gemini lỗi liên tục lúc tạo, người dùng không chờ).
+- Ảnh `design/concept/mac-tri-dinh/a-thuy-ta.png` (3:2, 2528 × 1696), nhìn từ tây bắc qua ao:
+  - ao nới to (~13 × 9,5 m) viền đá nhạt; bờ đông là thuỷ tạ 3 gian mở, sàn đá + ván chìa ~3 m ra mặt nước trên cọc đá tròn;
+  - 8 cột son tròn, mái yết sơn xám mép cong; vách sau gỗ tối có một cửa sổ tròn nhìn ra trúc; hai đầu để ngỏ;
+  - ghế mỹ nhân kháo cong chạy ba mặt nước, giữa mặt trước một khe + 2 bậc đá xuống nước — chỗ **cho cá ăn** (Tiểu Mặc quỳ rắc thức ăn, đàn cá chép xoáy);
+  - gian giữa: án đá dài thấp + đệm cói, nghiên, ống bút, giấy trắng — chỗ **viết chữ**; đệm cói đôi bờ nam, đá khắc trơn bờ tây, liễu, mai, hàng trúc + tùng phía sau, đôi thiên nga, sen.
+- Lệch phiếu (phiên dựng sửa theo phiếu, không theo ảnh): ảnh vẽ thành sa bàn trên nền be (dựng thì đặt vào sân lát đá hiện có); **mái còn hơi to** — phiếu muốn mái nhẹ, thấp hơn thân; dấu sao Gemini góc phải dưới.
+- Không chữ / chữ Hán / số (R-HUD-4). Kiểu khối đất sét low-poly như `qua-diem-tro/san-vuon.png`.
+- Cách làm: Gemini web (gói Pro) — Claude Desktop lái Chrome, một chat; đính kèm `qua-diem-tro/san-vuon.png` (thay `gia-vien-moi/san-nha.png` vì ảnh đó có HUD + chữ Hán), `docs/tasks/anh/V297-sau-xa.jpg`, `models/anh/nhan-vat-truoc.png`; câu lệnh khối `chung` + `a-thuy-ta` của phiếu.
+- Sau: `/lead` V-317 — `/canh` nới `water[2]`, dời liễu / đá khắc / bồn hoa; công trình `ta` (dùng lại sàn + cọc Thuỷ Tạ Long Cung, ghế cong) → sổ R-NGOI-1, R-VAT-1, nhóm R-VIET (viết nước), cá ao trấn → `/dong-bo-quy-tac` → test → ảnh so concept + đo draw call / fps. Màn Viết nước 2D: phiếu `/ui-apply phieu`.
+
 ## 2026-12-03.3 — Sổ nhiệm vụ làm lại: một màn, một việc nổi, một dòng chỉ đường (V-283)
 
 - Loại: giao diện · chuỗi · luồng/luật (đề xuất) · Phiếu `docs/phieu_thiet_ke/2026-12-03-so-nhiem-vu-lam-lai.md`. Thay **phần (A) Sổ nhiệm vụ** của 2026-12-02.1; khung góc màn, dấu, bản đồ,
