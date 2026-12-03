@@ -218,6 +218,13 @@ export interface BuildingSpec {
   eaves?: number;
   /** đình: cao cột (m; thiếu = 2,6 × `buildingStyle.heightScale` như cũ) */
   pillarH?: number;
+  /** đình: bán kính chân cột (m; thiếu = 0,16 như cũ) — đình to thì cột dày theo (V-297) */
+  pillarR?: number;
+  /**
+   * đình: cao bệ đá (m; thiếu = 0,3 nền thấp như cũ). Cao hơn 0,35 → bệ thành bậc: một bậc đá giữa mỗi lối vào, đình 4 cột
+   * thì mặt đi được vừa khít mặt bệ vuông (V-297)
+   */
+  plinthH?: number;
   /** đình: ghế tựa giữa các cột (chừa hai cạnh lối vào), mỗi ghế một chỗ ngồi nhìn ra ngoài (R-NGOI-1); thiếu = lan can như cũ */
   benches?: boolean;
   /**

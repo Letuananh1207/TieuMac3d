@@ -367,13 +367,17 @@
     {
       "id": "mac-tri-dinh",
       "kind": "dinh",
-      "x": 38.5,
+      "x": 38.6,
       "z": 15,
-      "w": 4,
-      "d": 4,
-      "rotY": 270,
+      "w": 5.6,
+      "d": 5.6,
+      "rotY": 0,
       "title": "Mặc Trì Đình",
-      "roofColor": "#2f3236"
+      "roofColor": "#2f3236",
+      "pillarH": 3,
+      "pillarR": 0.24,
+      "plinthH": 0.5,
+      "benches": true
     },
     {
       "id": "hoc-duong",

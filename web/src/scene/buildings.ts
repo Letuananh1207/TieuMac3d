@@ -3,7 +3,7 @@ import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { addSign, type Style } from './kien_truc/chi_tiet';
 import { dien, giangDuong } from './kien_truc/dien';
-import { BENCH_H, BENCH_RAIL_H, dinh, dinhBenches, dinhPillars, DINH_BASE_H } from './kien_truc/dinh';
+import { BENCH_H, BENCH_RAIL_H, dinh, dinhBaseH, dinhBenches, dinhPillars, dinhSteps } from './kien_truc/dinh';
 import { nhaNho, thap } from './kien_truc/nha_thap';
 import { nhaTranh } from './kien_truc/nha_tranh';
 import type { Seat } from './seat';
@@ -48,7 +48,7 @@ export function addBuilding(scene: THREE.Scene, colliders: Colliders, b: Buildin
     g.add(n);
   }
   scene.add(g);
-  if (kind === 'dinh') return { seats: dinhSeatsAndHits(colliders, b, y0), pads: [dinhPad(b, y0)] };
+  if (kind === 'dinh') return { seats: dinhSeatsAndHits(colliders, b, y0), pads: dinhPads(b, y0) };
   if (kind === 'thap') {
     colliders.addCircle(b.x, b.z, Math.min(b.w, b.d) / 2 + 1);
     return { seats: [], pads: [] };
@@ -62,10 +62,30 @@ export function addBuilding(scene: THREE.Scene, colliders: Colliders, b: Buildin
   return { seats: [], pads: [] };
 }
 
-/** Nền đá đình: tấm tròn đi được cao `DINH_BASE_H` (đứng trên nền, không lún chân) — nội tiếp đường kính min(w, d). */
+/** Nền đá đình: tấm tròn đi được cao bệ (`dinhBaseH` — đứng trên nền, không lún chân) — nội tiếp đường kính min(w, d). */
 export function dinhPad(b: BuildingSpec, y0 = 0): Pad {
   const r = Math.min(b.w, b.d) / 2;
-  return { minX: b.x - r, maxX: b.x + r, minZ: b.z - r, maxZ: b.z + r, y: y0 + DINH_BASE_H, round: true };
+  return { minX: b.x - r, maxX: b.x + r, minZ: b.z - r, maxZ: b.z + r, y: y0 + dinhBaseH(b), round: true };
+}
+
+/**
+ * Tấm đi được của đình: nền như cũ; bệ cao có bậc (`dinhSteps`, V-297) → mặt bệ vuông khít hình + một tấm mỗi bậc.
+ * Toạ độ cảnh (xoay theo `rotY`, bội 90° nên hộp vẫn thẳng trục).
+ */
+export function dinhPads(b: BuildingSpec, y0 = 0): Pad[] {
+  const { half, steps } = dinhSteps(b);
+  if (!steps.length) return [dinhPad(b, y0)];
+  const a = ((b.rotY ?? 0) * Math.PI) / 180;
+  const box = (cx: number, cz: number, hx: number, hz: number, y: number): Pad => {
+    const xs: number[] = [];
+    const zs: number[] = [];
+    for (const [x, z] of [[cx - hx, cz - hz], [cx + hx, cz + hz]]) {
+      xs.push(b.x + x * Math.cos(a) + z * Math.sin(a));
+      zs.push(b.z - x * Math.sin(a) + z * Math.cos(a));
+    }
+    return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs), y };
+  };
+  return [box(0, 0, half, half, y0 + dinhBaseH(b)), ...steps.map((s) => box(s.x, s.z, s.w / 2, s.d / 2, y0 + s.h))];
 }
 
 /**
@@ -85,7 +105,7 @@ export function dinhSeatsAndHits(colliders: Colliders, b: BuildingSpec, y0 = 0):
       colliders.addCircle(...toWorld(s.x + ox * BENCH_HIT.out + tx * t * s.len, s.z + oz * BENCH_HIT.out + tz * t * s.len), BENCH_HIT.r);
     }
     const [x, z] = toWorld(s.x, s.z);
-    seats.push({ x, z, y: y0 + DINH_BASE_H + BENCH_H, rotY: s.rotY + a, hold: 'lan-can', rail: { d: s.railX * ox + s.railZ * oz - (s.x * ox + s.z * oz), h: BENCH_RAIL_H } });
+    seats.push({ x, z, y: y0 + dinhBaseH(b) + BENCH_H, rotY: s.rotY + a, hold: 'lan-can', rail: { d: s.railX * ox + s.railZ * oz - (s.x * ox + s.z * oz), h: BENCH_RAIL_H } });
   }
   return seats;
 }
