@@ -1,7 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COMBO_TU, DemChuoi, NHAC_BAI, SoTieng, TIENG_FILE, VOL, vungLap } from './troBoAm';
-import { chuCombo, congBay, hatSao, NHIP } from './troHieuUng';
+import { chuCombo, congBay, hatSao, LOE as NHIP } from './troLoe';
 
 const NHAC = new URL('../../nhac/tro/', import.meta.url);
 

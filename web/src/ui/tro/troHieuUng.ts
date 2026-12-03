@@ -5,6 +5,7 @@
  * (`docs/tham_khao/tro-mau-hieu-ung-am.md` mục 2–3, 5).
  */
 import { VI_TRI, type ViTri } from './troArt';
+import { COMBO_CHU_TU, veCombo, veCong, veNenDe } from './troLoe';
 
 /** Nhịp hiệu ứng trong ván (giây — R-TRO-13). */
 export const NHIP = {
@@ -22,45 +23,8 @@ export const NHIP = {
   moRa: 0.24,
   moRaVe: 0.9,
   lac: 0.34,
-  /** V-309 (R-TRO-18): loé sáng ô đề, hạt sao, "+1" bay lên, chữ combo, đỏ nhạt khi sai */
-  loe: 0.35,
-  sao: 0.6,
-  saoSo: 8,
-  saoXa: 38,
-  cong: 0.9,
-  congBay: 30,
-  combo: 1.1,
-  do: 0.5,
 } as const;
 
-/** Chuỗi đúng liên tiếp từ chừng này hiện chữ combo (cùng mốc tiếng combo — `troBoAm.COMBO_TU`). */
-export const COMBO_CHU_TU = 3;
-
-/** Hạt sao thứ [i] lúc [dt] s sau khi đúng (toạ độ lệch từ tâm, cỡ, độ rõ); hết / giảm chuyển động → `null`. */
-export function hatSao(i: number, dt: number, giam = false): { dx: number; dy: number; r: number; alpha: number } | null {
-  if (giam || dt < 0 || dt > NHIP.sao) return null;
-  const k = dt / NHIP.sao;
-  const goc = (i / NHIP.saoSo) * Math.PI * 2 + 0.3;
-  const xa = NHIP.saoXa * ra(k) * (i % 2 ? 0.75 : 1);
-  return { dx: Math.cos(goc) * xa * 1.8, dy: Math.sin(goc) * xa, r: 5 - 3 * k, alpha: 1 - k };
-}
-
-/** Số "+1" bay lên trên ô điểm: lệch dọc + độ rõ; hết → `null` (giảm chuyển động: đứng yên, chỉ mờ dần). */
-export function congBay(dt: number, giam = false): { dy: number; alpha: number } | null {
-  if (dt < 0 || dt > NHIP.cong) return null;
-  const k = dt / NHIP.cong;
-  return { dy: giam ? 0 : -NHIP.congBay * ra(k), alpha: Math.min(1, dt / 0.08, (1 - k) / 0.35) };
-}
-
-/** Chữ combo: cỡ to dần (0,6 → 1,15 → 1) + độ rõ; hết → `null` (giảm chuyển động: cỡ 1). */
-export function chuCombo(dt: number, giam = false): { k: number; alpha: number } | null {
-  if (dt < 0 || dt > NHIP.combo) return null;
-  const alpha = Math.min(1, dt / 0.1, (NHIP.combo - dt) / 0.3);
-  if (giam) return { k: 1, alpha };
-  const a = kep(dt / 0.22);
-  const k = dt < 0.22 ? 0.6 + 0.55 * ra(a) : 1.15 - 0.15 * kep((dt - 0.22) / 0.2);
-  return { k, alpha };
-}
 
 /** Nhịp luồng kết thúc (R-TRO-14): chờ (s) sau hoạt ảnh cuối, mốc thẻ / sao / tiếng sao (ms). */
 export const KET_THUC = {
@@ -347,8 +311,8 @@ export class PhanHoi {
   /** Vẽ viền quanh ô đề (đã dịch theo rung) + dòng lời dưới ô đề; [vung] = lòng ô đề của khung riêng từng trò (V-268). */
   ve(g: CanvasRenderingContext2D, t: number, font: string, vung?: ViTri): void {
     const [kx, ky, kw, kh] = vung ? [vung[0] - 20, vung[1] - 9, vung[2] + 40, vung[3] + 18] : VI_TRI['khung-de'];
-    this.veNen(g, t, [kx + 20 + this.deDx(t), ky + 9, kw - 40, kh - 18]);
-    this.veCombo(g, t, font, kx + kw / 2, ky + kh + 40 + this.loiDy);
+    if (this.kieu) veNenDe(g, this.kieu === 'dung', t - this.luc, [kx + 20 + this.deDx(t), ky + 9, kw - 40, kh - 18], this.giam);
+    if (this.kieu === 'dung' && this.chuoi >= COMBO_CHU_TU) veCombo(g, this.chuoi, t - this.luc, font, kx + kw / 2, ky + kh + 40 + this.loiDy, this.giam);
     const v = this.vien(t);
     if (v) {
       g.save();
@@ -383,99 +347,8 @@ export class PhanHoi {
     g.restore();
   }
 
-  /** Đúng: loé sáng quanh ô đề + hạt sao bung ra; sai: phủ đỏ nhạt mờ dần (R-TRO-18). [o] = lòng ô đề (đã dịch theo rung). */
-  private veNen(g: CanvasRenderingContext2D, t: number, o: ViTri): void {
-    const dt = t - this.luc;
-    if (!this.kieu || dt < 0) return;
-    const [x, y, w, h] = o;
-    const cx = x + w / 2;
-    const cy = y + h / 2;
-    if (this.kieu === 'sai') {
-      if (dt > NHIP.do) return;
-      g.save();
-      g.globalAlpha = 0.16 * (1 - dt / NHIP.do);
-      g.fillStyle = MAU_SAI;
-      g.beginPath();
-      g.roundRect(x, y, w, h, Math.min(16, h / 2));
-      g.fill();
-      g.restore();
-      return;
-    }
-    if (dt < NHIP.loe) {
-      g.save();
-      const a = 1 - dt / NHIP.loe;
-      const r = Math.max(w, h) * (this.giam ? 0.6 : 0.5 + 0.25 * (dt / NHIP.loe));
-      const loe = g.createRadialGradient(cx, cy, 4, cx, cy, r);
-      loe.addColorStop(0, `rgba(255,246,200,${0.55 * a})`);
-      loe.addColorStop(1, 'rgba(255,246,200,0)');
-      g.fillStyle = loe;
-      g.fillRect(cx - r, cy - r, r * 2, r * 2);
-      g.restore();
-    }
-    for (let i = 0; i < NHIP.saoSo; i++) {
-      const s = hatSao(i, dt, this.giam);
-      if (!s) break;
-      veSao(g, cx + s.dx + (s.dx > 0 ? w / 2 - 20 : -w / 2 + 20) * 0.5, cy + s.dy, s.r, s.alpha);
-    }
-  }
-
-  /** Chữ "Liên tiếp ×n" to dần dưới dòng lời khi đúng liên tiếp ≥ 3 (R-TRO-18). */
-  private veCombo(g: CanvasRenderingContext2D, t: number, font: string, cx: number, cy: number): void {
-    if (this.kieu !== 'dung' || this.chuoi < COMBO_CHU_TU) return;
-    const c = chuCombo(t - this.luc, this.giam);
-    if (!c) return;
-    g.save();
-    g.globalAlpha = c.alpha;
-    g.translate(cx, cy);
-    g.scale(c.k, c.k);
-    g.font = `800 17px ${font}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineWidth = 4;
-    g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(120,60,20,.85)';
-    const chu = `Liên tiếp ×${this.chuoi}`;
-    g.strokeText(chu, 0, 0);
-    g.fillStyle = '#FFD86B';
-    g.fillText(chu, 0, 0);
-    g.restore();
-  }
-
-  /** "+1" bay lên từ dưới vào ô điểm tâm ([x], [y]) khi vừa đúng (R-TRO-18). */
+  /** "+1" bay lên vào ô điểm tâm ([x], [y]) khi vừa đúng (R-TRO-18). */
   veDiem(g: CanvasRenderingContext2D, t: number, x: number, y: number, font: string): void {
-    if (this.kieu !== 'dung') return;
-    const c = congBay(t - this.luc, this.giam);
-    if (!c) return;
-    g.save();
-    g.globalAlpha = c.alpha;
-    g.font = `800 16px ${font}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineWidth = 3.5;
-    g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(255,250,240,.95)';
-    g.strokeText('+1', x, y + 30 + c.dy);
-    g.fillStyle = MAU_DUNG;
-    g.fillText('+1', x, y + 30 + c.dy);
-    g.restore();
+    if (this.kieu === 'dung') veCong(g, t - this.luc, x, y, font, this.giam);
   }
-}
-
-/** Sao 5 cánh vàng nhỏ (hạt sao khi đúng). */
-function veSao(g: CanvasRenderingContext2D, x: number, y: number, r: number, alpha: number): void {
-  g.save();
-  g.globalAlpha = alpha;
-  g.fillStyle = '#FFD45A';
-  g.strokeStyle = 'rgba(255,255,255,.9)';
-  g.lineWidth = 1;
-  g.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? r * 0.45 : r;
-    g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  g.closePath();
-  g.fill();
-  g.stroke();
-  g.restore();
 }
