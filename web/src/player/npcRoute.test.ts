@@ -5,6 +5,7 @@ import {
   clockDistance,
   inHourPause,
   isBlocking,
+  NHIP_NO,
   pointAt,
   RouteWalker,
   walkedSeconds,
@@ -121,5 +122,27 @@ describe('Đường đi Lão Canh', () => {
     expect(w.debt(20)).toBe(0);
     expect(st.x).toBeCloseTo(10, 9);
     expect(st.z).toBeCloseTo(10, 9);
+  });
+
+  it('R-NPC-7 (V-302): khựng bước khi gõ — `nhip` < 1 đi chậm lại (nợ nhỏ, không đuổi ×1,3), > 1 bù lại nhưng không vượt chỗ theo giờ; thiếu `nhip` như cũ', () => {
+    const r = buildRoute(square);
+    const w = new RouteWalker(r, 0.68);
+    const far: XZ = [50, 50];
+    let target = 1;
+    w.step(0.1, { target, talking: false, hidden: false, player: far });
+    target += 0.068;
+    let st = w.step(0.1, { target, talking: false, hidden: false, player: far, nhip: 0.6 });
+    expect(st.mps).toBeCloseTo(0.68 * 0.6, 6);
+    expect(w.debt(target)).toBeGreaterThan(0);
+    expect(w.debt(target)).toBeLessThan(NHIP_NO);
+    for (let i = 0; i < 20; i++) {
+      target += 0.068;
+      st = w.step(0.1, { target, talking: false, hidden: false, player: far, nhip: 1.15 });
+      expect(st.mps).toBeLessThanOrEqual(0.68 * 1.15 + 1e-9);
+    }
+    expect(w.debt(target)).toBe(0); // đã bù kịp, không vượt
+    target += 0.068;
+    st = w.step(0.1, { target, talking: false, hidden: false, player: far });
+    expect(st.mps).toBeCloseTo(0.68, 6);
   });
 });

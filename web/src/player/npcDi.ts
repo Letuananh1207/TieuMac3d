@@ -181,5 +181,6 @@ export function apCuChiDi(npc: Npc): void {
     state.idle = 0;
     character.animate(dt, 0, state);
     motion.goDi = state.goDi; // V-300: số cú gõ khi đi → `townNpcs.ts` phát tiếng nhỏ
+    motion.nhipDi = state.nhipDi; // V-302: khựng bước khi gõ → `townNpcs.ts` đưa vào `RouteWalker`
   };
 }

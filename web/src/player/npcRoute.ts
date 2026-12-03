@@ -137,7 +137,13 @@ export interface WalkerInput {
   hidden: boolean;
   /** vị trí người chơi (x, z) — kiểm chặn, quay mặt khi thoại */
   player: XZ;
+  /** V-302: hệ số tốc độ theo nhịp bước (khựng khi gõ mõ — `goMoDi.ts` `tocGoDi`, trung bình theo quãng = 1); thiếu = 1. Chỉ
+   *  dùng khi nợ quãng nhỏ (< `NHIP_NO`) — nợ lớn (sau thoại / bị chặn) vẫn đuổi ×1,3 */
+  nhip?: number;
 }
+
+/** V-302: nợ quãng dưới chừng này (m) thì đi theo `nhip` (không đuổi ×1,3). */
+export const NHIP_NO = 0.8;
 
 /**
  * Trạng thái đi của một NPC trên đường: bám quãng theo đồng hồ, đứng lại khi bị chặn / thoại, đuổi kịp ×1,3 sau đó.
@@ -178,8 +184,10 @@ export class RouteWalker {
     this.blockedFor = 0;
     this.said = false;
     const before = this.s;
-    // bám đồng hồ: còn nợ quá một bước thường → đi nhanh ×1,3; không thì bám đúng chỗ
-    if (behind <= this.speed * dt * 1.0001) this.s = inp.target;
+    // bám đồng hồ: còn nợ quá một bước thường → đi nhanh ×1,3; không thì bám đúng chỗ. Có `nhip` + nợ nhỏ → đi theo nhịp
+    // (chậm lúc gõ, bù lại sau — không vượt chỗ theo giờ)
+    if (inp.nhip !== undefined && behind < NHIP_NO) this.s = Math.min(inp.target, this.s + this.speed * Math.max(0, inp.nhip) * dt);
+    else if (behind <= this.speed * dt * 1.0001) this.s = inp.target;
     else this.s = Math.min(inp.target, this.s + this.speed * CATCH_UP * dt);
     const p = pointAt(this.route, this.s);
     return { x: p.x, z: p.z, yaw: p.yaw, mps: dt > 0 ? (this.s - before) / dt : 0, sayBlocked: false };

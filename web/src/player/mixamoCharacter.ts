@@ -13,7 +13,7 @@ import { RUN_SPEED } from './controller';
 import { CHAO, diCuDang, diCuMoi, diCuTien, dungLauDang, gayDanDang, goMoDang, NHIN_QUANH, REST, tronDang7, tronDiCu, VUON_VAI } from './dang7';
 import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
-import { soTiengGoDi, tronGoMoDi } from './goMoDi';
+import { GO_MO_DI, soTiengGoDi, tayGo, tocGoDi, tronGoMoDi } from './goMoDi';
 import { QUY_NGOI } from './dangNgoi';
 import { DongTac, TINH, tinhTheoModel, type Tinh, type TinhId } from './dongTac';
 import { propFor, workPose } from './lamVuonDang';
@@ -127,12 +127,18 @@ export function mixamoCharacter(
       pose.j.neck[1] += look * NHIN_QUANH * 0.4;
       pose.j.head[1] += look * NHIN_QUANH * 0.6;
       // gõ mõ (R-NPC-8) / gảy đàn (R-NPC-9): đè hẳn dáng tay
-      if (state?.strike !== undefined) tronDang7(pose, goMoDang(state.strike), 1, cal);
-      // Lão Canh đi tuần (V-292): gõ mõ theo nhịp bước, tay dùi đung đưa ít
+      // Lão Canh (V-302): gõ đầu giờ cùng động tác tay của lúc đi tuần (cổ tay + cẳng tay), đầu ngẩng như rao
+      if (state?.strike !== undefined && state.diGoMo) {
+        tayGo(pose, dong.tinh, state.strike, 1, 1);
+        pose.j.head[0] -= GO_MO_DI.ngangDau;
+        state.nhipDi = undefined;
+      } else if (state?.strike !== undefined) tronDang7(pose, goMoDang(state.strike), 1, cal);
+      // Lão Canh đi tuần (V-292 → V-302): giữ mõ + dùi trước bụng, gõ cặp "cốc — cốc" theo nhịp bước, khựng bước khi gõ
       else if (state?.diGoMo) {
         tronGoMoDi(pose, dong.stepPhase, dong.moving, dong.tinh);
         // V-300: đếm cú gõ khi đang bước rõ (tay gõ thấy được) — nơi ghép phát tiếng nhỏ
         if (dong.moving > 0.5) state.goDi = (state.goDi ?? 0) + soTiengGoDi(phaTruoc, dong.stepPhase);
+        state.nhipDi = tocGoDi(dong.stepPhase);
       }
       // nhạc công bục đàn (V-289): gảy theo từng nốt, thân theo câu, đầu nhìn dây / ngước — thay dáng `pluck`
       if (state?.gay) gayDanNhac(pose, state.gay, cal, time);

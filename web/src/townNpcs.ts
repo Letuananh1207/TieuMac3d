@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import type { TrialStore } from './bridge/browserStore';
 import type { FlutterBridge, JourneyProgress } from './bridge/flutterBridge';
+import { GO_MO_DI } from './player/goMoDi';
 import { NPC_HIDE_DIST, type MovingNpc, type Npc } from './player/npc';
 import { buildRoute, clockDistance, HOUR_PAUSE_SEC, quayDi, RouteWalker } from './player/npcRoute';
 import { NPC_WALK_SPEED } from './scene/spec';
@@ -135,7 +136,7 @@ export class TownNpcs {
     for (const w of this.walkers) {
       const n = w.npc;
       const dist = Math.hypot(n.root.position.x - px, n.root.position.z - pz);
-      const st = w.walker.step(f.dt, { target: clockDistance(now, w.speed), talking: f.talkingTo === n.id, hidden: dist >= NPC_HIDE_DIST, player: [px, pz] });
+      const st = w.walker.step(f.dt, { target: clockDistance(now, w.speed), talking: f.talkingTo === n.id, hidden: dist >= NPC_HIDE_DIST, player: [px, pz], nhip: n.motion.nhipDi });
       const y = this.host.groundAt(st.x, st.z);
       n.root.position.set(st.x, Number.isFinite(y) ? y : n.root.position.y, st.z);
       const an = dist >= NPC_HIDE_DIST;
@@ -226,6 +227,9 @@ export class TownNpcs {
 
 /** Dùi khi gõ mõ: 1 = giơ cao, chạm mõ (0) đúng lúc mỗi tiếng gõ (R-NPC-8). */
 export function malletHeight(hour: number, inHour: number): number {
+  // V-302: trước tiếng đầu / sau tiếng cuối (lúc rao) dùi nghỉ trên mõ như khi đi, không giơ mãi
+  const st = moStrikes(hour);
+  if (inHour < st[0] - 0.6 || inHour > st[st.length - 1] + 0.35) return GO_MO_DI.duiNghi;
   let h = 1;
   for (const t of moStrikes(hour)) h = Math.min(h, Math.min(1, Math.abs(inHour - t) / 0.25));
   return h;

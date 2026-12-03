@@ -111,7 +111,7 @@ export interface MovingNpc extends Npc {
    * dáng khung này: tốc độ (m/s), ngồi 0…1, gõ mõ (`strike`); tiểu nhị (R-TRA-1): đồ cầm tay (`hold`, mã `lamVuonDang` — ấm trà
    * là `rot`), động tác (`work` — rót), `watch` = đang đứng ở quầy → `watch()` nhìn người chơi / gật (R-NPC-10)
    */
-  readonly motion: { mps: number; sit: number; strike?: number; goDi?: number; hold?: string; work?: { id: string; t: number; len: number }; watch?: boolean };
+  readonly motion: { mps: number; sit: number; strike?: number; goDi?: number; nhipDi?: number; hold?: string; work?: { id: string; t: number; len: number }; watch?: boolean };
 }
 
 /**

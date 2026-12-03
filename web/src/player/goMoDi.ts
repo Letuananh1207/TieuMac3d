@@ -1,38 +1,43 @@
 /**
- * Lão Canh đi tuần (V-292, R-NPC-7): phần dáng riêng cộng lên dáng đi `DongTac` (tính cách `gia`). Model (`go-mo.glb`, ảnh
- * `design/models/anh/go-mo-truoc.png`): **tay phải cầm mõ ống** (nâu, có khe), **tay trái cầm dùi** (gỗ vàng). Tay mõ đánh
- * ngược pha chân như thường, tay dùi đung đưa ít (giữ dùi hơi trước bụng); **mỗi `buocMoiTieng` bước gõ mõ một cái** theo
- * nhịp chân: tay mõ đưa lên trước bụng, dùi nhấc lên rồi bổ xuống có lực đúng lúc chân chạm đất, nảy nhẹ rồi thả
- * về; hông lắc nhẹ sang chân trụ, đầu gật nhẹ mỗi bước. Mỗi cú gõ khi đi kêu một tiếng "cốc" nhỏ, chỉ nghe khi gần (V-300 —
- * đếm bằng `soTiengGoDi`, âm lượng `zones/moGo.ts` `goDiVolume`). Thuần. Quy ước góc
- * như `dongTac.ts` (tay `x` âm = ra trước; tay trái `z` âm = khép vào thân, tay phải ngược dấu; đầu `x` dương = cúi).
+ * Lão Canh đi tuần + gõ mõ (V-292 → V-302, R-NPC-7 / R-NPC-8): phần dáng riêng cộng lên dáng đi `DongTac` (tính cách
+ * `tuan-canh`). Model (`go-mo.glb`, ảnh `design/models/anh/go-mo-truoc.png`): **tay phải cầm mõ ống**, **tay trái cầm dùi**.
+ * Theo hồ sơ `docs/tham_khao/go-mo-tuan-canh.md` (người tuần canh thật): hai tay **giữ mõ + dùi trước bụng** suốt lúc đi (tay
+ * cầm đồ không vung), dùi lơ lửng trên mõ; **mỗi 6 bước gõ một cặp "cốc — cốc"** bằng **cổ tay + cẳng tay** (không vung cả
+ * cánh tay): nhấc dùi, bổ nhanh chạm mõ, nảy lên nửa chừng, chạm tiếng thứ hai, rồi về nghỉ; tay mõ đưa lên đón, đầu hơi
+ * ngẩng như rao; **khựng bước** quanh cú gõ (`tocGoDi` — nơi ghép đưa vào `RouteWalker`, bù lại giữa hai lần gõ nên vẫn đúng
+ * giờ). Gõ đầu giờ (R-NPC-8) dùng cùng động tác tay (`tayGo`). Mỗi cú chạm kêu một tiếng "cốc" nhỏ (V-300 — `soTiengGoDi`).
+ * Thuần. Quy ước góc như `dongTac.ts` (tay `x` âm = ra trước; tay trái `z` âm = khép vào thân, tay phải ngược dấu).
  */
-import type { Pose, Tinh } from './dongTac';
+import type { Euler3, Pose, Tinh } from './dongTac';
 
 export const GO_MO_DI = {
-  /** gõ một tiếng mỗi chừng này bước (một bước = π rad pha) */
-  buocMoiTieng: 4,
-  /** phần vung tay giữ lại ở tay cầm dùi (tay mõ vung đủ) */
-  duiVung: 0.35,
-  /** tay dùi đưa ra trước / khuỷu gập sẵn khi đi (rad) */
-  duiTruoc: 0.18,
-  duiKhuyu: 0.35,
-  /** tay dùi khép nhẹ vào thân khi đi (rad) */
-  khepDui: 0.15,
-  /** lúc gõ hai tay gom trước bụng (tay chibi ngắn — vai cách nhau 0,65 m: phải khép sâu + xoay cẳng tay vào thì mõ và dùi
-   *  mới gặp nhau): cánh tay ra trước, khép, khuỷu gập, cẳng tay xoay vào (rad) */
-  dua: 0.5,
-  khep: 0.9,
-  cang: 0.8,
-  xoay: 0.6,
-  /** nhấc dùi thêm trước cú gõ (rad) — bàn tay vẫn thấp hơn cổ (tay áo không giơ cao) */
-  nhacTay: 0.35,
-  nhacKhuyu: 0.5,
-  /** cúi nhẹ theo cú gõ (rad, ngực / đầu) */
-  cuiGo: 0.05,
-  /** lắc hông sang chân trụ, gật đầu mỗi bước (rad) */
+  /** một cặp tiếng gõ mỗi chừng này bước (một bước = π rad pha) */
+  buocMoiCap: 6,
+  /** tiếng thứ hai sau tiếng đầu chừng này bước (≈ 0,33 s ở 1,8 bước/s) */
+  tiengHai: 0.6,
+  /** tư thế cầm (V-302 — dò bằng số đo đỉnh lưới trên Canvas 3D: đầu dùi chạm mõ, dùi / tay / mõ không lọt vào thân, mõ nằm
+   *  ngang giữa bụng): cánh tay ra trước, khép vào thân, khuỷu gập, cẳng tay xoay, cổ tay [x, y, z] (rad). Tay mõ (phải) đưa
+   *  mõ ngang trước bụng; tay dùi (trái) cầm dùi ngang trên mõ — nhac 0 = đầu dùi chạm mõ cạnh tay mõ */
+  mo: { dua: 0.98, khep: 0.92, cang: 1.25, xoay: 1.52, ban: [-0.69, -1.17, 0.78] as [number, number, number] },
+  dui: { dua: 1.01, khep: 0.54, cang: 1.64, xoay: 1.61, ban: [-0.84, 0.99, -0.49] as [number, number, number] },
+  /** dùi lúc nghỉ: nhấc chừng này (0 chạm mõ … 1 nhấc cao) — lơ lửng ngay trên mõ */
+  duiNghi: 0.3,
+  /** nhấc dùi (ở `nhac` = 1): cổ tay bẻ + cẳng tay nâng (rad) — không đụng vai */
+  coTay: 0.6,
+  cangTay: 0.3,
+  /** tay mõ đưa lên đón lúc gõ (rad ở vai) */
+  moDon: 0.1,
+  /** đầu ngẩng lúc gõ (như rao — rad) */
+  ngangDau: 0.1,
+  /** hông lắc sang chân trụ, gật đầu mỗi bước (rad) — nhỏ: người già thân trôi đều */
   lacHong: 0.05,
-  gatDau: 0.06,
+  gatDau: 0.025,
+  /** tay cầm (mõ / dùi) đung đưa rất ít theo bước (rad ở vai) */
+  dungDua: 0.035,
+  /** khựng bước quanh cú gõ: độ sâu, nửa bề rộng (bước), tâm (bước sau tiếng đầu) — tốc độ thấp nhất ≈ 1 / (1 + 0,85 · sâu) */
+  khungSau: 0.8,
+  khungRong: 0.9,
+  khungTam: 0.3,
 };
 
 const muot = (x: number): number => {
@@ -40,26 +45,75 @@ const muot = (x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** Một nhịp gõ theo pha bước [phase] (rad): `nhac` 0…1 dùi nhấc, `mo` 0…1 tay mõ đưa lên, `luc` 0…1 lực lúc chạm (gật theo). */
-export function nhipGoDi(phase: number): { nhac: number; mo: number; luc: number } {
-  const n = GO_MO_DI.buocMoiTieng;
-  // số bước trong chu kỳ gõ, tính từ lúc chân chạm đất (pha π/2 — chân dang rộng nhất); chạm mõ ở u = 0 (= n)
-  const u = ((((phase - Math.PI / 2) / Math.PI) % n) + n) % n;
-  // nhấc dần từ bước n−1 tới n−0,2, rồi bổ xuống nhanh (0,2 bước) chạm ở u = n; sau chạm nảy nhẹ rồi thả
-  let nhac = 0;
-  if (u >= n - 1 && u < n - 0.2) nhac = muot((u - (n - 1)) / 0.8);
-  else if (u >= n - 0.2) nhac = 1 - ((u - (n - 0.2)) / 0.2) ** 2;
-  else if (u < 0.5) nhac = 0.18 * Math.sin((Math.PI * u) / 0.5);
-  const mo = u >= n - 1.2 ? muot((u - (n - 1.2)) / 0.4) : 1 - muot(u / 0.7);
-  const luc = u < 0.35 ? 1 - u / 0.35 : 0;
-  return { nhac, mo, luc };
+/** Số bước kể từ tiếng gõ đầu của cặp (0 … `buocMoiCap`), theo pha bước [phase]: tiếng đầu lúc chân chạm đất (pha π/2). */
+function buocTuGo(phase: number): number {
+  const n = GO_MO_DI.buocMoiCap;
+  return ((((phase - Math.PI / 2) / Math.PI) % n) + n) % n;
 }
 
-/** Số cú gõ (dùi chạm mõ — `nhipGoDi` u = 0) khi pha bước đi từ [a] tới [b] (rad, b ≥ a) — để phát tiếng gõ nhỏ khi đi (V-300). */
+/**
+ * Một nhịp gõ theo pha bước [phase] (rad): `nhac` 0 (dùi chạm mõ) … 1 (nhấc cao), nghỉ = `duiNghi`; `don` 0…1 tay mõ đưa
+ * lên đón + đầu ngẩng; `luc` 0…1 lực lúc chạm (1 = đúng khung chạm, tắt dần).
+ */
+export function nhipGoDi(phase: number): { nhac: number; don: number; luc: number } {
+  const g = GO_MO_DI;
+  const n = g.buocMoiCap;
+  const h2 = g.tiengHai;
+  const r = g.duiNghi;
+  const u = buocTuGo(phase);
+  let nhac = r;
+  if (u >= n - 0.9 && u < n - 0.12) nhac = r + (1 - r) * muot((u - (n - 0.9)) / 0.78); // nhấc (cổ tay bẻ lên)
+  else if (u >= n - 0.12) nhac = 1 - ((u - (n - 0.12)) / 0.12) ** 2; // bổ xuống nhanh, chạm ở u = n (= 0)
+  else if (u < h2) nhac = 0.5 * Math.sin((Math.PI * u) / h2); // nảy lên nửa chừng rồi chạm tiếng hai
+  else if (u < h2 + 0.6) nhac = r * muot((u - h2) / 0.6); // nảy nhẹ về chỗ nghỉ
+  const don = u >= n - 0.9 ? muot((u - (n - 0.9)) / 0.5) : 1 - muot((u - h2 - 0.3) / 0.7);
+  const luc = Math.max(u < 0.3 ? 1 - u / 0.3 : 0, u >= h2 && u < h2 + 0.3 ? 1 - (u - h2) / 0.3 : 0);
+  return { nhac, don, luc };
+}
+
+/** Số cú gõ (dùi chạm mõ — tiếng đầu + tiếng hai của mỗi cặp) khi pha bước đi từ [a] tới [b] (rad, b ≥ a) — V-300. */
 export function soTiengGoDi(a: number, b: number): number {
   if (!(b > a)) return 0;
-  const k = GO_MO_DI.buocMoiTieng * Math.PI;
-  return Math.floor((b - Math.PI / 2) / k) - Math.floor((a - Math.PI / 2) / k);
+  const k = GO_MO_DI.buocMoiCap * Math.PI;
+  const dem = (p0: number): number => Math.floor((b - p0) / k) - Math.floor((a - p0) / k);
+  return dem(Math.PI / 2) + dem(Math.PI / 2 + GO_MO_DI.tiengHai * Math.PI);
+}
+
+/**
+ * Hệ số tốc độ đi theo pha bước (V-302 — khựng khi gõ): ≈ 0,6 quanh cặp tiếng gõ, nhỉnh hơn 1 chút giữa hai cặp; trung bình
+ * **theo quãng** của 1 / hệ số = 1 → một vòng gõ mất đúng thời gian như đi đều (nơi ghép vẫn đúng chỗ theo giờ). Pha bước
+ * tăng theo quãng nên chân không trượt khi chậm lại.
+ */
+export function tocGoDi(phase: number): number {
+  const g = GO_MO_DI;
+  const n = g.buocMoiCap;
+  let d = buocTuGo(phase) - g.khungTam;
+  d -= n * Math.round(d / n);
+  const bu = Math.abs(d) < g.khungRong ? 0.5 * (1 + Math.cos((Math.PI * d) / g.khungRong)) : 0;
+  return 1 / (1 + g.khungSau * (bu - g.khungRong / n));
+}
+
+function tron(e: Euler3, to: Euler3, w: number): void {
+  for (let i = 0; i < 3; i++) e[i] += (to[i] - e[i]) * w;
+}
+
+/**
+ * Tay cầm mõ + dùi (dùng chung cho đi tuần và gõ đầu giờ — R-NPC-8): tay phải đưa mõ trước bụng (đón lên theo [don]), tay
+ * trái giữ dùi trên mõ, nhấc / bổ bằng cổ tay + cẳng tay theo [nhac] (0 chạm mõ … 1 nhấc cao). Trộn về dáng này theo [w].
+ * [vung] = góc đung đưa nhỏ theo bước (rad, tay mõ ngược pha tay dùi).
+ */
+export function tayGo(pose: Pose, t: Tinh, nhac: number, don: number, w: number, vung = 0): void {
+  if (!(w > 0)) return;
+  const g = GO_MO_DI;
+  const j = pose.j;
+  const down = t.haTay - (t.dangTay ?? 0);
+  const { mo, dui } = g;
+  tron(j.armL, [-t.tayTruoc - dui.dua - vung, 0, -down - dui.khep], w);
+  tron(j.foreL, [-t.khuyuCong - dui.cang - g.cangTay * nhac, dui.xoay, 0], w);
+  tron(j.handL, [dui.ban[0] - g.coTay * nhac, dui.ban[1], dui.ban[2]], w);
+  tron(j.armR, [-t.tayTruoc - mo.dua - g.moDon * don + vung, 0, down + mo.khep], w);
+  tron(j.foreR, [-t.khuyuCong - mo.cang, -mo.xoay, 0], w);
+  tron(j.handR, mo.ban, w);
 }
 
 /** Cộng dáng đi tuần của Lão Canh vào [pose] (đã dựng bởi `DongTac` với tính cách [t]); [m] = cường độ bước 0…1. */
@@ -69,22 +123,11 @@ export function tronGoMoDi(pose: Pose, phase: number, m: number, t: Tinh): void 
   const j = pose.j;
   const s = Math.sin(phase);
   const c = Math.cos(phase);
-  const { nhac, mo, luc } = nhipGoDi(phase);
-  const vung = t.vungTay * m * s; // DongTac: armL x = −tayTruoc − vung, armR x = −tayTruoc + vung
-  const di = 1 - mo;
-  // tay trái (dùi): đi — bỏ phần lớn vung, giữ dùi trước bụng; gõ — gom vào giữa, nhấc rồi bổ
-  j.armL[0] += vung * (1 - g.duiVung * di) - (g.duiTruoc * di + g.dua * mo + g.nhacTay * nhac) * m;
-  j.armL[2] += -(g.khepDui * di + g.khep * mo) * m;
-  j.foreL[0] += -(g.duiKhuyu * di + g.cang * mo + g.nhacKhuyu * nhac) * m;
-  j.foreL[1] += g.xoay * mo * m;
-  // tay phải (mõ): đi — vung ngược pha chân như thường; gõ — thôi vung, đưa mõ vào giữa trước bụng đón dùi
-  j.armR[0] += -vung * mo - g.dua * mo * m;
-  j.armR[2] += g.khep * mo * m;
-  j.foreR[0] += -g.cang * mo * m;
-  j.foreR[1] += -g.xoay * mo * m;
-  // hông lắc sang chân trụ, lưng bù lại; đầu gật mỗi lần chân chạm đất (chân dang rộng nhất — |cos| nhỏ) + theo cú gõ
+  const { nhac, don, luc } = nhipGoDi(phase);
+  tayGo(pose, t, nhac, don, m, g.dungDua * s * m * (1 - don));
+  // hông lắc sang chân trụ, lưng bù lại; đầu gật nhẹ mỗi lần chân chạm đất; lúc gõ đầu ngẩng như rao, ngực nhấn theo cú chạm
   j.hips[2] += g.lacHong * s * m;
   j.spine[2] += -0.6 * g.lacHong * s * m;
-  j.chest[0] += g.cuiGo * luc * m;
-  j.head[0] += (g.gatDau * (1 - Math.abs(c)) ** 2 + g.cuiGo * luc) * m;
+  j.chest[0] += 0.03 * luc * m;
+  j.head[0] += (g.gatDau * (1 - Math.abs(c)) ** 2 - g.ngangDau * don) * m;
 }

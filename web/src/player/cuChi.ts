@@ -118,7 +118,7 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     lamViec: 'giang',
   },
   'go-mo': {
-    tinh: 'gia',
+    tinh: 'tuan-canh', // V-302: dáng người tuần canh riêng (Mặc Ông giữ `gia`)
     ranh: [r('ngang-troi', 3), r('uon-lung', 2.8), r('gat-gu', 2.4)],
     nhin: 'ca-than',
     gat: true,

@@ -92,7 +92,8 @@ describe('R-NPC-15: chuẩn cử chỉ mọi NPC (V-276)', () => {
 
   it('R-NPC-10: tính cách + giữ tay lấy từ CU_CHI (một nguồn)', () => {
     expect(NPC_TINH['tran-su']).toBe('nghiem');
-    expect(NPC_TINH['go-mo']).toBe('gia');
+    expect(NPC_TINH['go-mo']).toBe('tuan-canh'); // V-302: dáng người tuần canh riêng
+    expect(NPC_TINH['su-phu']).toBe('gia');
     expect([...NPC_GIU_TAY].sort()).toEqual(['chuong-quy', 'tho-may']);
   });
 });

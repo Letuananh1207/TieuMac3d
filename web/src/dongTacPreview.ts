@@ -16,7 +16,7 @@ import { NPC_IDS, type NpcSpec, type SceneSpec } from './scene/spec';
 
 /** Nhãn + khoảng của từng tham số (đơn vị như chú thích `Tinh`). */
 /** tham số có thanh trượt (`dangTay` chỉ nhân vật chính — L-23) */
-type Knob = Exclude<keyof Tinh, 'dangTay'>;
+type Knob = Exclude<keyof Tinh, 'dangTay' | 'diChuan' | 'tocSan' | 'goiChung'>;
 const KNOBS: readonly [Knob, string, number, number][] = [
   ['nhip', 'Nhịp bước', 1.5, 10],
   ['buoc', 'Biên độ bước', 0, 0.9],

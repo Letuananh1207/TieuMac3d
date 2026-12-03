@@ -305,11 +305,14 @@ async function boot(): Promise<void> {
   const nhinNpc = (): void => {
     if (!npcNhin) return;
     const di = 'character' in npcNhin ? (npcNhin as MovingNpc).character.facing.rotation.y : null;
-    const a = di ?? THREE.MathUtils.degToRad(spec.npcs.find((n) => n.id === npcNhin.id)?.rotY ?? 0);
+    // &goc=<độ> xoay chỗ đứng camera quanh NPC (90 = nhìn nghiêng từ bên trái NPC), &xa=<m> khoảng cách (cận cảnh tay — V-302)
+    const a = (di ?? THREE.MathUtils.degToRad(spec.npcs.find((n) => n.id === npcNhin.id)?.rotY ?? 0)) + THREE.MathUtils.degToRad(Number(params.get('goc')) || 0);
     const lech = Number(params.get('lech')) || 0;
+    const xa = Number(params.get('xa')) || 3.4;
     const p = npcNhin.root.position;
-    controls.target.set(p.x, p.y + 1.1, p.z);
-    camera.position.set(p.x + Math.sin(a) * 3.4 + Math.cos(a) * lech, p.y + 1.75, p.z + Math.cos(a) * 3.4 - Math.sin(a) * lech);
+    const cao = Number(params.get('cao')) || 1.1; // &cao=<m> tâm nhìn trên nền (cận cảnh tay ≈ 0,7)
+    controls.target.set(p.x, p.y + cao, p.z);
+    camera.position.set(p.x + Math.sin(a) * xa + Math.cos(a) * lech, p.y + cao + (0.65 * xa) / 3.4, p.z + Math.cos(a) * xa - Math.sin(a) * lech);
   };
   nhinNpc();
   const bamNpc = !!npcNhin && 'character' in npcNhin;

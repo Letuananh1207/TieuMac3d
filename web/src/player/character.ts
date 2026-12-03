@@ -104,6 +104,9 @@ export interface CharacterState {
   /** **Đầu ra** (V-300, chỉ khi `diGoMo`): số cú gõ mõ khi đi đã gõ — nhân vật tăng mỗi lần dùi chạm mõ lúc đang bước (nơi ghép
    *  so với khung trước để phát tiếng gõ nhỏ). Nhân vật khác không đụng */
   goDi?: number;
+  /** **Đầu ra** (V-302, chỉ khi `diGoMo`): hệ số tốc độ bước khung này (≈ 0,6 lúc gõ — khựng bước, > 1 chút giữa hai lần gõ;
+   *  trung bình theo quãng = 1) — nơi ghép đưa vào `RouteWalker` cho chân không trượt. Nhân vật khác không đụng */
+  nhipDi?: number;
 }
 
 /** Nhân vật có đồ cầm tay làm vườn (`glbCharacter`, đệ tử khối): miệng bình tưới (thế giới) + hướng tia; không cầm bình → false. */

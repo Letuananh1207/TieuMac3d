@@ -69,6 +69,11 @@ export interface Tinh {
   /** tay dạng khỏi thân khi đứng / đi (rad, cộng vào `haTay` ngược chiều — L-23); dáng nhảy / ngồi / dáng riêng không theo.
    *  Thiếu = 0 (NPC) */
   dangTay?: number;
+  /** V-302 (thiếu = như cũ): tốc độ (m/s) mà từ đó bước đủ biên độ (thiếu = `NPC_WALK`); tốc độ thấp nhất pha bước còn
+   *  theo tốc độ thật (thiếu = 0,9 — chậm hơn thì vẫn bước theo 0,9); gối chùng cả lúc trụ (rad, người già) */
+  diChuan?: number;
+  tocSan?: number;
+  goiChung?: number;
 }
 
 /** 4 tính cách mẫu (R-NPC-10). Bộ số chốt từ phòng thử động tác (`?dang=dong-tac`). */
@@ -89,6 +94,14 @@ export const TINH = {
     nhip: 8.4, buoc: 0.55, goi: 0.7, vungTay: 0.2, khuyuTre: 0.35, khuyuCong: 0.32, nhun: 0.03, xoayHong: 0.08,
     xoayVai: 0.08, doNguoi: 0.07, nghiengRe: 0.04, da: 4, tho: 0.03, nhipTho: 1.4, donTam: 0.03, nhinQuanh: 0.18,
     haTay: 0.46, tayTruoc: 0.14, cong: 0.18,
+  },
+  // V-302: người tuần canh (Lão Canh) — tách khỏi `gia` (Mặc Ông giữ nguyên). Hồ sơ `docs/tham_khao/go-mo-tuan-canh.md`: đi
+  // 0,68 m/s, ≈ 1,8 bước/s (108/phút), bước ≈ 0,38 m khớp quãng đi (chân chibi 0,32 m nên đùi vung rộng hơn người thật, áo
+  // dài che), gối chùng, lưng còng, thân ít nhún, tay do `goMoDi.ts` giữ mõ + dùi trước bụng
+  'tuan-canh': {
+    nhip: 8.3, buoc: 0.69, goi: 0.5, vungTay: 0.06, khuyuTre: 0.3, khuyuCong: 0.32, nhun: 0.012, xoayHong: 0.05,
+    xoayVai: 0.04, doNguoi: 0.04, nghiengRe: 0.03, da: 3, tho: 0.03, nhipTho: 1.3, donTam: 0.03, nhinQuanh: 0.18,
+    haTay: 0.46, tayTruoc: 0.14, cong: 0.3, diChuan: 0.4, tocSan: 0.3, goiChung: 0.16,
   },
   nghiem: {
     nhip: 2.5, buoc: 0.4, goi: 0.5, vungTay: 0.16, khuyuTre: 0.35, khuyuCong: 0.14, nhun: 0.02, xoayHong: 0.06,
@@ -257,7 +270,7 @@ export class DongTac {
     const mps = Math.max(0, input.mps);
     this.time += dt;
     // đà: cường độ bước bám theo tốc độ với hằng thời gian 1 / da (R-NPC-10: bắt đầu / dừng không bật tắt)
-    const target = mps > 0.05 ? Math.min(1, 0.55 + 0.45 * Math.min(1, mps / NPC_WALK) * Math.min(1, 0.6 + mps / WALK_REF)) : 0;
+    const target = mps > 0.05 ? Math.min(1, 0.55 + 0.45 * Math.min(1, mps / (t.diChuan ?? NPC_WALK)) * Math.min(1, 0.6 + mps / WALK_REF)) : 0;
     this.move += (target - this.move) * Math.min(1, dt * t.da);
     const m = this.move;
     // chạy (R-DIEU-5) / nhảy (R-DIEU-6): hoà mượt; ngồi: nơi gọi đã làm mượt
@@ -269,8 +282,9 @@ export class DongTac {
     const sb = smooth(input.sit ?? 0);
     // nhịp bước theo tốc độ thật; dừng thì pha trôi nốt về bước gần nhất (chân khép) thay vì giật; bay thì chân đứng nhịp
     const rate = t.nhip * (1 - CHAY.nhipGiam * rb) * (1 - ab);
-    if (mps > 0.05) this.phase += dt * rate * Math.max(mps, 0.9);
-    else if (m > 0.01) this.phase += dt * rate * 0.9 * m;
+    const san = t.tocSan ?? 0.9;
+    if (mps > 0.05) this.phase += dt * rate * Math.max(mps, san);
+    else if (m > 0.01) this.phase += dt * rate * san * m;
     this.turnS += ((input.turn ?? 0) - this.turnS) * Math.min(1, dt * 6);
 
     const s = Math.sin(this.phase);
@@ -335,12 +349,14 @@ export class DongTac {
     const thighR = -s * amp;
     const kneeL = knee * Math.max(0, -c);
     const kneeR = knee * Math.max(0, c);
-    set(j.upLegL, thighL - sh * 0.3, 0, -sh * 0.4);
-    set(j.upLegR, thighR - sh * 0.3, 0, -sh * 0.4);
-    set(j.legL, kneeL + Math.max(0, sh) * 0.15, 0, 0);
-    set(j.legR, kneeR + Math.max(0, -sh) * 0.15, 0, 0);
-    set(j.footL, -(thighL + kneeL) * 0.6, 0, 0);
-    set(j.footR, -(thighR + kneeR) * 0.6, 0, 0);
+    // gối chùng (người già — `goiChung`): đùi ra trước nửa góc, gối gập đủ góc → bàn chân vẫn dưới hông
+    const chung = (t.goiChung ?? 0) * mw;
+    set(j.upLegL, thighL - sh * 0.3 - chung * 0.5, 0, -sh * 0.4);
+    set(j.upLegR, thighR - sh * 0.3 - chung * 0.5, 0, -sh * 0.4);
+    set(j.legL, kneeL + chung + Math.max(0, sh) * 0.15, 0, 0);
+    set(j.legR, kneeR + chung + Math.max(0, -sh) * 0.15, 0, 0);
+    set(j.footL, -(thighL + kneeL) * 0.6 - chung * 0.5, 0, 0);
+    set(j.footR, -(thighR + kneeR) * 0.6 - chung * 0.5, 0, 0);
 
     // nhún: cao nhất khi chân qua thẳng đứng — 2 lần mỗi chu kỳ; hạ nhẹ khi gối co lúc dồn trọng tâm
     this.pose.lift = (t.nhun + CHAY.nhun * rb) * mw * (Math.abs(c) - 0.64) * (1 - ab) - Math.abs(sh) * 0.15 + t.tho * 0.15 * br * still;
