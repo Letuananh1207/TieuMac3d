@@ -245,11 +245,13 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
     const L = taLayout(b);
     const W = (x: number, z: number): [number, number] => taWorld(b, x, z);
     const ghe = L.benches[0];
+    const [lx, lz] = W(L.lure.x, L.lure.z);
+    const ao = spec.water.find((w) => w.w !== undefined && w.d !== undefined && Math.abs(lx - w.x) < w.w / 2 && Math.abs(lz - w.z) < w.d / 2);
     for (const s of [
       spot('viet', ...W(L.desk.x - 0.4, L.desk.z), 0.9),
       spot('but', ...W(L.brushPot.x, L.brushPot.z), 0.3),
       spot('ngoi', ...W(ghe.x, ghe.z), ghe.len / 2),
-      spot('ca', ...W(L.lure.x, L.lure.z + 1.2), 1.5),
+      ...(ao ? [spot('ca', ao.x, ao.z, Math.max(ao.w!, ao.d!) / 2, LIFT.ca, undefined, waterKhu(ao, INSET_NUOC))] : []), // 鱼 cùng ao như 水
     ]) {
       out.push(s);
       truoc.add(s);

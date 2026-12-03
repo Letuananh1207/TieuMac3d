@@ -6,6 +6,7 @@
  */
 
 import { DEFAULT_LOOK, type LookSpec } from './look';
+import type { TaSpec } from './thuyTaLayout';
 import { DEFAULT_DAY_NIGHT, type DayNightSpec } from './ngayDem';
 // phần cảnh (Chợ Đêm, Rừng Nấm, nông trại…) khai ở `parts/` — thêm phần mới không sửa file này (`sceneParts.ts`)
 import { PART_DEFAULTS, type PartSpecs } from './parts';
@@ -249,17 +250,6 @@ export interface BuildingSpec {
    */
   ta?: TaSpec;
 }
-
-/** Số đo thuỷ tạ (`BuildingSpec.ta`). */
-export interface TaSpec {
-  over: number;
-  bodyW: number;
-  bodyD: number;
-  roofH: number;
-}
-
-/** Thuỷ tạ mặc định (concept 2026-12-03.4): chìa 3 m, thân 7,2 × 4,8, mái cao 1,25 m. */
-export const DEFAULT_TA: TaSpec = { over: 3, bodyW: 7.2, bodyD: 4.8, roofH: 1.25 };
 
 /**
  * Góc nhìn từ mắt khi ngồi (R-DIEU-7). Góc độ (°), thời gian giây, độ dài mét, màu "#rrggbb".

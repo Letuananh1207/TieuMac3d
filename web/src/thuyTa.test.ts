@@ -5,7 +5,7 @@ import { canStep } from './player/controller';
 import { clearanceAt } from './scene/routeCheck';
 
 /**
- * Mặc Trì Thuỷ Tạ (V-317, concept 2026-12-03.4 hướng A; R-NGOI-1, R-AO-1, R-VA-1, R-HUD-4): ao nới 12,6 × 9, thuỷ tạ 3 gian bờ đông
+ * Mặc Trì Thuỷ Tạ (V-317, concept 2026-12-03.4 hướng A; R-NGOI-1, R-AO-1, R-VA-1, R-HUD-4): ao nới 12 × 9, thuỷ tạ 3 gian bờ đông
  * chìa 3 m ra mặt nước, ghế mỹ nhân kháo ba mặt nước (6 chỗ) + đệm cói sau án, khe 2 bậc cho cá ăn. Cảnh thật đủ lớp.
  */
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
@@ -19,7 +19,7 @@ const spec = loadScene(null).spec;
 const colliders = new Colliders();
 const world = buildWorld(new THREE.Scene(), colliders, spec);
 const ta = spec.buildings.find((b) => b.id === 'mac-tri-dinh')!;
-const pond = spec.water.find((w) => w.x === 31 && w.z === 15)!;
+const pond = spec.water.find((w) => w.x === 31.3 && w.z === 15)!;
 const y0 = world.surface.heightAt(30, 6); // sân bờ bắc ao
 
 const STEP = 0.25;
@@ -52,8 +52,8 @@ const ok = reach(30, 6);
 const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
 
 describe('Mặc Trì Thuỷ Tạ (V-317)', () => {
-  it('đặc tả: ao 12,6 × 9; thuỷ tạ quay mặt ra ao (tây), sàn chìa 3 m ra mặt nước', () => {
-    expect([pond.w, pond.d]).toEqual([12.6, 9]);
+  it('đặc tả: ao 12 × 9; thuỷ tạ quay mặt ra ao (tây), sàn chìa 3 m ra mặt nước', () => {
+    expect([pond.w, pond.d]).toEqual([12, 9]); // nửa cạnh ≤ 6: 水 giữa mặt ao (AO_NHO)
     expect(ta.kind).toBe('thuy-ta');
     expect(ta.rotY).toBe(270);
     expect(ta.x - ta.d / 2 + (ta.ta?.over ?? 3)).toBeCloseTo(pond.x + pond.w! / 2); // bờ đông ao = chỗ sàn bắt đầu chìa

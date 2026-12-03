@@ -7,7 +7,18 @@
  * sổ tròn ở hàng cột sau. Ghế mỹ nhân kháo chạy ba mặt nước (mặt trước chừa khe giữa có 2 bậc đá xuống nước; hai đầu chỉ phần chìa ra
  * nước) — 6 chỗ ngồi. Lên sàn bằng một bậc đá giữa phần trên bờ ở mỗi đầu (±x). Gian giữa: án đá thấp, đệm cói sau án quay ra ao.
  */
-import { DEFAULT_TA, type BuildingSpec, type TaSpec } from './spec';
+import type { BuildingSpec } from './spec';
+
+/** Số đo thuỷ tạ (`BuildingSpec.ta`) — ở đây (không ở spec.ts) để `vatTu.ts` dùng layout mà không tạo vòng import với spec.ts. */
+export interface TaSpec {
+  over: number;
+  bodyW: number;
+  bodyD: number;
+  roofH: number;
+}
+
+/** Thuỷ tạ mặc định (concept 2026-12-03.4): chìa 3 m, thân 7,2 × 4,8, mái cao 1,25 m. */
+export const DEFAULT_TA: TaSpec = { over: 3, bodyW: 7.2, bodyD: 4.8, roofH: 1.25 };
 
 type Ta = Pick<BuildingSpec, 'w' | 'd' | 'pillarH' | 'pillarR' | 'plinthH' | 'ta'>;
 

@@ -20,7 +20,7 @@ describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
 
   it('R-VAT-1: Khởi Nguyên Trấn, Nhà của ta, Nông trại có từ đúng vật', () => {
     // V-202: + bàn chơi 桌子, bia 字, đường 路, NPC 老师 学生 服务员 小姐 先生; V-240: Tiệm May 衣服
-    expect(words(HOME_SCENE)).toEqual(['水', '门', '茶', '书', '商店', '桌子', '字', '衣服', '路', '老师', '学生', '小姐', '先生']); // 服务员: sổ Quanh ta (ngoài HSK 3.0 cấp 1–4 — 2026-11-24)
+    expect(words(HOME_SCENE)).toEqual(['水', '鱼', '门', '茶', '书', '商店', '桌子', '字', '衣服', '路', '老师', '学生', '小姐', '先生', '写', '坐', '笔']); // V-317 Mặc Trì Thuỷ Tạ: 鱼 ao cá chép, 写 án, 坐 ghế mỹ nhân kháo, 笔 ống bút // 服务员: sổ Quanh ta (ngoài HSK 3.0 cấp 1–4 — 2026-11-24)
     // V-177 gia viên mới: bàn trà đặt sẵn 茶 (`vat: tra`), cửa 门, nhà 家, luống 菜; V-216 bỏ ao koi sân nhà (không còn 鱼); V-202: ghế đẩu 椅子, dưa chín 西瓜, 路
     expect(words('nha-ta')).toEqual(['门', '家', '茶', '菜', '椅子', '西瓜', '路']);
     expect(words('nha-ta-trong')).toEqual(['门', '房间']);

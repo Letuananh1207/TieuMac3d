@@ -35,7 +35,7 @@ describe('Cho cá ăn ở Mặc Trì Thuỷ Tạ (R-AO-1)', () => {
   });
 
   it('R-AO-1: vòng bơi của đàn cá lọt trong ao, chứa chỗ mồi, lùi vào lòng ao (không dưới sàn thuỷ tạ)', () => {
-    const ao = { x: 31, z: 15, w: 12.6, d: 9 };
+    const ao = { x: 31.3, z: 15, w: 12, d: 9 };
     const lure = { x: 33, z: 15 };
     const v = vongCa(ao, lure, { x: -1, z: 0 });
     expect(v.r).toBeCloseTo(3.7);
@@ -46,7 +46,7 @@ describe('Cho cá ăn ở Mặc Trì Thuỷ Tạ (R-AO-1)', () => {
   });
 
   it('R-AO-1: mồi rơi → cả đàn cá bơi nhanh lại quanh chỗ mồi trong vài giây; hết mồi → tản ra', () => {
-    const v = vongCa({ x: 31, z: 15, w: 12.6, d: 9 }, { x: 33, z: 15 }, { x: -1, z: 0 });
+    const v = vongCa({ x: 31.3, z: 15, w: 12, d: 9 }, { x: 33, z: 15 }, { x: -1, z: 0 });
     const out = Array.from({ length: 8 }, () => ({ x: 0, y: 0, z: 0, w: 0, set(a: number, b: number, c: number, d: number) { Object.assign(this, { x: a, y: b, z: c, w: d }); return this; } }));
     const school = new FishSchool(8, v.x, v.z, v.r, out as never);
     const lure = { x: 33, z: 15 };

@@ -110,7 +110,7 @@ export function quanhSpots(spec: SceneSpec, keys: QuanhKeys, noi: Map<VatTuSpot,
     const k = p.kind === 'bon-hoa' ? (BON_HOA[p.text ?? ''] ?? 'hoa') : PROP[p.kind];
     if (k) out.push(spot(k, p.x, p.z, 0.6 * (p.scale ?? 1), LIFT_QUANH[k] * (p.scale ?? 1), keys.prop(i)));
   });
-  for (const b of spec.buildings) if (b.kind === 'dinh') out.push(spot('dinh', b.x, b.z, Math.max(b.w, b.d) / 2, LIFT_QUANH.dinh, keys.nha(b.id)));
+  for (const b of spec.buildings) if (b.kind === 'dinh' || b.kind === 'thuy-ta') out.push(spot('dinh', b.x, b.z, Math.max(b.w, b.d) / 2, LIFT_QUANH.dinh, keys.nha(b.id)));
   for (const b of spec.bridges) {
     const s = spot('cau', b.x, b.z, b.length / 2, LIFT_QUANH.cau);
     out.push(s);
