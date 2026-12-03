@@ -122,10 +122,10 @@ describe('Hai thang đối xứng lên Học Đường (V-237)', () => {
       expect(Math.abs(pos.x)).toBeLessThan(10);
       expect(pos.z).toBeLessThan(-35);
     }
-    // khe bậc chè trên cùng (z −49 … −46,5): qua mép bục, xuống bậc chè (luống chè chặn tiếp phía trong)
+    // khe bậc chè trên cùng (z −49 … −47): qua mép bục sang lối lát bậc chè, cùng độ cao sân (V-296)
     const tea = walk([[6, -48], [14, -48]]);
     expect(tea.pos.x).toBeGreaterThan(10.5);
-    expect(tea.pos.y).toBeLessThan(5.2);
+    expect(tea.pos.y).toBeCloseTo(5.5, 1);
   });
 
   for (const [s, name] of [[1, 'đông'], [-1, 'tây']] as const) {

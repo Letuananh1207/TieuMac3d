@@ -6,9 +6,11 @@ import { addTeaGarden, mistSheets } from './doiChe';
 import { butterfliesOut, checkTea, insideTea, mistLevel, TEA_OVERLAP, teaBox, teaSegments } from './luongCheLayout';
 import { windChunk } from './materials';
 import { DEFAULT_MOC } from './ngayDem';
+import { addPlateauRails, railRuns } from './cung_dien';
 import { DEFAULT_SCENE } from './spec';
 import { resolveSceneSpec } from './specCheck';
 import { mistGeometry } from './suongSom';
+import { buildHeightfield, stairEnds } from './terrainHeight';
 
 const KNT = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/scene/scene.json', import.meta.url), 'utf8'))).spec;
 const st = DEFAULT_SCENE.teaStyle;
@@ -50,11 +52,11 @@ describe('luống chè Đồi Chè (V-46)', () => {
     addTeaGarden(new THREE.Scene(), c, KNT, undefined, 1);
     expect(c.boxes).toHaveLength(10);
     expect(c.boxes.every((b) => b.h === 0)).toBe(true);
-    // lối lát bậc trên cùng (z −48,75 … −46,75) từ khe lan can (x 10) tới đầu bậc đá (x 27,5): không vướng luống
+    // lối lát bậc trên cùng (z −49 … −47) từ khe lan can (x 10) tới đầu bậc đá (x 27,5): không vướng luống
     for (const x of [10.5, 14, 18.1, 22, 27]) {
-      const q = { x, z: -47.75 };
+      const q = { x, z: -48 };
       c.resolve(q, 0.5);
-      expect(q).toEqual({ x, z: -47.75 });
+      expect(q).toEqual({ x, z: -48 });
     }
     // sát mép luống bậc giữa (z −43,8, mép z −44,2): bị đẩy ra ngoài, không lọt vào luống
     const p = { x: 14, z: -44.5 };
@@ -135,5 +137,42 @@ describe('bướm + sương sớm Đồi Chè (V-46)', () => {
     expect(a.getW(0)).toBe(0);
     const g = addTeaGarden(new THREE.Scene(), new Colliders(), KNT, undefined, 1)!;
     expect(g.parts.butterflies!.geometry.index!.count / 3).toBe(2); // 2 tam giác / cánh, 2 cánh / con
+  });
+});
+
+describe('lối lát bậc chè trên cùng (V-296)', () => {
+  const hf = buildHeightfield(KNT.terrain, KNT.paths);
+  const top = KNT.terrain.plateaus.find((p) => p.from[0] === 10 && p.from[1] === -49)!;
+
+  it('R-VA-2: lối bằng phẳng, cao 5,5 m bằng sân Truyền Tống Đài từ khe lan can tới đầu bậc đá đông', () => {
+    for (const x of [9, 10, 10.5, 12, 16, 20, 24, 27.5, 29.5]) {
+      for (const z of [-49, -48, -47]) expect(hf.heightAt(x, z)).toBeCloseTo(5.5, 5);
+    }
+    const east = KNT.terrain.stairs.find((s) => s.from[0] === 27.5 && s.from[1] === -36.5)!;
+    expect(stairEnds(KNT.terrain, east)[1]).toBe(5.5);
+  });
+
+  it('R-VA-1: lan can đá dọc mép nam (chừa đầu bậc đá), mép đông, đoạn mép bắc hở vực; đầu tây mở', () => {
+    expect(top.rail).toBe(true);
+    const runs = railRuns(top, KNT.terrain.stairs, KNT.railGaps);
+    const south = runs.filter(([a, b]) => a[1] === -47 && b[1] === -47);
+    expect(south).toHaveLength(2); // hở ở đầu bậc đá x 27,5
+    expect(south[0][0][0]).toBe(10);
+    expect(south[1][1][0]).toBe(30);
+    expect(south[0][1][0]).toBeLessThan(26.6);
+    expect(south[1][0][0]).toBeGreaterThan(28.4);
+    expect(runs.some(([a, b]) => a[0] === 30 && b[0] === 30)).toBe(true); // mép đông
+    expect(runs.some(([a, b]) => a[0] === 10 && b[0] === 10)).toBe(false); // đầu tây: khe sân
+    const north = runs.filter(([a, b]) => a[1] === -49 && b[1] === -49);
+    expect(north).toEqual([[[26.5, -49], [30, -49]]]);
+    // va chạm: đi về nam ở x 20 → dừng trước lan can, không xuống dốc; đầu bậc đá (27,5) thì qua được
+    const c = new Colliders();
+    addPlateauRails(new THREE.Scene(), c, KNT.terrain, KNT.railGaps, KNT.alcoves);
+    const p = { x: 20, z: -47.3 };
+    c.resolve(p, 0.5);
+    expect(p.z).toBeLessThan(-47.6);
+    const q = { x: 27.5, z: -47.3 };
+    c.resolve(q, 0.5);
+    expect(q).toEqual({ x: 27.5, z: -47.3 });
   });
 });
