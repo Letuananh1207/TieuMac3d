@@ -7,7 +7,7 @@
  * lưu sao + thưởng sao mới (Flutter `troAct` / ví thử) → thẻ kết quả. Màn trò phủ cảnh: cảnh dừng vẽ (`cover`), app khoá ngang
  * (`setOrientation`). Cùng tầng `main.ts` — tách cho `main.ts` chỉ vài dòng. Thử: `?tro=cau-ca` mở thẳng, Console `__hocXaTro`.
  * V-263: tiếng + nhạc nền + nút nhạc / tiếng (R-TRO-12 — `ui/tro/troAm.ts`), luồng kết thúc (R-TRO-14), đóng băng + hẹn giờ có khoá
- * (R-TRO-15): mỗi ván một số `van` — kết quả / hẹn giờ của ván cũ không lọt sang ván mới. Mò ngọc trai (R-TRO-16): màn thiếu âm
+ * (R-TRO-15): mỗi ván một số `van` — kết quả / hẹn giờ của ván cũ không lọt sang ván mới. Lặn theo tiếng tù và (R-TRO-16, V-325 — màn `tuVungTroLan.ts`): màn thiếu âm
  * "Đang biên soạn", loa đọc âm từ qua `TroAm.docTu` (hạ nhạc nền).
  */
 import type { TrialStore } from './bridge/browserStore';
@@ -15,10 +15,10 @@ import { getTro, setOrientation, troAct } from './bridge/troBridge';
 import { baiDung, chonTuVan, LUOT_VAN, SO_BAI, tuCuaBaiGT } from './games/tuVungTro/bai';
 import { cauNghiaChu, nghiaNgan } from './games/tuVungTro/de';
 import { chonCauXau } from './games/tuVungTro/xauChuoi';
-import { baiDuAm, cauNgheChu } from './games/tuVungTro/moNgoc';
+import { baiDuAm, cauNgheChu } from './games/tuVungTro/lanTuVa';
 import { GIAO_TRINH_HSK4 } from './zones/giaoTrinh/hskK4';
 import { CuaVeVoCanh } from './tuVungTroCua';
-import { MoNgocCanh } from './tuVungTroMo';
+import { LanTuVaCanh } from './tuVungTroLan';
 import { XauNgocCanh } from './tuVungTroXau';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import type { TroTuVungSpec } from './scene/spec';
@@ -328,7 +328,7 @@ export class TuVungTro {
     const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
     const dong = () => this.yeuCauRoi();
     const am = (id: AmTro, toc?: number) => this.am.play(id, toc);
-    let canh: CauCaCanh | CuaVeVoCanh | XauNgocCanh | MoNgocCanh;
+    let canh: CauCaCanh | CuaVeVoCanh | XauNgocCanh | LanTuVaCanh;
     if (d.game === 'dua-ca') {
       const chon = chonTuVan(tu, hoi, this.rand);
       ghiHoi(chon, tu.length);
@@ -341,7 +341,8 @@ export class TuVungTro {
       ghiHoi(chon, tu.filter(coAm).length);
       const cau = chon.map((t) => cauNgheChu(t, pool, this.rand));
       this.vanTu = { tu: cau.map((c) => c.tu) };
-      canh = new MoNgocCanh(art, { cau, xong, dong, am, doc: (t) => void this.am.docTu(t) });
+      // Lặn theo tiếng tù và (R-TRO-16, V-325): lái 3 làn xuyên bong bóng mang chữ vừa nghe
+      canh = new LanTuVaCanh(art, { cau, rand: this.rand, xong, dong, am, doc: (t) => void this.am.docTu(t) });
     } else if (d.game === 'xau-chuoi') {
       const tuDien = new Set(TU_SO.filter((t) => t.cap >= 1 && t.cap <= 4).map((t) => t.han));
       const cau = chonCauXau(tu, hoi, tuDien, this.rand);

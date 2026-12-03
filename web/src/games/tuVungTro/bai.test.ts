@@ -3,7 +3,7 @@ import { GIAO_TRINH_HSK4, THIEU } from '../../zones/giaoTrinh/hskK4';
 import { napCap, tuTheoMa, type Tu } from '../../zones/tuVung/tu';
 import { baiDung, chonTuVan, LUOT_VAN, saoTheoTiLe, SO_BAI, tuCuaBaiGT } from './bai';
 import { cauChuNghia, cauNghiaChu } from './de';
-import { cauNgheChu } from './moNgoc';
+import { cauNgheChu } from './lanTuVa';
 import { Van } from './van';
 
 function rng(seed = 7) {
