@@ -5,7 +5,7 @@
  * vào mặt bảng → toạ độ UV → ô (`hit`). Hình minh hoạ của từ: ảnh `hinh/` (như Sổ từ) nạp khi cần, vẽ lại khi xong.
  */
 import * as THREE from 'three';
-import { BANG_H, BANG_W, oTai, PHAN, type Doan, type KieuChu, type Net } from '../zones/bangGiang';
+import { BANG_H, BANG_W, loaW, oTai, PHAN, type Doan, type KieuChu, type Net } from '../zones/bangGiang';
 import { VIET_GIAY } from '../zones/lopHocGiang';
 
 const CW = 1024;
@@ -167,6 +167,7 @@ export class BangDen {
   private rong(n: Net): number {
     if (n.k === 'dong') return this.doDong(n).w / S + (n.muiTen ? 40 : 0) + 8;
     if (n.k === 'khoanh') return n.r * 2.6 + 8;
+    if (n.k === 'loa') return loaW(n.h) + 8;
     return ('w' in n ? n.w : n.s) + 8;
   }
 
@@ -203,6 +204,7 @@ export class BangDen {
       g.fill();
     } else if (n.k === 'o') this.o(n);
     else if (n.k === 'hinh') this.hinhTu(n);
+    else if (n.k === 'loa') this.loa(n);
     else {
       g.strokeStyle = n.mau;
       g.lineWidth = 2.5 * S;
@@ -322,6 +324,43 @@ export class BangDen {
       g.lineTo(mx - 7 * S, cy + 7 * S);
     }
     g.stroke();
+  }
+
+  /**
+   * Loa phấn (thiết kế 2026-12-02.3, viewBox 57 × 30, nét 2,2): thân loa trắng; chờ = hai sóng trắng (sóng hai mờ 70 %); đang đọc = hai
+   * sóng vàng + sóng ba vàng mờ + 3 chấm; không có âm = mờ 35 % + gạch hồng.
+   */
+  private loa(n: Extract<Net, { k: 'loa' }>): void {
+    const g = this.g;
+    const k = (n.h / 30) * S;
+    g.translate(n.x * S, n.y * S);
+    g.scale(k, k);
+    g.lineWidth = 2.2;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.shadowBlur = 4 / k;
+    if (n.tat) g.globalAlpha = 0.35;
+    const net = (d: string, mau: string, a = 1): void => {
+      g.globalAlpha = (n.tat ? 0.35 : 1) * a;
+      g.strokeStyle = mau;
+      g.stroke(new Path2D(d));
+    };
+    const than = new Path2D('M3 11h6l8-7v22l-8-7H3z');
+    g.fillStyle = rgba(PHAN.trang, 0.12);
+    g.fill(than);
+    g.strokeStyle = PHAN.trang;
+    g.stroke(than);
+    if (n.tat) {
+      g.globalAlpha = 1;
+      net('M24 9l10 12M34 9L24 21', PHAN.hong);
+      return;
+    }
+    const song = n.doc ? PHAN.vang : PHAN.trang;
+    net('M22 10a7 7 0 0 1 0 10', song);
+    net('M27 6a12 12 0 0 1 0 18', song, n.doc ? 1 : 0.7);
+    if (!n.doc) return;
+    net('M32 2.5a17 17 0 0 1 0 25', PHAN.vang, 0.6);
+    net('M40 15h3M46 15h3M52 15h3', PHAN.vang, 0.5);
   }
 
   private hinhTu(n: Extract<Net, { k: 'hinh' }>): void {

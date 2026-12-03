@@ -26,6 +26,7 @@ export class NoiTheo {
   private readonly mic = h('button', 'tt-mic');
   private readonly micText = h('span', 'nhan');
   private readonly dat = h('span', 'tt-dat');
+  private readonly chuaAm = h('span', 'tt-chua-am', 'Chưa có âm');
   private readonly cham = h('div', 'tt-cham');
   private readonly thuAm = new ThuAm();
   private tu: Tu | null = null;
@@ -39,7 +40,7 @@ export class NoiTheo {
     const song = h('span', 'tt-song');
     for (let i = 0; i < 12; i++) song.append(h('i'));
     this.dat.append(svgIcon(ICON_DAT, 20, undefined, { ...STROKE, 'stroke-width': '3.2' }));
-    this.mic.append(svgIcon(ICON_MIC, 22, undefined, { ...STROKE, 'stroke-width': '2.2' }), this.micText, song, this.dat, phimNho(nhanNut('noiTheo')));
+    this.mic.append(svgIcon(ICON_MIC, 22, undefined, { ...STROKE, 'stroke-width': '2.2' }), this.micText, this.chuaAm, song, this.dat, phimNho(nhanNut('noiTheo')));
     this.mic.addEventListener('click', () => void this.noi());
     const co = h('button', 'tt-co', 'Giống rồi');
     const chua = h('button', 'tt-chua', 'Chưa giống');
@@ -86,6 +87,9 @@ export class NoiTheo {
   private ready(): void {
     this.mic.classList.remove('dang');
     this.mic.disabled = noiTheoCach(this.thuAm.micOk, !!this.tu?.am) === 'tat';
+    const im = this.mic.disabled && !this.tu?.am; // không có âm mẫu, không thu được (thiết kế 2026-12-02.3)
+    this.mic.classList.toggle('im', im);
+    this.chuaAm.hidden = !im;
     this.micText.textContent = 'Nói theo';
     this.cham.hidden = true;
   }

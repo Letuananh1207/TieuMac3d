@@ -5,7 +5,7 @@
  */
 import { buoiCua, DIEM_DAT, SO_CAU_THI } from './lopHoc';
 import { seededRng } from './mang';
-import { CAU_NGHE, cauHoi, type CauHoi, type DangCau } from './tuVung/cauHoi';
+import { cauHoi, dangCoAm, type CauHoi, type DangCau } from './tuVung/cauHoi';
 import { TU_VUNG, type Tu } from './tuVung/tu';
 import { KHOA_BO_THU, tuCuaBuoi } from './boThu/buoi';
 import { deThiBo } from './boThu/cauHoiBo';
@@ -16,9 +16,8 @@ export interface CauThi extends CauHoi {
   word: Tu;
 }
 
-/** Dạng câu xoay vòng (R-LOP-4): a · c · d · b; câu nghe chưa có giao diện (`CAU_NGHE`) → câu chữ cùng loại đáp án. */
-const DANG_THI: readonly DangCau[] = ['chu-nghia', 'chu-pinyin', 'nghia-chu', 'nghe-nghia'];
-const doiNghe = (k: DangCau): DangCau => (CAU_NGHE ? k : k === 'nghe-nghia' ? 'chu-nghia' : k === 'nghe-chu' ? 'nghia-chu' : k);
+/** Dạng câu xoay vòng (R-LOP-4): a · c · d · b · e; từ chưa có âm → câu nghe đổi sang câu chữ cùng loại đáp án (`dangCoAm`). */
+const DANG_THI: readonly DangCau[] = ['chu-nghia', 'chu-pinyin', 'nghia-chu', 'nghe-nghia', 'nghe-chu'];
 
 function xao<T>(a: readonly T[], rand: () => number): T[] {
   const out = [...a];
@@ -44,7 +43,7 @@ export function examQuestions(cap: number, seed: number, pool: readonly Tu[] = T
   const ids = words.map((t) => t.id);
   const chon = xao(words, rand).slice(0, SO_CAU_THI);
   const dang = xao(chon.map((_, i) => DANG_THI[i % DANG_THI.length]), rand);
-  return chon.map((word, i) => ({ word, ...cauHoi(doiNghe(dang[i]), word, ids, pool, rand) }));
+  return chon.map((word, i) => ({ word, ...cauHoi(dangCoAm(dang[i], word), word, ids, pool, rand) }));
 }
 
 /* ---------- làm bài (trên bảng đen — thiết kế 2026-11-22.25, V-243): chọn chỉ đánh dấu, chấm khi nộp ---------- */

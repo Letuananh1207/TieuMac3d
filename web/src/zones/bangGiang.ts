@@ -7,7 +7,7 @@
 import { DIEM_DAT, SO_CAU_THI, tenCap } from './lopHoc';
 import type { PhanTu } from './lopHocGiang';
 import { ngayNgan } from './lopHocView';
-import type { CauHoi, DangCau } from './tuVung/cauHoi';
+import { laCauNghe, type CauHoi, type DangCau } from './tuVung/cauHoi';
 import type { Tu } from './tuVung/tu';
 import { bangBo, deBo, hetBo } from './bangGiangBo';
 import { laBo } from './boThu/boThu';
@@ -43,7 +43,12 @@ export type Net =
   | { k: 'vach'; x: number; y: number; w: number; h: number; mau: string; alpha: number; xoay?: number; moi?: boolean }
   | { k: 'o'; id: string; x: number; y: number; w: number; h: number; so: string; nhan: string; kieu: KieuChu; co: number; mau: 'phan' | 'chon' | 'dung' | 'sai'; dau?: 'dung' | 'sai'; moi?: boolean; phu?: string }
   | { k: 'hinh'; x: number; y: number; s: number; tu: string; moi?: boolean }
-  | { k: 'khoanh'; x: number; y: number; r: number; mau: string; moi?: boolean };
+  | { k: 'khoanh'; x: number; y: number; r: number; mau: string; moi?: boolean }
+  /**
+   * loa phấn (câu nghe — thiết kế 2026-12-02.3): khung viewBox 57 × 30 cao [h]; `doc` = thầy đang đọc (sóng phấn vàng + 3 chấm);
+   * `tat` = không có âm (mờ + gạch hồng — chỉ phòng lỗi tải). Chạm được (ô `loa`) = đọc lại.
+   */
+  | { k: 'loa'; x: number; y: number; h: number; doc: boolean; tat?: boolean; moi?: boolean };
 
 export type O = Extract<Net, { k: 'o' }>;
 
@@ -52,10 +57,10 @@ export type BangView =
   | { k: 'trong' }
   | { k: 'mo'; buoi: number; ten: string; soTu: number; bo?: boolean }
   | { k: 'tu'; tu: Tu; hien: 'tu' | 'cau'; chi: PhanTu | null; daGiang: readonly Tu[]; hinh: boolean; viet: boolean }
-  | { k: 'hoi'; q: number; n: number; cau: CauHoi; tu: Tu; chon: number; lai: boolean; may: boolean; viet: boolean }
+  | { k: 'hoi'; q: number; n: number; cau: CauHoi; tu: Tu; chon: number; lai: boolean; may: boolean; viet: boolean; doc?: boolean }
   | { k: 'het'; buoi: number; ten: string; tu: readonly Tu[]; xu: number; dung: number; n: number; tiep: { buoi: number; ten: string } | null; thi: string | null }
   | { k: 'dung' }
-  | { k: 'thi'; cap: number; at: number; cau: CauHoi; tu: Tu; answers: readonly number[] }
+  | { k: 'thi'; cap: number; at: number; cau: CauHoi; tu: Tu; answers: readonly number[]; doc?: boolean }
   | { k: 'nop'; lam: number }
   | { k: 'kq'; cap: number; correct: number; passed: boolean; retakeDay: number; sai: readonly Tu[] };
 
@@ -155,6 +160,49 @@ function bangTu(v: Extract<BangView, { k: 'tu' }>): Net[] {
   return out;
 }
 
+/** Bề ngang loa phấn cao [h] (viewBox 57 × 30). */
+export const loaW = (h: number): number => (h * 57) / 30;
+
+/** Đề câu nghe chưa trả lời: "Nghe — nghĩa là gì?" (b) / "Nghe — chữ nào?" (e) — không chữ Hán. */
+const deNghe = (k: DangCau): string => (k === 'nghe-chu' ? 'Nghe — chữ nào?' : 'Nghe — nghĩa là gì?');
+
+/**
+ * Đề câu nghe (thiết kế 2026-12-02.3 `CauNghe-*`): câu hỏi xen loa 34 tại (12; 30) + đề tại (86; 34) + dòng mờ "thầy đang đọc…" /
+ * "chạm loa trên bảng để nghe lại"; bài kiểm tra loa 30 tại (12; 42) + đề tại (78; 46), không dòng mờ.
+ */
+function deCauNghe(k: DangCau, doc: boolean, thi: boolean): Net[] {
+  if (thi)
+    return [
+      { k: 'loa', x: 12, y: 42, h: 30, doc },
+      { k: 'dong', x: 78, y: 46, doan: [{ s: deNghe(k), kieu: 'loraI', co: 21, dam: 600 }], maxW: 268 },
+    ];
+  return [
+    { k: 'loa', x: 12, y: 30, h: 34, doc },
+    { k: 'dong', x: 86, y: 34, doan: [{ s: deNghe(k), kieu: 'loraI', co: 21, dam: 600 }], maxW: 260 },
+    { k: 'dong', x: 86, y: 62, doan: [{ s: doc ? 'thầy đang đọc…' : 'chạm loa trên bảng để nghe lại', kieu: 'viet', co: 11, dam: 600, alpha: 0.6 }], maxW: 260 },
+  ];
+}
+
+/**
+ * Câu nghe đã trả lời (câu hỏi xen): chữ Hán 34 hiện ở chỗ đề (đúng = phấn xanh) + "nghĩa là gì?" / "— chữ nào?" mờ + loa phấn nhỏ 26
+ * tại (250; 34).
+ */
+function deNgheDaTraLoi(k: DangCau, t: Tu, dung: boolean, doc: boolean): Net[] {
+  return [
+    {
+      k: 'dong',
+      x: 10,
+      y: 30,
+      doan: [
+        { s: t.han, kieu: 'han', co: 34, dam: 700, mau: dung ? PHAN.xanh : PHAN.trang },
+        { s: k === 'nghe-chu' ? '— chữ nào?' : 'nghĩa là gì?', kieu: 'loraI', co: 19, dam: 600, alpha: 0.8, cach: 10 },
+      ],
+      maxW: 230,
+    },
+    { k: 'loa', x: 250, y: 34, h: 26, doc },
+  ];
+}
+
 /** Đề câu hỏi: dạng a "<Hán> nghĩa là gì?" · c "<Hán> đọc là gì?" · d "Chữ nào nghĩa là “…”?". */
 function deCau(cau: CauHoi, t: Tu, y: number): Net {
   if (laBo(t)) return deBo(cau, t, y);
@@ -166,9 +214,16 @@ function deCau(cau: CauHoi, t: Tu, y: number): Net {
 function bangHoi(v: Extract<BangView, { k: 'hoi' }>): Net[] {
   const da = v.chon >= 0;
   const m = v.viet && !da;
+  const nghe = laCauNghe(v.cau.kind) && !laBo(v.tu);
+  const dungRoi = da && v.chon === v.cau.answer;
+  const de: Net[] = !nghe
+    ? [{ ...deCau(v.cau, v.tu, 30), moi: m }]
+    : da
+      ? deNgheDaTraLoi(v.cau.kind, v.tu, dungRoi, !!v.doc).map((n) => ({ ...n, moi: v.viet }))
+      : deCauNghe(v.cau.kind, !!v.doc, false).map((n) => ({ ...n, moi: m }));
   const out: Net[] = [
     { k: 'dong', x: 10, y: 8, doan: [{ s: `Câu hỏi ${v.q} / ${v.n}`, kieu: 'viet', co: 12, dam: 700, mau: PHAN.vang }], moi: m },
-    { ...deCau(v.cau, v.tu, 30), moi: m },
+    ...de,
     ...oDapAn(
       v.cau,
       98,
@@ -177,6 +232,7 @@ function bangHoi(v: Extract<BangView, { k: 'hoi' }>): Net[] {
     ),
   ];
   if (!da) out.push({ k: 'dong', x: 10, y: 208, doan: [{ s: v.may ? 'Bấm phím 1 – 4 hoặc nhấp vào đáp án' : 'Chạm vào đáp án trên bảng', kieu: 'viet', co: 11, dam: 600, alpha: 0.6 }], moi: m });
+  if (nghe && dungRoi) out.push({ k: 'dong', x: 10, y: 210, doan: [{ s: `${v.tu.pinyin} · ${v.tu.meaning}`, kieu: 'loraI', co: 16, dam: 600, mau: PHAN.xanh }], maxW: 336, moi: v.viet });
   if (da && v.lai) {
     const ml = v.viet;
     const bo = laBo(v.tu) ? v.tu.bo : null;
@@ -231,7 +287,8 @@ function bangThi(v: Extract<BangView, { k: 'thi' }>): Net[] {
   v.answers.forEach((a, i) =>
     out.push({ k: 'vach', x: 10 + i * (w + gap), y: 28, w, h: 4, mau: i === v.at ? PHAN.vang : a >= 0 ? PHAN.xanh : PHAN.trang, alpha: i === v.at ? 1 : a >= 0 ? 0.75 : 0.22 }),
   );
-  out.push(deCau(v.cau, v.tu, 40));
+  if (laCauNghe(v.cau.kind) && !laBo(v.tu)) out.push(...deCauNghe(v.cau.kind, !!v.doc, true));
+  else out.push(deCau(v.cau, v.tu, 40));
   out.push(...oDapAn(v.cau, 82, (i) => ({ mau: i === v.answers[v.at] ? 'chon' : 'phan' })));
   const cuoi = v.at >= n - 1;
   const nho = (id: string, x: number, so: string, nhan: string): O => ({ k: 'o', id, x, y: 192, w: 120, h: 36, so, nhan, kieu: 'viet', co: 13, mau: 'phan' });
@@ -298,6 +355,8 @@ export function veBang(v: BangView): Net[] {
 /** Ô ở điểm (x, y) đơn vị bảng; không trúng → `null`. */
 export function oTai(nets: readonly Net[], x: number, y: number): string | null {
   for (const n of nets) if (n.k === 'o' && x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h) return n.id;
+  // loa phấn: vùng chạm nới 6 đơn vị mỗi phía (loa nhỏ trên bảng)
+  for (const n of nets) if (n.k === 'loa' && !n.tat && x >= n.x - 6 && x <= n.x + loaW(n.h) + 6 && y >= n.y - 6 && y <= n.y + n.h + 6) return 'loa';
   return null;
 }
 

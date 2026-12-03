@@ -17,6 +17,16 @@ const ICON_DUNG: readonly SvgNode[] = [
 ];
 const ICON_CHAY: readonly SvgNode[] = [['path', { d: 'M8 5.5v13l10.5-6.5z', fill: 'currentColor' }]];
 const ICON_LAI: readonly SvgNode[] = [['path', { d: 'M4 12a8 8 0 1 0 2.4-5.7' }], ['path', { d: 'M4 4v5h5' }]];
+/** Loa (thiết kế 2026-12-02.3 `NutLoa-trang-thai` — nút HUD "Đang đọc đề"). */
+const ICON_LOA_DAC: readonly SvgNode[] = [
+  ['path', { d: 'M4 9h4l5-4v14l-5-4H4z', fill: 'currentColor' }],
+  ['path', { d: 'M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round' }],
+];
+/** Vòng ngọc chạy quanh nút 52 (inset −5: viewBox 62). */
+const VONG_DOC: readonly SvgNode[] = [
+  ['circle', { cx: '31', cy: '31', r: '28', fill: 'none', stroke: 'rgba(43,84,70,.18)', 'stroke-width': '3' }],
+  ['path', { d: 'M31 3a28 28 0 0 1 26.6 19.3', fill: 'none', stroke: '#2B5446', 'stroke-width': '3', 'stroke-linecap': 'round' }],
+];
 const ICON_SONG: readonly SvgNode[] = [['path', { d: 'M2 4v4M6 1v10M10 3v6M14 5v2', stroke: '#fff', 'stroke-width': '2', 'stroke-linecap': 'round' }]];
 
 export interface BuoiGiangHudView {
@@ -29,6 +39,8 @@ export interface BuoiGiangHudView {
   nghe: string;
   /** có nút Tạm dừng (bài kiểm tra: không) */
   coDung: boolean;
+  /** câu nghe đang đọc đề: nút nghe thành loa + vòng ngọc chạy (thiết kế 2026-12-02.3) */
+  doc?: boolean;
 }
 
 export interface BuoiGiangHudHooks {
@@ -51,6 +63,7 @@ export class BuoiGiangHud {
   private readonly ngheNhan = h('span', 'lbl');
   private readonly dongNut = h('button', 'lg-dong');
   private daDung: boolean | null = null;
+  private daDoc: boolean | null = null;
 
   constructor(k: BuoiGiangHudHooks) {
     this.tieuDe.append(this.tenBuoi, this.trangThai);
@@ -68,7 +81,6 @@ export class BuoiGiangHud {
     this.dungO.append(this.dung, this.dungNhan);
     const ngheO = h('div', 'act');
     ngheO.append(this.nghe, this.ngheNhan);
-    this.nghe.append(svgIcon(ICON_LAI, 22, undefined, { ...STROKE, 'stroke-width': '2.4' }));
     this.nut.append(this.dungO, ngheO);
     this.dongNut.type = 'button';
     this.dongNut.setAttribute('aria-label', 'Đóng buổi học');
@@ -101,6 +113,19 @@ export class BuoiGiangHud {
       this.dungNhan.textContent = v.dangDung ? 'Tiếp tục' : 'Tạm dừng';
       this.dung.querySelector('svg')?.remove();
       this.dung.prepend(svgIcon(v.dangDung ? ICON_CHAY : ICON_DUNG, 22));
+    }
+    const doc = !!v.doc;
+    if (this.daDoc !== doc) {
+      this.daDoc = doc;
+      const phimCu = [...this.nghe.querySelectorAll('kbd')]; // ô phím R (bản máy) giữ lại
+      this.nghe.classList.toggle('doc', doc);
+      this.nghe.replaceChildren(doc ? svgIcon(ICON_LOA_DAC, 22) : svgIcon(ICON_LAI, 22, undefined, { ...STROKE, 'stroke-width': '2.4' }));
+      if (doc) {
+        const vong = svgIcon(VONG_DOC, 62, '0 0 62 62');
+        vong.classList.add('lg-vong');
+        this.nghe.append(vong);
+      }
+      this.nghe.append(...phimCu);
     }
     this.ngheNhan.textContent = v.nghe;
     this.nghe.setAttribute('aria-label', v.nghe);

@@ -1,5 +1,5 @@
 # Phiếu: Học từ vựng — màn bài từ, nút loa, câu nghe, Nói theo, Từ đã học, loa trên sổ từ
-- Trạng thái: chờ thiết kế   (→ đã áp (<mã>) · bỏ (<lý do>))
+- Trạng thái: đã áp (2026-12-02.3) — câu nghe b / e trên bảng buổi giảng + bài kiểm tra, nút loa 3 trạng thái (Sổ từ, thẻ từ, HUD), "Nói theo" không có âm (V-285); phần màn bài từ / Từ đã học / ôn OnTap bỏ (đã bị thay)
 - Đã vẽ: 2026-12-02.3 (phần còn lại: câu nghe b / e trên bảng buổi giảng + nút loa; phần màn bài từ / Từ đã học / ôn OnTap đã bị thay — xem mục CHANGELOG)
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-17-hoc-tu-vung.md` (V-80) — nhiệm vụ 15, 16, 17, 18, 19
 

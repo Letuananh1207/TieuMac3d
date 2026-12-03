@@ -7,7 +7,7 @@
  */
 import { AM_GIANG } from './lopHocGiang.g';
 import { buoiCua } from './lopHoc';
-import type { DangCau } from './tuVung/cauHoi';
+import { dangCoAm, laCauNghe, type DangCau } from './tuVung/cauHoi';
 import type { BaiHoc } from './tuVung/bai';
 import type { Tu } from './tuVung/tu';
 import { KHOA_BO_THU, tuCuaBuoi } from './boThu/buoi';
@@ -46,8 +46,19 @@ export interface Buoc {
 export const VIET_GIAY = 1.2;
 /** Câu hỏi sau từ thứ 2, 4, 6 (≤ 3 câu / buổi — người dùng duyệt). */
 export const SAU_TU = [2, 4, 6] as const;
-/** Dạng câu hỏi xen kẽ a (chữ → nghĩa) / d (nghĩa → chữ) — R-TU-2. */
+/** Dạng câu hỏi xen buổi Bộ thủ: bộ → nghĩa / nghĩa → bộ xen kẽ — R-TU-2. */
 export const DANG_HOI: readonly DangCau[] = ['chu-nghia', 'nghia-chu', 'chu-nghia'];
+/** Hai lần đọc đề câu nghe cách nhau (giây — thiết kế 2026-12-02.3). */
+export const NGHE_CACH = 0.8;
+
+/**
+ * Dạng câu hỏi xen thứ [q] của buổi [buoi] về từ [t] (R-LOP-8, R-TU-2): câu 1 a (chữ → nghĩa) · câu 2 **câu nghe** — buổi chẵn b
+ * (nghe → nghĩa), buổi lẻ e (nghe → chữ) · câu 3 d (nghĩa → chữ). Từ chưa có âm → câu chữ cùng loại đáp án (`dangCoAm`).
+ */
+export function dangHoi(q: number, buoi: number, t: Pick<Tu, 'am'>): DangCau {
+  const k: DangCau = q === 0 ? 'chu-nghia' : q === 1 ? (buoi % 2 === 0 ? 'nghe-nghia' : 'nghe-chu') : 'nghia-chu';
+  return dangCoAm(k, t);
+}
 
 const THU = ['đầu tiên', 'thứ hai', 'thứ ba', 'thứ tư', 'thứ năm', 'thứ sáu', 'thứ bảy', 'thứ tám', 'thứ chín'];
 const KHEN = ['Đúng rồi, giỏi lắm.', 'Đúng rồi. Cháu nhớ nhanh đấy.', 'Chính xác. Ta học tiếp nhé.'];
@@ -91,6 +102,7 @@ const zh = (tu: Tu, cau = false): Am => ({ k: 'zh', tu, cau });
 export function kichBan(bai: BaiHoc, words: readonly Tu[] = tuCuaBuoi(bai)): Buoc[] {
   if (bai.cap === KHOA_BO_THU) return kichBanBo(bai, words.filter(laBo));
   const out: Buoc[] = [{ bang: { k: 'mo' }, am: vi(loiMo(buoiThu(bai), bai.ten, words.length)), viet: true, dong: 'dung', nghi: 0.4 }];
+  const buoi = buoiThu(bai);
   words.forEach((t, i) => {
     const tu = (hien: 'tu' | 'cau', chi: PhanTu | null): BangBuoc => ({ k: 'tu', i, hien, chi });
     out.push(
@@ -103,29 +115,38 @@ export function kichBan(bai: BaiHoc, words: readonly Tu[] = tuCuaBuoi(bai)): Buo
       { bang: tu('cau', 'nghiaCau'), am: vi(loiNghiaCau(t)), viet: false, dong: 'chi', nghi: 1 },
     );
     const q = SAU_TU.indexOf((i + 1) as (typeof SAU_TU)[number]);
-    if (q >= 0) out.push(...buocHoi(q, t));
+    if (q >= 0) out.push(...buocHoi(q, t, dangHoi(q, buoi, t)));
   });
   const ke = baiKe(bai);
   out.push({ bang: { k: 'het' }, am: vi(loiHet(buoiThu(bai), ke)), viet: true, dong: 'dung', nghi: 0, cho: true });
   return out;
 }
 
-/** Câu hỏi thứ [q] về từ [t]: viết đề + 4 ô → đọc đề (dạng a: âm từ + "nghĩa là gì?"; dạng d: "Chữ nào nghĩa là …?") → chờ chọn. */
-export function buocHoi(q: number, t: Tu): Buoc[] {
+/**
+ * Câu hỏi thứ [q] dạng [kind] về từ [t]: viết đề + 4 ô → đọc đề (a: âm từ + "nghĩa là gì?"; d: "Chữ nào nghĩa là …?"; câu nghe b / e:
+ * âm từ **2 lần** cách `NGHE_CACH`, không nói nghĩa) → chờ chọn.
+ */
+export function buocHoi(q: number, t: Tu, kind: DangCau): Buoc[] {
   if (laBo(t)) return buocHoiBo(q, t);
   const bang: BangBuoc = { k: 'hoi', q };
   const viet: Buoc = { bang, am: null, viet: true, dong: 'viet', nghi: 0 };
-  if (DANG_HOI[q % DANG_HOI.length] === 'nghia-chu') return [viet, { bang, am: vi(loiHoiChu(t)), viet: false, dong: 'chi', nghi: 0, cho: true }];
+  if (laCauNghe(kind)) return [viet, { bang, am: zh(t), viet: false, dong: 'chi', nghi: NGHE_CACH }, { bang, am: zh(t), viet: false, dong: 'chi', nghi: 0, cho: true }];
+  if (kind === 'nghia-chu') return [viet, { bang, am: vi(loiHoiChu(t)), viet: false, dong: 'chi', nghi: 0, cho: true }];
   return [viet, { bang, am: zh(t), viet: false, dong: 'chi', nghi: 0.1 }, { bang, am: vi(LOI_HOI_NGHIA), viet: false, dong: 'chi', nghi: 0, cho: true }];
 }
 
-/** Đọc lại đề câu hỏi (nút "Nghe lại" khi đang hỏi) — các bước đọc đề, bước cuối chờ chọn. */
-export const docDe = (q: number, t: Tu): Buoc[] => buocHoi(q, t).slice(1);
+/** Đọc lại đề câu hỏi (nút "Nghe lại" / chạm loa trên bảng khi đang hỏi) — các bước đọc đề, bước cuối chờ chọn. */
+export const docDe = (q: number, t: Tu, kind: DangCau): Buoc[] => buocHoi(q, t, kind).slice(1);
 
-/** Sau khi chọn ở câu hỏi [q]: đúng → thầy khen; sai → viết dòng đáp án + "Chưa đúng rồi. Đáp án là" + âm từ + "nghĩa là …". */
-export function buocDapAn(q: number, t: Tu, dung: boolean): Buoc[] {
+/**
+ * Sau khi chọn ở câu hỏi [q] dạng [kind]: đúng → thầy khen (câu nghe: chữ Hán hiện trên bảng, thầy đọc lại âm một lần rồi khen);
+ * sai → viết dòng đáp án + "Chưa đúng rồi. Đáp án là" + âm từ + "nghĩa là …".
+ */
+export function buocDapAn(q: number, t: Tu, dung: boolean, kind: DangCau = 'chu-nghia'): Buoc[] {
   if (!dung && laBo(t)) return buocSuaBo(q, t);
-  if (dung) return [{ bang: { k: 'hoi', q }, am: vi(loiKhen(q)), viet: false, dong: 'chi', nghi: 0.6 }];
+  const khen: Buoc = { bang: { k: 'hoi', q }, am: vi(loiKhen(q)), viet: false, dong: 'chi', nghi: 0.6 };
+  if (dung && laCauNghe(kind)) return [{ bang: { k: 'hoi', q }, am: zh(t), viet: true, dong: 'chi', nghi: 0.3 }, khen];
+  if (dung) return [khen];
   const bang: BangBuoc = { k: 'hoi', q, lai: true };
   return [
     { bang, am: null, viet: true, dong: 'viet', nghi: 0 },
@@ -209,7 +230,7 @@ export function loiDeBo(kind: CauHoi['kind'], t: TuBo): string {
 /** Âm thầy đọc đề câu kiểm tra [q] về [t]: bộ → câu Việt theo dạng; từ → âm từ (câu chữ) hoặc "Chữ nào nghĩa là …?". */
 export function amDeThi(q: Pick<CauHoi, 'kind'>, t: Tu): Am {
   if (laBo(t)) return vi(loiDeBo(q.kind, t));
-  return q.kind === 'nghia-chu' || q.kind === 'nghe-chu' ? vi(loiHoiChu(t)) : zh(t);
+  return q.kind === 'nghia-chu' ? vi(loiHoiChu(t)) : zh(t); // câu nghe b / e: chỉ âm từ (đề không lộ chữ)
 }
 
 /**

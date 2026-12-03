@@ -17,11 +17,12 @@ import { BuoiGiangHud, type BuoiGiangHudView } from './ui/buoiGiangHud';
 import type { KetQua } from './ui/lopHocHoc';
 import { oTheoSo, veBang, type BangView, type Net } from './zones/bangGiang';
 import { tenCap } from './zones/lopHoc';
-import { batDauBuoi, buocDang, chonHoi, dongHud, ngheLai, soDungHoi, tienBuoc, tuCuaCau, tuDaGiang, type BuoiRun } from './zones/lopHocBuoi';
+import { batDauBuoi, buocDang, cauNgheDangHoi, chonHoi, dongHud, ngheLai, soDungHoi, tienBuoc, tuCuaCau, tuDaGiang, type BuoiRun } from './zones/lopHocBuoi';
 import { amDeThi, type Am } from './zones/lopHocGiang';
 import { KHOA_BO_THU } from './zones/boThu/buoi';
 import { batDauThi, cauCuoi, chonThi, hoiNop, sangCau, soDaLam, tuLamSai, xemLai, type ExamRun } from './zones/lopHocThi';
 import { phimGiang } from './zones/phimTu';
+import { laCauNghe } from './zones/tuVung/cauHoi';
 import type { SeatSpot } from './zones/seats';
 import type { BaiHoc } from './zones/tuVung/bai';
 
@@ -73,6 +74,8 @@ export class BuoiGiang {
   private readonly ndc = new THREE.Vector2();
   private readonly cam: CameraGiang;
   private readonly kenh = new KenhGiang();
+  /** loa phấn / nút HUD đang ở trạng thái "đang đọc" (vẽ lại khi đổi) */
+  private docTruoc = false;
 
   constructor(private readonly host: BuoiGiangHost) {
     const b = host.spots.board;
@@ -123,6 +126,11 @@ export class BuoiGiang {
     if (m.k === 'vao') return this.diVao(m, dt);
     if (m.k === 'off') return;
     this.bang.update(dt);
+    if (this.dangDoc() !== this.docTruoc) {
+      if (m.k === 'buoi' && !this.hoiDung) this.veBuoi(false);
+      else if (m.k === 'thi' && !this.hoiDung) this.veThi(false, false);
+      else this.docTruoc = this.dangDoc();
+    }
     if (m.k !== 'buoi' || this.dangDung || this.hoiDung) return;
     if (this.pha === 'viet' && !this.bang.viet) this.phatAm();
     else if (this.pha === 'nghi') {
@@ -188,14 +196,20 @@ export class BuoiGiang {
   }
 
   /**
-   * Thử / chụp so thiết kế (`?lop=6&buoc=giang|tam-dung|hoi|sai|het` · `?lop=thi`): ngồi ngay rồi tua tới trạng thái. Chỉ gỡ lỗi —
-   * app không gọi.
+   * Thử / chụp so thiết kế (`?lop=6&buoc=giang|tam-dung|hoi|sai|het|nghe|nghe-dung|nghe-sai` · `?lop=thi[&buoc=nghe]`): ngồi ngay rồi
+   * tua tới trạng thái (`nghe*` = câu hỏi 2 — câu nghe, thiết kế 2026-12-02.3). Chỉ gỡ lỗi — app không gọi.
    */
   thu(v: VaoLop, buoc: string | null): void {
     this.vao(v);
     this.toiNgay();
     const m = this.mode;
     if (m.k === 'thi') {
+      if (buoc === 'nghe') {
+        const i = m.run.qs.findIndex((q) => q.kind === 'nghe-nghia');
+        for (let k = 0; k < i; k++) m.run = sangCau(chonThi(m.run, (k * 3) % 4), 1);
+        this.veThi(false, true);
+        return;
+      }
       for (let i = 0; i < 6; i++) m.run = sangCau(chonThi(m.run, (i * 3) % 4), 1);
       m.run = chonThi(m.run, 0);
       this.veThi(false, false);
@@ -210,6 +224,18 @@ export class BuoiGiang {
         else m.run = tienBuoc(m.run);
       }
     };
+    const nghe = buoc?.startsWith('nghe');
+    if (nghe) {
+      toi((r) => { const b = buocDang(r); return b.bang.k === 'hoi' && b.bang.q === 1 && !!b.cho; });
+      if (buoc !== 'nghe') {
+        const q = m.run.quiz[1];
+        m.run = chonHoi(m.run, buoc === 'nghe-dung' ? q.answer : (q.answer + 1) % q.options.length);
+        if (buoc === 'nghe-sai') m.run = tienBuoc(m.run);
+      }
+      this.dungAmThanh();
+      this.vaoBuoc();
+      return;
+    }
     if (buoc === 'hoi' || buoc === 'sai') toi((r) => buocDang(r).bang.k === 'hoi' && !!buocDang(r).cho);
     else if (buoc === 'het') toi((r) => buocDang(r).bang.k === 'het');
     else toi((r) => { const b = buocDang(r).bang; return b.k === 'tu' && b.i === 2 && b.chi === 'cau'; });
@@ -286,6 +312,7 @@ export class BuoiGiang {
     if (m.k !== 'buoi') return;
     const b = buocDang(m.run);
     this.dungAmThanh();
+    this.pha = b.viet ? 'viet' : 'nghi'; // trước khi vẽ: trạng thái "đang đọc" của loa phấn tính theo pha mới
     this.veBuoi(b.viet);
     this.host.thay?.datDong(b.dong);
     if (b.bang.k === 'het') void this.ghiBuoi(m);
@@ -293,9 +320,24 @@ export class BuoiGiang {
     else this.phatAm();
   }
 
+  /**
+   * Câu nghe đang đọc (thiết kế 2026-12-02.3): buổi giảng — câu hỏi xen dạng b / e, đang phát âm hoặc nghỉ giữa hai lần đọc đề (sau khi
+   * trả lời: chỉ lúc phát âm); bài kiểm tra — câu nghe, đang phát âm. Loa phấn hiện sóng vàng, nút HUD vòng chạy.
+   */
+  private dangDoc(): boolean {
+    const m = this.mode;
+    if (this.dangDung || this.hoiDung) return false;
+    if (m.k === 'thi') return !m.kq && !m.run.nop && laCauNghe(m.run.qs[m.run.at].kind) && this.pha === 'am';
+    if (m.k !== 'buoi') return false;
+    const bang = buocDang(m.run).bang;
+    if (bang.k !== 'hoi' || !laCauNghe(m.run.quiz[bang.q]?.kind ?? 'chu-nghia')) return false;
+    return this.pha === 'am' || (this.pha === 'nghi' && cauNgheDangHoi(m.run));
+  }
+
   private veBuoi(viet: boolean): void {
     const m = this.mode;
     if (m.k !== 'buoi') return;
+    this.docTruoc = this.dangDoc();
     this.nets = veBang(this.hoiDung ? { k: 'dung' } : this.viewBuoi(m));
     this.bang.set(this.nets, viet && !this.hoiDung);
     this.veHud();
@@ -312,7 +354,7 @@ export class BuoiGiang {
     }
     if (bang.k === 'hoi') {
       const q = bang.q;
-      return { k: 'hoi', q: q + 1, n: r.quiz.length, cau: r.quiz[q], tu: tuCuaCau(r, q), chon: r.picked[q], lai: !!bang.lai, may: this.host.may(), viet: b.viet };
+      return { k: 'hoi', q: q + 1, n: r.quiz.length, cau: r.quiz[q], tu: tuCuaCau(r, q), chon: r.picked[q], lai: !!bang.lai, may: this.host.may(), viet: b.viet, doc: this.docTruoc };
     }
     const ke = this.host.lop.buoiKe(r.lesson.cap, r.index);
     const v = this.host.lop.views.find((c) => c.cap === r.lesson.cap);
@@ -433,6 +475,7 @@ export class BuoiGiang {
   }
 
   private chonBuoi(m: Extract<Mode, { k: 'buoi' }>, id: string): void {
+    if (id === 'loa') return this.ngheLai(); // chạm loa phấn = đọc lại (câu nghe)
     const b = buocDang(m.run);
     if (b.bang.k === 'hoi' && b.cho && id.startsWith('o')) {
       const r = chonHoi(m.run, Number(id.slice(1)));
@@ -453,12 +496,16 @@ export class BuoiGiang {
     const m = this.mode;
     if (m.k === 'buoi') {
       const r = m.run;
-      const v: BuoiGiangHudView = { tieuDe: `Buổi ${r.index} · ${r.lesson.ten}`, dong: dongHud(r, this.dangDung), dangDung: this.dangDung, nghe: 'Nghe lại', coDung: true };
+      const doc = this.docTruoc && cauNgheDangHoi(r);
+      const v: BuoiGiangHudView = { tieuDe: `Buổi ${r.index} · ${r.lesson.ten}`, dong: dongHud(r, this.dangDung, doc), dangDung: this.dangDung, nghe: doc ? 'Đang đọc đề' : 'Nghe lại', coDung: true, doc };
       return this.hud.show(v);
     }
     if (m.k === 'thi') {
-      const dong = m.kq ? `Kết quả · đúng ${m.kq.correct} / ${m.run.qs.length}` : `Câu ${m.run.at + 1} / ${m.run.qs.length} · cần đúng 24`;
-      return this.hud.show({ tieuDe: `Bài kiểm tra ${tenCap(m.run.cap)}`, dong, dangDung: false, nghe: 'Nghe đề', coDung: false });
+      const doc = this.docTruoc;
+      const nghe = laCauNghe(m.run.qs[m.run.at].kind);
+      const duoi = doc ? 'đang đọc đề' : nghe ? 'chạm loa để nghe lại' : 'cần đúng 24';
+      const dong = m.kq ? `Kết quả · đúng ${m.kq.correct} / ${m.run.qs.length}` : `Câu ${m.run.at + 1} / ${m.run.qs.length} · ${duoi}`;
+      return this.hud.show({ tieuDe: `Bài kiểm tra ${tenCap(m.run.cap)}`, dong, dangDung: false, nghe: 'Nghe đề', coDung: false, doc });
     }
     this.hud.show(null);
   }
@@ -480,24 +527,30 @@ export class BuoiGiang {
     if (m.k !== 'thi') return;
     const r = m.run;
     const q = r.qs[r.at];
+    if (doc && !m.kq && !r.nop) this.docDeThi(false);
+    this.docTruoc = this.dangDoc();
     const v: BangView = m.kq
       ? { k: 'kq', cap: r.cap, correct: m.kq.correct, passed: m.kq.passed, retakeDay: m.kq.retakeDay, sai: tuLamSai(r) }
       : r.nop
         ? { k: 'nop', lam: soDaLam(r) }
-        : { k: 'thi', cap: r.cap, at: r.at, cau: q, tu: q.word, answers: r.answers };
+        : { k: 'thi', cap: r.cap, at: r.at, cau: q, tu: q.word, answers: r.answers, doc: this.docTruoc };
     this.nets = veBang(v);
     this.bang.set(this.nets, moi);
     this.veHud();
-    if (doc && !m.kq && !r.nop) this.docDeThi();
   }
 
-  /** Thầy đọc đề (không giảng, không gợi ý): âm từ (câu chữ → …) hoặc "Chữ nào nghĩa là …?"; bộ thủ → câu Việt theo dạng đề. */
-  private docDeThi(): void {
+  /**
+   * Thầy đọc đề (không giảng, không gợi ý): âm từ (câu chữ, câu nghe) hoặc "Chữ nào nghĩa là …?"; bộ thủ → câu Việt theo dạng đề.
+   * [ve] = vẽ lại bảng / HUD theo trạng thái đọc (loa phấn, "Đang đọc đề").
+   */
+  private docDeThi(ve = true): void {
     const m = this.mode;
     if (m.k !== 'thi' || m.kq || m.run.nop) return;
     const q = m.run.qs[m.run.at];
     this.dungAmThanh();
+    this.pha = 'nghi';
     this.phat(amDeThi(q, q.word), 0);
+    if (ve && this.dangDoc() !== this.docTruoc) this.veThi(false, false);
   }
 
   private chonThi(m: Extract<Mode, { k: 'thi' }>, id: string): void {
@@ -517,6 +570,7 @@ export class BuoiGiang {
       } else if (id === 'nop') void this.nop(m);
       return;
     }
+    if (id === 'loa') return this.docDeThi(); // chạm loa phấn = đọc lại đề
     if (id.startsWith('o')) {
       m.run = chonThi(r, Number(id.slice(1)));
       return this.veThi(false, false);
@@ -529,7 +583,13 @@ export class BuoiGiang {
       const n = sangCau(r, id === 'sau' ? 1 : -1);
       if (n.at === r.at) return;
       m.run = n;
-      this.veThi(true);
+      // câu nghe: mở lần đầu tự đọc 1 lần; lật lại câu đã chọn đáp án → không tự đọc (thiết kế 2026-12-02.3)
+      const daLam = laCauNghe(n.qs[n.at].kind) && n.answers[n.at] >= 0;
+      if (daLam) {
+        this.dungAmThanh();
+        this.pha = 'nghi';
+      }
+      this.veThi(true, !daLam);
     }
   }
 

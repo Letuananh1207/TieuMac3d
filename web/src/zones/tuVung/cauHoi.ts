@@ -15,11 +15,17 @@ export type DangCau = 'chu-nghia' | 'nghe-nghia' | 'chu-pinyin' | 'nghia-chu' | 
 /** Số phương án mỗi câu (R-TU-2). */
 export const SO_PHUONG_AN = 4;
 
+/** Câu nghe (b / e — R-TU-2): đề là âm, không hiện chữ Hán (thiết kế 2026-12-02.3 `CauNghe-*`). */
+export const laCauNghe = (k: DangCau): boolean => k === 'nghe-nghia' || k === 'nghe-chu';
+
 /**
- * Câu nghe b / e có giao diện chưa (R-TU-2, R-AM-5): âm đã có (`design/am/tu-vung/`) nhưng màn câu hỏi Flutter chưa có nút
- * loa — câu e (nghe → chữ) còn hiện chính chữ đáp án. Tới khi có thiết kế thì bật; đang tắt → đổi câu nghe sang câu chữ.
+ * Dạng câu thật cho từ [t] (R-TU-2, R-AM-5): câu nghe chỉ ra với từ **có âm**; chưa có âm → câu chữ cùng loại đáp án (b → a,
+ * e → d). Dạng khác giữ nguyên.
  */
-export const CAU_NGHE = false;
+export function dangCoAm(k: DangCau, t: Pick<Tu, 'am'>): DangCau {
+  if (t.am || !laCauNghe(k)) return k;
+  return k === 'nghe-nghia' ? 'chu-nghia' : 'nghia-chu';
+}
 
 export interface CauHoi {
   kind: DangCau;

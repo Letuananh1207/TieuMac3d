@@ -19,14 +19,14 @@ import { diO, phimLuoi, phimTrang } from '../zones/phimTu';
 import { nhanNut } from '../zones/phimNut';
 import { vuotLat } from './latTrang';
 import { tuTheoMa, type Tu } from '../zones/tuVung/tu';
-import { phatTu } from './amTu';
-import { ngheButton, nhanCap } from './theTu';
+import { amCuaTu, phatTu } from './amTu';
+import { ngheButton, nhanCap, nutLoa } from './theTu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { NoiTheo, phimNho } from './noiTheo';
 import { ganPhim } from './phimNho';
 import { ICON_CLOSE } from './toolbarIcons';
-import { ICON_LOA, ICON_SAO } from './tuVatIcons';
+import { ICON_SAO } from './tuVatIcons';
 
 const DOC = '(orientation:portrait)';
 
@@ -284,7 +284,7 @@ export class SoTuPanel {
     han.lang = 'zh';
     const am = h('div', 'st-tp-am');
     am.style.setProperty('--n', String(Math.max(1, [...d.pinyin].length)));
-    am.append(h('b', 'st-tp-py', d.pinyin), ngheButton(t, 30, nhanNut('ngheLai')));
+    am.append(h('b', 'st-tp-py', d.pinyin), ngheButton(t, 23, nhanNut('ngheLai'))); // loa từ 50
     this.tpTrai.replaceChildren(dau, ...(url ? [hinhVat(url, 'st-tp-hinh')] : []), han, am, h('div', 'st-tp-nghia', d.meaning));
   }
 
@@ -292,10 +292,7 @@ export class SoTuPanel {
     const cau = h('div', 'st-tp-cau');
     const han = h('div', 'han st-tp-cau-han', d.example.han);
     han.lang = 'zh';
-    const nghe = h('button', t.amCau ? 'tv-nghe st-tp-nghe' : 'tv-nghe st-tp-nghe im');
-    nghe.type = 'button';
-    nghe.setAttribute('aria-label', 'Nghe câu ví dụ');
-    nghe.append(svgIcon(ICON_LOA, 26, undefined, { ...STROKE, 'stroke-width': '2.2' }));
+    const nghe = nutLoa(h('button', 'st-tp-nghe'), amCuaTu(t, true), 17, 'Nghe câu ví dụ'); // loa câu 36 (thiết kế 2026-12-02.3)
     nghe.append(phimNho(`⇧ ${nhanNut('ngheLai')}`));
     nghe.addEventListener('click', () => phatTu(t, true));
     const dong = h('div', 'st-tp-dong');

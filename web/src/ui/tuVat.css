@@ -45,15 +45,28 @@
 .tt-tu{flex:1;min-width:0;container-type:inline-size;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.05}
 .tt-tu b{font-size:clamp(15px,calc(100cqw / (var(--n,5) * .6)),40px);font-weight:800;max-width:100%;overflow-wrap:anywhere}
 .tt-tu .han{font-family:var(--han);font-size:20px;font-weight:700;color:var(--tv-muted);margin-top:2px}
-.tv-nghe{flex:none;width:56px;height:56px;padding:0;border-radius:50%;border:3px solid var(--tv-line);background:#F3E6D4;color:var(--tv-ink);
-  box-shadow:inset 0 -3px 0 rgba(91,59,38,.15),0 2px 4px rgba(91,59,38,.2);display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+/* nút loa 3 trạng thái (thiết kế 2026-12-02.3 `NutLoa-trang-thai`): chờ · đang phát (vòng son chạy 0,9 s / vòng) · không có âm */
+.tv-nghe{position:relative;flex:none;width:56px;height:56px;padding:0;box-sizing:border-box;border-radius:50%;border:3px solid #D2B38F;
+  background:radial-gradient(circle at 40% 35%,#FFFAF0,#F3E7D2);color:#5B3B26;box-shadow:0 3px 0 #D2B38F;
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer}
+.tv-nghe::before{content:'';position:absolute;inset:-4px;border-radius:50%}
 .tv-nghe:active{transform:scale(.94)}
-.tv-nghe.im{opacity:.45}
+.tv-nghe.dang{border-color:#B98B5E;box-shadow:0 3px 0 #B98B5E}
+.tv-nghe.dang::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid rgba(224,83,59,.18);border-top-color:#E0533B;
+  animation:tv-loa-vong .9s linear infinite;pointer-events:none}
+@keyframes tv-loa-vong{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tv-nghe.dang::after{animation:none}}
+.tv-nghe.im{background:#EFE8DC;border-color:#DDD0BC;box-shadow:none;color:#BBAE9C;cursor:default}
+.tv-nghe.im:active{transform:none}
 .tt-nghia{text-align:center;font-size:15px;font-weight:700;color:var(--tv-ink)}
 .tt-mic{position:relative;height:48px;border:0;border-radius:999px;padding:0 14px;background:linear-gradient(#EC6A50,var(--tv-son));color:#fff;box-shadow:0 3px 0 var(--tv-son-dark);
   display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:800;touch-action:manipulation}
 .tt-mic:active{transform:translateY(1px);box-shadow:0 2px 0 var(--tv-son-dark)}
 .tt-mic:disabled{opacity:.5}
+/* "Nói theo" không có âm (thiết kế 2026-12-02.3): nền nhạt, viền nét đứt, chữ mờ + "Chưa có âm" */
+.tt-mic.im{opacity:1;background:#EFE3D6;border:1.5px dashed #D9BFA6;color:#B9A48E;box-shadow:none}
+.tt-mic .tt-chua-am{font-size:12px;font-weight:700;white-space:nowrap}
+.tt-mic .tt-chua-am[hidden]{display:none}
 .tt-mic .nhan{flex:1;text-align:left;white-space:nowrap}
 .tt-song{display:flex;align-items:center;gap:3px;height:24px}
 .tt-song i{display:block;width:3px;height:6px;border-radius:2px;background:rgba(255,255,255,.85)}

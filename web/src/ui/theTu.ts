@@ -10,20 +10,33 @@ import './tuVat.css';
 import { phimThe } from '../zones/phimTu';
 import { nhanNut } from '../zones/phimNut';
 import { CAP_QUANH_TA, tenCap, type Tu } from '../zones/tuVung/tu';
-import { phatTu } from './amTu';
+import { amCuaTu, amDangPhat, phatTu } from './amTu';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { ICON_CLOSE } from './toolbarIcons';
 import { NoiTheo, phimNho } from './noiTheo';
-import { ICON_LOA } from './tuVatIcons';
+import { ICON_LOA_GACH, ICON_LOA_NUT } from './tuVatIcons';
 
-const NET = { ...STROKE, 'stroke-width': '2.2' };
-/** Nút nghe tròn (thẻ từ, ô Sổ từ dùng chung); [phim] = ô phím nhỏ bản máy tính (R-DIEU-9). */
-export function ngheButton(t: Tu, size = 30, phim?: string): HTMLButtonElement {
-  const b = h('button', t.am ? 'tv-nghe' : 'tv-nghe im');
+/**
+ * Nút loa 3 trạng thái (thiết kế 2026-12-02.3 `NutLoa-trang-thai`, R-AM-5): **Chờ** (kem, viền da) · **Đang phát** (`.dang` — viền đậm +
+ * vòng son chạy; `amTu.ts` bật / tắt theo âm đang phát) · **Không có âm** (`.im` — mờ, loa gạch, không chạm, đọc màn hình "Chưa có
+ * âm"). [src] = âm của nút (`null` = chưa có âm); [size] = cỡ biểu tượng (46 % cỡ nút).
+ */
+export function nutLoa(b: HTMLButtonElement, src: string | null, size: number, nhan: string): HTMLButtonElement {
   b.type = 'button';
-  b.setAttribute('aria-label', `Nghe ${t.pinyin}`);
-  b.append(svgIcon(ICON_LOA, size, undefined, NET));
+  b.classList.add('tv-nghe');
+  b.classList.toggle('im', !src);
+  b.disabled = !src;
+  b.setAttribute('aria-label', src ? nhan : 'Chưa có âm');
+  if (src) b.dataset.am = src;
+  b.classList.toggle('dang', !!src && amDangPhat() === src);
+  b.append(svgIcon(src ? ICON_LOA_NUT : ICON_LOA_GACH, size));
+  return b;
+}
+
+/** Nút nghe từ tròn (thẻ từ, trang từ Sổ từ dùng chung); [phim] = ô phím nhỏ bản máy tính (R-DIEU-9). */
+export function ngheButton(t: Tu, size = 26, phim?: string): HTMLButtonElement {
+  const b = nutLoa(h('button'), amCuaTu(t), size, `Nghe ${t.pinyin}`);
   if (phim) b.append(phimNho(phim));
   b.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -120,7 +133,7 @@ export class TheTu {
     this.setAnh(t.id, anh);
     this.nghia.textContent = t.meaning;
     this.cap.replaceWith((this.cap = nhanCap(t, 'tv-cap tt-cap')));
-    this.ngheHost.replaceChildren(ngheButton(t, 30, nhanNut('ngheLai')));
+    this.ngheHost.replaceChildren(ngheButton(t, 26, nhanNut('ngheLai')));
     this.noiTheo.datTu(t, star);
     this.root.hidden = false;
     phatTu(t);

@@ -56,6 +56,35 @@ describe('bảng đen buổi giảng', () => {
     expect(nets.some((n) => n.k === 'dong' && n.doan.some((d) => d.mau === PHAN.vang && d.s === '儿子'))).toBe(true);
   });
 
+  it('câu nghe (thiết kế 2026-12-02.3): đề loa phấn + "Nghe — …", không lộ chữ Hán; chạm loa = ô `loa`; trả lời xong chữ Hán hiện ở chỗ đề', () => {
+    const b: CauHoi = { kind: 'nghe-nghia', options: ['bố, ba', 'mẹ, má', 'con trai', 'con gái'], answer: 1 };
+    const hoi = veBang({ k: 'hoi', q: 2, n: 3, cau: b, tu: mama, chon: -1, lai: false, may: false, viet: false, doc: true });
+    expect(chu(hoi)).not.toMatch(/\p{Script=Han}/u);
+    expect(chu(hoi)).toContain('Nghe — nghĩa là gì?');
+    expect(chu(hoi)).toContain('thầy đang đọc…');
+    const loa = hoi.find((n) => n.k === 'loa');
+    expect(loa?.k === 'loa' && [loa.x, loa.y, loa.h, loa.doc]).toEqual([12, 30, 34, true]);
+    expect(oTai(hoi, 30, 45)).toBe('loa');
+    expect(chu(veBang({ k: 'hoi', q: 2, n: 3, cau: b, tu: mama, chon: -1, lai: false, may: false, viet: false }))).toContain('chạm loa trên bảng để nghe lại');
+    // đúng: chữ Hán xanh ở chỗ đề + "pinyin · nghĩa" xanh + loa nhỏ 26
+    const dung = veBang({ k: 'hoi', q: 2, n: 3, cau: b, tu: mama, chon: 1, lai: false, may: false, viet: true });
+    expect(dung.some((n) => n.k === 'dong' && n.doan.some((d) => d.s === '妈妈' && d.mau === PHAN.xanh))).toBe(true);
+    expect(chu(dung)).toContain('māma · mẹ, má');
+    expect(dung.find((n) => n.k === 'loa')?.k === 'loa' && (dung.find((n) => n.k === 'loa') as { h: number }).h).toBe(26);
+    // e: ô chữ Hán; sai → dòng vàng như câu chữ
+    const e: CauHoi = { kind: 'nghe-chu', options: ['爸爸', '妈妈', '儿子', '女儿'], answer: 1 };
+    expect(chu(veBang({ k: 'hoi', q: 2, n: 3, cau: e, tu: mama, chon: -1, lai: false, may: false, viet: false }))).toContain('Nghe — chữ nào?');
+    const sai = veBang({ k: 'hoi', q: 2, n: 3, cau: e, tu: mama, chon: 0, lai: true, may: false, viet: true });
+    expect(chu(sai)).toContain('— chữ nào?');
+    expect(chu(sai)).toContain('māma  =  mẹ, má');
+    // bài kiểm tra: loa 30 tại (12; 42), không lộ chữ, không dòng mờ
+    const thi = veBang({ k: 'thi', cap: 1, at: 11, cau: b, tu: mama, answers: Array(30).fill(-1) });
+    expect(chu(thi)).not.toMatch(/\p{Script=Han}/u);
+    const loaThi = thi.find((n) => n.k === 'loa');
+    expect(loaThi?.k === 'loa' && [loaThi.x, loaThi.y, loaThi.h]).toEqual([12, 42, 30]);
+    expect(chu(thi)).not.toContain('thầy đang đọc');
+  });
+
   it('hết buổi: tiêu đề, từ mới, +10 (lần đầu), đúng a / q, "Học tiếp buổi n+1" + 2 ô; buổi cuối → "Làm bài kiểm tra"', () => {
     const het = veBang({ k: 'het', buoi: 6, ten: 'Gia đình', tu: words, xu: 10, dung: 2, n: 3, tiep: { buoi: 7, ten: 'Trường lớp' }, thi: null });
     const s = chu(het);

@@ -179,12 +179,16 @@ Trạng thái mỗi nhiệm vụ: **[làm ngay]** sau khi duyệt · **[chờ qu
   nhanh cuối bài, dọc / ngang), nút loa (trạng thái: chờ, đang phát, không có âm), dạng câu nghe b / e, "Nói theo", màn
   "Từ đã học" (thay "Bộ đã học"), loa trên sổ từ, ô "Từ đã học" trên cuộn, pinyin tô màu thanh (token màu 4 thanh).
   [làm ngay]
-- [ ] 15. Màn bài từ `app/lib/lesson/word_lesson_screen.dart` (thay `radical_screen.dart`). [chờ thiết kế]
-- [ ] 16. Dạng câu nghe b / e + nút loa trong màn ôn. [chờ thiết kế, chờ quyết định 2]
+- [ ] 15. Màn bài từ `app/lib/lesson/word_lesson_screen.dart` (thay `radical_screen.dart`). [thiết kế 2026-12-02.3: màn bài từ đã bị
+  thay bằng trang từ Sổ từ → buổi giảng — không vẽ; nút loa 3 trạng thái trên trang từ Sổ từ đã áp (V-285)]
+- [x] 16. Dạng câu nghe b / e + nút loa — màn ôn đã bỏ (V-206), làm trên **bảng buổi giảng** (câu hỏi xen câu 2) + **bài kiểm tra**
+  (thiết kế 2026-12-02.3, V-285; R-LOP-4, R-LOP-8, R-TU-2 sửa 2026-12-03): `zones/{lopHocGiang,lopHocBuoi,lopHocThi,bangGiang}.ts`,
+  `ui/{bangDen,buoiGiangHud}.ts`, `buoiGiang.ts`; bỏ `CAU_NGHE`. Test `lopHocGiang.test.ts`, `lopHocThi.test.ts`, `bangGiang.test.ts`.
 - [ ] 17. "Nói theo" (dạng f) trong màn bài từ. [chờ thiết kế, chờ quyết định 3]
 - [ ] 18. Màn "Từ đã học" (`learned_screen.dart`) + ô cuộn `zones/cuonMuc.ts` / `studyMenu.ts` / `ui/cuonMucPaint.ts`.
   [chờ thiết kế]
-- [ ] 19. Sổ từ Tàng Thư Các: nút loa + dấu đã học (`book_screen.dart`). [chờ thiết kế, chờ quyết định 2]
+- [ ] 19. Sổ từ Tàng Thư Các: nút loa + dấu đã học (`book_screen.dart`). [chờ thiết kế, chờ quyết định 2 — nút loa 3 trạng thái
+  (2026-12-02.3) đã áp ở Sổ từ trong trang `ui/{theTu,soTuPanel}.ts` + `amTu.ts` (V-285); Tàng Thư Các Flutter còn chờ]
 - [ ] 20. Bảng HTML dự phòng (không Flutter — `npm run dev`): thẻ từ tối giản + màn ôn dạng a/c/d, thay `lessonBoard.ts`.
   [làm ngay sau 13]
 

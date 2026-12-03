@@ -5,8 +5,8 @@
  * (`web/src/buoiGiang.ts`): bước hiện xong thì gọi `tienBuoc`. Dừng giữa buổi → chưa học (người gọi không gửi gì). Thuần — không
  * three, không DOM.
  */
-import { buocDapAn, docDe, DANG_HOI, kichBan, SAU_TU, type Buoc } from './lopHocGiang';
-import { cauHoi, type CauHoi } from './tuVung/cauHoi';
+import { buocDapAn, buoiThu, dangHoi, docDe, DANG_HOI, kichBan, SAU_TU, type Buoc } from './lopHocGiang';
+import { cauHoi, laCauNghe, type CauHoi } from './tuVung/cauHoi';
 import type { BaiHoc } from './tuVung/bai';
 import { TU_VUNG, type Tu } from './tuVung/tu';
 import { KHOA_BO_THU, tuCuaBuoi } from './boThu/buoi';
@@ -41,10 +41,11 @@ export function batDauBuoi(lesson: BaiHoc, index: number, total: number, rand: (
   const words = tuCuaBuoi(lesson);
   const ids = words.map((t) => t.id);
   const bo = lesson.cap === KHOA_BO_THU;
+  const buoi = buoiThu(lesson);
   const quiz = SAU_TU.filter((n) => n <= words.length).map((n, q) =>
     bo
       ? cauHoiBo(DANG_HOI[q % DANG_HOI.length], words[n - 1] as TuBo, ids, TU_BO, rand)
-      : cauHoi(DANG_HOI[q % DANG_HOI.length], words[n - 1], ids, pool, rand),
+      : cauHoi(dangHoi(q, buoi, words[n - 1]), words[n - 1], ids, pool, rand),
   );
   return { lesson, index, total, words, steps: kichBan(lesson, words), at: 0, lan: 0, quiz, picked: quiz.map(() => -1) };
 }
@@ -72,7 +73,7 @@ export function chonHoi(r: BuoiRun, i: number): BuoiRun {
   if (!quiz || r.picked[q] >= 0 || i < 0 || i >= quiz.options.length) return r;
   const picked = [...r.picked];
   picked[q] = i;
-  const them = buocDapAn(q, tuCuaCau(r, q), i === quiz.answer);
+  const them = buocDapAn(q, tuCuaCau(r, q), i === quiz.answer, quiz.kind);
   const steps = [...r.steps.slice(0, r.at + 1).map((s, j) => (j === r.at ? { ...s, cho: false } : s)), ...them, ...r.steps.slice(r.at + 1)];
   return { ...r, steps, picked, at: r.at + 1, lan: 0 };
 }
@@ -89,7 +90,7 @@ export function ngheLai(r: BuoiRun): BuoiRun {
     return { ...r, at: j, lan: r.lan + 1 };
   }
   if (bang.k === 'hoi' && b.cho) {
-    const de = docDe(bang.q, tuCuaCau(r, bang.q));
+    const de = docDe(bang.q, tuCuaCau(r, bang.q), r.quiz[bang.q].kind);
     let s0 = r.at;
     while (s0 > 0 && r.steps[s0 - 1].bang.k === 'hoi' && !r.steps[s0 - 1].viet) s0--;
     const steps = [...r.steps.slice(0, s0), ...de, ...r.steps.slice(r.at + 1)];
@@ -102,6 +103,14 @@ export function ngheLai(r: BuoiRun): BuoiRun {
     return { ...r, at: s0, lan: r.lan + 1 };
   }
   return { ...r, lan: r.lan + 1 };
+}
+
+/**
+ * Câu nghe (b / e) đang chờ trả lời ở bước hiện tại — bảng vẽ loa phấn, HUD "Đang đọc đề" khi âm đang phát (thiết kế 2026-12-02.3).
+ */
+export function cauNgheDangHoi(r: BuoiRun): boolean {
+  const bang = buocDang(r).bang;
+  return bang.k === 'hoi' && r.picked[bang.q] < 0 && laCauNghe(r.quiz[bang.q]?.kind ?? 'chu-nghia');
 }
 
 /** Câu hỏi đã trả lời đúng. */
@@ -126,14 +135,15 @@ export const tuDaGiang = (r: Pick<BuoiRun, 'words'>, i: number, max = 2): Tu[] =
 
 /**
  * Dòng trạng thái HUD (chuỗi `lectureHud*`): "Từ i / k · đang giảng" (khoá Bộ thủ: "Bộ i / 6 · đang giảng" — `lectureBoThu*`) · "… · đã
- * tạm dừng" · "Câu hỏi i / q · thầy đang hỏi / giảng lại" · "Hết buổi · thầy hỏi học tiếp".
+ * tạm dừng" · "Câu hỏi i / q · thầy đang hỏi / giảng lại" (câu nghe đang đọc đề [doc]: "· thầy đang đọc đề") · "Hết buổi · thầy hỏi
+ * học tiếp".
  */
-export function dongHud(r: BuoiRun, dangDung: boolean): string {
+export function dongHud(r: BuoiRun, dangDung: boolean, doc = false): string {
   const t = trangThaiBuoi(r);
   const dang = dangDung ? 'đã tạm dừng' : 'đang giảng';
   const bo = r.lesson.cap === KHOA_BO_THU;
   if (t.k === 'giang') return `${bo ? 'Bộ' : 'Từ'} ${t.i} / ${t.n} · ${dang}`;
-  if (t.k === 'hoi') return `Câu hỏi ${t.q} / ${t.n} · ${t.lai ? 'thầy giảng lại' : 'thầy đang hỏi'}`;
+  if (t.k === 'hoi') return `Câu hỏi ${t.q} / ${t.n} · ${t.lai ? 'thầy giảng lại' : doc ? 'thầy đang đọc đề' : 'thầy đang hỏi'}`;
   if (t.k === 'het') return 'Hết buổi · thầy hỏi học tiếp';
   return `${r.words.length} ${bo ? 'bộ' : 'từ'} mới · ${dang}`;
 }

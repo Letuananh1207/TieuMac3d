@@ -47,7 +47,10 @@ body #soTuPanel{--cell:108px;--tab:79px}
 .st-tp-cau{align-self:stretch;display:flex;flex-direction:column;gap:6px}
 .st-tp-dong{display:flex;align-items:center;gap:12px}
 .st-tp-cau-han{flex:1;min-width:0;font-family:var(--han);font-size:34px;font-weight:700;line-height:1.25;color:var(--tv-ink)}
-.tv-nghe.st-tp-nghe{width:50px;height:50px}
+.st-tp-am .tv-nghe{width:50px;height:50px}
+.tv-nghe.st-tp-nghe{width:36px;height:36px;border-width:2.5px;box-shadow:0 2px 0 #D2B38F}
+.tv-nghe.st-tp-nghe.dang{box-shadow:0 2px 0 #B98B5E}
+.tv-nghe.st-tp-nghe.im{box-shadow:none}
 .st-tp-cau-py{font-size:17px;font-weight:700;line-height:1.3}
 .st-tp-cau-nghia{font-size:15px;line-height:1.35;color:#8A6A52}
 .st-tp-noi{align-self:stretch;margin-top:6px;display:flex;flex-direction:column;gap:3px;padding:8px 12px;border-radius:10px;background:var(--paper-2);font-size:13px;font-weight:700;line-height:1.35}

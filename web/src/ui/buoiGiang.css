@@ -26,6 +26,10 @@ body.buoi-giang :is(#joy,#joyGhost,#actions,#talk,#seat,#exit,#toolbar,.mini-map
 .lg-nut button{position:relative;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;color:var(--slate);background:rgba(244,247,246,.86);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);-webkit-backdrop-filter:var(--blur-hud);backdrop-filter:var(--blur-hud);transition:transform .08s;touch-action:manipulation;cursor:pointer}
 .lg-nut button:active{transform:scale(.94);background:rgba(220,228,225,.92)}
 .lg-nut button.on{color:#fff;background:var(--jade);border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(212,166,74,.35),var(--shadow-hud)}
+/* câu nghe đang đọc đề (thiết kế 2026-12-02.3 `NutLoa-trang-thai`): loa + vòng ngọc chạy quanh nút, 0,9 s / vòng */
+.lg-nut button .lg-vong{position:absolute;inset:-5px;width:62px;height:62px;pointer-events:none;animation:lg-vong .9s linear infinite}
+@keyframes lg-vong{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lg-nut button .lg-vong{animation:none}}
 .lg-nut .lbl{font-size:11px;font-weight:700;color:var(--slate);background:rgba(244,247,246,.82);border-radius:999px;padding:1px 7px;white-space:nowrap}
 
 .lg-dong{position:fixed;z-index:7;right:calc(var(--sa-right) + 12px);top:calc(var(--sa-top) + 50px);width:40px;height:40px;border-radius:50%;box-sizing:border-box;padding:0;border:3px solid #fff;background:var(--lacquer);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation}

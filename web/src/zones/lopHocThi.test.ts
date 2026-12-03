@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { dangCoAm } from './tuVung/cauHoi';
 import { batDauThi, cauCuoi, chonThi, examQuestions, gradeExam, sangCau, soDaLam, tuCuaCap, tuLamSai } from './lopHocThi';
-import { CAU_NGHE } from './tuVung/cauHoi';
 
 describe('R-LOP-4: đề 30 câu', () => {
   test('30 từ khác nhau, đều của cấp; mỗi câu 4 phương án, đúng 1', () => {
@@ -18,13 +18,20 @@ describe('R-LOP-4: đề 30 câu', () => {
     expect(tuCuaCap(1)).toHaveLength(152);
   });
 
-  test('dạng câu trộn đều; câu nghe chưa có giao diện → câu chữ', () => {
+  test('dạng câu trộn đều a · c · d · b · e; câu nghe chỉ với từ có âm (thiết kế 2026-12-02.3)', () => {
     const qs = examQuestions(1, 7);
     const dem = new Map<string, number>();
     for (const q of qs) dem.set(q.kind, (dem.get(q.kind) ?? 0) + 1);
-    if (!CAU_NGHE) expect([...dem.keys()].sort()).toEqual(['chu-nghia', 'chu-pinyin', 'nghia-chu']);
-    expect(dem.get('chu-pinyin')).toBeGreaterThanOrEqual(7);
-    expect(dem.get('nghia-chu')).toBeGreaterThanOrEqual(7);
+    expect([...dem.keys()].sort()).toEqual(['chu-nghia', 'chu-pinyin', 'nghe-chu', 'nghe-nghia', 'nghia-chu']);
+    expect(dem.get('chu-pinyin')).toBe(6);
+    for (const q of qs) if (q.kind === 'nghe-nghia' || q.kind === 'nghe-chu') expect(q.word.am, q.word.id).toBe(true);
+  });
+
+  test('từ chưa có âm → câu nghe đổi sang câu chữ (b → a, e → d)', () => {
+    expect(dangCoAm('nghe-nghia', { am: false })).toBe('chu-nghia');
+    expect(dangCoAm('nghe-chu', { am: false })).toBe('nghia-chu');
+    expect(dangCoAm('nghe-chu', { am: true })).toBe('nghe-chu');
+    expect(dangCoAm('chu-pinyin', { am: false })).toBe('chu-pinyin');
   });
 
   test('cùng hạt cùng đề; khác hạt khác đề; cấp chưa có bài → rỗng', () => {
