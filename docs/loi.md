@@ -19,6 +19,30 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Bậc đá đông Đồi Chè (từ lối lát chè trên cùng xuống bãi biển "Đồi Chè") không đi được
+
+- Trạng thái: chờ thử máy · Mức độ: chặn dùng (nhân vật không đi được) · Phần: mặt đất — `design/scene/scene.json` `terrain.stairs[2]` (x 27,5, z −36,5 … −47,2), `web/src/scene/terrainHeight.ts`, `web/src/player/controller.ts` (`canStep`)
+- Báo: 2026-12-03 (V-304) — "cầu thang gần đồi chè vẫn chưa đi được". Ảnh `docs/tasks/anh/V304-cau-thang-che.png`: từ lối lát xám có lan can đá trắng trụ tròn, bậc đá trắng dài đi xuống về phía bãi cỏ có đèn đá, biển gỗ "…chè", luống chè xanh. ("vẫn": V-296 vừa đổi đầu bậc lên 5,5 m.)
+- Các bước: 1. Lên sân Truyền Tống Đài 2. Qua khe lan can đông (z −48) theo lối lát chè tới đầu bậc đá (27,5; −48) 3. Đi xuống bậc (hoặc từ bãi biển "Đồi Chè" (27,5; −36) đi lên).
+- Mong đợi / thực tế: xuống / lên hết bậc / đứng khựng ở đầu bậc (y 5,5, z −47,05) và ở chân bậc (y 0,22, z −37).
+- Bằng chứng: ảnh trên; test đỏ `'R-VA-2 (L-?1): …'` (kẹt đúng hai chỗ đó).
+
+**Sửa**
+- Nguyên nhân: không phải lan can (khe đầu bậc mở, không vật cản dọc bậc). Mặt đi trên bậc lấy theo **lưới địa hình ô 2 m**:
+  bậc rộng 1,8 tâm x 27,5 nằm giữa hai cột nút x 26 và x 28; cột x 26 rơi vào mép luống chè bậc dưới / giữa (y 0,9 / 2,7)
+  hoặc đất tự nhiên (ngoài `blend` 0,5) → mặt bậc lún gồ (đầu bậc 5,5 → 4,34 trong 0,5 m, z −45 → −44,5 lại gồ lên
+  0,46) → tam giác lưới dốc > 35°, `canStep` chặn cả lên lẫn xuống.
+- Đặc tả: `stairs[2]` thêm `"pad": true` (V-223 — đi trên tấm dốc đúng mặt bậc thay vì lưới; bậc thẳng trục) → mặt bậc dốc đều
+  5,5 → 0 (≈ 27°). Không đổi code, không đổi hình bậc.
+- Test: `web/src/thangDoiXung.test.ts` — `'R-VA-2 (L-?1): từ sân Truyền Tống Đài theo lối lát chè xuống bậc đá đông …'`,
+  `'… từ chân bậc đá đông leo lên …'` (đỏ → xanh); thêm chiều xuống của các thang khác quanh sân (thang đông / tây Học
+  Đường, bậc nam đài + Thiên Bậc) — đều xanh. Luật R-VA-2 thêm ví dụ (chưa chép online).
+- Thử máy: `npm run dev` → sân Truyền Tống Đài → khe lan can đông → lối lát chè → đi xuống bậc đá tới biển "Đồi Chè", rồi đi
+  ngược lên. Ảnh sau: `docs/tasks/anh/V304-sau.png`.
+
+**Lịch sử**
+- 2026-12-03: ghi + sửa (V-304) → chờ thử máy.
+
 ### L-43 · Lão Canh gõ mõ đầu giờ: giơ nhầm tay cầm mõ lên làm dùi
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ (chỉ thấy 12 s đầu giờ, nhìn kỹ) · Phần: NPC Lão Canh (`web/src/player/dang7.ts` `goMoDang`) · Quy tắc: R-NPC-8
