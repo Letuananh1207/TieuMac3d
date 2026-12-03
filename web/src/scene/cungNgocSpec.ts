@@ -100,6 +100,20 @@ export interface FishSchoolSpec {
   speed: number;
 }
 
+/**
+ * Một loài cá cảnh trong đàn (V-310): màu lưng (đậm) → bụng (nhạt), vảy gợi bằng sọc / mảng `stripe`, vây + đuôi `fin`, mắt
+ * `eye` + chấm sáng `glint`. `pattern`: `koi` = mảng loang (cá chép đỏ – trắng), `soc` = sọc vảy ngang thân.
+ */
+export interface FishKindSpec {
+  back: string;
+  belly: string;
+  stripe: string;
+  fin: string;
+  eye: string;
+  glint: string;
+  pattern: 'koi' | 'soc';
+}
+
 /** Công trình (V-275 đợt 1): danh sách ở `congTrinhBienSpec.ts`; trang trí (V-278): `trangTriBienSpec.ts` — rỗng = như cũ. */
 export interface SeaFloorSpec extends SeaTownSpec, SeaDecorSpec {
   palace: SeaPalaceSpec;
@@ -112,6 +126,8 @@ export interface SeaFloorSpec extends SeaTownSpec, SeaDecorSpec {
   beams: SunBeamSpec[];
   bubbles: BubbleSpec[];
   fish: FishSchoolSpec[];
+  /** loài cá trộn trong mỗi đàn (V-310, tối đa 3 — một draw call cho cả đàn); rỗng = cá trơn màu `colors.fish` */
+  fishKinds: FishKindSpec[];
   /** độ đậm vệt nắng 0…1 (cộng màu `colors.beam` × số này — số nhỏ, vì cộng sau khi đổi sang sRGB) */
   beamOpacity: number;
   /** cuội viền hai mép lối đi (`paths`) */
@@ -177,6 +193,11 @@ export const DEFAULT_SEA_FLOOR: SeaFloorSpec = {
   beams: [],
   bubbles: [],
   fish: [],
+  fishKinds: [
+    { back: '#f2552e', belly: '#fff6ec', stripe: '#fbf3ea', fin: '#ffd2bc', eye: '#1c1a22', glint: '#ffffff', pattern: 'koi' }, // chép đỏ – trắng
+    { back: '#f08418', belly: '#ffe07a', stripe: '#d9620e', fin: '#ffb85a', eye: '#1c1a22', glint: '#ffffff', pattern: 'soc' }, // vàng – cam
+    { back: '#2f9f9c', belly: '#eef6f6', stripe: '#bfe3e0', fin: '#8fe0d6', eye: '#1c1a22', glint: '#ffffff', pattern: 'soc' }, // xanh ngọc – bạc
+  ],
   beamOpacity: 0.1,
   pathPebbles: false,
   yardPebbles: false,
