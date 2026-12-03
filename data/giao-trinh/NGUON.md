@@ -7,5 +7,6 @@
 - **Không** chép vào repo: tệp PDF, bài khoá, hội thoại, bài tập, giải thích ngữ pháp, hình, nghĩa tiếng Anh của sách. Danh mục từ
   theo bài là dữ kiện ngắn, dùng để xếp từ ôn theo bài.
 - Tên bài tiếng Việt trong `hskK4.ts` là **tự dịch ngắn**. Nghĩa, câu ví dụ của từ lấy từ sổ tự soạn `web/src/zones/sach/hsk30-*.ts`;
-  từ chưa có trong sổ (`THIEU`) có nghĩa ngắn **tự viết** (`tuViet: true`), cấp HSK 3.0 đối chiếu `data/hsk30/hsk30.tsv`.
+  187 từ chưa có trong sổ (`THIEU`) soạn đủ ở sổ mở rộng `web/src/zones/giaoTrinh/hskK4Them.ts` (V-321): nghĩa + câu ví dụ
+  **tự soạn** (không chép câu sách), cấp HSK 3.0 đối chiếu `data/hsk30/hsk30.tsv`.
 - Sách theo đề cương **HSK mới (3.0, GF0025-2021)** cấp 4 "có mở rộng" (lời nói đầu sách) — không phải *HSK Standard Course* (HSK 2.0, BLCU).
