@@ -15,6 +15,7 @@ import { WalletRoom } from './walletRoom';
 import { DoiQua } from './doiQua';
 import { NhiemVu } from './nhiemVu';
 import { NhiemVuHud, tenNpcMoiCanh } from './nhiemVuHud';
+import { MuiTenDat } from './scene/muiTenDat';
 import { AreaMapRoom } from './areaMapRoom';
 import { OrbitCamera } from './input/orbitCamera';
 import { attachPointerInput } from './input/pointers';
@@ -858,6 +859,7 @@ async function boot(): Promise<void> {
     npcs: npcSet.npcs,
     areaMap,
     groundAt,
+    muiTen: new MuiTenDat(scene, (x, z, y) => world.surface.heightAt(x, z, y)),
     tenNpc: (n) => dialogFor(n)?.name ?? tenNpcMoiCanh(n) ?? n,
     dinhBong: (n) => chat.dinhBong(n),
     soDoi: () => {

@@ -82,11 +82,6 @@ body.ban-may .nv-npc>.nv-dau{--d:40px}
 .nv-mep{position:absolute;left:0;top:0;width:0;height:0}
 .nv-mep>.nv-dau{--d:26px;position:absolute;left:-13px;top:-13px}
 .nv-mep>i{position:absolute;left:-5px;top:-5px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--nv-son);transform-origin:5px 5px}
-/* mũi tên chữ V ngọc trên mặt đất — MỘT chiếc 48, cách chân 80, viền bóng, nhịp sáng nhẹ (V-282: người dùng muốn 1 mũi tên, xa người) */
-.nv-ten-v{position:absolute;left:0;top:0;width:0;height:0}
-.nv-ten-v svg{position:absolute;display:block;left:80px;top:-24px;width:48px;height:48px;filter:drop-shadow(0 2px 3px rgba(20,40,32,.55));animation:nv-v-chay 1.4s ease-in-out infinite}
-@keyframes nv-v-chay{0%,100%{opacity:.7;transform:translateX(0)}50%{opacity:1;transform:translateX(8px)}}
-@media (prefers-reduced-motion:reduce){.nv-ten-v svg{animation:none}}
 
 /* ---------- biển danh hiệu (triện gỗ — components 2026-12-02.1), cỡ theo --bk ---------- */
 .nv-bien{--bk:1;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:calc(var(--bk) * 92px);height:calc(var(--bk) * 34px);

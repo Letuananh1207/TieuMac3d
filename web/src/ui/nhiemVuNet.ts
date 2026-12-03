@@ -52,9 +52,3 @@ export function chuHan<K extends keyof HTMLElementTagNameMap>(tag: K, cls: strin
   return e;
 }
 
-/** Hai chữ V (mũi tên dưới chân / mép): SVG ngọc viền trắng. */
-export function chuV(size: number, cls: string): SVGElement {
-  const s = svgIcon([['path', { d: 'M4 3 L22 13 L4 23 L9 13Z' }]], size, '0 0 26 26', { fill: '#3E8C6A', stroke: '#fff', 'stroke-width': '2.2', 'stroke-linejoin': 'round' });
-  s.setAttribute('class', cls);
-  return s;
-}

@@ -10,6 +10,7 @@ import type { AreaMapRoom } from './areaMapRoom';
 import type { NhiemVu } from './nhiemVu';
 import type { Npc } from './player/npc';
 import { loadScene } from './scene/loadSpec';
+import type { MuiTenDat } from './scene/muiTenDat';
 import type { SceneSpec } from './scene/spec';
 import { tenCapNv } from './zones/nhiemVu/kieu';
 import { danhHieu, dauNpc } from './zones/nhiemVu/trangThai';
@@ -50,6 +51,8 @@ export interface NhiemVuHudHost {
   npcs: readonly Npc[];
   areaMap: AreaMapRoom;
   groundAt(x: number, z: number): number;
+  /** mũi tên chữ V trên mặt đất (V-295) */
+  muiTen: MuiTenDat;
   tenNpc(npc: string): string;
   /** đỉnh bong bóng chat của NPC (px) nếu đang hiện */
   dinhBong(npc: string): number | null;
@@ -190,6 +193,7 @@ export class NhiemVuHud {
       theoDoi,
       hidden: !mini || this.so.isOpen,
     });
+    this.host.muiTen.update(f.player, theoDoi ? this.dichCanh : null, mini && !this.so.isOpen);
     this.veDanhHieu();
   }
 

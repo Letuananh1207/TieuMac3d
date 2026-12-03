@@ -1,12 +1,12 @@
 /**
  * Dấu nhiệm vụ trên cảnh (R-NHIEM-9; thiết kế 2026-12-02.1 (C)(D) — `NhiemVu-dau-npc`, `NhiemVu-ban-do`): "!" / "?" trên đầu NPC
  * (chủ trò có bong bóng trò → huy hiệu góc trên phải bong bóng; bong bóng chat đang hiện → dấu lên trên bong bóng), "?" ngoài màn
- * ≤ 25 m ở mép màn (chỉ khi không theo dõi), mũi tên chữ V ngọc dưới chân chỉ về đích theo dõi (≤ 5 m tắt), đích ngoài màn = tròn
- * ngọc ở mép + "{nơi} · {m} m". Toàn **DOM chiếu toạ độ** mỗi khung như bong bóng chat — 0 draw call (quy tắc 4).
+ * ≤ 25 m ở mép màn (chỉ khi không theo dõi), (mũi tên chữ V chỉ đích theo dõi nằm trên mặt đất —
+ * `scene/muiTenDat.ts`, V-295). Toàn **DOM chiếu toạ độ** mỗi khung như bong bóng chat — 0 draw call (quy tắc 4).
  */
 import * as THREE from 'three';
 import { h } from './chatText';
-import { chuV, dauTron } from './nhiemVuNet';
+import { dauTron } from './nhiemVuNet';
 
 /** Một NPC có dấu trong cảnh. */
 export interface NpcDau {
@@ -43,7 +43,6 @@ export interface CanhFrame {
   hidden: boolean;
 }
 
-const GAN_TAT = 5;
 const MEP_XA = 25;
 const DAU_LEN = 6;
 
@@ -74,16 +73,12 @@ export class NhiemVuCanh {
   private readonly root = h('div');
   private readonly dau = new Map<string, { el: HTMLElement; kieu: string }>();
   private readonly mep = new Map<string, { el: HTMLElement; mui: HTMLElement }>();
-  private readonly tenV = h('div', 'nv-ten-v');
   private readonly v = new THREE.Vector3();
   private readonly w = new THREE.Vector3();
 
   constructor() {
     this.root.id = 'nvCanh';
     this.root.setAttribute('aria-hidden', 'true');
-    this.tenV.append(chuV(48, 'a'));
-    this.tenV.hidden = true;
-    this.root.append(this.tenV);
     document.body.append(this.root);
   }
 
@@ -139,7 +134,6 @@ export class NhiemVuCanh {
     }
     for (const [id, d] of this.dau) if (!conDau.has(id)) (d.el.remove(), this.dau.delete(id));
     for (const [id, d] of this.mep) if (!conMep.has(id)) (d.el.remove(), this.mep.delete(id));
-    this.veDich(f);
   }
 
   private dauCua(n: NpcDau): { el: HTMLElement; kieu: string } {
@@ -170,25 +164,5 @@ export class NhiemVuCanh {
       this.mep.set(id, e);
     }
     return e;
-  }
-
-  /** Mũi tên chữ V quanh chân chỉ về đích. */
-  private veDich(f: CanhFrame): void {
-    const d = f.theoDoi ? f.dich : null;
-    const xa = d ? Math.hypot(d.x - f.player.x, d.z - f.player.z) : 0;
-    if (!d || xa <= GAN_TAT) {
-      this.tenV.hidden = true;
-      return;
-    }
-    // mũi tên: hướng trên màn từ chân tới điểm cách chân 1,5 m về phía đích
-    const chan = this.chieu(this.w.copy(f.player), f.camera);
-    const k = 1.5 / xa;
-    const toi = this.chieu(this.v.set(f.player.x + (d.x - f.player.x) * k, f.player.y, f.player.z + (d.z - f.player.z) * k), f.camera);
-    if (chan && toi) {
-      const goc = Math.atan2(toi.y - chan.y, toi.x - chan.x);
-      this.tenV.hidden = false;
-      this.tenV.style.transform = `translate(${Math.round(chan.x)}px,${Math.round(chan.y)}px) rotate(${goc}rad) scaleY(.7)`;
-    } else this.tenV.hidden = true;
-    // đích ngoài màn: không dấu mép (bỏ 2026-12-03, R-NHIEM-9) — chỉ mũi tên + vòng ngọc trên bản đồ
   }
 }
