@@ -1,30 +1,27 @@
 /**
- * Một ván trò từ vựng (R-TRO-4, V-262): câu lần lượt, 3 mạng, sai mất mạng + bỏ phương án sai (gợi ý), sao = mạng còn lại.
- * Dùng chung cho trò chọn đáp án (Câu cá; sau: Đưa cá, Mò ngọc). Thuần, không DOM.
+ * Một ván trò từ vựng (R-TRO-4, V-262 → V-324): câu lần lượt, **không mạng** — sai thì bỏ phương án sai (gợi ý), lượt hỏi tiếp tới khi
+ * đúng; ván luôn chạy hết lượt; sao theo % đúng lần đầu (`saoTheoTiLe`). Dùng chung Câu chữ ghép từ, Cua về vỏ, Lặn theo tiếng tù và.
+ * Thuần, không DOM.
  */
+import { saoTheoTiLe } from './bai';
 import type { CauTro } from './de';
-
-/** Số mạng mỗi ván (R-TRO-4). */
-export const MANG_VAN = 3;
 
 export type KetQuaChon = 'dung' | 'sai' | 'bo-qua';
 
 export interface KetQuaVan {
-  /** sao 0…3 (0 = thua) */
+  /** sao 0…3 theo % đúng lần đầu (R-TRO-4) */
   sao: number;
-  thua: boolean;
   /** số câu đúng ngay lần đầu */
   dungLanDau: number;
   /** số câu đã xong */
   xong: number;
   tong: number;
-  /** mã từ đã trả lời sai (theo thứ tự gặp) */
+  /** mã từ đã trả lời sai (theo thứ tự gặp) — chỉ để đánh dấu trên thẻ kết quả, không ôn lại */
   sai: string[];
 }
 
 export class Van {
   private i = 0;
-  private mangCon = MANG_VAN;
   private readonly boCau = new Set<number>();
   private readonly saiIds: string[] = [];
   private saiCauNay = false;
@@ -46,8 +43,9 @@ export class Van {
     return this.cau.length;
   }
 
-  get mang(): number {
-    return this.mangCon;
+  /** Số lượt đã sai ít nhất một lần (gợi ý kéo chỉ hiện khi chưa sai lần nào). */
+  get soSai(): number {
+    return this.saiIds.length;
   }
 
   /** Phương án đã bị loại ở câu đang hỏi (cá sai đã bơi đi — R-TRO-6). */
@@ -55,15 +53,11 @@ export class Van {
     return this.boCau;
   }
 
-  get thua(): boolean {
-    return this.mangCon <= 0;
-  }
-
   get ketThuc(): boolean {
-    return this.thua || this.i >= this.cau.length;
+    return this.i >= this.cau.length;
   }
 
-  /** Chạm phương án [k] của câu đang hỏi. Đúng → sang câu sau; sai → −1 mạng, phương án bị loại; đã loại / hết ván → bỏ qua. */
+  /** Chạm phương án [k] của câu đang hỏi. Đúng → sang câu sau; sai → lượt tính sai, phương án bị loại; đã loại / hết ván → bỏ qua. */
   chon(k: number): KetQuaChon {
     const c = this.hienTai;
     if (!c || this.boCau.has(k) || k < 0 || k >= c.phuongAn.length) return 'bo-qua';
@@ -74,29 +68,29 @@ export class Van {
       this.saiCauNay = false;
       return 'dung';
     }
-    this.mangCon--;
     this.boCau.add(k);
-    this.saiCauNay = true;
-    if (!this.saiIds.includes(c.tu.id)) this.saiIds.push(c.tu.id);
+    this.ghiSai(c);
     return 'sai';
   }
 
   /**
-   * Lỡ câu đang hỏi (Đưa cá: cá bơi hết làn chưa vào hang — R-TRO-10): −1 mạng, từ ghi sai, không loại phương án nào; câu vẫn
-   * hỏi tiếp.
+   * Lỡ câu đang hỏi (Cua về vỏ: cá bơi hết làn chưa vào hang — R-TRO-10; Lặn: hết giờ — R-TRO-16): lượt tính sai, không loại phương án
+   * nào; câu vẫn hỏi tiếp trong cùng lượt (không đưa lại ở lượt sau).
    */
   lo(): KetQuaChon {
     const c = this.hienTai;
     if (!c) return 'bo-qua';
-    this.mangCon--;
-    this.saiCauNay = true;
-    if (!this.saiIds.includes(c.tu.id)) this.saiIds.push(c.tu.id);
+    this.ghiSai(c);
     return 'sai';
   }
 
-  /** Kết quả (gọi khi `ketThuc`): sao = mạng còn lại, thua = 0 (R-TRO-4). */
+  private ghiSai(c: CauTro): void {
+    this.saiCauNay = true;
+    if (!this.saiIds.includes(c.tu.id)) this.saiIds.push(c.tu.id);
+  }
+
+  /** Kết quả (gọi khi `ketThuc`): sao theo % đúng lần đầu (R-TRO-4). */
   ketQua(): KetQuaVan {
-    const thua = this.thua;
-    return { sao: thua ? 0 : Math.min(3, this.mangCon), thua, dungLanDau: this.dung1, xong: this.i, tong: this.cau.length, sai: [...this.saiIds] };
+    return { sao: saoTheoTiLe(this.dung1, this.cau.length), dungLanDau: this.dung1, xong: this.i, tong: this.cau.length, sai: [...this.saiIds] };
   }
 }

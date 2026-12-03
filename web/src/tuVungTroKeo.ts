@@ -112,7 +112,7 @@ export class DuaCaCanh implements TroCanh {
 
   /** Mất đèn (sai hang / lỡ làn): rung đề, đèn vừa tắt nảy, tiếng sai, Tiểu Mặc buồn. */
   private matDen(t: number, tieng: 'dap' | 'lo'): void {
-    this.ph.sai(t, this.van.mang);
+    this.ph.sai(t);
     this.tt.ketQua(t, false, false);
     this.m.am(tieng);
     this.m.am('sai');
@@ -153,7 +153,7 @@ export class DuaCaCanh implements TroCanh {
         if (n) vienNhan(g, nghiaNgan(p.meaning), n.x, n.y, { size: 13, font: FONT_VIET, minW: 58, h: 23, mo: this.van.daBo.has(i), maxW: 170 });
       });
     // gợi ý kéo (màn 1, cá đầu, chưa chạm): đường chấm + bàn tay
-    if (caNay && this.m.man === 1 && this.van.daXong === 0 && this.van.mang === 3 && !this.giu && this.soGiay(t) < 4) {
+    if (caNay && this.m.man === 1 && this.van.daXong === 0 && this.van.soSai === 0 && !this.giu && this.soGiay(t) < 4) {
       const h = HANG[0];
       g.save();
       g.setLineDash([5, 6]);
@@ -186,13 +186,13 @@ export class DuaCaCanh implements TroCanh {
       const pv = phongVao(t - this.tRa, this.ph.giam);
       this.veCa(g, caNay.x, caNay.y, c.tu.han, this.giu ? 1.06 : pv.k, pv.alpha, lacGoc(t - this.tSai, this.ph.giam));
     }
-    veHud(g, art, this.hud, { de: this.vaoHang?.chu ?? c?.tu.han ?? '', diem: `${this.van.daXong} / ${this.van.tong}`, mang: this.van.mang, font: FONT_HAN, size: 26, ph: this.ph, t });
+    veHud(g, art, this.hud, { de: this.vaoHang?.chu ?? c?.tu.han ?? '', diem: `${this.van.daXong} / ${this.van.tong}`, mang: null, font: FONT_HAN, size: 26, ph: this.ph, t });
     if (this.van.ketThuc && !this.vaoHang) {
       if (this.hetLuc < 0) {
         this.hetLuc = t;
-        this.tt.hetVan(!this.van.thua);
+        this.tt.hetVan(true);
       }
-      if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
+      if (!this.daBao && t - this.hetLuc >= KET_THUC.choThang) {
         this.daBao = true;
         this.m.xong(this.van.ketQua());
       }

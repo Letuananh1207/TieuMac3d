@@ -87,7 +87,7 @@ export function veHud(
   g: CanvasRenderingContext2D,
   art: TroArt,
   h: BoHud,
-  o: { de: string | null; diem: string; mang: number; font?: string; size?: number; ph?: PhanHoi; t?: number },
+  o: { de: string | null; diem: string; mang: number | null; font?: string; size?: number; ph?: PhanHoi; t?: number },
 ): void {
   const t = o.t ?? 0;
   const dx = o.ph?.deDx(t) ?? 0;
@@ -118,6 +118,8 @@ export function veHud(
   vietChu(g, o.diem, ox, oy, { size: 13 * k, font: FONT_VIET, color: MAU_CHU_HUD, maxW: ow * k });
   o.ph?.veDiem(g, t, ox, oy, FONT_VIET);
   veHinh(g, art[h.dong], VI_TRI[h.dong as keyof typeof VI_TRI]);
+  // trò không mạng (V-324 — R-TRO-4): không vẽ biểu tượng mạng
+  if (o.mang === null) return;
   const mv = VI_TRI[h.mang as keyof typeof VI_TRI];
   for (let i = 0; i < 3; i++) {
     const x = mv[0] + i * h.mangBuoc;

@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { napCap, TU_SO, tuTheoMa, type Tu } from '../../zones/tuVung/tu';
 import { caTaiDiem, LAN_Y, tocDoCa, viTriCa, X_MAX, X_MIN, xepCa } from './cauCa';
-import { cauNghiaChu, nghiaNgan, thuTuCau, tuCuaCap } from './de';
-import { chiaMan, manMoCaoNhat, oNut, soTrang, trangCuaMan, trangThaiMan } from './man';
+import { cauNghiaChu, nghiaNgan, tuCuaCap } from './de';
+import { oNut, saoCuaMan, soTrang, trangCuaMan } from './man';
 import { Van } from './van';
 
 /** rng cố định (LCG) — lặp lại được */
@@ -17,51 +17,23 @@ beforeAll(async () => {
   hsk4 = tuCuaCap(TU_SO, 4);
 });
 
-describe('R-TRO-2: chia màn', () => {
-  test('HSK 4 (1 000 từ) → 100 màn × 10 từ, 5 trang; theo thứ tự sổ', () => {
-    expect(hsk4).toHaveLength(1000);
-    const man = chiaMan(hsk4);
-    expect(man).toHaveLength(100);
-    expect(man.every((m) => m.length === 10)).toBe(true);
-    expect(man[0][0]).toBe(hsk4[0]);
-    expect(soTrang(man.length)).toBe(5);
-  });
-  test('mảnh cuối < 5 từ gộp vào màn trước; ≥ 5 thành màn riêng', () => {
-    const a = Array.from({ length: 1003 }, (_, i) => i);
-    expect(chiaMan(a)).toHaveLength(100);
-    expect(chiaMan(a)[99]).toHaveLength(13);
-    const b = Array.from({ length: 1006 }, (_, i) => i);
-    expect(chiaMan(b)).toHaveLength(101);
-    expect(chiaMan(b)[100]).toHaveLength(6);
-    expect(chiaMan([1, 2, 3])).toEqual([[1, 2, 3]]);
-  });
-  test('trang của màn: 1–20 trang 0, 21 trang 1', () => {
+describe('R-TRO-3: màn chọn bài — 2 trang 4A / 4B, không khoá, đường rắn', () => {
+  test('20 bài → 2 trang × 10; bài 1–10 trang 0, 11–20 trang 1', () => {
+    expect(soTrang(20)).toBe(2);
     expect(trangCuaMan(1)).toBe(0);
-    expect(trangCuaMan(20)).toBe(0);
-    expect(trangCuaMan(21)).toBe(1);
+    expect(trangCuaMan(10)).toBe(0);
+    expect(trangCuaMan(11)).toBe(1);
+    expect(trangCuaMan(20)).toBe(1);
   });
-});
-
-describe('R-TRO-3: khoá màn, sao cao nhất, đường rắn', () => {
-  test('mới chơi: màn 1 mở, màn 2 khoá; qua màn 1 → màn 2 mở', () => {
-    expect(trangThaiMan([], 1)).toEqual({ kind: 'mo', sao: 0 });
-    expect(trangThaiMan([], 2)).toEqual({ kind: 'khoa' });
-    expect(trangThaiMan([2], 1)).toEqual({ kind: 'mo', sao: 2 });
-    expect(trangThaiMan([2], 2)).toEqual({ kind: 'mo', sao: 0 });
-    expect(trangThaiMan([2, 0], 3)).toEqual({ kind: 'khoa' });
-  });
-  test('màn mở cao nhất (chỗ Tiểu Mặc)', () => {
-    expect(manMoCaoNhat([], 100)).toBe(1);
-    expect(manMoCaoNhat([3, 1], 100)).toBe(3);
-    expect(manMoCaoNhat([3, 3, 3], 3)).toBe(3);
+  test('sao cao nhất từng bài; bài chưa chơi = 0 (không khoá)', () => {
+    expect(saoCuaMan([], 7)).toBe(0);
+    expect(saoCuaMan([0, 0, 2], 3)).toBe(2);
   });
   test('hàng 1 trái → phải, hàng 2 phải → trái', () => {
     expect(oNut(0)).toEqual({ hang: 0, cot: 0 });
     expect(oNut(4)).toEqual({ hang: 0, cot: 4 });
     expect(oNut(5)).toEqual({ hang: 1, cot: 4 });
     expect(oNut(9)).toEqual({ hang: 1, cot: 0 });
-    expect(oNut(10)).toEqual({ hang: 2, cot: 0 });
-    expect(oNut(19)).toEqual({ hang: 3, cot: 0 });
   });
 });
 
@@ -92,46 +64,42 @@ describe('R-TRO-5: nghĩa ngắn, đề nghĩa → chữ', () => {
   });
 });
 
-describe('R-TRO-4: ván — từ sai hỏi trước, mạng, sao = mạng còn lại', () => {
+describe('R-TRO-4: ván — không mạng, chạy hết lượt, sao theo % đúng lần đầu', () => {
   const cau = () => hsk4.slice(0, 10).map((t, i) => cauNghiaChu(t, hsk4, rng(i + 1)));
   const sai = (c: { dung: number }) => (c.dung + 1) % 4;
-  test('từ sai ván trước lên đầu, còn lại đủ', () => {
-    const man = hsk4.slice(0, 10);
-    const o = thuTuCau(man, [man[7].id, man[2].id], rng());
-    expect(o.slice(0, 2)).toEqual([man[2], man[7]]);
-    expect(new Set(o).size).toBe(10);
-  });
-  test('không sai → ★★★; sai 1 → ★★; sai 2 → ★', () => {
-    for (const [n, sao] of [[0, 3], [1, 2], [2, 1]] as const) {
+  test('10 lượt: sai 0 → ★★★ (100 %); sai 1 → ★★★ (90 %); sai 2 → ★★ (80 %); sai 4 → ★ (60 %); sai 6 → 0 sao, vẫn xong', () => {
+    for (const [n, sao] of [[0, 3], [1, 3], [2, 2], [4, 1], [6, 0]] as const) {
       const v = new Van(cau());
-      for (let i = 0; i < n; i++) expect(v.chon((v.hienTai!.dung + 1 + i) % 4)).toBe('sai');
-      while (!v.ketThuc) expect(v.chon(v.hienTai!.dung)).toBe('dung');
+      for (let i = 0; i < 10; i++) {
+        if (i < n) expect(v.chon(sai(v.hienTai!))).toBe('sai');
+        expect(v.chon(v.hienTai!.dung)).toBe('dung');
+      }
+      expect(v.ketThuc).toBe(true);
       const k = v.ketQua();
-      expect(k.sao).toBe(sao);
-      expect(k.thua).toBe(false);
-      expect(k.xong).toBe(10);
-      expect(k.dungLanDau).toBe(10 - (n > 0 ? 1 : 0));
+      expect(k).toMatchObject({ sao, xong: 10, tong: 10, dungLanDau: 10 - n });
     }
   });
-  test('sai lần 3 → thua, 0 sao; từ sai ghi lại', () => {
+  test('sai nhiều lần cùng một lượt: không thua, lượt vẫn hỏi tới khi đúng; từ sai không quay lại ở lượt sau', () => {
     const v = new Van(cau());
-    for (let i = 0; i < 6; i++) v.chon(v.hienTai!.dung);
-    const c7 = v.hienTai!;
-    v.chon(sai(c7));
-    v.chon((sai(c7) + 1) % 4 === c7.dung ? (sai(c7) + 2) % 4 : (sai(c7) + 1) % 4);
-    v.chon(v.hienTai!.dung);
-    v.chon(sai(v.hienTai!));
-    expect(v.ketThuc).toBe(true);
-    const k = v.ketQua();
-    expect(k).toMatchObject({ sao: 0, thua: true });
-    expect(k.sai[0]).toBe(c7.tu.id);
+    const c = v.hienTai!;
+    const sais = [0, 1, 2, 3].filter((k) => k !== c.dung);
+    for (const k of sais) expect(v.chon(k)).toBe('sai');
+    expect(v.ketThuc).toBe(false);
+    expect(v.hienTai).toBe(c);
+    v.chon(c.dung);
+    const sau: string[] = [];
+    while (!v.ketThuc) {
+      sau.push(v.hienTai!.tu.id);
+      v.chon(v.hienTai!.dung);
+    }
+    expect(sau).not.toContain(c.tu.id);
+    expect(v.ketQua().sai).toEqual([c.tu.id]);
   });
-  test('chạm cá đã bơi đi → bỏ qua, không mất mạng', () => {
+  test('chạm cá đã bơi đi → bỏ qua', () => {
     const v = new Van(cau());
     const s = sai(v.hienTai!);
     v.chon(s);
     expect(v.chon(s)).toBe('bo-qua');
-    expect(v.mang).toBe(2);
     expect(v.daBo.has(s)).toBe(true);
   });
 });

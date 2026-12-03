@@ -128,14 +128,14 @@ export class CauCaCanh implements TroCanh {
         if (!this.van.ketThuc) this.moiCau(t);
       }
     }
-    veHud(g, art, this.hud, { de: this.len?.hoi ?? c?.hoi ?? '', diem: `${this.van.daXong} / ${this.van.tong}`, mang: this.van.mang, ph: this.ph, t });
+    veHud(g, art, this.hud, { de: this.len?.hoi ?? c?.hoi ?? '', diem: `${this.van.daXong} / ${this.van.tong}`, mang: null, ph: this.ph, t });
     // hết ván → báo sau nhịp (R-TRO-14)
     if (this.van.ketThuc && !this.len) {
       if (this.hetLuc < 0) {
         this.hetLuc = t;
-        this.tt.hetVan(!this.van.thua);
+        this.tt.hetVan(true);
       }
-      if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
+      if (!this.daBao && t - this.hetLuc >= KET_THUC.choThang) {
         this.daBao = true;
         this.m.xong(this.van.ketQua());
       }
@@ -256,7 +256,7 @@ export class CauCaCanh implements TroCanh {
     } else if (kq === 'sai') {
       this.chay.set(ca.phuongAn, { t, x: p.x, y: p.y, huong: p.huong, kieu: ca.kieu });
       this.daySai = { t, x: p.x, y: p.y };
-      this.ph.sai(t, this.van.mang);
+      this.ph.sai(t);
       this.tt.ketQua(t, false);
       this.m.am('hoang');
       this.m.am('sai');

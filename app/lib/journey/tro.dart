@@ -3,7 +3,7 @@
 /// `web/src/zones/troLuu.ts` cho ví thử. Thuần Dart, không lưu (lưu: `progress_store.dart`, khoá `tro.sao`).
 library;
 
-/// Mã trò (`troAct.game`): Câu cá, Đưa cá về hang, Xâu chuỗi ngọc; trò mới thêm vào đây + `TRO_MA` của trang.
+/// Mã trò (`troAct.game`): Câu chữ ghép từ, Cua về vỏ, Dây ngọc thành câu, Lặn theo tiếng tù và (tên V-324 — R-TRO-19); trò mới thêm vào đây + `TRO_MA` của trang.
 const troGames = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'];
 
 /// Tiến độ một trò ở một cấp: [sao] cao nhất từng màn (chỉ số 0 = màn 1, 0 = chưa qua), [sai] = mã từ sai ván gần nhất theo
@@ -70,8 +70,8 @@ Map<String, Object?> troLuuJson(TroLuu luu) => {
 /// Tiến độ của trò [game] ở cấp [cap] (chưa có → rỗng).
 TroCap troCap(TroLuu luu, String game, int cap) => luu[game]?['$cap'] ?? TroCap.empty;
 
-/// Màn [man] (bắt đầu 1) đã mở chưa: màn 1 luôn mở, màn n cần màn n − 1 ≥ 1 sao (R-TRO-3).
-bool manDaMo(List<int> sao, int man) => man == 1 || (man > 1 && man - 2 < sao.length && sao[man - 2] > 0);
+/// Cấp lưu sao của trò ôn giáo trình 《新HSK教程4》 theo bài (V-324 — R-TRO-8): `man` = số bài; tách khỏi dữ liệu cũ theo màn HSK 4.
+const capGiaoTrinh = 0;
 
 /// Một ván vừa xong (`troAct {act: 'xong'}`).
 typedef TroVan = ({String game, int cap, int man, int sao, List<String> sai});
@@ -93,7 +93,7 @@ class TroGhi extends TroKetQua {
 class TroTuChoi extends TroKetQua {
   const TroTuChoi(this.reason);
 
-  /// `khoa` (màn chưa mở) · `bad` (sai dạng)
+  /// `bad` (sai dạng) — không còn khoá màn (V-324, R-TRO-3)
   final String reason;
 }
 
@@ -103,7 +103,6 @@ TroKetQua ketThucVan(TroLuu luu, TroVan v) {
     return const TroTuChoi('bad');
   }
   final cu = troCap(luu, v.game, v.cap);
-  if (!manDaMo(cu.sao, v.man)) return const TroTuChoi('khoa');
   final saoCu = v.man - 1 < cu.sao.length ? cu.sao[v.man - 1] : 0;
   final saoMoi = v.sao > saoCu ? v.sao - saoCu : 0;
   final sao = [...cu.sao];

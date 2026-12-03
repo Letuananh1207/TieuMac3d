@@ -30,7 +30,7 @@ describe('R-NPC-2 thoại gọn (V-315), R-DIEM-5, R-NHIEM-1, R-NHIEM-6', () => 
 
   it('chủ trò: "Chơi …" · "Đổi quà" · "Hỏi chuyện" (→ "Cách chơi") · "Tạm biệt" (R-DIEM-5); Kỳ Muội / Cầm Nương "Đổi quà" đầu', () => {
     const g = gonThoai(of('quy-thua-tuong'), null, 0);
-    expect(dau(g).choices.map((c) => c.text)).toEqual(['Chơi Câu cá', 'Đổi quà', HOI_CHUYEN, 'Tạm biệt']);
+    expect(dau(g).choices.map((c) => c.text)).toEqual(['Chơi Câu chữ ghép từ', 'Đổi quà', HOI_CHUYEN, 'Tạm biệt']);
     const hoi = g.lines.find((l) => l.id === 'gon-hoi')!;
     expect(hoi.choices.map((c) => c.text)).toEqual(['Cách chơi', 'Tạm biệt']);
     expect(dau(gonThoai(of('quan-su'), null, 0)).choices.map((c) => c.text)).toEqual(['Đổi quà', HOI_CHUYEN, 'Tạm biệt']);

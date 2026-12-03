@@ -1,10 +1,11 @@
 /**
- * **Màn chọn màn** của trò từ vựng 2D (V-262 — R-TRO-2/3) trên `ui/tro/troCanvas.ts` theo ảnh mẫu 2026-11-24.2
+ * **Màn chọn bài** (trước: màn chọn màn) của trò từ vựng 2D (V-262 → V-324 — R-TRO-3) trên `ui/tro/troCanvas.ts` theo ảnh mẫu 2026-11-24.2
  * (`TroCungNgoc-chon-man-ngang.png` — giữ nền cũ khi 4 màn chơi đổi sang bộ v2, V-268). Ghép luật `games/tuVungTro/` với hình cắt từ
  * ảnh mẫu (`ui/tro/troArt.ts`); chỉ chữ / số / dây do code vẽ. Cùng tầng `main.ts` (ghép lớp). Màn chơi: `tuVungTroCau.ts`,
  * `tuVungTroKeo.ts`, `tuVungTroXau.ts`, `tuVungTroMo.ts`.
  */
-import { MAN_MOI_TRANG, NUT_MOI_HANG, manMoCaoNhat, oNut, soTrang, trangThaiMan } from './games/tuVungTro/man';
+import { BAI_MOI_TRANG } from './games/tuVungTro/bai';
+import { NUT_MOI_HANG, oNut, saoCuaMan, soTrang, trangCuaMan } from './games/tuVungTro/man';
 import type { TroArt } from './ui/tro/troArt';
 import { VI_TRI } from './ui/tro/troArt';
 import { FONT_VIET, taiTam, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
@@ -41,27 +42,55 @@ export function veDauMan(g: CanvasRenderingContext2D, art: TroArt, de: string, d
   veHinh(g, art['nut-dong'], VI_TRI['nut-dong']);
 }
 
-/* ---------- màn chọn màn (R-TRO-2/3) ---------- */
+/* ---------- màn chọn bài (R-TRO-3 — V-324: không khoá, trang 4A / 4B, tên bài dưới vỏ) ---------- */
 
-/** Tâm 5 cột / 4 hàng vỏ sò như ảnh mẫu. */
+/** Tâm 5 cột / 2 hàng vỏ sò (10 bài một trang). */
 const COT_X = [191, 306, 421.5, 537, 652.5];
-const HANG_Y = [140, 201.5, 261.5, 322.5];
+const HANG_Y = [160, 287];
 /** Dây thừng chạy thấp hơn tâm vỏ một chút; vòng quay đầu ra ngoài cột đầu / cuối. */
 const DAY_DY = 6;
-const VONG_RA = 46;
+const VONG_RA = 52;
+/** Bề rộng tối đa một dòng tên bài dưới vỏ. */
+const TEN_W = 108;
 
 export interface ChonManMo {
   ten: string;
   soMan: number;
+  /** bài mỗi trang (mặc định 10 — R-TRO-3) */
+  moiTrang?: number;
   sao: () => readonly number[];
+  /** bài Tiểu Mặc đứng (bài chơi gần nhất) — mở ra ở trang của bài này */
+  dung: () => number;
+  /** tên bài tiếng Việt dưới vỏ */
+  tenMan?(man: number): string;
+  /** nhãn chấm phân trang ("4A", "4B") */
+  nhanTrang?(p: number): string;
   chon(man: number): void;
   dong(): void;
   /** tiếng bấm nút (R-TRO-12) */
   am(id: AmTro): void;
-  /** màn chưa chơi được (Mò ngọc thiếu âm — R-TRO-16): vỏ mờ + "Đang biên soạn", chạm không mở */
+  /** bài chưa chơi được (Lặn theo tiếng: thiếu âm — R-TRO-16): vỏ mờ + "Đang biên soạn", chạm không mở */
   bienSoan?(man: number): boolean;
-  /** cả trò chưa có màn chơi được → màn rỗng: ẩn vỏ sò, dây, phân trang (thẻ "Đang biên soạn" DOM — thiết kế 2026-12-02.2) */
+  /** cả trò chưa có bài chơi được → màn rỗng: ẩn vỏ sò, dây, phân trang (thẻ "Đang biên soạn" DOM — thiết kế 2026-12-02.2) */
   rong?: boolean;
+}
+
+/** Tách tên dài thành ≤ 2 dòng ở khoảng trắng gần giữa nhất (đo bằng [g]). */
+function dongTen(g: CanvasRenderingContext2D, ten: string, maxW: number): string[] {
+  if (g.measureText(ten).width <= maxW) return [ten];
+  const tu = ten.split(' ');
+  let best: string[] = [ten];
+  let lech = Infinity;
+  for (let k = 1; k < tu.length; k++) {
+    const a = tu.slice(0, k).join(' ');
+    const b = tu.slice(k).join(' ');
+    const d = Math.max(g.measureText(a).width, g.measureText(b).width);
+    if (d < lech) {
+      lech = d;
+      best = [a, b];
+    }
+  }
+  return best;
 }
 
 export class ChonManCanh implements TroCanh {
@@ -72,25 +101,29 @@ export class ChonManCanh implements TroCanh {
     private readonly art: TroArt,
     private readonly m: ChonManMo,
   ) {
-    this.trang = Math.floor((manMoCaoNhat(m.sao(), m.soMan) - 1) / MAN_MOI_TRANG);
+    this.trang = trangCuaMan(m.dung(), this.moiTrang);
+  }
+
+  private get moiTrang(): number {
+    return this.m.moiTrang ?? BAI_MOI_TRANG;
   }
 
   private nut(i: number): { x: number; y: number } {
     const { hang, cot } = oNut(i);
-    return { x: COT_X[cot], y: HANG_Y[hang] };
+    return { x: COT_X[cot], y: HANG_Y[hang] ?? HANG_Y[HANG_Y.length - 1] };
   }
 
   private get soNut(): number {
-    return Math.min(MAN_MOI_TRANG, this.m.soMan - this.trang * MAN_MOI_TRANG);
+    return Math.min(this.moiTrang, this.m.soMan - this.trang * this.moiTrang);
   }
 
   /** Chấm trang + hai mũi tên: giữa đáy, dãn theo số trang. */
   private phanTrang(): { cham: { x: number; p: number }[]; trai: number; phai: number; y: number } {
-    const n = soTrang(this.m.soMan);
-    const buoc = 22;
+    const n = soTrang(this.m.soMan, this.moiTrang);
+    const buoc = 30;
     const x0 = 422 - ((n - 1) * buoc) / 2;
     const cham = Array.from({ length: n }, (_, p) => ({ x: x0 + p * buoc, p }));
-    return { cham, trai: x0 - 34, phai: x0 + (n - 1) * buoc + 34, y: 369 };
+    return { cham, trai: x0 - 38, phai: x0 + (n - 1) * buoc + 38, y: 369 };
   }
 
   ve(g: CanvasRenderingContext2D, t: number): void {
@@ -129,34 +162,39 @@ export class ChonManCanh implements TroCanh {
     g.lineWidth = 5;
     g.stroke(duong);
     g.restore();
-    // vỏ sò, số, sao, khoá
-    const cao = manMoCaoNhat(sao, this.m.soMan);
+    // vỏ sò, số bài, sao, tên bài (mọi bài mở — không khoá)
+    const dung = this.m.dung();
     for (let i = 0; i < n; i++) {
-      const man = this.trang * MAN_MOI_TRANG + i + 1;
-      const tt = trangThaiMan(sao, man);
+      const man = this.trang * this.moiTrang + i + 1;
       let { x, y } = this.nut(i);
       if (this.lac?.man === man && t - this.lac.t < 0.35) x += Math.sin((t - this.lac.t) * 60) * 3;
-      const mo = tt.kind === 'mo';
-      const bs = mo && !!this.m.bienSoan?.(man);
-      veHinh(g, mo ? art['vo-so'] : art['vo-so-khoa'], taiTam(VI_TRI['vo-so'], x, y), { alpha: bs ? 0.45 : 1 });
-      if (bs) vietChu(g, 'Đang biên soạn', x, y + 21, { size: 9, font: FONT_VIET, color: '#6E5A4A', maxW: 80 });
-      vietChu(g, String(man), x, y + 3, { size: 13, font: FONT_VIET, color: mo ? '#8A4E2B' : '#6E737A', maxW: 26 });
-      const dat = mo ? tt.sao : 0;
+      const bs = !!this.m.bienSoan?.(man);
+      veHinh(g, art['vo-so'], taiTam(VI_TRI['vo-so'], x, y), { alpha: bs ? 0.45 : 1 });
+      vietChu(g, String(man), x, y + 3, { size: 13, font: FONT_VIET, color: '#8A4E2B', maxW: 26 });
+      const dat = saoCuaMan(sao, man);
       for (let s = 0; s < 3; s++) {
         const sx = x + (s - 1) * 14;
         const sy = y - 29 - (s === 1 ? 3 : 0);
         veHinh(g, art.sao, taiTam(VI_TRI.sao, sx, sy), { xam: s >= dat });
       }
-      if (!mo) {
-        const [, , kw, kh] = VI_TRI.khoa;
-        veHinh(g, art.khoa, [x + 7, y - 0.5, kw, kh]);
+      const ten = bs ? 'Đang biên soạn' : (this.m.tenMan?.(man) ?? '');
+      if (ten) {
+        g.font = `700 10px ${FONT_VIET}`;
+        const dong = dongTen(g, ten, TEN_W);
+        const w = Math.min(TEN_W, Math.max(...dong.map((d) => g.measureText(d).width))) + 12;
+        const h = dong.length * 12 + 5;
+        g.beginPath();
+        g.roundRect(x - w / 2, y + 25, w, h, 7);
+        g.fillStyle = 'rgba(251,243,227,.88)';
+        g.fill();
+        dong.forEach((d, k) => vietChu(g, d, x, y + 25 + 8.5 + k * 12, { size: 10, font: FONT_VIET, color: bs ? '#6E5A4A' : '#7A4A2E', maxW: TEN_W }));
       }
-      if (man === cao) {
+      if (man === dung) {
         const [, , tw, th] = VI_TRI['tieu-mac'];
         veHinh(g, art['tieu-mac'], [x - 72, y - 55 + Math.sin(t * 2.4) * 1.2, tw, th]);
       }
     }
-    // phân trang
+    // phân trang (4A · 4B)
     const pt = this.phanTrang();
     if (pt.cham.length > 1) {
       // rãnh phân trang (viên kem viền nâu như mẫu) sau chấm và mũi tên
@@ -173,13 +211,13 @@ export class ChonManCanh implements TroCanh {
       veHinh(g, art['trang-phai'], taiTam(VI_TRI['trang-phai'], pt.phai, pt.y), { alpha: this.trang < pt.cham.length - 1 ? 1 : 0.45 });
       for (const c of pt.cham) {
         g.beginPath();
-        g.arc(c.x, pt.y, 9, 0, Math.PI * 2);
+        g.arc(c.x, pt.y, 11, 0, Math.PI * 2);
         g.fillStyle = c.p === this.trang ? '#EBC98C' : '#FBF3E3';
         g.fill();
         g.lineWidth = 1.5;
         g.strokeStyle = '#C9A06A';
         g.stroke();
-        vietChu(g, String(c.p + 1), c.x, pt.y + 1, { size: 11, font: FONT_VIET, color: '#8A5A3A', maxW: 16 });
+        vietChu(g, this.m.nhanTrang?.(c.p) ?? String(c.p + 1), c.x, pt.y + 1, { size: 10, font: FONT_VIET, color: '#8A5A3A', maxW: 20 });
       }
     }
   }
@@ -196,15 +234,16 @@ export class ChonManCanh implements TroCanh {
     if (so > 1 && Math.abs(y - pt.y) < 18) {
       if (Math.abs(x - pt.trai) < 18 && this.trang > 0) return doi(this.trang - 1);
       if (Math.abs(x - pt.phai) < 18 && this.trang < so - 1) return doi(this.trang + 1);
-      const c = pt.cham.find((c) => Math.abs(x - c.x) < 11);
+      const c = pt.cham.find((c) => Math.abs(x - c.x) < 13);
       if (c) return doi(c.p);
     }
     for (let i = 0; i < this.soNut; i++) {
       const p = this.nut(i);
-      if (Math.hypot(x - p.x, y - (p.y - 6)) > 30) continue;
-      const man = this.trang * MAN_MOI_TRANG + i + 1;
+      // vùng chạm: vỏ + sao + tên bài dưới vỏ
+      if (Math.abs(x - p.x) > 52 || y < p.y - 40 || y > p.y + 52) continue;
+      const man = this.trang * this.moiTrang + i + 1;
       this.m.am('tap');
-      if (trangThaiMan(this.m.sao(), man).kind === 'khoa' || this.m.bienSoan?.(man)) this.lac = { man, t };
+      if (this.m.bienSoan?.(man)) this.lac = { man, t };
       else this.m.chon(man);
       return;
     }

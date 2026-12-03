@@ -8,10 +8,10 @@
 export const DIEM_TRO = {
   co: { ten: 'Cờ caro', don: 'Quân cờ' },
   'dan-cam': { ten: 'Đàn cầm', don: 'Nốt nhạc' },
-  'cau-ca': { ten: 'Câu cá', don: 'Vảy cá' },
-  'dua-ca': { ten: 'Đưa cá về hang', don: 'Bọt biển' },
-  'xau-chuoi': { ten: 'Xâu chuỗi ngọc', don: 'Hạt ngọc' },
-  'mo-ngoc': { ten: 'Mò ngọc trai', don: 'Ngọc trai' },
+  'cau-ca': { ten: 'Câu chữ ghép từ', don: 'Vảy cá' },
+  'dua-ca': { ten: 'Cua về vỏ', don: 'Bọt biển' },
+  'xau-chuoi': { ten: 'Dây ngọc thành câu', don: 'Hạt ngọc' },
+  'mo-ngoc': { ten: 'Lặn theo tiếng tù và', don: 'Ngọc trai' },
 } as const satisfies Record<string, { ten: string; don: string }>;
 
 export type DiemMa = keyof typeof DIEM_TRO;

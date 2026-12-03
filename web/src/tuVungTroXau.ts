@@ -161,7 +161,7 @@ export class XauNgocCanh implements TroCanh {
     }
     // đề: nghĩa câu; xâu xong → pinyin câu một nhịp
     const de = c ? (this.xongCau !== null ? c.tu.example.pinyin : c.tu.example.meaning) : '';
-    veHud(g, art, this.hud, { de: null, diem: `${this.van.daXong} / ${this.van.tong}`, mang: this.van.mang, ph: this.ph, t });
+    veHud(g, art, this.hud, { de: null, diem: `${this.van.daXong} / ${this.van.tong}`, mang: null, ph: this.ph, t });
     const [lx, ly, lw, lh] = this.hud.long;
     g.save();
     g.globalAlpha = this.ph.deAlpha(t);
@@ -180,9 +180,9 @@ export class XauNgocCanh implements TroCanh {
     if (this.van.ketThuc && this.xongCau === null) {
       if (this.hetLuc < 0) {
         this.hetLuc = t;
-        this.tt.hetVan(!this.van.thua);
+        this.tt.hetVan(true);
       }
-      if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
+      if (!this.daBao && t - this.hetLuc >= KET_THUC.choThang) {
         this.daBao = true;
         this.m.xong(this.van.ketQua());
       }
@@ -239,7 +239,7 @@ export class XauNgocCanh implements TroCanh {
       }
     } else if (kq === 'sai') {
       this.lac = { k, t };
-      this.ph.sai(t, this.van.mang);
+      this.ph.sai(t);
       this.tt.ketQua(t, false, false);
       this.m.am('lac');
       this.m.am('sai');

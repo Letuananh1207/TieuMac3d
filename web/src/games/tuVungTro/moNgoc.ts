@@ -1,32 +1,19 @@
 /**
- * Mò ngọc trai — Mò Ngọc Trai Nghe Âm (R-TRO-16, V-262 đợt 3): nghe âm từ → chạm ngọc trai mang đúng chữ trong 3 trai mở; vòng
- * sáng 6 s, hết giờ = sai; 5 câu / ván; màn chỉ chơi được khi cả màn có âm. Thuần (giờ là tham số), không DOM.
+ * Lặn theo tiếng tù và (tên cũ Mò ngọc trai — R-TRO-16/19, V-262 đợt 3 → V-324): nghe âm từ → chạm ngọc trai mang đúng chữ trong 3
+ * trai mở; vòng sáng 6 s, hết giờ = sai; 12 lượt / ván chỉ từ **có âm** của bài; bài chơi được khi ≥ 3 từ có âm. Thuần (giờ là
+ * tham số), không DOM.
  */
 import type { Tu } from '../../zones/tuVung/tu';
 import { cauNghiaChu, nghiaNgan, xao, type CauTro } from './de';
 import { Van, type KetQuaChon, type KetQuaVan } from './van';
 
-/** Số câu mỗi ván (R-TRO-16). */
-export const CAU_MO = 5;
 /** Số trai (phương án) mỗi câu. */
 export const PHUONG_AN_MO = 3;
 /** Giây vòng sáng mỗi lần trai mở (R-TRO-16). */
 export const GIO_MO = 6;
 
-/** Màn chơi được khi mọi từ của màn có âm (R-TRO-16); màn rỗng → không. */
-export const manDuAm = (tu: readonly Pick<Tu, 'am'>[]): boolean => tu.length > 0 && tu.every((t) => t.am);
-
-/**
- * Từ của một ván (R-TRO-16): từ sai ván trước (theo thứ tự màn) trước, rồi từ chưa hỏi ở các ván trước ([daHoi]) xáo, rồi từ đã
- * hỏi xáo; lấy `CAU_MO` từ.
- */
-export function chonTuMo(tu: readonly Tu[], saiTruoc: readonly string[], daHoi: ReadonlySet<string>, rand: () => number): Tu[] {
-  const sai = tu.filter((t) => saiTruoc.includes(t.id));
-  const con = tu.filter((t) => !sai.includes(t));
-  const moi = xao(con.filter((t) => !daHoi.has(t.id)), rand);
-  const cu = xao(con.filter((t) => daHoi.has(t.id)), rand);
-  return [...sai, ...moi, ...cu].slice(0, CAU_MO);
-}
+/** Bài chơi được khi có ít nhất `PHUONG_AN_MO` từ có âm (R-TRO-16 — từ thiếu âm bỏ qua). */
+export const baiDuAm = (tu: readonly Pick<Tu, 'am'>[]): boolean => tu.filter((t) => t.am).length >= PHUONG_AN_MO;
 
 const amCua = (p: string): string => p.toLowerCase().replace(/[\s'’-]+/g, '');
 
@@ -53,7 +40,7 @@ export function cauNgheChu(tu: Tu, pool: readonly Tu[], rand: () => number): Cau
   return { tu, hoi: '', phuongAn, dung: phuongAn.indexOf(tu) };
 }
 
-/** Ván Mò ngọc: ván chung (`Van`, 3 mạng — R-TRO-4) + vòng sáng 6 s mỗi lần trai mở. */
+/** Ván Lặn theo tiếng: ván chung (`Van`, không mạng — R-TRO-4) + vòng sáng 6 s mỗi lần trai mở. */
 export class VanMo {
   private readonly van: Van;
   /** lúc trai mở xong (vòng sáng bắt đầu); `null` = trai đang khép / chờ mở */
@@ -72,14 +59,8 @@ export class VanMo {
   get tong(): number {
     return this.van.tong;
   }
-  get mang(): number {
-    return this.van.mang;
-  }
   get daBo(): ReadonlySet<number> {
     return this.van.daBo;
-  }
-  get thua(): boolean {
-    return this.van.thua;
   }
   get ketThuc(): boolean {
     return this.van.ketThuc;
@@ -100,7 +81,7 @@ export class VanMo {
     return Math.min(1, Math.max(0, 1 - (t - this.t0) / GIO_MO));
   }
 
-  /** Chạm ngọc [k] lúc [t]. Đúng → sang câu sau, chờ trai mở lại; sai → mất mạng, bỏ phương án (vòng chạy tiếp). */
+  /** Chạm ngọc [k] lúc [t]. Đúng → sang câu sau, chờ trai mở lại; sai → lượt tính sai, bỏ phương án (vòng chạy tiếp). */
   chon(k: number, t: number): KetQuaChon {
     if (!this.dangMo || this.conLai(t) <= 0) return 'bo-qua';
     const r = this.van.chon(k);
@@ -108,7 +89,7 @@ export class VanMo {
     return r;
   }
 
-  /** Mỗi khung lúc [t]: hết 6 s chưa chọn → sai (mất mạng, câu vẫn hỏi), trai khép chờ mở lại; trả `true` lúc vừa hết giờ. */
+  /** Mỗi khung lúc [t]: hết 6 s chưa chọn → lượt tính sai (câu vẫn hỏi), trai khép chờ mở lại; trả `true` lúc vừa hết giờ. */
   tick(t: number): boolean {
     if (!this.dangMo || this.conLai(t) > 0) return false;
     this.t0 = null;

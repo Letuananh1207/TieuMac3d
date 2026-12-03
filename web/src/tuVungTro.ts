@@ -1,4 +1,6 @@
 /**
+ * V-324: trò Long Cung ôn giáo trình 《新HSK教程4》 theo bài — màn chọn bài (không khoá), ván 12 lượt chỉ từ của bài, không mạng, sao theo
+ * % đúng lần đầu, tên trò mới (R-TRO-2/3/4/8/19); luật `games/tuVungTro/bai.ts`.
  * Ghép trò từ vựng 2D theo vùng (V-262, R-TRO-1…9 — kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md`): đứng gần NPC chủ trò / biển chỗ vào
  * trò (`troTuVung` của đặc tả cảnh) → nút tròn trắng + nhãn ở cột phải (kiểu nút Cửa hàng) → màn chọn màn 2D → Câu cá / Đưa cá
  * về hang / Xâu chuỗi ngọc (R-TRO-6/10/11) → hết ván
@@ -10,10 +12,11 @@
  */
 import type { TrialStore } from './bridge/browserStore';
 import { getTro, setOrientation, troAct } from './bridge/troBridge';
-import { chiaMan } from './games/tuVungTro/man';
-import { cauChuNghia, cauNghiaChu, nghiaNgan, thuTuCau, tuCuaCap } from './games/tuVungTro/de';
+import { baiDung, chonTuVan, LUOT_VAN, SO_BAI, tuCuaBaiGT } from './games/tuVungTro/bai';
+import { cauChuNghia, cauNghiaChu, nghiaNgan } from './games/tuVungTro/de';
 import { chonCauXau } from './games/tuVungTro/xauChuoi';
-import { cauNgheChu, chonTuMo, manDuAm } from './games/tuVungTro/moNgoc';
+import { baiDuAm, cauNgheChu } from './games/tuVungTro/moNgoc';
+import { GIAO_TRINH_HSK4 } from './zones/giaoTrinh/hskK4';
 import { DuaCaCanh } from './tuVungTroKeo';
 import { MoNgocCanh } from './tuVungTroMo';
 import { XauNgocCanh } from './tuVungTroXau';
@@ -31,7 +34,7 @@ import { moHopRoiVan, moTheKetQua, theBienSoan, vienDiem, type TuDong } from './
 import { TroNutAm } from './ui/tro/troNutAm';
 import type { AmTro } from './ui/tro/troBoAm';
 import { GUIDE_RANGE } from './zones/gameGuides';
-import { laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
+import { capLuuTro, laTroMa, NHAN_NUT_TRO, TEN_TRO, TRO_MA, troCap, type TroActReply, type TroLuu, type TroMa } from './zones/troLuu';
 import { DIEM_TRAN_NGAY, diemLine, diemXem, donDiem } from './zones/diemTro';
 import { getDiem } from './bridge/diemBridge';
 import { maNgayVN } from './zones/gioVN';
@@ -49,17 +52,15 @@ export interface TroHost {
 interface Dang {
   spot: TroTuVungSpec;
   game: TroMa;
+  /** từ của từng bài giáo trình (chỉ số 0 = bài 1 — R-TRO-2) */
   man: Tu[][];
   /** tiến độ đang giữ; `null` = Flutter bản cũ (chỉ xem, không lưu) */
   luu: TroLuu | null;
 }
 
-type DapAn = { han: string; pinyin: string; nghia: string };
-
-/** Từ của ván đang chơi theo thứ tự câu + đáp án câu thứ i (ô "Đáp án câu vừa rồi" — R-TRO-14). */
+/** Từ của ván đang chơi theo thứ tự câu (danh sách từ trên thẻ kết quả — R-TRO-14). */
 interface VanTu {
   tu: Tu[];
-  dapAn(i: number): DapAn | null;
 }
 
 export class TuVungTro {
@@ -85,8 +86,10 @@ export class TuVungTro {
   /** số ván: tăng mỗi lần vào ván / rời ván — kết quả chờ của ván cũ bỏ (R-TRO-15) */
   private van = 0;
   private vanTu: VanTu | null = null;
-  /** Mò ngọc: từ đã hỏi theo màn trong lần mở trò này (ưu tiên từ chưa hỏi — R-TRO-16) */
-  private daHoi = new Map<number, Set<string>>();
+  /** từ đã hỏi theo trò + bài trong lần mở trò này (ưu tiên từ chưa hỏi — R-TRO-4; không ôn lại từ sai) */
+  private daHoi = new Map<string, Set<string>>();
+  /** bài chơi gần nhất theo trò (Tiểu Mặc đứng — R-TRO-3) */
+  private ganNhat = new Map<TroMa, number>();
 
   constructor(
     private readonly host: TroHost,
@@ -180,7 +183,7 @@ export class TuVungTro {
     const d = this.dang;
     if (!c || !d || this.goThe || this.goHop) return this.goHop ? undefined : this.close();
     const [x, y] = c.tienDo();
-    const dongTu = d.game === 'dua-ca' ? 'đưa' : d.game === 'xau-chuoi' ? 'xâu' : d.game === 'mo-ngoc' ? 'mò' : 'câu';
+    const dongTu = d.game === 'dua-ca' ? 'đưa' : d.game === 'xau-chuoi' ? 'xâu' : d.game === 'mo-ngoc' ? 'lặn' : 'câu';
     this.am.play('tap');
     this.canvas.dongBang('hop', true);
     this.goHop = moHopRoiVan(this.canvas, `Đang ${dongTu} được ${x} / ${y} — sao và điểm sẽ mất.`, {
@@ -196,7 +199,7 @@ export class TuVungTro {
     this.canvas.dongBang('hop', false);
   }
 
-  /** Mở màn chọn màn của trò ở [spot]; [man] (thử — `?tro=cau-ca&man=3`) = vào thẳng màn đó nếu đã mở. */
+  /** Mở màn chọn bài của trò ở [spot]; [man] (thử — `?tro=cau-ca&man=3`) = vào thẳng bài đó. */
   async open(spot: TroTuVungSpec, man?: number): Promise<void> {
     if (this.active || !laTroMa(spot.game)) return;
     this.host.cover();
@@ -208,10 +211,10 @@ export class TuVungTro {
     this.diem = diem;
     if (!this.canvas.open) return;
     this.art = art;
-    this.dang = { spot, game: spot.game, man: chiaMan(tuCuaCap(TU_SO, spot.cap)), luu };
+    this.dang = { spot, game: spot.game, man: GIAO_TRINH_HSK4.map((b) => tuCuaBaiGT(b, tuTheoMa)), luu };
     this.chonMan();
     this.daHoi.clear();
-    if (man && man >= 1 && man <= this.dang.man.length && (man === 1 || (this.sao()[man - 2] ?? 0) > 0) && !this.bienSoan(man)) this.choi(man);
+    if (man && man >= 1 && man <= this.dang.man.length && !this.bienSoan(man)) this.choi(man);
   }
 
   close(): void {
@@ -254,13 +257,27 @@ export class TuVungTro {
 
   private sao(): readonly number[] {
     const d = this.dang;
-    return d?.luu ? troCap(d.luu, d.game, d.spot.cap).sao : [];
+    return d?.luu ? troCap(d.luu, d.game, capLuuTro(d.spot.cap)).sao : [];
   }
 
-  /** Màn chưa chơi được: Mò ngọc cần âm cả màn (R-TRO-16). */
+  /** Bài chưa chơi được: Lặn theo tiếng cần ≥ 3 từ có âm (R-TRO-16); Dây ngọc cần từ có câu ví dụ. */
   private bienSoan(man: number): boolean {
     const d = this.dang;
-    return d?.game === 'mo-ngoc' && !manDuAm(d.man[man - 1] ?? []);
+    const tu = d?.man[man - 1] ?? [];
+    if (d?.game === 'mo-ngoc') return !baiDuAm(tu);
+    if (d?.game === 'xau-chuoi') return !tu.some((t) => t.example.han);
+    return false;
+  }
+
+  /** Bài Tiểu Mặc đứng: bài chơi gần nhất trong lần mở app, chưa có → bài cao nhất đã có sao, chưa có → bài 1 (R-TRO-3). */
+  private baiDung(): number {
+    const d = this.dang;
+    const g = d && this.ganNhat.get(d.game);
+    if (g) return baiDung(g);
+    const sao = this.sao();
+    let cao = 0;
+    sao.forEach((s, i) => s > 0 && (cao = i + 1));
+    return baiDung(cao);
   }
 
   private chonMan(): void {
@@ -272,14 +289,17 @@ export class TuVungTro {
     const rong = d.man.length > 0 && d.man.every((_, i) => this.bienSoan(i + 1));
     const go: (() => void)[] = [];
     if (this.diem) go.push(vienDiem(this.canvas.khung, d.game, donDiem(d.game), this.diem.tong, this.diem.homNay, DIEM_TRAN_NGAY));
-    if (rong) go.push(theBienSoan(this.canvas.khung, `Màn ${TEN_TRO[d.game]} cho HSK ${d.spot.cap} đang được soạn âm. Chơi trò khác ở Long Cung trong lúc chờ nhé!`));
+    if (rong) go.push(theBienSoan(this.canvas.khung, `Bài ${TEN_TRO[d.game]} đang được soạn âm. Chơi trò khác ở Long Cung trong lúc chờ nhé!`));
     this.goChonMan = () => go.forEach((f) => f());
     this.canvas.set(
       new ChonManCanh(art, {
-        ten: `${TEN_TRO[d.game]} · HSK ${d.spot.cap}`,
-        soMan: d.man.length,
+        ten: `${TEN_TRO[d.game]} · Giáo trình HSK 4`,
+        soMan: Math.min(d.man.length, SO_BAI),
         rong,
         sao: () => this.sao(),
+        dung: () => this.baiDung(),
+        tenMan: (man) => GIAO_TRINH_HSK4[man - 1]?.ten ?? '',
+        nhanTrang: (p) => (p === 0 ? '4A' : '4B'),
         chon: (man) => this.choi(man),
         dong: () => this.close(),
         am: (id) => this.am.play(id),
@@ -295,38 +315,44 @@ export class TuVungTro {
     this.boVan();
     this.am.vanMoi();
     const so = this.van;
+    this.ganNhat.set(d.game, man);
+    // chỉ từ của bài (đáp án lẫn nhiễu — R-TRO-2); từ chưa hỏi trong lần mở trò này trước, không lặp, không ôn lại từ sai (R-TRO-4)
     const tu = d.man[man - 1] ?? [];
-    const pool = d.man.flat();
-    const saiTruoc = d.luu ? (troCap(d.luu, d.game, d.spot.cap).sai[String(man)] ?? []) : [];
+    const pool = tu;
+    const khoa = `${d.game}:${man}`;
+    const hoi = this.daHoi.get(khoa) ?? new Set<string>();
+    const ghiHoi = (chon: readonly Tu[], soDung: number): void => {
+      for (const t of chon) hoi.add(t.id);
+      this.daHoi.set(khoa, hoi.size >= soDung ? new Set() : hoi);
+    };
     const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
     const dong = () => this.yeuCauRoi();
     const am = (id: AmTro, toc?: number) => this.am.play(id, toc);
-    const dapTu = (t: Tu | undefined): DapAn | null => (t ? { han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning) } : null);
     let canh: CauCaCanh | DuaCaCanh | XauNgocCanh | MoNgocCanh;
     if (d.game === 'dua-ca') {
-      const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauChuNghia(t, pool, this.rand));
-      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: (i) => dapTu(cau[i]?.tu) };
+      const chon = chonTuVan(tu, hoi, this.rand);
+      ghiHoi(chon, tu.length);
+      const cau = chon.map((t) => cauChuNghia(t, pool, this.rand));
+      this.vanTu = { tu: cau.map((c) => c.tu) };
       canh = new DuaCaCanh(art, { man, cau, xong, dong, am });
     } else if (d.game === 'mo-ngoc') {
-      const hoi = this.daHoi.get(man) ?? new Set<string>();
-      const chon = chonTuMo(tu, saiTruoc, hoi, this.rand);
-      for (const t of chon) hoi.add(t.id);
-      this.daHoi.set(man, hoi.size >= tu.length ? new Set() : hoi);
+      const coAm = (t: Tu) => t.am;
+      const chon = chonTuVan(tu, hoi, this.rand, LUOT_VAN, coAm);
+      ghiHoi(chon, tu.filter(coAm).length);
       const cau = chon.map((t) => cauNgheChu(t, pool, this.rand));
-      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: (i) => dapTu(cau[i]?.tu) };
+      this.vanTu = { tu: cau.map((c) => c.tu) };
       canh = new MoNgocCanh(art, { cau, xong, dong, am, doc: (t) => void this.am.docTu(t) });
     } else if (d.game === 'xau-chuoi') {
       const tuDien = new Set(TU_SO.filter((t) => t.cap >= 1 && t.cap <= 4).map((t) => t.han));
-      const cau = chonCauXau(tu, saiTruoc, tuDien, this.rand);
-      const dapCau = (i: number): DapAn | null => {
-        const ex = cau[i]?.tu.example;
-        return ex ? { han: ex.han, pinyin: ex.pinyin, nghia: ex.meaning } : null;
-      };
-      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: dapCau };
+      const cau = chonCauXau(tu, hoi, tuDien, this.rand);
+      ghiHoi(cau.map((c) => c.tu), tu.filter((t) => t.example.han).length);
+      this.vanTu = { tu: cau.map((c) => c.tu) };
       canh = new XauNgocCanh(art, { cau, xong, dong, am });
     } else {
-      const cau = thuTuCau(tu, saiTruoc, this.rand).map((t) => cauNghiaChu(t, pool, this.rand));
-      this.vanTu = { tu: cau.map((c) => c.tu), dapAn: (i) => dapTu(cau[i]?.tu) };
+      const chon = chonTuVan(tu, hoi, this.rand);
+      ghiHoi(chon, tu.length);
+      const cau = chon.map((t) => cauNghiaChu(t, pool, this.rand));
+      this.vanTu = { tu: cau.map((c) => c.tu) };
       canh = new CauCaCanh(art, { ten: TEN_TRO[d.game], man, cau, xong, dong, am }, this.rand);
     }
     this.dangChoi = canh;
@@ -336,7 +362,8 @@ export class TuVungTro {
   private async xong(man: number, kq: KetQuaVan, so: number): Promise<void> {
     const d = this.dang;
     if (!d || so !== this.van) return;
-    const v = { game: d.game, cap: d.spot.cap, man, sao: kq.sao, sai: kq.sai };
+    // không lưu từ sai để ôn (R-TRO-8 — V-324)
+    const v = { game: d.game, cap: capLuuTro(d.spot.cap), man, sao: kq.sao, sai: [] };
     let r: TroActReply | null;
     const trial = this.host.trial;
     if (trial) {
@@ -351,26 +378,23 @@ export class TuVungTro {
     this.goHop?.();
     this.goHop = null;
     this.canvas.dongBang('hop', false);
-    // luồng kết thúc (R-TRO-14): đồng hồ đóng băng, tiếng thắng / thua, tiếng sao sau 600 ms
+    // luồng kết thúc (R-TRO-14): đồng hồ đóng băng, tiếng hoàn thành, tiếng sao sau 600 ms (không còn thua — R-TRO-4)
     this.canvas.dongBang('the', true);
-    this.am.play(kq.thua ? 'thua' : 'thang');
-    if (!kq.thua && kq.sao > 0) this.hen.dat('sao', KET_THUC.amSaoMs, () => this.am.play('sao'));
+    this.am.play('thang');
+    if (kq.sao > 0) this.hen.dat('sao', KET_THUC.amSaoMs, () => this.am.play('sao'));
     const saiSet = new Set(kq.sai);
     const vt = this.vanTu;
-    const daGap = vt ? vt.tu.slice(0, kq.thua ? kq.xong + 1 : vt.tu.length) : kq.sai.map((id) => tuTheoMa(id)).filter((t): t is Tu => !!t);
+    const daGap = vt ? vt.tu : kq.sai.map((id) => tuTheoMa(id)).filter((t): t is Tu => !!t);
     const tuDong: TuDong[] = daGap.map((t) => ({ han: t.han, pinyin: t.pinyin, nghia: nghiaNgan(t.meaning), sai: saiSet.has(t.id), tu: t }));
     this.goThe = moTheKetQua(
       { layer: this.canvas.layer, khung: this.canvas.khung },
       {
         ten: TEN_TRO[d.game],
         man,
-        thuaChu: d.game === 'cau-ca' ? 'Hết mồi câu' : d.game === 'mo-ngoc' ? 'Hết ngọc trai' : 'Hết ngọc hộ mệnh',
         sao: kq.sao,
-        thua: kq.thua,
         dung: kq.dungLanDau,
         tong: kq.tong,
         tu: tuDong,
-        dapAn: kq.thua ? (vt?.dapAn(kq.xong) ?? null) : null,
         diem: r?.ok ? diemLine(r.diem, r.saoMoi) : null,
         coManSau: man < d.man.length,
       },

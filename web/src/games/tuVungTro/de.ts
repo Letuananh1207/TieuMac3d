@@ -32,12 +32,6 @@ export function xao<T>(a: readonly T[], rand: () => number): T[] {
   return out;
 }
 
-/** Thứ tự câu của một ván (R-TRO-4): từ sai ván trước (theo thứ tự màn) trước, còn lại xáo. */
-export function thuTuCau(tu: readonly Tu[], saiTruoc: readonly string[], rand: () => number): Tu[] {
-  const sai = new Set(saiTruoc);
-  return [...tu.filter((t) => sai.has(t.id)), ...xao(tu.filter((t) => !sai.has(t.id)), rand)];
-}
-
 /** Một câu của trò: lời hỏi + phương án (từ) + chỉ số đáp án. */
 export interface CauTro {
   tu: Tu;

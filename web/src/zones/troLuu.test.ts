@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ketThucVan, manDaMo, parseTroActReply, parseTroLuu, troCap, type TroLuu } from './troLuu';
+import { CAP_GIAO_TRINH, capLuuTro, ketThucVan, parseTroActReply, parseTroLuu, troCap, type TroLuu } from './troLuu';
 import { newTrial, parseTrial, troTrialAct } from './walletRules';
 import { maNgayVN } from './gioVN';
 
@@ -36,17 +36,24 @@ describe('R-TRO-7: điểm của trò = sao đạt + sao mới, trần 30 / ngà
   });
 });
 
-describe('R-TRO-8: lưu tiến độ, từ chối màn chưa mở', () => {
-  test('màn chưa mở → khoa; sai dạng → bad', () => {
-    expect(ketThucVan({}, xong(2, 3))).toEqual({ ok: false, reason: 'khoa' });
+describe('R-TRO-8: lưu sao theo bài, không khoá', () => {
+  test('bài nào cũng ghi được (không khoá); sai dạng → bad', () => {
+    expect(ketThucVan({}, xong(15, 1))).toMatchObject({ ok: true, saoMoi: 1 });
     expect(ketThucVan({}, xong(1, 4))).toEqual({ ok: false, reason: 'bad' });
     for (const game of ['dua-ca', 'xau-chuoi', 'mo-ngoc'] as const) expect(ketThucVan({}, { ...xong(1, 2), game })).toMatchObject({ ok: true, saoMoi: 2 });
     expect(ketThucVan({}, { ...xong(1, 1), game: 'lạ' as 'cau-ca' })).toEqual({ ok: false, reason: 'bad' });
   });
-  test('thua (0 sao) không mở màn sau, ghi từ sai; thắng sạch xoá từ sai của màn', () => {
+  test('Long Cung (HSK 4) lưu ở cấp giáo trình (0), tách dữ liệu cũ theo màn ở cấp 4', () => {
+    expect(capLuuTro(4)).toBe(CAP_GIAO_TRINH);
+    expect(capLuuTro(3)).toBe(3);
+    const cu: TroLuu = parseTroLuu({ 'cau-ca': { '4': { sao: [3, 3, 2], sai: {} } } });
+    const r = ketThucVan(cu, { ...xong(7, 2), cap: CAP_GIAO_TRINH });
+    expect(r.ok && troCap(r.luu, 'cau-ca', CAP_GIAO_TRINH).sao).toEqual([0, 0, 0, 0, 0, 0, 2]);
+    expect(r.ok && troCap(r.luu, 'cau-ca', 4).sao).toEqual([3, 3, 2]);
+  });
+  test('ghi từ sai cũ vẫn đọc được (tương thích); thắng sạch xoá từ sai của màn', () => {
     const a = ketThucVan({}, xong(1, 0, ['阿姨', '阿姨', '爱好']));
     expect(a.ok && troCap(a.luu, 'cau-ca', 4)).toEqual({ sao: [], sai: { '1': ['阿姨', '爱好'] } });
-    expect(a.ok && manDaMo(troCap(a.luu, 'cau-ca', 4).sao, 2)).toBe(false);
     const b = a.ok ? ketThucVan(a.luu, xong(1, 3)) : a;
     expect(b.ok && troCap(b.luu, 'cau-ca', 4)).toEqual({ sao: [3], sai: {} });
   });
@@ -61,7 +68,7 @@ describe('R-TRO-8: lưu tiến độ, từ chối màn chưa mở', () => {
     const w1 = parseTrial(JSON.parse(JSON.stringify(r.wallet)));
     expect(troCap(w1.tro, 'cau-ca', 4).sao).toEqual([2]);
     expect(w1.diem.quy['cau-ca']?.tong).toBe(4);
-    expect(troTrialAct(w1, xong(3, 1), NOW).reply).toEqual({ ok: false, reason: 'khoa' });
+    expect(troTrialAct(w1, xong(3, 1), NOW).reply).toMatchObject({ ok: true, saoMoi: 1 });
   });
   test('đọc câu trả lời troAct', () => {
     expect(parseTroActReply({ ok: true, tro: {}, saoMoi: 1, game: 'cau-ca', diem: 4, tong: 133, homNay: 12, du: false })).toMatchObject({

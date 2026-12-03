@@ -33,7 +33,7 @@ describe('R-TRO-10: Đưa cá về hang', () => {
     expect(hangTaiDiem(HANG[1].x + 20, HANG[1].y - 30)).toBe(1);
     expect(hangTaiDiem(422, 60)).toBeNull();
   });
-  test('cá bơi hết làn trong 9 s ở màn 1, 5 s từ màn 60; lỡ = mất mạng, không loại hang', () => {
+  test('cá bơi hết làn trong 9 s ở màn 1, 5 s từ màn 60; lỡ = lượt tính sai (không mạng), không loại hang, câu vẫn hỏi', () => {
     expect(giayMoiCa(1)).toBe(9);
     expect(giayMoiCa(80)).toBe(5);
     expect(caHetLan(8.9, 1)).toBe(false);
@@ -41,7 +41,7 @@ describe('R-TRO-10: Đưa cá về hang', () => {
     expect(viTriCaBoi(0, 1).x).toBeLessThan(0);
     const v = new Van([cauChuNghia(hsk4[0], hsk4, rng(1))]);
     expect(v.lo()).toBe('sai');
-    expect(v.mang).toBe(2);
+    expect(v.ketThuc).toBe(false);
     expect(v.daBo.size).toBe(0);
     expect(v.ketQua().sai).toEqual([hsk4[0].id]);
   });
@@ -66,17 +66,22 @@ describe('R-TRO-11: Xâu chuỗi ngọc', () => {
     }
     expect(ok / hsk4.length).toBeGreaterThanOrEqual(0.8);
   });
-  test('mỗi màn chọn được 3 câu; từ sai trước lên đầu; ngọc không xếp sẵn đúng thứ tự', () => {
-    for (let i = 0; i < hsk4.length; i += 10) {
-      const man = hsk4.slice(i, i + 10);
-      const c = chonCauXau(man, [man[9].id], tuDien, rng(i + 1));
-      expect(c.length).toBe(3);
-      if (tachCau(man[9].example.han, tuDien)) expect(c[0].tu).toBe(man[9]);
+  test('mỗi ván chọn 8 câu khác từ; từ chưa hỏi trước; bỏ từ chưa có câu; ngọc không xếp sẵn đúng thứ tự', () => {
+    for (let i = 0; i < 400; i += 40) {
+      const bai = hsk4.slice(i, i + 40);
+      const daHoi = new Set(bai.slice(0, 30).map((t) => t.id));
+      const c = chonCauXau(bai, daHoi, tuDien, rng(i + 1));
+      expect(c.length).toBe(8);
+      expect(new Set(c.map((x) => x.tu.id)).size).toBe(8);
+      const moi = bai.slice(30).filter((t) => tachCau(t.example.han, tuDien)).length;
+      expect(c.slice(0, moi).every((x) => !daHoi.has(x.tu.id))).toBe(true);
       for (const x of c) expect(x.xao.some((v, j) => v !== j)).toBe(true);
     }
+    const khongCau = { ...hsk4[0], id: 'x', example: { han: '', pinyin: '', meaning: '' } };
+    expect(chonCauXau([khongCau], new Set(), tuDien, rng(1))).toEqual([]);
   });
-  test('xâu đúng thứ tự → câu sau; sai → mất mạng; sao = mạng còn lại; hết mạng thua', () => {
-    const c = chonCauXau(hsk4.slice(0, 10), [], tuDien, rng(2));
+  test('xâu đúng thứ tự → câu sau; sai → câu tính sai, không thua; sao theo % câu đúng lần đầu', () => {
+    const c = chonCauXau(hsk4.slice(0, 40), new Set(), tuDien, rng(2), 3);
     const v = new VanXau(c);
     const cau0 = v.hienTai!;
     expect(v.xau(cau0.manh.findIndex((m) => chuTrenNgoc(m) !== chuTrenNgoc(cau0.manh[0])))).toBe('sai');
@@ -86,12 +91,11 @@ describe('R-TRO-11: Xâu chuỗi ngọc', () => {
       const n = v.hienTai!.manh.length;
       for (let k = 0; k < n; k++) expect(v.xau(k)).toBe('dung');
     }
-    expect(v.ketQua()).toMatchObject({ sao: 2, thua: false, dungLanDau: 2, xong: 3, sai: [cau0.tu.id] });
+    // 2 / 3 câu đúng lần đầu = 67 % → ★
+    expect(v.ketQua()).toMatchObject({ sao: 1, dungLanDau: 2, xong: 3, sai: [cau0.tu.id] });
     const w = new VanXau(c);
     const sai = w.hienTai!.manh.findIndex((m) => chuTrenNgoc(m) !== chuTrenNgoc(w.hienTai!.manh[0]));
-    w.xau(sai);
-    w.xau(sai);
-    w.xau(sai);
-    expect(w.ketQua()).toMatchObject({ sao: 0, thua: true });
+    for (let k = 0; k < 5; k++) expect(w.xau(sai)).toBe('sai');
+    expect(w.ketThuc).toBe(false);
   });
 });

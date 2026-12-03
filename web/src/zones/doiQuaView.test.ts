@@ -21,12 +21,12 @@ describe('bảng Đổi quà (R-DIEM-6)', () => {
 
   it('đầu bảng: tiêu đề, hôm nay / đủ trần, số món + loại, gợi ý khi 0 điểm, chân bảng', () => {
     const b = bangQua('cau-ca', { tong: 98, homNay: 12 }, [], khoTrong());
-    expect(b).toMatchObject({ tieuDe: 'Quà Câu cá', homNay: 'Hôm nay 12 / 30', du: false, soMon: '3 MÓN', loai: 'Vật nuôi · Vườn', goiY: null });
+    expect(b).toMatchObject({ tieuDe: 'Quà Câu chữ ghép từ', homNay: 'Hôm nay 12 / 30', du: false, soMon: '3 MÓN', loai: 'Vật nuôi · Vườn', goiY: null });
     expect(b.vach).toBeCloseTo(0.4);
-    expect(b.chan).toBe('Vảy cá chỉ đổi quà Câu cá · không đổi ra Văn tiền');
+    expect(b.chan).toBe('Vảy cá chỉ đổi quà Câu chữ ghép từ · không đổi ra Văn tiền');
     expect(bangQua('cau-ca', { tong: 230, homNay: 30 }, [], khoTrong())).toMatchObject({ homNay: 'Hôm nay đã đủ 30', du: true, vach: 1 });
     const moi = bangQua('cau-ca', { tong: 0, homNay: 0 }, [], khoTrong());
-    expect(moi.goiY).toBe('Chơi Câu cá để có Vảy cá — mỗi sao 1, sao mới thêm 1, tối đa 30 mỗi ngày.');
+    expect(moi.goiY).toBe('Chơi Câu chữ ghép từ để có Vảy cá — mỗi sao 1, sao mới thêm 1, tối đa 30 mỗi ngày.');
     expect(moi.mon.every((m) => m.nut.k === 'thieu')).toBe(true);
     // V-286: Cờ caro có 4 đồ trang trí (concept 2026-12-03.2); trong túi đọc từ kho đồ trang trí
     const co = bangQua('co', { tong: 100, homNay: 0 }, [], { ...khoTrong(), tui: { 'ban-co-go': 2 } });

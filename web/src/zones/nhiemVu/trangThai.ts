@@ -4,7 +4,7 @@
  * trước thì bước tự xong. Luật một nguồn ở đây (kế hoạch Q6); Flutter chỉ lưu (`luu.ts`). Thuần.
  */
 import { DIEM_TRO, type DiemMa } from '../diemTro';
-import type { TroLuu, TroMa } from '../troLuu';
+import { capLuuTro, type TroLuu, type TroMa } from '../troLuu';
 import { CHUONG, MAC_ONG_NV, tuyen } from './chuong';
 import { tenCapNv, type Buoc, type Chuong, type TrangThaiBuoc, type ViecPhu } from './kieu';
 import type { NhiemVuLuu } from './luu';
@@ -36,7 +36,8 @@ export const tienDoTrong = (): TienDo => ({ khoa: {}, nhat: new Set(), nhatCap: 
 /** Trò từ vựng đang có ở cấp nào (chỗ vào trò ở vùng — R-TRO-1): Long Cung HSK 4. Thêm trò / vùng → thêm cấp ở đây. */
 export const TRO_CO_CAP: Readonly<Record<TroMa, readonly number[]>> = { 'cau-ca': [4], 'dua-ca': [4], 'xau-chuoi': [4], 'mo-ngoc': [4] };
 
-const saoCua = (td: TienDo, tro: TroMa, cap: number): number[] => td.tro[tro]?.[String(cap)]?.sao ?? [];
+/** Sao theo màn / bài của trò ở cấp [cap] (Long Cung HSK 4 → sao theo bài giáo trình — `capLuuTro`, V-324). */
+const saoCua = (td: TienDo, tro: TroMa, cap: number): number[] => td.tro[tro]?.[String(capLuuTro(cap))]?.sao ?? [];
 const tongSao = (td: TienDo, tros: readonly TroMa[], cap: number): number => tros.reduce((s, t) => s + saoCua(td, t, cap).reduce((a, b) => a + b, 0), 0);
 const coKhoa = (td: TienDo, cap: number): boolean => td.khoa[cap]?.coBai === true;
 
@@ -97,7 +98,7 @@ export function tenBuoc(b: Buoc, td: TienDo): string {
     case 'nhat':
       return `${b.ten}${dem(b.tu.filter((w) => td.nhat.has(w)).length, b.tu.length)}`;
     case 'tro':
-      return `${DIEM_TRO[b.tro].ten} ${tenCapNv(b.cap)}: qua màn ${b.qua}`;
+      return `${DIEM_TRO[b.tro].ten}: qua bài ${b.qua}`;
     case 'sao':
       return `Đạt ${b.so} sao ở ${b.tro.map((t) => DIEM_TRO[t].ten).join(', ')} ${tenCapNv(b.cap)}${dem(tongSao(td, b.tro, b.cap), b.so)}`;
     case 'bao':

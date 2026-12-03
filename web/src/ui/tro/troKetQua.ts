@@ -1,8 +1,7 @@
 /**
  * Thẻ kết quả ván trò từ vựng Cung Ngọc (R-TRO-4/7/14, R-DIEM-7) — thiết kế 2026-12-02.2 (`TroCungNgoc-ket-qua-*-ngang`, đặc tả
  * "Trò Cung Ngọc — thẻ kết quả …"): thẻ kem 600 × 340 trong khung 844 × 390, **ô đề mây** (hình cắt `khung-de.webp` của bộ trò)
- * chồng mép trên, chip "Câu cá · Màn n", cột trái 3 sao + "x / 10 câu đúng" + dòng điểm đơn vị trò, cột phải ô "Đáp án câu vừa rồi"
- * (thua) + "Từ trong ván" cuộn (chạm từ → nghe âm, R-AM-5), nút son / kem; pháo giấy 5 màu đáy biển + bong bóng (thắng). Luồng
+ * chồng mép trên, chip "<tên trò> · Bài n", cột trái 3 sao + "x / 12 câu đúng" + dòng điểm đơn vị trò, cột phải "Từ trong ván" cuộn (chạm từ → nghe âm, R-AM-5), nút son / kem; pháo giấy 5 màu đáy biển + bong bóng. V-324: không còn nhánh thua (ván luôn hết lượt — R-TRO-4). Luồng
  * V-263: lớp tối hiện dần, thẻ phóng 95 → 100 %, sao bật lần lượt. Cũng dựng hộp **"Rời ván?"** (`moHopRoiVan`) và thẻ **"Đang
  * biên soạn"** (`theBienSoan`). Hoạt ảnh CSS (`tro.css`, tắt khi giảm chuyển động). DOM bằng `createElement`.
  */
@@ -27,15 +26,10 @@ export interface KetQuaThe {
   ten: string;
   man: number;
   sao: number;
-  thua: boolean;
-  /** chữ khi thua ("Hết mồi câu", "Hết ngọc hộ mệnh") */
-  thuaChu: string;
   dung: number;
   tong: number;
-  /** từ của ván (thắng: mọi từ; thua: tới câu thua) */
+  /** từ của ván */
   tu: readonly TuDong[];
-  /** thua: đáp án câu đang hỏi lúc thua */
-  dapAn: { han: string; pinyin: string; nghia: string } | null;
   /** dòng điểm của trò "+4 Vảy cá" (đủ trần: "Hôm nay đã đủ 30 Vảy cá", `off`) — R-DIEM-7; `null` = không dòng */
   diem: DiemDong | null;
   coManSau: boolean;
@@ -192,7 +186,7 @@ export function moTheKetQua(lop: LopTro, k: KetQuaThe, on: KetQuaNut, rand: () =
   const the = el('section', 'tro-the tro-hien');
   the.setAttribute('aria-label', 'Kết quả ván');
   the.setAttribute('aria-live', 'polite');
-  the.append(oDeMay(k.thua ? k.thuaChu : 'Hoàn thành!', k.thua ? 'thua' : 'thang'), el('span', 'tro-chip', `${k.ten} · Màn ${k.man}`));
+  the.append(oDeMay('Hoàn thành!', 'thang'), el('span', 'tro-chip', `${k.ten} · Bài ${k.man}`));
   // cột trái: sao giữa to (64) hai bên 50, số câu đúng, dòng điểm
   const trai = el('div', 'tro-trai');
   const sao = el('div', 'tro-sao');
@@ -211,28 +205,8 @@ export function moTheKetQua(lop: LopTro, k: KetQuaThe, on: KetQuaNut, rand: () =
     o.append(diemDong(k.diem, 22));
     trai.append(o);
   }
-  // cột phải: đáp án câu thua + từ trong ván
+  // cột phải: từ trong ván
   const phai = el('div', 'tro-phai');
-  const dapAn = k.thua ? k.dapAn : null;
-  if (dapAn) {
-    const dap = el('div', 'tro-dap');
-    const chu = el('div', 'chu');
-    chu.append(el('span', 'tro-nhan-son', 'Đáp án câu vừa rồi'));
-    const dong = el('div', 'dong');
-    dong.append(el('span', 'han', dapAn.han), el('span', 'py', `${dapAn.pinyin} · ${dapAn.nghia}`));
-    chu.append(dong);
-    dap.append(chu);
-    const t = k.tu.find((x) => x.han === dapAn.han)?.tu;
-    if (t?.am) {
-      const loa = el('button', 'loa');
-      loa.type = 'button';
-      loa.title = `Nghe ${dapAn.pinyin}`;
-      loa.append(veLoa(16));
-      loa.addEventListener('click', () => phatTu(t));
-      dap.append(loa);
-    }
-    phai.append(dap);
-  }
   if (k.tu.length) phai.append(dsTu(k.tu));
   // nút đáy giữa
   const btns = el('div', 'tro-nuts');
@@ -241,18 +215,18 @@ export function moTheKetQua(lop: LopTro, k: KetQuaThe, on: KetQuaNut, rand: () =
     act();
   };
   const lai = (cls: 'son' | 'kem') => nutTro(cls, 'Chơi lại', strokeIcon(cls === 'son' ? 18 : 17, ICON_AGAIN, cls === 'son' ? 2.6 : 2.4), bam(() => on.choiLai()));
-  if (!k.thua && k.coManSau) btns.append(nutTro('son', 'Màn sau', strokeIcon(18, MUI_TEN, 2.6), bam(() => on.manSau())), lai('kem'));
+  if (k.coManSau) btns.append(nutTro('son', 'Bài sau', strokeIcon(18, MUI_TEN, 2.6), bam(() => on.manSau())), lai('kem'));
   else btns.append(lai('son'));
-  btns.append(nutTro('kem', 'Chọn màn', strokeIcon(17, ICON_LIST, 2.4), bam(() => on.chonMan())));
+  btns.append(nutTro('kem', 'Chọn bài', strokeIcon(17, ICON_LIST, 2.4), bam(() => on.chonMan())));
   the.append(trai, phai, btns);
   lop.layer.insertBefore(dim, lop.khung);
   lop.khung.append(the);
-  const phao = k.thua ? null : phaoVaBong(rand);
-  if (phao) lop.layer.append(phao);
+  const phao = phaoVaBong(rand);
+  lop.layer.append(phao);
   return () => {
     dim.remove();
     the.remove();
-    phao?.remove();
+    phao.remove();
   };
 }
 

@@ -143,7 +143,7 @@ export class MoNgocCanh implements TroCanh {
         veHinh(g, this.art['mn-ngoc'], [x - r, y - r, 2 * r, 2 * r]);
       }
     }
-    veHud(g, this.art, this.hud, { de: 'Nghe rồi chọn ngọc đúng', diem: `${this.van.daXong} / ${this.van.tong}`, mang: this.van.mang, ph: this.ph, t });
+    veHud(g, this.art, this.hud, { de: 'Nghe rồi chọn ngọc đúng', diem: `${this.van.daXong} / ${this.van.tong}`, mang: null, ph: this.ph, t });
     this.veLoa(g, t);
     this.chuyen(t);
   }
@@ -152,10 +152,10 @@ export class MoNgocCanh implements TroCanh {
   private chuyen(t: number): void {
     if (this.van.ketThuc) {
       if (this.hetLuc < 0) {
-        this.hetLuc = t + (this.van.thua ? T_KHEP : T_BAY);
-        this.tt.hetVan(!this.van.thua);
+        this.hetLuc = t + T_BAY;
+        this.tt.hetVan(true);
       }
-      if (!this.daBao && t - this.hetLuc >= (this.van.thua ? KET_THUC.choThua : KET_THUC.choThang)) {
+      if (!this.daBao && t - this.hetLuc >= KET_THUC.choThang) {
         this.daBao = true;
         this.m.xong(this.van.ketQua());
       }
@@ -188,7 +188,7 @@ export class MoNgocCanh implements TroCanh {
 
   private hetGio(t: number): void {
     this.vo = this.vo.map((v) => (v.mo ? { tu: t, mo: false, xam: false } : v));
-    this.ph.sai(t, this.van.mang);
+    this.ph.sai(t);
     this.tt.ketQua(t, false, false);
     this.m.am('het-gio');
     this.m.am('sai');
@@ -213,7 +213,7 @@ export class MoNgocCanh implements TroCanh {
     } else if (kq === 'sai') {
       this.lac = { k, t };
       this.vo[k] = { tu: t + NHIP.lac, mo: false, xam: true };
-      this.ph.sai(t, this.van.mang);
+      this.ph.sai(t);
       this.tt.ketQua(t, false);
       this.m.am('khep');
       this.m.am('sai');
@@ -313,7 +313,7 @@ export class MoNgocCanh implements TroCanh {
     g.restore();
   }
 
-  /** Chuỗi 5 hạt: dây, chỗ trống nét đứt, hạt đã mò được. */
+  /** Chuỗi 5 hạt: dây, chỗ trống nét đứt, hạt đã mò được (quá 5 lượt thì chuỗi mới). */
   private veChuoi(g: CanvasRenderingContext2D, t: number): void {
     g.save();
     g.beginPath();
@@ -324,8 +324,10 @@ export class MoNgocCanh implements TroCanh {
     g.lineWidth = 1.8;
     g.stroke();
     const soHat = this.van.daXong - (this.bay && t - this.bay.t < T_BAY ? 1 : 0);
+    // ván 12 lượt (V-324) mà chuỗi chỉ 5 hạt: đủ chuỗi thì bắt đầu chuỗi mới
+    const hatChuoi = soHat <= 0 ? 0 : ((soHat - 1) % HAT.length) + 1;
     HAT.forEach((p, i) => {
-      if (i < soHat) {
+      if (i < hatChuoi) {
         veHinh(g, this.art['mn-ngoc'], [p.x - R_HAT, p.y - R_HAT, 2 * R_HAT, 2 * R_HAT]);
         return;
       }

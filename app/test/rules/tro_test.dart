@@ -38,22 +38,22 @@ void main() {
   });
 
   group('lưu tiến độ (R-TRO-8)', () {
-    test('R-TRO-8: qua màn 1, 2 rồi mở lại app → màn 3 mở, sao giữ', () async {
+    test('R-TRO-8: chơi bài 1, 2 rồi mở lại app → sao giữ', () async {
       final store = await ProgressStore.open();
       await store.troAct(xong(1, 3));
       await store.troAct(xong(2, 1));
       final reopened = await ProgressStore.open();
       final c = troCap(reopened.tro, 'cau-ca', 4);
       expect(c.sao, [3, 1]);
-      expect(manDaMo(c.sao, 3), isTrue);
-      expect(manDaMo(c.sao, 4), isFalse);
     });
 
-    test('R-TRO-8: màn chưa mở → khoa, không ghi; sai dạng → bad', () async {
+    test('R-TRO-8: không khoá — bài nào cũng ghi (giáo trình ở cấp 0, cũ ở cấp 4 giữ); sai dạng → bad', () async {
       final store = await ProgressStore.open();
-      final r = await store.troAct(xong(2, 3));
-      expect((r.result as TroTuChoi).reason, 'khoa');
-      expect(store.tro, isEmpty);
+      final r = await store.troAct((game: 'cau-ca', cap: capGiaoTrinh, man: 15, sao: 2, sai: const <String>[]));
+      expect(r.result, isA<TroGhi>());
+      expect(troCap(store.tro, 'cau-ca', capGiaoTrinh).sao.length, 15);
+      expect(troCap(store.tro, 'cau-ca', capGiaoTrinh).sao.last, 2);
+      expect(troCap(store.tro, 'cau-ca', 4).sao, isEmpty);
       expect((ketThucVan({}, xong(1, 4)) as TroTuChoi).reason, 'bad');
       for (final g in ['dua-ca', 'xau-chuoi', 'mo-ngoc']) {
         expect(ketThucVan({}, (game: g, cap: 4, man: 1, sao: 2, sai: const <String>[])), isA<TroGhi>()); // R-TRO-10/11/16
@@ -61,10 +61,9 @@ void main() {
       expect((ketThucVan({}, (game: 'la', cap: 4, man: 1, sao: 1, sai: const <String>[])) as TroTuChoi).reason, 'bad');
     });
 
-    test('R-TRO-8: thua ghi từ sai, không mở màn sau; thắng sạch xoá từ sai của màn', () {
+    test('R-TRO-8: dữ liệu cũ có từ sai vẫn ghi / đọc được; thắng sạch xoá từ sai của màn', () {
       final a = ketThucVan({}, xong(1, 0, ['阿姨', '阿姨', '爱好'])) as TroGhi;
       expect(troCap(a.luu, 'cau-ca', 4).sai, {'1': ['阿姨', '爱好']});
-      expect(manDaMo(troCap(a.luu, 'cau-ca', 4).sao, 2), isFalse);
       final b = ketThucVan(a.luu, xong(1, 3)) as TroGhi;
       expect(troLuuJson(b.luu), {
         'cau-ca': {

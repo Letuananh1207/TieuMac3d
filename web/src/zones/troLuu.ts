@@ -9,15 +9,26 @@ import { parseDiemCong, type DiemCong } from './diemTro';
 export const TRO_MA = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'] as const;
 export type TroMa = (typeof TRO_MA)[number];
 
-/** Tên trò trên nút / thẻ / lý do thưởng (R-HUD-4 — chỉ tiếng Việt). */
-export const TEN_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá về hang', 'xau-chuoi': 'Xâu chuỗi ngọc', 'mo-ngoc': 'Mò ngọc trai' };
+/** Tên trò trên nút / thẻ / lý do thưởng (R-HUD-4 — chỉ tiếng Việt; tên mới V-324 — R-TRO-19). */
+export const TEN_TRO: Record<TroMa, string> = {
+  'cau-ca': 'Câu chữ ghép từ',
+  'dua-ca': 'Cua về vỏ',
+  'xau-chuoi': 'Dây ngọc thành câu',
+  'mo-ngoc': 'Lặn theo tiếng tù và',
+};
 
 /** Nhãn ngắn trên nút vào trò (viên thuốc dưới nút tròn — R-TRO-1). */
-export const NHAN_NUT_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu cá', 'dua-ca': 'Đưa cá', 'xau-chuoi': 'Xâu ngọc', 'mo-ngoc': 'Mò ngọc' };
+export const NHAN_NUT_TRO: Record<TroMa, string> = { 'cau-ca': 'Câu chữ', 'dua-ca': 'Cua về vỏ', 'xau-chuoi': 'Dây ngọc', 'mo-ngoc': 'Lặn tù và' };
 
-/** Tiến độ một trò ở một cấp. */
+/** Cấp lưu sao của trò ôn giáo trình 《新HSK教程4》 theo bài (V-324 — R-TRO-8): màn = số bài; tách khỏi dữ liệu cũ theo màn HSK 4. */
+export const CAP_GIAO_TRINH = 0;
+
+/** Cấp lưu của trò ở vùng cấp [cap]: Long Cung (HSK 4) ôn giáo trình theo bài → `CAP_GIAO_TRINH`; cấp khác giữ nguyên. */
+export const capLuuTro = (cap: number): number => (cap === 4 ? CAP_GIAO_TRINH : cap);
+
+/** Tiến độ một trò ở một cấp (giáo trình: cấp `CAP_GIAO_TRINH` = 0, màn = số bài — R-TRO-8). */
 export interface TroCap {
-  /** sao cao nhất từng màn (chỉ số 0 = màn 1), 0 = chưa qua */
+  /** sao cao nhất từng màn / bài (chỉ số 0 = màn 1), 0 = chưa qua */
   sao: number[];
   /** mã từ sai ván gần nhất, khoá = số màn (bắt đầu 1) */
   sai: Record<string, string[]>;
@@ -63,9 +74,6 @@ export function troCap(luu: TroLuu, ma: TroMa, cap: number): TroCap {
   return luu[ma]?.[String(cap)] ?? { sao: [], sai: {} };
 }
 
-/** Màn [man] (bắt đầu 1) đã mở chưa: màn 1 luôn mở, màn n cần màn n − 1 ≥ 1 sao (R-TRO-3). */
-export const manDaMo = (sao: readonly number[], man: number): boolean => man === 1 || (man > 1 && (sao[man - 2] ?? 0) > 0);
-
 /** Một ván vừa xong (`troAct {act: 'xong'}`). */
 export interface VanXong {
   game: TroMa;
@@ -77,17 +85,16 @@ export interface VanXong {
 
 export type KetThucVan =
   | { ok: true; luu: TroLuu; saoMoi: number }
-  | { ok: false; reason: 'khoa' | 'bad' };
+  | { ok: false; reason: 'bad' };
 
 /**
- * Ghi một ván vừa xong (R-TRO-8): giữ sao cao nhất, ghi từ sai ván này, đếm sao mới (điểm: `diemSao` ở `diemTro.ts`). Màn chưa mở →
- * `khoa`; sai dạng → `bad`.
+ * Ghi một ván vừa xong (R-TRO-8): giữ sao cao nhất, ghi từ sai ván này, đếm sao mới (điểm: `diemSao` ở `diemTro.ts`). Không khoá
+ * (V-324 — bài nào cũng ghi được); sai dạng → `bad`.
  */
 export function ketThucVan(luu: TroLuu, v: VanXong): KetThucVan {
   const okSo = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
   if (!laTroMa(v.game) || !okSo(v.cap, 0, 9) || !okSo(v.man, 1, 9999) || !okSo(v.sao, 0, 3)) return { ok: false, reason: 'bad' };
   const cu = troCap(luu, v.game, v.cap);
-  if (!manDaMo(cu.sao, v.man)) return { ok: false, reason: 'khoa' };
   const saoCu = cu.sao[v.man - 1] ?? 0;
   const saoMoi = Math.max(0, v.sao - saoCu);
   const sao = [...cu.sao];

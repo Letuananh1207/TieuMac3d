@@ -77,10 +77,10 @@ describe('Hội thoại Lão Canh', () => {
 
   it('R-NPC-12 / R-TRO-1: chủ trò Long Cung — lời giới thiệu + "Chơi …" mở trò, "Cách chơi" mở bảng; Tôm Binh Tuần Biển chủ trò Mò ngọc', () => {
     const tro: [string, string, string, string][] = [
-      ['quy-thua-tuong', 'Quy Thừa Tướng', 'cau-ca', 'Chơi Câu cá'],
-      ['cua-tuong', 'Cua Tướng', 'dua-ca', 'Chơi Đưa cá'],
-      ['long-nu', 'Long Nữ', 'xau-chuoi', 'Chơi Xâu ngọc'],
-      ['tom-binh', 'Tôm Binh Tuần Biển', 'mo-ngoc', 'Chơi Mò ngọc'],
+      ['quy-thua-tuong', 'Quy Thừa Tướng', 'cau-ca', 'Chơi Câu chữ ghép từ'],
+      ['cua-tuong', 'Cua Tướng', 'dua-ca', 'Chơi Cua về vỏ'],
+      ['long-nu', 'Long Nữ', 'xau-chuoi', 'Chơi Dây ngọc thành câu'],
+      ['tom-binh', 'Tôm Binh Tuần Biển', 'mo-ngoc', 'Chơi Lặn theo tiếng tù và'],
     ];
     const of = (id: string) => DIALOGS.find((d) => d.npc === id);
     for (const [id, name, game, nut] of tro) {

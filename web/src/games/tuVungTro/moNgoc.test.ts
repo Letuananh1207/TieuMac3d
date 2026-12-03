@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { napCap, TU_SO, type Tu } from '../../zones/tuVung/tu';
-import { chiaMan } from './man';
+import { GIAO_TRINH_HSK4 } from '../../zones/giaoTrinh/hskK4';
+import { chonTuVan, LUOT_VAN, tuCuaBaiGT } from './bai';
 import { nghiaNgan, tuCuaCap } from './de';
-import { CAU_MO, cauNgheChu, chonTuMo, GIO_MO, manDuAm, VanMo } from './moNgoc';
+import { baiDuAm, cauNgheChu, GIO_MO, VanMo } from './moNgoc';
+import { tuTheoMa } from '../../zones/tuVung/tu';
 
 function rng(seed = 7) {
   let s = seed;
@@ -12,27 +14,25 @@ const amCua = (p: string) => p.toLowerCase().replace(/\s+/g, '');
 
 let hsk4: Tu[] = [];
 beforeAll(async () => {
-  await napCap(4);
+  await Promise.all([1, 2, 3, 4].map(napCap));
   hsk4 = tuCuaCap(TU_SO, 4);
 });
 
-describe('R-TRO-16: Mò ngọc — chọn từ, đề, màn đủ âm', () => {
-  test('5 câu / ván: từ sai ván trước trước, rồi từ chưa hỏi, không trùng', () => {
-    const man = hsk4.slice(0, 10);
-    const sai = [man[7].id];
-    const daHoi = new Set(man.slice(0, 5).map((t) => t.id));
+describe('R-TRO-16: Lặn theo tiếng tù và — chọn từ, đề, màn đủ âm', () => {
+  test('12 lượt / ván: chỉ từ có âm của bài, từ chưa hỏi trước, không trùng', () => {
+    const bai = hsk4.slice(0, 40).map((t, i) => ({ ...t, am: i % 4 !== 0 })); // 30 từ có âm
+    const coAm = (t: Tu) => t.am;
+    const daHoi = new Set(bai.slice(0, 20).map((t) => t.id));
     for (let s = 1; s < 20; s++) {
-      const tu = chonTuMo(man, sai, daHoi, rng(s));
-      expect(tu).toHaveLength(CAU_MO);
-      expect(new Set(tu.map((t) => t.id)).size).toBe(CAU_MO);
-      expect(tu[0]).toBe(man[7]);
-      // 4 câu còn lại: trong 5 từ chưa hỏi (man[5…9] bỏ man[7] đã dùng)
-      for (const t of tu.slice(1)) expect(man.slice(5)).toContain(t);
+      const tu = chonTuVan(bai, daHoi, rng(s), LUOT_VAN, coAm);
+      expect(tu).toHaveLength(LUOT_VAN);
+      expect(new Set(tu.map((t) => t.id)).size).toBe(LUOT_VAN);
+      expect(tu.every(coAm)).toBe(true);
+      // 10 từ có âm chưa hỏi (bai[20…39] bỏ i % 4 = 0) lên trước
+      for (const t of tu.slice(0, 10)) expect(daHoi.has(t.id)).toBe(false);
     }
-    // đã hỏi hết → lấy lại từ mọi từ
-    expect(chonTuMo(man, [], new Set(man.map((t) => t.id)), rng(2))).toHaveLength(CAU_MO);
-    // màn ít từ hơn 5 → hỏi hết
-    expect(chonTuMo(man.slice(0, 3), [], new Set(), rng(2))).toHaveLength(3);
+    // bài ít từ có âm hơn 12 → ván ngắn hơn
+    expect(chonTuVan(bai.slice(0, 8), new Set(), rng(2), LUOT_VAN, coAm)).toHaveLength(6);
   });
 
   test('3 ngọc, 1 đúng; nhiễu khác chữ, khác nghĩa ngắn, khác âm', () => {
@@ -47,18 +47,18 @@ describe('R-TRO-16: Mò ngọc — chọn từ, đề, màn đủ âm', () => {
     }
   });
 
-  test('màn chỉ chơi được khi cả 10 từ có âm', () => {
-    const man = hsk4.slice(0, 10).map((t) => ({ ...t, am: true }));
-    expect(manDuAm(man)).toBe(true);
-    expect(manDuAm([...man.slice(0, 9), { ...man[9], am: false }])).toBe(false);
-    expect(manDuAm([])).toBe(false);
-    // HSK 4 hiện có: đa số màn chơi được
-    const mans = chiaMan(hsk4);
-    expect(mans.filter(manDuAm).length).toBeGreaterThanOrEqual(90);
+  test('bài chơi được khi ≥ 3 từ có âm (từ thiếu âm bỏ qua)', () => {
+    const bai = hsk4.slice(0, 10).map((t) => ({ ...t, am: false }));
+    expect(baiDuAm(bai)).toBe(false);
+    expect(baiDuAm(bai.map((t, i) => ({ ...t, am: i < 3 })))).toBe(true);
+    expect(baiDuAm([])).toBe(false);
+    // giáo trình hiện có: đa số bài chơi được
+    const bais = GIAO_TRINH_HSK4.map((b) => tuCuaBaiGT(b, tuTheoMa));
+    expect(bais.filter(baiDuAm).length).toBeGreaterThanOrEqual(15);
   });
 });
 
-describe('R-TRO-16: Mò ngọc — vòng sáng 6 s, chọn, hết giờ', () => {
+describe('R-TRO-16: Lặn theo tiếng tù và — vòng sáng 6 s, chọn, hết giờ', () => {
   const van = (r = rng(3)) => new VanMo(hsk4.slice(0, 5).map((t) => cauNgheChu(t, hsk4, r)));
 
   test('vòng sáng ngắn dần trong 6 s từ lúc trai mở xong; chưa mở → đầy', () => {
@@ -70,27 +70,24 @@ describe('R-TRO-16: Mò ngọc — vòng sáng 6 s, chọn, hết giờ', () => 
     expect(v.conLai(2 + GIO_MO)).toBe(0);
   });
 
-  test('chạm đúng → sang câu sau, vòng dừng chờ trai mở lại; chạm sai → mất mạng, bỏ phương án, vòng chạy tiếp', () => {
+  test('chạm đúng → sang câu sau, vòng dừng chờ trai mở lại; chạm sai → lượt tính sai, bỏ phương án, vòng chạy tiếp', () => {
     const v = van();
     v.batDau(0);
     const c = v.hienTai!;
     const sai = c.dung === 0 ? 1 : 0;
     expect(v.chon(sai, 1)).toBe('sai');
-    expect(v.mang).toBe(2);
     expect(v.daBo.has(sai)).toBe(true);
     expect(v.conLai(3)).toBeCloseTo(0.5);
     expect(v.chon(c.dung, 3)).toBe('dung');
     expect(v.daXong).toBe(1);
     expect(v.tick(20)).toBe(false); // chưa mở trai câu sau → không tính giờ
-    expect(v.mang).toBe(2);
   });
 
-  test('hết 6 s chưa chọn → sai (mất mạng, ghi từ sai), câu vẫn hỏi; mở lại → đếm lại 6 s', () => {
+  test('hết 6 s chưa chọn → sai (ghi từ sai, không thua), câu vẫn hỏi; mở lại → đếm lại 6 s', () => {
     const v = van();
     v.batDau(1);
     expect(v.tick(6.9)).toBe(false);
     expect(v.tick(7)).toBe(true);
-    expect(v.mang).toBe(2);
     expect(v.daXong).toBe(0);
     expect(v.tick(9)).toBe(false); // đã khép — chờ mở lại
     v.batDau(8);
@@ -99,13 +96,12 @@ describe('R-TRO-16: Mò ngọc — vòng sáng 6 s, chọn, hết giờ', () => 
     expect(v.tick(20)).toBe(false);
     v.batDau(21);
     expect(v.tick(27)).toBe(true);
-    expect(v.ketThuc).toBe(true);
-    const kq = v.ketQua();
-    expect(kq).toMatchObject({ thua: true, sao: 0, xong: 0, tong: 5 });
-    expect(kq.sai).toEqual([hsk4[0].id]);
+    expect(v.ketThuc).toBe(false);
+    expect(v.daXong).toBe(0);
+    expect(v.ketQua().sai).toEqual([hsk4[0].id]);
   });
 
-  test('5 câu đúng hết → 3 sao; sai 1 → 2 sao (R-TRO-4)', () => {
+  test('5 câu, sai 1 → 80 % → 2 sao (R-TRO-4)', () => {
     const v = van();
     for (let i = 0; i < 5; i++) {
       v.batDau(i * 10);
@@ -113,6 +109,6 @@ describe('R-TRO-16: Mò ngọc — vòng sáng 6 s, chọn, hết giờ', () => 
       if (i === 2) v.chon(c.dung === 0 ? 1 : 0, i * 10 + 1);
       v.chon(c.dung, i * 10 + 2);
     }
-    expect(v.ketQua()).toMatchObject({ thua: false, sao: 2, dungLanDau: 4, xong: 5 });
+    expect(v.ketQua()).toMatchObject({ sao: 2, dungLanDau: 4, xong: 5 });
   });
 });

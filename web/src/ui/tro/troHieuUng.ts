@@ -267,8 +267,8 @@ export class PhanHoi {
     return this.chuoi;
   }
 
-  /** Sai lúc [t], mất mạng thứ [mang] (chỉ số biểu tượng vừa xám): rung, viền đỏ, biểu tượng nảy. */
-  sai(t: number, mang: number): void {
+  /** Sai lúc [t]: rung, viền đỏ; [mang] = chỉ số biểu tượng mạng vừa xám (nảy) — trò không mạng (V-324) bỏ trống. */
+  sai(t: number, mang = -1): void {
     this.kieu = 'sai';
     this.luc = t;
     this.loi = LOI_SAI;

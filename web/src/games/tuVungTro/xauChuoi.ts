@@ -1,10 +1,11 @@
 /**
- * Xâu Chuỗi Ngọc Thành Câu (R-TRO-11, V-262): câu ví dụ của từ trong màn tách thành 4–7 "ngọc" (khớp từ dài nhất theo sổ HSK
- * cấp 1–4), xáo trộn; xâu lần lượt theo đúng thứ tự, sai mất mạng. Thuần, không DOM.
+ * Dây ngọc thành câu (tên cũ Xâu chuỗi ngọc — R-TRO-11/19, V-262 → V-324): câu ví dụ của từ trong bài tách thành 4–7 "ngọc" (khớp từ dài nhất theo sổ HSK
+ * cấp 1–4), xáo trộn; xâu lần lượt theo đúng thứ tự, không mạng. Thuần, không DOM.
  */
 import type { Tu } from '../../zones/tuVung/tu';
+import { CAU_DAY_NGOC, chonTuVan, saoTheoTiLe } from './bai';
 import { xao } from './de';
-import { MANG_VAN, type KetQuaChon, type KetQuaVan } from './van';
+import type { KetQuaChon, KetQuaVan } from './van';
 
 export const MANH_MIN = 4;
 export const MANH_MAX = 7;
@@ -12,8 +13,6 @@ export const MANH_MAX = 7;
 export const CHU_MOI_MANH = 4;
 /** Câu dài tối đa chừng này chữ (bỏ dấu câu). */
 export const CHU_MOI_CAU = 18;
-/** Số câu mỗi ván (R-TRO-11). */
-export const CAU_MOI_VAN = 3;
 
 const DAU = /[，。！？、；：“”‘’（）,.!?;:"'…—\s]/u;
 
@@ -71,10 +70,12 @@ export interface CauXau {
   xao: number[];
 }
 
-/** Chọn [so] câu cho một ván (R-TRO-11): từ sai ván trước trước, còn lại xáo; bỏ câu không tách được. */
-export function chonCauXau(tu: readonly Tu[], saiTruoc: readonly string[], tuDien: ReadonlySet<string>, rand: () => number, so = CAU_MOI_VAN): CauXau[] {
-  const sai = new Set(saiTruoc);
-  const thuTu = [...tu.filter((t) => sai.has(t.id)), ...xao(tu.filter((t) => !sai.has(t.id)), rand)];
+/**
+ * Chọn [so] câu cho một ván (R-TRO-11): câu ví dụ của từ trong bài [tu] — từ chưa hỏi ([daHoi]) trước, còn lại xáo; bỏ từ chưa có câu
+ * ví dụ / câu không tách được (không ôn lại từ sai — R-TRO-4).
+ */
+export function chonCauXau(tu: readonly Tu[], daHoi: ReadonlySet<string>, tuDien: ReadonlySet<string>, rand: () => number, so = CAU_DAY_NGOC): CauXau[] {
+  const thuTu = chonTuVan(tu, daHoi, rand, tu.length, (t) => !!t.example.han);
   const out: CauXau[] = [];
   for (const t of thuTu) {
     if (out.length >= so) break;
@@ -87,11 +88,10 @@ export function chonCauXau(tu: readonly Tu[], saiTruoc: readonly string[], tuDie
   return out;
 }
 
-/** Một ván Xâu chuỗi: 3 câu, 3 mạng, xâu lần lượt; sao = mạng còn lại (R-TRO-4). */
+/** Một ván Dây ngọc thành câu: 8 câu, xâu lần lượt, không mạng; sao theo % câu đúng lần đầu (R-TRO-4). */
 export class VanXau {
   private i = 0;
   private dat = 0;
-  private mangCon = MANG_VAN;
   private saiCau = false;
   private dung1 = 0;
   private readonly saiIds: string[] = [];
@@ -111,25 +111,18 @@ export class VanXau {
   get tong(): number {
     return this.cau.length;
   }
-  get mang(): number {
-    return this.mangCon;
-  }
-  get thua(): boolean {
-    return this.mangCon <= 0;
-  }
   get ketThuc(): boolean {
-    return this.thua || this.i >= this.cau.length;
+    return this.i >= this.cau.length;
   }
 
   /**
    * Xâu mảnh [k] (chỉ số mảnh) vào chỗ trống kế: đúng khi chữ trên ngọc trùng mảnh kế (hai ngọc cùng chữ thay nhau được) → `dung`, đủ câu
-   * thì sang câu sau; sai → −1 mạng.
+   * thì sang câu sau; sai → câu tính sai.
    */
   xau(k: number): KetQuaChon {
     const c = this.hienTai;
     if (!c || k < 0 || k >= c.manh.length) return 'bo-qua';
     if (chuTrenNgoc(c.manh[k]) !== chuTrenNgoc(c.manh[this.dat])) {
-      this.mangCon--;
       this.saiCau = true;
       if (!this.saiIds.includes(c.tu.id)) this.saiIds.push(c.tu.id);
       return 'sai';
@@ -145,7 +138,6 @@ export class VanXau {
   }
 
   ketQua(): KetQuaVan {
-    const thua = this.thua;
-    return { sao: thua ? 0 : Math.min(3, this.mangCon), thua, dungLanDau: this.dung1, xong: this.i, tong: this.cau.length, sai: [...this.saiIds] };
+    return { sao: saoTheoTiLe(this.dung1, this.cau.length), dungLanDau: this.dung1, xong: this.i, tong: this.cau.length, sai: [...this.saiIds] };
   }
 }
