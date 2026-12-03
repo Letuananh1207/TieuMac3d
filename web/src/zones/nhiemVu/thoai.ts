@@ -9,6 +9,7 @@
  * Lời theo xưng hô của NPC (`{goi}` thay sau — `xungHoDialog`); chữ Việt (R-HUD-4). Thuần.
  */
 import type { Dialog, DialogChoice, DialogLine } from '../dialogs';
+import type { ViecTaiNpc } from '../thoaiGon';
 import { MAC_ONG_NV } from './chuong';
 import { laMucTieu, tenCapNv, type MucTieu } from './kieu';
 import type { NhiemVuLuu } from './luu';
@@ -132,10 +133,16 @@ export function thoaiNhiemVu(d: Dialog, canh: string, luu: NhiemVuLuu, td: TienD
 export const mucTieuCua = (c: DialogChoice): MucTieu | null => (c.nv?.loai === 'muc-tieu' && laMucTieu(c.nv.cap) ? c.nv.cap : null);
 
 /**
- * Trạng thái nhiệm vụ của NPC cho thoại gọn (V-315 — `zones/thoaiGon.ts`): dấu "!" / "?" (R-NHIEM-9) hoặc `dang` = việc phụ đã nhận
- * mà bước kế là câu đố ở chính NPC này; còn lại `null` (không có việc ở đây → thoại không nói về nhiệm vụ).
+ * Trạng thái nhiệm vụ của NPC cho thoại gọn (R-NPC-2, V-315 — `zones/thoaiGon.ts`): Mặc Ông chưa có mục tiêu → `muc-tieu`, có chương trả
+ * được → `chuong`; Tiểu Mặc khi chưa có mục tiêu → `nhac` (lời nhắc lên gặp Mặc Ông — R-NHIEM-1, việc phụ chờ sau); dấu "!" / "?"
+ * (R-NHIEM-9); `dang` = việc phụ đã nhận mà bước kế là câu đố ở chính NPC này; còn lại `null` (thoại không nói về nhiệm vụ).
  */
-export function viecTaiNpc(npc: string, canh: string, luu: NhiemVuLuu, td: TienDo): '!' | '?' | 'dang' | null {
+export function viecTaiNpc(npc: string, canh: string, luu: NhiemVuLuu, td: TienDo): ViecTaiNpc {
+  if (canh === TRAN_NV && npc === MAC_ONG_NV) {
+    if (luu.mt === null) return 'muc-tieu';
+    if (xemTuyen(luu, td).some((c) => c.tt === 'dang' && c.duTra)) return 'chuong';
+  }
+  if (canh === TRAN_NV && npc === TIEU_MAC && luu.mt === null) return 'nhac';
   const dau = dauNpc(npc, canh, luu, td);
   if (dau) return dau;
   const v = viecCuaNpc(npc, canh, luu, td);

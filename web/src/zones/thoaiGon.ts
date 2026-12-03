@@ -1,11 +1,12 @@
 /**
- * Thoại NPC gọn (V-315, kế hoạch `docs/tasks/2026-12-03-thoai-npc-gon.md` — đề xuất, chờ duyệt): biến thoại đầy đủ của NPC (đã ghép
+ * Thoại NPC gọn (R-NPC-2 — V-315, người dùng duyệt 2026-12-03, kế hoạch `docs/tasks/2026-12-03-thoai-npc-gon.md`): biến thoại đầy đủ của NPC (đã ghép
  * nhiệm vụ — `nhiemVu/thoai.ts`) thành dạng gọn:
  * - **mặc định**: mở thoại = 1 câu chào ngắn theo tính cách (xoay vòng), tối đa **3 nút** — chức năng chính (nếu có) · "Hỏi chuyện"
- *   (1–2 câu + chức năng phụ, nếu cần) · "Tạm biệt". Không có việc → lựa chọn nhiệm vụ không lên câu mở đầu.
+ *   (1–2 câu + chức năng phụ, nếu cần) · "Tạm biệt"; chủ trò có "Chơi …": "Chơi …" · "Đổi quà" · "Hỏi chuyện" · "Tạm biệt" (R-DIEM-5).
+ *   Không có việc → lựa chọn nhiệm vụ không lên câu mở đầu.
  * - **có nhiệm vụ** (NPC có "!" / "?", hoặc bước đang làm ở NPC này): câu mở đầu nói về việc, nút nhiệm vụ đứng đầu (nổi bật), còn
  *   lại chức năng chính + "Tạm biệt".
- * Chỉ dùng khi bật `?thoai=1|2|3` (bản cũ giữ nguyên). Thuần — không three, không DOM.
+ * Thuần — không three, không DOM.
  */
 import type { Dialog, DialogChoice, DialogLine } from './dialogs';
 
@@ -13,6 +14,8 @@ import type { Dialog, DialogChoice, DialogLine } from './dialogs';
 export interface LoiGon {
   chao: readonly string[];
   hoi?: string;
+  /** lời "Hỏi chuyện" lấy từ câu này của thoại gốc, chỉ khi câu mở đầu gốc có lựa chọn trỏ tới (Tiểu Líu Lo: nhắc lại tin — sau khi cho) */
+  hoiTu?: string;
 }
 
 /** Lời gọn theo mã NPC. NPC không có ở đây → câu đầu của lời chào cũ. */
@@ -55,23 +58,47 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
   },
   'cam-nu': {
     chao: ['Em nghe tiếng trúc hát chưa?', 'Ngồi lên tảng đá kia mà gảy theo bài nhé.', 'Đàn hay thì được Nốt nhạc đó em.'],
+    hoi: 'Ngồi lên tảng đá đàn, gảy theo bài — đàn hay thì được Nốt nhạc. Gom Nốt nhạc lại, tỷ đổi quà cho.',
   },
-  'quy-thua-tuong': { chao: ['Ha ha, cháu đến đúng lúc!', 'Suỵt, đừng mách Long Vương lão câu cá nhé!', 'Cá chép ở đây ngậm chữ cả đấy.'] },
-  'cua-tuong': { chao: ['Đứng lại! … À, cháu đến giúp lùa cá à?', 'Bản tướng canh hang cá Long Cung!', 'Cá về hang! Nhanh tay lên nào!'] },
-  'long-nu': { chao: ['Em đến Án Ngọc rồi.', 'Xâu chậm mà chắc, em nhé.', 'Mỗi viên minh châu mang một chữ.'] },
-  'tom-binh': { chao: ['{Goi} ơi, suỵt! Trai đang hát đấy.', 'Nhanh tay kẻo trai khép miệng nha!', 'Hôm nay ngọc trai nhiều lắm!'] },
-  'truc-ong': { chao: ['Măng rừng sau mưa ngọt lắm.', 'Cháu hái được bao nhiêu, bà mua bấy nhiêu.'] },
+  'quy-thua-tuong': {
+    chao: ['Ha ha, cháu đến đúng lúc!', 'Suỵt, đừng mách Long Vương lão câu cá nhé!', 'Cá chép ở đây ngậm chữ cả đấy.'],
+    hoi: 'Cá chép ở bến này ngậm chữ cả đấy: đọc nghĩa, câu đúng con là được.',
+  },
+  'cua-tuong': {
+    chao: ['Đứng lại! … À, cháu đến giúp lùa cá à?', 'Bản tướng canh hang cá Long Cung!', 'Cá về hang! Nhanh tay lên nào!'],
+    hoi: 'Ta hô "cá về hang!" — cá nào mang chữ thì cháu đưa về đúng hang nghĩa của nó!',
+  },
+  'long-nu': {
+    chao: ['Em đến Án Ngọc rồi.', 'Xâu chậm mà chắc, em nhé.', 'Mỗi viên minh châu mang một chữ.'],
+    hoi: 'Mỗi viên ngọc mang một chữ — xâu đúng thứ tự thì thành câu.',
+  },
+  'tom-binh': {
+    chao: ['{Goi} ơi, suỵt! Trai đang hát đấy.', 'Nhanh tay kẻo trai khép miệng nha!', 'Hôm nay ngọc trai nhiều lắm!'],
+    hoi: 'Nghe ốc loa đọc chữ, rồi chạm đúng ngọc trai mang chữ đó — nhanh tay kẻo trai khép miệng!',
+  },
+  'truc-ong': {
+    chao: ['Măng rừng sau mưa ngọt lắm.', 'Cháu hái được bao nhiêu, bà mua bấy nhiêu.', 'Mưa chiều xong là măng lại nhú.'],
+    hoi: 'Măng nhú quanh rừng trúc, cháu đến gần mà hái. Hái xong mang về đây bà mua.',
+  },
+  'khat-nhi': {
+    chao: ['{Goi} ơi, Líu Lo đói bụng quá…', 'Hôm nay trấn có tin hay lắm đó!', 'Líu Lo nghe được nhiều chuyện lắm nha.'],
+    hoiTu: 'nhac-tin',
+  },
 };
 
-/** Câu mở đầu khi NPC có việc (lời trung tính — hợp mọi xưng hô). */
-const LOI_VIEC = {
-  moi: 'Đến đúng lúc lắm — đang có việc muốn nhờ đây!',
-  tra: 'Xong việc rồi à? Kể nghe nào!',
-  dang: 'Việc lần trước tới đâu rồi?',
-} as const;
+/** Trạng thái nhiệm vụ của NPC lúc mở thoại (`nhiemVu/thoai.ts` `viecTaiNpc`): dấu trên đầu ("!" / "?"), câu đố đang chờ ở NPC (`dang`),
+ *  Mặc Ông chờ đặt mục tiêu / trả chương, Tiểu Mặc nhắc lên gặp Mặc Ông; `null` = không có việc ở đây. */
+export type ViecTaiNpc = '!' | '?' | 'dang' | 'muc-tieu' | 'chuong' | 'nhac' | null;
 
-/** Trạng thái nhiệm vụ của NPC lúc mở thoại: dấu trên đầu ("!" / "?") hoặc bước đang làm ở NPC này (vd câu đố). */
-export type ViecTaiNpc = '!' | '?' | 'dang' | null;
+/** Câu mở đầu khi NPC có việc (việc phụ: lời trung tính hợp mọi xưng hô; Mặc Ông / Tiểu Mặc: lời riêng — R-NPC-11). */
+const LOI_VIEC: Record<NonNullable<ViecTaiNpc>, string> = {
+  '!': 'Đến đúng lúc lắm — đang có việc muốn nhờ đây!',
+  '?': 'Xong việc rồi à? Kể nghe nào!',
+  dang: 'Việc lần trước tới đâu rồi?',
+  'muc-tieu': 'Cháu đến rồi. Muốn học tới đâu, nói lão nghe nào.',
+  chuong: 'Chương này xong rồi phải không cháu? Kể lão nghe.',
+  nhac: '{Goi} mới đến à? Để Tiểu Mặc chỉ đường cho!',
+};
 
 export const HOI_CHUYEN = 'Hỏi chuyện';
 const MO_DAU = 'gon-chao';
@@ -120,22 +147,25 @@ export function gonThoai(d: Dialog, viec: ViecTaiNpc, lan: number): Dialog {
   const nv = dau.choices.filter(laNv);
   const cn = dau.choices.filter(laChucNang);
   const chinh = cn.filter((c) => !c.troCach);
-  // chức năng chính: cái đầu tiên (không phải "Cách chơi"); còn lại → trang Hỏi chuyện
+  // chức năng chính: cái đầu tiên (không phải "Cách chơi"); chủ trò có "Chơi …" thêm "Đổi quà" (R-DIEM-5); còn lại → trang Hỏi chuyện
   const nutChinh = chinh[0] ?? null;
-  const phu: DialogChoice[] = [...chinh.slice(1), ...cn.filter((c) => c.troCach)];
+  const doiQua = nutChinh?.action === 'tro' ? (chinh.find((c) => c.action === 'doi-qua') ?? null) : null;
+  const phu: DialogChoice[] = [...chinh.slice(1).filter((c) => c !== doiQua), ...cn.filter((c) => c.troCach)];
   const gon = LOI_GON[d.npc];
-  const hoiText = gon?.hoi ?? cauHoiCu(d, dau);
+  const hoiText = gon?.hoi ?? (gon?.hoiTu ? cauTu(d, dau, gon.hoiTu) : gon ? '' : cauHoiCu(d, dau));
   const lines: DialogLine[] = [...d.lines];
   const nut: DialogChoice[] = [];
   let text: string;
   if (viec && nv.length) {
     // có việc: nút nhiệm vụ đứng đầu (nổi bật), lời mở đầu nói về việc; "Hỏi chuyện" thu gọn
-    text = viec === '?' ? LOI_VIEC.tra : viec === '!' ? LOI_VIEC.moi : LOI_VIEC.dang;
+    text = LOI_VIEC[viec];
     nut.push({ ...nv[0], noiBat: true });
     if (nutChinh) nut.push(nutChinh);
+    nut.splice(SO_NUT - 1);
   } else {
     text = loiChao(d.npc, dau.text, lan);
     if (nutChinh) nut.push(nutChinh);
+    if (doiQua) nut.push(doiQua);
     // không có việc: lựa chọn nhiệm vụ chỉ còn trong "Hỏi chuyện" (Mặc Ông: đổi mục tiêu; việc phụ cấp cao hơn mục tiêu)
     const nvPhu = nv.filter((c) => c.next === 'nv-viec' || c.next === 'nv-mt-1' || c.next === 'nv-phu').map((c) => (c.next === 'nv-viec' ? { text: 'Đổi mục tiêu học', next: 'nv-mt-1' } : c));
     const them = [...phu, ...nvPhu].slice(0, SO_NUT - 1);
@@ -144,10 +174,15 @@ export function gonThoai(d: Dialog, viec: ViecTaiNpc, lan: number): Dialog {
       nut.push({ text: HOI_CHUYEN, next: TRANG_HOI });
     }
   }
-  nut.splice(SO_NUT - 1);
   nut.push({ ...dong, text: 'Tạm biệt' });
   lines.push({ id: MO_DAU, text, choices: nut });
   return { ...d, start: MO_DAU, lines };
+}
+
+/** Lời câu [id] của thoại gốc nếu câu mở đầu có lựa chọn trỏ tới; không → rỗng. */
+function cauTu(d: Dialog, dau: DialogLine, id: string): string {
+  if (!dau.choices.some((c) => c.next === id)) return '';
+  return d.lines.find((x) => x.id === id)?.text ?? '';
 }
 
 /** Lời "Hỏi chuyện" lấy từ thoại cũ khi NPC chưa có lời gọn: câu tiếp đầu tiên mà câu mở đầu trỏ tới (câu đầu của nó). */

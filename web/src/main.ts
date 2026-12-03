@@ -53,8 +53,8 @@ import { FpsCounter, NameTag } from './ui/hud';
 import { MapHud } from './ui/mapHud';
 import { JourneyHover } from './banDoHover';
 import { ActionButtons } from './ui/actionButtons';
-import { DialogBox, TalkButton } from './ui/dialogBox';
-import { docKieuThoai, HopThoai } from './ui/hopThoai';
+import { TalkButton } from './ui/dialogBox';
+import { HopThoai } from './ui/hopThoai';
 import { gonThoai } from './zones/thoaiGon';
 import { SeatButton } from './ui/seatButton';
 import { ExitButton } from './ui/exitButton';
@@ -535,7 +535,6 @@ async function boot(): Promise<void> {
     sit: () => player.toggleSit(), // Thiền: luôn tại chỗ (R-DIEU-7)
   });
   let runner: DialogRunner | null = null;
-  const kieuThoai = docKieuThoai(location.search); // thoại gọn — 3 phương án thử (V-315, `?thoai=1|2|3`); không có = khung cũ
   const chonThoai = (i: number): DialogLine | null => {
       const c = runner?.current?.choices[i];
       if (c?.action === 'journey') afterSay = () => say('tran-su', journeyLine(progress && { words: progress.words.length, lessons: progress.lessons.length }, JOURNEY_MAP.places, REGION_SCENES), () => {}); // R-NPC-5
@@ -558,7 +557,7 @@ async function boot(): Promise<void> {
       afterSay = null;
       then?.();
   };
-  const dialogBox = kieuThoai ? new HopThoai(kieuThoai, chonThoai, dongThoai) : new DialogBox(chonThoai, dongThoai);
+  const dialogBox = new HopThoai(chonThoai, dongThoai); // thoại gọn kiểu bong bóng (R-NPC-2, V-315)
   const startTalk = (d: Dialog): void => {
     nhiemVu.gap(d.npc); // đã gặp NPC (R-NHIEM-3)
     runner = new DialogRunner(d);
@@ -570,7 +569,7 @@ async function boot(): Promise<void> {
   // thoại gọn (V-315): câu chào xoay vòng, ≤ 3 nút, nhiệm vụ chỉ khi NPC có việc — zones/thoaiGon.ts
   let lanChao = 0;
   let epViec: 'khong' | null = null; // chụp so: ép "không có việc" (`__hocXaThoai.mo(id, 'khong')`)
-  const moiNoi = (d: Dialog): Dialog => (kieuThoai ? xungHoDialog(gonThoai(d, epViec ? null : nhiemVu.viecTai(d.npc), lanChao++), gioi) : d);
+  const moiNoi = (d: Dialog): Dialog => xungHoDialog(gonThoai(d, epViec ? null : nhiemVu.viecTai(d.npc), lanChao++), gioi);
   const talk = new TalkButton((d) => startTalk(moiNoi(d)));
   // thử tay / chụp so (V-315): `__hocXaThoai.mo('tieu-nhi')` — đứng trước NPC rồi mở thoại như bấm "Nói chuyện"
   (window as unknown as Record<string, unknown>).__hocXaThoai = {
@@ -1145,9 +1144,9 @@ async function boot(): Promise<void> {
     thayGiang?.update(dt); // Mặc Ông hiên ↔ bục, viết / chỉ bảng (R-LOP-8/9)
     buoiGiang?.update(dt);
     const talkTo = talking ? (runner?.dialog.npc ?? null) : null;
-    if (talkTo && dialogBox instanceof HopThoai) {
+    if (talkTo) {
       const n = npcSet.npcs.find((x) => x.id === talkTo);
-      dialogBox.follow(n ? talkAnchor.copy(n.root.position).setY(n.root.position.y + 2.3) : undefined, camera); // bong bóng trên đầu NPC (V-315 phương án 2)
+      dialogBox.follow(n ? talkAnchor.copy(n.root.position).setY(n.root.position.y + 2.3) : undefined, camera); // bong bóng trên đầu NPC (R-NPC-2)
     }
     const talkLine = runner?.current?.id ?? null;
     for (const npc of showNearNpcs(npcSet.npcs, pos.x, pos.z)) {

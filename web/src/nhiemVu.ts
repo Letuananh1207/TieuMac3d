@@ -20,6 +20,7 @@ import { apNv, docNvAct, nvMoi, type NhiemVuLuu, type NvAct } from './zones/nhie
 import { loiViecHienTai, mucTieuCua, thoaiNhiemVu, viecTaiNpc } from './zones/nhiemVu/thoai';
 import { chuongDangLam, danhHieu, dauNpc, maDo, tienDoTrong, viecDaNhan, xemTuyen, xemViec, type TienDo } from './zones/nhiemVu/trangThai';
 import { viecTheoMa } from './zones/nhiemVu/viecPhu';
+import type { ViecTaiNpc } from './zones/thoaiGon';
 import { napCap, tuTheoMa } from './zones/tuVung/tu';
 
 export interface NhiemVuHost {
@@ -119,8 +120,8 @@ export class NhiemVu {
     return out;
   }
 
-  /** Trạng thái nhiệm vụ ở NPC cho thoại gọn (V-315): "!" / "?" / câu đố đang chờ ở NPC này / `null`. */
-  viecTai(npc: string): '!' | '?' | 'dang' | null {
+  /** Trạng thái nhiệm vụ ở NPC cho thoại gọn (R-NPC-2, V-315 — `viecTaiNpc`). */
+  viecTai(npc: string): ViecTaiNpc {
     return viecTaiNpc(npc, this.host.canh, this.luu_, this.td_);
   }
 

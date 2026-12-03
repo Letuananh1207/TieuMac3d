@@ -1,20 +1,10 @@
 import * as THREE from 'three';
 import type { Dialog, DialogChoice, DialogLine } from '../zones/dialogs';
 import { chiaTrang } from '../zones/thoaiGon';
-import { npcFace } from './npcFace';
 import { phimNho } from './phimNho';
 import './hopThoai.css';
 
-/** Phương án giao diện thoại gọn (V-315 — `?thoai=1|2|3`): 1 khung gọn · 2 bong bóng trên đầu NPC · 3 thanh thấp đáy màn. */
-export type KieuThoai = 1 | 2 | 3;
-
-/** `?thoai=1|2|3` → phương án; không có / sai → `null` (khung thoại cũ). */
-export function docKieuThoai(search: string): KieuThoai | null {
-  const v = new URLSearchParams(search).get('thoai');
-  return v === '1' || v === '2' || v === '3' ? (Number(v) as KieuThoai) : null;
-}
-
-/** tốc độ gõ chữ (ký tự / giây) — nhanh, chạm / E để hiện hết ngay */
+/** tốc độ gõ chữ (ký tự / giây) — nhanh; chạm / E để hiện hết ngay (R-NPC-2) */
 const GO_CPS = 70;
 const TRANG_MAX = 80;
 
@@ -25,15 +15,14 @@ const tao = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLEl
 };
 
 /**
- * Hộp thoại gọn (V-315, kế hoạch `docs/tasks/2026-12-03-thoai-npc-gon.md` — bản thử chờ chọn): cùng giao kèo với `DialogBox`
- * (`onChoose(i)` trả câu tiếp, `null` = đóng). Lời dài chia trang ≤ 80 ký tự, gõ chữ nhanh, chạm lời / E / Space để qua; nút ≤ 3, hiện
- * khi hết trang. Phím (bản máy tính): E / Space = qua trang / bấm nút chính · 1 / 2 / 3 = chọn · Esc = Tạm biệt; ô phím chỉ hiện ở `ban-may`.
+ * Thoại gọn kiểu bong bóng (R-NPC-2 — V-315, người dùng chọn 2026-12-03): bong bóng nói bám trên đầu NPC (tên + lời) + hàng nút viên
+ * thuốc giữa đáy màn. Không giữ luồng hội thoại — `onChoose(i)` trả câu tiếp (`null` = đóng). Lời chia trang ≤ 80 ký tự, gõ chữ nhanh,
+ * chạm lời / E / Space để qua; nút hiện ở trang cuối. Phím (bản máy tính): E / Space = qua trang / bấm nút chính · 1 / 2 / 3 = chọn ·
+ * Esc = Tạm biệt; ô phím chỉ hiện ở `ban-may`.
  */
 export class HopThoai {
-  private readonly root: HTMLElement;
-  private readonly bong: HTMLElement;
-  private readonly face = tao('img', 'ht-mat');
-  private readonly faceBox = tao('span', 'ht-mat-khung');
+  private readonly root = tao('section', 'ht');
+  private readonly bong = tao('div', 'ht-bong');
   private readonly ten = tao('span', 'ht-ten');
   private readonly loi = tao('p', 'ht-loi');
   private readonly tiep = tao('span', 'ht-tiep');
@@ -44,33 +33,22 @@ export class HopThoai {
   private go = 0;
   private hen = 0;
   private dong_ = true;
+  /** trang trí một lựa chọn: hình thay chấm + chữ phụ bên phải ("Đổi quà" — hình đơn vị + số đang có, thiết kế 2026-12-02.2) */
   trangTri: ((c: DialogChoice) => { hinh: Element; phu: HTMLElement } | null) | null = null;
 
   constructor(
-    readonly kieu: KieuThoai,
     private readonly onChoose: (i: number) => DialogLine | null,
     private readonly onClose: () => void,
   ) {
-    this.root = tao('section', `ht ht-${kieu}`);
     this.root.setAttribute('aria-label', 'Hội thoại');
     this.root.hidden = true;
-    this.face.alt = '';
-    this.faceBox.append(this.face);
     this.tiep.setAttribute('aria-hidden', 'true');
     this.tiep.append(tao('span', 'ht-tiep-cham'), phimNho('E'));
-    this.bong = tao('div', 'ht-bong');
     const loiKhung = tao('div', 'ht-loi-khung');
     loiKhung.append(this.loi, this.tiep);
     loiKhung.addEventListener('click', () => this.qua());
-    if (kieu === 2) {
-      // bong bóng trên đầu NPC: tên + lời; hàng nút nhỏ riêng dưới màn
-      this.bong.append(this.ten, loiKhung);
-      this.root.append(this.bong, this.nut);
-    } else {
-      const dau = tao('div', 'ht-dau');
-      dau.append(this.faceBox, this.ten);
-      this.root.append(dau, loiKhung, this.nut);
-    }
+    this.bong.append(this.ten, loiKhung);
+    this.root.append(this.bong, this.nut);
     document.body.append(this.root);
     window.addEventListener('keydown', (e) => this.phim(e), { capture: true });
   }
@@ -81,13 +59,9 @@ export class HopThoai {
 
   open(d: Dialog, first: DialogLine): void {
     this.ten.textContent = d.name;
-    const f = npcFace(d.npc);
-    this.faceBox.hidden = !f;
-    this.face.classList.toggle('mat', f?.kind === 'mat');
-    if (f) this.face.src = f.url;
     this.dong_ = false;
     this.root.hidden = false;
-    document.body.classList.add('talking', `thoai-${this.kieu}`);
+    document.body.classList.add('talking');
     this.show(first);
   }
 
@@ -96,13 +70,13 @@ export class HopThoai {
     this.dong_ = true;
     this.root.hidden = true;
     window.clearInterval(this.hen);
-    document.body.classList.remove('talking', `thoai-${this.kieu}`);
+    document.body.classList.remove('talking');
     this.onClose();
   }
 
-  /** Phương án 2: bong bóng bám trên đầu NPC ([neo] toạ độ cảnh); điểm ra sau camera → bong bóng về giữa trên màn. */
+  /** Mỗi khung: bong bóng bám trên đầu NPC ([neo] toạ độ cảnh); điểm ra sau camera / không có → giữa phía trên màn. */
   follow(neo: THREE.Vector3 | undefined, camera: THREE.Camera): void {
-    if (this.kieu !== 2 || this.dong_) return;
+    if (this.dong_) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
     let x = w / 2;
@@ -156,12 +130,11 @@ export class HopThoai {
     this.loi.textContent = '';
     this.root.classList.remove('het');
     this.tiep.hidden = true;
-    const buoc = 1000 / GO_CPS;
     this.hen = window.setInterval(() => {
       this.go = Math.min(s.length, this.go + 1);
       this.loi.textContent = s.slice(0, this.go);
       if (this.go >= s.length) this.hetGo();
-    }, buoc);
+    }, 1000 / GO_CPS);
   }
 
   private hetGo(): void {
@@ -170,17 +143,12 @@ export class HopThoai {
     this.go = this.loi.textContent.length;
     const cuoi = this.iTrang >= this.trang.length - 1;
     this.tiep.hidden = cuoi;
-    // nút hiện khi đã ở trang cuối (chạm để qua các trang trước)
-    this.root.classList.toggle('het', cuoi);
-  }
-
-  private get dangGo(): boolean {
-    return this.go < (this.trang[this.iTrang]?.length ?? 0);
+    this.root.classList.toggle('het', cuoi); // nút hiện khi đã ở trang cuối
   }
 
   /** Chạm lời / E / Space: đang gõ → hiện hết; còn trang → trang sau. Trả `true` nếu đã làm gì. */
   private qua(): boolean {
-    if (this.dangGo) {
+    if (this.go < (this.trang[this.iTrang]?.length ?? 0)) {
       this.hetGo();
       return true;
     }
@@ -192,32 +160,24 @@ export class HopThoai {
     return false;
   }
 
-  /** Hiện hết lời (mọi trang) — trước khi chọn bằng phím số. */
-  private hienHet(): void {
-    this.iTrang = this.trang.length - 1;
-    this.hetGo();
-  }
-
   private phim(e: KeyboardEvent): void {
     if (this.dong_ || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     const k = e.key.toLowerCase();
     const nuts = [...this.nut.querySelectorAll('button')];
-    let xong = true;
     if (k === 'e' || k === ' ') {
       if (!this.qua()) (nuts.find((b) => b.classList.contains('noi-bat')) ?? nuts.find((b) => !b.classList.contains('bye')) ?? nuts[0])?.click();
     } else if (k === '1' || k === '2' || k === '3') {
-      this.hienHet();
+      this.iTrang = this.trang.length - 1; // bấm số khi đang gõ → hiện hết rồi chọn
+      this.hetGo();
       nuts[Number(k) - 1]?.click();
     } else if (k === 'escape') {
       const bye = nuts.find((b) => b.classList.contains('bye'));
       if (bye) bye.click();
       else this.close();
-    } else xong = false;
-    if (xong) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    }
+    } else return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
   }
 }

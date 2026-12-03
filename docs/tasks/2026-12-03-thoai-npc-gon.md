@@ -4,7 +4,7 @@ Người dùng 2026-12-03: "chưa hài lòng với thiết kế và nội dung t
 đặc biệt, còn không thì nên có một cái gì mặc định". Bổ sung (bản máy tính): trong hộp thoại mới E / Space qua trang / bấm nút chính,
 1 / 2 / 3 chọn, Esc = Tạm biệt, ô phím nhỏ (`phimNho`) chỉ ở `ban-may`. Mở thoại bằng E là việc V-316, không thuộc việc này.
 
-Trạng thái: **bản thử 3 phương án đã dựng (`?thoai=1|2|3`), mặc định vẫn khung cũ — CHỜ DUYỆT** quy tắc + chọn phương án. Sổ luật chưa sửa.
+Trạng thái: **ĐÃ DUYỆT + ĐÃ ÁP** (người dùng 2026-12-03): kiểu **2 — bong bóng** làm mặc định mọi NPC (dọc + ngang); Q1 chủ trò "Chơi …" · "Đổi quà" · "Hỏi chuyện" (→ "Cách chơi") · "Tạm biệt"; Q3 giữ 70 ký tự/s; Q4 giữ "Hỏi chuyện". Sổ luật đã sửa (§4 — chờ chép online), `?thoai` + kiểu 1 / 3 + khung cũ `#dialog` bỏ. Ảnh chốt `docs/tasks/anh/V315-chot.jpg`. Mục 3, 5 dưới đây là bản đề xuất lúc chọn.
 
 ## 1. Hiện trạng (ảnh `docs/tasks/anh/V315-truoc-*.jpg`, máy mới — chưa chọn mục tiêu)
 

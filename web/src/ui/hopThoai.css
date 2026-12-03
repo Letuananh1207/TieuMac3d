@@ -1,70 +1,26 @@
-/* Hộp thoại gọn — 3 phương án thử (V-315, ui/hopThoai.ts, `?thoai=1|2|3`). Token / kiểu nút lấy từ khung thoại cũ (#dialog, style.css):
-   giấy kính trắng, tên viên thuốc ngọc lục, nút trắng viền mảnh, "Tạm biệt" viền không nền; nút nhiệm vụ nổi bật = ngọc lục. */
-.ht{position:fixed;z-index:8;box-sizing:border-box;color:var(--slate)}
+/* Thoại gọn kiểu bong bóng (R-NPC-2 — V-315, ui/hopThoai.ts): bong bóng trắng có đuôi trên đầu NPC + hàng nút viên thuốc giữa đáy màn
+   (kiểu 摩尔庄园). Token / kiểu nút giấy kính như HUD; nút nhiệm vụ nổi bật = ngọc lục + chấm "!" vàng; "Tạm biệt" nền mờ. */
+.ht{position:fixed;inset:0;z-index:8;pointer-events:none;color:var(--slate)}
 .ht[hidden]{display:none}
-.ht-mat-khung{flex:none;display:block;border-radius:50%;overflow:hidden;border:3px solid #fff;background:var(--mist);box-shadow:var(--shadow-hud)}
-.ht-mat-khung[hidden]{display:none}
-.ht-mat{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.ht-mat.mat{transform:scale(1.8);transform-origin:50% 48%}
-.ht-ten{display:inline-flex;align-items:center;height:28px;box-sizing:border-box;padding:0 12px;background:var(--jade);color:#fff;border:1px solid var(--frost-line);border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.ht-bong{position:absolute;left:50%;top:30%;transform:translate(-50%,calc(-100% - 14px));width:max-content;max-width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px 12px;background:#fff;border-radius:18px;box-shadow:0 6px 20px rgba(36,50,58,.25);pointer-events:auto}
+.ht-bong::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:11px solid #fff}
+.ht-ten{display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 9px;margin-bottom:4px;background:var(--jade);color:#fff;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .ht-loi-khung{position:relative;cursor:pointer}
-.ht-loi{margin:0;font-size:16px;font-weight:500;line-height:1.5}
+.ht-loi{margin:0;font-size:15px;font-weight:500;line-height:1.5;padding-right:20px}
 .ht-tiep{position:absolute;right:0;bottom:-2px;display:flex;align-items:center;gap:6px}
 .ht-tiep[hidden]{display:none}
 .ht-tiep .phim-o{position:static}
 .ht-tiep-cham{width:8px;height:8px;border-radius:50%;background:var(--jade);animation:ht-nhip 1s ease-in-out infinite}
 @keyframes ht-nhip{50%{transform:translateY(3px)}}
-/* nút: chỉ hiện khi lời đã ở trang cuối */
-.ht-nut{display:none;gap:8px}
+/* hàng nút: chỉ hiện khi lời đã ở trang cuối */
+.ht-nut{position:absolute;left:var(--edge-left);right:var(--edge-right);bottom:calc(var(--sa-bottom) + 18px);display:none;justify-content:center;flex-wrap:wrap;gap:8px;pointer-events:auto}
 .ht.het .ht-nut{display:flex}
-.ht-nut button{position:relative;min-height:44px;box-sizing:border-box;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.86);border:1px solid rgba(36,50,58,.18);color:var(--slate);box-shadow:0 2px 6px rgba(36,50,58,.1)}
-.ht-nut button.noi-bat{background:var(--jade);color:var(--on-jade,#fff);border-color:var(--frost-line)}
+.ht-nut button{position:relative;min-height:40px;box-sizing:border-box;padding:6px 16px;font:inherit;font-size:14px;font-weight:700;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--slate);background:rgba(244,247,246,.94);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:0 4px 12px rgba(36,50,58,.22)}
+.ht-nut button.noi-bat{background:var(--jade);color:#fff}
 .ht-nut button.noi-bat::before{content:"!";display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--gold);color:var(--slate);font-size:12px;flex:none}
-.ht-nut button.bye{background:transparent;border-color:rgba(36,50,58,.3);box-shadow:none}
+.ht-nut button.bye{background:rgba(244,247,246,.7)}
 .ht-nut .ht-hinh{flex:none;display:flex;width:20px;height:20px}
 .ht-nut .dlg-so{font-size:13px;font-weight:700;color:var(--slate-muted)}
-
-/* (1) khung gọn đáy màn: mặt + tên một hàng, 1 câu, hàng nút ngang ≤ 3 */
-.ht-1{left:var(--edge-left);right:var(--edge-right);max-width:560px;margin:0 auto;bottom:calc(var(--sa-bottom) + 12px);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;background:rgba(244,247,246,.94);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);border-radius:16px;box-shadow:0 -6px 28px rgba(36,50,58,.22);-webkit-backdrop-filter:var(--blur-card);backdrop-filter:var(--blur-card)}
-.ht-1 .ht-dau{display:flex;align-items:center;gap:10px}
-.ht-1 .ht-mat-khung{width:44px;height:44px;margin:-28px 0 0}
-.ht-1 .ht-loi{min-height:1.5em;padding-right:44px}
-.ht-1 .ht-nut{flex-wrap:wrap}
-.ht-1 .ht-nut button{flex:1 1 auto;white-space:nowrap}
-.ht-1 .ht-nut button.bye{flex:0 0 auto;padding:8px 18px}
-
-/* (2) bong bóng nói trên đầu NPC + hàng nút nhỏ giữa đáy màn (kiểu 摩尔庄园) */
-.ht-2{inset:0;pointer-events:none}
-.ht-2 .ht-bong{position:absolute;left:50%;top:30%;transform:translate(-50%,calc(-100% - 14px));width:max-content;max-width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px 12px;background:#fff;border-radius:18px;box-shadow:0 6px 20px rgba(36,50,58,.25);pointer-events:auto}
-.ht-2 .ht-bong::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:11px solid #fff}
-.ht-2 .ht-ten{height:22px;padding:0 9px;font-size:12px;margin-bottom:4px}
-.ht-2 .ht-loi{font-size:15px;padding-right:20px}
-.ht-2 .ht-nut{position:absolute;left:var(--edge-left);right:var(--edge-right);bottom:calc(var(--sa-bottom) + 18px);justify-content:center;flex-wrap:wrap;pointer-events:auto}
-.ht-2 .ht-nut button{min-height:40px;padding:6px 16px;border-radius:999px;font-size:14px;background:rgba(244,247,246,.94);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:0 4px 12px rgba(36,50,58,.22)}
-.ht-2 .ht-nut button.noi-bat{background:var(--jade);color:#fff}
-.ht-2 .ht-nut button.bye{background:rgba(244,247,246,.7)}
-
-/* (3) thanh thấp đáy màn rộng ngang: mặt nhỏ + tên trái, lời giữa, nút dọc phải */
-.ht-3{left:calc(var(--sa-left) + 8px);right:calc(var(--sa-right) + 8px);bottom:calc(var(--sa-bottom) + 8px);min-height:96px;padding:12px 12px 12px 14px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr;column-gap:12px;row-gap:4px;align-items:start;background:rgba(36,50,58,.86);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:14px;box-shadow:0 -4px 20px rgba(36,50,58,.3);-webkit-backdrop-filter:var(--blur-card);backdrop-filter:var(--blur-card)}
-.ht-3 .ht-dau{display:contents}
-.ht-3 .ht-mat-khung{grid-column:1;grid-row:1/3;width:52px;height:52px;border-width:2px}
-.ht-3 .ht-ten{grid-column:2;grid-row:1;justify-self:start;height:24px;font-size:12px;background:transparent;border:0;padding:0;color:var(--gold)}
-.ht-3 .ht-loi-khung{grid-column:2;grid-row:2}
-.ht-3 .ht-loi{font-size:15px;color:#fff;padding-right:22px}
-.ht-3 .ht-tiep-cham{background:#fff}
-.ht-3 .ht-nut{grid-column:3;grid-row:1/3;flex-direction:column;width:168px}
-.ht-3 .ht-nut button{min-height:38px;padding:6px 12px;justify-content:flex-start;text-align:left;font-size:14px;border-radius:10px}
-.ht-3 .ht-nut button.bye{color:#fff;border-color:rgba(255,255,255,.45)}
-.ht-3:not(.het){grid-template-columns:auto 1fr}
-@media (orientation:portrait){
-  .ht-3 .ht-nut{width:156px}
-  .ht-3 .ht-nut button{font-size:13px;padding:6px 10px}
-}
-/* màn ngang: khung gọn rộng hơn chút, nút vẫn một hàng */
 @media (orientation:landscape){
-  .ht-1{max-width:640px}
-  .ht-2 .ht-bong{max-width:340px}
-  .ht-3{max-width:900px;margin:0 auto}
-  .ht-3 .ht-nut{width:230px}
-  .ht-3 .ht-nut button{min-height:34px}
+  .ht-bong{max-width:340px}
 }
