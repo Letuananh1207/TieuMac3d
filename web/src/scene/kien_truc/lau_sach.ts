@@ -15,7 +15,9 @@ import { box, column } from './hinh';
 import { gableHipRoof, skirt } from './mai';
 import { addStairs, gapForBridge, stairLayout, type StairLayout } from './cau_thang';
 import { CUSHION_R } from './do_pho';
+import { roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
 import { addInterior, type LocalBox } from './noi_that';
+import { bookStack, brushSet, rug, scrollRack } from './trang_tri_trong';
 import type { Shell } from './vao_trong';
 
 const BAYS = 6;
@@ -111,6 +113,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const stairs = lauSachStairs(b, style);
   const furnished = addInterior(g, b, style, 'thu-vien', plat, '');
   addStairs(g, stairs, style);
+  const decor = addLibraryDecor(g, plat, iw, id);
 
   /* ---------- trần, hiên lửng, tầng 2, mái (mờ khi ở trong; sàn + tường tầng 2 hiện khi đứng trên tầng 2) ---------- */
   addBeamBand(fade, w, d, y1 - 0.5, style);
@@ -136,6 +139,13 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
       seats.push({ x: sx, z: sz, y: yf, rotY: 0, study: true });
     }
   }
+  // đèn giấy đứng góc tây tầng 2 (V-307) — kỵ lửa: lồng giấy kín, không đèn lồng treo
+  const upLamps: [number, number][] = [
+    [-cx + 0.35, -cz + 0.45],
+    [-cx + 0.35, cz - 0.45],
+  ];
+  for (const [x, z] of upLamps) standingLamp(fadeLow, decor.lights, x, yf, z, 2.2);
+  roomWash(decor.lights, -1, 0, yf, uw - 2, ud - 0.6, 0.25);
   const y2 = yf + h2;
   addBeamBand(fade, uw, ud, y2, style);
   const over = 1.6;
@@ -155,7 +165,8 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
     { x: (-iw / 2 + gapL) / 2, z: id / 2, w: gapL + iw / 2, d: 0.3, h: Infinity },
     { x: (gapR + iw / 2) / 2, z: id / 2, w: iw / 2 - gapR, d: 0.3, h: Infinity },
     // nội thất tầng 1 chỉ chặn người ở tầng 1
-    ...furnished.boxes.map((f) => ({ ...f, maxY: plat + 1.5 })),
+    ...[...furnished.boxes, ...decor.boxes].map((f) => ({ ...f, maxY: plat + 1.5 })),
+    ...upLamps.map(([x, z]) => ({ x, z, w: 0.5, d: 0.5, minY: yf - 0.4 })),
     // tầng 2: lan can mặt tiền (hồi + sau trùng tường tầng 1, đã chặn) — chỉ chặn người ở tầng 2
     { x: 0, z: id / 2, w: iw, d: 0.3, minY: yf - 0.4 },
     ...stairs.boxes,
@@ -173,5 +184,44 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
     floor: { x: 0, z: 0, w: iw - 0.3, d: id - 0.3 },
     upperY: yf - 1,
     seats,
+    lights: decor.lights,
   };
+}
+
+/** Án đọc thấp hai bên (đồ bày, không phải chỗ ngồi): cạnh, cao mặt; bồ đoàn trước án. */
+const LOW_DESK = { w: 1.4, d: 0.6, h: 0.42 };
+const DESK_WOOD = '#3a2418';
+
+/**
+ * Đồ bày tầng 1 (V-307): hai án đọc thấp + bồ đoàn + chồng sách, hai giá cuộn, chồng sách sát kệ, thảm lối giữa, đèn giấy
+ * đứng (kỵ lửa — không đèn lồng treo) + đèn dầu chụp giấy trên án đọc giữa. Không chắn lối cửa → án đọc giữa (nội thất
+ * thư viện `noi_that.ts`). Trả hộp va chạm (toạ độ nhà) + đèn.
+ */
+function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number): { boxes: LocalBox[]; lights: LocalLight[] } {
+  const lights: LocalLight[] = [];
+  const boxes: LocalBox[] = [];
+  const top = plat + 0.05; // mặt sàn gỗ
+  rug(g, 0, id / 4 + 0.35, top, 2.6, id / 2 - 0.2, '#6a3a2e', '#c9a86a'); // thảm lối cửa → án đọc
+  for (const s of [-1, 1]) {
+    const x = s * (iw / 2 - 3.6);
+    const z = 0.4;
+    rug(g, x, z + 0.2, top, 2.2, 1.9, '#5a4a3a', '#a8b89a');
+    g.add(box(LOW_DESK.w, 0.06, LOW_DESK.d, DESK_WOOD, x, top + LOW_DESK.h - 0.03, z));
+    for (const e of [-1, 1]) g.add(box(0.06, LOW_DESK.h - 0.06, LOW_DESK.d - 0.1, DESK_WOOD, x + e * (LOW_DESK.w / 2 - 0.1), top + (LOW_DESK.h - 0.06) / 2, z));
+    g.add(box(CUSHION_SIDE, CUSHION_H, CUSHION_SIDE, CUSHION, x, top + CUSHION_H / 2, z + 0.75));
+    bookStack(g, x + s * 0.45, z - 0.05, top + LOW_DESK.h, 3, s > 0 ? 2 : 0);
+    brushSet(g, x - s * 0.2, z - 0.12, top + LOW_DESK.h);
+    boxes.push({ x, z, w: LOW_DESK.w + 0.1, d: LOW_DESK.d + 0.1 });
+    // giá cuộn thư trước kệ sau, đèn giấy đứng cạnh án, chồng sách sát chân kệ bên (gần cửa)
+    boxes.push(scrollRack(g, s * (iw / 2 - 4.2), -id / 2 + 1.95, top, 1.3));
+    standingLamp(g, lights, s * (iw / 2 - 1.95), top, 1.6, 2.2);
+    boxes.push({ x: s * (iw / 2 - 1.95), z: 1.6, w: 0.5, d: 0.5 });
+    bookStack(g, s * (iw / 2 - 0.75), id / 2 - 1.05, top, 5, s > 0 ? 1 : 3);
+    bookStack(g, s * (iw / 2 - 1.2), id / 2 - 0.95, top, 3, s > 0 ? 4 : 2);
+    boxes.push({ x: s * (iw / 2 - 1), z: id / 2 - 1, w: 1, d: 0.6 });
+  }
+  tableLamp(g, lights, -0.55, plat + 0.78, 0.1, top, 2); // đèn dầu chụp giấy trên án đọc giữa
+  bookStack(g, 0.5, -0.1, plat + 0.78, 3, 1);
+  roomWash(lights, 0, 0, top, iw - 0.6, id - 0.6);
+  return { boxes, lights };
 }
