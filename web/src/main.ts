@@ -60,6 +60,7 @@ import { SeatButton } from './ui/seatButton';
 import { ExitButton } from './ui/exitButton';
 import { HouseDoor, tapHitsHouse } from './vaoNha';
 import { GuideButton } from './ui/guideButton';
+import { ChoCa } from './choCa';
 import { GuidePanel } from './ui/guidePanel';
 import { GameHud } from './ui/gameHud';
 import { gameGuide, gameSigns, miniGameSigns, signInRange, troSigns, type GameSign } from './zones/gameGuides';
@@ -414,6 +415,7 @@ async function boot(): Promise<void> {
     player.position.z = swingRide.z + o.z;
   };
   const seatButton = new SeatButton<SeatPick>((spot) => sitAt(spot));
+  const choCa = new ChoCa(scene, world.feeds, spec.water, groundAt, player); // cho cá ăn ở thuỷ tạ Mặc Trì (R-AO-1, V-317)
   // nhạc nền trà lâu (R-NHAC-1): đài phát theo giờ thật, âm lượng theo khoảng cách tới sàn trà lâu
   const teaIds = new Set(spec.buildings.filter((b) => b.kind === 'tra-lau').map((b) => b.id));
   const teaFloors = world.rooms.filter((r) => teaIds.has(r.zoneId)).map((r) => r.floor);
@@ -1069,6 +1071,7 @@ async function boot(): Promise<void> {
       noiChuyen: () => [talkPhim],
       tro: () => tro?.phimE ?? [],
       ngoi: () => phimCua('seatBtn'),
+      choCa: () => (choCa.active ? [choCa.phim] : []),
       cachChoi: () => (guideButton ? [guideButton.phim] : []),
       cua: () => phimCua('exitBtn'),
     },
@@ -1080,6 +1083,7 @@ async function boot(): Promise<void> {
         if (s) sitAt(s); // R-NGOI-1
         return !!s;
       },
+      choCa: () => choCa.bam(), // R-AO-1
       cachChoi: () => {
         const s = guideButton?.current;
         if (s) openGuide(s);
@@ -1219,11 +1223,14 @@ async function boot(): Promise<void> {
     const ngoiE = seatButton.current;
     const cuaE = exitButton.current;
     const bienE = guideButton?.current;
+    choCa.update(dt, camera, seatFree && !travelling); // nút "Cho cá ăn" + đàn cá (R-AO-1)
+    const caE = choCa.current;
     const troE = tro?.khoangNut(pos.x, pos.z) ?? null;
     phimE?.chon([
       near && talkE ? { id: 'noiChuyen', khoang: xa(near.root.position.x, near.root.position.z), dau: nvHud.coDau(near.id) } : null,
       troE !== null ? { id: 'tro', khoang: troE } : null,
       ngoiE ? { id: 'ngoi', khoang: xa(ngoiE.x, ngoiE.z) } : null,
+      caE ? { id: 'choCa', khoang: xa(caE.x, caE.z) } : null,
       bienE ? { id: 'cachChoi', khoang: xa(bienE.x, bienE.z) } : null,
       cuaE ? { id: 'cua', khoang: xa(cuaE.x, cuaE.z) } : null,
     ]);

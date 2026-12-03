@@ -12,7 +12,7 @@ import { PART_DEFAULTS, type PartSpecs } from './parts';
 
 export type XZ = [number, number];
 
-export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh', 'hoc-duong', 'tiem-may'] as const;
+export const BUILDING_KINDS = ['giang-duong', 'dien', 'thap', 'nha-nho', 'dinh', 'hi-dai', 'tra-lau', 'lau-sach', 'cua-hang', 'nha-o', 'gian-trong', 'nha-tranh', 'hoc-duong', 'tiem-may', 'thuy-ta'] as const;
 /** Hàng bày trong cửa hàng (`cua-hang`): bút mực · vải · bùa giấy · thuốc · thùng gỗ. */
 export const GOODS_KINDS = ['but', 'vai', 'bua', 'thuoc', 'thung'] as const;
 export const ROOF_KINDS = ['chop', 'cong'] as const;
@@ -242,7 +242,24 @@ export interface BuildingSpec {
    * Chợ Đêm `tra`, quán mì `mi`, tiệm vải `vai`); thiếu = theo `kind` như cũ
    */
   vat?: string;
+  /**
+   * Thuỷ tạ (`thuy-ta`, V-317 — Mặc Trì): sàn `w` (ngang mặt trước) × `d` (sâu) cao `plinthH`, mặt trước (+z cục bộ) chìa `over` m ra
+   * mặt nước trên cọc đá; thân 3 gian `bodyW` × `bodyD` (8 cột `pillarH` / `pillarR`), mái yết sơn cao `roofH` (thấp hơn thân);
+   * `benches` = ghế mỹ nhân kháo ba mặt nước + khe bậc cho cá ăn. Thiếu = `DEFAULT_TA`.
+   */
+  ta?: TaSpec;
 }
+
+/** Số đo thuỷ tạ (`BuildingSpec.ta`). */
+export interface TaSpec {
+  over: number;
+  bodyW: number;
+  bodyD: number;
+  roofH: number;
+}
+
+/** Thuỷ tạ mặc định (concept 2026-12-03.4): chìa 3 m, thân 7,2 × 4,8, mái cao 1,25 m. */
+export const DEFAULT_TA: TaSpec = { over: 3, bodyW: 7.2, bodyD: 4.8, roofH: 1.25 };
 
 /**
  * Góc nhìn từ mắt khi ngồi (R-DIEU-7). Góc độ (°), thời gian giây, độ dài mét, màu "#rrggbb".

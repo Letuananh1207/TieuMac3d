@@ -41,6 +41,7 @@ import { addTieuNhiPreview } from './tieuNhiPreview';
 import { DanTranh } from './danTranh';
 import { playerModelUrl } from './player/playerCharacter';
 import { addGardenPreview } from './vuonPreview';
+import { addChoCaPreview } from './choCaPreview';
 import { addDecorPreview } from './decorPreview';
 import { addTrucLamPreview } from './trucLamPreview';
 import { addTrucLamHudPreview } from './trucLamHudPreview';
@@ -457,6 +458,8 @@ async function boot(): Promise<void> {
   else if (pose === 'chao') poseState.bow = 1;
   else if (pose === 'vuon') poseState.idle = 7.25;
   else if (pose === 'nhin') poseState.idle = 14.6;
+  // đàn cá chép ao Mặc Trì; ?dang=cho-ca[&t=…] — đứng bậc khe rắc mồi, cá xoáy quanh mồi (choCaPreview.ts, R-AO-1)
+  const choCa = addChoCaPreview(scene, world.feeds, spec.water, (x, z) => world.surface.heightAt(x, z), params, character.root, character.facing, poseState);
   /** trạng thái mỗi khung: dáng chọn sẵn, hoặc đi bộ tại chỗ (?di / ô Đi tại chỗ — tốc độ 1 = đi bộ hết tốc) */
   const stateNow = (): CharacterState => (pose || fishSit ? poseState : { ...poseState, mps: walkSpeed * WALK_SPEED });
   // ?dang=ngoi-mat[&cho=on|tu-hoc|tra|lan-can|co][&so=<n>] — góc toàn cảnh khi ngồi như app (R-DIEU-7, ngoiMat.ts — V-181): Tĩnh toạ tại chỗ,
@@ -533,6 +536,7 @@ async function boot(): Promise<void> {
     vuon?.update(dt, poseState);
     if (!freeze) character.animate(dt, stateNow().mps / RUN_SPEED, stateNow());
     tn?.update(dt);
+    choCa?.(dt);
     for (const npc of npcSet.npcs) {
       // như app: NPC nhìn nhân vật; `?thoai=<mã NPC>` giả đang thoại với NPC đó (chụp — V-266)
       npc.watch?.(character.root.position.x, character.root.position.z, query.get('thoai') === npc.id ? 'xem' : null);

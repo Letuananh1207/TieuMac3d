@@ -26,7 +26,7 @@
 .mm-floor{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);height:20px;box-sizing:border-box;padding:0 8px;border-radius:999px;background:var(--jade);color:#fff;border:1.5px solid #fff;font-size:11px;font-weight:700;line-height:17px;white-space:nowrap;pointer-events:none}
 
 /* ---------- bản đồ lớn: ẩn mọi HUD (cả ví), cảnh tối 32 % ---------- */
-body.area-map #joy,body.area-map #joyGhost,body.area-map #actions,body.area-map #talk,body.area-map #seat,body.area-map #exit,body.area-map #guide,body.area-map .learn,body.area-map #chat,body.area-map #chatBtn,body.area-map #chatBubbles,body.area-map #nameTag,body.area-map #decorBtn{display:none !important}
+body.area-map #joy,body.area-map #joyGhost,body.area-map #actions,body.area-map #talk,body.area-map #seat,body.area-map #feed,body.area-map #exit,body.area-map #guide,body.area-map .learn,body.area-map #chat,body.area-map #chatBtn,body.area-map #chatBubbles,body.area-map #nameTag,body.area-map #decorBtn{display:none !important}
 .big-map{position:fixed;inset:0;z-index:30;touch-action:none}
 .bm-dim{position:absolute;inset:0;background:rgba(36,50,58,.32)}
 .bm-sheet{position:absolute;left:16px;right:16px;top:calc(var(--sa-top) + 10px);bottom:calc(var(--sa-bottom) + 18px + 48px + 14px);display:flex;flex-direction:column;filter:drop-shadow(0 10px 24px rgba(36,50,58,.35))}

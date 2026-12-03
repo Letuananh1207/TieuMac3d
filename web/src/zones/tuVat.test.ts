@@ -24,7 +24,7 @@ describe('học từ vật', () => {
     for (const id of quanh) expect(hsk.has(id), `${id} có trong HSK — không để ở sổ Quanh ta`).toBe(false);
     for (const w of ['树', '花', '鸡', '牛', '山', '灯', '南瓜', '桥']) expect(VAT_WORDS).toContain(w);
     for (const w of QUANH_TA.map((r) => r[0]).filter((x) => !TU_CU_GIAO_TRINH.includes(x))) expect(VAT_WORDS, w).toContain(w); // gắn hết sổ Quanh ta (từ giáo trình cũ chuyển sang thì không bắt buộc)
-    expect(VAT_WORDS.length).toBe(27 + 27);
+    expect(VAT_WORDS.length).toBe(30 + 27); // V-317: 写 坐 笔
     expect(tuCuaVat('khong-co')).toBeUndefined();
     expect(tuCuaVat('ga')).toMatchObject({ id: '鸡', cap: 2, bai: '' }); // V-261: 鸡 thuộc HSK 3.0 cấp 2 → rời sổ Quanh ta
   });

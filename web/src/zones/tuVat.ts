@@ -40,6 +40,10 @@ export const VAT_TU = {
   'phuc-vu': '服务员',
   'co-nuong': '小姐',
   'tien-sinh': '先生',
+  // Mặc Trì Thuỷ Tạ (V-317): án viết chữ, ghế mỹ nhân kháo, ống bút
+  viet: '写',
+  ngoi: '坐',
+  but: '笔',
   // Sổ "Quanh ta" (từ ngoài HSK — `tuVung/tuNgoai.ts`, người dùng 2026-11-22): con vật
   ga: '鸡',
   bo: '牛',

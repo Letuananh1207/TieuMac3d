@@ -8,10 +8,10 @@
  * Nút riêng của vườn / nông trại / hái măng (R-VUON-2, R-NONG-1, R-MANG) chỉ hiện ở chỗ riêng, xét trước (giữ như cũ).
  */
 
-export type NutEId = 'noiChuyen' | 'tro' | 'ngoi' | 'cachChoi' | 'cua';
+export type NutEId = 'noiChuyen' | 'tro' | 'ngoi' | 'choCa' | 'cachChoi' | 'cua';
 
 /** Thứ tự khi hai nút cách gần bằng nhau. */
-export const THU_TU_E: readonly NutEId[] = ['noiChuyen', 'tro', 'ngoi', 'cachChoi', 'cua'];
+export const THU_TU_E: readonly NutEId[] = ['noiChuyen', 'tro', 'ngoi', 'choCa', 'cachChoi', 'cua']; // choCa: "Cho cá ăn" (R-AO-1)
 
 /** Chênh khoảng cách (m) dưới mức này coi như bằng nhau. */
 export const HOA_E = 0.05;

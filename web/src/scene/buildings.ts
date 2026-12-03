@@ -6,14 +6,16 @@ import { dien, giangDuong } from './kien_truc/dien';
 import { BENCH_H, BENCH_RAIL_H, dinh, dinhBaseH, dinhBenches, dinhPillars, dinhSteps } from './kien_truc/dinh';
 import { nhaNho, thap } from './kien_truc/nha_thap';
 import { nhaTranh } from './kien_truc/nha_tranh';
+import { thuyTa } from './kien_truc/thuy_ta';
 import type { Seat } from './seat';
 import type { BuildingSpec } from './spec';
 import { signMesh } from './signAtlas';
 import { drawSign } from './textures';
+import { TA_RAIL_H, taLayout, taSeats, taWorld, taWorldBox } from './thuyTaLayout';
 
 export { addSign, type Style };
 
-const KINDS = { 'giang-duong': giangDuong, dien, thap, 'nha-nho': nhaNho, dinh, 'nha-tranh': nhaTranh } as const;
+const KINDS = { 'giang-duong': giangDuong, dien, thap, 'nha-nho': nhaNho, dinh, 'nha-tranh': nhaTranh, 'thuy-ta': thuyTa } as const;
 
 /** Nền nhà mỗi kiểu rộng hơn thân bao nhiêu (tổng hai bên) — cũng là hộp va chạm. */
 const FOOTPRINT_EXTRA = { 'giang-duong': 2, dien: 3, 'nha-nho': 0.8, 'nha-tranh': 0.6 } as const;
@@ -29,6 +31,27 @@ const BENCH_HIT = { r: 0.28, out: 0.12 };
 export interface BuildingExtras {
   seats: Seat[];
   pads: Pad[];
+  /** thuỷ tạ (V-317): vùng mặt ao không còn chặn (dưới sàn chìa + khe bậc) — `addWater` bỏ khỏi hộp va chạm ao */
+  cuts?: WaterCut[];
+  /** thuỷ tạ: chỗ cho cá ăn (R-AO-1) */
+  feeds?: FeedSpot[];
+}
+
+/** Hộp thẳng trục trên mặt ao không chặn (toạ độ cảnh). */
+export interface WaterCut {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/** Chỗ cho cá ăn (R-AO-1): chỗ đứng (bậc trên khe), hướng nhìn ra ao, chỗ mồi rơi trên mặt nước — toạ độ cảnh. */
+export interface FeedSpot {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  lure: { x: number; z: number };
 }
 
 /** `y0` = độ cao nền (bục khu khi có địa hình; cảnh phẳng = 0). */
@@ -49,6 +72,7 @@ export function addBuilding(scene: THREE.Scene, colliders: Colliders, b: Buildin
   }
   scene.add(g);
   if (kind === 'dinh') return { seats: dinhSeatsAndHits(colliders, b, y0), pads: dinhPads(b, y0) };
+  if (kind === 'thuy-ta') return thuyTaExtras(colliders, b, y0);
   if (kind === 'thap') {
     colliders.addCircle(b.x, b.z, Math.min(b.w, b.d) / 2 + 1);
     return { seats: [], pads: [] };
@@ -108,4 +132,51 @@ export function dinhSeatsAndHits(colliders: Colliders, b: BuildingSpec, y0 = 0):
     seats.push({ x, z, y: y0 + dinhBaseH(b) + BENCH_H, rotY: s.rotY + a, hold: 'lan-can', rail: { d: s.railX * ox + s.railZ * oz - (s.x * ox + s.z * oz), h: BENCH_RAIL_H } });
   }
   return seats;
+}
+
+/** Vật cản tròn dọc ghế mỹ nhân kháo (m): bán kính, lệch ra ngoài so với tâm ghế, cách nhau. */
+const TA_HIT = { r: 0.26, out: 0.14, step: 0.45 };
+
+/**
+ * Thuỷ tạ (V-317): va chạm cột, vách sau, án, ghế (dãy vòng dọc ghế — không bước qua ghế ra nước); tấm đi được: sàn + bậc khe + bậc
+ * hai đầu; chỗ ngồi 6 ghế mỹ nhân kháo (ghế lan can, tay trên tựa) + đệm cói sau án (xếp bằng — R-NGOI-1); vùng ao không chặn dưới
+ * sàn chìa; chỗ cho cá ăn (R-AO-1). Toạ độ cảnh.
+ */
+export function thuyTaExtras(colliders: Colliders, b: BuildingSpec, y0 = 0): BuildingExtras {
+  const L = taLayout(b);
+  const a = ((b.rotY ?? 0) * Math.PI) / 180;
+  const W = (x: number, z: number): [number, number] => taWorld(b, x, z);
+  const boxOf = (r: { minX: number; maxX: number; minZ: number; maxZ: number }, h = 0): void => {
+    const w = taWorldBox(b, r);
+    colliders.add((w.minX + w.maxX) / 2, (w.minZ + w.maxZ) / 2, w.maxX - w.minX, w.maxZ - w.minZ, h);
+  };
+  for (const p of L.pillars) colliders.addCircle(...W(p.x, p.z), p.r + 0.05);
+  boxOf({ minX: -L.wall.w / 2, maxX: L.wall.w / 2, minZ: L.wall.z - 0.12, maxZ: L.wall.z + 0.12 }, L.colH);
+  const D = L.desk;
+  boxOf({ minX: D.x - D.w / 2, maxX: D.x + D.w / 2, minZ: D.z - D.d / 2, maxZ: D.z + D.d / 2 });
+  for (const g of L.benches) {
+    const [ox, oz] = [Math.sin(g.rotY), Math.cos(g.rotY)];
+    const [tx, tz] = [oz, -ox];
+    const n = Math.max(1, Math.round(g.len / TA_HIT.step));
+    for (let i = 0; i <= n; i++) {
+      const t = -g.len / 2 + (i * g.len) / n;
+      colliders.addCircle(...W(g.x + ox * TA_HIT.out + tx * t, g.z + oz * TA_HIT.out + tz * t), TA_HIT.r);
+    }
+  }
+  const top = y0 + L.h;
+  const pads: Pad[] = [{ ...taWorldBox(b, { minX: -b.w / 2, maxX: b.w / 2, minZ: -b.d / 2, maxZ: L.front }), y: top }];
+  for (const s of [...L.gapSteps, ...L.sideSteps]) pads.push({ ...taWorldBox(b, { minX: s.x - s.w / 2, maxX: s.x + s.w / 2, minZ: s.z - s.d / 2, maxZ: s.z + s.d / 2 }), y: y0 + s.h });
+  const seats: Seat[] = taSeats(b).map((s) =>
+    s.kind === 'ghe'
+      ? { x: s.x, z: s.z, y: y0 + s.y, rotY: s.rotY, hold: 'lan-can', rail: { d: 0.24, h: TA_RAIL_H } }
+      : { x: s.x, z: s.z, y: y0 + s.y, rotY: s.rotY, study: true },
+  );
+  const [fx, fz] = W(L.feed.x, L.feed.z);
+  const [lx, lz] = W(L.lure.x, L.lure.z);
+  return {
+    seats,
+    pads,
+    cuts: L.cuts.map((c) => taWorldBox(b, c)),
+    feeds: [{ x: fx, z: fz, y: y0 + L.feed.h, rotY: a, lure: { x: lx, z: lz } }],
+  };
 }

@@ -10,7 +10,7 @@ import { addOutdoorSeats, addTerraces, onTerraces } from './daiDa';
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import { LayeredGround, type Ground, type Pad } from '../collision/ground';
-import { addBuilding } from './buildings';
+import { addBuilding, type FeedSpot, type WaterCut } from './buildings';
 import { addEnvironment, addFlatGround } from './environment';
 import { addCloudSea, addFarMountains, viewDistance } from './farMountains';
 import { addGate, addGateModel } from './gate';
@@ -90,6 +90,8 @@ export interface World extends PartApis {
   channels: ChannelSet;
   /** ngày đêm (`dayNight.enabled`): áp giờ lên cảnh — `web/src/ngayDem.ts` gọi; tắt = `null` (luôn ban ngày) */
   dayNight: DayNight | null;
+  /** chỗ cho cá ăn (thuỷ tạ Mặc Trì — R-AO-1, V-317), toạ độ cảnh */
+  feeds: FeedSpot[];
   /** hộp bao nhà kín `nha-o` (`closed`, toạ độ cảnh — mái, tường, cửa; model co vừa khung này): chạm nhà để vào (R-NHA-1, V-96) */
   closedHouses: { id: string; box: THREE.Box3 }[];
   /** model nhà (`buildings[].model`, V-88) nạp xong / lỗi (đã về bản khối); không có model → xong ngay. Màn tải chờ ≤ 2 s */
@@ -226,6 +228,8 @@ function* worldSteps(
   /** chỗ ngồi + nền đi được của nhà không vào được (đình: nền đá, ghế tựa — V-66 B3) */
   const buildingSeats: Seat[] = [];
   const buildingPads: Pad[] = [];
+  const waterCuts: WaterCut[] = [];
+  const feeds: FeedSpot[] = [];
   const houses: Promise<HouseReport>[] = [];
   const closedHouses: World['closedHouses'] = [];
   let dayNight: DayNight | null = null;
@@ -252,6 +256,8 @@ function* worldSteps(
       const extra = addBuilding(scene, colliders, b, style, base(b.x, b.z));
       buildingSeats.push(...extra.seats);
       buildingPads.push(...extra.pads);
+      waterCuts.push(...(extra.cuts ?? []));
+      feeds.push(...(extra.feeds ?? []));
     }
     if (b.kind === 'nha-o' && b.closed && !use) {
       const at = new THREE.Matrix4().compose(new THREE.Vector3(b.x, base(b.x, b.z), b.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ((b.rotY ?? 0) * Math.PI) / 180), new THREE.Vector3(1, 1, 1));
@@ -300,7 +306,7 @@ function* worldSteps(
   // đài đá thấp (V-66 B3): mương, vật, chỗ ngồi trong chân đài nằm trên mặt đài
   const terracePads = addTerraces(scene, spec.terraces, style.stone, style.base, groundY ?? (() => 0));
   const onTop = onTerraces(spec.terraces, groundY ?? (() => 0));
-  addWater(scene, colliders, spec.water, style, groundY, isSoft(spec.look) ? { look: spec.look, sky: spec.sky.middle, ripple: detail >= 1 } : undefined);
+  addWater(scene, colliders, spec.water, style, groundY, isSoft(spec.look) ? { look: spec.look, sky: spec.sky.middle, ripple: detail >= 1 } : undefined, waterCuts);
   const bridgePads = addBridges(scene, colliders, spec.bridges, style, groundY);
   const stepPads = hf ? stairPads(spec.terrain) : []; // bậc `pad: true` (V-223)
   const fauna = addFauna(scene, spec, groundY);
@@ -397,6 +403,7 @@ function* worldSteps(
     dayNight,
     ready: Promise.all(houses),
     closedHouses,
+    feeds,
     garden,
     ...(Object.assign({ ...PART_APIS }, ...parts.map((p) => p.out.api)) as PartApis),
     ground,

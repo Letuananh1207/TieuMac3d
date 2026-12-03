@@ -13,9 +13,9 @@ DateTime vn(int h, [int day = 21]) => DateTime.utc(2026, 11, day, h).subtract(co
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('R-VAT-1: 27 từ HSK gắn vật (V-202) + 27 từ sổ "Quanh ta" (ngoài HSK: gà, cây, hoa, núi, đèn…)', () {
-    expect(tuVatWords.length, 27 + 27);
-    expect(tuVatWords.toSet().length, 27 + 27);
+  test('R-VAT-1: 30 từ HSK gắn vật (V-202, V-317 写 坐 笔) + 27 từ sổ "Quanh ta" (ngoài HSK: gà, cây, hoa, núi, đèn…)', () {
+    expect(tuVatWords.length, 30 + 27);
+    expect(tuVatWords.toSet().length, 30 + 27);
     for (final w in ['椅子', '杯子', '面条', '衣服', '西瓜', '房间', '路', '老师', '学生', '服务员', '小姐', '先生']) {
       expect(tuVatWords, contains(w));
     }

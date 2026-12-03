@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { GroundY } from './terrainHeight';
-import type { Colliders } from '../collision/colliders';
+import { subtractRects, type Colliders, type Rect } from '../collision/colliders';
 import type { Style } from './buildings';
 import { lambert, softMaterial } from './materials';
 import { DEFAULT_POND_LOOK } from './spec';
@@ -134,7 +134,11 @@ function pondDecor(style: Style, soft?: SoftWater) {
   };
 }
 
-export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSpec[], style: Style, groundY: GroundY = () => 0, soft?: SoftWater): void {
+/**
+ * `cuts` (V-317): vùng mặt nước không chặn — dưới sàn thuỷ tạ chìa ra ao + khe bậc; hộp va chạm ao chữ nhật (không xoay lẻ) bỏ phần đó,
+ * phần còn lại vẫn chặn (đi trên sàn là nhờ tấm đi được của nhà).
+ */
+export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSpec[], style: Style, groundY: GroundY = () => 0, soft?: SoftWater, cuts: readonly Rect[] = []): void {
   if (list.length === 0) return;
   const waterMat = new THREE.MeshBasicMaterial({ color: style.water });
   const decor = pondDecor(style, soft);
@@ -218,8 +222,10 @@ export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSp
         e.position.set(x, 0.3 - h / 2, z);
         g.add(e);
       }
-      if (rot % 180 !== 0) colliders.add(p.x, p.z, p.d, p.w);
-      else colliders.add(p.x, p.z, p.w, p.d);
+      const [hw, hd] = rot % 180 !== 0 ? [p.d / 2, p.w / 2] : [p.w / 2, p.d / 2];
+      for (const r of subtractRects({ minX: p.x - hw, maxX: p.x + hw, minZ: p.z - hd, maxZ: p.z + hd }, rot % 90 === 0 ? cuts : [])) {
+        colliders.add((r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2, r.maxX - r.minX, r.maxZ - r.minZ);
+      }
     }
     scene.add(g);
   });

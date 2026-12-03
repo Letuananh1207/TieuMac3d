@@ -153,6 +153,8 @@ interface Fish {
  */
 export class FishSchool {
   attract: { x: number; z: number } | null = null;
+  /** cả đàn tụ về `attract` và bơi nhanh tới (cho cá ăn — R-AO-1); thiếu = nửa đàn, bơi chậm lại (phao câu) */
+  attractAll = false;
   private readonly fish: Fish[] = [];
   private seed: number;
   private t = 0;
@@ -209,7 +211,7 @@ export class FishSchool {
     this.t += dt;
     this.fish.forEach((f, i) => {
       if (i >= this.shown) return;
-      const lure = i % 2 === 0 ? this.attract : null; // nửa đàn tụ về phao, nửa vẫn lượn
+      const lure = this.attractAll || i % 2 === 0 ? this.attract : null; // nửa đàn tụ về phao, nửa vẫn lượn (cho cá ăn: cả đàn)
       if (lure && Math.hypot(f.tx - lure.x, f.tz - lure.z) > 0.85) ({ x: f.tx, z: f.tz } = this.near(lure));
       const dx = f.tx - f.x;
       const dz = f.tz - f.z;
@@ -217,8 +219,8 @@ export class FishSchool {
       if (dist < 0.35) ({ x: f.tx, z: f.tz } = lure ? this.near(lure) : this.pick());
       const want = Math.atan2(dz, dx);
       const turn = Math.atan2(Math.sin(want - f.a), Math.cos(want - f.a));
-      f.a += Math.max(-1, Math.min(1, turn)) * Math.min(1, dt * 1.1);
-      const speed = (lure ? 0.18 : 0.3) * (0.6 + 0.4 * Math.max(0, Math.cos(turn)));
+      f.a += Math.max(-1, Math.min(1, turn)) * Math.min(1, dt * (lure && this.attractAll ? 2.6 : 1.1));
+      const speed = (lure ? (this.attractAll ? 0.75 : 0.18) : 0.3) * (0.6 + 0.4 * Math.max(0, Math.cos(turn)));
       f.x += Math.cos(f.a) * speed * dt;
       f.z += Math.sin(f.a) * speed * dt;
       // không ra khỏi lòng ao

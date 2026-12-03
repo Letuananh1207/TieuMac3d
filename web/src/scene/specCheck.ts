@@ -198,6 +198,19 @@ const range =
   (o: Obj, path: string): string[] =>
     typeof o[field] === 'number' && ((o[field] as number) < lo || (o[field] as number) > hi) ? [`${path}.${field}: ${lo} … ${hi}`] : [];
 
+/** Thuỷ tạ (V-317): `ta` chỉ với kind "thuy-ta"; chìa ra nước < sâu sàn; thân lọt trong sàn; mái thấp hơn cột. */
+const taOk = (o: Obj, path: string): string[] => {
+  const t = o.ta as { over?: number; bodyW?: number; bodyD?: number; roofH?: number } | undefined;
+  if (!t) return [];
+  if (o.kind !== 'thuy-ta') return [`${path}.ta: chỉ dùng với kind "thuy-ta"`];
+  const out: string[] = [];
+  const [w, d] = [o.w as number, o.d as number];
+  if (!(t.over! > 0 && t.over! < d)) out.push(`${path}.ta.over: 0 … ${d} (sâu sàn)`);
+  if (!(t.bodyW! > 0 && t.bodyW! <= w && t.bodyD! > 0 && t.bodyD! <= d)) out.push(`${path}.ta.bodyW / bodyD: thân lọt trong sàn ${w} × ${d}`);
+  if (!(t.roofH! > 0 && t.roofH! < ((o.pillarH as number | undefined) ?? 2.8))) out.push(`${path}.ta.roofH: > 0 và thấp hơn cột (mái nhẹ — phiếu concept Mặc Trì)`);
+  return out;
+};
+
 /** Đoạn có độ dài (from khác to) — lan can được chạy chéo (V-183). */
 const notPoint = (o: Obj, path: string): string[] => {
   const [a, b] = [o.from as number[], o.to as number[]];
@@ -426,8 +439,8 @@ const SIGNS0 = { bac: '', nam: '', dong: '', tay: '' };
 const LISTS: Record<string, ItemParser> = {
   buildings: item(
     { id: '', x: 0, z: 0, w: 0, d: 0, title: '', roofColor: '#000000' },
-    { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, eaves: 0, pillarH: 0, pillarR: 0, plinthH: 0, benches: false, model: '', plaque: true, vat: '' },
-    all(rot, buildingModelOk, oneOf('vat', VAT_KINDS), oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6), range('pillarR', 0.1, 0.4), range('plinthH', 0.2, 1.1)),
+    { rotY: 0, notice: ['', ''], zone: { id: '', front: 0, r: 0 }, kind: '', roof: '', floors: 0, sides: 0, trim: '#000000', pillarColor: '#000000', sign: '', goods: '', closed: false, eaves: 0, pillarH: 0, pillarR: 0, plinthH: 0, benches: false, model: '', plaque: true, vat: '', ta: { over: 0, bodyW: 0, bodyD: 0, roofH: 0 } },
+    all(rot, buildingModelOk, oneOf('vat', VAT_KINDS), oneOf('kind', BUILDING_KINDS), oneOf('goods', GOODS_KINDS), oneOf('roof', ROOF_KINDS), oneOf('sides', [4, 6]), oneOf('eaves', [1, 2]), floorsRange, positive('w', 'd'), range('pillarH', 2, 6), range('pillarR', 0.1, 0.4), range('plinthH', 0.2, 1.1), taOk),
   ),
   'walls.gates': item({ side: '', at: 0, width: 0 }, { kind: '', signs: SIGNS0, clearHeight: 0, roof: true, blocked: false, blockShift: 0 }, all(oneOf('side', SIDES), positive('width'), gateLook)),
   wallSegments: item(

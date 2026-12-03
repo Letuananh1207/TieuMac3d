@@ -46,6 +46,39 @@ function outOfRange(o: YRange, y?: number): boolean {
   return y !== undefined && ((o.minY !== undefined && y < o.minY) || (o.maxY !== undefined && y > o.maxY));
 }
 
+/** Hộp thẳng trục trên mặt sân (toạ độ cảnh). */
+export interface Rect {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/**
+ * Hộp `r` trừ đi các hộp `cuts` → các mảnh còn lại (không chồng nhau). Ao có thuỷ tạ chìa ra (V-317): phần mặt nước dưới sàn không
+ * chặn nữa, phần còn lại vẫn chặn. Thuần.
+ */
+export function subtractRects(r: Rect, cuts: readonly Rect[]): Rect[] {
+  let parts: Rect[] = [r];
+  for (const c of cuts) {
+    const next: Rect[] = [];
+    for (const p of parts) {
+      if (c.maxX <= p.minX || c.minX >= p.maxX || c.maxZ <= p.minZ || c.minZ >= p.maxZ) {
+        next.push(p);
+        continue;
+      }
+      const x0 = Math.max(p.minX, c.minX);
+      const x1 = Math.min(p.maxX, c.maxX);
+      if (c.minX > p.minX) next.push({ ...p, maxX: c.minX });
+      if (c.maxX < p.maxX) next.push({ ...p, minX: c.maxX });
+      if (c.minZ > p.minZ) next.push({ minX: x0, maxX: x1, minZ: p.minZ, maxZ: c.minZ });
+      if (c.maxZ < p.maxZ) next.push({ minX: x0, maxX: x1, minZ: c.maxZ, maxZ: p.maxZ });
+    }
+    parts = next;
+  }
+  return parts;
+}
+
 export class Colliders {
   readonly boxes: Box[] = [];
   readonly circles: Circle[] = [];

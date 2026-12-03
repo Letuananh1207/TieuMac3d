@@ -9,6 +9,7 @@
 import { teaSegments } from './luongCheLayout';
 import { pondSeats } from './nongSpec';
 import type { SceneSpec, WaterSpec } from './spec';
+import { taLayout, taWorld } from './thuyTaLayout';
 import { LIFT_QUANH, QUANH_KINDS, quanhSpots } from './vatTuQuanh';
 
 /** Mã loại vật có từ (trùng khoá `VAT_TU` của `zones/tuVat.ts` — test gốc `tuVat.test.ts`). */
@@ -16,6 +17,8 @@ export const VAT_KINDS = [
   'nuoc', 'ca', 'cua', 'nha', 'tra', 'sach', 'cua-hang', 'trung', 'sua', 'rau', 'thuyen', 'meo', 'cho', 'ban', 'chu',
   // V-202
   'ghe', 'coc', 'mi', 'vai', 'dua', 'phong', 'duong', 'thay', 'hoc-sinh', 'phuc-vu', 'co-nuong', 'tien-sinh',
+  // V-317 Mặc Trì Thuỷ Tạ
+  'viet', 'ngoi', 'but',
   // sổ "Quanh ta" (từ ngoài HSK — `vatTuQuanh.ts`)
   ...QUANH_KINDS,
 ] as const;
@@ -193,6 +196,9 @@ const LIFT: Record<VatKindId, number> = {
   'phuc-vu': 2.2,
   'co-nuong': 2.2,
   'tien-sinh': 2.2,
+  viet: 1.7,
+  ngoi: 1.8,
+  but: 2,
   ...LIFT_QUANH,
 };
 
@@ -232,6 +238,22 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
     const s = k === 'phong' ? spot(k, b.x, b.z, Math.max(b.w, b.d) / 2) : spot(k, b.x, b.z, Math.max(b.w, b.d) / 2, LIFT[k], vatKey.nha(b.id));
     out.push(s);
     if (own) truoc.add(s);
+  }
+  // Mặc Trì Thuỷ Tạ (V-317): án → 写, ống bút → 笔, ghế mỹ nhân kháo → 坐 (một chỗ cho cả dãy), cá chép trước khe bậc → 鱼
+  for (const b of spec.buildings) {
+    if (b.kind !== 'thuy-ta') continue;
+    const L = taLayout(b);
+    const W = (x: number, z: number): [number, number] => taWorld(b, x, z);
+    const ghe = L.benches[0];
+    for (const s of [
+      spot('viet', ...W(L.desk.x - 0.4, L.desk.z), 0.9),
+      spot('but', ...W(L.brushPot.x, L.brushPot.z), 0.3),
+      spot('ngoi', ...W(ghe.x, ghe.z), ghe.len / 2),
+      spot('ca', ...W(L.lure.x, L.lure.z + 1.2), 1.5),
+    ]) {
+      out.push(s);
+      truoc.add(s);
+    }
   }
   for (const g of spec.gates) out.push(spot('cua', g.x, g.z, g.width / 2, LIFT.cua + 1, vatKey.cong(g.id)));
   for (const w of spec.water) out.push(spot('nuoc', w.x, w.z, w.r ?? Math.max(w.w ?? 0, w.d ?? 0) / 2, LIFT.nuoc, undefined, waterKhu(w, INSET_NUOC)));
