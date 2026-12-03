@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
+### L-47 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ · Phần: ảnh — `design/scene/ban-do/ban-do-nen.webp`, `web/src/ui/tro/nen.webp`,
   `design/icons/chon-de-tu/nen-{doc,ngang}.jpg`, `design/icons/nguon/` + `xuat/` `tu-516b`, `tu-518d-89c1`, `tu-9c7c`
