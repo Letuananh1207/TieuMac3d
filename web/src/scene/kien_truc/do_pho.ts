@@ -11,9 +11,11 @@ import { drawBanner, drawBoard, drawSign } from '../textures';
 import type { Style } from './chi_tiet';
 import { box, column } from './hinh';
 import type { LocalBox } from './noi_that';
+import { anThu, batTien, chair, drumStool, GO, lowTable } from './ban_ghe';
 
-const TABLE = '#6b4a2e';
-const STOOL = '#8a5a3c';
+/** gỗ bàn ghế trà lâu: hồng mộc nâu đỏ; đôn trống sơn son (V-312, docs/tham_khao/ban-ghe-co-trang.md) */
+const TABLE = GO.hongMoc;
+const STOOL = GO.son;
 const POT = '#5a3a2a';
 const CUP = '#f3e6c8';
 
@@ -33,6 +35,9 @@ const TEA_TOP = k(0.75);
 /** Cạnh mặt bàn trà tầng 1 · bán kính đôn (m) — vật cản mịn cho tiểu nhị (R-TRA-1). */
 export const TEA_W = k(1.2);
 export const STOOL_R = k(0.24);
+/** ghế tựa quanh bàn trà: rộng × sâu mặt ngồi — nằm gọn trong vòng `STOOL_R` cũ + lưng ghế (tiểu nhị đi vòng, R-TRA-1) */
+const CHAIR_W = 0.5;
+const CHAIR_D = 0.44;
 const STOOL_AT = k(0.95);
 /** Vị trí 4 đôn quanh tâm bàn trà (đông, tây, nam, bắc). */
 export const TEA_STOOLS: readonly (readonly [number, number])[] = [
@@ -42,12 +47,17 @@ export const TEA_STOOLS: readonly (readonly [number, number])[] = [
   [0, -STOOL_AT],
 ];
 
-/** Bàn trà vuông `TEA_W` cao `TEA_TOP` + 4 đôn trống + ấm, 2 chén. Trả về hộp va chạm (bàn + đôn) theo toạ độ `g`. */
+/**
+ * Bàn trà vuông `TEA_W` cao `TEA_TOP` — bàn bát tiên 八仙桌 chân ngựa (V-312, `ban_ghe.ts`): ghế tựa hai phía đông / tây quay
+ * vào bàn, đôn trống hai phía nam / bắc (mặt ngồi `STOOL_H` — R-NHAC-2 giữ nguyên); ấm + 2 chén. Trả về hộp va chạm (bàn +
+ * ghế) theo toạ độ `g`.
+ */
 export function teaTable(g: THREE.Group, x: number, z: number, y0 = 0): LocalBox {
-  const leg = TEA_TOP - 0.08;
-  g.add(box(TEA_W, 0.08, TEA_W, TABLE, x, y0 + TEA_TOP - 0.04, z));
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(box(0.1, leg, 0.1, TABLE, x + sx * (TEA_W / 2 - 0.1), y0 + leg / 2, z + sz * (TEA_W / 2 - 0.1)));
-  for (const [dx, dz] of TEA_STOOLS) g.add(column(STOOL_R, STOOL_H, STOOL, x + dx, y0, z + dz));
+  batTien(g, x, z, y0, TEA_W, TEA_TOP, TABLE);
+  for (const [dx, dz] of TEA_STOOLS) {
+    if (dz === 0) chair(g, x + dx, z + dz, y0, STOOL_H, Math.atan2(-dx, -dz), false, CHAIR_W, CHAIR_D, TABLE);
+    else drumStool(g, x + dx, z + dz, y0, STOOL_H, STOOL_R, STOOL);
+  }
   const pot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), lambert(POT));
   pot.position.set(x - 0.15, y0 + TEA_TOP + 0.11, z);
   pot.scale.y = 0.8;
@@ -133,6 +143,8 @@ export function gameSign(g: THREE.Group, style: Style, han: string, name: string
 
 const CUSHION = '#8a3b2c';
 const MAT = '#c9b48a';
+/** ván vây sập: gỗ sẫm hơn khung một chút */
+const PANEL = GO.hongMocToi;
 
 /** Một chỗ ngồi: toạ độ nhóm, `y` mặt ngồi, `rotY` hướng nhìn (0 = +z). */
 export interface LocalSeat {
@@ -169,16 +181,16 @@ export function teaBed(
   y0: number,
 ): { box: LocalBox; top: { x: number; z: number; w: number; d: number; y: number }; seats: LocalSeat[] } {
   const top = y0 + TEA_BED_H;
-  g.add(box(BED_W, TEA_BED_H - 0.04, BED_D, TABLE, x, y0 + (TEA_BED_H - 0.04) / 2, z));
+  // sập La Hán 罗汉床 (V-312): thân trên chân ngựa ngắn + nha bản, mặt chiếu cói, ba tấm vây 围子 (sau cao, hai đầu thấp)
+  lowTable(g, x, z, y0, BED_W, BED_D, TEA_BED_H - 0.04, TABLE);
   g.add(box(BED_W - 0.1, 0.04, BED_D - 0.1, MAT, x, top - 0.02, z));
-  g.add(box(BED_W, k(0.4), 0.08, TABLE, x, top + k(0.2), z - BED_D / 2 + 0.04)); // tựa sau
-  for (const s of [-1, 1]) g.add(box(0.08, k(0.28), BED_D, TABLE, x + s * (BED_W / 2 - 0.04), top + k(0.14), z)); // tựa hai đầu
-  // kỷ trà
+  railPanel(g, x, z - BED_D / 2 + 0.05, top, BED_W - 0.04, k(0.42), 'x');
+  for (const s of [-1, 1]) railPanel(g, x + s * (BED_W / 2 - 0.05), z + 0.03, top, BED_D - 0.12, k(0.3), 'z');
+  // kỷ trà 炕桌 giữa sập
   const ky = k(0.2);
-  g.add(box(k(0.5), 0.04, k(0.45), TABLE, x, top + ky, z));
-  for (const s of [-1, 1]) g.add(box(0.06, ky - 0.02, k(0.4), TABLE, x + s * k(0.2), top + (ky - 0.02) / 2, z));
-  g.add(column(0.08, 0.12, POT, x - 0.08, top + ky + 0.02, z, 8));
-  for (const dx of [0.1, 0.18]) g.add(column(0.035, 0.05, CUP, x + dx, top + ky + 0.02, z + 0.08, 6));
+  lowTable(g, x, z, top, k(0.5), k(0.45), ky, TABLE);
+  g.add(column(0.08, 0.12, POT, x - 0.08, top + ky, z, 8));
+  for (const dx of [0.1, 0.18]) g.add(column(0.035, 0.05, CUP, x + dx, top + ky, z + 0.08, 6));
   const seats: LocalSeat[] = [];
   for (const s of [-1, 1]) {
     g.add(column(k(0.26), 0.06, CUSHION, x + s * BED_SEAT, top, z));
@@ -186,6 +198,18 @@ export function teaBed(
   }
   return { box: { x, z, w: BED_W, d: BED_D }, top: { x, z, w: BED_W, d: BED_D, y: top }, seats };
 }
+
+/** Tấm vây sập: khung gỗ (đố trên + hai đố đứng) bao tấm ván lùi 2 cm, dài `len` theo trục `along`, cao `h` từ `y`. */
+function railPanel(g: THREE.Group, x: number, z: number, y: number, len: number, h: number, along: 'x' | 'z'): void {
+  const t = 0.06;
+  const b = (w: number, hh: number, dd: number, c: string, px: number, py: number, pz: number): THREE.Mesh =>
+    along === 'x' ? box(w, hh, dd, c, px, py, pz) : box(dd, hh, w, c, px, py, pz);
+  const off = (u: number): [number, number] => (along === 'x' ? [x + u, z] : [x, z + u]);
+  g.add(b(len, t, t + 0.02, TABLE, ...spread(off(0), y + h - t / 2)));
+  for (const s of [-1, 1]) g.add(b(t, h, t + 0.02, TABLE, ...spread(off(s * (len / 2 - t / 2)), y + h / 2)));
+  g.add(b(len - 2 * t, h - t, 0.03, PANEL, ...spread(off(0), y + (h - t) / 2)));
+}
+const spread = ([px, pz]: [number, number], py: number): [number, number, number] => [px, py, pz];
 
 /**
  * Ghế đơn sát lan can tâm bồ đoàn (x, z) trên sàn `y0`, người ngồi nhìn hướng `rotY` (bội 90°) — ra ngoài: bồ đoàn +
@@ -197,8 +221,7 @@ export function soloSeat(g: THREE.Group, x: number, z: number, y0: number, rotY:
   const th = k(0.35);
   const tx = x + Math.round(Math.sin(rotY)) * off;
   const tz = z + Math.round(Math.cos(rotY)) * off;
-  g.add(box(tw, 0.05, tw, TABLE, tx, y0 + th - 0.025, tz));
-  g.add(box(tw - 0.1, th - 0.05, tw - 0.1, TABLE, tx, y0 + (th - 0.05) / 2, tz));
+  lowTable(g, tx, tz, y0, tw, tw, th, TABLE); // kỷ nhỏ chân ngựa (V-312)
   g.add(column(0.04, 0.06, CUP, tx, y0 + th, tz, 6));
   g.add(column(CUSHION_R, 0.12, CUSHION, x, y0, z));
   return { box: { x: tx, z: tz, w: tw, d: tw }, seat: { x, z, y: y0, rotY } };
@@ -211,8 +234,7 @@ export function longTeaTable(g: THREE.Group, x: number, z: number, y0: number): 
   const h = k(0.4);
   const step = k(1);
   const gap = k(0.8);
-  g.add(box(w, 0.06, d, TABLE, x, y0 + h - 0.03, z));
-  for (const sx of [-1, 0, 1]) for (const sz of [-1, 1]) g.add(box(0.07, h - 0.06, 0.07, TABLE, x + sx * (w / 2 - 0.1), y0 + (h - 0.06) / 2, z + sz * (d / 2 - 0.1)));
+  anThu(g, x, z, y0, w, d, h, TABLE); // án dài đầu vểnh chân cuộn (V-312)
   for (const dx of [-0.6, 0.6]) g.add(column(0.1, 0.15, POT, x + dx, y0 + h, z, 8));
   const seats: LocalSeat[] = [];
   for (const i of [-1, 0, 1]) {
@@ -232,8 +254,7 @@ export function longTeaTable(g: THREE.Group, x: number, z: number, y0: number): 
  */
 export function guqinTable(g: THREE.Group, x: number, z: number, y0: number): LocalBox {
   const top = y0 + 0.4;
-  g.add(box(1.4, 0.05, 0.5, TABLE, x, top - 0.025, z));
-  for (const sx of [-1, 1]) g.add(box(0.08, 0.35, 0.4, TABLE, x + sx * 0.6, y0 + 0.175, z));
+  lowTable(g, x, z, y0, 1.4, 0.5, 0.4, TABLE); // cầm trác thấp chân ngựa (V-312)
   g.add(box(1.2, 0.05, 0.18, '#2a1f1a', x, top + 0.025, z)); // thân đàn
   g.add(box(0.25, 0.06, 0.2, '#2a1f1a', x + 0.48, top + 0.03, z)); // đầu đàn (rộng hơn)
   g.add(box(0.9, 0.008, 0.12, '#e8dcc0', x - 0.14, top + 0.054, z)); // dây (dừng trước đầu đàn — V-314: trùng mặt trên đầu đàn)

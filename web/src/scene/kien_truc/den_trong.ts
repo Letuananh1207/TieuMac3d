@@ -29,7 +29,17 @@ export interface LocalLight {
   y: number;
   z: number;
   pool?: LocalPool;
+  /** đèn treo (cung đăng, sa đăng): độ cao mép dưới cùng (tua) từ chân nhà — kiểm tầm camera (V-312, `LAMP_CLEAR`) */
+  hang?: number;
 }
+
+/**
+ * V-312: đèn treo trong lòng gian phải có mép dưới (cả tua) cao hơn sàn ít nhất chừng này (m) — trên tầm camera lúc đi trong
+ * gian: đầu 1,2 m + camera gần mặc định (4,2 m, ngẩng 0,32) tới khi kéo xa tối đa trong nhà (6 m) và khi tránh tường nâng
+ * góc (R-DIEU-4) ≈ 3,3 m. Đèn treo thấp hơn chỉ được ở ngoài lòng sàn (hiên) — camera không ra khỏi lòng sàn khi ở trong.
+ * Hồ sơ: docs/tham_khao/den-co-trang.md mục "Đặt đèn ở đâu".
+ */
+export const LAMP_CLEAR = 3.4;
 
 /** Vách nào của lòng gian được ánh ấm phủ (`roomWash`). */
 export type Wall = 'sau' | 'truoc' | 'trai' | 'phai';
@@ -111,25 +121,30 @@ function hexCage(g: THREE.Object3D, x: number, cy: number, z: number, r: number,
   for (const s of [-1, 1]) hexCap(g, r + 0.025, r + 0.025, 0.035, wood, x, cy + (s * h) / 2 - 0.0175, z);
 }
 
+/** Cung đăng cỡ 1 cao bao nhiêu từ móc tới mép dưới tua (m, chưa kể dây `drop`). */
+export const LANTERN_H = 1.18;
+
 /**
  * Cung đăng 宫灯 treo trần: móc gỗ + dây từ `yTop`, mũ lục giác xoè, lồng lục giác mặt lụa vàng tự sáng, đế, tua đỏ giữa +
- * 3 tua góc. Quầng sàn bán kính `pool` ở `floor`. (`style` giữ chữ ký cũ.)
+ * 3 tua góc; `scale` thu cả đèn (không thu dây). Quầng sàn bán kính `pool` ở `floor`. (`style` giữ chữ ký cũ.) Mép dưới =
+ * `yTop − drop − LANTERN_H · scale` — trong lòng gian phải ≥ sàn + `LAMP_CLEAR` (V-312).
  */
-export function hangingLantern(g: THREE.Object3D, lights: LocalLight[], x: number, yTop: number, z: number, floor: number, _style: Style, drop = 0.7, pool = 2.2): void {
-  const r = 0.27;
-  const h = 0.56;
-  const cy = yTop - drop - 0.2 - h / 2;
+export function hangingLantern(g: THREE.Object3D, lights: LocalLight[], x: number, yTop: number, z: number, floor: number, _style: Style, drop = 0.7, pool = 2.2, scale = 1): void {
+  const q = scale;
+  const r = 0.27 * q;
+  const h = 0.56 * q;
+  const cy = yTop - drop - 0.2 * q - h / 2;
   g.add(box(0.07, 0.07, 0.24, WOOD_DARK, x, yTop - 0.04, z)); // móc gỗ dưới xà
   g.add(box(0.02, drop, 0.02, CORD, x, yTop - drop / 2, z));
-  hexCap(g, r + 0.1, 0.06, 0.2, WOOD, x, cy + h / 2, z); // mũ xoè
+  hexCap(g, r + 0.1 * q, 0.06 * q, 0.2 * q, WOOD, x, cy + h / 2, z); // mũ xoè
   hexCage(g, x, cy, z, r, h, SILK, WOOD);
-  hexCap(g, 0.08, r + 0.06, 0.1, WOOD, x, cy - h / 2 - 0.1, z); // đế
-  g.add(box(0.05, 0.3, 0.05, TASSEL, x, cy - h / 2 - 0.27, z));
+  hexCap(g, 0.08 * q, r + 0.06 * q, 0.1 * q, WOOD, x, cy - h / 2 - 0.1 * q, z); // đế
+  g.add(box(0.05 * q, 0.3 * q, 0.05 * q, TASSEL, x, cy - h / 2 - 0.27 * q, z));
   for (let i = 0; i < 6; i += 2) {
     const a = (i * Math.PI) / 3;
-    g.add(box(0.03, 0.2, 0.03, TASSEL, x + Math.sin(a) * (r + 0.08), cy + h / 2 - 0.05, z + Math.cos(a) * (r + 0.08)));
+    g.add(box(0.03 * q, 0.2 * q, 0.03 * q, TASSEL, x + Math.sin(a) * (r + 0.08 * q), cy + h / 2 - 0.05 * q, z + Math.cos(a) * (r + 0.08 * q)));
   }
-  lights.push({ x, y: cy, z, pool: { y: floor, r: pool } });
+  lights.push({ x, y: cy, z, pool: { y: floor, r: pool }, hang: yTop - drop - LANTERN_H * q });
 }
 
 const gauzeBody = new THREE.SphereGeometry(0.26, 10, 7);
@@ -153,7 +168,7 @@ export function gauzeLantern(g: THREE.Object3D, lights: LocalLight[], x: number,
   }
   for (const s of [-1, 1]) hexCap(g, R * 0.45, R * 0.45, 0.08 * scale, WOOD, x, cy + s * R * 0.86 - 0.04 * scale, z);
   g.add(box(0.04, 0.22 * scale, 0.04, TASSEL, x, cy - R * 0.9 - 0.15 * scale, z));
-  lights.push({ x, y: cy, z, pool: { y: floor, r: pool } });
+  lights.push({ x, y: cy, z, pool: { y: floor, r: pool }, hang: cy - R * 0.9 - 0.26 * scale });
 }
 
 /**
