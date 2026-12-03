@@ -15,3 +15,9 @@ FunASR) — chỉ dùng để máy "nghe" soát (`am-tu.sh --nghe` → `tu-vung/
 
 Đã cân nhắc, không dùng: MeloTTS-ZH (MIT — một giọng nữ, thử cùng cách soát không hơn Kokoro); TTS dữ liệu Baker / CSMSC (chỉ phi thương mại); F5-TTS, Spark-TTS, ZipVoice
 (model hoặc dữ liệu Emilia giấy phép phi thương mại).
+
+## Ngâm đọc bia Vườn Bia (`bia/*.mp3` — R-AM-8, V-329)
+
+**Giọng người thật**, bản ghi **phạm vi công cộng** của LibriVox (người đọc tình nguyện — *Luận Ngữ* đọc tiếng Trung:
+Huang Hsin-Yu, HC, Jc Guan; *Đường thi tam bách thủ quyển 5*: wxxw5775). Chỉ cắt đoạn + chuẩn hoá âm lượng bằng ffmpeg.
+Từng tệp: nguồn, người đọc, đoạn cắt, link — `bia/NGUON.md`. Được đóng gói trong app, kể cả thương mại; không buộc ghi công.

@@ -53,7 +53,7 @@ dev Flutter chưa làm game: mỗi khi chọn thư viện / cách làm, giải t
 | `web/public/hinh/**` (hình minh hoạ chép từ `design/icons/xuat/`, không commit) | `cd web && npm run hinh` (dev / build tự chạy) |
 | `web/src/ui/hinh.g.ts` | `cd web && npm run hinh` (dev / build tự chạy) |
 | `app/lib/theme/app_hinh.g.dart` | `cd web && npm run hinh` (dev / build tự chạy) |
-| `web/public/am/**` (âm từ vựng chép từ `design/am/tu-vung/`, âm giảng từ `design/am/giang/` — không commit), `web/src/zones/tuVung/am.g.ts`, `web/src/zones/lopHocGiang.g.ts` | `cd web && npm run am` (dev / build tự chạy) |
+| `web/public/am/**` (âm từ vựng chép từ `design/am/tu-vung/`, âm giảng từ `design/am/giang/` — không commit), `web/src/zones/tuVung/am.g.ts`, `web/src/zones/lopHocGiang.g.ts`, `web/src/zones/biaNgam.g.ts` (ngâm bia từ `design/am/bia/`) | `cd web && npm run am` (dev / build tự chạy) |
 
 ## Lệnh thường dùng
 

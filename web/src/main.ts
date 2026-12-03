@@ -30,6 +30,7 @@ import { npcInTalkRange, placeNpcs, showNearNpcs } from './player/npc';
 import { apCuChiDi } from './player/npcDi';
 import { TownNpcs } from './townNpcs';
 import { TieuNhi } from './tieuNhi';
+import { BiaNgam } from './biaNgam';
 import { DanTranh } from './danTranh';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
 import { HOME_OF_PLAYER, isHomeScene } from './scene/placeNames';
@@ -281,6 +282,7 @@ async function boot(): Promise<void> {
   let music: AmbientMusic | null = null; // nhạc nền trà lâu — dựng bên dưới (R-NHAC-1)
   let town: TownNpcs | null = null; // Tiểu Líu Lo + Lão Canh — dựng bên dưới (townNpcs.ts)
   let tieuNhi: TieuNhi | null = null; // tiểu nhị mang trà (R-TRA-1) — dựng bên dưới (tieuNhi.ts)
+  let biaNgam: BiaNgam | null = null; // ngâm đọc bia Vườn Bia (R-AM-8) — biaNgam.ts
   let danTranh: DanTranh | null = null; // nhạc công bục đàn Quảng Trường (R-NPC-9, R-AM-2) — danTranh.ts
   let mini: MiniGames | null = null; // trò nhỏ Trúc Lâm (V-66 B4) — miniGames.ts; chỉ cảnh có `miniGames`
   let tro: TuVungTro | null = null; // trò từ vựng 2D (V-262) — tuVungTro.ts; chỉ cảnh có `troTuVung`
@@ -293,6 +295,7 @@ async function boot(): Promise<void> {
     if (!want) music?.stopNow(); // app xuống nền / tab ẩn → nhạc dừng (R-NHAC-1)
     town?.setRunning(want); // tiếng mõ im khi nền / tab ẩn (R-AM-1)
     danTranh?.setRunning(want); // tiếng đàn cũng vậy (R-AM-2)
+    biaNgam?.setRunning(want); // ngâm bia (R-AM-8)
     mini?.setRunning(want); // tiếng Trúc Lâm (R-AM-3)
     if (want) {
       clock.getDelta(); // bỏ khoảng thời gian đã dừng
@@ -872,6 +875,7 @@ async function boot(): Promise<void> {
   }
   // nhạc công + tiếng đàn trên bục đàn (R-NPC-9, R-AM-2): chỉ khi cảnh có `buc-dan` và có model `cam-nu`
   void DanTranh.create(scene, spec, groundAt).then((d) => (danTranh = d));
+  biaNgam = BiaNgam.create(spec);
   // bản đồ vùng (R-BANDO-1…5, thiết kế 2026-11-14.20): bản đồ nhỏ góc trên trái + bản đồ lớn — areaMapRoom.ts
   const areaMap = new AreaMapRoom({
     spec,
@@ -1158,6 +1162,7 @@ async function boot(): Promise<void> {
       npc.update(dt); // xa từ 35 m → ẩn (R-NPC-1)
     }
     danTranh?.update({ dt, player: pos, camera, covered: paused || covered || loading.active || travelling }); // R-AM-2
+    biaNgam?.update({ player: pos, covered: paused || covered || loading.active || travelling }); // R-AM-8
     mini?.update({ dt, player: pos, camera, covered: paused || covered || loading.active || travelling, busy: paused || mapOpen || talking || loading.active || !!thanh?.busy }); // V-66 B4
     gamePlay.update(dt, pos); // NPC bàn: nhìn người chơi, ẩn từ 35 m (R-NPC-15, R-NPC-1)
     gameHud.render(talking ? null : gamePlay.view());

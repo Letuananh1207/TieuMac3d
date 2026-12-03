@@ -44,7 +44,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | DIEM | điểm trò chơi riêng từng trò (Vảy cá, Quân cờ, Nốt nhạc…) + đổi quà ở NPC chủ trò | [quy_tac/DIEM.md](quy_tac/DIEM.md) | 7 |
 | NHAC | nhạc nền trà lâu | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 3 |
 | CHAT | trò chuyện kênh chung | [quy_tac/CHAT.md](quy_tac/CHAT.md) | 3 |
-| AM | âm thanh trong cảnh, âm trò chơi đóng gói + trộn | [quy_tac/AM.md](quy_tac/AM.md) | 7 |
+| AM | âm thanh trong cảnh, âm trò chơi đóng gói + trộn, ngâm bia | [quy_tac/AM.md](quy_tac/AM.md) | 8 |
 | AO | ao cảnh trong trấn: cho cá ăn (Mặc Trì Thuỷ Tạ) | [quy_tac/AO.md](quy_tac/AO.md) | 1 |
 | NHA | nhà của ta: nhà riêng, vườn, trang trí | [quy_tac/NHA.md](quy_tac/NHA.md) | 7 |
 | TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 8 |

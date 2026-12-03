@@ -80,3 +80,27 @@ export const AM_GIANG: readonly string[] = [${list(giang.map((t) => t.slice(0, -
 `,
 );
 console.log(`am: ${giang.length} âm giảng tiếng Việt (${(giangTong / 1024 / 1024).toFixed(2)} MB) → public/am/giang/`);
+
+// ngâm đọc bia Vườn Bia (R-AM-8, V-329): giọng người thật giấy phép mở (design/am/bia/NGUON.md) → public/am/bia/ +
+// web/src/zones/biaNgam.g.ts (tên tệp = mã điểm chữ câu đầu bia)
+const BIA_SRC = join(WEB, '../design/am/bia');
+const BIA_TS = join(WEB, 'src/zones/biaNgam.g.ts');
+const bia = existsSync(BIA_SRC) ? readdirSync(BIA_SRC).filter((t) => /^[0-9a-f]+(-[0-9a-f]+)*\.mp3$/.test(t)).sort() : [];
+const biaOut = join(OUT, 'bia');
+mkdirSync(biaOut, { recursive: true });
+const giuBia = new Set(bia);
+for (const t of readdirSync(biaOut)) if (!giuBia.has(t)) rmSync(join(biaOut, t), { force: true });
+let biaTong = 0;
+for (const t of bia) {
+  ghi(join(biaOut, t), readFileSync(join(BIA_SRC, t)));
+  biaTong += statSync(join(BIA_SRC, t)).size;
+}
+ghi(
+  BIA_TS,
+  `// Sinh bởi web/scripts/am.mjs từ design/am/bia/ — không sửa tay (\`npm run am\`).
+// Bia có âm ngâm đọc (tên tệp = \`tenTepBia\`); file ở public/am/bia/<tên>.mp3 (R-AM-8).
+
+export const AM_BIA: readonly string[] = [${list(bia.map((t) => t.slice(0, -4)))}];
+`,
+);
+console.log(`am: ${bia.length} âm ngâm bia (${(biaTong / 1024 / 1024).toFixed(2)} MB) → public/am/bia/`);

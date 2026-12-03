@@ -24,6 +24,9 @@ const THAN = {
   'bia-rua': { w: 1.4, t: 0.45, y0: 1.3, h: 2.0, de: [2.8, 4.4] },
 } as const;
 
+/** Đế bia [rộng, sâu] (m, chưa phóng `BIA_SCALE`) — tầm nghe ngâm bia đo tới mép đế (R-AM-8, `biaNgam.ts`). */
+export const BIA_THAN_DE = { bia: THAN.bia.de, 'bia-rua': THAN['bia-rua'].de } as const;
+
 /** Ô chữ trên mặt bia so với thân: rộng / cao (phủ kín ô khắc của mẫu). */
 const MAT_W = 0.74;
 const MAT_H = 0.84;
