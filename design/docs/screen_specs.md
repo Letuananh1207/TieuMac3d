@@ -1728,3 +1728,39 @@ Bổ sung mục "Buổi giảng" (khung, bảng 356 × 240, HUD giữ nguyên). 
 - **"Nói theo"** không có âm: nền `#EFE3D6` viền nét đứt `#D9BFA6`, chữ `#B9A48E` + "Chưa có âm" phải.
 - Loa phấn không có âm (chỉ phòng lỗi tải): mờ 35 % + gạch hồng. Từ không có âm → không ra câu nghe.
 - Phần phiếu đã bị thay (không vẽ): màn bài từ, "Từ đã học", ô cuộn Tĩnh toạ, Trúc Lão, màn ôn OnTap (R-ON-1…5 đã bỏ).
+
+## Sổ nhiệm vụ — làm lại (một màn, một việc nổi) · artboard `SoNhiemVu-{trong-doc,doc,dai-doc,chi-duong-doc,cac-buoc-doc,chuong-doc,tra-doc,dat-muc-tieu-doc,thanh-tich-doc,trong-ngang,ngang,cac-buoc-ngang,thanh-tich-ngang,nhu-cau,ghi-chu}.dc.html` · từ mục 2026-12-03.3 (phiếu `docs/phieu_thiet_ke/2026-12-03-so-nhiem-vu-lam-lai.md`, V-283)
+
+**Thay phần (A) Sổ nhiệm vụ** của mục "Nhiệm vụ — …" (2026-12-02.1, artboard `NhiemVu-so-*`, `NhiemVu-chi-tiet-doc`, `NhiemVu-danh-hieu-doc`, `NhiemVu-dat-muc-tieu-doc`). Khung góc màn, dấu "!" / "?", bản đồ,
+thông báo, danh hiệu dưới tên giữ nguyên. Bảng `SoNhiemVu-nhu-cau` = 9 câu người chơi tự hỏi khi mở sổ → chỗ sổ trả lời (cơ sở thiết kế).
+
+- **Khung**: sổ Lớp học (gỗ đệm 20 bo 28, giấy `#FBF5EA` bo 17, dải son tên "Nhiệm vụ", nút đóng son 48) **không cột tab**. Dọc 464 × 826 co 0,7888; **ngang 1180 × 572 co 0,62** (đỉnh 18),
+  hai trang khác vai. Mở bằng chạm khung góc màn / phím L; đóng × · chạm ngoài · Esc · quay lại. Cảnh dừng như Túi đồ.
+- **Một màn, đọc từ trên xuống** (dọc): (1) dòng trên: chip ngọc **"Mục tiêu HSK n"** (nền `#DDEFE5` viền `#3E8C6A` 12,5/800) + biển danh hiệu đang đeo 0,58 + nút viên trắng
+  **"Thành tích"** (cao 36, viền `#E2C79F`, biểu tượng cúp son; chấm son 18 khi có danh hiệu mới chưa xem) · (2) thẻ **VIỆC BÂY GIỜ** · (3) **VIỆC PHỤ** · (4) dòng **"Chương khác"** (chỉ khi có
+  chương chờ nội dung / chưa mở). Không %, không "đã xong x / y chương", không dải đường học (người dùng bỏ).
+- **Thẻ VIỆC BÂY GIỜ** (nền trắng, viền son 2, quầng 4 son 8 %, bo 16, đệm 14, khoảng 10) — **6 dòng, mỗi dòng một ý**:
+  1. "VIỆC BÂY GIỜ" son 12/800 giãn 0,06em + "· Chương n · HSK m" muted 12/700;
+  2. bước hiện tại **21/800** mực;
+  3. (khi bước có đếm) vạch son 8 bo tròn + số đếm son 15/800 ("12 / 25 buổi");
+  4. **một câu cách làm** 14/600 muted, có tên nơi ("Vào lớp ở Học Đường, mỗi buổi khoảng 5 phút.") — câu mẫu theo loại bước (R-NHIEM-3);
+  5. **dòng chỉ đường**: mũi tên đang bật (mặc định cho việc chính) → dòng ngọc nhạt `#E4F0E9` cao 40 bo 12 "➤ Mũi tên đang chỉ tới **{nơi}**" 13,5/700 + viên trắng "Tắt";
+     đã tắt / đang chỉ việc khác → nút son cao 46 "➤ Chỉ đường tới {nơi}" 16/800. Bước không có nơi → không dòng này;
+  6. gạch đứt + "Xem các bước · x / y" son 13/800 + mũi ⌄ (≥ 44 chạm) → mở **ngay trong thẻ**: danh sách bước 4 trạng thái (tròn 24: ✓ ngọc · đang làm son + quầng + số đếm ·
+     chưa tới vòng giấy · Sắp có đồng hồ cát mờ + nhãn) + "Xong chương nhận {biển danh hiệu}".
+  Xong chương: nhãn "XONG CHƯƠNG" + dấu "?" 18, bước "Về báo Mặc Ông", dòng "Nhận danh hiệu {biển 0,7}", câu "Nói chuyện với Mặc Ông, chọn "Thưa thầy, con đã xong chương"."
+- **Việc phụ**: nhóm **"Bạn đang ở đây"** (viên ngọc nhạt + biểu tượng định vị) **{VÙNG}** trước, rồi **"NƠI KHÁC"**; tiêu đề son 12,5/800 + số việc + gạch. Dòng (min 52, bo 13, viền `#EADBC4`):
+  ảnh NPC tròn 34 viền gỗ · việc 14/800 · biểu tượng loại 12 + "NPC · nơi" 11,5 · **một** chỉ số: số đếm son 14/800 / viên son "? Trả việc" (+ dòng "Nói với {NPC}", viền son, xếp đầu nhóm) /
+  "Sắp có" · mũi ›. Chạm dòng → mở tại chỗ (viền ngọc 2 + quầng): vạch + đếm, câu cách làm, dòng chỉ đường. **Một việc chỉ đường một lúc** — bật ở việc phụ thì thẻ chính về nút son.
+- **Dài** (≥ 10 việc phụ): cuộn trong trang giấy, mờ đáy 80, thanh cuộn 4; thẻ chính luôn ở đầu.
+- **Chương khác**: dòng nét đứt `#CDB898` nền `#F7F0E4` "🔒 Chương khác · 1 đang chờ nội dung" + "Xem ⌄"; mở: thẻ con — chờ nội dung = tròn vàng nhạt + đồng hồ cát + lý do
+  ("Chỉ còn bài kiểm tra HSK 4 — đang soạn (Sắp có). Chương sau đã mở…"); chưa mở = ổ khoá + "Xong Chương n để mở".
+- **Rỗng** (chưa chọn mục tiêu): dòng trên "Chưa có danh hiệu" + Thành tích; thẻ "Lên Học Đường gặp Mặc Ông" + câu "Nói chuyện với Mặc Ông — thầy hỏi con muốn thi tới HSK mấy." + chỉ đường;
+  VIỆC PHỤ = ô nét đứt dấu "!" 26 "Gặp NPC có dấu ! trên đầu để nhận việc phụ."
+- **Đạt mục tiêu**: ô kem "ĐÃ ĐẠT MỤC TIÊU / HSK n" Lora 36 ngọc + biển danh hiệu 1,15 + "8 chương · 52 bước · n từ đã nhặt" + ấn son "ĐẠT"; lời Mặc Ông; nút son "Nâng mục tiêu: HSK …"
+  (= chỉ đường tới Mặc Ông) + giấy "Để sau".
+- **Thành tích** (trang riêng, tiêu đề dải son "Thành tích", "‹ Nhiệm vụ" quay lại): **Danh hiệu** lưới 3 × 3 (có = biển gỗ 0,6 · chưa có = biển xám + ổ khoá · đang đeo = viền son + nhãn
+  "Đang đeo"); chạm biển đã có → ô xem trước nhãn tên trên cảnh + nút "Đeo {tên}"; **Đã xong**: dòng ✓ ngọc 26 + chương + nơi + biển danh hiệu; "Xem thêm n việc đã xong".
+- **Ngang**: trái = dòng trên + thẻ VIỆC BÂY GIỜ (không dải bước); phải = VIỆC PHỤ (+ Chương khác) **hoặc** "CÁC BƯỚC · CHƯƠNG n" (khi mở) + ô giao việc (Mặc Ông) + danh hiệu sẽ nhận.
+  Thành tích ngang: trái danh hiệu + xem trước, phải đã xong.
+- Chuỗi mới: `questNow*`, `questTrack*`, `questSteps*`, `questAchievements`, `questHere`, `questElsewhere`, `questOtherChapters` (l10n). Luật chạm: R-NHIEM-8, R-NHIEM-9, R-NHIEM-11 (đề xuất ở CHANGELOG).

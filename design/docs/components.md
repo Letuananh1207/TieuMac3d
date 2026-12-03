@@ -304,3 +304,12 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Loa phấn trên bảng (chờ · đang đọc sóng vàng · không có âm) | `NutLoa-trang-thai`, `CauNghe-*` | phấn `#F6F3EA`, `#EBD38A` |
 | Nút HUD "Đang đọc đề" (nút tròn 52 + vòng ngọc chạy) | `CauNghe-*` | jade |
 | "Nói theo" khi chưa có âm | `NutLoa-trang-thai` | — |
+
+## Thêm ở 2026-12-03.3 (sổ nhiệm vụ làm lại, V-283)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Thẻ "Việc bây giờ" 6 dòng (nhãn · bước 21 · vạch + đếm · câu cách làm · dòng chỉ đường · "Xem các bước") | `SoNhiemVu-*` | lacquer, jade |
+| Dòng chỉ đường: bật (ngọc nhạt + "Tắt") / tắt (nút son "Chỉ đường tới {nơi}") — thay "Theo dõi" + "Đi tới" | `SoNhiemVu-doc`, `SoNhiemVu-chi-duong-doc` | jade, lacquer |
+| Nhóm việc phụ "Bạn đang ở đây" / "Nơi khác" + dòng việc phụ một chỉ số, mở tại chỗ | `SoNhiemVu-doc`, `-dai-doc`, `-chi-duong-doc` | jade, lacquer |
+| Nút viên "Thành tích" (cúp) + trang Thành tích (danh hiệu + đã xong) | `SoNhiemVu-thanh-tich-*` | `#E2C79F`, lacquer |
+| Dòng "Chương khác" nét đứt mở được | `SoNhiemVu-chuong-doc` | `#CDB898` |

@@ -1,5 +1,6 @@
 # Phiếu: Sổ nhiệm vụ (phím L) — thiết kế lại cho dễ hiểu
 - Trạng thái: chờ thiết kế   (→ đã áp (<mã>) · bỏ (<lý do>))
+- Đã vẽ: 2026-12-03.3
 - Đợi bởi: không
 - Ghi chú: V-283. Người dùng (2026-12-03): "phần giao diện của bảng nhiệm vụ vẫn đang phức tạp khó hiểu, hãy tạo phiếu để bên design thiết kế lại". Chỉ **sổ nhiệm vụ** (phần A của phiếu cũ `2026-12-02-nhiem-vu.md`, thiết kế 2026-12-02.1). Khung góc màn, dấu "!" / "?", bản đồ, thông báo, danh hiệu dưới tên **giữ nguyên** (chỉ chỉnh nếu cấu trúc sổ mới buộc).
 

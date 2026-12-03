@@ -3,6 +3,21 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-03.3 — Sổ nhiệm vụ làm lại: một màn, một việc nổi, một dòng chỉ đường (V-283)
+
+- Loại: giao diện · chuỗi · luồng/luật (đề xuất) · Phiếu `docs/phieu_thiet_ke/2026-12-03-so-nhiem-vu-lam-lai.md`. Thay **phần (A) Sổ nhiệm vụ** của 2026-12-02.1; khung góc màn, dấu, bản đồ,
+  thông báo, danh hiệu dưới tên giữ nguyên.
+- Phiên thiết kế (Claude Desktop), 4 vòng với người dùng 2026-12-03: (1) bỏ tab + trang chi tiết → một màn; (2) "xem xét người dùng cần thấy gì" → bảng nhu cầu 9 câu (`SoNhiemVu-nhu-cau`),
+  thêm câu cách làm, việc phụ theo "Bạn đang ở đây"; (3) bỏ dải "Đường học" ("không cần"); (4) thẻ Việc bây giờ "vẫn rối" → 6 dòng mỗi dòng một ý, bỏ ô biểu tượng, ô nơi riêng, dải chấm
+  bước, nút bản đồ. Duyệt "Ổn, chốt".
+- 15 artboard `design/source/SoNhiemVu-*.dc.html` + ảnh `design/screens/SoNhiemVu-*.png`. Đặc tả: `screen_specs.md` mục "Sổ nhiệm vụ — làm lại".
+- **Đề xuất luật** (phiên code hỏi người dùng rồi sửa sổ NHIEM): R-NHIEM-11 — sổ không cột tab: một màn (mục tiêu + đang đeo + Thành tích · Việc bây giờ · Việc phụ theo "Bạn đang ở đây" /
+  "Nơi khác" · Chương khác), các bước mở trong thẻ, ngang hai trang khác vai; R-NHIEM-9 — "Theo dõi" + "Đi tới" gộp thành dòng chỉ đường ("Mũi tên đang chỉ tới {nơi}" · "Tắt" /
+  "Chỉ đường tới {nơi}"), bỏ nút mở bản đồ trong sổ; R-NHIEM-8 — danh hiệu xem / đeo ở trang **Thành tích** (cùng Đã xong) thay tab Danh hiệu; R-NHIEM-3 — mỗi loại bước có **câu cách làm**
+  mẫu (có tên nơi). Khung góc màn: đề xuất nhãn dòng chính "Việc bây giờ" cho cùng cách gọi.
+- Chuỗi mới `quest*` (24 khoá) trong `design/l10n/vi.arb`.
+- Sau: `/ui-apply` → V-283 (`web/src/ui/nhiemVuSo.ts`, `nhiemVuSoTrang.ts`, `nhiemVuSo.css`; dữ liệu `zones/nhiemVu/xem.ts` thêm câu cách làm + vùng hiện tại).
+
 ## 2026-12-03.2 — Concept đồ trang trí quà điểm trò ở Nhà của ta (V-265, phiếu concept quà phần B)
 
 - Loại: concept (dáng 3D đồ trang trí) · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-qua-diem-tro.md` phần (B) · người dùng duyệt 2026-12-03 ("Ổn, chốt cả hai").

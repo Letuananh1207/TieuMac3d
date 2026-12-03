@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>SoNhiemVu-ghi-chu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&amp;family=Lora:ital,wght@0,600;0,700;1,600&amp;family=Noto+Serif+SC:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+.tb-chu{color:#fff;font-weight:800;white-space:nowrap;text-shadow:0 0 1px rgba(36,50,58,.92),2px 0 0 rgba(36,50,58,.92),-2px 0 0 rgba(36,50,58,.92),0 2px 0 rgba(36,50,58,.92),0 -2px 0 rgba(36,50,58,.92),1.5px 1.5px 0 rgba(36,50,58,.92),-1.5px 1.5px 0 rgba(36,50,58,.92),1.5px -1.5px 0 rgba(36,50,58,.92),-1.5px -1.5px 0 rgba(36,50,58,.92),0 3px 8px rgba(0,0,0,.35)}
+.tb-mong{font-weight:700;text-shadow:0 0 1px rgba(36,50,58,.92),1.5px 0 0 rgba(36,50,58,.92),-1.5px 0 0 rgba(36,50,58,.92),0 1.5px 0 rgba(36,50,58,.92),0 -1.5px 0 rgba(36,50,58,.92),1px 1px 0 rgba(36,50,58,.92),-1px 1px 0 rgba(36,50,58,.92),1px -1px 0 rgba(36,50,58,.92),-1px -1px 0 rgba(36,50,58,.92),0 2px 6px rgba(0,0,0,.3)}
+.han{font-family:'Noto Serif SC',serif;font-weight:700}
+</style>
+</helmet>
+<div style="position:relative;width:1500px;height:600px;overflow:hidden"><div style="position:absolute;inset:0;background:#FBF5EA;padding:28px 32px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;font:600 13px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:#5B3B26">
+<div><b style="font:700 22px Lora,Georgia,serif">Một màn · một việc nổi</b>
+<div style="padding:3px 0">• <b>Bỏ cột tab</b> (Đang làm · Đã xong · Danh hiệu) và <b>bỏ trang chi tiết riêng</b>. Sổ chỉ còn <b>một màn</b> đọc từ trên xuống: (1) chip mục tiêu + danh hiệu đang đeo + nút "Thành tích" · (2) thẻ <b>VIỆC BÂY GIỜ</b> · (3) VIỆC PHỤ chia "Bạn đang ở đây" / "Nơi khác" · (4) dòng "Chương khác" gọn (khi có chương chờ / chưa mở).</div>
+<div style="padding:3px 0">• Thẻ <b>VIỆC BÂY GIỜ</b> (bản gọn, người dùng 2026-12-03 "vẫn rối"): <b>6 dòng, mỗi dòng một ý</b> — nhãn + chương nhỏ · bước hiện tại 21/800 · một vạch + số đếm (khi có) · một câu cách làm (có tên nơi) · dòng chỉ đường · "Xem các bước · x / y". Bỏ ô biểu tượng, bỏ ô nơi riêng, bỏ dải chấm bước, bỏ nút bản đồ, phần thưởng chuyển vào trong các bước.</div>
+<div style="padding:3px 0">• <b>Chỉ còn một kiểu tiến độ thấy ngay</b>: số đếm của bước hiện tại. "Bước x / y" chỉ ở chân thẻ (nhỏ). Bỏ %, bỏ "đã xong x / y chương", bỏ vạch ngọc đầu sổ.</div>
+</div>
+<div><b style="font:700 22px Lora,Georgia,serif">Một nút: "Chỉ đường"</b>
+<div style="padding:3px 0">• Gộp "Theo dõi" + "Đi tới": mặc định mũi tên bật → dòng ngọc nhạt <b>"Mũi tên đang chỉ tới {nơi}"</b> + nút nhỏ "Tắt"; đã tắt / việc khác đang được chỉ → nút son <b>"Chỉ đường tới {nơi}"</b>. Bản đồ lớn mở từ bản đồ nhỏ như cũ (không thêm nút).</div>
+<div style="padding:3px 0">• Bước không có nơi (nhặt từ bất kỳ…) → không dòng chỉ đường, chỉ câu cách làm.</div>
+<div style="padding:3px 0">• Việc phụ: dòng gọn (ảnh NPC 34 · việc 14/800 · biểu tượng loại + "NPC · nơi" / "Nói với {NPC}" · <b>một</b> chỉ số); nhóm <b>"Bạn đang ở đây"</b> trước "Nơi khác"; trả được lên đầu nhóm. Chạm dòng → mở tại chỗ (bước + nơi + Chỉ đường). Chỉ đường một việc một lúc.</div>
+<div style="padding:3px 0">• Trả chương: thẻ đổi nhãn "XONG CHƯƠNG — VỀ BÁO" + dấu "?" + "Về báo Mặc Ông" + biển danh hiệu sẽ nhận. Đạt mục tiêu: ô "ĐÃ ĐẠT MỤC TIÊU HSK n" + biển + lời Mặc Ông + "Nâng mục tiêu" (= chỉ đường tới Học Đường) / "Để sau".</div>
+</div>
+<div><b style="font:700 22px Lora,Georgia,serif">Thành tích · chương sau · ngang</b>
+<div style="padding:3px 0">• <b>Thành tích</b> (nút góc trên phải, viên trắng viền da + cúp): một trang "‹ Nhiệm vụ" gồm <b>Danh hiệu</b> (lưới 3 × 3 gọn, xem trước nhãn tên + "Đeo {tên}") và <b>Đã xong</b> (chương ✓ + biển, việc phụ; "Xem thêm"). Chấm son trên nút khi có danh hiệu mới chưa xem.</div>
+<div style="padding:3px 0">• <b>Chương chờ nội dung / chưa mở</b>: một dòng nét đứt cuối sổ (chạm mở) — chờ = đồng hồ cát vàng + lý do; chưa mở = ổ khoá + "Xong Chương n để mở". Không có dải đường học (người dùng bỏ).</div>
+<div style="padding:3px 0">• <b>Ngang</b> (hai trang khác vai): trái = mục tiêu + VIỆC BÂY GIỜ; phải = VIỆC PHỤ + chương sau (hoặc các bước khi mở). Thành tích ngang: trái danh hiệu, phải đã xong.</div>
+<div style="padding:3px 0">• Khung góc màn giữ nguyên; tiêu đề nên đổi "Nhiệm vụ" → nhãn dòng chính "Việc bây giờ" cho cùng cách gọi (đề xuất). Đề xuất luật: R-NHIEM-8 (danh hiệu ở trang Thành tích), R-NHIEM-9 ("Chỉ đường"), R-NHIEM-11 (cấu trúc sổ mới).</div>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1500,"height":600}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

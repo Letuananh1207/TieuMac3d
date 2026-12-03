@@ -2982,5 +2982,105 @@
   "boardWhichCharSuffix": "— chữ nào?",
   "@boardWhichCharSuffix": {
     "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "questNowLabel": "VIỆC BÂY GIỜ",
+  "@questNowLabel": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questChapterDone": "XONG CHƯƠNG",
+  "@questChapterDone": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questTrackOn": "Mũi tên đang chỉ tới {noi}",
+  "@questTrackOn": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questTrackOff": "Tắt",
+  "@questTrackOff": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questTrackTo": "Chỉ đường tới {noi}",
+  "@questTrackTo": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questSeeSteps": "Xem các bước · {x} / {y}",
+  "@questSeeSteps": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questCollapse": "Thu gọn",
+  "@questCollapse": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questChapterReward": "Xong chương nhận",
+  "@questChapterReward": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questGetTitle": "Nhận danh hiệu",
+  "@questGetTitle": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questAchievements": "Thành tích",
+  "@questAchievements": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questHere": "Bạn đang ở đây",
+  "@questHere": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questElsewhere": "NƠI KHÁC",
+  "@questElsewhere": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questOtherChapters": "Chương khác",
+  "@questOtherChapters": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questOtherWaiting": "{n} đang chờ nội dung",
+  "@questOtherWaiting": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questReturn": "Trả việc",
+  "@questReturn": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questTalkTo": "Nói với {npc}",
+  "@questTalkTo": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questGoalChip": "Mục tiêu HSK {n}",
+  "@questGoalChip": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questNoTitle": "Chưa có danh hiệu",
+  "@questNoTitle": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questSideHint": "Gặp NPC có dấu ! trên đầu để nhận việc phụ.",
+  "@questSideHint": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questGoalReachedCaps": "ĐÃ ĐẠT MỤC TIÊU",
+  "@questGoalReachedCaps": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questMoreDone": "Xem thêm {n} việc đã xong",
+  "@questMoreDone": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questBackToQuests": "Nhiệm vụ",
+  "@questBackToQuests": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questHowStudy": "Vào lớp ở {noi}, mỗi buổi khoảng 5 phút.",
+  "@questHowStudy": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questHowTravel": "Đứng lên vòng trận ở Truyền Tống Đài, chọn {vung}.",
+  "@questHowTravel": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "questHowReport": "Nói chuyện với {npc}, chọn \"Thưa thầy, con đã xong chương\".",
+  "@questHowReport": {
+    "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
   }
 }
