@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { h } from './chatText';
-import { chuV, dauTron, net, NV_PHAI } from './nhiemVuNet';
+import { chuV, dauTron } from './nhiemVuNet';
 
 /** Một NPC có dấu trong cảnh. */
 export interface NpcDau {
@@ -75,10 +75,6 @@ export class NhiemVuCanh {
   private readonly dau = new Map<string, { el: HTMLElement; kieu: string }>();
   private readonly mep = new Map<string, { el: HTMLElement; mui: HTMLElement }>();
   private readonly tenV = h('div', 'nv-ten-v');
-  private readonly dichMep = h('div', 'nv-dich-mep');
-  private readonly dichTron = h('div', 'nv-dich-tron');
-  private readonly dichChu = h('span', 'nv-dich-chu');
-  private readonly dichPhu = h('span', 'nv-dich-chu');
   private readonly v = new THREE.Vector3();
   private readonly w = new THREE.Vector3();
 
@@ -87,10 +83,7 @@ export class NhiemVuCanh {
     this.root.setAttribute('aria-hidden', 'true');
     this.tenV.append(chuV(48, 'a'));
     this.tenV.hidden = true;
-    this.dichTron.append(net(NV_PHAI, 18, '#fff', '3'));
-    this.dichMep.append(this.dichTron, this.dichChu, this.dichPhu);
-    this.dichMep.hidden = true;
-    this.root.append(this.tenV, this.dichMep);
+    this.root.append(this.tenV);
     document.body.append(this.root);
   }
 
@@ -146,7 +139,7 @@ export class NhiemVuCanh {
     }
     for (const [id, d] of this.dau) if (!conDau.has(id)) (d.el.remove(), this.dau.delete(id));
     for (const [id, d] of this.mep) if (!conMep.has(id)) (d.el.remove(), this.mep.delete(id));
-    this.veDich(f, le);
+    this.veDich(f);
   }
 
   private dauCua(n: NpcDau): { el: HTMLElement; kieu: string } {
@@ -179,13 +172,12 @@ export class NhiemVuCanh {
     return e;
   }
 
-  /** Mũi tên chữ V quanh chân + đích ngoài màn ở mép. */
-  private veDich(f: CanhFrame, le: { t: number; r: number; b: number; l: number }): void {
+  /** Mũi tên chữ V quanh chân chỉ về đích. */
+  private veDich(f: CanhFrame): void {
     const d = f.theoDoi ? f.dich : null;
     const xa = d ? Math.hypot(d.x - f.player.x, d.z - f.player.z) : 0;
     if (!d || xa <= GAN_TAT) {
       this.tenV.hidden = true;
-      this.dichMep.hidden = true;
       return;
     }
     // mũi tên: hướng trên màn từ chân tới điểm cách chân 1,5 m về phía đích
@@ -197,20 +189,6 @@ export class NhiemVuCanh {
       this.tenV.hidden = false;
       this.tenV.style.transform = `translate(${Math.round(chan.x)}px,${Math.round(chan.y)}px) rotate(${goc}rad) scaleY(.7)`;
     } else this.tenV.hidden = true;
-    // đích trong màn → không cần tròn mép (bản đồ nhỏ có vòng ngọc); ngoài màn → tròn ngọc ở mép
-    const p = this.chieu(this.w.set(d.x, d.y + 1, d.z), f.camera);
-    if (p?.trong) {
-      this.dichMep.hidden = true;
-      return;
-    }
-    this.v.set(d.x, d.y + 1, d.z).project(f.camera);
-    const m = raMep(((this.v.x + 1) / 2) * innerWidth, ((1 - this.v.y) / 2) * innerHeight, this.v.z > 1, le);
-    this.dichMep.hidden = false;
-    this.dichMep.style.left = `${Math.round(m.x)}px`;
-    this.dichMep.style.top = `${Math.round(m.y)}px`;
-    this.dichTron.style.transform = `rotate(${m.goc}rad)`;
-    this.dichChu.textContent = d.khac ? d.nhan : `${d.nhan} · ${Math.round(xa)} m`;
-    this.dichPhu.textContent = d.khac ? `→ ${d.khac}` : '';
-    this.dichPhu.hidden = !d.khac;
+    // đích ngoài màn: không dấu mép (bỏ 2026-12-03, R-NHIEM-9) — chỉ mũi tên + vòng ngọc trên bản đồ
   }
 }
