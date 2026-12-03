@@ -146,6 +146,50 @@ abstract final class AppHinh {
   static const cgTuat = 'assets/scene/hinh/cg-tuat.webp';
   /// Con giáp Hợi (đợt 1)
   static const cgHoi = 'assets/scene/hinh/cg-hoi.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaCanCauTre = 'assets/scene/hinh/qua-can-cau-tre.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaAoToi = 'assets/scene/hinh/qua-ao-toi.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaDenCaChep = 'assets/scene/hinh/qua-den-ca-chep.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaCoLenh = 'assets/scene/hinh/qua-co-lenh.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaTrongCua = 'assets/scene/hinh/qua-trong-cua.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaBeCaTron = 'assets/scene/hinh/qua-be-ca-tron.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaNonBoSanHo = 'assets/scene/hinh/qua-non-bo-san-ho.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaVongNgocTrai = 'assets/scene/hinh/qua-vong-ngoc-trai.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaTramNgocRong = 'assets/scene/hinh/qua-tram-ngoc-rong.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaDenNgoc = 'assets/scene/hinh/qua-den-ngoc.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaRuongXaCu = 'assets/scene/hinh/qua-ruong-xa-cu.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaTuiLuoi = 'assets/scene/hinh/qua-tui-luoi.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaDenVoSo = 'assets/scene/hinh/qua-den-vo-so.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaVoTraiLon = 'assets/scene/hinh/qua-vo-trai-lon.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaHopQuanCo = 'assets/scene/hinh/qua-hop-quan-co.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaTranhDanhCo = 'assets/scene/hinh/qua-tranh-danh-co.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaBanCoGo = 'assets/scene/hinh/qua-ban-co-go.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaBanCoDa = 'assets/scene/hinh/qua-ban-co-da.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaChuongGio = 'assets/scene/hinh/qua-chuong-gio.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaSaoTruc = 'assets/scene/hinh/qua-sao-truc.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaAoCamSu = 'assets/scene/hinh/qua-ao-cam-su.webp';
+  /// Quà đổi điểm trò (đợt 4)
+  static const quaCoCam = 'assets/scene/hinh/qua-co-cam.webp';
 
   /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 304 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.
