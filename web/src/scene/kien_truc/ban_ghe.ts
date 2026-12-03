@@ -168,8 +168,8 @@ export function anThu(g: THREE.Object3D, x: number, z: number, y0: number, w: nu
   const th = 0.06;
   c.add(box(w, th, d, wood, 0, top - th / 2, 0));
   for (const s of [-1, 1]) {
-    const up = box(0.16, 0.05, d - 0.02, wood, s * (w / 2 - 0.06), top + 0.02, 0); // đầu vểnh
-    up.rotation.z = s * 0.35;
+    const up = box(0.12, 0.04, d - 0.06, wood, s * (w / 2 - 0.05), top + 0.012, 0); // đầu vểnh (vòng 2: nhỏ lại)
+    up.rotation.z = s * 0.28;
     c.add(up);
   }
   // nha bản dọc hai mặt dài, lùi vào
