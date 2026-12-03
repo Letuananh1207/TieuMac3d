@@ -1170,10 +1170,9 @@ async function boot(): Promise<void> {
         covered: paused || covered || sachMau.isOpen || doiQua.isOpen, // sách mẫu / bảng Đổi quà mở: bản đồ nhỏ ẩn
         talking,
         gameTable: gamePlay.active || !!mini?.active,
-        sitting: player.isSitting,
         chatTyping: chat.typing,
         decorating: !!decor?.active,
-      },
+      }, // đang ngồi: bản đồ nhỏ vẫn hiện (R-BANDO-1, V-293)
     });
     nvHud.frame({ camera, player: pos, busy: paused || covered || loading.active || travelling }); // khung nhiệm vụ + dấu NPC + đích (R-NHIEM-9/11)
     seatGlow.set(spot);

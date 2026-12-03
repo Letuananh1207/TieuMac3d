@@ -4,11 +4,16 @@ import { apNv, nvMoi, type NhiemVuLuu, type NvAct } from './luu';
 import { tienDoTrong, type KhoaTd, type TienDo } from './trangThai';
 import {
   bacDanhHieu,
+  cachLam,
+  chiaPhu,
+  chuongKhac,
+  chuongChinh,
   chup,
   chuDanhHieu,
   dichBuoc,
   dichViec,
   docTheoDoi,
+  donVi,
   ghiTheoDoi,
   khungXem,
   suKienMoi,
@@ -58,7 +63,7 @@ describe('khung góc màn (R-NHIEM-11)', () => {
     const k = khungXem(tuyenXem(l, td({ khoa: { ...KHOA, 0: { dangKy: true, done: 5, dat: false, coBai: true } } }), ten), undefined);
     expect(k.loai).toBe('viec');
     if (k.loai !== 'viec') return;
-    expect(k.chinh?.nhan).toBe('Chương 1 · Bộ thủ');
+    expect(k.chinh?.nhan).toBe('Việc bây giờ · Bộ thủ'); // cùng cách gọi với sổ (thiết kế 2026-12-03.3)
     expect(k.chinh?.theoDoi).toBe(true);
     expect(k.phu).toHaveLength(1);
   });
@@ -89,8 +94,60 @@ describe('khung góc màn (R-NHIEM-11)', () => {
     const c3 = t.dang.find((v) => v.id === 'hsk-3');
     expect(c3?.cho).toBe(true);
     // chương HSK 4 mở cùng lúc (không chặn) → khung chọn chương còn bước làm được
-    expect(khungXem(t, undefined)).toMatchObject({ loai: 'viec', chinh: { nhan: 'Chương 5 · HSK 4' } });
+    expect(khungXem(t, undefined)).toMatchObject({ loai: 'viec', chinh: { nhan: 'Việc bây giờ · HSK 4' } });
     expect(khungXem(t, { loai: 'chuong', id: 'hsk-3' })).toMatchObject({ loai: 'viec', chinh: { cho: true } });
+  });
+});
+
+describe('sổ nhiệm vụ làm lại (R-NHIEM-3/11 — thiết kế 2026-12-03.3)', () => {
+  const ctx = (noi: string | null) => ({ noi, tenNpc: ten, tenCanh: (c: string) => ({ 'nam-tien': 'Rừng Nấm Tiên' })[c] ?? c, giaoTen: 'Mặc Ông' });
+
+  it('R-NHIEM-3: câu cách làm mẫu có tên nơi theo loại bước', () => {
+    expect(cachLam({ loai: 'hoc-buoi', cap: 4, so: 25 }, ctx('Học Đường'))).toBe('Vào lớp ở Học Đường, mỗi buổi khoảng 5 phút.');
+    expect(cachLam({ loai: 'den', canh: 'nam-tien', ten: 'Đến Rừng Nấm Tiên' }, ctx(null))).toBe('Đứng lên vòng trận ở Truyền Tống Đài, chọn Rừng Nấm Tiên.');
+    expect(cachLam({ loai: 'bao', npc: 'su-phu' }, ctx('Học Đường'))).toBe('Nói chuyện với Mặc Ông, chọn "Thưa thầy, con đã xong chương".');
+    expect(cachLam({ loai: 'gap', npc: 'su-phu', canh: 'tong-mon', ten: 'Lên Học Đường gặp Mặc Ông' }, ctx('Học Đường'))).toBe(
+      'Nói chuyện với Mặc Ông — thầy hỏi con muốn thi tới HSK mấy.',
+    );
+    expect(cachLam({ loai: 'bao', npc: 'tieu-nhi' }, ctx('Phẩm Minh Các'))).toBe('Nói chuyện với Tiểu nhị ở Phẩm Minh Các để trả việc.');
+    expect(cachLam({ loai: 'sap-co', ten: 'Bài kiểm tra HSK 4' }, ctx(null))).toBeNull();
+  });
+
+  it('R-NHIEM-3: mọi loại bước làm được đều có câu cách làm (không rỗng)', () => {
+    for (const c of tuyenXem(muc(4), td(), ten).chuong) {
+      for (const b of c.buoc) if (b.buoc.loai !== 'sap-co') expect(cachLam(b.buoc, ctx('Học Đường'))?.length ?? 0).toBeGreaterThan(10);
+    }
+  });
+
+  it('đơn vị số đếm: buổi / từ / sao', () => {
+    expect(donVi({ loai: 'hoc-buoi', cap: 4, so: 25 })).toBe(' buổi');
+    expect(donVi({ loai: 'nhat-tu', cap: 4, so: 20 })).toBe(' từ');
+    expect(donVi({ loai: 'thi', cap: 4 })).toBe('');
+  });
+
+  it('R-NHIEM-11: việc phụ chia "Bạn đang ở đây" (cảnh hiện tại) / "Nơi khác"; trả được lên đầu nhóm', () => {
+    const l = ap(muc(1), { act: 'nhan', viec: 'tieu-nhi-goi-mon' });
+    const t = tuyenXem(l, td(), ten);
+    const v = t.phu[0];
+    expect(chiaPhu(t.phu, v.canh)).toEqual({ day: [v], khac: [] });
+    expect(chiaPhu(t.phu, 'bong-lai')).toEqual({ day: [], khac: [v] });
+    const a = { ...v, id: 'a', duTra: false };
+    const b = { ...v, id: 'b', duTra: true };
+    expect(chiaPhu([a, b], v.canh).day.map((x) => x.id)).toEqual(['b', 'a']);
+  });
+
+  it('R-NHIEM-11: "Chương khác" chỉ khi có chương chờ nội dung — chương chờ + lý do, chương chưa mở + điều kiện', () => {
+    // mục tiêu HSK 1, đang Bộ thủ: không chương chờ → không dòng
+    const t1 = tuyenXem(muc(1), td(), ten);
+    expect(chuongKhac(t1, chuongChinh(t1)).ds).toEqual([]);
+    // mục tiêu HSK 4, HSK 3 chờ nội dung (khoá HSK 3 chưa có bài)
+    const l = tra(ap(muc(4), { act: 'den', canh: 'giang-nam' }), 'bo-thu', 'hsk-1', 'hsk-2');
+    const t = tuyenXem(l, td(), ten);
+    const k = chuongKhac(t, chuongChinh(t));
+    expect(k.soCho).toBe(1);
+    expect(k.ds.find((x) => x.chuong.id === 'hsk-3')).toMatchObject({ loai: 'cho' });
+    expect(k.ds.find((x) => x.chuong.id === 'hsk-3')?.chu).toContain('Sắp có');
+    expect(k.ds.some((x) => x.chuong.id === chuongChinh(t)?.id)).toBe(false);
   });
 });
 

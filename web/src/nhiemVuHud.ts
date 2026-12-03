@@ -1,6 +1,6 @@
 /**
  * Ghép giao diện nhiệm vụ (V-281 đợt 3 — thiết kế 2026-12-02.1, R-NHIEM-8/9/11): khung nhiệm vụ góc màn (dưới bản đồ nhỏ, ẩn cùng),
- * sổ nhiệm vụ (phím L), dấu "!" / "?" trên đầu NPC + mép màn, mũi tên chữ V + đích theo dõi, dấu trên bản đồ nhỏ / lớn, thông báo
+ * sổ nhiệm vụ (phím L — làm lại V-283, thiết kế 2026-12-03.3: nơi của bước, câu cách làm, chỉ đường), dấu "!" / "?" trên đầu NPC + mép màn, mũi tên chữ V + đích theo dõi, dấu trên bản đồ nhỏ / lớn, thông báo
  * (danh hiệu mới bay vào khung · nhận việc / xong bước / trả được = dòng thông tin + dấu), dòng danh hiệu dưới nhãn tên. Luật ở
  * `zones/nhiemVu/` (thuần); trạng thái đọc từ `NhiemVu` (nhiemVu.ts). Theo dõi + thu gọn: `localStorage` (tiện ích người xem).
  * main.ts chỉ gọi `frame`, `key`, `back`, `toggleSo`.
@@ -17,7 +17,9 @@ import { danhHieu, dauNpc } from './zones/nhiemVu/trangThai';
 import {
   bacDanhHieu,
   buocHienTai,
+  cachLam,
   chuDanhHieu,
+  dichBuoc,
   chup,
   dichViec,
   docTheoDoi,
@@ -34,6 +36,7 @@ import {
   type Dich,
   type SuKien,
   type TuyenXem,
+  type ViecTd,
 } from './zones/nhiemVu/xem';
 import { h } from './ui/chatText';
 import { NhiemVuCanh, type DichCanh, type NpcDau } from './ui/nhiemVuCanh';
@@ -69,6 +72,10 @@ export interface NhiemVuFrame {
 
 const NPC_HEAD = 2.3;
 const LAM_MOI_MS = 3000;
+/** NPC đứng cách mép nhà ≤ này (m) → nơi của NPC = tên nhà ("Tiểu nhị · Phẩm Minh Các") */
+const GAN_NHA = 6;
+/** số danh hiệu đã xem ở trang Thành tích (chấm son nút Thành tích — tiện ích người xem) */
+const DH_XEM_LUU = 'hocxa.nhiemVu.dhXem';
 const DAU_MS = 500;
 /** báo danh hiệu: vào 280 + giữ 1 200 + bay 520 ms (bộ V-201) → dòng thông tin sau đó */
 const TIN_SAU_DANH_HIEU_MS = 2100;
@@ -103,22 +110,24 @@ export class NhiemVuHud {
   private lucLamMoi = 0;
   private lucDau = 0;
   private readonly tenCanhNho = new Map<string, string>();
+  private readonly specNho = new Map<string, SceneSpec>();
 
   constructor(private readonly host: NhiemVuHudHost) {
     this.khung = new NhiemVuKhung({ mo: () => this.so.mo(), gon: (on) => ghiLuu(KHUNG_GON_LUU, on ? '1' : '0') }, docLuu(KHUNG_GON_LUU) === '1');
     this.so = new NhiemVuSo({
       data: () => this.soData(),
-      theoDoi: (v) => this.datTheoDoi(v ? { loai: v.loai, id: v.id } : null),
-      diToi: (v) => {
-        if (v) this.datTheoDoi({ loai: v.loai, id: v.id });
-        else if (this.chon === null) this.datTheoDoi(undefined);
-        this.host.areaMap.openBig();
+      chiDuong: (v) => {
+        this.datTheoDoi(v ? { loai: v.loai, id: v.id } : null);
+        this.tinhLai(); // dòng chỉ đường + mũi tên đổi ngay
       },
+      nangMucTieu: () => this.datTheoDoi(undefined), // đạt mục tiêu: mặc định chỉ về Mặc Ông
       deo: async (c) => {
         await this.host.nv.deo(c.id);
       },
+      xemThanhTich: () => ghiLuu(DH_XEM_LUU, String(danhHieu(this.host.nv.luu).daCo.length)),
       doi: (open) => this.host.soDoi(open),
     });
+    if (docLuu(DH_XEM_LUU) === null) ghiLuu(DH_XEM_LUU, String(danhHieu(this.host.nv.luu).daCo.length)); // người cũ: không chấm
     this.danhHieuTag.id = 'nvDanhHieu';
     this.danhHieuTag.hidden = true;
     document.body.append(this.danhHieuTag);
@@ -146,10 +155,59 @@ export class NhiemVuHud {
   private tenCanh(canh: string): string {
     let t = this.tenCanhNho.get(canh);
     if (!t) {
-      t = canh === this.host.canh ? this.host.spec.site.name : loadScene(canh).spec.site.name;
+      t = this.specCua(canh).site.name;
       this.tenCanhNho.set(canh, t);
     }
     return t;
+  }
+
+  private specCua(canh: string): SceneSpec {
+    if (canh === this.host.canh) return this.host.spec;
+    let s = this.specNho.get(canh);
+    if (!s) {
+      s = loadScene(canh).spec;
+      this.specNho.set(canh, s);
+    }
+    return s;
+  }
+
+  /** Tên nơi của đích (sổ — "NPC · nơi", câu cách làm): nhà · nhà gần NPC · tên cảnh. */
+  private noiCua(d: Dich): string {
+    const spec = this.specCua(d.canh);
+    if (d.nha) return spec.buildings.find((b) => b.id === d.nha)?.title ?? this.tenCanh(d.canh);
+    if (d.npc) {
+      const live = d.canh === this.host.canh ? this.host.npcs.find((n) => n.id === d.npc)?.root.position : undefined;
+      const s = spec.npcs.find((n) => n.id === d.npc);
+      const p = live ?? (s ? { x: s.x, z: s.z } : null);
+      if (p) {
+        let best: { t: string; k: number } | null = null;
+        for (const b of spec.buildings) {
+          const k = Math.hypot(Math.max(0, Math.abs(p.x - b.x) - b.w / 2), Math.max(0, Math.abs(p.z - b.z) - b.d / 2));
+          if (b.title && k <= GAN_NHA && (!best || k < best.k)) best = { t: b.title, k };
+        }
+        if (best) return best.t;
+      }
+    }
+    return this.tenCanh(d.canh);
+  }
+
+  /** {nơi} của dòng chỉ đường (R-NHIEM-9): đích cả vùng khi đang ở cảnh khác → Truyền Tống Đài / cổng; NPC trong / cạnh nhà → tên nhà;
+   *  NPC ngoài trời → tên NPC. */
+  private noiChi(v: ViecTd): string | null {
+    const d = dichViec(v);
+    if (!d) return null;
+    if (!d.npc && !d.nha) return d.canh === this.host.canh ? this.tenCanh(d.canh) : (this.viTri(d)?.khac ?? 'Truyền Tống Đài');
+    const noi = this.noiCua(d);
+    // NPC đứng ngoài nhà → chỉ tới chính NPC ("Mũi tên đang chỉ tới La đại thúc"), không ghi tên cả cảnh
+    return d.npc && noi === this.tenCanh(d.canh) ? this.host.tenNpc(d.npc) : noi;
+  }
+
+  /** Câu cách làm của bước hiện tại (R-NHIEM-3). */
+  private cach(v: ViecTd): string | null {
+    const b = buocHienTai(v);
+    if (!b || b.tt === 'sap-co') return null;
+    const d = dichBuoc(b.buoc, v);
+    return cachLam(b.buoc, { noi: d ? this.noiCua(d) : null, tenNpc: this.host.tenNpc, tenCanh: (c) => this.tenCanh(c), giaoTen: v.giaoTen });
   }
 
   private datTheoDoi(c: ChonTheoDoi): void {
@@ -166,9 +224,14 @@ export class NhiemVuHud {
       theoDoi: viecTheoDoi(t, this.chon),
       daCo: dh.daCo,
       deo: dh.deo,
+      dhMoi: dh.daCo.length > Number(docLuu(DH_XEM_LUU) ?? dh.daCo.length),
       ten: this.nameTag?.textContent ?? '',
+      canh: this.host.canh,
       tenNpc: this.host.tenNpc,
       tenCanh: (c) => this.tenCanh(c),
+      noiChi: (v) => this.noiChi(v),
+      noiNpc: (v) => this.noiCua({ canh: v.canh, npc: v.giao }),
+      cach: (v) => this.cach(v),
     };
   }
 

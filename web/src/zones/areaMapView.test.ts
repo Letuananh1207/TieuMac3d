@@ -159,16 +159,15 @@ describe('bản đồ lớn — luật đặt chữ (R-BANDO-2, thiết kế 202
 });
 
 describe('bản đồ nhỏ — khi nào hiện (R-BANDO-1)', () => {
-  it('R-BANDO-1: đi lại → hiện; thoại, bàn chơi, đang ngồi, gõ chat, trang trí, màn phủ, màn tải, bản đồ → ẩn', () => {
+  it('R-BANDO-1: đi lại → hiện; thoại, bàn chơi, gõ chat, trang trí, màn phủ, màn tải, bản đồ → ẩn', () => {
     expect(miniMapShown({})).toBe(true);
-    for (const k of ['loading', 'travelMap', 'bigMap', 'covered', 'talking', 'gameTable', 'sitting', 'chatTyping', 'decorating'] as const) {
+    for (const k of ['loading', 'travelMap', 'bigMap', 'covered', 'talking', 'gameTable', 'chatTyping', 'decorating'] as const) {
       expect(miniMapShown({ [k]: true })).toBe(false);
     }
   });
 
-  it('R-BANDO-1: ngồi bàn trà → ẩn; đứng dậy → hiện lại', () => {
-    expect(miniMapShown({ sitting: true })).toBe(false);
-    expect(miniMapShown({ sitting: false })).toBe(true);
+  it('R-BANDO-1: ngồi bàn trà → bản đồ nhỏ vẫn hiện (V-293)', () => {
+    expect(miniMapShown({ sitting: true } as Parameters<typeof miniMapShown>[0])).toBe(true);
   });
 });
 

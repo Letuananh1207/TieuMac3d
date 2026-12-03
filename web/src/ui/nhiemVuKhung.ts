@@ -1,6 +1,6 @@
 /**
  * Khung nhiệm vụ góc màn (R-NHIEM-11; thiết kế 2026-12-02.1 (B) — `NhiemVu-khung-trang-thai`, `NhiemVu-HUD-{doc,ngang,may}`): giấy
- * kính ngay dưới bản đồ nhỏ, 8 trạng thái (từ `khungXem`) + thu gọn (tròn 44, nhớ trên máy). Chạm khung → mở sổ; tai "‹" → thu gọn;
+ * kính ngay dưới bản đồ nhỏ, 8 trạng thái (từ `khungXem`; nhãn dòng chính "Việc bây giờ · …" — thiết kế 2026-12-03.3) + thu gọn (tròn 44, nhớ trên máy). Chạm khung → mở sổ; tai "‹" → thu gọn;
  * ẩn cùng bản đồ nhỏ (nơi gọi đặt `shown`). Máy tính: ô phím L góc trên phải. DOM bằng createElement / textContent.
  */
 import type { KhungXem, DongChinh, DongPhu } from '../zones/nhiemVu/xem';
@@ -91,7 +91,7 @@ export class NhiemVuKhung {
       c.hidden = k.soTra <= 0;
     }
     const out: HTMLElement[] = [];
-    if (k.loai === 'chua-muc-tieu') out.push(this.o('!', 'Chương 0 · Nhập môn', 'Lên Học Đường gặp Mặc Ông', ''));
+    if (k.loai === 'chua-muc-tieu') out.push(this.o('!', 'Việc bây giờ · Nhập môn', 'Lên Học Đường gặp Mặc Ông', ''));
     else if (k.loai === 'dat') {
       const o = this.o('✓', `Đã đạt mục tiêu HSK ${k.mt === 7 ? '7–9' : k.mt}`, 'Nâng mục tiêu ở Học Đường', 'dat', true);
       out.push(o);

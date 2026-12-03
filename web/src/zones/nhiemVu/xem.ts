@@ -1,10 +1,12 @@
 /**
- * Phần thuần của giao diện nhiệm vụ (thiết kế 2026-12-02.1, R-NHIEM-8/9/11): việc đang theo dõi, khung nhiệm vụ góc màn (8 trạng
- * thái), đích của bước (NPC / nhà / cảnh), sự kiện để báo (nhận việc · xong bước · trả được · danh hiệu mới), bậc kiểu danh hiệu.
+ * Phần thuần của giao diện nhiệm vụ (thiết kế 2026-12-02.1 + sổ làm lại 2026-12-03.3, R-NHIEM-3/8/9/11): việc đang chỉ đường, khung
+ * nhiệm vụ góc màn (8 trạng thái), sổ (câu cách làm từng loại bước, việc phụ "Bạn đang ở đây" / "Nơi khác", Chương khác), đích của
+ * bước (NPC / nhà / cảnh), sự kiện để báo (nhận việc · xong bước · trả được · danh hiệu mới), bậc kiểu danh hiệu.
  * Không DOM — dựng ở `ui/nhiemVuKhung.ts`, `ui/nhiemVuSo.ts`, ghép `nhiemVuHud.ts`.
  */
+import { DIEM_TRO } from '../diemTro';
 import { CHUONG, MAC_ONG_NV } from './chuong';
-import type { Buoc, Chuong, MucTieu } from './kieu';
+import { tenCapNv, type Buoc, type Chuong, type MucTieu } from './kieu';
 import type { NhiemVuLuu } from './luu';
 import { xemTuyen, viecDaNhan, type BuocXem, type ChuongXem, type TienDo, type ViecXem } from './trangThai';
 
@@ -219,7 +221,7 @@ function dongChinh(v: ViecTd, theoDoi: boolean): DongChinh {
   if (v.duTra) return { nhan: `${v.ten} · xong ${x} / ${y} bước`, theoDoi, buoc: b?.ten ?? `Về báo ${v.giaoTen}`, dem: null, tiLe: 1, tra: true, cho: false };
   if (v.cho) return { nhan: `${v.ten} · ${v.phu}`, theoDoi, buoc: 'Chương đang chờ nội dung', dem: null, tiLe: 0, tra: false, cho: true };
   return {
-    nhan: v.loai === 'chuong' ? v.ten : `${v.phu} · ${v.ten}`,
+    nhan: v.loai === 'chuong' ? nhanBayGio(v) : `${v.phu} · ${v.ten}`,
     theoDoi,
     buoc: b?.ten ?? '',
     dem: b?.dem ?? null,
@@ -233,6 +235,9 @@ const dongPhu = (v: ViecTd): DongPhu => {
   const b = buocHienTai(v);
   return { id: v.id, ten: v.duTra ? `Về báo ${v.giaoTen}` : v.ten, dem: v.duTra ? null : (b?.dem ?? null), tra: v.duTra, npc: v.giao };
 };
+
+/** Nhãn dòng chính của khung khi là chương: "Việc bây giờ · HSK 1" (cùng cách gọi với sổ — thiết kế 2026-12-03.3). */
+export const nhanBayGio = (v: Pick<ViecTd, 'chuong' | 'ten'>): string => `Việc bây giờ · ${v.chuong?.ten ?? v.ten}`;
 
 /** Khung góc màn: dòng chính = việc theo dõi (không theo dõi → chương chính, không mắt); tối đa 2 việc phụ, trả được lên trước. */
 export function khungXem(t: TuyenXem, chon: ChonTheoDoi): KhungXem {
@@ -303,6 +308,107 @@ export function dichBuoc(b: Buoc, v: Pick<ViecTd, 'giao' | 'canh'>): Dich | null
 export function dichViec(v: ViecTd | null): Dich | null {
   const b = v && buocHienTai(v);
   return v && b && b.tt !== 'sap-co' ? dichBuoc(b.buoc, v) : null;
+}
+
+/* ---------- sổ nhiệm vụ (thiết kế 2026-12-03.3 — R-NHIEM-3/11) ---------- */
+
+/** Đơn vị sau số đếm của bước ("12 / 25 buổi"). */
+export function donVi(b: Buoc): string {
+  switch (b.loai) {
+    case 'hoc-buoi':
+      return ' buổi';
+    case 'nhat-tu':
+      return ' từ';
+    case 'sao':
+      return ' sao';
+    case 'do':
+      return ' câu';
+    default:
+      return '';
+  }
+}
+
+/** Ngữ cảnh câu cách làm: [noi] = nơi của bước (Học Đường, Phẩm Minh Các… — `null` = không rõ), tên NPC / cảnh, người giao việc. */
+export interface CachCtx {
+  noi: string | null;
+  tenNpc: TenNpc;
+  tenCanh(canh: string): string;
+  giaoTen: string;
+}
+
+const thuong = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** **Câu cách làm** mẫu của từng loại bước, có tên nơi (R-NHIEM-3); bước Sắp có → `null`. */
+export function cachLam(b: Buoc, c: CachCtx): string | null {
+  const o = c.noi ? ` ở ${c.noi}` : '';
+  switch (b.loai) {
+    case 'gap':
+      return b.npc === MAC_ONG_NV ? 'Nói chuyện với Mặc Ông — thầy hỏi con muốn thi tới HSK mấy.' : `Tìm ${c.tenNpc(b.npc)}${o} rồi bấm "Nói chuyện".`;
+    case 'muc-tieu':
+      return 'Nói chuyện với Mặc Ông — thầy hỏi con muốn thi tới HSK mấy.';
+    case 'den':
+      return `Đứng lên vòng trận ở Truyền Tống Đài, chọn ${c.tenCanh(b.canh)}.`;
+    case 'dang-ky':
+      return `Vào lớp${o}, đăng ký khoá ${tenCapNv(b.cap)}.`;
+    case 'hoc-buoi':
+      return `Vào lớp${o}, mỗi buổi khoảng 5 phút.`;
+    case 'thi':
+      return `Vào lớp${o}, làm bài kiểm tra ${tenCapNv(b.cap)} — đạt thì có chứng chỉ.`;
+    case 'nhat-tu':
+      return `Chạm đồ vật có chữ quanh các vùng để nhặt từ ${tenCapNv(b.cap)} vào Sổ từ.`;
+    case 'nhat':
+      return `Chạm đồ vật có chữ ${b.tu.join(' · ')} để nhặt vào Sổ từ.`;
+    case 'tro':
+      return `Gặp chủ trò${o}, chơi ${DIEM_TRO[b.tro].ten} ${tenCapNv(b.cap)} tới hết màn ${b.qua}.`;
+    case 'sao':
+      return `Chơi lại ${b.tro.map((t) => DIEM_TRO[t].ten).join(', ')}${o} để gom thêm sao.`;
+    case 'diem':
+      return `Chơi ${DIEM_TRO[b.tro].ten}${o} để cộng điểm trò.`;
+    case 'su':
+      return b.su === 'ban-mang' ? `Mang măng tới bán cho ${c.tenNpc('truc-ong')}${o}.` : `${b.ten}${o}.`;
+    case 'do':
+      return `Nói chuyện với ${c.giaoTen}${o}, trả lời đúng ${b.so} câu đố.`;
+    case 'bao':
+      return b.npc === MAC_ONG_NV ? 'Nói chuyện với Mặc Ông, chọn "Thưa thầy, con đã xong chương".' : `Nói chuyện với ${c.tenNpc(b.npc)}${o} để trả việc.`;
+    default:
+      return null;
+  }
+}
+
+/** Việc phụ chia theo cảnh đang đứng ("Bạn đang ở đây") / nơi khác; mỗi nhóm việc trả được lên đầu. */
+export function chiaPhu(ds: readonly ViecTd[], canh: string): { day: ViecTd[]; khac: ViecTd[] } {
+  const xep = (xs: ViecTd[]): ViecTd[] => xs.sort((a, b) => Number(b.duTra) - Number(a.duTra));
+  return { day: xep(ds.filter((v) => v.canh === canh)), khac: xep(ds.filter((v) => v.canh !== canh)) };
+}
+
+/** Một chương trong dòng "Chương khác": chờ nội dung (kèm lý do) · chưa mở · đang làm (không phải việc bây giờ). */
+export interface ChuongKhac {
+  chuong: Chuong;
+  loai: 'cho' | 'khoa' | 'dang';
+  chu: string;
+}
+
+/** Dòng "Chương khác" (chỉ khi có chương chờ nội dung — R-NHIEM-11): chương chờ + lý do, chương chưa mở + điều kiện. */
+export function chuongKhac(t: TuyenXem, chinh: ViecTd | null): { soCho: number; ds: ChuongKhac[] } {
+  const ds: ChuongKhac[] = [];
+  for (const c of t.chuong) {
+    if (c.tt === 'xong' || c.chuong.id === chinh?.id) continue;
+    if (c.tt === 'chua-mo') {
+      ds.push({ chuong: c.chuong, loai: 'khoa', chu: `Xong Chương ${c.chuong.so - 1} để mở` });
+      continue;
+    }
+    const v = t.dang.find((x) => x.id === c.chuong.id);
+    if (v?.cho) {
+      const sap = c.buoc.find((x) => x.tt === 'sap-co');
+      const con = sap ? `Chỉ còn ${thuong(sap.ten)} — đang soạn (Sắp có). ` : '';
+      ds.push({ chuong: c.chuong, loai: 'cho', chu: `${con}Chương sau đã mở; khi có bài thì quay lại làm để nhận ${c.chuong.danhHieu}.` });
+    } else if (v) {
+      const b = buocHienTai(v);
+      ds.push({ chuong: c.chuong, loai: 'dang', chu: b ? `Đang làm: ${b.ten}` : 'Đang làm' });
+    }
+  }
+  const soCho = ds.filter((x) => x.loai === 'cho').length;
+  return { soCho, ds: soCho ? ds : [] };
 }
 
 /* ---------- sự kiện để báo (thiết kế (E)) ---------- */

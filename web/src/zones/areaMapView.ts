@@ -175,7 +175,7 @@ export function placeLabels<T>(
   return out;
 }
 
-/** Trạng thái màn — bản đồ nhỏ ẩn khi một cờ bật (R-BANDO-1). */
+/** Trạng thái màn — bản đồ nhỏ ẩn khi một cờ bật (R-BANDO-1). Đang ngồi không ẩn (V-293). */
 export interface MapBusy {
   loading?: boolean;
   /** bản đồ truyền tống */
@@ -185,15 +185,13 @@ export interface MapBusy {
   covered?: boolean;
   talking?: boolean;
   gameTable?: boolean;
-  /** ngồi ghế, bàn trà, thiền, Ngồi ôn, bồ đoàn */
-  sitting?: boolean;
   chatTyping?: boolean;
   decorating?: boolean;
 }
 
 /** Bản đồ nhỏ có hiện không (R-BANDO-1). */
 export function miniMapShown(s: MapBusy): boolean {
-  return !(s.loading || s.travelMap || s.bigMap || s.covered || s.talking || s.gameTable || s.sitting || s.chatTyping || s.decorating);
+  return !(s.loading || s.travelMap || s.bigMap || s.covered || s.talking || s.gameTable || s.chatTyping || s.decorating);
 }
 
 /** Điểm chạm (px) trúng bản đồ nhỏ vuông tâm (cx, cy) nửa cạnh `half` → mở bản đồ lớn, không thành joystick (R-DIEU-1). */

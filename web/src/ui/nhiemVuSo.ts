@@ -1,50 +1,56 @@
 /**
- * Sổ nhiệm vụ (R-NHIEM-8/11; thiết kế 2026-12-02.1 (A)): **khung sổ Lớp học** (gỗ đệm, giấy, dải son "Nhiệm vụ", nút đóng son —
- * `bag.css` + khung bảng chung R-HUD-5 qua `bangFit`) + cột tab phải **Đang làm · Đã xong · Danh hiệu**. Dọc: một trang (danh sách →
- * thẻ chi tiết khi chạm dòng); ngang / máy: hai trang (trái danh sách, phải chi tiết việc đang chọn, mặc định việc theo dõi). Hết
- * tuyến → trang Đạt mục tiêu. Esc / chạm nền / × đóng; Q / E đổi tab. Trang dựng ở `nhiemVuSoTrang.ts`. DOM bằng createElement.
+ * Sổ nhiệm vụ làm lại (R-NHIEM-8/9/11; thiết kế 2026-12-03.3 — `design/source/SoNhiemVu-*.dc.html`): **khung sổ Lớp học** (gỗ đệm,
+ * giấy, dải son, nút đóng son — `bag.css` + khung bảng chung R-HUD-5 qua `bangFit`) **không cột tab**, một màn đọc từ trên xuống:
+ * dòng trên (mục tiêu · danh hiệu đang đeo · Thành tích) → thẻ Việc bây giờ (các bước mở trong thẻ) → việc phụ "Bạn đang ở đây" /
+ * "Nơi khác" → "Chương khác". Ngang / máy: hai trang khác vai (trái dòng trên + thẻ; phải việc phụ hoặc các bước). Trang Thành tích
+ * (Danh hiệu + Đã xong) riêng, "‹ Nhiệm vụ" quay lại. Esc / chạm nền / × đóng; L mở / đóng. Khối dựng ở `nhiemVuSoTrang.ts`, `nhiemVuThanhTich.ts`.
  */
 import './bag.css';
 import './tuVat.css';
 import './nhiemVuSo.css';
 import { bangFit } from './bang';
 import type { Chuong } from '../zones/nhiemVu/kieu';
-import type { ViecTd } from '../zones/nhiemVu/xem';
+import { chuongChinh, type ViecTd } from '../zones/nhiemVu/xem';
 import { nhanNut } from '../zones/phimNut';
 import { h } from './chatText';
 import { STROKE, svgIcon } from './decorIcons';
 import { phimNho } from './phimNho';
 import { ICON_CLOSE } from './toolbarIcons';
-import { trangChiTiet, trangDang, trangDanhHieu, trangDat, trangXong, type SoData } from './nhiemVuSoTrang';
+import { dongTren, khoiDat, mucChuongKhac, mucPhu, theBayGio, trangCacBuoc, type SoData } from './nhiemVuSoTrang';
+import { mucDanhHieu, mucDaXong, nutQuay } from './nhiemVuThanhTich';
 
 export type { SoData } from './nhiemVuSoTrang';
 
-type Tab = 'dang' | 'xong' | 'danh-hieu';
-const TABS: readonly Tab[] = ['dang', 'xong', 'danh-hieu'];
-
 export interface SoHooks {
   data(): SoData;
-  /** theo dõi việc [v]; `null` = bỏ theo dõi */
-  theoDoi(v: ViecTd | null): void;
-  /** "Đi tới": mở bản đồ lớn chỉ đích của việc (không tự dịch chuyển) */
-  diToi(v: ViecTd | null): void;
+  /** chỉ đường (mũi tên) tới việc [v]; `null` = tắt */
+  chiDuong(v: ViecTd | null): void;
+  /** "Nâng mục tiêu" ở khối Đạt mục tiêu = chỉ đường tới Mặc Ông */
+  nangMucTieu(): void;
   deo(c: Chuong): Promise<void>;
+  /** vừa mở trang Thành tích (hết chấm son danh hiệu mới) */
+  xemThanhTich(): void;
   /** sổ vừa mở / đóng (nhân vật đứng / đi lại) */
   doi(open: boolean): void;
 }
 
-const ngang = (): boolean => document.body.classList.contains('ban-may') || matchMedia('(orientation: landscape)').matches;
+/** Hai trang khi màn ngang (cả máy tính — khung bảng chung R-HUD-5 theo hướng màn); dọc → một trang. */
+const ngang = (): boolean => matchMedia('(orientation: landscape)').matches;
 
 export class NhiemVuSo {
   private readonly dim = h('div');
   private readonly root = h('section');
   private readonly paper = h('div', 'bg-paper nvs-paper');
-  private readonly tabs = h('div', 'bg-tabs nvs-tabs');
-  private tab: Tab = 'dang';
-  /** việc đang xem chi tiết (dọc: `null` = danh sách) */
-  private xem: string | null = null;
+  private readonly dai = h('div', 'st-dai nvs-dai', 'Nhiệm vụ');
+  private trang: 'chinh' | 'thanh-tich' = 'chinh';
+  /** các bước của thẻ Việc bây giờ đang mở */
+  private moBuoc = false;
+  /** việc phụ đang mở tại chỗ */
+  private moPhu: string | null = null;
+  private moKhac = false;
+  private xemThem = false;
   private chonDh: Chuong | null = null;
-  /** người chơi bấm "Để sau" ở trang Đạt mục tiêu → xem danh sách */
+  /** "Để sau" ở khối Đạt mục tiêu → thu khối */
   private boDat = false;
 
   constructor(private readonly hooks: SoHooks) {
@@ -61,9 +67,8 @@ export class NhiemVuSo {
     shut.setAttribute('aria-label', 'Đóng sổ nhiệm vụ');
     shut.append(svgIcon(ICON_CLOSE, 22, undefined, { ...STROKE, 'stroke-width': '3.4' }), phimNho(nhanNut('dong')));
     shut.addEventListener('click', () => this.dong());
-    book.append(this.paper, h('div', 'st-dai nvs-dai', 'Nhiệm vụ'), shut);
-    this.tabs.setAttribute('role', 'tablist');
-    this.root.append(book, this.tabs);
+    book.append(this.paper, this.dai, shut);
+    this.root.append(book);
     document.body.append(this.dim, this.root);
     window.addEventListener('resize', () => this.isOpen && this.ve());
   }
@@ -72,10 +77,12 @@ export class NhiemVuSo {
     return !this.root.hidden;
   }
 
-  /** Mở ở tab Đang làm (cuộn tới việc theo dõi); [tab] = tab khác (thông báo danh hiệu → Danh hiệu). */
-  mo(tab: Tab = 'dang'): void {
-    this.tab = tab;
-    this.xem = null;
+  /** Mở ở màn chính (thẻ Việc bây giờ đầu sổ). */
+  mo(): void {
+    this.trang = 'chinh';
+    this.moBuoc = false;
+    this.moPhu = null;
+    this.moKhac = false;
     this.chonDh = null;
     this.root.hidden = false;
     this.dim.hidden = false;
@@ -86,11 +93,6 @@ export class NhiemVuSo {
 
   dong(): void {
     if (!this.isOpen) return;
-    if (this.xem && !ngang()) {
-      this.xem = null; // dọc: thẻ chi tiết → về danh sách trước
-      this.ve();
-      return;
-    }
     this.root.hidden = true;
     this.dim.hidden = true;
     document.body.classList.remove('nv-so-open');
@@ -99,25 +101,23 @@ export class NhiemVuSo {
 
   /** Mở / đóng (phím L). */
   toggle(): void {
-    if (this.isOpen) {
-      this.xem = null;
-      this.dong();
-    } else this.mo();
+    if (this.isOpen) this.dong();
+    else this.mo();
   }
 
+  /** Nút quay lại của máy: trang Thành tích → màn chính; màn chính → đóng. */
   back(): boolean {
     if (!this.isOpen) return false;
-    this.dong();
+    if (this.trang === 'thanh-tich') this.veTrang('chinh');
+    else this.dong();
     return true;
   }
 
-  /** Phím khi mở: Esc đóng, L đóng, Q / E đổi tab; mở → nuốt mọi phím (nhân vật đứng yên). */
+  /** Phím khi mở: Esc / L đóng; mở → nuốt mọi phím (nhân vật đứng yên). */
   key(key: string): boolean {
     if (!this.isOpen || !key) return this.isOpen;
     const k = key.toLowerCase();
-    if (k === 'escape') this.dong();
-    else if (k === 'l') this.toggle();
-    else if (k === 'q' || k === 'e') this.doiTab(k === 'e' ? 1 : -1);
+    if (k === 'escape' || k === 'l') this.dong();
     return true;
   }
 
@@ -126,85 +126,87 @@ export class NhiemVuSo {
     if (this.isOpen) this.ve();
   }
 
-  private doiTab(d: 1 | -1): void {
-    this.tab = TABS[(TABS.indexOf(this.tab) + d + TABS.length) % TABS.length];
-    this.xem = null;
+  private veTrang(t: 'chinh' | 'thanh-tich'): void {
+    this.trang = t;
+    this.chonDh = null;
+    this.xemThem = false;
+    if (t === 'thanh-tich') this.hooks.xemThanhTich();
     this.ve();
   }
 
   private ve(): void {
     const d = this.hooks.data();
     const hai = ngang();
-    this.root.className = `co-tab${hai ? ' hai' : ''}`;
-    this.tabs.replaceChildren(...TABS.map((t) => this.nutTab(t, d)));
-    const pages: HTMLElement[] = [];
-    if (this.tab === 'dang') {
-      const viec = [...d.t.dang, ...d.t.phu];
-      const dangXem = viec.find((v) => v.id === this.xem) ?? null;
-      if (d.t.dat && !this.boDat && !dangXem) {
-        pages.push(trangDat(d, { nang: () => this.diToi(null), deSau: () => ((this.boDat = true), this.ve()) }));
-        if (hai) pages.push(trangDang(d, (v) => this.chon(v)));
-      } else if (hai) {
-        const ct = dangXem ?? d.theoDoi ?? viec[0] ?? null;
-        pages.push(trangDang(d, (v) => this.chon(v)));
-        if (ct) pages.push(this.chiTiet(ct, d, false));
-      } else pages.push(dangXem ? this.chiTiet(dangXem, d, true) : trangDang(d, (v) => this.chon(v)));
-    } else if (this.tab === 'xong') pages.push(trangXong(d));
-    else {
-      pages.push(trangDanhHieu(d, this.chonDh, { chon: (c) => ((this.chonDh = c), this.ve()), deo: (c) => void this.hooks.deo(c).then(() => this.ve()) }));
-    }
+    this.root.className = hai ? 'hai' : '';
+    this.dai.textContent = this.trang === 'thanh-tich' ? 'Thành tích' : 'Nhiệm vụ';
+    const trai = h('div', 'nvs-trang');
+    const phai = h('div', 'nvs-trang');
+    if (this.trang === 'thanh-tich') this.veThanhTich(d, trai, hai ? phai : trai);
+    else this.veChinh(d, trai, hai ? phai : trai, hai);
     const box = h('div', 'nvs-trangs');
-    box.append(...pages);
+    box.append(trai);
+    if (hai) box.append(h('div', 'nvs-gay'), phai);
+    // giữ chỗ cuộn khi vẽ lại (chạm dòng mở tại chỗ)
+    const cu = [...this.paper.querySelectorAll<HTMLElement>('.nvs-trang')].map((e) => e.scrollTop);
     this.paper.replaceChildren(box);
+    [trai, phai].forEach((e, i) => (e.scrollTop = cu[i] ?? 0));
     bangFit(this.root);
-    // cuộn tới việc theo dõi
-    box.querySelector('.nvs-chuong.dang')?.scrollIntoView?.({ block: 'nearest' });
   }
 
-  private chiTiet(v: ViecTd, d: SoData, quay: boolean): HTMLElement {
-    return trangChiTiet(v, d, {
-      quay: quay
-        ? () => {
-            this.xem = null;
-            this.ve();
-          }
-        : null,
-      theoDoi: (on) => {
-        this.hooks.theoDoi(on ? v : null);
-        this.ve();
-      },
-      diToi: () => this.diToi(v),
-    });
+  private veChinh(d: SoData, trai: HTMLElement, phai: HTMLElement, hai: boolean): void {
+    trai.append(dongTren(d, () => this.veTrang('thanh-tich')));
+    const chinh = chuongChinh(d.t);
+    if (d.t.dat) {
+      trai.append(
+        ...khoiDat(d, {
+          gon: this.boDat,
+          nang: () => {
+            this.hooks.nangMucTieu();
+            this.dong();
+          },
+          deSau: () => ((this.boDat = true), this.ve()),
+        }),
+      );
+    } else if (chinh) {
+      trai.append(
+        theBayGio(chinh, d, {
+          chi: (v) => this.chi(v),
+          buoc: () => ((this.moBuoc = !this.moBuoc), this.ve()),
+          moBuoc: this.moBuoc,
+          ngang: hai,
+        }),
+      );
+    }
+    if (hai && this.moBuoc && chinh && !d.t.dat) {
+      phai.classList.add('cac-buoc');
+      phai.append(...trangCacBuoc(chinh, d));
+      return;
+    }
+    phai.append(
+      ...mucPhu(d, {
+        mo: this.moPhu,
+        chon: (v) => ((this.moPhu = this.moPhu === v.id ? null : v.id), this.ve()),
+        chi: (v) => this.chi(v),
+      }),
+    );
+    const khac = mucChuongKhac(d.t, chinh, this.moKhac, () => ((this.moKhac = !this.moKhac), this.ve()));
+    if (khac) phai.append(khac);
   }
 
-  private chon(v: ViecTd): void {
-    this.xem = v.id;
+  private veThanhTich(d: SoData, trai: HTMLElement, phai: HTMLElement): void {
+    trai.append(
+      nutQuay(() => this.veTrang('chinh')),
+      ...mucDanhHieu(d, this.chonDh, {
+        chon: (c) => ((this.chonDh = c), this.ve()),
+        deo: (c) => void this.hooks.deo(c).then(() => ((this.chonDh = null), this.ve())),
+      }),
+    );
+    phai.append(...mucDaXong(d, this.xemThem, () => ((this.xemThem = true), this.ve())));
+  }
+
+  /** Chỉ đường một việc một lúc (R-NHIEM-9). */
+  private chi(v: ViecTd | null): void {
+    this.hooks.chiDuong(v);
     this.ve();
-  }
-
-  private diToi(v: ViecTd | null): void {
-    this.xem = null;
-    this.dong();
-    if (this.isOpen) this.dong();
-    this.hooks.diToi(v);
-  }
-
-  private nutTab(t: Tab, d: SoData): HTMLButtonElement {
-    const on = t === this.tab;
-    const b = h('button', `bg-tab st-tab nvs-tab${on ? ' on' : ''}`);
-    b.type = 'button';
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', String(on));
-    const ten = t === 'dang' ? 'Đang làm' : t === 'xong' ? 'Đã xong' : 'Danh hiệu';
-    const phu =
-      t === 'dang' ? `${d.t.dang.filter((v) => !v.cho).length + d.t.phu.length} việc` : t === 'xong' ? `${d.daCo.length + d.t.phuXong.length} việc` : (d.deo?.danhHieu ?? '—');
-    b.append(h('b', '', ten), h('span', 'nvs-tab-phu', phu));
-    if (t === 'dang' && d.t.soTra > 0) b.append(h('span', 'nvs-tab-cham', String(d.t.soTra)));
-    b.addEventListener('click', () => {
-      this.tab = t;
-      this.xem = null;
-      this.ve();
-    });
-    return b;
   }
 }
