@@ -85,7 +85,7 @@ export class NhiemVuCanh {
   constructor() {
     this.root.id = 'nvCanh';
     this.root.setAttribute('aria-hidden', 'true');
-    this.tenV.append(chuV(26, 'a'), chuV(20, 'b'));
+    this.tenV.append(chuV(44, 'a'), chuV(44, 'b'), chuV(44, 'c'));
     this.tenV.hidden = true;
     this.dichTron.append(net(NV_PHAI, 18, '#fff', '3'));
     this.dichMep.append(this.dichTron, this.dichChu, this.dichPhu);
@@ -195,7 +195,7 @@ export class NhiemVuCanh {
     if (chan && toi) {
       const goc = Math.atan2(toi.y - chan.y, toi.x - chan.x);
       this.tenV.hidden = false;
-      this.tenV.style.transform = `translate(${Math.round(chan.x)}px,${Math.round(chan.y)}px) rotate(${goc}rad) scaleY(.55)`;
+      this.tenV.style.transform = `translate(${Math.round(chan.x)}px,${Math.round(chan.y)}px) rotate(${goc}rad) scaleY(.7)`;
     } else this.tenV.hidden = true;
     // đích trong màn → không cần tròn mép (bản đồ nhỏ có vòng ngọc); ngoài màn → tròn ngọc ở mép
     const p = this.chieu(this.w.set(d.x, d.y + 1, d.z), f.camera);
