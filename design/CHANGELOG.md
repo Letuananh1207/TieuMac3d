@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-03.2 — Concept đồ trang trí quà điểm trò ở Nhà của ta (V-265, phiếu concept quà phần B)
+
+- Loại: concept (dáng 3D đồ trang trí) · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-qua-diem-tro.md` phần (B) · người dùng duyệt 2026-12-03 ("Ổn, chốt cả hai").
+- Ảnh `design/concept/qua-diem-tro/` (16:9, 2688 × 1512):
+  - `san-vuon.png` — sân Nhà của ta (giữ nhà, tường, lối đá, luống rau, ao, trúc của `gia-vien-moi/san-nha.png`) bày 7 món vườn: đèn cá chép trên cột tre (~1,6 m) · cờ lệnh cam
+    trên ụ cát · non bộ san hô · đèn vỏ sò · vỏ trai khổng lồ có ngọc · bàn cờ đá + 2 đôn đá (gần cây tùng) · chuông gió trúc treo dưới mái hiên.
+  - `trong-nha.png` — gian trong nhìn từ cửa, sàn gỗ, song cửa, đèn lồng: trống cua đỏ trên kệ thấp · bể cá tròn men lam ngọc trên đôn gỗ · đèn ngọc xà cừ trên bàn nhỏ · rương xà cừ ·
+    bàn cờ gỗ thấp + 2 hộp quân cờ + đệm cói · tranh hai lão đánh cờ treo vách · cổ cầm trên án + lư đất. Tiểu Mặc đứng làm thước.
+- Kiểu: khối đất sét low-poly mềm như sân nhà (hình minh hoạ 2026-12-03.1 là tranh vẽ — đây là dáng khi dựng 3D). Không chữ / số / chữ Hán.
+- Cách làm: Gemini web (gói Pro) — Claude Desktop lái Chrome, mỗi ảnh một chat; đính kèm `san-nha.png` (bỏ HUD), `chu-tro-cung-ngoc/tong-quan.png` (màu biển; ảnh trong nhà thay bằng
+  ảnh sân vừa tạo), 2 lưới hình quà. Còn dấu sao Gemini nhỏ góc phải dưới.
+- Sau: `/lead` V-265 nhiệm vụ 11 — danh mục đồ trang trí mới (`zones/decor.ts`) + dựng khối / model theo ảnh; (C) trang phục → `/tai-nguyen`.
+
 ## 2026-12-03.1 — Hình minh hoạ 22 món quà đổi điểm trò (V-265, phiếu concept quà phần A)
 
 - Loại: dữ liệu (hình minh hoạ) · Phiếu `docs/phieu_thiet_ke/2026-11-24-concept-qua-diem-tro.md` phần (A) · bảng quà người dùng duyệt 2026-11-24 (kế hoạch `docs/tasks/2026-11-24-diem-tro-choi.md` nhiệm vụ 11).
