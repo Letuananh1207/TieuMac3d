@@ -10,14 +10,20 @@ import '../scene/word_event.dart';
 /// Một máy phát dùng lại: phát âm mới → âm đang phát dừng (mỗi lúc một âm). Từ chưa có âm (`audio == false`) → không
 /// làm gì. Lỗi phát (thiếu file, máy không có plugin như trong test) → im lặng, không báo lỗi.
 abstract final class AmTu {
-  /// Tên tệp (không thư mục, không đuôi) của mã từ [id]: mã điểm hex từng chữ Hán, nối "-" ("…" bỏ qua); mã có hậu tố
+  /// Tên tệp (không thư mục, không đuôi) của mã từ [id]: mã điểm hex từng chữ Hán (và chữ / số Latin như `AI眼镜`), nối "-"
+  /// ("…" bỏ qua); mã có hậu tố
   /// mục trùng (`长#zhang3`, `多#2` — R-TU-4) thêm "_" + hậu tố (`957f_zhang3`).
   static String tenTep(String id) {
     final k = id.indexOf('#');
     final chu = k < 0 ? id : id.substring(0, k);
     final ma = [
       for (final r in chu.runes)
-        if ((r >= 0x3400 && r <= 0x4dbf) || (r >= 0x4e00 && r <= 0x9fff)) r.toRadixString(16),
+        if ((r >= 0x3400 && r <= 0x4dbf) ||
+            (r >= 0x4e00 && r <= 0x9fff) ||
+            (r >= 0x30 && r <= 0x39) ||
+            (r >= 0x41 && r <= 0x5a) ||
+            (r >= 0x61 && r <= 0x7a))
+          r.toRadixString(16),
     ].join('-');
     if (k < 0) return ma;
     final hauTo = id.substring(k + 1).toLowerCase().replaceAll(RegExp('[^0-9a-z]'), '');

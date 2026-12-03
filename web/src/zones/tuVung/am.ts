@@ -19,13 +19,14 @@ export const coAmTu = (id: string): boolean => TEP_TU.has(tenTepAm(id));
 export const coAmCau = (id: string): boolean => TEP_CAU.has(tenTepAm(id));
 
 /**
- * Tên tệp (không thư mục) của một mã từ: mã điểm hex từng chữ Hán, nối "-" ("…" bỏ qua); mã có hậu tố mục trùng (`长#zhang3`,
+ * Tên tệp (không thư mục) của một mã từ: mã điểm hex từng chữ Hán (và chữ / số Latin như `AI眼镜` — khác tệp của 眼镜), nối "-"
+ * ("…" bỏ qua); mã có hậu tố mục trùng (`长#zhang3`,
  * `多#2` — R-TU-4) thêm "_" + hậu tố (`957f_zhang3`) để hai mục cùng chữ không chung tệp.
  */
 export function tenTepAm(id: string): string {
   const [chu, hauTo] = id.split('#');
   const ma = [...chu]
-    .filter((c) => /\p{Script=Han}/u.test(c))
+    .filter((c) => /[\p{Script=Han}A-Za-z0-9]/u.test(c))
     .map((c) => c.codePointAt(0)!.toString(16))
     .join('-');
   return hauTo ? `${ma}_${hauTo.toLowerCase().replace(/[^0-9a-z]/g, '')}` : ma;

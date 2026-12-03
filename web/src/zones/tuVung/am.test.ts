@@ -19,6 +19,7 @@ describe('R-AM-5: file âm từ vựng đóng gói', () => {
     expect(tenTepAm('因为…所以')).toBe('56e0-4e3a-6240-4ee5');
     expect(tenTepAm('长#zhang3')).toBe('957f_zhang3'); // mục trùng mặt chữ — không chung tệp với 长 (R-TU-4)
     expect(tenTepAm('多#2')).toBe('591a_2');
+    expect(tenTepAm('AI眼镜')).toBe('41-49-773c-955c'); // chữ Latin giữ lại — không chung tệp với 眼镜 (V-321)
     expect(amTuPath('朋友')).toBe('am/tu/670b-53cb.mp3');
     expect(amCauPath('朋友')).toBe('am/cau/670b-53cb.mp3');
   });

@@ -18,6 +18,7 @@ void main() {
     expect(AmTu.tenTep('因为…所以'), '56e0-4e3a-6240-4ee5');
     expect(AmTu.tenTep('长#zhang3'), '957f_zhang3'); // mục trùng mặt chữ (R-TU-4)
     expect(AmTu.tenTep('多#2'), '591a_2');
+    expect(AmTu.tenTep('AI眼镜'), '41-49-773c-955c'); // chữ Latin giữ lại, khác tệp 眼镜 (V-321)
     expect(AmTu.asset(_xieXie), 'scene/am/tu/8c22-8c22.mp3');
     expect(AmTu.asset(_xieXie, cau: true), 'scene/am/cau/8c22-8c22.mp3');
     expect(AmTu.asset(_chuaAm), isNull);
