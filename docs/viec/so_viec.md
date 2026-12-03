@@ -312,3 +312,15 @@ ha-ta-lowpoly.glb` |
 | V-300 | L-43 tay gõ mõ đầu giờ + tiếng gõ nhỏ khi đi (≤ 12 m) | loi | chờ thử máy — đã gộp main | — | — |
 | V-303 | Sổ nhiệm vụ màn ngang dùng khung to (ngoại lệ R-HUD-5, người dùng chọn) | ui-apply | chờ thử máy — đã gộp main | — | — |
 | V-306 | Khung nhiệm vụ quá gần bản đồ nhỏ — nới khoảng cách | ui | chờ thử máy — đã gộp main (8 → 20 px; ngang 2 → 12 px) | — | — |
+| V-307 | Nội thất các kiến trúc vào được sơ sài + thiếu đèn sáng ban đêm (ảnh Trà lâu đêm) | lead | đang làm (viec/noi-that) | docs/tasks/anh/V307-tra-lau-dem.png | duyệt ảnh trước khi gộp |
+| V-308 | Khung nhiệm vụ góc màn: trình bày nội dung chưa khoa học, chữ nhỏ → phương án bố cục cho chọn | lead | đang làm (viec/khung-nv-pa) | docs/tasks/anh/V308-khung-nv.png | chọn phương án |
+| V-309 | Âm thanh / hiệu ứng / nhạc nền riêng từng trò chơi (đang sơ sài) — nguồn CC0, nhạc ~64 kbps | lead | đang làm (viec/am-tro) | — | nghe duyệt trước khi gộp |
+| V-310 | Đàn cá trang trí ở Long Cung (khối be thô) — làm đẹp hơn | canh | đang làm (viec/dan-ca) | docs/tasks/anh/V310-dan-ca.png | duyệt ảnh |
+| V-311 | Cá Long Cung nhiều loài hơn, không chỉ bơi theo đàn (cá lẻ, cặp, sinh vật khác) | canh | đang làm (viec/ca-da-dang) | — | duyệt ảnh |
+| V-312 | Trần trà lâu + các toà khác cao lên cho thoáng; bàn ghế làm lại kiểu cổ (nghiên cứu kỹ như đèn); + vị trí đèn không đặt giữa gian (vướng) — nghiên cứu người xưa đặt ở đâu (ảnh V312-den-giua.png) | canh | xếp hàng — giao ngay khi V-314 (chớp nháy) gộp xong (cùng file nội thất) | — | duyệt ảnh |
+| V-313 | 4 trò Long Cung sơ sài (cách chơi nhàm, hình / hoạt hình đơn giản) — nghiên cứu game mẫu, đề xuất làm lại từng trò | y-tuong / lead | đang làm — nghiên cứu + đề xuất (viec/tro-lc-nc) | — | chọn đề xuất |
+| V-314 | Lỗi: chớp nháy liên tục ở nhiều toà Khởi Nguyên Trấn (nghi lớp nhuộm vách V-307 z-fighting) | loi | đang làm (viec/chop-nhay) | docs/tasks/anh/V314-chop-nhay.png | — |
+| V-315 | Thoại NPC quá nhiều, rối — mặc định gọn; chỉ khi có nhiệm vụ mới có thoại đặc biệt; thiết kế hộp thoại lại | lead | đang làm — kế hoạch + phương án (viec/thoai-gon) | — | duyệt kế hoạch + chọn phương án |
+| V-316 | Phím E để nói chuyện với NPC (E đang dùng cho nhiều thứ) + soát mọi chỗ còn chỉ chạm / chuột → thêm phím (bản máy tính) | lead | đang làm (viec/phim-e) | — | — |
+| V-317 | Mặc Trì Đình vẫn nhỏ + không dùng được gì — nghiên cứu bối cảnh + người chơi dùng làm gì → đề xuất (concept trước) | khao-cuu / y-tuong | đang làm — nghiên cứu + đề xuất (viec/dinh-nc) | docs/tasks/anh/V317-mac-tri-dinh.png | chọn hướng + ảnh concept |
+| V-318 | Lỗi: thang lên đài (ảnh) — nền cỏ trồi lên đè các bậc trên | loi | đang làm (viec/thang-dai) | docs/tasks/anh/V318-thang-dai.png | — |
