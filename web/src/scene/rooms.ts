@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
+import { amTrongGian, type AmHop } from './amTrong';
 import type { Pad } from '../collision/ground';
 import { STEP_DEPTH, stepCount, type Style } from './kien_truc/chi_tiet';
 import { columnXs, giangDuong, hallFloor, type RoomParts } from './kien_truc/dien';
@@ -309,6 +310,7 @@ export function addWalkIn(scene: THREE.Scene, colliders: Colliders, b: BuildingS
   scene.add(g);
   const mats = fadeable(fade, look);
   const lowMats = fadeLow.children.length > 0 ? fadeable(fadeLow, look) : [];
+  if (shell.warm && shell.lights?.length) amTrongGian([...mats, ...lowMats], amHop(b, shell.warm, y0)); // V-330
   const pads = addShellColliders(colliders, b, shell, y0);
   const cuts = (shell.cutaway ?? []).map((c) => worldCut(b, c));
   let opacity = 1;
@@ -348,6 +350,18 @@ export function addWalkIn(scene: THREE.Scene, colliders: Colliders, b: BuildingS
         setOpacity(lowMats, lowOpacity);
       }
     },
+  };
+}
+
+/** Hộp ánh ấm tầng 2 (V-330) theo toạ độ cảnh — `Shell.warm` đổi chỗ + hướng (nhà quay bội 90°). Thuần. */
+export function amHop(b: BuildingSpec, w: NonNullable<Shell['warm']>, y0 = 0): AmHop {
+  const r = worldRect(b, { x: 0, z: 0, w: w.w, d: w.d });
+  const o = worldRect(b, { x: 0, z: 0, w: w.w + 2 * w.over, d: w.d + 2 * w.over });
+  return {
+    min: new THREE.Vector3(r.minX, y0 + w.floor, r.minZ),
+    max: new THREE.Vector3(r.maxX, y0 + w.top, r.maxZ),
+    roofMin: new THREE.Vector3(o.minX, y0 + w.floor, o.minZ),
+    roofMax: new THREE.Vector3(o.maxX, y0 + w.roof, o.maxZ),
   };
 }
 

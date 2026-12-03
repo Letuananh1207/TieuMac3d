@@ -1,0 +1,79 @@
+import * as THREE from 'three';
+import { isGlowing } from './materials';
+
+/**
+ * Ánh ấm tầng 2 nhìn từ ngoài (V-330, R-NGAY-3). Đêm trong nhà sáng vàng nhờ đổi đèn trời (hemi) cả cảnh khi người chơi
+ * bước vào (`apGio.ts`, `trongNha`) — đứng ngoài thì tầng 2 (sàn, cột, lan can, gầm mái) vẫn xanh tối. Ở đây vật liệu riêng
+ * của mái / tầng 2 (nhóm mờ `rooms.ts`) cộng thêm phần chênh "hemi trong nhà − hemi đang có" cho mảnh nằm trong hộp tầng 2:
+ * đứng ngoài → mảnh đó sáng như đang đứng trong; đứng trong → chênh = 0 (hemi đã đổi) → không sáng gấp đôi, không chớp khi
+ * bước vào. Ban ngày chênh = 0. Không đèn thật, không thêm draw call — chỉ vài phép tính mỗi điểm ảnh của nhóm đó.
+ */
+
+/** phần chênh (đã nhân cường độ) theo hướng mặt — `apGio.ts` đặt mỗi lần áp giờ; chung cho mọi nhà */
+export const AM_TRONG = {
+  uAmSky: { value: new THREE.Color(0, 0, 0) },
+  uAmGround: { value: new THREE.Color(0, 0, 0) },
+};
+
+/** Hộp ánh ấm theo toạ độ cảnh: mặt ngửa / đứng trong [min, max]; mặt úp (gầm mái, trần) trong [roofMin, roofMax]. */
+export interface AmHop {
+  min: THREE.Vector3;
+  max: THREE.Vector3;
+  roofMin: THREE.Vector3;
+  roofMax: THREE.Vector3;
+}
+
+/** Mặt có pháp tuyến hướng xuống hơn mức này (thế giới, y) = mặt úp. */
+const UP_LIMIT = -0.25;
+
+const VERT = `
+#include <project_vertex>
+{
+  vec4 amP = vec4( transformed, 1.0 );
+  #ifdef USE_INSTANCING
+  amP = instanceMatrix * amP;
+  #endif
+  vAmPos = ( modelMatrix * amP ).xyz;
+}`;
+
+const FRAG = `
+#if NUM_HEMI_LIGHTS > 0
+{
+  float amUp = dot( geometryNormal, hemisphereLights[ 0 ].direction );
+  bool amRoof = amUp < ${UP_LIMIT.toFixed(2)};
+  vec3 lo = amRoof ? uAmRoofMin : uAmMin;
+  vec3 hi = amRoof ? uAmRoofMax : uAmMax;
+  if ( all( greaterThanEqual( vAmPos, lo ) ) && all( lessThanEqual( vAmPos, hi ) ) )
+    irradiance += mix( uAmGround, uAmSky, 0.5 * amUp + 0.5 );
+}
+#endif
+#include <lights_fragment_end>`;
+
+/** Gắn ánh ấm vào các vật liệu Lambert (thường / mềm) của nhóm — vật liệu riêng của nhà này (đã `cloneMaterial`). */
+export function amTrongGian(mats: THREE.Material[], hop: AmHop): void {
+  for (const m of mats) {
+    if (!(m instanceof THREE.MeshLambertMaterial) || isGlowing(m)) continue;
+    const prev = m.onBeforeCompile;
+    const prevKey = m.customProgramCacheKey.call(m); // đọc trước khi thay móc (khoá mặc định = mã móc)
+    const own = { uAmMin: { value: hop.min }, uAmMax: { value: hop.max }, uAmRoofMin: { value: hop.roofMin }, uAmRoofMax: { value: hop.roofMax } };
+    m.onBeforeCompile = (shader, renderer) => {
+      prev.call(m, shader, renderer);
+      Object.assign(shader.uniforms, AM_TRONG, own);
+      shader.vertexShader = `varying vec3 vAmPos;\n${shader.vertexShader.replace('#include <project_vertex>', VERT)}`;
+      shader.fragmentShader = `varying vec3 vAmPos;\nuniform vec3 uAmSky;\nuniform vec3 uAmGround;\nuniform vec3 uAmMin;\nuniform vec3 uAmMax;\nuniform vec3 uAmRoofMin;\nuniform vec3 uAmRoofMax;\n${shader.fragmentShader.replace('#include <lights_fragment_end>', FRAG)}`;
+    };
+    m.customProgramCacheKey = () => `${prevKey}-am`;
+    m.needsUpdate = true;
+  }
+}
+
+const tmp = new THREE.Color();
+
+/**
+ * Đặt phần chênh: `inSky` / `inGround` = màu hemi lúc đứng trong (chưa nhân cường độ), `inI` cường độ trong; `now*` = hemi
+ * đang áp. Thuần (trừ ghi `AM_TRONG`).
+ */
+export function datAmTrong(inSky: THREE.Color, inGround: THREE.Color, inI: number, nowSky: THREE.Color, nowGround: THREE.Color, nowI: number): void {
+  AM_TRONG.uAmSky.value.copy(inSky).multiplyScalar(inI).sub(tmp.copy(nowSky).multiplyScalar(nowI));
+  AM_TRONG.uAmGround.value.copy(inGround).multiplyScalar(inI).sub(tmp.copy(nowGround).multiplyScalar(nowI));
+}

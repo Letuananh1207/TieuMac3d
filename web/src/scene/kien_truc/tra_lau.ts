@@ -278,6 +278,7 @@ export function traLau(g: THREE.Group, b: BuildingSpec, style: Style, fade: THRE
     seats,
     service: serviceOf(b, style, xs, low, high, seats),
     lights,
+    warm: { w: w + 2 * SLAB_OVER, d: d + 0.4, floor: yf - 0.02, top: y2 + 0.1, roof: y2 + 0.6 + 2.2 * k, over: 1.4 },
   };
 }
 

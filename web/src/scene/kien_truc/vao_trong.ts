@@ -55,6 +55,11 @@ export interface Shell {
   service?: TeaServiceLocal;
   /** đèn trong gian (V-307): quầng sáng + đĩa sáng sàn ban đêm (`den_trong.ts`) */
   lights?: LocalLight[];
+  /**
+   * tầng 2 có đèn (V-330): vùng ánh ấm ban đêm của nhóm mái / tầng 2 (`amTrong.ts`) — nhìn từ ngoài cũng ấm như đứng trong.
+   * Toạ độ nhà: lòng sàn `w` × `d`, mặt hướng lên chỉ từ `floor` tới `top`; mặt úp (gầm mái) tới `roof`, vươn thêm `over`.
+   */
+  warm?: { w: number; d: number; floor: number; top: number; roof: number; over: number };
 }
 
 /**

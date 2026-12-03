@@ -189,6 +189,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
     upperY: yf - 1,
     seats,
     lights: decor.lights,
+    warm: { w, d, floor: yf - 0.02, top: y2 + 0.1, roof: y2 + 0.6 + 2.6 * k, over },
   };
 }
 

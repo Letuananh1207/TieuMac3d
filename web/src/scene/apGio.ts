@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { datAmTrong } from './amTrong';
 import type { EnvHandles } from './environment';
 import { doMoBanNgay, tronMau, tronSo, type PhaNgay } from './ngayDem';
 import type { SceneSpec } from './spec';
@@ -70,6 +71,8 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
   // tắt — Khởi Nguyên Trấn `colorPipeline: "cu"`, cảnh `cu`): Color giữ số sRGB thô → tự đổi về tuyến tính.
   const lin = (hex: string, out: THREE.Color): THREE.Color => (opts.colorManaged ? out.set(hex) : out.set(hex).convertSRGBToLinear());
   const WHITE = new THREE.Color(1, 1, 1);
+  const amSky = new THREE.Color();
+  const amGround = new THREE.Color();
   const tmp = new THREE.Color();
   // trộn: trắng (ban ngày) → đích tuyến tính theo k
   const toward = (out: THREE.Color, hex: string, k: number): THREE.Color => out.copy(WHITE).lerp(lin(hex, tmp), k);
@@ -152,6 +155,15 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
       env.hemi.groundColor.set(tronMau(tronMau(L.groundColor, dn.dem.light.groundColor, k), dn.trongNha.groundColor, n));
       // hệ số cường độ nhân thẳng (cả hai đường màu chiếu sáng rồi mới mã hoá sRGB → cùng cảm nhận)
       env.hemi.intensity = L.hemiIntensity * Math.PI * tronSo(tronSo(1, dn.dem.light.hemiScale, k), dn.trongNha.hemiScale, n);
+      // tầng 2 nhìn từ ngoài (V-330): phần chênh hemi "đứng trong" − hemi đang áp (trong nhà / ban ngày = 0) — amTrong.ts
+      datAmTrong(
+        amSky.set(tronMau(tronMau(L.skyColor, dn.dem.light.skyColor, k), dn.trongNha.skyColor, k)),
+        amGround.set(tronMau(tronMau(L.groundColor, dn.dem.light.groundColor, k), dn.trongNha.groundColor, k)),
+        L.hemiIntensity * Math.PI * tronSo(tronSo(1, dn.dem.light.hemiScale, k), dn.trongNha.hemiScale, k),
+        env.hemi.color,
+        env.hemi.groundColor,
+        env.hemi.intensity,
+      );
       // nắng → trăng: màu, cường độ, hướng
       env.sun.color.set(tronMau(tronMau(L.sunColor, dn.hoang.sunColor, h), dn.dem.light.moonColor, k));
       env.sun.intensity = L.sunIntensity * Math.PI * tronSo(1, dn.dem.light.moonScale, k);
