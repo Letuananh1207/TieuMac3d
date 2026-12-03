@@ -27,12 +27,12 @@ describe('bờ ao cảnh bo góc (V-298)', () => {
   it('mặt nước: đỉnh ở góc vuông kéo về dưới vành đá', () => {
     const plane = new THREE.PlaneGeometry(10, 6, 20, 12);
     const o = { a: 5, b: 3, R: 1.32 };
-    clipToRoundRect(plane, o, 0.2);
+    clipToRoundRect(plane, o, 0.13);
     const e = roundRectEdge(o);
     const pos = plane.getAttribute('position');
     for (let i = 0; i < pos.count; i++) {
       const inCorner = Math.abs(pos.getX(i)) > o.a - o.R && Math.abs(pos.getY(i)) > o.b - o.R;
-      expect(e(pos.getX(i), pos.getY(i))).toBeGreaterThan(inCorner ? 0.19 : -1e-6);
+      expect(e(pos.getX(i), pos.getY(i))).toBeGreaterThan(inCorner ? 0.12 : -1e-6);
     }
   });
 

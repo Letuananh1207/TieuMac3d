@@ -103,13 +103,13 @@ export function hash(n: number): number {
  * (hơi vồng) → vát ngoài → chân ngoài lún đất. `top`: điểm thuộc mặt đỉnh (màu sáng); còn lại thuộc thân (màu tối).
  */
 const PROFILE: { o: number; y: number }[] = [
-  { o: -0.3, y: -0.04 },
-  { o: -0.28, y: 0.2 },
-  { o: -0.2, y: 0.28 },
-  { o: 0.16, y: 0.29 },
-  { o: 0.27, y: 0.23 },
-  { o: 0.34, y: 0.1 },
-  { o: 0.42, y: -0.08 },
+  { o: -0.2, y: -0.04 },
+  { o: -0.19, y: 0.15 },
+  { o: -0.13, y: 0.21 },
+  { o: 0.1, y: 0.22 },
+  { o: 0.17, y: 0.18 },
+  { o: 0.22, y: 0.08 },
+  { o: 0.28, y: -0.08 },
 ];
 /** chỉ số mặt cắt: đỉnh = TOP_FROM…TOP_TO (vát trong → đỉnh → vát ngoài), còn lại là thân */
 const TOP_FROM = 1;
@@ -206,8 +206,8 @@ export function pondBank(o: PondOutline, seed: number, waterY: number): PondBank
     const k = seed * 31 + s * 7.3;
     if (hash(k) < 0.5) continue; // bỏ bớt — không đều, thành cụm
     const u = (s + hash(k + 9) * 1.4) / count;
-    place(u, 0.44 + hash(k + 10) * 0.12, 0.1 + hash(k + 11) * 0.14, k);
-    if (hash(k + 12) < 0.3) place(u + 0.25 / loop.length, 0.6 + hash(k + 13) * 0.1, 0.07 + hash(k + 14) * 0.06, k + 50);
+    place(u, 0.3 + hash(k + 10) * 0.1, 0.1 + hash(k + 11) * 0.14, k);
+    if (hash(k + 12) < 0.3) place(u + 0.25 / loop.length, 0.42 + hash(k + 13) * 0.08, 0.07 + hash(k + 14) * 0.06, k + 50);
   }
   // đá tảng ở hai góc chéo (góc đầu mỗi cung: chỉ số cung giữa)
   const cornerU = (c: number): number => {
@@ -225,8 +225,8 @@ export function pondBank(o: PondOutline, seed: number, waterY: number): PondBank
   };
   for (let c = 0; c < 2; c++) {
     const k = seed * 13 + c * 101;
-    place(cornerU(c), 0.62, 0.42 + hash(k) * 0.18, k);
-    place(cornerU(c) + 2.2 / loop.length, 0.55, 0.22 + hash(k + 1) * 0.08, k + 3);
+    place(cornerU(c), 0.48, 0.42 + hash(k) * 0.18, k);
+    place(cornerU(c) + 2.2 / loop.length, 0.4, 0.22 + hash(k + 1) * 0.08, k + 3);
   }
   base.dispose();
   const stones = stoneGeos.map((list) => {
@@ -243,13 +243,13 @@ export function pondBank(o: PondOutline, seed: number, waterY: number): PondBank
   const ez = o.b - o.R;
   const roomy = Math.min(o.a, o.b) > 1.2;
   const clusters: [number, number][] = roomy ? [[1, 1], [-1, -1]] : [];
-  if (roomy && o.a * o.b > 20) clusters.push([-1, 1]);
+  if (roomy && o.a * o.b > 12) clusters.push([-1, 1], [1, -1]);
   clusters.forEach(([sx, sz], ci) => {
-    const n = o.a * o.b > 20 ? 5 : 3;
+    const n = o.a * o.b > 20 ? 6 : 4;
     for (let j = 0; j < n; j++) {
       const k = seed * 17 + ci * 37 + j * 5.1;
       const ang = Math.atan2(sz, sx) + (hash(k) - 0.5) * 1.4;
-      const dist = o.R - 0.5 - hash(k + 1) * 0.9 - (j > 2 ? 0.4 : 0);
+      const dist = o.R - 0.4 - hash(k + 1) * 0.8 - (j > 2 ? 0.35 : 0);
       const cx = sx * ex + Math.cos(ang) * Math.max(0.2, dist);
       const cz = sz * ez + Math.sin(ang) * Math.max(0.2, dist);
       const r = 0.2 + hash(k + 2) * 0.16;
@@ -273,7 +273,7 @@ export function pondBank(o: PondOutline, seed: number, waterY: number): PondBank
 }
 
 /**
- * Khóm cỏ lau ven bờ (ngoài vành đá): 2–3 khóm ở góc, mỗi khóm 9 lá cao 0,7…1,2 m nghiêng ra ngoài. Màu đỉnh gốc xanh →
+ * Khóm cỏ lau ven bờ (ngoài vành đá): 2–3 khóm ở góc, mỗi khóm 13 lá cao 0,95…1,55 m nghiêng ra ngoài. Màu đỉnh gốc xanh →
  * ngọn vàng rơm; thuộc tính `aSway` (0 gốc → 1 ngọn) cho gió. `green`, `straw`: màu gốc / ngọn.
  */
 export function pondReeds(o: PondOutline, seed: number, green: THREE.Color, straw: THREE.Color): THREE.BufferGeometry | null {
@@ -281,24 +281,24 @@ export function pondReeds(o: PondOutline, seed: number, green: THREE.Color, stra
   const pos: number[] = [];
   const col: number[] = [];
   const sway: number[] = [];
-  const spots = Math.min(o.a, o.b) > 1.2 ? [0.12, 0.43, 0.68] : [0.3, 0.8];
+  const spots = Math.min(o.a, o.b) > 1.2 ? [0.12, 0.38, 0.62, 0.86] : [0.3, 0.8];
   spots.forEach((u0, si) => {
     const p = loop[Math.floor(((u0 + hash(seed + si) * 0.08) % 1) * loop.length)];
-    const r = o.R + 0.62;
+    const r = o.R + 0.45;
     const bx = p.cx + p.nx * r;
     const bz = p.cz + p.nz * r;
-    for (let b = 0; b < 9; b++) {
+    for (let b = 0; b < 13; b++) {
       const k = seed * 19 + si * 23 + b * 3.7;
-      const h = 0.7 + hash(k) * 0.5;
+      const h = 0.95 + hash(k) * 0.6;
       const a = hash(k + 1) * Math.PI * 2;
-      const ox = bx + Math.cos(a) * 0.12 * hash(k + 2);
-      const oz = bz + Math.sin(a) * 0.12 * hash(k + 2);
+      const ox = bx + Math.cos(a) * 0.18 * hash(k + 2);
+      const oz = bz + Math.sin(a) * 0.18 * hash(k + 2);
       // nghiêng ra ngoài ao + lệch ngẫu nhiên
       const lean = 0.15 + hash(k + 3) * 0.25;
       const tx = ox + (p.nx * 0.7 + Math.cos(a) * 0.5) * lean * h;
       const tz = oz + (p.nz * 0.7 + Math.sin(a) * 0.5) * lean * h;
-      const wx = -Math.sin(a) * 0.045;
-      const wz = Math.cos(a) * 0.045;
+      const wx = -Math.sin(a) * 0.055;
+      const wz = Math.cos(a) * 0.055;
       pos.push(ox - wx, 0, oz - wz, ox + wx, 0, oz + wz, tx, h, tz);
       const c0 = green;
       const c1 = green.clone().lerp(straw, 0.85);

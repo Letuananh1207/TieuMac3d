@@ -676,8 +676,8 @@ export interface PondLook {
 }
 
 export const DEFAULT_POND_LOOK: PondLook = {
-  top: '',
-  side: '',
+  top: '#a39b8d',
+  side: '#787064',
   pad: '#5e9a52',
   lotus: '#f2a7b8',
   reed: '#6f9a4a',

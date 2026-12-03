@@ -193,7 +193,7 @@ export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSp
         : soft
           ? new THREE.PlaneGeometry(p.w, p.d, Math.ceil(p.w), Math.ceil(p.d))
           : new THREE.PlaneGeometry(p.w, p.d);
-      if (pond) clipToRoundRect(plane, outline, 0.2);
+      if (pond) clipToRoundRect(plane, outline, 0.13);
       if (soft) setShore(plane, pond ? roundRectEdge(outline) : rectEdge(p.w, p.d), Math.min(p.w, p.d) / 2);
       const surface = new THREE.Mesh(plane, waterMat);
       surface.rotation.x = -Math.PI / 2;
