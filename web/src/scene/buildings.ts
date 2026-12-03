@@ -35,6 +35,8 @@ export interface BuildingExtras {
   cuts?: WaterCut[];
   /** thuỷ tạ: chỗ cho cá ăn (R-AO-1) */
   feeds?: FeedSpot[];
+  /** mỗi khung theo vị trí camera (thuỷ tạ: ẩn mái khi camera lọt vào lòng mái — góc ngồi ghế R-DIEU-7) */
+  update?(eye: { x: number; y: number; z: number }): void;
 }
 
 /** Hộp thẳng trục trên mặt ao không chặn (toạ độ cảnh). */
@@ -72,7 +74,15 @@ export function addBuilding(scene: THREE.Scene, colliders: Colliders, b: Buildin
   }
   scene.add(g);
   if (kind === 'dinh') return { seats: dinhSeatsAndHits(colliders, b, y0), pads: dinhPads(b, y0) };
-  if (kind === 'thuy-ta') return thuyTaExtras(colliders, b, y0);
+  if (kind === 'thuy-ta') {
+    const extra = thuyTaExtras(colliders, b, y0);
+    const roof = g.userData.taRoof as THREE.Object3D | undefined;
+    if (!roof) return extra;
+    const L = taLayout(b);
+    const e = taWorldBox(b, { minX: -L.ta.bodyW / 2 - 0.9, maxX: L.ta.bodyW / 2 + 0.9, minZ: L.zB - 0.9, maxZ: L.zF + 0.9 });
+    const [lo, hi] = [y0 + L.h + L.colH - 0.4, y0 + L.h + L.colH + L.ta.roofH + 0.6];
+    return { ...extra, update: (eye) => void (roof.visible = !(eye.x > e.minX && eye.x < e.maxX && eye.z > e.minZ && eye.z < e.maxZ && eye.y > lo && eye.y < hi)) };
+  }
   if (kind === 'thap') {
     colliders.addCircle(b.x, b.z, Math.min(b.w, b.d) / 2 + 1);
     return { seats: [], pads: [] };

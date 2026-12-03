@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { lambert } from '../materials';
+import { markDynamic } from '../merge';
 import type { BuildingSpec } from '../spec';
 import { TA_BENCH_H, TA_RAIL_H, taLayout, type TaBench } from '../thuyTaLayout';
 import type { Style } from './chi_tiet';
@@ -120,7 +122,12 @@ export function thuyTa(g: THREE.Group, b: BuildingSpec, style: Style): void {
   const roof = new THREE.Group();
   roof.position.z = zc;
   g.add(roof);
-  box(bw + 0.9, 0.06, L.ta.bodyD + 0.9, dark, 0, top + 0.01, zc);
+  // camera ngồi ghế lùi sau lưng có thể lọt vào lòng mái → mái ẩn khi camera ở trong khối mái (`buildings.ts`); không gộp
+  markDynamic(roof);
+  g.userData.taRoof = roof;
+  const soffit = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.9, 0.06, L.ta.bodyD + 0.9), dark); // ván trần che lòng mái — ẩn cùng mái
+  soffit.position.y = top + 0.01;
+  roof.add(soffit);
   const tile = '#' + new THREE.Color(b.roofColor).multiplyScalar(0.72).getHexString();
   maiCong(roof, {
     eave: [[-eaveW / 2, eaveD / 2], [eaveW / 2, eaveD / 2], [eaveW / 2, -eaveD / 2], [-eaveW / 2, -eaveD / 2]],
@@ -153,6 +160,35 @@ export function thuyTa(g: THREE.Group, b: BuildingSpec, style: Style): void {
     end.position.set(sx * (a + 0.2), roofY + rh + 0.16, 0);
     end.rotation.z = -sx * 0.35; // đầu nóc cuộn nhẹ lên
     roof.add(end);
+  }
+  gopTheoVatLieu(roof);
+}
+
+/**
+ * Mái không gộp chung cảnh (phải ẩn được) → tự gộp các khối mái theo vật liệu (ngói, rãnh, viền, gỗ hồi…) cho ít lượt vẽ.
+ */
+function gopTheoVatLieu(grp: THREE.Group): void {
+  grp.updateMatrixWorld(true);
+  const inv = grp.matrixWorld.clone().invert();
+  const by = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  const meshes: THREE.Mesh[] = [];
+  grp.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
+    let geo = (o.geometry as THREE.BufferGeometry).index ? (o.geometry as THREE.BufferGeometry).toNonIndexed() : (o.geometry as THREE.BufferGeometry).clone();
+    geo = geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    const m = o.material as THREE.MeshLambertMaterial;
+    const key = `${m.type}|${m.color?.getHex()}|${m.side}|${m.vertexColors}`;
+    const e = by.get(key) ?? { mat: m, geos: [] };
+    e.geos.push(geo);
+    by.set(key, e);
+    meshes.push(o);
+  });
+  for (const m of meshes) m.removeFromParent();
+  for (const { mat, geos } of by.values()) {
+    const merged = mergeGeometries(geos);
+    if (merged) grp.add(new THREE.Mesh(merged, mat));
   }
 }
 

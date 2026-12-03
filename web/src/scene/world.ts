@@ -10,7 +10,7 @@ import { addOutdoorSeats, addTerraces, onTerraces } from './daiDa';
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import { LayeredGround, type Ground, type Pad } from '../collision/ground';
-import { addBuilding, type FeedSpot, type WaterCut } from './buildings';
+import { addBuilding, type BuildingExtras, type FeedSpot, type WaterCut } from './buildings';
 import { addEnvironment, addFlatGround } from './environment';
 import { addCloudSea, addFarMountains, viewDistance } from './farMountains';
 import { addGate, addGateModel } from './gate';
@@ -230,6 +230,7 @@ function* worldSteps(
   const buildingPads: Pad[] = [];
   const waterCuts: WaterCut[] = [];
   const feeds: FeedSpot[] = [];
+  const buildingUpdates: NonNullable<BuildingExtras['update']>[] = [];
   const houses: Promise<HouseReport>[] = [];
   const closedHouses: World['closedHouses'] = [];
   let dayNight: DayNight | null = null;
@@ -258,6 +259,7 @@ function* worldSteps(
       buildingPads.push(...extra.pads);
       waterCuts.push(...(extra.cuts ?? []));
       feeds.push(...(extra.feeds ?? []));
+      if (extra.update) buildingUpdates.push(extra.update);
     }
     if (b.kind === 'nha-o' && b.closed && !use) {
       const at = new THREE.Matrix4().compose(new THREE.Vector3(b.x, base(b.x, b.z), b.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ((b.rotY ?? 0) * Math.PI) / 180), new THREE.Vector3(1, 1, 1));
@@ -429,6 +431,7 @@ function* worldSteps(
       teleport?.update(dt);
       portalMarks(dt, player);
       for (const r of rooms) r.update(dt, !!player && inRect(r.floor, player.x, player.z), player?.y, eye);
+      if (eye) for (const u of buildingUpdates) u(eye);
     },
   };
 }

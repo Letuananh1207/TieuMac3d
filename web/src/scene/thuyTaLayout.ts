@@ -98,7 +98,8 @@ export function taLayout(b: Ta): TaLayout {
   const frontLen = bx - GAP;
   const sideLen = bz - shore;
   const benches: TaBench[] = [
-    ...[-1, 1].map((s) => ({ x: (s * (bx + GAP)) / 2, z: bz, rotY: 0, len: frontLen, seats: [-frontLen / 4, frontLen / 4] })),
+    // chỗ ngồi giữa hai cột trước (cách khe 1,05 / 2,05 m) — camera ngồi sau lưng không vướng cột (R-DIEU-7)
+    ...[-1, 1].map((s) => ({ x: (s * (bx + GAP)) / 2, z: bz, rotY: 0, len: frontLen, seats: [1.05, 2.05].map((k) => s * (k - frontLen / 2)) })),
     ...[-1, 1].map((s) => ({ x: s * bx, z: shore + sideLen / 2, rotY: (s * Math.PI) / 2, len: sideLen, seats: [0] })),
   ];
   const gapSteps: TaBox[] = [0.62, 0.28].map((k, i) => ({ x: 0, z: front + STEP_D * (i + 0.5), w: GAP * 2 - 0.1, d: STEP_D, h: h * k }));

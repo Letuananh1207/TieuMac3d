@@ -31,9 +31,9 @@ export interface KoiPond {
 }
 
 function koiGeometry(): THREE.BufferGeometry {
-  const body = new THREE.SphereGeometry(1, 10, 6).scale(0.27, 0.075, 0.105);
-  const tail = new THREE.ConeGeometry(0.11, 0.2, 4).rotateZ(Math.PI / 2).scale(1, 0.35, 1).translate(-0.33, 0, 0);
-  const fins = new THREE.BoxGeometry(0.08, 0.01, 0.3).translate(0.06, -0.02, 0);
+  const body = new THREE.SphereGeometry(1, 10, 6).scale(0.34, 0.09, 0.13);
+  const tail = new THREE.ConeGeometry(0.14, 0.26, 4).rotateZ(Math.PI / 2).scale(1, 0.35, 1).translate(-0.42, 0, 0);
+  const fins = new THREE.BoxGeometry(0.1, 0.012, 0.38).translate(0.08, -0.02, 0);
   for (const g of [body, tail, fins]) g.deleteAttribute('uv');
   return mergeGeometries([body.toNonIndexed(), tail.toNonIndexed(), fins.toNonIndexed()])!;
 }

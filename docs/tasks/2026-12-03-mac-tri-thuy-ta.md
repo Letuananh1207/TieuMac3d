@@ -20,7 +20,7 @@
 - `web/src/zones/nutE.ts` — ứng viên `choCa` (R-DIEU-10).
 - `web/src/zones/tuVat.ts`, `web/src/scene/vatTu.ts`, `app/lib/journey/tu_vat.dart` — loại vật `viet` 写, `ngoi` 坐, `but` 笔; 鱼 ở ao.
 - Sổ: `docs/testing/quy_tac/DIEU.md` (R-NGOI-1, R-DIEU-10), `VAT.md` (R-VAT-1), nhóm mới `AO.md` (R-AO-1) + mục lục.
-**Cần kiểm tra** `dinhMacTri.test.ts` (thay bằng test thuỷ tạ), `ranhDong.test.ts`, `walls.test.ts` (Mặc Trì), `vatNeo.test.ts`,
+**Cần kiểm tra** `dinhMacTri.test.ts` (đã xoá — thay bằng `thuyTa.test.ts`), `ranhDong.test.ts`, `walls.test.ts` (Mặc Trì), `vatNeo.test.ts`,
 `tuVat.test.ts`, `nutE.test.ts`, `nongThat.test.ts`, `aoCaNuoc.test.ts`, `areaMapScenes.test.ts`.
 **Không đụng** `dongBien.ts` (đàn cá Long Cung — V-310 đang làm song song), `congTrinhBien.ts` (chỉ dùng lại cách dựng).
 
@@ -31,12 +31,12 @@
 - **Viết nước** (màn 2D) chưa có thiết kế → phiếu `docs/phieu_thiet_ke/2026-12-03-viet-nuoc.md`; án chỉ có vật + chỗ ngồi, không nút.
 
 ## Nhiệm vụ
-- [ ] 1. Sổ luật: R-NGOI-1 (6 ghế mỹ nhân kháo + đệm cói án), R-AO-1 cho cá ăn (nhóm mới AO), R-DIEU-10 (thêm "Cho cá ăn"), R-VAT-1 (写 坐 笔, 鱼 ao Mặc Trì).
-- [ ] 2. Đặc tả cảnh: ao 13 × 9,5, dời vật; `thuy-ta` (scene:check đạt).
-- [ ] 3. Dựng thuỷ tạ `kien_truc/thuy_ta.ts` + ghép `buildings.ts` / `water.ts` cắt / `world.ts`; test đi lên sàn, không lọt xuống ao, ghế.
-- [ ] 4. Cho cá ăn: `zones/choCa.ts` + `scene/caAo.ts` + `choCa.ts` + nút + phím E; test luật.
-- [ ] 5. Vật học 写 / 坐 / 笔 / 鱼 (TS + Dart), test.
-- [ ] 6. Phiếu Viết nước `/ui-apply phieu`.
+- [x] 1. Sổ luật: R-NGOI-1 (6 ghế mỹ nhân kháo + đệm cói án), R-AO-1 cho cá ăn (nhóm mới AO), R-DIEU-10 (thêm "Cho cá ăn"), R-VAT-1 (写 坐 笔, 鱼 ao Mặc Trì).
+- [x] 2. Đặc tả cảnh: ao 13 × 9,5, dời vật; `thuy-ta` (scene:check đạt).
+- [x] 3. Dựng thuỷ tạ `kien_truc/thuy_ta.ts` + ghép `buildings.ts` / `water.ts` cắt / `world.ts`; test đi lên sàn, không lọt xuống ao, ghế.
+- [x] 4. Cho cá ăn: `zones/choCa.ts` + `scene/caAo.ts` + `choCa.ts` + nút + phím E; test luật.
+- [x] 5. Vật học 写 / 坐 / 笔 / 鱼 (TS + Dart), test.
+- [x] 6. Phiếu Viết nước `/ui-apply phieu`.
 - [ ] 7. Ảnh so concept (tây bắc qua ao, gần sàn, ngồi ghế, cho cá ăn) `docs/tasks/anh/V317-*.jpg`; tam giác / draw call trước-sau.
 
 ## Kiểm tra cuối
