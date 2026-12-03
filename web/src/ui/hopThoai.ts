@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Dialog, DialogChoice, DialogLine } from '../zones/dialogs';
 import { chiaTrang } from '../zones/thoaiGon';
+import { coTheoChu } from './chatText';
 import { phimNho } from './phimNho';
 import './hopThoai.css';
 
@@ -90,7 +91,8 @@ export class HopThoai {
     }
     const nua = Math.min(this.bong.offsetWidth / 2, w / 2 - 12);
     this.bong.style.left = `${Math.min(w - 12 - nua, Math.max(12 + nua, x))}px`;
-    this.bong.style.top = `${Math.min(h - 200, Math.max(this.bong.offsetHeight + 16, y))}px`;
+    // không để đỉnh bong bóng ra khỏi màn (màn ngang thấp — V-328): chặn dưới sau cùng
+    this.bong.style.top = `${Math.max(this.bong.offsetHeight + 16, Math.min(h - 200, y))}px`;
   }
 
   private show(line: DialogLine): void {
@@ -127,6 +129,11 @@ export class HopThoai {
     window.clearInterval(this.hen);
     const s = this.trang[this.iTrang] ?? '';
     this.go = 0;
+    // khung co theo cả trang (đo trước khi gõ — khỏi giãn dần khi gõ chữ, V-328)
+    this.loi.textContent = s;
+    coTheoChu(this.bong, this.loi);
+    if (this.bong.style.width) this.bong.style.width = `${Math.max(parseFloat(this.bong.style.width), this.ten.offsetWidth + 34)}px`;
+    else this.bong.style.width = `${this.bong.offsetWidth}px`;
     this.loi.textContent = '';
     this.root.classList.remove('het');
     this.tiep.hidden = true;

@@ -1,12 +1,14 @@
-/* Thoại gọn kiểu bong bóng (R-NPC-2 — V-315, ui/hopThoai.ts): bong bóng trắng có đuôi trên đầu NPC + hàng nút viên thuốc giữa đáy màn
+/* Thoại gọn kiểu bong bóng (R-NPC-2 — V-315, ui/hopThoai.ts; kiểu bong bóng V-328 = kiểu 1 chung với chat trên đầu, chat.css): bong bóng giấy kem viền son có đuôi trên đầu NPC + hàng nút viên thuốc giữa đáy màn
    (kiểu 摩尔庄园). Token / kiểu nút giấy kính như HUD; nút nhiệm vụ nổi bật = ngọc lục + chấm "!" vàng; "Tạm biệt" nền mờ. */
 .ht{position:fixed;inset:0;z-index:8;pointer-events:none;color:var(--slate)}
 .ht[hidden]{display:none}
-.ht-bong{position:absolute;left:50%;top:30%;transform:translate(-50%,calc(-100% - 14px));width:max-content;max-width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px 12px;background:#fff;border-radius:18px;box-shadow:0 6px 20px rgba(36,50,58,.25);pointer-events:auto}
-.ht-bong::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:11px solid #fff}
+.ht-bong{position:absolute;left:50%;top:30%;transform:translate(-50%,calc(-100% - 12px));width:max-content;max-width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:10px 16px 12px;background:var(--bb-bg);color:var(--bb-ink);border:1.5px solid var(--bb-son);border-radius:14px;box-shadow:var(--bb-shadow);pointer-events:auto}
+.ht-bong::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;width:13px;height:13px;background:var(--bb-bg);border-right:1.5px solid var(--bb-son);border-bottom:1.5px solid var(--bb-son);transform:rotate(45deg)}
+@media (prefers-reduced-motion:no-preference){.ht:not([hidden]) .ht-bong{animation:ht-nay .38s cubic-bezier(.3,1.4,.5,1) both}}
+@keyframes ht-nay{0%{transform:translate(-50%,calc(-100% - 2px)) scale(.7);opacity:0}100%{transform:translate(-50%,calc(-100% - 12px))}}
 .ht-ten{display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 9px;margin-bottom:4px;background:var(--jade);color:#fff;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .ht-loi-khung{position:relative;cursor:pointer}
-.ht-loi{margin:0;font-size:15px;font-weight:500;line-height:1.5;padding-right:20px}
+.ht-loi{margin:0;font-size:16px;font-weight:600;line-height:1.45;padding-right:20px;text-wrap:pretty}
 .ht-tiep{position:absolute;right:0;bottom:-2px;display:flex;align-items:center;gap:6px}
 .ht-tiep[hidden]{display:none}
 .ht-tiep .phim-o{position:static}

@@ -50,14 +50,3 @@ export class BubbleTimer {
 export function bubbleVisible(dist: number, inFront: boolean): boolean {
   return inFront && dist <= BUBBLE_MAX_DIST;
 }
-
-/** Kiểu bong bóng đang thử (V-328, chưa chọn): `?bong=1|2|3`; 0 = bản hiện tại (thiết kế 2026-11-14.9). */
-export type BubbleStyle = 0 | 1 | 2 | 3;
-
-export function bubbleStyle(search: string): BubbleStyle {
-  const v = Number(new URLSearchParams(search).get('bong'));
-  return v === 1 || v === 2 || v === 3 ? v : 0;
-}
-
-/** Kiểu thử: tin cũ của cùng người nói còn hạn thì giữ chồng phía trên tin mới, tối đa chừng này tin cũ. */
-export const BUBBLE_KEEP_OLD = 2;

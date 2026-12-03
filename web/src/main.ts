@@ -1150,7 +1150,7 @@ async function boot(): Promise<void> {
     const talkTo = talking ? (runner?.dialog.npc ?? null) : null;
     if (talkTo) {
       const n = npcSet.npcs.find((x) => x.id === talkTo);
-      dialogBox.follow(n ? talkAnchor.copy(n.root.position).setY(n.root.position.y + 2.3) : undefined, camera); // bong bóng trên đầu NPC (R-NPC-2)
+      dialogBox.follow(n ? talkAnchor.copy(n.root.position).setY(n.root.position.y + 2.3 * n.root.scale.y) : undefined, camera); // bong bóng trên đầu NPC (R-NPC-2)
     }
     const talkLine = runner?.current?.id ?? null;
     for (const npc of showNearNpcs(npcSet.npcs, pos.x, pos.z)) {

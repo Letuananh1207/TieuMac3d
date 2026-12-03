@@ -3,7 +3,7 @@
  * bong bóng trên đầu + khung kênh / ô nhập. Tách khỏi main.ts như gamePlay.ts.
  */
 import * as THREE from 'three';
-import { BubbleTimer, bubbleStyle } from './chat/bubbleTimer';
+import { BubbleTimer } from './chat/bubbleTimer';
 import { LocalChannel, type ChatChannel } from './chat/chatChannel';
 import { MIN_SEND_GAP_S, type Speaker } from './chat/chatMessage';
 import { NpcChatter } from './chat/npcChatter';
@@ -13,9 +13,9 @@ import { ChatPanel } from './ui/chatPanel';
 import { EmoteBubble } from './ui/emoteBubble';
 import type { EmoteId } from './zones/bieuCam';
 
-/** Bong bóng của mình nằm trên nhãn tên (cao 24) + hở 4 (thiết kế 2026-11-14.9). */
+/** Bong bóng của mình: nhãn tên cao 20 + đuôi chừa ~5 px trên mép nhãn (V-328 — sát đầu, không đè tên). */
 const ABOVE_NAME_TAG = 28;
-/** NPC: neo ngay trên đầu (cao như nút "Nói chuyện"). */
+/** NPC: neo ngay trên đầu (cao như nút "Nói chuyện"), nhân theo cỡ NPC (V-328). */
 const NPC_HEAD = 2.3;
 
 /** Giờ của kênh: giây theo đồng hồ thật (khung kênh hiện giờ:phút). */
@@ -38,9 +38,7 @@ export interface ChatFrame {
 export class ChatRoom {
   private readonly channel: ChatChannel = new LocalChannel();
   private readonly timer = new BubbleTimer();
-  /** kiểu bong bóng thử (V-328, `?bong=1|2|3`) — áp cả bong bóng chat lẫn thoại NPC (class `bong-N` trên body) */
-  private readonly style = bubbleStyle(location.search);
-  private readonly bubbles = new ChatBubbles(document.body, this.style);
+  private readonly bubbles = new ChatBubbles(document.body);
   /** bong bóng hình khi diễn biểu cảm — chỉ trên máy mình, không gửi lên kênh (R-BIEU-3) */
   private readonly emoteBubble = new EmoteBubble();
   private readonly panel: ChatPanel;
@@ -50,7 +48,6 @@ export class ChatRoom {
   private lastSent: number | undefined;
 
   constructor(private readonly npcNames: (id: string) => { name: string; han?: string } | undefined) {
-    if (this.style) document.body.classList.add(`bong-${this.style}`);
     if (new URLSearchParams(location.search).has('debug')) {
       // thử bong bóng từ console: __hocXaChat.noi('câu') · __hocXaChat.npc('<mã NPC>', 'câu')
       Object.assign(window, { __hocXaChat: { noi: (t: string) => this.channel.send(this.me, t, now()), npc: (id: string, t: string) => this.npcSay(id, t) } });
@@ -114,7 +111,7 @@ export class ChatRoom {
     else this.anchor(this.me, f.player.x, f.player.y + f.nameTagHeight, f.player.z, ABOVE_NAME_TAG);
     for (const n of f.npcs) {
       const p = n.root.position;
-      this.anchor(this.anchors.get(n.id)?.speaker ?? this.npcSpeaker(n.id), p.x, p.y + NPC_HEAD, p.z, 4);
+      this.anchor(this.anchors.get(n.id)?.speaker ?? this.npcSpeaker(n.id), p.x, p.y + NPC_HEAD * n.root.scale.y, p.z, 2);
     }
     this.bubbles.update(this.timer.active(t), this.anchors, f.camera, t, f.busy);
     const me = this.anchors.get(this.me.id);

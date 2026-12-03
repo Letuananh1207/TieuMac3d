@@ -93,16 +93,20 @@ body.chatting #joy,body.chatting #joyGhost,body.chatting #actions,body.chatting 
 /* không chồng bảng Biểu cảm / tấm báo nhà (cùng nổi trên hàng hình bên trái — toolbarMay.css), Túi đồ (thanh ẩn → ô đóng) */
 body.bag-open #chatForm,body.bag-open #chatBox{display:none !important}
 
-/* bong bóng trên đầu (R-CHAT-2): đáy đuôi ở điểm neo; bo 12, chữ 14, rộng ≤ 168 (ngang 200) */
+/* bong bóng trên đầu (R-CHAT-2) — V-328 kiểu 1 "giấy kem viền gỗ / son, chữ mực" (chung với thoại NPC .ht-bong — hopThoai.css):
+   chữ 16 đậm vừa, rộng ≤ min(60vw, 260), khung co theo chữ (chatText.coTheoChu), đuôi chỉ xuống; viền: mình ngọc, NPC son, người khác gỗ */
 #chatBubbles{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
-.cb{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;--bg:rgba(244,247,246,.94);--line:1px solid var(--frost-outline)}
-.cb-box{max-width:168px;box-sizing:border-box;padding:7px 11px;border-radius:12px;font-size:14px;line-height:1.4;font-weight:500;color:var(--slate);box-shadow:0 4px 12px rgba(36,50,58,.18);overflow-wrap:anywhere;transform-origin:50% 100%;background:var(--bg);border:var(--line)}
-.cb-box .han{color:var(--jade)}
-.cb-tail{width:12px;height:12px;margin-top:-7px;transform:rotate(45deg);background:var(--bg);border-right:var(--line);border-bottom:var(--line)}
-.cb-player{--bg:rgba(244,247,246,.95);--line:1.5px solid var(--jade)}
-.cb-npc{--bg:#f2eada;--line:1px solid rgba(212,166,74,.75)}
+.cb{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;--line:1.5px solid var(--bb-edge,#a8714a)}
+.cb-box{position:relative;max-width:min(60vw,260px);box-sizing:border-box;padding:9px 15px 10px;border-radius:14px;font-size:16px;line-height:1.4;font-weight:600;color:var(--bb-ink);background:var(--bb-bg);border:var(--line);box-shadow:var(--bb-shadow);overflow-wrap:break-word;text-wrap:pretty;transform-origin:50% 100%}
+.cb-box .han{color:var(--bb-han)}
+.cb-tail{width:13px;height:13px;margin-top:-7px;transform:rotate(45deg);background:var(--bb-bg);border-right:var(--line);border-bottom:var(--line);box-shadow:3px 3px 4px rgba(58,36,24,.12)}
+.cb-player{--line:2px solid var(--jade)}
+.cb-npc{--line:1.5px solid var(--bb-son)}
 .cb-stem{width:1.5px;height:0;background:var(--jade);opacity:.7;position:relative}
 .cb.lifted .cb-tail{display:none}
 .cb.lifted .cb-stem::after{content:"";position:absolute;left:50%;bottom:-3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--jade)}
 .cb:not(.lifted) .cb-stem{display:none}
-@media (orientation:landscape) and (max-height:600px){.cb-box{max-width:200px;padding:6px 10px;font-size:13px}}
+/* hiện: nảy nhẹ (mờ dần giây cuối do JS — bubbleLook) */
+@media (prefers-reduced-motion:no-preference){.cb-box.nay{animation:bb-nay .38s cubic-bezier(.3,1.4,.5,1) both}}
+@keyframes bb-nay{0%{transform:translateY(6px) scale(.6);opacity:0}60%{transform:translateY(0) scale(1.05);opacity:1}100%{transform:none}}
+@media (orientation:landscape) and (max-height:600px){.cb-box{max-width:300px;padding:7px 13px 8px;font-size:15px}}

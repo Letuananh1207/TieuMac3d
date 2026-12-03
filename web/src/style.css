@@ -41,6 +41,8 @@
   /* bảng bài học (giữ tới mốc 3) */
   --ink:#1f1610;
   --paper:#f3e6c8;
+  /* bong bóng nói (V-328 kiểu 1: chat trên đầu + thoại NPC) */
+  --bb-bg:#fbf5ea;--bb-ink:#3b2a1e;--bb-han:#b8392a;--bb-son:#b8392a;--bb-shadow:0 5px 14px rgba(58,36,24,.24),0 1px 2px rgba(58,36,24,.18);
   --lacquer:#a8322a;
   --book-indigo:#2a4361;      /* bìa vải chàm Sách mẫu trang phục — token book-indigo, 2026-11-22.28 */
   --book-indigo-light:#3f5f82;/* đầu sáng gradient bìa — token book-indigo-light */

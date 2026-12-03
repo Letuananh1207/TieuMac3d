@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BubbleTimer, bubbleLook, bubbleStyle, bubbleVisible } from './bubbleTimer';
+import { BubbleTimer, bubbleLook, bubbleVisible } from './bubbleTimer';
 import { LocalChannel } from './chatChannel';
 import { checkSend, type ChatMessage, type Speaker } from './chatMessage';
 import { CHATTER_MAX_S, CHATTER_MIN_S, NPC_LINES, NpcChatter } from './npcChatter';
@@ -149,14 +149,5 @@ describe('NPC nói trên kênh — Lão Canh, Tiểu Líu Lo', () => {
       expect(/\p{Script=Han}/u.test(l)).toBe(false);
       expect([...l].length).toBeLessThanOrEqual(60); // R-CHAT-1
     }
-  });
-});
-
-describe('Kiểu bong bóng thử (V-328)', () => {
-  it('?bong=1|2|3 chọn kiểu; thiếu / lạ → 0 (bản hiện tại)', () => {
-    expect(bubbleStyle('?bong=1')).toBe(1);
-    expect(bubbleStyle('?debug&bong=3')).toBe(3);
-    expect(bubbleStyle('')).toBe(0);
-    expect(bubbleStyle('?bong=7')).toBe(0);
   });
 });
