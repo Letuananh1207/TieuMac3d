@@ -114,6 +114,35 @@ export interface FishKindSpec {
   pattern: 'koi' | 'soc';
 }
 
+/** Loài sinh vật biển (V-311): thần tiên, hề, nóc, đuối, cá ngựa, rùa con, sứa — mỗi loài một dáng riêng. */
+export type SeaCreatureKind = 'than-tien' | 'he' | 'noc' | 'duoi' | 'ca-ngua' | 'rua' | 'sua';
+export const SEA_CREATURE_KINDS: SeaCreatureKind[] = ['than-tien', 'he', 'noc', 'duoi', 'ca-ngua', 'rua', 'sua'];
+
+/**
+ * Cách bơi (V-311): `lang-thang` lượn đường cong ngẫu nhiên trong bán kính `r` (có lúc dừng lơ lửng, ngoái nhìn) ·
+ * `cap-doi` như lang thang nhưng từng đôi cạnh nhau · `quanh` quanh quẩn một tâm (san hô / đá), có lúc đổi chiều ·
+ * `dung` đứng dập dềnh tại chỗ (cá ngựa) · `luon` lượn vòng rộng (đuối, sát nền) · `nhap-nho` nhấp nhô thẳng đứng (sứa).
+ */
+export type SeaCreatureAct = 'lang-thang' | 'cap-doi' | 'quanh' | 'dung' | 'luon' | 'nhap-nho';
+export const SEA_CREATURE_ACTS: SeaCreatureAct[] = ['lang-thang', 'cap-doi', 'quanh', 'dung', 'luon', 'nhap-nho'];
+
+/** Một nhóm sinh vật (V-311): tâm (x, z), độ cao `y` trên nền, vùng bơi bán kính `r`, `count` con (cặp đôi: số đôi), `speed` m/s. */
+export interface SeaCreatureSpec {
+  kind: SeaCreatureKind;
+  act: SeaCreatureAct;
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  count?: number;
+  speed?: number;
+  /** hướng mặt (độ) cho kiểu `dung`; bỏ trống = ngẫu nhiên */
+  rotY?: number;
+}
+
+/** Bảng màu từng loài (V-311) — thứ tự màu ghi ở `DEFAULT_SEA_FLOOR.creatureColors`. */
+export type SeaCreatureColors = Record<SeaCreatureKind, string[]>;
+
 /** Công trình (V-275 đợt 1): danh sách ở `congTrinhBienSpec.ts`; trang trí (V-278): `trangTriBienSpec.ts` — rỗng = như cũ. */
 export interface SeaFloorSpec extends SeaTownSpec, SeaDecorSpec {
   palace: SeaPalaceSpec;
@@ -128,6 +157,12 @@ export interface SeaFloorSpec extends SeaTownSpec, SeaDecorSpec {
   fish: FishSchoolSpec[];
   /** loài cá trộn trong mỗi đàn (V-310, tối đa 3 — một draw call cho cả đàn); rỗng = cá trơn màu `colors.fish` */
   fishKinds: FishKindSpec[];
+  /** sinh vật biển khác dáng, bơi đủ kiểu (V-311); rỗng = không có (như cũ) */
+  creatures: SeaCreatureSpec[];
+  /** màu từng loài sinh vật (V-311) */
+  creatureColors: SeaCreatureColors;
+  /** ẩn sinh vật / cá cách nhân vật xa hơn số này (m, V-311) — 0 = luôn hiện */
+  creatureHideDist: number;
   /** độ đậm vệt nắng 0…1 (cộng màu `colors.beam` × số này — số nhỏ, vì cộng sau khi đổi sang sRGB) */
   beamOpacity: number;
   /** cuội viền hai mép lối đi (`paths`) */
@@ -198,6 +233,17 @@ export const DEFAULT_SEA_FLOOR: SeaFloorSpec = {
     { back: '#f08418', belly: '#ffe07a', stripe: '#d9620e', fin: '#ffb85a', eye: '#1c1a22', glint: '#ffffff', pattern: 'soc' }, // vàng – cam
     { back: '#2f9f9c', belly: '#eef6f6', stripe: '#bfe3e0', fin: '#8fe0d6', eye: '#1c1a22', glint: '#ffffff', pattern: 'soc' }, // xanh ngọc – bạc
   ],
+  creatures: [],
+  creatureColors: {
+    'than-tien': ['#f4f1e6', '#2c2f3a', '#ffd45e', '#fff7d6'], // thân bạc, sọc đứng, vây vàng, mép vây
+    he: ['#ff7a1a', '#fffaf2', '#2a2128', '#ffb15a'], // cam, sọc trắng, viền đen, vây
+    noc: ['#e9c26a', '#fff3cf', '#9a6b3a', '#f6a96b'], // lưng vàng đất, bụng kem, chấm nâu, vây
+    duoi: ['#6fa7c9', '#f2f6f4', '#3f6f93', '#a9d4e6'], // lưng xanh, bụng trắng, đốm, mép cánh
+    'ca-ngua': ['#ffb238', '#ffe08a', '#e06a2a', '#ffd2a0'], // vàng cam, khoang sáng, đậm, vây
+    rua: ['#5fae7c', '#3f7d5a', '#c9b06a', '#a6dcb0'], // da xanh, mai đậm, viền mai, bụng nhạt
+    sua: ['#f3b6e6', '#fff0fb', '#c58bf0', '#ffe2f6'], // hồng tím, mép sáng, xúc tu, lõi
+  },
+  creatureHideDist: 0,
   beamOpacity: 0.1,
   pathPebbles: false,
   yardPebbles: false,

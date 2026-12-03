@@ -14,6 +14,7 @@ import { townFootprints } from './congTrinhBienSpec';
 import { addSeaTown } from './congTrinhBien';
 import { addPalace } from './cungVoSo';
 import { addBubbles, addFish } from './dongBien';
+import { addCreatures } from './sinhVatBien';
 import { branchCoralGeometry, instMaterial, onPath, PEBBLE_GAP, pebbleGeometry, shadeY, tubeCoralGeometry, v3, type V3 } from './hinhBien';
 import { lambert } from './materials';
 import { seededRandom } from './random';
@@ -368,12 +369,14 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   const showCells = cells.build(scene, look);
   const bubbles = addBubbles(scene, f, groundY);
   const fish = addFish(scene, f, look, groundY);
+  const creatures = addCreatures(scene, f, look, groundY);
   return {
     pads,
     glow: built.glow,
     update(dt, player) {
       bubbles(dt);
       fish(dt);
+      creatures(dt, player);
       showCells(player);
     },
   };

@@ -1,6 +1,6 @@
 /** Long Cung (V-110 — `cungNgocSpec.ts`): Cung Vỏ Sò, bãi cát, hang đá, trai ngọc, san hô, rong, vệt nắng, bong bóng, cá; công trình
  *  V-275 (quảng trường, nhà ốc, cột rồng, đèn, thuỷ trại, chòi — `congTrinhBienSpec.ts`) — rỗng / tắt = như cũ. */
-import { checkSeaFloor, DEFAULT_SEA_FLOOR, type SeaFloorSpec } from '../cungNgocSpec';
+import { checkSeaFloor, DEFAULT_SEA_FLOOR, SEA_CREATURE_ACTS, SEA_CREATURE_KINDS, type SeaFloorSpec } from '../cungNgocSpec';
 import { definePart } from '../sceneParts';
 
 export const seaFloorPart = definePart({
@@ -15,6 +15,7 @@ export const seaFloorPart = definePart({
     'seaFloor.kelp': item({ x: 0, z: 0, r: 0, count: 0 }, { h: 0 }, all(positive('r', 'count'), range('h', 0.5, 3))),
     'seaFloor.beams': item({ x: 0, z: 0, w: 0 }, { tilt: 0 }, all(positive('w'), range('tilt', -45, 45))),
     'seaFloor.bubbles': item({ x: 0, z: 0, count: 0 }, { spread: 0 }, positive('count')),
+    'seaFloor.creatures': item({ kind: 'he', act: 'lang-thang', x: 0, y: 0, z: 0, r: 0 }, { count: 0, speed: 0, rotY: 0 }, all(oneOf('kind', SEA_CREATURE_KINDS), oneOf('act', SEA_CREATURE_ACTS), range('y', 0.2, 12), range('r', 0, 20))),
     'seaFloor.fish': item({ x: 0, y: 0, z: 0, r: 0, count: 0, speed: 0 }, {}, positive('r', 'count')),
     // công trình V-275 đợt 1 (`congTrinhBienSpec.ts`)
     'seaFloor.plazas': item({ x: 0, z: 0, r: 0 }, {}, positive('r')),
