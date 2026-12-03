@@ -47,6 +47,7 @@ Mức độ:
 **Lịch sử**
 - 2026-12-03: ghi + sửa (V-314) → chờ thử máy.
 ### L-?1 · Cỏ trồi lên phủ mấy bậc trên của Thiên Bậc (thang lên sân Truyền Tống Đài)
+### L-45 · Cỏ trồi lên phủ mấy bậc trên của Thiên Bậc (thang lên sân Truyền Tống Đài)
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ (nhìn thấy rõ, vẫn đi được) · Phần: mặt đất — `design/scene/scene.json` `terrain.stairs[0]` (Thiên Bậc), `stairs[1]` (bậc Bến xuống nam), `stairs[2]` (bậc đá đông Đồi Chè); `web/src/scene/terrainHeight.ts`
 - Báo: 2026-12-03 (V-318) — "phần thang lên đài chỗ này đang bị lỗi". Ảnh `docs/tasks/anh/V318-thang-dai.png` (ban đêm): nhân vật đứng dưới bậc đá rộng lên sân có lan can đá, hai đèn đá đầu bậc; nền cỏ xanh trồi lên phủ lấp các bậc trên — mặt cỏ cắt ngang thang, mấy bậc trên chìm dưới cỏ.
