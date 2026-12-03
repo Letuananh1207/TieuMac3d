@@ -1232,9 +1232,10 @@ export interface SceneSpec extends PartSpecs {
     lampGlow: number;
     /**
      * Đĩa sáng ấm trên sàn quanh đèn trong gian nhà vào được (V-307, `quangDen.ts` `addRoomPools`): màu, độ đậm 0…1 lúc
-     * đèn sáng hẳn (0 = không đĩa sáng). Thiếu trong đặc tả = mặc định.
+     * đèn sáng hẳn (0 = không đĩa sáng); `tint` / `tintOpacity` = màu nhuộm ấm vách + trần gian ban đêm (0 = không nhuộm).
+     * Thiếu trong đặc tả = mặc định.
      */
-    roomPool: { color: string; opacity: number };
+    roomPool: { color: string; opacity: number; tint: string; tintOpacity: number };
   };
   /**
    * `pattern`: kiểu gạch lát (`PAVE_PATTERNS`); `vuong` lấy `color` làm màu viên gạch, bỏ qua `brickHue`.
@@ -1600,7 +1601,7 @@ export const DEFAULT_SCENE: SceneSpec = {
     sunIntensity: 0.85,
     sunPosition: [-12, 20, 8],
     lampGlow: 0,
-    roomPool: { color: '#ff9e48', opacity: 0.6 },
+    roomPool: { color: '#ff9e48', opacity: 0.6, tint: '#ff9a45', tintOpacity: 1 },
   },
   ground: { size: 90, color: '#5b3f37', brickHue: 10, pattern: 'gach', variation: 0.18 },
   // tắt: cảnh gốc phẳng. Giá trị dưới là gợi ý cho hướng "cao nguyên giữa biển mây" (docs/tham_khao/dia-hinh-tong-mon.md)

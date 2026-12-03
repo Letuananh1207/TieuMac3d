@@ -17,7 +17,7 @@ import { addStairs, gapForBridge, stairLayout, type StairLayout } from './cau_th
 import { CUSHION_R } from './do_pho';
 import { roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
 import { addInterior, type LocalBox } from './noi_that';
-import { bookStack, brushSet, rug, scrollRack } from './trang_tri_trong';
+import { bookStack, brushSet, rug, scrollRack, vase } from './trang_tri_trong';
 import type { Shell } from './vao_trong';
 
 const BAYS = 6;
@@ -113,7 +113,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const stairs = lauSachStairs(b, style);
   const furnished = addInterior(g, b, style, 'thu-vien', plat, '');
   addStairs(g, stairs, style);
-  const decor = addLibraryDecor(g, plat, iw, id);
+  const decor = addLibraryDecor(g, plat, iw, id, h1);
 
   /* ---------- trần, hiên lửng, tầng 2, mái (mờ khi ở trong; sàn + tường tầng 2 hiện khi đứng trên tầng 2) ---------- */
   addBeamBand(fade, w, d, y1 - 0.5, style);
@@ -197,7 +197,7 @@ const DESK_WOOD = '#3a2418';
  * đứng (kỵ lửa — không đèn lồng treo) + đèn dầu chụp giấy trên án đọc giữa. Không chắn lối cửa → án đọc giữa (nội thất
  * thư viện `noi_that.ts`). Trả hộp va chạm (toạ độ nhà) + đèn.
  */
-function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number): { boxes: LocalBox[]; lights: LocalLight[] } {
+function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number, h1: number): { boxes: LocalBox[]; lights: LocalLight[] } {
   const lights: LocalLight[] = [];
   const boxes: LocalBox[] = [];
   const top = plat + 0.05; // mặt sàn gỗ
@@ -214,14 +214,18 @@ function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number): 
     boxes.push({ x, z, w: LOW_DESK.w + 0.1, d: LOW_DESK.d + 0.1 });
     // giá cuộn thư trước kệ sau, đèn giấy đứng cạnh án, chồng sách sát chân kệ bên (gần cửa)
     boxes.push(scrollRack(g, s * (iw / 2 - 4.2), -id / 2 + 1.95, top, 1.3));
+    boxes.push(vase(g, s * (iw / 2 - 3.0), -id / 2 + 1.95, top, 'cuon', 1.3)); // ống cắm cuộn cạnh giá
     standingLamp(g, lights, s * (iw / 2 - 1.95), top, 1.6, 2.2);
     boxes.push({ x: s * (iw / 2 - 1.95), z: 1.6, w: 0.5, d: 0.5 });
     bookStack(g, s * (iw / 2 - 0.75), id / 2 - 1.05, top, 5, s > 0 ? 1 : 3);
     bookStack(g, s * (iw / 2 - 1.2), id / 2 - 0.95, top, 3, s > 0 ? 4 : 2);
     boxes.push({ x: s * (iw / 2 - 1), z: id / 2 - 1, w: 1, d: 0.6 });
   }
-  tableLamp(g, lights, -0.55, plat + 0.78, 0.1, top, 2); // đèn dầu chụp giấy trên án đọc giữa
+  tableLamp(g, lights, -0.55, plat + 0.78, 0.1, top, 2, true); // đèn dầu chụp giấy trên án đọc giữa (kỵ lửa)
   bookStack(g, 0.5, -0.1, plat + 0.78, 3, 1);
-  roomWash(lights, 0, 0, top, iw - 0.6, id - 0.6);
+  roomWash(lights, 0, 0, top, iw - 0.6, id - 0.6, 0.35, h1 - 0.05);
+  // dầm gỗ ấm + ván trần gỗ sáng dưới sàn tầng 2
+  g.add(box(iw - 0.5, 0.03, id - 0.5, '#c08a58', 0, plat + h1 - 0.015, 0));
+  for (const x of columnXs(iw - 0.6, (iw - 0.6) / 6).slice(1, -1)) g.add(box(0.24, 0.26, id - 0.3, '#9a6a44', x, plat + h1 - 0.13, 0));
   return { boxes, lights };
 }

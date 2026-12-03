@@ -64,6 +64,9 @@ import type { PartApis, PartBuilder, PartBuilt, PartCtx, PartStage } from './par
 
 /** Bán kính quầng đèn tối đa ban đêm (m) — quầng cộng màu tốn điểm ảnh trên máy yếu (kế hoạch 2026-11-14-ngay-dem). */
 const NIGHT_GLOW_MAX = 1.1;
+/** Quầng đèn trong gian (V-307): bán kính tối đa (m), độ đậm lúc đèn sáng hẳn. */
+const ROOM_GLOW_MAX = 0.75;
+const ROOM_GLOW_OPACITY = 0.7;
 
 /** Cảnh đã dựng; trường của `PartApis` (vd. `farm`) đến từ phần cảnh (`partBuild.ts`). */
 export interface World extends PartApis {
@@ -334,7 +337,21 @@ function* worldSteps(
   const roomLights = rooms.flatMap((r) => (r.lights ? [r.lights] : []));
   if (dn ? detail >= 1 : spec.light.lampGlow > 0) {
     const pool = spec.light.roomPool;
-    addRoomPools(scene, roomLights.flatMap((l) => l.pools), pool.color, pool.opacity, dn, spec.light.lampGlow);
+    const all = roomLights.flatMap((l) => l.pools);
+    addRoomPools(scene, all, pool.color, pool.opacity, dn, spec.light.lampGlow);
+    // nhuộm ấm vách + trần (nhân màu) — 1 draw call
+    addRoomPools(scene, all.filter((p) => p.kind !== 'san'), pool.tint, pool.tintOpacity, dn, spec.light.lampGlow, true);
+    // quầng quanh lòng đèn trong gian: riêng một lớp màu cam ấm (không trắng), nhỏ hơn quầng ngoài trời — 1 draw call
+    if (isSoft(spec.look)) {
+      const look = { ...spec.look, lanternGlow: { color: pool.color, size: Math.min(spec.look.lanternGlow.size, ROOM_GLOW_MAX) } };
+      const inGlow = addLanternGlow(scene, roomLights.flatMap((l) => l.glow), look, dn ? 1 : spec.light.lampGlow);
+      if (inGlow && dn) {
+        const m = inGlow.material as THREE.MeshBasicMaterial;
+        m.userData.lampOpacity = ROOM_GLOW_OPACITY; // apGio: độ mờ theo giờ, ban ngày ẩn
+        m.opacity = 0;
+        m.visible = false;
+      }
+    }
   }
   buildParts('den'); // Chợ Đêm Đèn Hoa (V-108), Thành Cát Ngủ Quên (V-112), Long Cung (V-110)
   let glow: THREE.InstancedMesh | null = null;
@@ -342,7 +359,7 @@ function* worldSteps(
   if (isSoft(spec.look) && (dn ? detail >= 1 : spec.light.lampGlow > 0)) {
     // quầng sáng giả: đèn lồng trên dây + hộp đèn đèn đá (quangDen.ts) — chỉ khi đèn đang sáng (`light.lampGlow`)
     const stone = spec.props.filter((p) => p.kind === 'den-da').map((p) => new THREE.Vector3(p.x, (p.y ?? base(p.x, p.z)) + DEN_DA_LIGHT_Y * (p.scale ?? 1), p.z));
-    glow = addLanternGlow(scene, [...lanternSpots, ...stone, ...parts.flatMap((p) => p.out.glow ?? []), ...roomLights.flatMap((l) => l.glow)], spec.look, dn ? 1 : spec.light.lampGlow, dn ? NIGHT_GLOW_MAX : Infinity);
+    glow = addLanternGlow(scene, [...lanternSpots, ...stone, ...parts.flatMap((p) => p.out.glow ?? [])], spec.look, dn ? 1 : spec.light.lampGlow, dn ? NIGHT_GLOW_MAX : Infinity);
   }
   addFences(scene, colliders, spec, groundY);
   if (spec.well.enabled) addWell(scene, colliders, spec.well, base(spec.well.x, spec.well.z));

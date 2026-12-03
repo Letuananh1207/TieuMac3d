@@ -623,6 +623,7 @@ function checkConsistency(s: SceneSpec): string[] {
   out.push(...checkBounds(s));
   if (!(s.light.lampGlow >= 0 && s.light.lampGlow <= 1)) out.push(`light.lampGlow: 0…1 (đang ${s.light.lampGlow})`);
   if (!(s.light.roomPool.opacity >= 0 && s.light.roomPool.opacity <= 1)) out.push(`light.roomPool.opacity: 0…1 (đang ${s.light.roomPool.opacity})`);
+  if (!(s.light.roomPool.tintOpacity >= 0 && s.light.roomPool.tintOpacity <= 1)) out.push(`light.roomPool.tintOpacity: 0…1 (đang ${s.light.roomPool.tintOpacity})`);
   if (t.enabled && t.size > 0 && t.cell > 0) out.push(...checkOnFlatGround(s));
   if (t.enabled) {
     t.stairs.forEach((st, i) => {

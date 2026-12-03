@@ -132,7 +132,7 @@ export function tiemMay(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const lights: LocalLight[] = [];
   for (const x of [-1.8, 1.8]) hangingLantern(g, lights, x, y0 + h, 0.5, y0 + 0.03, style, 0.85, 2.2);
   tableLamp(g, lights, 1.65, y0 + 0.03 + 1.0, -0.95, y0 + 0.03, 1.6);
-  roomWash(lights, 0, (zf + zb) / 2, y0 + 0.03, w - 2 * WALL, zf - zb - WALL);
+  roomWash(lights, 0, (zf + zb) / 2, y0 + 0.03, w - 2 * WALL, zf - zb - WALL, 0.35, h - 0.03);
 
   const boxes: LocalBox[] = [
     // tường sau, hai tường bên, mặt tiền hai bên cửa — che tầm nhìn camera (R-DIEU-4)

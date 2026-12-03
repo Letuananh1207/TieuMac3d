@@ -67,10 +67,23 @@ export interface Room {
   update(dt: number, inside: boolean, y?: number, eye?: { x: number; z: number }): void;
 }
 
+/** Tấm sáng ấm theo toạ độ cảnh (`LocalPool` đã đổi chỗ + hướng). */
+export interface RoomPool {
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  k: number;
+  kind: 'san' | 'tran' | 'tuong';
+  /** hướng pháp tuyến tấm vách (radian, toạ độ cảnh) */
+  rotY: number;
+  h: number;
+}
+
 /** Đèn trong gian theo toạ độ cảnh (V-307). */
 export interface RoomLights {
   glow: THREE.Vector3[];
-  pools: { x: number; y: number; z: number; r: number; k: number }[];
+  pools: RoomPool[];
 }
 
 /** Đèn của vỏ nhà đổi sang toạ độ cảnh. */
@@ -80,7 +93,8 @@ export function worldLights(b: BuildingSpec, lights: NonNullable<Shell['lights']
   for (const l of lights) {
     const [x, z] = toWorld(b, l.x, l.z);
     if (l.y >= 0) glow.push(new THREE.Vector3(x, y0 + l.y, z)); // y < 0: ánh phủ sàn, không lòng đèn
-    if (l.pool) pools.push({ x, y: y0 + l.pool.y, z, r: l.pool.r, k: l.pool.k ?? 1 });
+    const p = l.pool;
+    if (p) pools.push({ x, y: y0 + p.y, z, r: p.r, k: p.k ?? 1, kind: p.kind ?? 'san', rotY: (p.rotY ?? 0) + ((b.rotY ?? 0) * Math.PI) / 180, h: p.h ?? p.r });
   }
   return { glow, pools };
 }

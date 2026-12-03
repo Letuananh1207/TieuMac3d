@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { lambert } from '../materials';
 import { box, column } from './hinh';
+import { paintingPlane, type Motif } from './tranh_thuy_mac';
 import type { LocalBox } from './noi_that';
 
 const WOOD = '#3a2418';
@@ -29,29 +30,48 @@ const SCROLL_END = '#7a3b2c';
 /** Hướng mặt tranh / vật sát tường: 'z' = mặt nhìn +z (treo tường sau), '-x' / 'x' = treo tường bên. */
 type Face = 'z' | 'x' | '-x' | '-z';
 
-/** Đặt khối `w` (dọc tường) × `h` × `t` (dày) sát tường theo hướng `face`, tâm (x, y, z), lệch ra khỏi tường `off`. */
-function onWall(g: THREE.Object3D, face: Face, w: number, h: number, t: number, color: string, x: number, y: number, z: number, off = 0): void {
-  if (face === 'z' || face === '-z') g.add(box(w, h, t, color, x, y, z + (face === 'z' ? off : -off)));
-  else g.add(box(t, h, w, color, x + (face === 'x' ? off : -off), y, z));
-}
+const FACE_ROT: Record<Face, number> = { z: 0, '-z': Math.PI, x: Math.PI / 2, '-x': -Math.PI / 2 };
 
-/** Tranh sơn thuỷ treo vách: khung gỗ, giấy, ba khối núi mực nhạt + dải nước; không chữ (R-HUD-4). */
-export function painting(g: THREE.Object3D, face: Face, x: number, y: number, z: number, w = 1.1, h = 1.5): void {
-  onWall(g, face, w + 0.1, h + 0.1, 0.04, WOOD, x, y, z, 0.02);
-  onWall(g, face, w, h, 0.04, PAPER, x, y, z, 0.04);
-  // núi: ba khối cao thấp — trục dọc tường của tranh
-  const along = (u: number): [number, number] => (face === 'z' || face === '-z' ? [x + u * w, z] : [x, z + u * w]);
-  const peaks: [number, number, number][] = [
-    [-0.18, 0.42, 0.32],
-    [0.12, 0.3, 0.5],
-    [0.24, 0.36, 0.2],
-  ];
-  peaks.forEach(([u, pw, ph], i) => {
-    const [px, pz] = along(u);
-    onWall(g, face, pw * w, ph * h, 0.02, INK[i % INK.length], px, y - h * 0.18 + (ph * h) / 2 - 0.05, pz, 0.065);
-  });
-  const [wx, wz] = along(0);
-  onWall(g, face, w * 0.8, 0.04, 0.02, INK[2], wx, y - h * 0.32, wz, 0.065);
+/**
+ * Tranh thuỷ mặc treo vách (V-307 vòng 2 — ảnh vẽ bằng code `tranh_thuy_mac.ts`, không chữ R-HUD-4): `khung` = khung gỗ
+ * bốn cạnh; `cuon` = cuộn treo có trục gỗ trên / dưới (đầu trục núm), dây treo tam giác lên đinh. `motif` thiếu: theo chỗ đặt
+ * (tranh ngang `w` > `h` lấy ô ngang).
+ */
+export function painting(g: THREE.Object3D, face: Face, x: number, y: number, z: number, w = 1.1, h = 1.5, kind: 'khung' | 'cuon' = 'khung', motif?: Motif): void {
+  const wide = w > h;
+  const pick = Math.abs(Math.round(x * 3 + z * 7));
+  const m: Motif = motif ?? ((wide ? 4 + (pick % 2) : pick % 4) as Motif);
+  const grp = new THREE.Group();
+  grp.position.set(x, y, z);
+  grp.rotation.y = FACE_ROT[face];
+  const plane = paintingPlane(w, h, m);
+  plane.position.z = 0.05;
+  grp.add(plane);
+  if (kind === 'khung') {
+    grp.add(box(w + 0.12, h + 0.12, 0.04, WOOD, 0, 0, 0.02)); // lưng
+    for (const s of [-1, 1]) {
+      grp.add(box(w + 0.12, 0.06, 0.06, WOOD, 0, (s * (h + 0.06)) / 2, 0.05));
+      grp.add(box(0.06, h + 0.12, 0.06, WOOD, (s * (w + 0.06)) / 2, 0, 0.05));
+    }
+  } else {
+    for (const s of [-1, 1]) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(s > 0 ? 0.025 : 0.035, s > 0 ? 0.025 : 0.035, w + (s > 0 ? 0.08 : 0.16), 8), lambert(s > 0 ? WOOD_MID : WOOD));
+      rod.rotation.z = Math.PI / 2;
+      rod.position.set(0, (s * h) / 2 + s * 0.02, 0.06);
+      grp.add(rod);
+      if (s < 0) for (const e of [-1, 1]) grp.add(box(0.05, 0.08, 0.08, SCROLL_END, (e * (w + 0.2)) / 2, -h / 2 - 0.02, 0.06)); // núm trục dưới
+    }
+    // dây treo hình tam giác từ hai đầu trục trên lên đinh
+    const top = h / 2 + 0.02;
+    const peak = top + 0.28;
+    for (const e of [-1, 1]) {
+      const len = Math.hypot(w / 2, peak - top);
+      const cord = box(0.012, len, 0.012, '#3e2e24', (e * w) / 4, (top + peak) / 2, 0.06);
+      cord.rotation.z = e * Math.atan2(w / 2, peak - top);
+      grp.add(cord);
+    }
+  }
+  g.add(grp);
 }
 
 /** Bình phong gấp 4 tấm dài theo trục `alongX` (true = dọc x), tâm (x, z) trên sàn `y`. Trả hộp va chạm. */
@@ -157,12 +177,12 @@ export function bookStack(g: THREE.Object3D, x: number, z: number, y: number, n 
   }
 }
 
-/** Giá cuộn (kệ ô vuông cắm cuộn thư): khung gỗ 3 × 3 ô, mỗi ô 2–3 cuộn giấy đầu son. Mặt nhìn +z. Trả hộp va chạm. */
+/** Giá cuộn (kệ ô vuông cắm cuộn thư): khung gỗ 3 × 3 ô, mỗi ô 2–3 cuộn giấy đầu son. Mặt nhìn +z (`alongX`) / −x. Trả hộp va chạm. */
 export function scrollRack(g: THREE.Object3D, x: number, z: number, y: number, w = 1.3, alongX = true): LocalBox {
   const H = 1.5;
   const D = 0.45;
   const add = (dx: number, yy: number, dz: number, bw: number, bh: number, bd: number, color: string): void => {
-    g.add(alongX ? box(bw, bh, bd, color, x + dx, yy, z + dz) : box(bd, bh, bw, color, x + dz, yy, z + dx));
+    g.add(alongX ? box(bw, bh, bd, color, x + dx, yy, z + dz) : box(bd, bh, bw, color, x - dz, yy, z + dx)); // dọc z: lưng về +x (sát tường phải)
   };
   add(0, y + H / 2, -D / 2 + 0.02, w, H, 0.04, WOOD);
   for (let i = 0; i <= 3; i++) add(-w / 2 + (i * w) / 3, y + H / 2, 0, 0.05, H, D, WOOD);
@@ -185,12 +205,49 @@ export function scrollRack(g: THREE.Object3D, x: number, z: number, y: number, w
         } else {
           m.rotation.z = Math.PI / 2;
           m.position.set(x, oy, z + ox);
-          g.add(m, box(0.03, 0.11, 0.11, SCROLL_END, x + D / 2 - 0.02, oy, z + ox));
+          g.add(m, box(0.03, 0.11, 0.11, SCROLL_END, x - D / 2 + 0.02, oy, z + ox));
         }
       }
     }
   }
   return alongX ? { x, z, w: w + 0.1, d: D + 0.1 } : { x, z, w: D + 0.1, d: w + 0.1 };
+}
+
+/**
+ * Bình gốm cao: `mai` = cắm cành mai (nhánh mực + nụ hồng) — đặt trên quầy / án; `cuon` = ống cắm cuộn thư (bình sát đất).
+ * Trả hộp va chạm (bình đặt sàn).
+ */
+export function vase(g: THREE.Object3D, x: number, z: number, y: number, kind: 'mai' | 'cuon', scale = 1): LocalBox {
+  const k = scale;
+  g.add(column(0.11 * k, 0.08 * k, CELADON, x, y, z, 10));
+  g.add(column(0.17 * k, 0.3 * k, CELADON, x, y + 0.08 * k, z, 10));
+  g.add(column(0.08 * k, 0.16 * k, CELADON, x, y + 0.38 * k, z, 10));
+  g.add(column(0.1 * k, 0.04 * k, '#6f9a86', x, y + 0.54 * k, z, 10));
+  const top = y + 0.56 * k;
+  if (kind === 'mai') {
+    const twigs: [number, number, number, number][] = [
+      [0.25, 0.65, 0.1, -0.35],
+      [-0.18, 0.5, -0.05, 0.4],
+      [0.05, 0.8, 0.12, 0.05],
+    ];
+    for (const [dx, h, dz, tilt] of twigs) {
+      const t = box(0.025 * k, h * k, 0.025 * k, '#3e2e24', x + (dx * k) / 2, top + (h * k) / 2, z + (dz * k) / 2);
+      t.rotation.z = tilt;
+      g.add(t);
+      for (const f of [0.55, 0.8, 1]) {
+        const bx = x + dx * k * f * 0.9;
+        g.add(box(0.06 * k, 0.06 * k, 0.06 * k, '#d9606a', bx, top + h * k * f * 0.95, z + dz * k * f));
+      }
+    }
+  } else {
+    for (const [dx, dz, h] of [[-0.06, 0, 0.5], [0.05, 0.04, 0.6], [0.02, -0.06, 0.45], [-0.02, 0.07, 0.55]] as const) {
+      const r = column(0.035 * k, h * k, SCROLL, x + dx * k, top - 0.25 * k, z + dz * k, 6);
+      r.rotation.z = dx * 1.5;
+      g.add(r);
+      g.add(box(0.07 * k, 0.03 * k, 0.07 * k, SCROLL_END, x + dx * k * 1.6, top - 0.25 * k + h * k, z + dz * k));
+    }
+  }
+  return { x, z, w: 0.45 * k, d: 0.45 * k };
 }
 
 /** Giá bút + nghiên mực + giấy chặn trên mặt bàn `top` (án thầy / bàn đọc). */

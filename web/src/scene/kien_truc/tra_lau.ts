@@ -13,13 +13,13 @@ import { addBeamBand, addLanterns, addSign, hk, type Style } from './chi_tiet';
 import { addStairs, gapForBridge, stairLayout, type StairLayout } from './cau_thang';
 import { columnXs } from './dien';
 import { CUSHION_R, FURN, guqinTable, longTeaTable, soloSeat, STOOL_H, STOOL_R, TEA_STOOLS, TEA_W, teaBed, teaTable, type LocalSeat } from './do_pho';
-import { hangingLantern, roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
+import { gauzeLantern, hangingLantern, roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
 import { box, column } from './hinh';
 import { RAIL_H, upperRail } from './lau_sach';
 import { gableHipRoof, skirt } from './mai';
 import type { LocalBox } from './noi_that';
 import { rect, teaServiceLocal, type ServiceFloor } from './tra_lau_phuc_vu';
-import { bambooBlind, brazierKettle, foldingScreen, painting, pottedPlant, rug, tableRunner, teaCabinet } from './trang_tri_trong';
+import { bambooBlind, brazierKettle, foldingScreen, painting, pottedPlant, rug, tableRunner, teaCabinet, vase } from './trang_tri_trong';
 import { frontRamp, type LocalPad, type Shell } from './vao_trong';
 
 /** Nền thấp (m) — một bậc; dốc trước mặt tiền dài `RAMP` để bước lên. */
@@ -53,6 +53,9 @@ const DOUBLE_Z = 1.2;
 const TEA_Z = 0.6;
 /** cao mặt bàn trà tầng 1 (`do_pho.ts` `teaTable`) — khăn trải bàn (V-307) */
 const TEA_TOP = 0.75 * FURN;
+/** dầm trần gỗ ấm (V-307 vòng 2) */
+const CEIL_BEAM = '#9a6a44';
+const CEIL_BOARD = '#c08a58';
 const GUQIN_IN = { x: 1.8, z: 1.2 };
 const CUSHION = '#8a3b2c';
 const POT = '#5a3a2a';
@@ -141,22 +144,27 @@ export function traLau(g: THREE.Group, b: BuildingSpec, style: Style, fade: THRE
   const backZ = -d / 2 + WALL; // mặt trong tường sau
   const sideX = w / 2 - WALL; // mặt trong tường hồi
   const counterTop = PLAT + 1.01;
-  roomWash(lights, 0, 0, PLAT + 0.04, w - 2 * WALL, d - 2 * WALL);
+  roomWash(lights, 0, 0, PLAT + 0.04, w - 2 * WALL, d - 2 * WALL, 0.35, h1 - 0.04);
+  // dầm gỗ ấm dưới sàn lầu (trần tầng 1): dọc theo chiều sâu ở giữa mỗi gian (đèn treo từ đây) + hai dầm ngang
+  for (let i = 0; i < xs.length - 1; i++) g.add(box(0.24, 0.26, d - 2 * WALL, CEIL_BEAM, (xs[i] + xs[i + 1]) / 2, y1 - 0.13, 0));
+  for (const z of [-d / 4, d / 4]) g.add(box(w - 2 * WALL, 0.2, 0.2, CEIL_BEAM, 0, y1 - 0.36, z));
+  g.add(box(w - 2 * WALL, 0.03, d - 2 * WALL, CEIL_BOARD, 0, y1 - 0.015, 0)); // ván trần gỗ sáng
   for (let i = 0; i < xs.length - 1; i++) {
     const tx = (xs[i] + xs[i + 1]) / 2;
     rug(g, tx, TEA_Z, PLAT + 0.04, 3.6, 3.6, '#7a3e32', '#c9a86a');
     tableRunner(g, tx, TEA_Z, PLAT + TEA_TOP, TEA_W);
-    hangingLantern(g, lights, tx, y1, TEA_Z, PLAT, style, 0.9, 2.6);
+    hangingLantern(g, lights, tx, y1 - 0.26, TEA_Z, PLAT, style, 0.6, 2.6);
     bambooBlind(g, tx, d / 2 - 0.2, y1 - 0.05, xs[i + 1] - xs[i] - 0.6, 0.85); // mành trúc cuộn nửa trên mặt tiền
   }
   tableLamp(g, lights, -w * 0.15, counterTop, -d / 2 + 1.1, PLAT, 1.6);
   tableLamp(g, lights, w * 0.19, counterTop, -d / 2 + 1.1, PLAT, 1.6);
   brazierKettle(g, w * 0.12, -d / 2 + 1.1, counterTop); // lò than ấm nước trên quầy
-  painting(g, 'z', 0, PLAT + 2.75, backZ, 2.4, 1.1); // tranh ngang trên quầy
-  painting(g, 'z', -w / 2 + 3.7, PLAT + 2.3, backZ, 1.1, 1.6);
-  painting(g, 'z', w / 2 - 2.6, PLAT + 2.95, backZ, 1.1, 1.3);
-  painting(g, 'x', -sideX, PLAT + 2.3, 2.6, 1.0, 1.5);
-  painting(g, '-x', sideX, PLAT + 2.3, 2.6, 1.0, 1.5);
+  painting(g, 'z', 0, PLAT + 2.75, backZ, 2.4, 1.1, 'khung', 4); // tranh ngang núi mây trên quầy
+  painting(g, 'z', -w / 2 + 3.7, PLAT + 2.3, backZ, 0.9, 1.9, 'cuon', 1);
+  painting(g, 'z', w / 2 - 2.6, PLAT + 2.95, backZ, 1.1, 1.3, 'khung', 0);
+  painting(g, 'x', -sideX, PLAT + 2.4, 2.6, 0.85, 1.8, 'cuon', 2);
+  painting(g, '-x', sideX, PLAT + 2.4, 2.6, 0.85, 1.8, 'cuon', 3);
+  vase(g, -1.1, -d / 2 + 1.1, counterTop, 'mai', 1.1); // bình mai trên quầy
   const decor: LocalBox[] = [
     teaCabinet(g, w / 2 - 2.6, backZ + 0.22, PLAT), // kệ ấm chén góc sau – đông
     foldingScreen(g, -sideX + 0.35, -1.0, PLAT, false, 2.2), // bình phong sát hồi trái
@@ -235,8 +243,8 @@ export function traLau(g: THREE.Group, b: BuildingSpec, style: Style, fade: THRE
   addLanterns(fade, [[-hw, y2 + 0.2, hd], [hw, y2 + 0.2, hd]], style);
   // đèn lồng dưới hiên lửng mặt tiền + quanh hàng cột tầng 2 (V-307): đêm sáng mặt tiền, quầng xuống sân / sàn lầu
   for (const x of [xs[1], xs[2]]) {
-    hangingLantern(g, lights, x, y1 - 0.55, d / 2 + 0.75, 0, style, 0.25, 1.8);
-    for (const z of [-cz + 0.1, cz - 0.1]) hangingLantern(g, lights, x, y2, z, yf, style, 0.3, 2.2);
+    gauzeLantern(g, lights, x, y1 - 0.55, d / 2 + 0.75, 0, 0.2, 1.8);
+    for (const z of [-cz + 0.1, cz - 0.1]) gauzeLantern(g, lights, x, y2, z, yf, 0.25, 2.2);
   }
 
   return {

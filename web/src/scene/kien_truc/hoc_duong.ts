@@ -12,7 +12,7 @@ import { columnXs, giangDuong, hallFloor } from './dien';
 import { box, column } from './hinh';
 import { addInterior, shelf, type BoardSize, type LocalBox } from './noi_that';
 import { hangingLantern, roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
-import { bookStack, brushSet, painting, pottedPlant, rug } from './trang_tri_trong';
+import { bookStack, brushSet, painting, pottedPlant, rug, scrollRack } from './trang_tri_trong';
 import { frontRamp, type Shell } from './vao_trong';
 
 /** Tên nhóm hình ngoài (mái + mặt trước) — `hocDuongModel.ts` ẩn nhóm này khi model đã nạp. */
@@ -195,7 +195,7 @@ function addClassDecor(g: THREE.Group, b: BuildingSpec, style: Style, floor: num
   for (const e of [-1, 1]) g.add(box(0.06, 0.72, 0.5, DESK_WOOD, dx + e * 0.6, floor + 0.2 + 0.36, podiumZ));
   brushSet(g, dx - 0.2, podiumZ - 0.1, deskTop);
   bookStack(g, dx + 0.42, podiumZ + 0.05, deskTop, 3, 1);
-  tableLamp(g, lights, dx + 0.45, deskTop + 0.18, podiumZ - 0.15, top, 1.8);
+  tableLamp(g, lights, dx + 0.45, deskTop, podiumZ - 0.15, top, 1.8);
   // sách + bút trên án trò (án 1,6 × 0,6 cao 0,41 — `noi_that.ts` `lopHoc`): theo cùng lưới hàng / cột
   const rows: number[] = [];
   for (let z = zi + 2.85; z <= zFront - 1.25 + 1e-6; z += 1.6) rows.push(z);
@@ -210,18 +210,24 @@ function addClassDecor(g: THREE.Group, b: BuildingSpec, style: Style, floor: num
     }),
   );
   // đèn lồng treo trên hai dãy án (ngoài lối giữa)
-  const yTop = floor + 3.2 * k - 0.2;
-  for (const x of [-3.7, 3.7]) for (const z of [rows[0] + 0.8, rows[rows.length - 1] - 0.8]) hangingLantern(g, lights, x, yTop, z, top, style, 1.7, 2.4);
+  const wallTop = floor + 3.2 * k;
+  // dầm gỗ ấm đỉnh tường (mái mờ khi ở trong vẫn thấy khung): hai dầm dọc + dầm ngang trên hai dãy án (đèn treo từ đây)
+  for (const z of [zi + 0.6, zFront - 0.6]) g.add(box(2 * xi, 0.26, 0.24, '#9a6a44', 0, wallTop - 0.13, z));
+  for (const x of [-3.7, 3.7]) g.add(box(0.22, 0.24, zFront - zi, '#9a6a44', x, wallTop - 0.38, (zi + zFront) / 2));
+  const yTop = wallTop - 0.5;
+  for (const x of [-3.7, 3.7]) for (const z of [rows[0] + 0.8, rows[rows.length - 1] - 0.8]) hangingLantern(g, lights, x, yTop, z, top, style, 1.3, 2.4);
   // kệ sách tường phải, tranh hai vách, chậu cây góc trước, đèn giấy góc sau – phải
   const shelfLen = Math.min(3, b.d - 4.5);
   shelf(g, shelfLen, xi - 0.225, 0.6, -Math.PI / 2, floor, 11);
   boxes.push({ x: xi - 0.225, z: 0.6, w: 0.45, d: shelfLen });
-  painting(g, 'x', -xi, floor + 2.6, zFront - 0.9, 1.0, 1.5);
-  painting(g, '-x', xi, floor + 2.6, zFront - 0.9, 1.0, 1.5);
-  painting(g, 'x', -xi, floor + 3.2, -1.6, 0.9, 1.2);
+  painting(g, 'x', -xi, floor + 2.7, zFront - 0.9, 0.85, 1.8, 'cuon', 0);
+  painting(g, '-x', xi, floor + 2.7, zFront - 0.9, 0.85, 1.8, 'cuon', 2);
+  painting(g, 'x', -xi, floor + 3.2, -1.6, 0.9, 1.2, 'khung', 3);
+  painting(g, 'z', board.w / 2 + 2.6, floor + 3.0, zi, 0.8, 1.7, 'cuon', 1); // cuộn mai vách sau, phải bảng
+  boxes.push(scrollRack(g, xi - 0.25, -2.0, top, 1.3, false)); // giá cuộn sát tường phải, sau dãy án
   for (const s of [-1, 1]) boxes.push(pottedPlant(g, s * (xi - 0.5), zFront - 0.5, top, 1.4));
   standingLamp(g, lights, xi - 0.5, top, zi + 0.6, 2.2);
   boxes.push({ x: xi - 0.5, z: zi + 0.6, w: 0.5, d: 0.5 });
-  roomWash(lights, 0, 0, top, 2 * xi, zFront - zi);
+  roomWash(lights, 0, 0, top, 2 * xi, zFront - zi, 0.35, 3.2 * k - 0.1, ['sau', 'trai', 'phai', 'truoc'], false);
   return { boxes, lights };
 }

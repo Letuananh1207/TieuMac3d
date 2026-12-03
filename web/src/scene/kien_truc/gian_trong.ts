@@ -10,8 +10,8 @@
 import * as THREE from 'three';
 import type { BuildingSpec } from '../spec';
 import { markDynamic, mergeStatic } from '../merge';
-import { addLanterns, hk, type Style } from './chi_tiet';
-import { roomWash, type LocalLight } from './den_trong';
+import { hk, type Style } from './chi_tiet';
+import { gauzeLantern, roomWash, type LocalLight } from './den_trong';
 import { box, column, windowBox } from './hinh';
 import type { LocalBox } from './noi_that';
 import type { Cutaway, Shell } from './vao_trong';
@@ -154,14 +154,14 @@ export function gianTrong(g: THREE.Group, b: BuildingSpec, style: Style): Shell 
 
   /* ---------- hai đèn lồng treo cần gỗ trên tường sau (không trần) ---------- */
   const lampX = iw - 1.2;
-  const lamps: [number, number, number][] = [-lampX, lampX].map((x) => [x, h - 1.3, -id + 0.45]);
+  const lamps = [-lampX, lampX].map((x) => [x] as const);
+  // sa đăng nhỏ treo cần gỗ (V-307 vòng 2: thay đèn lồng cầu đỏ trơn) — đêm có quầng + đĩa sáng ấm dưới đèn
+  const lights: LocalLight[] = [];
   for (const [x] of lamps) {
     g.add(box(0.06, 0.06, 0.5, style.timber, x, h - 0.75, -id + 0.25)); // cần
-    g.add(box(0.02, 0.32, 0.02, style.timber, x, h - 0.93, -id + 0.45)); // dây
+    gauzeLantern(g, lights, x, h - 0.78, -id + 0.45, GIAN_TRONG_FLOOR, 0.15, 2.4, 0.9);
   }
-  addLanterns(g, lamps, style);
-  // đêm (V-307): quầng quanh hai đèn + đĩa sáng ấm dưới đèn + ánh ấm phủ sàn (đồ bày do người chơi tự đặt — R-NHA-7)
-  const lights: LocalLight[] = lamps.map(([x, y, z]) => ({ x, y, z, pool: { y: GIAN_TRONG_FLOOR, r: 2.4 } }));
+  // ánh ấm phủ sàn (đồ bày do người chơi tự đặt — R-NHA-7)
   roomWash(lights, 0, 0, GIAN_TRONG_FLOOR, 2 * iw, 2 * id, 0.3);
 
   // phần trên mỗi tường cắt được: gộp riêng theo màu (vài draw call), giữ khỏi khối gộp chung để ẩn / hiện

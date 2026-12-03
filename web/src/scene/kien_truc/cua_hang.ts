@@ -109,11 +109,11 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   g.add(box(0.5, 0.36, 0.42, PAPER, crateX - 0.1, floorTop + 0.78, crateZ - 0.25)); // bao hàng trên thùng
   boxes.push({ x: crateX, z: crateZ, w: 0.75, d: 1.2 });
   boxes.push(pottedPlant(g, side - 0.5, counterZ + 0.9, floorTop, 1.2));
-  painting(g, 'x', -side, PLAT + 2.0, 0.6, 0.8, 1.1);
-  painting(g, '-x', side, PLAT + 2.0, -0.2, 0.8, 1.1);
+  painting(g, 'x', -side, PLAT + 2.1, 0.6, 0.7, 1.4, 'cuon', 1);
+  painting(g, '-x', side, PLAT + 2.1, -0.2, 0.8, 1.1, 'khung', 0);
   hangingLantern(g, lights, 0, PLAT + h1, counterZ + 1.6, floorTop, style, 0.6, 2.4);
   tableLamp(g, lights, cw / 2 - 0.35, PLAT + 0.9, counterZ, floorTop, 1.6);
-  roomWash(lights, 0, 0, floorTop, w - 2 * WALL, d - 2 * WALL);
+  roomWash(lights, 0, 0, floorTop, w - 2 * WALL, d - 2 * WALL, 0.35, h1 - 0.04);
 
   /* ---------- hiên lửng trước, tầng 2, mái (mờ khi ở trong) ---------- */
   const y1 = PLAT + h1;
