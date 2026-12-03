@@ -6,6 +6,7 @@
 import type * as THREE from 'three';
 import type { BuildingSpec } from '../spec';
 import type { Style } from './chi_tiet';
+import type { LocalLight } from './den_trong';
 import type { LocalBox } from './noi_that';
 import type { TeaServiceLocal } from './tra_lau_phuc_vu';
 
@@ -52,6 +53,8 @@ export interface Shell {
   seats?: { x: number; z: number; y: number; rotY: number; study?: boolean; hold?: 'tra' | 'sach' | 'lan-can'; rail?: { d: number; h: number } }[];
   /** trà lâu: mốc cho tiểu nhị mang trà (R-TRA-1) — cùng thứ tự `seats` */
   service?: TeaServiceLocal;
+  /** đèn trong gian (V-307): quầng sáng + đĩa sáng sàn ban đêm (`den_trong.ts`) */
+  lights?: LocalLight[];
 }
 
 /**

@@ -622,6 +622,7 @@ function checkConsistency(s: SceneSpec): string[] {
   for (const p of SCENE_PARTS) if (p.check) out.push(...p.check(s, tools));
   out.push(...checkBounds(s));
   if (!(s.light.lampGlow >= 0 && s.light.lampGlow <= 1)) out.push(`light.lampGlow: 0…1 (đang ${s.light.lampGlow})`);
+  if (!(s.light.roomPool.opacity >= 0 && s.light.roomPool.opacity <= 1)) out.push(`light.roomPool.opacity: 0…1 (đang ${s.light.roomPool.opacity})`);
   if (t.enabled && t.size > 0 && t.cell > 0) out.push(...checkOnFlatGround(s));
   if (t.enabled) {
     t.stairs.forEach((st, i) => {

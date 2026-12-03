@@ -28,7 +28,7 @@ import { addNightSky } from './troiDem';
 import { resetSignAtlas } from './signAtlas';
 import { addCurbs, addPaths } from './paths';
 import { addProps, DEN_DA_LIGHT_Y } from './props';
-import { addLanternGlow } from './quangDen';
+import { addLanternGlow, addRoomPools } from './quangDen';
 import { addFloating } from './sky';
 import type { Seat } from './seat';
 import { addLanternStrings } from './dayDenLong';
@@ -330,13 +330,19 @@ function* worldSteps(
   buildParts('cay'); // Rừng Nấm Tiên (V-109), Đỉnh Hạc Bay (V-111)
   yield 'cay';
   const lanternSpots = addLanternStrings(scene, colliders, spec, groundY);
+  // đèn trong gian (V-307): quầng giả chung với đèn lồng ngoài trời + đĩa sáng ấm trên sàn (1 draw call); mức Thấp bỏ (R-NGAY-3)
+  const roomLights = rooms.flatMap((r) => (r.lights ? [r.lights] : []));
+  if (dn ? detail >= 1 : spec.light.lampGlow > 0) {
+    const pool = spec.light.roomPool;
+    addRoomPools(scene, roomLights.flatMap((l) => l.pools), pool.color, pool.opacity, dn, spec.light.lampGlow);
+  }
   buildParts('den'); // Chợ Đêm Đèn Hoa (V-108), Thành Cát Ngủ Quên (V-112), Long Cung (V-110)
   let glow: THREE.InstancedMesh | null = null;
   // ngày đêm: quầng dựng sẵn, mờ theo giờ; mức Thấp bỏ quầng (R-NGAY-3)
   if (isSoft(spec.look) && (dn ? detail >= 1 : spec.light.lampGlow > 0)) {
     // quầng sáng giả: đèn lồng trên dây + hộp đèn đèn đá (quangDen.ts) — chỉ khi đèn đang sáng (`light.lampGlow`)
     const stone = spec.props.filter((p) => p.kind === 'den-da').map((p) => new THREE.Vector3(p.x, (p.y ?? base(p.x, p.z)) + DEN_DA_LIGHT_Y * (p.scale ?? 1), p.z));
-    glow = addLanternGlow(scene, [...lanternSpots, ...stone, ...parts.flatMap((p) => p.out.glow ?? [])], spec.look, dn ? 1 : spec.light.lampGlow, dn ? NIGHT_GLOW_MAX : Infinity);
+    glow = addLanternGlow(scene, [...lanternSpots, ...stone, ...parts.flatMap((p) => p.out.glow ?? []), ...roomLights.flatMap((l) => l.glow)], spec.look, dn ? 1 : spec.light.lampGlow, dn ? NIGHT_GLOW_MAX : Infinity);
   }
   addFences(scene, colliders, spec, groundY);
   if (spec.well.enabled) addWell(scene, colliders, spec.well, base(spec.well.x, spec.well.z));

@@ -44,3 +44,58 @@ export function addLanternGlow(scene: THREE.Scene, spots: THREE.Vector3[], look:
   scene.add(mesh);
   return mesh;
 }
+
+/**
+ * Đĩa sáng ấm trên sàn quanh đèn trong gian (V-307): mỗi đèn một tấm nằm ngang ảnh quầng tròn, cộng màu, không ghi độ sâu —
+ * "ánh đèn rọi sàn" nướng sẵn, không đèn thật / bóng realtime (decisions/0005). 1 InstancedMesh = 1 draw call cho mọi gian.
+ * `dynamic` (ngày đêm): độ đậm `opacity` theo giờ qua `userData.lampOpacity` (`apGio.ts`), ban ngày ẩn; không ngày đêm:
+ * đậm cố định `opacity · strength` (`light.lampGlow`).
+ */
+export function addRoomPools(
+  scene: THREE.Scene,
+  pools: { x: number; y: number; z: number; r: number; k?: number }[],
+  color: string,
+  opacity: number,
+  dynamic: boolean,
+  strength = 1,
+): THREE.InstancedMesh | null {
+  if (!pools.length || opacity <= 0 || (!dynamic && strength <= 0)) return null;
+  const tex = makeCanvasTex(64, 64, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.45, 'rgba(255,255,255,0.5)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+  });
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    color,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    opacity: dynamic ? 0 : Math.min(1, opacity * strength),
+  });
+  if (dynamic) {
+    mat.userData.lampOpacity = opacity;
+    mat.visible = false; // ban ngày: không vẽ (apGio bật khi đêm)
+  }
+  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), mat, pools.length);
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const p = new THREE.Vector3();
+  const s = new THREE.Vector3();
+  const c = new THREE.Color();
+  pools.forEach((o, i) => {
+    mesh.setMatrixAt(i, m.compose(p.set(o.x, o.y + 0.03, o.z), q, s.set(o.r, 1, o.r)));
+    mesh.setColorAt(i, c.setScalar(o.k ?? 1)); // độ đậm riêng từng đĩa (cộng màu: nhân màu = nhân độ sáng)
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  mesh.renderOrder = 1;
+  markDynamic(mesh);
+  scene.add(mesh);
+  return mesh;
+}

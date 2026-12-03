@@ -58,11 +58,31 @@ export interface Room {
   seats?: Seat[];
   /** trà lâu: mốc cho tiểu nhị mang trà (R-TRA-1), cùng thứ tự `seats` */
   service?: TeaService;
+  /** đèn trong gian (V-307, toạ độ cảnh): tâm lòng đèn (quầng giả) + đĩa sáng ấm trên sàn — `world.ts` gom cả cảnh */
+  lights?: RoomLights;
   /**
    * gọi mỗi khung: mờ dần mái + tường trước khi `inside`; `y` = chân nhân vật (nhà nhiều tầng: tầng 2 không mờ sàn);
    * `eye` = vị trí camera — tường cắt được (gian trong, V-71) ẩn phần trên khi camera ở phía ngoài
    */
   update(dt: number, inside: boolean, y?: number, eye?: { x: number; z: number }): void;
+}
+
+/** Đèn trong gian theo toạ độ cảnh (V-307). */
+export interface RoomLights {
+  glow: THREE.Vector3[];
+  pools: { x: number; y: number; z: number; r: number; k: number }[];
+}
+
+/** Đèn của vỏ nhà đổi sang toạ độ cảnh. */
+export function worldLights(b: BuildingSpec, lights: NonNullable<Shell['lights']>, y0: number): RoomLights {
+  const glow: THREE.Vector3[] = [];
+  const pools: RoomLights['pools'] = [];
+  for (const l of lights) {
+    const [x, z] = toWorld(b, l.x, l.z);
+    if (l.y >= 0) glow.push(new THREE.Vector3(x, y0 + l.y, z)); // y < 0: ánh phủ sàn, không lòng đèn
+    if (l.pool) pools.push({ x, y: y0 + l.pool.y, z, r: l.pool.r, k: l.pool.k ?? 1 });
+  }
+  return { glow, pools };
 }
 
 /** Mờ còn bao nhiêu khi ở trong, trong bao lâu (R-HUD-2). */
@@ -291,6 +311,7 @@ export function addWalkIn(scene: THREE.Scene, colliders: Colliders, b: BuildingS
       return { x: sx, y: y0 + s.y, z: sz, rotY, ...(s.study ? { study: true } : {}), ...(s.hold ? { hold: s.hold } : {}), ...(s.rail ? { rail: s.rail } : {}), ...serve };
     }),
     ...(service ? { service } : {}),
+    ...(shell.lights?.length ? { lights: worldLights(b, shell.lights, y0) } : {}),
     hits: [],
     base: y0,
     anchor: new THREE.Vector3(b.x, y0 + 2, b.z),

@@ -66,18 +66,19 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
     if (seen.has(m)) return;
     seen.add(m);
     const tag = m.userData.ngayDem;
+    // lòng sáng / đĩa sáng sàn (kể cả cộng màu — V-307): độ mờ theo giờ
+    if (typeof m.userData.lampOpacity === 'number') {
+      lampFades.push({ m, base: m.userData.lampOpacity });
+      m.opacity = m.userData.lampOpacity * den;
+      m.visible = den > 0.01;
+      return;
+    }
     if (tag === 'bo' || m.blending === THREE.AdditiveBlending) return;
     if (typeof m.userData.dayOpacity === 'number') {
       // chỉ hiện ban ngày (quầng sẫm sau con giáp — V-256): mờ dần theo mức đêm, đêm hẳn ẩn (không tốn draw call)
       dayFades.push({ m, base: m.userData.dayOpacity });
       m.opacity = doMoBanNgay(m.userData.dayOpacity, demNow);
       m.visible = m.opacity > 0.01;
-      return;
-    }
-    if (typeof m.userData.lampOpacity === 'number') {
-      lampFades.push({ m, base: m.userData.lampOpacity });
-      m.opacity = m.userData.lampOpacity * den;
-      m.visible = den > 0.01;
       return;
     }
     if (m instanceof THREE.MeshLambertMaterial) {
