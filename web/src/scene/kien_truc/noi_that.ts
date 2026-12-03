@@ -9,8 +9,9 @@ import * as THREE from 'three';
 import type { BuildingSpec, InteriorKind } from '../spec';
 import { markDynamic } from '../merge';
 import { makeCanvasTex } from '../textures';
-import { box, column } from './hinh';
+import { box } from './hinh';
 import { hk, type Style } from './chi_tiet';
+import { anThu, GO, squareCushion } from './ban_ghe';
 
 /** Hộp va chạm trong hệ toạ độ nhà: tâm (x, z), rộng w (theo x), sâu d (theo z). */
 export interface LocalBox {
@@ -43,7 +44,6 @@ const WOOD_SHELF = '#6b4a2e';
 const PODIUM = '#b08a60';
 const BOARD = '#2f3a2c';
 const CHALK = '#f5f1e3';
-const CUSHION = '#8a3b2c';
 const PAGE = '#f3e6c8';
 const SPINES = ['#8fa6b8', '#c9a57a', '#a8b89a', '#d9cbb0', '#9c6b5a'];
 
@@ -111,9 +111,8 @@ function lopHoc(g: THREE.Group, b: BuildingSpec, floor: number, han: string, k: 
   for (let x = DESK_X0; x + 0.8 <= xi - 0.6 + 1e-6 || x === DESK_X0; x += DESK_PITCH_X) cols.push(-x, x);
   for (const z of rows) {
     for (const x of cols) {
-      g.add(box(1.6, 0.06, 0.6, WOOD, x, floor + 0.38, z));
-      for (const s of [-1, 1]) g.add(box(0.06, 0.35, 0.5, WOOD, x + s * 0.7, floor + 0.175, z));
-      g.add(column(0.28, 0.12, CUSHION, x, floor, z + 0.6, 10));
+      anThu(g, x, z, floor, 1.6, 0.6, 0.41, GO.hongMoc); // án thư thấp đầu vểnh (V-312)
+      squareCushion(g, x, z + 0.6, floor, 0.62, 0.16); // đệm vuông ngồi bệt (đáy chìm dưới sàn ván)
       boxes.push({ x, z, w: 1.6, d: 0.6 });
     }
   }
@@ -190,8 +189,7 @@ function thuVien(g: THREE.Group, b: BuildingSpec, floor: number, stairX?: number
     }
   }
   // án đọc 1,4 × 0,7, sách mở hai trang nghiêng
-  g.add(box(1.4, 0.06, 0.7, WOOD, 0, floor + 0.75, 0));
-  for (const s of [-1, 1]) g.add(box(0.06, 0.72, 0.6, WOOD, s * 0.62, floor + 0.36, 0));
+  anThu(g, 0, 0, floor, 1.4, 0.7, 0.78, GO.hongMoc); // án đọc 翘头案 (V-312)
   for (const s of [-1, 1]) {
     const page = box(0.36, 0.02, 0.5, PAGE, s * 0.19, floor + 0.8, 0);
     page.rotation.z = -s * 0.12;

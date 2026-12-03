@@ -15,6 +15,7 @@ import { box, column } from './hinh';
 import { gableHipRoof, skirt } from './mai';
 import { addStairs, gapForBridge, stairLayout, type StairLayout } from './cau_thang';
 import { CUSHION_R } from './do_pho';
+import { anThu, GO } from './ban_ghe';
 import { roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
 import { addInterior, type LocalBox } from './noi_that';
 import { bookStack, brushSet, rug, scrollRack, vase } from './trang_tri_trong';
@@ -64,9 +65,12 @@ function eaveTrim(g: THREE.Group, y: number, bw: number, bd: number, trim: strin
   }
 }
 
+/** Cao tầng 1 (× hệ số cao `hk`) — V-312: 3,0 → 3,4 (4,8 → 5,44 m với hệ số 1,6) cho thoáng; thang, tầng 2, mái lên theo. */
+export const LAU_SACH_H1 = 3.4;
+
 /** Sàn tầng 2 (m, từ chân nhà) và thang ngoài đầu hồi phải — dùng chung cho dựng + test. */
 export function lauSachStairs(b: BuildingSpec, style: Style): StairLayout {
-  const yf = hallFloor(style) + 3 * hk(style) + 0.5;
+  const yf = hallFloor(style) + LAU_SACH_H1 * hk(style) + 0.5;
   const iw = b.w - 0.8;
   const id = b.d - 0.8;
   // ngoài mép hiên lửng (rộng w + 3) · chiếu nghỉ trước mặt trong tường sau để cầu nối không vướng tường
@@ -79,7 +83,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const { w, d } = b;
   const k = hk(style);
   const plat = hallFloor(style);
-  const h1 = 3 * k;
+  const h1 = LAU_SACH_H1 * k;
   const h2 = 2.2 * k;
   const pillar = b.pillarColor ?? style.pillar;
   const trim = b.trim ?? style.ridge;
@@ -190,7 +194,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
 
 /** Án đọc thấp hai bên (đồ bày, không phải chỗ ngồi): cạnh, cao mặt; bồ đoàn trước án. */
 const LOW_DESK = { w: 1.4, d: 0.6, h: 0.42 };
-const DESK_WOOD = '#3a2418';
+const DESK_WOOD = GO.hongMoc;
 
 /**
  * Đồ bày tầng 1 (V-307): hai án đọc thấp + bồ đoàn + chồng sách, hai giá cuộn, chồng sách sát kệ, thảm lối giữa, đèn giấy
@@ -206,8 +210,7 @@ function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number, h
     const x = s * (iw / 2 - 3.6);
     const z = 0.4;
     rug(g, x, z + 0.25, top, 2.2, 2.0, '#5a4a3a', '#a8b89a'); // mép thảm vượt mép bồ đoàn 5 cm (V-314)
-    g.add(box(LOW_DESK.w, 0.06, LOW_DESK.d, DESK_WOOD, x, top + LOW_DESK.h - 0.03, z));
-    for (const e of [-1, 1]) g.add(box(0.06, LOW_DESK.h - 0.06, LOW_DESK.d - 0.1, DESK_WOOD, x + e * (LOW_DESK.w / 2 - 0.1), top + (LOW_DESK.h - 0.06) / 2, z));
+    anThu(g, x, z, top, LOW_DESK.w, LOW_DESK.d, LOW_DESK.h, DESK_WOOD); // án đọc thấp đầu vểnh chân cuộn (V-312)
     g.add(box(CUSHION_SIDE, CUSHION_H, CUSHION_SIDE, CUSHION, x, top + CUSHION_H / 2, z + 0.75));
     bookStack(g, x + s * 0.45, z - 0.05, top + LOW_DESK.h, 3, s > 0 ? 2 : 0);
     brushSet(g, x - s * 0.2, z - 0.12, top + LOW_DESK.h);
@@ -215,8 +218,9 @@ function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number, h
     // giá cuộn thư trước kệ sau, đèn giấy đứng cạnh án, chồng sách sát chân kệ bên (gần cửa)
     boxes.push(scrollRack(g, s * (iw / 2 - 4.2), -id / 2 + 1.95, top, 1.3));
     boxes.push(vase(g, s * (iw / 2 - 3.0), -id / 2 + 1.95, top, 'cuon', 1.3)); // ống cắm cuộn cạnh giá
-    standingLamp(g, lights, s * (iw / 2 - 1.95), top, 1.6, 2.2);
-    boxes.push({ x: s * (iw / 2 - 1.95), z: 1.6, w: 0.5, d: 0.5 });
+    // V-312: đèn giấy đứng sát góc sau – ngoài của án đọc (cạnh án, không giữa lối)
+    standingLamp(g, lights, s * (iw / 2 - 2.75), top, -0.2, 2.2);
+    boxes.push({ x: s * (iw / 2 - 2.75), z: -0.2, w: 0.5, d: 0.5 });
     bookStack(g, s * (iw / 2 - 0.75), id / 2 - 1.05, top, 5, s > 0 ? 1 : 3);
     bookStack(g, s * (iw / 2 - 1.2), id / 2 - 0.95, top, 3, s > 0 ? 4 : 2);
     boxes.push({ x: s * (iw / 2 - 1), z: id / 2 - 1, w: 1, d: 0.6 });

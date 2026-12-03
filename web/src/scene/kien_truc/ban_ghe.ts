@@ -182,7 +182,7 @@ export function anThu(g: THREE.Object3D, x: number, z: number, y0: number, w: nu
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) c.add(box(0.06, lh, 0.06, wood, sx * lx, lh / 2, sz * (d / 2 - 0.1)));
     c.add(box(0.04, 0.05, d - 0.26, wood, sx * lx, lh * 0.55, 0)); // giằng ngang
-    c.add(box(0.1, 0.05, d - 0.02, GO.hongMocToi, sx * lx, 0.025, 0)); // đế (托泥)
+    c.add(box(0.1, 0.067, d - 0.02, GO.hongMocToi, sx * lx, 0.0335, 0)); // đế (托泥) — mặt trên 6,7 cm: không trùng mặt sàn ván 4–6 cm (V-314)
     for (const sz of [-1, 1]) {
       const curl = box(0.09, 0.07, 0.07, GO.hongMocToi, sx * lx, 0.06, sz * (d / 2 - 0.03)); // đầu cuộn mây
       curl.rotation.x = sz * 0.6;

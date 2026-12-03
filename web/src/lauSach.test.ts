@@ -5,7 +5,7 @@ import { LayeredGround } from './collision/ground';
 import { PlayerController } from './player/controller';
 import { flightSlope } from './scene/kien_truc/cau_thang';
 import { hallFloor } from './scene/kien_truc/dien';
-import { lauSach, lauSachStairs } from './scene/kien_truc/lau_sach';
+import { LAU_SACH_H1, lauSach, lauSachStairs } from './scene/kien_truc/lau_sach';
 import { addWalkIn } from './scene/rooms';
 import { nearestSeat } from './zones/seats';
 import { DEFAULT_SCENE, type BuildingSpec } from './scene/spec';
@@ -19,7 +19,7 @@ const style = { ...DEFAULT_SCENE.buildingStyle, heightScale: 1.6 };
 const b: BuildingSpec = { id: 'tang-thu-cac', kind: 'lau-sach', x: 0, z: 0, w: 18, d: 9, title: '藏書閣', roofColor: '#2f3236' };
 const k = 1.6;
 const plat = hallFloor(style);
-const yf = plat + 3 * k + 0.5;
+const yf = plat + LAU_SACH_H1 * k + 0.5; // V-312: tầng 1 cao LAU_SACH_H1 × hệ số
 const id = b.d - 0.8;
 const L = lauSachStairs(b, style);
 const xc = (L.x0 + L.x1) / 2; // giữa vế thang
@@ -97,7 +97,7 @@ describe('Tàng Thư Các lên được tầng 2', () => {
     expect(player.position.x).toBeLessThan(L.x1);
     walkTo(player, L.x0 - 1.5, zMid);
     expect(player.position.x).toBeGreaterThan(L.x0);
-    expect(player.position.y).toBeCloseTo(y, 1);
+    expect(Math.abs(player.position.y - y)).toBeLessThan(0.1); // V-312: thang dài + dốc hơn chút (tầng 1 cao hơn) — trượt ngang lệch vài cm
   });
 
   it('R-VA-3 (L-6): dưới đất không lọt vào gầm thang / khe giữa thang và nhà', () => {
