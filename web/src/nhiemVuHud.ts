@@ -141,6 +141,11 @@ export class NhiemVuHud {
     return this.so.isOpen;
   }
 
+  /** NPC [id] đang có dấu "!" / "?" trên đầu (R-NHIEM-9) — phím E ưu tiên NPC này (R-DIEU-10). */
+  coDau(id: string): boolean {
+    return this.dauNpcs.some((d) => d.npc.id === id);
+  }
+
   /** Phím L (R-NHIEM-11). */
   toggleSo(): void {
     this.so.toggle();

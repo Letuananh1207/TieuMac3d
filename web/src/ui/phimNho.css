@@ -11,3 +11,5 @@ body.ban-may .phim-o.phim-mt{font-size:14px;line-height:13px}
 /* phím ` (R-THANH-4): mặt phím SVG ~ trên ` dưới (phimNho.ts) — ô vuông bo 24, nền đậm để nét trắng nổi */
 body.ban-may .phim-o.phim-huyen{width:24px;height:24px;min-width:0;padding:0;border-radius:7px;background:rgba(36,50,58,.92);border-color:rgba(255,255,255,.6)}
 body.ban-may .phim-o.phim-huyen svg{display:block;width:20px;height:20px;margin:1px}
+/* phím E chung (R-DIEU-10): nhiều nút nổi cùng hiện → chỉ nút E sẽ bấm giữ ô "E" (phimE.ts) */
+body.ban-may .phim-o.phim-tat{display:none}

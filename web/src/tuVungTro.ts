@@ -22,6 +22,7 @@ import type { TroTuVungSpec } from './scene/spec';
 import { CauCaCanh } from './tuVungTroCau';
 import { ChonManCanh } from './tuVungTroVe';
 import { CuaHangButton } from './ui/cuaHangButton';
+import { ganPhim } from './ui/phimNho';
 import { ANH_NUT_TRO, napTroArt, type TroArt } from './ui/tro/troArt';
 import { troAm } from './ui/tro/troAm';
 import { TroCanvas } from './ui/tro/troCanvas';
@@ -67,6 +68,8 @@ export class TuVungTro {
   private readonly canvas: TroCanvas;
   private art: TroArt | null = null;
   private near: TroTuVungSpec | null = null;
+  /** ô phím E trên các nút vào trò (R-DIEU-10) */
+  readonly phimE: HTMLElement[];
   private dang: Dang | null = null;
   private goThe: (() => void) | null = null;
   /** hộp "Rời ván?" đang mở (gỡ) */
@@ -102,6 +105,8 @@ export class TuVungTro {
         }),
       ]),
     ) as Record<TroMa, CuaHangButton>;
+    // ô phím E trên nút vào trò (R-DIEU-10)
+    this.phimE = TRO_MA.map((g) => ganPhim(this.btn[g].el.querySelector('button') ?? this.btn[g].el, 'hanhDong'));
     (window as unknown as Record<string, unknown>).__hocXaTro = {
       mo: (game = 'cau-ca') => {
         const s = this.spots.find((x) => x.game === game);
@@ -141,6 +146,18 @@ export class TuVungTro {
     }
     this.near = best;
     for (const g of TRO_MA) this.btn[g].set(best?.game === g);
+  }
+
+  /** Nút vào trò đang hiện → khoảng cách (m) từ (x, z) tới chủ trò / biển; không → null (phím E — R-DIEU-10). */
+  khoangNut(x: number, z: number): number | null {
+    return this.near ? Math.hypot(x - this.near.x, z - this.near.z) : null;
+  }
+
+  /** Phím E: vào trò của nút đang hiện. */
+  vaoNut(): boolean {
+    if (!this.near) return false;
+    void this.open(this.near);
+    return true;
   }
 
   /** Lựa chọn "Chơi …" trong lời chủ trò (V-264): mở màn chọn màn của trò [game] ở cảnh này. */

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { GameSign } from '../zones/gameGuides';
 import { el } from './dom';
+import { ganPhim } from './phimNho';
 
 /** Nút nổi phía trên đỉnh biển (biển cao ≈ 1,85 m — `gameSign`). */
 const ANCHOR_Y = 2.1;
@@ -15,11 +16,18 @@ export class GuideButton {
   private readonly at = new THREE.Vector3();
   private readonly v = new THREE.Vector3();
   private sign: GameSign | null = null;
+  /** ô phím E (R-DIEU-10) */
+  readonly phim = ganPhim(el('guideBtn'), 'hanhDong');
 
   constructor(onOpen: (sign: GameSign) => void) {
     el('guideBtn').addEventListener('click', () => {
       if (this.sign) onOpen(this.sign);
     });
+  }
+
+  /** Biển đang có nút (`null` = nút ẩn). */
+  get current(): GameSign | null {
+    return this.root.hidden ? null : this.sign;
   }
 
   /** Biển đang ở gần (`null` = ẩn nút); [y] = độ cao chân biển. */

@@ -339,16 +339,23 @@ export async function placeNpcs(
   return { npcs, problems };
 }
 
-/** R-NPC-2: NPC gần người chơi nhất trong tầm nói chuyện (dưới `NPC_TALK_DIST`, bỏ NPC trang trí), không có → `null`. */
-export function npcInTalkRange(npcs: readonly Npc[], player: THREE.Vector3): Npc | null {
+/**
+ * R-NPC-2: NPC gần người chơi nhất trong tầm nói chuyện (dưới `NPC_TALK_DIST`, bỏ NPC trang trí), không có → `null`.
+ * `uuTien(n)` (NPC có dấu nhiệm vụ "!" / "?" — R-DIEU-10): trong tầm có NPC ưu tiên thì chọn NPC ưu tiên gần nhất.
+ */
+export function npcInTalkRange(npcs: readonly Npc[], player: THREE.Vector3, uuTien?: (n: Npc) => boolean): Npc | null {
   let best: Npc | null = null;
   let bestD = NPC_TALK_DIST;
+  let bestU = false;
   for (const n of npcs) {
     if (n.im) continue; // NPC trang trí (V-264)
     const d = Math.hypot(n.root.position.x - player.x, n.root.position.z - player.z);
-    if (d < bestD) {
+    if (d >= NPC_TALK_DIST) continue;
+    const u = !!uuTien?.(n);
+    if ((u && !bestU) || (u === bestU && d < bestD)) {
       bestD = d;
       best = n;
+      bestU = u;
     }
   }
   return best;

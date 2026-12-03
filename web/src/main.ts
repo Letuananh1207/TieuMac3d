@@ -101,6 +101,8 @@ import { lectureSpots } from './scene/kien_truc/hoc_duong';
 import { BuoiGiang } from './buoiGiang';
 import { ThayGiang } from './buoiGiangThay';
 import type { MovingNpc } from './player/npc';
+import { PhimE } from './phimE';
+import { ganPhim } from './ui/phimNho';
 
 // style.css đã vào (import chạy trước thân module) → tắt khối CSS che tạm trong <head> của index.html (L-25, R-MAN-2)
 document.documentElement.classList.add('css-san');
@@ -238,8 +240,8 @@ async function boot(): Promise<void> {
   let onMapTap = (_x: number, _y: number): void => {};
   // nút quay lại của máy: bản đồ đang mở thì đóng (R-HANH-2); gán ở phần bản đồ bên dưới
   let mapBack = (): boolean => false;
-  // phím E khi không có chỗ ngồi: ra cửa bằng nút (V-71); gán ở phần cổng bên dưới
-  let exitAction = (): boolean => false;
+  // phím E = nút nổi đang chọn (R-DIEU-10, V-316); dựng ở phần cổng bên dưới
+  let phimE: PhimE | null = null;
   let houseDoor: HouseDoor | null = null; // chạm nhà chính để vào (R-NHA-1, V-96) — vaoNha.ts, dựng ở phần cổng
   let ride: CraneRide | null = null; // cưỡi hạc: cất cánh (trang cũ) / hạ cánh (trang mới) — R-HANH-5
   let thanh: ThanhCongCu | null = null; // thanh công cụ (R-THANH-1/2) — thanhCongCu.ts, dựng ở phần truyền tống
@@ -483,9 +485,7 @@ async function boot(): Promise<void> {
     else if (a === 'seat') {
       if (garden?.use()) return; // gần luống: E = mở vòng công cụ (R-VUON-2, V-73)
       if (nong?.use()) return; // cạnh chuồng / bến / giàn: E = nút nổi nông trại (R-NONG-1)
-      const spot = seatButton.current;
-      if (spot) sitAt(spot); // phím E = nút nổi Ngồi (R-NGOI-1)
-      else exitAction(); // không có chỗ ngồi: E = nút nổi ra cửa (V-71)
+      phimE?.bamE(); // E = nút nổi đang chọn: Nói chuyện / vào trò / Ngồi / Cách chơi / cổng — gần nhất, NPC có "!" "?" trước (R-DIEU-10)
     } else player.toggleSit(); // C: ngồi ôn tại chỗ (R-DIEU-7)
   }, (key, e) => nvHud.key(key) || !!buoiGiang?.key(key) || doiQua.key(key) || sachMau.key(key) || lopHoc.key(key, e.shiftKey) || !!decor?.key(key) || !!tuVat?.key(key, e.shiftKey, e.code)); // trang trí: Q E R Enter Esc Delete (R-NHA-6); học từ: phím số bong bóng, phím thẻ / Sổ từ (R-DIEU-9)
   attachPointerInput(canvas, {
@@ -1039,11 +1039,37 @@ async function boot(): Promise<void> {
     // nút bám ngay trên đầu nhân vật (V-165, `exitButton.follow(camera, pos)`); chỗ cổng chỉ là dự phòng
     return { x, y: groundAt(x, z), z, label: portalButtonText(p), to: p.scene };
   });
-  exitAction = () => {
-    const d = exitButton.current;
-    if (d) travel(d.to, 'cong');
-    return !!d;
-  };
+  let talkE: Dialog | null = null; // hội thoại của nút "Nói chuyện" đang hiện (phím E)
+  const talkPhim = ganPhim(el('talkBtn'), 'hanhDong'); // ô "E" trên nút Nói chuyện (R-NPC-2, R-DIEU-10)
+  const phimCua = (id: string): HTMLElement[] => [...el(id).querySelectorAll<HTMLElement>('.phim-o')];
+  phimE = new PhimE(
+    {
+      noiChuyen: () => [talkPhim],
+      tro: () => tro?.phimE ?? [],
+      ngoi: () => phimCua('seatBtn'),
+      cachChoi: () => (guideButton ? [guideButton.phim] : []),
+      cua: () => phimCua('exitBtn'),
+    },
+    {
+      noiChuyen: () => !!talkE && (startTalk(talkE), true),
+      tro: () => !!tro?.vaoNut(),
+      ngoi: () => {
+        const s = seatButton.current;
+        if (s) sitAt(s); // R-NGOI-1
+        return !!s;
+      },
+      cachChoi: () => {
+        const s = guideButton?.current;
+        if (s) openGuide(s);
+        return !!s;
+      },
+      cua: () => {
+        const d = exitButton.current;
+        if (d) travel(d.to, 'cong'); // V-71
+        return !!d;
+      },
+    },
+  );
   houseDoor = HouseDoor.find(spec.portals, world.closedHouses, {
     player,
     enter: (to) => travel(to, 'cong'),
@@ -1141,10 +1167,11 @@ async function boot(): Promise<void> {
     if (document.body.classList.contains('covered') !== hideHud) document.body.classList.toggle('covered', hideHud);
     chat.update({ camera, player: pos, nameTagHeight: NAME_TAG_HEIGHT, npcs: npcSet.npcs, busy: busy || gamePlay.active, hideMe: baoQuat.active, docked: troChuyenTrenThanh() && !!thanh?.view?.visible });
     // nút "Nói chuyện": NPC gần nhất trong 2,5 m, không đang học / ngồi / bản đồ / thoại / màn tải (R-NPC-2)
-    const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(npcSet.npcs.filter((n) => !(tieuNhi?.canTalk === false && n === tieuNhi.npc) && !(thayGiang?.ban && n === thayGiang.npc)), pos); // tiểu nhị đi / rót: không nút (R-NPC-3)
+    const npcNear = paused || mapOpen || talking || loading.active || player.isSitting ? null : npcInTalkRange(npcSet.npcs.filter((n) => !(tieuNhi?.canTalk === false && n === tieuNhi.npc) && !(thayGiang?.ban && n === thayGiang.npc)), pos, (n) => nvHud.coDau(n.id)); // tiểu nhị đi / rót: không nút (R-NPC-3)
     const seatFree = !(paused || covered || loading.active || mapOpen || talking || player.isSitting || player.state.air);
     const near = npcNear;
-    talk.set(near ? (dialogFor(near.id) ?? null) : null);
+    talkE = near ? (dialogFor(near.id) ?? null) : null;
+    talk.set(talkE);
     if (near) talk.follow(talkAnchor.copy(near.root.position).setY(near.root.position.y + 2.3), camera);
     // nút nổi "Ngồi": chỗ ngồi gần nhất trong tầm, cùng tầng; không khi đang ngồi / bay / bận (R-NGOI-1)
     const spot = seatFree ? (seatInRange(seatSpots(), pos.x, pos.z, pos.y) ?? null) : null;
@@ -1161,6 +1188,19 @@ async function boot(): Promise<void> {
       guideButton.set(sign, sign ? (sign.y ?? groundAt(sign.x, sign.z)) : 0);
       guideButton.follow(camera);
     }
+    // phím E: một nút nổi trong các nút đang hiện — gần nhất, NPC có "!" / "?" trước (R-DIEU-10)
+    const xa = (x: number, z: number): number => Math.hypot(x - pos.x, z - pos.z);
+    const ngoiE = seatButton.current;
+    const cuaE = exitButton.current;
+    const bienE = guideButton?.current;
+    const troE = tro?.khoangNut(pos.x, pos.z) ?? null;
+    phimE?.chon([
+      near && talkE ? { id: 'noiChuyen', khoang: xa(near.root.position.x, near.root.position.z), dau: nvHud.coDau(near.id) } : null,
+      troE !== null ? { id: 'tro', khoang: troE } : null,
+      ngoiE ? { id: 'ngoi', khoang: xa(ngoiE.x, ngoiE.z) } : null,
+      bienE ? { id: 'cachChoi', khoang: xa(bienE.x, bienE.z) } : null,
+      cuaE ? { id: 'cua', khoang: xa(cuaE.x, cuaE.z) } : null,
+    ]);
     // bong bóng học từ ẩn khi có lớp phủ / bảng / thoại / ngồi (R-VAT-2)
     const vatBusy = busy || travelling || riding || areaMap.open || chat.typing || player.isSitting || gamePlay.active || !!mini?.active || !!decor?.active || !!garden?.active || !!thanh?.busy || walletRoom.shopOpen || !!nong?.panelOpen;
     tuVat?.update({ dt, camera, player: pos, busy: vatBusy });
