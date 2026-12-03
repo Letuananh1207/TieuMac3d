@@ -1,6 +1,6 @@
 # Làm lại 4 trò Long Cung — cách chơi, hình ảnh, vòng tiến bộ (V-313)
 - Ngày: 2026-12-03 · Hệ thống (khung 摩尔庄园): trò chơi nhỏ + sưu tập · Việc: V-313 (chỉ nghiên cứu + đề xuất, chưa sửa code)
-- Trạng thái: **nháp — chờ người dùng chọn phương án từng trò**
+- Trạng thái: **bị thay** bởi [2026-12-04-tro-long-cung-on-giao-trinh.md](2026-12-04-tro-long-cung-on-giao-trinh.md) (V-322 — mục tiêu ôn giáo trình theo bài); phiếu này giữ làm tư liệu
 - Người dùng (2026-12-03): "tôi vẫn chưa hài lòng với các trò chơi ở Long Cung, tôi cảm giác chúng quá sơ sài không đầu tư" — ba mặt:
   **cách chơi nhàm** (chỉ chạm chọn đáp án), **hình ảnh / hoạt hình đơn giản**, muốn **nghiên cứu game mẫu rồi đề xuất**.
   Âm thanh + hiệu ứng mới (V-309) đang gộp — không phải trọng tâm phiếu này.
