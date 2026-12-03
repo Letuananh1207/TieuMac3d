@@ -168,7 +168,8 @@ export function traLau(g: THREE.Group, b: BuildingSpec, style: Style, fade: THRE
     bambooBlind(g, tx, d / 2 - 0.2, y1 - 0.05, xs[i + 1] - xs[i] - 0.6, 0.85); // mành trúc cuộn nửa trên mặt tiền
   }
   // hai cung đăng gian bên sát tường sau (hai đầu quầy) — trên tầm camera
-  for (const s of [-1, 1]) hangingLantern(g, lights, s * (xs[2] - xs[1]), y1 - 0.26, -d / 2 + 0.95, PLAT, style, LANTERN_DROP, 2.4, LANTERN_SCALE);
+  // (treo từ ván trần ngay ngoài hai đầu quầy — không trùng tranh / kệ ấm chén trên vách sau)
+  for (const s of [-1, 1]) hangingLantern(g, lights, s * (w * 0.225 + 0.9), y1 - 0.03, -d / 2 + 0.95, PLAT, style, LANTERN_DROP, 2.4, LANTERN_SCALE);
   tableLamp(g, lights, -w * 0.15, counterTop, -d / 2 + 1.1, PLAT, 1.6);
   tableLamp(g, lights, w * 0.19, counterTop, -d / 2 + 1.1, PLAT, 1.6);
   brazierKettle(g, w * 0.12, -d / 2 + 1.1, counterTop); // lò than ấm nước trên quầy
