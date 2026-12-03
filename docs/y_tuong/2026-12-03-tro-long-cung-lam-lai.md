@@ -320,6 +320,60 @@ toward a small closed treasure chest at the far right. Bright, airy, cream and l
 Đưa cá A → Câu cá B → Xâu ngọc A. Mỗi trò: chọn → sửa sổ `TRO.md` → `/dong-bo-quy-tac` → phiếu ảnh màn + tờ tư thế (Tiểu Mặc + chủ trò)
 → `/ui-design` → `/lead`.
 
+## 7. Bổ sung 2026-12-04 (V-320) — trò Long Cung = ôn tập theo bài giáo trình
+
+Người dùng (2026-12-04, gửi 2 PDF 《新HSK教程 4》 上 / 下): "thực chất các trò chơi ở bên trong map Long Cung sẽ được phục vụ cho việc
+ôn tập từ việc học từ giáo trình này". Mục này **thêm** vào đề xuất trên (cách chơi A / B của từng trò giữ nguyên) — đổi **nguồn từ +
+cách chia màn**: trò không còn đi lần lượt cả sổ HSK 4, mà ôn đúng bài người học vừa học trên lớp.
+
+**Dữ liệu đã trích** (`web/src/zones/giaoTrinh/hskK4.ts`, nguồn `data/giao-trinh/NGUON.md` — chỉ danh mục từ theo bài, không chép bài khoá):
+20 bài (4A: 1–10, 4B: 11–20), **799 mục từ** (793 chữ khác nhau; mỗi bài 37–43 từ) + 38 tên riêng (để riêng, không ôn).
+
+| | 4A | 4B | Cộng |
+|---|---|---|---|
+| Mục từ | 392 | 407 | 799 |
+| Có trong sổ HSK 3.0 của dự án (cấp 1 / 2 / 3 / 4 / Quanh ta) | 311 | 301 | **612** (15 / 169 / 250 / 177 / 1) |
+| Chưa có trong sổ → `THIEU` | 81 | 106 | **187** — HSK 3.0 cấp 5: 91 · cấp 6: 39 · cấp 7–9: 34 · ngoài danh sách: 23 |
+
+- **Về cấp HSK**: phiếu giao việc nghĩ sách là *HSK Standard Course 4* (HSK 2.0); đọc bìa + lời nói đầu thì đây là **《新HSK教程》
+  (New HSK Course, FLTRP 2025)** — theo đề cương **HSK 3.0 cấp 4 "có mở rộng"**, cùng chuẩn với sổ của dự án (GF0025-2021). Dù vậy chỉ
+  **177 / 799** từ là HSK 3.0 cấp 4; 435 từ là cấp 1–3 (sách dạy lại / dùng lại), 187 từ vượt cấp 4 hoặc ngoài danh sách (sách tự đánh "*"
+  80 từ vượt đề cương). Tức "Long Cung = HSK 4" (memory + R-TRO-2) **không trùng** với "Long Cung = giáo trình 4".
+- 187 từ `THIEU` mới có pinyin + nghĩa ngắn tự viết, **chưa có câu ví dụ và âm** → muốn dùng ở mọi dạng câu phải soạn bổ sung vào sổ
+  (sổ cấp 5+ hay một sổ "Giáo trình" riêng) + sinh âm (`am-tu.sh`).
+
+**Đề xuất cách chơi**
+1. **Màn = bài** (20 bài = đúng 20 màn của một trang R-TRO-2 — giữ vỏ sò, sao, khoá màn như cũ). Bài ~40 từ nên mỗi màn có **4 chặng
+   × ~10 từ** (theo thứ tự sách); một ván = một chặng. (Phương án gọn hơn: màn = nhóm 2 bài → 10 màn, mỗi màn 8 chặng — kém khớp
+   "bài vừa học" nên không đề xuất.)
+2. **Chọn bài vừa học**: mở trò → mở thẳng **bài đang học** (bài mở cao nhất, hoặc người dùng chọn trong màn chọn bài). Đề xuất **không
+   khoá** theo thứ tự (người học theo lớp có thể nhảy bài) — chỉ đánh dấu bài đã ôn; nếu muốn giữ tính "leo màn" thì khoá như R-TRO-3.
+3. **Từ trong ván**: ~**70 % từ bài đó** + ~**30 % ôn bài trước** (lặp lại ngắt quãng): từ **sai gần đây** của mọi bài đã ôn được hỏi lại
+   trước, rồi từ lâu chưa gặp (bài trước 1 / 3 / 7 bài), tránh hỏi lại từ vừa đúng liền 3 lần. Từ sai nhiều → quay lại dày hơn.
+4. **4 trò chia nhau dạng câu** (vẫn chung bộ dựng câu R-TU-2):
+   - **Đưa cá** — chữ → nghĩa (dạng a).
+   - **Mò ngọc** — nghe → chữ (dạng e; cần âm của từ `THIEU`).
+   - **Câu cá** — **pinyin** (dạng c: thấy chữ chọn cách đọc) xen nghĩa → chữ (dạng d) — hiện Câu cá chỉ dạng d.
+   - **Xâu ngọc** — **điền từ vào câu** (dạng mới: câu ví dụ của từ, khoét chỗ từ, chọn ngọc đúng — chính là phương án B "Zuma" của T3
+     hoặc biến thể vuốt-nối của A); cần câu ví dụ → chỉ từ có trong sổ cho tới khi soạn bổ sung 187 từ.
+5. **Tiến độ "đã ôn bài n"**: bài n tính **đã ôn** khi mọi từ của bài đã được trả lời đúng ít nhất một lần (cộng dồn qua 4 trò) — hiện
+   trên vỏ sò bài (dấu tích / ngọc) và ở dòng đầu màn chọn bài ("Đã ôn 7 / 20 bài"). Sao 1–3 mỗi chặng giữ như R-TRO-4.
+
+**Luật cần sửa** (sửa sổ trước → `/dong-bo-quy-tac` → test → code):
+- **R-TRO-2** (chia màn theo thứ tự sổ, 10 từ / màn) → chia theo bài giáo trình, chặng ~10 từ; tiêu đề sổ TRO "Long Cung = HSK 4" →
+  "Long Cung = ôn giáo trình 新HSK教程 4".
+- **R-TRO-3** (khoá màn) — giữ hay bỏ khoá theo bài (quyết định 2 dưới).
+- **R-TRO-4 / R-TRO-16** (từ sai ván trước hỏi trước) → thêm ôn bài trước + lặp lại ngắt quãng (điểm 3).
+- **R-TRO-5, R-TRO-6, R-TRO-10, R-TRO-11, R-TRO-16** (dạng câu từng trò) → chia dạng như điểm 4; **R-TU-2** thêm dạng **điền từ vào câu**.
+- **R-TRO-11** (tách ngọc theo sổ cấp 1–4) → tách theo sổ + từ giáo trình.
+- **R-TRO-8** (lưu sao theo cấp) → lưu theo bài + từ sai theo bài + mốc "đã ôn bài n".
+- **R-TU-1** (sổ nạp theo cấp) → thêm nguồn từ giáo trình / sổ cấp 5+ cho 187 từ `THIEU`.
+- Memory "Mục tiêu học theo vùng" (Long Cung = HSK 4) → Long Cung = giáo trình 4 (cấp HSK 3.0 thực tế 1–9, lõi cấp 4).
+
+**Cần người dùng quyết định thêm**: (5) màn = 1 bài (đề xuất) hay 2 bài; (6) bỏ khoá màn theo bài hay giữ; (7) 187 từ ngoài sổ — soạn bổ
+sung đủ (nghĩa + câu + âm, cỡ **M**) trước khi làm trò, hay trò dùng trước 612 từ có sẵn rồi bổ sung sau; (8) Long Cung chỉ ôn giáo trình,
+hay giữ thêm chế độ "cả sổ HSK 4" như hiện nay.
+
 ## Cần người dùng quyết định
 1. Mỗi trò chọn A hay B (hoặc trộn như cột đề xuất).
 2. Có làm **khung chung §3** trước không (đề xuất: có — nó sửa phần "hình ảnh đơn giản" cho cả 4 trò cùng lúc).
