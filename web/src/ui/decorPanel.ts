@@ -7,6 +7,7 @@
  */
 import { pageSlice, perPage, stockTabs, tabCards, type StockCard, type StockTab } from '../zones/decorStock';
 import { DECOR_PICTURES, ICON_BAG, ICON_CHECK, STROKE, svgIcon } from './decorIcons';
+import { hinhImg, isHinh } from './hinh';
 
 /** Vuốt ngang quá ngần này (px) → lật trang. */
 const SWIPE_PX = 40;
@@ -22,8 +23,10 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): 
   return e;
 }
 
-/** Hình phẳng một vật trên ô (bản vẽ giữ chỗ `DECOR_PICTURES`). */
-export function decorPicture(id: string, size: number): SVGElement {
+/** Hình một vật trên ô: quà điểm trò → hình minh hoạ `qua-<mã>` (2026-12-03.1); vật khác → bản vẽ giữ chỗ `DECOR_PICTURES`. */
+export function decorPicture(id: string, size: number): Element {
+  const qua = `qua-${id}`;
+  if (isHinh(qua)) return hinhImg(qua, size);
   return svgIcon(DECOR_PICTURES[id] ?? [], size, '0 0 64 64', { fill: 'none' });
 }
 

@@ -23,8 +23,8 @@ function stats(g: THREE.Object3D): { calls: number; tris: number } {
 }
 
 describe('Hình đồ trang trí', () => {
-  it('13 vật + 3 chứng chỉ (R-LOP-5 — Bộ thủ, HSK 1, HSK 2) đều có hình và khung bao; khung ≤ 1,8 m', () => {
-    expect(DECOR_BUILT_IDS).toHaveLength(16);
+  it('13 vật + 3 chứng chỉ (R-LOP-5 — Bộ thủ, HSK 1, HSK 2) + 15 quà điểm trò (R-DIEM-6) đều có hình và khung bao; khung ≤ 1,8 m', () => {
+    expect(DECOR_BUILT_IDS).toHaveLength(31);
     expect([...DECOR_BUILT_IDS].sort()).toEqual(Object.keys(DECOR_SHAPES).sort());
     for (const s of Object.values(DECOR_SHAPES)) {
       expect(s.w).toBeLessThanOrEqual(MAX_SIDE);
@@ -32,7 +32,7 @@ describe('Hình đồ trang trí', () => {
     }
   });
 
-  it.each(DECOR_BUILT_IDS)('%s: hình nằm gọn trong khung bao, đỉnh sát chiều cao khung; ≤ 2 draw call, ≤ 3000 tam giác', (id) => {
+  it.each(DECOR_BUILT_IDS)('%s: hình nằm gọn trong khung bao, đỉnh sát chiều cao khung; ≤ 2 draw call, ≤ 3000 tam giác (quà điểm trò ≤ 600)', (id) => {
     const g = buildDecorItem(id, DEFAULT_SCENE)!;
     const bb = new THREE.Box3().setFromObject(g);
     const s = DECOR_SHAPES[id];
@@ -45,7 +45,7 @@ describe('Hình đồ trang trí', () => {
     expect(Math.abs(bb.max.y - s.h)).toBeLessThan(0.12);
     const { calls, tris } = stats(g);
     expect(calls).toBeLessThanOrEqual(2);
-    expect(tris).toBeLessThanOrEqual(3000);
+    expect(tris).toBeLessThanOrEqual(DECOR_BUILT_IDS.indexOf(id) >= 16 ? 600 : 3000);
   });
 
   it('mã lạ → không hình, không khung', () => {
@@ -106,14 +106,14 @@ describe('Lớp đồ trang trí đặt tự do (R-NHA-2, R-NHA-7)', () => {
     expect(layer.ownBlocks().size).toBe(c.circles.length);
   });
 
-  it('R-NHA-7: 40 món 16 loại (13 vật + 3 chứng chỉ) → draw call đồ trang trí ≤ 16 (InstancedMesh theo mã vật)', () => {
+  it('R-NHA-7: 40 món 31 loại (13 vật + 3 chứng chỉ + 15 quà) → draw call đồ trang trí ≤ số loại (InstancedMesh theo mã vật)', () => {
     const layer = new DecorLayer(new THREE.Scene(), new Colliders(), HOME, undefined, COLORS);
     const ids = Object.keys(DECOR_SHAPES);
     layer.setItems(Array.from({ length: 40 }, (_, i) => ({ item: ids[i % ids.length], x: (i % 8) * 2.5, z: Math.floor(i / 8) * 2.5, rot: (i % 8) * 45, blocks: false })));
     expect(instanced(layer).reduce((n, m) => n + m.count, 0)).toBeGreaterThanOrEqual(40);
-    expect(layer.drawCalls()).toBeLessThanOrEqual(16);
+    expect(layer.drawCalls()).toBeLessThanOrEqual(ids.length);
     layer.setGhost({ item: 'mai', x: 1, z: 1, rot: 45, ok: false });
-    expect(layer.drawCalls()).toBeLessThanOrEqual(16 + 1 + 5); // + bóng ma + khung chân / mũi tên / lưới / vùng cấm
+    expect(layer.drawCalls()).toBeLessThanOrEqual(ids.length + 1 + 5); // + bóng ma + khung chân / mũi tên / lưới / vùng cấm
   });
 
   it('R-NHA-6: bắt món dưới con trỏ bằng chân món theo hướng', () => {

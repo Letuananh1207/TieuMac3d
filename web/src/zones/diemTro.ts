@@ -146,10 +146,28 @@ export interface Qua {
   gia: number;
 }
 
-/** Bảng quà (R-DIEM-6) — như `quaDiem` của Dart. Đợt 1: hai món có sẵn của Câu cá; món mới thêm khi chốt concept. */
+/**
+ * Bảng quà (R-DIEM-6) — như `quaDiem` của Dart. Đợt 1: hai món có sẵn của Câu cá; đợt 2 (V-286, concept 2026-12-03.2): 15 đồ trang trí
+ * (mã = mã vật trong `zones/decor.ts`). Trang phục (7 món) thêm khi có model (V-287).
+ */
 export const QUA_DIEM: readonly Qua[] = [
   { game: 'cau-ca', id: 'ca-chep-giong', ten: 'Cá chép giống', loai: 'vat-nuoi', gia: 15 },
   { game: 'cau-ca', id: 'ca-vang-giong', ten: 'Cá vàng giống', loai: 'vat-nuoi', gia: 25 },
+  { game: 'cau-ca', id: 'den-ca-chep', ten: 'Đèn cá chép', loai: 'vuon', gia: 90 },
+  { game: 'dua-ca', id: 'co-lenh', ten: 'Cờ lệnh cam', loai: 'vuon', gia: 40 },
+  { game: 'dua-ca', id: 'trong-cua', ten: 'Trống cua đỏ', loai: 'trong-nha', gia: 70 },
+  { game: 'dua-ca', id: 'be-ca-tron', ten: 'Bể cá tròn', loai: 'trong-nha', gia: 140 },
+  { game: 'dua-ca', id: 'non-bo-san-ho', ten: 'Hòn non bộ san hô', loai: 'vuon', gia: 200 },
+  { game: 'xau-chuoi', id: 'den-ngoc', ten: 'Đèn ngọc xà cừ', loai: 'trong-nha', gia: 120 },
+  { game: 'xau-chuoi', id: 'ruong-xa-cu', ten: 'Rương xà cừ', loai: 'trong-nha', gia: 180 },
+  { game: 'mo-ngoc', id: 'den-vo-so', ten: 'Đèn vỏ sò', loai: 'vuon', gia: 80 },
+  { game: 'mo-ngoc', id: 'vo-trai-lon', ten: 'Vỏ trai khổng lồ có ngọc', loai: 'vuon', gia: 200 },
+  { game: 'co', id: 'hop-quan-co', ten: 'Hộp quân cờ trúc', loai: 'trong-nha', gia: 40 },
+  { game: 'co', id: 'tranh-danh-co', ten: 'Tranh hai lão đánh cờ', loai: 'trong-nha', gia: 80 },
+  { game: 'co', id: 'ban-co-go', ten: 'Bàn cờ gỗ có đệm', loai: 'trong-nha', gia: 130 },
+  { game: 'co', id: 'ban-co-da', ten: 'Bàn cờ đá dưới tùng', loai: 'vuon', gia: 220 },
+  { game: 'dan-cam', id: 'chuong-gio', ten: 'Chuông gió trúc', loai: 'vuon', gia: 50 },
+  { game: 'dan-cam', id: 'co-cam', ten: 'Cổ cầm trên án', loai: 'trong-nha', gia: 180 },
 ];
 
 export const quaCuaTro = (ma: string, id: string): Qua | undefined => QUA_DIEM.find((q) => q.game === ma && q.id === id);

@@ -40,9 +40,25 @@ export const DECOR_ITEMS: readonly DecorItem[] = [
   item('chung-chi-0', 'Chứng chỉ Bộ thủ', 'trong', 0),
   item('chung-chi-1', 'Chứng chỉ HSK 1', 'trong', 0),
   item('chung-chi-2', 'Chứng chỉ HSK 2', 'trong', 0),
+  // quà đổi điểm trò (R-DIEM-6, concept 2026-12-03.2): không bán (giá 0), chỉ có khi đổi ở chủ trò — mã = mã món trong `QUA_DIEM`
+  item('den-ca-chep', 'Đèn cá chép', 'ngoai', 0),
+  item('co-lenh', 'Cờ lệnh cam', 'ngoai', 0),
+  item('non-bo-san-ho', 'Hòn non bộ san hô', 'ngoai', 0, true),
+  item('den-vo-so', 'Đèn vỏ sò', 'ngoai', 0),
+  item('vo-trai-lon', 'Vỏ trai khổng lồ có ngọc', 'ngoai', 0, true),
+  item('ban-co-da', 'Bàn cờ đá dưới tùng', 'ngoai', 0, true),
+  item('chuong-gio', 'Chuông gió trúc', 'ngoai', 0),
+  item('trong-cua', 'Trống cua đỏ', 'trong', 0),
+  item('be-ca-tron', 'Bể cá tròn', 'trong', 0),
+  item('den-ngoc', 'Đèn ngọc xà cừ', 'trong', 0),
+  item('ruong-xa-cu', 'Rương xà cừ', 'trong', 0),
+  item('hop-quan-co', 'Hộp quân cờ trúc', 'trong', 0),
+  item('tranh-danh-co', 'Tranh hai lão đánh cờ', 'trong', 0),
+  item('ban-co-go', 'Bàn cờ gỗ có đệm', 'trong', 0),
+  item('co-cam', 'Cổ cầm trên án', 'trong', 0),
 ];
 
-/** Vật bán ở Tạp hoá (R-TIEN-4): 13 vật có giá — chứng chỉ không bán. */
+/** Vật bán ở Tạp hoá (R-TIEN-4): 13 vật có giá — chứng chỉ, quà điểm trò không bán. */
 export const SHOP_ITEMS: readonly DecorItem[] = DECOR_ITEMS.filter((i) => i.price > 0);
 
 /** Mã đồ trang trí "Chứng chỉ HSK n" / "Chứng chỉ Bộ thủ" (`chung-chi-0`) (R-LOP-5) — trùng `certificateDecor` ở Dart `course.dart`. */
@@ -136,7 +152,7 @@ export function bagCards(home: HomeState, where: DecorWhere, held?: { item: stri
     const state: BagCardState = bag > 0 ? 'bag' : placed > 0 || (held?.item === it.id) ? 'soldOut' : 'locked';
     return { item: it, inBag: bag, placed, state };
   });
-  // chứng chỉ chưa đạt (R-LOP-5) không phải đồ mua được → không có thẻ khoá
+  // chứng chỉ chưa đạt (R-LOP-5), quà điểm trò chưa đổi (R-DIEM-6) không phải đồ mua được → không có thẻ khoá
   const shown = cards.filter((c) => c.item.price > 0 || c.state !== 'locked');
   return [...shown.filter((c) => c.state === 'bag'), ...shown.filter((c) => c.state !== 'bag').sort((a, b) => a.item.price - b.item.price)];
 }

@@ -98,4 +98,23 @@ void main() {
     expect(doiQuaArgs([{'type': 'doiQua', 'payload': {'game': 3}}]), isNull);
     expect(isGetDiem([{'type': 'getDiem', 'payload': {}}]), isTrue);
   });
+  test('R-DIEM-6: 100 Quân cờ → Bàn cờ gỗ có đệm còn thiếu 30; đổi Hộp quân cờ trúc → còn 60, túi đồ trang trí +1; lần nữa → còn 20, túi 2', () async {
+    SharedPreferences.setMockInitialValues({
+      'diem.tro': '{"quy": {"co": {"tong": 100, "ngay": 1, "homNay": 0}}}',
+    });
+    final store = await ProgressStore.open(clock: () => DateTime.utc(2026, 12, 3, 3));
+    expect(await store.doiQua('co', 'ban-co-go'), const DoiTuChoi('thieu', thieu: 30, tong: 100));
+    final r = await store.doiQua('co', 'hop-quan-co');
+    expect(doiQuaReply('co', r), {'ok': true, 'game': 'co', 'qua': 'hop-quan-co', 'tong': 60, 'loai': 'trong-nha'});
+    expect(store.ownedDecor['hop-quan-co'], 1);
+    await store.doiQua('co', 'hop-quan-co');
+    expect(store.ownedDecor['hop-quan-co'], 2);
+    expect(store.diem.of('co').tong, 20);
+    expect(store.diem.doi, isEmpty);
+    // mỗi trò có đồ trang trí (V-286); trang phục chưa vào bảng (V-287)
+    for (final game in diemTro.keys) {
+      expect(quaDiem.any((q) => q.game == game && (q.loai == QuaLoai.vuon || q.loai == QuaLoai.trongNha)), isTrue, reason: game);
+    }
+    expect(quaDiem.where((q) => q.loai == QuaLoai.vuon || q.loai == QuaLoai.trongNha), hasLength(15));
+  });
 }

@@ -129,10 +129,26 @@ enum QuaLoai {
 /// Một món quà của trò [game]: [id] = mã món trong kho đích (trang phục / đồ trang trí / vật nuôi), [gia] bằng đơn vị của trò.
 typedef Qua = ({String game, String id, String ten, QuaLoai loai, int gia});
 
-/// Bảng quà (R-DIEM-6). Đợt 1: hai món có sẵn của Câu cá; 21 món mới thêm khi chốt concept (`2026-11-24-concept-qua-diem-tro`).
+/// Bảng quà (R-DIEM-6). Đợt 1: hai món có sẵn của Câu cá; đợt 2 (V-286, concept 2026-12-03.2): 15 đồ trang trí (mã = mã vật trong
+/// `web/src/zones/decor.ts`). Trang phục (7 món) thêm khi có model (V-287). Trùng `QUA_DIEM` của trang.
 const quaDiem = <Qua>[
   (game: 'cau-ca', id: 'ca-chep-giong', ten: 'Cá chép giống', loai: QuaLoai.vatNuoi, gia: 15),
   (game: 'cau-ca', id: 'ca-vang-giong', ten: 'Cá vàng giống', loai: QuaLoai.vatNuoi, gia: 25),
+  (game: 'cau-ca', id: 'den-ca-chep', ten: 'Đèn cá chép', loai: QuaLoai.vuon, gia: 90),
+  (game: 'dua-ca', id: 'co-lenh', ten: 'Cờ lệnh cam', loai: QuaLoai.vuon, gia: 40),
+  (game: 'dua-ca', id: 'trong-cua', ten: 'Trống cua đỏ', loai: QuaLoai.trongNha, gia: 70),
+  (game: 'dua-ca', id: 'be-ca-tron', ten: 'Bể cá tròn', loai: QuaLoai.trongNha, gia: 140),
+  (game: 'dua-ca', id: 'non-bo-san-ho', ten: 'Hòn non bộ san hô', loai: QuaLoai.vuon, gia: 200),
+  (game: 'xau-chuoi', id: 'den-ngoc', ten: 'Đèn ngọc xà cừ', loai: QuaLoai.trongNha, gia: 120),
+  (game: 'xau-chuoi', id: 'ruong-xa-cu', ten: 'Rương xà cừ', loai: QuaLoai.trongNha, gia: 180),
+  (game: 'mo-ngoc', id: 'den-vo-so', ten: 'Đèn vỏ sò', loai: QuaLoai.vuon, gia: 80),
+  (game: 'mo-ngoc', id: 'vo-trai-lon', ten: 'Vỏ trai khổng lồ có ngọc', loai: QuaLoai.vuon, gia: 200),
+  (game: 'co', id: 'hop-quan-co', ten: 'Hộp quân cờ trúc', loai: QuaLoai.trongNha, gia: 40),
+  (game: 'co', id: 'tranh-danh-co', ten: 'Tranh hai lão đánh cờ', loai: QuaLoai.trongNha, gia: 80),
+  (game: 'co', id: 'ban-co-go', ten: 'Bàn cờ gỗ có đệm', loai: QuaLoai.trongNha, gia: 130),
+  (game: 'co', id: 'ban-co-da', ten: 'Bàn cờ đá dưới tùng', loai: QuaLoai.vuon, gia: 220),
+  (game: 'dan-cam', id: 'chuong-gio', ten: 'Chuông gió trúc', loai: QuaLoai.vuon, gia: 50),
+  (game: 'dan-cam', id: 'co-cam', ten: 'Cổ cầm trên án', loai: QuaLoai.trongNha, gia: 180),
 ];
 
 /// Quà [id] của trò [game]; không có / không thuộc trò → `null`.

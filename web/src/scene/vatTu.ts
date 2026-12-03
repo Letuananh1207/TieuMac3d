@@ -203,7 +203,7 @@ const PROP_R: Partial<Record<string, number>> = { 'bia-rua': 1.2 };
 /** chỗ ngồi ngoài trời → ghế (đệm / đá không phải ghế) */
 const SEAT: Partial<Record<string, VatKindId>> = { don: 'ghe' };
 /** đồ trang trí Nhà của ta (`zones/decor.ts` DECOR_ITEMS) → loại vật */
-const DECOR: Partial<Record<string, VatKindId>> = { 'ban-tra': 'ban', 'an-doc': 'ban', 'ke-sach': 'sach', 'tranh-chu': 'chu', 'ao-sen': 'nuoc' };
+const DECOR: Partial<Record<string, VatKindId>> = { 'ban-tra': 'ban', 'an-doc': 'ban', 'ke-sach': 'sach', 'tranh-chu': 'chu', 'ao-sen': 'nuoc', 'ban-co-da': 'ban', 'ban-co-go': 'ban' };
 
 const isKind = (k: string): k is VatKindId => (VAT_KINDS as readonly string[]).includes(k);
 const spot = (kind: VatKindId, x: number, z: number, r: number, h = LIFT[kind], key?: string, khu?: VatKhu): VatTuSpot => ({

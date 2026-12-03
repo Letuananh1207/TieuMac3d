@@ -33,6 +33,22 @@ export const GROUP_OF: Readonly<Record<string, DecorGroup>> = {
   'chung-chi-0': 'vat-nho',
   'chung-chi-1': 'vat-nho',
   'chung-chi-2': 'vat-nho',
+  // quà điểm trò (R-DIEM-6)
+  'non-bo-san-ho': 'non-bo',
+  'vo-trai-lon': 'non-bo',
+  'be-ca-tron': 'non-bo',
+  'ban-co-da': 'do-dung',
+  'ban-co-go': 'do-dung',
+  'ruong-xa-cu': 'do-dung',
+  'co-cam': 'do-dung',
+  'den-ca-chep': 'vat-nho',
+  'co-lenh': 'vat-nho',
+  'den-vo-so': 'vat-nho',
+  'chuong-gio': 'vat-nho',
+  'trong-cua': 'vat-nho',
+  'den-ngoc': 'vat-nho',
+  'hop-quan-co': 'vat-nho',
+  'tranh-danh-co': 'vat-nho',
 };
 
 /** Một ô trong dải kho: vật còn trong túi (> 0) + số đang đặt (mọi nơi). */

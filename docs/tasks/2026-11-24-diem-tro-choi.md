@@ -175,7 +175,7 @@ Thứ tự lớp: sổ luật → cầu nối → Flutter gốc luật → web c
   `/canh` làm, không phải phiên code. (xong khi `scene:check` sạch, NPC đứng cạnh đá đàn không chặn chỗ ngồi.)
 - [x] 10. **Đã áp 2026-12-02.2 (V-284)** — `ui/doiQuaPanel.ts`, `ui/diemHinh.ts`, `zones/doiQuaView.ts`, `doiQua.ts`; trước là chờ thiết kế (`2026-11-24-doi-qua-diem-tro`): bảng đổi quà (dọc + ngang), điểm ở màn chọn màn, dòng điểm + biểu tượng trên thẻ
   kết quả, hiệu ứng nhận điểm (Q6). Áp bằng `/ui-apply` khi chốt.
-- [~] 11. **Hình minh hoạ 22 món đã có (2026-12-03.1 — nhóm `qua-diem-tro`, bảng tự lấy `qua-<mã món>`); còn thêm danh mục + hình 3D / trang phục** (`2026-11-24-concept-qua-diem-tro` B/C): ảnh concept + hình minh hoạ 21 món quà mới → chốt → thêm danh mục
+- [~] 11. **Hình minh hoạ 22 món đã có (2026-12-03.1 — nhóm `qua-diem-tro`, bảng tự lấy `qua-<mã món>`); 15 đồ trang trí đã vào danh mục + dựng khối + mở bán (V-286, 2026-12-03.2 — `scene/decorQuaVuon.ts`, `decorQuaNha.ts`); còn 7 trang phục (V-287)** (`2026-11-24-concept-qua-diem-tro` B/C): ảnh concept + hình minh hoạ 21 món quà mới → chốt → thêm danh mục
   (`trangPhuc.ts`/`outfit.dart`, `decor.ts`, …) + hình 3D: đồ trang trí dựng khối / model (`scene/decorItems.ts`), trang phục cắt món
   (`/tai-nguyen`, `model-tach.mjs` → `design/models/do/`). Ước ~1 draw call / món trang trí đặt (InstancedMesh sẵn có), không đáng kể.
 - [ ] 12. **Build + kiểm cuối**.

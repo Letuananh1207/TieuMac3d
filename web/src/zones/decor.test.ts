@@ -9,7 +9,14 @@ describe('Danh mục + sở hữu theo cái (R-NHA-4)', () => {
     expect(SHOP_ITEMS.filter((i) => i.where === 'ngoai').map((i) => i.name)).toEqual(['Trúc cảnh', 'Mai', 'Tùng', 'Đá Thái Hồ', 'Ao sen', 'Đèn lồng', 'Bàn trà', 'Chậu lan', 'Lư hương']);
     expect(SHOP_ITEMS.filter((i) => i.where === 'trong').map((i) => i.name)).toEqual(['Tranh chữ', 'Kệ sách', 'Án đọc', 'Bình phong']);
     // ngoài danh mục mua: chứng chỉ lớp học (R-LOP-5) — giá 0, trong nhà
-    expect(DECOR_ITEMS.filter((i) => !SHOP_ITEMS.includes(i)).map((i) => `${i.id}:${i.where}:${i.price}`)).toEqual(['chung-chi-0:trong:0', 'chung-chi-1:trong:0', 'chung-chi-2:trong:0']);
+    // + quà đổi điểm trò (R-DIEM-6, V-286): 7 ngoài trời, 8 trong nhà — giá 0, chỉ đổi ở chủ trò; vật to chặn đường
+    const khac = DECOR_ITEMS.filter((i) => !SHOP_ITEMS.includes(i));
+    expect(khac.slice(0, 3).map((i) => `${i.id}:${i.where}:${i.price}`)).toEqual(['chung-chi-0:trong:0', 'chung-chi-1:trong:0', 'chung-chi-2:trong:0']);
+    const qua = khac.slice(3);
+    expect(qua.every((i) => i.price === 0)).toBe(true);
+    expect(qua.filter((i) => i.where === 'ngoai').map((i) => i.name)).toEqual(['Đèn cá chép', 'Cờ lệnh cam', 'Hòn non bộ san hô', 'Đèn vỏ sò', 'Vỏ trai khổng lồ có ngọc', 'Bàn cờ đá dưới tùng', 'Chuông gió trúc']);
+    expect(qua.filter((i) => i.where === 'trong').map((i) => i.name)).toEqual(['Trống cua đỏ', 'Bể cá tròn', 'Đèn ngọc xà cừ', 'Rương xà cừ', 'Hộp quân cờ trúc', 'Tranh hai lão đánh cờ', 'Bàn cờ gỗ có đệm', 'Cổ cầm trên án']);
+    expect(qua.filter((i) => i.blocks).map((i) => i.id)).toEqual(['non-bo-san-ho', 'vo-trai-lon', 'ban-co-da']);
     expect(NEW_HOME.items).toEqual([]);
     expect(NEW_HOME.owned).toEqual({ 'truc-canh': 1, 'den-long': 1, 'tranh-chu': 1 });
     for (const id of STARTER_DECOR) expect(inBag(NEW_HOME, id)).toBe(1);
@@ -39,6 +46,8 @@ describe('Danh mục + sở hữu theo cái (R-NHA-4)', () => {
     const truc = bagCards(placed, 'ngoai').find((c) => c.item.id === 'truc-canh')!;
     expect(truc).toMatchObject({ state: 'soldOut', inBag: 0, placed: 1 });
     expect(bagCards(NEW_HOME, 'trong').map((c) => c.item.id)).toEqual(['tranh-chu', 'an-doc', 'ke-sach', 'binh-phong']);
+    // quà điểm trò chưa đổi: không thẻ khoá; đổi được 1 → thẻ trong túi (R-DIEM-6 → R-NHA-4)
+    expect(bagCards({ items: [], owned: { 'den-ca-chep': 1 } }, 'ngoai').filter((c) => c.state === 'bag').map((c) => c.item.id)).toEqual(['den-ca-chep']);
   });
 
   it('R-NHA-2: đang cầm món vừa lấy → túi giảm ngay; món nhấc → vẫn tính đang đặt', () => {

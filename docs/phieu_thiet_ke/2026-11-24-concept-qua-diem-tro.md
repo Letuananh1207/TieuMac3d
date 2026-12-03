@@ -1,5 +1,5 @@
 # Phiếu concept + hình minh hoạ: quà đổi điểm trò chơi (V-265)
-- Trạng thái: chờ thiết kế — (A) hình minh hoạ đã chốt 2026-12-03.1 — đã áp vào bảng Đổi quà (chờ món vào danh mục); (B) concept trang trí đã chốt 2026-12-03.2; còn (C) trang phục (`/tai-nguyen`)
+- Trạng thái: chờ thiết kế — (A) hình minh hoạ đã chốt 2026-12-03.1 — đã áp vào bảng Đổi quà (chờ món vào danh mục); (B) concept trang trí đã chốt 2026-12-03.2 — đã áp (V-286, 15 món vào danh mục + bảng quà); còn (C) trang phục (`/tai-nguyen`)
 - Đã vẽ: 2026-12-03.1 (phần A, 22 hình — kiểu tranh vẽ theo bộ trò, người dùng chọn) · 2026-12-03.2 (phần B, `design/concept/qua-diem-tro/`)
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-24-diem-tro-choi.md` (nhiệm vụ 11) · phiếu giao diện `2026-11-24-doi-qua-diem-tro.md` (ô hình món)
 

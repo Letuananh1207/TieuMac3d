@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { congDiem, DIEM_TRO, diemKetQua, diemLine, diemSao, diemTrong, doiQua, loiDoiQua, motLan, parseDiemCong, parseDiemLuu, parseDiemXem, quaCuaTro, type DiemLuu } from './diemTro';
+import { congDiem, DIEM_TRO, diemKetQua, diemLine, diemSao, diemTrong, doiQua, loiDoiQua, motLan, parseDiemCong, parseDiemLuu, parseDiemXem, QUA_DIEM, quaCuaTro, type DiemLuu } from './diemTro';
 import { doiQuaTrial, earnTrialDiem, newTrial, parseTrial, setTrialDiem } from './walletRules';
 import { maNgayVN } from './gioVN';
 
@@ -75,6 +75,22 @@ describe('điểm trò chơi (R-DIEM)', () => {
     const ao = { game: 'cau-ca' as const, id: 'x', ten: 'X', loai: 'trang-phuc' as const, gia: 1 };
     expect(motLan(ao)).toBe(true);
     expect(doiQua(diemTrong(), 'cau-ca', 'khong-co')).toMatchObject({ ok: false, reason: 'bad' });
+  });
+
+  it('R-DIEM-6: 100 Quân cờ → Bàn cờ gỗ có đệm còn thiếu 30; đổi Hộp quân cờ trúc → còn 60, túi đồ trang trí +1; lần nữa → còn 20, túi 2', () => {
+    const w = { ...newTrial(), diem: { quy: { co: { tong: 100, ngay: 1, homNay: 0 } }, doi: {} } };
+    expect(doiQuaTrial(w, 'co', 'ban-co-go').result).toEqual({ ok: false, reason: 'thieu', thieu: 30, tong: 100 });
+    const a = doiQuaTrial(w, 'co', 'hop-quan-co');
+    expect(a.result).toMatchObject({ ok: true, tong: 60 });
+    expect(a.wallet.owned['hop-quan-co']).toBe(1);
+    const b = doiQuaTrial(a.wallet, 'co', 'hop-quan-co');
+    expect(b.result).toMatchObject({ ok: true, tong: 20 });
+    expect(b.wallet.owned['hop-quan-co']).toBe(2);
+    expect(b.wallet.diem.doi).toEqual({});
+    // mỗi trò có đồ trang trí (V-286) — trang phục chưa vào bảng (V-287)
+    expect(Object.keys(DIEM_TRO).every((ma) => QUA_DIEM.some((q) => q.game === ma && (q.loai === 'vuon' || q.loai === 'trong-nha')))).toBe(true);
+    expect(QUA_DIEM.filter((q) => q.loai === 'vuon' || q.loai === 'trong-nha')).toHaveLength(15);
+    expect(QUA_DIEM.some((q) => q.loai === 'trang-phuc')).toBe(false);
   });
 
   it('R-DIEM-7: dòng trên thẻ kết quả "+n {đơn vị}"; 0 không vì trần → không dòng; đọc câu trả lời cầu nối', () => {

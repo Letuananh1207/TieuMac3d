@@ -2,8 +2,8 @@
  * Ghép "Đổi quà" ở NPC chủ trò (R-DIEM-5/6, V-265 — thiết kế 2026-12-02.2): chọn "Đổi quà" trong khung thoại → khung thoại đóng, mở
  * **bảng Đổi quà** của trò đó (`ui/doiQuaPanel.ts`, dữ liệu `zones/doiQuaView.ts`): quỹ điểm (Flutter `getDiem` / ví thử), số món ở kho
  * đích (`getOutfit` / `getHome` / `getNong` hoặc ví thử), đổi qua `doiQua` / ví thử → thông báo sự kiện V-201 trên bảng (không bay).
- * Trò chưa có món nào trong danh mục quà (`QUA_DIEM` — món mới chờ model, xem kế hoạch V-265 nhiệm vụ 11) → chủ trò nói số đang có
- * (`loiDoiQua`) như trước. Lựa chọn "Đổi quà" trong thoại mang hình đơn vị + số đang có ([trangTri]). Console `__hocXaDiem`
+ * Trò chưa có món nào trong danh mục quà (`QUA_DIEM` — từ V-286 trò nào cũng có đồ trang trí; trang phục chờ V-287) → chủ trò nói số
+ * đang có (`loiDoiQua`) như trước. Lựa chọn "Đổi quà" trong thoại mang hình đơn vị + số đang có ([trangTri]). Console `__hocXaDiem`
  * (`xem()`, `doi('cau-ca', 'ca-vang-giong')`, `mo('cau-ca')`). Tách khỏi main.ts như walletRoom.ts.
  */
 import type { TrialStore } from './bridge/browserStore';

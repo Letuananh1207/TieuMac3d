@@ -7,11 +7,13 @@
 import * as THREE from 'three';
 import { lambert, lampMaterial } from './materials';
 import { mergeVertexColors } from './merge';
-import type { SceneSpec } from './spec';
 import { makeCanvasTex } from './textures';
 import { box, column } from './kien_truc/hinh';
 import { shelf } from './kien_truc/noi_that';
 import { chungChi, CHUNG_CHI_SHAPE } from './decorChungChi';
+import { blob, limb, v, type Colors } from './decorKhoi';
+import { QUA_NHA_BUILDERS, QUA_NHA_SHAPES } from './decorQuaNha';
+import { QUA_VUON_BUILDERS, QUA_VUON_SHAPES } from './decorQuaVuon';
 
 /** Khung bao một vật (m, khi `rotY` = 0): rộng `w` theo x, sâu `d` theo z, cao `h`; `round` = va chạm tròn đường kính `w`. */
 export interface DecorShape {
@@ -39,6 +41,9 @@ export const DECOR_SHAPES: Readonly<Record<string, DecorShape>> = {
   'chung-chi-0': CHUNG_CHI_SHAPE,
   'chung-chi-1': CHUNG_CHI_SHAPE,
   'chung-chi-2': CHUNG_CHI_SHAPE,
+  // quà đổi điểm trò (R-DIEM-6, concept 2026-12-03.2)
+  ...QUA_VUON_SHAPES,
+  ...QUA_NHA_SHAPES,
 };
 
 /** Khung bao thẳng trục trên mặt sân khi quay `rotY` độ (bội 45): 90 / 270 đổi rộng ↔ sâu; 45° → khung bao của hình xoay. Mã lạ → `undefined`. */
@@ -92,29 +97,6 @@ const PORCELAIN = '#dfe4e2';
 const COBALT = '#3d5f8a';
 const ROCK_HOLE = '#4a4f52';
 const LOTUS = '#e9a3b4';
-
-type Colors = Pick<SceneSpec, 'trees' | 'buildingStyle'>;
-const UP = new THREE.Vector3(0, 1, 0);
-
-/** Đoạn trụ từ `a` tới `b` bán kính `r` (cành, thân, cuống). */
-function limb(g: THREE.Group, a: THREE.Vector3, b: THREE.Vector3, r: number, color: string): void {
-  const dir = b.clone().sub(a);
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, dir.length(), 6), lambert(color));
-  m.position.copy(a).addScaledVector(dir, 0.5);
-  m.quaternion.setFromUnitVectors(UP, dir.normalize());
-  g.add(m);
-}
-
-/** Khối đá / tán / hoa: khối 20 mặt kéo giãn `s`, quay `ry`. */
-function blob(g: THREE.Group, r: number, s: [number, number, number], color: string, x: number, y: number, z: number, ry = 0): void {
-  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), lambert(color));
-  m.position.set(x, y, z);
-  m.scale.set(...s);
-  m.rotation.set(0.3 * ry, ry, 0.2 * ry);
-  g.add(m);
-}
-
-const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
 /* ---------- Vườn ---------- */
 
@@ -374,6 +356,8 @@ const BUILDERS: Readonly<Record<string, Builder>> = {
   'chung-chi-0': chungChi(0),
   'chung-chi-1': chungChi(1),
   'chung-chi-2': chungChi(2),
+  ...QUA_VUON_BUILDERS,
+  ...QUA_NHA_BUILDERS,
 };
 
 /** Mã vật có hình (để kiểm khớp danh mục). */

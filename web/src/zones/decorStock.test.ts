@@ -32,10 +32,12 @@ describe('Dải kho trang trí — chỉ đồ trong túi, tab, lật trang (R-N
     for (const it of DECOR_ITEMS) expect(DECOR_GROUPS.map((g) => g.id)).toContain(GROUP_OF[it.id]);
     const home: HomeState = { items: [], owned: allOwned(2) };
     const san = bagStock(home, 'ngoai');
-    expect(stockTabs(san).map((t) => `${t.name}:${t.n}`)).toEqual(['Tất cả:9', 'Cây cảnh:4', 'Đá & ao:2', 'Đồ dùng:1', 'Đèn & vật nhỏ:2']);
+    // + 7 đồ vườn đổi điểm trò (R-DIEM-6): non bộ san hô, vỏ trai → Đá & ao; bàn cờ đá → Đồ dùng; đèn cá chép, cờ lệnh, đèn vỏ sò, chuông gió → Đèn & vật nhỏ
+    expect(stockTabs(san).map((t) => `${t.name}:${t.n}`)).toEqual(['Tất cả:16', 'Cây cảnh:4', 'Đá & ao:4', 'Đồ dùng:2', 'Đèn & vật nhỏ:6']);
     const trong = bagStock(home, 'trong');
     expect(trong.every((c) => c.item.where === 'trong')).toBe(true);
-    expect(stockTabs(trong).map((t) => `${t.name}:${t.n}`)).toEqual(['Tất cả:7', 'Đồ dùng:3', 'Đèn & vật nhỏ:4']); // + 3 chứng chỉ (R-LOP-5 — Bộ thủ, HSK 1, HSK 2)
+    // + 3 chứng chỉ (R-LOP-5 — Bộ thủ, HSK 1, HSK 2) + 8 đồ trong nhà đổi điểm trò (R-DIEM-6)
+    expect(stockTabs(trong).map((t) => `${t.name}:${t.n}`)).toEqual(['Tất cả:15', 'Đá & ao:1', 'Đồ dùng:6', 'Đèn & vật nhỏ:8']);
     expect(tabCards(san, 'cay').map((c) => c.item.name)).toEqual(['Trúc cảnh', 'Mai', 'Tùng', 'Chậu lan']);
     // chỉ có cây → không tab "Đá & ao"
     expect(stockTabs(bagStock({ items: [], owned: { mai: 1 } }, 'ngoai')).map((t) => t.id)).toEqual(['tat-ca', 'cay']);
