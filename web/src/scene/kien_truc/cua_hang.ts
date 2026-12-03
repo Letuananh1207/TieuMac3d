@@ -10,9 +10,11 @@ import { signMesh } from '../signAtlas';
 import type { BuildingSpec } from '../spec';
 import { drawBanner } from '../textures';
 import { addLanterns, addSign, hk, type Style } from './chi_tiet';
+import { hangingLantern, roomWash, tableLamp, type LocalLight } from './den_trong';
 import { box, column } from './hinh';
 import { gableRoof } from './mai';
 import type { LocalBox } from './noi_that';
+import { painting, pottedPlant, rug } from './trang_tri_trong';
 import { frontRamp, type Shell } from './vao_trong';
 
 const PLAT = 0.25;
@@ -95,6 +97,24 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   boxes.push({ x: 0, z: shelfZ, w: w - 0.6, d: 0.5 });
   addGoods(g, b, style, w, PLAT + 0.9, counterZ, shelfZ);
 
+  /* ---------- đồ bày + đèn (V-307): thùng / vò hàng góc trước phải, chiếu trước quầy, tranh hai vách, chậu cây ---------- */
+  const lights: LocalLight[] = [];
+  const floorTop = PLAT + 0.04;
+  const side = w / 2 - WALL;
+  rug(g, 0, counterZ + 1.6, floorTop, Math.min(4, w - 2.4), 1.6, '#7a3e32', '#c9a86a');
+  const crateX = side - 0.55;
+  const crateZ = d / 2 - 1.0;
+  g.add(column(0.26, 0.6, BARREL, crateX, floorTop, crateZ - 0.25, 8));
+  g.add(column(0.22, 0.5, JAR, crateX - 0.05, floorTop, crateZ + 0.35, 8));
+  g.add(box(0.5, 0.36, 0.42, PAPER, crateX - 0.1, floorTop + 0.78, crateZ - 0.25)); // bao hàng trên thùng
+  boxes.push({ x: crateX, z: crateZ, w: 0.75, d: 1.2 });
+  boxes.push(pottedPlant(g, side - 0.5, counterZ + 0.9, floorTop, 1.2));
+  painting(g, 'x', -side, PLAT + 2.0, 0.6, 0.8, 1.1);
+  painting(g, '-x', side, PLAT + 2.0, -0.2, 0.8, 1.1);
+  hangingLantern(g, lights, 0, PLAT + h1, counterZ + 1.6, floorTop, style, 0.6, 2.4);
+  tableLamp(g, lights, cw / 2 - 0.35, PLAT + 0.9, counterZ, floorTop, 1.6);
+  roomWash(lights, 0, 0, floorTop, w - 2 * WALL, d - 2 * WALL);
+
   /* ---------- hiên lửng trước, tầng 2, mái (mờ khi ở trong) ---------- */
   const y1 = PLAT + h1;
   fade.add(box(w + 0.2, 0.22, d + 0.5, style.timber, 0, y1 + 0.11, 0.15));
@@ -137,5 +157,6 @@ export function cuaHang(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
       frontRamp(w + 0.2, (d + 0.2) / 2, RAMP, PLAT),
     ],
     floor: { x: 0, z: 0, w: w - 0.6, d: d - 0.6 },
+    lights,
   };
 }

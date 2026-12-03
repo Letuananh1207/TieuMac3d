@@ -10,6 +10,7 @@
 import type * as THREE from 'three';
 import type { BuildingSpec } from '../spec';
 import { addSign, hk, type Style } from './chi_tiet';
+import { hangingLantern, roomWash, tableLamp, type LocalLight } from './den_trong';
 import { box, column, windowBox } from './hinh';
 import { dungMai } from './mai_giong';
 import type { LocalBox } from './noi_that';
@@ -127,6 +128,11 @@ export function tiemMay(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
 
   /* ---------- trong tiệm ---------- */
   const inner = addTiemMayInterior(g, { hx: hx - WALL, zb: zb + WALL, zf, y: y0 + 0.03 }, style);
+  // đèn (V-307): hai đèn lồng treo trước quầy, đèn dầu đầu quầy phải, ánh ấm phủ sàn
+  const lights: LocalLight[] = [];
+  for (const x of [-1.8, 1.8]) hangingLantern(g, lights, x, y0 + h, 0.5, y0 + 0.03, style, 0.85, 2.2);
+  tableLamp(g, lights, 1.65, y0 + 0.03 + 1.0, -0.95, y0 + 0.03, 1.6);
+  roomWash(lights, 0, (zf + zb) / 2, y0 + 0.03, w - 2 * WALL, zf - zb - WALL);
 
   const boxes: LocalBox[] = [
     // tường sau, hai tường bên, mặt tiền hai bên cửa — che tầm nhìn camera (R-DIEU-4)
@@ -144,5 +150,6 @@ export function tiemMay(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
       frontRamp(STEP_W, d / 2 + 0.1, RUN, y0),
     ],
     floor: { x: 0, z: (zf + zb) / 2, w: w - 0.6, d: zf - zb - 0.5 },
+    lights,
   };
 }
