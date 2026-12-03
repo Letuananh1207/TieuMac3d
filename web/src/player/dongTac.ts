@@ -9,6 +9,8 @@
  * Góc khớp con tính trong khung của khớp cha đã xoay (như cây xương thật).
  */
 
+import { sitDang, type DangNgoi } from './dangNgoi';
+
 /** Các khớp động tác điều khiển (tên trung tính, `mixamoRig.ts` đổi sang tên xương Mixamo). */
 export const JOINTS = [
   'hips', 'spine', 'chest', 'upperChest', 'neck', 'head',
@@ -210,6 +212,8 @@ export class DongTac {
   private rnd: number;
   private runB = 0;
   private airB = 0;
+  /** phương án dáng ngồi (V-294 — `dangNgoi.ts`); `null` = xếp bằng `NGOI` */
+  dangNgoi: DangNgoi | null = null;
 
   constructor(
     public tinh: Tinh,
@@ -366,6 +370,11 @@ export class DongTac {
     const j = this.pose.j;
     const t = this.tinh;
     const br = Math.sin(this.time * t.nhipTho) * NGOI.tho; // thở: ngực phồng / vai nhấp nhô
+    if (this.dangNgoi) {
+      sitDang(j, this.dangNgoi, t.haTay, br, w);
+      this.pose.lift -= drop * w;
+      return;
+    }
     mixTo(j.upLegL, [NGOI.dui, NGOI.xoayDui, NGOI.dang], w);
     mixTo(j.upLegR, [NGOI.dui, -NGOI.xoayDui, -NGOI.dang], w);
     mixTo(j.legL, [NGOI.goi, 0, 0], w);

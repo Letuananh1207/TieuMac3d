@@ -11,6 +11,7 @@ import { OrbitCamera } from './input/orbitCamera';
 import { overviewView } from './baoQuat';
 import { CayAn } from './scene/cayAn';
 import { NgoiMat, type SitPlace } from './ngoiMat';
+import { addCushion, SEAT_TOP } from './scene/daiDa';
 import { createPlayerCharacter } from './player/playerCharacter';
 import { genderFromUrl } from './zones/gioiTinh';
 import { createDiscipleCharacter } from './player/discipleCharacter';
@@ -441,6 +442,12 @@ async function boot(): Promise<void> {
   if (pose === 'chay') poseState.mps = RUN_SPEED;
   else if (pose === 'nhay') poseState.air = true;
   else if (pose === 'ngoi' || pose === 'ngoi-mat' || pose === 'tieu-nhi' || pose === 'hac') poseState.sit = 1;
+  // &bo-doan — Tĩnh toạ (`ngoi` / `ngoi-mat` chỗ `on`) trên bồ đoàn rơm đặt tại chỗ (so phương án dáng ngồi V-294 — `?dang-ngoi=a…e`)
+  if ((pose === 'ngoi' || (pose === 'ngoi-mat' && (params.get('cho') ?? 'on') === 'on')) && params.has('bo-doan')) {
+    const p = character.root.position;
+    addCushion(scene, p.x, p.y, p.z);
+    p.y += SEAT_TOP.dem;
+  }
   if (hac) poseState.ride = hac.ride; // ngồi cưỡi hạc (R-HANH-5)
   else if (pose === 'chao') poseState.bow = 1;
   else if (pose === 'vuon') poseState.idle = 7.25;

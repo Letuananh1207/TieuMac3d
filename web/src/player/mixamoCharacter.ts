@@ -15,6 +15,7 @@ import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
 import { soTiengGoDi, tronGoMoDi } from './goMoDi';
 import { DongTac, TINH, tinhTheoModel, type Tinh, type TinhId } from './dongTac';
+import { DANG_NGOI, dangNgoiTuUrl } from './dangNgoi';
 import { propFor, workPose } from './lamVuonDang';
 import { themRanh } from './ranhXuong';
 import type { MiMat } from './miMat';
@@ -68,7 +69,10 @@ export function mixamoCharacter(
   const phuc = opts.player ? new TrangPhucRig(model) : null;
   bob.add(model);
   const dong = new DongTac(tinhFor(opts, mx.aPose), opts.seed ?? 0);
-  const sitDrop = sitDropFor(mx.hipY, !!opts.player);
+  // phương án dáng ngồi người chơi (V-294 — `?dang-ngoi=a…e`, chờ người dùng chọn): đổi góc xương + độ cao hông trên mặt ngồi
+  const dn = opts.player && typeof location !== 'undefined' ? dangNgoiTuUrl(location.search) : null;
+  if (dn) dong.dangNgoi = DANG_NGOI[dn];
+  const sitDrop = dn ? Math.max(0, mx.hipY - DANG_NGOI[dn].ghe) : sitDropFor(mx.hipY, !!opts.player);
   const hand = mx.bone('handR') ?? mx.bone('foreR');
   let props: GardenProps | null = null;
   let lastYaw = body.rotation.y;
