@@ -71,7 +71,11 @@ describe('Ghép NPC trấn (townNpcs.ts)', () => {
     const me = new THREE.Vector3(a.x + 1.5, 0, a.z);
     town.update(frame(me, GO_MO));
     const b = go.root.position.clone();
+    // V-292: quay mượt về người chơi (không giật) — sau 2 s đã nhìn thẳng
+    const y0 = go.character.facing.rotation.y;
     town.update(frame(me, GO_MO));
+    expect(Math.abs(go.character.facing.rotation.y - y0)).toBeLessThanOrEqual(0.5 + 1e-9);
+    for (let i = 0; i < 30; i++) town.update(frame(me, GO_MO));
     expect(go.root.position.distanceTo(b)).toBeLessThan(1e-9);
     expect(go.character.facing.rotation.y).toBeCloseTo(Math.PI / 2, 6);
     expect(go.motion.mps).toBe(0);

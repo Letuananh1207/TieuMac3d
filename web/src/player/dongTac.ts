@@ -81,9 +81,11 @@ export const TINH = {
     xoayVai: 0.16, doNguoi: 0.08, nghiengRe: 0.09, da: 6, tho: 0.03, nhipTho: 2.2, donTam: 0.05, nhinQuanh: 0.35,
     haTay: 0.45, tayTruoc: 0.1, cong: 0,
   },
+  // V-292: chân chibi ngắn (hông ≈ 0,36 m) — nhịp cũ 2,3 (0,8 bước/s ở 1,1 m/s) làm chân bước chậm hơn quãng đi ~7 lần (trượt,
+  // lề mề); giờ ≈ 2,9 bước/s, bước ngắn ≈ 0,33 m, nhún + xoay hông rõ hơn, đà vừa (dừng mượt, không lề mề)
   gia: {
-    nhip: 2.3, buoc: 0.3, goi: 0.4, vungTay: 0.12, khuyuTre: 0.3, khuyuCong: 0.32, nhun: 0.018, xoayHong: 0.06,
-    xoayVai: 0.07, doNguoi: 0.06, nghiengRe: 0.04, da: 2.5, tho: 0.03, nhipTho: 1.4, donTam: 0.03, nhinQuanh: 0.18,
+    nhip: 8.4, buoc: 0.55, goi: 0.7, vungTay: 0.2, khuyuTre: 0.35, khuyuCong: 0.32, nhun: 0.03, xoayHong: 0.08,
+    xoayVai: 0.08, doNguoi: 0.07, nghiengRe: 0.04, da: 4, tho: 0.03, nhipTho: 1.4, donTam: 0.03, nhinQuanh: 0.18,
     haTay: 0.46, tayTruoc: 0.14, cong: 0.18,
   },
   nghiem: {
@@ -94,6 +96,22 @@ export const TINH = {
 } satisfies Record<string, Tinh>;
 export type TinhId = keyof typeof TINH;
 export const TINH_IDS = Object.keys(TINH) as TinhId[];
+
+/**
+ * L-42: cánh tay NPC đứng / đi (vai → cổ tay) cách phương thẳng đứng ít nhất chừng này (rad). `haTay` của `TINH` là số chung
+ * (≈ 26–29°) — model có góc chữ A hẹp hơn (La đại thúc 19,7°, thủ thư 32°) hạ đủ `haTay` thì tay qua khỏi phương thẳng đứng,
+ * ép vào / xuyên thân áo.
+ */
+export const NPC_TAY_DANG = (12 * Math.PI) / 180;
+
+/**
+ * Bộ số dáng [t] khớp với model có góc chữ A [aPose] (rad, đo từ xương): đứng / đi không hạ tay quá `NPC_TAY_DANG` (L-42) —
+ * phần thừa thành `dangTay` (như L-23), `haTay` giữ nguyên nên dáng riêng (gõ mõ, gảy đàn…), ngồi, nhảy không đổi.
+ */
+export function tinhTheoModel(t: Tinh, aPose: number): Tinh {
+  const thua = t.haTay - (t.dangTay ?? 0) - Math.max(0, aPose - NPC_TAY_DANG);
+  return thua > 0 ? { ...t, dangTay: (t.dangTay ?? 0) + thua } : t;
+}
 
 /** R-NPC-10: tầm nhìn người chơi (m), góc quay tối đa (rad), thời gian một lần gật (s). */
 export const LOOK_DIST = 4;

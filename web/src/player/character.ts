@@ -95,6 +95,9 @@ export interface CharacterState {
   /** NPC (R-NPC-15): động tác rảnh xương đang diễn (`ranhXuong.ts` — tên, độ 0…1, phía ±1); `giuTay` = không đụng khớp tay.
    *  Nơi gọi lo lịch + tắt khi đi / làm việc. Không có = không. Nhân vật người chơi bỏ qua */
   ranh?: { ten: string | null; k: number; ben: number; giuTay?: boolean };
+  /** Lão Canh đi tuần (V-292 — `goMoDi.ts`): tay dùi đung đưa ít, gõ mõ theo nhịp bước, hông lắc, đầu gật theo bước. Chỉ khi
+   *  không gõ đầu giờ (`strike`). Nhân vật khác bỏ qua */
+  diGoMo?: boolean;
 }
 
 /** Nhân vật có đồ cầm tay làm vườn (`glbCharacter`, đệ tử khối): miệng bình tưới (thế giới) + hướng tia; không cầm bình → false. */

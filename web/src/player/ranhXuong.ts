@@ -70,12 +70,14 @@ export const RANH_XUONG: Readonly<Record<string, Kieu>> = {
   }),
   'chap-tay': (k) => ({ j: { ...haiTay(-0.16 * k, 0.2 * k, -0.5 * k), head: [0.08 * k, 0, 0], spine: [0.04 * k, 0, 0] } }),
   /* ---- La đại thúc (nghiêm, Truyền Tống Đài) ---- */
+  // L-42: hai cẳng tay gập ngang trước bụng (cũ: cánh tay ra sau + khép → ép / xuyên thân áo); tay áo không đưa cao
   'khoanh-tay': (k) => ({
-    j: { ...haiTay(0.42 * k, 0.12 * k, -0.85 * k), chest: [-0.05 * k, 0, 0], neck: [-0.08 * k, 0, 0], head: [-0.22 * k, 0, 0] },
+    j: { ...haiTay(-0.2 * k, 0.34 * k, -0.95 * k), chest: [-0.05 * k, 0, 0], neck: [-0.08 * k, 0, 0], head: [-0.16 * k, 0, 0] },
   }),
   'vuot-rau': (k, ben, t) => ({
     j: {
-      ...tay(ben, [-0.95 * k, 0, 0.3 * k], [-1.65 * k, 0, 0], [0.18 * Math.sin(t * 4) * k, 0, 0]),
+      // L-42: bàn tay dừng dưới chòm râu ngang ngực trên — không chạm cằm, tay áo không giơ cao
+      ...tay(ben, [-0.5 * k, 0, 0.5 * k], [-1.6 * k, 0, 0], [0.18 * Math.sin(t * 4) * k, 0, 0]),
       head: [-0.06 * k, 0, 0],
     },
   }),

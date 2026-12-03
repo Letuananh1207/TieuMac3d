@@ -10,7 +10,7 @@ import type { NpcSpec } from '../scene/spec';
 import { ChopMat } from './chopMat';
 import { BIEU_CAM, BieuCamMat, MatNhin } from './conNguoi';
 import { cuChiCua, cuChiGan } from './cuChi';
-import { DongTac, lookYaw, TINH } from './dongTac';
+import { DongTac, lookYaw, TINH, tinhTheoModel } from './dongTac';
 import type { MiMat } from './miMat';
 import type { mixamoRig } from './mixamoRig';
 import type { Npc } from './npc';
@@ -44,7 +44,7 @@ export function standingMixamoNpc(
   const rotY = THREE.MathUtils.degToRad(spec.rotY ?? 0);
   body.rotation.y = rotY;
   const seed = spec.x * 0.37 + spec.z * 0.11;
-  const dong = new DongTac(TINH[muc.tinh ?? 'diem-tinh'], seed);
+  const dong = new DongTac(tinhTheoModel(TINH[muc.tinh ?? 'diem-tinh'], mx.aPose), seed); // L-42: tay không ép vào thân
   const chop = new ChopMat(seed); // mắt (R-MAT-1): chớp lệch nhịp theo vị trí
   const lich = new LichRanh(seed * 7.3 + 1, muc.ranh);
   const bieuCam = new BieuCamMat(seed, !!muc.mat.limDim);

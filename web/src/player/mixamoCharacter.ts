@@ -13,7 +13,8 @@ import { RUN_SPEED } from './controller';
 import { CHAO, diCuDang, diCuMoi, diCuTien, dungLauDang, gayDanDang, goMoDang, NHIN_QUANH, REST, tronDang7, tronDiCu, VUON_VAI } from './dang7';
 import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
-import { DongTac, TINH, type Tinh, type TinhId } from './dongTac';
+import { tronGoMoDi } from './goMoDi';
+import { DongTac, TINH, tinhTheoModel, type Tinh, type TinhId } from './dongTac';
 import { propFor, workPose } from './lamVuonDang';
 import { themRanh } from './ranhXuong';
 import type { MiMat } from './miMat';
@@ -42,7 +43,7 @@ export interface MixamoOpts {
 
 /** Bộ số dáng của nhân vật: người chơi theo Q1 (không đổi bảng `TINH`), NPC theo `tinh`. */
 export function tinhFor(opts: MixamoOpts, aPose: number): Tinh {
-  if (!opts.player) return TINH[opts.tinh ?? 'diem-tinh'];
+  if (!opts.player) return tinhTheoModel(TINH[opts.tinh ?? 'diem-tinh'], aPose); // L-42: tay không ép vào thân
   const haTay = Math.max(0, aPose - ARM_DOWN_GAP);
   return { ...TINH['hoat-bat'], nhinQuanh: 0, haTay, dangTay: Math.min(haTay, Math.max(0, ARM_STAND_OUT - ARM_DOWN_GAP)) };
 }
@@ -121,6 +122,8 @@ export function mixamoCharacter(
       pose.j.head[1] += look * NHIN_QUANH * 0.6;
       // gõ mõ (R-NPC-8) / gảy đàn (R-NPC-9): đè hẳn dáng tay
       if (state?.strike !== undefined) tronDang7(pose, goMoDang(state.strike), 1, cal);
+      // Lão Canh đi tuần (V-292): gõ mõ theo nhịp bước, tay dùi đung đưa ít
+      else if (state?.diGoMo) tronGoMoDi(pose, dong.stepPhase, dong.moving, dong.tinh);
       // nhạc công bục đàn (V-289): gảy theo từng nốt, thân theo câu, đầu nhìn dây / ngước — thay dáng `pluck`
       if (state?.gay) gayDanNhac(pose, state.gay, cal, time);
       else if (state?.pluck !== undefined) tronDang7(pose, gayDanDang(state.pluck, time), 1, cal);

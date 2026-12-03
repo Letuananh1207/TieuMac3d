@@ -96,6 +96,17 @@ export function pointAt(route: Route, s: number): { x: number; z: number; yaw: n
   return { x, z, yaw: wrapAngle(yaw) };
 }
 
+/** V-292: hướng mặt NPC đi bám hướng của `RouteWalker` (đường, quay về người thoại) mượt — hằng (1/s) và tốc độ tối đa (rad/s). */
+export const QUAY_DI = 8;
+export const QUAY_DI_MAX = 5;
+
+/** Hướng mặt khung sau: từ [cur] tiến về [dich] (rad, đi đường ngắn qua ±π) — mở thoại / dừng / quay đầu không giật. */
+export function quayDi(cur: number, dich: number, dt: number): number {
+  const d = wrapAngle(dich - cur);
+  const max = QUAY_DI_MAX * dt;
+  return wrapAngle(cur + Math.max(-max, Math.min(max, d * (1 - Math.exp(-QUAY_DI * dt)))));
+}
+
 /** Người chơi ở (px, pz) có chặn trước mặt NPC ở (x, z) hướng `yaw` không (R-NPC-7). */
 export function isBlocking(x: number, z: number, yaw: number, px: number, pz: number): boolean {
   const dx = px - x;

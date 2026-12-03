@@ -526,7 +526,8 @@ async function boot(): Promise<void> {
       npc.watch?.(character.root.position.x, character.root.position.z, query.get('thoai') === npc.id ? 'xem' : null);
       npc.update(dt);
     }
-    town?.update(dt, camera, controls.target);
+    // ?nhin-npc: tâm nhìn đặt ngay chỗ NPC → "người chơi" chắn trước mặt Lão Canh, ông đứng chờ mãi — dùng chỗ camera (V-292)
+    town?.update(dt, camera, npcNhin ? camera.position : controls.target);
     dan?.update({ dt, player: controls.target, camera, covered: false });
     truc?.update(dt, camera.position);
     dong?.update(dt);

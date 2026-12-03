@@ -19,23 +19,56 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Lão Canh gõ mõ đầu giờ: giơ nhầm tay cầm mõ lên làm dùi
+
+- Trạng thái: mới · Mức độ: nhỏ (chỉ thấy 12 s đầu giờ, nhìn kỹ) · Phần: NPC Lão Canh (`web/src/player/dang7.ts` `goMoDang`) · Quy tắc: R-NPC-8
+- Báo: 2026-12-03 — phát hiện khi làm V-292 (chưa có người dùng báo)
+- Các bước: 1. Khởi Nguyên Trấn, chờ Lão Canh lúc hh:00. 2. Nhìn ông gõ mõ.
+- Mong đợi / thực tế: tay trái (cầm **dùi** gỗ vàng) giơ lên gõ vào mõ ống tay phải đưa ra trước / `goMoDang` giơ **tay phải**
+  (đang cầm mõ ống nâu — ảnh `design/models/anh/go-mo-truoc.png`) như dùi, tay trái (dùi) đưa ra trước như đỡ mõ.
+- Bằng chứng: ảnh model `design/models/anh/go-mo-truoc.png`; chú thích `goMoDang` "tay trái đưa mõ, tay phải giơ dùi".
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-12-03: ghi từ V-292 (dáng đi tuần mới đã theo đúng tay: mõ phải, dùi trái — `goMoDi.ts`).
+
 ### L-42 · Tay La đại thúc (trận sư) dính liền vào thân — kiểm mọi NPC khác
 
-- Trạng thái: mới · Mức độ: khó chịu (NPC chính ở Truyền Tống Đài trông như không có tay; có thể lặp ở NPC khác) · Phần: NPC — cử chỉ / xương (`web/src/player/{cuChi,npcCuDong,npcUon,ranhXuong}.ts`, model `design/models/tran-su.glb`) · Quy tắc: R-NPC-5, R-NPC-15
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (NPC chính ở Truyền Tống Đài trông như không có tay; có thể lặp ở NPC khác) · Phần: NPC — cử chỉ / xương (`web/src/player/{cuChi,npcCuDong,npcUon,ranhXuong}.ts`, model `design/models/tran-su.glb`) · Quy tắc: R-NPC-5, R-NPC-15
 - Báo: 2026-12-03 — "vì sao tay của la thúc lại dính vào thân như này hãy kiểm tra xem còn nhân vật nào bị nữa không rồi sửa"
 - Các bước: 1. Khởi Nguyên Trấn, đi tới Truyền Tống Đài. 2. Nhìn La đại thúc đứng (nghiêng ¾).
 - Mong đợi / thực tế: hai tay tách khỏi thân, buông tự nhiên / làm động tác rảnh (khoanh tay, vuốt râu) / hai cánh tay ép sát, liền khối vào thân áo, không thấy tay — chỉ lộ một chút tay ở hông.
 - Bằng chứng: `docs/tasks/anh/L42-la-thuc-tay-dinh.png` (trình duyệt / app, chưa rõ máy)
 
 **Sửa**
-- Nguyên nhân: …
-- Test: …
-- Code: …
-- Thử máy: …
-- Commit: …
+- Nguyên nhân: không phải model. NPC có xương chuẩn hạ tay từ tư thế chữ A của model theo **một số chung** `haTay` của tính
+  cách (`TINH`, ≈ 26–29°), còn góc chữ A mỗi model khác nhau (đo từ xương: La đại thúc **19,7°**, Tô đại nương 22,9°,
+  Phúc đại thúc 12,4°, thủ thư 32,1°, Cầm Nương 35,2°, còn lại 38–43°). La đại thúc `nghiem` hạ 28,6° > 19,7° → tay quá
+  phương thẳng đứng ~9° vào thân, ép / xuyên áo; động tác rảnh `khoanh-tay` còn đưa cánh tay ra sau + khép thêm → càng dính.
+  Người chơi đã đo theo xương từ L-23, NPC thì chưa.
+- Kiểm mọi NPC (`docs/tasks/anh/L42-truoc-sau-dung.jpg`, đứng yên nghiêng ¾): **bị** — La đại thúc (nặng), thủ thư (tay sát
+  áo, dạng ~5°), Cầm Nương Thung Trúc (dạng ~8°, nhẹ) → **đã sửa cả ba bằng code**. Tô đại nương, Phúc đại thúc góc chữ A hẹp
+  nhưng `giuTay` (giữ nguyên tay như model) → không bị. Tiểu Mặc, Kỳ Muội, tiểu nhị, Mặc Ông, Lão Canh, Tiểu Líu Lo → không
+  bị. Long Cung (model tĩnh, không xương) / Măng bà bà (khối) → không áp dụng. **Không NPC nào cần làm lại model.**
+- Hành vi đúng: R-NPC-15 thêm "tay tách khỏi thân theo góc chữ A từng model; động tác rảnh không đưa bàn tay lên quá cổ" +
+  mô tả khoanh tay / vuốt râu của La đại thúc (chờ đồng bộ online).
+- Sửa: `tinhTheoModel` (`dongTac.ts`): tay đứng / đi không hạ quá `NPC_TAY_DANG` 12° trước phương thẳng đứng — phần thừa
+  thành `dangTay` (cơ chế L-23), `haTay` giữ nguyên nên dáng riêng (gõ mõ, gảy đàn, ngồi) không đổi; dùng ở NPC đứng
+  (`npcDung.ts`) và NPC đi (`tinhFor` — `mixamoCharacter.ts`). Model tay xoè rộng không đổi gì. `ranhXuong.ts`:
+  `khoanh-tay` = hai cẳng tay gập trước bụng (không ra sau), `vuot-rau` hạ bàn tay xuống ngang ngực (không chạm cằm).
+- Test: `web/src/player/tayNpc.test.ts` (đo trên model thật) — `'R-NPC-15 (L-42): đứng / thở — hai cánh tay mọi NPC dạng
+  khỏi phương thẳng đứng ít nhất 8°…'` (trước sửa đỏ: thủ thư 5°, La đại thúc âm), `'R-NPC-15 (L-42): model tay xoè rộng giữ
+  bộ số chung…'`, `'R-NPC-15 (L-42): động tác rảnh dùng tay — bàn tay không lên quá cổ…'`.
+- Code: `web/src/player/{dongTac,npcDung,mixamoCharacter,ranhXuong}.ts`.
+- Thử máy: Canvas 3D headless — `L42-truoc-sau-dung.jpg` (trước / sau 6 NPC), `L42-tran-su-ranh.jpg` (đứng trước / sau,
+  khoanh tay, vuốt râu), `L42-cam-nu-sau.jpg`; chờ người dùng xem trên máy.
+- Commit: (nhánh `viec/npc-tay-di`)
 
 **Lịch sử**
 - 2026-12-03: ghi; xếp sau V-289 (cùng sửa phần cử chỉ NPC).
+- 2026-12-03: sửa (V-290) — chờ thử máy.
 
 ### L-41 · Pinyin trên bảng đen thiếu dấu ǐ (shuǐ, xǐ hiện tách dấu)
 

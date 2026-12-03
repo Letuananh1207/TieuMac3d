@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { TrialStore } from './bridge/browserStore';
 import type { FlutterBridge, JourneyProgress } from './bridge/flutterBridge';
 import { NPC_HIDE_DIST, type MovingNpc, type Npc } from './player/npc';
-import { buildRoute, clockDistance, HOUR_PAUSE_SEC, RouteWalker } from './player/npcRoute';
+import { buildRoute, clockDistance, HOUR_PAUSE_SEC, quayDi, RouteWalker } from './player/npcRoute';
 import { NPC_WALK_SPEED } from './scene/spec';
 import { MoSound } from './ui/moSound';
 import { ALMS_SHORT_REPLY, almsGreeting, almsThanks, KHAT_NHI, khatNhiDialog } from './zones/alms';
@@ -56,6 +56,8 @@ interface Walker {
   npc: MovingNpc;
   walker: RouteWalker;
   speed: number;
+  /** hướng mặt đang vẽ (mượt — `quayDi`); `null` = chưa có / vừa hiện lại → đặt thẳng */
+  yaw: number | null;
 }
 
 const isMoving = (n: Npc): n is MovingNpc => 'character' in n && 'motion' in n;
@@ -78,7 +80,7 @@ export class TownNpcs {
     for (const n of npcs) {
       if (!isMoving(n) || !n.spec.route) continue;
       const speed = n.spec.speed ?? NPC_WALK_SPEED;
-      this.walkers.push({ npc: n, walker: new RouteWalker(buildRoute(n.spec.route), speed), speed });
+      this.walkers.push({ npc: n, walker: new RouteWalker(buildRoute(n.spec.route), speed), speed, yaw: null });
     }
     const k = npcs.find((n) => n.id === KHAT_NHI);
     this.khatNhi = k && isMoving(k) ? k : null;
@@ -134,7 +136,9 @@ export class TownNpcs {
       const st = w.walker.step(f.dt, { target: clockDistance(now, w.speed), talking: f.talkingTo === n.id, hidden: dist >= NPC_HIDE_DIST, player: [px, pz] });
       const y = this.host.groundAt(st.x, st.z);
       n.root.position.set(st.x, Number.isFinite(y) ? y : n.root.position.y, st.z);
-      n.character.facing.rotation.y = st.yaw;
+      const an = dist >= NPC_HIDE_DIST;
+      w.yaw = w.yaw === null || an ? st.yaw : quayDi(w.yaw, st.yaw, f.dt); // V-292: quay mượt (thoại, dừng, quay đầu)
+      n.character.facing.rotation.y = w.yaw;
       n.motion.mps = st.mps;
       n.motion.strike = n.id === GO_MO && inHour < HOUR_PAUSE_SEC ? malletHeight(hour, inHour) : undefined;
       if (n.block) {
