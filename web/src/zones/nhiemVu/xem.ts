@@ -188,8 +188,6 @@ export interface DongPhu {
   /** trả được: "Về báo {NPC}" */
   tra: boolean;
   npc: string;
-  /** tên NPC giao (khung phương án — V-308) */
-  giaoTen: string;
 }
 
 export interface DongChinh {
@@ -204,7 +202,7 @@ export interface DongChinh {
   tra: boolean;
   /** chương chờ nội dung (4) */
   cho: boolean;
-  /** tên ngắn của việc (tên chương / việc phụ) + bước đã xong / tổng — khung phương án (V-308) */
+  /** tiêu đề khung ("Nhập môn" / "Chương 2 · HSK 1" / tên việc phụ) + bước đã xong / tổng — V-308 */
   ten: string;
   soBuoc: [number, number];
 }
@@ -242,7 +240,7 @@ function dongChinh(v: ViecTd, theoDoi: boolean): DongChinh {
 
 const dongPhu = (v: ViecTd): DongPhu => {
   const b = buocHienTai(v);
-  return { id: v.id, ten: v.duTra ? `Về báo ${v.giaoTen}` : v.ten, dem: v.duTra ? null : (b?.dem ?? null), tra: v.duTra, npc: v.giao, giaoTen: v.giaoTen };
+  return { id: v.id, ten: v.duTra ? `Về báo ${v.giaoTen}` : v.ten, dem: v.duTra ? null : (b?.dem ?? null), tra: v.duTra, npc: v.giao };
 };
 
 /** Nhãn dòng chính của khung khi là chương: "Việc bây giờ · HSK 1" (cùng cách gọi với sổ — thiết kế 2026-12-03.3). */
