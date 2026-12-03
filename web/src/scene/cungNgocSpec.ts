@@ -214,6 +214,8 @@ export interface SeaNightSpec {
   /** màu tự sáng lúc đêm hẳn: san hô (ngọn cung) · rong */
   coralGlow: string;
   kelpGlow: string;
+  /** màu tự sáng của sứa lúc đêm hẳn (V-311 sinh vật biển) */
+  jellyGlow: string;
   /** đốm quầng sinh vật: 3 màu (san hô · rong · ngọc), bán kính (m), độ đậm 0…1, tối đa bao nhiêu đốm */
   glowColors: [string, string, string];
   glowSize: number;
@@ -229,9 +231,10 @@ export const DEFAULT_SEA_NIGHT: SeaNightSpec = {
   beamDemOpacity: 0.6,
   coralGlow: '#9a4aa0',
   kelpGlow: '#1f7a66',
-  glowColors: ['#ff6ac8', '#5ff0e0', '#a8dcff'],
+  jellyGlow: '#8a6ae8',
+  glowColors: ['#c85aa8', '#2ec8b4', '#5aa8d8'],
   glowSize: 0.9,
-  glowOpacity: 0.6,
+  glowOpacity: 0.5,
   glowMax: 120,
   plankton: { count: 420, color: '#c8fbff', size: 0.12, height: 7 },
 };

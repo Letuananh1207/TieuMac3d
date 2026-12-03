@@ -38,9 +38,20 @@ function nightOnly<M extends THREE.Material>(m: M, base: number): M {
 /** Đốm quầng quanh sinh vật (tối đa `n.glowMax`, chọn đều): tấm vuông luôn quay về camera, màu riêng từng đốm. */
 export function addBioGlow(scene: THREE.Scene, spots: GlowSpot[], n: SeaNightSpec): THREE.InstancedMesh | null {
   if (!spots.length || n.glowMax <= 0 || n.glowOpacity <= 0) return null;
-  const step = Math.max(1, spots.length / n.glowMax);
+  // gộp đốm sát nhau (< 1,8 m) thành một đốm hơi to: nhiều quầng cộng màu chồng lên nhau thành mảng trắng xoá (V-319 vòng 2)
+  const merged: GlowSpot[] = [];
+  const near: number[] = [];
+  for (const s of spots) {
+    const j = merged.findIndex((m) => m.kind === s.kind && m.at.distanceTo(s.at) < 1.8);
+    if (j < 0) {
+      merged.push({ ...s, at: s.at.clone() });
+      near.push(1);
+    } else near[j]++;
+  }
+  merged.forEach((m, i) => (m.s *= Math.min(1.4, 1 + 0.1 * (near[i] - 1))));
+  const step = Math.max(1, merged.length / n.glowMax);
   const pick: GlowSpot[] = [];
-  for (let i = 0; i < spots.length && pick.length < n.glowMax; i += step) pick.push(spots[Math.floor(i)]);
+  for (let i = 0; i < merged.length && pick.length < n.glowMax; i += step) pick.push(merged[Math.floor(i)]);
   const mat = nightOnly(new THREE.MeshBasicMaterial({ map: dotTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), n.glowOpacity);
   const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, pick.length);
   const c = new THREE.Color();

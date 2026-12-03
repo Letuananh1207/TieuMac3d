@@ -223,12 +223,12 @@
   "dayNight": {
     "enabled": true,
     "dem": {
-      "sky": { "top": "#2c5486", "middle": "#223f72", "horizon": "#1d3364" },
-      "fog": "#1f3866",
-      "light": { "skyColor": "#86a8e6", "groundColor": "#2c3e6a", "hemiScale": 0.62, "moonColor": "#c4d4ff", "moonScale": 0.42 },
+      "sky": { "top": "#244a80", "middle": "#1b3468", "horizon": "#172c5c" },
+      "fog": "#16295a",
+      "light": { "skyColor": "#4a66b4", "groundColor": "#0e1a3e", "hemiScale": 0.42, "moonColor": "#8aa0e4", "moonScale": 0.26 },
       "tint": { "near": "#b4c4ea", "far": "#4c6098", "water": "#6e80b8" },
       "windowGlow": 0.8,
-      "vignette": 0.4,
+      "vignette": 0.5,
       "vignetteColor": "#0e1c40",
       "stars": { "count": 160, "color": "#bff6ff", "size": 1.8 },
       "moon": { "color": "#e4eeff", "size": 6, "position": [6, 30, -8] }

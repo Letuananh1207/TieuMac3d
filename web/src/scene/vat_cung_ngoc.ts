@@ -238,7 +238,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     }
   }
   const coralMat = nightGlow(instMaterial(look), night.coralGlow);
-  for (const s of coralSpots) glowSpots.push({ at: s.at.clone().setY(s.at.y + 0.55 * s.s), kind: 0, s: 0.8 + 0.4 * s.s });
+  for (const s of coralSpots) glowSpots.push({ at: s.at.clone().setY(s.at.y + 0.55 * s.s), kind: 0, s: 0.5 + 0.2 * s.s });
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const color = new THREE.Color();
@@ -389,6 +389,11 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   const bubbles = addBubbles(scene, f, groundY);
   const fish = addFish(scene, f, look, groundY);
   const creatures = addCreatures(scene, f, look, groundY);
+  // sứa tự sáng ban đêm (V-319 — vật liệu sứa mang `userData.sua`, `sinhVatBien.ts`)
+  scene.traverse((o) => {
+    const mat = (o as THREE.Mesh).material;
+    if (mat instanceof THREE.MeshLambertMaterial && mat.userData.sua && !mat.userData.lamp) nightGlow(mat, night.jellyGlow);
+  });
   const soft = dn && detail >= 1;
   if (soft) addBioGlow(scene, glowSpots, night);
   const b = spec.bounds;

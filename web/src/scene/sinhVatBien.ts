@@ -323,6 +323,7 @@ function groupGeometry(f: SeaFloorSpec, kinds: SeaCreatureKind[]): THREE.BufferG
 function creatureMaterial(look: LookSpec, time: { value: number }, jelly: boolean): THREE.MeshLambertMaterial {
   const m = instMaterial(look, jelly ? THREE.DoubleSide : THREE.FrontSide);
   if (jelly) {
+    m.userData.sua = true; // V-319: đêm tự sáng (vat_cung_ngoc.ts)
     m.transparent = true;
     m.opacity = 0.62;
     m.depthWrite = false;
