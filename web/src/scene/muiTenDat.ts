@@ -1,6 +1,6 @@
 /**
  * Mũi tên chỉ đường nằm trên mặt đất (V-295, R-NHIEM-9): chữ V ngọc viền trắng (cùng hình `chuV` của HUD) trải trên mặt nền
- * trước chân nhân vật ~1,4 m về phía đích, lấy độ cao + pháp tuyến mặt nền (`Ground` của va chạm — tầng 2, bậc đá) nên bám dốc.
+ * trước chân nhân vật ~1,2 m về phía đích (cỡ 0,5 m — người dùng chọn 2026-12-03, V-301), lấy độ cao + pháp tuyến mặt nền (`Ground` của va chạm — tầng 2, bậc đá) nên bám dốc.
  * Một mặt phẳng + texture canvas: `MeshBasicMaterial` trong suốt, `depthWrite:false`, polygonOffset — 1 draw call, không bóng.
  * Nhịp sáng + nhích về phía đích trong vòng lặp; `prefers-reduced-motion` → đứng yên.
  */
@@ -12,14 +12,15 @@ export type MatNen = (x: number, z: number, fromY?: number) => number;
 /** ≤ chừng này (m, ngang) tới đích → tắt mũi tên (R-NHIEM-9). */
 export const MUI_TEN_GAN_TAT = 5;
 /** Cách chân (m) về phía đích. */
-export const MUI_TEN_CACH = 1.5;
-/** Nâng khỏi mặt nền (m) chống z-fighting. */
-export const MUI_TEN_NANG = 0.025;
+export const MUI_TEN_CACH = 1.2;
+/** Nâng khỏi mặt nền (m) chống z-fighting — trên cả đường lát (cao ~4 cm hơn mặt va chạm, V-301). */
+export const MUI_TEN_NANG = 0.06;
 /** Nửa khoảng lấy mẫu dốc (m). */
-const MAU = 0.45;
+const MAU = 0.3;
 /** Dốc nghiêng tối đa (độ) — mép tường / bậc cao hơn thế → coi như phẳng. */
 const DOC_MAX = 40;
-const CO = 1;
+/** Cạnh mũi tên (m). */
+const CO = 0.5;
 
 export interface DatMuiTen {
   x: number;
@@ -129,10 +130,10 @@ export class MuiTenDat {
   update(chan: THREE.Vector3, dich: { x: number; z: number } | null, hien: boolean): void {
     const now = performance.now();
     const pha = this.dungYen ? 0.5 : 0.5 - 0.5 * Math.cos((now / 1400) * Math.PI * 2); // 0..1, chu kỳ 1,4 s
-    const d = hien ? datMuiTen(chan, dich, this.nen, MUI_TEN_CACH + pha * 0.15) : null;
+    const d = hien ? datMuiTen(chan, dich, this.nen, MUI_TEN_CACH + pha * 0.1) : null;
     this.mesh.visible = d !== null;
     if (!d) return;
-    this.mesh.material.opacity = 0.7 + 0.3 * pha;
+    this.mesh.material.opacity = 0.75 + 0.25 * pha;
     this.nv.set(d.n[0], d.n[1], d.n[2]);
     // hướng tiếp tuyến = hướng ngang chiếu lên mặt nghiêng
     this.t.set(d.hx, 0, d.hz);

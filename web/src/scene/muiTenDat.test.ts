@@ -10,7 +10,7 @@ describe('datMuiTen (R-NHIEM-9)', () => {
     expect(datMuiTen({ x: 0, y: 2, z: 0 }, { x: 3, z: 4 }, phang)).toBeNull();
   });
 
-  it('mặt phẳng: cách chân 1,4 m về phía đích, nâng nhẹ, pháp tuyến thẳng đứng', () => {
+  it('mặt phẳng: cách chân 1,2 m về phía đích, nâng nhẹ, pháp tuyến thẳng đứng', () => {
     const d = datMuiTen({ x: 0, y: 2, z: 0 }, { x: 0, z: 20 }, phang);
     expect(d).not.toBeNull();
     expect(d!.x).toBeCloseTo(0);
@@ -43,7 +43,7 @@ describe('datMuiTen (R-NHIEM-9)', () => {
     expect(d.n[2]).toBeLessThan(0);
     // mặt mũi tên không cắt xuống dưới mép bậc trên cả chiều dài (sai số ≤ dốc × khoảng mẫu)
     const k = -d.n[2] / d.n[1];
-    for (let s = -0.45; s <= 0.45; s += 0.05) expect(d.y + k * s).toBeGreaterThanOrEqual(bac(0, d.z + s) - 0.06);
+    for (let s = -0.25; s <= 0.25; s += 0.05) expect(d.y + k * s).toBeGreaterThanOrEqual(bac(0, d.z + s) - 0.06);
   });
 
   it('mép tường dựng đứng → phẳng', () => {
