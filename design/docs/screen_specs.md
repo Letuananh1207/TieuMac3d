@@ -1710,3 +1710,21 @@ Chỉ ngang 844 × 390 (R-TRO-9). Chi tiết cắt từ bộ ảnh 2026-11-24.2 
 - **Đang biên soạn**: màn chọn màn rỗng (ẩn vỏ sò, dây, phân trang) + thẻ kem: vỏ sò xám + "Đang biên soạn — sắp có" 18/800 + lời gợi ý. Nút vào trò ở cột phải: mờ 55 % + xám, huy hiệu đồng hồ cát 20, nhãn "Đang biên soạn".
 - **Nhạc / Tiếng**: tròn 34 kem (`#FFF8E8→#F1DDB9`) viền `#C99D74` 2 + bóng 2, dưới nút ×; bật = hình nâu; tắt = hình nhạt + gạch son chéo 26.
 - Bỏ màn đếm bắt đầu ván (mục 5 tuỳ chọn).
+
+## Câu nghe (R-TU-2 b / e) trên bảng buổi giảng + nút loa 3 trạng thái · artboard `CauNghe-{hoi-b-doc,hoi-b-dung-doc,hoi-e-sai-doc,kiem-tra-b-doc,hoi-b-ngang,kiem-tra-e-ngang,ghi-chu}.dc.html`, `NutLoa-trang-thai.dc.html` · từ mục 2026-12-02.3 (phiếu `docs/phieu_thiet_ke/2026-11-17-hoc-tu-vung.md`, phần còn lại)
+
+Bổ sung mục "Buổi giảng" (khung, bảng 356 × 240, HUD giữ nguyên). Luật: R-TU-2, R-AM-5, R-LOP-4, R-LOP-8.
+
+- **Đề câu nghe** (không chữ Hán): **loa phấn** 34 (hệ bảng; viewBox 57 × 30, nét phấn 2,2) tại (12; 30) + đề Lora nghiêng 21 "Nghe — nghĩa là gì?" (b) / "Nghe — chữ nào?" (e) tại (86; 34)
+  + dòng mờ 11 "thầy đang đọc…" / "chạm loa trên bảng để nghe lại". Đang đọc: hai sóng phấn vàng `#EBD38A` + sóng thứ ba mờ + 3 chấm. Chạm loa trên bảng = đọc lại.
+- Thầy đọc **âm Trung 2 lần** (cách 0,8 s), không nói nghĩa. HUD: nút "Nghe lại" đổi thành loa + **vòng ngọc chạy** quanh nút, nhãn **"Đang đọc đề"**; chữ trên cảnh "Câu hỏi i / q · thầy đang đọc đề".
+- 4 ô: b = 4 nghĩa (15/700) · e = 4 chữ Hán (22) — cùng ô phấn 164 × 44.
+- **Câu hỏi xen** trả lời xong: chữ Hán hiện ở chỗ đề (34; đúng = phấn xanh) + "nghĩa là gì?" / "— chữ nào?" mờ + loa phấn nhỏ 26 bên phải; đúng: dòng xanh "pinyin · nghĩa"; sai: như câu chữ
+  (ô chọn hồng ✗, ô đúng xanh ✓, dòng vàng "<Hán> <pinyin> = <nghĩa>" + gạch chân). Thầy đọc lại âm một lần.
+- **Bài kiểm tra**: loa phấn 30 tại (12; 42) + đề tại (78; 46); câu mở lần đầu tự đọc 1 lần, lật lại câu đã làm không tự đọc; "Nghe đề" đọc lại không giới hạn; ô chọn viền vàng, không báo đúng / sai, không lộ chữ.
+- **Nút loa dùng chung** (`NutLoa-trang-thai`): tròn kem `radial-gradient(#FFFAF0,#F3E7D2)` viền `#D2B38F` (3 ở cỡ 50 / 2,5 ở cỡ 36) + bóng đáy cùng màu, loa nâu `#5B3B26` 46 %.
+  **Chờ** · **Đang phát** = viền `#B98B5E` + vòng son `#E0533B` chạy quanh (0,9 s / vòng), chạm = phát lại từ đầu · **Không có âm** = nền `#EFE8DC` viền `#DDD0BC`, không bóng, loa gạch `#BBAE9C`, không chạm, nhãn đọc màn hình "Chưa có âm".
+  Cỡ: loa từ 50, loa câu / dòng 36 (vùng chạm ≥ 44). Mỗi lúc một âm — loa khác về "Chờ".
+- **"Nói theo"** không có âm: nền `#EFE3D6` viền nét đứt `#D9BFA6`, chữ `#B9A48E` + "Chưa có âm" phải.
+- Loa phấn không có âm (chỉ phòng lỗi tải): mờ 35 % + gạch hồng. Từ không có âm → không ra câu nghe.
+- Phần phiếu đã bị thay (không vẽ): màn bài từ, "Từ đã học", ô cuộn Tĩnh toạ, Trúc Lão, màn ôn OnTap (R-ON-1…5 đã bỏ).

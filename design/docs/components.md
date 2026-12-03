@@ -296,3 +296,11 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Lựa chọn thoại có hình đơn vị + số đang có | `DoiQua-thoai-*` | — |
 | Thẻ kết quả trò kem viền mây + ô đề mây tiêu đề + sao 50/64 + danh sách từ cuộn + ô đáp án | `TroCungNgoc-ket-qua-*` | `#FBF3E1`, `#E7B98F` |
 | Nút trò son / kem (bộ đáy biển) · nút tròn Nhạc / Tiếng | `TroCungNgoc-*` | `#F68A78`, `#C99D74` |
+
+## Thêm ở 2026-12-02.3 (câu nghe + nút loa)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Nút loa 3 trạng thái (chờ · đang phát vòng son · không có âm), cỡ 50 / 36 | `NutLoa-trang-thai` | `#D2B38F`, lacquer |
+| Loa phấn trên bảng (chờ · đang đọc sóng vàng · không có âm) | `NutLoa-trang-thai`, `CauNghe-*` | phấn `#F6F3EA`, `#EBD38A` |
+| Nút HUD "Đang đọc đề" (nút tròn 52 + vòng ngọc chạy) | `CauNghe-*` | jade |
+| "Nói theo" khi chưa có âm | `NutLoa-trang-thai` | — |

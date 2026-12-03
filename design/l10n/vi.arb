@@ -2938,5 +2938,49 @@
   "troSound": "Tiếng",
   "@troSound": {
     "description": "Điểm trò / Đổi quà / kết quả Cung Ngọc — 2026-12-02.2 (DoiQua-*, TroCungNgoc-*)"
+  },
+  "listenWhatMeaning": "Nghe — nghĩa là gì?",
+  "@listenWhatMeaning": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "listenWhichChar": "Nghe — chữ nào?",
+  "@listenWhichChar": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "listenTeacherReading": "thầy đang đọc…",
+  "@listenTeacherReading": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "listenTapToReplay": "chạm loa trên bảng để nghe lại",
+  "@listenTapToReplay": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "lectureReadingQuestion": "Đang đọc đề",
+  "@lectureReadingQuestion": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "lectureStatusReadingQuestion": "Câu hỏi {i} / {q} · thầy đang đọc đề",
+  "@lectureStatusReadingQuestion": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "testStatusTapSpeaker": "Câu {i} / 30 · chạm loa để nghe lại",
+  "@testStatusTapSpeaker": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "speakerPlay": "Nghe",
+  "@speakerPlay": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "speakerPlaying": "Đang phát — chạm để nghe lại",
+  "@speakerPlaying": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "speakerNoAudio": "Chưa có âm",
+  "@speakerNoAudio": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
+  },
+  "boardWhichCharSuffix": "— chữ nào?",
+  "@boardWhichCharSuffix": {
+    "description": "Câu nghe / nút loa — 2026-12-02.3 (CauNghe-*, NutLoa-*)"
   }
 }

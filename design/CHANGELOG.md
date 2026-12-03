@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-02.3 — Câu nghe b / e trên bảng buổi giảng + nút loa 3 trạng thái (phiếu Học từ vựng, phần còn lại)
+
+- Loại: giao diện · chuỗi · luồng/luật (đề xuất) · Phiếu `docs/phieu_thiet_ke/2026-11-17-hoc-tu-vung.md` (V-80 nhiệm vụ 16 + nút loa của 15/19).
+- Người dùng chọn 2026-12-02 "vẽ phần còn lại": phần phiếu đã bị thay không vẽ — màn bài từ (→ trang từ Sổ từ 2026-11-22.19 → buổi giảng 2026-11-22.25),
+  "Từ đã học" + ô cuộn + Trúc Lão (bỏ, V-206), màn ôn OnTap (R-ON-1…5 đã bỏ); loa + "Nói theo" Sổ từ đã có. Duyệt "Ổn, chốt".
+- 8 artboard `design/source/{CauNghe-*,NutLoa-trang-thai}.dc.html` + ảnh `design/screens/` (khung, ảnh nền, HUD = bộ BuoiGiang). Đặc tả: `screen_specs.md` mục "Câu nghe …".
+- Đề câu nghe = loa phấn + "Nghe — nghĩa là gì?" / "Nghe — chữ nào?"; thầy đọc âm Trung 2 lần; câu hỏi xen hiện chữ Hán sau khi trả lời; kiểm tra không lộ chữ, không báo đúng / sai.
+- Nút loa chung: chờ · đang phát (vòng son chạy) · không có âm (mờ, gạch, không chạm), cỡ 50 / 36; loa phấn; nút HUD "Đang đọc đề" vòng ngọc.
+- **Đề xuất luật** (phiên code hỏi người dùng rồi sửa sổ): R-LOP-4 bỏ thay thế `CAU_NGHE` khi từ có âm (câu nghe đã có giao diện); R-TU-2 dạng e "Nghe — chữ nào?"
+  dùng trong bài kiểm tra + câu hỏi xen buổi giảng.
+- Sau: `/ui-apply` → V-80 nhiệm vụ 16 (câu nghe ở buổi giảng / kiểm tra), loa 3 trạng thái ở Sổ từ.
+
 ## 2026-12-02.2 — Điểm trò + bảng Đổi quà (V-265) · thẻ kết quả / đúng sai / rời ván / biên soạn trò Cung Ngọc (V-262, V-263)
 
 - Loại: giao diện · chuỗi · dữ liệu (hình đơn vị) · Phiếu `docs/phieu_thiet_ke/2026-11-24-doi-qua-diem-tro.md` + `docs/phieu_thiet_ke/2026-11-24-tro-cung-ngoc-ket-qua.md` (vẽ chung — thẻ kết quả một lần).
