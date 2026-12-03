@@ -82,14 +82,11 @@ body.ban-may .nv-npc>.nv-dau{--d:40px}
 .nv-mep{position:absolute;left:0;top:0;width:0;height:0}
 .nv-mep>.nv-dau{--d:26px;position:absolute;left:-13px;top:-13px}
 .nv-mep>i{position:absolute;left:-5px;top:-5px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--nv-son);transform-origin:5px 5px}
-/* mũi tên chữ V ngọc trên mặt đất quanh chân — 3 chiếc 44 nối đuôi, sáng chạy dần về phía đích (V-282: bản 26 + 20 khó nhận ra) */
+/* mũi tên chữ V ngọc trên mặt đất — MỘT chiếc 48, cách chân 80, viền bóng, nhịp sáng nhẹ (V-282: người dùng muốn 1 mũi tên, xa người) */
 .nv-ten-v{position:absolute;left:0;top:0;width:0;height:0}
-.nv-ten-v svg{position:absolute;display:block;top:-22px;width:44px;height:44px;filter:drop-shadow(0 2px 3px rgba(20,40,32,.55));animation:nv-v-chay 1.2s ease-in-out infinite}
-.nv-ten-v .a{left:36px}
-.nv-ten-v .b{left:66px;animation-delay:.2s}
-.nv-ten-v .c{left:96px;animation-delay:.4s}
-@keyframes nv-v-chay{0%,100%{opacity:.45}35%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.nv-ten-v svg{animation:none;opacity:.9}}
+.nv-ten-v svg{position:absolute;display:block;left:80px;top:-24px;width:48px;height:48px;filter:drop-shadow(0 2px 3px rgba(20,40,32,.55));animation:nv-v-chay 1.4s ease-in-out infinite}
+@keyframes nv-v-chay{0%,100%{opacity:.7;transform:translateX(0)}50%{opacity:1;transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.nv-ten-v svg{animation:none}}
 /* đích ngoài màn: tròn ngọc 34 ở mép + chevron xoay + "{nơi} · {m} m" */
 .nv-dich-mep{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-17px)}
 .nv-dich-tron{width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:var(--nv-ngoc-dam);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(36,50,58,.35);display:flex;align-items:center;justify-content:center}

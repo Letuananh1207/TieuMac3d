@@ -85,7 +85,7 @@ export class NhiemVuCanh {
   constructor() {
     this.root.id = 'nvCanh';
     this.root.setAttribute('aria-hidden', 'true');
-    this.tenV.append(chuV(44, 'a'), chuV(44, 'b'), chuV(44, 'c'));
+    this.tenV.append(chuV(48, 'a'));
     this.tenV.hidden = true;
     this.dichTron.append(net(NV_PHAI, 18, '#fff', '3'));
     this.dichMep.append(this.dichTron, this.dichChu, this.dichPhu);
