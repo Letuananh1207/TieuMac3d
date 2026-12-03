@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SCENE } from './spec';
 import { setLampMode } from './materials';
 import { addRoomPools } from './quangDen';
-import { hangingLantern, roomWash, type LocalLight } from './kien_truc/den_trong';
+import { hangingLantern, LAMP_CLEAR, roomWash, type LocalLight } from './kien_truc/den_trong';
+import { loadScene } from './loadSpec';
+import { ROOM_MAX_DIST } from '../input/orbitCamera';
+import { DEFAULT_OCCLUSION, liftedPitch } from '../input/tranhCan';
 import { buildWalkIn, worldLights, WALK_IN } from './rooms';
 
 // ảnh quầng vẽ bằng canvas 2D: Node không có — canvas giả
@@ -60,5 +63,34 @@ describe('R-NGAY-3: đèn trong gian (V-307)', () => {
     expect(c.r).toBeCloseTo(0.3);
     expect(addRoomPools(new THREE.Scene(), pools, '#ff9e48', 0.6, false, 0)).toBeNull();
     expect(addRoomPools(new THREE.Scene(), pools, '#ff9e48', 0, true)).toBeNull();
+  });
+
+  it('V-312: đèn treo trong lòng gian không ở giữa gian và đáy (cả tua) trên tầm camera; ngoài lòng sàn (hiên) thì tự do', () => {
+    const tm = loadScene('tong-mon').spec;
+    // tầm camera lúc đi trong gian: đầu 1,2 + khoảng × sin(ngẩng) — khoảng gần mặc định tới xa nhất trong nhà, cả khi tránh
+    // tường kéo gần + nâng góc (R-DIEU-4)
+    const o = tm.camera.occlusion ?? DEFAULT_OCCLUSION;
+    let eye = 0;
+    for (const dist of [tm.camera.near.dist, ROOM_MAX_DIST]) {
+      for (let shown = o.minDist; shown <= dist + 1e-9; shown += 0.05) eye = Math.max(eye, 1.2 + shown * Math.sin(liftedPitch(o, tm.camera.near.pitch, dist, shown)));
+    }
+    expect(eye).toBeLessThan(LAMP_CLEAR);
+    const kinds = ['tra-lau', 'lau-sach', 'hoc-duong', 'cua-hang', 'tiem-may', 'gian-trong'];
+    let checked = 0;
+    for (const bd of tm.buildings.filter((x) => x.kind && kinds.includes(x.kind))) {
+      const { shell } = buildWalkIn(bd, tm.buildingStyle, WALK_IN[bd.kind!]!);
+      const f = shell.floor;
+      for (const l of shell.lights ?? []) {
+        if (l.hang === undefined || !l.pool) continue;
+        const dx = f.w / 2 - Math.abs(l.x - f.x);
+        const dz = f.d / 2 - Math.abs(l.z - f.z);
+        if (dx < 0 || dz < 0) continue; // ngoài lòng sàn: hiên, dưới mái
+        checked++;
+        const at = `${bd.id} (${l.x.toFixed(1)}, ${l.z.toFixed(1)})`;
+        expect(l.hang - l.pool.y, at).toBeGreaterThanOrEqual(LAMP_CLEAR - 1e-6);
+        expect(Math.min(dx, dz), `${at} — sát tường / cột, không giữa gian`).toBeLessThanOrEqual(2);
+      }
+    }
+    expect(checked).toBeGreaterThan(5);
   });
 });
