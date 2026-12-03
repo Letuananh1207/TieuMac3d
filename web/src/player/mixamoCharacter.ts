@@ -78,6 +78,8 @@ export function mixamoCharacter(
   let nods = 0;
   let chops = 0;
   let time = 0;
+  /** Lão Canh (V-305): giữ dáng cầm mõ + dùi sau gõ đầu giờ, nhả dần (1 → 0) — tay không tụt phắt xuống khi bắt đầu đi lại */
+  let giuGo = 0;
   // nhân vật chính: dáng đi cũ (L-18) — trạng thái riêng, `dongTac` chỉ dựng dáng đứng / nhảy / ngồi
   const di = opts.player ? diCuMoi() : null;
   const chop = new ChopMat(opts.seed ?? 0);
@@ -129,18 +131,20 @@ export function mixamoCharacter(
       // gõ mõ (R-NPC-8) / gảy đàn (R-NPC-9): đè hẳn dáng tay
       // Lão Canh (V-302): gõ đầu giờ cùng động tác tay của lúc đi tuần (cổ tay + cẳng tay), đầu ngẩng như rao
       if (state?.strike !== undefined && state.diGoMo) {
-        tayGo(pose, dong.tinh, state.strike, 1, 1);
+        tayGo(pose, state.strike, 1, 1);
         pose.j.head[0] -= GO_MO_DI.ngangDau;
+        giuGo = 1;
         state.nhipDi = undefined;
       } else if (state?.strike !== undefined) tronDang7(pose, goMoDang(state.strike), 1, cal);
       // Lão Canh đi tuần (V-292 → V-302): giữ mõ + dùi trước bụng, gõ cặp "cốc — cốc" theo nhịp bước, khựng bước khi gõ
       else if (state?.diGoMo) {
-        tronGoMoDi(pose, dong.stepPhase, dong.moving, dong.tinh);
+        tronGoMoDi(pose, dong.stepPhase, dong.moving);
+        giuGo = Math.max(0, giuGo - dt / 0.8);
+        tayGo(pose, GO_MO_DI.duiNghi, 0, ease(giuGo));
         // V-300: đếm cú gõ khi đang bước rõ (tay gõ thấy được) — nơi ghép phát tiếng nhỏ
         if (dong.moving > 0.5) state.goDi = (state.goDi ?? 0) + soTiengGoDi(phaTruoc, dong.stepPhase);
         state.nhipDi = tocGoDi(dong.stepPhase);
-      }
-      // nhạc công bục đàn (V-289): gảy theo từng nốt, thân theo câu, đầu nhìn dây / ngước — thay dáng `pluck`
+      }      // nhạc công bục đàn (V-289): gảy theo từng nốt, thân theo câu, đầu nhìn dây / ngước — thay dáng `pluck`
       if (state?.gay) gayDanNhac(pose, state.gay, cal, time);
       else if (state?.pluck !== undefined) tronDang7(pose, gayDanDang(state.pluck, time), 1, cal);
       // ngồi xin (R-NPC-6): bát trước bụng, gậy chống đất bên trái — chỉ khi ngồi

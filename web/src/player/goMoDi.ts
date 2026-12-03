@@ -8,24 +8,34 @@
  * giờ). Gõ đầu giờ (R-NPC-8) dùng cùng động tác tay (`tayGo`). Mỗi cú chạm kêu một tiếng "cốc" nhỏ (V-300 — `soTiengGoDi`).
  * Thuần. Quy ước góc như `dongTac.ts` (tay `x` âm = ra trước; tay trái `z` âm = khép vào thân, tay phải ngược dấu).
  */
-import type { Euler3, Pose, Tinh } from './dongTac';
+import type { Euler3, Pose } from './dongTac';
+
+/** góc một tay: vai, khuỷu [x, y] (z = 0), cổ tay */
+interface Khop {
+  arm: Euler3;
+  fore: [number, number];
+  hand: Euler3;
+}
 
 export const GO_MO_DI = {
   /** một cặp tiếng gõ mỗi chừng này bước (một bước = π rad pha) */
   buocMoiCap: 6,
   /** tiếng thứ hai sau tiếng đầu chừng này bước (≈ 0,33 s ở 1,8 bước/s) */
   tiengHai: 0.6,
-  /** tư thế cầm (V-302 — dò bằng số đo đỉnh lưới trên Canvas 3D: đầu dùi chạm mõ, dùi / tay / mõ không lọt vào thân, mõ nằm
-   *  ngang giữa bụng): cánh tay ra trước, khép vào thân, khuỷu gập, cẳng tay xoay, cổ tay [x, y, z] (rad). Tay mõ (phải) đưa
-   *  mõ ngang trước bụng; tay dùi (trái) cầm dùi ngang trên mõ — nhac 0 = đầu dùi chạm mõ cạnh tay mõ */
-  mo: { dua: 0.98, khep: 0.92, cang: 1.25, xoay: 1.52, ban: [-0.69, -1.17, 0.78] as [number, number, number] },
-  dui: { dua: 1.01, khep: 0.54, cang: 1.64, xoay: 1.61, ban: [-0.84, 0.99, -0.49] as [number, number, number] },
-  /** dùi lúc nghỉ: nhấc chừng này (0 chạm mõ … 1 nhấc cao) — lơ lửng ngay trên mõ */
+  /** tư thế cầm (V-305 — giải bằng số đo lưới mõ / dùi gắn trong tay của `go-mo.glb`, test `goMoDi.test.ts`): góc tuyệt đối
+   *  vai [x, y, z], khuỷu [x, y], cổ tay [x, y, z] (rad). Tay mõ (phải) đưa **mõ chéo trước ngực** (đầu mõ chếch ra trước bên
+   *  trái, cao ngang ngực — lộ rõ, không bị tay dùi che); tay dùi (trái) có ba tư thế: `cham` đầu dùi chạm giữa nửa ngoài thân
+   *  mõ (từ trên xuống), `cho` dùi ngang cách mõ ≈ 13 cm, `nhac` dùi chếch lên ≈ 30–45° (V-305 — chỉnh theo ảnh Canvas 3D: bản giải số cũ
+   *  ngửa cổ tay −0,22 đưa dùi gần thẳng đứng sát râu, nay 0,4 quãng `cho` → bản cũ), khuỷu ra ngoài — vai gần như yên */
+  mo: { arm: [-1.812, 0.005, 0.959], fore: [-0.97, -2.008], hand: [-1.336, -1.297, 1.454] } as Khop,
+  dui: {
+    cham: { arm: [-1.298, 0.15, -0.85], fore: [-2.142, 1.658], hand: [1.252, 1.181, -0.916] } as Khop,
+    cho: { arm: [-1.338, 0.145, -0.85], fore: [-2.356, 1.919], hand: [0.488, 0.831, -0.469] } as Khop,
+    nhac: { arm: [-1.338, 0.163, -0.832], fore: [-2.322, 1.988], hand: [0.204, 0.781, -0.669] } as Khop,
+  },
+  /** dùi lúc chờ: `nhac` ở tư thế `cho` (0 chạm mõ … `duiNghi` chờ … 1 nhấc cao) */
   duiNghi: 0.3,
-  /** nhấc dùi (ở `nhac` = 1): cổ tay bẻ + cẳng tay nâng (rad) — không đụng vai */
-  coTay: 0.6,
-  cangTay: 0.3,
-  /** tay mõ đưa lên đón lúc gõ (rad ở vai) */
+  /** tay mõ hạ chừng này khi không đón (rad ở vai — `mo` là lúc đón, đúng khung chạm) */
   moDon: 0.1,
   /** đầu ngẩng lúc gõ (như rao — rad) */
   ngangDau: 0.1,
@@ -97,34 +107,49 @@ function tron(e: Euler3, to: Euler3, w: number): void {
   for (let i = 0; i < 3; i++) e[i] += (to[i] - e[i]) * w;
 }
 
+const lerp3 = (a: readonly number[], b: readonly number[], k: number, n = 3): Euler3 => {
+  const o: Euler3 = [0, 0, 0];
+  for (let i = 0; i < n; i++) o[i] = a[i] + (b[i] - a[i]) * k;
+  return o;
+};
+
+/** Tư thế tay dùi theo [nhac]: 0 `cham` … `duiNghi` `cho` … 1 `nhac` (nội suy từng đoạn). */
+function tayDui(nhac: number): Khop {
+  const { cham, cho, nhac: cao } = GO_MO_DI.dui;
+  const r = GO_MO_DI.duiNghi;
+  const [a, b, k] = nhac <= r ? [cham, cho, Math.max(0, nhac) / r] : [cho, cao, Math.min(1, (nhac - r) / (1 - r))];
+  const fore = lerp3(a.fore, b.fore, k, 2);
+  return { arm: lerp3(a.arm, b.arm, k), fore: [fore[0], fore[1]], hand: lerp3(a.hand, b.hand, k) };
+}
+
 /**
- * Tay cầm mõ + dùi (dùng chung cho đi tuần và gõ đầu giờ — R-NPC-8): tay phải đưa mõ trước bụng (đón lên theo [don]), tay
- * trái giữ dùi trên mõ, nhấc / bổ bằng cổ tay + cẳng tay theo [nhac] (0 chạm mõ … 1 nhấc cao). Trộn về dáng này theo [w].
- * [vung] = góc đung đưa nhỏ theo bước (rad, tay mõ ngược pha tay dùi).
+ * Tay cầm mõ + dùi (dùng chung cho đi tuần và gõ đầu giờ — R-NPC-8): tay phải đưa mõ chéo trước ngực (hạ chút khi không
+ * đón — [don] 0…1), tay trái giữ dùi: [nhac] 0 đầu dùi chạm thân mõ … `duiNghi` chờ cách mõ … 1 giơ dùi chếch lên. Trộn về
+ * dáng này theo [w]. [vung] = góc đung đưa nhỏ theo bước (rad, tay mõ ngược pha tay dùi).
  */
-export function tayGo(pose: Pose, t: Tinh, nhac: number, don: number, w: number, vung = 0): void {
+export function tayGo(pose: Pose, nhac: number, don: number, w: number, vung = 0): void {
   if (!(w > 0)) return;
   const g = GO_MO_DI;
   const j = pose.j;
-  const down = t.haTay - (t.dangTay ?? 0);
-  const { mo, dui } = g;
-  tron(j.armL, [-t.tayTruoc - dui.dua - vung, 0, -down - dui.khep], w);
-  tron(j.foreL, [-t.khuyuCong - dui.cang - g.cangTay * nhac, dui.xoay, 0], w);
-  tron(j.handL, [dui.ban[0] - g.coTay * nhac, dui.ban[1], dui.ban[2]], w);
-  tron(j.armR, [-t.tayTruoc - mo.dua - g.moDon * don + vung, 0, down + mo.khep], w);
-  tron(j.foreR, [-t.khuyuCong - mo.cang, -mo.xoay, 0], w);
-  tron(j.handR, mo.ban, w);
+  const d = tayDui(nhac);
+  tron(j.armL, [d.arm[0] - vung, d.arm[1], d.arm[2]], w);
+  tron(j.foreL, [d.fore[0], d.fore[1], 0], w);
+  tron(j.handL, d.hand, w);
+  const m = g.mo;
+  tron(j.armR, [m.arm[0] + g.moDon * (1 - don) + vung, m.arm[1], m.arm[2]], w);
+  tron(j.foreR, [m.fore[0], m.fore[1], 0], w);
+  tron(j.handR, m.hand, w);
 }
 
-/** Cộng dáng đi tuần của Lão Canh vào [pose] (đã dựng bởi `DongTac` với tính cách [t]); [m] = cường độ bước 0…1. */
-export function tronGoMoDi(pose: Pose, phase: number, m: number, t: Tinh): void {
+/** Cộng dáng đi tuần của Lão Canh vào [pose] (đã dựng bởi `DongTac`); [m] = cường độ bước 0…1. */
+export function tronGoMoDi(pose: Pose, phase: number, m: number): void {
   if (!(m > 0)) return;
   const g = GO_MO_DI;
   const j = pose.j;
   const s = Math.sin(phase);
   const c = Math.cos(phase);
   const { nhac, don, luc } = nhipGoDi(phase);
-  tayGo(pose, t, nhac, don, m, g.dungDua * s * m * (1 - don));
+  tayGo(pose, nhac, don, m, g.dungDua * s * m * (1 - don));
   // hông lắc sang chân trụ, lưng bù lại; đầu gật nhẹ mỗi lần chân chạm đất; lúc gõ đầu ngẩng như rao, ngực nhấn theo cú chạm
   j.hips[2] += g.lacHong * s * m;
   j.spine[2] += -0.6 * g.lacHong * s * m;

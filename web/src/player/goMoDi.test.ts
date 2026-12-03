@@ -1,6 +1,6 @@
 /**
- * Lão Canh đi tuần (V-292 → V-302, R-NPC-7 / R-NPC-8): đi chậm như người già (0,6–0,8 m/s, ≈ 1,8 bước/s), bước khớp quãng đi
- * (chân không trượt), giữ mõ + dùi trước bụng, gõ cặp "cốc — cốc" bằng cổ tay + cẳng tay, khựng bước khi gõ mà vẫn đúng giờ.
+ * Lão Canh đi tuần (V-292 → V-302 → V-305, R-NPC-7 / R-NPC-8): đi chậm như người già (0,6–0,8 m/s, ≈ 1,8 bước/s), bước khớp quãng đi
+ * (chân không trượt), giữ mõ chéo trước ngực + dùi, gõ cặp "cốc — cốc" bằng cổ tay + cẳng tay, khựng bước khi gõ mà vẫn đúng giờ.
  * Đo trên dáng `DongTac` (tính cách `tuan-canh`) + `tronGoMoDi`. Thông số: `docs/tham_khao/go-mo-tuan-canh.md`.
  */
 import { readFileSync } from 'node:fs';
@@ -107,7 +107,7 @@ describe('R-NPC-7 / R-NPC-8 (V-302): gõ mõ bằng cổ tay', () => {
     let moMax = -Infinity;
     for (const { pha, m, pose } of diTuan(12)) {
       if (m < 0.85) continue;
-      tronGoMoDi(pose, pha, m, T);
+      tronGoMoDi(pose, pha, m);
       vaiMin = Math.min(vaiMin, pose.j.armL[0]);
       vaiMax = Math.max(vaiMax, pose.j.armL[0]);
       coMin = Math.min(coMin, pose.j.handL[0]);
@@ -116,23 +116,33 @@ describe('R-NPC-7 / R-NPC-8 (V-302): gõ mõ bằng cổ tay', () => {
       moMax = Math.max(moMax, pose.j.armR[0]);
     }
     expect(coMax - coMin).toBeGreaterThan(0.5); // cổ tay bẻ rõ
-    expect(vaiMax - vaiMin).toBeLessThan(0.12); // vai gần như yên
+    expect(vaiMax - vaiMin).toBeLessThan(0.18); // vai gần như yên (chạm / chờ lệch 0,04 + đung đưa ±0,035)
     expect(moMax - moMin).toBeLessThan(0.2); // tay mõ: chỉ đưa lên đón + đung đưa rất ít
   });
 
   it('R-NPC-8 (V-302): gõ đầu giờ cùng động tác tay — `tayGo` (nhac = strike) ra đúng dáng tay của lúc đi ở cùng độ nhấc', () => {
     const a = sao(new DongTac(T, 0).update(0.1, { mps: 0 }));
     const b = sao(a);
-    tayGo(a, T, 0, 1, 1);
-    tronGoMoDi(b, Math.PI / 2, 1, T); // đúng khung chạm tiếng đầu, đi hết cường độ
+    tayGo(a, 0, 1, 1);
+    tronGoMoDi(b, Math.PI / 2, 1); // đúng khung chạm tiếng đầu, đi hết cường độ
     for (const k of ['armL', 'foreL', 'handL', 'foreR'] as const) for (let i = 0; i < 3; i++) expect(a.j[k][i]).toBeCloseTo(b.j[k][i], 2);
+  });
+
+  it('R-NPC-8 (V-305): giơ dùi rõ mà vừa phải — cổ tay dùi từ chạm → nhấc đổi ≥ 0,8 rad, vai / khuỷu gần như yên (không giơ tay quá cổ), cổ tay không bẻ ngược về mặt', () => {
+    const { cham, cho, nhac } = GO_MO_DI.dui;
+    expect(cham.hand[0] - nhac.hand[0]).toBeGreaterThan(0.8); // dùi bổ từ chếch lên xuống chạm mõ — thấy rõ
+    expect(cho.hand[0]).toBeLessThan(cham.hand[0]); // lúc chờ dùi tách khỏi mõ
+    expect(cho.hand[0]).toBeGreaterThan(nhac.hand[0]);
+    expect(nhac.hand[0]).toBeGreaterThan(0); // không ngửa dùi về phía cằm (V-305: nhấc cũ −0,22 đưa dùi sát râu)
+    for (const k of [cham, cho, nhac, GO_MO_DI.mo]) expect(k.arm[0]).toBeGreaterThan(-1.9); // vai không giơ quá ngang ngực
+    expect(Math.abs(nhac.arm[0] - cham.arm[0])).toBeLessThan(0.1);
   });
 
   it('R-NPC-7 (V-302): đứng yên (m = 0) → không cộng gì', () => {
     const d = new DongTac(T, 0);
     const p = sao(d.update(0.1, { mps: 0 }));
     const q = sao(p);
-    tronGoMoDi(q, 3, 0, T);
+    tronGoMoDi(q, 3, 0);
     expect(q).toEqual(p);
   });
 
