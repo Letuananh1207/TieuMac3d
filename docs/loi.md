@@ -46,6 +46,31 @@ Mức độ:
 
 **Lịch sử**
 - 2026-12-03: ghi + sửa (V-314) → chờ thử máy.
+### L-?1 · Cỏ trồi lên phủ mấy bậc trên của Thiên Bậc (thang lên sân Truyền Tống Đài)
+
+- Trạng thái: chờ thử máy · Mức độ: nhỏ (nhìn thấy rõ, vẫn đi được) · Phần: mặt đất — `design/scene/scene.json` `terrain.stairs[0]` (Thiên Bậc), `stairs[1]` (bậc Bến xuống nam), `stairs[2]` (bậc đá đông Đồi Chè); `web/src/scene/terrainHeight.ts`
+- Báo: 2026-12-03 (V-318) — "phần thang lên đài chỗ này đang bị lỗi". Ảnh `docs/tasks/anh/V318-thang-dai.png` (ban đêm): nhân vật đứng dưới bậc đá rộng lên sân có lan can đá, hai đèn đá đầu bậc; nền cỏ xanh trồi lên phủ lấp các bậc trên — mặt cỏ cắt ngang thang, mấy bậc trên chìm dưới cỏ.
+- Các bước: 1. Khởi Nguyên Trấn, từ cổng bắc Quảng Trường (0; −14) đi lên bắc 2. Nhìn lên đầu Thiên Bậc.
+- Mong đợi / thực tế: bậc đá liền tới mép sân lát / ~4 bậc trên cùng (z −33 … −35) chìm dưới một dải cỏ cao hơn mặt bậc tới 0,31 m.
+- Bằng chứng: ảnh trên; ảnh trước nhìn trên xuống `docs/tasks/anh/V318-truoc-tren.jpg`; test đỏ `web/src/thangCo.test.ts`.
+
+**Sửa**
+- Nguyên nhân: Thiên Bậc chạy tới z −36 nhưng bục sân đài bắt đầu ở z −35 → dải bậc chồng lên bục 1 m. Lưới địa hình ô 2 m có
+  hàng nút ở z −35: ở đó bục và bậc cùng khoảng cách 0, bục khai báo trước thắng → nút = 5,5 (bậc chỉ cao 5,14) → mặt cỏ từ
+  z −33 (4,74) dốc lên 5,5 ở z −35 nhanh hơn bậc, cao hơn mặt bậc tới 0,31 m. Soát mọi bậc trấn (quét cỏ − mặt bậc dọc
+  từng thang): bậc đá đông Đồi Chè (`stairs[2]`, 0,16 m — bậc hẹp 1,8 m nằm giữa hai cột nút, nút ngoài thuộc luống chè;
+  đầu bậc z −47,2 cũng chồng lối lát z −47) và bậc Bến (`stairs[1]`, 0,13 m) cỏ lấn mép bậc; 4 thang Học Đường không lỗi.
+- Đặc tả: `stairs[0].to` z −36 → −35 (bậc dừng đúng mép sân); `stairs[2].to` z −47,2 → −47 (dừng đúng mép lối lát) +
+  `"cut": true`; `stairs[1]` + `"cut": true` (bậc thắng nền trong dải, vai 1,6 m) — hai bậc này đi trên tấm `pad` nên cắt
+  nền chỉ đổi hình. Không đổi code. Còn lại ≤ 0,10 m ở mép bậc chân thang (chỗ bậc gặp đất — tự nhiên).
+- Test: `web/src/thangCo.test.ts` — nửa trên Thiên Bậc cỏ không cao hơn mặt bậc; mọi bậc trấn cỏ không phủ quá 0,12 m (2/3
+  một bậc); đi lên tới sân 5,5 rồi xuống lại chân bậc (đỏ → xanh). `thienBac`, `thangDoiXung`, `doiChe` vẫn xanh. Luật R-VA-2
+  sửa ví dụ (chưa chép online).
+- Thử máy: `npm run dev` → Quảng Trường → nhìn lên Thiên Bậc: bậc liền tới mép sân, không dải cỏ. Ảnh sau
+  `docs/tasks/anh/V318-sau.jpg` (cùng góc), `V318-sau-tren.jpg`; soát bậc Đồi Chè / Bến / Học Đường `V318-soat.jpg`.
+
+**Lịch sử**
+- 2026-12-03: ghi + sửa (V-318) → chờ thử máy.
 
 ### L-44 · Bậc đá đông Đồi Chè (từ lối lát chè trên cùng xuống bãi biển "Đồi Chè") không đi được
 
