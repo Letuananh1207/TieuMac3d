@@ -665,6 +665,25 @@ export interface OutdoorSeatSpec {
 }
 
 /** Ao / hồ: tròn (`r`) hoặc chữ nhật (`w` × `d`); không đi xuống được. */
+/** Màu trang trí ao cảnh (V-298) — `buildingStyle.pond`. `top` / `side` rỗng = lấy theo `buildingStyle.stone`. */
+export interface PondLook {
+  top: string;
+  side: string;
+  pad: string;
+  lotus: string;
+  reed: string;
+  reedTip: string;
+}
+
+export const DEFAULT_POND_LOOK: PondLook = {
+  top: '',
+  side: '',
+  pad: '#5e9a52',
+  lotus: '#f2a7b8',
+  reed: '#6f9a4a',
+  reedTip: '#d8c48a',
+};
+
 export interface WaterSpec {
   x: number;
   z: number;
@@ -1324,6 +1343,11 @@ export interface SceneSpec extends PartSpecs {
     /** hệ số chiều cao kiến trúc (nền, cột, tường thân, cửa, mái, tầng tháp, cổng sơn môn), 0,5–3; 1 = cỡ gốc.
      *  Thứ cỡ người (bậc, lan can, biển, đèn lồng, đồ đạc) giữ nguyên. */
     heightScale: number;
+    /**
+     * Ao cảnh sát mặt sân (V-298, `aoBo.ts`): màu đỉnh đá mài / thân bờ (thiếu = `stone` pha sáng / tối), lá súng, búp sen,
+     * cỏ lau (gốc, ngọn). Thiếu cả mục = `DEFAULT_POND_LOOK`.
+     */
+    pond?: Partial<PondLook>;
   };
   buildings: BuildingSpec[];
   gates: GateSpec[];

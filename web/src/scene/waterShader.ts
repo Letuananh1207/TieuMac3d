@@ -34,14 +34,22 @@ varying vec3 vWorld;
 #include <common>
 #include <fog_pars_fragment>
 void main() {
-  vec3 col = mix(uShallow, uDeep, smoothstep(0.0, 0.85, vShore.y));
+  // độ sâu (V-298): mép nông sáng → lòng sâu đậm dần, giữa lòng tối thêm một chút (ao có đáy sâu)
+  float depth = smoothstep(0.0, 0.6, vShore.y);
+  vec3 col = mix(uShallow, uDeep, depth);
+  col *= 1.0 - 0.2 * smoothstep(0.45, 1.0, vShore.y);
   vec3 V = normalize(cameraPosition - vWorld);
   float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 3.0);
-  col = mix(col, uSky, fres * 0.55);
+  col = mix(col, uSky, fres * 0.45);
+  // gợn nhẹ: vòng sáng mảnh theo đường đồng mức của sóng (không đốm elip đặc) + mặt nước sáng tối rất nhẹ theo sóng
   float r = sin(vWorld.x * 1.3 + uTime * 1.1) * sin(vWorld.z * 1.7 - uTime * 0.9) + 0.5 * sin((vWorld.x + vWorld.z) * 2.3 + uTime * 1.7);
-  col = mix(col, vec3(1.0), smoothstep(1.0, 1.25, r) * uRipple * 0.6);
-  float edge = 0.32 + 0.06 * sin(uTime * 1.5 + vWorld.x * 2.0 + vWorld.z * 1.3);
-  col = mix(col, uFoam, (1.0 - smoothstep(edge * 0.55, edge, vShore.x)) * 0.9);
+  float ring = smoothstep(0.84, 1.0, r) * (1.0 - smoothstep(1.0, 1.16, r));
+  ring *= smoothstep(0.35, 0.9, 0.5 + 0.5 * sin(vWorld.x * 0.9 - vWorld.z * 1.3 + uTime * 0.6)); // đứt quãng: cung gợn, không vòng tròn kín
+  col *= 1.0 + 0.05 * r * uRipple;
+  col = mix(col, vec3(1.0), ring * uRipple * 0.22);
+  // viền mép: dải sáng mảnh lay nhẹ sát bờ (nước vỗ đá), không bọt trắng dày
+  float edge = 0.3 + 0.05 * sin(uTime * 1.5 + vWorld.x * 2.0 + vWorld.z * 1.3);
+  col = mix(col, uFoam, (1.0 - smoothstep(edge * 0.6, edge, vShore.x)) * 0.55);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
   #include <fog_fragment>

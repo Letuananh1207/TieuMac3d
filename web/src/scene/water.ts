@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import type { GroundY } from './terrainHeight';
 import type { Colliders } from '../collision/colliders';
 import type { Style } from './buildings';
-import { lambert } from './materials';
+import { lambert, softMaterial } from './materials';
+import { DEFAULT_POND_LOOK } from './spec';
+import { clipToRoundRect, cornerRadius, pondBank, pondReeds, roundRectEdge, type PondOutline } from './aoBo';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LookSpec } from './look';
 import type { SIDES, WaterSpec } from './spec';
@@ -88,13 +90,58 @@ export interface SoftWater {
   ripple: boolean;
 }
 
+/**
+ * Bờ ao cảnh (V-298) cho ao sát mặt sân: vành đá bo góc vát hai tông + đá cuội + lá súng / sen (khối Lambert thường — cảnh
+ * mềm gộp nướng bóng vào một lượt vẽ chung) và cỏ lau mọi ao gộp một lưới (gió theo `aSway`).
+ */
+function pondDecor(style: Style, soft?: SoftWater) {
+  const pl = { ...DEFAULT_POND_LOOK, ...style.pond };
+  const stone = new THREE.Color(style.stone);
+  const top = pl.top ? new THREE.Color(pl.top) : stone.clone().lerp(new THREE.Color('#ffffff'), 0.12);
+  const side = pl.side ? new THREE.Color(pl.side) : stone.clone().multiplyScalar(0.7);
+  const mats = {
+    top: [lambert(top), lambert(top.clone().lerp(stone, 0.45))],
+    side: lambert(side),
+    stones: [lambert(side.clone().multiplyScalar(0.9)), lambert(stone.clone().multiplyScalar(0.85)), lambert(side.clone().lerp(stone, 0.5))],
+    pad: lambert(pl.pad),
+    lotus: lambert(pl.lotus),
+  };
+  const reeds: THREE.BufferGeometry[] = [];
+  return {
+    add(g: THREE.Group, o: PondOutline, seed: number, waterY: number): void {
+      const parts = pondBank(o, seed, waterY);
+      g.add(new THREE.Mesh(parts.top[0], mats.top[0]), new THREE.Mesh(parts.top[1], mats.top[1]), new THREE.Mesh(parts.side, mats.side));
+      parts.stones.forEach((geo, i) => geo && g.add(new THREE.Mesh(geo, mats.stones[i])));
+      if (parts.pads) g.add(new THREE.Mesh(parts.pads, mats.pad));
+      if (parts.flowers) g.add(new THREE.Mesh(parts.flowers, mats.lotus));
+      const r = pondReeds(o, seed, new THREE.Color(pl.reed), new THREE.Color(pl.reedTip));
+      if (r) {
+        g.updateWorldMatrix(true, false);
+        reeds.push(r.applyMatrix4(g.matrixWorld));
+      }
+    },
+    /** cỏ lau mọi ao: một lưới, một lượt vẽ */
+    finish(scene: THREE.Scene): void {
+      if (!reeds.length) return;
+      const geo = mergeGeometries(reeds);
+      for (const r of reeds) r.dispose();
+      if (!geo) return;
+      const mat = soft
+        ? softMaterial(soft.look.wrap, THREE.DoubleSide, { amp: soft.look.wind * 1.5, sway: true })
+        : lambert('#ffffff', { vertexColors: true, side: THREE.DoubleSide });
+      scene.add(new THREE.Mesh(geo, mat));
+    },
+  };
+}
+
 export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSpec[], style: Style, groundY: GroundY = () => 0, soft?: SoftWater): void {
   if (list.length === 0) return;
   const waterMat = new THREE.MeshBasicMaterial({ color: style.water });
+  const decor = pondDecor(style, soft);
   // cảnh mềm: mọi mặt nước gộp một lưới (1 draw call), shader nông → sâu + fresnel + gợn + viền bọt
   const softSurfaces: THREE.Mesh[] = [];
   const rimMat = lambert(style.stone);
-  for (const p of list) {
+  list.forEach((p, idx) => {
     const sunk = p.sunk ?? 0;
     const g = new THREE.Group();
     // kênh có kè: lòng kênh là bục thấp trong địa hình → lấy độ cao bờ (ngoài mép 1,5 m) làm gốc, không lấy tâm
@@ -127,17 +174,27 @@ export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSp
         wall.position.y = -sunk / 2;
         g.add(wall);
       }
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.28, 5, 32), rimMat);
-      rim.rotation.x = -Math.PI / 2;
-      rim.position.y = 0.1;
-      g.add(rim);
+      if (sunk > 0) {
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.28, 5, 32), rimMat);
+        rim.rotation.x = -Math.PI / 2;
+        rim.position.y = 0.1;
+        g.add(rim);
+      } else decor.add(g, { a: p.r, b: p.r, R: p.r }, idx + 1, 0.06); // ao tròn: vành đá vát tròn (V-298)
       colliders.addCircle(p.x, p.z, p.r);
     } else if (p.w !== undefined && p.d !== undefined) {
       const rot = p.rotY ?? 0;
       g.rotation.y = (rot * Math.PI) / 180;
+      // ao cảnh (sát mặt sân, đủ bốn bờ): bờ bo góc (V-298) — mặt nước chia ô 0,5 m, đỉnh ngoài góc bo kéo về dưới vành đá
+      const pond = sunk === 0 && !p.open?.length;
+      const outline: PondOutline = { a: p.w / 2, b: p.d / 2, R: cornerRadius(p.w, p.d) };
       // cảnh mềm chia ô ≤ 1 m để màu nông → sâu chuyển mượt
-      const plane = soft ? new THREE.PlaneGeometry(p.w, p.d, Math.ceil(p.w), Math.ceil(p.d)) : new THREE.PlaneGeometry(p.w, p.d);
-      if (soft) setShore(plane, rectEdge(p.w, p.d), Math.min(p.w, p.d) / 2);
+      const plane = pond
+        ? new THREE.PlaneGeometry(p.w, p.d, Math.ceil(p.w * 2), Math.ceil(p.d * 2))
+        : soft
+          ? new THREE.PlaneGeometry(p.w, p.d, Math.ceil(p.w), Math.ceil(p.d))
+          : new THREE.PlaneGeometry(p.w, p.d);
+      if (pond) clipToRoundRect(plane, outline, 0.2);
+      if (soft) setShore(plane, pond ? roundRectEdge(outline) : rectEdge(p.w, p.d), Math.min(p.w, p.d) / 2);
       const surface = new THREE.Mesh(plane, waterMat);
       surface.rotation.x = -Math.PI / 2;
       surface.position.y = 0.06 - sunk;
@@ -152,7 +209,8 @@ export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSp
         ['tay', -p.w / 2 + k, 0, t, p.d + t],
         ['dong', p.w / 2 - k, 0, t, p.d + t],
       ];
-      for (const [side, x, z, w, d] of edges) {
+      if (pond) decor.add(g, outline, idx + 1, 0.06);
+      else for (const [side, x, z, w, d] of edges) {
         if (p.open?.includes(side as (typeof SIDES)[number])) continue;
         // kè: từ dưới mặt nước lên cao 0,15 trên mặt đất
         const h = 0.3 + sunk;
@@ -164,7 +222,8 @@ export function addWater(scene: THREE.Scene, colliders: Colliders, list: WaterSp
       else colliders.add(p.x, p.z, p.w, p.d);
     }
     scene.add(g);
-  }
+  });
+  decor.finish(scene);
   if (soft && softSurfaces.length) {
     const geos = softSurfaces.map((m) => {
       m.updateWorldMatrix(true, false); // cả nhóm cha (vị trí, góc quay ao)
