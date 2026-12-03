@@ -11,7 +11,7 @@
 .nv-dau.ngoc{background:var(--nv-ngoc-dam);color:#fff}
 
 /* ---------- khung góc màn (R-NHIEM-11) ---------- */
-#nvKhung{position:fixed;z-index:3;left:calc(var(--sa-left) + 20px);top:calc(var(--sa-top) + 14px + var(--minimap) + 8px);width:200px;font-family:var(--ui);color:var(--nv-muc);
+#nvKhung{position:fixed;z-index:3;left:calc(var(--sa-left) + 20px);top:calc(var(--sa-top) + 14px + var(--minimap) + 20px);width:200px;font-family:var(--ui);color:var(--nv-muc);
   animation:mm-in .2s ease-out;user-select:none;-webkit-user-select:none}
 #nvKhung[hidden]{display:none}
 .nvk-the{position:relative;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;width:100%;padding:8px 10px 9px;border-radius:12px;border:1.5px solid var(--nv-vien);
@@ -61,10 +61,10 @@
 #nvKhung.gon .nvk-the{display:none}
 #nvKhung.gon .nvk-gon{display:flex}
 @media (orientation:landscape){
-  #nvKhung{left:max(16px,calc(var(--sa-left) + 16px));top:calc(16px + var(--minimap) + 2px);width:206px}
+  #nvKhung{left:max(16px,calc(var(--sa-left) + 16px));top:calc(16px + var(--minimap) + 12px);width:206px}
   #nvKhung .nvk-phus,#nvKhung .nvk-gach{display:none}
 }
-body.ban-may #nvKhung{top:calc(16px + var(--minimap) + 8px);width:236px}
+body.ban-may #nvKhung{top:calc(16px + var(--minimap) + 20px);width:236px}
 body.ban-may #nvKhung .nvk-phus,body.ban-may #nvKhung .nvk-gach{display:flex}
 body.ban-may #nvKhung .nvk-gach{display:block}
 
