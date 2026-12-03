@@ -1,6 +1,16 @@
 # Trò Long Cung = ôn từ giáo trình 《新HSK教程4》 theo bài — nghiên cứu lại cả 4 trò (V-322)
 - Ngày: 2026-12-04 · Hệ thống (khung 摩尔庄园): trò chơi nhỏ + sưu tập · Việc: V-322 (chỉ nghiên cứu + đề xuất, chưa sửa code)
-- Trạng thái: **nháp — chờ người dùng quyết (cuối phiếu)**
+- Trạng thái: **đã quyết (2026-12-04)** — đợt 1 V-324 (hệ chung + 4 trò cũ chạy theo bài), đợt 2 V-325 (cơ chế mới)
+
+> **Người dùng quyết 2026-12-04 — ĐÈ lên mọi chỗ khác trong phiếu:**
+> - **KHÔNG có bất kỳ cơ chế ôn lại từ nào** ("tôi đã nói là không có việc ôn lại từ rồi" — lịch ôn đã bỏ từ V-206): **bỏ** Leitner / hộp /
+>   lịch ôn ngắt quãng, "từ đến hạn", **Ôn hôm nay**, kho **thuộc từ** / % thuộc / "+n từ thuộc", **từ sai quay lại** trong ván, chen từ bài khác.
+> - Mỗi màn = **1 bài** giáo trình, **chỉ từ của bài đó**, **không khoá** (chọn bài nào cũng được).
+> - **Bỏ 3 mạng / thua**: ván chạy hết số lượt; **sao 1–3 theo % đúng lần đầu** (≥ 90 % ★★★ · ≥ 70 % ★★ · ≥ 50 % ★); điểm trò (R-DIEM) theo sao.
+> - **Đổi tên 4 trò**: Câu cá → **Câu chữ ghép từ** (Quy Thừa Tướng) · Đưa cá → **Cua về vỏ** (Cua Tướng) · Xâu chuỗi ngọc → **Dây ngọc thành
+>   câu** (Long Nữ) · Mò ngọc trai → **Lặn theo tiếng tù và** (Tôm Binh).
+> - Làm luôn, không chờ ảnh minh hoạ.
+> - Các mục ôn bên dưới giữ làm tư liệu, đánh dấu **(BỎ)**. Dạng dễ / khó "theo hộp của từ" → thay bằng theo lượt trong ván (nửa sau khó hơn).
 - **Thay phiếu** `2026-12-03-tro-long-cung-lam-lai.md` (V-313 + §7 V-320): phiếu cũ giữ làm tư liệu (game mẫu, khung hoạt hình cắt mảnh / nền
   3 lớp / chủ trò vào màn vẫn dùng được), nhưng **phương án A / B từng trò và cách chia màn ở đó không còn là đề xuất**.
 - Người dùng (2026-12-04): trò Long Cung dùng để **ôn tập từ vựng giáo trình 《新HSK教程4》 theo bài**
@@ -15,22 +25,22 @@
 | Nguyên lý | Bằng chứng (tóm tắt) | Rút ra cho trò |
 |---|---|---|
 | **Gợi nhớ (retrieval) hơn đọc lại** | Karpicke & Roediger 2008 (*Science*, từ vựng ngoại ngữ): khi đã nhớ ra được một lần, **đọc lại thêm không giúp gì**, **gợi nhớ lại nhiều lần** mới giúp; người học không tự biết điều này | Mỗi lượt chơi phải là **một lần lấy từ ra khỏi trí nhớ**, không phải "xem thẻ". Không có màn "xem lại danh sách" trong trò |
-| **Lặp lại giãn cách** (spacing) | Cepeda et al. 2006 (meta 317 thí nghiệm): ôn giãn cách hơn ôn dồn; khoảng cách tốt ≈ 10–20 % thời gian muốn nhớ. Nakata 2015: có giãn cách quan trọng hơn kiểu giãn (tăng dần chỉ nhỉnh hơn đều). Settles & Meeder 2016 (Duolingo): mô hình nửa-đời-nhớ dự đoán tốt hơn Leitner nhưng **Leitner là bản đầu của Duolingo** | Dùng **Leitner 5 hộp** (đơn giản, giải thích được cho người học), khoảng 1 · 2 · 4 · 8 · 16 ngày. **Mỗi từ lên tối đa 1 hộp / ngày** (chơi đi chơi lại trong ngày không "nhồi" lên thuộc) |
-| **Gợi nhớ lặp trong một phiên** | Nakata 2017 (SSLA, 98 người học, 1 / 3 / 5 / 7 lần): lặp nhiều lần trong phiên có ích nhưng **lợi giảm dần**; giãn giữa các phiên mới quyết định | Trong ván: từ sai **quay lại sau 3–5 lượt** (một lần), từ đúng không hỏi lại trong ván |
+| **Lặp lại giãn cách** (spacing) | Cepeda et al. 2006 (meta 317 thí nghiệm): ôn giãn cách hơn ôn dồn; khoảng cách tốt ≈ 10–20 % thời gian muốn nhớ. Nakata 2015: có giãn cách quan trọng hơn kiểu giãn (tăng dần chỉ nhỉnh hơn đều). Settles & Meeder 2016 (Duolingo): mô hình nửa-đời-nhớ dự đoán tốt hơn Leitner nhưng **Leitner là bản đầu của Duolingo** | **(BỎ — không lịch ôn)** ~~Leitner 5 hộp~~ —  (đơn giản, giải thích được cho người học), khoảng 1 · 2 · 4 · 8 · 16 ngày. **Mỗi từ lên tối đa 1 hộp / ngày** (chơi đi chơi lại trong ngày không "nhồi" lên thuộc) |
+| **Gợi nhớ lặp trong một phiên** | Nakata 2017 (SSLA, 98 người học, 1 / 3 / 5 / 7 lần): lặp nhiều lần trong phiên có ích nhưng **lợi giảm dần**; giãn giữa các phiên mới quyết định | **(BỎ quay lại)** ~~từ sai quay lại sau 3–5 lượt~~; từ đúng không hỏi lại trong ván |
 | **Nhận diện → gợi nhớ chủ động** | Nakata (luận án): 4 kiểu gợi nhớ (nhận diện / gợi nhớ × hiểu / sản sinh); **nhận diện** dễ và tốt cho nối chữ–nghĩa; **gợi nhớ sản sinh** khó hơn, điểm lúc tập thấp hơn nhưng **tốt cho nhớ mặt chữ** | Chu trình một từ: **nhận ra** (chữ → nghĩa) → **nghe ra** (âm → chữ) → **tự dựng lại** (nghĩa → ghép chữ / pinyin) → **dùng** (điền vào câu). Từ ở hộp thấp hỏi kiểu dễ, hộp cao hỏi kiểu khó |
-| **Khó vừa đủ** (desirable difficulty) + **xen kẽ** | Bjork & Kroll 2015: giãn cách, xen kẽ làm lúc tập chậm hơn nhưng nhớ bền hơn; với **cùng một mục** (từ vựng) thì **giãn cách** là đòn bẩy chính, xen kẽ có ích khi các mục dễ lẫn. Firth et al. 2021: hai "khó" cộng lại không chắc tốt gấp đôi | Nhiễu **gần** (cùng bài, cùng chữ, gần âm, gần mặt chữ: 将来 / 奖学金, 硕士 / 博士, 入 / 人) ở nửa sau ván; **xen 4 dạng ở "Ôn hôm nay"**; không chồng khó thao tác + khó chữ cùng lúc (lượt chữ khó thì vật chậm lại) |
+| **Khó vừa đủ** (desirable difficulty) + **xen kẽ** | Bjork & Kroll 2015: giãn cách, xen kẽ làm lúc tập chậm hơn nhưng nhớ bền hơn; với **cùng một mục** (từ vựng) thì **giãn cách** là đòn bẩy chính, xen kẽ có ích khi các mục dễ lẫn. Firth et al. 2021: hai "khó" cộng lại không chắc tốt gấp đôi | Nhiễu **gần** (cùng bài, cùng chữ, gần âm, gần mặt chữ: 将来 / 奖学金, 硕士 / 博士, 入 / 人) ở nửa sau ván; ~~xen 4 dạng ở "Ôn hôm nay"~~ (BỎ); không chồng khó thao tác + khó chữ cùng lúc (lượt chữ khó thì vật chậm lại) |
 | **Mã kép** (dual coding) | Paivio: chữ + hình tạo hai vết nhớ. Li et al. 2022: thêm kênh **không chắc** tốt hơn — chữ + âm đều là kênh lời, dồn quá tải | **Âm đọc ngay khi chốt đúng / sai** (R-AM-5) + pinyin + nghĩa hiện 0,8 s; hình minh hoạ chỉ là **phần thưởng sưu tập** (từ HSK 4 phần lớn trừu tượng — 经济, 适应 — không vẽ được), không đặt hình làm gợi ý trong lượt |
 | **Phản hồi tức thì** | Duolingo / Skritter: sửa ngay, từ hay sai đẩy lên đầu hàng | Sai → **hiện đáp án đúng + đọc âm** 1 s rồi mới đi tiếp (không chỉ báo "sai") |
 | **Độ dài phiên** | ATD (khảo sát 144 người làm đào tạo): hoạt động hiệu quả nhất **2–5 phút**; Duolingo: ~15 phút / ngày, phiên rất khác nhau | **Ván 2–3 phút, 12 lượt**; "Ôn hôm nay" 12 từ. Một ngày lý tưởng = 1 ván / trò ≈ 10 phút |
 
 **Áp vào một bài 40 từ**
-- **Ván** = 12 lượt ≈ 10 từ khác nhau + 2 lượt ôn lại từ vừa sai. Chọn từ theo thứ tự: (1) từ **sai gần đây** của bài, (2) từ **đến hạn**,
-  (3) từ **chưa gặp** ở dạng của trò này, (4) từ hộp thấp nhất. → 4 ván / trò phủ hết bài; 4 trò cùng góp một trạng thái thuộc từ.
+- **(BỎ — thay: ván 12 lượt = 12 từ khác nhau của bài, ưu tiên từ chưa hỏi trong lần mở trò, không lặp từ sai)** ~~**Ván** = 12 lượt ≈ 10 từ khác nhau + 2 lượt ôn lại từ vừa sai. Chọn từ theo thứ tự: (1) từ **sai gần đây** của bài, (2) từ **đến hạn**,
+  (3) từ **chưa gặp** ở dạng của trò này, (4) từ hộp thấp nhất. → 4 ván / trò phủ hết bài; 4 trò cùng góp một trạng thái thuộc từ.~~
 - **Thứ tự gợi ý** (không khoá): Cua → Tôm → Quy → Long Nữ (nhận → nghe → dựng → dùng). Trò nào cũng chơi được bài nào; trò tự chọn
   **kiểu dễ / khó theo hộp của từ**.
-- **"Đã thuộc"** = từ ở **hộp ≥ 4**: tức đúng ở ≥ 4 ngày khác nhau liên tiếp không sai, **và** ít nhất một lần đúng ở dạng chủ động (Câu
+- **(BỎ)** ~~**"Đã thuộc"** = từ ở **hộp ≥ 4**: tức đúng ở ≥ 4 ngày khác nhau liên tiếp không sai, **và** ít nhất một lần đúng ở dạng chủ động (Câu
   chữ / Dây ngọc) hoặc nghe (Lặn theo tiếng). Dạng nhận diện (Cua) chỉ đẩy từ tới **hộp 3** — chơi một trò không đủ "thuộc", đúng tinh
-  thần "nhận ra chưa phải nhớ được".
+  thần "nhận ra chưa phải nhớ được".~~
 
 ## 2. Nghiên cứu — game ôn từ giữ chân người chơi
 
@@ -139,27 +149,27 @@ triều**; **sao theo % đúng lần đầu**: ≥ 90 % ★★★ · ≥ 70 % �
 
 ## 4. Hệ chung (làm trước, cả 4 trò dùng)
 
-1. **Trạng thái thuộc từ chung** (một kho cho cả 4 trò, lưu trên máy — Flutter khoá mới `tro.thuoc`, trình duyệt ví thử): mỗi từ giáo trình
+1. **(BỎ — không kho thuộc từ / Leitner)** ~~**Trạng thái thuộc từ chung** (một kho cho cả 4 trò, lưu trên máy — Flutter khoá mới `tro.thuoc`, trình duyệt ví thử): mỗi từ giáo trình
    (mã sổ hoặc khoá `THIEU`) có `hop` 0–5, `hanOn` (ngày đến hạn, giờ VN GMT+7 như R-DIEM-3), `ngayLen` (ngày lên hộp gần nhất), `mat` (đã đúng
    ở: nhận · nghe · dựng · câu), `saiGan` (sai lần gần nhất). Luật Leitner: **đúng lần đầu trong lượt** và hôm nay chưa lên → `hop + 1`
    (trần 3 nếu chỉ có mặt "nhận"); **sai → hop = 1**; `hanOn = hôm nay + [0, 1, 2, 4, 8, 16][hop]` ngày. Từ 799 mục **trùng chữ giữa các bài**
-   (就是, 光…) dùng chung một trạng thái. Đây là **lịch ôn chỉ trong trò Long Cung** (lịch ôn chung đã bỏ V-206 — xem câu 1).
+   (就是, 光…) dùng chung một trạng thái. Đây là **lịch ôn chỉ trong trò Long Cung** (lịch ôn chung đã bỏ V-206 — xem câu 1).~~
 2. **Màn chọn bài** (thay màn chọn màn 60 vỏ sò, mỗi trò dùng chung bố cục): 2 trang (4A bài 1–10, 4B bài 11–20), mỗi bài một **vỏ sò**: số
-   bài + tên bài tiếng Việt + **vòng % thuộc** (từ hộp ≥ 4 / số từ) + chấm đỏ **"n từ đến hạn"** + sao cao nhất của trò này. **Không khoá**.
-   Mở trò → nhảy tới **bài chơi gần nhất**. Dòng đầu: "Đã thuộc 3 / 20 bài · 112 / 799 từ".
-3. **Ôn hôm nay**: vỏ sò vàng đầu trang chọn bài ("Ôn hôm nay · 18") — ván 12 từ **trộn mọi bài**, chỉ từ **đến hạn** (hạn sớm nhất trước,
+   bài + tên bài tiếng Việt + ~~vòng % thuộc + chấm đỏ "n từ đến hạn"~~ **(BỎ)** + sao cao nhất của trò này. **Không khoá**.
+   Mở trò → nhảy tới **bài chơi gần nhất**. ~~Dòng đầu: "Đã thuộc 3 / 20 bài · 112 / 799 từ".~~ **(BỎ)**
+3. **(BỎ)** ~~**Ôn hôm nay**: vỏ sò vàng đầu trang chọn bài ("Ôn hôm nay · 18") — ván 12 từ **trộn mọi bài**, chỉ từ **đến hạn** (hạn sớm nhất trước,
    rồi hộp thấp), dạng theo trò đang chơi. Không có từ đến hạn → vỏ sò mờ "Hôm nay đã ôn xong". Có thể thêm chấm đỏ trên chủ trò trong cảnh
-   3D khi có từ đến hạn (ý sau).
-4. **Sổ ngọc theo bài** (sưu tập): mỗi bài một trang rạn san hô 40 ô; ô từ sáng theo hộp (cát → bạc → vàng → ngọc); chạm ô → chữ + pinyin +
-   nghĩa + **âm** + câu ví dụ. Bài thuộc 100 % → **Ngọc bài n** (huy hiệu trên vỏ sò) + một món quà trang trí qua bảng quà R-DIEM-6.
-5. **Điểm trò** (R-DIEM-2, giữ trần 30 / trò / ngày): sao đạt (1–3) + 1 mỗi sao mới + **1 mỗi 5 từ mới lên "thuộc"** trong ván. Thẻ kết quả
-   thêm dòng "+n từ thuộc" và danh sách từ sai của ván (chạm nghe âm).
+   3D khi có từ đến hạn (ý sau).~~
+4. **Sổ ngọc theo bài** (sưu tập): mỗi bài một trang rạn san hô 40 ô; ~~ô từ sáng theo hộp~~ **(BỎ — sổ ngọc nếu làm thì chỉ là sưu tập, không đo thuộc)**; chạm ô → chữ + pinyin +
+   nghĩa + **âm** + câu ví dụ. ~~Bài thuộc 100 % → **Ngọc bài n** (huy hiệu trên vỏ sò) + một món quà trang trí qua bảng quà R-DIEM-6.~~
+5. **Điểm trò** (R-DIEM-2, giữ trần 30 / trò / ngày): sao đạt (1–3) + 1 mỗi sao mới ~~+ 1 mỗi 5 từ mới lên "thuộc"; dòng "+n từ thuộc"~~ **(BỎ)**. Thẻ kết quả giữ danh sách từ của ván
+   (từ sai đánh dấu, chạm nghe âm).
 6. **Dữ liệu**: 187 từ `THIEU` cần **câu ví dụ + âm** (soạn vào sổ cấp 5+ / sổ giáo trình, `am-tu.sh`, `tu:check` kiểm). Khi chưa có: Cua
    (nhận) + Câu chữ (dựng) dùng được ngay (chỉ cần chữ + pinyin + nghĩa); Lặn (nghe) và Dây ngọc (câu) bỏ qua từ đó.
 
 ## 5. Thứ tự làm
 1. **Sửa sổ luật** (§6) → `/dong-bo-quy-tac`.
-2. **Hệ chung lõi** (kho thuộc từ + chọn từ cho ván + màn chọn bài + Ôn hôm nay) — **M**; cho **4 trò cũ** chạy trên dữ liệu bài trước (thắng
+2. **Hệ chung lõi** (chọn từ cho ván + màn chọn bài; ~~kho thuộc từ, Ôn hôm nay~~ **BỎ**) — **M**; cho **4 trò cũ** chạy trên dữ liệu bài trước (thắng
    nhanh: người dùng ôn được giáo trình ngay trong lúc làm trò mới).
 3. Song song: **bổ sung 187 từ** (nghĩa + câu + âm) — **M**, việc dữ liệu riêng.
 4. **Cua về vỏ** (nền móng nhận diện, rẻ, cảm giác khác hẳn ngay) → **Lặn theo tiếng** → **Câu chữ ghép từ** → **Dây ngọc thành câu**.
@@ -170,19 +180,19 @@ triều**; **sao theo % đúng lần đầu**: ≥ 90 % ★★★ · ≥ 70 % �
 - **R-TRO-1** giữ chỗ vào; tiêu đề nhóm TRO "Long Cung = HSK 4" → "Long Cung = ôn giáo trình 新HSK教程 4 theo bài".
 - **R-TRO-2** chia màn theo thứ tự sổ, 10 từ / màn → **màn = bài giáo trình** (20 bài), ván 12 lượt chọn từ theo §1.
 - **R-TRO-3** khoá màn → **bỏ** (không khoá bài).
-- **R-TRO-4** ván + sao + 3 mạng → 12 lượt, từ sai quay lại sau 3–5 lượt, **bỏ mạng / thua**, sao theo % đúng lần đầu (câu 2).
-- **R-TRO-5** dạng câu từng trò → bảng §3 (nhận / nghe / dựng / câu, theo hộp của từ).
+- **R-TRO-4** ván + sao + 3 mạng → 12 lượt, ~~từ sai quay lại sau 3–5 lượt~~ (**BỎ**), **bỏ mạng / thua**, sao theo % đúng lần đầu (câu 2).
+- **R-TRO-5** dạng câu từng trò → bảng §3 (nhận / nghe / dựng / câu; ~~theo hộp của từ~~ **BỎ**).
 - **R-TRO-6, R-TRO-10, R-TRO-11, R-TRO-16** → viết lại thành 4 trò mới (Câu chữ ghép từ, Cua về vỏ, Dây ngọc thành câu, Lặn theo tiếng).
-- **R-TRO-8** lưu sao theo cấp / màn → sao theo **bài** + kho **thuộc từ** `tro.thuoc` (§4.1); `?tien=xoa` xoá cả kho.
-- **R-TRO-13 / R-TRO-14** hiệu ứng / kết thúc ván → sai hiện đáp án + âm; thẻ kết quả thêm "+n từ thuộc" + từ sai; bỏ nhánh "thua".
+- **R-TRO-8** lưu sao theo cấp / màn → sao theo **bài** ~~+ kho thuộc từ `tro.thuoc`~~ (**BỎ**).
+- **R-TRO-13 / R-TRO-14** hiệu ứng / kết thúc ván → sai hiện đáp án + âm; ~~thẻ kết quả thêm "+n từ thuộc"~~ (**BỎ**); bỏ nhánh "thua".
 - **R-TRO-17** "không NPC khác" → chủ trò đứng trong màn, 4 tư thế.
 - **R-TRO-18** giữ; thêm "đọc âm mỗi lần chốt đúng / sai" + nhạc hạ khi đọc.
-- **Luật mới**: R-TRO-19 kho thuộc từ + Leitner; R-TRO-20 màn chọn bài + Ôn hôm nay; R-TRO-21 sổ ngọc theo bài.
+- **Luật mới**: ~~R-TRO-19 kho thuộc từ + Leitner~~ (**BỎ**); R-TRO-19 = màn chọn bài + ván theo bài (~~Ôn hôm nay~~ **BỎ**); sổ ngọc theo bài (để sau).
 - **R-TU-1** nguồn: thêm danh mục giáo trình + 187 từ ngoài sổ. **R-TU-2** thêm dạng `ghep-chu`, `ghep-pinyin`, `dien-cau`, `sap-cau` + bể
   nhiễu **gần mặt / gần âm / cùng bài**. **R-TU-4** `tu:check` kiểm từ giáo trình đủ nghĩa (+ câu, âm khi đã soạn).
-- **R-DIEM-1 / R-DIEM-6** tên trò đổi (đơn vị điểm giữ: Vảy cá, Bọt biển…; đổi tên đơn vị nếu đổi trò Cua — câu 3). **R-DIEM-2** + "1 mỗi 5 từ
-  mới thuộc". **R-DIEM-7** dòng "+n từ thuộc".
-- **R-ON** (đã bỏ hết): ghi chú lịch ôn quay lại **chỉ trong trò Long Cung** nếu người dùng đồng ý câu 1.
+- **R-DIEM-1 / R-DIEM-6** tên trò đổi (đơn vị điểm giữ: Vảy cá, Bọt biển…; đổi tên đơn vị nếu đổi trò Cua — câu 3). ~~**R-DIEM-2** + "1 mỗi 5 từ
+  mới thuộc". **R-DIEM-7** dòng "+n từ thuộc".~~ (**BỎ**)
+- ~~**R-ON** (đã bỏ hết): ghi chú lịch ôn quay lại **chỉ trong trò Long Cung** nếu người dùng đồng ý câu 1.~~ (**BỎ** — giữ R-ON bỏ hết)
 - Memory "Mục tiêu học theo vùng" (Long Cung = HSK 4) → Long Cung = giáo trình 4 (đổi sau khi chốt).
 
 ## 7. Bảng tóm tắt
@@ -277,7 +287,7 @@ The four hosts peek from behind coral at the edges: Cua Tuong, Tom Binh, Quy Thu
 cream title plate and an empty progress bar. No text.
 ```
 
-## Cần người dùng quyết định
+## Cần người dùng quyết định — **đã quyết 2026-12-04** (xem khối đầu phiếu): 1 **không**; 2 **có**; 3 **đổi tên**; 4 **làm trò trước**, Lặn / Dây ngọc tạm bỏ qua từ thiếu; 5 **chỉ từ bài đó**
 1. **Lịch ôn ngắt quãng** (Leitner, "từ đến hạn", Ôn hôm nay) — lịch ôn chung đã bỏ V-206 (người dùng 2026-11-22). Đưa lại **chỉ trong trò Long
    Cung** để ôn giáo trình? (Đề xuất: có — đây là phần khoa học nhất của việc ôn; không thông báo, không ép.)
 2. **Bỏ 3 mạng / thua**: ván luôn chơi hết, áp lực bằng thời gian / khí / mồi, sao theo % đúng lần đầu? (Đề xuất: có.)
