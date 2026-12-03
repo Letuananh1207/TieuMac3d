@@ -1,6 +1,6 @@
 /**
- * Phương án dáng ngồi của nhân vật người chơi (V-294 — người dùng xem nhiều đề án rồi chọn): mỗi phương án một bộ góc xương
- * Mixamo, chọn bằng `?dang-ngoi=a|b|c|d|e`; không có / lạ → dáng hiện tại (`NGOI` của `dongTac.ts`). Thuần — không three.
+ * Phương án dáng ngồi của nhân vật người chơi (V-294 — người dùng xem nhiều đề án rồi chọn; đã nghiêng về b → biến thể lưng / tay b1…b5): mỗi phương án một bộ góc xương
+ * Mixamo, chọn bằng `?dang-ngoi=a|b|c|d|e|b1…b5`; không có / lạ → dáng hiện tại (`NGOI` của `dongTac.ts`). Thuần — không three.
  *
  * Góc theo quy ước của `dongTac.ts` (tay / chân `x` âm = ra trước; thân `x` dương = cúi; tay trái `z` âm = khép), thứ tự
  * Euler XYZ như `mixamoRig.ts`. Riêng cánh tay: `z` là phần **cộng thêm** vào tay buông (`sit()` cộng `∓haTay`): tay trái
@@ -9,7 +9,7 @@
  */
 import type { Euler3, Joint } from './dongTac';
 
-export const DANG_NGOI_IDS = ['a', 'b', 'c', 'd', 'e'] as const;
+export const DANG_NGOI_IDS = ['a', 'b', 'c', 'd', 'e', 'b1', 'b2', 'b3', 'b4', 'b5'] as const;
 export type DangNgoiId = (typeof DANG_NGOI_IDS)[number];
 
 export interface DangNgoi {
@@ -80,6 +80,62 @@ export const DANG_NGOI: Record<DangNgoiId, DangNgoi> = {
       armR: [-1.19, 0.73, 0.89], foreR: [-0.51, 0.39, 0.1], handR: [0.3, 0, 0],
     },
     thoTay: { L: false, R: true },
+  },
+  b1: {
+    ten: 'Quỳ — lưng thẳng, tay úp trên đùi',
+    ghe: 0.2,
+    j: {
+      spine: [-0.02, 0, 0], chest: [-0.04, 0, 0], upperChest: [-0.02, 0, 0], neck: [0.03, 0, 0], head: [0.04, 0, 0],
+      upLegL: [-0.85, -0.28, 0.21], legL: [2.39, 0, 0], footL: [1.36, -0.38, 0.34],
+      upLegR: [-0.85, 0.28, -0.21], legR: [2.39, 0, 0], footR: [1.36, 0.38, -0.34],
+      armL: [-0.07, -0.38, -0.17], foreL: [-0.27, -0.22, -0.03], handL: [0.15, 0, 0.3],
+      armR: [-0.07, 0.38, 0.17], foreR: [-0.27, 0.22, 0.03], handR: [0.15, 0, -0.3],
+    },
+  },
+  b2: {
+    ten: 'Quỳ — hơi ngả sau, tay chồng trong lòng',
+    ghe: 0.2,
+    j: {
+      spine: [-0.05, 0, 0], chest: [-0.02, 0, 0], upperChest: [0, 0, 0], neck: [0.04, 0, 0], head: [0.05, 0, 0],
+      upLegL: [-0.85, -0.28, 0.21], legL: [2.39, 0, 0], footL: [1.36, -0.38, 0.34],
+      upLegR: [-0.85, 0.28, -0.21], legR: [2.39, 0, 0], footR: [1.36, 0.38, -0.34],
+      armL: [-0.59, -1.08, -0.34], foreL: [-0.5, -0.38, -0.1], handL: [0.2, 0, 0],
+      armR: [-0.56, 1, 0.31], foreR: [-0.61, 0.45, 0.14], handR: [0.1, 0, 0],
+    },
+  },
+  b3: {
+    ten: 'Quỳ — thân đổ từ hông, tay đặt về phía gối',
+    ghe: 0.2,
+    j: {
+      hips: [0.22, 0, 0], spine: [-0.04, 0, 0], chest: [-0.02, 0, 0], upperChest: [0, 0, 0], neck: [-0.08, 0, 0], head: [0.1, 0, 0],
+      upLegL: [-1.07, -0.28, 0.21], legL: [2.39, 0, 0], footL: [1.36, -0.38, 0.34],
+      upLegR: [-1.07, 0.28, -0.21], legR: [2.39, 0, 0], footR: [1.36, 0.38, -0.34],
+      armL: [-0.47, 0.02, -0.14], foreL: [-0.11, -0.08, -0.04], handL: [0.1, -0.6, 0],
+      armR: [-0.47, -0.02, 0.14], foreR: [-0.11, 0.08, 0.04], handR: [0.1, 0.6, 0],
+    },
+  },
+  b4: {
+    ten: 'Quỳ — lưng thả lỏng, tay chống đệm',
+    ghe: 0.2,
+    j: {
+      spine: [0.06, 0, 0.2], chest: [0.05, 0, 0.14], upperChest: [0.04, 0, 0.08], neck: [0.02, 0, -0.12], head: [0.04, 0, 0.12],
+      upLegL: [-0.85, -0.28, 0.21], legL: [2.39, 0, 0], footL: [1.36, -0.38, 0.34],
+      upLegR: [-0.85, 0.28, -0.21], legR: [2.39, 0, 0], footR: [1.36, 0.38, -0.34],
+      armL: [-0.44, -0.25, -0.59], foreL: [-0.27, -0.22, -0.03], handL: [0.15, 0, 0.3],
+      armR: [-0.18, 0.07, -0.55], foreR: [0, 0, 0], handR: [-1.2, 0, 0],
+    },
+    thoTay: { L: true, R: false },
+  },
+  b5: {
+    ten: 'Quỳ — chắp tay trong tay áo',
+    ghe: 0.2,
+    j: {
+      spine: [-0.02, 0, 0], chest: [-0.03, 0, 0], upperChest: [0, 0, 0], neck: [0.03, 0, 0], head: [0.04, 0, 0],
+      upLegL: [-0.85, -0.28, 0.21], legL: [2.39, 0, 0], footL: [1.36, -0.38, 0.34],
+      upLegR: [-0.85, 0.28, -0.21], legR: [2.39, 0, 0], footR: [1.36, 0.38, -0.34],
+      armL: [-0.22, -1.07, -0.04], foreL: [-0.88, -0.57, -0.27], handL: [0, -0.5, 0],
+      armR: [-0.22, 1.02, 0.05], foreR: [-0.93, 0.59, 0.3], handR: [0, 0.5, 0],
+    },
   },
 };
 
