@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { DEFAULT_SCENE, type BuildingSpec } from '../spec';
 import { hk, STEP_DEPTH, stepCount, type Style } from './chi_tiet';
 import { columnXs, giangDuong, hallFloor } from './dien';
+import { anThu, GO } from './ban_ghe';
 import { box, column } from './hinh';
 import { addInterior, shelf, type BoardSize, type LocalBox } from './noi_that';
 import { hangingLantern, roomWash, standingLamp, tableLamp, type LocalLight } from './den_trong';
@@ -171,7 +172,7 @@ export function hocDuong(g: THREE.Group, b: BuildingSpec, style: Style, fade: TH
   };
 }
 
-const DESK_WOOD = '#3a2418';
+const DESK_WOOD = GO.hongMoc;
 
 /**
  * Đồ bày lớp (V-307): án thầy trên bục bên phải bảng (giá bút, chồng sách, đèn dầu), sách + bút trên án trò, kệ sách tường phải,
@@ -191,8 +192,7 @@ function addClassDecor(g: THREE.Group, b: BuildingSpec, style: Style, floor: num
   // án thầy trên bục, phải bảng
   const dx = board.w / 2 + 1.1;
   const deskTop = floor + 0.2 + 0.75;
-  g.add(box(1.3, 0.06, 0.55, DESK_WOOD, dx, deskTop - 0.03, podiumZ));
-  for (const e of [-1, 1]) g.add(box(0.06, 0.72, 0.5, DESK_WOOD, dx + e * 0.6, floor + 0.2 + 0.36, podiumZ));
+  anThu(g, dx, podiumZ, floor + 0.2, 1.3, 0.55, 0.75, DESK_WOOD); // án thầy 翘头案 (V-312)
   brushSet(g, dx - 0.2, podiumZ - 0.1, deskTop);
   bookStack(g, dx + 0.42, podiumZ + 0.05, deskTop, 3, 1);
   tableLamp(g, lights, dx + 0.45, deskTop, podiumZ - 0.15, top, 1.8);
@@ -209,13 +209,15 @@ function addClassDecor(g: THREE.Group, b: BuildingSpec, style: Style, floor: num
       if ((i + j) % 2 === 0) bookStack(g, x + 0.45, z - 0.05, y, 2, i + j);
     }),
   );
-  // đèn lồng treo trên hai dãy án (ngoài lối giữa)
+  // đèn lồng treo (V-312): không treo giữa gian — dưới dầm dọc sát hai tường bên (trên dãy án ngoài), dây ngắn, đáy trên tầm
+  // camera (`LAMP_CLEAR`); trần giữ cao cũ (hình ngoài là model Tripo — nâng tường sẽ đâm qua mái model)
   const wallTop = floor + 3.2 * k;
-  // dầm gỗ ấm đỉnh tường (mái mờ khi ở trong vẫn thấy khung): hai dầm dọc + dầm ngang trên hai dãy án (đèn treo từ đây)
+  // dầm gỗ ấm đỉnh tường (mái mờ khi ở trong vẫn thấy khung): hai dầm ngang + hai dầm dọc sát tường bên (đèn treo từ đây)
+  const beamX = xi - 1.2;
   for (const z of [zi + 0.6, zFront - 0.6]) g.add(box(2 * xi, 0.26, 0.24, '#9a6a44', 0, wallTop - 0.13, z));
-  for (const x of [-3.7, 3.7]) g.add(box(0.22, 0.24, zFront - zi, '#9a6a44', x, wallTop - 0.38, (zi + zFront) / 2));
+  for (const x of [-beamX, beamX]) g.add(box(0.22, 0.24, zFront - zi, '#9a6a44', x, wallTop - 0.38, (zi + zFront) / 2));
   const yTop = wallTop - 0.5;
-  for (const x of [-3.7, 3.7]) for (const z of [rows[0] + 0.8, rows[rows.length - 1] - 0.8]) hangingLantern(g, lights, x, yTop, z, top, style, 1.3, 2.4);
+  for (const x of [-beamX, beamX]) for (const z of [rows[0] + 0.8, rows[rows.length - 1] - 0.8]) hangingLantern(g, lights, x, yTop, z, top, style, 0.08, 2.4, 0.85);
   // kệ sách tường phải, tranh hai vách, chậu cây góc trước, đèn giấy góc sau – phải
   const shelfLen = Math.min(3, b.d - 4.5);
   shelf(g, shelfLen, xi - 0.225, 0.6, -Math.PI / 2, floor, 11);
