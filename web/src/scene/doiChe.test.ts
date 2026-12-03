@@ -14,15 +14,16 @@ const KNT = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/sc
 const st = DEFAULT_SCENE.teaStyle;
 
 describe('luống chè Đồi Chè (V-46)', () => {
-  it('cảnh mặc định không có luống (giữ cảnh cũ); Khởi Nguyên Trấn: 12 luống, 3 bậc × 2 hàng × 2 nửa, không còn bụi ở Đồi Chè', () => {
+  it('cảnh mặc định không có luống (giữ cảnh cũ); Khởi Nguyên Trấn: 10 luống — bậc dưới 3 hàng, bậc giữa 2 hàng, mỗi hàng 2 nửa; bậc trên cùng là lối lát (V-291); không còn bụi ở Đồi Chè', () => {
     expect(DEFAULT_SCENE.teaRows).toEqual([]);
-    expect(KNT.teaRows).toHaveLength(12);
+    expect(KNT.teaRows).toHaveLength(10);
     const zs = new Set(KNT.teaRows.map((r) => r.from[1]));
-    expect(zs.size).toBe(6);
+    expect(zs.size).toBe(5);
+    expect(KNT.teaRows.every((r) => r.from[1] > -46.5)).toBe(true); // bậc trên cùng (z −49 … −46,5) không còn luống
     const inHill = KNT.trees.yard.filter((t) => t.x > 9 && t.x < 29 && t.z > -52 && t.z < -36);
     expect(inHill).toEqual([]);
-    // mỗi luống ≤ một đoạn mẫu → 12 instance = 12 × 90 tam giác
-    expect(KNT.teaRows.flatMap((r) => teaSegments(r, KNT.teaStyle))).toHaveLength(12);
+    // mỗi luống ≤ một đoạn mẫu → 10 instance = 10 × 90 tam giác
+    expect(KNT.teaRows.flatMap((r) => teaSegments(r, KNT.teaStyle))).toHaveLength(10);
   });
 
   it('chia đoạn: phủ đúng from → to, chồng mép TEA_OVERLAP, không đoạn nào dài quá segment', () => {
@@ -38,21 +39,27 @@ describe('luống chè Đồi Chè (V-46)', () => {
     expect(teaBox({ from: [3, 0], to: [3, -5], width: 1 }, st)).toEqual({ x: 3, z: -2.5, w: 1, d: 5 });
   });
 
-  it('cỏ / hoa / đá không mọc trong luống (nới 0,2 m), rãnh giữa luống bậc dưới vẫn có', () => {
-    expect(insideTea(KNT.teaRows, KNT.teaStyle, 14, -37.25, 0.2)).toBe(true);
-    expect(insideTea(KNT.teaRows, KNT.teaStyle, 14, -38.25, 0.2)).toBe(false);
+  it('cỏ / hoa / đá không mọc trong luống (nới 0,2 m), ngoài luống vẫn có', () => {
+    expect(insideTea(KNT.teaRows, KNT.teaStyle, 14, -38.25, 0.2)).toBe(true);
+    expect(insideTea(KNT.teaRows, KNT.teaStyle, 14, -41, 0.2)).toBe(false); // sườn giữa hai bậc
     expect(insideTea(KNT.teaRows, KNT.teaStyle, 18.1, -43, 0.2)).toBe(false); // lối cắt ngang giữa bậc
   });
 
-  it('R-VA-1: luống chặn như hàng rào thấp (không che camera); rãnh bậc dưới, lối cắt ngang giữa và hai đầu luống đi được', () => {
+  it('R-VA-1: luống chặn như hàng rào thấp (không che camera); lối lát bậc trên cùng (V-291), lối cắt ngang giữa và hai đầu luống đi được', () => {
     const c = new Colliders();
     addTeaGarden(new THREE.Scene(), c, KNT, undefined, 1);
-    expect(c.boxes).toHaveLength(12);
+    expect(c.boxes).toHaveLength(10);
     expect(c.boxes.every((b) => b.h === 0)).toBe(true);
-    // đứng trong rãnh bậc 1 (z −38,25) đi lên bắc → dừng trước luống thứ hai (mép z −38,825)
-    const p = { x: 14, z: -38.6 };
+    // lối lát bậc trên cùng (z −48,75 … −46,75) từ khe lan can (x 10) tới đầu bậc đá (x 27,5): không vướng luống
+    for (const x of [10.5, 14, 18.1, 22, 27]) {
+      const q = { x, z: -47.75 };
+      c.resolve(q, 0.5);
+      expect(q).toEqual({ x, z: -47.75 });
+    }
+    // sát mép luống bậc giữa (z −43,8, mép z −44,2): bị đẩy ra ngoài, không lọt vào luống
+    const p = { x: 14, z: -44.5 };
     c.resolve(p, 0.5);
-    expect(p.z).toBeCloseTo(-38.325, 2);
+    expect(p.z).toBeCloseTo(-44.7, 2);
     // lối cắt ngang x 17,5 … 18,7 và đầu luống tây (x 11) / đông (x 25,5): không vật cản
     for (const [x, z] of [[18.1, -37.25], [18.1, -43.25], [18.1, -47.5], [11, -47.5], [25.5, -43.25]]) {
       const q = { x, z };
@@ -114,13 +121,13 @@ describe('bướm + sương sớm Đồi Chè (V-46)', () => {
     const g = addTeaGarden(scene, new Colliders(), KNT, undefined, 0.5)!;
     expect(g.parts.butterflies).toBeNull();
     expect(g.parts.mist).toBeNull();
-    expect(g.parts.rows.count).toBe(12);
+    expect(g.parts.rows.count).toBe(10);
     expect(scene.children).toHaveLength(1);
   });
 
-  it('ngân sách: sương 3 tấm (mỗi bậc một), mép trong suốt; mỗi bướm 4 tam giác', () => {
-    const sheets = mistSheets(KNT.teaRows.flatMap((r) => teaSegments(r, KNT.teaStyle)).map((s, i) => ({ ...s, y: [0.9, 0.9, 2.7, 2.7, 4.5, 4.5][Math.floor(i / 2)] })));
-    expect(sheets).toHaveLength(3);
+  it('ngân sách: sương 2 tấm (mỗi bậc có chè một tấm — V-291), mép trong suốt; mỗi bướm 4 tam giác', () => {
+    const sheets = mistSheets(KNT.teaRows.flatMap((r) => teaSegments(r, KNT.teaStyle)).map((s, i) => ({ ...s, y: [0.9, 0.9, 0.9, 2.7, 2.7][Math.floor(i / 2)] })));
+    expect(sheets).toHaveLength(2);
     const geo = mistGeometry();
     expect(geo.index!.count / 3).toBeLessThanOrEqual(24);
     const a = geo.getAttribute('color');
