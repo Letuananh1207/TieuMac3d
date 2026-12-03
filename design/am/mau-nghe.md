@@ -124,3 +124,12 @@ Công cụ mẫu (ngoài repo): `C:/ai3d/tts/vieneu-venv/` (VieNeu 3.8.5), `C:/a
 - Khoá: bật Cloud Text-to-Speech API, tạo API key, lưu một dòng `GOOGLE_TTS_API_KEY=…` vào `C:/ai3d/tts/google.env` (ngoài repo, không dán vào chat).
 - Nghe thử 5 câu (không đụng `design/`): `cd web && npm run am:giang -- --thu 5` → `C:/ai3d/tts/so-viet/google/`. Đổi giọng: `--giong vi-VN-Chirp3-HD-<tên>`.
 - Tạo cả HSK 1 sau khi duyệt: `cd web && npm run am:giang` (mặc định `--nguon google`; `--nguon azure` giữ cho sau) rồi `npm run am`.
+
+## V-321 — 187 từ giáo trình 新HSK教程4 (sổ mở rộng `web/src/zones/giaoTrinh/hskK4Them.ts`) — 2026-12-04
+
+**Chờ người dùng nghe duyệt.** 374 tệp mới (187 âm từ `tu-vung/tu/` + 187 âm câu `tu-vung/cau/`), sinh bằng **Kokoro** (`zf_001`, đọc theo
+pinyin sổ) vì CosyVoice 2 trên máy này lúc đó chỉ được ~80 s / tệp (cả lô ≈ 8 giờ). Tên tệp: `npm run tu:am-list` (374 dòng cuối);
+ví dụ 熬夜 `71ac-591c.mp3`, 嗯 `55ef.mp3`, AI眼镜 `41-49-773c-955c.mp3` (chữ Latin giữ trong tên tệp — khác tệp 眼镜), 3D打印机
+`33-44-6253-5370-673a.mp3`. Nên nghe trước: 嗯 (sổ ghi "èn"; sách ghi ǹg), 3D打印机 / AI眼镜 (máy có thể bỏ phần chữ Latin), từ đa âm
+便于 不便 顺便 当(dàng) 有着 随着 使得 转发 目的地.
+Nâng lên CosyVoice khi máy rảnh: `bash .claude/skills/tai-nguyen/scripts/am-tu.sh --nguon cosyvoice --chi <tên tệp,…>` (chỉ thay tệp đạt).
