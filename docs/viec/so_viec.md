@@ -292,5 +292,7 @@ ha-ta-lowpoly.glb` |
 | V-284 | ui-apply 2026-12-02.2 + 2026-12-03.1: Điểm trò + bảng Đổi quà (hình 22 món), thẻ kết quả / đúng sai / rời ván / biên soạn trò Cung Ngọc | ui-apply | đang làm | viec/doi-qua-ui · docs/tasks/2026-11-24-diem-tro-choi.md (NV 10), 2026-11-24-tro-cung-ngoc.md (K4.3) | — |
 | V-285 | ui-apply 2026-12-02.3: câu nghe b / e ở buổi giảng + bài kiểm tra, nút loa 3 trạng thái; người dùng đồng ý đổi R-LOP-4, R-TU-2 | ui-apply | đang làm | viec/cau-nghe | — |
 | V-286 | ui-apply 2026-12-03.2: đồ trang trí quà điểm trò ở Nhà của ta (V-265 NV 11) | ui-apply | chờ V-284 gộp | design/concept/qua-diem-tro/ | — |
-| V-288 | Bỏ hoàn toàn việc khi ngồi giở sổ / cuộn ra học — chỉ còn tư thế ngồi | lead | đang làm | viec/ngoi-tron | — |
+| V-288 | Bỏ hoàn toàn việc khi ngồi giở sổ / cuộn ra học — chỉ còn tư thế ngồi; + "tư thế ngồi cũng chưa được tự nhiên" (ảnh: như ngồi xổm, tay chìa trước) → xếp bằng thật, tay đặt gối | lead | đang làm | viec/ngoi-tron | — |
 | V-287 | Trang phục quà điểm trò (7 món, phần C) — ảnh 4 góc → model | tai-nguyen | chờ người dùng (ảnh Gemini) | docs/phieu_thiet_ke/2026-12-03-anh-trang-phuc-qua.md | Claude Desktop: "làm ảnh Gemini phiếu anh-trang-phuc-qua" |
+| V-289 | Nhạc công bục đàn (Quảng Trường): mắt + cử động tay khi gảy đàn chưa tự nhiên, giống thật hơn | lead | đang làm | viec/nhac-cong | — |
+| V-290 | Tay La đại thúc dính vào thân — kiểm mọi NPC rồi sửa (L-42) | loi | xếp hàng (sau V-289 — cùng file cử chỉ NPC) | docs/loi.md L-42 | — |

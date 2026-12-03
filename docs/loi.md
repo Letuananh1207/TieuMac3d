@@ -19,6 +19,24 @@ Mức độ:
 
 ## Đang mở
 
+### L-42 · Tay La đại thúc (trận sư) dính liền vào thân — kiểm mọi NPC khác
+
+- Trạng thái: mới · Mức độ: khó chịu (NPC chính ở Truyền Tống Đài trông như không có tay; có thể lặp ở NPC khác) · Phần: NPC — cử chỉ / xương (`web/src/player/{cuChi,npcCuDong,npcUon,ranhXuong}.ts`, model `design/models/tran-su.glb`) · Quy tắc: R-NPC-5, R-NPC-15
+- Báo: 2026-12-03 — "vì sao tay của la thúc lại dính vào thân như này hãy kiểm tra xem còn nhân vật nào bị nữa không rồi sửa"
+- Các bước: 1. Khởi Nguyên Trấn, đi tới Truyền Tống Đài. 2. Nhìn La đại thúc đứng (nghiêng ¾).
+- Mong đợi / thực tế: hai tay tách khỏi thân, buông tự nhiên / làm động tác rảnh (khoanh tay, vuốt râu) / hai cánh tay ép sát, liền khối vào thân áo, không thấy tay — chỉ lộ một chút tay ở hông.
+- Bằng chứng: `docs/tasks/anh/L42-la-thuc-tay-dinh.png` (trình duyệt / app, chưa rõ máy)
+
+**Sửa**
+- Nguyên nhân: …
+- Test: …
+- Code: …
+- Thử máy: …
+- Commit: …
+
+**Lịch sử**
+- 2026-12-03: ghi; xếp sau V-289 (cùng sửa phần cử chỉ NPC).
+
 ### L-41 · Pinyin trên bảng đen thiếu dấu ǐ (shuǐ, xǐ hiện tách dấu)
 
 - Trạng thái: mới · Mức độ: nhỏ (chữ vẫn đọc được, dấu thanh tách rời — sai thanh điệu khi học) · Phần: lớp học / bảng đen 3D (`bangGiangBo.ts`, bảng HSK) · Quy tắc: R-LOP-8
