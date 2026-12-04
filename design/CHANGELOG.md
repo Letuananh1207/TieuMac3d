@@ -3,6 +3,28 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-04.1 — Hình 3 trò Long Cung V-325: Câu chữ ghép từ · Cua về vỏ · Lặn theo tiếng tù và
+
+- Loại: concept / sprite trò 2D · Phiếu `docs/phieu_thiet_ke/2026-12-04-tro-cau-chu.md`, `2026-12-04-tro-cua-ve-vo.md`, `2026-12-04-tro-lan-tu-va.md` · người dùng chốt 2026-12-04 ("Chốt cả 3 phiếu").
+- `design/concept/tro-cau-chu/`:
+  - `quy-thua-tuong.png` — 4 ô: chờ (vuốt râu), khen (nhắm mắt, giơ tay áo, lấp lánh), tiếc (lắc đầu, giọt mồ hôi), chỉ tay sang trái; ngồi mỏm đá xám, quay trái.
+  - `o-ghep.png` — 3 ô vuông giấy kem khung gỗ chạm: trống · viền vàng (ô kế tiếp) · ánh xanh + lấp lánh (xong).
+  - `ca-can.png` — cá chép cam có ô tròn kem giữa thân: cắn câu · bị kéo lên · tuột rơi · vòng nước (câu trượt).
+- `design/concept/tro-cua-ve-vo/`:
+  - `nen.png` (3040 × 1408) — bãi cát nông nắng chiều, rong / san hô hai mép, đá xám phẳng giữa đáy (chỗ Cua Tướng), mép phải nước xanh sâu hơn; xa có vài hàng cọc gỗ.
+  - `cua.png` — 8 ô (4 × 2) cua con **lưng trần, không vỏ** cầm biển kem trống: đứng, gõ biển, nhìn trái, nhìn phải · đi (2 khung), giận (mồ hôi), nhảy vui. Mắt hơi chính diện thay vì nghiêng hẳn phải.
+  - `vo.png` — 3 vỏ (ốc xoắn đào, sò quạt kem, ốc dài hồng), miệng quay trái; hàng 2: cùng vỏ có cua chui vào + lấp lánh.
+  - `cua-tuong.png` — Cua Tướng mũ vàng chùm đỏ, áo choàng: chờ · khen (giơ hai càng) · tiếc · đánh trống trận.
+- `design/concept/tro-lan-tu-va/`:
+  - `nen-xa.png`, `nen-giua.png`, `nen-gan.png` (4:1, 4128 × 1024) — 3 lớp cuộn: nước xanh + tia nắng + đồi san hô và mái Long Cung mờ · cụm rong / san hô trên nền trắng (vài cụm hơi nhoè) · dải cát + bọt + sao biển trên nền trắng. Phiên code kiểm nối mép khi cắt.
+  - `bong-bong.png` — bong bóng có đĩa kem giữa: thường · ánh vàng · vỡ ra ngọc trai · xám nứt (sai).
+  - `sua.png` — sứa hồng: trôi · co bóp · giật điện. **Dưới ảnh còn dải cát mờ** (và bóng người mờ góc trái) — chỉ cắt nửa trên.
+  - `tom-binh.png` — Tôm Binh mũ lam, giáo, quay trái: bơi · thổi tù và (vòng sóng, không chữ) · khen · tiếc.
+  - `tieu-mac-lan.png` — Tiểu Mặc đội mũ lặn kính, bơi ngang sang phải: bơi · lướt nhanh · vui · chóng mặt (sao + sứa nhỏ).
+- Không chữ / chữ Hán / số (R-HUD-4). Dấu sao Gemini góc phải dưới vài ảnh — xoá khi cắt.
+- Cách làm: Gemini web (gói Pro) — Claude Desktop lái Chrome, một tab, mỗi ảnh một chat mới; đính kèm ảnh màn hiện tại + tờ tư thế + `chu-tro-cung-ngoc/tong-quan.png` (+ `models/anh/tieu-mac-truoc.png` cho trò lặn); câu lệnh khối `chung` + khối ảnh của từng phiếu. Làm lại 4 ảnh lỗi: cua (2 lần — "hermit crab" luôn ra có vỏ → đổi thành "cua con lưng trần", chỉ đính kèm 2 ảnh phong cách), nền bãi cát (có vạch dọc → "một bức liền, không đường ghép"), sứa (dải đáy biển → "nền trắng trơn"), Tiểu Mặc (nền ô xanh, nhìn thẳng → "nghiêng, thân nằm ngang").
+- Sau: `/ui-apply` — cắt vào `web/src/ui/tro/cg-*`, `cv-*`, `lt-*.webp` bằng `tool/cat_tro_cung_ngoc_v2.py` (thêm khối `cg`, `cv`, `lt`), thay hình vẽ code tạm trong `tuVungTroCau.ts`, `tuVungTroCua.ts`, `tuVungTroLan.ts` (vị trí giữ nguyên).
+
 ## 2026-12-03.4 — Concept Mặc Trì: thuỷ tạ chìa ra ao (V-317, hướng A)
 
 - Loại: concept (công trình đổi dáng) · Phiếu `docs/phieu_thiet_ke/2026-12-03-concept-mac-tri-dinh.md` · người dùng chốt hướng A 2026-12-03 ("Chốt luôn hướng A"); B / C không làm (Gemini lỗi liên tục lúc tạo, người dùng không chờ).

@@ -1,6 +1,6 @@
 # Phiếu thiết kế: hình trò Lặn theo tiếng tù và (V-325)
 
-- Trạng thái: **chờ ảnh** — màn đã chạy bằng **hình vẽ code tạm** (nền biển sâu 3 lớp cuộn, bong bóng chữ, sứa, Tôm Binh thổi tù và,
+- Trạng thái: **đã chốt ảnh (2026-12-04.1)**, chờ `/ui-apply`. Trước đó: chờ ảnh — màn đã chạy bằng **hình vẽ code tạm** (nền biển sâu 3 lớp cuộn, bong bóng chữ, sứa, Tôm Binh thổi tù và,
   hàng khí bọt) + Tiểu Mặc sprite bơi `tm-dc-*` + HUD vỏ sò `mn-*` + loa `mn-loa`; ảnh hiện tại: `docs/tasks/anh/V325-lan-ngang-*.jpg`,
   `V325-lan-doc-*.jpg`.
 - Làm: Claude Desktop ("làm ảnh Gemini phiếu 2026-12-04-tro-lan-tu-va") — **một tab Gemini, lần lượt**; nháp `C:/ai3d/gemini/ra/tro-lan-tu-va/`.
@@ -85,4 +85,4 @@ and same head position in every cell.
 ```
 
 ## Kết quả
-- (chờ) Claude Desktop làm 7 ảnh → người dùng duyệt / sửa → chốt vào `design/concept/tro-lan-tu-va/` + mục `design/CHANGELOG.md` → `/ui-apply`.
+- Đã chốt 2026-12-04.1 → `design/concept/tro-lan-tu-va/`; chờ `/ui-apply` cắt + thay hình vẽ code tạm.

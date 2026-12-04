@@ -1,6 +1,6 @@
 # Phiếu thiết kế: hình trò Câu chữ ghép từ (V-325)
 
-- Trạng thái: **chờ ảnh**. Màn đã chạy trên nền biển `cc-nen`, cá `cc-ca-*`, thuyền Tiểu Mặc `tm-cc-*`, HUD ván thuyền `cc-*` (bộ v2). Phần còn là
+- Trạng thái: **đã chốt ảnh (2026-12-04.1)**, chờ `/ui-apply`. Trước đó: chờ ảnh. Màn đã chạy trên nền biển `cc-nen`, cá `cc-ca-*`, thuyền Tiểu Mặc `tm-cc-*`, HUD ván thuyền `cc-*` (bộ v2). Phần còn là
   **hình vẽ code tạm**: Quy Thừa Tướng + mỏm đá, hàng ô ghép, vòng ngắm, lưỡi câu. Ảnh hiện tại: `docs/tasks/anh/V325-cau-*.jpg`.
 - Làm: Claude Desktop ("làm ảnh Gemini phiếu 2026-12-04-tro-cau-chu"), **một tab Gemini, làm lần lượt**; nháp để ở `C:/ai3d/gemini/ra/tro-cau-chu/`.
 - Nơi lưu khi chốt: `design/concept/tro-cau-chu/` (`quy-thua-tuong.png`, `o-ghep.png`, `ca-can.png`). Cắt vào `web/src/ui/tro/cg-*.webp`
@@ -54,4 +54,4 @@ splash ring alone (for a hook landing on empty water).
 ```
 
 ## Kết quả
-- (chờ) Claude Desktop làm 3 ảnh → người dùng duyệt / sửa → chốt vào `design/concept/tro-cau-chu/` + mục `design/CHANGELOG.md` → `/ui-apply`.
+- Đã chốt 2026-12-04.1 → `design/concept/tro-cau-chu/`; chờ `/ui-apply` cắt + thay hình vẽ code tạm.

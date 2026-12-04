@@ -1,6 +1,6 @@
 # Phiếu thiết kế: hình trò Cua về vỏ (V-325)
 
-- Trạng thái: **chờ ảnh** — màn đã chạy bằng **hình vẽ code tạm** (cua ký cư, vỏ ốc 3 kiểu, Cua Tướng mũ trụ, cột thuỷ triều) trên nền
+- Trạng thái: **đã chốt ảnh (2026-12-04.1)**, chờ `/ui-apply`. Trước đó: chờ ảnh — màn đã chạy bằng **hình vẽ code tạm** (cua ký cư, vỏ ốc 3 kiểu, Cua Tướng mũ trụ, cột thuỷ triều) trên nền
   Mò ngọc `mn-nen` + HUD vỏ xà cừ `mn-*`; ảnh hiện tại: `docs/tasks/anh/V325-cua-ngang-*.jpg`.
 - Làm: Claude Desktop ("làm ảnh Gemini phiếu 2026-12-04-tro-cua-ve-vo") — **một tab Gemini, lần lượt**; nháp `C:/ai3d/gemini/ra/tro-cua-ve-vo/`.
 - Nơi lưu khi chốt: `design/concept/tro-cua-ve-vo/` (`nen.png`, `cua.png`, `vo.png`, `cua-tuong.png`) → cắt vào `web/src/ui/tro/cv-*.webp`
@@ -59,4 +59,4 @@ side). Same size and baseline in every cell.
 ```
 
 ## Kết quả
-- (chờ) Claude Desktop làm 4 ảnh → người dùng duyệt / sửa → chốt vào `design/concept/tro-cua-ve-vo/` + mục `design/CHANGELOG.md` → `/ui-apply`.
+- Đã chốt 2026-12-04.1 → `design/concept/tro-cua-ve-vo/`; chờ `/ui-apply` cắt + thay hình vẽ code tạm.
