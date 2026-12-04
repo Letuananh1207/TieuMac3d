@@ -73,6 +73,7 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
   const WHITE = new THREE.Color(1, 1, 1);
   const amSky = new THREE.Color();
   const amGround = new THREE.Color();
+  const amThem = new THREE.Color();
   const tmp = new THREE.Color();
   // trộn: trắng (ban ngày) → đích tuyến tính theo k
   const toward = (out: THREE.Color, hex: string, k: number): THREE.Color => out.copy(WHITE).lerp(lin(hex, tmp), k);
@@ -163,6 +164,8 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
         env.hemi.color,
         env.hemi.groundColor,
         env.hemi.intensity,
+        k,
+        amThem.set(tronMau(dn.trongNha.skyColor, L.roomPool.color, 0.5)), // ánh đèn ngả cam như vũng sáng gian (V-307)
       );
       // nắng → trăng: màu, cường độ, hướng
       env.sun.color.set(tronMau(tronMau(L.sunColor, dn.hoang.sunColor, h), dn.dem.light.moonColor, k));

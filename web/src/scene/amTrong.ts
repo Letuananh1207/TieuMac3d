@@ -13,7 +13,17 @@ import { isGlowing } from './materials';
 export const AM_TRONG = {
   uAmSky: { value: new THREE.Color(0, 0, 0) },
   uAmGround: { value: new THREE.Color(0, 0, 0) },
+  /** ánh đèn tầng 2 cộng thêm (cả trong lẫn ngoài — không đổi khi bước vào): mặt ngửa / đứng · mặt úp (gầm mái) */
+  uAmThem: { value: new THREE.Color(0, 0, 0) },
+  uAmThemUp: { value: new THREE.Color(0, 0, 0) },
 };
+
+/**
+ * Đèn tầng 2 cộng thêm theo cường độ hemi "trong nhà" lúc tối hẳn (V-330 vòng 2 — tầng 2 sáng ngang tầng 1 nhìn từ ngoài):
+ * mặt ngửa / đứng (sàn, bàn ghế, lan can, cột) · mặt úp (gầm mái — hết xanh).
+ */
+const THEM = 0.55;
+const THEM_UP = 0.9;
 
 /** Hộp ánh ấm theo toạ độ cảnh: mặt ngửa / đứng trong [min, max]; mặt úp (gầm mái, trần) trong [roofMin, roofMax]. */
 export interface AmHop {
@@ -44,7 +54,7 @@ const FRAG = `
   vec3 lo = amRoof ? uAmRoofMin : uAmMin;
   vec3 hi = amRoof ? uAmRoofMax : uAmMax;
   if ( all( greaterThanEqual( vAmPos, lo ) ) && all( lessThanEqual( vAmPos, hi ) ) )
-    irradiance += mix( uAmGround, uAmSky, 0.5 * amUp + 0.5 );
+    irradiance += mix( uAmGround, uAmSky, 0.5 * amUp + 0.5 ) + ( amRoof ? uAmThemUp : uAmThem );
 }
 #endif
 #include <lights_fragment_end>`;
@@ -60,7 +70,7 @@ export function amTrongGian(mats: THREE.Material[], hop: AmHop): void {
       prev.call(m, shader, renderer);
       Object.assign(shader.uniforms, AM_TRONG, own);
       shader.vertexShader = `varying vec3 vAmPos;\n${shader.vertexShader.replace('#include <project_vertex>', VERT)}`;
-      shader.fragmentShader = `varying vec3 vAmPos;\nuniform vec3 uAmSky;\nuniform vec3 uAmGround;\nuniform vec3 uAmMin;\nuniform vec3 uAmMax;\nuniform vec3 uAmRoofMin;\nuniform vec3 uAmRoofMax;\n${shader.fragmentShader.replace('#include <lights_fragment_end>', FRAG)}`;
+      shader.fragmentShader = `varying vec3 vAmPos;\nuniform vec3 uAmSky;\nuniform vec3 uAmGround;\nuniform vec3 uAmThem;\nuniform vec3 uAmThemUp;\nuniform vec3 uAmMin;\nuniform vec3 uAmMax;\nuniform vec3 uAmRoofMin;\nuniform vec3 uAmRoofMax;\n${shader.fragmentShader.replace('#include <lights_fragment_end>', FRAG)}`;
     };
     m.customProgramCacheKey = () => `${prevKey}-am`;
     m.needsUpdate = true;
@@ -73,7 +83,10 @@ const tmp = new THREE.Color();
  * Đặt phần chênh: `inSky` / `inGround` = màu hemi lúc đứng trong (chưa nhân cường độ), `inI` cường độ trong; `now*` = hemi
  * đang áp. Thuần (trừ ghi `AM_TRONG`).
  */
-export function datAmTrong(inSky: THREE.Color, inGround: THREE.Color, inI: number, nowSky: THREE.Color, nowGround: THREE.Color, nowI: number): void {
+export function datAmTrong(inSky: THREE.Color, inGround: THREE.Color, inI: number, nowSky: THREE.Color, nowGround: THREE.Color, nowI: number, dem = 0, them: THREE.Color = inSky): void {
+  // phần thêm: màu `them` (ấm — mặc định màu hemi trong nhà) × cường độ × mức đêm — ngày 0; cùng giá trị dù đứng trong hay ngoài
+  AM_TRONG.uAmThem.value.copy(them).multiplyScalar(inI * THEM * dem);
+  AM_TRONG.uAmThemUp.value.copy(them).multiplyScalar(inI * THEM_UP * dem);
   AM_TRONG.uAmSky.value.copy(inSky).multiplyScalar(inI).sub(tmp.copy(nowSky).multiplyScalar(nowI));
   AM_TRONG.uAmGround.value.copy(inGround).multiplyScalar(inI).sub(tmp.copy(nowGround).multiplyScalar(nowI));
 }
