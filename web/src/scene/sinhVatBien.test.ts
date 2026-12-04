@@ -3,6 +3,7 @@ import { SEA_CREATURE_ACTS, SEA_CREATURE_KINDS, type SeaCreatureSpec } from './c
 import { onPath } from './hinhBien';
 import { loadScene } from './loadSpec';
 import { CREATURE_SIZE, creatureTriangles, orientCreature, spawnCreatures, stepCreature, TURN_MAX } from './sinhVatBien';
+import { swimFree, swimWorld } from './vungBoi';
 
 /**
  * Long Cung — sinh vật biển (V-311): nhiều loài khác dáng, bơi đủ kiểu (không chỉ đàn), rải khắp vùng, không chui xuyên
@@ -11,6 +12,7 @@ import { CREATURE_SIZE, creatureTriangles, orientCreature, spawnCreatures, stepC
 const spec = loadScene('bong-lai').spec;
 const sea = spec.seaFloor;
 const list = sea.creatures;
+const world = swimWorld(spec);
 
 /** Bán kính quét ngang của một nhóm (vùng bơi + biên đuôi / dao động). */
 const sweep = (c: SeaCreatureSpec): number =>
@@ -70,11 +72,11 @@ describe('Sinh vật biển Long Cung (V-311)', () => {
     const all = spawnCreatures(list, 3);
     let paused = 0, out = 0, jump = 0;
     for (const c of all) {
-      const lim = sweep({ ...c, x: c.cx, z: c.cz } as unknown as SeaCreatureSpec);
+      const lim = sweep({ ...c, x: c.hx, z: c.hz } as unknown as SeaCreatureSpec) + (c.roam > 0 ? c.roam + 0.6 : 0); // + vùng sống tự trôi (V-331)
       let px = NaN, pz = NaN, slowSeen = false;
       for (let f = 0; f < 3000; f++) {
-        stepCreature(c, f * 0.1, 0.1);
-        out = Math.max(out, Math.hypot(c.at.x - c.cx, c.at.z - c.cz) - lim);
+        stepCreature(c, f * 0.1, 0.1, world);
+        out = Math.max(out, Math.hypot(c.at.x - c.hx, c.at.z - c.hz) - lim);
         if (!Number.isNaN(px)) jump = Math.max(jump, Math.hypot(c.at.x - px, c.at.z - pz));
         px = c.at.x;
         pz = c.at.z;
@@ -137,5 +139,97 @@ describe('Sinh vật biển Long Cung (V-311)', () => {
     expect(jerk).toBeLessThanOrEqual(1.001); // không xoay nhanh hơn trần từng loài
     expect(burst).toBeGreaterThan(0); // có cú quẫy tăng tốc
     expect(flipSway).toBeGreaterThan(0.15); // cá ngựa đung đưa quanh điểm quấn đuôi
+  });
+});
+
+describe('Sinh vật biển tự trôi khắp vùng sống (V-331)', () => {
+  type C = ReturnType<typeof spawnCreatures>[number];
+  /** mô phỏng `sec` giây (30 khung/s, có vật chắn), gọi `each` mỗi khung */
+  const run = (seed: number, sec: number, each: (c: C) => void): C[] => {
+    const all = spawnCreatures(list, seed);
+    const dt = 1 / 30;
+    for (const c of all)
+      for (let f = 0; f < sec * 30; f++) {
+        stepCreature(c, (f + 1) * dt, dt, world);
+        orientCreature(c, (f + 1) * dt, dt);
+        each(c);
+      }
+    return all;
+  };
+
+  it('con lẻ / cặp / rùa / đuối / sứa bơi rộng: sau 60 s đi xa, tầm phủ lớn (không đứng một chỗ)', () => {
+    const track = new Map<C, { len: number; px: number; pz: number; minX: number; maxX: number; minZ: number; maxZ: number }>();
+    const all = run(7, 60, (c) => {
+      const s = track.get(c) ?? { len: 0, px: c.at.x, pz: c.at.z, minX: c.at.x, maxX: c.at.x, minZ: c.at.z, maxZ: c.at.z };
+      s.len += Math.hypot(c.at.x - s.px, c.at.z - s.pz);
+      s.px = c.at.x;
+      s.pz = c.at.z;
+      s.minX = Math.min(s.minX, c.at.x);
+      s.maxX = Math.max(s.maxX, c.at.x);
+      s.minZ = Math.min(s.minZ, c.at.z);
+      s.maxZ = Math.max(s.maxZ, c.at.z);
+      track.set(c, s);
+    });
+    // [quãng, tầm phủ] tối thiểu (m) sau 60 s
+    const need: Partial<Record<C['kind'], [number, number]>> = { 'than-tien': [15, 6], noc: [10, 4], rua: [10, 7], duoi: [20, 6], sua: [4, 2.5] };
+    const bad: string[] = [];
+    for (const c of all) {
+      const n = need[c.kind];
+      if (!n || c.roam === 0) continue;
+      const s = track.get(c)!;
+      const span = Math.hypot(s.maxX - s.minX, s.maxZ - s.minZ);
+      if (s.len < n[0] || span < n[1]) bad.push(`${c.kind} ${c.act} (${c.hx}, ${c.hz}): quãng ${s.len.toFixed(1)} m, tầm ${span.toFixed(1)} m`);
+    }
+    expect(bad).toEqual([]);
+    expect(all.filter((c) => c.kind === 'than-tien' && c.roam > 0).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('cá hề ra xa 1,5–3 m rồi về, luôn trong 3,5 m quanh hải quỳ', () => {
+    const far = new Map<C, number>();
+    let worst = 0;
+    const all = run(11, 180, (c) => {
+      if (c.kind !== 'he') return;
+      const d = Math.min(...sea.anemones.map((a) => Math.hypot(c.at.x - a.x, c.at.z - a.z)));
+      worst = Math.max(worst, d);
+      far.set(c, Math.max(far.get(c) ?? 0, d));
+    });
+    expect(worst).toBeLessThanOrEqual(3.5);
+    const he = all.filter((c) => c.kind === 'he');
+    expect(he.filter((c) => !(c.roam > 0 && (far.get(c) ?? 0) >= 1.5)).map((c) => `(${c.hx}, ${c.hz}) ${far.get(c)?.toFixed(2)}`)).toEqual([]);
+  });
+
+  it('cá ngựa thỉnh thoảng thả đuôi sang rong gần (≤ 2 m), phần lớn thời gian quấn đuôi', () => {
+    let worst = 0, anchored = 0, frames = 0;
+    const all = run(13, 120, (c) => {
+      if (c.act !== 'dung') return;
+      worst = Math.max(worst, Math.hypot(c.cx - c.hx, c.cz - c.hz));
+      frames++;
+      if (!c.roaming) anchored++;
+    });
+    const moved = all.filter((c) => c.act === 'dung' && Math.hypot(c.cx - c.hx, c.cz - c.hz) > 0.3).length;
+    expect(moved).toBeGreaterThan(0);
+    expect(worst).toBeLessThanOrEqual(2.05);
+    expect(anchored / frames).toBeGreaterThan(0.6);
+  });
+
+  it('bơi rộng mà không chui xuyên công trình / NPC, không ra mép map, con bơi thấp không qua lối đi', () => {
+    const bad = new Set<string>();
+    run(17, 120, (c) => {
+      if (c.roam === 0) return;
+      if (!swimFree(world, c.at.x, c.at.z, c.y, 0, c.act === 'dung')) bad.add(`${c.kind} ${c.act} (${c.hx}, ${c.hz})`);
+    });
+    expect([...bad]).toEqual([]);
+  });
+
+  it('lơ lửng vẫn có nhưng ngắn (≤ 25 % thời gian)', () => {
+    let slow = 0, n = 0;
+    run(19, 120, (c) => {
+      if (c.act !== 'lang-thang' || c.roam === 0) return;
+      n++;
+      if (c.slow > 0.8) slow++;
+    });
+    expect(n).toBeGreaterThan(0);
+    expect(slow).toBeGreaterThan(0);
+    expect(slow / n).toBeLessThanOrEqual(0.25);
   });
 });

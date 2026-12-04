@@ -15,6 +15,7 @@ import type { LookSpec } from './look';
 import { markDynamic } from './merge';
 import { seededRandom } from './random';
 import type { GroundY } from './terrainHeight';
+import { pickTarget, steerRoam, type Roam, type RoamRule, type SwimWorld } from './vungBoi';
 
 type V3 = [number, number, number];
 type Paint = (p: THREE.Vector3, c: THREE.Vector3) => THREE.Color;
@@ -371,12 +372,10 @@ ${shader.vertexShader}`.replace(
   return m;
 }
 
-/** Một con đang bơi. */
-interface Creature {
+/** Một con đang bơi. `cx, cz` = tâm lượn — neo ở chỗ đặc tả, hoặc tự trôi trong vùng sống `roam` (V-331, `vungBoi.ts`). */
+interface Creature extends Roam {
   kind: SeaCreatureKind;
   act: SeaCreatureSpec['act'];
-  cx: number;
-  cz: number;
   y: number;
   r: number;
   speed: number;
@@ -426,7 +425,12 @@ interface Creature {
   tailAmp: number;
   finPh: number;
   flapAmp: number;
+  /** cá ngựa: đang thả đuôi bơi sang chỗ quấn mới (V-331) */
+  roaming: boolean;
 }
+
+/** tốc độ mặc định (m/s) khi đặc tả bỏ trống — cá ngựa (thả đuôi sang rong) và sứa (trôi theo dòng) rất chậm (V-331) */
+const DEFAULT_SPEED: Record<SeaCreatureKind, number> = { 'than-tien': 0.7, he: 0.7, noc: 0.7, duoi: 0.9, 'ca-ngua': 0.15, rua: 0.35, sua: 0.15 };
 
 /** Trải danh sách nhóm thành từng con (thuần — test dùng). */
 export function spawnCreatures(list: SeaCreatureSpec[], seed: number): Creature[] {
@@ -442,11 +446,20 @@ export function spawnCreatures(list: SeaCreatureSpec[], seed: number): Creature[
         out.push({
           kind: sp.kind,
           act: sp.act,
+          hx: sp.x,
+          hz: sp.z,
+          roam: Math.max(0, sp.roam ?? 0),
           cx: sp.x,
           cz: sp.z,
+          tx: sp.x,
+          tz: sp.z,
+          vx: 0,
+          vz: 0,
+          legs: 0,
+          roaming: false,
           y: sp.y,
           r: Math.max(0.01, sp.r),
-          speed: sp.speed ?? (sp.kind === 'rua' ? 0.35 : sp.kind === 'duoi' ? 0.9 : 0.7),
+          speed: sp.speed ?? DEFAULT_SPEED[sp.kind],
           p,
           s: rand() * 20,
           side,
@@ -497,16 +510,18 @@ function pace(c: Creature, dt: number): void {
   c.timer -= dt;
   if (c.timer <= 0) {
     c.rest = !c.rest;
-    if (c.rest) c.timer = c.act === 'luon' ? 4 + rnd(c) * 5 : 1.2 + rnd(c) * 3;
+    // V-331: con tự trôi lơ lửng ít hơn (≈ 20 % thời gian thay vì ≈ 30 %), dừng ngắn hơn — nhìn sống, không như đứng yên
+    const roams = c.roam > 0;
+    if (c.rest) c.timer = c.act === 'luon' ? (roams ? 2.5 + rnd(c) * 3.5 : 4 + rnd(c) * 5) : roams ? 1.4 + rnd(c) * 1.8 : 1.2 + rnd(c) * 3;
     else {
-      c.timer = c.act === 'luon' ? 7 + rnd(c) * 8 : 3 + rnd(c) * 6;
+      c.timer = c.act === 'luon' ? 7 + rnd(c) * 8 : roams ? 6 + rnd(c) * 7 : 3 + rnd(c) * 6;
       c.kick = 1;
       if (c.act === 'quanh' && rnd(c) < 0.3) c.dir = -c.dir;
     }
   }
   c.kick *= Math.exp(-dt * 2.2);
-  const target = (c.act === 'quanh' ? c.dir : 1) * (c.rest ? (c.act === 'luon' ? 0 : 0.12) : 1 + 0.8 * c.kick);
-  const rate = Math.abs(target) > Math.abs(c.go) && Math.sign(target) === Math.sign(c.go || target) ? 5 : 0.9; // quẫy nhanh, lướt chậm
+  const target = (c.act === 'quanh' ? c.dir : 1) * (c.rest ? (c.act === 'luon' ? 0 : 0.12) : 1 + (c.roam > 0 ? 1 : 0.8) * c.kick); // V-331: dừng ngắn → quẫy mạnh hơn cho rõ cú bật
+  const rate = Math.abs(target) > Math.abs(c.go) && Math.sign(target) === Math.sign(c.go || target) ? 5 : c.roam > 0 ? 1.4 : 0.9; // quẫy nhanh, lướt chậm
   c.go += (target - c.go) * (1 - Math.exp(-dt * rate));
   c.slow = 1 - clamp01(Math.abs(c.go));
   if (c.act === 'luon') c.lie += ((c.rest ? 1 : 0) - c.lie) * (1 - Math.exp(-dt * 0.6));
@@ -521,10 +536,49 @@ function wander(c: Creature, s: number, out: THREE.Vector3): THREE.Vector3 {
   return out.set(k * (0.62 * Math.sin(s + a) + 0.38 * Math.sin(1.73 * s + b)), 0.35 * Math.sin(0.7 * s + d), k * (0.6 * Math.cos(0.83 * s + d) + 0.4 * Math.sin(1.37 * s + e)));
 }
 
-/** Đặt vị trí con `c` ở thời điểm `t` (đã cộng `dt`) vào `c.at` (toạ độ tương đối nền: y tính trên mặt đất). */
-export function stepCreature(c: Creature, t: number, dt: number): void {
+/**
+ * Chừa quanh tâm lượn khi chọn đường (V-331): tầm dao động quanh tâm theo kiểu bơi + nửa thân + độ trễ khi cua (tâm rẽ mượt nên
+ * lệch khỏi đoạn thẳng đã kiểm ≈ 0,5 m). Cá hề: chặng ra xa rồi về sát hải quỳ; cá ngựa: san hô cây chỉ tính lõi.
+ */
+export function roamRule(c: Creature): RoamRule {
+  const swing = c.act === 'luon' ? c.r * 1.15 : c.act === 'quanh' ? c.r * 1.18 : c.act === 'nhap-nho' ? c.r * 0.6 + 0.4 : c.act === 'dung' ? c.r * 0.8 : c.r + (c.act === 'cap-doi' ? 0.45 : 0);
+  if (c.act === 'dung') return { y: c.y, pad: swing + 0.3, seahorse: true, far: 0.5 };
+  return { y: c.y, pad: swing + 0.15 + c.size * 0.75 + 0.6, home: c.kind === 'he', far: c.kind === 'he' ? 0.75 : 0.3 };
+}
+
+/** tốc độ tâm lượn so với `speed` (phần còn lại là đường lượn quanh tâm) */
+const ROAM_SHARE = 0.8;
+
+/**
+ * Tâm lượn tự trôi (V-331): lướt tới đích, tới nơi chọn đích mới trong vùng sống. Cá ngựa: quấn đuôi một lúc lâu, thỉnh
+ * thoảng thả ra bơi chậm sang chỗ quấn mới (rong gần), rồi quấn lại.
+ */
+function roamStep(c: Creature, dt: number, world: SwimWorld | undefined): void {
+  const rand = (): number => rnd(c);
+  if (c.act === 'dung') {
+    if (!c.roaming) {
+      c.timer -= dt;
+      if (c.timer > 0) return;
+      pickTarget(c, rand, world, roamRule(c));
+      c.roaming = Math.hypot(c.tx - c.cx, c.tz - c.cz) > 0.3;
+      c.timer = 15 + rnd(c) * 15;
+      return;
+    }
+    if (steerRoam(c, c.speed, dt, 0.5)) c.roaming = false;
+    return;
+  }
+  const v = c.act === 'nhap-nho' ? c.speed : Math.abs(c.speed) * ROAM_SHARE * Math.max(0, Math.abs(c.go));
+  if (steerRoam(c, v, dt)) pickTarget(c, rand, world, roamRule(c));
+}
+
+/**
+ * Đặt vị trí con `c` ở thời điểm `t` (đã cộng `dt`) vào `c.at` (toạ độ tương đối nền: y tính trên mặt đất). `world`: vật chắn
+ * cho con tự trôi chọn đường (bỏ trống = chỉ giới hạn trong vùng sống).
+ */
+export function stepCreature(c: Creature, t: number, dt: number, world?: SwimWorld): void {
   const [a, b, d, e] = c.p;
   if (c.act !== 'dung' && c.act !== 'nhap-nho') pace(c, dt);
+  if (c.roam > 0 && dt > 0) roamStep(c, dt, world);
   // trôi theo dòng + dập dềnh: nhỏ, chậm, lệch pha — không bao giờ đứng yên tuyệt đối (V-323)
   const free = 1 - c.lie;
   const driftX = 0.1 * Math.sin(t * 0.37 + b) * free;
@@ -533,7 +587,7 @@ export function stepCreature(c: Creature, t: number, dt: number): void {
   switch (c.act) {
     case 'lang-thang':
     case 'cap-doi': {
-      c.s += (c.speed / (c.r * 1.1)) * c.go * dt;
+      c.s += (c.speed / (c.r * 1.1)) * c.go * dt * (c.roam > 0 ? 1 - ROAM_SHARE * 0.6 : 1);
       wander(c, c.s, c.at);
       if (c.act === 'cap-doi') {
         // bạn đôi lệch nhau ~0,85 m, xoay chầm chậm quanh nhau (không lật bên khi đường lượn gấp khúc)
@@ -604,6 +658,11 @@ export function orientCreature(c: Creature, t: number, dt: number): void {
   c.last.copy(c.at);
   const effort = clamp01(Math.abs(c.go));
   if (c.act === 'dung') {
+    // đang thả đuôi bơi sang chỗ mới (V-331): mặt quay dần theo hướng đi
+    if (c.roaming && Math.hypot(c.vx, c.vz) > 0.03) {
+      const lim = TURN_MAX[c.kind] * dt;
+      c.yaw0 = wrapA(c.yaw0 + Math.max(-lim, Math.min(lim, wrapA(Math.atan2(c.vx, c.vz) - c.yaw0) * k * 2)));
+    }
     lookAround(c, dt, 0.6, 3.5, 0.8, 1);
     c.yaw = c.yaw0 + c.look;
     c.pitch = 0.1 * Math.sin(t * 0.47 + d) + 0.04 * Math.sin(t * 1.2 + e);
@@ -637,8 +696,9 @@ export function orientCreature(c: Creature, t: number, dt: number): void {
 
 /**
  * Dựng sinh vật biển theo `f.creatures` (rỗng → không gì). Trả hàm cập nhật mỗi khung (dt, vị trí nhân vật để ẩn xa).
+ * `world`: vật chắn để con tự trôi (V-331) chọn đường.
  */
-export function addCreatures(scene: THREE.Scene, f: SeaFloorSpec, look: LookSpec, groundY: GroundY): (dt: number, player?: { x: number; z: number }) => void {
+export function addCreatures(scene: THREE.Scene, f: SeaFloorSpec, look: LookSpec, groundY: GroundY, world?: SwimWorld): (dt: number, player?: { x: number; z: number }) => void {
   const all = spawnCreatures(f.creatures, f.seed + 53);
   if (!all.length) return () => {};
   let time = 0;
@@ -678,7 +738,7 @@ export function addCreatures(scene: THREE.Scene, f: SeaFloorSpec, look: LookSpec
       if (!g) continue;
       let n = 0;
       g.list.forEach((c, i) => {
-        stepCreature(c, t, dt);
+        stepCreature(c, t, dt, world);
         orientCreature(c, t, dt);
         const x = c.at.x, z = c.at.z;
         if (hide > 0 && player && Math.hypot(x - player.x, z - player.z) > hide) return;

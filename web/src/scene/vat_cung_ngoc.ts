@@ -15,6 +15,7 @@ import { addSeaTown } from './congTrinhBien';
 import { addPalace } from './cungVoSo';
 import { addBubbles, addFish } from './dongBien';
 import { addCreatures } from './sinhVatBien';
+import { swimWorld } from './vungBoi';
 import { dayNightTag, lambert } from './materials';
 import { addBioGlow, addPlankton, type GlowSpot } from './phatSangBien';
 import { anemoneGeometry, branchCoralGeometry, instMaterial, onPath, PEBBLE_GAP, pebbleGeometry, shadeY, tubeCoralGeometry, v3, type V3 } from './hinhBien';
@@ -412,7 +413,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   const showCells = cells.build(scene, look);
   const bubbles = addBubbles(scene, f, groundY);
   const fish = addFish(scene, f, look, groundY);
-  const creatures = addCreatures(scene, f, look, groundY);
+  const creatures = addCreatures(scene, f, look, groundY, swimWorld(spec)); // V-331: con tự trôi tránh công trình / lối / mép map
   // sứa tự sáng ban đêm (V-319 — vật liệu sứa mang `userData.sua`, `sinhVatBien.ts`)
   scene.traverse((o) => {
     const mat = (o as THREE.Mesh).material;

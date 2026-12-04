@@ -138,6 +138,11 @@ export interface SeaCreatureSpec {
   speed?: number;
   /** hướng mặt (độ) cho kiểu `dung`; bỏ trống = ngẫu nhiên */
   rotY?: number;
+  /**
+   * vùng sống (m, V-331): tâm lượn tự trôi tới đích ngẫu nhiên trong bán kính này quanh (x, z), tránh công trình / lối / mép map
+   * (`vungBoi.ts`) — cá hề ra rồi về hải quỳ, cá ngựa thỉnh thoảng thả đuôi sang rong gần. Bỏ trống / 0 = neo tâm như cũ.
+   */
+  roam?: number;
 }
 
 /** Bảng màu từng loài (V-311) — thứ tự màu ghi ở `DEFAULT_SEA_FLOOR.creatureColors`. */
