@@ -7,6 +7,11 @@
 @import '@fontsource/be-vietnam-pro/latin-700.css';
 @import '@fontsource/lora/vietnamese-700.css';
 @import '@fontsource/lora/latin-700.css';
+/* pinyin thanh 3 (ǎ ě ǐ ǒ ǔ ǚ — U+01CE…U+01DC) nằm ở latin-ext: thiếu → trình duyệt tách a + ˇ lệch chỗ (V-325) */
+@import '@fontsource/lora/latin-ext-700.css';
+/* pinyin nghiêng trên thẻ kết quả trò (ui/tro/tro.css .py — italic 500): bản gộp có unicode-range từng phần (latin · latin-ext · vietnamese…)
+   — nạp riêng từng phần (không unicode-range) thì phần nạp sau đè, ǐ vẽ thành i + ˇ */
+@import '@fontsource/lora/500-italic.css';
 @import './fonts/han.css';
 
 :root{

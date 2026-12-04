@@ -164,7 +164,7 @@ export class DayNgocCanh implements TroCanh {
     if (c) {
       g.save();
       g.globalAlpha = this.ph.deAlpha(t);
-      vietNhieuDong(g, (this.van.daKhop ? c.tu.example.pinyin : c.tu.example.meaning).normalize('NFC'), lx + lw / 2 + this.ph.deDx(t), ly + lh / 2 + 1, lw - 14, 3);
+      vietNhieuDong(g, this.van.daKhop ? c.tu.example.pinyin : c.tu.example.meaning, lx + lw / 2 + this.ph.deDx(t), ly + lh / 2 + 1, lw - 14, 3);
       g.restore();
     }
     this.veNoi(g, t);
@@ -204,7 +204,7 @@ export class DayNgocCanh implements TroCanh {
 
   private dung(c: CauDay, t: number): void {
     this.tSang = t;
-    this.ph.dung(t, c.tu.pinyin.normalize('NFC'), nghiaNgan(c.tu.meaning));
+    this.ph.dung(t, c.tu.pinyin, nghiaNgan(c.tu.meaning));
     this.tm.ketQua(t, true, false);
     this.ln.ketQua(t, true, false);
     if (this.van.combo >= 3) this.noi = { chu: this.van.combo >= 5 ? 'Tuyệt vời!' : 'Giỏi lắm!', t, dung: true };
