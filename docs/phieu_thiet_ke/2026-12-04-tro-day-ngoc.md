@@ -1,6 +1,6 @@
 # Phiếu thiết kế: hình trò Dây ngọc thành câu (V-325)
 
-- Trạng thái: **chờ ảnh** — màn đã chạy bằng **hình vẽ code tạm** (hạt ngọc viên thuốc xà cừ, sợi dây vàng, khe nét đứt, xoáy nước, vỏ sò
+- Trạng thái: **đã chốt ảnh (2026-12-05.1)**, chờ `/ui-apply`. Trước đó: chờ ảnh — màn đã chạy bằng **hình vẽ code tạm** (hạt ngọc viên thuốc xà cừ, sợi dây vàng, khe nét đứt, xoáy nước, vỏ sò
   phóng, Long Nữ giơ vỏ sò) trên nền đại điện `xn-nen` + Tiểu Mặc sprite `tm-xn-*` + HUD xà cừ `xn-*`; ảnh hiện tại:
   `docs/tasks/anh/V325-day-ngang-*.jpg`, `V325-day-doc-*.jpg`.
 - Làm: Claude Desktop ("làm ảnh Gemini phiếu 2026-12-04-tro-day-ngoc") — **một tab Gemini, lần lượt**; nháp `C:/ai3d/gemini/ra/tro-day-ngoc/`.
@@ -69,4 +69,4 @@ small sweat drop; 4 pointing up-right with one hand, encouraging face. Same size
 ```
 
 ## Kết quả
-- (chờ) Claude Desktop làm 4 ảnh → người dùng duyệt / sửa → chốt vào `design/concept/tro-day-ngoc/` + mục `design/CHANGELOG.md` → `/ui-apply`.
+- Đã chốt 2026-12-05.1 → `design/concept/tro-day-ngoc/`; chờ `/ui-apply` cắt + thay hình vẽ code tạm.

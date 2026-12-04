@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-05.1 — Hình trò Dây ngọc thành câu (V-325)
+
+- Loại: concept / sprite trò 2D · Phiếu `docs/phieu_thiet_ke/2026-12-04-tro-day-ngoc.md` · người dùng chốt 2026-12-05 ("Chốt Dây ngọc").
+- `design/concept/tro-day-ngoc/`:
+  - `hat-ngoc.png` — hàng 1: hạt ngắn (vuông bo góc) · 1,4× · 1,9× · 2,4×, viền xà cừ hồng–bạc hà–tím nhạt, viền vàng, **lòng kem trống** (code viết chữ). Hàng 2: hạt khớp sáng vàng (tròn, có lòng kem) · khe trống vòng vàng nét đứt · đá xám nứt + mảnh vụn · bụi sao vàng + ngọc. Hàng 2 vẽ tròn thay vì vuông bo — code co giãn theo hạt ngắn.
+  - `day-xoay.png` — dây lụa vàng nút mây hai đầu · xoáy nước lam ngọc · xoáy quay nhanh (bọt, tia nước). Hai xoáy nằm trong khung vuông viền mảnh — cắt bên trong khung.
+  - `vo-so.png` — vỏ sò quạt hồng viền vàng mở ngửa: nghỉ · nạp sáng vàng · vừa bắn (bọt + vệt lên); lòng vỏ trống.
+  - `long-nu.png` — Long Nữ từ eo lên, chính diện: giơ vỏ sò (đặt trên đầu) · vỗ tay khen · che miệng tiếc · chỉ lên phải. Theo hình Long Nữ đã có (`models/anh/long-nu-truoc.png`: áo xanh ngọc, sừng vàng, mũ miện) thay vì áo hồng trắng phiếu tả — để thống nhất nhân vật.
+- Không chữ / chữ Hán / số (R-HUD-4). Dấu sao Gemini góc phải dưới — xoá khi cắt.
+- Cách làm: Gemini web (gói Pro) — Claude Desktop lái Chrome, một tab, mỗi ảnh một chat; đính kèm `screens/TroCungNgoc-xau-chuoi-ngoc-v2-ngang.png` (phong cách), thêm `models/anh/long-nu-truoc.png` + `chu-tro-cung-ngoc/xau-ngoc.png` cho Long Nữ; câu lệnh khối `chung` + khối ảnh của phiếu (thêm "nền trắng trơn, không chép cảnh"). Hạt ngọc làm lại một lần (bản đầu hạt ngắn là ngọc tròn trơn, không lòng kem) — gửi kèm bản đầu, xin mọi hạt cùng kiểu viên thuốc có lòng kem.
+- Sau: `/ui-apply` — cắt vào `web/src/ui/tro/dn-*.webp` bằng `tool/cat_tro_cung_ngoc_v2.py` (thêm khối `dn`), thay `veHat`, `veKhe`, `veDay`, `veXoay`, `veVo`, `veLongNu` trong `web/src/tuVungTroDay.ts` (vị trí giữ nguyên).
+
 ## 2026-12-04.1 — Hình 3 trò Long Cung V-325: Câu chữ ghép từ · Cua về vỏ · Lặn theo tiếng tù và
 
 - Loại: concept / sprite trò 2D · Phiếu `docs/phieu_thiet_ke/2026-12-04-tro-cau-chu.md`, `2026-12-04-tro-cua-ve-vo.md`, `2026-12-04-tro-lan-tu-va.md` · người dùng chốt 2026-12-04 ("Chốt cả 3 phiếu").
