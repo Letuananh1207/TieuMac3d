@@ -87,4 +87,24 @@ describe('cá ao bơi tự nhiên (V-326, hồ sơ ca-bien-hanh-vi)', () => {
     }
     expect(close / pairs).toBeLessThan(0.01);
   });
+
+  it('cho ăn lâu (20 s): cá xoáy quanh mồi trong 1,3 m nhưng không chồng lên nhau — tâm hai con luôn cách ≥ 0,25 m sau khi tụ', () => {
+    const school = new FishSchool(8, 30, 15, 3.7, slots(8));
+    const lure = { x: 33, z: 15 };
+    school.attract = lure;
+    school.attractAll = true;
+    let minD = Infinity;
+    const angles: number[] = [];
+    for (let k = 0; k < 20 * 30; k++) {
+      school.update(DT);
+      if (k < 8 * 30) continue;
+      const p = school.positions();
+      for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) minD = Math.min(minD, Math.hypot(p[i].x - p[j].x, p[i].z - p[j].z));
+      expect(p.filter((q) => Math.hypot(q.x - lure.x, q.z - lure.z) < 1.3).length).toBeGreaterThanOrEqual(7);
+      if (k % 30 === 0) angles.push(Math.atan2(p[0].z - lure.z, p[0].x - lure.x));
+    }
+    expect(minD).toBeGreaterThanOrEqual(0.25);
+    // xoáy: con đầu đổi góc quanh mồi theo thời gian
+    expect(Math.max(...angles) - Math.min(...angles)).toBeGreaterThan(1);
+  });
 });

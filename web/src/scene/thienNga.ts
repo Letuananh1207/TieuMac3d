@@ -27,7 +27,9 @@ const WHITE = '#f8f3e8';
 const GREY = '#bcbdb9';
 const BEAK = '#e5782a';
 const BLACK = '#1d1a19';
-const WAKE = '#c4dce1';
+const WAKE = '#8c9ea6'; // màu gốc đã trừ ánh nắng (mặt phẳng ngửa lên được chiếu sáng ~1,45 lần)
+/** màu nước ao ban ngày (gần đúng) — gợn nhạt dần về màu này cho mềm, vật liệu đục không có độ trong */
+const WATER_TONE = '#68848e';
 const ONE = new THREE.Vector3(1, 1, 1);
 
 export type SwanAct = 'boi' | 'troi' | 'ria' | 'kiem' | 'vuon';
@@ -256,8 +258,11 @@ function strip(ax: number, az: number, bx: number, bz: number, w: number): THREE
   const l = Math.hypot(bx - ax, bz - az);
   const nx = (-(bz - az) / l) * (w / 2);
   const nz = ((bx - ax) / l) * (w / 2);
-  const p = [ax + nx, 0.004, az + nz, ax - nx, 0.004, az - nz, bx, 0.004, bz];
-  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([...p, p[0], p[1], p[2], p[6], p[7], p[8], p[3], p[4], p[5]], 3));
+  const y = 0.004;
+  let [a1, a2, b1, b2] = [[ax + nx, y, az + nz], [ax - nx, y, az - nz], [bx + nx, y, bz + nz], [bx - nx, y, bz - nz]];
+  // mặt trước quay lên (+y): pháp tuyến hình học của (a1, a2, b1) phải hướng lên, không thì đổi hai mép
+  if ((a2[2] - a1[2]) * (b1[0] - a1[0]) - (a2[0] - a1[0]) * (b1[2] - a1[2]) < 0) [a1, a2, b1, b2] = [a2, a1, b2, b1];
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([...a1, ...a2, ...b1, ...b1, ...a2, ...b2], 3));
   return g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
 }
 
@@ -310,10 +315,23 @@ export function swanGeometry(): THREE.BufferGeometry {
   parts.push({ g: bare(new THREE.ConeGeometry(0.024, 0.1, 6).rotateX(Math.PI / 2 + 0.3).translate(0, 0.585, 0.38)), paint: (_x, _y, z) => c.set(BEAK).multiplyScalar(z > 0.41 ? 0.85 : 1), rig: () => [1, 0, 0] });
   parts.push({ g: bare(new THREE.SphereGeometry(0.024, 6, 5).scale(0.8, 1, 1).translate(0, 0.612, 0.318)), paint: () => BLACK, rig: () => [1, 0, 0] });
   for (const s of [1, -1]) parts.push({ g: bare(new THREE.SphereGeometry(0.0075, 5, 4).translate(s * 0.036, 0.625, 0.292)), paint: () => BLACK, rig: () => [1, 0, 0] });
-  // vệt nước chữ V sau thân (co về 0 khi đứng yên)
-  for (const s of [1, -1]) {
-    parts.push({ g: strip(s * 0.13, -0.22, s * 0.48, -0.9, 0.045), paint: () => WAKE, rig: () => [0, 0, 1] });
-    parts.push({ g: strip(s * 0.08, -0.42, s * 0.26, -0.75, 0.03), paint: () => WAKE, rig: () => [0, 0, 1] });
+  // gợn nước sau thân (V-326 vòng 2): 3 gợn chữ V cong mảnh, gợn sau rộng dần và nhạt dần vào màu nước, hai đầu gợn hoà hẳn vào
+  // nước — gợn mềm chứ không phải nét vệt tốc độ (co về 0 khi đứng yên)
+  const wakeC = new THREE.Color(WAKE);
+  const waterC = new THREE.Color(WATER_TONE);
+  for (let k = 0; k < 3; k++) {
+    const z0 = -0.36 - k * 0.2;
+    const spread = 0.16 + k * 0.13;
+    for (const s of [1, -1]) {
+      const pts: [number, number][] = Array.from({ length: 5 }, (_, j) => {
+        const u = j / 4;
+        return [s * spread * u, z0 - (0.1 + k * 0.05) * Math.pow(u, 0.8) + 0.03 * Math.sin(u * Math.PI)];
+      });
+      for (let j = 0; j < 4; j++) {
+        const g = strip(pts[j][0], pts[j][1], pts[j + 1][0], pts[j + 1][1], 0.04 - k * 0.006);
+        parts.push({ g, paint: (x) => c.copy(wakeC).lerp(waterC, Math.min(0.97, 0.42 + k * 0.2 + (Math.abs(x) / spread) * 0.55)), rig: () => [0, 0, 1] });
+      }
+    }
   }
   const col: number[] = [];
   const rig: number[] = [];
