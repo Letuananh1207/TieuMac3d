@@ -257,6 +257,7 @@ export function traLau(g: THREE.Group, b: BuildingSpec, style: Style, fade: THRE
   addLanterns(fade, [[-hw, y2 + 0.2, hd], [hw, y2 + 0.2, hd]], style);
   // đèn lồng dưới hiên lửng mặt tiền + dưới hiên mái tầng 2 (V-307; V-312: ra ngoài hàng cột — tầng 2 thấp, đèn trong lòng
   // sàn sẽ chắn camera): đêm sáng mặt tiền, quầng xuống sân / sàn lầu
+  roomWash(lights, 0, 0, yf, iw - 0.6, id - 0.6, 0.3); // vũng sáng vàng kem phủ sàn tầng 2 như tầng 1 (V-330)
   for (const x of [xs[1], xs[2]]) {
     gauzeLantern(g, lights, x, y1 - 0.55, d / 2 + 0.75, 0, 0.2, 1.8);
     for (const z of [-cz - 0.75, cz + 0.75]) gauzeLantern(g, lights, x, y2 + 0.3, z, yf, 0.25, 2.2);

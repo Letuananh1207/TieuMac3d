@@ -165,7 +165,7 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
         env.hemi.groundColor,
         env.hemi.intensity,
         k,
-        amThem.set(tronMau(dn.trongNha.skyColor, L.roomPool.color, 0.5)), // ánh đèn ngả cam như vũng sáng gian (V-307)
+        amThem.set('#f3d9a8'), // vàng kem dịu (không cộng màu hemi lên son / xanh — hết đỏ gắt, xanh lá)
       );
       // nắng → trăng: màu, cường độ, hướng
       env.sun.color.set(tronMau(tronMau(L.sunColor, dn.hoang.sunColor, h), dn.dem.light.moonColor, k));
