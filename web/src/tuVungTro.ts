@@ -3,7 +3,7 @@
  * % đúng lần đầu, tên trò mới (R-TRO-2/3/4/8/19); luật `games/tuVungTro/bai.ts`.
  * Ghép trò từ vựng 2D theo vùng (V-262, R-TRO-1…9 — kế hoạch `docs/tasks/2026-11-24-tro-cung-ngoc.md`): đứng gần NPC chủ trò / biển chỗ vào
  * trò (`troTuVung` của đặc tả cảnh) → nút tròn trắng + nhãn ở cột phải (kiểu nút Cửa hàng) → màn chọn màn 2D → Câu cá / Cua về
- * vỏ (V-325) / Xâu chuỗi ngọc (R-TRO-6/10/11) → hết ván
+ * vỏ (V-325) / Dây ngọc thành câu (V-325) (R-TRO-6/10/11) → hết ván
  * lưu sao + thưởng sao mới (Flutter `troAct` / ví thử) → thẻ kết quả. Màn trò phủ cảnh: cảnh dừng vẽ (`cover`), app khoá ngang
  * (`setOrientation`). Cùng tầng `main.ts` — tách cho `main.ts` chỉ vài dòng. Thử: `?tro=cau-ca` mở thẳng, Console `__hocXaTro`.
  * V-263: tiếng + nhạc nền + nút nhạc / tiếng (R-TRO-12 — `ui/tro/troAm.ts`), luồng kết thúc (R-TRO-14), đóng băng + hẹn giờ có khoá
@@ -13,13 +13,13 @@
 import type { TrialStore } from './bridge/browserStore';
 import { getTro, setOrientation, troAct } from './bridge/troBridge';
 import { baiDung, chonTuVan, LUOT_VAN, SO_BAI, tuCuaBaiGT } from './games/tuVungTro/bai';
-import { nghiaNgan } from './games/tuVungTro/de';
-import { chonCauXau } from './games/tuVungTro/xauChuoi';
+import { cauNghiaChu, nghiaNgan } from './games/tuVungTro/de';
+import { chonCauDay } from './games/tuVungTro/dayNgoc';
 import { baiDuAm, cauNgheChu } from './games/tuVungTro/lanTuVa';
 import { GIAO_TRINH_HSK4 } from './zones/giaoTrinh/hskK4';
 import { CuaVeVoCanh } from './tuVungTroCua';
 import { LanTuVaCanh } from './tuVungTroLan';
-import { XauNgocCanh } from './tuVungTroXau';
+import { DayNgocCanh } from './tuVungTroDay';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import type { TroTuVungSpec } from './scene/spec';
 import { CauChuCanh } from './tuVungTroCau';
@@ -118,8 +118,10 @@ export class TuVungTro {
       dong: () => this.close(),
       /** rng cố định cho ảnh chụp so mẫu */
       seed: (n: number) => this.seed(n),
-      /** trả lời đúng / sai ở màn đang chơi (chạm cá, thả cá vào hang, xâu ngọc) */
+      /** trả lời đúng / sai ở màn đang chơi (chạm cá, thả cá vào hang, bắn ngọc) */
       tra: (dung = true) => this.dangChoi?.thuTra(dung),
+      /** [đã xong, tổng] của ván đang chơi (ảnh chụp tự động) */
+      tienDo: () => this.dangChoi?.tienDo() ?? null,
     };
   }
 
@@ -183,7 +185,7 @@ export class TuVungTro {
     const d = this.dang;
     if (!c || !d || this.goThe || this.goHop) return this.goHop ? undefined : this.close();
     const [x, y] = c.tienDo();
-    const dongTu = d.game === 'dua-ca' ? 'ghép' : d.game === 'xau-chuoi' ? 'xâu' : d.game === 'mo-ngoc' ? 'lặn' : 'câu';
+    const dongTu = d.game === 'dua-ca' ? 'ghép' : d.game === 'xau-chuoi' ? 'nối' : d.game === 'mo-ngoc' ? 'lặn' : 'câu';
     this.am.play('tap');
     this.canvas.dongBang('hop', true);
     this.goHop = moHopRoiVan(this.canvas, `Đang ${dongTu} được ${x} / ${y} — sao và điểm sẽ mất.`, {
@@ -206,7 +208,7 @@ export class TuVungTro {
     setOrientation('ngang');
     this.canvas.show(() => this.back());
     this.am.nhac(spot.game);
-    // Xâu chuỗi tách câu theo sổ cấp 1–4 → nạp đủ các cấp đó
+    // Dây ngọc tách câu theo sổ cấp 1–4 → nạp đủ các cấp đó
     const [art, , luu, diem] = await Promise.all([napTroArt(), Promise.all([1, 2, 3, 4, spot.cap].map(napCap)), this.docLuu(), this.docDiem(spot.game)]);
     this.diem = diem;
     if (!this.canvas.open) return;
@@ -328,7 +330,7 @@ export class TuVungTro {
     const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
     const dong = () => this.yeuCauRoi();
     const am = (id: AmTro, toc?: number) => this.am.play(id, toc);
-    let canh: CauChuCanh | CuaVeVoCanh | XauNgocCanh | LanTuVaCanh;
+    let canh: CauChuCanh | CuaVeVoCanh | DayNgocCanh | LanTuVaCanh;
     if (d.game === 'dua-ca') {
       const chon = chonTuVan(tu, hoi, this.rand);
       ghiHoi(chon, tu.length);
@@ -345,10 +347,11 @@ export class TuVungTro {
       canh = new LanTuVaCanh(art, { cau, rand: this.rand, xong, dong, am, doc: (t) => void this.am.docTu(t) });
     } else if (d.game === 'xau-chuoi') {
       const tuDien = new Set(TU_SO.filter((t) => t.cap >= 1 && t.cap <= 4).map((t) => t.han));
-      const cau = chonCauXau(tu, hoi, tuDien, this.rand);
+      const cau = chonCauDay(tu, hoi, tuDien, this.rand);
       ghiHoi(cau.map((c) => c.tu), tu.filter((t) => t.example.han).length);
       this.vanTu = { tu: cau.map((c) => c.tu) };
-      canh = new XauNgocCanh(art, { cau, xong, dong, am });
+      // Dây ngọc thành câu (R-TRO-11, V-325): dây câu trôi về xoáy, bắn ngọc vào khe / đổi chỗ 2 hạt
+      canh = new DayNgocCanh(art, { cau, xong, dong, am, doc: (t, c) => void this.am.docTu(t, c), catChuoi: () => this.am.vanMoi() });
     } else {
       const chon = chonTuVan(tu, hoi, this.rand);
       ghiHoi(chon, tu.length);

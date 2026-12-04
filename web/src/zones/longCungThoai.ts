@@ -44,7 +44,7 @@ export const LONG_CUNG_DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Em đến Án Ngọc rồi. Ta giữ kho minh châu của Long Cung. Mỗi viên ngọc mang một chữ — xâu đúng thứ tự thì dây ngọc thành câu. Câu lấy từ bài em chọn trong sách. Đừng vội, xâu chậm mà chắc.',
+        text: 'Em đến Án Ngọc rồi. Ta giữ kho minh châu của Long Cung. Dây ngọc là một câu còn thiếu một từ — em bắn đúng viên ngọc vào khe thì dây ngọc thành câu. Câu lấy từ bài em chọn trong sách. Đừng để dây trôi vào xoáy nước nhé.',
         choices: [choi('Chơi Dây ngọc thành câu', 'xau-chuoi'), cach('xau-chuoi'), doiQuaChoice('xau-chuoi'), BYE],
       },
     ],

@@ -69,8 +69,8 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     hoi: 'Ta hô "cá về hang!" — cá nào mang chữ thì cháu đưa về đúng hang nghĩa của nó!',
   },
   'long-nu': {
-    chao: ['Em đến Án Ngọc rồi.', 'Xâu chậm mà chắc, em nhé.', 'Mỗi viên minh châu mang một chữ.'],
-    hoi: 'Mỗi viên ngọc mang một chữ — xâu đúng thứ tự thì thành câu.',
+    chao: ['Em đến Án Ngọc rồi.', 'Đừng để dây ngọc trôi vào xoáy nhé.', 'Mỗi viên minh châu mang một chữ.'],
+    hoi: 'Dây ngọc là một câu còn thiếu một từ — bắn đúng viên ngọc vào khe thì thành câu.',
   },
   'tom-binh': {
     chao: ['{Goi} ơi, suỵt! Trai đang hát đấy.', 'Nhanh tay kẻo trai khép miệng nha!', 'Hôm nay ngọc trai nhiều lắm!'],

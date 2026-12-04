@@ -1,8 +1,8 @@
 /**
  * **Màn chọn bài** (trước: màn chọn màn) của trò từ vựng 2D (V-262 → V-324 — R-TRO-3) trên `ui/tro/troCanvas.ts` theo ảnh mẫu 2026-11-24.2
  * (`TroCungNgoc-chon-man-ngang.png` — giữ nền cũ khi 4 màn chơi đổi sang bộ v2, V-268). Ghép luật `games/tuVungTro/` với hình cắt từ
- * ảnh mẫu (`ui/tro/troArt.ts`); chỉ chữ / số / dây do code vẽ. Cùng tầng `main.ts` (ghép lớp). Màn chơi: `tuVungTroCau.ts`,
- * `tuVungTroKeo.ts`, `tuVungTroXau.ts`, `tuVungTroLan.ts`.
+ * ảnh mẫu (`ui/tro/troArt.ts`); chỉ chữ / số / dây do code vẽ. Cùng tầng `main.ts` (ghép lớp). Màn chơi: `tuVungTroCau.ts`, `tuVungTroCua.ts`,
+ * `tuVungTroDay.ts`, `tuVungTroLan.ts`.
  */
 import { BAI_MOI_TRANG } from './games/tuVungTro/bai';
 import { NUT_MOI_HANG, oNut, saoCuaMan, soTrang, trangCuaMan } from './games/tuVungTro/man';

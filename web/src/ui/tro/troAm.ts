@@ -166,9 +166,9 @@ export class TroAm {
     this.capNhatNhac();
   }
 
-  /** Đọc âm từ [t] (R-AM-5) nếu bật "Tiếng"; nhạc nền hạ tạm cho nghe rõ. Không đọc được → `false`. */
-  docTu(t: Pick<Tu, 'id' | 'am' | 'amCau'>): boolean {
-    if (!this._tieng || !phatTu(t)) return false;
+  /** Đọc âm từ [t] (hoặc câu ví dụ khi [cau] và có âm câu — Dây ngọc) (R-AM-5) nếu bật "Tiếng"; nhạc nền hạ tạm cho nghe rõ. Không đọc được → `false`. */
+  docTu(t: Pick<Tu, 'id' | 'am' | 'amCau'>, cau = false): boolean {
+    if (!this._tieng || !phatTu(t, cau && t.amCau)) return false;
     const ctx = this.ctx;
     const g = this.nhacG;
     const d = this.dang;
