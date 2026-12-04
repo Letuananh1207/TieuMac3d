@@ -313,3 +313,4 @@ ha-ta-lowpoly.glb` |
 | V-328 | Bong bóng chat trên đầu khi nói chuyện (ảnh "chưa ngủ hả") nhỏ, chưa chuyên nghiệp → phương án cho chọn | lead | chờ thử máy — đã gộp (chốt kiểu 1 giấy kem viền gỗ, 7c160df7) | docs/tasks/anh/V328-bong-chat.png | chọn phương án |
 | V-329 | Vườn Bia: lại gần bia nghe ngâm đọc câu thơ — giọng người thật, bản ghi giấy phép mở | lead | chờ người dùng — đã gộp; nghe duyệt giọng ngâm bia | — | nghe duyệt |
 | V-330 | Tầng lầu 2 các toà: vào trong sáng mà nhìn từ ngoài tối — sửa để ngoài nhìn vào cũng sáng | canh | chờ thử máy — đã gộp (84110243, c18b184e, f9a9ca0d) | — | duyệt ảnh |
+| V-331 | Cá lẻ mới thêm ở Long Cung chỉ đứng yên một chỗ, không bơi ngẫu nhiên như đàn cá | canh | đang làm (viec/ca-boi) | — | xem ảnh trước / sau |
