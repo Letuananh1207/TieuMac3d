@@ -9,7 +9,7 @@ import type { Anh, NenTro, TroArt, ViTri } from './troArt';
 import { DongHo } from './troHieuUng';
 import './tro.css';
 
-/** Khung thiết kế: ảnh mẫu ngang 844 × 390 (`games/tuVungTro/cauCa.ts` dùng cùng số — ui không import games). */
+/** Khung thiết kế: ảnh mẫu ngang 844 × 390 (`games/tuVungTro/cauChu.ts` dùng cùng số — ui không import games). */
 const KHUNG_W = 844;
 const KHUNG_H = 390;
 

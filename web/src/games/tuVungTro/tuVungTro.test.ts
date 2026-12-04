@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { napCap, TU_SO, tuTheoMa, type Tu } from '../../zones/tuVung/tu';
-import { caTaiDiem, LAN_Y, tocDoCa, viTriCa, X_MAX, X_MIN, xepCa } from './cauCa';
 import { cauNghiaChu, nghiaNgan, tuCuaCap } from './de';
 import { oNut, saoCuaMan, soTrang, trangCuaMan } from './man';
 import { Van } from './van';
@@ -101,37 +100,6 @@ describe('R-TRO-4: ván — không mạng, chạy hết lượt, sao theo % đú
     v.chon(s);
     expect(v.chon(s)).toBe('bo-qua');
     expect(v.daBo.has(s)).toBe(true);
-  });
-});
-
-describe('R-TRO-6: Câu cá — 3 làn, tốc độ theo màn, chạm cá', () => {
-  test('4 cá: đủ 3 làn, mỗi cá một phương án', () => {
-    const ca = xepCa(4, 1, rng(5));
-    expect(new Set(ca.map((c) => c.lan)).size).toBe(3);
-    expect(ca.map((c) => c.phuongAn)).toEqual([0, 1, 2, 3]);
-  });
-  test('màn 1 chậm nhất, màn 60 trở đi bằng nhau', () => {
-    expect(tocDoCa(1)).toBeLessThan(tocDoCa(30));
-    expect(tocDoCa(60)).toBe(tocDoCa(99));
-  });
-  test('chạm giữa cá → trúng cá đó; chạm nước trống → không; cá đã bỏ → không', () => {
-    const ca = xepCa(4, 1, rng(9));
-    const p = viTriCa(ca[1], 2);
-    expect(caTaiDiem(ca, 2, p.x, p.y)).toBe(1);
-    expect(caTaiDiem(ca, 2, p.x, p.y, new Set([1]))).not.toBe(1);
-    expect(caTaiDiem(ca, 2, 422, 20)).toBeNull();
-    expect(LAN_Y).toHaveLength(3);
-  });
-  test('cá bơi qua lại, luôn trong khung (chạm mép thì quay đầu)', () => {
-    const ca = xepCa(4, 60, rng(1));
-    for (const c of ca)
-      for (let i = 0; i < 400; i++) {
-        const p = viTriCa(c, i * 0.1);
-        expect(p.x).toBeGreaterThanOrEqual(X_MIN - 1e-6);
-        expect(p.x).toBeLessThanOrEqual(X_MAX + 1e-6);
-      }
-    const dau = viTriCa(ca[0], 0).huong;
-    expect(Array.from({ length: 400 }, (_, i) => viTriCa(ca[0], i * 0.1).huong).some((h) => h !== dau)).toBe(true);
   });
 });
 

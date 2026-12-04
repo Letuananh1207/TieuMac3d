@@ -13,7 +13,7 @@
 import type { TrialStore } from './bridge/browserStore';
 import { getTro, setOrientation, troAct } from './bridge/troBridge';
 import { baiDung, chonTuVan, LUOT_VAN, SO_BAI, tuCuaBaiGT } from './games/tuVungTro/bai';
-import { cauNghiaChu, nghiaNgan } from './games/tuVungTro/de';
+import { nghiaNgan } from './games/tuVungTro/de';
 import { chonCauXau } from './games/tuVungTro/xauChuoi';
 import { baiDuAm, cauNgheChu } from './games/tuVungTro/lanTuVa';
 import { GIAO_TRINH_HSK4 } from './zones/giaoTrinh/hskK4';
@@ -22,7 +22,7 @@ import { LanTuVaCanh } from './tuVungTroLan';
 import { XauNgocCanh } from './tuVungTroXau';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import type { TroTuVungSpec } from './scene/spec';
-import { CauCaCanh } from './tuVungTroCau';
+import { CauChuCanh } from './tuVungTroCau';
 import { ChonManCanh } from './tuVungTroVe';
 import { CuaHangButton } from './ui/cuaHangButton';
 import { ganPhim } from './ui/phimNho';
@@ -328,7 +328,7 @@ export class TuVungTro {
     const xong = (kq: KetQuaVan) => void this.xong(man, kq, so);
     const dong = () => this.yeuCauRoi();
     const am = (id: AmTro, toc?: number) => this.am.play(id, toc);
-    let canh: CauCaCanh | CuaVeVoCanh | XauNgocCanh | LanTuVaCanh;
+    let canh: CauChuCanh | CuaVeVoCanh | XauNgocCanh | LanTuVaCanh;
     if (d.game === 'dua-ca') {
       const chon = chonTuVan(tu, hoi, this.rand);
       ghiHoi(chon, tu.length);
@@ -352,9 +352,9 @@ export class TuVungTro {
     } else {
       const chon = chonTuVan(tu, hoi, this.rand);
       ghiHoi(chon, tu.length);
-      const cau = chon.map((t) => cauNghiaChu(t, pool, this.rand));
-      this.vanTu = { tu: cau.map((c) => c.tu) };
-      canh = new CauCaCanh(art, { ten: TEN_TRO[d.game], man, cau, xong, dong, am }, this.rand);
+      // Câu chữ ghép từ (R-TRO-6): 12 từ của bài, chữ nhiễu từ từ khác cùng bài
+      this.vanTu = { tu: chon };
+      canh = new CauChuCanh(art, { tu: chon, pool, rand: this.rand, xong, dong, am, doc: (t) => void this.am.docTu(t) });
     }
     this.dangChoi = canh;
     this.canvas.set(canh);
