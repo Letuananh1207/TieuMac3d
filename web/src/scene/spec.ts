@@ -33,6 +33,8 @@ export const NPC_IDS = [
   'cua-tuong',
   'tom-binh',
   'long-nu',
+  // Long Vương — thầy chính Long Cung (V-332), đứng giảng trong Thuỷ Tinh Giảng Điện; model Tripo có xương `long-vuong.glb`
+  'long-vuong',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
 export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu'];

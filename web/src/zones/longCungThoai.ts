@@ -50,6 +50,19 @@ export const LONG_CUNG_DIALOGS: Dialog[] = [
     ],
   },
   {
+    // Long Vương — thầy Long Cung (V-332): chỉ chào + báo giảng điện sắp khai giảng; cơ chế học chờ người dùng quyết (R-LOP-10)
+    npc: 'long-vuong',
+    name: 'Long Vương',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: 'Cháu đã xuống tận Long Cung, giỏi lắm. Ta là Long Vương, chủ biển Đông. Thuỷ Tinh Giảng Điện này sắp khai giảng — đến ngày ấy, ta sẽ giảng chữ cho các cháu ngay tại đây.',
+        choices: [BYE],
+      },
+    ],
+  },
+  {
     npc: 'tom-binh',
     name: 'Tôm Binh Tuần Biển',
     start: 'chao',

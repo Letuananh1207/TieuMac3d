@@ -110,6 +110,22 @@ export interface TowerSpec {
   size: number;
 }
 
+/**
+ * Thuỷ Tinh Giảng Điện (V-332, concept `design/concept/long-cung-giang-dien/a-thuy-tinh-giang-dien.png`): nền xà cừ tròn bán kính
+ * `r` nâng 3 bậc (mỗi bậc `stepH`, mặc định 0,18 m), 8 cột san hô cao `pillarH` (mặc định 3,6), vách pha lê trong mờ hai bên + sau,
+ * mái cong lam ngọc hai tầng viền kim + chóp minh châu, đèn lồng ngọc; phía sau đài giảng thấp + bình phong pha lê 3 tấm (mặt trống,
+ * vân sóng), trước đài đệm san hô hai hàng cong. Mặt trước nhìn +z (trước khi quay `rotY` — bội 90). Sàn + đài đi lên được; cột,
+ * vách, bình phong chặn. Bố cục: `giangDienLayout.ts`.
+ */
+export interface HallSpec {
+  x: number;
+  z: number;
+  r: number;
+  rotY?: number;
+  stepH?: number;
+  pillarH?: number;
+}
+
 /** Các danh sách công trình (trường của `seaFloor`) + bảng màu. */
 export interface SeaTownSpec {
   plazas: PlazaSpec[];
@@ -123,6 +139,8 @@ export interface SeaTownSpec {
   bells: BellSpec[];
   camps: CampSpec[];
   towers: TowerSpec[];
+  /** giảng điện (V-332) — rỗng = cảnh cũ */
+  halls: HallSpec[];
 }
 
 /**
@@ -150,6 +168,10 @@ export interface SeaTownColors {
   tent: string;
   tentRoof: [string, string];
   altar: string;
+  /** vách / bình phong pha lê trong mờ (V-332) */
+  crystal: string;
+  /** cột + xà san hô đỏ của giảng điện (V-332 — như cột lầu chuông / trống) */
+  hallPillar: string;
 }
 
 export const DEFAULT_SEA_TOWN: SeaTownSpec = {
@@ -164,6 +186,7 @@ export const DEFAULT_SEA_TOWN: SeaTownSpec = {
   bells: [],
   camps: [],
   towers: [],
+  halls: [],
 };
 
 export const DEFAULT_SEA_TOWN_COLORS: SeaTownColors = {
@@ -184,6 +207,8 @@ export const DEFAULT_SEA_TOWN_COLORS: SeaTownColors = {
   tent: '#efe2c8',
   tentRoof: ['#1f8a94', '#9a62cc'],
   altar: '#9fb8b4',
+  crystal: '#d4f4f6',
+  hallPillar: '#c8564a',
 };
 
 /** Vòng tròn chiếm chỗ của từng công trình (m) — san hô / rong không mọc vào, kiểm chồng nhau. Thuần. */
@@ -206,6 +231,7 @@ export function townFootprints(t: SeaTownSpec): { what: string; x: number; z: nu
     out.push({ what: `camps[${i}]`, x: cx, z: cz, r: Math.hypot(c.w, c.d) / 2 + 0.3 });
   });
   t.towers.forEach((p, i) => out.push({ what: `towers[${i}]`, x: p.x, z: p.z, r: p.size * 0.75 + 0.6 }));
+  t.halls.forEach((p, i) => out.push({ what: `halls[${i}]`, x: p.x, z: p.z, r: p.r + 0.4 }));
   return out;
 }
 
@@ -225,6 +251,18 @@ export function checkSeaTown(t: SeaTownSpec): string[] {
   t.camps.forEach((c, i) => {
     if (c.w < 3 || c.d < 3) out.push(`seaFloor.camps[${i}]: rộng / sâu tối thiểu 3 m`);
     if (c.gate !== undefined && !(c.gate >= 3 && c.gate <= c.w)) out.push(`seaFloor.camps[${i}].gate: 3 m … w`);
+  });
+  t.halls.forEach((h, i) => {
+    if (!(h.r >= 5 && h.r <= 9)) out.push(`seaFloor.halls[${i}].r: 5 … 9 m`);
+    if (h.stepH !== undefined && !(h.stepH > 0 && h.stepH <= 0.3)) out.push(`seaFloor.halls[${i}].stepH: 0 … 0,3 m (bước lên được — R-VA-3)`);
+    if (h.pillarH !== undefined && !(h.pillarH >= 2.8 && h.pillarH <= 5)) out.push(`seaFloor.halls[${i}].pillarH: 2,8 … 5 m`);
+    if ((h.rotY ?? 0) % 90 !== 0) out.push(`seaFloor.halls[${i}].rotY: bội 90`);
+  });
+  t.halls.forEach((h, i) => {
+    if (!(h.r >= 5 && h.r <= 9)) out.push(`seaFloor.halls[${i}].r: 5 … 9 m`);
+    if (h.stepH !== undefined && !(h.stepH > 0 && h.stepH <= 0.3)) out.push(`seaFloor.halls[${i}].stepH: 0 … 0,3 m (bước lên được — R-VA-3)`);
+    if (h.pillarH !== undefined && !(h.pillarH >= 2.8 && h.pillarH <= 5)) out.push(`seaFloor.halls[${i}].pillarH: 2,8 … 5 m`);
+    if ((h.rotY ?? 0) % 90 !== 0) out.push(`seaFloor.halls[${i}].rotY: bội 90`);
   });
   return out;
 }

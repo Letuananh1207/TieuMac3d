@@ -39,6 +39,7 @@ describe('Sinh vật biển Long Cung (V-311)', () => {
       { x: sea.palace.x, z: sea.palace.z, r: sea.palace.plinthR + 1, h: 99, name: 'cung' },
       ...sea.shellHouses.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.4, h: s.h + 1.5, name: 'nhà ốc' })),
       ...sea.towers.map((s) => ({ x: s.x, z: s.z, r: s.size + 0.5, h: 99, name: 'chòi' })),
+      ...sea.halls.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.5, h: 99, name: 'giảng điện' })), // V-332
       ...sea.dragonPillars.map((s) => ({ x: s.x, z: s.z, r: 0.8, h: s.h + 0.8, name: 'cột rồng' })),
       ...sea.pillars.map((s) => ({ x: s.x, z: s.z, r: 1.2, h: s.h + 0.5, name: 'cột san hô' })),
       ...sea.coralTrees.map((s) => ({ x: s.x, z: s.z, r: s.r + 1.2, h: 4.2, name: 'cây san hô' })),

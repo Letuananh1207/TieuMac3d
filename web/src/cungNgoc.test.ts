@@ -119,9 +119,9 @@ describe('Long Cung — cảnh (V-110)', () => {
     expect(spec.farMountains.layers).toEqual([]);
   });
 
-  it('R-BANDO-2: bản đồ lớn — 6 tên khu (V-277 thêm Phố San Hô) + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
+  it('R-BANDO-2: bản đồ lớn — 7 tên khu (V-277 thêm Phố San Hô, V-332 Thuỷ Tinh Giảng Điện) + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
     const m = buildAreaMap(spec, { sceneNames: {} });
-    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Quảng Trường', 'Phố San Hô', 'Thuỷ Trại', 'Chòi Tuần Biển']);
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Quảng Trường', 'Phố San Hô', 'Thuỷ Trại', 'Chòi Tuần Biển', 'Thuỷ Tinh Giảng Điện']); // + giảng điện V-332
     // đình / lầu ghi tên nhà (không trùng tên khu)
     expect(m.labels.filter((l) => l.kind === 'nha').map((l) => l.text)).toEqual(['Thuỷ Tạ', 'Lầu Trống', 'Lầu Chuông', 'Ngọc Các']);
     expect(m.icons.filter((i) => i.kind === 'son-mon')).toHaveLength(0); // V-279: bỏ cổng Long Cung

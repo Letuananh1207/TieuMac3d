@@ -31,6 +31,7 @@ export const seaFloorPart = definePart({
     'seaFloor.bells': item({ x: 0, z: 0, kind: 'chuong', y: 0 }, { rotY: 0 }, all(oneOf('kind', ['chuong', 'trong']), range('y', 0.5, 4))),
     'seaFloor.camps': item({ x: 0, z: 0, w: 0, d: 0 }, { rotY: 0, gate: 0 }, positive('w', 'd')),
     'seaFloor.towers': item({ x: 0, z: 0, h: 0, size: 0 }, { rotY: 0 }, positive('h', 'size')),
+    'seaFloor.halls': item({ x: 0, z: 0, r: 0 }, { rotY: 0, stepH: 0, pillarH: 0 }, positive('r')), // giảng điện V-332
     // trang trí V-278 (`trangTriBienSpec.ts`)
     'seaFloor.coralTrees': item({ x: 0, z: 0, r: 0, count: 0 }, { s: 0 }, positive('r', 'count')),
     'seaFloor.fans': item({ x: 0, z: 0, r: 0, count: 0 }, { s: 0 }, positive('r', 'count')),

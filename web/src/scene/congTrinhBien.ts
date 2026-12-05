@@ -12,6 +12,7 @@ import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import type { SeaFloorSpec } from './cungNgocSpec';
 import { archPoints, taperTube, v3, type V3 } from './hinhBien';
+import { addHall } from './giangDien';
 import { dayNightTag, lambert } from './materials';
 import { seededRandom } from './random';
 import type { GroundY } from './terrainHeight';
@@ -232,6 +233,12 @@ export function addSeaTown(scene: THREE.Scene, colliders: Colliders, f: SeaFloor
   for (const t of f.towers) {
     const { g, put } = group(scene, t.x, groundY(t.x, t.z), t.z, t.rotY);
     addTower(g, put, colliders, t, c, f.colors);
+  }
+  // Thuỷ Tinh Giảng Điện (V-332 — `giangDien.ts`)
+  for (const h of f.halls) {
+    const built = addHall(scene, colliders, h, f, groundY, glowMat);
+    pads.push(...built.pads);
+    glow.push(...built.glow);
   }
   return { pads, glow };
 }
