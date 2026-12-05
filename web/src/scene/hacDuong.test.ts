@@ -56,18 +56,20 @@ describe('hạc truyền tống — bãi đáp, đường bay (R-HANH-5)', () =>
     expect(craneProblems({ ...home, player: { ...home.player, start: [-2.5, -11.5] } }).join()).toMatch(/nằm trong nhà "chinh-phong"/); // V-82: nhà chính cuối lối trục (0; −11,5)
   });
 
-  it('R-HANH-7, R-LANG-1 (V-335): tới Thôn Hạnh Hoa bằng bản đồ / Về nhà → đứng (0; 33) trước cổng ngõ nhà mình nhìn bắc dọc đường đá, cạnh 6 thửa ruộng; hạc đáp (2,5; 33) trên chỗ trống — ngoài ruộng, rào ngõ, vòng cổng ngõ', () => {
+  it('R-HANH-7, R-LANG-1 (V-335): tới Thôn Hạnh Hoa bằng bản đồ / Về nhà → đứng (0; 29,5) trước cổng ngõ nhà mình nhìn bắc dọc đường đá, cạnh 6 thửa ruộng; hạc đáp (2,5; 29,5) trên dải cỏ giữa đường đá và ruộng (hạc bay đi sau 3 s — không chắn gì)', () => {
     const lang = loadScene('lang-que').spec;
-    expect(lang.player.start).toEqual([0, 33]);
+    expect(lang.player.start).toEqual([0, 29.5]);
     expect(craneProblems(lang)).toEqual([]);
     const pad = landingPad(lang.player.start, START_HEADING, lang.crane.padOffset);
-    near(pad, [2.5, 33]);
-    const r = 1.3; // CRANE_CLEAR (specCheck) — dải cỏ giữa ruộng và rào ngõ chỉ 2,6 m: thân hạc lấn mép bờ ruộng chút ít, không chắn đường
+    near(pad, [2.5, 29.5]);
+    const r = 0.5; // tâm bãi đáp trên dải cỏ: cách mép đường đá và mép ruộng ≥ 0,5 m
     const lq = lang.langQue;
     const gate = lq.gates.find((g) => g.door)!;
     // đứng ngay trước (bắc) cổng ngõ, trên đường đá trục x = 0
     expect(gate.z - lang.player.start[1]).toBeGreaterThan(0);
-    expect(gate.z - lang.player.start[1]).toBeLessThan(2.5);
+    expect(gate.z - lang.player.start[1]).toBeLessThan(6); // cổng sau lưng ≈ 5 m: camera không kẹt trong khung cổng
+    const road = lang.paths.find((p) => p.from[0] === 0 && p.to[0] === 0 && !p.dirt)!;
+    expect(Math.abs(pad[0]) - road.width / 2).toBeGreaterThanOrEqual(r);
     const mine = lq.paddies.filter((p) => p.mine);
     expect(mine).toHaveLength(6);
     for (const p of mine) {
