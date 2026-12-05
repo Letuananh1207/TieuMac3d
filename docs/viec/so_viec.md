@@ -316,3 +316,4 @@ ha-ta-lowpoly.glb` |
 | V-331 | Cá lẻ mới thêm ở Long Cung chỉ đứng yên một chỗ, không bơi ngẫu nhiên như đàn cá | canh | chờ thử máy — đã gộp | docs/tasks/anh/V331-boi-rong-* | thử Long Cung: cá lẻ bơi khắp, không xuyên vật |
 | V-332 | Long Cung: NPC thầy chính Long Vương + kiến trúc dạy học (giáo trình 新HSK教程4) — concept 3 hướng + phiếu ảnh nhân vật | ui-design (phiếu) / canh | chờ người dùng — phiếu xong | docs/phieu_thiet_ke/2026-12-05-{concept-long-cung-giang-dien,nhan-vat-long-vuong}.md | làm ảnh Gemini 2 phiếu, chọn hướng A/B/C |
 | V-333 | Mặc Ông chỉ dạy kiến thức cơ bản + bộ thủ (khoá HSK rời Học Đường); cơ chế học để người dùng quyết sau | lead (kế hoạch) | đang làm (viec/mac-ong) — duyệt: Nhập môn, ẩn hết HSK | docs/tasks/2026-12-05-mac-ong-co-ban.md | — |
+| V-334 | Góc nhìn nhân vật chưa tối ưu — nghiên cứu + đề xuất (chú ý trải nghiệm ở các tiện ích trong map) | y-tuong / lead (nghiên cứu) | đang làm (viec/goc-nhin) | — | chọn phương án |
