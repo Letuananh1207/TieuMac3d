@@ -44,12 +44,14 @@ describe('R-NPC-15: NPC đi / phục vụ theo chuẩn cử chỉ (V-276 đợt 
     }
   });
 
-  it('R-NPC-15: người chơi đứng bên cạnh cách 2 m → quay cả thân về phía người chơi; đi ra 3,5 m → về hướng cũ', () => {
+  it('R-NPC-15: người chơi đứng bên cạnh cách 2 m → quay cả thân về phía người chơi; đi ra 6,5 m → về hướng cũ (V-339)', () => {
     const m = new CuChiDi(CU_CHI['tieu-nhi'], 0.4);
     let { r } = chay(m, 3, { px: 2, pz: 0 });
     expect(r.than).toBeCloseTo(Math.PI / 2, 1);
     expect(r.look).not.toBeNull();
-    ({ r } = chay(m, 4, { px: 3.5, pz: 0 }));
+    ({ r } = chay(m, 4, { px: 5.5, pz: 0 })); // 5,5 m: còn trong trễ (về từ 6 m) — vẫn nhìn
+    expect(r.than).toBeCloseTo(Math.PI / 2, 1);
+    ({ r } = chay(m, 4, { px: 6.5, pz: 0 }));
     expect(Math.abs(r.than)).toBeLessThan(0.05);
   });
 

@@ -13,9 +13,25 @@ describe('R-NPC-10: nhìn người chơi', () => {
   it('R-NPC-10: người chơi gần ngang vai (3,9; 0,5) → kẹp ở 70°', () => {
     expect(lookYaw(0, 0, 0, 3.9, 0.5)).toBeCloseTo(LOOK_MAX, 6);
   });
-  it('R-NPC-10: sau lưng (0; −2) hoặc xa 5 m (0; 5) → không quay', () => {
+  it('R-NPC-10: sau lưng (0; −2) hoặc xa 8 m (0; 8) → không quay; 7 m trước mặt → nhìn (tầm liếc V-339)', () => {
     expect(lookYaw(0, 0, 0, 0, -2)).toBeNull();
-    expect(lookYaw(0, 0, 0, 0, 5)).toBeNull();
+    expect(lookYaw(0, 0, 0, 0, 8)).toBeNull();
+    expect(lookYaw(0, 0, 0, 1, 7)).not.toBeNull();
+  });
+  it('R-NPC-1: đang nhìn người chơi thấp hơn → đầu + cổ cúi mượt theo `lookPitch`; thôi nhìn → về', () => {
+    const d = new DongTac(TINH['diem-tinh'], 1);
+    const dau = (): number => {
+      const p = d.update(1 / 60, { mps: 0, look: 0, lookPitch: 0.4 });
+      return p.j.head[0] + p.j.neck[0];
+    };
+    const a = d.update(1 / 60, { mps: 0, look: 0 });
+    const goc0 = a.j.head[0] + a.j.neck[0];
+    let g = 0;
+    for (let i = 0; i < 180; i++) g = dau();
+    expect(g - goc0).toBeGreaterThan(0.3);
+    run(d, 4, 0, null);
+    const b = d.update(1 / 60, { mps: 0, look: null, lookPitch: 0.4 });
+    expect(Math.abs(b.j.head[0] + b.j.neck[0] - goc0)).toBeLessThan(0.08);
   });
   it('R-NPC-10: đang thoại thì nhìn cả khi người chơi hơi lệch sau (vẫn kẹp 70°)', () => {
     const y = lookYaw(0, 0, 0, 1, -0.3, true);

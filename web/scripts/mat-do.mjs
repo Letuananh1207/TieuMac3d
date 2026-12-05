@@ -104,7 +104,7 @@ for (const [name, file] of jobs) {
 /** Dò mắt trên ảnh mặt trước của [luoi], dựng lưới mí theo khung [veDau], ghi `data[name]` (hoặc xoá nếu không dò được). */
 async function doVaGhi(name, luoi, tex, midX, veDau, chinh, count, tuy) {
   const img = chupMat(luoi, tex, 320);
-  const kq = tuy?.trang ? doMatTrang(img, midX) : doMat(img, midX);
+  const kq = tuy?.trang ? doMatTrang(img, midX, tuy.nguong) : doMat(img, midX);
   const elips = kq.mat ? kq.mat.map((e) => apChinh(e, chinh)) : null;
   const mats = elips ? elips.map((e) => luoiMi(img, e, kq.da, veDau)) : null;
   // con ngươi động (R-MAT-3, V-272): dò con ngươi vẽ sẵn → miếng vá + vùng đi; thiếu một mắt → cả hai giữ vẽ chết

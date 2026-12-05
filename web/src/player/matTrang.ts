@@ -22,8 +22,18 @@ interface Dom {
   cy: number;
 }
 
-/** Dò cặp mắt tròn trắng; `midX` = trục mặt (đơn vị model). Test `matTrang.test.ts`. */
-export function doMatTrang(img: AnhMat, midX: number): KetQuaDo {
+/** Ngưỡng riêng theo model (V-339 — Long Vương: lòng mắt xám xanh, con ngươi xám — không trắng / đen như Cua, Tôm). */
+export interface NguongTrang {
+  sang?: number;
+  toi?: number;
+  /** cỡ đốm nhỏ nhất (phần ảnh — mặc định 0,004): mắt nhỏ trên mặt to */
+  n?: number;
+}
+
+/** Dò cặp mắt tròn trắng; `midX` = trục mặt (đơn vị model); [ng] ngưỡng riêng (thiếu = mặc định). Test `matTrang.test.ts`. */
+export function doMatTrang(img: AnhMat, midX: number, ng: NguongTrang = {}): KetQuaDo {
+  const sangMin = ng.sang ?? TRANG_SANG;
+  const toiMax = ng.toi ?? NGUOI_TOI;
   const { w, h, rgb, z } = img;
   const N = w * h;
   const mid = (midX - img.x0) * img.s;
@@ -31,7 +41,7 @@ export function doMatTrang(img: AnhMat, midX: number): KetQuaDo {
   const trang = (k: number): boolean => {
     if (!(z[k] > -Infinity)) return false;
     const c = mau(k);
-    return luma(...c) >= TRANG_SANG && Math.max(...c) - Math.min(...c) <= TRANG_RUC;
+    return luma(...c) >= sangMin && Math.max(...c) - Math.min(...c) <= TRANG_RUC;
   };
   const mat_na = new Uint8Array(N);
   const nhan = new Int32Array(N);
@@ -64,11 +74,11 @@ export function doMatTrang(img: AnhMat, midX: number): KetQuaDo {
     for (let y = d.minY; y <= d.maxY; y++)
       for (let x = d.minX; x <= d.maxX; x++) {
         const k = y * w + x;
-        if (z[k] > -Infinity && luma(...mau(k)) < NGUOI_TOI) c++;
+        if (z[k] > -Infinity && luma(...mau(k)) < toiMax) c++;
       }
     return c;
   };
-  const ung = doms.filter((d) => d.n >= 0.004 * N && nguoi(d) >= NGUOI_MIN);
+  const ung = doms.filter((d) => d.n >= (ng.n ?? 0.004) * N && nguoi(d) >= NGUOI_MIN);
   let chon: [Dom, Dom] | null = null;
   let diem = 0;
   for (const a of ung)
@@ -100,7 +110,7 @@ export function doMatTrang(img: AnhMat, midX: number): KetQuaDo {
         const k = y * w + x;
         if (x < 0 || y < 0 || x >= w || y >= h || !(z[k] > -Infinity) || mat_na[k]) continue;
         const c = mau(k);
-        if (luma(...c) >= NGUOI_TOI) vong.push(c);
+        if (luma(...c) >= toiMax) vong.push(c);
       }
   if (!vong.length) return { mat: null, da: [0, 0, 0], loi: 'không thấy da quanh mắt', mat_na };
   const trungVi = (c: number): number => vong.map((v) => v[c]).sort((p, q) => p - q)[vong.length >> 1];

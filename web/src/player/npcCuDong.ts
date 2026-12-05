@@ -34,6 +34,17 @@ export const GIOI_HAN: Readonly<Record<KhopTen, GocKhop>> = {
   duoi: { x: 0.3, y: 0.2, z: 0.1 },
 };
 
+/**
+ * Giới hạn riêng (V-339): Long Vương đứng trên đài cao cúi đầu nhìn người chơi (tới 25° — `gocCui`) — đầu rồng + râu đo uốn
+ * 0,42 rad không xé (cổ dài, râu dài xoè hai bên không chạm vai); thân cúi theo khẽ.
+ */
+export const GIOI_HAN_RIENG: Readonly<Record<string, Partial<Record<KhopTen, GocKhop>>>> = {
+  'long-vuong': { dau: { x: 0.42, y: 0.35, z: 0.14 } },
+};
+
+/** Giới hạn khớp [ten] của NPC [id]. Thuần. */
+export const gioiHan = (ten: KhopTen, id?: string): GocKhop => (id && GIOI_HAN_RIENG[id]?.[ten]) || GIOI_HAN[ten];
+
 const smooth = (v: number): number => {
   const t = Math.min(1, Math.max(0, v));
   return t * t * (3 - 2 * t);
@@ -118,11 +129,13 @@ export interface TrangThaiDong {
   gat: number;
   /** lính trang trí: đứng nghiêm hơn (biên độ nền nửa) */
   im: boolean;
+  /** góc cúi nhìn người chơi (rad, dương = cúi — `gocCui`, V-339); thiếu = 0 */
+  cui?: number;
 }
 
-/** Kẹp một góc khớp theo giới hạn. Thuần. */
-export function kepGoc(ten: KhopTen, g: GocKhop): GocKhop {
-  const h = GIOI_HAN[ten];
+/** Kẹp một góc khớp theo giới hạn (của NPC [id] nếu có riêng). Thuần. */
+export function kepGoc(ten: KhopTen, g: GocKhop, id?: string): GocKhop {
+  const h = gioiHan(ten, id);
   const k = (v: number, m: number): number => Math.max(-m, Math.min(m, v));
   const ra: GocKhop = { x: k(g.x, h.x), y: k(g.y, h.y), z: k(g.z, h.z) };
   if (g.ty !== undefined) ra.ty = k(g.ty, h.ty ?? 0);
@@ -144,7 +157,7 @@ function quy(s: TrangThaiDong): Dong {
   return {
     than: { x: 0.01 * S(0.44, t), y: 0.02 * S(0.13, t), z: thanZ },
     dau: {
-      x: 0.035 + 0.035 * S(0.5, t) + 0.07 * s.gat + 0.025 * noi * S(1.6, t),
+      x: 0.035 + 0.035 * S(0.5, t) + 0.07 * s.gat + 0.025 * noi * S(1.6, t) + 0.5 * (s.cui ?? 0),
       y: s.dauYaw + 0.28 * quay,
       z: -0.5 * thanZ + 0.11 * ngh + 0.02 * S(0.25, t, 1),
     },
@@ -193,31 +206,52 @@ function longNu(s: TrangThaiDong): Dong {
   const nang = 0.5 + 0.5 * S(0.3, t);
   return {
     than: { x: 0, y: 0.04 * S(0.11, t) + 0.1 * xoay, z: 0.025 * S(0.18, t) },
-    dau: { x: 0.02 * S(0.23, t) + 0.05 * s.gat, y: s.dauYaw - 0.05 * xoay, z: 0.05 * S(0.18, t, 0.8) + 0.1 * ngh },
+    dau: { x: 0.02 * S(0.23, t) + 0.05 * s.gat + 0.5 * (s.cui ?? 0), y: s.dauYaw - 0.05 * xoay, z: 0.05 * S(0.18, t, 0.8) + 0.1 * ngh },
     tayP: { x: -0.06 * moi, y: 0, z: -0.06 * nang - 0.14 * moi * (0.6 + 0.4 * S(0.8, t)) },
     tayT: { x: -0.06 * moi, y: 0, z: 0.06 * (0.5 + 0.5 * S(0.3, t, 1.1)) + 0.14 * moi * (0.6 + 0.4 * S(0.8, t, 0.5)) },
   };
 }
 
 /**
- * Long Vương (V-332, model Tripo không xương): uy nghi, chậm — thở sâu, gật khẽ; rảnh vuốt râu rồng (tay áo phải đưa lên
- * trước ngực), chắp tay áo trước bụng, ngắm xa (xoay thân, ngẩng nhẹ); nói thì tay áo phải đưa ra giảng.
+ * Long Vương (V-332, V-339 — người dùng: "mắt và hành động chưa sống động như các nhân vật cùng map"): uy nghi nhưng sống —
+ * thở sâu (ngực nhô, vai nhún ~6 s), lắc lư dồn trọng tâm, đầu gật gù + nghiêng khẽ, đầu thong thả nhìn quanh khi không ai
+ * (đầu dẫn về người chơi trong tầm liếc), **cúi nhìn người chơi dưới đài** (`cui` — đầu 70 %, thân cúi theo); rảnh: vuốt râu rồng
+ * (tay áo phải lên trước ngực, vuốt nhịp), chắp tay áo trước bụng (gật khẽ), ngắm xa + **phất tay áo** trái ra (xoay thân,
+ * ngẩng); nói: tay áo phải đưa ra giảng theo nhịp, đầu gật theo lời. Râu rồng hai bên đung đưa riêng (`npcUon.ts`).
  */
 function longVuong(s: TrangThaiDong): Dong {
   const { t, ranh: r, noi } = s;
   const vuot = ranhK(r, 'vuot-rau');
   const chap = ranhK(r, 'chap-tay');
   const ngam = ranhK(r, 'ngam-xa') * r.ben;
+  const phat = Math.abs(ngam);
   const giang = noi * (1 - vuot) * (1 - chap);
+  const cui = s.cui ?? 0;
+  const tho = S(0.16, t);
+  // nhìn quanh thong thả (hai nhịp chậm lệch nhau — không lặp đều), tắt dần khi đang nói / đang dẫn về người chơi
+  const quanh = 0.12 * S(0.05, t) * (0.6 + 0.4 * S(0.021, t, 1.3)) * (1 - noi) * (1 - Math.min(1, Math.abs(s.dauYaw) * 6));
   return {
-    than: { x: 0.008 * S(0.16, t), y: 0.025 * S(0.09, t) + 0.12 * ngam, z: 0.015 * S(0.13, t), ty: 0.006 * S(0.16, t) },
-    dau: {
-      x: 0.02 * S(0.2, t) + 0.06 * s.gat + 0.05 * vuot - 0.07 * Math.abs(ngam) + 0.02 * noi * S(1.2, t),
-      y: s.dauYaw + 0.08 * ngam,
-      z: 0.02 * S(0.12, t, 0.7),
+    than: {
+      x: 0.02 * tho + 0.12 * cui + 0.015 * giang * S(0.6, t),
+      y: 0.04 * S(0.07, t) + 0.12 * ngam,
+      z: 0.025 * S(0.11, t),
+      ty: 0.012 * tho,
     },
-    tayP: { x: 0.03 * S(0.16, t) - 0.32 * vuot - 0.26 * chap - 0.2 * giang, y: 0, z: 0.2 * vuot + 0.15 * chap - 0.1 * giang + 0.04 * vuot * S(0.7, t) },
-    tayT: { x: 0.03 * S(0.16, t, 1.9) - 0.26 * chap, y: 0, z: -0.15 * chap },
+    dau: {
+      x: 0.035 * S(0.19, t) + 0.08 * s.gat + 0.06 * vuot + 0.05 * chap * S(0.5, t) - 0.07 * phat + 0.035 * noi * S(1.1, t) + 0.7 * cui,
+      y: s.dauYaw + 0.1 * ngam + quanh,
+      z: 0.04 * S(0.1, t, 0.7) + 0.03 * giang * S(0.55, t, 1),
+    },
+    tayP: {
+      x: 0.05 * S(0.16, t) - 0.32 * vuot - 0.26 * chap - 0.22 * giang + 0.07 * giang * S(0.9, t),
+      y: 0,
+      z: 0.2 * vuot + 0.15 * chap - 0.12 * giang + 0.06 * vuot * S(0.7, t) + 0.04 * giang * S(0.9, t, 1),
+    },
+    tayT: {
+      x: 0.05 * S(0.16, t, 1.9) - 0.26 * chap + 0.08 * phat,
+      y: 0,
+      z: 0.03 * S(0.13, t, 0.4) - 0.15 * chap + 0.22 * phat * (0.85 + 0.15 * S(1.2, t)),
+    },
   };
 }
 
@@ -234,7 +268,7 @@ export function cuDong(id: string, s: TrangThaiDong): Dong {
   const f = BANG[id];
   if (!f) return {};
   const ra: Dong = {};
-  for (const [ten, g] of Object.entries(f(s)) as [KhopTen, GocKhop][]) ra[ten] = kepGoc(ten, g);
+  for (const [ten, g] of Object.entries(f(s)) as [KhopTen, GocKhop][]) ra[ten] = kepGoc(ten, g, id);
   return ra;
 }
 

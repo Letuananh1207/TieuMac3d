@@ -222,11 +222,16 @@ export const NPC_UON: Readonly<Record<string, readonly PhanUon[]>> = {
   'long-vuong': [
     khop('than', [0, 0.05, 0], { doc: [0, 1, 0], mem: [0.02, 0.45] }),
     khop('dau', [0, 1.32, 0.02], {
-      cha: 0, doc: [0, 1, 0.4], mem: [-0.04, 0.08], hop: [-0.9, 1.22, -0.6, 0.9, 2.3, 0.8],
+      cha: 0, mat: true, doc: [0, 1, 0.4], mem: [-0.04, 0.08], hop: [-0.9, 1.22, -0.6, 0.9, 2.3, 0.8],
       bo: [[-0.9, 1.0, -0.6, -0.24, 1.42, 0.8], [0.24, 1.0, -0.6, 0.9, 1.42, 0.8]],
     }),
     khop('tayP', [-0.3, 1.2, 0.03], { cha: 0, hop: [-0.95, 0.35, -0.4, -0.25, 1.3, 0.6], mem: [0.05, 0.3] }),
     khop('tayT', [0.3, 1.2, 0.03], { cha: 0, hop: [0.25, 0.35, -0.4, 0.95, 1.3, 0.6], mem: [0.05, 0.3] }),
+    // 4, 5 râu rồng (V-339) hai bên: sợi dài từ mõm vòng ra sau má, phần tự do x 0,36 → 0,61 (y 1,41–1,58, z −0,03 → −0,29 —
+    // đo đỉnh lưới chuẩn hoá); gốc ngay ngoài bờm (x ±0,33), trên vai độn (y ≥ 1,31) → vẫy lên xuống quanh trục ngang vuông góc
+    // sợi râu, lệch nhịp hai bên; theo đầu
+    { goc: [-0.33, 1.47, -0.05], hop: [-0.7, 1.36, -0.36, -0.33, 1.64, 0.02], mem: [0.02, 0.22], truc: [-0.6, 0.25, 0.8], bienDo: 0.16, nhip: 0.33, cha: 1 },
+    { goc: [0.33, 1.47, -0.05], hop: [0.33, 1.36, -0.36, 0.7, 1.64, 0.02], mem: [0.02, 0.22], truc: [0.6, -0.25, 0.8], bienDo: 0.16, nhip: 0.29, pha: 2.1, cha: 1 },
   ],
 };
 

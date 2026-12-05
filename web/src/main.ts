@@ -1163,7 +1163,7 @@ async function boot(): Promise<void> {
     }
     const talkLine = runner?.current?.id ?? null;
     for (const npc of showNearNpcs(npcSet.npcs, pos.x, pos.z)) {
-      npc.watch?.(pos.x, pos.z, npc.id === talkTo ? talkLine : null); // nhìn người chơi, gật khi sang câu (R-NPC-10)
+      npc.watch?.(pos.x, pos.z, npc.id === talkTo ? talkLine : null, pos.y); // nhìn người chơi, gật khi sang câu (R-NPC-10)
       npc.update(dt); // xa từ 35 m → ẩn (R-NPC-1)
     }
     danTranh?.update({ dt, player: pos, camera, covered: paused || covered || loading.active || travelling }); // R-AM-2

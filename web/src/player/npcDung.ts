@@ -17,6 +17,8 @@ import type { Npc } from './npc';
 import { LichRanh, type Ranh } from './npcCuDong';
 import { coNhin, DAU_NGUOI, huongNhin, huongToi, nhipNhun, NHUN, quayToi } from './npcSong';
 import { KHOP_TAY, themRanh } from './ranhXuong';
+import { GLB_HEIGHT } from './glbCharacter';
+import { coLiec, gocCui, MAT_NGUOI_CHOI, MAT_TREN_CAO } from './tamNhin';
 
 /** Nhún khi mở thoại của NPC người: phần biên độ nhún hoạt hình của Long Cung (`NHUN`). */
 export const NHUN_NGUOI = 0.5;
@@ -55,7 +57,9 @@ export function standingMixamoNpc(
   let lastLine: string | null = null;
   let px = 0;
   let pz = 0;
-  let gan = false;
+  let gan = false; // tầm liếc 8 m — mắt nhìn theo (V-339)
+  let ganQuay = false; // tầm quay thân 5 m — mở to mắt khi tới gần (R-MAT-4)
+  let cui = 0;
   let nhin = false;
   let dich = rotY;
   let nhun = -1;
@@ -73,7 +77,7 @@ export function standingMixamoNpc(
     epRanh(ten) {
       ep = ten ? { ten: ten.split('@')[0], k: ten.includes('@') ? Number(ten.split('@')[1]) : null } : null;
     },
-    watch(x0, z0, line) {
+    watch(x0, z0, line, py) {
       px = x0;
       pz = z0;
       dangNoi = line !== null;
@@ -87,7 +91,10 @@ export function standingMixamoNpc(
       const z = root.position.z;
       const d = Math.hypot(px - x, pz - z);
       xa = !cuChiGan(d);
-      gan = coNhin(gan, d, false);
+      gan = coLiec(gan, d);
+      ganQuay = coNhin(ganQuay, d, false);
+      // cúi / ngẩng theo chênh cao mắt NPC ↔ mắt người chơi (V-339)
+      cui = gocCui(root.position.y + root.scale.y * (body.position.y + MAT_TREN_CAO * GLB_HEIGHT), (py ?? root.position.y) + MAT_NGUOI_CHOI, d);
       if (caThan) {
         nhin = coNhin(nhin, d, dangNoi);
         dich = nhin ? huongToi(x, z, px, pz) : rotY;
@@ -106,7 +113,7 @@ export function standingMixamoNpc(
       time += dt;
       if (caThan) body.rotation.y = quayToi(body.rotation.y, dich, dt);
       noi += ((dangNoi ? 1 : 0) - noi) * (1 - Math.exp(-NOI_MUOT * dt));
-      const pose = dong.update(dt, { mps: 0, look });
+      const pose = dong.update(dt, { mps: 0, look, lookPitch: cui });
       const r0: Ranh = ep
         ? { ten: ep.ten, k: ep.k ?? 0.5 - 0.5 * Math.cos(time * 2.2), ben: 1 }
         : xa ? { ten: null, k: 0, ben: 1 } : lich.update(dt);
@@ -120,7 +127,7 @@ export function standingMixamoNpc(
       bob.scale.set(sxz, sy, sxz);
       bob.position.y = pose.lift;
       if (!mi) return;
-      const bc = bieuCam.update(dt, { gan: gan && !xa, cau: lastLine });
+      const bc = bieuCam.update(dt, { gan: ganQuay && !xa, cau: lastLine });
       const m = chop.update(dt, bc);
       mi.dat(m.tren, m.duoi);
       if (!mi.nguoi || !matNhin || xa) return;

@@ -10,6 +10,7 @@
  */
 
 import { sitDang, type DangNgoi } from './dangNgoi';
+import { TAM_NHIN } from './tamNhin';
 
 /** Các khớp động tác điều khiển (tên trung tính, `mixamoRig.ts` đổi sang tên xương Mixamo). */
 export const JOINTS = [
@@ -128,14 +129,14 @@ export function tinhTheoModel(t: Tinh, aPose: number): Tinh {
   return thua > 0 ? { ...t, dangTay: (t.dangTay ?? 0) + thua } : t;
 }
 
-/** R-NPC-10: tầm nhìn người chơi (m), góc quay tối đa (rad), thời gian một lần gật (s). */
-export const LOOK_DIST = 4;
+/** R-NPC-10: tầm nhìn người chơi (m — tầm liếc chung `TAM_NHIN.liec`, V-339), góc quay tối đa (rad), thời gian một lần gật (s). */
+export const LOOK_DIST = TAM_NHIN.liec;
 export const LOOK_MAX = (70 * Math.PI) / 180;
 export const NOD_TIME = 0.6;
 
 /**
  * R-NPC-10: góc quay đầu (rad, `y` dương = về phía trái NPC) để nhìn người chơi ở (px, pz); NPC ở (x, z) mặt trước theo
- * `rotY` (0 = +z). Ngoài 4 m, hoặc người chơi ở nửa sau (không đang thoại) → `null` (quay về hướng gốc). Kẹp ±70°.
+ * `rotY` (0 = +z). Ngoài `LOOK_DIST`, hoặc người chơi ở nửa sau (không đang thoại) → `null` (quay về hướng gốc). Kẹp ±70°.
  */
 export function lookYaw(x: number, z: number, rotY: number, px: number, pz: number, talking = false): number | null {
   const dx = px - x;
@@ -158,6 +159,8 @@ export interface DongTacInput {
   turn?: number;
   /** góc nhìn người chơi (`lookYaw`), `null` = không nhìn */
   look?: number | null;
+  /** góc cúi đầu nhìn người chơi (rad, dương = cúi — `gocCui`, V-339); chỉ dùng khi đang nhìn (`look` khác `null`) */
+  lookPitch?: number;
   /** đang bay (nhảy — R-DIEU-6) */
   air?: boolean;
   /** 0 → 1: ngồi xếp bằng (R-DIEU-7, NPC ngồi R-NPC-6 / R-NPC-9) — nơi gọi làm mượt */
@@ -222,6 +225,7 @@ export class DongTac {
   private shiftTo = 0;
   private nextShift: number;
   private nod = -1;
+  private pitch = 0;
   private rnd: number;
   private runB = 0;
   private airB = 0;
@@ -309,6 +313,7 @@ export class DongTac {
     this.yaw += ((want ?? 0) - this.yaw) * Math.min(1, dt * (want === null ? 1.8 : 3.2));
     const lookW = want === null ? Math.min(1, Math.abs(this.yaw) / 0.2) : 1;
     const yaw = this.yaw + around * (1 - lookW);
+    this.pitch += ((want === null ? 0 : input.lookPitch ?? 0) - this.pitch) * Math.min(1, dt * 2.5);
 
     /* ---- gật ---- */
     let nod = 0;
@@ -325,8 +330,8 @@ export class DongTac {
     set(j.spine, lean * 0.5 + t.cong * 0.4 - t.tho * 0.3 * br * still, -t.xoayVai * mw * s * 0.4, -sh * 0.6);
     set(j.chest, lean * 0.3 + t.cong * 0.4 - t.tho * 0.5 * br * still, -t.xoayVai * mw * s * 0.6 + yaw * 0.2, -sh * 0.5);
     set(j.upperChest, lean * 0.2 + t.cong * 0.2 - t.tho * br * still, 0, 0);
-    set(j.neck, -lean * 0.4 - t.cong * 0.5 + nod * 0.4, yaw * 0.3, sh * 0.4);
-    set(j.head, -lean * 0.3 - t.cong * 0.3 + nod * 0.6 + Math.sin(this.time * 0.5) * 0.02 * still, yaw * 0.5 + t.xoayVai * mw * s * 0.3, sh * 0.3 + Math.sin(this.time * 1.1) * 0.025 * still);
+    set(j.neck, -lean * 0.4 - t.cong * 0.5 + nod * 0.4 + this.pitch * 0.4, yaw * 0.3, sh * 0.4);
+    set(j.head, -lean * 0.3 - t.cong * 0.3 + nod * 0.6 + this.pitch * 0.6 + Math.sin(this.time * 0.5) * 0.02 * still, yaw * 0.5 + t.xoayVai * mw * s * 0.3, sh * 0.3 + Math.sin(this.time * 1.1) * 0.025 * still);
 
     /* ---- tay: vung từ vai, khuỷu trễ nhịp; chạy: vung mạnh, khuỷu gập ---- */
     const swing = (t.vungTay + CHAY.vungTay * rb) * mw * (1 - ab);

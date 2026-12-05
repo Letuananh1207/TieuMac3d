@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { coNhin, gocGon, huongToi, NHIN_TRE, NHIN_VAO, NHUN, nhipNhun, quayToi } from './npcSong';
 
 describe('Chủ trò Long Cung quay thân nhìn người chơi, nhún khi mở thoại (R-NPC-12, V-266)', () => {
-  it('R-NPC-12: vào tầm nói (< 2,5 m) thì nhìn, ra quá 3 m mới thôi; đang thoại luôn nhìn', () => {
-    expect(NHIN_VAO).toBe(2.5);
-    expect(coNhin(false, 2.4, false)).toBe(true);
-    expect(coNhin(false, 2.6, false)).toBe(false);
-    expect(coNhin(true, 2.8, false)).toBe(true); // đang nhìn: chưa quay về ở mép
+  it('R-NPC-1/12: vào tầm quay thân (< 5 m — V-339) thì nhìn, ra quá 6 m mới thôi; đang thoại luôn nhìn', () => {
+    expect(NHIN_VAO).toBe(5);
+    expect(NHIN_VAO + NHIN_TRE).toBe(6);
+    expect(coNhin(false, 4.9, false)).toBe(true);
+    expect(coNhin(false, 5.1, false)).toBe(false);
+    expect(coNhin(true, 5.8, false)).toBe(true); // đang nhìn: chưa quay về ở mép
     expect(coNhin(true, NHIN_VAO + NHIN_TRE, false)).toBe(false);
     expect(coNhin(false, 10, true)).toBe(true);
   });

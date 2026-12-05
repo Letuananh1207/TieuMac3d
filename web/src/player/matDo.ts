@@ -78,6 +78,7 @@ export const MAT_CHINH: Readonly<Record<string, MatChinh>> = {
   'go-mo': { tat: 'mắt vẽ sẵn nhắm cười (^^) — không có mắt mở để chớp' },
   'chuong-quy': { tat: 'mắt vẽ sẵn nhắm cười (^^) — không có mắt mở để chớp' },
   'cua-tuong': { dy: -0.06, ky: 0.92 }, // mắt lồi trên cuống: đáy lưới mí rơi vào khe tối dưới mắt trái → nâng / thu nhẹ
+  'long-vuong': { kx: 1.25, ky: 1.35 }, // V-339: đốm lòng mắt xám chỉ phần giữa mắt dài xếch → nới elip phủ cả khoé
   'quy-thua-tuong': { tat: 'mắt vẽ sẵn híp cười (^^) — không có mắt mở để chớp' },
 };
 
@@ -85,13 +86,14 @@ export const MAT_CHINH: Readonly<Record<string, MatChinh>> = {
  * Model tĩnh không xương (V-266 — chủ trò Long Cung): vùng mặt để dò mắt thay cho xương `Head`, toạ độ model đã chuẩn hoá như
  * app (`loadGlbModel`: cao 2,1 m, chân y = 0, tâm x / z = 0, mặt trước +z) — x, y (m); **giữa vùng x = trục mặt** (cặp mắt đối xứng qua đó). Đo trên ảnh soát `model:mat`.
  */
-export const MAT_VUNG: Readonly<Record<string, { x: [number, number]; y: [number, number]; trang?: boolean; nguoi?: 'trang' | 'mong' }>> = {
+export const MAT_VUNG: Readonly<Record<string, { x: [number, number]; y: [number, number]; trang?: boolean; nguoi?: 'trang' | 'mong'; nguong?: { sang?: number; toi?: number; n?: number } }>> = {
   // dải mắt giữa vành mũ trụ và miệng; mắt lồi tròn trắng (mặt nướng sáng tối lệch hai bên → dò đốm trắng — `matTrang.ts`)
   'cua-tuong': { x: [-0.32, 0.4], y: [1.05, 1.55], trang: true, nguoi: 'trang' },
   // dải mắt dưới vành mũ sắt; mắt tròn trắng to
   'tom-binh': { x: [-0.34, 0.34], y: [1.14, 1.56], trang: true, nguoi: 'trang' },
   // mặt giữa hai mảng tóc, cằm → chân tóc (mặt lệch về −x: đuôi bên +x kéo tâm khung bao); mắt anime mống xanh ngọc to
   'long-nu': { x: [-0.4, 0.14], y: [1.28, 1.72], nguoi: 'mong' },
+  'long-vuong': { x: [-0.17, 0.18], y: [1.53, 1.6], trang: true, nguoi: 'mong', nguong: { sang: 120, toi: 90, n: 0.0007 } },
 };
 
 export const luma = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b;

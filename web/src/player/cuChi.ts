@@ -158,12 +158,13 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
   },
   'long-nu': { ranh: [r('moi', 2.8), r('nghieng', 2.6), r('xoay', 3.2)], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
   // Long Vương (V-332 — thầy Long Cung, model Tripo **không xương** như các NPC Long Cung — rig Tripo không chuẩn): cử động
-  // khớp code `npcCuDong.ts` / `npcUon.ts`; vuốt râu rồng, chắp tay, ngắm xa. Đầu rồng không dò được mắt → không chớp / con ngươi.
+  // khớp code `npcCuDong.ts` / `npcUon.ts`; vuốt râu rồng, chắp tay, ngắm xa + phất tay áo; râu rồng đung đưa. Mắt (V-339): dò
+  // đốm lòng mắt xám xanh ngưỡng riêng (`MAT_VUNG`) → chớp + con ngươi trong mống liếc theo người chơi, mở to khi tới gần
   'long-vuong': {
-    ranh: [r('vuot-rau', 3), r('chap-tay', 2.8), r('ngam-xa', 3.2)],
+    ranh: [r('vuot-rau', 3), r('chap-tay', 2.8), r('ngam-xa', 3.4)],
     nhin: 'ca-than',
     gat: true,
-    mat: { conNguoi: false, moTo: 0 },
+    mat: { conNguoi: true, moTo: 1 },
   },
   // ---- Thôn Hạnh Hoa (V-335 đợt 1) — thế khối (chưa có model): cử động khối `khoiCuDong.ts`, quay cả khối nhìn ----
   'truong-lang': { ranh: [r('cui-gat', 2.8), r('nghieng-than', 3)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },

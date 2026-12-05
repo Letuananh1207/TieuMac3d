@@ -544,7 +544,7 @@ async function boot(): Promise<void> {
     choCa?.(dt);
     for (const npc of npcSet.npcs) {
       // như app: NPC nhìn nhân vật; `?thoai=<mã NPC>` giả đang thoại với NPC đó (chụp — V-266)
-      npc.watch?.(character.root.position.x, character.root.position.z, query.get('thoai') === npc.id ? 'xem' : null);
+      npc.watch?.(character.root.position.x, character.root.position.z, query.get('thoai') === npc.id ? 'xem' : null, character.root.position.y);
       npc.update(dt);
     }
     // ?nhin-npc: tâm nhìn đặt ngay chỗ NPC → "người chơi" chắn trước mặt Lão Canh, ông đứng chờ mãi — dùng chỗ camera (V-292)

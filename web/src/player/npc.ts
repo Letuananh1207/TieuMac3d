@@ -14,6 +14,7 @@ import { GLB_HEIGHT, loadGlbCharacter, loadGlbModel } from './glbCharacter';
 import { mixamoRig } from './mixamoRig';
 import { createMiMat } from './miMat';
 import { createLongCungBlock, hasLongCungBlock } from './npcLongCung';
+import { TAM_NHIN } from './tamNhin';
 import { coNhin, GAT_DAI, huongToi, nhipGat, nhipNhun, NHUN, quayToi, songDong } from './npcSong';
 
 /** Bán kính vật cản tròn của NPC (R-NPC-1). */
@@ -21,7 +22,7 @@ export const NPC_RADIUS = 0.45;
 /** R-NPC-1: NPC cách nhân vật từ khoảng này (m) trở lên thì ẩn (không vẽ, không cử động). */
 export const NPC_HIDE_DIST = 35;
 /** R-NPC-2: người chơi gần hơn khoảng này (m) thì hiện nút "Nói chuyện". */
-export const NPC_TALK_DIST = 2.5;
+export const NPC_TALK_DIST: number = TAM_NHIN.noi;
 
 /** Model NPC: `design/models/<mã>.glb` (tạo bằng /tai-nguyen). Vite gói file vào bản build (offline). */
 const MODELS = import.meta.glob('../../../design/models/*.glb', { query: '?url', import: 'default', eager: true }) as Record<
@@ -86,7 +87,8 @@ export interface Npc {
    * R-NPC-10 (NPC có xương chuẩn): người chơi đang ở (px, pz); `line` = mã câu thoại đang hiện nếu đang thoại với NPC
    * này, không thì `null` — đổi câu thì gật. Gọi trước `update` mỗi khung; NPC khác bỏ qua.
    */
-  watch?(px: number, pz: number, line: string | null): void;
+  /** [py] = cao chân người chơi (m) — cúi / ngẩng đầu theo chênh cao (V-339); thiếu = cùng nền với NPC */
+  watch?(px: number, pz: number, line: string | null, py?: number): void;
   /** bộ động tác (NPC có xương chuẩn) — phòng thử Canvas 3D `?dang=dong-tac` chỉnh `tinh` trực tiếp */
   readonly dong?: DongTac;
   /** vật cản tròn của NPC (`placeNpcs` gắn) — NPC biết đi dời `x`, `z` theo mình (R-NPC-7) */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baoRanh, cuDong, dauDan, GIOI_HAN, kepGoc, KIEU_RANH, KIEU_RANH_IM, LichRanh, NGHI, VAO_RA, type TrangThaiDong } from './npcCuDong';
+import { baoRanh, cuDong, dauDan, GIOI_HAN, gioiHan, kepGoc, KIEU_RANH, KIEU_RANH_IM, LichRanh, NGHI, VAO_RA, type TrangThaiDong } from './npcCuDong';
 import { cuChiCua } from './cuChi';
 import { NPC_UON, type KhopTen } from './npcUon';
 
@@ -129,7 +129,7 @@ describe('V-276 đợt 3: cử chỉ Long Cung dời về bảng chung CU_CHI �
       'cua-tuong': [{ ten: 'chao', dai: 2.4 }, { ten: 'dem', dai: 2.2 }, { ten: 'nhun', dai: 1.6 }],
       'tom-binh': [{ ten: 'ngo', dai: 2.6 }, { ten: 'vay', dai: 2.4 }, { ten: 'duoi', dai: 1.6 }],
       'long-nu': [{ ten: 'moi', dai: 2.8 }, { ten: 'nghieng', dai: 2.6 }, { ten: 'xoay', dai: 3.2 }],
-      'long-vuong': [{ ten: 'vuot-rau', dai: 3 }, { ten: 'chap-tay', dai: 2.8 }, { ten: 'ngam-xa', dai: 3.2 }],
+      'long-vuong': [{ ten: 'vuot-rau', dai: 3 }, { ten: 'chap-tay', dai: 2.8 }, { ten: 'ngam-xa', dai: 3.4 }],
     });
     for (const id of ID) expect(KIEU_RANH[id]).toBe(cuChiCua(id).ranh);
     expect(cuChiCua('tom-binh').mat.limDim).toBe(true);
@@ -159,9 +159,9 @@ describe('Long Vương model Tripo không xương (V-332) — cử động khớ
     for (const k of ['than', 'dau', 'tayP', 'tayT'] as KhopTen[]) expect(ten.has(k), k).toBe(true);
     const l = new LichRanh(2.2, KIEU_RANH['long-vuong']);
     for (let f = 0; f < 1800; f++) {
-      const d = cuDong('long-vuong', tt({ t: f / 30, ranh: l.update(1 / 30), noi: f % 300 < 90 ? 1 : 0, dauYaw: 0.25, gat: 1 }));
+      const d = cuDong('long-vuong', tt({ t: f / 30, ranh: l.update(1 / 30), noi: f % 300 < 90 ? 1 : 0, dauYaw: 0.25, gat: 1, cui: 0.44 }));
       for (const [k, g] of Object.entries(d) as [KhopTen, NonNullable<(typeof d)[KhopTen]>][]) {
-        const h = GIOI_HAN[k];
+        const h = gioiHan(k, 'long-vuong');
         for (const c of ['x', 'y', 'z'] as const) expect(Math.abs(g[c])).toBeLessThanOrEqual(h[c] + 1e-9);
       }
     }
@@ -177,5 +177,47 @@ describe('Long Vương model Tripo không xương (V-332) — cử động khớ
     expect(chap.tayT!.z).toBeLessThan(-0.05);
     const ngam = lv({ ranh: { ten: 'ngam-xa', k: 1, ben: -1 } });
     expect(ngam.than!.y).toBeLessThan(-0.08);
+  });
+});
+
+describe('Long Vương sống động (V-339) — thở, nhìn quanh, cúi nhìn người chơi, giảng, phất tay áo', () => {
+  const lv = (o: Partial<TrangThaiDong> = {}) => cuDong('long-vuong', tt(o));
+  const bien = (f: (t: number) => number): number => {
+    const v = Array.from({ length: 400 }, (_, i) => f(i * 0.05));
+    return Math.max(...v) - Math.min(...v);
+  };
+  it('R-NPC-15: rảnh vẫn động rõ — thở (thân x, ty), gật gù / nghiêng đầu, đầu nhìn quanh khi không ai', () => {
+    expect(bien((t) => lv({ t }).than!.x)).toBeGreaterThan(0.03);
+    expect(bien((t) => lv({ t }).than!.ty!)).toBeGreaterThan(0.02);
+    expect(bien((t) => lv({ t }).dau!.x)).toBeGreaterThan(0.06);
+    expect(bien((t) => lv({ t }).dau!.z)).toBeGreaterThan(0.06);
+    expect(bien((t) => lv({ t }).dau!.y)).toBeGreaterThan(0.1);
+    // đang dẫn đầu về người chơi → thôi nhìn quanh, đầu theo `dauYaw`
+    expect(bien((t) => lv({ t, dauYaw: 0.25 }).dau!.y)).toBeLessThan(0.02);
+  });
+  it('R-NPC-1: cúi đầu nhìn người chơi dưới đài — đầu cúi theo `cui`, thân cúi khẽ, trong giới hạn riêng', () => {
+    const a = lv({ cui: 0 });
+    const b = lv({ cui: 0.4 });
+    expect(b.dau!.x - a.dau!.x).toBeGreaterThan(0.25);
+    expect(b.than!.x - a.than!.x).toBeGreaterThan(0.03);
+    expect(b.dau!.x).toBeLessThanOrEqual(gioiHan('dau', 'long-vuong').x);
+    expect(gioiHan('dau', 'quy-thua-tuong')).toBe(GIOI_HAN.dau);
+  });
+  it('R-NPC-15: nói → tay áo phải giảng theo nhịp; ngắm xa → phất tay áo trái ra', () => {
+    expect(bien((t) => lv({ t, noi: 1 }).tayP!.x)).toBeGreaterThan(0.1);
+    expect(lv({ noi: 1 }).tayP!.x).toBeLessThan(lv().tayP!.x - 0.15);
+    expect(lv({ ranh: { ten: 'ngam-xa', k: 1, ben: 1 } }).tayT!.z).toBeGreaterThan(lv().tayT!.z + 0.15);
+  });
+  it('R-NPC-15: râu rồng hai bên đung đưa riêng (theo đầu, lệch nhịp); khung mắt theo đầu', () => {
+    const rau = NPC_UON['long-vuong'].filter((p) => !p.ten);
+    expect(rau.length).toBe(2);
+    for (const p of rau) {
+      expect(p.cha).toBe(1);
+      expect(p.bienDo).toBeGreaterThan(0.1);
+      expect(Math.abs(p.goc[0])).toBeGreaterThan(0.3); // ngoài bờm, không kéo mặt
+      expect(p.hop[1]).toBeGreaterThan(1.32); // trên vai độn (≈ 1,31)
+    }
+    expect(rau[0].nhip !== rau[1].nhip).toBe(true);
+    expect(NPC_UON['long-vuong'].find((p) => p.ten === 'dau')?.mat).toBe(true);
   });
 });

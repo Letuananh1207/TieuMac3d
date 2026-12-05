@@ -14,10 +14,12 @@ import { createMiMat } from './miMat';
 import { cuChiCua, RANH_TRANG_TRI } from './cuChi';
 import { cuDong, dauDan, LichRanh, type Ranh } from './npcCuDong';
 import { NPC_UON, uonModel } from './npcUon';
+import { GLB_HEIGHT } from './glbCharacter';
+import { coLiec, gocCui, MAT_NGUOI_CHOI, MAT_TREN_CAO, TAM_NHIN } from './tamNhin';
 
-/** Vào tầm này (m) thì quay nhìn người chơi (= tầm nút "Nói chuyện" R-NPC-2); ra quá `+ NHIN_TRE` mới quay về (khỏi giật ở mép). */
-export const NHIN_VAO = 2.5;
-export const NHIN_TRE = 0.5;
+/** Vào tầm này (m) thì quay cả thân nhìn người chơi; ra quá `+ NHIN_TRE` mới quay về (khỏi giật ở mép) — `TAM_NHIN` (V-339). */
+export const NHIN_VAO = TAM_NHIN.quay;
+export const NHIN_TRE = TAM_NHIN.quayVe - TAM_NHIN.quay;
 /** Quay thân: hằng mượt (1/s) và tốc độ tối đa (rad/s) — từ từ, không xoay phắt. */
 const QUAY_MUOT = 3;
 const QUAY_MAX = 2.4;
@@ -100,7 +102,7 @@ export interface EpMat {
 
 /** NPC tĩnh Long Cung đã dựng: `watch` / `update` như `Npc` của `npc.ts`. */
 export interface NpcSong {
-  watch(px: number, pz: number, line: string | null): void;
+  watch(px: number, pz: number, line: string | null, py?: number): void;
   update(dt: number): void;
   epMat(ep: EpMat | null): void;
   epRanh(ten: string | null): void;
@@ -127,6 +129,8 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   const bieuCam = new BieuCamMat(seed, !!muc.mat.limDim && !im);
   const dich3 = new THREE.Vector3();
   let gan = false;
+  // tầm quay thân (5 m) — mở to mắt / nhướn mày khi người chơi tới gần (R-MAT-4); `gan` = tầm liếc 8 m (V-339)
+  let ganQuay = false;
   let nhuong = 0;
   let ep: EpMat | null = null;
   let px = 0;
@@ -138,6 +142,10 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
   let noi = 0;
   let dangNoi = false;
   let lastLine: string | null = null;
+  // cúi / ngẩng đầu nhìn người chơi theo chênh cao (V-339): đích (rad), hiện tại (mượt)
+  let cuiDich = 0;
+  let cui = 0;
+  let huongP = 0;
   // cử động cả thân (V-274): lịch động tác rảnh riêng mỗi NPC (hạt giống theo chỗ đứng → lệch pha), đầu dẫn về người chơi,
   // gật theo câu thoại
   const lich = new LichRanh(seed * 7.3 + 1, im ? RANH_TRANG_TRI : muc.ranh);
@@ -151,7 +159,7 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
     epRanh(ten) {
       epRanh = ten;
     },
-    watch(x0, z0, line) {
+    watch(x0, z0, line, py) {
       px = x0;
       pz = z0;
       dangNoi = line !== null;
@@ -164,7 +172,12 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
       const x = root.position.x;
       const z = root.position.z;
       const d = Math.hypot(px - x, pz - z);
-      gan = coNhin(gan, d, false); // tầm mắt (cả Tôm Binh trang trí — chỉ đảo mắt, không quay)
+      ganQuay = coNhin(ganQuay, d, false);
+      gan = coLiec(gan, d); // tầm liếc đầu + mắt (cả Tôm Binh trang trí — chỉ đảo mắt, không quay) — V-339
+      huongP = huongToi(x, z, px, pz);
+      // mắt NPC (chân + cao model × 0,74) so mắt người chơi → cúi / ngẩng (V-339)
+      const matNpc = root.position.y + root.scale.y * (body.position.y + MAT_TREN_CAO * GLB_HEIGHT);
+      cuiDich = gan || dangNoi ? gocCui(matNpc, (py ?? root.position.y) + MAT_NGUOI_CHOI, d) : 0;
       if (im) return;
       nhin = coNhin(nhin, d, dangNoi);
       dich = nhin ? huongToi(x, z, px, pz) : rotY;
@@ -177,18 +190,23 @@ export function songDong(spec: NpcSpec, k: KhungNpc, url: string, im: boolean): 
       bob.scale.set(n.sxz, n.sy * (1 + Math.sin(time * 2) * 0.012), n.sxz);
       bob.rotation.z = Math.sin(time * 1.1) * 0.012;
       noi += ((dangNoi ? 1 : 0) - noi) * (1 - Math.exp(-NOI_MUOT * dt));
-      const bc = bieuCam.update(dt, { gan, cau: lastLine });
+      const bc = bieuCam.update(dt, { gan: ganQuay, cau: lastLine });
       // nhướn (lông mày bạc Quy Thừa Tướng): nửa chừng khi người chơi trong tầm / đang thoại + vọt lên nhịp "mở to"
-      nhuong += ((gan || dangNoi ? 0.55 : 0) - nhuong) * (1 - Math.exp(-NOI_MUOT * dt));
+      nhuong += ((ganQuay || dangNoi ? 0.55 : 0) - nhuong) * (1 - Math.exp(-NOI_MUOT * dt));
       // đầu dẫn trước thân khi thân đang quay về người chơi (lệch còn lại sau khi thân quay xong → 0)
-      const dauDich = nhin ? dauDan(gocGon(dich - body.rotation.y)) : 0;
+      // trong tầm liếc (chưa quay thân): đầu ngoảnh về người chơi ở nửa trước (V-339)
+      const lechP = gocGon(huongP - body.rotation.y);
+      const dauDich = nhin ? dauDan(gocGon(dich - body.rotation.y)) : gan && !im && Math.abs(lechP) < Math.PI / 2 ? dauDan(lechP) : 0;
+      cui += (cuiDich - cui) * (1 - Math.exp(-3 * dt));
       dauYaw += (dauDich - dauYaw) * (1 - Math.exp(-4 * dt));
       const g = nhipGat(gat);
       if (gat >= 0 && (gat += dt) >= GAT_DAI) gat = -1;
       // động tác rảnh: đang thoại thì lặng dần (chỉ còn động tác nói)
-      const r0: Ranh = epRanh ? { ten: epRanh, k: 0.5 - 0.5 * Math.cos(time * 2.2), ben: 1 } : lich.update(dt);
+      // ghim để chụp (`?ranh=<kiểu>[@k]` — như `npcDung.ts`; V-339: trước đây `@k` lọt vào tên → không động)
+      const [epTen, epK] = epRanh ? epRanh.split('@') : [];
+      const r0: Ranh = epTen ? { ten: epTen, k: epK !== undefined ? Number(epK) : 0.5 - 0.5 * Math.cos(time * 2.2), ben: 1 } : lich.update(dt);
       const ranh = { ...r0, k: r0.k * (1 - noi) };
-      const dong = cuDong(spec.id, { t: time, ranh, noi, dauYaw, gat: g, im });
+      const dong = cuDong(spec.id, { t: time, ranh, noi, dauYaw, gat: g, im, cui });
       uon?.update(time, noi, ep ? ep.to : Math.min(1, nhuong + 0.45 * bc.to), dong);
       if (mi) {
         const m = chop.update(dt, bc);
