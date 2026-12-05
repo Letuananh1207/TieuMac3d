@@ -32,6 +32,7 @@ export function swimWorld(spec: SceneSpec): SwimWorld {
     { x: sea.palace.x, z: sea.palace.z, r: sea.palace.plinthR + 1, h: 99 },
     ...sea.shellHouses.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.4, h: s.h + 1.5 })),
     ...sea.towers.map((s) => ({ x: s.x, z: s.z, r: s.size + 0.5, h: 99 })),
+    ...sea.halls.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.5, h: 99 })), // giảng điện (V-332, dời giữa vùng V-337)
     ...sea.dragonPillars.map((s) => ({ x: s.x, z: s.z, r: 0.8, h: s.h + 0.8 })),
     ...sea.pillars.map((s) => ({ x: s.x, z: s.z, r: 1.2, h: s.h + 0.5 })),
     ...sea.coralTrees.map((s) => ({ x: s.x, z: s.z, r: s.r + 1.2, h: 4.2, soft: true })),

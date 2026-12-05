@@ -73,20 +73,20 @@ describe('Long Cung trang trí (V-278, R-HANH-10)', () => {
 
   it('ô vật nhỏ ẩn khi tâm ô cách nhân vật từ 38 m (như NPC — R-NPC-1)', () => {
     expect(DECOR_HIDE_DIST).toBe(38);
-    const c = decorCell(4, 4);
+    const c = decorCell(22, 33);
     expect(decorCellShown(c.cx, c.cz, c.cx + 37.9, c.cz)).toBe(true);
     expect(decorCellShown(c.cx, c.cz, c.cx + 38, c.cz)).toBe(false);
     const cells = scene.children.filter((o) => o.name === 'trang-tri-o');
     expect(cells.length).toBeGreaterThan(10);
     world.update(0.016, { x: spec.player.start[0], z: spec.player.start[1] });
     const centre = (g: THREE.Object3D): THREE.Vector3 => new THREE.Box3().setFromObject(g, true).getCenter(new THREE.Vector3());
-    const nearPalace = cells.filter((g) => Math.hypot(centre(g).x - 4, centre(g).z - 4) < 14);
+    const nearPalace = cells.filter((g) => Math.hypot(centre(g).x - spec.seaFloor.palace.x, centre(g).z - spec.seaFloor.palace.z) < 14);
     const nearStart = cells.filter((g) => Math.hypot(centre(g).x - spec.player.start[0], centre(g).z - spec.player.start[1]) < 12);
     expect(nearPalace.length).toBeGreaterThan(0);
-    expect(nearPalace.every((g) => !g.visible)).toBe(true); // quanh cung (cách bãi hạc ≈ 60 m) ẩn
+    expect(nearPalace.every((g) => !g.visible)).toBe(true); // quanh cung (cách bãi hạc ≈ 42 m — V-337) ẩn
     expect(nearStart.length).toBeGreaterThan(0);
     expect(nearStart.every((g) => g.visible)).toBe(true);
-    world.update(0.016, { x: 4, z: 20 }); // lên quảng trường → quanh cung hiện
+    world.update(0.016, { x: 10, z: 31 }); // lên quảng trường → quanh cung hiện
     expect(nearPalace.every((g) => g.visible)).toBe(true);
   });
 });

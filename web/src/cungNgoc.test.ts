@@ -75,8 +75,14 @@ describe('Long Cung — đi được (V-110)', () => {
     expect(clearanceAt(colliders, ...spec.portals[0].arrive.at)).toBeGreaterThan(0.5);
   });
 
-  it('R-HANH-10: Cung Vỏ Sò (4; 4) trên nền san hô hai bậc (mỗi bậc 0,5 m) — bước lên được tới trước cửa, mặt nền cao 1 m', () => {
-    expect(p).toMatchObject({ enabled: true, x: 4, z: 4, plinthR: 10, plinthH: 1 });
+  it('R-HANH-10: Cung Vỏ Sò (22; 33) đông Quảng Trường (V-337) trên nền san hô hai bậc (mỗi bậc 0,5 m) — bước lên được tới trước cửa, mặt nền cao 1 m', () => {
+    expect(p).toMatchObject({ enabled: true, x: 22, z: 33, plinthR: 10, plinthH: 1 });
+    // cửa quay tây ra quảng trường; nền không lấn quảng trường, lối nhánh đông bắc, bãi Chòi Tuần Biển
+    const [dx] = palaceToWorld(p, 0, p.plinthR);
+    expect(dx).toBeLessThan(p.x - p.plinthR + 0.5);
+    const plaza = sea.plazas[0];
+    expect(Math.hypot(p.x - plaza.x, p.z - plaza.z)).toBeGreaterThan(plaza.r + p.plinthR + 1.5);
+    expect(at(...palaceToWorld(p, 0, p.plinthR + 1))).toBe(true); // lối cát ngắn từ quảng trường tới bậc
     const [sx, sz] = palaceToWorld(p, 0, p.plinthR + 2); // trước bậc tím, ngoài nền
     const [tx, tz] = palaceToWorld(p, 0, p.plinthR - 2.5); // trên nền, trước cửa
     expect(at(sx, sz)).toBe(true);
@@ -241,8 +247,8 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
     expect(at(13.1, 52.5)).toBe(true); // lối nhánh đông nam
     expect(at(-10.8, 21.2)).toBe(true); // lối nhánh tây bắc
     expect(at(13.2, 23)).toBe(true); // lối nhánh đông bắc
-    expect(at(20, 36)).toBe(true); // giữa hai lối nhánh đông
-    expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // bậc tím trước cửa vẫn trống
+    expect(at(13, 44)).toBe(true); // giữa hai lối nhánh đông (giữa Cung Vỏ Sò và Phố San Hô — V-337)
+    expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // lối vào giảng điện (cuối trục) vẫn trống — V-337
   });
 
   it('R-TRO-1: cụm vật chặn (lưới phơi, ba hang, án ngọc, vỏ trai); các chỗ cách nhau ≥ 30 m (V-277) — không co cụm', () => {

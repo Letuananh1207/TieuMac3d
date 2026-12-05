@@ -55,7 +55,7 @@ export const SIGNPOST = {
   minLen: 1.2,
   maxLen: 2.2,
   maxBlades: 4,
-  maxChars: 18,
+  maxChars: 20,
 } as const;
 
 /** Dài tấm theo số ký tự (chữ dài thì dài tấm, tới `maxLen` rồi ép chữ hẹp lại). Thuần. */
