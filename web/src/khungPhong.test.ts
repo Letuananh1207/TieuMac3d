@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { screenFov } from './input/khungMan';
 import { describe, expect, it } from 'vitest';
 import { loadScene } from './scene/loadSpec';
 import { clampFrameYaw, fitDistance, framePoints, placeFrame } from './input/khungPhong';
@@ -17,7 +16,7 @@ function onScreen(cam: THREE.PerspectiveCamera, x: number, y: number, z: number)
 }
 
 function framedCamera(aspect: number, player: THREE.Vector3): THREE.PerspectiveCamera {
-  const cam = new THREE.PerspectiveCamera(screenFov(spec.camera.fov, aspect, spec.camera.minHFov, spec.camera.maxFov), aspect, 0.1, 200); // như app (R-DIEU-11)
+  const cam = new THREE.PerspectiveCamera(spec.camera.fov, aspect, 0.1, 200);
   const orbit = new OrbitCamera(spec.camera);
   orbit.viewAspect = aspect;
   orbit.update(cam, player, 0, true);

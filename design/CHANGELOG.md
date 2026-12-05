@@ -16,12 +16,6 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Không chữ / chữ Hán (R-HUD-4).
 - Cách làm: Gemini web (gói Pro) — Claude Desktop lái Chrome, một tab, mỗi hướng một chat; đính kèm `long-cung-cong-trinh/toan-canh.png`, `thuy-ta.png`, `models/anh/nhan-vat-truoc.png`; câu lệnh khối `chung` + `a-thuy-tinh-giang-dien` của phiếu.
 - Sau: vị trí chưa chọn (phiếu đề xuất 1: đông Quảng Trường quanh (19; 31), mặt quay tây) → `/canh` + `/lead` V-332: công trình giảng điện trong `design/scene/bong-lai.json` (dùng lại `dinh` vuông lớn + vách khối trong suốt + đài / bình phong / đệm prop mới), `scene:check`, đo draw call / fps.
-## 2026-12-05.2 — Camera góc chuẩn xa + cao hơn, trong nhà kiểu nhà búp bê (V-334 đợt 1)
-
-- Loại: cảnh 3D — **ngoại hình** (camera) · phiếu `docs/y_tuong/2026-12-05-goc-nhin-camera.md` · người dùng chọn 2026-12-05 (phương án C, làm đợt 1 = B; màn ngang là chính; trong nhà ẩn hẳn; không nút đổi góc). Phiên code V-334 làm thay việc thiết kế.
-- `camera.near` mọi cảnh (trừ gian trong `nha-ta-trong`): 4,2 m / 0,32 rad (≈ 18°) → **7,5 m / 0,45 rad (≈ 26°)** — `scene.json`, `bong-lai`, `giang-nam`, `nha-ta`, `nong-trai`, `rung-truc`, `to-lua`, `truong-thanh`, `tu-cam-thanh`.
-- Trường mới (mặc định ở `web/src/scene/spec.ts`, cảnh không ghi = dùng mặc định): `camera.minHFov` 40 / `camera.maxFov` 75 (màn dọc nới góc — R-DIEU-11) · `camera.occlusion.raise` 60 (nâng trước, kéo gần sau — R-DIEU-4) · `camera.room` { maxDist 9, minPitch 50 } (trong nhà — R-HUD-2).
-- Luật: R-DIEU-3, R-DIEU-4, R-DIEU-11 (mới), R-HUD-2. Ảnh `docs/tasks/anh/V334-dot1-*.jpg`.
 
 ## 2026-12-05.1 — Hình trò Dây ngọc thành câu (V-325)
 

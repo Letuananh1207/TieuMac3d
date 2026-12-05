@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ORBIT, OrbitCamera } from './orbitCamera';
-import { DEFAULT_OCCLUSION, liftedPitch, occlusionFit, withGround, type SightLine } from './tranhCan';
+import { DEFAULT_OCCLUSION, liftedPitch, occlusionFit, type SightLine } from './tranhCan';
 
 const o = DEFAULT_OCCLUSION;
 const DEG = Math.PI / 180;
@@ -65,56 +65,5 @@ describe('camera thường tránh vật đặc (R-DIEU-4, V-203)', () => {
     expect(halfway).toBeLessThan(5.5);
     step(2);
     expect(cam.position.distanceTo(new THREE.Vector3(0, 1.2, 0))).toBeGreaterThan(5.8); // trong nhà tối đa 6 m (R-HUD-2)
-  });
-});
-
-describe('vật đặc: nâng trước, kéo gần sau (R-DIEU-4, V-334)', () => {
-  const r = { ...o, raise: 60 };
-  it('R-DIEU-4: tường vừa (3,1 m, cách 2,75 m) → giữ khoảng cách, chỉ nâng góc tới khi thấy đầu qua đỉnh tường', () => {
-    const fit = occlusionFit(r, new THREE.Vector3(0, 1.2, 0), -Math.PI / 2, 0.45, 7.5, wallAt(-2.75, 3.1));
-    expect(fit.dist).toBe(7.5);
-    expect(fit.pitch).toBeGreaterThan(0.45);
-    expect(fit.pitch).toBeLessThanOrEqual(60 * DEG + 1e-9);
-    // tia qua đỉnh tường
-    expect(1.2 + 2.75 * Math.tan(fit.pitch)).toBeGreaterThanOrEqual(3.1);
-  });
-
-  it('R-DIEU-4: nâng hết (60°) vẫn chắn (nhà cao) → mới kéo gần, đứng trước vật chắn', () => {
-    const fit = occlusionFit(r, new THREE.Vector3(0, 1.2, 0), -Math.PI / 2, 0.45, 7.5, wallAt(-2.75, 40));
-    expect(fit.dist).toBeLessThan(7.5);
-    expect(fit.pitch).toBeCloseTo(60 * DEG, 9);
-    expect(-Math.cos(fit.pitch) * fit.dist).toBeGreaterThan(-2.75);
-  });
-
-  it('R-DIEU-4: thoáng → không nâng, không kéo', () => {
-    expect(occlusionFit(r, new THREE.Vector3(0, 1.2, 0), 0, 0.45, 7.5, () => 1)).toEqual({ dist: 7.5, pitch: 0.45 });
-  });
-
-  it('R-DIEU-4: camera thường nâng êm, giữ khoảng cách khi tường vừa', () => {
-    const orbit = new OrbitCamera({ ...DEFAULT_ORBIT, near: { dist: 7.5, pitch: 0.45 }, occlusion: r });
-    orbit.yaw = -Math.PI / 2;
-    const cam = new THREE.PerspectiveCamera();
-    const at = new THREE.Vector3();
-    const sight = wallAt(-2.75, 3.1);
-    orbit.update(cam, at, 0, true, undefined, undefined, sight);
-    for (let t = 0; t < 1.5; t += 1 / 60) orbit.update(cam, at, 1 / 60, false, undefined, undefined, sight);
-    expect(cam.position.distanceTo(new THREE.Vector3(0, 1.2, 0))).toBeCloseTo(7.5, 1);
-    expect(cam.position.y).toBeGreaterThan(1.2 + 7.5 * Math.sin(0.45) + 0.5);
-  });
-});
-
-describe('đồi sau lưng cũng chắn (R-DIEU-4, V-334)', () => {
-  it('R-DIEU-4: sườn đồi giữa đầu và camera → dò thấy chắn; nâng trước qua đỉnh đồi, giữ khoảng cách', () => {
-    // đất dâng từ x = 2 lên cao 4 m ở x ≥ 4 (phía camera +x), nhân vật đứng ở y = 0
-    const ground = (x: number): number => (x <= 2 ? 0 : Math.min(4, (x - 2) * 2));
-    const see = withGround(() => 1, (x) => ground(x), 0);
-    expect(see(0, 1.2, 0, 7, 1.2 + 7 * Math.tan(0.45), 0)).toBeLessThan(1);
-    const fit = occlusionFit({ ...o, raise: 60 }, new THREE.Vector3(0, 1.2, 0), Math.PI / 2, 0.45, 7.5, see);
-    expect(fit.dist).toBe(7.5);
-    expect(fit.pitch).toBeGreaterThan(0.45);
-  });
-
-  it('R-DIEU-4: đất phẳng → không chắn', () => {
-    expect(withGround(() => 1, () => 0, 0)(0, 1.2, 0, 7, 4, 0)).toBe(1);
   });
 });

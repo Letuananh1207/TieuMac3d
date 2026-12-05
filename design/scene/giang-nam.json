@@ -841,8 +841,8 @@
     "minDist": 3,
     "maxDist": 26,
     "near": {
-      "dist": 7.5,
-      "pitch": 0.45
+      "dist": 4.2,
+      "pitch": 0.32
     },
     "far": {
       "dist": 19,

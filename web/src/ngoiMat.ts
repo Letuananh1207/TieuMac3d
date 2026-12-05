@@ -8,7 +8,6 @@
  */
 import * as THREE from 'three';
 import { blendCamera, stepBlend, type CamPose } from './input/eyeCamera';
-import { screenFov } from './input/khungMan';
 import { gameAim, orbitPoint, SeatOrbit, seatAim, seatYaw, type SeatSight } from './input/seatView';
 import type { Character } from './player/character';
 import { LAYER_THAN, setLayer, viewLayers } from './scene/layers';
@@ -95,22 +94,20 @@ export class NgoiMat {
     this.w = stepBlend(this.w, p !== null, dt, this.blend);
     this.third.position.copy(third.position);
     this.third.quaternion.copy(third.quaternion);
-    // góc nhìn theo tỉ lệ màn (R-DIEU-11, V-334): màn dọc nới góc, màn ngang giữ fov cảnh
-    const fov = screenFov(this.cam.fov, camera.aspect, this.cam.minHFov, this.cam.maxFov);
-    this.third.fov = fov;
+    this.third.fov = this.cam.fov;
     if (p) {
       if (p.kind === 'ban-choi') gameAim(this.cam.seatView, p.center, p.rotY, this.aim.position, this.target);
       else this.seatPose(dt);
       this.aim.lookAt(this.target);
       this.view.position.copy(this.aim.position);
       this.view.quaternion.copy(this.aim.quaternion);
-      this.view.fov = fov;
+      this.view.fov = this.cam.fov;
     }
     if (this.w <= 0) {
       camera.position.copy(third.position);
       camera.quaternion.copy(third.quaternion);
-      if (camera.fov !== fov) {
-        camera.fov = fov;
+      if (camera.fov !== this.cam.fov) {
+        camera.fov = this.cam.fov;
         camera.updateProjectionMatrix();
       }
     } else blendCamera(camera, this.third, this.view, this.w);

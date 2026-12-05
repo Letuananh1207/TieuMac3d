@@ -1,13 +1,5 @@
 # Góc nhìn camera: nghiên cứu và đề xuất (V-334)
-- Ngày: 2026-12-05 · Việc: V-334 (chỉ nghiên cứu + đề xuất, **chưa sửa code**) · Trạng thái: **đã quyết (2026-12-05)** — đợt 1 đã làm
-> **Người dùng quyết 2026-12-05:**
-> - Chọn **phương án C**, làm **đợt 1 ngay** (= B: ~7,5 m, ~26°, FOV theo tỉ lệ màn, gặp vật cản nâng trước kéo gần sau). Đợt 2 (khung 2
->   người khi thoại), đợt 3 (khung tiện ích) làm sau.
-> - Màn chính **chủ yếu NGANG** — tối ưu ngang; màn dọc chỉ cần dùng được, không tinh chỉnh riêng.
-> - Trong nhà **ẩn hẳn** mái + sàn tầng trên + tường giữa camera và nhân vật (nhà búp bê), ra ngoài hiện lại; mái ẩn không cản camera.
-> - **Không thêm nút đổi góc** — zoom chụm / cuộn chuột giữ như cũ.
-> - Đợt 1: kế hoạch `docs/tasks/2026-12-05-goc-nhin-dot-1.md`, ảnh `docs/tasks/anh/V334-dot1-*.jpg`.
-
+- Ngày: 2026-12-05 · Việc: V-334 (chỉ nghiên cứu + đề xuất, **chưa sửa code**) · Trạng thái: **chờ người dùng chọn**
 - Người dùng: "góc nhìn của nhân vật đang chưa thật sự tối ưu để trải nghiệm game, hãy suy nghĩ nghiên cứu sau đó đề xuất, hãy chú ý trải
   nghiệm ở các tiện ích… trong map".
 - Ảnh: `docs/tasks/anh/V334-*.jpg`. Chụp bằng Canvas 3D (đúng code dựng cảnh + `OrbitCamera` của app, có tránh vật cản R-DIEU-4 và giới hạn

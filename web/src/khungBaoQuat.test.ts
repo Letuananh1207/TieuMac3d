@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { screenFov } from './input/khungMan';
 import { describe, expect, it } from 'vitest';
 import { overviewView } from './baoQuat';
 import { clampOverview, coverBand, overviewPoints, overviewPose, yawFrom, type ScreenBand } from './input/khungBaoQuat';
@@ -24,7 +23,7 @@ function overviewCam(aspect: number, c: ScreenBand, zoomOut = false): { cam: THR
   const v = overviewView(nha, 'trang-tri')!;
   const orbit = new OrbitCamera(nha.camera);
   orbit.viewAspect = aspect;
-  const cam = new THREE.PerspectiveCamera(screenFov(nha.camera.fov, aspect, nha.camera.minHFov, nha.camera.maxFov), aspect, 0.1, 300); // như app (R-DIEU-11)
+  const cam = new THREE.PerspectiveCamera(nha.camera.fov, aspect, 0.1, 300);
   orbit.decorView(true, v);
   orbit.overviewCover = c;
   orbit.update(cam, new THREE.Vector3(), 0, true);
