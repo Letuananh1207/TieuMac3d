@@ -1,8 +1,8 @@
 /**
  * Bố cục Thuỷ Tinh Giảng Điện (V-332 — `HallSpec`, `congTrinhBienSpec.ts`): mọi vị trí trong hệ của điện (tâm nền, mặt trước +z,
  * trước khi quay `rotY`), suy từ bán kính nền `r` theo tỉ lệ concept (∅ 12 m: cột trên vòng 4,6 m, đài cách tâm 2,7 m về sau) và cao
- * cột `pillarH` (mái, bình phong, cỡ cột lớn theo). V-336: điện nới rộng (r 8,2, cột 5,4) — đệm chừa lối giữa tới đài, bình phong rộng
- * thấp sau lưng Long Vương (không đóng khung ông như tủ kính).
+ * cột `pillarH` (mái, cỡ cột, đèn lồng lớn theo). V-336: điện nới rộng (r 8,2, cột 5,4) — đệm chừa lối giữa tới đài, bình phong rộng
+ * đặc, thấp (ngang vai) sau lưng Long Vương (không đóng khung ông như tủ kính).
  * Thuần (không three) — `giangDien.ts` dựng hình, test kiểm va chạm / chỗ đứng.
  */
 import type { HallSpec } from './congTrinhBienSpec';
@@ -58,7 +58,7 @@ export function hallLayout(h: HallSpec): HallLayout {
   const panels = PANEL_GAPS.map((m): [XZ, XZ] => [pillars[(m - 1 + PILLARS) % PILLARS], pillars[m % PILLARS]]);
   const k = h.r / 6;
   const pillarH = h.pillarH ?? 3.6;
-  const kh = Math.sqrt(pillarH / 3.6); // cỡ ngang theo cao cột (cột / bình phong cao mà không mảnh như que)
+  const kh = Math.sqrt(pillarH / 3.6); // cỡ ngang theo cao cột (cột cao mà không mảnh như que)
   const dais = { x: 0, z: -2.7 * k, w: 3.4 * k, d: 1.7 * k, h: 0.4 };
   // bình phong sát mép sau đài: tấm giữa rộng thẳng, hai tấm cánh ngắn gập về trước 25° — sau lưng thầy, không ôm lấy thầy
   const sz = dais.z - dais.d / 2 + 0.15;
@@ -95,7 +95,7 @@ export function hallLayout(h: HallSpec): HallLayout {
     panels,
     dais,
     screen,
-    screenH: 3 * kh, // cao hẳn hơn Long Vương: thanh khung trên không cắt ngang mặt thầy
+    screenH: 1.6, // bình phong đặc thấp: đỉnh ngang vai Long Vương — không che mặt, không thành hộp quanh thầy
     teacher: [dais.x, dais.z + 0.45],
     cushions,
     lanterns,

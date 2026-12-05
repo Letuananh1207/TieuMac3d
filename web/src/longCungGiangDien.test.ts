@@ -100,6 +100,19 @@ describe('Long Cung — Thuỷ Tinh Giảng Điện (V-332)', () => {
     for (const [a, b] of L.screen) for (const p of [a, b]) expect(Math.abs(p[0])).toBeLessThanOrEqual(L.dais.w / 2);
   });
 
+  it('R-HANH-11 (V-336): bình phong ĐẶC, thấp ngang vai Long Vương — không kính trong suốt quanh thầy', () => {
+    expect(L.screenH).toBeLessThanOrEqual(1.8); // Long Vương ≈ 2,5 m (cỡ 1,45): đỉnh bình phong dưới mặt
+    const [tx, tz] = w(L.teacher);
+    const p = new THREE.Vector3();
+    const glassNear: string[] = [];
+    scene3d.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !(o.material as THREE.Material).transparent) return;
+      o.getWorldPosition(p);
+      if (Math.hypot(p.x - tx, p.z - tz) < 2.2) glassNear.push(`${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+    });
+    expect(glassNear).toEqual([]);
+  });
+
   it('R-HANH-11 (V-336): camera trên mép mái khi người chơi trong điện (hoặc camera trong vòng hiên) → mái ẩn; ngoài xa → mái hiện', () => {
     const roof = scene3d.getObjectByName('mai-giang-dien')!;
     expect(roof.children.filter((o) => o instanceof THREE.Mesh).length).toBeLessThanOrEqual(2); // mái gộp 1 khối + minh châu
