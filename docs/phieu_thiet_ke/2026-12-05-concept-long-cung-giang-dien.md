@@ -1,6 +1,6 @@
 # Phiếu concept: Long Cung — kiến trúc dạy học của Long Vương (V-332)
 
-- Trạng thái: chờ người dùng tạo ảnh Gemini và chọn hướng (A / B / C)
+- Trạng thái: đã chốt (2026-12-05.2, hướng A — `design/concept/long-cung-giang-dien/a-thuy-tinh-giang-dien.png`); vị trí chưa chọn
 - Làm: Claude Desktop ('làm ảnh Gemini phiếu 2026-12-05-concept-long-cung-giang-dien') — một tab Gemini, lần lượt 3 ảnh.
 - Nơi lưu khi chốt: `design/concept/long-cung-giang-dien/` — `a-thuy-tinh-giang-dien.png`, `b-giang-duong-vo-trai.png`, `c-thu-duong-san-ho.png` (nháp `C:/ai3d/gemini/ra/long-cung-giang-dien/`).
 - Quyết định 0006 (công trình mới → ảnh concept trước; chưa chốt thì chưa sửa `design/scene/bong-lai.json` / code).
@@ -95,7 +95,7 @@ Draw design C, "the Coral Study Hall": a three-level study hall built around one
 
 ## Người dùng chọn
 
-- Hướng chọn: (để trống — A / B / C, hoặc ghép: ____ )
+- Hướng chọn: **A** (người dùng 2026-12-05)
 - Vị trí chọn: (để trống — 1 đông Quảng Trường / 2 tây Quảng Trường / khác: ____ )
 - Ghi chú sửa: (để trống)
 

@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-05.2 — Concept giảng điện Long Vương ở Long Cung: Thuỷ Tinh Giảng Điện (V-332, hướng A)
+
+- Loại: concept (công trình mới) · Phiếu `docs/phieu_thiet_ke/2026-12-05-concept-long-cung-giang-dien.md` · người dùng chọn hướng A 2026-12-05.
+- Ảnh `design/concept/long-cung-giang-dien/a-thuy-tinh-giang-dien.png` (16:9, 2752 × 1536), nhìn cao 3/4:
+  - nền xà cừ tròn nâng 3 bậc; điện mở 8 cột san hô đỏ, vách pha lê mỏng trong suốt hai bên + sau; mái cong lam ngọc viền kim, chóp minh châu; đèn lồng ngọc dưới hiên;
+  - sau điện: đài giảng thấp, Long Vương (nhỏ, áo lam ngọc, cầm bảng) đứng trước **bình phong pha lê 3 tấm làm bảng giảng** — mặt trống, chỉ vân sóng;
+  - trước đài: sàn xà cừ, ~10 đệm tròn san hô hai hàng cong, 6 Tiểu Mặc ngồi / đứng nghe (thước cỡ);
+  - quanh: cát, san hô, rong, đá, cá nhỏ, bọt; tia sáng từ mặt biển.
+- Lệch phiếu (phiên dựng theo phiếu): mái một tầng (phiếu: hai tầng nhẹ); không thấy bậc lối vào rộng phía trước rõ; Long Vương trong ảnh là hình giữ chỗ — dáng / màu theo phiếu nhân vật riêng (đang chọn lại màu, uy mãnh hơn). Dấu sao Gemini góc phải dưới.
+- B (giảng đường vỏ trai) và C (thư đường san hô 3 tầng — ảnh có vạch đo + chữ số "3.2 m / 6 m / 10 m") không chọn; nháp ở `C:/ai3d/gemini/ra/long-cung-giang-dien/`.
+- Không chữ / chữ Hán (R-HUD-4).
+- Cách làm: Gemini web (gói Pro) — Claude Desktop lái Chrome, một tab, mỗi hướng một chat; đính kèm `long-cung-cong-trinh/toan-canh.png`, `thuy-ta.png`, `models/anh/nhan-vat-truoc.png`; câu lệnh khối `chung` + `a-thuy-tinh-giang-dien` của phiếu.
+- Sau: vị trí chưa chọn (phiếu đề xuất 1: đông Quảng Trường quanh (19; 31), mặt quay tây) → `/canh` + `/lead` V-332: công trình giảng điện trong `design/scene/bong-lai.json` (dùng lại `dinh` vuông lớn + vách khối trong suốt + đài / bình phong / đệm prop mới), `scene:check`, đo draw call / fps.
+
 ## 2026-12-05.1 — Hình trò Dây ngọc thành câu (V-325)
 
 - Loại: concept / sprite trò 2D · Phiếu `docs/phieu_thiet_ke/2026-12-04-tro-day-ngoc.md` · người dùng chốt 2026-12-05 ("Chốt Dây ngọc").
