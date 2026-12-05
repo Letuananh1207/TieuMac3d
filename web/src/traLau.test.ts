@@ -90,7 +90,7 @@ describe('Trà lâu lên được tầng 2 (Phẩm Minh Các)', () => {
     expect(player.position.y).toBeCloseTo(plat, 5);
   });
 
-  it('R-HUD-2: ở tầng 1 sàn tầng 2 mờ; đứng trên tầng 2 sàn hiện', () => {
+  it('R-HUD-2: ở tầng 1 sàn tầng 2 ẩn; đứng trên tầng 2 sàn hiện', () => {
     const { scene, room } = setup();
     const low = scene.children[0].children[1];
     const opacity = (): number => {
@@ -101,7 +101,7 @@ describe('Trà lâu lên được tầng 2 (Phẩm Minh Các)', () => {
       return v;
     };
     room.update(1, true, plat);
-    expect(opacity()).toBeCloseTo(0.15, 5);
+    expect(opacity()).toBe(0); // V-334: ẩn hẳn (trước đây mờ còn 0,15)
     room.update(1, true, yf);
     expect(opacity()).toBe(1);
   });

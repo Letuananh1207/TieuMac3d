@@ -431,7 +431,7 @@ function* worldSteps(
       teleport?.update(dt);
       portalMarks(dt, player);
       for (const r of rooms) r.update(dt, !!player && inRect(r.floor, player.x, player.z), player?.y, eye);
-      if (eye) for (const u of buildingUpdates) u(eye);
+      if (eye) for (const u of buildingUpdates) u(eye, player);
     },
   };
 }

@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import './style.css';
 import { Colliders } from './collision/colliders';
 import { OrbitCamera } from './input/orbitCamera';
+import { screenFov } from './input/khungMan';
 import { overviewView } from './baoQuat';
 import { CayAn } from './scene/cayAn';
 import { NgoiMat, type SitPlace } from './ngoiMat';
@@ -247,6 +248,11 @@ async function boot(): Promise<void> {
     scene.fog = fog;
     const orbit = new OrbitCamera(spec.camera);
     orbit.viewAspect = camera.aspect; // khung phòng (gian trong — V-71) tính theo khung hình thật
+    // &cam-xoay=<độ> — hướng camera thường quanh nhân vật (0 = camera phía +z nhìn về −z; 90 = camera phía +x) — chụp so góc (V-334)
+    const xoay = Number(params0.get('cam-xoay'));
+    if (params0.has('cam-xoay') && Number.isFinite(xoay)) orbit.yaw = (xoay * Math.PI) / 180;
+    camera.fov = screenFov(spec.camera.fov, camera.aspect, spec.camera.minHFov, spec.camera.maxFov); // như app (R-DIEU-11, V-334)
+    camera.updateProjectionMatrix();
     if (far) orbit.toggleView();
     const focus = character.root.position;
     character.facing.rotation.y = orbit.yaw + Math.PI; // như app: quay lưng về camera
@@ -267,7 +273,9 @@ async function boot(): Promise<void> {
       const ov = spec.camera.overview;
       if (v && ov.hideTrees && !params0.has('giu-cay')) cayAn.set(v, ov.hideMargin); // ẩn cây che như app (&giu-cay = giữ)
     }
-    orbit.update(camera, focus, 0, true, (x, z) => world.surface.heightAt(x, z));
+    // như app: trong nhà (R-HUD-2) + tránh vật đặc (R-DIEU-4) — ảnh chụp đúng góc app (V-334)
+    const room = world.rooms.find((r) => inRect(r.floor, focus.x, focus.z));
+    orbit.update(camera, focus, 0, true, (x, z) => world.surface.heightAt(x, z), room?.floor, colliders.sightBlock.bind(colliders));
     controls.target.copy(orbit.lookTarget); // đúng điểm ngắm của app (nhân vật ở 1/3 dưới màn)
   };
   el('viewPlayer').addEventListener('click', () => playerView(false));

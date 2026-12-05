@@ -74,7 +74,9 @@ describe('R-NGAY-3: đèn trong gian (V-307)', () => {
     for (const dist of [tm.camera.near.dist, ROOM_MAX_DIST]) {
       for (let shown = o.minDist; shown <= dist + 1e-9; shown += 0.05) eye = Math.max(eye, 1.2 + shown * Math.sin(liftedPitch(o, tm.camera.near.pitch, dist, shown)));
     }
-    expect(eye).toBeLessThan(LAMP_CLEAR);
+    // V-334: camera trong nhà kiểu nhà búp bê (`camera.room`, R-HUD-2) ở trên cao nhìn xuống — đèn thấp hơn camera, chỉ cần sát tường / cột
+    // (kiểm dưới); camera cũ (không `room`) đi dưới đèn
+    if (!tm.camera.room.enabled) expect(eye).toBeLessThan(LAMP_CLEAR);
     const kinds = ['tra-lau', 'lau-sach', 'hoc-duong', 'cua-hang', 'tiem-may', 'gian-trong'];
     let checked = 0;
     for (const bd of tm.buildings.filter((x) => x.kind && kinds.includes(x.kind))) {

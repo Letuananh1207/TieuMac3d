@@ -315,6 +315,20 @@ export interface CameraOcclusionSpec {
   fadeOpacity: number;
   fadeRate: number;
   fadePad: number;
+  /** V-334 "nâng trước, kéo gần sau" (người dùng 2026-12-05): vật đặc chắn → giữ khoảng cách, nâng góc nhìn xuống tới `raise` độ; nâng
+   *  hết vẫn chắn mới kéo gần như trên. 0 = như cũ (kéo gần ngay) */
+  raise: number;
+}
+
+/**
+ * Camera trong nhà vào được (R-HUD-2, V-334 — người dùng 2026-12-05: nhà búp bê, mái / tường trước / tầng trên ẩn hẳn): cách nhân vật tối
+ * đa `maxDist` m, nhìn xuống ít nhất `minPitch` độ; phía sau thiếu chỗ thì nâng góc cho camera ở trong lòng nhà (không kéo sát lưng,
+ * tường nhà mình không làm kéo lại). `enabled: false` = như cũ (≤ 6 m, kẹp trong sàn, dò vật cản).
+ */
+export interface CameraRoomSpec {
+  enabled: boolean;
+  maxDist: number;
+  minPitch: number;
 }
 
 /**
@@ -1533,6 +1547,10 @@ export interface SceneSpec extends PartSpecs {
    *  `study`: khi Ngồi ôn (R-DIEU-7) — lùi ra, nâng cao, lệch `side` rad ra sau vai phải để thấy cuộn sách trên tay */
   camera: {
     fov: number;
+    /** màn hẹp (điện thoại dọc): nới góc nhìn để bề ngang thấy ít nhất `minHFov` độ, góc dọc không quá `maxFov` (R-DIEU-11, V-334);
+     *  `minHFov` 0 = như cũ (góc dọc luôn `fov`) */
+    minHFov: number;
+    maxFov: number;
     minDist: number;
     maxDist: number;
     near: CameraView;
@@ -1549,6 +1567,8 @@ export interface SceneSpec extends PartSpecs {
     overview: CameraOverviewSpec;
     /** vật cản giữa camera thường và nhân vật: vật đặc → kéo gần, cây → mờ (R-DIEU-4, V-203) */
     occlusion: CameraOcclusionSpec;
+    /** camera trong nhà vào được (R-HUD-2, V-334) */
+    room: CameraRoomSpec;
     /** nghe giảng ở Học Đường (R-LOP-8/9, V-243): bảng đen + camera cố định nhìn bảng */
     lecture: LectureSpec;
   };
@@ -1835,6 +1855,9 @@ export const DEFAULT_SCENE: SceneSpec = {
   },
   camera: {
     fov: 55,
+    // V-334 (người dùng 2026-12-05): màn ngang là chính; màn dọc nới góc cho bề ngang ≥ 40° (trước ≈ 27°)
+    minHFov: 40,
+    maxFov: 75,
     minDist: 5,
     maxDist: 22,
     near: { dist: 9, pitch: 0.42 },
@@ -1864,7 +1887,10 @@ export const DEFAULT_SCENE: SceneSpec = {
     // bật: chỉ dùng khi cảnh có vùng đặt / nông trại; cảnh khác không đổi (V-182)
     overview: { enabled: true, center: [0, 0], half: [0, 0], height: 1.5, autoYaw: true, yaw: 0, pitch: 0.92, yawLimit: 25, pitchMin: 0.75, pitchMax: 1.25, zoomIn: 0.6, zoomOut: 1.3, maxDist: 60, margin: 0.96, wideSlack: 1.5, hideTrees: true, hideMargin: 8 },
     // vật đặc chắn: kéo gần (lề 0,4 m, gần nhất 1,2 m — như R-DIEU-4 cũ), nâng tới 50°; cây chắn: mờ còn 0,3 (V-203)
-    occlusion: { margin: 0.4, minDist: 1.2, liftPitch: 50, inRate: 30, outRate: 2.5, fadeOpacity: 0.3, fadeRate: 8, fadePad: 0.3 },
+    // V-334: nâng trước tới 60° giữ khoảng cách, nâng hết vẫn chắn mới kéo gần (người dùng 2026-12-05)
+    occlusion: { margin: 0.4, minDist: 1.2, liftPitch: 50, inRate: 30, outRate: 2.5, fadeOpacity: 0.3, fadeRate: 8, fadePad: 0.3, raise: 60 },
+    // V-334: trong nhà ≤ 9 m, nhìn xuống ≥ 50°, thiếu chỗ thì nâng (mái / tường trước / tầng trên ẩn hẳn — rooms.ts)
+    room: { enabled: true, maxDist: 9, minPitch: 50 },
     // buổi giảng (V-243): bảng 4,6 × 3,1 m (người dùng duyệt); camera sau – trên đầu chỗ ngồi, khung theo BuoiGiang-*
     lecture: { board: { w: 4.6, h: 3.1, bottom: 0.9 }, eye: [-2.2, 2.0, 2.4], portrait: { fit: 0.95, centerY: 0.45 }, landscape: { fit: 0.76, centerY: 0.12 } },
   },

@@ -197,7 +197,7 @@ describe('OrbitCamera — camera khi ngồi (L-8)', () => {
     expect(orbit.yaw).toBe(0.2);
   });
 
-  it('R-DIEU-7: đang Ngồi ôn vẫn xoay / zoom được; trong nhà camera tối đa 6 m (R-HUD-2); ngồi lặp không mất góc cũ', () => {
+  it('R-DIEU-7: đang Ngồi ôn vẫn xoay / zoom được; trong nhà camera tối đa 6 m (đặc tả không có `room` — kiểu cũ); ngồi lặp không mất góc cũ', () => {
     const orbit = new OrbitCamera();
     const [d0, p0, y0] = [orbit.dist, orbit.pitch, orbit.yaw];
     orbit.sit(true, 0);

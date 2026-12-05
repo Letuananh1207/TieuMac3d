@@ -153,10 +153,10 @@ export function traLau(g: THREE.Group, b: BuildingSpec, style: Style, fade: THRE
   const sideX = w / 2 - WALL; // mặt trong tường hồi
   const counterTop = PLAT + 1.01;
   roomWash(lights, 0, 0, PLAT + 0.04, w - 2 * WALL, d - 2 * WALL, 0.35, h1 - 0.04);
-  // dầm gỗ ấm dưới sàn lầu (trần tầng 1): dọc theo chiều sâu ở giữa mỗi gian (đèn treo từ đây) + hai dầm ngang
-  for (let i = 0; i < xs.length - 1; i++) g.add(box(0.24, 0.26, d - 2 * WALL, CEIL_BEAM, (xs[i] + xs[i + 1]) / 2, y1 - 0.13, 0));
-  for (const z of [-d / 4, d / 4]) g.add(box(w - 2 * WALL, 0.2, 0.2, CEIL_BEAM, 0, y1 - 0.36, z));
-  g.add(box(w - 2 * WALL, 0.03, d - 2 * WALL, CEIL_BOARD, 0, y1 - 0.015, 0)); // ván trần gỗ sáng
+  // dầm gỗ ấm dưới sàn lầu (trần tầng 1) — ẩn cùng sàn lầu khi đứng tầng 1 (nhà búp bê, R-HUD-2 / V-334): dọc theo chiều sâu ở giữa mỗi gian (đèn treo từ đây) + hai dầm ngang
+  for (let i = 0; i < xs.length - 1; i++) fadeLow.add(box(0.24, 0.26, d - 2 * WALL, CEIL_BEAM, (xs[i] + xs[i + 1]) / 2, y1 - 0.13, 0));
+  for (const z of [-d / 4, d / 4]) fadeLow.add(box(w - 2 * WALL, 0.2, 0.2, CEIL_BEAM, 0, y1 - 0.36, z));
+  fadeLow.add(box(w - 2 * WALL, 0.03, d - 2 * WALL, CEIL_BOARD, 0, y1 - 0.015, 0)); // ván trần gỗ sáng
   for (let i = 0; i < xs.length - 1; i++) {
     const tx = (xs[i] + xs[i + 1]) / 2;
     rug(g, tx, TEA_Z, PLAT + 0.04, 3.6, 3.6, '#7a3e32', '#c9a86a');

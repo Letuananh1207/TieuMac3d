@@ -94,3 +94,20 @@ describe('Mặc Trì Thuỷ Tạ (V-317)', () => {
     expect(f.lure.x).toBeGreaterThan(pond.x - pond.w! / 2);
   });
 });
+
+describe('mái thuỷ tạ kiểu nhà búp bê (R-HUD-2, V-334)', () => {
+  it('R-HUD-2: nhân vật đứng dưới mái, camera cao trên mép mái → mái ẩn; ra ngoài → hiện', () => {
+    const scene = new THREE.Scene();
+    const w = buildWorld(scene, new Colliders(), spec);
+    let roof: THREE.Object3D | undefined;
+    scene.traverse((o) => {
+      if (o.userData.taRoof) roof = o.userData.taRoof as THREE.Object3D;
+    });
+    expect(roof).toBeDefined();
+    const y = w.surface.heightAt(ta.x, ta.z);
+    w.update(0.016, new THREE.Vector3(ta.x, y, ta.z), new THREE.Vector3(ta.x + 6, y + 9, ta.z));
+    expect(roof!.visible).toBe(false);
+    w.update(0.016, new THREE.Vector3(ta.x + 12, y, ta.z), new THREE.Vector3(ta.x + 18, y + 9, ta.z));
+    expect(roof!.visible).toBe(true);
+  });
+});

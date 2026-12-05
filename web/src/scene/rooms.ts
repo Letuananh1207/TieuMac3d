@@ -101,7 +101,8 @@ export function worldLights(b: BuildingSpec, lights: NonNullable<Shell['lights']
 }
 
 /** Mờ còn bao nhiêu khi ở trong, trong bao lâu (R-HUD-2). */
-const FADED = 0.15;
+/** R-HUD-2 (V-334, người dùng 2026-12-05 — nhà búp bê): mái / tường trước / tầng trên ẩn hẳn khi ở trong (trước đây mờ còn 0,15) */
+const FADED = 0;
 const FADE_SECONDS = 0.3;
 /** Bậc lên nền: `stepCount` bậc sâu 0,45 m (kien_truc/chi_tiet `addSteps`, hệ số 1 → 3 bậc), rộng 4 m; lan can chừa khe 4,4 m. */
 const STEP_WIDTH = 4;
@@ -145,6 +146,7 @@ function setOpacity(mats: THREE.Material[], v: number): void {
     }
     m.opacity = v;
     m.depthWrite = solid; // mờ thì không che đồ đạc phía sau
+    m.visible = v > 0.001; // ẩn hẳn: không vẽ (đỡ tốn), không che camera
   }
 }
 

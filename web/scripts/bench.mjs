@@ -35,6 +35,8 @@ const write = args.includes('--ghi');
 /** thêm vào địa chỉ trang, vd. `--q o=24` (thử tham số) */
 /** mật độ điểm ảnh màn giả lập (app kẹp ≤ 1,5): `--dpr 1` để thử độ phân giải thấp */
 const DPR = args.includes('--dpr') ? Number(args[args.indexOf('--dpr') + 1]) : 3;
+/** `--ngang`: màn ngang 844 × 390 (màn chính — V-334) */
+const NGANG = args.includes('--ngang');
 const extraQ = args.includes('--q') ? `&${args[args.indexOf('--q') + 1]}` : '';
 const PORT = 4173;
 const DBG = 9333;
@@ -164,7 +166,7 @@ async function runProfile(id) {
     const { send, close } = await connect(page.webSocketDebuggerUrl);
     await send('Page.enable');
     await send('Runtime.enable');
-    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: DPR, mobile: true });
+    await send('Emulation.setDeviceMetricsOverride', { width: NGANG ? 844 : 390, height: NGANG ? 390 : 844, deviceScaleFactor: DPR, mobile: true });
     if (prof.cpu > 1) await send('Emulation.setCPUThrottlingRate', { rate: prof.cpu });
     await send('Page.navigate', { url: `http://localhost:${PORT}/?debug&gioi=nam${extraQ}` }); // gioi=nam: hồ sơ Chrome mới không dừng ở màn Chọn đệ tử (R-NV-1)
     // chờ màn tải xong (class `done`), tối đa 120 s (máy yếu dựng chậm)

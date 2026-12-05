@@ -128,7 +128,7 @@
   "floating": { "islands": [], "clouds": { "count": 0, "height": 26, "radius": 60, "speed": 0.6, "color": "#d9dce8" } },
   "player": { "start": [-17.6, -1.5] },
   "npcs": [],
-  "camera": { "fov": 55, "minDist": 3, "maxDist": 20, "near": { "dist": 4.2, "pitch": 0.32 }, "far": { "dist": 16, "pitch": 0.72 } },
+  "camera": { "fov": 55, "minDist": 3, "maxDist": 20, "near": { "dist": 7.5, "pitch": 0.45 }, "far": { "dist": 16, "pitch": 0.72 } },
   "lessons": { "radicals": false },
   "portals": [
     { "scene": "nha-ta", "area": { "from": [-22.5, -3.3], "to": [-19.5, 0.3] }, "arrive": { "at": [-17.6, -1.5], "rotY": 90 }, "label": "Về nhà" }

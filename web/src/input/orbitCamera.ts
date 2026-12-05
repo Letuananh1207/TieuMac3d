@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OverviewRig, type OverviewView, type ScreenBand } from './khungBaoQuat';
 import { clampFrameYaw, fitDistance, framePoints, placeFrame, type FrameSettings } from './khungPhong';
-import { DEFAULT_OCCLUSION, liftedPitch, occlusionFit, type OcclusionSettings } from './tranhCan';
+import { roomPitch, screenFov } from './khungMan';
+import { DEFAULT_OCCLUSION, liftedPitch, occlusionFit, withGround, type OcclusionSettings } from './tranhCan';
 
 const MIN_PITCH = 0.12;
 const MAX_PITCH = 1.2;
@@ -45,6 +46,10 @@ export type SightBlock = (x0: number, y0: number, z0: number, x1: number, y1: nu
 /** trong nhà: camera cách nhân vật tối đa (m) — luật R-HUD-2 */
 export const ROOM_MAX_DIST = 6;
 
+/** trong nhà (V-334): chừa cách mép sàn (m) và tốc độ trượt góc / khoảng (1/s) */
+const ROOM_MARGIN = 0.2;
+const ROOM_RATE = 6;
+
 /** Sàn nhà đang đứng (toạ độ cảnh): camera không ra khỏi đây. */
 export interface RoomBounds {
   minX: number;
@@ -71,6 +76,12 @@ export interface OrbitSettings {
   fov?: number;
   /** vật đặc chắn → kéo gần + nâng cao (R-DIEU-4, V-203); không có → `DEFAULT_OCCLUSION` */
   occlusion?: OcclusionSettings;
+  /** màn hẹp (dọc): bề ngang thấy ít nhất `minHFov` độ, góc dọc không quá `maxFov` (R-DIEU-11, V-334); thiếu = như cũ */
+  minHFov?: number;
+  maxFov?: number;
+  /** trong nhà (R-HUD-2, V-334): cách tối đa `maxDist` m, nhìn xuống ít nhất `minPitch` độ, thiếu chỗ thì nâng góc (không kéo sát,
+   *  không dò tường nhà); thiếu = như cũ (≤ `ROOM_MAX_DIST`, kẹp trong sàn, dò vật cản) */
+  room?: { enabled?: boolean; maxDist: number; minPitch: number };
 }
 
 
@@ -107,6 +118,8 @@ export class OrbitCamera {
   private steerIn = 0;
   /** khoảng cách đang dùng sau khi tránh vật chắn (R-DIEU-4) */
   private shown: number;
+  /** góc nâng thêm đang dùng khi tránh vật chắn kiểu "nâng trước" (rad, trượt êm — V-334) */
+  private lift = 0;
   /** đang ngồi: khoảng cách + góc ngẩng trước khi ngồi, để đứng dậy trả lại (R-NGOI-1); null = đang đứng */
   private beforeSit: { dist: number; pitch: number; yaw?: number } | null = null;
   private readonly want = new THREE.Vector3();
@@ -364,21 +377,32 @@ export class OrbitCamera {
   ): void {
     if (this.ov) return this.updateOverview(camera, focus, dt, snap, groundAt);
     if (this.framed) return this.updateFrame(camera, focus, dt, snap);
-    // trong nhà (R-HUD-2): kéo gần tối đa ROOM_MAX_DIST, không ra sau tường (giữ camera trong sàn nhà)
-    let dist = room ? Math.min(this.dist, ROOM_MAX_DIST) : this.dist;
     // độ cao đầu nhân vật tính từ chân; ngồi thì thấp xuống (R-NGOI-1)
     const head = this.beforeSit ? HEAD_Y - SIT_DROP : HEAD_Y;
+    const inRoom = this.settings.room;
+    if (room && inRoom && inRoom.enabled !== false) return this.updateRoom(camera, focus, dt, snap, head, room, inRoom);
+    // trong nhà (R-HUD-2 cũ): kéo gần tối đa ROOM_MAX_DIST, không ra sau tường (giữ camera trong sàn nhà)
+    let dist = room ? Math.min(this.dist, ROOM_MAX_DIST) : this.dist;
     // tránh vật đặc (R-DIEU-4, V-203): tường / nhà / mái / đá / cổng cắt tầm nhìn đầu → camera trượt lại đứng trước nó, càng gần
     // càng nâng cao; kéo vào nhanh, lùi ra chậm. Cả trong nhà (tường phòng). Cây không kéo — cây mờ (`scene/cayMo.ts`).
     let pitch = this.pitch;
     if (sight) {
       const o = this.settings.occlusion ?? DEFAULT_OCCLUSION;
       HEAD_AT.set(focus.x, head, focus.z);
-      const goal = occlusionFit(o, HEAD_AT, this.yaw, this.pitch, dist, sight).dist;
+      // nâng trước (V-334): đồi / dốc sau lưng cũng chắn — dò thêm mặt đất
+      const see = o.raise && o.raise > 0 && groundAt ? withGround(sight, groundAt, focus.y) : sight;
+      const fit = occlusionFit(o, HEAD_AT, this.yaw, this.pitch, dist, see);
+      const goal = fit.dist;
       const rate = goal < this.shown ? o.inRate : o.outRate;
       this.shown = snap ? goal : this.shown + (goal - this.shown) * (1 - Math.exp(-dt * rate));
       this.shown = Math.min(this.shown, dist); // zoom vào / vào nhà: không trễ ở khoảng cũ
-      pitch = liftedPitch(o, this.pitch, dist, this.shown);
+      if (o.raise && o.raise > 0) {
+        // nâng trước (V-334): góc nâng thêm trượt êm — nâng nhanh, hạ chậm như kéo / lùi
+        const want = Math.max(0, fit.pitch - this.pitch);
+        const k = 1 - Math.exp(-dt * (want > this.lift ? o.inRate : o.outRate));
+        this.lift = snap ? want : this.lift + (want - this.lift) * k;
+        pitch = Math.min(MAX_PITCH + 0.2, this.pitch + this.lift);
+      } else pitch = liftedPitch(o, this.pitch, dist, this.shown);
       dist = this.shown;
     } else this.shown = dist;
     const horiz = dist * Math.cos(pitch);
@@ -410,10 +434,30 @@ export class OrbitCamera {
     }
   }
 
+  /**
+   * Trong nhà (R-HUD-2, V-334 — nhà búp bê: mái / tường trước / tầng trên đã ẩn): cách tối đa `maxDist`, nhìn xuống ≥ `minPitch`;
+   * phía sau thiếu chỗ thì nâng góc (`roomPitch`) cho camera ở trong lòng nhà — giữ khoảng cách, không dò tường nhà.
+   */
+  private updateRoom(camera: THREE.Camera, focus: THREE.Vector3, dt: number, snap: boolean, head: number, room: RoomBounds, s: { maxDist: number; minPitch: number }): void {
+    const dist = Math.min(this.dist, s.maxDist);
+    const want = roomPitch(room, focus.x, focus.z, this.yaw, dist, Math.max(this.pitch, (s.minPitch * Math.PI) / 180), ROOM_MARGIN);
+    // góc / khoảng trượt êm khi vừa bước vào (không giật từ camera ngoài sân)
+    const k = snap ? 1 : 1 - Math.exp(-dt * ROOM_RATE);
+    this.lift += (want - this.pitch - this.lift) * k;
+    this.shown += (dist - this.shown) * k;
+    const pitch = this.pitch + this.lift;
+    const horiz = this.shown * Math.cos(pitch);
+    this.want.set(focus.x + Math.sin(this.yaw) * horiz, focus.y + head + this.shown * Math.sin(pitch), focus.z + Math.cos(this.yaw) * horiz);
+    if (snap) camera.position.copy(this.want);
+    else camera.position.lerp(this.want, 1 - Math.exp(-dt * 8));
+    this.target.set(focus.x, focus.y + head, focus.z);
+    camera.lookAt(this.target);
+  }
+
   /** Camera bao quát (V-182): ngắm tâm vùng, lùi vừa lọt cả vùng theo màn; mặt đất lấy ở tâm vùng. */
   private updateOverview(camera: THREE.Camera, focus: THREE.Vector3, dt: number, snap: boolean, groundAt?: (x: number, z: number) => number): void {
     const rig = this.ov!;
-    const p = rig.pose(this.settings.fov ?? 55, this.viewAspect);
+    const p = rig.pose(this.fov, this.viewAspect);
     const g = groundAt?.(p.x, p.z);
     const base = g !== undefined && Number.isFinite(g) ? g : focus.y;
     const horiz = p.dist * Math.cos(rig.pitch);
@@ -439,7 +483,7 @@ export class OrbitCamera {
     if (snap) this.yaw = (f.yaw * Math.PI) / 180; // vào cảnh: camera đúng hướng khung (nhân vật vẫn giữ hướng cổng tới)
     this.clampFrame();
     const look: [number, number, number] = [f.center[0], f.lookY, f.center[1]];
-    const fit = fitDistance(this.settings.fov ?? 55, this.viewAspect, this.yaw, this.pitch, look, framePoints(f));
+    const fit = fitDistance(this.fov, this.viewAspect, this.yaw, this.pitch, look, framePoints(f));
     const at = placeFrame(f, this.dist, fit, focus);
     this.shown = at.dist;
     const horiz = at.dist * Math.cos(this.pitch);
@@ -454,6 +498,12 @@ export class OrbitCamera {
       this.aim.lerp(this.target, k);
     }
     camera.lookAt(this.aim);
+  }
+
+  /** Góc nhìn dọc thật theo tỉ lệ màn (R-DIEU-11) — khung phòng / bao quát tính vừa khung bằng số này. */
+  private get fov(): number {
+    const s = this.settings;
+    return screenFov(s.fov ?? 55, this.viewAspect, s.minHFov ?? 0, s.maxFov ?? 75);
   }
 
   private clampDist(d: number): number {

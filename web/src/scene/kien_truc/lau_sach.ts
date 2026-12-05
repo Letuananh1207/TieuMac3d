@@ -117,7 +117,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const stairs = lauSachStairs(b, style);
   const furnished = addInterior(g, b, style, 'thu-vien', plat, '');
   addStairs(g, stairs, style);
-  const decor = addLibraryDecor(g, plat, iw, id, h1);
+  const decor = addLibraryDecor(g, fadeLow, plat, iw, id, h1);
 
   /* ---------- trần, hiên lửng, tầng 2, mái (mờ khi ở trong; sàn + tường tầng 2 hiện khi đứng trên tầng 2) ---------- */
   addBeamBand(fade, w, d, y1 - 0.5, style);
@@ -202,7 +202,7 @@ const DESK_WOOD = GO.hongMoc;
  * đứng (kỵ lửa — không đèn lồng treo) + đèn dầu chụp giấy trên án đọc giữa. Không chắn lối cửa → án đọc giữa (nội thất
  * thư viện `noi_that.ts`). Trả hộp va chạm (toạ độ nhà) + đèn.
  */
-function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number, h1: number): { boxes: LocalBox[]; lights: LocalLight[] } {
+function addLibraryDecor(g: THREE.Group, ceil: THREE.Group, plat: number, iw: number, id: number, h1: number): { boxes: LocalBox[]; lights: LocalLight[] } {
   const lights: LocalLight[] = [];
   const boxes: LocalBox[] = [];
   const top = plat + 0.05; // mặt sàn gỗ
@@ -229,8 +229,8 @@ function addLibraryDecor(g: THREE.Group, plat: number, iw: number, id: number, h
   tableLamp(g, lights, -0.55, plat + 0.78, 0.1, top, 2, true); // đèn dầu chụp giấy trên án đọc giữa (kỵ lửa)
   bookStack(g, 0.5, -0.1, plat + 0.78, 3, 1);
   roomWash(lights, 0, 0, top, iw - 0.6, id - 0.6, 0.35, h1 - 0.05);
-  // dầm gỗ ấm + ván trần gỗ sáng dưới sàn tầng 2
-  g.add(box(iw - 0.5, 0.03, id - 0.5, '#c08a58', 0, plat + h1 - 0.015, 0));
-  for (const x of columnXs(iw - 0.6, (iw - 0.6) / 6).slice(1, -1)) g.add(box(0.24, 0.26, id - 0.3, '#9a6a44', x, plat + h1 - 0.13, 0));
+  // dầm gỗ ấm + ván trần gỗ sáng dưới sàn tầng 2 — ẩn cùng sàn tầng 2 khi đứng tầng 1 (nhà búp bê, R-HUD-2 / V-334)
+  ceil.add(box(iw - 0.5, 0.03, id - 0.5, '#c08a58', 0, plat + h1 - 0.015, 0));
+  for (const x of columnXs(iw - 0.6, (iw - 0.6) / 6).slice(1, -1)) ceil.add(box(0.24, 0.26, id - 0.3, '#9a6a44', x, plat + h1 - 0.13, 0));
   return { boxes, lights };
 }
