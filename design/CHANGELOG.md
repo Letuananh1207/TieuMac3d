@@ -3,6 +3,21 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-05.4 — Concept làng quê "Thôn Hạnh Hoa": toàn cảnh thung lũng bậc thang + chợ dưới cây đa (V-335, hướng A gọn)
+
+- Loại: concept (map mới) · Phiếu `docs/phieu_thiet_ke/2026-12-05-concept-lang-que.md` · người dùng chọn hướng A rồi chốt 2026-12-05.
+- Ảnh (cắt bỏ dấu Gemini góc phải dưới → 2440 × 1362, 16:9):
+  - `design/concept/lang-que/a-thung-lung-bac-thang.png` — toàn cảnh nhìn từ Nam lên Bắc: thung lũng giữa hai sườn ruộng bậc thang (nền, không đi được); **một** đường đá thẳng Nam → Bắc; cuối Nam **cổng ngõ** tre (về khu nhà — cảnh riêng) + **6 thửa ruộng** của người chơi (ảnh vẽ đủ giai đoạn: nước mới cấy → lúa non → chín vàng); phía Tây suối + cối xay nước + cầu tre đổ vào **một ao cá lớn** (≈ 18 × 12 m, bờ đá, cầu ván câu cá, vịt); giữa làng cây đa lớn + chợ 3 sạp + quầy cân; Bắc cổng hai cột tre lên đèo ra trấn.
+  - `design/concept/lang-que/cho-que.png` — chợ dưới cây đa: sân đá tròn, 3 sạp (hạt giống · thức ăn + dụng cụ · con giống trong lồng), 1 quầy cân thu mua, Trưởng làng ngồi ghế đá gốc đa, giữa sân trống.
+- Quyết định của người dùng trong lúc làm (đã ghi phiếu):
+  - "bố cục phù hợp chức năng, đừng nhét mọi thứ không cần thiết" → bảng **mỗi khu một việc** trong phiếu (mục "Bố cục theo chức năng"); bỏ sân phơi lúa, giếng làng, miếu riêng, giàn hoa giữa đường, nhà / sạp dư.
+  - **Khu nhà + nông trại riêng là cảnh riêng** (vào qua cổng ngõ, chuyển cảnh) — trong làng không có nhà / chuồng / ao của người chơi; bỏ ảnh chi tiết `nha-nguoi-choi`.
+  - **Chỉ một ao cá lớn ở làng** — chỗ câu cá duy nhất; ao ở khu nhà riêng bỏ.
+- Ảnh **chỉ quyết ý / không khí**; dựng theo bảng bố cục trong phiếu, **không** theo các vật Gemini vẽ sót: giếng + miếu nhỏ dưới gốc đa (bỏ), bãi trâu dê đặt sát sân đá (dời sang bờ ao / bên kia cầu), sân đá tròn tách khỏi sạp (gộp sạp vào sân), thiếu nhà hàng xóm gần cổng ngõ (thêm 1), nét giống chữ trên đèn lồng / bao hạt (để trơn — R-HUD-4).
+- Hướng bỏ (nháp `C:/ai3d/gemini/ra/lang-que/`): B làng sông nước, C đồi chè, A bản đầu (đủ mọi hạng mục), A gọn có nhà trong làng.
+- **Cần đổi luật / kế hoạch** (`/lead`, kế hoạch `docs/tasks/2026-12-05-lang-que.md` nhánh `viec/lang-que`): câu cá chuyển từ ao nông trại riêng sang ao làng (R-NONG câu cá, R-LANG mới); R-LANG-1 bỏ sân phơi / giếng / đình riêng; R-LANG-4 chợ 3 sạp + quầy thu mua (không phải 4–5 sạp).
+- Sau: `/canh` dựng `design/scene/lang-que.json` theo bảng bố cục; khu nhà riêng giữ cảnh riêng.
+
 ## 2026-12-05.3 — Nhân vật Long Vương, thầy chính Long Cung: ảnh 4 góc + so cỡ (V-332)
 
 - Loại: ảnh nhân vật (cho model `/tai-nguyen`) · Phiếu `docs/phieu_thiet_ke/2026-12-05-nhan-vat-long-vuong.md` · hồ sơ `docs/tham_khao/long-vuong.md` (khảo cứu Long Vương Tây Du Ký) · người dùng chốt 2026-12-05.

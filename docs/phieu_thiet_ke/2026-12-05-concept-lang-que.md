@@ -1,6 +1,6 @@
 # Phiếu concept: Làng quê nhỏ — nơi sinh ra của mọi nhân vật (V-335)
 
-- Trạng thái: nháp — chờ người dùng chọn hướng
+- Trạng thái: **đã chốt (2026-12-05.4)** → `design/concept/lang-que/{a-thung-lung-bac-thang,cho-que}.png`; tiếp: `/canh` dựng `lang-que.json` theo bảng "Bố cục theo chức năng"
 - Làm: Claude Desktop ('làm ảnh Gemini phiếu 2026-12-05-concept-lang-que') — một tab Gemini, lần lượt 3 ảnh toàn cảnh, rồi 2 ảnh chi tiết cho hướng được chọn.
 - Nơi lưu khi chốt: `design/concept/lang-que/` — `a-thung-lung-bac-thang.png`, `b-lang-song-nuoc.png`, `c-doi-che-ruong.png`, `cho-que.png`, `nha-nguoi-choi.png` (nháp `C:/ai3d/gemini/ra/lang-que/`).
 - Quyết định 0006 (map mới → ảnh concept trước; chưa chốt thì chưa sửa `design/scene/*.json` / code / gộp `nong-trai.json`).
@@ -9,7 +9,7 @@
 ## Yêu cầu (người dùng 2026-12-05)
 Tạo **map làng quê nhỏ** — nơi mọi nhân vật được giới thiệu là sinh ra ở đây: ruộng lúa, gia súc…, chợ quê mua bán, nhiều hoạt động nông trại.
 Đã quyết:
-1. **Nhà của ta + nông trại riêng của người chơi nằm trong làng** (map Nông trại cũ gộp vào).
+1. ~~Nhà của ta + nông trại riêng nằm trong làng~~ → **sửa (người dùng 2026-12-05): khu nhà + nông trại riêng là cảnh riêng**, vào bằng cổng ngõ trong làng (chuyển cảnh). Trong làng chỉ có cổng ngõ + 6 thửa ruộng lúa của người chơi (sổ việc V-335: "khu nhà tách cảnh, 6 thửa ruộng, cửa hàng vào chợ"). Tên làng: Thôn Hạnh Hoa.
 2. Người chơi mới **bắt đầu ở làng** (tỉnh dậy ở nhà mình), rồi theo đường lên Khởi Nguyên Trấn.
 3. **Không có lớp / thầy** (chỉ từ gắn vật, không công trình dạy học).
 4. **Chợ quê** bán nông sản lấy Văn tiền; mua giống / thức ăn / con giống.
@@ -93,20 +93,57 @@ Draw design B, "the Jiangnan River Village": a small flat village (about 90 by 7
 Draw design C, "the Tea Hills Village": a small village (about 90 by 70 m in scene scale) on gentle rolling hills. Curving rows of dark-green tea bushes follow the hill contours, a few small golden-green rice paddies in the hollow between hills, a buffalo grazing on a slope. At the road junction in the middle: a country market with a long low-eaved roof and four or five soft-coloured cloth stalls (vegetables, eggs, rice sacks, seed baskets, animals in cages) and a buying counter with a balance scale, paper lanterns. On a small central hilltop a huge old banyan tree with a tiny roofed village shrine below it. A wooden water-wheel mill on a stream with a small bamboo bridge, a village well, a rice-drying yard with round woven flat baskets, three or four grey-tile and thatched houses with gourd trellises. Mid-slope at the south: the player's own house with a small fenced lane and its private farm (bamboo chicken coop, fish pond, wooden cow shed, crop plots, vegetable garden, fruit trees). Goats, chickens and ducks scattered. At the north an earth road with a simple rustic gate of two bamboo posts leading over the hills to a distant town. Soft misty morning light.
 ```
 
+## Bố cục theo chức năng — hướng A (người dùng chọn 2026-12-05)
+Người dùng: "Hướng A ổn nhưng … suy nghĩ bố cục sao cho phù hợp chức năng, đừng nhét mọi thứ không cần thiết."
+Ảnh A đầu (`a-thung-lung-bac-thang-1.png`) chỉ giữ **không khí** (thung lũng, bậc thang hai sườn, cây đa, đường đá lên đèo).
+Bố cục làm lại theo nguyên tắc `docs/tham_khao/nha-vuon-bo-cuc.md` (một trục đón; việc hằng ngày gom trong ~15 m; chừa đất trống có chủ đích).
+
+**Mỗi chỗ phải có việc để làm** (người chơi đi tới để làm gì):
+| Khu | Việc | Chỗ (Bắc trên, trục chính Nam → Bắc) |
+|---|---|---|
+| 1. Cổng ngõ nhà ta + ruộng nhà mình (cuối Nam) | đi qua cổng ngõ → **chuyển cảnh** sang khu nhà + nông trại riêng (cảnh riêng, đã có concept `nong-trai-nha`); về làng xuất hiện trước cổng ngõ; cấy / giữ nước / gặt 6 thửa ruộng lúa của mình (R-LANG-6) | cổng gỗ trong rào tre ở cuối Nam, lối nhỏ khuất sau đồi; 6 thửa ruộng ngay cạnh cổng (≤ 10 m); không vẽ nhà / chuồng / ao trong làng |
+| 2. Đường làng | đi lại | **một** đường đá rộng ≈ 3 m chạy thẳng Nam → Bắc; nhánh rẽ chỉ khi có việc |
+| 3. Chợ quê dưới cây đa (trung tâm, cách nhà ≈ 30 m ~ 9 s) | bán nông sản lấy Văn tiền, mua giống / thức ăn / con giống, gặp Trưởng làng (nhiệm vụ, chỉ đường) | một sân đá tròn dưới cây đa: 3 sạp (giống + hạt · thức ăn + dụng cụ · con giống trong lồng) + 1 quầy thu mua có cân; Trưởng làng ngồi ghế đá dưới gốc đa — **gộp đình / miếu vào cây đa** |
+| 4b. **Ao cá lớn của làng** (nhánh Tây, cuối suối) | **chỗ câu cá duy nhất** (người dùng 2026-12-05: "chỉ muốn có 1 cái ao cá lớn ở làng thôi") — câu cá, vịt bơi; ao nhỏ ở khu nhà / các ao khác bỏ | suối từ bậc thang đổ vào ao ≈ 18 × 12 m bờ đá thấp + một cầu ván / chòi câu; bãi chăn sát bờ ao |
+| 4. Bãi chăn bên suối (nhánh Tây) | xem / học từ gắn vật nuôi (trâu, dê, vịt), Người chăn trâu | suối từ bậc thang Tây chảy xuống, **một** cầu tre là lối sang |
+| 5. Ruộng chung bậc thang | Bác nông dân hướng dẫn làm ruộng (bậc dưới cùng sườn Đông đi được) | các bậc cao hơn là **hậu cảnh không đi được** = ranh giới tự nhiên |
+| 6. Cổng làng (Bắc) | ra Khởi Nguyên Trấn | hai cột tre + thanh ngang; đường đá uốn lên đèo |
+
+**Bỏ / gộp** so với ảnh A đầu: mọi ao khác (chỉ một ao cá lớn của làng — câu cá chuyển từ ao nông trại riêng sang đây, cần sửa luật R-NONG câu cá ở `/lead`); sân phơi lúa + nia (chỉ trang trí, chiếm quảng trường), giếng làng (trùng giếng nông trại), miếu riêng (gộp vào gốc đa),
+giàn hoa giữa đường (chặn trục), nhà / chuồng / ao nhà ta (cảnh riêng), nhà dân dư (giữ **2**: nhà bà hàng xóm gần cổng ngõ, nhà bà bán hàng sau chợ), cối xay nước (giữ **một** ở suối làm mốc nhìn, không tương tác),
+sạp thứ 4–6. Vật nuôi chỉ ở bãi chăn + chuồng nhà ta, không rải khắp nơi.
+
+**Nhịp đi** (3,2 m/s): xuất hiện trước cổng ngõ → thửa ruộng gần ≤ 10 m · cổng ngõ → chợ ≈ 30 m · chợ → cổng ≈ 25 m · chợ → bãi chăn ≈ 15 m.
+Vùng đi được thu còn ≈ 60 × 70 m (sườn bậc thang là nền, không phải đất đi).
+Màn ngang là chính (camera nhìn từ Nam lên Bắc): trục đường nằm giữa khung, khu 3–4–5 trải hai bên.
+
+```gemini a-gon
+Redraw the FIRST attached picture (our approved "Terraced Valley Village" concept: same art style, same valley, same terraced rice slopes on both sides, same big banyan tree, same stone road up the pass, same low-poly clay look and colours, same bird's-eye three-quarter view from the south looking north, 16:9) with a SIMPLER layout where every place has a purpose and there is open walking space. IMPORTANT: the player's house and private farm are NOT in this village picture (they are a separate area) — there is NO player house, NO fenced farm, NO chicken coop, NO cow shed, NO fish pond at the bottom.
+- ONE straight stone-paved main road, about 3 m wide, from the bottom centre (south) to the top (north). Nothing blocks it.
+- Bottom (south): the main road starts at a small rustic wooden gate in a low bamboo fence, with a narrow dirt lane behind it that disappears behind a low green hill (the way home). Right beside the gate, six small flooded rice paddies in a neat 2 by 3 grid with low earth banks (young green rice, some golden), the player's own fields. Tiny Mo (second picture) stands in front of the gate. One small neighbour house near the gate.
+- Centre: a round stone-paved market square around the big banyan tree: THREE small market stalls with soft cloth awnings (seed sacks, animal feed and tools, chicks and ducklings in woven cages) and ONE buying counter with a big balance scale around the edge, a stone bench at the trunk, open middle. No shrine, no well. One house behind the market.
+- West: a stream from the terraces with ONE water-wheel and ONE bamboo bridge leading to a small fenced pasture with a water buffalo, two goats, ducks on the stream.
+- East: the lowest rice terrace is a walkable strip beside the road; higher terraces are scenery.
+- Top (north): a simple village gate of two bamboo posts with a crossbar where the road leaves the valley up the pass to a distant town.
+- No rice-drying yard, no drying baskets, no extra houses, no arch, no animals on the road.
+Plenty of clean open ground. Absolutely NO text, NO letters, NO Chinese characters, NO numbers, NO watermark, NO logo, NO UI.
+```
+
 ### Ảnh chi tiết (cho hướng được chọn)
+`nha-nguoi-choi` **bỏ** (khu nhà là cảnh riêng, đã có concept `design/concept/nong-trai-nha/`); chỉ làm `cho-que`.
 
 ```gemini cho-que
-Detail picture, "the Village Market" for the chosen village design (keep the chosen design's colours and style, same low-poly clay look as the first attached picture, three-quarter view from slightly above and from the front): a small country market square about 20 by 14 m in scene scale, with four or five open stalls with soft coloured cloth awnings in muted red, ochre, teal and cream, wooden counters and woven baskets holding vegetables, eggs, rice, seed packets, fruit; a small stall with chicks, ducklings and a piglet in woven cages; a buying counter with a big balance scale and stacked crates and sacks for farm produce; paper lanterns on strings between posts; a village well and a big old tree at one edge; stone-paved floor with a few cobbles. Two or three simple villagers (a woman seller, a man at the scale, a child) as small figures, plus Tiny Mo as scale. NO text, NO letters, NO Chinese characters, NO numbers, NO signboard writing (blank wooden boards only), NO watermark.
+Detail picture, "the Village Market under the Banyan" of the FIRST attached picture (same village, same low-poly clay look and colours), three-quarter view from slightly above, from the south: a round stone-paved square about 16 m across around the huge old banyan tree. Only THREE small open stalls with soft cloth awnings (muted red, ochre, teal): one with seed sacks and seed baskets, one with animal feed sacks and simple farm tools (hoe, watering can of wood, basket), one with chicks and ducklings in woven cages; ONE buying counter with a big balance scale and a few crates and sacks of produce; a stone bench at the foot of the banyan where an old village chief with a white beard and bamboo staff sits; a few paper lanterns hung from the banyan branches. The main stone road passes through the square from south to north and stays clear. Small figures: a woman seller, a man at the scale, and Tiny Mo (second picture) as scale. Open, uncluttered floor. NO text, NO letters, NO Chinese characters, NO numbers, NO signboard writing (blank boards only), NO watermark.
 ```
 
 ```gemini nha-nguoi-choi
-Detail picture, "the Player's Home in the Village" for the chosen village design (same low-poly clay look as the first attached picture, three-quarter view from the south, slightly above): a modest one-storey house with whitewashed walls, dark grey tile roof and a small porch with two paper lanterns, set behind a low bamboo fence with a small wooden gate and a stone-paved lane leading out to the village road; a fruit tree and a gourd trellis by the gate. Behind and beside the house the private farm, matching the first attached picture: bamboo chicken coop with hens, small fish pond with a plank jetty, wooden cow shed with a calf, crop plots (some empty tilled soil, some growing rice and vegetables), vegetable garden, scarecrow, stone well, beehives, a few fruit trees. A glimpse of the neighbouring village houses and the village path at the edge so the home clearly sits inside the village. Tiny Mo stands at the gate as scale. NO text, NO letters, NO Chinese characters, NO numbers, NO signboard writing, NO watermark.
+Detail picture, "the Player's Home" of the FIRST attached picture (same village, same low-poly clay look and colours), three-quarter view from the north-east, slightly above, looking at the front of the house with the valley road in the foreground: a modest one-storey house with whitewashed walls, dark grey tile roof and a small porch with two paper lanterns, facing north toward the village road. Tightly around it, all within a few steps of the porch: four tilled crop plots (two empty soil, two with young vegetables), a stone well beside the plots, a wooden produce drop-box beside the plots, a small bamboo chicken coop with hens, a small wooden cow shed with one cow, a small round fish pond with a plank to sit and fish. A low bamboo fence with a wooden gate opening onto the stone main road. A patch of empty grass in front of the house left open for decorating. A small neighbour house just beyond the fence. Tiny Mo (second picture) stands on the porch as scale. Uncluttered. NO text, NO letters, NO Chinese characters, NO numbers, NO watermark.
 ```
 
 ## Người dùng chọn
 
-- Hướng chọn: (để trống — A / B / C / trộn: ____ )
-- Chợ quê / nhà người chơi: (để trống — dùng / sửa: ____ )
+- Hướng chọn: **A gọn theo chức năng** (khu nhà cảnh riêng, một ao cá lớn)
+- Chợ quê: dùng `cho-que` · nhà người chơi: bỏ (cảnh riêng)
 - Ghi chú sửa: (để trống)
 
 ## Sau khi chốt
