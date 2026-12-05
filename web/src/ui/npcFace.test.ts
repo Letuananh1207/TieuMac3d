@@ -21,7 +21,7 @@ describe('ảnh mặt NPC', () => {
 
   it('R-NPC-2: mọi NPC có hội thoại đều có ảnh cận mặt trong bản build', () => {
     // Lão Canh chờ model + ảnh mặt (V-31 NV14, kế hoạch docs/tasks/2026-11-14-npc-khat-nhi-go-mo.md) — chưa vào cảnh app
-    const waiting = new Set(['go-mo', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'cam-nu']); // Cầm Nương chờ ảnh mặt (V-265) · chủ trò Long Cung (V-264) thế khối chờ model · Tô đại nương (Tiệm may, V-240), Phúc đại thúc (Tạp hoá, V-253): đã có model (V-252), chờ ảnh mặt
+    const waiting = new Set(['go-mo', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'cam-nu', 'long-vuong']); // Long Vương (V-332) có model, chờ ảnh mặt · Cầm Nương chờ ảnh mặt (V-265) · chủ trò Long Cung (V-264) thế khối chờ model · Tô đại nương (Tiệm may, V-240), Phúc đại thúc (Tạp hoá, V-253): đã có model (V-252), chờ ảnh mặt
     for (const npc of DIALOGS.map((d) => d.npc)) if (!waiting.has(npc)) expect(npcFace(npc)?.kind, npc).toBe('mat');
   });
 });
