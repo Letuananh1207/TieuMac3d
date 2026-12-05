@@ -1,26 +1,25 @@
 # Phiếu ảnh nhân vật: Long Vương — thầy chính vùng Long Cung (V-332)
 
-- Trạng thái: **đã chốt ảnh (2026-12-05.3)** → `design/models/anh/long-vuong-{truoc,trai,sau,phai,so-co}.png`; chờ người dùng chạy Tripo → `/tai-nguyen`
+- Trạng thái: **đã chốt lại ảnh (2026-12-05.6, thay bản 2026-12-05.3)** → `design/models/anh/long-vuong-{truoc,trai,sau,phai,so-co}.png`; chờ người dùng **chạy lại** Tripo (GLB hiện có — 2026-12-05.5 — là bản rồng đỏ cũ) → `/tai-nguyen` ghi đè `design/models/long-vuong.glb`
 - Làm: Claude Desktop tự lái Gemini ('làm ảnh Gemini phiếu 2026-12-05-nhan-vat-long-vuong') — một tab, lần lượt.
 - Nơi lưu khi chốt: `design/models/anh/long-vuong-{truoc,trai,sau,phai,so-co}.png` (nháp `C:/ai3d/gemini/ra/long-vuong/`). Có thể làm trước khi chốt kiến trúc giảng điện
   (phiếu `2026-12-05-concept-long-cung-giang-dien.md`) — hai việc độc lập.
 - Vai trò: **thầy chính** của vùng Long Cung (`bong-lai`, HSK 4, giáo trình 《新HSK教程4》), đứng giảng ở kiến trúc dạy học. Phiên bản thần thoại Trung Hoa
   (vua biển Đông Hải trong truyện cổ), **không chép** hình nhân vật phim / hoạt hình nào (không áo vàng cung đình điển hình của phim, không mặt người nổi tiếng).
 
-## Đặc điểm (khoá) — bản người dùng duyệt 2026-12-05: "rồng đỏ áo kiểu Tây Du Ký 1986"
-Lịch sử chọn (nháp `C:/ai3d/gemini/ra/long-vuong/`): đầu rồng hiền lam ngọc → 3 biến thể màu → hướng A "Thanh Long Đế Vương" (bào huyền thanh) → kiểu phim mặt
-người (bị chê "giống châu Âu") → 4 đề án Trung Hoa (Kinh kịch / tượng Minh / thuỷ lục / long bào Minh — chê "không giống vua") → **mặt rồng + sừng, áo theo tinh thần
-Long Vương phim 1986** (bản 3 `rong-3-1.png`) → sửa: cầu vai thấp gọn, hai tay rồng, bỏ xoáy nước ở tay, giữ màu vảy đậm (`rong-3f-1.png` = ảnh duyệt).
-Thiết kế riêng theo **tinh thần** phim (mũ vàng, cổ mây bạc, bào cam đỏ – vàng); không đưa ảnh phim cho Gemini, không chép mặt diễn viên.
-- **Đầu rồng Trung Hoa** (kiểu rồng chạm cột / thêu long bào): vảy cam đỏ – vàng, mõm dài mũi hếch lỗ mũi to, mắt vàng lồi dưới mày gồ, **hàm dưới xanh ngọc**, hai nanh nhỏ,
-  **sừng nai ngà** dài, tai vây, bờm cam san hô bay ngược, râu rồng dài nhọn, hai râu mép mảnh dài bay chữ S.
-- **Mũ**: mũ vua vàng nhỏ giữa hai sừng, rồng vàng cuộn, **ngọc trai** giữa trán.
-- **Cầu vai / cổ mây (云肩)**: bạc ánh lam, viền vàng, mây vàng nổi, **thấp gọn ôm vai, hai bên đối xứng rủ xuống** (người dùng: không dựng, không dài); **tấm vàng vuông** (方心) trước ngực.
-- **Áo**: bào đỏ cam thêu rồng – mây vàng, tay áo rộng viền vàng, gấu sóng biển + núi đá (海水江崖), **đai vàng to bản** nạm tròn, **áo choàng xanh lam đậm** viền sóng vàng
-  sau lưng, giày vàng mũi mây.
-- **Tay**: **tay rồng** vảy cam, móng đen — cả hai tay. Không cầm gì (bỏ xoáy nước / ngọc châu; hốt bỏ).
-- **Dáng mẫu Tripo**: đứng thẳng, hai tay buông hơi tách thân, áo choàng rủ thẳng. Dáng giảng (một tay đưa ra mời) làm bằng rig.
-- Không chữ, không chữ Hán (R-HUD-4). Luật cũ "vàng chỉ ở viền" **không áp** cho áo Long Vương (người dùng chọn bản nhiều vàng).
+## Đặc điểm (khoá) — bản người dùng chốt lại 2026-12-05.6: "hướng A — rồng xanh ngọc, áo huyền", bản a2
+Người dùng: bản rồng đỏ áo kiểu phim (2026-12-05.3) "không khớp và lạc quẻ với các nhân vật ở map" → thử chibi cùng khuôn NPC Long Cung (không nhận) →
+"ý tôi là bản này" (hướng A `truoc-a1/a2`) "bỏ đáy và vật trên tay" → chọn **a2** (`a2-bo-1.png`) → bảng xoay, sửa đầu hai mặt ở góc nghiêng, sửa **bờm hất lên**
+(người dùng: "tóc đằng sau … đang hướng xuống") → `xoay-a2f-1.png` = ảnh chốt.
+- **Đầu rồng xanh ngọc** (#1F7A8C), cổ họng vảy ngọc nhạt, mày gồ, mắt vàng nghiêm mà hiền, mõm dài; **sừng nai ngà mũi vàng** dài; **hai râu mép bạc** rất dài bay cong; chòm râu cằm bạc ngắn.
+- **Bờm bạc hất ngược lên** như ngọn lửa / bọt sóng: lọn rời cong lên sau đầu, cao hơn đỉnh đầu ở mặt sau, **lộ gáy** — không rủ xuống cổ áo.
+- **Mũ miện** (冕) đen đỉnh phẳng chữ nhật, viền vàng, **rèm chuỗi ngọc trắng** trước trán, một ngọc đỏ giữa trán; nhìn nghiêng thấy tấm mũ ngang + chuỗi ngọc hai đầu.
+- **Áo**: bào huyền xanh đen (#14304A) thêu rồng – mây – sóng vàng, cổ giao lĩnh ngà, cầu vai vàng ngắn, tay áo rộng **lót đỏ son**, đai ngọc vàng với dây ngọc bích rủ, tấm vạt trước thêu rồng vàng,
+  **lưng thêu một rồng vàng lớn**, gấu xoè chạm đất viền sóng vàng; đi giày (không thấy chân rồng).
+- **Tay**: tay rồng xanh ngọc móng ngà, **không cầm gì** (bỏ hốt ngọc, viên ngọc, xoáy nước). **Không bệ sóng** dưới chân.
+- **Dáng mẫu Tripo**: đứng thẳng, hai tay buông hơi tách thân. Dáng giảng làm bằng rig.
+- Không chữ, không chữ Hán (R-HUD-4).
+- Rủi ro Tripo: vạt áo xoè kín chân → rig chân khó (dáng đi có thể cứng); bờm nhiều lọn rời, râu mép dài mảnh, rèm chuỗi ngọc → có thể dính khối / vỡ.
 
 ## Tỉ lệ
 - Tiểu Mặc = 1,0. Long Vương cao **≈ 1,45** kể cả sừng — to nhất Long Cung (Cua Tướng ≈ 1,3, Long Nữ ≈ 1,2); vai rộng, dáng nặng. Ảnh `-so-co` ghép bằng code đúng 1,45 (Gemini vẽ ra 1,75 — bỏ).

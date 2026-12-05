@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-05.6 — Long Vương chốt lại: hướng A rồng xanh ngọc áo huyền (bản a2), ảnh 4 góc + so cỡ (V-332, thay 2026-12-05.3)
+
+- Loại: ảnh nhân vật (cho model `/tai-nguyen`) · Phiếu `docs/phieu_thiet_ke/2026-12-05-nhan-vat-long-vuong.md` (mục Đặc điểm viết lại) · người dùng chốt 2026-12-05.
+- Vì sao: bản rồng đỏ áo kiểu phim (2026-12-05.3) "không khớp và lạc quẻ với các nhân vật ở map". Thử bản chibi cùng khuôn NPC Long Cung (nháp `chibi-1.png`) — người dùng không chọn; người dùng chỉ lại hướng A (`truoc-a1/a2`), bỏ bệ sóng + vật trên tay, chọn **a2**.
+- Ảnh `design/models/anh/long-vuong-{truoc,trai,sau,phai,so-co}.png` (1024², nền trắng — **ghi đè** bộ 2026-12-05.3):
+  - đầu rồng xanh ngọc, sừng nai ngà mũi vàng, râu mép bạc dài, râu cằm bạc; mũ miện đen rèm chuỗi ngọc + ngọc đỏ;
+  - **bờm bạc hất ngược lên** như ngọn lửa, lộ gáy (người dùng: tóc sau "đang hướng xuống" → sửa);
+  - bào huyền thêu rồng vàng, lót tay đỏ son, đai ngọc dây ngọc bích, lưng thêu rồng vàng lớn, gấu xoè chạm đất, đi giày; tay rồng không cầm gì; không bệ.
+- 4 góc: Gemini bảng xoay 4 ô (`xoay-a2f-1.png`, sau 5 lượt: lượt đầu góc nghiêng ra **đầu hai mặt** — đã sửa bằng ảnh mẫu tư thế nghiêng) → cắt bằng Pillow, mỗi góc cao 80 % khung; đã soát `trai` mõm chỉ trái ảnh, `phai` mõm chỉ phải ảnh.
+- `so-co`: ghép bằng code đúng **1,45 × Tiểu Mặc** (đo từ đế giày tới đỉnh sừng), Tiểu Mặc từ `nhan-vat-truoc.png`. Không đưa vào Tripo.
+- Bản cũ 2026-12-05.3 (rồng đỏ) bỏ. **`design/models/long-vuong.glb` (mục 2026-12-05.5) được dựng từ bộ ảnh cũ** → phải chạy lại Tripo với bộ ảnh mới rồi `/tai-nguyen` ghi đè; tới lúc đó app vẫn hiện Long Vương rồng đỏ. Thông số Tripo giữ như phiếu (Multiview Front/Back/Left ← `-trai`/Right ← `-phai`, H3.1, 16000 tam giác, 2K, Rig Mixamo).
+- Không chữ / chữ Hán (R-HUD-4).
+
 ## 2026-12-05.5 — Model Long Vương (V-332)
 
 - Loại: model nhân vật `.glb` · từ ảnh 4 góc 2026-12-05.3 · người dùng xuất Tripo 2026-12-05.
