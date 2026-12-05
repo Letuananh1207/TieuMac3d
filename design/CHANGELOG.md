@@ -3,6 +3,13 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-05.5 — Model Long Vương (V-332)
+
+- Loại: model nhân vật `.glb` · từ ảnh 4 góc 2026-12-05.3 · người dùng xuất Tripo 2026-12-05.
+- `design/models/long-vuong.glb` — Tripo Rig Humanoid (50 khớp, không clip), 15 200 tam giác, texture 1024, 406 KB; ảnh so `design/screens/Model-long-vuong-so-thiet-ke.png` khớp thiết kế (đầu rồng, mũ vàng, cổ mây bạc, bào đỏ thêu, áo choàng lam).
+- Không dò được cặp mắt → không chớp (đầu rồng). Bước xoá mắt sau lưng không dùng (chỉ trúng vảy).
+- Sau: `/ui-apply` — NPC `long-vuong` trong giảng điện (`bong-lai.json`) dùng model này thay hình tạm; cử chỉ theo R-NPC-15.
+
 ## 2026-12-05.4 — Concept làng quê "Thôn Hạnh Hoa": toàn cảnh thung lũng bậc thang + chợ dưới cây đa (V-335, hướng A gọn)
 
 - Loại: concept (map mới) · Phiếu `docs/phieu_thiet_ke/2026-12-05-concept-lang-que.md` · người dùng chọn hướng A rồi chốt 2026-12-05.
