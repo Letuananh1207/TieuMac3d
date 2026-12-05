@@ -42,6 +42,8 @@ describe('vòng trận chỉ ở Truyền Tống Đài, vùng có sân đá tr�
       expect(checkStoneYardEmpty(spec)).toEqual([]);
       expect(problems.filter((p) => p.includes('stoneYard') || p.includes('sân đá'))).toEqual([]);
       // hạc đáp giữa sân: chỗ xuất phát (1,25 m trái tâm) + chỗ hạc đáp (2,5 m bên phải) đều trong sân, cách mép ≥ 0,8 m
+      // — trừ Thôn Hạnh Hoa: hạc đáp trước cổng ngõ nhà mình (R-HANH-7, V-335 — hacDuong.test.ts), sân đá cổng làng chỉ là cảnh
+      if (id === 'lang-que') return;
       expect(spec.player.start).toEqual([center[0] - 1.25, center[1]]);
       const pad = landingPad(spec.player.start, START_HEADING, spec.crane.padOffset);
       for (const [x, z] of [spec.player.start, pad]) expect(Math.hypot(x - center[0], z - center[1])).toBeLessThanOrEqual(spec.stoneYard.radius - 0.8);

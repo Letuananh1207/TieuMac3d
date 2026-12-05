@@ -118,3 +118,36 @@ describe('nông trại đặt sẵn (R-NONG-1)', () => {
     expect(checkFarm({ ...f, feeder: { ...fd, x: f.coop.x - f.coop.w / 2 - 0.3 + fd.w / 2, z: f.coop.z + f.coop.d / 2 + 0.2 + fd.d / 2 } }).join()).toContain('0,6 m');
   });
 });
+
+describe('bản lưu nông trại qua V-335 (R-LANG-2, R-LANG-11)', () => {
+  // bản lưu các đời: trước L-32 (không dấu `that`), V-145 (`gaFed`), V-195 (Kho `ca-giong`), bản mới (V-196 thú, cấm câu)
+  const SAVES: Record<string, unknown> = {
+    'trước L-32': { ga: ['trang', 'nau', 'trang'], bo: 1, fishDay: 3, kho: { trung: 4 } },
+    'V-145': { ga: ['trang', 'nau'], bo: 2, gaFed: 1, boFed: 1, that: true, kho: { sua: 2 } },
+    'V-195': { ga: ['nau'], bo: 1, that: true, kho: { 'ca-giong': 2 }, pond: [{ k: 'ca-diec', t: 1 }, { k: 'ca-chep', t: 1 }, { k: 'ca-diec', t: 1 }] },
+    mới: {
+      ga: ['trang', 'trang', 'nau', 'nau', 'trang'], bo: 2, that: true, at: 1,
+      thu: { vit: [{ no: 1, p: 0 }], tho: [{ no: 1, p: 0 }, { no: 1, p: 0 }] },
+      pond: [{ k: 'ca-vang', t: 1 }, { k: 'ca-diec', t: 1 }], camCau: true, thung: { thoc: 3, 'co-kho': 2 }, kho: { 'ca-diec': 1, trung: 2 },
+    },
+  };
+
+  it('R-LANG-2, R-LANG-11 (V-335): dữ liệu nông trại không phụ thuộc cảnh — đọc lại y như trước gộp (đủ con, ao, kho, thùng, cấm câu); khu nhà có chỗ cho mọi con, ao làng có chỗ câu', async () => {
+    const { parseNong, GA_MAX, BO_MAX } = await import('../zones/nong');
+    for (const [name, raw] of Object.entries(SAVES)) {
+      const before = parseNong(raw);
+      const after = parseNong(JSON.parse(JSON.stringify(before))); // lưu lại một vòng sau khi vào cảnh mới
+      expect(after, name).toEqual(before);
+      expect(after.ga.length, name).toBeLessThanOrEqual(GA_MAX);
+      expect(after.bo, name).toBeLessThanOrEqual(BO_MAX);
+    }
+    const moi = parseNong(SAVES.mới);
+    expect([moi.ga.length, moi.bo, moi.pond?.length, moi.camCau, moi.thung]).toEqual([5, 2, 2, true, { thoc: 3, 'co-kho': 2 }]);
+    // khu nhà: sân gà + chuồng bò + thùng (đủ chỗ cho GA_MAX gà, BO_MAX bò); làng: ao + đệm câu
+    const f = nhaTa.spec.farm;
+    expect([farmHasPens(f), farmHasPond(f), !!f.feeder]).toEqual([true, false, true]);
+    const a = langQue.spec.farm;
+    expect([farmHasPens(a), farmHasPond(a)]).toEqual([false, true]);
+    expect(pondSeats(a.pond).length).toBeGreaterThanOrEqual(1);
+  });
+});

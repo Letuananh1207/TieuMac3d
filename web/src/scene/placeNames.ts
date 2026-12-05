@@ -59,6 +59,17 @@ export const HOME_FARM = 'nong-trai';
  */
 export const HOME_VILLAGE = 'lang-que';
 
+/**
+ * Nơi nút Về nhà tới (R-HANH-7 — V-335, người dùng 2026-12-05): Thôn Hạnh Hoa, đứng trước cổng ngõ nhà mình (`player.start`
+ * của `lang-que`, hạc đáp cạnh đó); vào sân bằng cổng ngõ.
+ */
+export const HOME_TRIP = HOME_VILLAGE;
+
+/** Đang ở Thôn Hạnh Hoa hoặc khu nhà (sân, gian trong, khu chuồng) — nút Về nhà mờ, "Bạn đang ở Thôn Hạnh Hoa" (R-HANH-7). */
+export function isHomeVillage(sceneId: string | null | undefined): boolean {
+  return sceneId === HOME_VILLAGE || isHomeScene(sceneId);
+}
+
 /** Cảnh thuộc Nhà của ta (sân + khu chuồng + gian trong; mã cũ nông trại vẫn tính — bí danh V-335). */
 export function isHomeScene(sceneId: string | null | undefined): boolean {
   return sceneId === HOME_OF_PLAYER || sceneId === HOME_INSIDE || sceneId === HOME_FARM;

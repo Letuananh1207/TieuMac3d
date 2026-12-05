@@ -56,6 +56,37 @@ describe('hạc truyền tống — bãi đáp, đường bay (R-HANH-5)', () =>
     expect(craneProblems({ ...home, player: { ...home.player, start: [-2.5, -11.5] } }).join()).toMatch(/nằm trong nhà "chinh-phong"/); // V-82: nhà chính cuối lối trục (0; −11,5)
   });
 
+  it('R-HANH-7, R-LANG-1 (V-335): tới Thôn Hạnh Hoa bằng bản đồ / Về nhà → đứng (0; 33) trước cổng ngõ nhà mình nhìn bắc dọc đường đá, cạnh 6 thửa ruộng; hạc đáp (2,5; 33) trên chỗ trống — ngoài ruộng, rào ngõ, vòng cổng ngõ', () => {
+    const lang = loadScene('lang-que').spec;
+    expect(lang.player.start).toEqual([0, 33]);
+    expect(craneProblems(lang)).toEqual([]);
+    const pad = landingPad(lang.player.start, START_HEADING, lang.crane.padOffset);
+    near(pad, [2.5, 33]);
+    const r = 1.3; // CRANE_CLEAR (specCheck) — dải cỏ giữa ruộng và rào ngõ chỉ 2,6 m: thân hạc lấn mép bờ ruộng chút ít, không chắn đường
+    const lq = lang.langQue;
+    const gate = lq.gates.find((g) => g.door)!;
+    // đứng ngay trước (bắc) cổng ngõ, trên đường đá trục x = 0
+    expect(gate.z - lang.player.start[1]).toBeGreaterThan(0);
+    expect(gate.z - lang.player.start[1]).toBeLessThan(2.5);
+    const mine = lq.paddies.filter((p) => p.mine);
+    expect(mine).toHaveLength(6);
+    for (const p of mine) {
+      // ruộng nhà mình bên phải (đông), sát đường
+      expect(p.x).toBeGreaterThan(0);
+      const dx = Math.max(Math.abs(pad[0] - p.x) - p.w / 2, 0);
+      const dz = Math.max(Math.abs(pad[1] - p.z) - p.d / 2, 0);
+      expect(Math.hypot(dx, dz), `ruộng (${p.x}; ${p.z})`).toBeGreaterThanOrEqual(r);
+    }
+    expect(Math.min(...mine.map((p) => Math.abs(p.z - lang.player.start[1])))).toBeLessThan(5);
+    for (const f of lang.fences) if (f.from[1] === f.to[1] && Math.max(f.from[0], f.to[0]) > pad[0] - r) {
+      if (Math.min(f.from[0], f.to[0]) < pad[0] + r) expect(Math.abs(f.from[1] - pad[1]), 'rào ngõ').toBeGreaterThanOrEqual(r);
+    }
+    for (const p of lang.portals) {
+      const [sx, sz] = lang.player.start;
+      expect(sx >= p.area.from[0] && sx <= p.area.to[0] && sz >= p.area.from[1] && sz <= p.area.to[1], p.scene).toBe(false);
+    }
+  });
+
   it('R-HANH-5: hạc 3 draw call, ≤ 800 tam giác; cảnh bay ≤ 12 draw call (Thấp: không mây phồng)', () => {
     const crane = new Crane(DEFAULT_SCENE.crane);
     const meshes: THREE.Mesh[] = [];

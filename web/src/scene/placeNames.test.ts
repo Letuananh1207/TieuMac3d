@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPlaceNames, checkPortalLabels, HOME_FARM, HOME_INSIDE, isHomeScene, mapPlaceId } from './placeNames';
+import { checkPlaceNames, checkPortalLabels, HOME_FARM, HOME_INSIDE, HOME_TRIP, HOME_VILLAGE, isHomeScene, isHomeVillage, mapPlaceId } from './placeNames';
 
 const places = [
   { id: 'van-uyen', ten: 'Khởi Nguyên Trấn' },
@@ -50,6 +50,12 @@ describe('Nhà của ta: sân + gian trong + nông trại là một nơi (V-68, 
   it('R-HANH-7: sân (nha-ta), gian trong (nha-ta-trong), nông trại (nong-trai) đều là "đang ở Nhà của ta"; nơi khác không', () => {
     expect([HOME_FARM, isHomeScene(HOME_FARM)]).toEqual(['nong-trai', true]);
     expect([isHomeScene('nha-ta'), isHomeScene(HOME_INSIDE), isHomeScene('tong-mon'), isHomeScene(null)]).toEqual([true, true, false, false]);
+  });
+
+  it('R-HANH-7 (V-335): nút Về nhà tới Thôn Hạnh Hoa; làng + sân + gian trong + khu chuồng (mã cũ nông trại) đều là "đang ở Thôn Hạnh Hoa"', () => {
+    expect([HOME_TRIP, HOME_VILLAGE]).toEqual(['lang-que', 'lang-que']);
+    for (const id of ['lang-que', 'nha-ta', HOME_INSIDE, HOME_FARM]) expect(isHomeVillage(id), id).toBe(true);
+    for (const id of ['tong-mon', 'rung-truc', null, undefined]) expect(isHomeVillage(id), String(id)).toBe(false);
   });
 
   it('R-HANH-4: cửa nhà chính ↔ gian trong ghi nhãn cửa ("Vào nhà" / "Ra sân") — không bắt bằng tên nơi', () => {

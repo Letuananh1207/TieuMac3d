@@ -33,7 +33,7 @@ import { TieuNhi } from './tieuNhi';
 import { BiaNgam } from './biaNgam';
 import { DanTranh } from './danTranh';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
-import { HOME_FARM, HOME_OF_PLAYER, HOME_VILLAGE, isHomeScene } from './scene/placeNames';
+import { HOME_FARM, HOME_TRIP, HOME_VILLAGE, isHomeScene, isHomeVillage } from './scene/placeNames';
 import { createMapScroll } from './scene/banDo';
 import { arrivalSpot, CHARGE_SECONDS, ringTrigger } from './scene/teleportLayout';
 import { arrivalFor, buttonPortalAt, portalButtonText, portalVia } from './scene/portals';
@@ -1009,7 +1009,7 @@ async function boot(): Promise<void> {
       chatDocked: troChuyenTrenThanh(), // máy tính màn ngang: Trò chuyện trên thanh, gõ không ẩn thanh (R-THANH-1)
       sitting: player.isSitting,
       air: player.state.air,
-      atHome: isHomeScene(SCENE.id), // sân + gian trong (V-68)
+      atHome: isHomeVillage(SCENE.id), // làng + sân + gian trong + khu chuồng (R-HANH-7 — V-335)
       soTuMoi: tuVat?.moi ?? null, // chấm son Sổ từ: từ mới nhặt chưa xem (V-153)
       soTuOpen: !!tuVat?.soTuOpen,
     }),
@@ -1020,7 +1020,7 @@ async function boot(): Promise<void> {
       player.stopEmote();
     },
     openMap: () => openMap('thanh'),
-    goHome: () => travel(HOME_OF_PLAYER, 'thanh'),
+    goHome: () => travel(HOME_TRIP, 'thanh'), // về Thôn Hạnh Hoa, trước cổng ngõ (R-HANH-7 — V-335)
     // ô cuối thanh = Sổ từ (V-153)
     openSoTu: () => tuVat?.openSoTu(),
     soTuOpen: () => !!tuVat?.soTuOpen,

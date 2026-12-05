@@ -100,13 +100,13 @@ describe('chạm nút khi đang làm việc khác (R-THANH-2)', () => {
 });
 
 describe('Về nhà một chạm (R-HANH-7)', () => {
-  it('R-HANH-7: ngoài nhà → đi ngay; ở nhà → nút mờ, chạm → thẻ "Bạn đang ở Nhà của ta"', () => {
+  it('R-HANH-7: ngoài làng / khu nhà → đi ngay; ở làng hoặc khu nhà → nút mờ, chạm → dòng "Bạn đang ở Thôn Hạnh Hoa" (V-335)', () => {
     expect(toolStep('veNha', base)).toBe('now');
     const home = at({ atHome: true });
     expect(toolbarView(home).on.veNha).toBe(false);
     expect(toolStep('veNha', home)).toBe('homeHere');
     expect(toolStep('veNha', at({ atHome: true, sitting: true }))).toBe('homeHere'); // ngồi ở nhà: không phải đứng dậy
-    expect(HOME_HERE_TEXT).toBe('Bạn đang ở Nhà của ta');
+    expect(HOME_HERE_TEXT).toBe('Bạn đang ở Thôn Hạnh Hoa');
     // các nút khác ở nhà vẫn sáng
     expect(toolbarView(home).on.banDo).toBe(true);
   });

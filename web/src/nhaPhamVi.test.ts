@@ -284,6 +284,53 @@ describe('Nhà của ta — chỗ đặt đồ trang trí tự do (R-NHA-7, V-69
     }
   });
 
+  it('R-LANG-2 (V-335): bản lưu nhiều đời (ô cũ trước V-69 · món trước V-82 · đảo nông trại cũ V-128 · món nay rơi vào khu chuồng) → không mất món: đặt + túi = số có; món sân đều hợp lệ, không món nào ở khu chuồng; gian trong giữ nguyên', () => {
+    const legacy: Record<string, string> = {};
+    for (const s of LEGACY_SLOTS) legacy[s.id] = s.scene === 'nha-ta' ? 'mai' : 'tranh-chu';
+    const owned = { mai: 10, 'tranh-chu': 3, 'ban-tra': 2, 'den-long': 2, 'chau-lan': 1 };
+    const later: PlacedDecor[] = [
+      { item: 'ban-tra', scene: 'nha-ta', x: 0, z: -11, rot: 90 }, // trước V-82: đè nhà chính
+      { item: 'den-long', scene: 'nha-ta', x: 46, z: 1, rot: 0 }, // đảo nông trại cũ (V-128) — nay mây
+      { item: 'ban-tra', scene: 'nha-ta', x: 30, z: -10, rot: 0 }, // nay đè chuồng gà (V-335)
+      { item: 'den-long', scene: 'nha-ta', x: 25.9, z: -5, rot: 0 }, // nay trên lối đất khu chuồng
+      { item: 'chau-lan', scene: 'nha-ta', x: 20, z: 4, rot: 180 }, // nay giữa khu chuồng
+    ];
+    const items0 = [...migrateHome([], legacy, owned), ...later];
+    const inside0 = items0.filter((p) => p.scene === 'nha-ta-trong');
+    const { items } = settleScene(area, items0, shapeOf);
+    const home = { items, owned };
+    for (const id of Object.keys(owned)) {
+      const n = items.filter((p) => p.item === id).length;
+      expect(n + inBag(home, id), id).toBe(owned[id as keyof typeof owned]);
+    }
+    expect(items.filter((p) => p.scene === 'nha-ta-trong')).toEqual(inside0);
+    const yard = items.filter((p) => p.scene === 'nha-ta');
+    expect(yard.length).toBeGreaterThanOrEqual(later.length); // chỗ còn rộng: không món nào phải cất túi
+    for (const p of yard) {
+      expect(p.x, `${p.item} (${p.x}; ${p.z})`).toBeLessThan(11.5); // không còn món ở khu chuồng / ngoài tường đông
+      expect(checkSpot(area, yard.filter((q) => q !== p), shapeOf, p.item, at(p.x, p.z, p.rot)).ok).toBe(true);
+    }
+  });
+
+  it('R-LANG-2, R-NHA-3 (V-335): sân hết chỗ (đã đủ trần món) → món không còn chỗ hợp lệ được cất vào túi, không xoá', () => {
+    const full: PlacedDecor[] = [];
+    for (let x = -10; x <= 10 && full.length < area.maxItems; x += 2) {
+      for (let z = -2; z <= 10 && full.length < area.maxItems; z += 2) {
+        if (checkSpot(area, full, shapeOf, 'mai', at(x, z)).ok) full.push({ item: 'mai', scene: 'nha-ta', x, z, rot: 0 });
+      }
+    }
+    const extra: PlacedDecor[] = [{ item: 'ban-tra', scene: 'nha-ta', x: 30, z: -10, rot: 0 }]; // đè chuồng gà — phải dời mà sân đã đủ
+    const owned = { mai: full.length, 'ban-tra': 1 };
+    expect(full.length).toBeGreaterThanOrEqual(10);
+    const capped = { ...area, maxItems: full.length }; // sân đã đủ trần món
+    const { items, changed } = settleScene(capped, [...full, ...extra], shapeOf);
+    const home = { items, owned };
+    expect(changed).toBe(true);
+    expect(items.filter((p) => p.item === 'ban-tra')).toHaveLength(0);
+    expect(inBag(home, 'ban-tra')).toBe(1); // về túi
+    expect(items.filter((p) => p.item === 'mai').length + inBag(home, 'mai')).toBe(full.length);
+  });
+
   it('R-NHA-3: 12 ô cũ → món đúng chỗ ô; ô nay không hợp lệ tự dời tới chỗ hợp lệ gần nhất (≤ 8 m); không mất cái nào', () => {
     const placed: Record<string, string> = {};
     for (const s of LEGACY_SLOTS) placed[s.id] = s.scene === 'nha-ta' ? 'mai' : 'tranh-chu';

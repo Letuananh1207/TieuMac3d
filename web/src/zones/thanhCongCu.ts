@@ -25,8 +25,8 @@ export const TOOL_NAMES: Record<ToolId, string> = {
  */
 export const TOOL_KEYS: Record<ToolId, string> = { banDo: 'm', veNha: 'h', bieuCam: 'g', tuiDo: 'b', soTu: 'j' };
 
-/** Dòng thông tin khi bấm Về nhà lúc đang ở nhà (R-HANH-7, hệ thông báo chung V-201). */
-export const HOME_HERE_TEXT = 'Bạn đang ở Nhà của ta';
+/** Dòng thông tin khi bấm Về nhà lúc đang ở làng / khu nhà (R-HANH-7 — V-335: Về nhà về Thôn Hạnh Hoa; hệ thông báo chung V-201). */
+export const HOME_HERE_TEXT = 'Bạn đang ở Thôn Hạnh Hoa';
 
 /** Bảng đang mở từ thanh: bảng Biểu cảm (nổi trên thanh) hay tấm Túi đồ (che thanh — R-THANH-1). */
 export type ToolPanel = 'bieuCam' | 'tuiDo';
@@ -61,7 +61,7 @@ export interface ToolContext {
   sitting: boolean;
   /** đang nhảy (trên không) */
   air: boolean;
-  /** đang ở Nhà của ta */
+  /** đang ở Thôn Hạnh Hoa hoặc khu nhà (R-HANH-7 — V-335) */
   atHome: boolean;
   /** Sổ từ đang mở (che thanh như Túi đồ — R-VAT-6) */
   soTuOpen?: boolean;
@@ -115,7 +115,7 @@ export function soTuMoi(nhat: number, xem: number | null): number {
 /**
  * Việc khi chạm một nút (R-THANH-2):
  * - `none`: không làm gì (thanh ẩn, hoặc nút Biểu cảm mờ);
- * - `homeHere`: đang ở nhà bấm Về nhà → thẻ "Bạn đang ở Nhà của ta" (R-HANH-7);
+ * - `homeHere`: đang ở nhà bấm Về nhà → thẻ "Bạn đang ở Thôn Hạnh Hoa" (R-HANH-7);
  * - `standThen`: đang ngồi → đứng dậy rồi làm;
  * - `afterLand`: đang nhảy → làm ngay khi chạm đất;
  * - `now`: làm luôn (đang đi / chào / biểu cảm thì nơi gọi dừng lại trước).

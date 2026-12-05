@@ -26,7 +26,7 @@ export interface ThanhDeps {
   halt(): void;
   /** mở bản đồ truyền tống từ chỗ nhân vật (R-HANH-6) */
   openMap(): void;
-  /** về Nhà của ta một chạm (R-HANH-7) */
+  /** về Thôn Hạnh Hoa một chạm (R-HANH-7 — V-335) */
   goHome(): void;
   /** Sổ từ (R-VAT-6) — nút cuối thanh, phím J (V-153) */
   openSoTu(): void;
@@ -138,7 +138,7 @@ export class ThanhCongCu {
     const step = toolStep(id, c);
     if (step === 'none') return;
     if (step === 'homeHere') {
-      this.bar.homeHere(); // "Bạn đang ở Nhà của ta" ~2 s (R-HANH-7)
+      this.bar.homeHere(); // "Bạn đang ở Thôn Hạnh Hoa" ~2 s (R-HANH-7)
       return;
     }
     this.closePanel();
