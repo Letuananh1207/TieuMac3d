@@ -34,7 +34,7 @@
       "ten": "Ba Thục",
       "noi": [
         "van-uyen",
-        "nha-ta"
+        "lang-que"
       ]
     },
     {
@@ -141,9 +141,9 @@
       "r": 135
     },
     {
-      "id": "nha-ta",
-      "han": "我家",
-      "ten": "Nhà của ta",
+      "id": "lang-que",
+      "han": "杏花村",
+      "ten": "Thôn Hạnh Hoa",
       "x": 222,
       "y": 955,
       "r": 115

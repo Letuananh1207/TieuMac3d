@@ -2,7 +2,8 @@
  * Lời Thôn Hạnh Hoa (R-LANG-3/5/9, V-335): lời mở đầu của Trưởng làng cho người chơi mới, thoại 5 NPC làng (chỉ chào / chỉ đường / mở chợ —
  * **không dạy học**), việc phụ nhỏ HSK 1 (R-NHIEM-6) và vật làng → loại vật có sẵn của R-VAT-1. Xưng hô R-NPC-11: già / trung niên xưng
  * lão / bà / ta, gọi "cháu"; bé xưng tên, gọi `{goi}`. Chữ chỉ tiếng Việt; chữ Hán chỉ ở từ cần nhặt (nội dung học — R-HUD-4).
- * **Chưa ghép** — làng chưa có cảnh (đặc tả chờ concept); `langQue.ts` / `moDau.ts` dùng khi dựng. Thuần dữ liệu.
+ * Đợt 1 (cảnh `design/scene/lang-que.json`): thoại + việc phụ đã ghép (`DIALOGS`, `VIEC_PHU`); hành động `cho-que` (mở bảng chợ) ghép ở
+ * đợt 4, lời mở đầu ở đợt 3 (`moDau.ts`). Thuần dữ liệu.
  */
 import { SAP_CHO, type SapCho } from './choQue';
 import type { Dialog, DialogChoice } from './dialogs';
@@ -23,7 +24,7 @@ const choChoice = (s: SapCho): DialogChoice => ({ text: s.nut, next: null, actio
  */
 export const LOI_MO_DAU: readonly string[] = [
   '{Goi} dậy rồi đấy à? Nắng lên tới ngọn đa rồi kia! Lão là trưởng làng — lão nhìn {goi} lớn lên từng ngày ở Thôn Hạnh Hoa này đấy.',
-  'Cả làng ta ai cũng biết: {goi} sinh ra ở đây, bên ruộng lúa, bên chuồng gà, bên cây đa đầu làng. Nhà {goi} có vườn, có ao, có chuồng — cứ chăm là có ăn, có bán ở chợ quê.',
+  'Cả làng ta ai cũng biết: {goi} sinh ra ở đây, bên ruộng lúa, bên chuồng gà, bên cây đa đầu làng. Nhà {goi} có vườn, có chuồng, ruộng ngay cổng ngõ, ao cá làng thì câu thoải mái — cứ chăm là có ăn, có bán ở chợ quê.',
   'Nhưng {goi} lớn rồi, phải đi học chữ. Theo đường đất qua cổng làng phía bắc, lên Khởi Nguyên Trấn tìm Mặc Ông ở Học Đường. Học xong thì về thăm làng nhé!',
 ];
 
@@ -40,7 +41,7 @@ export const LANG_DIALOGS: Dialog[] = [
         choices: [{ text: 'Đường lên trấn ở đâu ạ?', next: 'duong' }, { text: 'Làng mình có gì ạ?', next: 'lang' }, BYE],
       },
       { id: 'duong', text: 'Cứ theo đường đất qua cổng làng phía bắc, đi một đoạn là tới Khởi Nguyên Trấn. Mặc Ông ở Học Đường trên núi.', choices: [KHAC, BYE] },
-      { id: 'lang', text: 'Chợ ở giữa làng — bán lúa, trứng, cá lấy Văn tiền, mua hạt giống, con giống. Ruộng nhà cháu ở rìa cánh đồng, ngõ nhà cháu cạnh cầu tre.', choices: [KHAC, BYE] },
+      { id: 'lang', text: 'Chợ ở giữa làng, dưới gốc đa này — bán lúa, trứng, cá lấy Văn tiền, mua hạt giống, con giống. Ruộng nhà cháu cạnh cổng ngõ cuối làng; ao cá lớn phía tây, qua cầu tre là bãi chăn.', choices: [KHAC, BYE] },
     ],
   },
   {
@@ -94,7 +95,7 @@ export const LANG_DIALOGS: Dialog[] = [
   },
 ];
 
-/** Việc phụ HSK 1 ở làng (R-NHIEM-6, R-LANG-9). **Chưa ghép vào `VIEC_PHU`** tới khi làng có cảnh (không trỏ tới nơi chưa có). */
+/** Việc phụ HSK 1 ở làng (R-NHIEM-6, R-LANG-9) — ghép vào `VIEC_PHU` (làng đã có cảnh, V-335 đợt 1). */
 export const LANG_VIEC_PHU: readonly ViecPhu[] = [
   {
     id: 'truong-lang-quanh-lang',
@@ -102,9 +103,9 @@ export const LANG_VIEC_PHU: readonly ViecPhu[] = [
     canh: LANG,
     cap: 1,
     ten: 'Đi một vòng quanh làng',
-    loiNho: 'Trước khi lên trấn, cháu đi một vòng làng cho nhớ nhà: chạm cổng làng, giếng nước và gian nhà nhà mình — nghe chữ của từng thứ.',
+    loiNho: 'Trước khi lên trấn, cháu đi một vòng làng cho nhớ nhà: chạm cổng làng, ao cá và nhà hàng xóm — nghe chữ của từng thứ.',
     loiTra: 'Nhớ cả rồi chứ? 门, 水, 家 — đi xa đến đâu cũng nhớ đường về nhà nhé cháu.',
-    buoc: [{ loai: 'nhat', tu: ['门', '水', '家'], ten: 'Chạm cổng làng, giếng, nhà: 门 · 水 · 家' }],
+    buoc: [{ loai: 'nhat', tu: ['门', '水', '家'], ten: 'Chạm cổng làng, ao cá, nhà: 门 · 水 · 家' }],
   },
   {
     id: 'ba-ban-hang-cho',

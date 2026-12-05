@@ -133,8 +133,8 @@ describe('chỗ xuất phát luôn ở cổng trấn (`player.arriveAtStart`, V-
     expect(town.player).toEqual({ start: [0, 48], arriveAtStart: true });
     const gate = town.gates.find((g) => g.id === 'cong-xuong-nui')!;
     expect([gate.z, gate.height]).toEqual([51, 8]);
-    // về từ Nhà ta đi bộ (cổng) thì đứng trên bến ván chân bậc cạnh vòng "Về nhà", nhìn bắc lên bậc về trấn (V-223)
-    expect(town.portals[0]).toMatchObject({ arrive: { at: [0, 49.2], rotY: 180 }, label: 'Về nhà' });
+    // về từ Thôn Hạnh Hoa đi bộ (cổng — R-LANG-1) thì đứng trên bến ván chân bậc cạnh vòng "Thôn Hạnh Hoa", nhìn bắc lên bậc về trấn (V-223)
+    expect(town.portals[0]).toMatchObject({ arrive: { at: [0, 49.2], rotY: 180 }, label: 'Thôn Hạnh Hoa', scene: 'lang-que' });
   });
 });
 

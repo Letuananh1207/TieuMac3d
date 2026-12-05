@@ -237,8 +237,8 @@ describe('Nhà của ta — phạm vi nhà (V-48)', () => {
     expect(walk(-17.6, -1.5, 1, 0, 14, farmHf).x).toBeGreaterThan(-4); // từ bến đi thẳng đông vào nông trại theo lối đất
   });
 
-  it('R-NHA-1, R-HANH-4: chỗ tới (0; 10) đi bộ, chỗ xuất phát (0; 6,5), vòng sáng về trấn trên Bến mây — đều phẳng ở y 0', () => {
-    const portal = spec.portals.find((p) => p.scene === 'tong-mon')!;
+  it('R-NHA-1, R-HANH-4, R-LANG-2: chỗ tới (0; 10) đi bộ, chỗ xuất phát (0; 6,5), vòng sáng ra Thôn Hạnh Hoa trên Bến mây — đều phẳng ở y 0', () => {
+    const portal = spec.portals.find((p) => p.scene === 'lang-que')!;
     expect(portal.arrive.at).toEqual([0, 10]);
     expect(spec.player.start).toEqual([0, 6.5]);
     expect(portal.area).toEqual({ from: [-1.8, 19.5], to: [1.8, 22.5] });

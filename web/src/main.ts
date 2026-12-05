@@ -33,7 +33,7 @@ import { TieuNhi } from './tieuNhi';
 import { BiaNgam } from './biaNgam';
 import { DanTranh } from './danTranh';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
-import { HOME_OF_PLAYER, isHomeScene } from './scene/placeNames';
+import { HOME_OF_PLAYER, HOME_VILLAGE, isHomeScene } from './scene/placeNames';
 import { createMapScroll } from './scene/banDo';
 import { arrivalSpot, CHARGE_SECONDS, ringTrigger } from './scene/teleportLayout';
 import { arrivalFor, buttonPortalAt, portalButtonText, portalVia } from './scene/portals';
@@ -958,8 +958,8 @@ async function boot(): Promise<void> {
     player.moveTarget = null;
     joystick.end();
     ring?.rearm(); // mở bằng thanh khi đang nạp vòng → huỷ nạp; đóng bản đồ phải ra khỏi vòng rồi vào (R-THANH-2)
-    // gian trong Nhà của ta (V-68) không có nơi riêng: bản đồ coi như đang ở Nhà của ta
-    states = placeStates(JOURNEY_MAP.places, isHomeScene(SCENE.id) ? HOME_OF_PLAYER : SCENE.id, HOME_SCENE, REGION_SCENES);
+    // khu nhà (sân, gian trong, nông trại) không có nơi riêng: bản đồ coi như đang ở Thôn Hạnh Hoa (V-335, R-LANG-1)
+    states = placeStates(JOURNEY_MAP.places, isHomeScene(SCENE.id) ? HOME_VILLAGE : SCENE.id, HOME_SCENE, REGION_SCENES);
     scroll.open(from === 'vong' ? (world.teleport?.center ?? player.position) : player.position, states);
     mapHud.show(true);
   };

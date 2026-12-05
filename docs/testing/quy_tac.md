@@ -50,7 +50,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 8 |
 | VUON | vườn rau ở Nhà của ta: gieo, tưới, thu, bán | [quy_tac/VUON.md](quy_tac/VUON.md) | 14 |
 | NONG | nông trại ở Nhà của ta: chuồng gà, ao cá, chuồng bò con, Cửa hàng + Kho nông trại | [quy_tac/NONG.md](quy_tac/NONG.md) | 20 |
-| LANG | Thôn Hạnh Hoa — làng quê nơi sinh ra: khu nhà riêng (cảnh riêng, cổng ngõ), mở đầu người chơi mới, chợ quê, gia súc làng, thửa ruộng nhà mình | [quy_tac/LANG.md](quy_tac/LANG.md) | 10 |
+| LANG | Thôn Hạnh Hoa — làng quê nơi sinh ra: khu nhà riêng (cảnh riêng, cổng ngõ), mở đầu người chơi mới, chợ quê, gia súc làng, thửa ruộng nhà mình, ao cá làng | [quy_tac/LANG.md](quy_tac/LANG.md) | 11 |
 | BANDO | bản đồ vùng: bản đồ nhỏ + bản đồ lớn, trỏ vào khu / nơi, nhãn cấp trên bản đồ truyền tống | [quy_tac/BANDO.md](quy_tac/BANDO.md) | 8 |
 | THANH | thanh công cụ đáy màn | [quy_tac/THANH.md](quy_tac/THANH.md) | 4 |
 | BIEU | biểu cảm nhân vật | [quy_tac/BIEU.md](quy_tac/BIEU.md) | 3 |

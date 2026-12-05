@@ -42,7 +42,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     });
   }
 
-  it('R-BANDO-2: Khởi Nguyên Trấn — 13 khu (Học Đường — V-206, Tiệm May — V-240), vòng trận (0; −57,5) trong hốc núi sau sân đầu Thiên Bậc (V-244), vòng "Về nhà" trên bến ván chân lối xuống núi (0; 73 — V-223) ghi "Nhà của ta", vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
+  it('R-BANDO-2: Khởi Nguyên Trấn — 13 khu (Học Đường — V-206, Tiệm May — V-240), vòng trận (0; −57,5) trong hốc núi sau sân đầu Thiên Bậc (V-244), vòng trên bến ván chân lối xuống núi (0; 73 — V-223) nay sang Thôn Hạnh Hoa, ghi "Thôn Hạnh Hoa" (R-LANG-1), vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
     const m = mapOf(HOME_SCENE);
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual([
       'Sân Cổ Thụ',
@@ -61,7 +61,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     ]);
     expect(m.icons.find((i) => i.kind === 'vong-tran')).toMatchObject({ x: 0, z: -57.5 });
     const gates = m.icons.filter((i) => i.kind === 'cong-canh');
-    const gate = gates.find((g) => g.scene === 'nha-ta');
+    const gate = gates.find((g) => g.scene === 'lang-que');
     expect(Math.round(gate!.x)).toBe(0);
     expect(Math.round(gate!.z)).toBe(73);
     // V-223: bến ván gỗ chân bậc vẽ như cầu, vòng nằm trên bến
@@ -69,7 +69,7 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(ben).toBeDefined();
     // V-57: vòng "Trúc Lâm" cuối trục đông – tây (41,2; 4), khe hàng trúc mép đông
     expect(gates.find((g) => g.scene === 'rung-truc')).toMatchObject({ x: 41.2, z: 4 });
-    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nhà của ta', 'Thung Trúc Gió Hát']);
+    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Thung Trúc Gió Hát', 'Thôn Hạnh Hoa']);
     expect(m.icons.find((i) => i.kind === 'ban-co')).toMatchObject({ x: -30.5, z: 7.5 });
     expect(m.icons.some((i) => i.kind === 'tap-hoa')).toBe(true);    // V-206 B5: nhà Học Đường + bậc đá gấp khúc lên đài (vẽ như lối lát)
     expect(m.labels.find((l) => l.kind === 'nha' && l.text === 'Học Đường')).toBeDefined();
@@ -104,16 +104,16 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     for (const id of IDS) expect(mapOf(id).shapes.filter((s) => s.kind === 'khu')).toHaveLength(loadScene(id).spec.site.areas.length);
   });
 
-  it('R-BANDO-2: Nhà của ta — 6 khu (có Vườn rau — V-52; Ao cá V-177 bỏ — V-216), vòng "Khởi Nguyên Trấn" (0; 21) cuối Bến mây, vòng "Nông trại" (11,5; −5) dưới khung cổng tre tường đông (V-137, dời V-177, V-180, V-200, V-208), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
+  it('R-BANDO-2: Nhà của ta — 6 khu (có Vườn rau — V-52; Ao cá V-177 bỏ — V-216), vòng "Thôn Hạnh Hoa" (0; 21) cuối Bến mây (R-LANG-2 — cổng ngõ về làng), vòng "Nông trại" (11,5; −5) dưới khung cổng tre tường đông (V-137, dời V-177, V-180, V-200, V-208), cửa "Vào nhà" ở vòng sáng trước cửa nhà chính (0; −6,9) (V-68, V-96, V-82), không có cổng đứng riêng (V-51), không có vòng trận, không có dấu ô trang trí', () => {
     const m = mapOf('nha-ta');
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Chính phòng', 'Sân trước', 'Bến mây', 'Đồi sau', 'Vườn rau', 'Vườn']);
     expect(m.icons.find((i) => i.scene === 'nong-trai')).toMatchObject({ kind: 'cong-canh', x: 11.5, z: -5 });
-    expect(m.icons.find((i) => i.scene === HOME_SCENE)).toMatchObject({ kind: 'cong-canh', x: 0, z: 21 });
+    expect(m.icons.find((i) => i.scene === 'lang-que')).toMatchObject({ kind: 'cong-canh', x: 0, z: 21 });
     const door = m.icons.find((i) => i.scene === 'nha-ta-trong')!;
     expect(door).toMatchObject({ kind: 'cong-canh', x: 0 });
     expect(door.z).toBeCloseTo(-6.9, 6); // tâm vòng sáng trước cửa (V-96; V-82 nhà cuối lối trục)
     // cửa nhà chính sang gian trong (cùng nơi "Nhà của ta") ghi nhãn cửa, không ghi tên nơi
-    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Khởi Nguyên Trấn', 'Nông trại', 'Vào nhà']);
+    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Nông trại', 'Thôn Hạnh Hoa', 'Vào nhà']);
     expect(m.icons.map((i) => i.kind)).toEqual(['cong-canh', 'cong-canh', 'cong-canh']);
   });
 

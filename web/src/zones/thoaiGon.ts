@@ -88,6 +88,24 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     chao: ['{Goi} ơi, Líu Lo đói bụng quá…', 'Hôm nay trấn có tin hay lắm đó!', 'Líu Lo nghe được nhiều chuyện lắm nha.'],
     hoiTu: 'nhac-tin',
   },
+  // Thôn Hạnh Hoa (V-335 đợt 1, R-LANG-9): chỉ chào, chỉ đường, mở chợ — không dạy học
+  'truong-lang': {
+    chao: ['Cháu về thăm làng đấy à?', 'Nắng lên tới ngọn đa rồi kia.', 'Làng mình nhỏ thôi mà đủ cả.'],
+    hoi: 'Đường lên Khởi Nguyên Trấn ở cổng làng phía bắc. Chợ ngay dưới gốc đa này, ruộng nhà cháu cạnh cổng ngõ.',
+  },
+  'ba-ban-hang': {
+    chao: ['Hạt giống mới về đây cháu ơi!', 'Lúa thì cấy ở ruộng, rau thì gieo ở vườn.', 'Mua nhiều bà bớt cho nào.'],
+  },
+  'bac-nong-dan': {
+    chao: ['Gà vịt nhà bác khoẻ lắm!', 'Mua con giống về thả ở chuồng nhà cháu.', 'Có cả cá giống, thức ăn cá đây.'],
+  },
+  'nguoi-thu-mua': {
+    chao: ['Cháu mang gì ra bán nào?', 'Ta cân đủ, trả sòng phẳng.', 'Lúa mới gặt bán được giá đấy.'],
+  },
+  'muc-dong': {
+    chao: ['{Goi} ơi, trâu nhà em hiền lắm!', 'Em chăn trâu bên bờ ao này.', 'Dê con nghịch lắm {goi} ạ.'],
+    hoi: '{Goi} chạm vào con trâu là thấy chữ hiện lên liền!',
+  },
 };
 
 /** Trạng thái nhiệm vụ của NPC lúc mở thoại (`nhiemVu/thoai.ts` `viecTaiNpc`): dấu trên đầu ("!" / "?"), câu đố đang chờ ở NPC (`dang`),

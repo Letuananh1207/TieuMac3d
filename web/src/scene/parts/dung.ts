@@ -14,6 +14,7 @@ import { farmBuild } from './nong.dung';
 import { tuVatBuild } from './tuVat.dung';
 import { chuTroBuild } from './chuTro.dung';
 import { signpostsBuild } from './cotChiDuong.dung';
+import { langQueBuild } from './langQue.dung';
 
 export const PART_BUILDS: Record<PartKey, PartBuilder> = {
   choDem: choDemBuild,
@@ -26,6 +27,7 @@ export const PART_BUILDS: Record<PartKey, PartBuilder> = {
   tuVat: tuVatBuild,
   chuTro: chuTroBuild,
   signposts: signpostsBuild,
+  langQue: langQueBuild,
 };
 
 /** giá trị API khi phần tắt / không dựng */

@@ -12,11 +12,11 @@ const num = (o: unknown, path: string[]): number => {
   return v;
 };
 const places = JOURNEY_MAP.places;
-const NEVER_SAP_MO = ['van-uyen', 'nha-ta'];
+const NEVER_SAP_MO = ['van-uyen', 'lang-que'];
 const byId = (id: string) => places.find((p) => p.id === id)!;
 
 describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () => {
-  it('cấp từng nơi theo chốt V-261 (HSK 3.0); Nhà của ta không nhãn', () => {
+  it('cấp từng nơi theo chốt V-261 (HSK 3.0); Thôn Hạnh Hoa (chỗ Nhà của ta cũ — R-LANG-1) không nhãn', () => {
     expect(Object.fromEntries(places.filter((p) => p.cap).map((p) => [p.ten, p.cap]))).toEqual({
       'Khởi Nguyên Trấn': '214 bộ thủ',
       'Thung Trúc Gió Hát': 'HSK 1–2',
@@ -26,8 +26,8 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
       'Đỉnh Hạc Bay': 'HSK 6',
       'Thành Cát Ngủ Quên': 'HSK 7–9',
     });
-    expect(byId('nha-ta').cap).toBeUndefined();
-    expect(byId('nha-ta').capNhan).toBeUndefined();
+    expect(byId('lang-que').cap).toBeUndefined();
+    expect(byId('lang-que').capNhan).toBeUndefined();
   });
 
   it('chỉ chữ Việt + số, không chữ Hán (R-HUD-4)', () => {

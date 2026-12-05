@@ -13,6 +13,7 @@ const YARDS: Record<string, [number, number]> = {
   'truong-thanh': [0, 39],
   'tu-cam-thanh': [0, 70],
   'to-lua': [0, 56],
+  'lang-que': [0, -28], // Thôn Hạnh Hoa (V-335): sân đá trong cổng làng — hạc đáp
 };
 
 describe('vòng trận chỉ ở Truyền Tống Đài, vùng có sân đá trống (V-65)', () => {
@@ -29,7 +30,7 @@ describe('vòng trận chỉ ở Truyền Tống Đài, vùng có sân đá tr�
     expect(DEFAULT_SCENE.stoneYard.enabled).toBe(false);
   });
 
-  it('R-HANH-2: đủ 6 vùng', () => {
+  it('R-HANH-2: đủ 6 vùng + Thôn Hạnh Hoa (R-LANG-1)', () => {
     expect([...REGION_SCENES].filter((id) => !isHomeScene(id)).sort()).toEqual(Object.keys(YARDS).sort());
   });
 

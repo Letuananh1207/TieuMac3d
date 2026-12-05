@@ -3,6 +3,7 @@
  * Thung Trúc HSK 1–2; Long Cung HSK 4). Lời NPC theo xưng hô của NPC (R-NPC-11, `{goi}` / `{Goi}` thay theo giới — `xungHo`).
  * Chữ Hán chỉ ở từ cần nhặt / câu đố (nội dung học — R-HUD-4). Thứ tự trong mảng = thứ tự mở trong một NPC.
  */
+import { LANG_VIEC_PHU } from '../langThoai';
 import type { ViecPhu } from './kieu';
 
 const TRAN = 'tong-mon';
@@ -302,6 +303,7 @@ export const VIEC_PHU: readonly ViecPhu[] = [
     loiTra: 'Tuần xong rồi! Đáy biển yên, trai hát vui ghê.',
     buoc: [{ loai: 'tro', tro: 'mo-ngoc', cap: 4, qua: 3 }],
   },
+  ...LANG_VIEC_PHU, // Thôn Hạnh Hoa (V-335 đợt 1)
 ];
 
 export const viecTheoMa = (id: string): ViecPhu | undefined => VIEC_PHU.find((v) => v.id === id);

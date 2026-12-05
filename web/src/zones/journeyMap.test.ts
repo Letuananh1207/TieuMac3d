@@ -16,24 +16,25 @@ describe('placeStates (R-HANH-1, R-HANH-2)', () => {
   });
 });
 
-describe('Nhà của ta trên bản đồ (R-NHA-1, thiết kế 2026-11-14.13)', () => {
-  const nha = JOURNEY_MAP.places.find((p) => p.id === 'nha-ta');
+describe('Thôn Hạnh Hoa trên bản đồ — chỗ ô Nhà của ta cũ (R-LANG-1, R-NHA-1)', () => {
+  const lang = JOURNEY_MAP.places.find((p) => p.id === 'lang-que');
 
-  it('R-NHA-1: bản đồ có nơi "Nhà của ta" 我家 ở (222; 955) — đảo nhà trên tranh nền (V-115), vùng chạm r 115 riêng', () => {
-    expect(nha).toMatchObject({ han: '我家', ten: 'Nhà của ta', x: 222, y: 955, r: 115 });
+  it('R-LANG-1: bản đồ có nơi "Thôn Hạnh Hoa" 杏花村 ở (222; 955) — chỗ ô "Nhà của ta" cũ (đảo trên tranh nền V-115), vùng chạm r 115 riêng; không còn ô nha-ta', () => {
+    expect(lang).toMatchObject({ han: '杏花村', ten: 'Thôn Hạnh Hoa', x: 222, y: 955, r: 115 });
+    expect(JOURNEY_MAP.places.some((p) => p.id === 'nha-ta')).toBe(false);
   });
 
-  it('R-NHA-1: chạm (222; 955) → Nhà của ta, không phải Khởi Nguyên Trấn; mã cảnh nha-ta', () => {
-    expect(placeAt(JOURNEY_MAP.places, 222, 955)?.id).toBe('nha-ta');
+  it('R-LANG-1: chạm (222; 955) → Thôn Hạnh Hoa, không phải Khởi Nguyên Trấn; mã cảnh lang-que', () => {
+    expect(placeAt(JOURNEY_MAP.places, 222, 955)?.id).toBe('lang-que');
     expect(placeAt(JOURNEY_MAP.places, 442, 805)?.id).toBe('van-uyen');
-    expect(placeScene('nha-ta', 'tong-mon')).toBe('nha-ta');
+    expect(placeScene('lang-que', 'tong-mon')).toBe('lang-que');
   });
 
-  it('R-NHA-1: luôn đi được (mới cài, mọi nơi) khi có cảnh nha-ta; đang ở nhà → "đang ở"', () => {
-    const scenes = new Set(['nha-ta']);
-    expect(placeStates(JOURNEY_MAP.places, 'tong-mon', 'tong-mon', scenes)['nha-ta']).toBe('mo');
-    const home = placeStates(JOURNEY_MAP.places, 'nha-ta', 'tong-mon', scenes);
-    expect(home['nha-ta']).toBe('oDay');
+  it('R-LANG-1: luôn đi được (mới cài, mọi nơi) khi có cảnh lang-que; đang ở làng → "đang ở"', () => {
+    const scenes = new Set(['lang-que']);
+    expect(placeStates(JOURNEY_MAP.places, 'tong-mon', 'tong-mon', scenes)['lang-que']).toBe('mo');
+    const home = placeStates(JOURNEY_MAP.places, 'lang-que', 'tong-mon', scenes);
+    expect(home['lang-que']).toBe('oDay');
     expect(home['van-uyen']).toBe('mo');
   });
 });
@@ -41,9 +42,9 @@ describe('Nhà của ta trên bản đồ (R-NHA-1, thiết kế 2026-11-14.13)'
 describe('bố cục bản đồ (R-HANH-2, V-54)', () => {
   const by = (id: string): MapPlace => JOURNEY_MAP.places.find((p) => p.id === id)!;
 
-  it('R-HANH-2: Khởi Nguyên Trấn ở góc trái dưới giấy; Nhà của ta sát góc trái dưới của trấn', () => {
+  it('R-HANH-2: Khởi Nguyên Trấn ở góc trái dưới giấy; Thôn Hạnh Hoa (chỗ Nhà của ta cũ) sát góc trái dưới của trấn', () => {
     const tran = by('van-uyen');
-    const nha = by('nha-ta');
+    const nha = by('lang-que');
     expect(tran.x).toBeLessThan(JOURNEY_MAP.width / 3);
     expect(tran.y).toBeGreaterThan(JOURNEY_MAP.height / 2);
     expect(nha.x).toBeLessThan(tran.x);
@@ -54,7 +55,7 @@ describe('bố cục bản đồ (R-HANH-2, V-54)', () => {
   it('R-HANH-2: Thung Trúc Gió Hát là vùng gần trấn nhất', () => {
     const tran = by('van-uyen');
     const d = (p: MapPlace): number => Math.hypot(p.x - tran.x, p.y - tran.y);
-    const regions = JOURNEY_MAP.places.filter((p) => p.id !== 'van-uyen' && p.id !== 'nha-ta');
+    const regions = JOURNEY_MAP.places.filter((p) => p.id !== 'van-uyen' && p.id !== 'lang-que');
     const nearest = regions.reduce((a, b) => (d(b) < d(a) ? b : a));
     expect(nearest.id).toBe('rung-truc');
   });
@@ -130,13 +131,13 @@ describe('chạm / nhấp bất cứ đâu trong vùng hay trên nhãn tên (R-H
       for (const x of [x0 + 8, (x0 + x1) / 2, x1 - 8]) expect(at(x, (y0 + y1) / 2), `${p.id} @${x}`).toBe(p.id);
     }
     expect(at(1215, 860)).toBe('giang-nam'); // "Chợ" nằm trên đồng xanh Thung Trúc
-    expect(at(110, 1045)).toBe('nha-ta'); // "Nhà" ngoài đường bao đảo
+    expect(at(110, 1045)).toBe('lang-que'); // nhãn ngoài đường bao đảo
   });
   it('R-HANH-2 (L-37): tâm biểu tượng và mép vùng xa biểu tượng → đúng nơi', () => {
     for (const p of JOURNEY_MAP.places) expect(at(p.x, p.y), p.id).toBe(p.id);
     const mep: Array<[number, number, string]> = [
       [20, 420, 'to-lua'], [1120, 400, 'truong-thanh'], [1700, 130, 'tu-cam-thanh'], [1180, 540, 'rung-truc'],
-      [1500, 1060, 'giang-nam'], [2030, 620, 'bong-lai'], [40, 860, 'van-uyen'], [275, 960, 'nha-ta'],
+      [1500, 1060, 'giang-nam'], [2030, 620, 'bong-lai'], [40, 860, 'van-uyen'], [275, 960, 'lang-que'],
     ];
     for (const [x, y, id] of mep) expect(at(x, y), `${x},${y}`).toBe(id);
   });

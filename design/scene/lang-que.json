@@ -1,0 +1,1058 @@
+{
+  "site": {
+    "name": "Thôn Hạnh Hoa",
+    "areas": [
+      {
+        "name": "Cổng làng",
+        "from": [
+          -6,
+          -38
+        ],
+        "to": [
+          6,
+          -28
+        ]
+      },
+      {
+        "name": "Chợ dưới gốc đa",
+        "from": [
+          -7,
+          -12
+        ],
+        "to": [
+          11,
+          10
+        ]
+      },
+      {
+        "name": "Bãi chăn",
+        "from": [
+          -31,
+          -6
+        ],
+        "to": [
+          -22,
+          7
+        ]
+      },
+      {
+        "name": "Ao cá",
+        "from": [
+          -21,
+          8
+        ],
+        "to": [
+          -3,
+          20
+        ]
+      },
+      {
+        "name": "Ruộng nhà mình",
+        "from": [
+          3,
+          23
+        ],
+        "to": [
+          16,
+          32.5
+        ]
+      },
+      {
+        "name": "Cổng ngõ",
+        "from": [
+          -6,
+          30
+        ],
+        "to": [
+          6,
+          38
+        ]
+      }
+    ]
+  },
+  "sky": {
+    "top": "#8db4d6",
+    "middle": "#cfe0e2",
+    "horizon": "#f2e7cc"
+  },
+  "fog": {
+    "color": "#dfe6da",
+    "near": 55,
+    "far": 185
+  },
+  "light": {
+    "skyColor": "#f6f4ea",
+    "groundColor": "#69744e",
+    "hemiIntensity": 0.78,
+    "sunColor": "#ffe6bc",
+    "sunIntensity": 0.8,
+    "sunPosition": [
+      -24,
+      30,
+      18
+    ]
+  },
+  "ground": {
+    "size": 200,
+    "color": "#6f9a4a",
+    "brickHue": 80,
+    "pattern": "gach"
+  },
+  "terrain": {
+    "enabled": true,
+    "center": [
+      0,
+      -6
+    ],
+    "size": 230,
+    "cell": 2,
+    "plateaus": [
+      {
+        "from": [
+          -33,
+          -48
+        ],
+        "to": [
+          28,
+          40
+        ],
+        "y": 0,
+        "pave": false,
+        "blend": 6
+      },
+      {
+        "from": [
+          -3,
+          -70
+        ],
+        "to": [
+          3,
+          -48
+        ],
+        "y": 0,
+        "pave": false,
+        "blend": 5
+      }
+    ],
+    "peaks": [
+      {
+        "x": -24,
+        "z": -68,
+        "r": 22,
+        "h": 14
+      },
+      {
+        "x": 24,
+        "z": -68,
+        "r": 22,
+        "h": 14
+      },
+      {
+        "x": 0,
+        "z": -96,
+        "r": 28,
+        "h": 20
+      },
+      {
+        "x": 0,
+        "z": 60,
+        "r": 18,
+        "h": 6
+      },
+      {
+        "x": -24,
+        "z": 56,
+        "r": 16,
+        "h": 7
+      },
+      {
+        "x": 26,
+        "z": 56,
+        "r": 16,
+        "h": 7
+      },
+      {
+        "x": 76,
+        "z": -12,
+        "r": 30,
+        "h": 16
+      },
+      {
+        "x": 74,
+        "z": 30,
+        "r": 26,
+        "h": 14
+      },
+      {
+        "x": -78,
+        "z": -12,
+        "r": 30,
+        "h": 16
+      },
+      {
+        "x": -76,
+        "z": 30,
+        "r": 26,
+        "h": 14
+      }
+    ],
+    "noise": {
+      "seed": 335,
+      "amp": 0.3,
+      "scale": 22
+    },
+    "edge": {
+      "radius": 100,
+      "width": 14,
+      "y": -24,
+      "wobble": 6
+    },
+    "blend": 5,
+    "colors": {
+      "grass": [
+        "#6f9a4a",
+        "#7aa452",
+        "#668e44"
+      ],
+      "dirt": "#9a7e5a",
+      "rock": "#8b8a80",
+      "highRock": "#a3a196",
+      "highFrom": 18
+    },
+    "slopeDirt": 20,
+    "slopeRock": 35,
+    "stairs": [],
+    "grass": {
+      "density": 5,
+      "colors": [
+        "#5f8a40",
+        "#86ac5c"
+      ],
+      "clump": 0.4
+    },
+    "rocks": {
+      "density": 2,
+      "color": "#9a988c"
+    },
+    "waterfalls": [],
+    "streams": [
+      {
+        "points": [
+          [
+            -29,
+            -46
+          ],
+          [
+            -27,
+            -30
+          ],
+          [
+            -23,
+            -16
+          ],
+          [
+            -20,
+            -6
+          ],
+          [
+            -18,
+            2
+          ],
+          [
+            -17,
+            8.6
+          ]
+        ],
+        "width": 2.2,
+        "depth": 0.5
+      }
+    ]
+  },
+  "farMountains": {
+    "layers": [
+      {
+        "radius": 160,
+        "height": 30,
+        "color": "#9fb6a6",
+        "peaks": 10,
+        "width": 1.7,
+        "spurs": 1
+      },
+      {
+        "radius": 220,
+        "height": 46,
+        "color": "#bccbc6",
+        "peaks": 8,
+        "width": 2
+      }
+    ],
+    "base": -24
+  },
+  "cloudSea": {
+    "radius": 0,
+    "y": -10,
+    "color": "#f4f1ea"
+  },
+  "walls": {
+    "enabled": false
+  },
+  "wallSegments": [],
+  "bounds": {
+    "enabled": true,
+    "from": [
+      -32,
+      -38
+    ],
+    "to": [
+      27,
+      38.6
+    ]
+  },
+  "paths": [
+    {
+      "from": [
+        0,
+        38
+      ],
+      "to": [
+        0,
+        -58
+      ],
+      "width": 3
+    },
+    {
+      "from": [
+        -1.5,
+        0.5
+      ],
+      "to": [
+        -15.9,
+        0.5
+      ],
+      "width": 2,
+      "dirt": true,
+      "color": "#b39a74"
+    },
+    {
+      "from": [
+        -20.9,
+        0.5
+      ],
+      "to": [
+        -23,
+        0.5
+      ],
+      "width": 2,
+      "dirt": true,
+      "color": "#b39a74"
+    },
+    {
+      "from": [
+        0,
+        38
+      ],
+      "to": [
+        0,
+        48
+      ],
+      "width": 1.8,
+      "dirt": true,
+      "color": "#b39a74"
+    }
+  ],
+  "buildingStyle": {
+    "path": "#b5ad9c",
+    "stone": "#a39d8e",
+    "water": "#4f8a8a",
+    "wall": "#ece6d8",
+    "pillar": "#6b4a2e",
+    "ridge": "#3a3f3a",
+    "eave": "#3e4246",
+    "base": "#9a948a",
+    "timber": "#6b4a2e",
+    "heightScale": 1
+  },
+  "buildings": [
+    {
+      "id": "nha-hang-xom",
+      "x": -7,
+      "z": 29,
+      "w": 6,
+      "d": 4.5,
+      "rotY": 90,
+      "title": "Nhà hàng xóm",
+      "roofColor": "#b49a6a",
+      "kind": "nha-tranh",
+      "closed": true
+    },
+    {
+      "id": "nha-sau-cho",
+      "x": 16,
+      "z": 2,
+      "w": 6,
+      "d": 4.5,
+      "rotY": 270,
+      "title": "Nhà sau chợ",
+      "roofColor": "#4a5050",
+      "kind": "nha-nho",
+      "plaque": false
+    }
+  ],
+  "gates": [],
+  "water": [
+    {
+      "x": -12,
+      "z": 14,
+      "w": 18,
+      "d": 12
+    }
+  ],
+  "props": [],
+  "trees": {
+    "crown": "chum",
+    "trunk": "#6a5240",
+    "leaves": [
+      "#4f7a48",
+      "#62904f",
+      "#7fae62"
+    ],
+    "yard": [
+      {
+        "kind": "lieu",
+        "x": -22.6,
+        "z": 18.5,
+        "scale": 1.0
+      },
+      {
+        "kind": "lieu",
+        "x": -3.8,
+        "z": 21.8,
+        "scale": 0.9
+      },
+      {
+        "kind": "hoa-dao",
+        "x": -4.4,
+        "z": 32.6,
+        "scale": 0.9
+      },
+      {
+        "kind": "hoa-dao",
+        "x": 17.2,
+        "z": 33,
+        "scale": 0.9
+      },
+      {
+        "kind": "hoa-dao",
+        "x": -12,
+        "z": -22,
+        "scale": 1.0
+      },
+      {
+        "kind": "hoa-dao",
+        "x": 12,
+        "z": -26,
+        "scale": 1.0
+      },
+      {
+        "kind": "tan",
+        "x": -12,
+        "z": 27,
+        "scale": 1.1
+      },
+      {
+        "kind": "tan",
+        "x": 20,
+        "z": -4,
+        "scale": 1.2
+      },
+      {
+        "kind": "tan",
+        "x": 21,
+        "z": 8,
+        "scale": 1.0
+      }
+    ],
+    "groves": [
+      {
+        "kind": "truc",
+        "x": -11,
+        "z": 36.4,
+        "w": 9,
+        "d": 2,
+        "count": 7,
+        "collide": false,
+        "scale": 1.1
+      },
+      {
+        "kind": "truc",
+        "x": 11,
+        "z": 36.4,
+        "w": 9,
+        "d": 2,
+        "count": 7,
+        "collide": false,
+        "scale": 1.1
+      },
+      {
+        "kind": "tung",
+        "x": -14,
+        "z": -42,
+        "w": 10,
+        "d": 4,
+        "count": 3,
+        "collide": false,
+        "scale": 1.3
+      },
+      {
+        "kind": "tung",
+        "x": 14,
+        "z": -42,
+        "w": 10,
+        "d": 4,
+        "count": 3,
+        "collide": false,
+        "scale": 1.3
+      }
+    ],
+    "ring": {
+      "count": 0,
+      "radius": 25,
+      "spread": 6,
+      "scaleMin": 1.6,
+      "scaleMax": 2.4
+    },
+    "seed": 335
+  },
+  "floating": {
+    "islands": [],
+    "clouds": {
+      "count": 0,
+      "height": 26,
+      "radius": 60,
+      "speed": 0.6,
+      "color": "#d9dce8"
+    }
+  },
+  "well": {
+    "enabled": false
+  },
+  "npcs": [
+    {
+      "id": "truong-lang",
+      "x": 2.9,
+      "z": -3.4,
+      "rotY": 20
+    },
+    {
+      "id": "ba-ban-hang",
+      "x": -6.0,
+      "z": 3.6,
+      "rotY": 90
+    },
+    {
+      "id": "bac-nong-dan",
+      "x": 10.0,
+      "z": 4.6,
+      "rotY": 270
+    },
+    {
+      "id": "nguoi-thu-mua",
+      "x": 10.1,
+      "z": -1.6,
+      "rotY": 270
+    },
+    {
+      "id": "muc-dong",
+      "x": -24.4,
+      "z": 2.2,
+      "rotY": 100
+    }
+  ],
+  "gameTables": [],
+  "camera": {
+    "fov": 55,
+    "minDist": 3,
+    "maxDist": 24,
+    "near": {
+      "dist": 4.2,
+      "pitch": 0.32
+    },
+    "far": {
+      "dist": 19,
+      "pitch": 0.72
+    }
+  },
+  "player": {
+    "start": [
+      -1.25,
+      -28
+    ]
+  },
+  "teleport": {
+    "enabled": false
+  },
+  "stoneYard": {
+    "enabled": true,
+    "center": [
+      0,
+      -28
+    ],
+    "radius": 4.7
+  },
+  "lessons": {
+    "radicals": false
+  },
+  "portals": [
+    {
+      "scene": "tong-mon",
+      "area": {
+        "from": [
+          -1.2,
+          -37.4
+        ],
+        "to": [
+          1.2,
+          -35
+        ]
+      },
+      "arrive": {
+        "at": [
+          0,
+          -31.5
+        ],
+        "rotY": 0
+      },
+      "label": "Khởi Nguyên Trấn"
+    },
+    {
+      "scene": "nha-ta",
+      "area": {
+        "from": [
+          -1.2,
+          35.4
+        ],
+        "to": [
+          1.2,
+          37.8
+        ]
+      },
+      "arrive": {
+        "at": [
+          0,
+          31.8
+        ],
+        "rotY": 180
+      },
+      "label": "Vào nhà mình"
+    }
+  ],
+  "dayNight": {
+    "enabled": true
+  },
+  "bridges": [],
+  "boats": [],
+  "channels": [],
+  "galleries": [],
+  "mirages": [],
+  "ramparts": [],
+  "caravans": [],
+  "lanternStrings": [],
+  "teaRows": [],
+  "fences": [
+    {
+      "from": [
+        -16,
+        34.5
+      ],
+      "to": [
+        -1.65,
+        34.5
+      ]
+    },
+    {
+      "from": [
+        1.65,
+        34.5
+      ],
+      "to": [
+        18,
+        34.5
+      ]
+    },
+    {
+      "from": [
+        -31,
+        -6
+      ],
+      "to": [
+        -22,
+        -6
+      ]
+    },
+    {
+      "from": [
+        -31,
+        7
+      ],
+      "to": [
+        -22,
+        7
+      ]
+    },
+    {
+      "from": [
+        -31,
+        -6
+      ],
+      "to": [
+        -31,
+        7
+      ]
+    },
+    {
+      "from": [
+        -22,
+        -6
+      ],
+      "to": [
+        -22,
+        -0.6
+      ]
+    },
+    {
+      "from": [
+        -22,
+        1.6
+      ],
+      "to": [
+        -22,
+        7
+      ]
+    }
+  ],
+  "fenceStyle": {
+    "kind": "truc",
+    "height": 0.85,
+    "postEvery": 0.9,
+    "color": "#c8b27a",
+    "cap": "#6b4a2e"
+  },
+  "look": {
+    "style": "mem",
+    "colorPipeline": "cu",
+    "wrap": 0.5,
+    "ao": 0.38,
+    "foot": 0.8,
+    "footShare": 0.55,
+    "aoTint": "#5e6a52",
+    "sunGlow": "#fff0cc",
+    "glowSize": 0.25,
+    "skyBands": {
+      "mid": 0.06,
+      "top": 0.4
+    },
+    "cloudBelly": "#f4e6d4",
+    "mist": {
+      "color": "#eef0e6",
+      "opacity": 0.32
+    },
+    "flowers": {
+      "density": 5,
+      "colors": [
+        "#f6c6d0",
+        "#fff6e5",
+        "#f6cf5e",
+        "#c9b3e8"
+      ]
+    },
+    "wind": 0.05,
+    "water": {
+      "shallow": "#8cc6bc",
+      "deep": "#4f8f9a",
+      "foam": "#f4fbf8",
+      "ripple": 0.5
+    },
+    "lanternGlow": {
+      "color": "#ffcf8a",
+      "size": 1.2
+    },
+    "vignette": 0.2,
+    "vignetteColor": "#3e4a38"
+  },
+  "tuVat": {
+    "near": 3,
+    "far": 12,
+    "bubbles": 3,
+    "dots": 4,
+    "extra": [
+      {
+        "kind": "cay",
+        "x": 4.5,
+        "z": -5.8
+      },
+      {
+        "kind": "cau",
+        "x": -18.4,
+        "z": 0.5
+      },
+      {
+        "kind": "lua",
+        "x": 9.4,
+        "z": 27.6
+      },
+      {
+        "kind": "bo",
+        "x": -26.5,
+        "z": 0.5
+      },
+      {
+        "kind": "vit",
+        "x": -14,
+        "z": 15
+      },
+      {
+        "kind": "duong",
+        "x": 0,
+        "z": 14
+      },
+      {
+        "kind": "trung",
+        "x": 8.6,
+        "z": 4.6
+      },
+      {
+        "kind": "sua",
+        "x": 8.8,
+        "z": -1.6
+      }
+    ]
+  },
+  "langQue": {
+    "enabled": true,
+    "seed": 335,
+    "gates": [
+      {
+        "x": 0,
+        "z": -33.5,
+        "width": 3.2,
+        "height": 3.6
+      },
+      {
+        "x": 0,
+        "z": 34.5,
+        "width": 2.6,
+        "height": 2.5,
+        "door": true
+      }
+    ],
+    "paddies": [
+      {
+        "x": 5.2,
+        "z": 25.4,
+        "w": 3.8,
+        "d": 4,
+        "dang": "trong",
+        "mine": true
+      },
+      {
+        "x": 9.4,
+        "z": 25.4,
+        "w": 3.8,
+        "d": 4,
+        "dang": "trong",
+        "mine": true
+      },
+      {
+        "x": 13.6,
+        "z": 25.4,
+        "w": 3.8,
+        "d": 4,
+        "dang": "trong",
+        "mine": true
+      },
+      {
+        "x": 5.2,
+        "z": 29.9,
+        "w": 3.8,
+        "d": 4,
+        "dang": "trong",
+        "mine": true
+      },
+      {
+        "x": 9.4,
+        "z": 29.9,
+        "w": 3.8,
+        "d": 4,
+        "dang": "trong",
+        "mine": true
+      },
+      {
+        "x": 13.6,
+        "z": 29.9,
+        "w": 3.8,
+        "d": 4,
+        "dang": "trong",
+        "mine": true
+      },
+      {
+        "x": 22,
+        "z": 15,
+        "w": 7,
+        "d": 5.4,
+        "dang": "chin"
+      },
+      {
+        "x": 22,
+        "z": 21,
+        "w": 7,
+        "d": 5.4,
+        "dang": "xanh"
+      },
+      {
+        "x": 22,
+        "z": 27,
+        "w": 7,
+        "d": 5.4,
+        "dang": "ma"
+      }
+    ],
+    "terraces": [
+      {
+        "side": "dong",
+        "x": 28,
+        "from": -62,
+        "to": 38,
+        "steps": 7,
+        "stepW": 4.5,
+        "stepH": 1.6,
+        "y0": 0.9
+      },
+      {
+        "side": "tay",
+        "x": -33,
+        "from": -62,
+        "to": 38,
+        "steps": 7,
+        "stepW": 4.5,
+        "stepH": 1.6,
+        "y0": 0.9
+      }
+    ],
+    "wheel": {
+      "x": -23,
+      "z": -16,
+      "rotY": 16,
+      "r": 1.8
+    },
+    "bridges": [
+      {
+        "x": -18.4,
+        "z": 0.5,
+        "rotY": 90,
+        "length": 5,
+        "width": 1.8
+      }
+    ],
+    "square": {
+      "x": 2,
+      "z": 1,
+      "r": 8.5
+    },
+    "banyan": {
+      "x": 4.5,
+      "z": -5.8,
+      "h": 11,
+      "r": 7.5,
+      "lanterns": 4
+    },
+    "benches": [
+      {
+        "x": 4.5,
+        "z": -3.7,
+        "rotY": 0
+      }
+    ],
+    "stalls": [
+      {
+        "x": -4.6,
+        "z": 3.6,
+        "rotY": 90,
+        "color": 0,
+        "hang": "hat"
+      },
+      {
+        "x": -4.6,
+        "z": -2.6,
+        "rotY": 90,
+        "color": 1,
+        "hang": "thuc-an"
+      },
+      {
+        "x": 8.6,
+        "z": 4.6,
+        "rotY": 270,
+        "color": 2,
+        "hang": "con-giong"
+      }
+    ],
+    "counters": [
+      {
+        "x": 8.8,
+        "z": -1.6,
+        "rotY": 270
+      }
+    ],
+    "piers": [
+      {
+        "x": -9,
+        "z": 7.6,
+        "rotY": 0,
+        "length": 3.5,
+        "width": 1.4
+      }
+    ],
+    "pasture": {
+      "from": [
+        -31,
+        -6
+      ],
+      "to": [
+        -22,
+        7
+      ]
+    },
+    "animals": [
+      {
+        "kind": "trau",
+        "x": -27,
+        "z": -2,
+        "rotY": 90
+      },
+      {
+        "kind": "trau",
+        "x": -25,
+        "z": 4,
+        "rotY": 200
+      },
+      {
+        "kind": "de",
+        "x": -29.5,
+        "z": 3
+      },
+      {
+        "kind": "de",
+        "x": -28,
+        "z": -4.5
+      }
+    ],
+    "ducks": {
+      "x": -12,
+      "z": 14,
+      "r": 4.5,
+      "count": 4
+    },
+    "colors": {
+      "stoneDark": "#a59d8c"
+    }
+  }
+}

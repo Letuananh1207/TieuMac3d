@@ -2769,7 +2769,7 @@
   ],
   "portals": [
     {
-      "scene": "nha-ta",
+      "scene": "lang-que",
       "area": {
         "from": [
           -1.8,
@@ -2787,7 +2787,7 @@
         ],
         "rotY": 180
       },
-      "label": "Về nhà"
+      "label": "Thôn Hạnh Hoa"
     },
     {
       "scene": "rung-truc",

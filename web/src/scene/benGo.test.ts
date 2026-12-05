@@ -13,7 +13,7 @@ import townRaw from '../../../design/scene/scene.json';
 const town = resolveSceneSpec(townRaw).spec;
 const pier = town.bridges.find((b) => b.kind === 'go')!;
 const stair = town.terrain.stairs.find((s) => s.from[0] === 0 && s.from[1] === 56)!;
-const home = town.portals.find((p) => p.scene === 'nha-ta')!;
+const home = town.portals.find((p) => p.scene === 'lang-que')!; // vòng về nhà cũ — nay đích Thôn Hạnh Hoa (R-LANG-1)
 
 // V-223 (design 2026-11-22.9): vòng "Về nhà" ở cuối cầu thang cổng nam — bến ván gỗ giữa biển mây
 describe('bến ván chân bậc cổng nam (V-223)', () => {
@@ -27,7 +27,7 @@ describe('bến ván chân bậc cổng nam (V-223)', () => {
     expect(pier.width).toBeGreaterThanOrEqual(stair.width); // bến rộng hơn bậc
   });
 
-  it('R-HANH-4: vòng "Về nhà" (cỡ chung) nằm trọn trên mặt ván, ngay dưới chân bậc; chỗ đứng khi về cạnh vòng, trên ván', () => {
+  it('R-HANH-4: vòng "Thôn Hạnh Hoa" (cỡ chung) nằm trọn trên mặt ván, ngay dưới chân bậc; chỗ đứng khi về cạnh vòng, trên ván', () => {
     const c = portalCenter(home);
     const inner = pier.width / 2 - RAIL; // trong lan can
     expect(Math.abs(c.x) + PORTAL_RING).toBeLessThanOrEqual(inner);

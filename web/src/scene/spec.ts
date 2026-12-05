@@ -35,9 +35,15 @@ export const NPC_IDS = [
   'long-nu',
   // Long Vương — thầy chính Long Cung (V-332), đứng giảng trong Thuỷ Tinh Giảng Điện; model Tripo có xương `long-vuong.glb`
   'long-vuong',
+  // Thôn Hạnh Hoa (V-335 đợt 1, R-LANG-9): chưa có model → thế bằng khối đệ tử đổi màu áo (R-NPC-1)
+  'truong-lang',
+  'ba-ban-hang',
+  'bac-nong-dan',
+  'nguoi-thu-mua',
+  'muc-dong',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu'];
+export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong'];
 
 /** Trò nhỏ ở Trúc Lâm (`miniGames` — V-66 B4). */
 export const MINI_GAME_KINDS = ['hai-mang', 'dan-cam'] as const;

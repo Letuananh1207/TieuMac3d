@@ -53,6 +53,12 @@ export const HOME_INSIDE = 'nha-ta-trong';
  */
 export const HOME_FARM = 'nong-trai';
 
+/**
+ * Thôn Hạnh Hoa (V-335, R-LANG-1): làng quê nơi sinh ra — ô trên bản đồ truyền tống thay ô "Nhà của ta" cũ; khu nhà (sân, gian
+ * trong, nông trại) không có ô riêng — đứng ở đó thì bản đồ ghi "Bạn đang ở đây" ở ô làng.
+ */
+export const HOME_VILLAGE = 'lang-que';
+
 /** Cảnh thuộc Nhà của ta (sân + gian trong + nông trại). */
 export function isHomeScene(sceneId: string | null | undefined): boolean {
   return sceneId === HOME_OF_PLAYER || sceneId === HOME_INSIDE || sceneId === HOME_FARM;

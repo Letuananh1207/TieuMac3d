@@ -212,6 +212,13 @@ export const BLOCK_NPC_COLORS: Readonly<Record<string, DiscipleColors>> = {
   'tho-may': { robe: '#e27d72', trim: '#efe3cc', hair: '#2a2420', jade: '#c9a24a' },
   // Phúc đại thúc (Tạp hoá, V-253 — concept B phiếu 2026-11-22-concept-npc-cua-hang): áo nâu vàng, viền nâu sẫm, tóc đen
   'chuong-quy': { robe: '#9a7440', trim: '#4f3b28', hair: '#2a2420', jade: '#c9a24a' },
+  // Thôn Hạnh Hoa (V-335 — concept 2026-12-05.4; chờ model): Trưởng làng áo xám tóc bạc · bà bán hàng áo lam váy đỏ · bác nông dân
+  // áo nâu đất · người thu mua áo lam nhạt · mục đồng áo vàng rơm
+  'truong-lang': { robe: '#8e8c86', trim: '#5a5650', hair: '#e8e4dc', jade: '#6f8a4a' },
+  'ba-ban-hang': { robe: '#5a78a8', trim: '#b8574a', hair: '#2a2420', jade: '#c9a24a' },
+  'bac-nong-dan': { robe: '#7a5a3c', trim: '#3f2e1e', hair: '#2a2420', jade: '#6f8a4a' },
+  'nguoi-thu-mua': { robe: '#9ab4c8', trim: '#4a5a6a', hair: '#2a2420', jade: '#c9a24a' },
+  'muc-dong': { robe: '#d6b464', trim: '#6a5236', hair: '#2a2420', jade: '#7aa24e' },
 };
 
 /** Ngồi xếp bằng (thế khối): hạ thân xuống — vạt áo chìm dưới mặt đệm (m). */

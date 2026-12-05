@@ -166,6 +166,12 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     gat: true,
     mat: { conNguoi: false, moTo: 0 },
   },
+  // ---- Thôn Hạnh Hoa (V-335 đợt 1) — thế khối (chưa có model): cử động khối `khoiCuDong.ts`, quay cả khối nhìn ----
+  'truong-lang': { ranh: [r('cui-gat', 2.8), r('nghieng-than', 3)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'ba-ban-hang': { ranh: [r('nghieng-than', 2.4), r('cui-gat', 2.2)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'bac-nong-dan': { ranh: [r('cui-gat', 2.4), r('nghieng-than', 2.6)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'nguoi-thu-mua': { ranh: [r('nghieng-than', 2.6), r('cui-gat', 2.4)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'muc-dong': { ranh: [r('nghieng-than', 2.2), r('cui-gat', 2.2)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
 };
 
 /** NPC trang trí (`trangTri` — lính Tôm Binh hai bên Cua Tướng): đứng nghiêm, chỉ quạt đuôi. */
