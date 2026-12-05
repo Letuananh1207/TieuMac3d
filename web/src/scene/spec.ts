@@ -33,7 +33,7 @@ export const NPC_IDS = [
   'cua-tuong',
   'tom-binh',
   'long-nu',
-  // Long Vương — thầy chính Long Cung (V-332), đứng giảng trong Thuỷ Tinh Giảng Điện; model Tripo có xương `long-vuong.glb`
+  // Long Vương — thầy chính Long Cung (V-332), đứng giảng trong Thuỷ Tinh Giảng Điện; model Tripo không xương `long-vuong.glb` (cử động khớp code như Long Cung)
   'long-vuong',
   // Thôn Hạnh Hoa (V-335 đợt 1, R-LANG-9): chưa có model → thế bằng khối đệ tử đổi màu áo (R-NPC-1)
   'truong-lang',

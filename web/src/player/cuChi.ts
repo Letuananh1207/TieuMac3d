@@ -157,10 +157,9 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     mat: { conNguoi: true, moTo: 1, limDim: true },
   },
   'long-nu': { ranh: [r('moi', 2.8), r('nghieng', 2.6), r('xoay', 3.2)], nhin: 'ca-than', gat: true, mat: { conNguoi: true, moTo: 1 } },
-  // Long Vương (V-332 — thầy Long Cung, model Tripo có xương, đứng trên đài giảng): uy nghi → dáng nghiêm; vuốt râu rồng, chắp tay,
-  // ngắm xa. Đầu rồng không dò được mắt → không chớp / không con ngươi.
+  // Long Vương (V-332 — thầy Long Cung, model Tripo **không xương** như các NPC Long Cung — rig Tripo không chuẩn): cử động
+  // khớp code `npcCuDong.ts` / `npcUon.ts`; vuốt râu rồng, chắp tay, ngắm xa. Đầu rồng không dò được mắt → không chớp / con ngươi.
   'long-vuong': {
-    tinh: 'nghiem',
     ranh: [r('vuot-rau', 3), r('chap-tay', 2.8), r('ngam-xa', 3.2)],
     nhin: 'ca-than',
     gat: true,

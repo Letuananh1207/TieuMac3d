@@ -54,8 +54,8 @@ describe('Chi tiết cử động model tĩnh Long Cung (R-NPC-12, V-266)', () =
     }
   });
 
-  it('R-NPC-12: bảng đủ 4 chủ trò; hai râu tôm lệch nhịp', () => {
-    expect(Object.keys(NPC_UON).sort()).toEqual(['cua-tuong', 'long-nu', 'quy-thua-tuong', 'tom-binh']);
+  it('R-NPC-12: bảng đủ 4 chủ trò + Long Vương (V-332, Tripo không xương); hai râu tôm lệch nhịp', () => {
+    expect(Object.keys(NPC_UON).sort()).toEqual(['cua-tuong', 'long-nu', 'long-vuong', 'quy-thua-tuong', 'tom-binh']);
     const [a, b] = NPC_UON['tom-binh'].filter((p) => !p.ten);
     expect(a.nhip !== b.nhip || (a.pha ?? 0) !== (b.pha ?? 0)).toBe(true);
     expect(NPC_UON['quy-thua-tuong'].find((p) => !p.ten && p.khi === 'noi')).toBeDefined();

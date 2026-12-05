@@ -10,7 +10,7 @@ import type { GocKhop, KhopTen } from './npcUon';
 export type { KieuRanh };
 
 /** Chủ trò Long Cung có cử động model riêng ở đây (`BANG`). */
-const LONG_CUNG = ['quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu'] as const;
+const LONG_CUNG = ['quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'long-vuong'] as const;
 
 /**
  * Động tác rảnh mỗi NPC (2–3 kiểu) — **lấy từ bảng chung `CU_CHI`** (R-NPC-15, V-276; nội dung giữ nguyên V-274). Lính Tôm Binh
@@ -199,11 +199,34 @@ function longNu(s: TrangThaiDong): Dong {
   };
 }
 
+/**
+ * Long Vương (V-332, model Tripo không xương): uy nghi, chậm — thở sâu, gật khẽ; rảnh vuốt râu rồng (tay áo phải đưa lên
+ * trước ngực), chắp tay áo trước bụng, ngắm xa (xoay thân, ngẩng nhẹ); nói thì tay áo phải đưa ra giảng.
+ */
+function longVuong(s: TrangThaiDong): Dong {
+  const { t, ranh: r, noi } = s;
+  const vuot = ranhK(r, 'vuot-rau');
+  const chap = ranhK(r, 'chap-tay');
+  const ngam = ranhK(r, 'ngam-xa') * r.ben;
+  const giang = noi * (1 - vuot) * (1 - chap);
+  return {
+    than: { x: 0.008 * S(0.16, t), y: 0.025 * S(0.09, t) + 0.12 * ngam, z: 0.015 * S(0.13, t), ty: 0.006 * S(0.16, t) },
+    dau: {
+      x: 0.02 * S(0.2, t) + 0.06 * s.gat + 0.05 * vuot - 0.07 * Math.abs(ngam) + 0.02 * noi * S(1.2, t),
+      y: s.dauYaw + 0.08 * ngam,
+      z: 0.02 * S(0.12, t, 0.7),
+    },
+    tayP: { x: 0.03 * S(0.16, t) - 0.32 * vuot - 0.26 * chap - 0.2 * giang, y: 0, z: 0.2 * vuot + 0.15 * chap - 0.1 * giang + 0.04 * vuot * S(0.7, t) },
+    tayT: { x: 0.03 * S(0.16, t, 1.9) - 0.26 * chap, y: 0, z: -0.15 * chap },
+  };
+}
+
 const BANG: Readonly<Record<string, (s: TrangThaiDong) => Dong>> = {
   'quy-thua-tuong': quy,
   'cua-tuong': cua,
   'tom-binh': tom,
   'long-nu': longNu,
+  'long-vuong': longVuong,
 };
 
 /** Góc các khớp lớn của NPC [id] lúc [s] (đã kẹp `GIOI_HAN`); NPC không có trong bảng → `{}`. Thuần. */

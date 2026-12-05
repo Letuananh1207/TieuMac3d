@@ -129,6 +129,7 @@ describe('V-276 đợt 3: cử chỉ Long Cung dời về bảng chung CU_CHI �
       'cua-tuong': [{ ten: 'chao', dai: 2.4 }, { ten: 'dem', dai: 2.2 }, { ten: 'nhun', dai: 1.6 }],
       'tom-binh': [{ ten: 'ngo', dai: 2.6 }, { ten: 'vay', dai: 2.4 }, { ten: 'duoi', dai: 1.6 }],
       'long-nu': [{ ten: 'moi', dai: 2.8 }, { ten: 'nghieng', dai: 2.6 }, { ten: 'xoay', dai: 3.2 }],
+      'long-vuong': [{ ten: 'vuot-rau', dai: 3 }, { ten: 'chap-tay', dai: 2.8 }, { ten: 'ngam-xa', dai: 3.2 }],
     });
     for (const id of ID) expect(KIEU_RANH[id]).toBe(cuChiCua(id).ranh);
     expect(cuChiCua('tom-binh').mat.limDim).toBe(true);
@@ -147,5 +148,34 @@ describe('V-276 đợt 3: cử chỉ Long Cung dời về bảng chung CU_CHI �
         }
       }
     expect(tong).toBeCloseTo(2742.697081, 4); // đo trên mã trước khi dời (main 71892c8a) — so từng khung khớp hoàn toàn
+  });
+});
+
+describe('Long Vương model Tripo không xương (V-332) — cử động khớp code như Long Cung', () => {
+  const lv = (o: Partial<TrangThaiDong> = {}) => cuDong('long-vuong', tt(o));
+  it('R-NPC-12: 3 động tác rảnh từ CU_CHI, khớp có trong NPC_UON, góc trong GIOI_HAN', () => {
+    expect(KIEU_RANH['long-vuong']).toBe(cuChiCua('long-vuong').ranh);
+    const ten = new Set(NPC_UON['long-vuong'].map((p) => p.ten));
+    for (const k of ['than', 'dau', 'tayP', 'tayT'] as KhopTen[]) expect(ten.has(k), k).toBe(true);
+    const l = new LichRanh(2.2, KIEU_RANH['long-vuong']);
+    for (let f = 0; f < 1800; f++) {
+      const d = cuDong('long-vuong', tt({ t: f / 30, ranh: l.update(1 / 30), noi: f % 300 < 90 ? 1 : 0, dauYaw: 0.25, gat: 1 }));
+      for (const [k, g] of Object.entries(d) as [KhopTen, NonNullable<(typeof d)[KhopTen]>][]) {
+        const h = GIOI_HAN[k];
+        for (const c of ['x', 'y', 'z'] as const) expect(Math.abs(g[c])).toBeLessThanOrEqual(h[c] + 1e-9);
+      }
+    }
+  });
+
+  it('R-NPC-12: vuốt râu đưa tay áo phải ra trước ngực; chắp tay đưa cả hai tay vào giữa; ngắm xa xoay thân', () => {
+    const nghi = lv();
+    const vuot = lv({ ranh: { ten: 'vuot-rau', k: 1, ben: 1 } });
+    expect(vuot.tayP!.x).toBeLessThan(nghi.tayP!.x - 0.2);
+    expect(vuot.tayP!.z).toBeGreaterThan(nghi.tayP!.z + 0.08);
+    const chap = lv({ ranh: { ten: 'chap-tay', k: 1, ben: 1 } });
+    expect(chap.tayP!.z).toBeGreaterThan(0.05);
+    expect(chap.tayT!.z).toBeLessThan(-0.05);
+    const ngam = lv({ ranh: { ten: 'ngam-xa', k: 1, ben: -1 } });
+    expect(ngam.than!.y).toBeLessThan(-0.08);
   });
 });

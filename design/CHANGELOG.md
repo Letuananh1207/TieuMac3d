@@ -3,6 +3,21 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-05.7 — Model Long Vương mới (rồng xanh ngọc, Tripo **không xương**) + cử động khớp code như NPC Long Cung (V-332)
+
+- Loại: model nhân vật + code cử động · phiên VS Code (người dùng: "xong Tripo", rồi "rig không chuẩn") · thay model 2026-12-05.5.
+- `design/models/long-vuong.glb` **ghi đè**: Tripo Multiview 4 ảnh bộ 2026-12-05.6, xuất **không rig** → `tripo.sh long-vuong --xoa-mat-sau`,
+  dùng bản `-final-goc` (bản xoá mắt sau xoá nhầm 25 chấm trên hoa văn áo). 15 420 tam giác, 339 KB, 0 xương, không dò được mắt
+  (không chớp). Ảnh so `docs/tasks/anh/V332-long-vuong-tripo-so.png` khớp thiết kế.
+- Vì sao không xương: rig Humanoid của Tripo không chuẩn (người dùng) → đi đường model tĩnh của Long Cung (V-266 / V-274):
+  `NPC_MODEL_TINH['long-vuong'] = { cao: 2,1 }` (cỡ vẫn do `scale` 1,45 trong `bong-lai.json`), khớp `NPC_UON['long-vuong']`
+  (thân lắc từ gối, đầu rồng + mũ + râu theo cổ trừ hai vai, hai tay áo rộng — đo trên lưới chuẩn hoá), hàm `longVuong` ở
+  `npcCuDong.ts`: thở sâu, gật khẽ, quay cả thân nhìn người chơi; rảnh **vuốt râu** (tay áo phải lên trước ngực), **chắp tay**
+  (hai tay áo vào giữa), **ngắm xa** (xoay thân, ngẩng); nói thì tay áo phải đưa ra giảng. Bỏ `tinh: 'nghiem'` (chỉ dùng cho
+  model có xương). Luật R-HANH-11 / R-NPC-12 / R-NPC-15 không đổi.
+- Kiểm: `tsc`, `npm test` đạt (thêm test Long Vương ở `npcCuDong.test.ts`); đo trọng số trên lưới thật — tay áo trọn từ vai tới
+  cổ tay (y 0,42–0,98), uốn thử 5 trạng thái không rách lưới. Chưa xem hoạt ảnh trên máy thật.
+
 ## 2026-12-05.6 — Long Vương chốt lại: hướng A rồng xanh ngọc áo huyền (bản a2), ảnh 4 góc + so cỡ (V-332, thay 2026-12-05.3)
 
 - Loại: ảnh nhân vật (cho model `/tai-nguyen`) · Phiếu `docs/phieu_thiet_ke/2026-12-05-nhan-vat-long-vuong.md` (mục Đặc điểm viết lại) · người dùng chốt 2026-12-05.

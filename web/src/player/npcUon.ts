@@ -216,6 +216,18 @@ export const NPC_UON: Readonly<Record<string, readonly PhanUon[]>> = {
     // dải lụa: BỎ xương riêng (V-274) — lụa trong mờ, màu texture lẫn tay áo / tóc / gấu váy (lọc màu chỉ trúng ~30 đỉnh
     // rời) → lụa đi theo thân + tay áo
   ],
+  // Long Vương (V-332, Tripo không xương — đo trên lưới chuẩn hoá: rộng 1,22 (râu ±0,61 ở y 1,5), cằm ≈ 1,35, vai ±0,33 ở
+  // y 1,1–1,3, tay áo rộng y 0,45–1,05 tới x ±0,5, long bào loe tới đất ±0,53): thân lắc từ gối (tay áo trọn theo thân),
+  // đầu rồng + mũ miện + râu theo cổ (trừ hai vai), hai tay áo
+  'long-vuong': [
+    khop('than', [0, 0.05, 0], { doc: [0, 1, 0], mem: [0.02, 0.45] }),
+    khop('dau', [0, 1.32, 0.02], {
+      cha: 0, doc: [0, 1, 0.4], mem: [-0.04, 0.08], hop: [-0.9, 1.22, -0.6, 0.9, 2.3, 0.8],
+      bo: [[-0.9, 1.0, -0.6, -0.24, 1.42, 0.8], [0.24, 1.0, -0.6, 0.9, 1.42, 0.8]],
+    }),
+    khop('tayP', [-0.3, 1.2, 0.03], { cha: 0, hop: [-0.95, 0.35, -0.4, -0.25, 1.3, 0.6], mem: [0.05, 0.3] }),
+    khop('tayT', [0.3, 1.2, 0.03], { cha: 0, hop: [0.25, 0.35, -0.4, 0.95, 1.3, 0.6], mem: [0.05, 0.3] }),
+  ],
 };
 
 /** Bản sao geometry Float32 (file nén meshopt lượng tử hoá — biến đổi trên kiểu nguyên bị cắt cụt; như `autoRig.ts`). */

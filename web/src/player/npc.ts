@@ -66,6 +66,8 @@ export const NPC_MODEL_TINH: Readonly<Record<string, { cao: number; nang?: numbe
   'cua-tuong': { cao: 2.5 },
   'tom-binh': { cao: 2.6 },
   'long-nu': { cao: 2.4 },
+  // Long Vương: cỡ đã đặt bằng `scale` 1,45 trong đặc tả → cao gốc GLB_HEIGHT (2,1)
+  'long-vuong': { cao: 2.1 },
 };
 
 /** Hệ số co của model NPC [spec] (model đã chuẩn cao `GLB_HEIGHT`): `scale` đặc tả × cao riêng (`NPC_MODEL_TINH`). */
