@@ -36,7 +36,6 @@ describe('Sinh vật biển Long Cung (V-311)', () => {
   it('không chui xuyên công trình / NPC / san hô lớn', () => {
     const obs: { x: number; z: number; r: number; h: number; name: string }[] = [
       ...spec.buildings.map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.w, b.d) / 2 + 0.5, h: 99, name: `nhà ${b.id}` })),
-      { x: sea.palace.x, z: sea.palace.z, r: sea.palace.plinthR + 1, h: 99, name: 'cung' },
       ...sea.shellHouses.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.4, h: s.h + 1.5, name: 'nhà ốc' })),
       ...sea.towers.map((s) => ({ x: s.x, z: s.z, r: s.size + 0.5, h: 99, name: 'chòi' })),
       ...sea.halls.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.5, h: 99, name: 'giảng điện' })), // V-332

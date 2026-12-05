@@ -7,7 +7,7 @@ import { hallLayout, hallToWorld } from './scene/giangDienLayout';
 
 /**
  * Long Cung — Thuỷ Tinh Giảng Điện (V-332, concept 2026-12-05.2 hướng A; R-HANH-11, R-VA-1, R-VA-3, R-NPC-15, R-HUD-4): giữa
- * vùng cuối trục bắc quanh (0,6; 5,5) mặt quay nam (V-337 đổi chỗ với Cung Vỏ Sò; V-336: nới rộng r 8,2, cột 5,4); nền 3 bậc đi lên được, cột / vách / bình phong chặn, Long Vương đứng trên đài giảng.
+ * vùng cuối trục bắc quanh (0,6; 5,5) mặt quay nam (V-337 dời từ đông Quảng Trường; V-336: nới rộng r 8,2, cột 5,4); nền 3 bậc đi lên được, cột / vách / bình phong chặn, Long Vương đứng trên đài giảng.
  */
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
 vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx }) });
@@ -59,7 +59,6 @@ describe('Long Cung — Thuỷ Tinh Giảng Điện (V-332)', () => {
     expect(fz).toBeGreaterThan(hall.z);
     expect(Math.abs(fx - 0.6)).toBeLessThan(0.5); // trên trục cát
     expect(at(...w([0, hall.r + 1]))).toBe(true); // trước bậc: đầu trục cát
-    expect(Math.hypot(hall.x - spec.seaFloor.palace.x, hall.z - spec.seaFloor.palace.z)).toBeGreaterThan(hall.r + spec.seaFloor.palace.plinthR + 2);
     const plaza = spec.seaFloor.plazas[0];
     expect(Math.hypot(hall.x - plaza.x, hall.z - plaza.z)).toBeGreaterThan(plaza.r + hall.r + 2);
   });

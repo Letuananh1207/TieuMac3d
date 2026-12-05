@@ -5,8 +5,8 @@ import { canStep } from './player/controller';
 import { clearanceAt } from './scene/routeCheck';
 
 /**
- * Long Cung (V-110, cảnh `bong-lai`): cảnh thật đủ lớp (Cung Vỏ Sò trên nền san hô hai bậc, hang đá, vỏ trai,
- * cột cửa lặn — R-HANH-10, R-VA-1, R-VA-3). Từ bãi hạc đi bộ tới cổng "Chợ Đêm Đèn Hoa" và lên nền cung tới trước cửa.
+ * Long Cung (V-110, cảnh `bong-lai`): cảnh thật đủ lớp (hang đá, vỏ trai, cột cửa lặn, công trình — R-HANH-10, R-VA-1;
+ * V-338 bỏ Cung Vỏ Sò). Từ bãi hạc đi bộ tới cổng "Chợ Đêm Đèn Hoa" và tới chỗ cũ của cung (đáy cát trống).
  */
 // canvas 2D giả (biển, vôi, ngói vẽ bằng canvas): mọi lệnh vẽ trả lại chính nó
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
@@ -17,14 +17,13 @@ const { loadScene } = await import('./scene/loadSpec');
 const { buildWorld } = await import('./scene/world');
 const { portalRect } = await import('./scene/portals');
 const { buildAreaMap } = await import('./zones/areaMap');
-const { palaceToWorld, DEFAULT_SEA_FLOOR } = await import('./scene/cungNgocSpec');
+const { DEFAULT_SEA_FLOOR } = await import('./scene/cungNgocSpec');
 const { DEFAULT_SCENE } = await import('./scene/spec');
 const { addSeaFloor } = await import('./scene/vat_cung_ngoc');
 const { phaNgay, checkDayNight } = await import('./scene/ngayDem');
 
 const spec = loadScene('bong-lai').spec;
 const sea = spec.seaFloor;
-const p = sea.palace;
 const colliders = new Colliders();
 const scene3d = new THREE.Scene();
 const world = buildWorld(scene3d, colliders, spec);
@@ -69,34 +68,18 @@ describe('Long Cung — đi được (V-110)', () => {
     expect(spec.portals[0].label).toBe('Chợ Đêm Đèn Hoa');
     expect([(r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2]).toEqual([-8.5, 71.2]);
     expect(at(-8.5, 71.2)).toBe(true);
-    // tới từ Chợ Đêm: nhìn về bắc (lệch ≤ 15°) — thấy cổng + trục + cung
+    // tới từ Chợ Đêm: nhìn về bắc (lệch ≤ 15°) — thấy cổng + trục + giảng điện
     expect(Math.abs(spec.portals[0].arrive.rotY - 180)).toBeLessThanOrEqual(15);
     // chỗ đứng khi từ Chợ Đêm tới không vướng cột san hô
     expect(clearanceAt(colliders, ...spec.portals[0].arrive.at)).toBeGreaterThan(0.5);
   });
 
-  it('R-HANH-10: Cung Vỏ Sò (22; 33) đông Quảng Trường (V-337) trên nền san hô hai bậc (mỗi bậc 0,5 m) — bước lên được tới trước cửa, mặt nền cao 1 m', () => {
-    expect(p).toMatchObject({ enabled: true, x: 22, z: 33, plinthR: 10, plinthH: 1 });
-    // cửa quay tây ra quảng trường; nền không lấn quảng trường, lối nhánh đông bắc, bãi Chòi Tuần Biển
-    const [dx] = palaceToWorld(p, 0, p.plinthR);
-    expect(dx).toBeLessThan(p.x - p.plinthR + 0.5);
-    const plaza = sea.plazas[0];
-    expect(Math.hypot(p.x - plaza.x, p.z - plaza.z)).toBeGreaterThan(plaza.r + p.plinthR + 1.5);
-    expect(at(...palaceToWorld(p, 0, p.plinthR + 1))).toBe(true); // lối cát ngắn từ quảng trường tới bậc
-    const [sx, sz] = palaceToWorld(p, 0, p.plinthR + 2); // trước bậc tím, ngoài nền
-    const [tx, tz] = palaceToWorld(p, 0, p.plinthR - 2.5); // trên nền, trước cửa
-    expect(at(sx, sz)).toBe(true);
-    expect(at(tx, tz)).toBe(true);
-    expect(world.surface.heightAt(tx, tz)).toBeCloseTo(1, 5);
-    expect(world.surface.heightAt(...palaceToWorld(p, 0, p.plinthR - 0.4))).toBeCloseTo(0.5, 5);
-    // đi vòng sang hông nền cũng lên được (nền bậc quanh)
-    expect(at(...palaceToWorld(p, p.plinthR - 1.5, 4))).toBe(true);
-  });
-
-  it('R-HANH-10: cửa vòm chỉ để nhìn — thân ốc, môi cửa, cột, đèn ngọc chặn; không vào trong ốc', () => {
-    expect(at(...palaceToWorld(p, 0, 4))).toBe(false); // lòng cửa
-    expect(at(...palaceToWorld(p, p.shellAt[0], p.shellAt[1]))).toBe(false); // tâm thân ốc
-    expect(clearanceAt(colliders, ...palaceToWorld(p, 0, 5))).toBeLessThanOrEqual(0.45);
+  it('R-HANH-10: không còn Cung Vỏ Sò (V-338) — chỗ cũ đông Quảng Trường (22; 33) là đáy cát đi được, không lối cát riêng, không công trình', () => {
+    expect('palace' in sea).toBe(false);
+    for (const [x, z] of [[22, 33], [16, 33], [27, 33], [22, 27], [22, 39]] as const) expect([x, z, at(x, z)]).toEqual([x, z, true]);
+    expect(world.surface.heightAt(22, 33)).toBeCloseTo(0, 1); // không nền cao
+    expect(spec.paths.some((q) => Math.hypot(q.to[0] - 12.8, q.to[1] - 33) < 1)).toBe(false); // lối cát (8,6; 33)→(12,8; 33) bỏ
+    expect(spec.signposts.posts.flatMap((q) => q.blades.map((b) => b.text))).not.toContain('Cung Vỏ Sò');
   });
 
   it('R-VA-1: hang đá, vỏ trai, cột cửa lặn chặn; bãi cát, lối cát san hô, san hô, rong đi qua được', () => {
@@ -125,9 +108,9 @@ describe('Long Cung — cảnh (V-110)', () => {
     expect(spec.farMountains.layers).toEqual([]);
   });
 
-  it('R-BANDO-2: bản đồ lớn — 7 tên khu (V-277 thêm Phố San Hô, V-332 Thuỷ Tinh Giảng Điện) + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
+  it('R-BANDO-2: bản đồ lớn — 6 tên khu (V-277 thêm Phố San Hô, V-332 Thuỷ Tinh Giảng Điện, V-338 bỏ Cung Vỏ Sò) + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
     const m = buildAreaMap(spec, { sceneNames: {} });
-    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Cung Vỏ Sò', 'Bãi Hạc', 'Quảng Trường', 'Phố San Hô', 'Thuỷ Trại', 'Chòi Tuần Biển', 'Thuỷ Tinh Giảng Điện']); // + giảng điện V-332
+    expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Bãi Hạc', 'Quảng Trường', 'Phố San Hô', 'Thuỷ Trại', 'Chòi Tuần Biển', 'Thuỷ Tinh Giảng Điện']); // + giảng điện V-332
     // đình / lầu ghi tên nhà (không trùng tên khu)
     expect(m.labels.filter((l) => l.kind === 'nha').map((l) => l.text)).toEqual(['Thuỷ Tạ', 'Lầu Trống', 'Lầu Chuông', 'Ngọc Các']);
     expect(m.icons.filter((i) => i.kind === 'son-mon')).toHaveLength(0); // V-279: bỏ cổng Long Cung
@@ -159,7 +142,7 @@ describe('Long Cung theo giờ (V-319)', () => {
   const at = (gio: number): void => world.dayNight!.apply(phaNgay(gio, spec.dayNight.moc), 0);
   const beam = (): THREE.MeshBasicMaterial => mats().find((m) => m.userData.mauGio) as THREE.MeshBasicMaterial;
   const bio = (): THREE.Material[] => mats().filter((m) => m.userData.lampOpacity !== undefined && m.blending === THREE.AdditiveBlending);
-  const selfLit = (): THREE.MeshLambertMaterial[] => mats().filter((m): m is THREE.MeshLambertMaterial => m instanceof THREE.MeshLambertMaterial && m.userData.lamp === 'den' && m.emissive.getHexString() === spec.seaFloor.night.coralGlow.slice(1));
+  const selfLit = (): THREE.MeshLambertMaterial[] => mats().filter((m): m is THREE.MeshLambertMaterial => m instanceof THREE.MeshLambertMaterial && m.userData.lamp === 'den' && m.emissive.getHexString() === spec.seaFloor.night.kelpGlow.slice(1)); // rong (san hô ngọn cung bỏ cùng cung — V-338)
 
   it('R-NGAY-7: bảng màu đêm dưới biển hợp lệ, không tối đen (R-NGAY-4); trời đêm xanh thẫm chứ không đen', () => {
     expect(checkDayNight(spec.dayNight)).toEqual([]);
@@ -170,7 +153,7 @@ describe('Long Cung theo giờ (V-319)', () => {
     }
   });
 
-  it('R-NGAY-7: 10:00 vệt nắng xanh ngọc, không quầng sinh vật / phù du, san hô không tự sáng', () => {
+  it('R-NGAY-7: 10:00 vệt nắng xanh ngọc, không quầng sinh vật / phù du, rong không tự sáng', () => {
     at(10);
     expect(hex(beam())).toBe(spec.seaFloor.colors.beam);
     expect(bio().length).toBeGreaterThanOrEqual(2);
@@ -179,7 +162,7 @@ describe('Long Cung theo giờ (V-319)', () => {
     for (const m of selfLit()) expect(m.emissiveIntensity).toBe(0);
   });
 
-  it('R-NGAY-7: 17:50 vệt nắng ngả đỏ cam; 21:00 ánh trăng bạc mờ hơn, san hô / rong tự sáng, quầng sinh vật + phù du hiện', () => {
+  it('R-NGAY-7: 17:50 vệt nắng ngả đỏ cam; 21:00 ánh trăng bạc mờ hơn, rong tự sáng, quầng sinh vật + phù du hiện', () => {
     at(17.85);
     const dusk = beam().color;
     expect(dusk.r).toBeGreaterThan(dusk.b);
@@ -218,7 +201,7 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
     }
   });
 
-  it('R-TRO-1: trục cát thẳng bắc – nam (bãi hạc → bậc cung) + mỗi chủ trò một lối nhánh; NPC quay mặt dọc lối nhánh về trục (lệch ≤ 10°), lối dừng trước mặt 2,3 m', () => {
+  it('R-TRO-1: trục cát thẳng bắc – nam (bãi hạc → giảng điện) + mỗi chủ trò một lối nhánh; NPC quay mặt dọc lối nhánh về trục (lệch ≤ 10°), lối dừng trước mặt 2,3 m', () => {
     const truc = spec.paths[0];
     expect(Math.abs(truc.from[0] - truc.to[0])).toBeLessThanOrEqual(1);
     expect(truc.to[1]).toBeLessThan(16);
@@ -247,7 +230,7 @@ describe('Long Cung — chỗ vào trò = NPC chủ trò Long Cung (V-262, V-264
     expect(at(13.1, 52.5)).toBe(true); // lối nhánh đông nam
     expect(at(-10.8, 21.2)).toBe(true); // lối nhánh tây bắc
     expect(at(13.2, 23)).toBe(true); // lối nhánh đông bắc
-    expect(at(13, 44)).toBe(true); // giữa hai lối nhánh đông (giữa Cung Vỏ Sò và Phố San Hô — V-337)
+    expect(at(13, 44)).toBe(true); // giữa hai lối nhánh đông (đáy cát trống chỗ Cung Vỏ Sò cũ — V-338)
     expect(clearanceAt(colliders, 1, 11)).toBeGreaterThan(0.4); // lối vào giảng điện (cuối trục) vẫn trống — V-337
   });
 

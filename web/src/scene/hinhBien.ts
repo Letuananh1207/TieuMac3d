@@ -1,6 +1,6 @@
 /**
  * Hình + tiện ích dùng chung cho Long Cung (V-110): màu đỉnh theo độ cao, ống thon, cửa vòm, vật liệu InstancedMesh,
- * kiểm điểm trên lối đi, hình san hô cành / ống (V-278: dùng chung với `trangTriBien.ts`). Dùng ở `cungVoSo.ts`, `dongBien.ts`, `vat_cung_ngoc.ts`.
+ * kiểm điểm trên lối đi, hình san hô cành / ống (V-278: dùng chung với `trangTriBien.ts`). Dùng ở `congTrinhBien.ts`, `dongBien.ts`, `vat_cung_ngoc.ts`.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';

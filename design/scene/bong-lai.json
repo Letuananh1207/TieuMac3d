@@ -3,7 +3,6 @@
     "name": "Long Cung",
     "han": "蓬萊",
     "areas": [
-      { "name": "Cung Vỏ Sò", "from": [12, 23], "to": [32, 43] },
       { "name": "Bãi Hạc", "from": [-5, 63], "to": [6, 73] },
       { "name": "Quảng Trường", "from": [-9, 20], "to": [10, 38] },
       { "name": "Phố San Hô", "from": [-14, 39], "to": [15, 51] },
@@ -111,8 +110,7 @@
     { "from": [0.5, 29], "to": [-22.12, 13.32], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
     { "from": [0.5, 29], "to": [25.92, 16.97], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
     { "from": [0.5, 52], "to": [-21.7, 52.88], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
-    { "from": [0.5, 52], "to": [25.7, 52.92], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
-    { "from": [8.6, 33], "to": [12.8, 33], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true }
+    { "from": [0.5, 52], "to": [25.7, 52.92], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true }
   ],
   "buildingStyle": {
     "path": "#f2dcb0",
@@ -288,21 +286,6 @@
     "vignetteColor": "#1d4a55"
   },
   "seaFloor": {
-    "palace": {
-      "enabled": true,
-      "x": 22,
-      "z": 33,
-      "rotY": -90,
-      "plinthR": 10,
-      "plinthH": 1,
-      "shellR": 6.5,
-      "shellAt": [-2, -0.5],
-      "spireLength": 13.5,
-      "doorW": 2.6,
-      "doorH": 3.6,
-      "columnH": 4.4,
-      "crownH": 5.5
-    },
     "sand": [
       { "x": -25, "z": 13, "r": 7 },
       { "x": -23, "z": 52, "r": 7 },
@@ -352,7 +335,9 @@
       { "x": -6, "z": 60, "r": 1.5, "count": 3 },
       { "x": 7, "z": 60, "r": 1.5, "count": 3 },
       { "x": -16, "z": 46, "r": 2, "count": 4 },
-      { "x": 17, "z": 46, "r": 2, "count": 4 }
+      { "x": 17, "z": 46, "r": 2, "count": 4 },
+      { "x": 25, "z": 35.5, "r": 2.5, "count": 8 },
+      { "x": 29, "z": 29, "r": 2, "count": 6 }
     ],
     "kelp": [
       { "x": -32, "z": 52, "r": 1.8, "count": 6 },
@@ -376,7 +361,9 @@
       { "x": 36, "z": -10, "r": 3, "count": 6, "h": 1.7 },
       { "x": -4, "z": -14, "r": 3, "count": 5, "h": 1.8 },
       { "x": 26, "z": 73, "r": 2, "count": 4, "h": 1.5 },
-      { "x": 30, "z": 44, "r": 1.5, "count": 3, "h": 1.4 }
+      { "x": 30, "z": 44, "r": 1.5, "count": 3, "h": 1.4 },
+      { "x": 23, "z": 27.5, "r": 2, "count": 5 },
+      { "x": 30, "z": 38.5, "r": 2, "count": 5, "h": 1.2 }
     ],
     "beams": [
       { "x": -20, "z": -6, "w": 7, "tilt": 22 },
@@ -546,7 +533,8 @@
       { "x": -14, "z": 30, "r": 2.5, "count": 3 },
       { "x": 41, "z": 12, "r": 2, "count": 3 },
       { "x": -12, "z": 58, "r": 2, "count": 3 },
-      { "x": 13, "z": 58, "r": 2, "count": 3 }
+      { "x": 13, "z": 58, "r": 2, "count": 3 },
+      { "x": 21, "z": 38.5, "r": 2, "count": 3 }
     ],
     "shells": [
       { "x": -30, "z": 58, "r": 4, "count": 6 },
@@ -564,7 +552,8 @@
       { "x": 25, "z": 8, "r": 4, "count": 5 },
       { "x": -16, "z": 6, "r": 4, "count": 5 },
       { "x": 36, "z": 18, "r": 3, "count": 4 },
-      { "x": -34, "z": 48, "r": 3, "count": 4 }
+      { "x": -34, "z": 48, "r": 3, "count": 4 },
+      { "x": 24, "z": 31, "r": 3, "count": 4 }
     ],
     "boulders": [
       { "x": -39, "z": -8, "s": 2.4 },
@@ -620,9 +609,7 @@
     "seed": 110,
     "colors": {
       "nacre": ["#f1e2cf", "#eeb4ae", "#c9b3e3"],
-      "corals": ["#f27a6c", "#f59a45", "#a77fd6"],
-      "plinth": "#d96d5e",
-      "plinthTop": "#e2826f"
+      "corals": ["#f27a6c", "#f59a45", "#a77fd6"]
     },
     "beamOpacity": 0.1
   },
@@ -651,7 +638,7 @@
           { "text": "Thuỷ Tinh Giảng Điện", "to": [0.7, 14.4] },
           { "text": "Thuỷ Trại", "to": [-22.12, 13.32] },
           { "text": "Ngọc Các", "to": [25.92, 16.97] },
-          { "text": "Cung Vỏ Sò", "to": [12.8, 33] }
+          { "text": "Chợ Đêm Đèn Hoa", "to": [0.5, 64] }
         ]
       }
     ]

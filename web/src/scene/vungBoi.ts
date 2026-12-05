@@ -29,7 +29,6 @@ export function swimWorld(spec: SceneSpec): SwimWorld {
   const sea = spec.seaFloor;
   const obs: SwimObstacle[] = [
     ...spec.buildings.map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.w, b.d) / 2 + 0.5, h: 99 })),
-    { x: sea.palace.x, z: sea.palace.z, r: sea.palace.plinthR + 1, h: 99 },
     ...sea.shellHouses.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.4, h: s.h + 1.5 })),
     ...sea.towers.map((s) => ({ x: s.x, z: s.z, r: s.size + 0.5, h: 99 })),
     ...sea.halls.map((s) => ({ x: s.x, z: s.z, r: s.r + 0.5, h: 99 })), // giảng điện (V-332, dời giữa vùng V-337)

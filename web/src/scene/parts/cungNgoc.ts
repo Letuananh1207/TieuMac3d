@@ -1,4 +1,4 @@
-/** Long Cung (V-110 — `cungNgocSpec.ts`): Cung Vỏ Sò, bãi cát, hang đá, trai ngọc, san hô, rong, vệt nắng, bong bóng, cá; công trình
+/** Long Cung (V-110 — `cungNgocSpec.ts`): bãi cát, hang đá, trai ngọc, san hô, rong, vệt nắng, bong bóng, cá; công trình
  *  V-275 (quảng trường, nhà ốc, cột rồng, đèn, thuỷ trại, chòi — `congTrinhBienSpec.ts`) — rỗng / tắt = như cũ. */
 import { checkSeaFloor, DEFAULT_SEA_FLOOR, SEA_CREATURE_ACTS, SEA_CREATURE_KINDS, type SeaFloorSpec } from '../cungNgocSpec';
 import { definePart } from '../sceneParts';

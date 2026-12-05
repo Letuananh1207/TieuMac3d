@@ -80,13 +80,13 @@ describe('Long Cung trang trí (V-278, R-HANH-10)', () => {
     expect(cells.length).toBeGreaterThan(10);
     world.update(0.016, { x: spec.player.start[0], z: spec.player.start[1] });
     const centre = (g: THREE.Object3D): THREE.Vector3 => new THREE.Box3().setFromObject(g, true).getCenter(new THREE.Vector3());
-    const nearPalace = cells.filter((g) => Math.hypot(centre(g).x - spec.seaFloor.palace.x, centre(g).z - spec.seaFloor.palace.z) < 14);
+    const nearPalace = cells.filter((g) => decorCell(centre(g).x, centre(g).z).key === c.key); // ô đông Quảng Trường (chỗ Cung Vỏ Sò cũ — V-338)
     const nearStart = cells.filter((g) => Math.hypot(centre(g).x - spec.player.start[0], centre(g).z - spec.player.start[1]) < 12);
     expect(nearPalace.length).toBeGreaterThan(0);
-    expect(nearPalace.every((g) => !g.visible)).toBe(true); // quanh cung (cách bãi hạc ≈ 42 m — V-337) ẩn
+    expect(nearPalace.every((g) => !g.visible)).toBe(true); // đông Quảng Trường (cách bãi hạc ≈ 42 m) ẩn
     expect(nearStart.length).toBeGreaterThan(0);
     expect(nearStart.every((g) => g.visible)).toBe(true);
-    world.update(0.016, { x: 10, z: 31 }); // lên quảng trường → quanh cung hiện
+    world.update(0.016, { x: 10, z: 31 }); // lên quảng trường → phía đông hiện
     expect(nearPalace.every((g) => g.visible)).toBe(true);
   });
 });

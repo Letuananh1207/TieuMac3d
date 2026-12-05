@@ -1,9 +1,9 @@
 /**
- * Long Cung (V-110, concept `design/concept/cung-ngoc-day-bien/`): Cung Vỏ Sò trên nền san hô, bãi cát trắng
+ * Long Cung (V-110, concept `design/concept/cung-ngoc-day-bien/`; V-338 bỏ cung trên nền san hô): bãi cát trắng
  * viền cuội, hang đá, vỏ trai ngọc, cột san hô cửa lặn, san hô, rong, vệt nắng xiên, bong bóng, đàn cá.
  *
  * "Dưới nước" không có hậu kỳ: màu trời / sương xanh ngọc (đặc tả cảnh) + vệt nắng là dải cộng màu cố định (1 draw call) +
- * bong bóng, cá InstancedMesh (mỗi thứ 1 draw call, động). Khối tĩnh (cung, nền, hang, trai, cột, cát) là Lambert → `mergeSoft`
+ * bong bóng, cá InstancedMesh (mỗi thứ 1 draw call, động). Khối tĩnh (hang, trai, cột, cát) là Lambert → `mergeSoft`
  * gộp thành khối mềm bóng nướng sẵn. San hô 2 dáng, rong (lay theo gió chung), cuội, ngọc: InstancedMesh. Không đèn thật.
  */
 import * as THREE from 'three';
@@ -12,7 +12,6 @@ import type { Pad } from '../collision/ground';
 import type { SeaFloorSpec } from './cungNgocSpec';
 import { townFootprints } from './congTrinhBienSpec';
 import { addSeaTown } from './congTrinhBien';
-import { addPalace } from './cungVoSo';
 import { addBubbles, addFish } from './dongBien';
 import { addCreatures } from './sinhVatBien';
 import { swimWorld } from './vungBoi';
@@ -27,7 +26,7 @@ import { finish } from './trees';
 import { isSoft } from './look';
 
 export interface SeaFloor3D {
-  /** mặt nền san hô hai bậc (đi lên được) */
+  /** mặt đi được của công trình (quảng trường, nền, sàn…) */
   pads: Pad[];
   glow?: V3[]; // tâm đèn minh châu (quầng giả)
   /** `player`: ẩn ô vật trang trí nhỏ ở xa (V-278 — `trangTriBienSpec.ts`); `eye`: camera (mái giảng điện — V-336) */
@@ -166,8 +165,8 @@ function addAnemones(f: SeaFloorSpec, cells: DecorCells, blocked: (x: number, z:
 /* ---------- ghép ---------- */
 
 /**
- * Dựng đáy biển theo `spec.seaFloor`. Không có gì trong đặc tả → không dựng (cảnh cũ không đổi). Trả về tấm đi được (nền
- * cung) và hàm cập nhật (bong bóng, cá).
+ * Dựng đáy biển theo `spec.seaFloor`. Không có gì trong đặc tả → không dựng (cảnh cũ không đổi). Trả về tấm đi được (công
+ * trình) và hàm cập nhật (bong bóng, cá).
  */
 export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: SceneSpec, groundY: GroundY, detail = 1): SeaFloor3D {
   const f = spec.seaFloor;
@@ -184,29 +183,17 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     return mat;
   };
   const look = spec.look;
-  const p = f.palace;
   const town = townFootprints(f); // công trình V-275 (vòng chiếm chỗ — san hô / rong không mọc vào)
   const decor = f.coralTrees.length + f.fans.length + f.boulders.length + f.fences.length + f.chests.length + f.shells.length + f.pots.length;
-  const empty = !p.enabled && !town.length && !decor && !f.bells.length && !f.sand.length && !f.caves.length && !f.clams.length && !f.pillars.length && !f.corals.length && !f.anemones.length && !f.kelp.length && !f.beams.length && !f.bubbles.length && !f.fish.length;
+  const empty = !town.length && !decor && !f.bells.length && !f.sand.length && !f.caves.length && !f.clams.length && !f.pillars.length && !f.corals.length && !f.anemones.length && !f.kelp.length && !f.beams.length && !f.bubbles.length && !f.fish.length;
   if (empty) return { pads: [], update: () => {} };
   const rand = seededRandom(f.seed);
   const c = f.colors;
   const pearls: { at: V3; r: number }[] = [];
   const coralSpots: { at: V3; s: number; kind: number }[] = [];
-  let pads: Pad[] = [];
-  const py = p.enabled ? groundY(p.x, p.z) : 0;
-  /** mặt đứng của vật trang trí: trên nền cung (hai bậc) hoặc mặt đất */
-  const floorY = (x: number, z: number): number => {
-    if (!p.enabled) return groundY(x, z);
-    const d = Math.hypot(x - p.x, z - p.z);
-    return d < p.plinthR - 0.8 ? py + p.plinthH : d < p.plinthR ? py + p.plinthH / 2 : groundY(x, z);
-  };
-  if (p.enabled) {
-    const pal = addPalace(scene, colliders, f, py, c.kelp);
-    pads = pal.pads;
-    pearls.push(...pal.pearls);
-    for (const t of pal.coralTops) coralSpots.push({ at: t, s: 0.9, kind: 0 });
-  }
+  const pads: Pad[] = [];
+  /** mặt đứng của vật trang trí */
+  const floorY = (x: number, z: number): number => groundY(x, z);
   // bãi cát trắng (cùng màu); bãi sau nổi cao hơn bãi trước 4 mm: chỗ chồng nhau luôn thấy một mặt (không chớp, không lộ vệt màu nướng lệch)
   f.sand.forEach((s, i) => {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, 0.06, Math.max(24, Math.round(s.r * 7))), lambert(c.sand));
@@ -225,7 +212,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     const a = ((u.rotY ?? 0) * Math.PI) / 180;
     return [{ x: u.x, z: u.z, r: 2 }, { x: u.x + Math.sin(a) * 2.5, z: u.z + Math.cos(a) * 2.5, r: 3 }];
   });
-  // chỗ không rải san hô / rong: lối đi, bãi hạc, cổng, quanh thân ốc + trước cửa
+  // chỗ không rải san hô / rong: lối đi, bãi hạc, cổng, vật chặn, công trình, sân trước chủ trò
   const yard = spec.stoneYard;
   const blocked = (x: number, z: number): boolean => {
     if (onPath(spec.paths, x, z, 0.35)) return true;
@@ -233,23 +220,13 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     if (spec.portals.some((pt) => x > pt.area.from[0] - 1 && x < pt.area.to[0] + 1 && z > pt.area.from[1] - 1 && z < pt.area.to[1] + 1)) return true;
     if (colliders.circles.some((cc) => Math.hypot(x - cc.x, z - cc.z) < cc.r + 0.3)) return true;
     if (taken.some((t) => Math.hypot(x - t.x, z - t.z) < t.r)) return true;
-    if (front.some((t) => Math.hypot(x - t.x, z - t.z) < t.r)) return true; // sân trước chủ trò (V-278)
-    if (p.enabled) {
-      const a = (-p.rotY * Math.PI) / 180;
-      const lx = (x - p.x) * Math.cos(a) + (z - p.z) * Math.sin(a);
-      const lz = -(x - p.x) * Math.sin(a) + (z - p.z) * Math.cos(a);
-      if (Math.abs(lx) < p.doorW / 2 + 1.0 && lz > p.shellAt[1]) return true; // lối bậc lên cửa
-      const d = Math.hypot(x - p.x, z - p.z);
-      if (d > p.plinthR - 1.0 && d < p.plinthR + 0.3) return true; // mép bậc nền
-    }
-    return false;
+    return front.some((t) => Math.hypot(x - t.x, z - t.z) < t.r); // sân trước chủ trò (V-278)
   };
   // trang trí V-278: đá + rào (chặn — trước khi rải san hô để san hô tránh), vật nhỏ vào ô ẩn xa
   const cells = new DecorCells();
   const branch = branchCoralGeometry();
   const tube = tubeCoralGeometry();
   addSeaDecor({ scene, colliders, f, groundY, blocked, cells, branch, wood: [f.townColors.wood, f.townColors.woodDark, f.townColors.gold] });
-  const palaceTops = coralSpots.length; // ngọn cột / mái cung: luôn hiện (dáng cung)
   for (const sc of f.corals) {
     for (let i = 0; i < sc.count; i++) {
       const a = rand() * Math.PI * 2;
@@ -262,28 +239,19 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
       coralSpots.push({ at: v3(x, floorY(x, z), z), s, kind });
     }
   }
-  const coralMat = nightGlow(instMaterial(look), night.coralGlow);
   for (const s of coralSpots) glowSpots.push({ at: s.at.clone().setY(s.at.y + 0.55 * s.s), kind: 0, s: 0.5 + 0.2 * s.s });
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const color = new THREE.Color();
   const crand = seededRandom(f.seed + 5);
-  // ngọn cung: InstancedMesh chung (luôn hiện); san hô rải: gộp theo ô (ẩn xa — V-278). Thứ tự số ngẫu nhiên như cũ.
+  // san hô rải: gộp theo ô (ẩn xa — V-278)
   [branch, tube].forEach((geo, kind) => {
-    const list = coralSpots.map((s, i) => ({ ...s, top: i < palaceTops })).filter((s) => s.kind === kind);
-    const tops = list.filter((s) => s.top);
-    const mesh = tops.length ? new THREE.InstancedMesh(geo, coralMat, tops.length) : null;
-    let ti = 0;
-    for (const s of list) {
+    for (const s of coralSpots.filter((sp) => sp.kind === kind)) {
       q.setFromAxisAngle(v3(0, 1, 0), crand() * Math.PI * 2);
       m.compose(s.at, q, v3(s.s, s.s, s.s));
       color.set(c.corals[Math.floor(crand() * 3)]).multiplyScalar(0.95 + crand() * 0.1);
-      if (s.top && mesh) {
-        mesh.setMatrixAt(ti, m);
-        mesh.setColorAt(ti++, color);
-      } else cells.addPiece(geo, m, color);
+      cells.addPiece(geo, m, color);
     }
-    if (mesh) finish(scene, [mesh]);
   });
   addAnemones(f, cells, blocked, floorY);
 
@@ -326,8 +294,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   const pebbles: { x: number; z: number }[] = [];
   const inSand = (x: number, z: number, pad: number): boolean => f.sand.some((s) => Math.hypot(x - s.x, z - s.z) < s.r - pad);
   const inYard = (x: number, z: number): boolean => yard.enabled && Math.hypot(x - yard.center[0], z - yard.center[1]) < yard.radius + 0.25;
-  const onPlinth = (x: number, z: number): boolean =>
-    (p.enabled && Math.hypot(x - p.x, z - p.z) < p.plinthR + 0.3) || f.plazas.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 0.3); // nền cung, quảng trường
+  const onPlinth = (x: number, z: number): boolean => f.plazas.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 0.3); // quảng trường
   for (const s of f.sand) {
     const n = Math.round((Math.PI * 2 * s.r) / PEBBLE_GAP);
     for (let i = 0; i < n; i++) {
@@ -377,7 +344,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
     });
   }
 
-  // ngọc (trong trai) + đèn ngọc: không chịu sáng → trắng sáng nhẹ, một draw call
+  // ngọc (trong trai): không chịu sáng → trắng sáng nhẹ, một draw call
   if (pearls.length) {
     // đêm vẫn trắng sáng (không nhuộm tối — V-319) + quầng ngọc
     const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), dayNightTag(new THREE.MeshBasicMaterial({ color: c.pearl }), 'bo'), pearls.length); // V-278: 80 tam giác
