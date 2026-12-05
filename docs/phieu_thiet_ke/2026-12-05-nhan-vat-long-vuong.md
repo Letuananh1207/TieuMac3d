@@ -1,29 +1,29 @@
 # Phiếu ảnh nhân vật: Long Vương — thầy chính vùng Long Cung (V-332)
 
-- Trạng thái: chờ tạo ảnh Gemini (chính diện trước, duyệt rồi mới xin bảng xoay 4 góc)
+- Trạng thái: **đã chốt ảnh (2026-12-05.3)** → `design/models/anh/long-vuong-{truoc,trai,sau,phai,so-co}.png`; chờ người dùng chạy Tripo → `/tai-nguyen`
 - Làm: Claude Desktop tự lái Gemini ('làm ảnh Gemini phiếu 2026-12-05-nhan-vat-long-vuong') — một tab, lần lượt.
 - Nơi lưu khi chốt: `design/models/anh/long-vuong-{truoc,trai,sau,phai,so-co}.png` (nháp `C:/ai3d/gemini/ra/long-vuong/`). Có thể làm trước khi chốt kiến trúc giảng điện
   (phiếu `2026-12-05-concept-long-cung-giang-dien.md`) — hai việc độc lập.
 - Vai trò: **thầy chính** của vùng Long Cung (`bong-lai`, HSK 4, giáo trình 《新HSK教程4》), đứng giảng ở kiến trúc dạy học. Phiên bản thần thoại Trung Hoa
   (vua biển Đông Hải trong truyện cổ), **không chép** hình nhân vật phim / hoạt hình nào (không áo vàng cung đình điển hình của phim, không mặt người nổi tiếng).
 
-## Đặc điểm (khoá)
-- **Đầu rồng hiền**: mặt rồng tròn, mõm ngắn, mắt to hiền, **không** nanh dữ; hai sừng nai ngọc xanh – vàng nhạt cong ra sau, tai vây xanh ngọc; bờm / tóc
-  rồng dài mềm màu xanh lục ngọc xuôi ra sau vai; **râu dài** hai sợi mảnh rủ xuống ngực + chòm râu cằm bạc (uy nghi mà hiền); da / vảy xanh ngọc nhạt,
-  mặt mũi bóng nhẹ, nụ cười điềm đạm.
-- **Mũ miện**: mũ miện nhỏ kiểu quan cổ trang, dải vàng nhạt, dây ngọc rủ hai bên (không rèm châu quá dài che mặt), ngọc xanh ở trước (mũ **không chữ**).
-  Vàng chỉ ở viền (quy chế thứ bậc thuỷ phủ — hồ sơ `docs/tham_khao/long-cung-cong-trinh.md`).
-- **Áo bào**: bào dài rộng tay màu **lam ngọc đậm** (có thể chuyển lục ngọc) thêu sóng nước + mây bạc / vàng nhạt (hoạ tiết sóng, **KHÔNG chữ**),
-  cổ áo chéo trắng ngà, đai ngọc vàng, dải thắt ngọc rủ trước, vạt dưới có sóng bạc; chân áo chạm đất, mũi giày cong lộ ra.
-- **Đồ cầm**: dáng thầy giảng — **một tay cầm hốt** (笏 hốt ngọc dài, mặt **trống**, không chữ) giơ ngang ngực; tay kia cầm **quyển sách cuộn** rủ xuống
-  (hoặc mở một nửa, mặt trống). Đạo cụ nên **tách rời** khi làm model (xem ghi chú model); trong ảnh vẽ nắm chặt cho đúng dáng.
-- **Dáng**: đứng thẳng chữ A thoáng, ngực ưỡn nhẹ, tay áo rộng; ánh nhìn điềm tĩnh như đang giảng. Không ngồi ngai.
-- **Phong cách khoá**: giống các NPC Long Cung đã chốt (`design/models/anh/quy-thua-tuong-*.png`, `cua-tuong-*.png`, `long-nu-*.png`) — hoạt hình 3D cường điệu
-  mềm, đầu / thân là rồng thật, mặc áo quan cổ trang; **không chữ, không chữ Hán** trên mũ / áo / hốt / sách (R-HUD-4).
+## Đặc điểm (khoá) — bản người dùng duyệt 2026-12-05: "rồng đỏ áo kiểu Tây Du Ký 1986"
+Lịch sử chọn (nháp `C:/ai3d/gemini/ra/long-vuong/`): đầu rồng hiền lam ngọc → 3 biến thể màu → hướng A "Thanh Long Đế Vương" (bào huyền thanh) → kiểu phim mặt
+người (bị chê "giống châu Âu") → 4 đề án Trung Hoa (Kinh kịch / tượng Minh / thuỷ lục / long bào Minh — chê "không giống vua") → **mặt rồng + sừng, áo theo tinh thần
+Long Vương phim 1986** (bản 3 `rong-3-1.png`) → sửa: cầu vai thấp gọn, hai tay rồng, bỏ xoáy nước ở tay, giữ màu vảy đậm (`rong-3f-1.png` = ảnh duyệt).
+Thiết kế riêng theo **tinh thần** phim (mũ vàng, cổ mây bạc, bào cam đỏ – vàng); không đưa ảnh phim cho Gemini, không chép mặt diễn viên.
+- **Đầu rồng Trung Hoa** (kiểu rồng chạm cột / thêu long bào): vảy cam đỏ – vàng, mõm dài mũi hếch lỗ mũi to, mắt vàng lồi dưới mày gồ, **hàm dưới xanh ngọc**, hai nanh nhỏ,
+  **sừng nai ngà** dài, tai vây, bờm cam san hô bay ngược, râu rồng dài nhọn, hai râu mép mảnh dài bay chữ S.
+- **Mũ**: mũ vua vàng nhỏ giữa hai sừng, rồng vàng cuộn, **ngọc trai** giữa trán.
+- **Cầu vai / cổ mây (云肩)**: bạc ánh lam, viền vàng, mây vàng nổi, **thấp gọn ôm vai, hai bên đối xứng rủ xuống** (người dùng: không dựng, không dài); **tấm vàng vuông** (方心) trước ngực.
+- **Áo**: bào đỏ cam thêu rồng – mây vàng, tay áo rộng viền vàng, gấu sóng biển + núi đá (海水江崖), **đai vàng to bản** nạm tròn, **áo choàng xanh lam đậm** viền sóng vàng
+  sau lưng, giày vàng mũi mây.
+- **Tay**: **tay rồng** vảy cam, móng đen — cả hai tay. Không cầm gì (bỏ xoáy nước / ngọc châu; hốt bỏ).
+- **Dáng mẫu Tripo**: đứng thẳng, hai tay buông hơi tách thân, áo choàng rủ thẳng. Dáng giảng (một tay đưa ra mời) làm bằng rig.
+- Không chữ, không chữ Hán (R-HUD-4). Luật cũ "vàng chỉ ở viền" **không áp** cho áo Long Vương (người dùng chọn bản nhiều vàng).
 
 ## Tỉ lệ
-- Cùng hệ với nhân vật chính Tiểu Mặc (= 1,0) và NPC Long Cung khác (Cua Tướng ≈ 1,3, Long Nữ ≈ 1,2 kể cả sừng): Long Vương cao **≈ 1,3** (kể cả mũ và sừng),
-  thân ≈ 4,5 đầu (**không chibi đầu to** — bằng Quy / Cua / Long Nữ; chỉ "dễ thương" hơn người thật), vai rộng hơn Long Nữ, bào dài chạm đất.
+- Tiểu Mặc = 1,0. Long Vương cao **≈ 1,45** kể cả sừng — to nhất Long Cung (Cua Tướng ≈ 1,3, Long Nữ ≈ 1,2); vai rộng, dáng nặng. Ảnh `-so-co` ghép bằng code đúng 1,45 (Gemini vẽ ra 1,75 — bỏ).
 - Ảnh `-so-co` (chỉ để duyệt): Long Vương cạnh Tiểu Mặc chính diện chéo 3/4, đúng tỉ lệ cao; **không** đưa vào Tripo.
 
 ## Ảnh gửi kèm Gemini
@@ -43,15 +43,15 @@ rieng: mat
 ```
 
 ```gemini chung
-Concept character art for a children's mobile game. The first and second attached pictures are two NPCs of the same game (Long Nu the dragon-clan lady, and Cua Tuong the crab general): copy their exact art style only (stylised 3D cartoon, about 4.5 heads tall, expressive Chinese fairy-tale game style, soft matte clay / vinyl-toy 3D render, soft even studio light, NO outline) and the same colour mood; do NOT copy their faces or designs. The third attached picture is the main character of the same game: use it as the exact framing, camera and scale guide. Draw LONG VUONG ("the Dragon King") ALONE, a kind and dignified sea king teacher from Chinese mythology (original design, not any film or cartoon character): a gentle DRAGON head (round friendly face, short muzzle, big kind eyes, calm closed-mouth smile, NO fangs), two curved jade-green and pale-gold antler-like horns sweeping back, jade-green fin-shaped ears, long soft jade-green mane flowing behind the shoulders, two thin long whiskers draping down the chest and a small silver-white chin tuft, pale jade-green scaled skin with a soft sheen; a small official crown with thin pale-gold bands, short jade bead strings at both sides and one jade-green gem at the front (no writing); a long wide-sleeved deep jade-blue robe embroidered with silver and pale-gold wave and cloud patterns (pattern only, NO writing), ivory crossed collar, jade-and-gold belt with a jade pendant, wave hem touching the ground with the curled toes of his shoes peeking out; gold only as thin trim. His right hand holds a long jade court tablet (hu) across his chest, its surface completely BLANK, his left hand holds a rolled scroll hanging down, also BLANK. Pose: standing upright like a gentle teacher about to lecture, relaxed A-pose with slightly open sleeves, calm attentive look. Height about 1.3 times the main character including crown and horns, body about 4.5 heads tall (NOT a big-head chibi). Full body, orthographic camera, plain flat light-grey background #DDDDDD, no shadow plate, no text, no letters, no Chinese characters, no numbers, no logo, no watermark, square 1:1 image. Keep a small gap between the sleeves and the body, and between the whiskers and the robe where possible.
+Concept character art for a children's mobile game. The first and second attached pictures are two NPCs of the same game (Long Nu the dragon-clan lady, and Cua Tuong the crab general): copy their exact art style only (stylised 3D cartoon, soft matte clay / vinyl-toy 3D render, soft even studio light, NO outline); do NOT copy their faces, designs or proportions. The third attached picture is the main character of the same game: use it only as the framing and scale guide. Draw LONG VUONG, the MAJESTIC Dragon King of the East Sea, a powerful yet kind sea emperor and teacher from Chinese mythology (original design, not any film or cartoon character). SILHOUETTE: tall and imposing, about 5 heads tall (NOT chibi, NOT chubby), broad shoulders clearly wider than the hips, proud upright stance with the feet slightly apart. HEAD: a real azure dragon head with deep teal-blue scales (#1F7A8C) and pale aqua throat scales, strong brow ridges, sharp intelligent golden eyes that look wise and noble (not angry), a longer muzzle, closed mouth with a subtle confident smile; LARGE branching dragon antlers in ivory with gold tips sweeping up and back, about as tall as the head; a silver-white mane flaring upward and backward like breaking sea waves; two very long silver whiskers floating in graceful curves in the air, a silver chin beard. CROWN: an emperor's mian crown with a flat rectangular top board, black and gold, a SHORT curtain of white pearl strings only along the front edge above the eyes (eyes clearly visible), one red jewel at the front, no writing. ROBE: layered imperial robe in very dark navy-black with a blue sheen (#14304A), richly embroidered with bright gold dragon, cloud and sea-wave patterns (pattern only, NO writing), wide sleeves with vermilion-red lining, ivory crossed collar, a short gold shoulder collar, a jade-and-gold belt with hanging jade pendants, a gold sea-wave band along the hem. HANDS: his right hand raises a white jade court tablet (hu) diagonally in front of his chest, its surface completely BLANK; his left hand is open at his side with a small swirl of sea water lifting a glowing pearl above the palm. A ring of stylised sea waves and white cloud swirls curls around his feet. Strong radiant contrast: dark navy, bright gold, silver and teal - majestic and splendid. Full body, orthographic camera, PURE PLAIN WHITE background, no shadow plate, no text, no letters, no Chinese characters, no numbers, no logo, no watermark, square 1:1 image.
 ```
 
 ```gemini truoc
-STRICT FRONT VIEW, facing the camera directly, the top of the crown and horns about 10 percent from the top edge, the hem and shoes about 90 percent from the top, centred.
+STRICT FRONT VIEW, facing the camera directly, the top of the crown and horns about 10 percent from the top edge, the wave ring at his feet about 92 percent from the top, centred.
 ```
 
 ```gemini rieng-mat
-Close-up front portrait of the same Dragon King, head and upper chest only, to check the face: kind eyes, gentle smile, whiskers, crown and horns. Same design and colours as the attached full-body picture. Plain flat light-grey background #DDDDDD, no text, square 1:1.
+Close-up front portrait of the same Dragon King, head and upper chest only, to check the face: wise noble golden eyes, confident smile, floating whiskers, crown and antlers. Same design and colours as the attached full-body picture. Plain flat light-grey background #DDDDDD, no text, square 1:1.
 ```
 
 ```gemini trai
@@ -59,7 +59,7 @@ STRICT SIDE PROFILE showing the character's LEFT side, camera on the character's
 ```
 
 ```gemini sau
-STRICT BACK VIEW, seen from directly behind, no face visible, show the flowing mane, the back of the crown, and the robe with a wave pattern on the back, same design and proportions as the attached front picture.
+STRICT BACK VIEW, seen from directly behind, no face visible, show the flaring silver mane, the back of the crown and antlers, and the navy robe with a gold dragon and wave pattern on the back, same design and proportions as the attached front picture.
 ```
 
 ```gemini phai
@@ -67,7 +67,7 @@ STRICT SIDE PROFILE showing the character's RIGHT side, camera on the character'
 ```
 
 ```gemini so-co
-Three-quarter front view from the south, the Dragon King standing next to the small main child character of the third attached picture, the Dragon King exactly 1.3 times as tall as the child (including crown and horns). Same design as the attached Dragon King front picture. Plain flat light-grey background, no text. For size review only.
+Three-quarter front view from the south, the Dragon King standing next to the small main child character of the third attached picture, the Dragon King exactly 1.45 times as tall as the child (including crown and horns). Same design as the attached Dragon King front picture. Plain flat light-grey background, no text. For size review only.
 ```
 
 ### Nếu Gemini không ra nghiêng 90° từng góc
@@ -92,3 +92,8 @@ cd web && npm run model:mat -- long-vuong
 - Cử chỉ sống động (memory NPC cử chỉ): chớp mắt, nhún khi thoại, quay nhìn người chơi; đứng ở đài giảng của kiến trúc đã chốt, quay mặt về khu nghe.
 - Bước sau (khi ảnh chốt): thêm `long-vuong` vào `npcs` của `design/scene/bong-lai.json` (vị trí theo kiến trúc giảng điện) và lời thoại / bài giảng từ giáo trình HSK 4 —
   phiếu riêng, không làm trong phiếu này.
+
+## Kết quả ảnh (nháp, chờ chốt)
+- Chính diện duyệt: `C:/ai3d/gemini/ra/long-vuong/rong-3f-1.png` (dáng mời, áo choàng bay — chỉ để tham khảo thần thái).
+- Bảng xoay: `xoay-a-1.png` (Gemini, một ảnh 4 ô) → cắt `xoay-{truoc,trai,sau,phai}.png` 1024² (trai: mặt chỉ trái ảnh; phai: mặt chỉ phải ảnh — đã soát).
+- So cỡ: `so-co-ghep.png` (ghép code, Tiểu Mặc từ `design/models/anh/nhan-vat-truoc.png`).

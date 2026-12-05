@@ -3,6 +3,21 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-05.3 — Nhân vật Long Vương, thầy chính Long Cung: ảnh 4 góc + so cỡ (V-332)
+
+- Loại: ảnh nhân vật (cho model `/tai-nguyen`) · Phiếu `docs/phieu_thiet_ke/2026-12-05-nhan-vat-long-vuong.md` · hồ sơ `docs/tham_khao/long-vuong.md` (khảo cứu Long Vương Tây Du Ký) · người dùng chốt 2026-12-05.
+- Ảnh `design/models/anh/long-vuong-{truoc,trai,sau,phai,so-co}.png` (1024², nền trắng — NPC Long Cung cũ nền #DDD):
+  - đầu rồng Trung Hoa vảy cam đỏ, hàm dưới xanh ngọc, sừng nai ngà, bờm + râu cam san hô, hai râu mép dài; mũ vàng nhỏ có ngọc trai;
+  - cổ mây (云肩) bạc ánh lam viền vàng, **thấp gọn, đối xứng** + tấm vàng vuông trước ngực; bào đỏ cam thêu rồng vàng, gấu sóng – núi đá, đai vàng to; áo choàng xanh lam đậm; giày vàng mũi mây;
+  - hai tay rồng vảy móng đen, không cầm đồ; dáng mẫu đứng thẳng, tay buông tách thân, áo choàng rủ.
+- Hướng: theo **tinh thần** Long Vương phim Tây Du Ký 1986 (người dùng đưa ảnh) — thiết kế riêng, không gửi ảnh phim cho Gemini, không chép mặt diễn viên. Các hướng bỏ (đầu rồng hiền lam ngọc, 3 biến thể màu, "Thanh Long Đế Vương" bào huyền thanh, mặt người kiểu phim, 4 đề án Kinh kịch / tượng Minh / thuỷ lục / long bào Minh): nháp `C:/ai3d/gemini/ra/long-vuong/`, ghi trong phiếu.
+- Sửa theo người dùng trên chính diện: cầu vai bớt dựng / dài; tay người → tay rồng; bỏ xoáy nước + ngọc ở tay; thử mặt sáng rồi giữ lại màu vảy đậm.
+- 4 góc: Gemini một bảng xoay 4 ô (trước · trái · sau · phải) → cắt bằng Pillow; đã soát `trai` mặt chỉ trái ảnh, `phai` mặt chỉ phải ảnh. Râu mép ở hai góc nghiêng ngắn hơn chính diện.
+- `so-co`: ghép bằng code đúng **1,45 × Tiểu Mặc** (Gemini vẽ ~1,75 → bỏ), Tiểu Mặc từ `nhan-vat-truoc.png`. Không đưa vào Tripo.
+- Luật màu "vàng chỉ ở viền" (`long-cung-cong-trinh.md`) **không áp** cho áo Long Vương — người dùng chọn bản nhiều vàng.
+- Không chữ / chữ Hán (R-HUD-4).
+- Sau: người dùng chạy Tripo (Multiview, Rig Humanoid) theo phiếu → `/tai-nguyen` làm sạch → `design/models/long-vuong.glb`; đặt NPC trong giảng điện (`bong-lai.json`, V-332) — phiếu riêng.
+
 ## 2026-12-05.2 — Concept giảng điện Long Vương ở Long Cung: Thuỷ Tinh Giảng Điện (V-332, hướng A)
 
 - Loại: concept (công trình mới) · Phiếu `docs/phieu_thiet_ke/2026-12-05-concept-long-cung-giang-dien.md` · người dùng chọn hướng A 2026-12-05.
