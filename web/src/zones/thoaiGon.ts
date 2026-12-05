@@ -163,7 +163,7 @@ export function gonThoai(d: Dialog, viec: ViecTaiNpc, lan: number): Dialog {
     if (nutChinh) nut.push(nutChinh);
     nut.splice(SO_NUT - 1);
   } else {
-    text = loiChao(d.npc, dau.text, lan);
+    text = dau.giu ? dau.text : loiChao(d.npc, dau.text, lan); // lời cần nói (R-LOP-10) giữ nguyên
     if (nutChinh) nut.push(nutChinh);
     if (doiQua) nut.push(doiQua);
     // không có việc: lựa chọn nhiệm vụ chỉ còn trong "Hỏi chuyện" (Mặc Ông: đổi mục tiêu; việc phụ cấp cao hơn mục tiêu)

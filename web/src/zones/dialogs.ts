@@ -41,6 +41,8 @@ export interface DialogLine {
   id: string;
   text: string;
   choices: DialogChoice[];
+  /** thoại gọn giữ nguyên lời này làm câu mở đầu (không thay bằng câu chào xoay vòng — vd câu chuyển lời của Mặc Ông, R-LOP-10) */
+  giu?: boolean;
 }
 
 /** Hội thoại của một NPC (`npc` = mã NPC trong đặc tả cảnh `npcs[].id`). */

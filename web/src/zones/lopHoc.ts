@@ -12,6 +12,15 @@ import { BAI_HOC, type BaiHoc } from './tuVung/bai';
 export const CAP_KHOA = [KHOA_BO_THU, 1, 2, 3, 4, 5, 6, 7] as const;
 /** Mã khoá "HSK 7–9". */
 export const CAP_CAO = 7;
+/** Mã khoá **Nhập môn** (kiến thức cơ bản: pinyin, nét bút, cấu tạo chữ — V-333): chỉ ở trang, "Đang biên soạn" (chưa có bài, không lên cầu nối). */
+export const KHOA_NHAP_MON = -1;
+/**
+ * Khoá **Mặc Ông dạy ở Học Đường** theo thứ tự cột tab (R-LOP-2, V-333): Nhập môn · Bộ thủ. Khoá HSK (1…7) rời Học Đường — thầy vùng
+ * dạy theo giáo trình (R-LOP-10); luật + lưu của chúng giữ nguyên ở `CAP_KHOA`.
+ */
+export const KHOA_HOC_DUONG: readonly number[] = [KHOA_NHAP_MON, KHOA_BO_THU];
+/** Khoá [cap] có nơi dạy (hôm nay: chỉ khoá Học Đường; thầy vùng có thì thêm cấp của vùng — R-LOP-10, R-NHIEM-4). */
+export const coNoiDay = (cap: number): boolean => KHOA_HOC_DUONG.includes(cap);
 
 /** Bài của từng cấp có bài: [bài đầu, bài cuối] (số thứ tự bài) — `courseRanges` ở Dart; test kiểm khớp `BAI_HOC`. */
 export const KHOA_PHAM_VI: Readonly<Record<number, readonly [number, number]>> = { 1: [1, 25], 2: [26, 50] };
@@ -84,7 +93,8 @@ export function capCuaBai(lessonId: string): number {
 }
 
 /** Tên khoá: "Bộ thủ" · "HSK n" · "HSK 7–9" (R-LOP-2). */
-export const tenCap = (cap: number): string => (cap === KHOA_BO_THU ? 'Bộ thủ' : cap === CAP_CAO ? 'HSK 7–9' : `HSK ${cap}`);
+export const tenCap = (cap: number): string =>
+  cap === KHOA_NHAP_MON ? 'Nhập môn' : cap === KHOA_BO_THU ? 'Bộ thủ' : cap === CAP_CAO ? 'HSK 7–9' : `HSK ${cap}`;
 /** "Chứng chỉ HSK 1" · "Chứng chỉ Bộ thủ" (R-LOP-5, chữ Việt — R-HUD-4). */
 export const tenChungChi = (cap: number): string => `Chứng chỉ ${tenCap(cap)}`;
 
@@ -137,6 +147,38 @@ export function courseState(k: KhoaLuu, lessons: readonly string[], today: numbe
     };
   });
 }
+
+/** Khoá Nhập môn như trang hiện: "Đang biên soạn" (chưa có bài — V-333). */
+const nhapMonView = (): CapView => ({
+  cap: KHOA_NHAP_MON,
+  name: tenCap(KHOA_NHAP_MON),
+  status: 'bien-soan',
+  registered: false,
+  done: 0,
+  total: 0,
+  next: null,
+  canExam: false,
+  canSkip: false,
+  retakeDay: -1,
+  best: 0,
+  passDay: -1,
+});
+
+/**
+ * Các khoá của màn lớp + thoại Mặc Ông (R-LOP-2, V-333): khoá Học Đường (Nhập môn · Bộ thủ) lấy từ [views] (`courseState`);
+ * [them] = cấp ngoài Học Đường cần hiện tạm (giấy chứng nhận HSK cũ mở từ Túi đồ — R-LOP-5), đặt cuối cột.
+ */
+export function khoaHocDuong(views: readonly CapView[], them?: number): CapView[] {
+  const ds = KHOA_HOC_DUONG.map((cap) => (cap === KHOA_NHAP_MON ? nhapMonView() : views.find((v) => v.cap === cap))).filter(
+    (v): v is CapView => !!v,
+  );
+  const x = them !== undefined && !coNoiDay(them) ? views.find((v) => v.cap === them) : undefined;
+  return x ? [...ds, x] : ds;
+}
+
+/** Người học có tiến độ khoá HSK (đã đăng ký / đã học buổi / đã thi) — Mặc Ông nói câu chuyển lời (R-LOP-10). */
+export const coTienDoHsk = (views: readonly CapView[]): boolean =>
+  views.some((v) => !coNoiDay(v.cap) && (v.registered || v.done > 0 || v.passDay >= 0 || v.best > 0 || v.retakeDay >= 0));
 
 /** Khoá đang học: khoá đầu cột tab (Bộ thủ trước, rồi cấp nhỏ nhất) đã đăng ký, có bài, chưa có chứng chỉ (R-LOP-2); không có → `null`. */
 export const khoaDangHoc = (v: readonly CapView[]): CapView | null =>

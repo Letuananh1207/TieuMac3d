@@ -1,6 +1,6 @@
 /**
  * Ghép Học Đường (lớp học trên núi — V-206): thoại Mặc Ông theo tiến độ khoá học (`zones/lopHocThoai.ts` `teacherDialog` —
- * R-LOP-2) + màn lớp học (`ui/lopHocPanel.ts`, thiết kế 2026-11-22.19 — V-231: chọn cấp / lộ trình / chứng chỉ). Buổi học + bài kiểm
+ * R-LOP-2; chỉ khoá Học Đường Nhập môn · Bộ thủ — V-333, khoá HSK rời sang thầy vùng R-LOP-10) + màn lớp học (`ui/lopHocPanel.ts`, thiết kế 2026-11-22.19 — V-231: chọn cấp / lộ trình / chứng chỉ). Buổi học + bài kiểm
  * tra **vào lớp ngồi án, chữ trên bảng đen 3D** (V-243 — `buoiGiang.ts`, qua `host.vaoLop`); ở đây giữ phần lưu + thưởng: Flutter
  * `getCourse` / `courseAct` (docs/bridge.md, dạng không đổi), không có Flutter → ví thử (R-LOP-7). `main.ts` chỉ gọi `dialog`,
  * `handles` / `act`, `key`, `back`, `frozen`, `load`.
@@ -9,7 +9,7 @@ import type { TrialStore } from './bridge/browserStore';
 import { courseAct, getCourse } from './bridge/courseBridge';
 import type { Dialog, DialogChoice } from './zones/dialogs';
 import { maNgayVN } from './zones/gioVN';
-import { courseState, freshKhoa, khoaDangHoc, tenChungChi, type CapView, type CourseAct, type KhoaLuu } from './zones/lopHoc';
+import { courseState, freshKhoa, khoaDangHoc, khoaHocDuong, tenChungChi, type CapView, type CourseAct, type KhoaLuu } from './zones/lopHoc';
 import type { BuoiRun } from './zones/lopHocBuoi';
 import { examQuestions, gradeExam, type CauThi, type ExamRun } from './zones/lopHocThi';
 import { THAY_LOP, teacherDialog } from './zones/lopHocThoai';
@@ -71,6 +71,8 @@ export class LopHoc {
   private panel: LopHocPanel | null = null;
   /** đã mở màn rồi đóng → Mặc Ông hỏi "học tiếp" */
   private again = false;
+  /** cấp ngoài Học Đường đang xem giấy chứng nhận (mở từ Túi đồ — R-LOP-5, V-333); mở màn từ thoại → bỏ */
+  private xemCap: number | undefined;
 
   constructor(private readonly host: LopHocHost | null = null) {}
 
@@ -85,6 +87,7 @@ export class LopHoc {
     if (s) this.snap = { khoa: s.khoa, lessons: s.lessons, today: s.today };
   }
 
+  /** Mọi khoá (cả HSK — nhiệm vụ, túi đồ dùng); màn lớp + thoại chỉ dùng khoá Học Đường (`khoaHocDuong`). */
   get views(): CapView[] {
     return courseState(this.snap.khoa, this.snap.lessons, this.snap.today);
   }
@@ -122,7 +125,8 @@ export class LopHoc {
    * bài trên bảng · "Thi ngay" → hộp xác nhận rồi vào lớp (R-LOP-2, V-243).
    */
   act(c: DialogChoice): void {
-    const views = this.views;
+    const views = khoaHocDuong(this.views);
+    this.xemCap = undefined;
     const dang = khoaDangHoc(views);
     if (c.lop === 'hoc-buoi' && dang) {
       const o = this.buoiKe(dang.cap);
@@ -138,6 +142,7 @@ export class LopHoc {
 
   /** Xem giấy chứng nhận cấp [cap] (túi đồ · tab Sách — R-LOP-5): mở màn ở tab cấp đó. */
   xemChungChi(cap: number): void {
+    this.xemCap = cap;
     this.mo().moCap(cap);
   }
 
@@ -172,7 +177,7 @@ export class LopHoc {
   private mo(): LopHocPanel {
     this.host?.halt();
     this.panel ??= new LopHocPanel({
-      data: (): LopHocData => ({ views: this.views, lessons: new Set(this.snap.lessons), khoa: this.snap.khoa, today: this.snap.today }),
+      data: (): LopHocData => ({ views: khoaHocDuong(this.views, this.xemCap), lessons: new Set(this.snap.lessons), khoa: this.snap.khoa, today: this.snap.today }),
       name: () => this.host?.name() ?? '',
       dangKy: async (cap) => !!(await this.doAct({ act: 'dang-ky', cap })),
       vaoBuoi: (o) => this.vaoBuoi(o),

@@ -28,7 +28,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 |---|---|---|---|
 | VUNG | bài học (vật học trong cảnh) | [quy_tac/VUNG.md](quy_tac/VUNG.md) | 3 |
 | TU | từ vựng (đơn vị học, bài, dạng câu) | [quy_tac/TU.md](quy_tac/TU.md) | 5 |
-| LOP | lớp học HSK: khoá theo cấp, buổi học, bài kiểm tra, chứng chỉ | [quy_tac/LOP.md](quy_tac/LOP.md) | 7 |
+| LOP | lớp học Học Đường (Mặc Ông: Nhập môn + Bộ thủ; khoá HSK rời sang thầy vùng — V-333): khoá, buổi học, bài kiểm tra, chứng chỉ | [quy_tac/LOP.md](quy_tac/LOP.md) | 10 |
 | VAT | học từ vựng từ vật xung quanh (bong bóng, thẻ từ, Sổ từ; nghe rồi tìm đã bỏ — V-250) | [quy_tac/VAT.md](quy_tac/VAT.md) | 7 |
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 10 |
 | VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 6 |

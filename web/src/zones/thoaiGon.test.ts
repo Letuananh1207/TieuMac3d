@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DIALOGS, DialogRunner, type Dialog } from './dialogs';
 import { chiaTrang, gonThoai, HOI_CHUYEN, LOI_GON, loiChao } from './thoaiGon';
 import { thoaiNhiemVu, viecTaiNpc } from './nhiemVu/thoai';
-import { teacherDialog } from './lopHocThoai';
+import { LOI_CHUYEN_HSK, teacherDialog } from './lopHocThoai';
+import { courseState } from './lopHoc';
 import { khatNhiDialog } from './alms';
 import { NO_ALMS } from './walletRules';
 import { nvMoi } from './nhiemVu/luu';
@@ -66,6 +67,16 @@ describe('R-NPC-2 thoại gọn (V-315), R-DIEM-5, R-NHIEM-1, R-NHIEM-6', () => 
     const lt = dau(gonThoai(tm, vt, 0));
     expect(lt.choices[0]).toMatchObject({ text: 'Mình nên làm gì trước?', noiBat: true });
     expect(lt.text).toContain('chỉ đường');
+  });
+
+  it('R-LOP-10: Mặc Ông có tiến độ HSK, không việc → câu chuyển lời giữ nguyên (không thay câu chào xoay vòng)', () => {
+    const k = courseState({ registered: [1], exams: {} }, ['bai-01'], 20406);
+    const luu = nvMoi();
+    const daChon = { ...luu, mt: 1 as const, gap: ['su-phu@tong-mon'] };
+    const mo = thoaiNhiemVu(teacherDialog(k), 'tong-mon', daChon, tienDoTrong());
+    const l = dau(gonThoai(mo, null, 1));
+    expect(l.text).toBe(LOI_CHUYEN_HSK);
+    expect(dau(gonThoai(thoaiNhiemVu(teacherDialog(k, true), 'tong-mon', daChon, tienDoTrong()), null, 1)).text).toBe(LOI_GON['su-phu'].chao[1]);
   });
 
   it('Tiểu Líu Lo: "Cho 5 văn" chính; "Hỏi chuyện" (nhắc tin) chỉ sau khi đã cho', () => {

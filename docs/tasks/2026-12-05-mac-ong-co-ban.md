@@ -3,7 +3,7 @@
   mọi nơi đều dạy theo giáo trình." (người dùng 2026-12-05)
 - Bối cảnh: từ nay **mỗi vùng một thầy chính + kiến trúc dạy** cấp HSK của vùng theo giáo trình (Long Cung = Long Vương, HSK 4,
   《新HSK教程4》 — concept đang soạn ở V-332). Học Đường trấn (Mặc Ông) thôi dạy HSK.
-- Loại: sửa hành vi + giao diện (bớt) + dữ liệu (nội dung "cơ bản" chưa có) · Cỡ: vừa · Trạng thái: **chờ duyệt** (4 câu ở dưới)
+- Loại: sửa hành vi + giao diện (bớt) + dữ liệu (nội dung "cơ bản" chưa có) · Cỡ: vừa · Trạng thái: **đang làm** — phần code xong (nhánh `viec/mac-ong`); còn nhiệm vụ 6 chờ thiết kế, 7 chờ người dùng
 - Ngoài phạm vi (người dùng quyết sau): **cơ chế học của thầy vùng** (buổi học / kiểm tra / chứng chỉ ở vùng), cơ chế học của khoá
   "kiến thức cơ bản". Kế hoạch này **không thiết kế** các cơ chế đó.
 
@@ -66,7 +66,21 @@
 - Cảnh Học Đường 3D, chỗ đứng Mặc Ông, vào lớp / ra sân (R-LOP-9), buổi giảng Bộ thủ (R-LOP-8) — giữ nguyên.
 - Long Vương / Long Cung (V-332), trò Long Cung `zones/giaoTrinh/hskK4.ts` (R-TRO-2).
 
-## Giả định / cần quyết định (hỏi người dùng)
+## Người dùng duyệt 2026-12-05 — quyết định
+
+1. "Kiến thức cơ bản" = khoá **Nhập môn** đứng trước Bộ thủ (pinyin: thanh mẫu, vận mẫu, 4 thanh, biến điệu · nét bút / bút thuận
+   nhận biết · cấu tạo chữ). Nội dung bài + cách học **chưa làm** (chờ người dùng) — khoá hiện "Đang biên soạn".
+2. **Ẩn ngay hết HSK** khỏi Mặc Ông (phương án A): tiến độ / chứng chỉ giữ nguyên, bước nhiệm vụ HSK chưa làm → "Sắp có", Mặc Ông
+   nói một câu chuyển lời (thầy vùng dạy theo giáo trình).
+3. Màn lớp: ẩn ô HSK khỏi cột tab; soạn phiếu `/ui-apply phieu` cho cột mới Nhập môn + Bộ thủ (không dựng tạm giao diện mới).
+4. Chứng chỉ cũ giữ "Thầy dạy Mặc Ông".
+
+Ghi khi làm: ô Nhập môn dùng nguyên ô tab cũ (nhãn "Đang soạn", trang "Đang biên soạn" có sẵn) — cột mới chờ phiếu. Giấy HSK cũ mở từ
+Túi đồ hiện thêm **tab tạm** của cấp đó cuối cột (không nút lộ trình / đăng ký). Câu chuyển lời thay câu chào xoay vòng của thoại gọn
+(`DialogLine.giu`); Mặc Ông đang có việc nhiệm vụ thì lời việc mở đầu như cũ. Tên "Nhập môn" trùng chữ bậc của Bộ thủ ("Bộ thủ ·
+Nhập môn" trên giấy) — giữ, phiếu thiết kế xem lại. Ảnh: `docs/tasks/anh/V333-*.jpg`.
+
+## Giả định / cần quyết định (đã hỏi — trả lời ở trên)
 
 1. **"Kiến thức cơ bản" gồm những gì?** Hiện chỉ có Bộ thủ; phần còn lại chưa có dữ liệu. Đề xuất: một khoá **"Nhập môn"**
    đứng trước Bộ thủ gồm (a) **pinyin**: thanh mẫu, vận mẫu, 4 thanh + thanh nhẹ, biến điệu 不 / 一 / hai thanh 3; (b) **nét bút**
@@ -105,26 +119,26 @@
 
 ## Nhiệm vụ
 
-- [ ] 0. **Hỏi người dùng 4 câu trên**, ghi trả lời vào mục "Giả định". (xong khi có trả lời)
-- [ ] 1. **Sổ luật**: sửa R-LOP-1/2/4/5/6, thêm R-LOP-10, sửa R-NHIEM-4 (+ R-TU-1 nếu câu 1 cần) → `/dong-bo-quy-tac` (phiên chính
+- [x] 0. **Hỏi người dùng 4 câu trên**, ghi trả lời vào mục "Giả định". (xong khi có trả lời)
+- [x] 1. (sổ đã sửa — **chưa chép online**: R-LOP-1, 2, 4, 5, 6, 10, R-NHIEM-4) **Sổ luật**: sửa R-LOP-1/2/4/5/6, thêm R-LOP-10, sửa R-NHIEM-4 (+ R-TU-1 nếu câu 1 cần) → `/dong-bo-quy-tac` (phiên chính
   chép một lượt sau gộp). (`docs/testing/quy_tac/{LOP,NHIEM,TU}.md` · tài liệu · xong khi `rule_trace --pending` sạch)
-- [ ] 2. **Lọc khoá Học Đường** (dữ liệu / luật thuần): `KHOA_HOC_DUONG`, `khoaHocDuong(views)`; `capMoDau` chỉ trong danh sách
+- [x] 2. **Lọc khoá Học Đường** (dữ liệu / luật thuần): `KHOA_HOC_DUONG`, `khoaHocDuong(views)`; `capMoDau` chỉ trong danh sách
   đó. (`web/src/zones/lopHoc.ts`, `lopHocView.ts` · zones · test `lopHoc.test.ts` / `lopHocView.test.ts`: views lọc chỉ còn cấp 0;
   luật `dangKy` / `hocBuoi` / `nopThi` cấp 1–2 vẫn chạy · xong khi vitest xanh)
-- [ ] 3. **Thoại Mặc Ông**: `teacherDialog` nhận view đã lọc; lời chào mới không nhắc "từng cấp HSK"; câu chuyển lời khi có tiến
+- [x] 3. **Thoại Mặc Ông**: `teacherDialog` nhận view đã lọc; lời chào mới không nhắc "từng cấp HSK"; câu chuyển lời khi có tiến
   độ HSK (chuỗi mới: "Khoá HSK nay do thầy mỗi vùng dạy theo giáo trình; buổi cháu đã học lão vẫn ghi đủ."; khi xong Bộ thủ:
   "Bộ thủ cháu nắm chắc rồi. Chữ ở mỗi vùng đã có thầy vùng ấy dạy."). (`zones/lopHocThoai.ts` · zones · test
   `lopHocThoai.test.ts`: người có HSK 1 dở → không có "Vào lớp — Buổi n · <HSK>"; có câu chuyển lời · xong khi xanh)
-- [ ] 4. **Màn lớp**: cột tab chỉ khoá Học Đường; Q / E đổi tab không ra cấp HSK; "Đăng ký khoá học" mở trang Bộ thủ. (`ui/lopHocPanel.ts`,
+- [x] 4. **Màn lớp**: cột tab chỉ khoá Học Đường; Q / E đổi tab không ra cấp HSK; "Đăng ký khoá học" mở trang Bộ thủ. (`ui/lopHocPanel.ts`,
   `ui/lopHocTrang.ts`, ghép `web/src/lopHoc.ts` · ui + ghép · test `hocDuong.test.ts` / `lopHocView.test.ts` · xong khi thử
   `npm run dev`: nói Mặc Ông → màn chỉ Bộ thủ)
-- [ ] 5. **Nhiệm vụ**: `coBai` thành "có bài và có nơi dạy" (cấp 0 = Học Đường; HSK = chưa, tới khi có thầy vùng); bước HSK đã xong
+- [x] 5. **Nhiệm vụ**: `coBai` thành "có bài và có nơi dạy" (cấp 0 = Học Đường; HSK = chưa, tới khi có thầy vùng); bước HSK đã xong
   theo tiến độ cũ giữ "xong". (`zones/nhiemVu/trangThai.ts` + nơi dựng `TienDo` · zones · test `zones/nhiemVu/*.test.ts`: mục
   tiêu HSK 2, chưa học → chương HSK 1 bước đăng ký "Sắp có"; đã có chứng chỉ HSK 1 → chương HSK 1 vẫn xong · xong khi xanh)
-- [ ] 6. **Phiếu thiết kế** màn lớp Mặc Ông 2 khoá (Nhập môn + Bộ thủ): `/ui-apply phieu` → `docs/phieu_thiet_ke/2026-12-05-lop-mac-ong-co-ban.md`.
+- [x] 6. (phiếu đã soạn — dựng cột mới **chờ thiết kế**) **Phiếu thiết kế** màn lớp Mặc Ông 2 khoá (Nhập môn + Bộ thủ): `/ui-apply phieu` → `docs/phieu_thiet_ke/2026-12-05-lop-mac-ong-co-ban.md`.
   **chờ thiết kế** + chờ câu 1 (danh mục). Dựng trang Nhập môn = việc sau, cùng lúc người dùng quyết cơ chế học.
 - [ ] 7. **Nội dung "cơ bản"** (dữ liệu pinyin / nét / cấu tạo): **chờ người dùng quyết** (câu 1) — không làm trong việc này.
-- [ ] 8. Bản đồ tính năng `lead/SKILL.md` dòng lớp học: ghi Mặc Ông = Bộ thủ (+ Nhập môn), HSK = thầy vùng (R-LOP-10).
+- [x] 8. Bản đồ tính năng `lead/SKILL.md` dòng lớp học: ghi Mặc Ông = Bộ thủ (+ Nhập môn), HSK = thầy vùng (R-LOP-10).
 
 ## Kiểm tra cuối
 dart tool/check.dart --changed · cd web && npx tsc --noEmit && npm test && npm run build (PowerShell) · cd app && flutter analyze ·

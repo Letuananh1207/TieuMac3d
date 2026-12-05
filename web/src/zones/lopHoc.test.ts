@@ -3,8 +3,13 @@ import {
   applyCourseAct,
   buoiCua,
   capCuaBai,
+  coNoiDay,
+  coTienDoHsk,
   courseState,
   freshKhoa,
+  KHOA_HOC_DUONG,
+  KHOA_NHAP_MON,
+  khoaHocDuong,
   KHOA_PHAM_VI,
   khoaDangHoc,
   parseCourseReply,
@@ -191,5 +196,36 @@ describe('R-LOP-6: lưu + tiến độ cũ', () => {
     });
     expect(parseCourseReply({ ok: false, reason: 'chua-den', balance: 3 })).toEqual({ ok: false, reason: 'chua-den', balance: 3 });
     expect(parseCourseReply(null)).toBeNull();
+  });
+});
+
+describe('R-LOP-2 / R-LOP-10: khoá Học Đường (V-333)', () => {
+  const DAY = 20406;
+  test('Mặc Ông chỉ còn Nhập môn (Đang biên soạn) · Bộ thủ; HSK giữ trong courseState', () => {
+    expect(KHOA_HOC_DUONG).toEqual([KHOA_NHAP_MON, 0]);
+    const all = courseState(freshKhoa(), [], DAY);
+    expect(all.map((v) => v.cap)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    const hd = khoaHocDuong(all);
+    expect(hd.map((v) => [v.name, v.status])).toEqual([
+      ['Nhập môn', 'bien-soan'],
+      ['Bộ thủ', 'mo'],
+    ]);
+    expect(hd[0].canSkip).toBe(false);
+    expect([0, 1, 2, 7].map(coNoiDay)).toEqual([true, false, false, false]);
+  });
+
+  test('giấy chứng nhận HSK cũ mở từ Túi đồ → tab tạm cuối cột; khoá Học Đường không lặp', () => {
+    const k: KhoaLuu = { registered: [], exams: { '2': { passDay: DAY, best: 27, failDay: -1 } } };
+    const all = courseState(k, [], DAY);
+    expect(khoaHocDuong(all, 2).map((v) => v.cap)).toEqual([KHOA_NHAP_MON, 0, 2]);
+    expect(khoaHocDuong(all, 0).map((v) => v.cap)).toEqual([KHOA_NHAP_MON, 0]);
+  });
+
+  test('có tiến độ HSK: đăng ký / buổi đã học / chứng chỉ / đã thi; Bộ thủ không tính', () => {
+    expect(coTienDoHsk(courseState(freshKhoa(), [], DAY))).toBe(false);
+    expect(coTienDoHsk(courseState({ registered: [0], exams: {} }, ['bo-01'], DAY))).toBe(false);
+    expect(coTienDoHsk(courseState({ registered: [1], exams: {} }, [], DAY))).toBe(true);
+    expect(coTienDoHsk(courseState(freshKhoa(), ['bai-03'], DAY))).toBe(true);
+    expect(coTienDoHsk(courseState({ registered: [], exams: { '2': { passDay: -1, best: 20, failDay: DAY - 3 } } }, [], DAY))).toBe(true);
   });
 });

@@ -1,21 +1,26 @@
 /**
- * Thoại Mặc Ông ở lớp học (R-LOP-2): lựa chọn theo tiến độ khoá học — "Đăng ký khoá học" · "Vào lớp — Buổi n · <chủ đề>" (V-243) ·
+ * Thoại Mặc Ông ở lớp học (R-LOP-2): chỉ xét **khoá Học Đường** (Nhập môn · Bộ thủ — V-333; khoá HSK rời sang thầy vùng, R-LOP-10).
+ * Lựa chọn theo tiến độ khoá học — "Đăng ký khoá học" · "Vào lớp — Buổi n · <chủ đề>" (V-243) ·
  * "Làm bài kiểm tra HSK n" · "Thi ngay" · "Tạm biệt". Mặc Ông xưng "lão", gọi "cháu"
  * (R-NPC-11); chữ chỉ tiếng Việt (R-HUD-4). Thuần — không three, không DOM; ghép ở `web/src/lopHoc.ts` (phần B).
 
  * Ghép ở `web/src/lopHoc.ts` (`LopHoc.dialog`); lựa chọn `action: 'lop'` mở màn lớp học (thiết kế 2026-11-22.19).
  */
 import type { Dialog, DialogChoice } from './dialogs';
-import { DIEM_DAT, khoaDangHoc, SO_CAU_THI, tenCap, type CapView } from './lopHoc';
+import { coTienDoHsk, DIEM_DAT, khoaDangHoc, khoaHocDuong, SO_CAU_THI, type CapView } from './lopHoc';
 import { MAC_ONG } from './tuVatView';
 
 const BYE: DialogChoice = { text: 'Tạm biệt', next: null };
 
+/** Câu chuyển lời cho người có tiến độ HSK (R-LOP-10). */
+export const LOI_CHUYEN_HSK = 'Khoá HSK nay do thầy mỗi vùng dạy theo giáo trình; buổi cháu đã học lão vẫn ghi đủ.';
+
 /**
- * Khung thoại Mặc Ông theo các cấp [views] (`courseState`). [again] = mở lại sau khi đóng buổi học / bài kiểm tra → câu
- * "học tiếp".
+ * Khung thoại Mặc Ông theo mọi khoá [all] (`courseState` — lọc còn khoá Học Đường ở đây). [again] = mở lại sau khi đóng buổi học /
+ * bài kiểm tra → câu "học tiếp". Có tiến độ HSK, mở lần đầu → câu chuyển lời (R-LOP-10).
  */
-export function teacherDialog(views: readonly CapView[], again = false): Dialog {
+export function teacherDialog(all: readonly CapView[], again = false): Dialog {
+  const views = khoaHocDuong(all);
   const dangHoc = khoaDangHoc(views);
   const moi = views.some((c) => c.status === 'mo');
   const thiNgay = views.some((c) => c.canSkip);
@@ -27,7 +32,8 @@ export function teacherDialog(views: readonly CapView[], again = false): Dialog 
     ...(thiNgay ? [lop('Thi ngay', 'thi-ngay')] : []),
     BYE,
   ];
-  return { npc: MAC_ONG, name: 'Mặc Ông', start: 'chao', lines: [{ id: 'chao', text: loiChao(views, dangHoc, again), choices }] };
+  const chuyen = !again && coTienDoHsk(all);
+  return { npc: MAC_ONG, name: 'Mặc Ông', start: 'chao', lines: [{ id: 'chao', text: chuyen ? LOI_CHUYEN_HSK : loiChao(views, dangHoc, again), choices, ...(chuyen ? { giu: true } : {}) }] };
 }
 
 function loiChao(views: readonly CapView[], dangHoc: CapView | null, again: boolean): string {
@@ -45,11 +51,10 @@ function loiChao(views: readonly CapView[], dangHoc: CapView | null, again: bool
   if (moi) {
     return views.some((c) => c.status === 'dat')
       ? `Chứng chỉ đã có trong tay. Còn lớp ${moi.name} đấy — cháu đăng ký học tiếp chứ?`
-      : 'Đây là lớp của lão. Học theo từng cấp, mỗi buổi một bài; đủ buổi thì làm bài kiểm tra, đạt thì lão trao chứng chỉ. Cháu muốn đăng ký cấp nào?';
+      : `Lớp của lão dạy phần gốc của chữ. Khoá ${moi.name} mỗi buổi vài bộ; đủ buổi thì làm bài kiểm tra, đạt thì lão trao chứng chỉ. Cháu đăng ký chứ?`;
   }
-  const dat = views.filter((c) => c.status === 'dat');
-  return dat.length
-    ? `Cháu đã có chứng chỉ ${dat.map((c) => tenCap(c.cap)).join(', ')}. Các cấp sau lão đang biên soạn, ít lâu nữa hẵng đến.`
+  return views.some((c) => c.status === 'dat')
+    ? 'Bộ thủ cháu nắm chắc rồi. Phần nhập môn lão đang soạn; chữ HSK thì mỗi vùng sẽ có thầy dạy theo giáo trình.'
     : 'Lão đang soạn bài cho lớp. Cháu chờ ít lâu nhé.';
 }
 

@@ -12,7 +12,7 @@ import { getTro } from './bridge/troBridge';
 import type { Dialog, DialogChoice } from './zones/dialogs';
 import { diemXem, type DiemMa } from './zones/diemTro';
 import { maNgayVN } from './zones/gioVN';
-import type { CapView } from './zones/lopHoc';
+import { coNoiDay, type CapView } from './zones/lopHoc';
 import { CHUONG, chuongTheoMa } from './zones/nhiemVu/chuong';
 import { taoCauDo, type CauDo } from './zones/nhiemVu/cauDo';
 import { laMucTieu, tenCapNv, type Buoc, type CapNv } from './zones/nhiemVu/kieu';
@@ -276,7 +276,7 @@ export class NhiemVu {
         if (cap !== undefined) nhatCap[cap] = (nhatCap[cap] ?? 0) + 1;
       }
       const khoa: TienDo['khoa'] = Object.fromEntries(
-        this.host.khoa().map((v) => [v.cap, { dangKy: v.registered, done: v.done, dat: v.status === 'dat', coBai: v.status !== 'bien-soan' }]),
+        this.host.khoa().map((v) => [v.cap, { dangKy: v.registered, done: v.done, dat: v.status === 'dat', coBai: v.status !== 'bien-soan' && coNoiDay(v.cap) }]),
       );
       const diemTong: Partial<Record<DiemMa, number>> = {};
       for (const [k, v] of Object.entries(diem ?? {})) diemTong[k as DiemMa] = v?.tong ?? 0;

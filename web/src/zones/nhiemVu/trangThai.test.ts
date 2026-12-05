@@ -57,6 +57,20 @@ describe('tuyến chính', () => {
     expect(c.buoc[c.hienTai].ten).toBe('Học 36 buổi Bộ thủ (12 / 36)');
   });
 
+  it('R-NHIEM-4 / V-333: khoá HSK chưa có thầy vùng (coBai false) → bước chưa làm Sắp có, bước đã đạt theo tiến độ cũ vẫn xong', () => {
+    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), 'nhap-mon', 'bo-thu');
+    const chua = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: false, done: 0, dat: false, coBai: false } } }))[2];
+    const tt = (c: typeof chua, loai: string) => c.buoc.filter((b) => b.buoc.loai === loai).map((b) => b.tt);
+    expect(tt(chua, 'dang-ky')).toEqual(['sap-co']);
+    expect(tt(chua, 'hoc-buoi')).toEqual(['sap-co', 'sap-co']);
+    expect(tt(chua, 'thi')).toEqual(['sap-co']);
+    const doDang = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: true, done: 12, dat: false, coBai: false } } }))[2];
+    expect(tt(doDang, 'dang-ky')).toEqual(['xong']);
+    expect(tt(doDang, 'hoc-buoi')).toEqual(['xong', 'sap-co']);
+    const dat = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: true, done: 25, dat: true, coBai: false } } }))[2];
+    expect([...tt(dat, 'dang-ky'), ...tt(dat, 'hoc-buoi'), ...tt(dat, 'thi')]).toEqual(['xong', 'xong', 'xong', 'xong']);
+  });
+
   it('R-NHIEM-4: khoá "Đang biên soạn" → Sắp có; kiểm tra Sắp có chặn trả nhưng không chặn chương sau', () => {
     const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 4 }, { act: 'den', canh: 'giang-nam' }), 'nhap-mon', 'bo-thu', 'hsk-1', 'hsk-2');
     const ds = xemTuyen(l, td());

@@ -5,7 +5,7 @@
  * `ui/lopHocPanel.ts`.
  */
 import { KHOA_BO_THU } from './boThu/buoi';
-import { buoiCua, DIEM_DAT, freshKhoa, SO_CAU_THI, tenCap, THUONG_CHUNG_CHI, type CapView, type KhoaLuu, type ThiCap } from './lopHoc';
+import { buoiCua, DIEM_DAT, freshKhoa, KHOA_NHAP_MON, SO_CAU_THI, tenCap, THUONG_CHUNG_CHI, type CapView, type KhoaLuu, type ThiCap } from './lopHoc';
 import type { BaiHoc } from './tuVung/bai';
 import type { DangCau } from './tuVung/cauHoi';
 
@@ -15,9 +15,9 @@ export const TEN_LOP = 'Học Đường Khởi Nguyên Trấn';
 export const TEN_MAC_DINH = 'Đệ tử';
 export const THAY = 'Mặc Ông';
 
-/** Bậc của khoá (chữ trên tiêu đề khoá / giấy): Bộ thủ "Nhập môn" · HSK 1–2 Sơ cấp · 3–4 Trung cấp · 5+ Cao cấp. */
+/** Bậc của khoá (chữ trên tiêu đề khoá / giấy): Nhập môn, Bộ thủ "Nhập môn" · HSK 1–2 Sơ cấp · 3–4 Trung cấp · 5+ Cao cấp. */
 export const bacCap = (cap: number): string =>
-  cap === KHOA_BO_THU ? 'Nhập môn' : cap <= 2 ? 'Sơ cấp' : cap <= 4 ? 'Trung cấp' : 'Cao cấp';
+  cap === KHOA_BO_THU || cap === KHOA_NHAP_MON ? 'Nhập môn' : cap <= 2 ? 'Sơ cấp' : cap <= 4 ? 'Trung cấp' : 'Cao cấp';
 
 /** Khoá Bộ thủ? (đơn vị "bộ" thay "từ", "cuối khoá" thay "cuối cấp", màu ngọc — thiết kế 2026-11-24.1). */
 export const laKhoaBo = (cap: number): boolean => cap === KHOA_BO_THU;
@@ -111,7 +111,9 @@ export function loiTrang(v: CapView): string {
   if (laKhoaBo(v.cap)) return loiTrangBo(v);
   switch (trangCuaCap(v)) {
     case 'bien-soan':
-      return 'Chữ nhiều như lá rừng, soạn kỹ mới dạy được. Cháu cứ học chắc HSK 1, HSK 2 trước đã.';
+      return v.cap === KHOA_NHAP_MON
+        ? 'Pinyin, nét bút, cách chữ ghép nên — lão soạn kỹ rồi mới dạy. Cháu học Bộ thủ trước đã.'
+        : 'Chữ nhiều như lá rừng, soạn kỹ mới dạy được. Cháu chờ ít lâu nhé.';
     case 'chung-chi':
       return `Chứng chỉ ${v.name} của cháu đây. Treo lên vách nhà mà ngắm nhé.`;
     case 'lo-trinh':

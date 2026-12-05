@@ -5,7 +5,7 @@
  * chứng chỉ mini). Mỗi hàm trả `[trang 1, trang 2]` (ngang: hai trang sổ; dọc: nối nhau một trang). Dữ liệu ở
  * `zones/lopHocView.ts`; chữ chỉ tiếng Việt (R-HUD-4) — chữ Hán chỉ ở chip từ (nội dung học). DOM: createElement / textContent.
  */
-import { buoiCua, DIEM_DAT, SO_CAU_THI, tenCap, THUONG_CHUNG_CHI, type CapView, type KhoaLuu, type ThiCap } from '../zones/lopHoc';
+import { buoiCua, coNoiDay, DIEM_DAT, KHOA_NHAP_MON, SO_CAU_THI, tenCap, THUONG_CHUNG_CHI, type CapView, type KhoaLuu, type ThiCap } from '../zones/lopHoc';
 import { bacCap, cuoi, giayChungNhan, kiemTraMo, laKhoaBo, loiTrang, luoiBuoi, moDuocBuoi, nhanTab, soTuCap, tienDo, type OBuoi } from '../zones/lopHocView';
 import { tuCuaBuoi } from '../zones/boThu/buoi';
 import { nhanNut, type PhimNutId } from '../zones/phimNut';
@@ -53,7 +53,7 @@ export function matThay(): HTMLElement {
   return mat;
 }
 
-/** Tab khoá ở cột phải (8 ô — Bộ thủ ngọc · HSK 1…6 · HSK 7–9): tên + nhãn phụ, dấu son ✓ khi đạt (R-LOP-2 — không khoá cấp, V-261). */
+/** Tab khoá ở cột phải (khoá Học Đường Nhập môn · Bộ thủ ngọc — V-333; trước: 8 ô Bộ thủ · HSK 1…6 · HSK 7–9): tên + nhãn phụ, dấu son ✓ khi đạt (R-LOP-2 — không khoá cấp, V-261). */
 export function tabCap(v: CapView, on: boolean, pick: () => void): HTMLButtonElement {
   const b = h('button', `bg-tab st-tab lh-tab cap-${v.cap} lh-tab-${v.status}${laKhoaBo(v.cap) ? ' lh-tab-bo' : ''}${on ? ' on' : ''}`);
   b.type = 'button';
@@ -163,7 +163,8 @@ export function trangBienSoan(v: CapView): HaiTrang {
   const cuon = h('div', 'lh-cuon');
   cuon.setAttribute('aria-hidden', 'true');
   cuon.append(h('i'), h('i'), h('i'));
-  p1.append(cuon, h('b', 'lh-bs-ten', `${v.name} · Đang biên soạn`), h('p', 'lh-phu', 'Thầy Mặc Ông đang soạn giáo trình cấp này. Học HSK 1, HSK 2 trước nhé.'));
+  const phu = v.cap === KHOA_NHAP_MON ? 'Thầy Mặc Ông đang soạn khoá này: pinyin, nét bút, cấu tạo chữ. Học Bộ thủ trước nhé.' : 'Thầy Mặc Ông đang soạn giáo trình khoá này.';
+  p1.append(cuon, h('b', 'lh-bs-ten', `${v.name} · Đang biên soạn`), h('p', 'lh-phu', phu));
   const p2 = trang('lh-p-phai');
   p2.append(loiThay(loiTrang(v)));
   return [p1, p2];
@@ -311,8 +312,11 @@ export function trangChungChi(v: CapView, t: Pick<ThiCap, 'best' | 'passDay'>, n
   const p2 = trang('lh-p-phai lh-cc-phai');
   const nuts = h('div', 'lh-nuts');
   if (sau?.status === 'mo') nuts.append(nut('son', `Đăng ký ${sau.name}`, () => k.dangKyTiep(sau.cap), { phim: 'xacNhan' }));
-  nuts.append(nut('giay', `Xem lại lộ trình ${v.name}`, () => k.xemLoTrinh(v.cap)));
-  p2.append(loiThay(loiTrang(v), 'lh-thay-nho lh-chi-ngang'), h('div', 'lh-phu lh-cc-noi', `Xem lại ở tab ${v.name} của lớp · Túi đồ (tab Sách) · treo vách ở Nhà của ta.`), h('div', 'lh-gian'), nuts);
+  // khoá HSK đã rời Học Đường (V-333, R-LOP-10): chỉ xem giấy, không lộ trình
+  const day = coNoiDay(v.cap);
+  if (day) nuts.append(nut('giay', `Xem lại lộ trình ${v.name}`, () => k.xemLoTrinh(v.cap)));
+  const noi = day ? `Xem lại ở tab ${v.name} của lớp · Túi đồ (tab Sách) · treo vách ở Nhà của ta.` : 'Xem lại ở Túi đồ (tab Sách) · treo vách ở Nhà của ta.';
+  p2.append(loiThay(loiTrang(v), 'lh-thay-nho lh-chi-ngang'), h('div', 'lh-phu lh-cc-noi', noi), h('div', 'lh-gian'), nuts);
   return [p1, p2];
 }
 

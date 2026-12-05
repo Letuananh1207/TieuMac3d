@@ -15,7 +15,7 @@ export interface KhoaTd {
   dangKy: boolean;
   done: number;
   dat: boolean;
-  /** khoá có bài (không "Đang biên soạn") */
+  /** khoá có bài (không "Đang biên soạn") **và có nơi dạy** (khoá HSK chưa có thầy vùng → không — R-LOP-10, V-333) */
   coBai: boolean;
 }
 
@@ -40,6 +40,8 @@ export const TRO_CO_CAP: Readonly<Record<TroMa, readonly number[]>> = { 'cau-ca'
 const saoCua = (td: TienDo, tro: TroMa, cap: number): number[] => td.tro[tro]?.[String(capLuuTro(cap))]?.sao ?? [];
 const tongSao = (td: TienDo, tros: readonly TroMa[], cap: number): number => tros.reduce((s, t) => s + saoCua(td, t, cap).reduce((a, b) => a + b, 0), 0);
 const coKhoa = (td: TienDo, cap: number): boolean => td.khoa[cap]?.coBai === true;
+/** Bước khoá học: [xong] → xong; chưa mà khoá không học được → Sắp có; còn lại → chưa. */
+const khoaBuoc = (td: TienDo, cap: number, xong: boolean): TrangThaiBuoc => (xong ? 'xong' : coKhoa(td, cap) ? 'chua' : 'sap-co');
 
 /** Khoá sự kiện câu đố của bước thứ [i] trong chương / việc [chu]. */
 export const maDo = (chu: string, i: number): string => `do:${chu}#${i}`;
@@ -54,12 +56,13 @@ export function trangThaiBuoc(b: Buoc, chu: string, i: number, luu: NhiemVuLuu, 
       return tt(luu.mt !== null);
     case 'den':
       return tt(luu.den.includes(b.canh));
+    // đã đạt theo tiến độ cũ → xong; chưa đạt mà khoá chưa có bài / chưa có nơi dạy → Sắp có (R-NHIEM-4, V-333)
     case 'dang-ky':
-      return !coKhoa(td, b.cap) ? 'sap-co' : tt(!!td.khoa[b.cap]?.dangKy || !!td.khoa[b.cap]?.dat);
+      return khoaBuoc(td, b.cap, !!td.khoa[b.cap]?.dangKy || !!td.khoa[b.cap]?.dat);
     case 'hoc-buoi':
-      return !coKhoa(td, b.cap) ? 'sap-co' : tt((td.khoa[b.cap]?.done ?? 0) >= b.so || !!td.khoa[b.cap]?.dat);
+      return khoaBuoc(td, b.cap, (td.khoa[b.cap]?.done ?? 0) >= b.so || !!td.khoa[b.cap]?.dat);
     case 'thi':
-      return !coKhoa(td, b.cap) ? 'sap-co' : tt(!!td.khoa[b.cap]?.dat);
+      return khoaBuoc(td, b.cap, !!td.khoa[b.cap]?.dat);
     case 'nhat-tu':
       return tt((td.nhatCap[b.cap] ?? 0) >= b.so);
     case 'nhat':

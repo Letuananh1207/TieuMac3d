@@ -1,6 +1,6 @@
 /**
  * Màn lớp học HSK (thiết kế 2026-11-22.19, R-LOP-2…5): **sổ "Giấy + son" của Sổ từ / túi đồ** (`bag.css`, khung bảng chung R-HUD-5 qua
- * `bangFit`), dải son đầu (khoá Bộ thủ: ngọc), nút đóng tròn son (Esc), **cột tab 8 ô Bộ thủ · HSK 1…6 · HSK 7–9** mép phải = chọn khoá. Màn: tab cấp (chọn cấp / lộ trình /
+ * `bangFit`), dải son đầu (khoá Bộ thủ: ngọc), nút đóng tròn son (Esc), **cột tab khoá Học Đường Nhập môn · Bộ thủ** (V-333 — ô HSK ẩn; + tab tạm giấy chứng nhận HSK cũ mở từ Túi đồ) mép phải = chọn khoá. Màn: tab cấp (chọn cấp / lộ trình /
  * chứng chỉ / đang biên soạn — `lopHocTrang.ts`) + hộp xác nhận thi. Buổi học + bài kiểm tra **không mở ở đây nữa** (V-243 — thiết kế
  * 2026-11-22.25): chạm ô buổi / "Bắt đầu thi" → đóng màn, vào lớp ngồi án, chữ trên bảng đen 3D (`web/src/buoiGiang.ts`). Bản máy tính
  * (R-DIEU-9): Esc đóng, Q / E đổi tab, Enter nút son chính. Lưu / thưởng do người gọi (`web/src/lopHoc.ts`). DOM: createElement /
