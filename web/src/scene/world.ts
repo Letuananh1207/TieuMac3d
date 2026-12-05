@@ -228,7 +228,7 @@ function* worldSteps(
   /** chỗ ngồi + nền đi được của nhà không vào được (đình: nền đá, ghế tựa — V-66 B3) */
   const buildingSeats: Seat[] = [];
   const buildingPads: Pad[] = [];
-  const waterCuts: WaterCut[] = [];
+  const waterCuts: WaterCut[] = SCENE_PARTS.flatMap((p) => ('waterCuts' in p && p.waterCuts ? p.waterCuts(spec) : []));
   const feeds: FeedSpot[] = [];
   const buildingUpdates: NonNullable<BuildingExtras['update']>[] = [];
   const houses: Promise<HouseReport>[] = [];

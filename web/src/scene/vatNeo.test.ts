@@ -63,10 +63,10 @@ describe('R-VAT-2 (L-?1): neo bong bóng theo hộp bao thế giới của vật
     expect(Math.abs(n.y - (want.max.y + NEO_GAP))).toBeLessThanOrEqual(TOL);
   });
 
-  it('R-VAT-2 (L-?1): Nông trại — 鸡蛋 trên ổ trứng (model chuồng gà xoay 270°), 牛奶 trên bình sữa (model chuồng bò xoay 270°)', () => {
-    const spec = loadScene('nong-trai').spec;
+  it('R-VAT-2 (L-?1): khu chuồng Nhà của ta (V-335 — nông trại gộp vào khu nhà) — 鸡蛋 trên ổ trứng (model chuồng gà xoay 270°), 牛奶 trên bình sữa (model chuồng bò xoay 270°)', () => {
+    const spec = loadScene('nha-ta').spec;
     const world = buildWorld(new THREE.Scene(), new Colliders(), spec);
-    const nest = world.farm!.coop.nest;
+    const nest = world.farm!.coop!.nest;
     const [trung] = neoOf(spec, world.vatNeo, 'trung');
     expect(Math.hypot(trung.x - nest.x, trung.z - nest.z)).toBeLessThanOrEqual(TOL);
     expect(trung.y).toBeGreaterThan(nest.y);

@@ -11,7 +11,7 @@ import { checkFarm, DEFAULT_FARM } from './scene/nongSpec';
 import { resolveSceneSpec } from './scene/specCheck';
 
 const GLB = new URL('../../design/models/ga.glb', import.meta.url);
-const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
 
 /** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
 async function points(file: URL): Promise<THREE.Vector3[]> {

@@ -11,7 +11,7 @@ import { resolveSceneSpec } from './scene/specCheck';
 
 const GLB = new URL('../../design/models/chuong-bo.glb', import.meta.url);
 const COW = new URL('../../design/models/bo-con.glb', import.meta.url);
-const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
 
 /** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
 async function points(file: URL): Promise<THREE.Vector3[]> {
@@ -89,7 +89,8 @@ describe('model Tripo chuồng bò (V-20261119-118)', () => {
     expect(nongTrai.problems).toEqual([]);
     // V-20261120-124: bề ngang lán 6,5 m, sâu 5 m; V-150: chuồng ở dãy chăn nuôi cuối lối (cạnh sân gà), máng + lối vào quay tây (về chỗ
     // xuất hiện) → bề ngang 6,5 m nằm dọc trục z (`d`), sâu 5 m dọc x (`w`)
-    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([5, 2.05, 5, 6.5, 0]);
+    // V-335: nông trại gộp vào khu nhà — cả dãy chăn nuôi dời (+25; −3,5) sang khu chuồng phía đông sân nhà
+    expect([p.x, p.z, p.w, p.d, p.rotY]).toEqual([30, -1.45, 5, 6.5, 0]);
     expect(p.x - p.w / 2).toBeGreaterThan(0);
     const m = p.model!;
     expect(m.rotY).toBe(270); // máng của model gốc ở +z → xoay 270° ra −x (tây)

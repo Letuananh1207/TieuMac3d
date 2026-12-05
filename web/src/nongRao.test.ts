@@ -3,24 +3,31 @@ import * as THREE from 'three';
 import { Colliders } from './collision/colliders';
 import { loadScene } from './scene/loadSpec';
 import { addFences } from './scene/lanCan';
-import { farmKeepOut, pondAt, pondSeats } from './scene/nongSpec';
+import { farmKeepOut } from './scene/nongSpec';
+import { plasterWallBoxes } from './scene/kien_truc/tuong';
 import { buildHeightfield } from './scene/terrainHeight';
 
 /**
- * Rào quanh đảo nông trại (V-198, người dùng 2026-11-22: "quanh đảo nông trại cũng cần có hàng rào") — cùng kiểu rào gỗ
- * men mép đảo của sân nhà (V-183), quây kín đảo, chỉ chừa cổ Bến mây (lối duy nhất ra vòng "Về nhà").
+ * Rào quanh khu chuồng (V-198 rào quanh đảo nông trại; V-335 — R-LANG-2: nông trại gộp vào khu nhà `nha-ta`, khu chuồng phía đông
+ * tường sân, vào bằng cổng tre tường đông): cùng kiểu rào gỗ men mép đất của sân nhà (V-183), một chuỗi liền từ đầu bắc tới đầu nam
+ * tường đông, quây kín khu chuồng — lối duy nhất là cổng tre (về sân).
  */
-const farm = loadScene('nong-trai').spec;
-const hf = buildHeightfield(farm.terrain, farm.paths);
-const ring = farm.fences.slice(3); // ba đoạn đầu: lan can Bến mây (V-154)
+const spec = loadScene('nha-ta').spec;
+const hf = buildHeightfield(spec.terrain, spec.paths);
+const start = spec.fences.findIndex((f) => f.from[0] === 11.5 && f.from[1] === -16.4);
+const ring = spec.fences.slice(start);
 const c = new Colliders();
-addFences(new THREE.Scene(), c, farm);
+addFences(new THREE.Scene(), c, spec);
+for (const b of plasterWallBoxes(spec.walls, spec.wallSegments)) c.add(b.x, b.z, b.w, b.d, b.h);
+const farmIsland = spec.terrain.edge.islands.find((i) => i.to && i.to[0] > 20)!;
+const CX = 28;
+const CZ = -3.5;
 
-/** Đi thẳng từ tâm đảo theo góc `deg` 20 m, va chạm lan can (bán kính người 0,5 — như R-VA-1). */
-function walkOut(deg: number): { x: number; z: number } {
+/** Đi thẳng từ (x, z) theo góc `deg` `dist` m, va chạm rào + tường (bán kính người 0,5 — như R-VA-1). */
+function walk(x: number, z: number, deg: number, dist: number): { x: number; z: number } {
   const a = (deg * Math.PI) / 180;
-  const p = { x: 0, z: 0 };
-  for (let i = 0; i < 400; i++) {
+  const p = { x, z };
+  for (let i = 0; i < dist / 0.05; i++) {
     p.x += Math.cos(a) * 0.05;
     p.z += Math.sin(a) * 0.05;
     c.resolve(p, 0.5);
@@ -28,56 +35,50 @@ function walkOut(deg: number): { x: number; z: number } {
   return p;
 }
 
-describe('rào quanh đảo nông trại (R-NONG-1, V-198)', () => {
-  it('R-NONG-1 (V-198): một chuỗi rào gỗ liền nối hai lan can Bến mây, men sát mép đảo (cách chỗ đất đổ xuống vực 0,5 … 2,5 m), chân trụ bám đất (lệch ≤ 0,15 m)', () => {
-    expect(farm.fenceStyle.kind).toBe('go');
-    expect(ring[0].from).toEqual([-16.2, 1.3]); // nối đầu lan can bắc… (z dương) của bến
-    expect(ring[ring.length - 1].to).toEqual([-16.2, -4.3]); // …vòng quanh đảo tới đầu lan can kia
+describe('rào quanh khu chuồng (R-NONG-1, V-198, R-LANG-2 — V-335)', () => {
+  it('R-LANG-2 (V-335): đảo khu chuồng nối liền đảo nhà phía đông; một chuỗi rào gỗ liền nối hai đầu tường đông, men trong mép đất (đất đổ xuống vực sau rào 0,5 … 3 m), chân trụ bám đất (lệch ≤ 0,15 m)', () => {
+    expect(farmIsland).toMatchObject({ x: 16, z: -3.5, r: 14, to: [28, -3.5] });
+    expect(spec.fenceStyle.kind).toBe('go');
+    expect(ring[0].from).toEqual([11.5, -16.4]); // đầu bắc tường đông
+    expect(ring[ring.length - 1].to).toEqual([11.5, 8.5]); // đầu nam tường đông (nối rào nam sân nhà)
     for (let i = 1; i < ring.length; i++) expect(ring[i].from).toEqual(ring[i - 1].to);
     for (const f of ring) {
-      // thanh ngang dựng theo độ cao giữa đoạn (lanCan.ts) — đất dọc đoạn không lệch quá (gần mép lưới địa hình đã trĩu xuống)
       const mid = hf.heightAt((f.from[0] + f.to[0]) / 2, (f.from[1] + f.to[1]) / 2);
       for (let t = 0; t <= 1; t += 0.05) {
         const x = f.from[0] + (f.to[0] - f.from[0]) * t;
         const z = f.from[1] + (f.to[1] - f.from[1]) * t;
         expect(Math.abs(hf.heightAt(x, z) - mid), `rào (${x.toFixed(1)}; ${z.toFixed(1)})`).toBeLessThan(0.15);
-        const r = Math.hypot(x, z);
-        if (x < -13.3 && z > -5 && z < 2) continue; // đoạn nối vào doi bến
-        // đi tiếp ra ngoài tâm: đất đổ xuống vực trong 0,5 … 2,5 m (vòng ra sau biển ao: sát mép hơn)
-        let e = r;
-        while (hf.heightAt((x * e) / r, (z * e) / r) > -0.6 && e < r + 4) e += 0.05;
-        expect(e - r).toBeGreaterThan(0.5);
-        expect(e - r).toBeLessThan(2.5);
+        if (x < 16) continue; // đoạn nối vào đầu tường (đất đảo nhà rộng hơn)
+        // ra ngoài (xa trục đảo): đất đổ xuống vực trong 0,5 … 3 m
+        const ax = Math.max(16, Math.min(28, x));
+        const [ux, uz] = [x - ax, z - CZ].map((v) => v / Math.hypot(x - ax, z - CZ));
+        let e = 0;
+        while (hf.heightAt(x + ux * e, z + uz * e) > -0.6 && e < 6) e += 0.05;
+        expect(e, `rào (${x.toFixed(1)}; ${z.toFixed(1)})`).toBeGreaterThan(0.5);
+        expect(e, `rào (${x.toFixed(1)}; ${z.toFixed(1)})`).toBeLessThan(3);
       }
     }
   });
 
-  it('R-NONG-1 (V-198): đi từ giữa đảo về mọi hướng (trừ cổ bến) đều bị rào chặn trước mép — không rơi', () => {
+  it('R-LANG-2 (V-335): từ giữa khu chuồng đi mọi hướng đều dừng trên đất (rào / tường chặn trước mép, không rơi); đi tây theo lối đất qua cổng tre về sân nhà', () => {
     for (let deg = 0; deg < 360; deg += 10) {
-      if (deg >= 170 && deg <= 200) continue; // cổ Bến mây (lối ra vòng "Về nhà")
-      const p = walkOut(deg);
-      expect(Math.hypot(p.x, p.z), `hướng ${deg}°`).toBeLessThan(15);
-      expect(hf.heightAt(p.x, p.z)).toBeGreaterThan(-0.3);
+      const p = walk(CX, CZ, deg, 30);
+      expect(hf.heightAt(p.x, p.z), `hướng ${deg}°`).toBeGreaterThan(-0.3);
     }
+    const home = walk(25.9, -5, 180, 30); // lối đất z −5 → cổng tre (11,5; −5) → sân
+    expect(home.x).toBeLessThan(0);
+    expect(home.z).toBeCloseTo(-5, 1);
+    const farm = walk(2, -5, 0, 20); // từ sân đi đông qua cổng (V-335: bỏ vòng "Nông trại", cổng mở)
+    expect(farm.x).toBeGreaterThan(20);
   });
 
-  it('R-NONG-1 (V-198): rào chừa lối đất ra Bến mây, không cắt chuồng / ao / đệm câu / biển ao / thùng thức ăn / lối', () => {
-    // lối chính từ nông trại ra bến thông tới vòng "Về nhà"
-    const q = { x: 0.9, z: -1.5 };
-    for (let i = 0; i < 400; i++) {
-      q.x -= 0.05;
-      c.resolve(q, 0.5);
-    }
-    expect(q.x).toBeLessThan(-19);
-    const f = farm.farm;
-    const sign = pondAt(f.pond, f.pond.sign!.angle, f.pond.sign!.dist);
+  it('R-NONG-1 (V-198): rào không cắt chuồng / thùng thức ăn / lối đất', () => {
+    const f = spec.farm;
     const keep = [
-      // ao: khung bao chữ nhật (farmKeepOut) phình tới góc trống — xét vòng ao + đệm + biển riêng
-      ...farmKeepOut(f).filter((k) => k.label !== 'Ao cá').map((k) => ({ x0: k.from[0], z0: k.from[1], x1: k.to[0], z1: k.to[1] })),
-      ...pondSeats(f.pond).map((s) => ({ x0: s.x - 1, z0: s.z - 1, x1: s.x + 1, z1: s.z + 1 })),
+      ...farmKeepOut(f).map((k) => ({ x0: k.from[0], z0: k.from[1], x1: k.to[0], z1: k.to[1] })),
       ...(f.feeder ? [{ x0: f.feeder.x - 1.5, z0: f.feeder.z - 1.5, x1: f.feeder.x + 1.5, z1: f.feeder.z + 1.5 }] : []),
-      ...farm.paths.filter((p) => p.from[0] > -13).map((p) => ({
-        x0: Math.min(p.from[0], p.to[0]) - p.width, z0: Math.min(p.from[1], p.to[1]) - p.width,
+      ...spec.paths.filter((p) => p.dirt && Math.max(p.from[0], p.to[0]) > 12).map((p) => ({
+        x0: Math.max(12, Math.min(p.from[0], p.to[0])) - p.width, z0: Math.min(p.from[1], p.to[1]) - p.width,
         x1: Math.max(p.from[0], p.to[0]) + p.width, z1: Math.max(p.from[1], p.to[1]) + p.width,
       })),
     ];
@@ -85,8 +86,6 @@ describe('rào quanh đảo nông trại (R-NONG-1, V-198)', () => {
       for (let t = 0; t <= 1; t += 0.05) {
         const x = s.from[0] + (s.to[0] - s.from[0]) * t;
         const z = s.from[1] + (s.to[1] - s.from[1]) * t;
-        expect(Math.hypot(x - f.pond.x, z - f.pond.z)).toBeGreaterThan(f.pond.r + 1.5);
-        expect(Math.hypot(x - sign[0], z - sign[1]), 'cách biển ao').toBeGreaterThan(0.9);
         for (const k of keep) expect(x > k.x0 && x < k.x1 && z > k.z0 && z < k.z1, `rào (${x.toFixed(1)}; ${z.toFixed(1)})`).toBe(false);
       }
     }

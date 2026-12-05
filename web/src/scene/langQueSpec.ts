@@ -110,6 +110,17 @@ export interface PierSpec {
   width: number;
 }
 
+/**
+ * Khung thẳng trục của cầu ván câu (chân ở (x, z), chạy dài `length` về +z cục bộ, quay `rotY` bội 90°) — mặt ván đi được + chỗ khoét
+ * va chạm mặt nước (V-335 — câu cá ở ao làng, R-LANG-11).
+ */
+export function pierRect(s: PierSpec): { minX: number; maxX: number; minZ: number; maxZ: number } {
+  const a = (s.rotY * Math.PI) / 180;
+  const [ex, ez] = [s.x + Math.sin(a) * s.length, s.z + Math.cos(a) * s.length];
+  const [hx, hz] = [Math.abs(Math.cos(a)) * (s.width / 2), Math.abs(Math.sin(a)) * (s.width / 2)];
+  return { minX: Math.min(s.x, ex) - hx, maxX: Math.max(s.x, ex) + hx, minZ: Math.min(s.z, ez) - hz, maxZ: Math.max(s.z, ez) + hz };
+}
+
 /** Con gia súc ở bãi chăn: đi lững thững trong `pasture`, đứng gặm cỏ; đêm nằm nghỉ (R-LANG-6). */
 export interface AnimalSpec {
   kind: (typeof GIA_SUC)[number];

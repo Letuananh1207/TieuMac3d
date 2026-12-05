@@ -1,5 +1,5 @@
 /** Thôn Hạnh Hoa (V-335 — `langQueSpec.ts`): cổng tre, thửa ruộng, bậc thang, cối xay nước, cầu tre, chợ dưới cây đa, gia súc — tắt = như cũ. */
-import { checkLangQue, DEFAULT_LANG_QUE, GIA_SUC, HANG_SAP, RUONG_DANG, type LangQueSpec } from '../langQueSpec';
+import { checkLangQue, DEFAULT_LANG_QUE, GIA_SUC, HANG_SAP, pierRect, RUONG_DANG, type LangQueSpec } from '../langQueSpec';
 import { definePart, type NoGrassZone } from '../sceneParts';
 
 export const langQuePart = definePart({
@@ -25,5 +25,6 @@ export const langQuePart = definePart({
       ...q.paddies.map((p, i) => ({ what: `langQue.paddies[${i}] (thửa ruộng)`, shape: { kind: 'box' as const, x: p.x, z: p.z, w: p.w + 0.6, d: p.d + 0.6 } })),
     ];
   },
+  waterCuts: (s): ReturnType<typeof pierRect>[] => (s.langQue.enabled ? s.langQue.piers.map(pierRect) : []), // cầu ván câu đi được (R-LANG-11)
   check: (s): string[] => checkLangQue(s.langQue),
 });

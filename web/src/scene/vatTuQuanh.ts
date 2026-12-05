@@ -5,6 +5,7 @@
  * cầu, núi, bàn cờ. Gộp vào `vatTuSpots` (`vatTu.ts`) rồi chung trần mật độ `giuNoiNhat`. Thuần (không three).
  */
 import type { SceneSpec } from './spec';
+import { farmHasPens } from './nongSpec';
 import type { VatKhu, VatTuSpot } from './vatTu';
 
 /** Mã loại vật sổ Quanh ta (trùng khoá `VAT_TU` ở `zones/tuVat.ts`). */
@@ -77,7 +78,7 @@ const spot = (kind: QuanhKind, x: number, z: number, r: number, h = LIFT_QUANH[k
 export function quanhSpots(spec: SceneSpec, keys: QuanhKeys, noi: Map<VatTuSpot, number>): VatTuSpot[] {
   const out: VatTuSpot[] = [];
   const f = spec.farm;
-  if (f.enabled) {
+  if (farmHasPens(f)) {
     const at: Record<(typeof CON_NONG)[number], { x: number; z: number; r: number }> = {
       ga: { x: f.coop.x, z: f.coop.z, r: Math.max(f.coop.w, f.coop.d) / 2 },
       vit: { x: f.coop.x, z: f.coop.z, r: Math.max(f.coop.w, f.coop.d) / 2 },

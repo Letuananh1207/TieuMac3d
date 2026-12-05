@@ -12,7 +12,7 @@ const { buildWorld } = await import('./world');
 const { grassOnBuilt, grassSpots, noGrassZones } = await import('./coLoaiTru');
 
 /** Cảnh có cỏ / hoa trang trí rải trên địa hình. */
-const SCENES = ['nha-ta', 'nong-trai', 'tong-mon', 'giang-nam', 'rung-truc', 'truong-thanh', 'tu-cam-thanh'];
+const SCENES = ['nha-ta', 'lang-que', 'tong-mon', 'giang-nam', 'rung-truc', 'truong-thanh', 'tu-cam-thanh'];
 
 describe('R-VA-7 cỏ trang trí chỉ trên mặt cỏ, không trên nền công trình (L-?1)', () => {
   it('(L-?1) Nhà của ta: không búi cỏ / bông hoa nào trong khối luống vườn rau', () => {
@@ -36,10 +36,11 @@ describe('R-VA-7 cỏ trang trí chỉ trên mặt cỏ, không trên nền côn
     for (const k of ['luống o-1', 'nền vườn', 'nhà chinh-phong', 'terrain.floors[0]', 'chỗ ngồi', 'props[0]', 'portals[0]']) expect(what).toContain(k);
   });
 
-  it('nông trại: sân gà, chuồng bò, ao cá trong mặt nạ', () => {
-    const spec = loadScene('nong-trai').spec;
-    const what = noGrassZones(spec).map((z) => z.what).join(' | ');
-    for (const k of ['sân gà', 'chuồng bò', 'ao cá']) expect(what).toContain(k);
+  it('nông trại (V-335): khu chuồng Nhà của ta — sân gà, chuồng bò, thùng thức ăn trong mặt nạ (không ao); ao làng — đệm câu', () => {
+    const what = noGrassZones(loadScene('nha-ta').spec).map((z) => z.what).join(' | ');
+    for (const k of ['sân gà', 'chuồng bò', 'thùng thức ăn']) expect(what).toContain(k);
+    expect(what).not.toContain('ao cá');
+    expect(noGrassZones(loadScene('lang-que').spec).map((z) => z.what).join(' | ')).toContain('đệm câu');
   });
 
   for (const id of SCENES) {

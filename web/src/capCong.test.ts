@@ -8,12 +8,11 @@ import { placeName } from './zones/journeyMap';
 const IDS = [HOME_SCENE, ...REGION_SCENES];
 const SPECS = Object.fromEntries(IDS.map((id) => [id, loadScene(id).spec]));
 
-/** 11 cặp: Thôn Hạnh Hoa ↔ trấn (ngõ cạnh Tạp hoá — R-LANG-1), Nhà của ta ↔ Thôn Hạnh Hoa (cổng ngõ — R-LANG-2), ↔ gian trong (cửa nhà chính — V-68), ↔ nông trại (V-137), trấn ↔ Trúc Lâm (V-57) + 6 cặp vùng V-59. */
+/** 10 cặp: Thôn Hạnh Hoa ↔ trấn (ngõ cạnh Tạp hoá — R-LANG-1), Nhà của ta ↔ Thôn Hạnh Hoa (cổng ngõ — R-LANG-2), ↔ gian trong (cửa nhà chính — V-68), trấn ↔ Trúc Lâm (V-57) + 6 cặp vùng V-59. V-335: nông trại gộp vào khu nhà — bỏ cặp ↔ nông trại. */
 const PAIRS: [string, string][] = [
   ['lang-que', HOME_SCENE],
   ['nha-ta', 'lang-que'],
   ['nha-ta', 'nha-ta-trong'],
-  ['nha-ta', 'nong-trai'],
   [HOME_SCENE, 'rung-truc'],
   ['rung-truc', 'giang-nam'],
   ['rung-truc', 'truong-thanh'],
@@ -53,7 +52,7 @@ const toPath = (x: number, z: number, p: PathSpec): number => {
 };
 
 describe('cổng nối vùng lân cận (R-HANH-4, V-59, V-81)', () => {
-  it('R-HANH-4: đúng 11 cặp cổng, cặp nào cũng hai chiều; ngoài các cặp đó không có cổng nào', () => {
+  it('R-HANH-4: đúng 10 cặp cổng (V-335: bỏ cặp nhà ↔ nông trại), cặp nào cũng hai chiều; ngoài các cặp đó không có cổng nào', () => {
     const all = IDS.flatMap((id) => SPECS[id].portals.map((p) => [id, p.scene].sort().join(' ↔ ')));
     const pairs = PAIRS.map((p) => [...p].sort().join(' ↔ '));
     expect([...new Set(all)].sort()).toEqual([...pairs].sort());
@@ -61,15 +60,14 @@ describe('cổng nối vùng lân cận (R-HANH-4, V-59, V-81)', () => {
       expect(portalOf(a, b), `${a} → ${b}`).toBeDefined();
       expect(portalOf(b, a), `${b} → ${a}`).toBeDefined();
     }
-    // Nhà của ta chỉ nối với làng (cổng ngõ) + nông trại + gian trong; làng nối trấn + nhà; gian trong, nông trại chỉ nối về sân nhà
-    expect(SPECS['nha-ta'].portals.map((p) => p.scene)).toEqual(['lang-que', 'nong-trai', 'nha-ta-trong']);
+    // Nhà của ta chỉ nối với làng (cổng ngõ) + gian trong (khu chuồng cùng cảnh — V-335); làng nối trấn + nhà; gian trong chỉ nối về sân nhà
+    expect(SPECS['nha-ta'].portals.map((p) => p.scene)).toEqual(['lang-que', 'nha-ta-trong']);
     expect(SPECS['lang-que'].portals.map((p) => p.scene).sort()).toEqual(['nha-ta', HOME_SCENE].sort());
     expect(SPECS['nha-ta-trong'].portals.map((p) => p.scene)).toEqual(['nha-ta']);
-    expect(SPECS['nong-trai'].portals.map((p) => p.scene)).toEqual(['nha-ta']);
   });
 
-  it('R-HANH-4: nhãn vòng = tên nơi đến (một nguồn — placeName / ban-do.json), riêng cổng ngõ làng → Nhà của ta ghi "Vào nhà mình" (R-LANG-2), cửa nhà chính ↔ gian trong ghi "Vào nhà" / "Ra sân" (V-68), vòng sang nông trại ghi "Nông trại" (V-137); mọi cảnh không lỗi cổng', () => {
-    const door: Record<string, string> = { 'lang-que>nha-ta': 'Vào nhà mình', 'nha-ta>nha-ta-trong': 'Vào nhà', 'nha-ta-trong>nha-ta': 'Ra sân', 'nha-ta>nong-trai': 'Nông trại' };
+  it('R-HANH-4: nhãn vòng = tên nơi đến (một nguồn — placeName / ban-do.json), riêng cổng ngõ làng → Nhà của ta ghi "Vào nhà mình" (R-LANG-2), cửa nhà chính ↔ gian trong ghi "Vào nhà" / "Ra sân" (V-68); mọi cảnh không lỗi cổng', () => {
+    const door: Record<string, string> = { 'lang-que>nha-ta': 'Vào nhà mình', 'nha-ta>nha-ta-trong': 'Vào nhà', 'nha-ta-trong>nha-ta': 'Ra sân' };
     for (const id of IDS) {
       for (const p of SPECS[id].portals) {
         const want = door[`${id}>${p.scene}`] ?? (p.scene === 'nha-ta' ? 'Về nhà' : placeName(p.scene));
@@ -79,9 +77,9 @@ describe('cổng nối vùng lân cận (R-HANH-4, V-59, V-81)', () => {
     }
   });
 
-  it('R-HANH-4 (V-81): mọi cổng đều bấm nút — không cổng nào bước vào là sang; chữ trên nút "Đi <nơi đến>" / "Về Khởi Nguyên Trấn" / "Về Thôn Hạnh Hoa" / "Vào nhà mình" / "Vào nhà" / "Ra sân" / "Vào Nông trại"', () => {
+  it('R-HANH-4 (V-81): mọi cổng đều bấm nút — không cổng nào bước vào là sang; chữ trên nút "Đi <nơi đến>" / "Về Khởi Nguyên Trấn" / "Về Thôn Hạnh Hoa" / "Vào nhà mình" / "Vào nhà" / "Ra sân" (V-335: không còn "Vào Nông trại")', () => {
     const want = (id: string, p: PortalSpec): string =>
-      ({ 'lang-que>nha-ta': 'Vào nhà mình', 'nha-ta>nha-ta-trong': 'Vào nhà', 'nha-ta-trong>nha-ta': 'Ra sân', 'nha-ta>nong-trai': 'Vào Nông trại' } as Record<string, string>)[`${id}>${p.scene}`] ??
+      ({ 'lang-que>nha-ta': 'Vào nhà mình', 'nha-ta>nha-ta-trong': 'Vào nhà', 'nha-ta-trong>nha-ta': 'Ra sân' } as Record<string, string>)[`${id}>${p.scene}`] ??
       (p.scene === 'nha-ta' ? 'Về nhà' : p.scene === HOME_SCENE ? 'Về Khởi Nguyên Trấn' : p.scene === 'lang-que' ? 'Về Thôn Hạnh Hoa' : `Đi ${placeName(p.scene)}`);
     for (const id of IDS) {
       for (const p of SPECS[id].portals) {

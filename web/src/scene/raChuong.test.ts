@@ -4,7 +4,7 @@ import { checkFarmRoam, type FarmRoamSpec } from './raChuongSpec';
 import { readFileSync } from 'node:fs';
 import { resolveSceneSpec } from './specCheck';
 
-const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
 
 const SPEC: FarmRoamSpec = {
   outFrom: 6,
@@ -68,8 +68,10 @@ describe('ngày ra, đêm về (R-NONG-18)', () => {
     expect(checkFarmRoam(ro, f, paths, groves)).toEqual([]);
     const bad = { ...ro, fields: [...ro.fields, { pen: 'ga' as const, area: [-3, -3, 3, 0] as [number, number, number, number] }] };
     expect(checkFarmRoam(bad, f, paths, groves).join(' ')).toMatch(/đè lối đất/);
+    // khu nhà không ao (V-335) → không kiểm mép ao; có ao thì bãi sát ao bị bắt
+    expect(checkFarmRoam(ro, { ...f, pond: null }, paths, groves)).toEqual([]);
     const wet = { ...ro, fields: [{ pen: 'bo' as const, area: [-6, 5, -2, 8] as [number, number, number, number] }, ...ro.fields] };
-    expect(checkFarmRoam(wet, f, paths, groves).join(' ')).toMatch(/cách mép ao/);
+    expect(checkFarmRoam(wet, { ...f, pond: { x: -4, z: 6.5, r: 4.6, stone: 0.55 } }, paths, groves).join(' ')).toMatch(/cách mép ao/);
   });
 });
 

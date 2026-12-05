@@ -45,7 +45,8 @@ export interface ThuHome {
   /** y nền, y mặt nước ao */
   y: number;
   waterY: number;
-  pond: { x: number; z: number; r: number };
+  /** ao vịt / ngỗng bơi; `null` = cảnh không ao (khu nhà — V-335) */
+  pond: { x: number; z: number; r: number } | null;
 }
 
 /**

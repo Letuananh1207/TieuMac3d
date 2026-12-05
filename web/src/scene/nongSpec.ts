@@ -10,8 +10,28 @@ export type { FarmRoamSpec, RoamField } from './raChuongSpec';
 
 type XZ = [number, number];
 
+/**
+ * Phần nông trại cảnh này dựng (V-335 — R-LANG-2, R-LANG-11): `du` (mặc định — cảnh cũ) đủ chuồng + ao; `chuong` = khu nhà
+ * (chuồng gà, chuồng bò, thùng thức ăn, vật nuôi — **không ao**); `ao` = ao làng: chỉ đồ câu (đệm, cần, phao, biển "Ao cá", khoá) —
+ * mặt nước / bờ / cầu ván là của cảnh (`water`, `langQue.piers`), không dựng lại.
+ */
+export type FarmKhu = 'du' | 'chuong' | 'ao';
+export const FARM_KHU: readonly FarmKhu[] = ['du', 'chuong', 'ao'];
+
 export interface FarmSpec {
   enabled: boolean;
+  /** phần dựng (V-335); thiếu = `du` */
+  khu: FarmKhu;
+  /**
+   * chỗ đứng + hướng (độ, 0 = nhìn +z) khi tới bằng đường cũ của cảnh Nông trại đã gộp (`?vung=nong-trai`, `?qua=nong-trai` — R-LANG-2);
+   * `null` (mặc định) = không có
+   */
+  arrive: { at: XZ; rotY: number } | null;
+  /**
+   * khu chuồng trong cảnh (V-335 — khu nhà gộp nông trại): đứng trong → cột nút Cửa hàng nông trại + Kho, ẩn nút Cửa hàng gia viên
+   * (R-VUON-14); `null` (mặc định) = cả cảnh là nông trại (như map Nông trại cũ)
+   */
+  zone: { from: XZ; to: XZ } | null;
   /** sân gà rào tre thấp: tâm, rộng (x), sâu (z); chuồng tre mái ngói ở góc tây bắc sân */
   coop: CoopSpec;
   /** ao tròn bờ đá; bến gỗ từ bờ tây chạy về +x, đầu bến ở `pierEnd` — hoặc (V-123) dãy đệm ngồi câu + biển gỗ. Hình (V-117): `aoCa.ts`. */
@@ -226,9 +246,19 @@ export interface CowPenModel extends FarmModelFit {
   troughLen?: number;
 }
 
+/** Cảnh này có chuồng gà / chuồng bò / vật nuôi (khu `du`, `chuong`). */
+export const farmHasPens = (f: Pick<FarmSpec, 'enabled' | 'khu'>): boolean => f.enabled && f.khu !== 'ao';
+/** Cảnh này có ao câu (khu `du`, `ao`). */
+export const farmHasPond = (f: Pick<FarmSpec, 'enabled' | 'khu'>): boolean => f.enabled && f.khu !== 'chuong';
+/** Ao chỉ có đồ câu — nước, bờ, cầu ván là của cảnh (khu `ao` — ao làng R-LANG-11). */
+export const farmPondGearOnly = (f: Pick<FarmSpec, 'khu'>): boolean => f.khu === 'ao';
+
 /** Kích thước cố định (R-NONG-1) — Nhà của ta `farm.enabled: true` dùng đúng các số này. */
 export const DEFAULT_FARM: FarmSpec = {
   enabled: false, // cảnh cũ không có nông trại
+  khu: 'du',
+  arrive: null,
+  zone: null,
   coop: { x: -13, z: -10, w: 7, d: 5, chickens: 4, model: null, chickenModel: null },
   pond: {
     x: 18,
@@ -341,10 +371,11 @@ export function farmKeepOut(f: FarmSpec): { label: string; from: XZ; to: XZ }[] 
   if (!f.enabled) return [];
   const p = f.pond;
   const t = f.trellis;
+  const pens = farmHasPens(f);
   return [
-    { label: 'Chuồng gà', ...box(f.coop.x, f.coop.z, f.coop.w + 1, f.coop.d + 1) },
-    { label: 'Ao cá', ...pondBox(p) },
-    { label: 'Chuồng bò', ...(penSwap(f.cowPen) ? box(f.cowPen.x, f.cowPen.z, f.cowPen.d + 1, f.cowPen.w + 1) : box(f.cowPen.x, f.cowPen.z, f.cowPen.w + 1, f.cowPen.d + 1)) },
+    ...(pens ? [{ label: 'Chuồng gà', ...box(f.coop.x, f.coop.z, f.coop.w + 1, f.coop.d + 1) }] : []),
+    ...(farmHasPond(f) ? [{ label: 'Ao cá', ...pondBox(p) }] : []),
+    ...(pens ? [{ label: 'Chuồng bò', ...(penSwap(f.cowPen) ? box(f.cowPen.x, f.cowPen.z, f.cowPen.d + 1, f.cowPen.w + 1) : box(f.cowPen.x, f.cowPen.z, f.cowPen.w + 1, f.cowPen.d + 1)) }] : []),
     ...(t ? [{ label: 'Giàn bầu bí', from: [t.x - t.half - 0.8, t.z0 - 0.5] as XZ, to: [t.x + t.half + 0.8, t.z1 + 0.5] as XZ }] : []),
   ];
 }
@@ -374,35 +405,11 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     const [h0, k0, h1, k1] = cm.hut;
     if (Math.abs(nx) > f.coop.w / 2 || Math.abs(nz) > f.coop.d / 2 || h0 >= h1 || k0 >= k1) out.push('farm.coop.model.nest / hut: phải nằm trong sân, ô chòi x0 < x1, z0 < z1');
   }
-  if (!pos(f.pond.r) || f.pond.r < 2) out.push('farm.pond.r: ≥ 2 m');
-  if (f.pond.fish < 0 || f.pond.fish > 6) out.push('farm.pond.fish: 0–6');
-  if (!pos(f.pond.stone) || f.pond.stone > 0.8) out.push('farm.pond.stone: 0–0,8 m');
-  if (!pos(f.pond.model.fit)) out.push('farm.pond.model.fit: > 0');
-  if (!pos(f.pond.model.sy) || f.pond.model.sy > 2) out.push('farm.pond.model.sy: 0–2');
-  const inPond = (d: [number, number, ...number[]]): boolean => Math.hypot(d[0], d[1]) < f.pond.r - 0.3;
-  if (![...f.pond.lilies, ...f.pond.lotus].every(inPond)) out.push('farm.pond.lilies / lotus: phải nằm trên mặt ao');
-  const p = f.pond;
-  if (p.pier) {
-    const end = p.pierEnd;
-    if (Math.hypot(end[0] - p.x, end[1] - p.z) >= p.r) out.push('farm.pond.pierEnd: đầu bến phải nằm trên mặt ao');
-    if (Math.hypot(p.pierFrom[0] - p.x, p.pierFrom[1] - p.z) <= p.r) out.push('farm.pond.pierFrom: chân bến phải ở trên bờ');
-  } else if (!p.seats.length) out.push('farm.pond: không bến thì cần ít nhất một chỗ ngồi câu (seats)');
-  if (p.seats.length > 6) out.push('farm.pond.seats: tối đa 6 chỗ');
-  if (p.seats.length) {
-    if (!pos(p.seatSize) || p.seatSize > 0.6) out.push('farm.pond.seatSize: 0–0,6 m');
-    // vòng chặn mép nước (aoCa.ts) với tới r + 0,35; người bán kính 0,5 → đứng / ngồi giữa đệm được khi seatDist ≥ r + 0,85
-    if (p.seatDist - p.seatSize <= p.r || p.seatDist < p.r + 0.85) out.push('farm.pond.seatDist: đệm phải nằm trên bờ, ngoài vòng chặn mép nước (seatDist ≥ r + 0,85)');
-    if (p.seatDist - p.seatCast > p.r - 0.6 || p.seatDist - p.seatCast < 0) out.push('farm.pond.seatCast: phao phải nằm trên mặt ao, cách mép ≥ 0,6 m');
-    const s = pondSeats(p);
-    for (let i = 1; i < s.length; i++)
-      for (let j = 0; j < i; j++) if (Math.hypot(s[i].x - s[j].x, s[i].z - s[j].z) < 1.6) out.push(`farm.pond.seats[${i}]: cách đệm ${j} < 1,6 m`);
-    for (const [i, q] of s.entries())
-      if (p.lilies.some(([dx, dz, r]) => Math.hypot(q.fx - p.x - dx, q.fz - p.z - dz) < r + 0.15)) out.push(`farm.pond.seats[${i}]: phao rơi trên lá súng`);
-  }
-  if (p.sign) {
-    if (!p.sign.text.trim()) out.push('farm.pond.sign.text: cần chữ');
-    if (p.sign.dist <= p.r + 0.3) out.push('farm.pond.sign.dist: biển phải cắm trên bờ');
-  }
+  if (!FARM_KHU.includes(f.khu)) out.push(`farm.khu: một trong ${FARM_KHU.join(' / ')}`);
+  if (f.arrive && !(f.arrive.at.every(Number.isFinite) && Number.isFinite(f.arrive.rotY))) out.push('farm.arrive: at [x, z] + rotY (độ)');
+  if (f.zone && !(f.zone.from[0] < f.zone.to[0] && f.zone.from[1] < f.zone.to[1])) out.push('farm.zone: from < to');
+  if (f.zone && f.arrive && !(f.arrive.at[0] >= f.zone.from[0] && f.arrive.at[0] <= f.zone.to[0] && f.arrive.at[1] >= f.zone.from[1] && f.arrive.at[1] <= f.zone.to[1])) out.push('farm.arrive: chỗ tới phải nằm trong farm.zone');
+  if (farmHasPond(f)) checkPond(f, out);
   if (!pos(f.cowPen.w) || !pos(f.cowPen.d) || f.cowPen.w < 3 || f.cowPen.d < 3) out.push('farm.cowPen: ≥ 3 × 3 m');
   if ((f.cowPen.rotY ?? 0) % 90 !== 0) out.push('farm.cowPen.rotY: bội của 90 độ');
   const pm = f.cowPen.model;
@@ -439,7 +446,7 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     // V-166: cách rào sân gà / chuồng bò ≥ 0,6 m
     const gap = (cx: number, cz: number, hw: number, hd: number): number => Math.max(Math.abs(fd.x - cx) - half[0] - hw, Math.abs(fd.z - cz) - half[1] - hd);
     if (gap(f.coop.x, f.coop.z, f.coop.w / 2, f.coop.d / 2) < 0.595 || gap(f.cowPen.x, f.cowPen.z, pen[0], pen[1]) < 0.595) out.push('farm.feeder: cách rào sân gà / chuồng bò ≥ 0,6 m');
-    if (Math.hypot(fd.x - f.pond.x, fd.z - f.pond.z) < f.pond.r + 1) out.push('farm.feeder: cách mép ao ≥ 1 m');
+    if (farmHasPond(f) && Math.hypot(fd.x - f.pond.x, fd.z - f.pond.z) < f.pond.r + 1) out.push('farm.feeder: cách mép ao ≥ 1 m');
   }
   const tr = f.trellis;
   if (tr) {
@@ -448,4 +455,39 @@ export function checkFarm(f: FarmSpec, pathHalf = 1.2): string[] {
     if (tr.z1 <= tr.z0) out.push('farm.trellis: z1 phải > z0');
   }
   return out;
+}
+
+/** Kiểm ao + chỗ câu (khu có ao): cỡ, bến chạm ao, đệm trên bờ, phao trên mặt nước, biển trên bờ. */
+function checkPond(f: FarmSpec, out: string[]): void {
+  const pos = (n: number): boolean => Number.isFinite(n) && n > 0;
+  if (!pos(f.pond.r) || f.pond.r < 2) out.push('farm.pond.r: ≥ 2 m');
+  if (f.pond.fish < 0 || f.pond.fish > 6) out.push('farm.pond.fish: 0–6');
+  if (!pos(f.pond.stone) || f.pond.stone > 0.8) out.push('farm.pond.stone: 0–0,8 m');
+  if (!pos(f.pond.model.fit)) out.push('farm.pond.model.fit: > 0');
+  if (!pos(f.pond.model.sy) || f.pond.model.sy > 2) out.push('farm.pond.model.sy: 0–2');
+  const inPond = (d: [number, number, ...number[]]): boolean => Math.hypot(d[0], d[1]) < f.pond.r - 0.3;
+  const gearOnly = farmPondGearOnly(f); // ao làng: lá / sen / cỏ nến không dựng (mặt nước của cảnh)
+  if (!gearOnly && ![...f.pond.lilies, ...f.pond.lotus].every(inPond)) out.push('farm.pond.lilies / lotus: phải nằm trên mặt ao');
+  const p = f.pond;
+  if (p.pier) {
+    const end = p.pierEnd;
+    if (Math.hypot(end[0] - p.x, end[1] - p.z) >= p.r) out.push('farm.pond.pierEnd: đầu bến phải nằm trên mặt ao');
+    if (Math.hypot(p.pierFrom[0] - p.x, p.pierFrom[1] - p.z) <= p.r) out.push('farm.pond.pierFrom: chân bến phải ở trên bờ');
+  } else if (!p.seats.length) out.push('farm.pond: không bến thì cần ít nhất một chỗ ngồi câu (seats)');
+  if (p.seats.length > 6) out.push('farm.pond.seats: tối đa 6 chỗ');
+  if (p.seats.length) {
+    if (!pos(p.seatSize) || p.seatSize > 0.6) out.push('farm.pond.seatSize: 0–0,6 m');
+    // vòng chặn mép nước (aoCa.ts) với tới r + 0,35; người bán kính 0,5 → đứng / ngồi giữa đệm được khi seatDist ≥ r + 0,85
+    if (p.seatDist - p.seatSize <= p.r || p.seatDist < p.r + 0.85) out.push('farm.pond.seatDist: đệm phải nằm trên bờ, ngoài vòng chặn mép nước (seatDist ≥ r + 0,85)');
+    if (p.seatDist - p.seatCast > p.r - 0.6 || p.seatDist - p.seatCast < 0) out.push('farm.pond.seatCast: phao phải nằm trên mặt ao, cách mép ≥ 0,6 m');
+    const s = pondSeats(p);
+    for (let i = 1; i < s.length; i++)
+      for (let j = 0; j < i; j++) if (Math.hypot(s[i].x - s[j].x, s[i].z - s[j].z) < 1.6) out.push(`farm.pond.seats[${i}]: cách đệm ${j} < 1,6 m`);
+    for (const [i, q] of s.entries())
+      if (!gearOnly && p.lilies.some(([dx, dz, r]) => Math.hypot(q.fx - p.x - dx, q.fz - p.z - dz) < r + 0.15)) out.push(`farm.pond.seats[${i}]: phao rơi trên lá súng`);
+  }
+  if (p.sign) {
+    if (!p.sign.text.trim()) out.push('farm.pond.sign.text: cần chữ');
+    if (p.sign.dist <= p.r + 0.3) out.push('farm.pond.sign.dist: biển phải cắm trên bờ');
+  }
 }

@@ -5,10 +5,14 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { GLB_HEIGHT } from './player/glbCharacter';
-import { resolveSceneSpec } from './scene/specCheck';
+import { DEFAULT_FARM } from './scene/nongSpec';
 
 const GLB = new URL('../../design/models/ao-ca.glb', import.meta.url);
-const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
+/**
+ * Số co model ao của map Nông trại cũ (`nong-trai.json` trước V-335). V-335 (R-LANG-11): ao riêng bỏ — câu ở ao làng (khu `ao`, chỉ đồ
+ * câu), model ao chưa dùng ở cảnh nào; giữ số + kiểm để khi dựng lại ao bằng model vẫn đúng cỡ.
+ */
+const POND_MODEL = { ...DEFAULT_FARM.pond.model, fit: 12.36, rotY: -63, y: -0.61, sy: 0.47, rimOnly: true };
 
 /** Mọi đỉnh model (toạ độ cảnh của file, đã nhân biến đổi nút). */
 async function points(file: URL): Promise<THREE.Vector3[]> {
@@ -35,7 +39,7 @@ const bbox = async (file: URL): Promise<THREE.Box3> => new THREE.Box3().setFromP
 
 describe('model Tripo ao cá (V-117)', () => {
   it.skipIf(!existsSync(GLB))('R-NONG-1: sau co theo đặc tả, phần nhô trên nền (đá, cọc bến) ≤ 0,45 × chiều cao nhân vật', async () => {
-    const m = nongTrai.spec.farm.pond.model;
+    const m = POND_MODEL;
     const size = (await bbox(GLB)).getSize(new THREE.Vector3());
     const k = m.fit / Math.max(size.x, size.z);
     const top = size.y * k * m.sy + m.y; // như aoCa.ts: đáy model ở nền + y
@@ -45,7 +49,7 @@ describe('model Tripo ao cá (V-117)', () => {
   });
 
   it.skipIf(!existsSync(GLB))('R-NONG-1: model đã cắt bến cũ (V-122) — lối bến trên mặt nước không còn gì nhô trên mặt nước', async () => {
-    const m = nongTrai.spec.farm.pond.model;
+    const m = POND_MODEL;
     const pts = await points(GLB);
     const box = new THREE.Box3().setFromPoints(pts);
     const size = box.getSize(new THREE.Vector3());

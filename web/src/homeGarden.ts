@@ -197,9 +197,12 @@ export class HomeGarden {
     this.farm = hooks;
   }
 
-  /** Map Nông trại không có nút "Cửa hàng gia viên" (gia viên = trồng trọt, nông trại = chăn nuôi — R-VUON-14). */
-  hideShopButton(): void {
-    this.noShopBtn = true;
+  /**
+   * Khu nông trại không có nút "Cửa hàng gia viên" (gia viên = trồng trọt, nông trại = chăn nuôi — R-VUON-14). V-335: khu nhà gộp
+   * nông trại → gọi mỗi khung theo chỗ đứng (trong khu chuồng = ẩn, ở sân = hiện); ao làng = ẩn luôn.
+   */
+  hideShopButton(on = true): void {
+    this.noShopBtn = on;
   }
 
   /** Chữ nổi tại điểm cảnh [at] (nông trại). */

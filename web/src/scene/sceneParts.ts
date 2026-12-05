@@ -61,6 +61,8 @@ export interface ScenePart<K extends string = string, D extends object = object>
   nullable?: (t: ListTools) => Record<string, ItemParser>;
   /** nền / đế của phần mà cỏ, hoa, đá trang trí không mọc lên (mặt nạ chung `coLoaiTru.ts` — R-VA-7) */
   grassFree?: (s: SceneSpec) => NoGrassZone[];
+  /** chỗ trên mặt nước (`spec.water`) không chặn người — cầu / bến của phần đi lên được (V-335: cầu ván câu ao làng) */
+  waterCuts?: (s: SceneSpec) => { minX: number; maxX: number; minZ: number; maxZ: number }[];
   /** kiểm chéo sau khi ghép (chỉ báo, không sửa) */
   check?: (s: SceneSpec, t: CheckTools) => string[];
 }

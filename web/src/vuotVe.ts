@@ -41,7 +41,7 @@ export class VuotVe {
     const f = this.d.farm;
     const p = this.d.player.position;
     const inRect = (r: Rect): boolean => a.x > r.x0 && a.x < r.x1 && a.z > r.z0 && a.z < r.z1;
-    const r = inRect(f.coop.rect) ? f.coop.rect : inRect(f.pen.rect) ? f.pen.rect : null;
+    const r = f.coop && inRect(f.coop.rect) ? f.coop.rect : f.pen && inRect(f.pen.rect) ? f.pen.rect : null;
     if (!r) return petStand(a, p);
     const o = 0.45;
     const sides = [

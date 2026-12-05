@@ -61,7 +61,7 @@ function segDist(px: number, pz: number, a: [number, number], b: [number, number
  */
 export function checkFarmRoam(
   ro: FarmRoamSpec | null | undefined,
-  f: { coop: Box; cowPen: Box & { rotY?: number }; pond: PondLike & { stone?: number }; feeder: Box | null },
+  f: { coop: Box; cowPen: Box & { rotY?: number }; pond: (PondLike & { stone?: number }) | null; feeder: Box | null },
   paths: readonly PathLike[],
   trees: readonly { x: number; z: number; w: number; d: number; collide?: boolean }[],
 ): string[] {
@@ -69,7 +69,7 @@ export function checkFarmRoam(
   const out: string[] = [];
   if (!(ro.outFrom >= 4 && ro.outFrom < ro.outTo && ro.outTo <= 20)) out.push('farm.roam: 4 ≤ outFrom < outTo ≤ 20 (giờ)');
   if (!(ro.stagger >= 0 && ro.stagger <= 60)) out.push('farm.roam.stagger: 0–60 phút');
-  if (!(ro.swim >= 0.2 && ro.swim <= 0.85)) out.push('farm.roam.swim: 0,2–0,85 bán kính ao');
+  if (f.pond && !(ro.swim >= 0.2 && ro.swim <= 0.85)) out.push('farm.roam.swim: 0,2–0,85 bán kính ao');
   for (const pen of ['ga', 'bo'] as const) if (!ro.fields.some((x) => x.pen === pen)) out.push(`farm.roam.fields: cần ít nhất một bãi cho chuồng ${pen}`);
   const swap = Math.round((f.cowPen.rotY ?? 0) / 90) % 2 === 1;
   const pen = { ...f.cowPen, w: swap ? f.cowPen.d : f.cowPen.w, d: swap ? f.cowPen.w : f.cowPen.d };
@@ -83,9 +83,10 @@ export function checkFarmRoam(
     if (overlap(fl.area, f.coop) || overlap(fl.area, pen)) out.push(`${at}: đè sân gà / chuồng bò`);
     if (f.feeder && overlap(fl.area, f.feeder, 0.3)) out.push(`${at}: đè thùng thức ăn`);
     // điểm gần tâm ao nhất trong ô
-    const nx = Math.max(x0, Math.min(x1, f.pond.x));
-    const nz = Math.max(z0, Math.min(z1, f.pond.z));
-    if (Math.hypot(nx - f.pond.x, nz - f.pond.z) < f.pond.r + (f.pond.stone ?? 0.5) + 0.5) out.push(`${at}: cách mép ao ≥ 0,5 m (sau bờ đá)`);
+    const pd = f.pond; // khu nhà không ao (V-335) → bỏ qua
+    const nx = pd ? Math.max(x0, Math.min(x1, pd.x)) : 0;
+    const nz = pd ? Math.max(z0, Math.min(z1, pd.z)) : 0;
+    if (pd && Math.hypot(nx - pd.x, nz - pd.z) < pd.r + (pd.stone ?? 0.5) + 0.5) out.push(`${at}: cách mép ao ≥ 0,5 m (sau bờ đá)`);
     // lối: lấy mẫu lưới trong ô, điểm nào cách tâm lối < nửa bề rộng + 0,3 → đè lối
     const hitPath = paths.some((p) => {
       for (let a = 0; a <= 8; a++)

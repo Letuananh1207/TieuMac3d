@@ -48,8 +48,8 @@ export const HOME_OF_PLAYER = 'nha-ta';
 export const HOME_INSIDE = 'nha-ta-trong';
 
 /**
- * Nông trại của Nhà của ta (V-137): cảnh riêng (một đảo trên biển mây), tới bằng vòng sáng "Nông trại" ở cạnh đông sân
- * nhà (R-NONG-1, R-NHA-1). Như gian trong: không có nơi riêng trên bản đồ truyền tống — vẫn là "Nhà của ta".
+ * Mã cảnh cũ của Nông trại (V-137: cảnh riêng). V-335 (R-LANG-2): gộp vào khu nhà `nha-ta` (khu chuồng phía đông sân) — không còn
+ * file đặc tả; mã này chỉ còn là bí danh đường cũ (`loadSpec.ts` `SCENE_ALIASES`, `?qua=nong-trai` → đứng ở khu chuồng).
  */
 export const HOME_FARM = 'nong-trai';
 
@@ -59,7 +59,7 @@ export const HOME_FARM = 'nong-trai';
  */
 export const HOME_VILLAGE = 'lang-que';
 
-/** Cảnh thuộc Nhà của ta (sân + gian trong + nông trại). */
+/** Cảnh thuộc Nhà của ta (sân + khu chuồng + gian trong; mã cũ nông trại vẫn tính — bí danh V-335). */
 export function isHomeScene(sceneId: string | null | undefined): boolean {
   return sceneId === HOME_OF_PLAYER || sceneId === HOME_INSIDE || sceneId === HOME_FARM;
 }

@@ -232,7 +232,7 @@ const CUSHION_TOP = 0.12;
  * Dãy chỗ ngồi câu (V-123): đệm tròn dẹt đỏ (mặt phồng nhẹ, viền đậm) trên bờ sát vòng đá; cần tre cắm cạnh đệm chĩa ra
  * nước, ngọn cao ≈ 1,5 m (dây + phao: `Bobber`), hòn đá nhỏ giữ chân cần. Biển gỗ hai cọc (mặt chữ là tấm riêng).
  */
-function seatGear(f: FarmSpec, y: number, wy: number): { geo: THREE.BufferGeometry | null; rigs: Rig[]; seats: THREE.Vector3[]; rods: THREE.Mesh[] } {
+function seatGear(f: FarmSpec, y: number, wy: number, signY = y): { geo: THREE.BufferGeometry | null; rigs: Rig[]; seats: THREE.Vector3[]; rods: THREE.Mesh[] } {
   const p = f.pond;
   const c = f.colors;
   const parts: THREE.BufferGeometry[] = [];
@@ -290,9 +290,9 @@ function seatGear(f: FarmSpec, y: number, wy: number): { geo: THREE.BufferGeomet
     const rot = yaw(-Math.atan2(Math.sin(a), Math.cos(a)) + Math.PI / 2); // trục x của hộp = dọc mặt biển
     const t = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
     const post = flatColor(c.wood);
-    for (const s of [-1, 1]) parts.push(piece(CYL, mat(sx + t.x * s * 0.5, y + 0.55, sz + t.z * s * 0.5, 0.055, 1.1, 0.055), post));
+    for (const s of [-1, 1]) parts.push(piece(CYL, mat(sx + t.x * s * 0.5, signY + 0.55, sz + t.z * s * 0.5, 0.055, 1.1, 0.055), post));
     const board = new THREE.Color(c.plank);
-    parts.push(piece(BOX, mat(sx, y + 0.8, sz, 1.22, 0.5, 0.06, rot), (l) => (Math.abs(l.x) > 0.47 || Math.abs(l.y) > 0.42 ? board.clone().multiplyScalar(0.78) : board)));
+    parts.push(piece(BOX, mat(sx, signY + 0.8, sz, 1.22, 0.5, 0.06, rot), (l) => (Math.abs(l.x) > 0.47 || Math.abs(l.y) > 0.42 ? board.clone().multiplyScalar(0.78) : board)));
   }
   return { geo: parts.length ? join(parts) : null, rigs, seats, rods };
 }
@@ -333,8 +333,9 @@ export interface Pond3D {
 }
 
 /** Ao cá + bến hoặc dãy đệm ngồi câu (R-NONG-1, R-NONG-3). [rich] = mức đồ hoạ đủ (vân sáng nước). [koi] = màu thân cá (ao sân nhà — V-177); thiếu = bóng cá. */
-export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, rich: boolean, koi?: string): Pond3D {
+export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, rich: boolean, koi?: string, gearOnly?: { deckY: number }): Pond3D {
   const p = f.pond;
+  if (gearOnly) return addPondGear(scene, colliders, f, y, gearOnly.deckY);
   const pierAng = Math.atan2(p.pierFrom[1] - p.z, p.pierFrom[0] - p.x);
   const deckY = y + p.deckY;
   const wy = y + 0.06;
@@ -456,5 +457,51 @@ export function addPond(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y
       fish.update(dt);
       bobber.update(dt);
     },
+  };
+}
+
+/**
+ * Chỉ đồ câu của ao làng (V-335 — R-LANG-11, khu `ao`): mặt nước, bờ, cầu ván là của cảnh (`water`, `langQue.piers`) — ở đây chỉ
+ * đệm ngồi câu (trên mặt cầu ván, cao [deckY]), cần + dây + phao, biển "Ao cá" (trên nền [y]), khoá cấm câu. Không va chạm ao
+ * (nước của cảnh đã chặn), không bóng cá. [y] = nền bờ (biển), mặt nước ≈ nền giữa ao + 0,06 như `water.ts`.
+ */
+function addPondGear(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: number, deckY: number): Pond3D {
+  const p = f.pond;
+  const wy = y + 0.06;
+  const gear = seatGear(f, deckY, wy, y);
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  if (gear.geo) {
+    const m = new THREE.Mesh(gear.geo, mat);
+    markDynamic(m);
+    scene.add(m);
+  }
+  const face = signFace(f, y);
+  if (face) scene.add(face);
+  const spots: FishSpot[] = [];
+  const pads: Pad[] = [];
+  gear.seats.forEach((stand, i) => {
+    const r = p.seatSize;
+    pads.push({ minX: stand.x - r, maxX: stand.x + r, minZ: stand.z - r, maxZ: stand.z + r, y: stand.y, round: true });
+    const reach = r + 0.25;
+    spots.push({ stand, float: gear.rigs[i].at, rect: { x0: stand.x - reach, x1: stand.x + reach, z0: stand.z - reach, z1: stand.z + reach }, sit: true });
+  });
+  const bobber = new Bobber(scene, gear.rigs, new THREE.Vector4(), p.seatGearOnCast ? { idle: false, scale: 0.8, rods: gear.rods } : { idle: true, scale: 0.8 });
+  let sign: Pond3D['sign'] = null;
+  if (p.sign) {
+    const a = (signFacing(p.sign) * Math.PI) / 180;
+    const [sx, sz] = pondAt(p, p.sign.angle, p.sign.dist);
+    for (const s of [-1, 1]) colliders.addCircle(sx - Math.sin(a) * s * 0.5, sz + Math.cos(a) * s * 0.5, 0.15);
+    colliders.addCircle(sx, sz, 0.15);
+    sign = { rect: { x0: sx - 0.6, x1: sx + 0.6, z0: sz - 0.6, z1: sz + 0.6 }, at: new THREE.Vector3(sx, y + 1.9, sz) };
+  }
+  const locks = addPondLocks(scene, gear.seats, p, p.sign ? { at: pondAt(p, p.sign.angle, p.sign.dist), face: signFacing(p.sign), y } : null, f.colors);
+  return {
+    spots,
+    sign,
+    pads,
+    bobber,
+    setLock: (on) => locks.set(on),
+    setFish: () => undefined, // ao làng: không bóng cá dựng sẵn
+    update: (dt) => bobber.update(dt),
   };
 }

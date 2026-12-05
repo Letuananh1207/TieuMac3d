@@ -18,25 +18,26 @@ describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
     expect([...VAT_KINDS].sort()).toEqual(Object.keys(VAT_TU).sort());
   });
 
-  it('R-VAT-1: Khởi Nguyên Trấn, Nhà của ta, Nông trại có từ đúng vật', () => {
+  it('R-VAT-1: Khởi Nguyên Trấn, Nhà của ta (+ khu chuồng — V-335), ao làng có từ đúng vật', () => {
     // V-202: + bàn chơi 桌子, bia 字, đường 路, NPC 老师 学生 服务员 小姐 先生; V-240: Tiệm May 衣服
     expect(words(HOME_SCENE)).toEqual(['水', '鱼', '门', '茶', '书', '商店', '桌子', '字', '衣服', '路', '老师', '学生', '小姐', '先生', '写', '坐', '笔']); // V-317 Mặc Trì Thuỷ Tạ: 鱼 ao cá chép, 写 án, 坐 ghế mỹ nhân kháo, 笔 ống bút // 服务员: sổ Quanh ta (ngoài HSK 3.0 cấp 1–4 — 2026-11-24)
     // V-177 gia viên mới: bàn trà đặt sẵn 茶 (`vat: tra`), cửa 门, nhà 家, luống 菜; V-216 bỏ ao koi sân nhà (không còn 鱼); V-202: ghế đẩu 椅子, dưa chín 西瓜, 路
-    expect(words('nha-ta')).toEqual(['门', '家', '茶', '菜', '椅子', '西瓜', '路']);
+    // V-335: nông trại gộp vào khu nhà — + ổ trứng 鸡蛋, bình sữa 牛奶 (ao cá + ghế câu chuyển ra ao làng)
+    expect(words('nha-ta')).toEqual(['门', '家', '茶', '鸡蛋', '牛奶', '菜', '椅子', '西瓜', '路']);
     expect(words('nha-ta-trong')).toEqual(['门', '房间']);
-    // V-202: 水 cùng ao cá, ghế câu 椅子
-    expect(words('nong-trai')).toEqual(['水', '鱼', '鸡蛋', '牛奶', '椅子']);
+    // V-202: ghế câu 椅子, 鱼 ở ao — V-335 (R-LANG-11): ao câu duy nhất là ao làng (水 của mặt nước làng có sẵn)
+    expect(words('lang-que')).toEqual(expect.arrayContaining(['水', '鱼', '椅子']));
   });
 
   it('R-VAT-1: sổ Quanh ta — con vật, cây trồng, cây hoa, cảnh vật có từ trên mọi map có vật đó', () => {
-    expect(quanh('nong-trai')).toEqual(expect.arrayContaining(['鸡', '牛', '鸭子', '鹅', '兔子']));
+    expect(quanh('nha-ta')).toEqual(expect.arrayContaining(['鸡', '牛', '鸭子', '鹅', '兔子'])); // khu chuồng (V-335)
     expect(quanh('nha-ta')).toEqual(expect.arrayContaining(['南瓜', '玉米', '萝卜', '水稻', '菊花', '桃花', '竹子', '松树']));
     expect(quanh(HOME_SCENE)).toEqual(expect.arrayContaining(['松树', '灯', '棋', '石头', '花', '鹅', '琴', '亭子', '桥']));
     expect(quanh('tu-cam-thanh')).toContain('桥');
     expect(quanh('giang-nam')).toEqual(expect.arrayContaining(['酒', '荷花', '灯', '柳树']));
     expect(quanh('truong-thanh')).toEqual(expect.arrayContaining(['鹤', '亭子', '松树']));
     // con vật / cây trồng đi theo phần lúc chạy (khu `song`), không neo toạ độ đặc tả
-    const nt = vatTuSpots(loadScene('nong-trai').spec);
+    const nt = vatTuSpots(loadScene('nha-ta').spec);
     for (const k of ['ga', 'bo', 'vit', 'ngong', 'tho']) expect(nt.find((s) => s.kind === k)).toMatchObject({ key: `khu:con:${k}`, khu: { loai: 'song' } });
   });
 

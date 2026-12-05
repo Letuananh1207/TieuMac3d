@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { softCrown, type Lobe } from './khoiMem';
-import type { BambooBridgeSpec, BanyanSpec, LangGateSpec, LangQueSpec, PierSpec, SpotRot, WaterWheelSpec } from './langQueSpec';
+import { pierRect, type BambooBridgeSpec, type BanyanSpec, type LangGateSpec, type LangQueSpec, type PierSpec, type SpotRot, type WaterWheelSpec } from './langQueSpec';
 import { lambert, lampMaterial, softMaterial } from './materials';
 import { markDynamic, mergeVertexColors } from './merge';
 import { seededRandom } from './random';
@@ -164,16 +164,22 @@ function addBridge(scene: THREE.Scene, colliders: Colliders, s: BambooBridgeSpec
   return { minX: s.x - hw + 0.1, maxX: s.x + hw - 0.1, minZ: s.z - hd, maxZ: s.z + hd, y: deck };
 }
 
-/** Cầu ván câu chìa ra ao: ván gỗ trên cọc (chỉ hình — câu cá ghép ở đợt ao làng, R-LANG-11). */
-function addPier(scene: THREE.Scene, s: PierSpec, c: Colors, ground: GroundY): void {
+/**
+ * Cầu ván câu chìa ra ao: ván gỗ trên cọc; mặt ván đi được (mặt nước khoét chỗ cầu — `pierRect`, phần `langQue`), đệm câu ở đầu cầu
+ * là đồ câu nông trại khu `ao` (V-335, R-LANG-11). Trả nền đi được (mặt ván).
+ */
+function addPier(scene: THREE.Scene, s: PierSpec, c: Colors, ground: GroundY): Pad {
   const g = nhom(scene, s.x, s.z, s.rotY, ground);
   const y = 0.32;
+  const r = pierRect(s);
+  const pad: Pad = { ...r, y: g.position.y + y + 0.04 };
   const n = Math.round(s.length / 0.3);
   for (let i = 0; i < n; i++) hop(g, s.width, 0.08, 0.26, i % 3 ? c.wood : c.woodDark, 0, y, (i + 0.5) * (s.length / n));
   for (const sx of [-1, 1]) {
     hop(g, 0.1, 0.12, s.length, c.woodDark, sx * (s.width / 2 - 0.08), y - 0.12, s.length / 2);
     for (const z of [0.3, s.length / 2, s.length - 0.2]) ong(g, 0.08, 1.1, c.woodDark, sx * (s.width / 2 - 0.05), y - 0.8, z, 5);
   }
+  return pad;
 }
 
 /** Sân chợ đá tròn: mặt đá + phiến lát sẫm rải + vành đá thấp (thấp hơn bậc — đi qua tự nhiên). */
@@ -279,7 +285,7 @@ export function addLangVat(scene: THREE.Scene, colliders: Colliders, q: LangQueS
   for (const gt of q.gates) addGate(scene, colliders, gt, c, ground);
   const spin = q.wheel.r > 0 ? addWheel(scene, colliders, q.wheel, c, ground) : null;
   const pads = q.bridges.map((b) => addBridge(scene, colliders, b, c, ground));
-  for (const p of q.piers) addPier(scene, p, c, ground);
+  for (const p of q.piers) pads.push(addPier(scene, p, c, ground));
   if (q.square.r > 0) addSquare(scene, q, ground);
   const glow = q.banyan.r > 0 ? addBanyan(scene, colliders, q.banyan, q, wrap, ground) : [];
   for (const b of q.benches) addBench(scene, colliders, b, c, ground);

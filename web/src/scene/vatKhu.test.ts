@@ -130,8 +130,8 @@ describe('R-VAT-2 (L-?1): từ theo khu neo vào phần tử thấy được g�
     expect(n.z).toBeLessThan(canal.z - (canal.d ?? 0) / 2 + 1.5); // sát bờ phía người chơi
   });
 
-  it('R-VAT-2 (L-?1): Nông trại — 鱼 giữa mặt ao cá', () => {
-    const { spec, w } = world('nong-trai');
+  it('R-VAT-2 (L-?1), R-LANG-11: ao làng (chỗ câu — V-335) — 鱼 giữa mặt ao cá', () => {
+    const { spec, w } = world('lang-que');
     const ca = vatTuSpots(spec).find((s) => s.kind === 'ca')!;
     const p = spec.farm.pond;
     const n = spotGan(ca, { x: p.x, z: p.z - p.r - 2 }, w.vatNeo, flat)!;

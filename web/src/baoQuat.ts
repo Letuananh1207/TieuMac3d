@@ -8,6 +8,7 @@
 import { boxOf, coverBand, yawFrom, type OverviewView, type ScreenBand } from './input/khungBaoQuat';
 import type { AreaBox } from './scene/cayAn';
 import type { SceneSpec } from './scene/spec';
+import { farmHasPens, farmHasPond } from './scene/nongSpec';
 
 export interface OverviewTarget {
   /** gốc nhân vật người chơi (thân + đĩa bóng giả là con của nó) */
@@ -61,10 +62,10 @@ const rect = (x: number, z: number, hx: number, hz: number): Rect => ({ x0: x - 
 function regionRects(spec: SceneSpec, source: OverviewSource): Rect[] {
   if (source === 'trang-tri') return outlineOf(spec, source).map(([x, z]) => rect(x, z, 0, 0));
   const f = spec.farm;
-  if (!f.enabled) return [];
+  if (!farmHasPens(f)) return []; // bảng Kho chỉ ở khu chuồng (V-335: khu nhà không ao, ao làng không kho)
   const out = [rect(f.coop.x, f.coop.z, f.coop.w / 2, f.coop.d / 2), rect(f.cowPen.x, f.cowPen.z, f.cowPen.w / 2, f.cowPen.d / 2)];
   const rim = f.pond.r + POND_RIM;
-  out.push(rect(f.pond.x, f.pond.z, rim, rim));
+  if (farmHasPond(f)) out.push(rect(f.pond.x, f.pond.z, rim, rim));
   if (f.feeder) out.push(rect(f.feeder.x, f.feeder.z, f.feeder.w / 2, f.feeder.d / 2));
   return out;
 }

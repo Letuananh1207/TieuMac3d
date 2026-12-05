@@ -6,7 +6,7 @@ import { OrbitCamera } from './input/orbitCamera';
 import { loadScene } from './scene/loadSpec';
 
 const nha = loadScene('nha-ta').spec;
-const nong = loadScene('nong-trai').spec;
+const nong = nha; // V-335: nông trại gộp vào khu nhà — Kho nông trại ở khu chuồng của `nha-ta`
 
 function settle(orbit: OrbitCamera, cam: THREE.PerspectiveCamera, at: THREE.Vector3, steps = 120): void {
   for (let i = 0; i < steps; i++) orbit.update(cam, at, 1 / 60, false);
@@ -46,14 +46,15 @@ describe('Camera bao quát cố định theo khu (V-182 — R-NHA-6, R-NONG-12)'
     expect(v.yaw).toBeCloseTo(yawFrom(v.center, nha.player.start, 90));
   });
 
-  it('R-NONG-12: khung Kho nông trại bao trọn chuồng gà, chuồng bò, ao cá', () => {
+  it('R-NONG-12: khung Kho nông trại bao trọn chuồng gà, chuồng bò, thùng thức ăn (V-335: không ao ở khu nhà)', () => {
     const v = overviewView(nong, 'kho-nong')!;
     const f = nong.farm;
     const inside = (x: number, z: number): boolean =>
       Math.abs(x - v.center[0]) <= v.half[0] + 1e-6 && Math.abs(z - v.center[1]) <= v.half[1] + 1e-6;
     expect(inside(f.coop.x - f.coop.w / 2, f.coop.z - f.coop.d / 2)).toBe(true);
     expect(inside(f.cowPen.x + f.cowPen.w / 2, f.cowPen.z + f.cowPen.d / 2)).toBe(true);
-    expect(inside(f.pond.x - f.pond.r, f.pond.z + f.pond.r)).toBe(true);
+    expect(inside(f.feeder!.x, f.feeder!.z)).toBe(true);
+    expect(overviewView(loadScene('lang-que').spec, 'kho-nong')).toBeNull(); // ao làng: không chuồng, không Kho (R-LANG-11)
   });
 
   it('cảnh không vùng / tắt overview → null (camera như cũ)', () => {
@@ -153,7 +154,7 @@ describe('Bao quát gần + trừ phần màn bị che (V-191 — R-NHA-6, R-NON
     expect((v.pitch * 180) / Math.PI).toBeLessThanOrEqual(60);
   });
 
-  it('R-NONG-12: Kho nông trại — chuồng + ao lọt trên thanh kho đáy', () => {
+  it('R-NONG-12: Kho nông trại — chuồng lọt trên thanh kho đáy', () => {
     const v = overviewView(nong, 'kho-nong')!;
     const orbit = new OrbitCamera(nong.camera);
     orbit.viewAspect = 1.6;

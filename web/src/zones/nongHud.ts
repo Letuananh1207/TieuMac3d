@@ -88,14 +88,14 @@ export function fishSpotAt(p: { x: number; z: number }, fish: readonly Rect[]): 
  */
 export function farmSpotAt(
   p: { x: number; z: number },
-  a: { coop: Rect; pen: Rect; fish: readonly Rect[]; trellis?: Rect | null; trellisX: number; sign?: Rect | null; feeder?: Rect | null },
+  a: { coop: Rect | null; pen: Rect | null; fish: readonly Rect[]; trellis?: Rect | null; trellisX: number; sign?: Rect | null; feeder?: Rect | null },
 ): FarmSpot | null {
   if (fishSpotAt(p, a.fish) >= 0) return 'ben';
   if (a.feeder && rectDist(a.feeder, p.x, p.z) <= FEEDER_RANGE) return 'thung';
   if (a.sign && rectDist(a.sign, p.x, p.z) <= SIGN_RANGE) return 'ao';
   if (a.trellis && rectDist(a.trellis, p.x, p.z) === 0) return p.x < a.trellisX ? 'bau' : 'dua-leo';
-  const dc = rectDist(a.coop, p.x, p.z);
-  const dp = rectDist(a.pen, p.x, p.z);
+  const dc = a.coop ? rectDist(a.coop, p.x, p.z) : Infinity; // ao làng: không chuồng (V-335)
+  const dp = a.pen ? rectDist(a.pen, p.x, p.z) : Infinity;
   if (Math.min(dc, dp) > PEN_RANGE) return null;
   return dc <= dp ? 'ga' : 'bo';
 }

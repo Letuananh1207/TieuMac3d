@@ -33,7 +33,7 @@ import { TieuNhi } from './tieuNhi';
 import { BiaNgam } from './biaNgam';
 import { DanTranh } from './danTranh';
 import { HOME_SCENE, loadScene, REGION_SCENES } from './scene/loadSpec';
-import { HOME_OF_PLAYER, HOME_VILLAGE, isHomeScene } from './scene/placeNames';
+import { HOME_FARM, HOME_OF_PLAYER, HOME_VILLAGE, isHomeScene } from './scene/placeNames';
 import { createMapScroll } from './scene/banDo';
 import { arrivalSpot, CHARGE_SECONDS, ringTrigger } from './scene/teleportLayout';
 import { arrivalFor, buttonPortalAt, portalButtonText, portalVia } from './scene/portals';
@@ -203,7 +203,9 @@ async function boot(): Promise<void> {
   lap('nhan-vat');
   // về nhà từ một vùng: đứng trước cột của vùng đó, ngoài vòng, nhìn vào cột (R-HANH-2)
   // qua cổng đi bộ: đứng ở chỗ của cổng dẫn về cảnh vừa rời; không có cổng về → chỗ xuất phát (R-HANH-4)
-  const viaGate = arrivalFor(spec.portals, params.get('qua'));
+  // map Nông trại cũ gộp vào khu nhà (V-335, R-LANG-2): `?vung=nong-trai` / `?qua=nong-trai` → đứng ở khu chuồng
+  const oldFarm = (SCENE.aliasOf === HOME_FARM || params.get('qua') === HOME_FARM) && spec.farm.arrive;
+  const viaGate = arrivalFor(spec.portals, params.get('qua')) ?? (oldFarm ? { at: oldFarm.at, rotY: (oldFarm.rotY * Math.PI) / 180 } : undefined);
   // `player.arriveAtStart` (trấn): về bằng vòng trận cũng đứng ở chỗ xuất phát — cổng trấn (V-39)
   const ringBack = isHome && params.has('tu') && spec.teleport.enabled && !spec.player.arriveAtStart;
   const back = viaGate ?? (ringBack ? arrivalSpot(spec.teleport) : undefined);
@@ -771,11 +773,12 @@ async function boot(): Promise<void> {
       })
     : null;
   await garden?.load(!isHomeScene(params.get('qua'))); // ra sân từ gian trong: không báo lại luống chín (V-68)
-  // nông trại Nhà của ta (R-NONG-1…8, V-114) — nongTrai.ts; dùng chung HUD vườn (chữ nổi, bảng kho; báo: ui/thongBao.ts). V-137: công trình ở
-  // cảnh riêng `nong-trai` (vườn rỗng); ở sân nhà không có công trình — vẫn tạo để cửa hàng gia viên bán / mua đồ nông trại
+  // nông trại Nhà của ta (R-NONG-1…8, V-114) — nongTrai.ts; dùng chung HUD vườn (chữ nổi, bảng kho; báo: ui/thongBao.ts). V-335: chuồng ở
+  // khu nhà `nha-ta` (không ao), ao câu ở làng `lang-que` (vườn rỗng); cảnh có vườn mà không nông trại — vẫn tạo để cửa hàng gia viên bán đồ nông trại
   nong = garden
     ? new NongTrai({
         farm: world.farm,
+        farmZone: spec.farm.zone ? [...spec.farm.zone.from, ...spec.farm.zone.to] : null, // khu chuồng trong khu nhà (V-335)
         garden,
         bridge,
         trial,

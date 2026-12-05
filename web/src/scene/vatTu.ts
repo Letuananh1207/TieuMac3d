@@ -7,7 +7,7 @@
  * Thuần (không three) — độ cao chi tiết của từng loại vật là hình dạng, ở bảng dưới.
  */
 import { teaSegments } from './luongCheLayout';
-import { pondSeats } from './nongSpec';
+import { farmHasPens, farmHasPond, farmPondGearOnly, pondSeats } from './nongSpec';
 import type { SceneSpec, WaterSpec } from './spec';
 import { taLayout, taWorld } from './thuyTaLayout';
 import { LIFT_QUANH, QUANH_KINDS, quanhSpots } from './vatTuQuanh';
@@ -269,13 +269,16 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
     out.push(spot('tra', cx, cz, r, 1.6, undefined, { loai: 'cac', parts }));
   }
   const f = spec.farm;
-  if (f.enabled) {
+  if (farmHasPond(f)) {
     const ao: VatKhu = { loai: 'nuoc', inset: INSET_NUOC, x: f.pond.x, z: f.pond.z, r: f.pond.r };
     out.push(spot('ca', f.pond.x, f.pond.z, f.pond.r, LIFT.ca, undefined, ao));
-    out.push(spot('nuoc', f.pond.x, f.pond.z, f.pond.r, LIFT.nuoc, undefined, ao)); // 水 cùng ao (V-202)
+    // 水 cùng ao (V-202); ao làng (khu `ao` — V-335): mặt nước của cảnh đã có 水 (`spec.water`)
+    if (!farmPondGearOnly(f)) out.push(spot('nuoc', f.pond.x, f.pond.z, f.pond.r, LIFT.nuoc, undefined, ao));
     // ghế câu cá (V-123) → 椅子: một chỗ ở ghế đầu (các ghế cùng một bờ ao là một vật)
     const c = pondSeats(f.pond)[0];
     if (c) out.push(spot('ghe', c.x, c.z, f.pond.seatSize, LIFT.ghe));
+  }
+  if (farmHasPens(f)) {
     out.push(spot('trung', f.coop.x, f.coop.z, Math.max(f.coop.w, f.coop.d) / 2, LIFT.trung, vatKey.trung));
     out.push(spot('sua', f.cowPen.x, f.cowPen.z, Math.max(f.cowPen.w, f.cowPen.d) / 2, LIFT.sua, vatKey.sua));
   }

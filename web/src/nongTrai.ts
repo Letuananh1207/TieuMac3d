@@ -38,8 +38,10 @@ import { sellLabel } from './zones/vuonHud';
 import { nongTrialAct, nongTrialStart } from './zones/walletRules';
 
 export interface NongTraiDeps {
-  /** công trình 3D của cảnh nông trại; `null` = cảnh không có (sân nhà — V-137): không nút nổi / câu / bảng ao */
+  /** công trình 3D của cảnh nông trại; `null` = cảnh không có: không nút nổi / câu / bảng ao. V-335: khu nhà = chuồng (không ao), ao làng = chỉ ao */
   farm: Farm3D | null;
+  /** khu chuồng trong cảnh [x0, z0, x1, z1] (V-335 — khu nhà gộp nông trại): đứng trong → cột Cửa hàng nông trại + Kho, ẩn nút Cửa hàng gia viên; `null` = cả cảnh */
+  farmZone?: readonly [number, number, number, number] | null;
   garden: HomeGarden;
   bridge: FlutterBridge;
   trial: TrialStore | null;
@@ -77,16 +79,16 @@ export class NongTrai {
   private aoClock = 0;
   private readonly anchor = new THREE.Vector3();
   /** Cửa hàng + Kho nông trại + 2 nút mép phải — chỉ cảnh có công trình nông trại */
-  private readonly shop: CuaHangNongPanel | null = null;
-  private readonly kho: KhoNongPanel | null = null;
-  private readonly btns: KhoNongButtons | null = null;
+  private shop: CuaHangNongPanel | null = null;
+  private kho: KhoNongPanel | null = null;
+  private btns: KhoNongButtons | null = null;
   /** thùng thức ăn chung + thẻ gà / bò con (V-145) */
-  private readonly thung: ThungThucAn | null = null;
-  private readonly the: VatNuoiThe | null = null;
+  private thung: ThungThucAn | null = null;
+  private the: VatNuoiThe | null = null;
   /** vuốt ve con vật (R-NONG-19 — V-196) */
-  private readonly vuot: VuotVe | null = null;
+  private vuot: VuotVe | null = null;
   /** dắt đi dạo (R-NONG-20 — V-225) */
-  private readonly dat: DatDiDao | null = null;
+  private dat: DatDiDao | null = null;
   private herdKey = '';
 
   constructor(private readonly d: NongTraiDeps) {
@@ -103,6 +105,22 @@ export class NongTrai {
     // thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao')`)
     const f = d.farm;
     if (!f) return;
+    d.garden.hideShopButton(); // khu nông trại không có nút Cửa hàng gia viên (R-VUON-14); khu nhà: đổi theo chỗ đứng (update)
+    if (f.coop && f.pen) this.pens(f, d);
+    const fs = f.fishing[0]?.stand;
+    const to: Partial<Record<FarmSpot, [number, number]>> = {
+      ...(f.coop ? { ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2] as [number, number] } : {}),
+      ...(f.pen ? { bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45] as [number, number] } : {}),
+      ...(fs ? { ben: [fs.x, fs.z] as [number, number] } : {}),
+      ...(f.pondSign ? { ao: [f.pondSign.rect.x0 - 0.6, (f.pondSign.rect.z0 + f.pondSign.rect.z1) / 2] as [number, number] } : fs ? { ao: [fs.x, fs.z] as [number, number] } : {}),
+      ...(f.feeder ? { thung: [(f.feeder.rect.x0 + f.feeder.rect.x1) / 2, f.feeder.rect.z1 + 0.8] as [number, number] } : {}),
+    };
+    this.sync(); // bỏ đàn mẫu của đặc tả (Canvas 3D) ngay — chưa nạp xong = trống, không con ảo (L-32)
+    this.console(f, d, to);
+  }
+
+  /** Chuồng + vật nuôi (khu có chuồng): Cửa hàng / Kho nông trại + 2 nút mép phải, thùng thức ăn, thẻ con, vuốt ve, dắt đi dạo. */
+  private pens(f: Farm3D, d: NongTraiDeps): void {
     this.shop = new CuaHangNongPanel({ close: () => this.shop?.close(), buy: (item, count) => this.buy(item, count) });
     this.kho = new KhoNongPanel({ close: () => this.kho?.close(), release: (item) => void this.release(item) });
     this.btns = new KhoNongButtons({ shop: () => this.openShop(), kho: () => this.openKho() });
@@ -112,15 +130,10 @@ export class NongTrai {
     this.the = new VatNuoiThe(f, () => this.s);
     this.vuot = new VuotVe({ farm: f, the: this.the, player: d.player, state: () => this.s, float: (text, at) => d.garden.floatAt({ text, sub: null }, at) });
     this.dat = new DatDiDao({ farm: f, the: this.the, player: d.player, state: () => this.s, column: () => this.btns?.shopEl ?? null, cam: d.cam });
-    d.garden.hideShopButton(); // map Nông trại không có nút Cửa hàng gia viên (R-VUON-14)
-    this.sync(); // bỏ đàn mẫu của đặc tả (Canvas 3D) ngay — chưa nạp xong = trống, không con ảo (L-32)
-    const to: Partial<Record<FarmSpot, [number, number]>> = {
-      ga: [f.coop.rect.x1 + 1, (f.coop.rect.z0 + f.coop.rect.z1) / 2],
-      bo: [f.pen.trough.x + f.pen.out.x * 1.45, f.pen.trough.z + f.pen.out.z * 1.45],
-      ben: [f.fishing[0].stand.x, f.fishing[0].stand.z],
-      ao: f.pondSign ? [f.pondSign.rect.x0 - 0.6, (f.pondSign.rect.z0 + f.pondSign.rect.z1) / 2] : [f.fishing[0].stand.x, f.fishing[0].stand.z],
-      ...(f.feeder ? { thung: [(f.feeder.rect.x0 + f.feeder.rect.x1) / 2, f.feeder.rect.z1 + 0.8] as [number, number] } : {}),
-    };
+  }
+
+  /** Thử trên Console: trạng thái, bấm nút, nhảy tới công trình (`toi('ga' | 'bo' | 'ben' | 'ao')`). */
+  private console(f: Farm3D, d: NongTraiDeps, to: Partial<Record<FarmSpot, [number, number]>>): void {
     Object.assign(window, {
       __hocXaNong: {
         state: () => this.s,
@@ -217,10 +230,14 @@ export class NongTrai {
     if (!f) return;
     this.d.overview?.(!!this.kho?.isOpen);
     const fish = f.fishing.map((s) => s.rect);
-    const area = { coop: f.coop.rect, pen: f.pen.rect, fish, trellis: f.trellis?.rect ?? null, trellisX: f.trellis ? (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 : 0, sign: f.pondSign?.rect, feeder: f.feeder?.rect };
+    const area = { coop: f.coop?.rect ?? null, pen: f.pen?.rect ?? null, fish, trellis: f.trellis?.rect ?? null, trellisX: f.trellis ? (f.trellis.rect.x0 + f.trellis.rect.x1) / 2 : 0, sign: f.pondSign?.rect, feeder: f.feeder?.rect };
     const panel = this.ask.isOpen || this.ao.isOpen || !!this.kho?.isOpen || !!this.shop?.isOpen || !!this.thung?.isOpen;
     this.spot = hidden || panel ? null : farmSpotAt(pos, area);
-    this.btns?.set(!hidden && !this.ao.isOpen && !this.shop?.isOpen && !this.thung?.isOpen); // kho mở vẫn thấy 2 nút (như mẫu kho.png)
+    // khu nhà gộp nông trại (V-335): trong khu chuồng → cột Cửa hàng nông trại + Kho; ở sân → nút Cửa hàng gia viên như cũ (R-VUON-14)
+    const z = this.d.farmZone;
+    const inFarm = !z || (pos.x >= z[0] && pos.x <= z[2] && pos.z >= z[1] && pos.z <= z[3]);
+    if (this.btns) this.d.garden.hideShopButton(inFarm);
+    this.btns?.set(inFarm && !hidden && !this.ao.isOpen && !this.shop?.isOpen && !this.thung?.isOpen); // kho mở vẫn thấy 2 nút (như mẫu kho.png)
     this.the?.update(camera, this.now, hidden || panel);
     this.vuot?.update(hidden || panel || !!this.spot || this.fish.kind !== 'idle'); // đứng gần con → thẻ + ô phím E (R-NONG-19)
     this.dat?.update(dt, camera, hidden || panel); // con đang dắt theo sau, nút trên thẻ, dấu chân (R-NONG-20)
@@ -255,8 +272,8 @@ export class NongTrai {
   private anchorOf(s: FarmSpot): THREE.Vector3 {
     const f = this.d.farm;
     if (!f) return this.anchor;
-    if (s === 'ga') return this.anchor.copy(f.coop.nest).setY(f.coop.nest.y + 1.2);
-    if (s === 'bo') return this.anchor.copy(f.pen.trough).setY(f.pen.trough.y + ANCHOR_Y);
+    if (s === 'ga') return f.coop ? this.anchor.copy(f.coop.nest).setY(f.coop.nest.y + 1.2) : this.anchor;
+    if (s === 'bo') return f.pen ? this.anchor.copy(f.pen.trough).setY(f.pen.trough.y + ANCHOR_Y) : this.anchor;
     if (s === 'ao') return this.anchor.copy(f.pondSign?.at ?? f.fishing[0].stand);
     if (s === 'thung') return f.feeder ? this.anchor.copy(f.feeder.at) : this.anchor;
     if (s === 'ben') {
@@ -339,7 +356,7 @@ export class NongTrai {
       return true;
     }
     const p = f.pond;
-    if (!ground || Math.hypot(ground.x - p.x, ground.z - p.z) > p.r + 0.8) return false;
+    if (!ground || !p || Math.hypot(ground.x - p.x, ground.z - p.z) > p.r + 0.8) return false;
     this.openAo();
     return true;
   }

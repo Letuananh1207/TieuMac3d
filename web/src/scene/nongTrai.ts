@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import { lambert } from './materials';
-import { penSwap, stretchXAt, type FarmModelFit, type FarmSpec } from './nongSpec';
+import { farmHasPens, farmHasPond, farmPondGearOnly, penSwap, stretchXAt, type FarmModelFit, type FarmSpec } from './nongSpec';
 import type { GroundY } from './terrainHeight';
 import { addTrellis } from './nongGian';
 import { Flock } from './gaBay';
@@ -37,14 +37,15 @@ const CYL = new THREE.CylinderGeometry(1, 1, 1, 6);
 const SPHERE = new THREE.SphereGeometry(1, 8, 6);
 
 export interface Farm3D {
-  coop: { rect: Rect; nest: THREE.Vector3 };
-  pen: { rect: Rect; trough: THREE.Vector3; /** hướng ra phía máng cỏ */ out: { x: number; z: number } };
+  /** chuồng gà / chuồng bò — `null` ở cảnh chỉ có ao (ao làng, khu `ao` — V-335) */
+  coop: { rect: Rect; nest: THREE.Vector3 } | null;
+  pen: { rect: Rect; trough: THREE.Vector3; /** hướng ra phía máng cỏ */ out: { x: number; z: number } } | null;
   /** chỗ câu: đầu bến (đứng) hoặc từng đệm ngồi câu (V-123) — chỗ đứng / ngồi, phao, vùng hiện nút */
   fishing: FishSpot[];
   /** biển "Ao cá" (nút "Xem ao" — R-NONG-9) */
   pondSign: { rect: Rect; at: THREE.Vector3 } | null;
-  /** mặt ao (tâm + bán kính, m) — chạm ao mở bảng ao (R-NONG-9) */
-  pond: { x: number; z: number; r: number };
+  /** mặt ao (tâm + bán kính, m) — chạm ao mở bảng ao (R-NONG-9); `null` = cảnh không có ao (khu nhà — V-335, R-LANG-2) */
+  pond: { x: number; z: number; r: number } | null;
   /** giàn bầu bí — V-139: đã xoá khỏi nông trại; `null` khi spec không có `trellis` */
   trellis: { rect: Rect; roots: Record<'bau' | 'dua-leo', THREE.Vector3> } | null;
   pads: Pad[];
@@ -343,15 +344,59 @@ function addCowPen(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, y: num
  */
 export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, groundY: GroundY, rich = true): Farm3D | null {
   if (!f.enabled) return null;
-  const plan = f.roam ? roamPlan(f.roam, f.pond) : null; // ngày ra bãi, đêm về (V-196)
+  const hasPond = farmHasPond(f);
+  const gearOnly = farmPondGearOnly(f);
+  const pondAt = hasPond ? { x: f.pond.x, z: f.pond.z, r: f.pond.r } : null;
+  const pond = hasPond
+    ? gearOnly
+      ? addPond(scene, colliders, f, groundY(f.pond.pierFrom[0], f.pond.pierFrom[1]), rich, undefined, { deckY: groundY(f.pond.pierFrom[0], f.pond.pierFrom[1]) + f.pond.deckY })
+      : addPond(scene, colliders, f, groundY(f.pond.x, f.pond.z), rich)
+    : null;
+  const pens = farmHasPens(f) ? addPens(scene, colliders, f, groundY, rich, hasPond && !gearOnly ? pondAt : null) : null;
+  return {
+    coop: pens ? { rect: pens.coop.rect, nest: pens.coop.nest } : null,
+    pen: pens ? { rect: pens.pen.rect, trough: pens.pen.trough, out: pens.pen.out } : null,
+    fishing: pond?.spots ?? [],
+    pondSign: pond?.sign ?? null,
+    pond: pondAt,
+    trellis: pens?.tr ? { rect: pens.tr.rect, roots: pens.tr.roots } : null,
+    pads: pond?.pads ?? [],
+    bobber: pond?.bobber ?? NO_BOBBER,
+    feeder: pens?.feeder ?? null,
+    animals: () => pens?.animals() ?? { ga: [], bo: [], vit: [], ngong: [], tho: [], y: 0 },
+    baseY: (k, i) => pens?.baseY(k, i) ?? 0,
+    hold: (k, i, sec, fx, fz) => pens?.hold(k, i, sec, fx, fz),
+    pet: (k, i, big) => pens?.pet(k, i, big),
+    lead: (k, i, to, snap) => pens?.lead(k, i, to, snap),
+    hour: () => pens?.hour() ?? null,
+    roamHours: pens?.roamHours ?? null,
+    setHour: (h) => pens?.setHour(h),
+    setCoop: (grain, eggs) => pens?.setCoop(grain, eggs),
+    setPen: (hay, milk) => pens?.setPen(hay, milk),
+    setHerd: (brownHens, cows, n) => pens?.setHerd(brownHens, cows, n),
+    setVine: (vine, look) => pens?.setVine(vine, look),
+    setPondLock: (on) => pond?.setLock(on),
+    setPondFish: (n) => pond?.setFish(n),
+    update(dt, eye, player) {
+      pens?.update(dt, eye, player);
+      pond?.update(dt);
+    },
+  };
+}
+
+/** Cảnh không có ao: phao không bao giờ hiện. */
+const NO_BOBBER = { set: () => undefined, update: () => undefined, active: false, at: new THREE.Vector3() } as unknown as Bobber;
+
+/** Chuồng gà + chuồng bò + giàn + thùng thức ăn + vịt / ngỗng / thỏ (khu `du`, `chuong`); [pond] = ao cho vịt bơi (`null` = không ao). */
+function addPens(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, groundY: GroundY, _rich: boolean, pond: { x: number; z: number; r: number } | null) {
+  const plan = f.roam ? roamPlan(f.roam, pond) : null; // ngày ra bãi, đêm về (V-196)
   const coop = addCoop(scene, colliders, f, groundY(f.coop.x, f.coop.z), plan);
-  const pond = addPond(scene, colliders, f, groundY(f.pond.x, f.pond.z), rich);
   const pen = addCowPen(scene, colliders, f, groundY(f.cowPen.x, f.cowPen.z), plan);
   const tr = f.trellis ? addTrellis(scene, colliders, { ...f, trellis: f.trellis }, groundY) : null;
   const feeder = f.feeder ? addFeeder(scene, colliders, f, groundY(f.feeder.x, f.feeder.z)) : null;
   const yAt = groundY(f.coop.x, f.coop.z);
   // vịt · ngỗng · thỏ (V-196; model Tripo V-20261122-197, thiếu file → khối tạm), tim vuốt ve (R-NONG-19)
-  const thu = new ThuDan(scene, { coop: coop.rect, avoid: coop.avoid, pen: pen.inner, y: yAt, waterY: groundY(f.pond.x, f.pond.z) + 0.06, pond: f.pond }, plan);
+  const thu = new ThuDan(scene, { coop: coop.rect, avoid: coop.avoid, pen: pen.inner, y: yAt, waterY: pond ? groundY(pond.x, pond.z) + 0.06 : yAt, pond }, plan);
   const hearts = new TimBay(scene);
   let hour: number | null = null;
   const spotsOf = (k: AnimalKind): readonly { x: number; z: number }[] => (k === 'ga' ? coop.flock.spots() : k === 'bo' ? pen.cows.map((c) => c.root.position) : thu.spots(k));
@@ -359,16 +404,7 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
   // sổ Quanh ta (R-VAT-1): bong bóng 鸡 牛 鸭子 鹅 兔子 đi theo từng con đang ở nông trại
   const yOf = (k: AnimalKind, i: number): number => (k === 'ga' || k === 'bo' ? yAt : thu.baseY(k, i));
   for (const k of CON_NONG) vatNeo.setParts(quanhKey.con(k), () => spotsOf(k).map((p, i) => ({ x: p.x, z: p.z, top: yOf(k, i) + lift[k], r: 0.4 })));
-  return {
-    coop: { rect: coop.rect, nest: coop.nest },
-    pen: { rect: pen.rect, trough: pen.trough, out: pen.out },
-    fishing: pond.spots,
-    pondSign: pond.sign,
-    pond: { x: f.pond.x, z: f.pond.z, r: f.pond.r },
-    trellis: tr ? { rect: tr.rect, roots: tr.roots } : null,
-    pads: pond.pads,
-    bobber: pond.bobber,
-    feeder,
+  const api: Pick<Farm3D, 'animals' | 'baseY' | 'hold' | 'pet' | 'lead' | 'hour' | 'roamHours' | 'setHour' | 'setCoop' | 'setPen' | 'setHerd' | 'setVine' | 'update'> = {
     animals: () => ({ ga: spotsOf('ga'), bo: spotsOf('bo'), vit: spotsOf('vit'), ngong: spotsOf('ngong'), tho: spotsOf('tho'), y: yAt }),
     baseY: (k, i) => (k === 'ga' || k === 'bo' ? yAt : thu.baseY(k, i)),
     hold(k, i, sec, fx, fz) {
@@ -412,15 +448,13 @@ export function addFarm(scene: THREE.Scene, colliders: Colliders, f: FarmSpec, g
     setVine(vine, look) {
       tr?.vines[vine].set(look);
     },
-    setPondLock: (on) => pond.setLock(on),
-    setPondFish: (n) => pond.setFish(n),
     update(dt, eye, player) {
       tr?.fade(dt, eye);
       coop.flock.update(dt);
       for (const cow of pen.cows) cow.update(dt, { hay: pen.hayIn.visible, player, hour });
       thu.update(dt);
       hearts.update(dt, eye);
-      pond.update(dt);
     },
   };
+  return { ...api, coop, pen, tr, feeder };
 }

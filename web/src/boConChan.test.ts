@@ -9,7 +9,7 @@ import { resolveSceneSpec } from './scene/specCheck';
 import { COW_HEIGHT } from './scene/nongVat';
 
 const COW = new URL('../../design/models/bo-con.glb', import.meta.url);
-const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nong-trai.json', import.meta.url), 'utf8')));
+const nongTrai = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../design/scene/nha-ta.json', import.meta.url), 'utf8')));
 
 /** Đỉnh bò như `addCow` (hệ bò: mét, mặt +z, chân y 0, tâm ngang ở gốc) — x, y, z liền nhau. */
 async function cowPoints(): Promise<Float32Array> {

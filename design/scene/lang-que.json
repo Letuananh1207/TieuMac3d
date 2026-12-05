@@ -358,6 +358,19 @@
       "width": 1.8,
       "dirt": true,
       "color": "#b39a74"
+    },
+    {
+      "from": [
+        -9,
+        1.5
+      ],
+      "to": [
+        -9,
+        7.4
+      ],
+      "width": 1.4,
+      "dirt": true,
+      "color": "#b39a74"
     }
   ],
   "buildingStyle": {
@@ -1053,6 +1066,56 @@
     },
     "colors": {
       "stoneDark": "#a59d8c"
+    }
+  },
+  "farm": {
+    "enabled": true,
+    "khu": "ao",
+    "pond": {
+      "x": -9,
+      "z": 14.6,
+      "r": 3.1,
+      "pier": false,
+      "pierFrom": [
+        -9,
+        7.6
+      ],
+      "pierEnd": [
+        -9,
+        11.1
+      ],
+      "pierWidth": 1.4,
+      "deckY": 0.36,
+      "fish": 0,
+      "seats": [
+        {
+          "angle": -90
+        }
+      ],
+      "seatDist": 4,
+      "seatCast": 2.2,
+      "seatSize": 0.38,
+      "seatGearOnCast": true,
+      "sign": {
+        "angle": -78,
+        "dist": 7.67,
+        "face": -45,
+        "text": "Ao cá"
+      }
+    },
+    "colors": {
+      "bamboo": "#c9a86a",
+      "wood": "#8a6448",
+      "darkWood": "#5a4636",
+      "tile": "#4a5050",
+      "straw": "#e0bf6a",
+      "stone": "#5a564f",
+      "water": "#6fa9a0",
+      "leaf": "#55803a",
+      "lily": "#5a8a48",
+      "chicken": "#f6f1e6",
+      "hen": "#c88a52",
+      "cow": "#e2b04a"
     }
   }
 }

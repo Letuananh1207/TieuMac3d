@@ -57,7 +57,7 @@ export class DatDiDao {
     d.the.addRow(this.nut.el);
     this.chiBao = new ChiBaoDat({ open: () => this.lookAtPet(), release: () => this.set(null) });
     const f = d.farm;
-    this.obstacles = [f.coop.rect, f.pen.rect, ...(f.feeder ? [f.feeder.rect] : []), ...(f.pondSign ? [f.pondSign.rect] : []), f.pond];
+    this.obstacles = [...(f.coop ? [f.coop.rect] : []), ...(f.pen ? [f.pen.rect] : []), ...(f.feeder ? [f.feeder.rect] : []), ...(f.pondSign ? [f.pondSign.rect] : []), ...(f.pond ? [f.pond] : [])];
   }
 
   /** Con đang dắt (thử trên Console — `__hocXaNong.dat()`). */
