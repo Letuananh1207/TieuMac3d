@@ -4,10 +4,13 @@
  * - bộ v2 2026-11-24.9/.10 (`tool/cat_tro_cung_ngoc_v2.py` → `viTriV2.json`, `tuThe.json`): 4 màn chơi riêng — nền sạch `<trò>-nen`,
  *   khung đề / ô điểm / nút đóng / mạng riêng từng trò (`cc-` câu cá · `dc-` đưa cá · `xn-` xâu ngọc · `mn-` mò ngọc), vật chơi, và
  *   **Tiểu Mặc 4 tư thế** mỗi trò `tm-<trò>-<chờ|đúng|sai|làm>` (R-TRO-17).
+ * - bộ Dây ngọc 2026-12-05.1 (khối `dn` của `tool/cat_tro_cung_ngoc_v2.py` → `dnHinh.json`): hạt ngọc, khe, đá, dây, xoáy, vỏ sò,
+ *   Long Nữ 4 tư thế (`dn-*`) — chỗ đặt do code, `DN_THAN` = hộp thân vật trong hình (kéo giãn / điểm neo).
  */
 import viTriRaw from './viTri.json';
 import viTriV2Raw from './viTriV2.json';
 import tuTheRaw from './tuThe.json';
+import dnHinhRaw from './dnHinh.json';
 
 const FILES = import.meta.glob<string>('./*.webp', { eager: true, import: 'default' });
 
@@ -24,6 +27,9 @@ export const TEN_HINH = [
   'xn-nen', 'xn-khung', 'xn-diem', 'xn-dong', 'xn-mang', 'xn-ngoc', 'xn-nhan',
   // v2: mò ngọc trai
   'mn-nen', 'mn-khung', 'mn-diem', 'mn-dong', 'mn-loa', 'mn-mang', 'mn-mang-tat', 'mn-trai', 'mn-ngoc',
+  // Dây ngọc thành câu (2026-12-05.1)
+  'dn-hat', 'dn-hat-dai', 'dn-hat-sang', 'dn-khe', 'dn-da', 'dn-sao', 'dn-day', 'dn-xoay', 'dn-xoay-nhanh',
+  'dn-vo', 'dn-vo-nap', 'dn-vo-ban', 'dn-ln-vo', 'dn-ln-khen', 'dn-ln-tiec', 'dn-ln-chi',
   // Tiểu Mặc
   ...(['cc', 'dc', 'xn', 'mn'] as const).flatMap((g) => (['cho', 'dung', 'sai', 'lam'] as const).map((m) => `tm-${g}-${m}` as const)),
 ] as const;
@@ -54,7 +60,11 @@ export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'm
 export type ViTri = readonly [number, number, number, number];
 /** Hình nền (cả màn) — không có chỗ đặt. */
 export type NenTro = 'nen' | 'cc-nen' | 'dc-nen' | 'xn-nen' | 'mn-nen';
-export const VI_TRI = { ...viTriRaw, ...viTriV2Raw } as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
+export const VI_TRI = { ...viTriRaw, ...viTriV2Raw, ...dnHinhRaw.vi } as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
+
+/** Hình Dây ngọc (`dn-*`): hộp thân vật trong hình (x, y, rộng, cao — đơn vị hiển thị). `dn-day`: x = tâm nút trái, rộng = tới tâm
+ * nút phải, y = tâm sợi; `dn-day-giua`: lát giữa được giãn (x, rộng). Long Nữ: x, y = tâm mặt. */
+export const DN_THAN = dnHinhRaw.than as unknown as Readonly<Record<'dn-day-giua' | Extract<HinhTro, `dn-${string}`>, ViTri>>;
 
 /** Sprite Tiểu Mặc: điểm neo (giữa đáy thuyền / chân, hoặc giữa tóc khi bơi) + đầu cần câu, trong hình, đơn vị khung. */
 export interface TuTheHinh {

@@ -3,15 +3,16 @@
  * dụ là **dây hạt ngọc nằm ngang** trôi chậm sang phải về **xoáy nước**; câu 1–6 chỗ của từ là khe trống — Long Nữ (giữa dưới) giơ vỏ sò
  * giữ ngọc đang nạp + 2 ngọc bên cạnh; chọn ngọc, ngắm, bắn (chạm / kéo lên dây rồi nhấc ngón; máy tính ↑ ↓ / 1 2 3 chọn, ← → ngắm, Space
  * bắn). Câu 7–8 từ bị đổi chỗ — chạm 2 hạt để đổi lại. Đúng → ngọc khớp, dây sáng lan, đọc câu, dây lùi; sai → ngọc đá xám rơi, dây
- * nhanh hơn; dây chạm xoáy → bị kéo về đầu, mất combo. Tiểu Mặc đầu án trái 4 tư thế (R-TRO-17). Long Nữ, ngọc, dây, xoáy là **hình vẽ
- * code tạm** — chờ ảnh Gemini (`docs/phieu_thiet_ke/2026-12-04-tro-day-ngoc.md`). Luật thuần `games/tuVungTro/dayNgoc.ts`. Cùng tầng `main.ts`.
+ * nhanh hơn; dây chạm xoáy → bị kéo về đầu, mất combo. Tiểu Mặc đầu án trái 4 tư thế (R-TRO-17). Long Nữ, ngọc, khe, dây, xoáy, vỏ sò
+ * là sprite `dn-*` (thiết kế 2026-12-05.1, `docs/phieu_thiet_ke/2026-12-04-tro-day-ngoc.md`) — hạt / khe / dây kéo giãn ngang theo số
+ * chữ (hai đầu giữ, lát giữa giãn), lòng kem để code viết chữ. Luật thuần `games/tuVungTro/dayNgoc.ts`. Cùng tầng `main.ts`.
  */
 import { nghiaNgan } from './games/tuVungTro/de';
 import { chuTrenNgoc, rongHat, VanDay, type CauDay, type SuKienDay } from './games/tuVungTro/dayNgoc';
 import { TuThe } from './games/tuVungTro/tuThe';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import { MAU_CHU } from './tuVungTroVe';
-import type { TroArt } from './ui/tro/troArt';
+import { DN_THAN, VI_TRI, type Anh, type HinhTro, type TroArt, type ViTri } from './ui/tro/troArt';
 import { FONT_HAN, FONT_VIET, napChu, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, MAU_DUNG, MAU_SAI, PhanHoi } from './ui/tro/troHieuUng';
 import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
@@ -43,6 +44,51 @@ export interface DayNgocMo {
   doc(t: Tu, cau: boolean): void;
   /** cắt chuỗi đúng của tiếng combo (dây bị cuốn) */
   catChuoi(): void;
+}
+
+/** Vỏ sò hiện khung "vừa bắn" (giây). */
+const T_BAN = 0.3;
+/** Lát giữa của khe nét đứt được lặp (đơn vị hình — ~ một nét + một khoảng). */
+const LAT_KHE = 7;
+
+/**
+ * Vẽ hình [a] kéo giãn ngang để **thân** ([than], đơn vị hình [vi]) phủ đúng hộp tâm ([cx], [cy]) rộng [w] cao [h]: hai đầu giữ tỉ lệ,
+ * lát giữa (cột tâm thân) giãn — [lat] > 0 thì lặp lát rộng [lat] thay vì giãn (nét đứt). Hộp hẹp hơn thân → co cả hình.
+ */
+function veGian(g: CanvasRenderingContext2D, a: Anh, than: ViTri, vi: ViTri, cx: number, cy: number, w: number, h: number, lat = 0): void {
+  const [tx, ty, tw, th] = than;
+  const W = vi[2];
+  const H = vi[3];
+  const k = a.w / W;
+  const s = h / th;
+  const top = cy - h / 2 - ty * s;
+  if (w <= tw * s + 0.5) {
+    const sx = w / tw;
+    g.drawImage(a.img, cx - w / 2 - tx * sx, top, W * sx, H * s);
+    return;
+  }
+  const tc = tx + tw / 2;
+  const L = cx - w / 2 - tx * s;
+  const R = cx + w / 2 + (W - tx - tw) * s;
+  const mL = L + tc * s;
+  const mR = R - (W - tc) * s;
+  g.drawImage(a.img, 0, 0, tc * k, a.h, L, top, tc * s, H * s);
+  g.drawImage(a.img, tc * k, 0, a.w - tc * k, a.h, mR, top, (W - tc) * s, H * s);
+  if (!lat) {
+    g.drawImage(a.img, tc * k - 1, 0, 2, a.h, mL - 0.5, top, mR - mL + 1, H * s);
+    return;
+  }
+  const sx0 = (tc - lat / 2) * k;
+  for (let x = mL; x < mR - 0.25; x += lat * s) {
+    const dw = Math.min(lat * s, mR - x);
+    g.drawImage(a.img, sx0, 0, (dw / s) * k, a.h, x, top, dw + 0.3, H * s);
+  }
+}
+
+/** Vẽ hình [ten] tỉ lệ [s] (điểm màn / đơn vị hình) sao cho điểm ([px], [py]) của hình (đơn vị hình) nằm ở ([x], [y]). */
+function veTai(g: CanvasRenderingContext2D, art: TroArt, ten: HinhTro, x: number, y: number, px: number, py: number, s = 1): void {
+  const [, , W, H] = VI_TRI[ten as keyof typeof VI_TRI];
+  g.drawImage(art[ten].img, x - px * s, y - py * s, W * s, H * s);
 }
 
 /** Chữ nhiều dòng giữa ô đề (nghĩa câu dài): co cỡ tới khi vừa [dong] dòng. */
@@ -106,6 +152,7 @@ export class DayNgocCanh implements TroCanh {
   private giu = false;
   private tSang = -9;
   private tCuon = -9;
+  private tBan = -9;
   private tCau = 0;
   private noi: { chu: string; t: number; dung: boolean } | null = null;
   private tTruoc = -1;
@@ -148,9 +195,11 @@ export class DayNgocCanh implements TroCanh {
     const c = this.van.hienTai;
     veTieuMac(g, this.art, 'xn', this.tm.ma(t), TIEU_MAC.x, TIEU_MAC.y);
     this.veXoay(g, t);
+    this.veLongNu(g, t, c);
+    // vỏ sò sau dây (đỉnh vỏ chạm đáy hạt), ngọc nạp trước dây
+    if (c?.kieu === 'dien') this.veVoSo(g, t);
     if (c) this.veDay(g, c, t);
     if (c?.kieu === 'dien' && !this.van.daKhop) this.veNgam(g, c, t);
-    this.veLongNu(g, t, c);
     if (c?.kieu === 'dien') this.veVo(g, c, t);
     if (this.bay) {
       const b = this.bay;
@@ -240,36 +289,15 @@ export class DayNgocCanh implements TroCanh {
     }
   }
 
-  /** Xoáy nước (code tạm): đĩa nước xanh sẫm + 3 vệt xoắn xoay; dây vừa bị cuốn → xoáy mạnh. */
+  /** Xoáy nước (sprite xoay quanh tâm); dây vừa bị cuốn → xoáy quay nhanh (bọt, tia nước). */
   private veXoay(g: CanvasRenderingContext2D, t: number): void {
-    const manh = t - this.tCuon < 1 ? 3 : 1;
-    const a = this.ph.giam ? 0 : t * 1.4 * manh;
+    const nhanh = t - this.tCuon < 1;
+    const ten = nhanh ? 'dn-xoay-nhanh' : 'dn-xoay';
+    const [, , W, H] = VI_TRI[ten];
     g.save();
     g.translate(XOAY.x, XOAY.y);
-    const gr = g.createRadialGradient(0, 0, 4, 0, 0, XOAY.r);
-    gr.addColorStop(0, 'rgba(20,60,90,.95)');
-    gr.addColorStop(0.6, 'rgba(40,120,150,.75)');
-    gr.addColorStop(1, 'rgba(120,210,220,.15)');
-    g.beginPath();
-    g.ellipse(0, 0, XOAY.r, XOAY.r * 1.15, 0, 0, Math.PI * 2);
-    g.fillStyle = gr;
-    g.fill();
-    g.lineCap = 'round';
-    for (let j = 0; j < 3; j++) {
-      g.beginPath();
-      for (let s = 0; s <= 24; s++) {
-        const u = s / 24;
-        const r = XOAY.r * (1 - u * 0.9);
-        const goc = a + j * ((Math.PI * 2) / 3) + u * Math.PI * 2.2;
-        const x = Math.cos(goc) * r;
-        const y = Math.sin(goc) * r * 1.15;
-        if (s) g.lineTo(x, y);
-        else g.moveTo(x, y);
-      }
-      g.strokeStyle = `rgba(220,250,255,${0.55 - j * 0.1})`;
-      g.lineWidth = 3 - j * 0.6;
-      g.stroke();
-    }
+    if (!this.ph.giam) g.rotate(t * (nhanh ? 4.2 : 1.4));
+    g.drawImage(this.art[ten].img, -W / 2, -H / 2, W, H);
     g.restore();
     // vệt nước hút về xoáy
     if (!this.ph.giam) {
@@ -299,21 +327,24 @@ export class DayNgocCanh implements TroCanh {
     const nay = (x: number) => (this.ph.giam ? 0 : Math.sin(t * 2.2 - x * 0.02) * 2.5);
     g.save();
     g.globalAlpha = vao;
-    // sợi dây vàng
-    g.beginPath();
-    for (let x = x0 - 18; x <= x1 + 18; x += 12) {
-      if (x === x0 - 18) g.moveTo(x, DAY_Y + nay(x));
-      else g.lineTo(x, DAY_Y + nay(x));
-    }
-    g.strokeStyle = '#C99A3A';
-    g.lineWidth = 3;
-    g.stroke();
-    // nút mây hai đầu
-    for (const x of [x0 - 18, x1 + 18]) {
-      g.beginPath();
-      g.arc(x, DAY_Y + nay(x), 5, 0, Math.PI * 2);
-      g.fillStyle = '#E2B85A';
-      g.fill();
+    // sợi lụa vàng (sprite dn-day): nút mây hai đầu giữ, sợi giữa giãn theo từng đoạn 12 điểm (nảy nhẹ)
+    {
+      const a = this.art['dn-day'];
+      const [tx, ty, tw, th] = DN_THAN['dn-day'];
+      const [gx, , gw] = DN_THAN['dn-day-giua'];
+      const [, , W, H] = VI_TRI['dn-day'];
+      const k = a.w / W;
+      const top = (x: number) => DAY_Y + nay(x) - ty - th / 2;
+      const xa = x0 - 18;
+      const xb = x1 + 18;
+      const mL = xa - tx + gx;
+      const mR = xb - (tx + tw - gx - gw);
+      for (let x = mL; x < mR; x += 12) {
+        const dw = Math.min(12, mR - x);
+        g.drawImage(a.img, (gx + gw / 2) * k - 1, 0, 2, a.h, x - 0.3, top(x + dw / 2), dw + 0.6, H);
+      }
+      g.drawImage(a.img, 0, 0, gx * k, a.h, xa - tx, top(xa), gx, H);
+      g.drawImage(a.img, (gx + gw) * k, 0, a.w - (gx + gw) * k, a.h, mR, top(xb), W - gx - gw, H);
     }
     const sang = t - this.tSang;
     for (let k = 0; k < n; k++) {
@@ -327,27 +358,34 @@ export class DayNgocCanh implements TroCanh {
       if (c.kieu === 'dien' && k === c.khe && !v.daKhop) this.veKhe(g, x, y, rongHat(c.manh[c.khe]), t);
       else this.veHat(g, x + lac, y, chuTrenNgoc(v.hien[k]), { sang: s + (v.daKhop ? 0.25 : 0), chon, xanh: v.daKhop && k === c.khe });
     }
+    // bụi sao vàng + ngọc toả ra ở hạt vừa khớp
+    if (v.daKhop && sang < T_SANG && c.kieu === 'dien') {
+      const u = sang / T_SANG;
+      const [sx, sy, sw, sh] = DN_THAN['dn-sao'];
+      g.globalAlpha = vao * (1 - u * u);
+      veTai(g, this.art, 'dn-sao', v.tamHat(c.khe), DAY_Y, sx + sw / 2, sy + sh / 2, 0.8 + u * 0.5);
+    }
     g.restore();
   }
 
-  /** Khe trống: hạt rỗng nét đứt, nhấp nháy. */
+  /** Khe trống: vòng vàng nét đứt đôi, lòng sáng mờ (sprite dn-khe giãn theo số chữ), nhấp nháy. */
   private veKhe(g: CanvasRenderingContext2D, x: number, y: number, w: number, t: number): void {
-    const h = H_HAT;
     const p = this.ph.giam ? 0.6 : 0.45 + 0.35 * Math.sin(t * 5);
     g.save();
+    // lòng khe sáng mờ cho nổi trên nền xà cừ
     g.beginPath();
-    g.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
-    g.fillStyle = `rgba(255,250,230,${0.25 + p * 0.25})`;
+    g.roundRect(x - w / 2 + 3, y - H_HAT / 2 + 3, w - 6, H_HAT - 6, (H_HAT - 6) / 2);
+    g.fillStyle = `rgba(255,250,230,${0.22 + p * 0.22})`;
     g.fill();
-    g.setLineDash([6, 4]);
-    g.lineDashOffset = this.ph.giam ? 0 : -t * 12;
-    g.lineWidth = 2.4;
-    g.strokeStyle = `rgba(226,184,90,${0.6 + p * 0.4})`;
-    g.stroke();
+    g.globalAlpha *= 0.6 + p * 0.4;
+    veGian(g, this.art['dn-khe'], DN_THAN['dn-khe'], VI_TRI['dn-khe'], x, y, w, H_HAT, LAT_KHE);
     g.restore();
   }
 
-  /** Một hạt ngọc mang [chu] (code tạm): viên thuốc xà cừ, lòng kem, vệt ánh chạy; [xam] = ngọc đá. */
+  /**
+   * Một hạt ngọc mang [chu] (sprite xà cừ viền vàng, lòng kem trống — chữ viết đè): 1 chữ hạt vuông bo `dn-hat`, nhiều chữ viên thuốc
+   * `dn-hat-dai` giãn theo số chữ; [sang] / [chon] → quầng vàng `dn-hat-sang`; [xam] → đá xám nứt `dn-da`.
+   */
   private veHat(
     g: CanvasRenderingContext2D,
     x: number,
@@ -360,40 +398,31 @@ export class DayNgocCanh implements TroCanh {
     const h = H_HAT * k;
     g.save();
     g.globalAlpha *= o.alpha ?? 1;
-    if ((o.sang ?? 0) > 0 || o.chon) {
-      g.beginPath();
-      g.roundRect(x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10, h / 2 + 5);
-      g.fillStyle = o.chon ? 'rgba(255,214,90,.75)' : `rgba(255,240,170,${Math.min(0.85, o.sang ?? 0)})`;
-      g.fill();
-    }
-    const gr = g.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
     if (o.xam) {
-      gr.addColorStop(0, '#C9CBCD');
-      gr.addColorStop(1, '#7E8387');
-    } else {
-      gr.addColorStop(0, '#FFFFFF');
-      gr.addColorStop(0.35, '#F4DDEB');
-      gr.addColorStop(0.7, '#CFEFF0');
-      gr.addColorStop(1, '#E9D3F2');
+      const [tx, ty, tw, th] = DN_THAN['dn-da'];
+      const s = (h * 1.05) / th;
+      veTai(g, this.art, 'dn-da', x, y, tx + tw / 2, ty + th / 2, s);
+      vietChu(g, chu, x, y + 1.5 * k, { size: 19 * k, font: FONT_HAN, color: '#55595C', maxW: tw * s - 12 * k });
+      g.restore();
+      return;
     }
-    g.beginPath();
-    g.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
-    g.fillStyle = gr;
-    g.fill();
-    g.lineWidth = 2;
-    g.strokeStyle = o.xanh ? MAU_DUNG : o.xam ? '#5F6468' : '#B88F4A';
-    g.stroke();
-    // lòng kem cho chữ dễ đọc
-    g.beginPath();
-    g.roundRect(x - w / 2 + 5 * k, y - h / 2 + 5 * k, w - 10 * k, h - 10 * k, (h - 10 * k) / 2);
-    g.fillStyle = o.xam ? 'rgba(210,212,214,.9)' : 'rgba(251,244,228,.9)';
-    g.fill();
-    // vệt ánh xà cừ
-    g.beginPath();
-    g.ellipse(x - w / 2 + 12 * k, y - h / 2 + 9 * k, 7 * k, 3.5 * k, -0.5, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(255,255,255,.95)';
-    g.fill();
-    vietChu(g, chu, x, y + 1.5 * k, { size: 21 * k, font: FONT_HAN, color: o.xam ? '#6A6E72' : MAU_CHU, maxW: w - 14 * k });
+    const quang = o.chon ? 1 : Math.min(1, o.sang ?? 0);
+    if (quang > 0) {
+      g.save();
+      g.globalAlpha *= quang;
+      veGian(g, this.art['dn-hat-sang'], DN_THAN['dn-hat-sang'], VI_TRI['dn-hat-sang'], x, y, w, h);
+      g.restore();
+    }
+    const ten = w > h * 1.3 ? 'dn-hat-dai' : 'dn-hat';
+    veGian(g, this.art[ten], DN_THAN[ten], VI_TRI[ten], x, y, w, h);
+    if (o.xanh) {
+      g.beginPath();
+      g.roundRect(x - w / 2 + 1, y - h / 2 + 1, w - 2, h - 2, h / 2.6);
+      g.lineWidth = 2;
+      g.strokeStyle = MAU_DUNG;
+      g.stroke();
+    }
+    vietChu(g, chu, x, y + 1.5 * k, { size: 21 * k, font: FONT_HAN, color: MAU_CHU, maxW: w - 18 * k });
     g.restore();
   }
 
@@ -442,35 +471,15 @@ export class DayNgocCanh implements TroCanh {
     return out;
   }
 
-  /** Vỏ sò Long Nữ giơ (code tạm) + ngọc nạp + ngọc chờ. */
+  /** Vỏ sò quạt Long Nữ giơ trên đầu (sprite): nghỉ · nạp sáng (đang ngắm) · vừa bắn (bọt + vệt lên). Ngọc nạp nằm giữa lòng vỏ. */
+  private veVoSo(g: CanvasRenderingContext2D, t: number): void {
+    const ten = t - this.tBan < T_BAN ? 'dn-vo-ban' : this.giu || this.ngamHien ? 'dn-vo-nap' : 'dn-vo';
+    const [tx, ty, tw, th] = DN_THAN[ten];
+    veTai(g, this.art, ten, VO.x, VO.y - 12, tx + tw / 2, ty + th * 0.62);
+  }
+
+  /** Ngọc nạp (giữa lòng vỏ sò) + 2 ngọc chờ hai bên. */
   private veVo(g: CanvasRenderingContext2D, c: CauDay, t: number): void {
-    // vỏ sò quạt
-    g.save();
-    g.translate(VO.x, VO.y + 14);
-    g.beginPath();
-    g.moveTo(0, 18);
-    for (let i = 0; i <= 8; i++) {
-      const a = Math.PI + (i / 8) * Math.PI;
-      const r = 46 + (i % 2) * 4;
-      g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.55 + 6);
-    }
-    g.closePath();
-    const gr = g.createLinearGradient(0, -24, 0, 18);
-    gr.addColorStop(0, '#FFE3EC');
-    gr.addColorStop(1, '#F2A9BE');
-    g.fillStyle = gr;
-    g.fill();
-    g.strokeStyle = '#B9667E';
-    g.lineWidth = 1.6;
-    g.stroke();
-    for (let i = 1; i < 8; i++) {
-      const a = Math.PI + (i / 8) * Math.PI;
-      g.beginPath();
-      g.moveTo(0, 16);
-      g.lineTo(Math.cos(a) * 44, Math.sin(a) * 24 + 6);
-      g.stroke();
-    }
-    g.restore();
     const lo = this.bay ? this.bay.k : -1;
     for (const p of this.choNgoc(c)) {
       if (p.i === lo) continue;
@@ -480,146 +489,20 @@ export class DayNgocCanh implements TroCanh {
   }
 
   /**
-   * Long Nữ (code tạm): tóc đen búi, hai sừng rồng nhỏ vàng, áo hồng trắng + dải lụa ngọc, hai tay giơ vỏ sò. Khen → vỗ tay cười;
-   * tiếc → tay che miệng, mắt cụp; làm (ngắm) → nghiêng nhẹ.
+   * Long Nữ (sprite từ eo lên, đầu tâm LONG_NU): giơ vỏ sò (câu điền) · vỗ tay khen · che miệng tiếc · chỉ lên dây (câu sắp); nhún
+   * khi khen, thở nhẹ khi chờ, nghiêng theo chỗ ngắm.
    */
   private veLongNu(g: CanvasRenderingContext2D, t: number, c: CauDay | null): void {
     const ma = this.ln.ma(t);
     const giam = this.ph.giam;
     const nhun = ma === 'dung' && !giam ? -Math.abs(Math.sin(t * 9)) * 5 : giam ? 0 : Math.sin(t * 1.8) * 1.5;
     const ngh = ma === 'lam' || this.giu ? (this.xNgamAn(c) - VO.x) * 0.0006 : 0;
+    const ten = ma === 'dung' ? 'dn-ln-khen' : ma === 'sai' ? 'dn-ln-tiec' : c?.kieu === 'dien' ? 'dn-ln-vo' : 'dn-ln-chi';
+    const [nx, ny] = DN_THAN[ten];
     g.save();
     g.translate(LONG_NU.x, LONG_NU.y + nhun);
     g.rotate(ngh);
-    g.lineJoin = 'round';
-    g.lineCap = 'round';
-    // dải lụa bay sau lưng
-    g.strokeStyle = 'rgba(110,200,190,.85)';
-    g.lineWidth = 5;
-    const bay = giam ? 0 : Math.sin(t * 2) * 6;
-    g.beginPath();
-    g.moveTo(-26, 30);
-    g.bezierCurveTo(-50, 20 + bay, -56, 60 - bay, -70, 66);
-    g.moveTo(26, 30);
-    g.bezierCurveTo(50, 20 - bay, 56, 60 + bay, 70, 66);
-    g.stroke();
-    // thân áo
-    g.beginPath();
-    g.moveTo(-18, 18);
-    g.quadraticCurveTo(-34, 50, -40, 72);
-    g.lineTo(40, 72);
-    g.quadraticCurveTo(34, 50, 18, 18);
-    g.closePath();
-    g.fillStyle = '#FBE3EA';
-    g.fill();
-    g.strokeStyle = '#C77E95';
-    g.lineWidth = 1.5;
-    g.stroke();
-    // cổ áo chéo + đai ngọc
-    g.beginPath();
-    g.moveTo(-10, 18);
-    g.lineTo(6, 40);
-    g.moveTo(10, 18);
-    g.lineTo(-2, 30);
-    g.stroke();
-    g.fillStyle = '#6CC4B8';
-    g.fillRect(-22, 40, 44, 7);
-    // tay: chờ / làm → giơ vỏ sò (hai tay lên); khen → vỗ tay trước ngực; tiếc → một tay che miệng
-    const ve = (pts: number[]) => {
-      g.beginPath();
-      g.moveTo(pts[0], pts[1]);
-      for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
-      g.stroke();
-    };
-    g.strokeStyle = '#FBE3EA';
-    g.lineWidth = 11;
-    const vo = c?.kieu === 'dien';
-    if (ma === 'dung') {
-      const v = giam ? 0 : Math.abs(Math.sin(t * 14)) * 5;
-      ve([-16, 22, -24, 34, -6 - v, 20]);
-      ve([16, 22, 24, 34, 6 + v, 20]);
-    } else if (ma === 'sai') {
-      ve([-16, 22, -22, 10, -8, -2]);
-      ve([16, 22, 24, 40]);
-    } else if (vo) {
-      ve([-16, 22, -30, 0, -26, -40]);
-      ve([16, 22, 30, 0, 26, -40]);
-    } else {
-      ve([-16, 22, -26, 44]);
-      ve([16, 22, 32, 8, 40, -6]); // chỉ lên dây
-    }
-    // đầu
-    g.beginPath();
-    g.arc(0, 0, 17, 0, Math.PI * 2);
-    g.fillStyle = '#FBE6D6';
-    g.fill();
-    g.strokeStyle = '#B88A70';
-    g.lineWidth = 1.2;
-    g.stroke();
-    // tóc + búi
-    g.fillStyle = '#26303A';
-    g.beginPath();
-    g.arc(0, -3, 18, Math.PI * 1.02, Math.PI * 1.98);
-    g.quadraticCurveTo(10, -6, 0, -8);
-    g.quadraticCurveTo(-10, -6, -18, -3);
-    g.fill();
-    g.beginPath();
-    g.arc(0, -22, 8, 0, Math.PI * 2);
-    g.fill();
-    // sừng rồng nhỏ
-    g.strokeStyle = '#E2B13C';
-    g.lineWidth = 3;
-    for (const s of [-1, 1]) {
-      g.beginPath();
-      g.moveTo(s * 9, -15);
-      g.quadraticCurveTo(s * 16, -28, s * 12, -34);
-      g.moveTo(s * 14, -24);
-      g.lineTo(s * 19, -27);
-      g.stroke();
-    }
-    // trâm ngọc
-    g.beginPath();
-    g.arc(7, -24, 3, 0, Math.PI * 2);
-    g.fillStyle = '#7FD3C8';
-    g.fill();
-    // mắt + miệng
-    g.fillStyle = '#2A1A14';
-    g.strokeStyle = '#2A1A14';
-    g.lineWidth = 1.6;
-    for (const ex of [-6, 6]) {
-      if (ma === 'dung') {
-        g.beginPath();
-        g.arc(ex, 1, 3, Math.PI * 1.1, Math.PI * 1.9);
-        g.stroke();
-      } else if (ma === 'sai') {
-        g.beginPath();
-        g.moveTo(ex - 3, 0);
-        g.lineTo(ex + 3, 2);
-        g.stroke();
-      } else {
-        g.beginPath();
-        g.arc(ex, 1, 2.2, 0, Math.PI * 2);
-        g.fill();
-      }
-    }
-    g.fillStyle = 'rgba(240,140,150,.45)';
-    for (const ex of [-10, 10]) {
-      g.beginPath();
-      g.ellipse(ex, 7, 3.5, 2, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    if (ma !== 'sai') {
-      g.beginPath();
-      g.arc(0, 7, ma === 'dung' ? 4 : 2.6, 0.15 * Math.PI, 0.85 * Math.PI);
-      g.strokeStyle = '#A8464E';
-      g.stroke();
-    } else {
-      // tay che miệng
-      g.beginPath();
-      g.ellipse(-4, 9, 6, 4.5, 0, 0, Math.PI * 2);
-      g.fillStyle = '#F7D9C4';
-      g.fill();
-    }
+    veTai(g, this.art, ten, 0, 0, nx, ny);
     g.restore();
   }
 
@@ -703,6 +586,7 @@ export class DayNgocCanh implements TroCanh {
     const c = this.van.hienTai;
     if (!c || c.kieu !== 'dien' || this.van.daKhop || this.bay || this.van.daBo.has(this.nap)) return;
     this.bay = { k: this.nap, chu: c.ngoc[this.nap].han, x0: VO.x, y0: VO.y - 12, x1: Math.max(20, Math.min(824, x)), t };
+    this.tBan = t;
     this.tm.batDau(t);
     this.ln.batDau(t);
     this.m.am('vut');

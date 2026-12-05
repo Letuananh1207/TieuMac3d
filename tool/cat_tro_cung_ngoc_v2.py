@@ -8,6 +8,7 @@ Ra:  design/icons/tro-cung-ngoc/<tên>.png   (nguồn, nền trong suốt)
      web/src/ui/tro/tuThe.json                (sprite Tiểu Mặc: điểm neo + đầu cần câu trong hình, khung 844 × 390)
 
 Chạy lại:  C:/ai3d/gemini/venv/Scripts/python.exe -I tool/cat_tro_cung_ngoc_v2.py   (cần Pillow + numpy)
+           thêm đối số `dn` = chỉ khối Dây ngọc (`design/concept/tro-day-ngoc/` → `dn-*.webp` + `dnHinh.json`).
 
 Tên hình: cc- câu cá · dc- đưa cá · xn- xâu ngọc · mn- mò ngọc · tm-<trò>-<tư thế> Tiểu Mặc. Màn chọn màn giữ bộ hình cũ
 (`tool/cat_tro_cung_ngoc.py`).
@@ -318,7 +319,235 @@ def to_tu_the(tro: str, ma: str, s: float, neo: str, can=None, xoa=(), xoa_day=(
         print(f'{name:14s} {w2:4d} × {h2:<4d} {(OUT_WEB / f"{name}.webp").stat().st_size / 1024:6.1f} KB  {rec}')
 
 
+# ---------------- khối dn: Dây ngọc thành câu (thiết kế 2026-12-05.1, V-325) ----------------
+# Nguồn design/concept/tro-day-ngoc/{hat-ngoc,day-xoay,vo-so,long-nu}.png (tờ sprite nền trắng) → web/src/ui/tro/dn-*.webp, lưu ×2
+# cỡ hiển thị (khung 844 × 390). Chỗ đặt do code (`tuVungTroDay.ts`) — `dnHinh.json`: `vi` = [0, 0, rộng, cao] (cỡ hiển thị, cho
+# `VI_TRI`), `than` = hộp thân vật trong hình (đơn vị hiển thị) để code kéo giãn hạt / dây (3 lát: hai đầu giữ, giữa giãn) và đặt
+# điểm neo (đầu Long Nữ, lòng vỏ sò, tâm xoáy).
+
+DN_SRC = ROOT / 'design/concept/tro-day-ngoc'
+DN_K = 2  # lưu ×2 cỡ hiển thị
+DN: dict = {'vi': {}, 'than': {}}
+
+
+def tach_trang(a: np.ndarray, tol: float = 10, buoc: int = 160, dac: np.ndarray | None = None) -> np.ndarray:
+    """RGBA từ ô tờ sprite nền trắng: mảnh nền (gần màu mép) → trong suốt; quầng sáng / lụa mờ nối nền (điểm sáng, không qua nét
+    viền sẫm) → tách màu nền ra alpha; còn lại đặc."""
+    f = a.astype(np.float32)
+    mep = np.concatenate([f[0], f[-1], f[:, 0], f[:, -1]])
+    bg = np.median(mep, 0)
+    d = np.abs(f - bg).max(-1)
+    gan = d < tol
+    ex = gan[:, 1:] & gan[:, :-1]
+    ey = gan[1:] & gan[:-1]
+    seed = np.zeros(gan.shape, bool)
+    seed[0, :] = seed[-1, :] = seed[:, 0] = seed[:, -1] = True
+    nen = lan(ex, ey, seed & gan)
+    if dac is not None:  # [dac]: chắc chắn là vật (đặc)
+        nen &= ~dac
+    luma = f @ np.array([0.299, 0.587, 0.114], np.float32)
+    sang = (luma > 170) & (d < 120)  # điểm sáng nhạt (quầng, lụa) — không qua viền vàng / nét sẫm
+    ex = sang[:, 1:] & sang[:, :-1]
+    ey = sang[1:] & sang[:-1]
+    quang = nen.copy()
+    for _ in range(buoc):
+        n = quang.copy()
+        n[:, 1:] |= quang[:, :-1] & ex
+        n[:, :-1] |= quang[:, 1:] & ex
+        n[1:] |= quang[:-1] & ey
+        n[:-1] |= quang[1:] & ey
+        if (n == quang).all():
+            break
+        quang = n
+    al = np.clip(((bg - f) / np.maximum(bg, 1)).max(-1) * 1.1, 0, 1)
+    al = np.where(al < 0.03, 0, al)
+    alpha = np.ones(gan.shape, np.float32)
+    vung = quang & ~nen
+    if dac is not None:
+        vung &= ~dac
+    alpha[vung] = al[vung]
+    alpha[nen] = 0
+    safe = np.maximum(alpha, 1e-3)[..., None]
+    rgb = np.where(vung[..., None], np.clip((f - (1 - safe) * bg) / safe, 0, 255), f)
+    vat = alpha > 0.5
+    mem = soft(vat, 0.6).astype(np.float32) / 255
+    alpha = np.where(vung, alpha, np.minimum(alpha, np.maximum(mem, alpha * vat)))
+    o = np.dstack([rgb.astype(np.uint8), (alpha * 255).astype(np.uint8)])
+    # bỏ vụn nhỏ lẻ (nhiễu nền)
+    al2 = o[..., 3] > 30
+    giu = np.zeros_like(al2)
+    for p in components(morph(al2, 3, 'dilate')):
+        if p.sum() >= 400:
+            giu |= p
+    o[..., 3] = np.where(giu, o[..., 3], 0)
+    return o
+
+
+def dn_to(name: str) -> np.ndarray:
+    a = np.asarray(Image.open(DN_SRC / f'{name}.png').convert('RGB')).copy()
+    h, w = a.shape[:2]
+    a[h - 140:, w - 140:] = a[h - 141, w - 141]  # sao Gemini góc phải dưới (nếu có): tô màu nền
+    return a
+
+
+def dn_bbox(o: np.ndarray, nguong: int = 8):
+    ys, xs = np.nonzero(o[..., 3] > nguong)
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def dn_luu(name: str, o: np.ndarray, s: float, than=None, q: int = 80) -> None:
+    """Lưu RGBA [o] (điểm tờ) với [s] = điểm hiển thị / điểm tờ; [than] = hộp thân (điểm tờ, trong o)."""
+    im = Image.fromarray(o, 'RGBA')
+    w, h = im.size
+    W, H = round(w * s * DN_K), round(h * s * DN_K)
+    im2 = im.resize((W, H), Image.LANCZOS)
+    OUT_PNG.mkdir(parents=True, exist_ok=True)
+    im2.save(OUT_PNG / f'{name}.png')
+    im2.save(OUT_WEB / f'{name}.webp', 'WEBP', quality=q, method=6)
+    kx, ky = W / DN_K / w, H / DN_K / h
+    DN['vi'][name] = [0, 0, round(W / DN_K, 2), round(H / DN_K, 2)]
+    if than is not None:
+        x0, y0, x1, y1 = than
+        DN['than'][name] = [round(x0 * kx, 2), round(y0 * ky, 2), round((x1 - x0) * kx, 2), round((y1 - y0) * ky, 2)]
+    print(f'{name:16s} {W:4d} × {H:<4d} {(OUT_WEB / f"{name}.webp").stat().st_size / 1024:6.1f} KB  {DN["than"].get(name)}')
+
+
+def dn_cat(a: np.ndarray, box, buoc: int = 160, dac: np.ndarray | None = None) -> np.ndarray:
+    x0, y0, x1, y1 = box
+    return tach_trang(a[y0:y1, x0:x1], buoc=buoc, dac=dac)
+
+
+def dn_gon(o: np.ndarray, pad: int = 4) -> np.ndarray:
+    x0, y0, x1, y1 = dn_bbox(o)
+    return o[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
+
+
+def khoi_dn() -> None:
+    H_HAT = 44  # cao hạt trên màn (tuVungTroDay.ts H_HAT)
+    # ---------- hạt ngọc ----------
+    A = dn_to('hat-ngoc')
+    # hạt ngắn (vuông bo) — thân = cả hình
+    o = dn_gon(dn_cat(A, (120, 150, 680, 640)))
+    th = dn_bbox(o, 128)
+    s = H_HAT / (th[3] - th[1])
+    dn_luu('dn-hat', o, s, th)
+    # hạt dài (viên thuốc, ô 2 hàng 1) — code kéo giãn giữa theo số chữ; cùng cao thân với hạt ngắn
+    o = dn_gon(dn_cat(A, (700, 150, 1300, 640)))
+    th = dn_bbox(o, 128)
+    dn_luu('dn-hat-dai', o, H_HAT / (th[3] - th[1]), th)
+    # hạt khớp sáng (tròn + quầng): thân = hạt tròn (đặc), quầng ngoài
+    o = dn_gon(dn_cat(A, (60, 700, 700, 1380)))
+    th = dn_bbox(o, 235)
+    dn_luu('dn-hat-sang', o, H_HAT / (th[3] - th[1]), th)
+    # khe trống (vòng nét đứt đôi + lòng sáng mờ): thân = vòng ngoài
+    o = dn_gon(dn_cat(A, (760, 760, 1300, 1320), buoc=2000))
+    o[..., 3] = np.clip(o[..., 3].astype(np.float32) * 2.4, 0, 255).astype(np.uint8)  # nét vàng nhạt mờ trên nền xà cừ → đậm lên
+    th = dn_bbox(o, 60)
+    dn_luu('dn-khe', o, H_HAT / (th[3] - th[1]), th)
+    # đá xám nứt + mảnh vụn: thân = hòn đá (mảnh lớn nhất)
+    o = dn_gon(dn_cat(A, (1330, 780, 2000, 1320)))
+    lon = components(o[..., 3] > 128)[0]
+    ys, xs = np.nonzero(lon)
+    th = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+    dn_luu('dn-da', o, H_HAT * 1.05 / (th[3] - th[1]), th)
+    # bụi sao vàng + ngọc (khớp đúng): cỡ ~ 2 hạt
+    o = dn_gon(dn_cat(A, (2000, 760, 2700, 1330)))
+    th = dn_bbox(o)
+    dn_luu('dn-sao', o, 84 / (th[2] - th[0]), th)
+
+    # ---------- dây + xoáy ----------
+    B = dn_to('day-xoay')
+    o = dn_gon(dn_cat(B, (60, 400, 1360, 800)))
+    al = o[..., 3] > 128
+    h, w = al.shape
+    cot = al.sum(0)
+    # nút mây: cột dày (> 3 lần sợi); sợi: tâm theo cột
+    soi = np.median(cot[cot > 0])
+    day = cot > soi * 3
+    xs = np.nonzero(day)[0]
+    nut_l = xs[xs < w / 2]
+    nut_r = xs[xs > w / 2]
+    lx0, lx1 = nut_l.min(), nut_l.max() + 1
+    rx0, rx1 = nut_r.min(), nut_r.max() + 1
+    yy = np.arange(h)[:, None]
+    tam = (al * yy).sum(0) / np.maximum(al.sum(0), 1)
+    # duỗi thẳng: mỗi cột dời dọc cho tâm sợi về giữa (nút: theo tâm sợi ngay cạnh nút)
+    mau = 24
+    tl = tam[lx1 + 2:lx1 + 2 + mau].mean()
+    tr = tam[rx0 - 2 - mau:rx0 - 2].mean()
+    PAD = int(max(lx1 - lx0, rx1 - rx0) * 0.7) + 6
+    capL = o[:, :lx1 + mau]
+    capR = o[:, rx0 - mau:]
+    giua_x = (lx1 + rx0) // 2
+    mid = o[:, giua_x - 3:giua_x + 3]
+    HH = h + 2 * PAD
+    cy = HH // 2
+
+    def dat(p: np.ndarray, t: float) -> np.ndarray:
+        q = np.zeros((HH, p.shape[1], 4), np.uint8)
+        dy = int(round(cy - t))
+        y0, y1 = max(0, dy), min(HH, dy + h)
+        q[y0:y1] = p[y0 - dy:y1 - dy]
+        return q
+
+    ghep = np.concatenate([dat(capL, tl), dat(mid, tam[giua_x - 3:giua_x + 3].mean()), dat(capR, tr)], 1)
+    ghep = np.ascontiguousarray(ghep)
+    ys = np.nonzero(ghep[..., 3].max(1) > 8)[0]
+    ghep = ghep[ys.min() - 2:ys.max() + 3]
+    cy2 = cy - (ys.min() - 2)
+    day_soi = soi
+    s = 3.2 / day_soi  # sợi dày ~3,2 điểm màn
+    # than: x = tâm nút trái, w = tâm nút phải − tâm nút trái (khi dây ngắn nhất = ghép sẵn), y = tâm sợi; h = dày sợi.
+    # Kèm: chỗ lát giữa (cột capL .. capL + 6) — code giãn lát này.
+    nl = (lx0 + lx1) / 2
+    nr = capL.shape[1] + 6 + (rx0 + rx1) / 2 - (rx0 - mau)
+    dn_luu('dn-day', ghep, s, (nl, cy2 - day_soi / 2, nr, cy2 + day_soi / 2))
+    DN['than']['dn-day-giua'] = [round(capL.shape[1] * s, 2), 0, round(6 * s, 2), 0]
+    # xoáy: trong khung vuông viền mảnh — cắt lùi 14 điểm vào trong viền; tâm xoay = tâm khung
+    for name, (fx0, fx1) in (('dn-xoay', (1421, 2265)), ('dn-xoay-nhanh', (2546, 3391))):
+        o = dn_cat(B, (fx0 + 14, 176 + 14, fx1 - 14, 1024 - 14))
+        sz = o.shape[1]
+        dn_luu(name, o, 96 / (fx1 - fx0), (0, 0, sz, o.shape[0]))
+
+    # ---------- vỏ sò (3 khung cùng hộp — đổi khung không giật) ----------
+    C = dn_to('vo-so')
+    hop = [(cx - 380, 150, cx + 380, 1130) for cx in (536, 1375, 2214)]
+    khung = [dn_cat(C, hop[0])]
+    lon = components(khung[0][..., 3] > 128)[0]
+    # thân vỏ đặc ở mọi khung (khung nạp: quầng làm sáng viền — không để loang vào lòng vỏ)
+    dac = morph(lon, 2, 'erode')
+    khung += [dn_cat(C, b, dac=dac) for b in hop[1:]]
+    ys, xs = np.nonzero(lon)
+    than = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+    bb = [dn_bbox(o) for o in khung]
+    x0, y0 = min(b[0] for b in bb), min(b[1] for b in bb)
+    x1, y1 = max(b[2] for b in bb), max(b[3] for b in bb)
+    s = 70 / (than[2] - than[0])
+    for name, o in zip(('dn-vo', 'dn-vo-nap', 'dn-vo-ban'), khung):
+        dn_luu(name, np.ascontiguousarray(o[y0:y1, x0:x1]), s, (than[0] - x0, than[1] - y0, than[2] - x0, than[3] - y0))
+
+    # ---------- Long Nữ (4 khung, cùng chỗ đầu): giơ vỏ sò · vỗ tay khen · che miệng tiếc · chỉ lên ----------
+    D = dn_to('long-nu')
+    dau = [(504, 603), (1230, 584), (1956, 584), (2718, 590)]
+    khung = [dn_cat(D, (hx - 372, hy - 470, hx + 372, min(D.shape[0], hy + 680))) for hx, hy in dau]
+    hmin = min(o.shape[0] for o in khung)
+    khung = [o[:hmin] for o in khung]
+    bb = [dn_bbox(o) for o in khung]
+    x0, y0 = min(b[0] for b in bb), min(b[1] for b in bb)
+    x1, y1 = max(b[2] for b in bb), max(b[3] for b in bb)
+    s = 0.187  # mặt ~46 điểm màn
+    y1 = min(y1, 470 + round(76 / s))  # đầu ở y 322 — dưới đáy khung (390) không cần
+    for name, o in zip(('dn-ln-vo', 'dn-ln-khen', 'dn-ln-tiec', 'dn-ln-chi'), khung):
+        # than = điểm neo (tâm mặt) — hộp 0 cỡ
+        dn_luu(name, np.ascontiguousarray(o[y0:y1, x0:x1]), s, (372 - x0, 470 - y0, 372 - x0, 470 - y0), q=72)
+
+    (OUT_WEB / 'dnHinh.json').write_text(json.dumps(DN, indent=1) + chr(10), encoding='utf-8')
+
+
 def main():
+    import sys
+    if sys.argv[1:] == ['dn']:  # chỉ khối dn (Dây ngọc) — không ghi lại hình các trò khác
+        return khoi_dn()
     OUT_PNG.mkdir(parents=True, exist_ok=True)
     # ---------- Câu cá ----------
     CC = load('cau-ca')
@@ -411,6 +640,7 @@ def main():
 
     (OUT_WEB / 'viTriV2.json').write_text(json.dumps(VI_TRI, indent=1) + chr(10), encoding='utf-8')
     (OUT_WEB / 'tuThe.json').write_text(json.dumps(TT, indent=1) + chr(10), encoding='utf-8')
+    khoi_dn()
 
 
 if __name__ == '__main__':
