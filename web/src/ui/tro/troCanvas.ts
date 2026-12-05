@@ -237,6 +237,29 @@ export function veHinh(g: CanvasRenderingContext2D, a: Anh, v: ViTri, o: { lat?:
   g.restore();
 }
 
+/**
+ * Vẽ hình [a] (cỡ khung của ô [v]) sao cho điểm [neo] trong hình (đơn vị khung) rơi vào (x, y); [lat] = lật ngang quanh điểm neo,
+ * [k] = phóng quanh điểm neo, [xoay] (rad), [alpha] nhân với độ trong hiện tại.
+ */
+export function veTaiDiem(
+  g: CanvasRenderingContext2D,
+  a: Anh,
+  v: ViTri,
+  neo: readonly [number, number],
+  x: number,
+  y: number,
+  o: { lat?: boolean; k?: number; alpha?: number; xoay?: number } = {},
+): void {
+  const k = o.k ?? 1;
+  g.save();
+  if (o.alpha !== undefined) g.globalAlpha *= Math.max(0, o.alpha);
+  g.translate(x, y);
+  if (o.xoay) g.rotate(o.xoay);
+  g.scale(o.lat ? -k : k, k);
+  g.drawImage(a.img, -neo[0], -neo[1], v[2], v[3]);
+  g.restore();
+}
+
 /** Ô [v] dời tâm về (cx, cy), giữ cỡ. */
 export const taiTam = (v: ViTri, cx: number, cy: number): ViTri => [cx - v[2] / 2, cy - v[3] / 2, v[2], v[3]];
 

@@ -643,5 +643,353 @@ def main():
     khoi_dn()
 
 
+# ---------------- V-325: 3 trò Long Cung (thiết kế 2026-12-04.1) — khối cg · cv · lt ----------------
+# Tờ sprite nền trắng design/concept/tro-{cau-chu,cua-ve-vo,lan-tu-va}/ → web/src/ui/tro/<cg|cv|lt>-*.webp (cỡ hiển thị × 2,
+# nền × 1–2) + web/src/ui/tro/viTriLongCung.json ({viTri: tên → [0, 0, rộng, cao] khung; diem: tên → {điểm neo: [x, y] trong hình}}).
+# Không ghi PNG vào design/ (phiên code không sửa design/). Cần scipy: C:/ai3d/tts/venv/Scripts/python.exe -I tool/cat_tro_cung_ngoc_v2.py --long-cung
+# (chỉ chạy 3 khối này; không cờ = cả bộ v2 rồi 3 khối này).
+# Tách nền trắng: nét đậm + lòng kín trong nét (lấp lỗ — trừ lỗ trắng tinh như khe giữa chân) = đặc; phần còn lại color-to-alpha so
+# với trắng (quầng, lấp lánh, nhoè giữ mờ). Sao Gemini góc phải dưới: tờ trắng tô trắng góc, nền vá màu (kéo-đẩy).
+
+CONCEPT = ROOT / 'design/concept'
+LC: dict = {'viTri': {}, 'diem': {}}
+
+
+def lc_nap(thu: str, ten: str) -> np.ndarray:
+    return np.asarray(Image.open(CONCEPT / thu / f'{ten}.png').convert('RGB')).copy()
+
+
+def lc_xoa_sao(a: np.ndarray, w: float = 0.06, h: float = 0.1) -> None:
+    """Tờ nền trắng: tô trắng góc phải dưới (sao Gemini)."""
+    H, W = a.shape[:2]
+    a[int(H * (1 - h)):, int(W * (1 - w)):] = 255
+
+
+def lc_tach_trang(a: np.ndarray, T: int = 215, gain: float = 1.3, nguong: int = 10, day_dac: bool = False) -> np.ndarray:
+    """RGBA float (0…255, alpha 0…1) từ tờ nền trắng. [day_dac]: dải cát đáy — từ mép cát (nửa dưới) xuống đáy là đặc (vân nắng
+    trắng trên cát không thành lỗ)."""
+    from scipy import ndimage
+    f = a.astype(np.float32)
+    mn = f.min(-1)
+    dam = mn < T
+    if day_dac:
+        H = a.shape[0]
+        mo = ndimage.gaussian_filter(mn[H // 2:], 6) < 236
+        dau = np.where(mo.any(0), mo.argmax(0), H // 2)
+        dau = ndimage.median_filter(dau, size=201, mode='wrap')
+        dam |= np.arange(H)[:, None] >= (H // 2 + dau)[None, :] + 12
+    lo = ndimage.binary_fill_holes(dam) & ~dam
+    lab, n = ndimage.label(lo)
+    if n:
+        # lỗ trắng tinh (khe giữa tay và thân, giữa chân) giữ trong suốt; lỗ kem / kính / giấy → đặc
+        trang = ndimage.median(mn, lab, np.arange(1, n + 1)) >= 246
+        lo &= ~np.concatenate([[False], trang])[lab]
+    dac = dam | lo
+    al = np.clip((255 - mn - nguong) / (255 - nguong) * gain, 0, 1)
+    alpha = np.where(dac, 1.0, al)
+    s = np.maximum(alpha, 1e-3)[..., None]
+    rgb = np.where(dac[..., None], f, np.clip((f - (1 - s) * 255) / s, 0, 255))
+    return np.dstack([rgb, alpha])
+
+
+def lc_chia(occ: np.ndarray, n: int) -> list:
+    """Chia trục có vật [occ] thành [n] đoạn tại giữa n − 1 khe trống rộng nhất."""
+    idx = np.nonzero(occ)[0]
+    lo, hi = idx.min(), idx.max() + 1
+    khe = []
+    i = lo
+    while i < hi:
+        if not occ[i]:
+            j = i
+            while j < hi and not occ[j]:
+                j += 1
+            khe.append((j - i, (i + j) // 2))
+            i = j
+        else:
+            i += 1
+    cat = sorted(c for _, c in sorted(khe, reverse=True)[:n - 1])
+    if len(cat) != n - 1:
+        raise SystemExit(f'không chia được {n} đoạn')
+    moc = [lo, *cat, hi]
+    return [(moc[k], moc[k + 1]) for k in range(n)]
+
+
+def lc_o(r: np.ndarray, cot: int, hang: int = 1) -> list:
+    """Ô (x0, y0, x1, y1) theo hàng rồi cột, chia theo khe trống."""
+    vat = r[..., 3] > 0.08
+    out = []
+    for y0, y1 in lc_chia(vat.any(1), hang):
+        for x0, x1 in lc_chia(vat[y0:y1].any(0), cot):
+            out.append((x0, y0, x1, y1))
+    return out
+
+
+def lc_khung(r: np.ndarray, box) -> tuple:
+    """Hộp sát vật (alpha > 0,05) trong ô [box] — toạ độ tờ."""
+    x0, y0, x1, y1 = box
+    ys, xs = np.nonzero(r[y0:y1, x0:x1, 3] > 0.05)
+    return x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1
+
+
+def lc_day(r: np.ndarray, b) -> tuple:
+    """Giữa đáy (chân / đá) — trung bình x của 6 % hàng dưới cùng."""
+    x0, y0, x1, y1 = b
+    A = r[y0:y1, x0:x1, 3] > 0.5
+    ys, xs = np.nonzero(A)
+    d = ys >= ys.max() - (y1 - y0) * 0.06
+    return x0 + xs[d].mean(), y0 + ys.max()
+
+
+def lc_than(r: np.ndarray, b, mon: int = 25) -> tuple:
+    """Tâm thân: trọng tâm phần đặc sau khi mòn [mon] điểm (bỏ giáo, râu, xúc tu mảnh)."""
+    from scipy import ndimage
+    x0, y0, x1, y1 = b
+    A = ndimage.binary_erosion(r[y0:y1, x0:x1, 3] > 0.9, iterations=mon)
+    if not A.any():
+        A = r[y0:y1, x0:x1, 3] > 0.9
+    ys, xs = np.nonzero(A)
+    return x0 + xs.mean(), y0 + ys.mean()
+
+
+def lc_toc(r: np.ndarray, b) -> tuple:
+    """Tóc Tiểu Mặc: trọng tâm điểm rất sẫm ở nửa trên."""
+    x0, y0, x1, y1 = b
+    v = r[y0:y1, x0:x1]
+    h = y1 - y0
+    toc = (v[..., 3] > 0.9) & (v[..., :3].max(-1) < 100) & (np.arange(h)[:, None] < h * 0.5)
+    ys, xs = np.nonzero(toc)
+    return x0 + xs.mean(), y0 + ys.mean()
+
+
+def lc_kem(r: np.ndarray, b) -> tuple | None:
+    """Hộp vùng kem lớn nhất (biển / ô trên thân) trong [b] — toạ độ tờ."""
+    from scipy import ndimage
+    x0, y0, x1, y1 = b
+    v = r[y0:y1, x0:x1]
+    c = v[..., :3]
+    kem = (v[..., 3] > 0.95) & (c[..., 0] > 232) & (c[..., 1] > 218) & (c[..., 2] > 185) & (c[..., 0] - c[..., 2] < 50)
+    lab, n = ndimage.label(kem)
+    if not n:
+        return None
+    k = 1 + int(np.argmax(ndimage.sum(kem, lab, np.arange(1, n + 1))))
+    ys, xs = np.nonzero(lab == k)
+    return x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1
+
+
+def lc_luu(ten: str, r: np.ndarray, b, s: float, *, diem: dict | None = None, k2: float = 2.0, q: int = 80) -> None:
+    """Lưu hình [ten] = hộp [b] của tờ [r]; [s] = điểm khung / điểm tờ; lưu [k2] × cỡ khung. [diem]: điểm tờ → toạ độ khung trong hình."""
+    x0, y0, x1, y1 = b
+    v = r[y0:y1, x0:x1]
+    im = Image.fromarray(np.dstack([np.clip(v[..., :3], 0, 255), np.clip(v[..., 3:] * 255, 0, 255)]).astype(np.uint8), 'RGBA')
+    W, H = max(1, round((x1 - x0) * s * k2)), max(1, round((y1 - y0) * s * k2))
+    im = im.resize((W, H), Image.LANCZOS)
+    im.save(OUT_WEB / f'{ten}.webp', 'WEBP', quality=q, method=6)
+    LC['viTri'][ten] = [0, 0, round(W / k2, 1), round(H / k2, 1)]
+    if diem:
+        LC['diem'][ten] = {k: [round((px - x0) * W / (x1 - x0) / k2, 1), round((py - y0) * H / (y1 - y0) / k2, 1)] for k, (px, py) in diem.items()}
+    print(f'{ten:16s} {W:4d} × {H:<4d} {(OUT_WEB / f"{ten}.webp").stat().st_size / 1024:6.1f} KB  {LC["diem"].get(ten, "")}')
+
+
+def lc_noi_mep(a: np.ndarray, B: int) -> np.ndarray:
+    """Nền cuộn ngang: hoà [B] cột cuối vào đầu → lặp liền mép (bề rộng W − B)."""
+    W = a.shape[1]
+    f = a.astype(np.float32)
+    out = f[:, :W - B].copy()
+    t = np.linspace(0, 1, B, dtype=np.float32)[None, :, None]
+    out[:, :B] = f[:, W - B:] * (1 - t) + f[:, :B] * t
+    return out
+
+
+def lc_vet_mep(a: np.ndarray) -> float:
+    """Độ lệch hai mép (trung bình |cột cuối − cột đầu|)."""
+    return float(np.abs(a[:, -1].astype(np.float32) - a[:, 0].astype(np.float32)).mean())
+
+
+def lc_sao(a: np.ndarray, cx: int, cy: int, r: int, chi_sang: bool = False) -> np.ndarray:
+    """Mặt nạ sao Gemini (4 cánh, sáng mờ) tâm (cx, cy): hình thoi bán kính [r]; [chi_sang] = chỉ điểm sáng hơn vành quanh (giữ sỏi
+    sẫm nằm dưới sao)."""
+    H, W = a.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    d = np.abs(xx - cx) + np.abs(yy - cy)
+    m = d < r
+    if chi_sang:
+        l = a.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+        nen = np.median(l[(d >= r) & (d < r * 1.4)])
+        m &= l > nen + 4
+    return morph(m, 3, 'dilate')
+
+
+def lc_va(a: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    return np.clip(push_pull(a.astype(np.float64), ~mask), 0, 255).astype(np.uint8)
+
+
+def khoi_cg() -> None:
+    """Câu chữ ghép từ: Quy Thừa Tướng 4 tư thế, ô ghép 3 kiểu, cá cắn câu 3 khung + vòng nước."""
+    a = lc_nap('tro-cau-chu', 'quy-thua-tuong')
+    lc_xoa_sao(a)
+    r = lc_tach_trang(a)
+    for ten, o in zip(('cho', 'dung', 'sai', 'chi'), lc_o(r, 4)):
+        b = lc_khung(r, o)
+        lc_luu(f'cg-quy-{ten}', r, b, 0.108, diem={'day': lc_day(r, b)})
+    a = lc_nap('tro-cau-chu', 'o-ghep')
+    lc_xoa_sao(a)
+    r = lc_tach_trang(a)
+    for ten, o in zip(('cg-o', 'cg-o-ke', 'cg-o-xong'), lc_o(r, 3)):
+        b = lc_khung(r, o)
+        lc_luu(ten, r, b, 0.0463, q=84)
+    a = lc_nap('tro-cau-chu', 'ca-can')
+    lc_xoa_sao(a)
+    g = a.astype(np.int16)
+    # vạch chia ô xám (cột xám ít màu cao > 35 % tờ) + dây câu trên lưỡi (code vẽ dây tới mắt lưỡi) + lưỡi trơ ở khung tuột
+    xam = (g.max(-1) - g.min(-1) < 16) & (g.min(-1) < 215)
+    for x in np.nonzero(xam.sum(0) > a.shape[0] * 0.35)[0]:
+        a[:, max(0, x - 8):x + 9] = 255
+    for x0, y0, x1, y1 in ((712, 240, 745, 598), (1098, 250, 1142, 348), (1975, 250, 2060, 465)):
+        a[y0:y1, x0:x1] = 255
+    r = lc_tach_trang(a)
+    luoi = {'cg-ca-can': (728, 600), 'cg-ca-keo': (1130, 352)}
+    for ten, o in zip(('cg-ca-can', 'cg-ca-keo', 'cg-ca-roi', 'cg-tom'), lc_o(r, 4)):
+        b = lc_khung(r, o)
+        d = {}
+        k = lc_kem(r, b) if ten != 'cg-tom' else None
+        if k:
+            d['o'] = ((k[0] + k[2]) / 2, (k[1] + k[3]) / 2)
+        if ten in luoi:
+            d['luoi'] = luoi[ten]
+        lc_luu(ten, r, b, 0.155, diem=d or None)
+
+
+def khoi_cv() -> None:
+    """Cua về vỏ: nền bãi cát (đá giữa tách ra làm bệ Cua Tướng), cua con 8 khung (bỏ biển — code vẽ bảng chữ), vỏ 3 × 2, Cua Tướng 4."""
+    a = lc_nap('tro-cua-ve-vo', 'nen')
+    H, W = a.shape[:2]
+    s = 844 / W
+    src = a.astype(np.int16)
+    bo = np.zeros((H, W), bool)
+    # đá xám phẳng giữa đáy: mảng sẫm (đá + nét viền, max kênh < 200) lấp lỗ, mảng lớn nhất → hình riêng (bệ Cua Tướng), vá cát chỗ cũ
+    from scipy import ndimage
+    x0, y0, x1, y1 = 1590, 1235, 2080, 1408
+    dam = ndimage.binary_fill_holes(a[y0:y1, x0:x1].max(-1) < 200)
+    lab, n = ndimage.label(dam)
+    da = lab == 1 + int(np.argmax(ndimage.sum(dam, lab, np.arange(1, n + 1))))
+    da = ndimage.binary_opening(da, iterations=2)
+    al = np.asarray(Image.fromarray((da * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32) / 255
+    r = np.dstack([a[y0:y1, x0:x1].astype(np.float32), al])
+    lc_luu('cv-da', r, lc_khung(r, (0, 0, x1 - x0, y1 - y0)), s, q=82)
+    bo[y0:y1, x0:x1] |= morph(da, 6, 'dilate')
+    bo |= lc_sao(a, 2925, 1280, 56)
+    nen = Image.fromarray(lc_va(a, bo), 'RGB').resize((1688, 781), Image.LANCZOS)
+    nen.save(OUT_WEB / 'cv-nen.webp', 'WEBP', quality=72, method=6)
+    print(f'cv-nen           1688 × 781  {(OUT_WEB / "cv-nen.webp").stat().st_size / 1024:6.1f} KB')
+
+    a = lc_nap('tro-cua-ve-vo', 'cua')
+    lc_xoa_sao(a, 0.04, 0.06)
+    r = lc_tach_trang(a)
+    for ten, o in zip(('dung', 'go', 'trai', 'phai', 'di-1', 'di-2', 'gian', 'vui'), lc_o(r, 4, 2)):
+        b = lc_khung(r, o)
+        k = lc_kem(r, b)  # biển kem trống → bỏ (code vẽ bảng chữ theo bề rộng chữ, đặt ở đầu que)
+        que = None
+        if k:
+            r[max(0, k[1] - 16):k[3] + 16, max(0, k[0] - 16):k[2] + 16, 3] = 0
+            que = ((k[0] + k[2]) / 2, k[3] + 10)
+        b = lc_khung(r, o)
+        d = {'day': lc_day(r, b)}
+        if que:
+            d['que'] = que
+        lc_luu(f'cv-cua-{ten}', r, b, 0.17, diem=d)
+
+    a = lc_nap('tro-cua-ve-vo', 'vo')
+    lc_xoa_sao(a)
+    r = lc_tach_trang(a)
+    for i, o in enumerate(lc_o(r, 3, 2)):
+        b = lc_khung(r, o)
+        ten = f'cv-vo-{i % 3 + 1}' + ('-cua' if i >= 3 else '')
+        lc_luu(ten, r, b, 0.082, diem={'tam': lc_than(r, b, 10)})
+
+    a = lc_nap('tro-cua-ve-vo', 'cua-tuong')
+    lc_xoa_sao(a)
+    r = lc_tach_trang(a)
+    for ten, o in zip(('cho', 'dung', 'sai', 'trong'), lc_o(r, 4)):
+        b = lc_khung(r, o)
+        lc_luu(f'cv-tuong-{ten}', r, b, 0.139, diem={'day': lc_day(r, b)})
+
+
+def khoi_lt() -> None:
+    """Lặn theo tiếng tù và: 3 lớp nền cuộn (nối mép), bong bóng 4, sứa 3 (nửa trên tờ), Tôm Binh 4, Tiểu Mặc lặn 4."""
+    # nền xa: nước + tia nắng + rạn (đục), cao = khung
+    a = lc_nap('tro-lan-tu-va', 'nen-xa')
+    H, W = a.shape[:2]
+    a = lc_va(a, lc_sao(a, 4018, 912, 60))
+    print(f'lt-xa  mép lệch {lc_vet_mep(a):.1f}', end=' → ')
+    f = lc_noi_mep(a, W // 16)
+    print(f'{lc_vet_mep(np.concatenate([f[:, -1:], f[:, :1]], 1)):.1f}')
+    s = 390 / H
+    im = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8), 'RGB')
+    im = im.resize((round(im.size[0] * s * 1.25), round(390 * 1.25)), Image.LANCZOS)
+    im.save(OUT_WEB / 'lt-xa-nen.webp', 'WEBP', quality=74, method=6)
+    LC['viTri']['lt-xa-nen'] = [0, 0, round(im.size[0] / 1.25, 1), 390]
+    print(f'lt-xa-nen        {im.size[0]} × {im.size[1]} {(OUT_WEB / "lt-xa-nen.webp").stat().st_size / 1024:6.1f} KB')
+    # nền giữa (rong, san hô) + gần (cát, bọt): nền trắng → trong suốt; cao hiển thị [cao] (đáy ảnh = đáy khung)
+    for ten, cao, k2, q in (('giua', 240, 1.5, 78), ('gan', 44 / 423 * 1024, 2.0, 78)):
+        a = lc_nap('tro-lan-tu-va', f'nen-{ten}')
+        H, W = a.shape[:2]
+        if ten == 'gan':
+            a = lc_va(a, lc_sao(a, 4015, 910, 64, chi_sang=True))
+        else:
+            lc_xoa_sao(a, 0.03, 0.1)
+        print(f'lt-{ten} mép lệch {lc_vet_mep(a):.1f}')
+        a = np.clip(lc_noi_mep(a, W // 16), 0, 255).astype(np.uint8)
+        r = lc_tach_trang(a, day_dac=ten == 'gan')
+        ys = np.nonzero((r[..., 3] > 0.05).any(1))[0]
+        top = max(0, ys.min() - 4)
+        s = cao / H
+        lc_luu(f'lt-{ten}-nen', r, (0, top, a.shape[1], H), s, k2=k2, q=q)
+
+    a = lc_nap('tro-lan-tu-va', 'bong-bong')
+    lc_xoa_sao(a)
+    r = lc_tach_trang(a)
+    from scipy import ndimage
+    for ten, o in zip(('lt-bong', 'lt-bong-vang', 'lt-bong-no', 'lt-bong-xam'), lc_o(r, 4)):
+        b = lc_khung(r, o)
+        # tâm = hộp mảng đặc lớn nhất (vòng bong bóng), không tính quầng / mảnh vỡ
+        x0, y0, x1, y1 = b
+        lab, n = ndimage.label(r[y0:y1, x0:x1, 3] > 0.9)
+        k = 1 + int(np.argmax(ndimage.sum(lab > 0, lab, np.arange(1, n + 1))))
+        ys, xs = np.nonzero(lab == k)
+        lc_luu(ten, r, b, 0.109, diem={'tam': (x0 + (xs.min() + xs.max() + 1) / 2, y0 + (ys.min() + ys.max() + 1) / 2)})
+
+    a = lc_nap('tro-lan-tu-va', 'sua')[:1030]  # dưới là dải cát mờ + bóng người — chỉ nửa trên
+    r = lc_tach_trang(a)
+    for ten, o in zip(('lt-sua', 'lt-sua-co', 'lt-sua-dien'), lc_o(r, 3)):
+        b = lc_khung(r, o)
+        lc_luu(ten, r, b, 0.124, diem={'tam': lc_than(r, b, 30)})
+
+    a = lc_nap('tro-lan-tu-va', 'tom-binh')
+    lc_xoa_sao(a)
+    r = lc_tach_trang(a)
+    for ten, o in zip(('boi', 'thoi', 'dung', 'sai'), lc_o(r, 4)):
+        b = lc_khung(r, o)
+        lc_luu(f'lt-tom-{ten}', r, b, 0.13, diem={'tam': lc_than(r, b, 30)})
+
+    a = lc_nap('tro-lan-tu-va', 'tieu-mac-lan')
+    lc_xoa_sao(a)
+    r = lc_tach_trang(a)
+    for ten, o in zip(('boi', 'luot', 'vui', 'choang'), lc_o(r, 4)):
+        b = lc_khung(r, o)
+        lc_luu(f'lt-tm-{ten}', r, b, 0.115, diem={'toc': lc_toc(r, b)})
+
+
+def long_cung() -> None:
+    OUT_WEB.mkdir(parents=True, exist_ok=True)
+    khoi_cg()
+    khoi_cv()
+    khoi_lt()
+    (OUT_WEB / 'viTriLongCung.json').write_text(json.dumps(LC, indent=1, ensure_ascii=False) + chr(10), encoding='utf-8')
+
+
 if __name__ == '__main__':
-    main()
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
+    if '--long-cung' not in sys.argv:
+        main()
+    long_cung()

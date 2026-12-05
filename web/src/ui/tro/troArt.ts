@@ -6,11 +6,15 @@
  *   **Tiểu Mặc 4 tư thế** mỗi trò `tm-<trò>-<chờ|đúng|sai|làm>` (R-TRO-17).
  * - bộ Dây ngọc 2026-12-05.1 (khối `dn` của `tool/cat_tro_cung_ngoc_v2.py` → `dnHinh.json`): hạt ngọc, khe, đá, dây, xoáy, vỏ sò,
  *   Long Nữ 4 tư thế (`dn-*`) — chỗ đặt do code, `DN_THAN` = hộp thân vật trong hình (kéo giãn / điểm neo).
+ * - bộ Long Cung 2026-12-04.1 (V-325, khối `cg` / `cv` / `lt` của `tool/cat_tro_cung_ngoc_v2.py` → `viTriLongCung.json`): Câu chữ ghép
+ *   từ `cg-` (Quy Thừa Tướng, ô ghép, cá cắn câu), Cua về vỏ `cv-` (nền bãi cát, cua con, vỏ, Cua Tướng, đá), Lặn theo tiếng tù và `lt-`
+ *   (3 lớp nền cuộn, bong bóng, sứa, Tôm Binh, Tiểu Mặc lặn) — mỗi hình có cỡ khung + điểm neo (`DIEM_HINH`).
  */
 import viTriRaw from './viTri.json';
 import viTriV2Raw from './viTriV2.json';
 import tuTheRaw from './tuThe.json';
 import dnHinhRaw from './dnHinh.json';
+import longCungRaw from './viTriLongCung.json';
 
 const FILES = import.meta.glob<string>('./*.webp', { eager: true, import: 'default' });
 
@@ -30,6 +34,14 @@ export const TEN_HINH = [
   // Dây ngọc thành câu (2026-12-05.1)
   'dn-hat', 'dn-hat-dai', 'dn-hat-sang', 'dn-khe', 'dn-da', 'dn-sao', 'dn-day', 'dn-xoay', 'dn-xoay-nhanh',
   'dn-vo', 'dn-vo-nap', 'dn-vo-ban', 'dn-ln-vo', 'dn-ln-khen', 'dn-ln-tiec', 'dn-ln-chi',
+  // Long Cung (V-325): Câu chữ ghép từ
+  'cg-quy-cho', 'cg-quy-dung', 'cg-quy-sai', 'cg-quy-chi', 'cg-o', 'cg-o-ke', 'cg-o-xong', 'cg-ca-can', 'cg-ca-keo', 'cg-ca-roi', 'cg-tom',
+  // Long Cung: Cua về vỏ
+  'cv-nen', 'cv-da', 'cv-cua-dung', 'cv-cua-go', 'cv-cua-trai', 'cv-cua-phai', 'cv-cua-di-1', 'cv-cua-di-2', 'cv-cua-gian', 'cv-cua-vui',
+  'cv-vo-1', 'cv-vo-2', 'cv-vo-3', 'cv-vo-1-cua', 'cv-vo-2-cua', 'cv-vo-3-cua', 'cv-tuong-cho', 'cv-tuong-dung', 'cv-tuong-sai', 'cv-tuong-trong',
+  // Long Cung: Lặn theo tiếng tù và
+  'lt-xa-nen', 'lt-giua-nen', 'lt-gan-nen', 'lt-bong', 'lt-bong-vang', 'lt-bong-no', 'lt-bong-xam', 'lt-sua', 'lt-sua-co', 'lt-sua-dien',
+  'lt-tom-boi', 'lt-tom-thoi', 'lt-tom-dung', 'lt-tom-sai', 'lt-tm-boi', 'lt-tm-luot', 'lt-tm-vui', 'lt-tm-choang',
   // Tiểu Mặc
   ...(['cc', 'dc', 'xn', 'mn'] as const).flatMap((g) => (['cho', 'dung', 'sai', 'lam'] as const).map((m) => `tm-${g}-${m}` as const)),
 ] as const;
@@ -59,12 +71,22 @@ export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'm
 /** Chỗ + cỡ một hình trong khung 844 × 390 (như ảnh mẫu): x, y (góc trên trái), rộng, cao. Tiểu Mặc: x, y = 0 (chỗ do code). */
 export type ViTri = readonly [number, number, number, number];
 /** Hình nền (cả màn) — không có chỗ đặt. */
-export type NenTro = 'nen' | 'cc-nen' | 'dc-nen' | 'xn-nen' | 'mn-nen';
-export const VI_TRI = { ...viTriRaw, ...viTriV2Raw, ...dnHinhRaw.vi } as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
+export type NenTro = 'nen' | 'cc-nen' | 'dc-nen' | 'xn-nen' | 'mn-nen' | 'cv-nen' | LopLan;
+export const VI_TRI = { ...viTriRaw, ...viTriV2Raw, ...dnHinhRaw.vi, ...longCungRaw.viTri } as unknown as Readonly<Record<Exclude<HinhTro, NenTro>, ViTri>>;
 
 /** Hình Dây ngọc (`dn-*`): hộp thân vật trong hình (x, y, rộng, cao — đơn vị hiển thị). `dn-day`: x = tâm nút trái, rộng = tới tâm
  * nút phải, y = tâm sợi; `dn-day-giua`: lát giữa được giãn (x, rộng). Long Nữ: x, y = tâm mặt. */
 export const DN_THAN = dnHinhRaw.than as unknown as Readonly<Record<'dn-day-giua' | Extract<HinhTro, `dn-${string}`>, ViTri>>;
+
+/** 3 lớp nền cuộn của Lặn theo tiếng tù và (xa đục cao bằng khung; giữa, gần trong suốt — đáy hình = đáy khung). */
+export type LopLan = 'lt-xa-nen' | 'lt-giua-nen' | 'lt-gan-nen';
+/** Cỡ khung (rộng, cao) một ô lặp của lớp nền cuộn. */
+export const CO_LOP = longCungRaw.viTri as unknown as Readonly<Record<LopLan, ViTri>>;
+
+/** Điểm neo trong hình (đơn vị khung, gốc góc trên trái hình) của bộ Long Cung: `day` giữa đáy (chân / đá), `tam` tâm thân / vòng,
+ * `toc` tóc Tiểu Mặc, `o` ô kem trên thân cá, `luoi` mắt lưỡi câu (nối dây), `que` đầu que biển của cua (code vẽ bảng chữ). */
+export type DiemHinh = Readonly<Record<string, readonly [number, number] | undefined>>;
+export const DIEM_HINH = longCungRaw.diem as unknown as Readonly<Partial<Record<HinhTro, DiemHinh>>>;
 
 /** Sprite Tiểu Mặc: điểm neo (giữa đáy thuyền / chân, hoặc giữa tóc khi bơi) + đầu cần câu, trong hình, đơn vị khung. */
 export interface TuTheHinh {

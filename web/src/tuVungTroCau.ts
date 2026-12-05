@@ -2,8 +2,9 @@
  * Màn **Câu chữ ghép từ** của trò từ vựng 2D (R-TRO-6, V-325 — thay màn Câu cá): biển sâu (nền + cá + thuyền Tiểu Mặc của bộ v2),
  * đề = nghĩa, hàng ô ghép dưới đề (số ô = số chữ). Cá mang một chữ Hán bơi 4 làn; chạm nước (hoặc giữ – kéo ngắm, nhấc ngón) → quăng
  * lưỡi theo đường cong tới chỗ ngắm; cá gần nhất cắn → kéo lên. Đúng chữ kế tiếp → chữ bay vào ô; sai → cá quẫy rơi lại, lẩn đi rồi
- * bơi lại, ô lắc. Đủ ô → từ sáng, đọc âm. Máy tính: phím 1–8 ngắm theo cá, Space quăng. **Quy Thừa Tướng** (hình vẽ code tạm — chờ
- * ảnh `docs/phieu_thiet_ke/2026-12-04-tro-cau-chu.md`) ngồi mỏm đá mép phải khen / tiếc. Luật thuần `games/tuVungTro/cauChu.ts`.
+ * bơi lại, ô lắc. Đủ ô → từ sáng, đọc âm. Máy tính: phím 1–8 ngắm theo cá, Space quăng. **Quy Thừa Tướng** ngồi mỏm đá mép phải
+ * khen / tiếc / chỉ tay lúc nghĩ chữ; ô ghép, cá cắn câu (cá cam), vòng nước — hình thiết kế 2026-12-04.1 (`cg-*`, V-325). Luật thuần
+ * `games/tuVungTro/cauChu.ts`.
  * Cùng tầng `main.ts`.
  */
 import { BAN_KINH_CAN, caCan, VanCauChu, viTriCa, type CaChu, type LuotCau } from './games/tuVungTro/cauChu';
@@ -11,8 +12,8 @@ import { nghiaNgan } from './games/tuVungTro/de';
 import { TuThe } from './games/tuVungTro/tuThe';
 import type { KetQuaVan } from './games/tuVungTro/van';
 import { MAU_CHU } from './tuVungTroVe';
-import { VI_TRI, type TroArt } from './ui/tro/troArt';
-import { FONT_HAN, FONT_VIET, napChu, taiTam, veHinh, vietChu, type TroCanh } from './ui/tro/troCanvas';
+import { DIEM_HINH, VI_TRI, type TroArt } from './ui/tro/troArt';
+import { FONT_HAN, FONT_VIET, napChu, taiTam, veHinh, veTaiDiem, vietChu, type TroCanh } from './ui/tro/troCanvas';
 import { KET_THUC, MAU_DUNG, MAU_SAI, PhanHoi, phongVao, rungDx } from './ui/tro/troHieuUng';
 import { HUD, trungDong, veHud, veTieuMac } from './ui/tro/troHud';
 import { hatSao, LOE } from './ui/tro/troLoe';
@@ -25,14 +26,16 @@ const KIEU_CA = [
   { hinh: 'cc-ca-2', mat: 1, o: [0.51, 0.5] },
   { hinh: 'cc-ca-3', mat: -1, o: [0.48, 0.47] },
 ] as const;
+/** Kiểu cá có khung cắn câu (cá cam `cg-ca-*`, nhìn sang phải) — cá xám giữ hình bơi quẫy. */
+const CA_CAN_KIEU = new Set([0, 1]);
 const K_CA = 0.95;
 /** Thuyền (giữa đáy thuyền trên mặt nước), mặt nước. */
 const THUYEN = { x: 158.5, y: 141 };
 const MAT_NUOC = 121;
 /** Hàng ô ghép: tâm y, cạnh ô, khe. */
 const O = { y: 98, canh: 36, khe: 8 };
-/** Quy Thừa Tướng trên mỏm đá mép phải. */
-const QUY = { x: 742, y: 112 };
+/** Quy Thừa Tướng trên mỏm đá mép phải (tâm cũ; đáy mỏm đá ở y + 26). */
+const QUY = { x: 742, y: 112, day: 26 };
 /** Nhịp (s): nghĩ trước khi cá vào, lưỡi bay, cá cắn, kéo lên, chữ bay vào ô, ngắm sau khi đủ từ, cá lẩn đi. */
 const T_NGHI = 1.0;
 const T_BAY = 0.35;
@@ -290,6 +293,30 @@ export class CauChuCanh implements TroCanh {
     g.restore();
   }
 
+  /** Cá [id] đang cắn có vẽ bằng khung cắn câu (cá cam). */
+  private dangCanHinh(id: number): boolean {
+    const c = this.luot?.ca.find((x) => x.id === id);
+    return !!c && CA_CAN_KIEU.has(c.kieu % KIEU_CA.length);
+  }
+
+  /** Cá cam cắn câu / bị kéo lên / tuột rơi (khung `cg-ca-*`, tâm hình ở (x, y)), chữ trên ô kem; trả mắt lưỡi (nối dây) nếu có. */
+  private veCaCan(g: CanvasRenderingContext2D, c: CaChu, khung: 'cg-ca-can' | 'cg-ca-keo' | 'cg-ca-roi', x: number, y: number, huong: 1 | -1, alpha: number, xoay: number): Diem | null {
+    const v = VI_TRI[khung];
+    const d = DIEM_HINH[khung];
+    const lat = huong !== 1;
+    const tam = [v[2] / 2, v[3] / 2] as const;
+    veTaiDiem(g, this.art[khung], v, tam, x, y, { lat, alpha, xoay });
+    const diem = (p: readonly [number, number] | undefined): Diem | null => (p ? { x: x + (p[0] - tam[0]) * (lat ? -1 : 1), y: y + p[1] - tam[1] } : null);
+    const o = diem(d?.o);
+    if (o) {
+      g.save();
+      g.globalAlpha *= Math.max(0, alpha);
+      vietChu(g, c.chu, o.x, o.y + 1, { size: 21, font: FONT_HAN, color: '#5B3B26', maxW: 28 });
+      g.restore();
+    }
+    return diem(d?.luoi);
+  }
+
   /** Số phím (bản máy tính) trên cá. */
   private veSo(g: CanvasRenderingContext2D, x: number, y: number, id: number, khoa: boolean): void {
     g.save();
@@ -334,8 +361,10 @@ export class CauChuCanh implements TroCanh {
           alpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         }
       }
-      if (c) this.veCa(g, c, p.x, p.y, cn.huong, { xoay, alpha });
-      lu = { x: p.x + cn.huong * 30, y: p.y - 4 };
+      const khung: 'cg-ca-can' | 'cg-ca-keo' | 'cg-ca-roi' | null = c && CA_CAN_KIEU.has(c.kieu % KIEU_CA.length) ? (cn.ket ? (cn.ket.dung ? 'cg-ca-keo' : 'cg-ca-roi') : 'cg-ca-can') : null;
+      const moc = c && khung ? this.veCaCan(g, c, khung, p.x, p.y, cn.huong, alpha, cn.ket ? 0 : xoay * 0.4) : null;
+      if (c && !khung) this.veCa(g, c, p.x, p.y, cn.huong, { xoay, alpha });
+      lu = moc ?? { x: p.x + cn.huong * 30, y: p.y - 4 };
       if (cn.ket && !cn.ket.dung && t - cn.ket.t > T_KEO * 0.4) lu = { x: p.x, y: p.y - 60 };
       phao = { x: lu.x, y: MAT_NUOC + 2 + (cn.ket ? 0 : Math.min(1, (t - cn.t) / 0.1) * 8) };
     } else lu = { x: d.x + 28, y: MAT_NUOC + 60 };
@@ -348,12 +377,14 @@ export class CauChuCanh implements TroCanh {
     const cang = !!cn;
     g.quadraticCurveTo(cang ? (d.x + lu.x) / 2 : d.x + 12, cang ? Math.min(d.y, lu.y) + 20 : (d.y + lu.y) / 2, lu.x, lu.y);
     g.stroke();
-    // lưỡi câu
-    g.beginPath();
-    g.arc(lu.x, lu.y + 3, 3, 0, Math.PI);
-    g.strokeStyle = 'rgba(90,96,100,.9)';
-    g.lineWidth = 1.4;
-    g.stroke();
+    // lưỡi câu (khung cá cắn đã vẽ lưỡi trong miệng cá)
+    if (!(cn && !(cn.ket && !cn.ket.dung) && this.dangCanHinh(cn.id))) {
+      g.beginPath();
+      g.arc(lu.x, lu.y + 3, 3, 0, Math.PI);
+      g.strokeStyle = 'rgba(90,96,100,.9)';
+      g.lineWidth = 1.4;
+      g.stroke();
+    }
     g.restore();
     if (phao) veHinh(g, this.art['cc-phao'], taiTam(VI_TRI['cc-phao'], phao.x, phao.y - 3));
   }
@@ -393,14 +424,7 @@ export class CauChuCanh implements TroCanh {
         this.tom.splice(i, 1);
         continue;
       }
-      g.save();
-      g.globalAlpha = 1 - k;
-      g.strokeStyle = '#fff';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.ellipse(s.p.x, s.p.y, 10 + k * 34, 4 + k * 12, 0, 0, Math.PI * 2);
-      g.stroke();
-      g.restore();
+      veHinh(g, this.art['cg-tom'], taiTam(VI_TRI['cg-tom'], s.p.x, s.p.y - 4), { k: 0.6 + k * 0.7, alpha: 1 - k * k });
     }
   }
 
@@ -414,21 +438,16 @@ export class CauChuCanh implements TroCanh {
     const x0 = 422 - w / 2 + dx;
     const sang = this.tXong >= 0 && this.tXong !== Infinity;
     const ke = this.oDay.filter(Boolean).length + (this.bay ? 1 : 0);
-    g.save();
     for (let i = 0; i < n; i++) {
-      const x = x0 + i * (O.canh + O.khe);
-      g.beginPath();
-      g.roundRect(x, O.y - O.canh / 2, O.canh, O.canh, 8);
-      g.fillStyle = sang ? '#FFF3C4' : 'rgba(251,244,228,.92)';
-      g.fill();
+      const cx = x0 + i * (O.canh + O.khe) + O.canh / 2;
       const laKe = !sang && i === ke && t - this.tLuot >= T_NGHI;
-      g.lineWidth = laKe ? 2.6 : 1.6;
-      g.strokeStyle = sang ? MAU_DUNG : laKe ? `rgba(217,162,30,${0.6 + 0.4 * Math.sin(t * 6)})` : '#B98A5A';
-      g.stroke();
+      // ô gỗ giấy kem: trống · viền vàng nhấp nháy (ô kế tiếp) · ánh xanh lấp lánh (đủ từ)
+      const hinh = sang ? 'cg-o-xong' : 'cg-o';
+      veHinh(g, this.art[hinh], taiTam(VI_TRI[hinh], cx, O.y));
+      if (laKe) veHinh(g, this.art['cg-o-ke'], taiTam(VI_TRI['cg-o-ke'], cx, O.y), { alpha: this.ph.giam ? 1 : 0.65 + 0.35 * Math.sin(t * 6) });
       const chu = this.oDay[i];
-      if (chu) vietChu(g, chu, x + O.canh / 2, O.y + 1, { size: 24, font: FONT_HAN, color: MAU_CHU, maxW: O.canh - 4 });
+      if (chu) vietChu(g, chu, cx, O.y + 1, { size: 22, font: FONT_HAN, color: MAU_CHU, maxW: O.canh - 8 });
     }
-    g.restore();
     const b = this.bay;
     if (b) {
       const k = Math.min(1, (t - b.t) / T_VAO_O);
@@ -454,108 +473,18 @@ export class CauChuCanh implements TroCanh {
     }
   }
 
-  /** Quy Thừa Tướng (hình code tạm): mai rùa xanh, áo lam, mũ ô sa đen, râu bạc; chờ vuốt râu · khen gật gù · tiếc lắc đầu. */
+  /** Quy Thừa Tướng trên mỏm đá (`cg-quy-*`): chờ vuốt râu (thở nhẹ) · khen (gật) · tiếc (lắc) · chỉ tay sang ô ghép lúc nghĩ chữ. */
   private veQuy(g: CanvasRenderingContext2D, t: number): void {
     const ma = this.quy.ma(t);
     const giam = this.ph.giam;
-    const { x, y } = QUY;
-    const gat = ma === 'dung' && !giam ? Math.sin(t * 12) * 3 : 0;
-    const lac = ma === 'sai' && !giam ? Math.sin(t * 14) * 0.18 : 0;
-    g.save();
-    // mỏm đá
-    g.beginPath();
-    g.ellipse(x, y + 10, 46, 14, 0, 0, Math.PI * 2);
-    g.fillStyle = '#7F8C92';
-    g.fill();
-    g.beginPath();
-    g.ellipse(x - 8, y + 5, 30, 7, 0, 0, Math.PI * 2);
-    g.fillStyle = '#A3B0B5';
-    g.fill();
-    // mai
-    g.beginPath();
-    g.ellipse(x + 10, y - 16, 26, 22, 0.2, 0, Math.PI * 2);
-    g.fillStyle = '#4E8A55';
-    g.fill();
-    g.strokeStyle = '#2E5A34';
-    g.lineWidth = 1.6;
-    g.stroke();
-    g.strokeStyle = 'rgba(200,230,170,.7)';
-    g.beginPath();
-    g.moveTo(x + 2, y - 30);
-    g.lineTo(x + 18, y - 22);
-    g.lineTo(x + 16, y - 4);
-    g.moveTo(x + 18, y - 22);
-    g.lineTo(x + 32, y - 22);
-    g.stroke();
-    // áo lam
-    g.beginPath();
-    g.moveTo(x - 20, y + 2);
-    g.quadraticCurveTo(x - 22, y - 30, x - 4, y - 34);
-    g.quadraticCurveTo(x + 10, y - 30, x + 8, y + 2);
-    g.closePath();
-    g.fillStyle = '#4C78B8';
-    g.fill();
-    g.strokeStyle = '#2B4C80';
-    g.lineWidth = 1.4;
-    g.stroke();
-    // tay áo vuốt râu (chờ) / chắp (khen) / buông (tiếc)
-    const tay = ma === 'cho' && !giam ? Math.sin(t * 1.4) * 3 : 0;
-    g.beginPath();
-    g.ellipse(x - 16, y - 16 + tay + (ma === 'sai' ? 8 : 0), 7, 5, 0.3, 0, Math.PI * 2);
-    g.fillStyle = '#5A88C8';
-    g.fill();
-    g.stroke();
-    // đầu
-    g.translate(x - 8, y - 44 + gat);
-    g.rotate(lac);
-    g.beginPath();
-    g.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2);
-    g.fillStyle = '#7DB07A';
-    g.fill();
-    g.strokeStyle = '#3E6E40';
-    g.lineWidth = 1.4;
-    g.stroke();
-    // râu bạc
-    g.beginPath();
-    g.moveTo(-8, 6);
-    g.quadraticCurveTo(-4, 24 + (giam ? 0 : Math.sin(t * 2) * 1.5), 2, 26);
-    g.quadraticCurveTo(4, 16, 6, 6);
-    g.fillStyle = '#F4F1EA';
-    g.fill();
-    g.strokeStyle = '#B9B2A4';
-    g.lineWidth = 1;
-    g.stroke();
-    // mắt
-    g.fillStyle = '#1E1A14';
-    g.strokeStyle = '#1E1A14';
-    g.lineWidth = 1.4;
-    for (const ex of [-5, 5]) {
-      g.beginPath();
-      if (ma === 'dung') {
-        g.arc(ex, 0, 2.6, Math.PI, 0);
-        g.stroke();
-      } else {
-        g.arc(ex, -1, 2, 0, Math.PI * 2);
-        g.fill();
-      }
-    }
-    // mũ ô sa đen + hai cánh
-    g.fillStyle = '#25221F';
-    g.beginPath();
-    g.roundRect(-11, -20, 22, 12, 4);
-    g.fill();
-    g.beginPath();
-    g.ellipse(0, -21, 8, 5, 0, Math.PI, 0);
-    g.fill();
-    g.lineWidth = 3;
-    g.strokeStyle = '#25221F';
-    g.beginPath();
-    g.moveTo(-11, -14);
-    g.lineTo(-24, -17);
-    g.moveTo(11, -14);
-    g.lineTo(24, -17);
-    g.stroke();
-    g.restore();
+    const nghi = !!this.luot && this.tXong < 0 && t - this.tLuot < T_NGHI;
+    const hinh = ma === 'dung' ? 'cg-quy-dung' : ma === 'sai' ? 'cg-quy-sai' : nghi ? 'cg-quy-chi' : 'cg-quy-cho';
+    const v = VI_TRI[hinh];
+    const day = DIEM_HINH[hinh]?.day ?? [v[2] / 2, v[3]];
+    const gat = ma === 'dung' && !giam ? Math.abs(Math.sin(t * 10)) * -2 : 0;
+    const tho = ma === 'cho' && !giam ? 1 + Math.sin(t * 1.6) * 0.012 : 1;
+    const lac = ma === 'sai' && !giam ? Math.sin(t * 14) * 0.035 : 0;
+    veTaiDiem(g, this.art[hinh], v, day, QUY.x, QUY.y + QUY.day + gat, { k: tho, xoay: lac });
   }
 
   /** Lời Quy Thừa Tướng (bong bóng bên trái). */
