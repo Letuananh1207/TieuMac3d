@@ -9,6 +9,19 @@ export const MAC_ONG_NV = 'su-phu';
 const TRAN = 'tong-mon';
 const BAO: Buoc = { loai: 'bao', npc: MAC_ONG_NV };
 
+/** Thôn Hạnh Hoa đã có cảnh chưa (V-335 — đặc tả `lang-que.json` chờ concept). Có → bật để Chương 0 bắt đầu ở làng (R-LANG-10). */
+export const LANG_QUE_CO_CANH = false;
+export const TRUONG_LANG_NV = 'truong-lang';
+
+/** Bước của Chương 0 (R-NHIEM-2, R-LANG-10): làng có cảnh → chào Trưởng làng + lên trấn trước (người cũ tự xong), rồi gặp Mặc Ông. */
+export function buocNhapMon(langCoCanh: boolean): Buoc[] {
+  const lang: Buoc[] = [
+    { loai: 'gap', npc: TRUONG_LANG_NV, canh: 'lang-que', ten: 'Chào Trưởng làng ở Thôn Hạnh Hoa', nguoiCu: true },
+    { loai: 'den', canh: TRAN, ten: 'Lên Khởi Nguyên Trấn', nguoiCu: true },
+  ];
+  return [...(langCoCanh ? lang : []), { loai: 'gap', npc: MAC_ONG_NV, canh: TRAN, ten: 'Lên Học Đường gặp Mặc Ông' }, { loai: 'muc-tieu' }, BAO];
+}
+
 /** Khung chương của vùng chưa có nội dung (HSK 5, 6, 7–9): đến vùng + mọi bước Sắp có + kiểm tra + báo. */
 function chuongCho(id: string, so: number, cap: CapNv, ten: string, vung: string, canh: string, danhHieu: string): Chuong {
   return {
@@ -39,7 +52,7 @@ export const CHUONG: readonly Chuong[] = [
     vung: 'Khởi Nguyên Trấn',
     giao: MAC_ONG_NV,
     danhHieu: 'Đệ tử nhập môn',
-    buoc: [{ loai: 'gap', npc: MAC_ONG_NV, canh: TRAN, ten: 'Lên Học Đường gặp Mặc Ông' }, { loai: 'muc-tieu' }, BAO],
+    buoc: buocNhapMon(LANG_QUE_CO_CANH),
   },
   {
     id: 'bo-thu',

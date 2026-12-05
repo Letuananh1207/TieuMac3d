@@ -10,6 +10,7 @@ import 'course_event.dart';
 import 'diem_event.dart';
 import 'garden_event.dart';
 import 'gender_event.dart';
+import 'intro_event.dart';
 import 'mang_event.dart';
 import 'micro.dart';
 import 'nhiem_vu_event.dart';
@@ -48,6 +49,7 @@ class SceneView extends StatefulWidget {
     this.onGetOutfit,
     this.onOutfitAct,
     this.onSetGender,
+    this.onSetIntro,
     this.onGetTro,
     this.onTroAct,
     this.onGetDiem,
@@ -123,6 +125,9 @@ class SceneView extends StatefulWidget {
 
   /// Chọn giới tính lần đầu (`setGender` — R-NV-1/2; giá trị thô, kho kiểm): Flutter ghi, trả `setGenderReply`. `null` → trả `null`.
   final Future<Map<String, Object?>> Function(Object? gender)? onSetGender;
+
+  /// Người chơi mới nghe xong lời giới thiệu ở Thôn Hạnh Hoa (`setIntro` — R-LANG-3/4): Flutter ghi, trả `setIntroReply`. `null` → trả `null`.
+  final Future<Map<String, Object?>> Function()? onSetIntro;
 
   /// Trả lời `getTro` — tiến độ trò từ vựng (R-TRO-8). `null` → trả `null`, trang coi như chưa qua màn nào, chỉ xem.
   final Map<String, Object?> Function()? onGetTro;
@@ -283,6 +288,7 @@ class _SceneViewState extends State<SceneView> {
       final set = widget.onSetGender;
       return set != null && a != null ? set(a) : null;
     }
+    if (type == 'setIntro' && isSetIntro(args)) return widget.onSetIntro?.call();
     if (type == 'getMang' && isGetMang(args)) return widget.onGetMang?.call();
     if (type == 'mangAct') {
       final a = mangActArgs(args);

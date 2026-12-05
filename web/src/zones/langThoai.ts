@@ -1,0 +1,137 @@
+/**
+ * Lời Thôn Hạnh Hoa (R-LANG-3/5/9, V-335): lời mở đầu của Trưởng làng cho người chơi mới, thoại 5 NPC làng (chỉ chào / chỉ đường / mở chợ —
+ * **không dạy học**), việc phụ nhỏ HSK 1 (R-NHIEM-6) và vật làng → loại vật có sẵn của R-VAT-1. Xưng hô R-NPC-11: già / trung niên xưng
+ * lão / bà / ta, gọi "cháu"; bé xưng tên, gọi `{goi}`. Chữ chỉ tiếng Việt; chữ Hán chỉ ở từ cần nhặt (nội dung học — R-HUD-4).
+ * **Chưa ghép** — làng chưa có cảnh (đặc tả chờ concept); `langQue.ts` / `moDau.ts` dùng khi dựng. Thuần dữ liệu.
+ */
+import { SAP_CHO, type SapCho } from './choQue';
+import type { Dialog, DialogChoice } from './dialogs';
+import type { ViecPhu } from './nhiemVu/kieu';
+import type { VatKind } from './tuVat';
+
+export const LANG = 'lang-que';
+export const TEN_LANG = 'Thôn Hạnh Hoa';
+
+const BYE: DialogChoice = { text: 'Tạm biệt', next: null };
+const KHAC: DialogChoice = { text: 'Hỏi chuyện khác', next: 'chao' };
+/** Lựa chọn mở bảng chợ của sạp (hành động ghép ở `langQue.ts` — mở cửa hàng gia viên / Cửa hàng nông trại). */
+const choChoice = (s: SapCho): DialogChoice => ({ text: s.nut, next: null, action: 'cho-que', sap: s.id });
+
+/**
+ * Lời mở đầu (R-LANG-3): Trưởng làng đón người chơi mới vừa tỉnh dậy, ≤ 3 trang; đóng trang cuối → ghi **đã mở đầu** (`setIntro`) và
+ * hiện nhiệm vụ "Lên Khởi Nguyên Trấn".
+ */
+export const LOI_MO_DAU: readonly string[] = [
+  '{Goi} dậy rồi đấy à? Nắng lên tới ngọn đa rồi kia! Lão là trưởng làng — lão nhìn {goi} lớn lên từng ngày ở Thôn Hạnh Hoa này đấy.',
+  'Cả làng ta ai cũng biết: {goi} sinh ra ở đây, bên ruộng lúa, bên chuồng gà, bên cây đa đầu làng. Nhà {goi} có vườn, có ao, có chuồng — cứ chăm là có ăn, có bán ở chợ quê.',
+  'Nhưng {goi} lớn rồi, phải đi học chữ. Theo đường đất qua cổng làng phía bắc, lên Khởi Nguyên Trấn tìm Mặc Ông ở Học Đường. Học xong thì về thăm làng nhé!',
+];
+
+/** Thoại 5 NPC làng (R-LANG-9). Mã NPC trùng `npcs[].id` trong đặc tả làng (khi dựng). */
+export const LANG_DIALOGS: Dialog[] = [
+  {
+    npc: 'truong-lang',
+    name: 'Trưởng làng',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: 'Cháu về thăm làng đấy à? Thôn Hạnh Hoa nhỏ thôi mà đủ cả: ruộng lúa, bãi chăn, chợ quê. Có việc gì cứ hỏi lão.',
+        choices: [{ text: 'Đường lên trấn ở đâu ạ?', next: 'duong' }, { text: 'Làng mình có gì ạ?', next: 'lang' }, BYE],
+      },
+      { id: 'duong', text: 'Cứ theo đường đất qua cổng làng phía bắc, đi một đoạn là tới Khởi Nguyên Trấn. Mặc Ông ở Học Đường trên núi.', choices: [KHAC, BYE] },
+      { id: 'lang', text: 'Chợ ở giữa làng — bán lúa, trứng, cá lấy Văn tiền, mua hạt giống, con giống. Ruộng nhà cháu ở rìa cánh đồng, ngõ nhà cháu cạnh cầu tre.', choices: [KHAC, BYE] },
+    ],
+  },
+  {
+    npc: 'ba-ban-hang',
+    name: 'Bà bán hàng',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: 'Cháu ơi, hạt giống mới về đây! Cải ngọt mau ăn, lúa thì cấy ở ruộng, có cả phân bón cho cây chóng lớn.',
+        choices: [choChoice(SAP_CHO[0]), BYE],
+      },
+    ],
+  },
+  {
+    npc: 'bac-nong-dan',
+    name: 'Bác nông dân',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: 'Gà, vịt, ngỗng, thỏ, bò con, cá giống — con nào cũng khoẻ. Mua về thả ở chuồng nhà cháu, nhớ đổ thóc vào thùng cho chúng ăn.',
+        choices: [choChoice(SAP_CHO[1]), BYE],
+      },
+    ],
+  },
+  {
+    npc: 'nguoi-thu-mua',
+    name: 'Người thu mua',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: 'Lúa, rau, trứng, sữa, cá — ta cân đủ, trả sòng phẳng. Cháu mang gì ra bán nào?',
+        choices: [choChoice(SAP_CHO[2]), BYE],
+      },
+    ],
+  },
+  {
+    npc: 'muc-dong',
+    name: 'Mục đồng',
+    start: 'chao',
+    lines: [
+      {
+        id: 'chao',
+        text: '{Goi} ơi! Em đang chăn trâu đây. Trâu nhà em hiền lắm, {goi} lại gần vuốt cũng được — nó còn biết cả chữ của nó đấy!',
+        choices: [{ text: 'Chữ của trâu là gì?', next: 'chu' }, BYE],
+      },
+      { id: 'chu', text: '{Goi} chạm vào con trâu là thấy chữ hiện lên liền! Em học được từ đó rồi, {goi} thử đi!', choices: [BYE] },
+    ],
+  },
+];
+
+/** Việc phụ HSK 1 ở làng (R-NHIEM-6, R-LANG-9). **Chưa ghép vào `VIEC_PHU`** tới khi làng có cảnh (không trỏ tới nơi chưa có). */
+export const LANG_VIEC_PHU: readonly ViecPhu[] = [
+  {
+    id: 'truong-lang-quanh-lang',
+    npc: 'truong-lang',
+    canh: LANG,
+    cap: 1,
+    ten: 'Đi một vòng quanh làng',
+    loiNho: 'Trước khi lên trấn, cháu đi một vòng làng cho nhớ nhà: chạm cổng làng, giếng nước và gian nhà nhà mình — nghe chữ của từng thứ.',
+    loiTra: 'Nhớ cả rồi chứ? 门, 水, 家 — đi xa đến đâu cũng nhớ đường về nhà nhé cháu.',
+    buoc: [{ loai: 'nhat', tu: ['门', '水', '家'], ten: 'Chạm cổng làng, giếng, nhà: 门 · 水 · 家' }],
+  },
+  {
+    id: 'ba-ban-hang-cho',
+    npc: 'ba-ban-hang',
+    canh: LANG,
+    cap: 1,
+    ten: 'Đi chợ',
+    loiNho: 'Đi chợ phải biết chữ chứ cháu! Chạm sạp rau, rổ trứng, bình sữa của bà — nhớ từng chữ, mai đi chợ đâu cũng không bị lừa.',
+    loiTra: 'Giỏi! 菜, 鸡蛋, 牛奶 — có ba chữ này là đủ đi chợ sáng rồi.',
+    buoc: [{ loai: 'nhat', tu: ['菜', '鸡蛋', '牛奶'], ten: 'Chạm rau, trứng, sữa ở chợ: 菜 · 鸡蛋 · 牛奶' }],
+  },
+];
+
+/** Vật làng → loại vật có sẵn (R-VAT-1, R-LANG-6) — đặt khi dựng đặc tả; không thêm loại / từ mới ở đợt này. */
+export const VAT_LANG: Readonly<Record<string, VatKind>> = {
+  'cong-lang': 'cua',
+  gieng: 'nuoc',
+  'nha-dan': 'nha',
+  'cay-da': 'cay',
+  'cau-tre': 'cau',
+  'duong-dat': 'duong',
+  'sap-rau': 'rau',
+  'ro-trung': 'trung',
+  'binh-sua': 'sua',
+  'quay-thu-mua': 'cua-hang',
+  ruong: 'lua',
+  trau: 'bo',
+  vit: 'vit',
+  ga: 'ga',
+};

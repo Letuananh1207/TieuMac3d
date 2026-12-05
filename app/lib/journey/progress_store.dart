@@ -13,6 +13,7 @@ import 'garden.dart' as vuon;
 import 'home.dart';
 import 'journey.dart';
 import 'mang.dart';
+import 'mo_dau.dart';
 import 'nhan_vat.dart';
 import 'nhiem_vu.dart';
 import 'nong.dart';
@@ -37,8 +38,10 @@ class ProgressStore {
         _lessonDays = _readLessons(_prefs),
         _words = [...?_prefs.getStringList(_wordsKey)],
         // đọc trước `_adoptOwned` (kho tự ghi `nha.so-luong` cả trên máy mới)
-        _hadData = _prefs.getKeys().any((k) => k != _genderKey && k != _countKey) {
+        _hadData = _prefs.getKeys().any((k) => k != _genderKey && k != _countKey && k != _introKey) {
     _adoptOwned();
+    // máy mới: ghi ngay "chưa mở đầu" — lần mở sau (đã có khoá khác) vẫn là người mới tới khi `setIntro` (R-LANG-4)
+    if (!_hadData && _prefs.get(_introKey) == null) unawaited(_prefs.setBool(_introKey, false));
   }
 
   // Tiến độ chữ bản cũ ('hanh-trinh.chu', 'on-tap.lich') và của các luồng học đã bỏ (V-206): lịch ôn
@@ -73,6 +76,8 @@ class ProgressStore {
   static const _outfitWornKey = 'phuc.mac';
   /// giới tính nhân vật chính (R-NV-1…3): `'nam'` / `'nu'`; chưa có = chưa chọn
   static const _genderKey = 'nv.gioi-tinh';
+  // đã mở đầu ở Thôn Hạnh Hoa (R-LANG-3/4, V-335)
+  static const _introKey = 'lang.mo-dau';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
@@ -197,6 +202,21 @@ class ProgressStore {
     final r = chooseGender(gender, want);
     if (r.error == null) await _prefs.setString(_genderKey, r.gender!.wire);
     return r;
+  }
+
+  /// Đã mở đầu ở Thôn Hạnh Hoa chưa (R-LANG-4): đã lưu → giữ; chưa có mà máy đã có dữ liệu (người chơi cũ) → `true`, ghi luôn;
+  /// máy mới → `false`.
+  bool get intro {
+    final saved = _prefs.get(_introKey);
+    final v = pickIntro(saved, hasOldData: _hadData);
+    if (saved is! bool) unawaited(_prefs.setBool(_introKey, v));
+    return v;
+  }
+
+  /// Ghi **đã mở đầu** (`setIntro` — R-LANG-3/4); gọi lại khi đã có vẫn `true`.
+  Future<bool> setIntro() async {
+    await _prefs.setBool(_introKey, true);
+    return true;
   }
 
   /// Số dư Văn tiền (R-TIEN-1): mới cài / bản cũ → 0; không bao giờ âm.

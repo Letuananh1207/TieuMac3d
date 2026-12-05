@@ -71,20 +71,20 @@ bool isDry(Plot p, int now) => canWater(p, now);
 /// Luống [id] đang có sâu (R-VUON-10): cây này có sâu, đã tới mốc hiện, chưa bắt. Chín rồi mà chưa bắt → vẫn còn.
 bool hasBug(Plot p, String id, int now) {
   final c = cropOf(p.crop);
-  return c != null && p.bug == 0 && reached(pestsOf(id, p.plantedAt).bugAt, elapsedMs(p, now), c.growMs);
+  return c != null && !isRuong(id) && p.bug == 0 && reached(pestsOf(id, p.plantedAt).bugAt, elapsedMs(p, now), c.growMs);
 }
 
 /// Số bụi cỏ đang mọc ở luống [id] (R-VUON-11): 0 / 2 / 3.
 int weedsOf(Plot p, String id, int now) {
   final c = cropOf(p.crop);
-  if (c == null || p.weed != 0) return 0;
+  if (c == null || p.weed != 0 || isRuong(id)) return 0; // thửa ruộng không có cỏ (R-LANG-7)
   final s = pestsOf(id, p.plantedAt);
   return reached(s.weedAt, elapsedMs(p, now), c.growMs) ? s.weeds : 0;
 }
 
 /// Luống có cây để chăm: mã sai → `bad`, trống → `empty`; được → `null`.
 GardenRefused? _careRefuse(Garden g, String id) {
-  if (!plotNums.contains(plotIndex(id))) return const GardenRefused(GardenError.bad);
+  if (!validPlot(id)) return const GardenRefused(GardenError.bad);
   if (g.plot(id).crop == null) return const GardenRefused(GardenError.empty);
   return null;
 }

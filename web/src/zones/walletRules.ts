@@ -14,6 +14,7 @@ import { freshTuVat, nhatNhieu, parseTuVat, tuVatAct, type TuVatAct, type TuVatR
 import { applyCourseAct, freshKhoa, parseKhoa, type CourseAct, type CourseResult, type KhoaLuu } from './lopHoc';
 import { freshOutfit, outfitItem, owns, parseOutfit, takeOffOutfit, wearOutfit, wearOutfitSet, type OutfitAct, type OutfitResult, type OutfitState } from './trangPhuc';
 import { pickGender, type Gender } from './gioiTinh';
+import { pickIntro } from './moDau';
 import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
 import { ketThucVan, parseTroLuu, type TroActReply, type TroLuu, type VanXong } from './troLuu';
@@ -76,11 +77,13 @@ export interface TrialWallet {
   diem: DiemLuu;
   /** tuyến nhiệm vụ: mục tiêu, sự kiện, việc phụ, chương đã trả (R-NHIEM-10) */
   nv: NhiemVuLuu;
+  /** đã mở đầu ở Thôn Hạnh Hoa (R-LANG-4) */
+  moDau: boolean;
 }
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {}, diem: diemTrong(), nv: nvMoi() };
+  return { coins: TRIAL_START_COINS, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {}, diem: diemTrong(), nv: nvMoi(), moDau: false };
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -112,6 +115,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     tro: parseTroLuu(o.tro),
     diem: parseDiemLuu(o.diem),
     nv: docNv(o.nv),
+    moDau: pickIntro(o.moDau, true), // ví thử đã có dữ liệu mà thiếu trường → đã mở đầu (R-LANG-4)
   };
 }
 

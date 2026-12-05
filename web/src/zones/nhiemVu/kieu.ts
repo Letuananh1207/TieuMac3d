@@ -16,14 +16,17 @@ export const laMucTieu = (v: unknown): v is MucTieu => typeof v === 'number' && 
 /** Tên cấp hiển thị ("Bộ thủ", "HSK 3", "HSK 7–9"). */
 export const tenCapNv = (cap: number): string => (cap === 0 ? 'Bộ thủ' : cap === 7 ? 'HSK 7–9' : `HSK ${cap}`);
 
-/** Một bước — mỗi loại một điều kiện (R-NHIEM-3). */
+/**
+ * Một bước — mỗi loại một điều kiện (R-NHIEM-3). `nguoiCu` (bước làng của Chương 0 — R-LANG-10): người đã gặp Mặc Ông hoặc đã chọn
+ * mục tiêu → bước tự xong.
+ */
 export type Buoc =
   /** nói chuyện với NPC ở cảnh (sự kiện, ghi khi mở thoại) */
-  | { loai: 'gap'; npc: string; canh: string; ten: string }
+  | { loai: 'gap'; npc: string; canh: string; ten: string; nguoiCu?: true }
   /** đã chọn mục tiêu */
   | { loai: 'muc-tieu' }
   /** đã đến cảnh (sự kiện, ghi khi vào cảnh) */
-  | { loai: 'den'; canh: string; ten: string }
+  | { loai: 'den'; canh: string; ten: string; nguoiCu?: true }
   /** đã đăng ký khoá (hoặc đã có chứng chỉ) */
   | { loai: 'dang-ky'; cap: CapNv }
   /** đã học ≥ so buổi của khoá */

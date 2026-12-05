@@ -1,5 +1,6 @@
 import type { DecorItem, PlacedDecor } from '../zones/decor';
 import { parseGender, type Gender } from '../zones/gioiTinh';
+import { parseIntro } from '../zones/moDau';
 import type { BaiHoc } from '../zones/tuVung/bai';
 import type { Tu } from '../zones/tuVung/tu';
 import type { GameKind, GameOutcome } from '../zones/wallet';
@@ -59,6 +60,8 @@ export interface JourneyProgress {
   alms: AlmsRecord;
   /** giới tính nhân vật chính (R-NV-1…3): `null` = máy mới chưa chọn; Flutter bản cũ không gửi → `'nam'` */
   gender: Gender | null;
+  /** đã mở đầu ở Thôn Hạnh Hoa (R-LANG-4); Flutter bản cũ không gửi → `true` */
+  intro: boolean;
 }
 
 /** Cầu nối có sẵn chưa; chưa thì đợi sự kiện `flutterInAppWebViewPlatformReady` (tối đa `READY_WAIT_MS`). */
@@ -188,6 +191,7 @@ export function parseProgress(v: unknown): JourneyProgress | null {
     coins: typeof coins === 'number' && Number.isFinite(coins) ? Math.max(0, coins) : null,
     alms: parseAlms(alms),
     gender: 'gender' in v ? parseGender(gender) : 'nam',
+    intro: parseIntro(v as Record<string, unknown>),
   };
 }
 

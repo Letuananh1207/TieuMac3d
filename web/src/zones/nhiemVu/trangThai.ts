@@ -49,13 +49,15 @@ export const maDo = (chu: string, i: number): string => `do:${chu}#${i}`;
 /** Trạng thái bước thứ [i] của chương / việc [chu] (R-NHIEM-3/4). */
 export function trangThaiBuoc(b: Buoc, chu: string, i: number, luu: NhiemVuLuu, td: TienDo): TrangThaiBuoc {
   const tt = (ok: boolean): TrangThaiBuoc => (ok ? 'xong' : 'chua');
+  // bước làng của Chương 0: người đã gặp Mặc Ông / đã chọn mục tiêu → tự xong (R-LANG-10)
+  const cu = (b.loai === 'gap' || b.loai === 'den') && b.nguoiCu === true && (luu.mt !== null || luu.gap.includes(`${MAC_ONG_NV}@tong-mon`));
   switch (b.loai) {
     case 'gap':
-      return tt(luu.gap.includes(`${b.npc}@${b.canh}`));
+      return tt(cu || luu.gap.includes(`${b.npc}@${b.canh}`));
     case 'muc-tieu':
       return tt(luu.mt !== null);
     case 'den':
-      return tt(luu.den.includes(b.canh));
+      return tt(cu || luu.den.includes(b.canh));
     // đã đạt theo tiến độ cũ → xong; chưa đạt mà khoá chưa có bài / chưa có nơi dạy → Sắp có (R-NHIEM-4, V-333)
     case 'dang-ky':
       return khoaBuoc(td, b.cap, !!td.khoa[b.cap]?.dangKy || !!td.khoa[b.cap]?.dat);

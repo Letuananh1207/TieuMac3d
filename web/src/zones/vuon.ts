@@ -6,6 +6,7 @@
  * không DOM. Hệ số `speed` (`?vuon=60`) chỉ dùng ở chế độ thử.
  */
 import { maNgayVN } from './gioVN';
+import { isRuong, RUONG_CROP, RUONG_NUMS, ruongId, ruongYield } from './ruong';
 import { FERT_COUNTS, FERT_ITEM, FERT_PRICE, fertBoost, pestsOf, reached, STARTER_FERT, yieldFrom } from './vuonCham';
 
 export type CropId = 'cai' | 'cu-cai' | 'ngo' | 'lua' | 'bi' | 'cuc' | 'dua' | 'tra';
@@ -58,6 +59,11 @@ export function plotIndex(id: string): number {
   return Number.isInteger(n) ? n : 0;
 }
 
+/** Mã luống vườn đang dùng hoặc thửa ruộng (R-LANG-7). */
+export const validPlot = (id: string): boolean => PLOT_NUMS.includes(plotIndex(id)) || isRuong(id);
+/** Mọi ô lưu trong vườn: luống rồi thửa ruộng. */
+export const ALL_PLOT_IDS: readonly string[] = [...PLOT_NUMS.map(plotId), ...RUONG_NUMS.map(ruongId)];
+
 export interface Plot {
   crop: CropId | null;
   /** lúc gieo, ms epoch UTC */
@@ -88,7 +94,7 @@ export interface Garden {
 /** Vườn mới: 12 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12). */
 export function freshGarden(): Garden {
   const plots: Record<string, Plot> = {};
-  for (const i of PLOT_NUMS) plots[plotId(i)] = { ...EMPTY_PLOT };
+  for (const id of ALL_PLOT_IDS) plots[id] = { ...EMPTY_PLOT };
   return { open: START_OPEN, plots, seeds: { ...STARTER_SEEDS }, barn: {}, sellDay: -1, soldToday: 0, fert: STARTER_FERT };
 }
 
@@ -131,7 +137,7 @@ export function parseGarden(v: unknown): Garden {
   const o = v as Record<string, unknown>;
   const raw = o.plots && typeof o.plots === 'object' ? (o.plots as Record<string, unknown>) : {};
   const plots: Record<string, Plot> = {};
-  for (const i of PLOT_NUMS) plots[plotId(i)] = parsePlot(raw[plotId(i)]);
+  for (const id of ALL_PLOT_IDS) plots[id] = parsePlot(raw[id]);
   const sold = num(o.soldToday);
   const fert = num(o.fert);
   return {
@@ -180,19 +186,20 @@ export function canWater(p: Plot, now: number, speed = 1): boolean {
 /** Luống [id] đang có sâu (R-VUON-10): có sâu, tới mốc, chưa bắt; chín mà chưa bắt → vẫn còn. */
 export function hasBug(p: Plot, id: string, now: number, speed = 1): boolean {
   const c = cropOf(p.crop);
-  return !!c && p.bug === 0 && reached(pestsOf(id, p.plantedAt).bugAt, elapsedMs(p, now), growMs(c, speed));
+  return !!c && !isRuong(id) && p.bug === 0 && reached(pestsOf(id, p.plantedAt).bugAt, elapsedMs(p, now), growMs(c, speed));
 }
 
 /** Số bụi cỏ đang mọc ở luống [id] (R-VUON-11): 0 / 2 / 3. */
 export function weedsOf(p: Plot, id: string, now: number, speed = 1): 0 | 2 | 3 {
   const c = cropOf(p.crop);
-  if (!c || p.weed !== 0) return 0;
+  if (!c || p.weed !== 0 || isRuong(id)) return 0; // thửa ruộng không có cỏ (R-LANG-7)
   const s = pestsOf(id, p.plantedAt);
   return reached(s.weedAt, elapsedMs(p, now), growMs(c, speed)) ? s.weeds : 0;
 }
 
 /** Sản lượng khi thu (R-VUON-6): 2 + lượt tưới − sâu còn − cỏ còn, 2 … 4. [BASE_YIELD] giữ cho chữ HUD. */
 export function yieldOf(p: Plot, id: string): number {
+  if (isRuong(id)) return ruongYield(p.watered);
   const s = pestsOf(id, p.plantedAt);
   return yieldFrom(p.watered, s.bugAt >= 0 && p.bug === 0, s.weedAt >= 0 && p.weed === 0);
 }
@@ -211,12 +218,12 @@ export type GardenResult =
 const done = (garden: Garden, amount = 0, got = 0): GardenResult => ({ ok: true, garden, amount, got });
 const no = (reason: GardenReason, short = 0): GardenResult => ({ ok: false, reason, short });
 const withPlot = (g: Garden, id: string, p: Plot): Garden => ({ ...g, plots: { ...g.plots, [id]: p } });
-const badPlot = (id: string): boolean => !PLOT_NUMS.includes(plotIndex(id));
+const badPlot = (id: string): boolean => !validPlot(id);
 
 /** Gieo (R-VUON-3): dùng 1 hạt trong túi, không trừ tiền. */
 export function sow(g: Garden, id: string, cropId: string, now: number): GardenResult {
   const c = cropOf(cropId);
-  if (badPlot(id) || !c) return no('bad');
+  if (badPlot(id) || !c || (isRuong(id) && c.id !== RUONG_CROP)) return no('bad');
   if (plotOf(g, id).crop) return no('busy');
   const have = g.seeds[c.id] ?? 0;
   if (have <= 0) return no('no-seed');

@@ -5,8 +5,10 @@
 library;
 
 import 'garden_care.dart';
+import 'ruong.dart';
 
 export 'garden_care.dart';
+export 'ruong.dart';
 
 /// Một loại cây trồng. Tên chỉ tiếng Việt (R-HUD-4).
 class Crop {
@@ -69,6 +71,12 @@ String plotId(int n) => 'o-$n';
 /// Số thứ tự của mã luống `o-n`; mã lạ → 0.
 int plotIndex(String id) => id.startsWith('o-') ? int.tryParse(id.substring(2)) ?? 0 : 0;
 
+/// Mã luống vườn đang dùng hoặc thửa ruộng (R-LANG-7).
+bool validPlot(String id) => plotNums.contains(plotIndex(id)) || isRuong(id);
+
+/// Mọi ô lưu trong vườn: luống rồi thửa ruộng.
+final allPlotIds = [for (final i in plotNums) plotId(i), for (final i in ruongNums) ruongId(i)];
+
 class Plot {
   const Plot({this.crop, this.plantedAt = 0, this.watered = 0, this.boost = 0, this.bug = 0, this.weed = 0});
 
@@ -126,7 +134,7 @@ class Garden {
   const Garden({required this.open, required this.plots, required this.seeds, required this.barn, this.sellDay = -1, this.soldToday = 0, this.fert = starterFert});
 
   /// Vườn khi mới cài: 12 luống trống, túi 3 hạt Cải ngọt, 3 bao phân, kho rỗng (R-VUON-1, R-VUON-3, R-VUON-12).
-  factory Garden.fresh() => Garden(open: startOpen, plots: {for (final i in plotNums) plotId(i): Plot.empty}, seeds: {...starterSeeds}, barn: const {});
+  factory Garden.fresh() => Garden(open: startOpen, plots: {for (final id in allPlotIds) id: Plot.empty}, seeds: {...starterSeeds}, barn: const {});
 
   /// luôn 12 (V-163) — giữ trong dữ liệu cho bản lưu cũ / cầu nối
   final int open;
@@ -162,7 +170,7 @@ class Garden {
 
   Map<String, Object?> toJson() => {
         'open': open,
-        'plots': {for (final i in plotNums) plotId(i): plot(plotId(i)).toJson()},
+        'plots': {for (final id in allPlotIds) id: plot(id).toJson()},
         'seeds': {for (final e in seeds.entries) if (e.value > 0) e.key: e.value},
         'barn': {for (final e in barn.entries) if (e.value > 0) e.key: e.value},
         'sellDay': sellDay,
@@ -176,7 +184,7 @@ class Garden {
     if (j is! Map) return Garden.fresh();
     final raw = j['plots'];
     final plots = <String, Plot>{
-      for (final i in plotNums) plotId(i): raw is Map ? Plot.fromJson(raw[plotId(i)]) : Plot.empty,
+      for (final id in allPlotIds) id: raw is Map ? Plot.fromJson(raw[id]) : Plot.empty,
     };
     final day = j['sellDay'], sold = j['soldToday'], fert = j['fert'];
     return Garden(
@@ -237,6 +245,7 @@ bool canWater(Plot p, int now) {
 
 /// Sản lượng khi thu luống [id] chín (R-VUON-6): 2 + lượt tưới − sâu còn − cỏ còn, 2 … 4.
 int yieldOf(Plot p, String id) {
+  if (isRuong(id)) return ruongYield(p.watered);
   final s = pestsOf(id, p.plantedAt);
   return yieldFrom(p.watered, bugLeft: s.bugAt >= 0 && p.bug == 0, weedLeft: s.weedAt >= 0 && p.weed == 0);
 }
@@ -307,7 +316,7 @@ Map<String, Plot> withPlot(Garden g, String id, Plot p) => {...g.plots, id: p};
 
 /// Gieo [crop] vào luống [id] lúc [now] (R-VUON-3): dùng 1 hạt trong túi, không trừ tiền.
 GardenResult sow(Garden g, String id, String crop, int now) {
-  if (!plotNums.contains(plotIndex(id)) || cropOf(crop) == null) return const GardenRefused(GardenError.bad);
+  if (!validPlot(id) || cropOf(crop) == null || (isRuong(id) && crop != ruongCrop)) return const GardenRefused(GardenError.bad);
   if (g.plot(id).crop != null) return const GardenRefused(GardenError.busy);
   final have = g.seeds[crop] ?? 0;
   if (have <= 0) return const GardenRefused(GardenError.noSeed);
@@ -316,7 +325,7 @@ GardenResult sow(Garden g, String id, String crop, int now) {
 
 /// Tưới luống [id] (R-VUON-5): +1 lượt nếu tới lượt.
 GardenResult water(Garden g, String id, int now) {
-  if (!plotNums.contains(plotIndex(id))) return const GardenRefused(GardenError.bad);
+  if (!validPlot(id)) return const GardenRefused(GardenError.bad);
   final p = g.plot(id);
   if (p.crop == null) return const GardenRefused(GardenError.empty);
   if (!canWater(p, now)) return const GardenRefused(GardenError.dry);
@@ -325,7 +334,7 @@ GardenResult water(Garden g, String id, int now) {
 
 /// Thu luống chín [id] (R-VUON-6): 2 + lượt tưới − sâu / cỏ còn vào kho, luống trống lại.
 GardenResult harvest(Garden g, String id, int now) {
-  if (!plotNums.contains(plotIndex(id))) return const GardenRefused(GardenError.bad);
+  if (!validPlot(id)) return const GardenRefused(GardenError.bad);
   final p = g.plot(id);
   final crop = p.crop;
   if (crop == null) return const GardenRefused(GardenError.empty);

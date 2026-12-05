@@ -64,6 +64,12 @@ export class TrialStore {
     return r;
   }
 
+  /** Ghi **đã mở đầu** ở ví thử (R-LANG-4 — như `setIntro` của Flutter). */
+  setIntro(): boolean {
+    this.update((w) => ({ ...w, moDau: true }));
+    return true;
+  }
+
   /** Xoá sạch dữ liệu thử → ví mới (300). */
   reset(): void {
     try {

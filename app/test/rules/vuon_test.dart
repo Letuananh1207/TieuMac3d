@@ -20,7 +20,7 @@ void main() {
   group('vườn rau (R-VUON-1)', () {
     test('R-VUON-1: mới cài → 8 luống (V-219), cả 8 mở sẵn, trống (V-163)', () {
       final g = Garden.fresh();
-      expect(g.plots.length, 8);
+      expect(g.plots.length, 8 + ruongNums.length); // + 6 thửa ruộng (R-LANG-7)
       expect(g.open, 8);
       expect([for (final i in plotNums) plotState(g, plotId(i), 0)], [for (final _ in plotNums) PlotState.empty]);
     });
