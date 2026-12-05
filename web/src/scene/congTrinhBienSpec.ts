@@ -255,13 +255,7 @@ export function checkSeaTown(t: SeaTownSpec): string[] {
   t.halls.forEach((h, i) => {
     if (!(h.r >= 5 && h.r <= 9)) out.push(`seaFloor.halls[${i}].r: 5 … 9 m`);
     if (h.stepH !== undefined && !(h.stepH > 0 && h.stepH <= 0.3)) out.push(`seaFloor.halls[${i}].stepH: 0 … 0,3 m (bước lên được — R-VA-3)`);
-    if (h.pillarH !== undefined && !(h.pillarH >= 2.8 && h.pillarH <= 5)) out.push(`seaFloor.halls[${i}].pillarH: 2,8 … 5 m`);
-    if ((h.rotY ?? 0) % 90 !== 0) out.push(`seaFloor.halls[${i}].rotY: bội 90`);
-  });
-  t.halls.forEach((h, i) => {
-    if (!(h.r >= 5 && h.r <= 9)) out.push(`seaFloor.halls[${i}].r: 5 … 9 m`);
-    if (h.stepH !== undefined && !(h.stepH > 0 && h.stepH <= 0.3)) out.push(`seaFloor.halls[${i}].stepH: 0 … 0,3 m (bước lên được — R-VA-3)`);
-    if (h.pillarH !== undefined && !(h.pillarH >= 2.8 && h.pillarH <= 5)) out.push(`seaFloor.halls[${i}].pillarH: 2,8 … 5 m`);
+    if (h.pillarH !== undefined && !(h.pillarH >= 2.8 && h.pillarH <= 6)) out.push(`seaFloor.halls[${i}].pillarH: 2,8 … 6 m`);
     if ((h.rotY ?? 0) % 90 !== 0) out.push(`seaFloor.halls[${i}].rotY: bội 90`);
   });
   return out;

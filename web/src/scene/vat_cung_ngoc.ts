@@ -24,13 +24,14 @@ import type { SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
 import { addSeaDecor, DecorCells } from './trangTriBien';
 import { finish } from './trees';
+import { isSoft } from './look';
 
 export interface SeaFloor3D {
   /** mặt nền san hô hai bậc (đi lên được) */
   pads: Pad[];
   glow?: V3[]; // tâm đèn minh châu (quầng giả)
-  /** `player`: ẩn ô vật trang trí nhỏ ở xa (V-278 — `trangTriBienSpec.ts`) */
-  update(dt: number, player?: { x: number; z: number }): void;
+  /** `player`: ẩn ô vật trang trí nhỏ ở xa (V-278 — `trangTriBienSpec.ts`); `eye`: camera (mái giảng điện — V-336) */
+  update(dt: number, player?: { x: number; z: number }, eye?: { x: number; y: number; z: number }): void;
 }
 
 /* ---------- vật rải quanh sân ---------- */
@@ -215,7 +216,7 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   f.caves.forEach((cv, i) => addCave(scene, colliders, cv, i, f, groundY(cv.x, cv.z), rand));
   for (const cl of f.clams) pearls.push(addClam(scene, colliders, cl, f, groundY(cl.x, cl.z)));
   for (const pl of f.pillars) addPillar(scene, colliders, pl, c.coral, groundY(pl.x, pl.z));
-  const built = addSeaTown(scene, colliders, f, groundY, spec.buildingStyle.stone); // công trình V-275 (trước san hô / rong)
+  const built = addSeaTown(scene, colliders, f, groundY, spec.buildingStyle.stone, isSoft(spec.look) ? spec.look : undefined); // công trình V-275 (trước san hô / rong)
   pads.push(...built.pads);
   const taken = [...town, ...spec.buildings.map((b) => ({ x: b.x, z: b.z, r: Math.max(b.w, b.d) / 2 + 0.5 }))]; // + nền đình / lầu
 
@@ -426,7 +427,8 @@ export function addSeaFloor(scene: THREE.Scene, colliders: Colliders, spec: Scen
   return {
     pads,
     glow: built.glow,
-    update(dt, player) {
+    update(dt, player, eye) {
+      if (eye) built.update(eye, player);
       bubbles(dt);
       fish(dt);
       creatures(dt, player);

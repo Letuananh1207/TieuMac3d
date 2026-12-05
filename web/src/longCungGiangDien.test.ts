@@ -7,7 +7,7 @@ import { hallLayout, hallToWorld } from './scene/giangDienLayout';
 
 /**
  * Long Cung — Thuỷ Tinh Giảng Điện (V-332, concept 2026-12-05.2 hướng A; R-HANH-11, R-VA-1, R-VA-3, R-NPC-15, R-HUD-4): đông
- * Quảng Trường quanh (19; 31) mặt quay tây; nền 3 bậc đi lên được, cột / vách / bình phong chặn, Long Vương đứng trên đài giảng.
+ * Quảng Trường quanh (20; 31) mặt quay tây (V-336: nới rộng r 8,2, cột 5,4); nền 3 bậc đi lên được, cột / vách / bình phong chặn, Long Vương đứng trên đài giảng.
  */
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => ctx) });
 vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx }) });
@@ -21,7 +21,8 @@ const { cuChiCua } = await import('./player/cuChi');
 
 const spec = loadScene('bong-lai').spec;
 const colliders = new Colliders();
-const world = buildWorld(new THREE.Scene(), colliders, spec);
+const scene3d = new THREE.Scene();
+const world = buildWorld(scene3d, colliders, spec);
 const hall = spec.seaFloor.halls[0];
 const L = hallLayout(hall);
 const w = (p: [number, number]) => hallToWorld(hall, p);
@@ -51,9 +52,9 @@ const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), M
 const blocked = (x: number, z: number): boolean => clearanceAt(colliders, x, z) <= 0;
 
 describe('Long Cung — Thuỷ Tinh Giảng Điện (V-332)', () => {
-  it('R-HANH-11: đông Quảng Trường quanh (19; 31), mặt quay tây (trước điện hướng về quảng trường); nền ∅ 12 không lấn quảng trường', () => {
+  it('R-HANH-11: đông Quảng Trường quanh (20; 31), mặt quay tây (trước điện hướng về quảng trường); nền ∅ 16,4 không lấn quảng trường', () => {
     expect(spec.seaFloor.halls).toHaveLength(1);
-    expect(Math.hypot(hall.x - 19, hall.z - 31)).toBeLessThan(1.5);
+    expect(Math.hypot(hall.x - 20, hall.z - 31)).toBeLessThan(1.5);
     const [fx] = w([0, hall.r]); // mép trước
     expect(fx).toBeLessThan(hall.x);
     const plaza = spec.seaFloor.plazas[0];
@@ -78,6 +79,39 @@ describe('Long Cung — Thuỷ Tinh Giảng Điện (V-332)', () => {
     for (const [a, b] of [...L.panels, ...L.screen]) expect(clearanceAt(colliders, ...w([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]))).toBeLessThanOrEqual(0.45); // người (r 0,5) không lọt
     const [bx, bz] = w([0, -L.ringR - 0.9]);
     expect(at(bx, bz)).toBe(true); // ngoài vách sau: đi vòng quanh điện được
+  });
+
+  it('R-HANH-11 (V-336): điện rộng, trần cao — sàn trong ≥ 1,4 lần bản cũ (vòng cột 4,6), cột cao ≥ 5 m, đèn lồng trên tầm đầu', () => {
+    expect(L.ringR).toBeGreaterThanOrEqual(4.6 * 1.4);
+    expect(L.pillarH).toBeGreaterThanOrEqual(5);
+    expect(L.lanternY - 0.3).toBeGreaterThan(3.2); // đáy bầu đèn cao hơn đầu Long Vương trên đài (≈ 0,4 + 2,5)
+    expect(L.dais.w).toBeGreaterThan(4.5);
+  });
+
+  it('R-HANH-11 (V-336): lối giữa thẳng từ lối vào tới đài không vướng đệm; đệm cách nhau ≥ 0,6 m', () => {
+    const gap = (a: [number, number], b: [number, number]): number => Math.hypot(a[0] - b[0], a[1] - b[1]) - 0.8; // đệm ∅ 0,8
+    for (const c of L.cushions) expect(Math.abs(c[0]) - 0.4, String(c)).toBeGreaterThanOrEqual(0.7); // lối giữa ≥ 1,4 m
+    for (let i = 0; i < L.cushions.length; i++) for (let j = i + 1; j < L.cushions.length; j++) expect(gap(L.cushions[i], L.cushions[j])).toBeGreaterThanOrEqual(0.6);
+    for (let z = L.dais.z + L.dais.d / 2 + 0.3; z < L.ringR; z += 0.5) expect(at(...w([0, z])), String(z)).toBe(true);
+  });
+
+  it('R-HANH-11 (V-336): bình phong nằm sau lưng Long Vương, cánh không vượt ra trước chỗ thầy đứng', () => {
+    for (const [a, b] of L.screen) for (const p of [a, b]) expect(p[1]).toBeLessThan(L.teacher[1] - 0.3);
+    for (const [a, b] of L.screen) for (const p of [a, b]) expect(Math.abs(p[0])).toBeLessThanOrEqual(L.dais.w / 2);
+  });
+
+  it('R-HANH-11 (V-336): camera trên mép mái khi người chơi trong điện (hoặc camera trong vòng hiên) → mái ẩn; ngoài xa → mái hiện', () => {
+    const roof = scene3d.getObjectByName('mai-giang-dien')!;
+    expect(roof.children.filter((o) => o instanceof THREE.Mesh).length).toBeLessThanOrEqual(2); // mái gộp 1 khối + minh châu
+    const [px, pz] = w([0, 1]);
+    const top = world.surface.heightAt(px, pz) + L.pillarH;
+    const [ex, ez] = w([0, 1 + 14]); // camera xa phía trước, ngoài vòng hiên
+    world.update(1 / 30, { x: px, y: L.floorY, z: pz }, { x: ex, y: top + 6, z: ez });
+    expect(roof.visible).toBe(false);
+    world.update(1 / 30, { x: px, y: L.floorY, z: pz }, { x: ex, y: top - 2, z: ez }); // camera gần dưới hiên: thấy trần
+    expect(roof.visible).toBe(true);
+    world.update(1 / 30, { x: 0.5, y: 0, z: 29 }, { x: -10, y: 12, z: 29 }); // ở quảng trường
+    expect(roof.visible).toBe(true);
   });
 
   it('R-VA-1: lối trục, lối nhánh đông, quảng trường vẫn thông', () => {

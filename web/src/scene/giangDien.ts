@@ -7,16 +7,21 @@
  * Khối Lambert tĩnh → `mergeSoft` gộp vào khối mềm chung; pha lê là một vật liệu Lambert trong suốt (không ghi chiều sâu) — gộp
  * theo vật liệu; ngọc / đèn sáng là Basic (`glowMat`). Không shader mới, không đèn thật. Va chạm: vòng tròn ở cột, chuỗi vòng nhỏ
  * dọc vách / bình phong; nền 3 bậc + sàn + đài là tấm đi được (`Pad`).
+ *
+ * V-336: mái (hai tầng + trần hiên + chóp) là một nhóm riêng gộp màu theo đỉnh (1 draw call + minh châu) — ẩn khi camera ở trên
+ * mép dưới mái trong vòng hiên (camera trong / trên điện nhìn xuống không bị mái che), như mái thuỷ tạ (`buildings.ts`).
  */
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
+import type { SoftLook } from './bake';
 import type { HallSpec } from './congTrinhBienSpec';
 import type { SeaFloorSpec } from './cungNgocSpec';
 import { alongSegment, hallLayout, hallToWorld, type XZ } from './giangDienLayout';
 import { v3, type V3 } from './hinhBien';
 import { maiCong, polyCorners } from './kien_truc/mai_cong';
 import { lambert } from './materials';
+import { markDynamic, mergeVertexColors } from './merge';
 import type { GroundY } from './terrainHeight';
 
 /** Vật liệu pha lê dùng chung (một draw call cho mọi tấm). */
@@ -54,7 +59,8 @@ export function addHall(
   f: SeaFloorSpec,
   groundY: GroundY,
   glow: (color: string) => THREE.Material,
-): { pads: Pad[]; glow: V3[] } {
+  look?: SoftLook,
+): { pads: Pad[]; glow: V3[]; update(eye: { x: number; y: number; z: number }, player?: { x: number; z: number }): void } {
   const L = hallLayout(h);
   const c = f.townColors;
   const y0 = groundY(h.x, h.z);
@@ -62,12 +68,16 @@ export function addHall(
   g.position.set(h.x, y0, h.z);
   g.rotation.y = ((h.rotY ?? 0) * Math.PI) / 180;
   scene.add(g);
-  const put = (geo: THREE.BufferGeometry, color: string | THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
+  const roofG = new THREE.Group();
+  roofG.name = 'mai-giang-dien';
+  g.add(roofG);
+  const putIn = (into: THREE.Group, geo: THREE.BufferGeometry, color: string | THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
     const m = new THREE.Mesh(geo, typeof color === 'string' ? lambert(color) : color);
     m.position.set(x, y, z);
-    g.add(m);
+    into.add(m);
     return m;
   };
+  const put = (geo: THREE.BufferGeometry, color: string | THREE.Material, x: number, y: number, z: number): THREE.Mesh => putIn(g, geo, color, x, y, z);
   const nacre = f.colors.nacre;
   const glass = crystal(c.crystal);
 
@@ -80,10 +90,11 @@ export function addHall(
 
   // cột san hô: chân xà cừ, thân đỏ, đầu kim
   const fy = L.floorY;
+  const pr = L.pillarR / 0.27; // cỡ chân / đầu cột theo thân
   for (const [x, z] of L.pillars) {
-    put(new THREE.CylinderGeometry(0.42, 0.46, 0.28, 10), nacre[0], x, fy + 0.14, z);
-    put(new THREE.CylinderGeometry(0.27, 0.3, L.pillarH, 10), c.hallPillar, x, fy + L.pillarH / 2, z);
-    put(new THREE.CylinderGeometry(0.36, 0.3, 0.18, 10), c.gold, x, fy + L.pillarH - 0.09, z);
+    put(new THREE.CylinderGeometry(0.42 * pr, 0.46 * pr, 0.28, 10), nacre[0], x, fy + 0.14, z);
+    put(new THREE.CylinderGeometry(L.pillarR, 0.3 * pr, L.pillarH, 10), c.hallPillar, x, fy + L.pillarH / 2, z);
+    put(new THREE.CylinderGeometry(0.36 * pr, 0.3 * pr, 0.18, 10), c.gold, x, fy + L.pillarH - 0.09, z);
   }
   // xà vòng đỏ viền kim nối đầu cột
   const ring = L.pillars.length;
@@ -103,19 +114,17 @@ export function addHall(
   // mái cong hai tầng lam ngọc viền kim (góc mái ở góc cột) + chóp minh châu
   const rot = Math.PI / ring;
   const top = fy + L.pillarH;
-  const eave = L.ringR + 0.95;
-  const neckR = L.ringR * 0.55;
-  const h1 = 1.2;
-  maiCong(g, { eave: polyCorners(ring, eave, rot), top: polyCorners(ring, neckR, rot), y: top - 0.05, h: h1, color: c.roof, tile: c.roofTile, trim: c.gold });
-  put(new THREE.CylinderGeometry(eave * 0.86, eave * 0.86, 0.08, ring, 1, false, rot), f.colors.coral, 0, top + 0.02, 0); // trần hiên
-  const neckH = 0.55;
-  put(new THREE.CylinderGeometry(neckR * 0.92, neckR * 0.92, neckH + 0.2, ring, 1, false, rot), f.colors.coral, 0, top + h1 - 0.2 + (neckH + 0.2) / 2, 0);
-  const eave2 = neckR + 0.8;
+  const { eave, neckR, neckH, eave2, h1, h2 } = L.roof;
+  const roofPut = (geo: THREE.BufferGeometry, color: string | THREE.Material, x: number, y: number, z: number): THREE.Mesh => putIn(roofG, geo, color, x, y, z);
+  maiCong(roofG, { eave: polyCorners(ring, eave, rot), top: polyCorners(ring, neckR, rot), y: top - 0.05, h: h1, color: c.roof, tile: c.roofTile, trim: c.gold });
+  roofPut(new THREE.CylinderGeometry(eave * 0.86, eave * 0.86, 0.08, ring, 1, false, rot), f.colors.coral, 0, top + 0.02, 0); // trần hiên
+  roofPut(new THREE.CylinderGeometry(neckR * 0.92, neckR * 0.92, neckH + 0.2, ring, 1, false, rot), f.colors.coral, 0, top + h1 - 0.2 + (neckH + 0.2) / 2, 0);
   const y2 = top + h1 + neckH;
-  const h2 = 1.3;
-  maiCong(g, { eave: polyCorners(ring, eave2, rot), top: polyCorners(ring, 0, rot), y: y2 - 0.05, h: h2, color: c.roof, tile: c.roofTile, trim: c.gold });
-  put(new THREE.CylinderGeometry(0.16, 0.3, 0.3, 8), c.gold, 0, y2 + h2 + 0.05, 0);
-  put(new THREE.IcosahedronGeometry(0.42, 1), glow('#fff6e0'), 0, y2 + h2 + 0.6, 0);
+  maiCong(roofG, { eave: polyCorners(ring, eave2, rot), top: polyCorners(ring, 0, rot), y: y2 - 0.05, h: h2, color: c.roof, tile: c.roofTile, trim: c.gold });
+  roofPut(new THREE.CylinderGeometry(0.16, 0.3, 0.3, 8), c.gold, 0, y2 + h2 + 0.05, 0);
+  roofPut(new THREE.IcosahedronGeometry(0.42, 1), glow('#fff6e0'), 0, y2 + h2 + 0.6, 0);
+  mergeVertexColors(roofG, look); // mái + trần + cổ + chóp → 1 draw call (minh châu sáng giữ riêng)
+  markDynamic(roofG); // sau khi gộp: ẩn / hiện theo camera — không gộp tiếp vào khối mềm chung
   const lights: V3[] = [];
   const world = (p: XZ): XZ => hallToWorld(h, p);
   {
@@ -125,7 +134,7 @@ export function addHall(
 
   // đèn lồng ngọc dưới hiên: dây, nắp kim, bầu sáng
   for (const [x, z] of L.lanterns) {
-    const ly = top - 0.75;
+    const ly = fy + L.lanternY;
     put(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 4), c.gold, x, ly + 0.55, z);
     put(new THREE.CylinderGeometry(0.1, 0.16, 0.08, 8), c.gold, x, ly + 0.3, z);
     put(new THREE.SphereGeometry(0.24, 10, 8), glow('#ffe8c8'), x, ly, z).scale.set(1, 1.2, 1);
@@ -156,7 +165,7 @@ export function addHall(
   // va chạm: cột, vách, bình phong
   for (const p of L.pillars) {
     const [x, z] = world(p);
-    colliders.addCircle(x, z, 0.4);
+    colliders.addCircle(x, z, L.pillarR + 0.13);
   }
   for (const [a, b] of [...L.panels, ...L.screen])
     for (const p of alongSegment(a, b, 0.4)) {
@@ -171,5 +180,13 @@ export function addHall(
   const [hw, hd] = turned ? [d.d / 2, d.w / 2] : [d.w / 2, d.d / 2];
   pads.push({ minX: dx - hw, maxX: dx + hw, minZ: dz - hd, maxZ: dz + hd, y: y0 + fy + d.h });
   for (const t of [...L.tiers].reverse()) pads.push({ minX: h.x - t.r, maxX: h.x + t.r, minZ: h.z - t.r, maxZ: h.z + t.r, y: y0 + t.y, round: true });
-  return { pads, glow: lights };
+  // mái ẩn khi camera cao hơn mép dưới mái và (camera trong vòng hiên — lòng mái / trên điện nhìn xuống — hoặc người chơi đứng
+  // trên sàn điện: camera xa nhìn chéo xuống không bị mái che người)
+  const roofLow = y0 + top - 0.4;
+  const inner = L.tiers[L.tiers.length - 1].r;
+  const update = (eye: { x: number; y: number; z: number }, player?: { x: number; z: number }): void => {
+    const near = Math.hypot(eye.x - h.x, eye.z - h.z) < eave + 0.3 || (!!player && Math.hypot(player.x - h.x, player.z - h.z) < inner);
+    roofG.visible = !(eye.y > roofLow && near);
+  };
+  return { pads, glow: lights, update };
 }

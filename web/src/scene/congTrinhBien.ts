@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
+import type { SoftLook } from './bake';
 import type { SeaFloorSpec } from './cungNgocSpec';
 import { archPoints, taperTube, v3, type V3 } from './hinhBien';
 import { addHall } from './giangDien';
@@ -22,6 +23,8 @@ export interface SeaTown3D {
   pads: Pad[];
   /** tâm đèn ngọc (quầng giả) */
   glow: V3[];
+  /** mỗi khung theo camera (giảng điện V-336: ẩn mái khi camera trên mép mái gần điện / người chơi trong điện) */
+  update(eye: { x: number; y: number; z: number }, player?: { x: number; z: number }): void;
 }
 
 /** Vật liệu sáng (ngọc, đèn) — một vật liệu mỗi màu, giữ màu ngày đêm. */
@@ -141,7 +144,7 @@ function bell(put: Put, kind: 'chuong' | 'trong', y: number, c: SeaFloorSpec['to
 /**
  * Dựng mọi công trình trong `seaFloor` (V-275). Rỗng → không dựng gì. `stone` = màu chân đá / bệ của cảnh.
  */
-export function addSeaTown(scene: THREE.Scene, colliders: Colliders, f: SeaFloorSpec, groundY: GroundY, stone: string): SeaTown3D {
+export function addSeaTown(scene: THREE.Scene, colliders: Colliders, f: SeaFloorSpec, groundY: GroundY, stone: string, look?: SoftLook): SeaTown3D {
   const c = f.townColors;
   const pads: Pad[] = [];
   const glow: V3[] = [];
@@ -235,10 +238,12 @@ export function addSeaTown(scene: THREE.Scene, colliders: Colliders, f: SeaFloor
     addTower(g, put, colliders, t, c, f.colors);
   }
   // Thuỷ Tinh Giảng Điện (V-332 — `giangDien.ts`)
+  const updates: SeaTown3D['update'][] = [];
   for (const h of f.halls) {
-    const built = addHall(scene, colliders, h, f, groundY, glowMat);
+    const built = addHall(scene, colliders, h, f, groundY, glowMat, look);
     pads.push(...built.pads);
     glow.push(...built.glow);
+    updates.push(built.update);
   }
-  return { pads, glow };
+  return { pads, glow, update: (eye, player) => updates.forEach((u) => u(eye, player)) };
 }
