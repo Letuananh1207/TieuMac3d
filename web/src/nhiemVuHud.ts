@@ -112,6 +112,7 @@ export class NhiemVuHud {
   private dichKhung: DichCanh | null = null;
   private lucLamMoi = 0;
   private lucDau = 0;
+  private imTinDen = 0;
   private readonly tenCanhNho = new Map<string, string>();
   private readonly specNho = new Map<string, SceneSpec>();
 
@@ -144,6 +145,22 @@ export class NhiemVuHud {
   /** NPC [id] đang có dấu "!" / "?" trên đầu (R-NHIEM-9) — phím E ưu tiên NPC này (R-DIEU-10). */
   coDau(id: string): boolean {
     return this.dauNpcs.some((d) => d.npc.id === id);
+  }
+
+  /** Đích bay vào khung nhiệm vụ góc màn (thẻ "Việc đầu tiên" — mở đầu V-335); khung ẩn → `null`. */
+  get khungDich(): Element | null {
+    return this.khung.dich;
+  }
+
+  /** Không hiện dòng thông tin nhiệm vụ trong [ms] (thẻ "Việc đầu tiên" đã báo — khỏi chồng chữ giữa màn). */
+  imTin(ms: number): void {
+    this.imTinDen = performance.now() + ms;
+  }
+
+  /** Quầng son khung khi vừa nhận việc (thiết kế 2026-12-06.6 C2). */
+  quangKhung(): void {
+    this.khung.quangSon();
+    this.khung.nay();
   }
 
   /** Phím L (R-NHIEM-11). */
@@ -415,7 +432,7 @@ export class NhiemVuHud {
     }
     // dòng thông tin: một dòng một lúc — trả được > xong bước > nhận việc; có danh hiệu mới → chờ báo danh hiệu bay xong
     const tin = sk.find((s) => s.loai === 'tra-duoc') ?? sk.find((s) => s.loai === 'xong-buoc') ?? sk.find((s) => s.loai === 'nhan');
-    if (!tin) return;
+    if (!tin || performance.now() < this.imTinDen) return;
     const soDanhHieu = sk.filter((s) => s.loai === 'danh-hieu').length;
     if (soDanhHieu) window.setTimeout(() => this.baoTin(tin), TIN_SAU_DANH_HIEU_MS * soDanhHieu);
     else this.baoTin(tin);

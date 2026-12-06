@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GIA_THU_MUA, HANG_CON_GIONG, HANG_HAT, SAP_CHO, sapCuaNpc } from './choQue';
 import { LANG_DIALOGS, LANG_VIEC_PHU, LOI_MO_DAU, VAT_LANG } from './langThoai';
-import { canhLucVao, parseIntro, parseIntroReply, pickIntro } from './moDau';
+import { canhLucVao, choTruongLang, ketThucMoDau, moDauCho, nutTrang, parseIntro, parseIntroReply, pickIntro, sauTiep, trangMoDau, TU_MO_M } from './moDau';
 import { FARM_GOODS, NONG_PRICES } from './nong';
 import { buocNhapMon, CHUONG, LANG_QUE_CO_CANH } from './nhiemVu/chuong';
 import { nvMoi, type NhiemVuLuu } from './nhiemVu/luu';
@@ -55,6 +55,44 @@ describe('mở đầu (R-LANG-3/4)', () => {
     for (const t of LOI_MO_DAU) expect(HAN.test(t)).toBe(false);
     expect(LOI_MO_DAU.join(' ')).toContain('{goi}');
     expect(LOI_MO_DAU.join(' ')).toContain('Khởi Nguyên Trấn');
+  });
+
+  it('R-LANG-3: chưa mở đầu (hoặc ?mo-dau) → đang mở đầu; đã mở đầu → không', () => {
+    expect(moDauCho(false, '')).toBe(true);
+    expect(moDauCho(true, '')).toBe(false);
+    expect(moDauCho(true, '?mo-dau')).toBe(true);
+  });
+
+  it('R-LANG-3 / R-NPC-11: lời Trưởng làng gọi "Tiểu thư" / "Công tử" theo giới', () => {
+    expect(trangMoDau('nu')[0].startsWith('Tiểu thư dậy rồi đấy à?')).toBe(true);
+    expect(trangMoDau('nam')[0].startsWith('Công tử dậy rồi đấy à?')).toBe(true);
+    for (const t of trangMoDau('nu')) expect(t).not.toMatch(/\{goi\}|\{Goi\}|công tử/);
+  });
+
+  it('R-NPC-2 (ngoại lệ mở đầu): khung dạng trang — Tiếp + Bỏ qua; trang cuối chỉ "Lên đường"', () => {
+    expect(nutTrang(0, 3)).toEqual(['tiep', 'bo-qua']);
+    expect(nutTrang(1, 3)).toEqual(['tiep', 'bo-qua']);
+    expect(nutTrang(2, 3)).toEqual(['len-duong']);
+    expect(sauTiep(0, 3)).toBe(1);
+    expect(sauTiep(2, 3)).toBeNull();
+  });
+
+  it('R-LANG-3: đọc hết hay "Bỏ qua" đều ghi đã mở đầu + thẻ "Việc đầu tiên" + chỉ cổng làng', () => {
+    for (const c of ['het', 'bo-qua'] as const) expect(ketThucMoDau(c)).toEqual({ ghiDaMoDau: true, theViecDau: true, chiCongLang: true });
+  });
+
+  it('R-LANG-3: Trưởng làng chờ ngay ngoài cổng ngõ (trước chỗ bước ra), nhìn về cổng; người cũ → chỗ thường', () => {
+    const portals = [{ scene: 'nha-ta', arrive: { at: [0, 31.8] as [number, number], rotY: 180 } }];
+    const npcs = [{ id: 'truong-lang', x: 2.9, z: -3.4, rotY: 20 }, { id: 'muc-dong', x: -24.4, z: 2.2, rotY: 100 }];
+    const out = choTruongLang(npcs, portals);
+    const t = out.find((n) => n.id === 'truong-lang')!;
+    expect(Math.hypot(t.x - 0, t.z - 31.8)).toBeGreaterThan(TU_MO_M); // bước ra chưa tự mở ngay
+    expect(Math.hypot(t.x - 0, t.z - 31.8)).toBeLessThan(5);
+    expect(t.z).toBeLessThan(31.8); // phía làng (bắc), không đứng trong cổng
+    expect(t.rotY).toBe(0); // nhìn về cổng ngõ
+    expect(out.find((n) => n.id === 'muc-dong')).toEqual(npcs[1]);
+    expect(npcs[0].x).toBe(2.9); // không sửa đặc tả gốc
+    expect(choTruongLang(npcs, [])).toEqual(npcs); // cảnh không có cổng ngõ → như cũ
   });
 });
 
@@ -163,8 +201,8 @@ describe('Chương 0 ở làng (R-LANG-10)', () => {
   const luu = (p: Partial<NhiemVuLuu> = {}): NhiemVuLuu => ({ ...nvMoi(), ...p });
   const tt = (l: NhiemVuLuu) => buocNhapMon(true).map((b, i) => trangThaiBuoc(b, 'nhap-mon', i, l, tienDoTrong()));
 
-  it('R-LANG-10: làng chưa có cảnh → Chương 0 như cũ', () => {
-    expect(LANG_QUE_CO_CANH).toBe(false);
+  it('R-LANG-10: làng chưa có cảnh → Chương 0 như cũ; làng đã có cảnh (V-335 đợt 3) → cờ bật', () => {
+    expect(LANG_QUE_CO_CANH).toBe(true);
     expect(buocNhapMon(false).map((b) => b.loai)).toEqual(['gap', 'muc-tieu', 'bao']);
     expect(CHUONG[0].buoc).toEqual(buocNhapMon(LANG_QUE_CO_CANH));
   });

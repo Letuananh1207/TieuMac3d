@@ -80,6 +80,7 @@ import { DIALOGS, DialogRunner, type Dialog, type DialogLine } from './zones/dia
 import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
 import { gioiLucVao } from './gioiTinh';
+import { MoDau, moDauLucVao, specMoDau } from './moDau';
 import { VongHoc } from './vongHoc';
 import { theTienDo } from './zones/lopVungView';
 import { LopHoc } from './lopHoc';
@@ -123,15 +124,17 @@ async function boot(): Promise<void> {
   // mỗi vùng một cảnh: ?vung=<mã> (không có = tông môn); về nhà: ?tu=<mã vùng vừa rời> (R-HANH-2);
   // qua cổng đi bộ: ?qua=<mã cảnh vừa rời> (R-HANH-4)
   const params = new URLSearchParams(location.search);
-  const SCENE = loadScene(params.get('vung'));
-  const SCENE_FILE = SCENE.file;
-  const isHome = SCENE.id === HOME_SCENE;
-  // ?look=cu — ép kiểu nhìn cũ để so trước / sau (Canvas 3D, đo)
-  const spec = withLookParam(SCENE.spec, params.get('look'));
   // tiến độ học: Flutter giữ; không khoá vùng (R-HANH-1). Hỏi song song với nạp font.
   const progressAsk = getProgress();
   const flutterAsk = hasFlutter(); // không có Flutter → Văn tiền chế độ thử trong trình duyệt (R-TIEN-7)
   const trialAsk = flutterAsk.then((f) => (f ? null : openTrialStore()));
+  // người chơi mới (R-LANG-3/4): chưa mở đầu → tỉnh dậy ở gian trong nhà mình — moDau.ts
+  const moDauVao = await moDauLucVao(location.search, progressAsk, trialAsk);
+  const SCENE = loadScene(moDauVao.canh ?? params.get('vung'));
+  const SCENE_FILE = SCENE.file;
+  const isHome = SCENE.id === HOME_SCENE;
+  // ?look=cu — ép kiểu nhìn cũ để so trước / sau (Canvas 3D, đo); đang mở đầu: Trưởng làng chờ ngoài cổng ngõ
+  const spec = specMoDau(withLookParam(SCENE.spec, params.get('look')), SCENE.id, moDauVao.dangMoDau);
   // màn tải che tới khung hình đầu (R-MAN-2); tiến độ theo các bước dựng thật
   const loading = new LoadingScreen(spec.site);
   loading.progress(10);
@@ -912,6 +915,24 @@ async function boot(): Promise<void> {
     },
   });
   // HUD trò chơi (thiết kế 2026-11-13.27): "Rời bàn", tỉ số, lượt, câu hỏi Đấu chữ, thẻ kết quả
+  // mở đầu người chơi mới (R-LANG-3, thiết kế 2026-12-06.6): tỉnh dậy, "Ra sân thôi", lời Trưởng làng, thẻ "Việc đầu tiên" — moDau.ts
+  const moDau = new MoDau({
+    canh: SCENE.id,
+    dangMoDau: moDauVao.dangMoDau,
+    quaCong: params.has('qua'),
+    gioi,
+    trial,
+    loading,
+    gap: (n) => nhiemVu.gap(n),
+    imTin: (ms) => nvHud.imTin(ms),
+    ban: (on) => {
+      talking = on;
+      player.moveTarget = null;
+      joystick.end();
+    },
+    khungDich: () => nvHud.khungDich,
+    quangKhung: () => nvHud.quangKhung(),
+  });
   const gameHud = new GameHud({
     leave: () => gamePlay.stand(),
     newRound: () => gamePlay.newRound(),
@@ -1273,6 +1294,7 @@ async function boot(): Promise<void> {
       }, // đang ngồi: bản đồ nhỏ vẫn hiện (R-BANDO-1, V-293)
     });
     nvHud.frame({ camera, player: pos, busy: paused || covered || loading.active || travelling }); // khung nhiệm vụ + dấu NPC + đích (R-NHIEM-9/11)
+    moDau.update(pos, npcSet.npcs, paused || covered || loading.active || travelling || mapOpen || talking || player.isSitting); // Trưởng làng tự mở lời (R-LANG-3)
     seatGlow.set(spot);
     decor?.update(dt, camera, seatFree); // nút "Trang trí" ẩn khi bản đồ / thoại / ngồi / màn Flutter
     garden?.update(dt, pos);

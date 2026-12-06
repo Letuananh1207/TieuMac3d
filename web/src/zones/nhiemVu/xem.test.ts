@@ -56,6 +56,14 @@ describe('theo dõi (R-NHIEM-9)', () => {
 describe('khung góc màn (R-NHIEM-11)', () => {
   it('chưa chọn mục tiêu → trạng thái 5', () => {
     expect(khungXem(tuyenXem(nvMoi(), td(), ten), undefined).loai).toBe('chua-muc-tieu');
+    // R-LANG-3/10: chưa chọn mục tiêu → dòng việc = bước hiện tại của Nhập môn (người mới bắt đầu ở làng)
+    const viec = (l: NhiemVuLuu): string | undefined => {
+      const k = khungXem(tuyenXem(l, td(), ten), undefined);
+      return k.loai === 'chua-muc-tieu' ? k.viec : undefined;
+    };
+    expect(viec(nvMoi())).toBe('Chào Trưởng làng ở Thôn Hạnh Hoa');
+    expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }))).toBe('Lên Khởi Nguyên Trấn');
+    expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }, { act: 'den', canh: 'tong-mon' }))).toBe('Lên Học Đường gặp Mặc Ông');
   });
 
   it('đang theo dõi chương: tên chương + bước hiện tại + số đếm tách khỏi tên', () => {
@@ -161,9 +169,10 @@ describe('đích của bước (R-NHIEM-9)', () => {
     expect(dichBuoc({ loai: 'bao', npc: 'tieu-nhi' }, { giao: 'tieu-nhi', canh: 'tong-mon' })).toEqual({ canh: 'tong-mon', npc: 'tieu-nhi' });
   });
 
-  it('chưa chọn mục tiêu → đích Mặc Ông', () => {
-    const t = tuyenXem(nvMoi(), td(), ten);
-    expect(dichViec(viecTheoDoi(t, undefined))).toEqual({ canh: 'tong-mon', npc: 'su-phu' });
+  it('máy mới (làng có cảnh — R-LANG-10) → đích Trưởng làng; đã chào + lên trấn, chưa chọn mục tiêu → đích Mặc Ông', () => {
+    expect(dichViec(viecTheoDoi(tuyenXem(nvMoi(), td(), ten), undefined))).toEqual({ canh: 'lang-que', npc: 'truong-lang' });
+    const lenTran = ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }, { act: 'den', canh: 'tong-mon' });
+    expect(dichViec(viecTheoDoi(tuyenXem(lenTran, td(), ten), undefined))).toEqual({ canh: 'tong-mon', npc: 'su-phu' });
   });
 });
 

@@ -9,8 +9,8 @@ export const MAC_ONG_NV = 'su-phu';
 const TRAN = 'tong-mon';
 const BAO: Buoc = { loai: 'bao', npc: MAC_ONG_NV };
 
-/** Thôn Hạnh Hoa đã có cảnh chưa (V-335 — đặc tả `lang-que.json` chờ concept). Có → bật để Chương 0 bắt đầu ở làng (R-LANG-10). */
-export const LANG_QUE_CO_CANH = false;
+/** Thôn Hạnh Hoa đã có cảnh (V-335 — `lang-que.json`, bật ở đợt 3 mở đầu): Chương 0 bắt đầu ở làng (R-LANG-10). */
+export const LANG_QUE_CO_CANH = true;
 export const TRUONG_LANG_NV = 'truong-lang';
 
 /** Bước của Chương 0 (R-NHIEM-2, R-LANG-10): làng có cảnh → chào Trưởng làng + lên trấn trước (người cũ tự xong), rồi gặp Mặc Ông. */

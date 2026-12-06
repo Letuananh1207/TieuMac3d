@@ -86,6 +86,14 @@ export class NhiemVuKhung {
   }
 
   /** Số đếm vừa tăng → nảy 1,18× (thông báo xong bước — thiết kế (E)). */
+  /** Vừa nhận việc (thẻ "Việc đầu tiên" bay vào — thiết kế 2026-12-06.6 C2): quầng son 4 px 1,2 s rồi tắt. */
+  quangSon(): void {
+    const e = this.root.classList.contains('gon') ? this.gonBtn : this.the;
+    if (typeof e.animate !== 'function') return;
+    const q = '0 0 0 4px rgba(224,83,59,.35),0 4px 12px rgba(36,50,58,.22)';
+    e.animate([{ boxShadow: q }, { boxShadow: q, offset: 0.75 }, { boxShadow: '0 0 0 0 rgba(224,83,59,0),0 4px 12px rgba(36,50,58,.22)' }], { duration: 1200 });
+  }
+
   nay(): void {
     const so = this.than.querySelector('.nvk-dem');
     if (so && typeof so.animate === 'function') so.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 220 });
@@ -120,7 +128,7 @@ export class NhiemVuKhung {
     const out: HTMLElement[] = [];
     if (k.loai === 'chua-muc-tieu') {
       tieuDe = 'Nhập môn';
-      out.push(chuHan('b', 'nvk-viec', 'Lên Học Đường gặp Mặc Ông'));
+      out.push(chuHan('b', 'nvk-viec', k.viec));
     } else if (k.loai === 'dat') out.push(this.o('✓', `Đã đạt mục tiêu HSK ${k.mt === 7 ? '7–9' : k.mt}`, 'Nâng mục tiêu ở Học Đường', 'dat'));
     else if (!k.chinh) out.push(h('div', 'nvk-goi-y', 'NPC có dấu ! đang có việc cho con.'));
     else {

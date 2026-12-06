@@ -1,0 +1,93 @@
+/* Mở đầu người chơi mới (thiết kế 2026-12-06.6 — design/source/MoDau-*.dc.html). Ngang trước; dọc = màn đứng. */
+
+/* (A) mở mắt: trên cảnh + HUD, dưới màn tải; tên nơi chữ trên cảnh (.tb-chu) */
+.md-mo-mat,.md-mo-mat-am{position:fixed;inset:0;z-index:30;pointer-events:none}
+.md-mo-mat-am{background:rgba(255,236,200,.10)}
+.md-ten-noi{position:fixed;z-index:31;left:calc(50% + (var(--sa-left) - var(--sa-right)) / 2);top:calc(var(--sa-top) + 250px);
+  transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.md-ten-noi[hidden]{display:none}
+.md-ten-noi.vao{opacity:1}
+.md-ten-noi.ra{opacity:0}
+.md-ten-noi-chinh{font:800 26px/1.1 var(--ui)}
+.md-ten-noi-phu{margin-top:4px;font:700 14px/1.2 var(--ui)}
+
+/* (A2) "Ra sân thôi" — chữ trên cảnh, không nền */
+.md-goi-y{position:fixed;z-index:7;left:calc(50% + (var(--sa-left) - var(--sa-right)) / 2);top:400px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;pointer-events:none}
+.md-goi-y svg{flex:none;filter:drop-shadow(0 0 1.5px rgba(36,50,58,.95)) drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.md-goi-y[hidden],body.covered .md-goi-y,body.map-open .md-goi-y,body.talking .md-goi-y,body.loading .md-goi-y{display:none}
+.md-goi-y-chu{display:flex;flex-direction:column;gap:2px}
+.md-goi-y-chinh{font:800 17px/1.15 var(--ui)}
+.md-goi-y-phu{font:700 13px/1.2 var(--ui)}
+
+/* (B) khung thoại dạng trang — kính sương .94, chân dung tròn 64, bảng tên ngọc (khung thoại NPC) */
+.md-thoai{position:fixed;z-index:20;left:calc(var(--sa-left) + 12px);right:calc(var(--sa-right) + 12px);bottom:calc(var(--sa-bottom) + 12px);
+  box-sizing:border-box;padding:26px 18px 16px;background:rgba(244,247,246,.94);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);
+  border-radius:16px;box-shadow:0 -6px 28px rgba(36,50,58,.25);display:flex;flex-direction:column;gap:14px;font-family:var(--ui);color:var(--slate)}
+.md-thoai[hidden]{display:none}
+.md-anh{position:absolute;left:4px;top:-36px;width:64px;height:64px;box-sizing:border-box;border-radius:50%;border:3px solid #fff;
+  outline:1px solid rgba(36,50,58,.2);background:#E9DFCB;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.md-anh img{width:100%;height:100%;object-fit:cover}
+.md-anh img.chan-dung{object-position:50% 12%}
+.md-ten{position:absolute;left:76px;top:-16px;height:32px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;background:var(--jade);
+  color:#fff;border:1px solid var(--frost-line);border-radius:999px;font:700 14px/1 var(--ui)}
+.md-than{flex:1 1 auto;padding-top:10px;min-width:0}
+.md-loi-khung{cursor:pointer}
+.md-loi{margin:0;font:500 16px/1.55 var(--ui);color:var(--slate);min-height:3.1em}
+.md-loi-cham{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--jade);vertical-align:middle}
+.md-loi-cham[hidden]{display:none}
+.md-trang{display:flex;gap:5px;align-items:center;margin-top:10px}
+.md-chams{display:flex;gap:5px;align-items:center}
+.md-chams i{width:6px;height:6px;border-radius:3px;background:rgba(36,50,58,.25)}
+.md-chams i.dang{width:16px;background:var(--jade)}
+.md-so{font:700 12px/1 var(--ui);color:rgba(36,50,58,.6);margin-left:4px}
+.md-nut{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.md-nut button{position:relative;box-sizing:border-box;border-radius:12px;font-family:var(--ui);display:flex;align-items:center;justify-content:center;
+  gap:8px;white-space:nowrap;cursor:pointer}
+.md-nut-tiep,.md-nut-len-duong{min-height:46px;padding:0 18px;border:1px solid rgba(255,255,255,.9);background:var(--jade);color:#fff;font:700 15px/1 var(--ui);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 4px 10px rgba(43,84,70,.3)}
+.md-nut-tiep:active,.md-nut-len-duong:active{background:var(--jade-press)}
+.md-nut-bo-qua{min-height:40px;padding:0 14px;border:1px solid rgba(36,50,58,.3);background:transparent;color:var(--slate);font:700 14px/1 var(--ui)}
+/* dọc: chấm trang trái, "Bỏ qua" + "Tiếp" phải, dưới lời */
+.md-thoai{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"than than" "trang nut";column-gap:10px;row-gap:14px}
+.md-than{grid-area:than;display:contents}
+.md-loi-khung{grid-area:than;padding-top:10px}
+.md-trang{grid-area:trang;margin-top:0}
+.md-nut{grid-area:nut}
+.md-nut .md-nut-bo-qua{order:0}
+.md-nut .md-nut-tiep{order:1}
+
+/* (C) thẻ "Việc đầu tiên": rộng 300, tâm y 380 (dọc) / 170 (ngang) */
+.md-viec-lop{position:fixed;inset:0;z-index:25}
+.md-viec{position:absolute;left:calc(50% + (var(--sa-left) - var(--sa-right)) / 2);top:380px;width:300px;transform:translate(-50%,-50%)}
+.md-viec-sang{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,170,.55),rgba(255,236,170,0));pointer-events:none}
+.md-viec-saos i{position:absolute;background:#FFE08A;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tb-nhay 1.2s ease-in-out infinite}
+.md-viec-saos .s0{left:-14px;top:20px;width:16px;height:16px}
+.md-viec-saos .s1{left:302px;top:34px;width:12px;height:12px;animation-delay:-.3s}
+.md-viec-saos .s2{left:-6px;top:150px;width:10px;height:10px;animation-delay:-.6s}
+.md-viec-saos .s3{left:292px;top:-12px;width:14px;height:14px;animation-delay:-.9s}
+.md-viec-saos .s4{left:40px;top:-16px;width:10px;height:10px;animation-delay:-.45s}
+.md-viec-saos .s5{left:306px;top:140px;width:12px;height:12px;animation-delay:-.75s}
+.md-viec-giay{position:relative;box-sizing:border-box;padding:14px;border-radius:16px;background:#fff;border:2px solid #E0533B;
+  box-shadow:0 0 0 4px rgba(224,83,59,.08),0 10px 26px rgba(36,30,20,.3);display:flex;flex-direction:column;gap:9px;font-family:var(--ui)}
+.md-viec-nhan{font:800 12px/1 var(--ui);color:#B8392A;letter-spacing:.06em}
+.md-viec-nhan span{color:#8A6A52;letter-spacing:0;font-weight:700}
+.md-viec-ten{font:800 21px/1.15 var(--ui);color:#5B3B26}
+.md-viec-cach{font:600 14px/1.4 var(--ui);color:#8A6A52}
+.md-viec-chi{height:40px;border-radius:12px;background:#E4F0E9;display:flex;align-items:center;gap:8px;padding:0 12px;font:700 13.5px/1 var(--ui);color:var(--jade)}
+.md-viec-chi svg{flex:none}
+
+/* ngang: khung thoại cột 190 bên phải; gợi ý đỉnh 200; tên nơi đỉnh 64; thẻ tâm 170 */
+@media (orientation:landscape){
+  .md-ten-noi{top:calc(var(--sa-top) + 64px)}
+  .md-goi-y{top:200px}
+  .md-viec{top:170px}
+  .md-thoai{display:flex;flex-direction:row;gap:20px;align-items:flex-start;left:calc(var(--sa-left) + 12px);right:calc(var(--sa-right) + 12px)}
+  .md-than{display:block}
+  .md-loi-khung{padding-top:0}
+  .md-trang{margin-top:10px}
+  .md-nut{flex:0 0 190px;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  .md-nut .md-nut-tiep{order:0}
+  .md-nut .md-nut-bo-qua{order:1}
+}
+@media (prefers-reduced-motion:reduce){.md-viec-saos i{animation:none}.md-ten-noi{transition:none}}
