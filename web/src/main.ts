@@ -778,6 +778,7 @@ async function boot(): Promise<void> {
         player,
         character,
         spec: spec.garden,
+        rice: world.rice, // thửa ruộng nhà mình ở Thôn Hạnh Hoa (R-LANG-7/8)
       })
     : null;
   await garden?.load(!isHomeScene(params.get('qua'))); // ra sân từ gian trong: không báo lại luống chín (V-68)

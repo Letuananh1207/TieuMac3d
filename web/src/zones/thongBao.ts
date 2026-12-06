@@ -166,7 +166,7 @@ function ghep<T extends MonBao>(a: T, b: T): T {
 /* ---------- gợi ý thao tác (d) ---------- */
 
 /** Chế độ có gợi ý (bảng "Nội dung theo chế độ"). */
-export type CheDoGoiY = 'benCau' | 'cau' | 'vuon' | 'vuonVong' | 'trangTri' | 'trangTriCam' | 'mang';
+export type CheDoGoiY = 'benCau' | 'cau' | 'vuon' | 'vuonVong' | 'ruongVong' | 'trangTri' | 'trangTriCam' | 'mang';
 
 /** Một cặp ô phím + nhãn ([phim] nhiều ô cùng việc, vd. Q E); [mo] = việc đang không làm được (ô mờ). */
 export interface CapGoiY {
@@ -190,6 +190,8 @@ export const GOI_Y: Readonly<Record<CheDoGoiY, NoiDungGoiY>> = {
   cau: { may: [{ phim: [nhanNut('hanhDong')], nhan: 'Giật cần' }, { phim: ['W', 'A', 'S', 'D'], nhan: 'Thôi câu' }], cham: 'Phao chìm → bấm Giật cần' },
   vuon: { may: [{ phim: [nhanNut('hanhDong')], nhan: 'Mở vòng' }, { phim: ['Click'], nhan: 'Chọn luống' }], cham: 'Chạm luống để chăm' },
   vuonVong: { may: [{ phim: ['1–6'], nhan: 'Chọn' }, { phim: [nhanNut('dong')], nhan: 'Đóng' }], cham: null },
+  // vòng ruộng (2026-12-06.7): 1 Gặt giữa, 2–4 quanh
+  ruongVong: { may: [{ phim: ['1–4'], nhan: 'Chọn' }, { phim: [nhanNut('dong')], nhan: 'Đóng' }], cham: null },
   trangTri: { may: [{ phim: ['Click'], nhan: 'Chọn đồ' }, { phim: [], nhan: 'Kéo nền: xoay camera' }], cham: 'Chọn đồ trong túi để đặt' },
   trangTriCam: {
     may: [

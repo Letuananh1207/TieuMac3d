@@ -56,3 +56,30 @@ export const FERT_BAG: readonly SvgNode[] = [
 
 /** Khung vẽ gọn của từng hình khi làm dấu 22 (artboard: sâu dời 2 4, cỏ `4 2 40 42`, bao `4 6 40 40`). */
 export const MARK_VIEW = { sau: '2 4 48 48', co: '4 2 40 42', bon: '4 6 40 40' } as const;
+
+const line = (d: string, stroke: string, w: string): SvgNode => p(d, { stroke, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round' });
+
+/**
+ * Bó mạ (ô Cấy của vòng ruộng — thiết kế 2026-12-06.7, artboard `Ruong-trang-thai`): hình giữ chỗ chép artboard tới khi có hình
+ * minh hoạ `bo-ma` (phiếu `docs/phieu_thiet_ke/2026-12-06-hinh-ruong-lua.md`).
+ */
+export const SEEDLINGS: readonly SvgNode[] = [
+  line('M24 40 C22 30 14 22 9 12', '#5E9A3E', '2.6'),
+  line('M24 40 C24 28 22 18 21 7', '#6FAE45', '2.6'),
+  line('M24 40 C26 28 30 18 35 9', '#5E9A3E', '2.6'),
+  line('M24 40 C27 31 34 24 40 18', '#7DBA52', '2.4'),
+  line('M24 40 C21 32 15 27 8 24', '#7DBA52', '2.4'),
+  ['rect', { x: '17', y: '31', width: '14', height: '6', rx: '2', fill: '#D9B46A', stroke: '#A8823F', 'stroke-width': '1.2' }],
+  line('M20 37 l-2 6 M24 37 v7 M28 37 l2 6', '#8A6A3A', '1.8'),
+];
+
+/** Liềm có bông lúa (ô giữa Gặt của vòng ruộng) — giữ chỗ tới khi có hình `liem`. */
+export const SICKLE: readonly SvgNode[] = [
+  line('M14 40 L24 25', '#8A5A32', '5'),
+  line('M14 40 L24 25', '#B07A48', '2.4'),
+  p('M23 26 C18 14 26 5 38 7 C30 9 26 15 27 24 Z', { fill: '#C9D2D6', stroke: '#6F7E86', 'stroke-width': '1.6', 'stroke-linejoin': 'round' }),
+  line('M33 10 C36 15 38 20 36 26', '#E7A93A', '2'),
+  c(36, 13, 2.2, '#E9C25A'),
+  c(38, 18, 2.2, '#E9C25A'),
+  c(37, 23, 2.2, '#E9C25A'),
+];

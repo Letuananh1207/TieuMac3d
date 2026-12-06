@@ -232,10 +232,10 @@ export const seedLabel = (c: Crop, count = 1): string => `−${c.seed * count} �
 export const PLOT_RANGE = 1.6;
 
 /** Luống gần nhất trong tầm [PLOT_RANGE] (R-VUON-2); không có → `null`. */
-export function nearestPlot(plots: readonly { id: string; x: number; z: number }[], x: number, z: number): { id: string; dist: number } | null {
+export function nearestPlot(plots: readonly { id: string; x: number; z: number }[], x: number, z: number, edge = 0): { id: string; dist: number } | null {
   let best: { id: string; dist: number } | null = null;
   for (const p of plots) {
-    const d = Math.hypot(p.x - x, p.z - z);
+    const d = Math.hypot(p.x - x, p.z - z) - edge; // [edge]: tính tới mép ô (thửa ruộng)
     if (d < PLOT_RANGE && (!best || d < best.dist)) best = { id: p.id, dist: d };
   }
   return best;

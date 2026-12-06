@@ -7,6 +7,7 @@ import type * as THREE from 'three';
 import type { Colliders } from '../collision/colliders';
 import type { Pad } from '../collision/ground';
 import type { Farm3D } from './nongTrai';
+import type { RicePlots3D } from './ruongNha';
 import type { SceneSpec } from './spec';
 import type { GroundY } from './terrainHeight';
 
@@ -29,6 +30,8 @@ export interface PartCtx {
 export interface PartApis {
   /** nông trại Nhà của ta (`farm.enabled`, R-NONG-1): chuồng gà, ao cá, chuồng bò, giàn — `nongTrai.ts` (gốc) bật / tắt vật theo trạng thái; tắt = `null` */
   farm: Farm3D | null;
+  /** 6 thửa ruộng nhà mình ở Thôn Hạnh Hoa (R-LANG-7/8): lúa + nước theo luật — `homeGarden.ts` vẽ + vòng công cụ ruộng; không có = `null` */
+  rice: RicePlots3D | null;
 }
 
 export interface PartBuilt {

@@ -9,13 +9,13 @@
 import './gardenRing.css';
 import type { CropId } from '../zones/vuon';
 import type { SeedCard } from '../zones/vuonHud';
-import type { RingSlot, RingView, SlotId } from '../zones/vuonVong';
+import type { AnySlot, RingSlot, RingView } from '../zones/vuonVong';
 import { ringPlace, RING_SIZES, slotXY, suggestSlot, type Rect } from '../zones/vuonVongHud';
 import { h } from './chatText';
 import { cropPicture } from './cropArt';
 import { COIN, svgIcon } from './decorIcons';
 import { hinhImg } from './hinh';
-import { BUG_NET, FERT_BAG, HAND, WEED } from './vuonIcons';
+import { BUG_NET, FERT_BAG, HAND, SEEDLINGS, SICKLE, WEED } from './vuonIcons';
 
 /** Viên lý do hiện 1,6 s; giữ 0,4 s → tên ô / thẻ hạt; vòng thu về sau khi chọn 0,24 s. */
 const WHY_MS = 1600;
@@ -24,7 +24,7 @@ const OUT_MS = 240;
 const NS = 'http://www.w3.org/2000/svg';
 
 export interface GardenRingHandlers {
-  slot(id: SlotId): void;
+  slot(id: AnySlot): void;
   seed(crop: CropId): void;
   /** nút về của lưới hạt */
   back(): void;
@@ -41,11 +41,11 @@ export interface RingFrame {
   corners: readonly { x: number; y: number }[] | null;
 }
 
-/** Hình của ô (hình minh hoạ đợt 2 hoặc hình giữ chỗ). */
-function slotArt(id: SlotId, size: number): Element {
+/** Hình của ô (hình minh hoạ đợt 2 hoặc hình giữ chỗ). Vòng ruộng (2026-12-06.7): Giữ nước dùng `tuoi`; bó mạ / liềm giữ chỗ SVG. */
+function slotArt(id: AnySlot, size: number): Element {
   if (id === 'hat') return hinhImg('gieo', size);
-  if (id === 'binh') return hinhImg('tuoi', size);
-  const art = { tay: HAND, sau: BUG_NET, co: WEED, phan: FERT_BAG }[id];
+  if (id === 'binh' || id === 'nuoc') return hinhImg('tuoi', size);
+  const art = { tay: HAND, sau: BUG_NET, co: WEED, phan: FERT_BAG, cay: SEEDLINGS, gat: SICKLE }[id];
   return svgIcon(art, size, '0 0 48 48');
 }
 
@@ -134,7 +134,7 @@ export class GardenRing {
   }
 
   /** Viên lý do (ô mờ — R-VUON-2) trên ô vừa chạm, kẹp trong màn, 1,6 s, không bay. */
-  reason(text: string, slot: SlotId | null): void {
+  reason(text: string, slot: AnySlot | null): void {
     const c = this.last;
     const s = slot ? this.ring.querySelector<HTMLElement>(`[data-slot="${slot}"]`) : null;
     let x = c?.x ?? window.innerWidth / 2;
@@ -196,7 +196,7 @@ export class GardenRing {
   /** Dựng ô (chỉ khi đổi). */
   private draw(v: RingView, opening: boolean): void {
     const best = suggestSlot(v);
-    const face = `${v.plot}|${v.slots.map((s) => `${s.id}${+s.lit}${s.count ?? ''}`).join(',')}|${best}`;
+    const face = `${v.plot}|${v.slots.map((s) => `${s.id}${+s.lit}${s.count ?? ''}${s.tag ?? ''}`).join(',')}|${best}`;
     if (face === this.face) return;
     this.face = face;
     this.ring.replaceChildren(...v.slots.map((s) => this.slot(s, s.id === best)));
@@ -224,7 +224,8 @@ export class GardenRing {
     const art = h('span', 'gr-art');
     art.append(slotArt(s.id, Math.round(size * 0.86)));
     b.append(art);
-    if (s.count !== null) b.append(h('span', `gr-n${s.count > 0 ? '' : ' zero'}`, String(s.count)));
+    if (s.tag) b.append(h('span', 'gr-n', s.tag)); // vòng ruộng: lượt giữ nước "n/2"
+    else if (s.count !== null) b.append(h('span', `gr-n${s.count > 0 ? '' : ' zero'}`, String(s.count)));
     b.append(h('span', 'gr-key', String(s.key)));
     const name = h('span', 'gr-name');
     name.textContent = s.name;

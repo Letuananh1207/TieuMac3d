@@ -5,6 +5,10 @@
 /* nhãn luống đang lớn: kính sương bo 12, đệm 5 × 10, "{cây} · còn {thời gian}" 12/700 (thời gian 500 slate-muted), vạch 96 × 3 */
 #gardenLabel{position:fixed;z-index:5;transform:translate(-50%,calc(-100% - 6px));box-sizing:border-box;padding:5px 10px 6px;border-radius:12px;background:rgba(244,247,246,.9);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--slate-muted);white-space:nowrap;pointer-events:none}
 #gardenLabel b{font-weight:700;color:var(--slate)}
+/* nhãn thửa ruộng 2 dòng (2026-12-06.7) */
+#riceLabel{position:fixed;z-index:5;transform:translate(-50%,calc(-100% - 6px));box-sizing:border-box;padding:6px 12px;border-radius:12px;background:rgba(244,247,246,.9);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;pointer-events:none}
+#riceLabel b{font-size:13px;font-weight:800;color:var(--slate)}
+#riceLabel span{font-size:12px;font-weight:600;color:var(--slate-muted)}
 #gardenLabel .bar{width:96px;height:3px;border-radius:2px;background:rgba(36,50,58,.12);overflow:hidden}
 #gardenLabel .bar i{display:block;height:100%;background:var(--jade)}
 
@@ -17,6 +21,8 @@
 .gm-d{width:22px;height:22px;margin-top:-26px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 5px rgba(36,50,58,.3);display:flex;align-items:center;justify-content:center}
 .gm-d svg{display:block}
 .gm-d.kho svg{animation:gm-bob 1.6s ease-in-out infinite}
+.gm-d.chin svg{animation:gm-twinkle 1.4s ease-in-out infinite}
+@keyframes gm-twinkle{0%,100%{transform:scale(.86);opacity:.8}50%{transform:scale(1.08);opacity:1}}
 @keyframes gm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.gm-d svg{animation:none !important}}
 @media (orientation:landscape) and (max-height:600px){.gm-d{width:18px;height:18px;margin-top:-22px}.gm-d svg{width:15px;height:15px}}
@@ -33,5 +39,6 @@
 
 /* HUD vườn ẩn khi trang trí / bản đồ / thoại / ngồi / màn Flutter (dấu luống là cảnh — vẫn hiện, trừ màn phủ cảnh) */
 body.decorating #gardenLabel,body.map-open #gardenLabel,
-body.talking #gardenLabel,body.covered #gardenLabel,body.covered #gardenMarks{display:none !important}
+body.talking #gardenLabel,body.covered #gardenLabel,body.covered #gardenMarks,
+body.decorating #riceLabel,body.map-open #riceLabel,body.talking #riceLabel,body.covered #riceLabel{display:none !important}
 

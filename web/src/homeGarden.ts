@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import type { TrialStore } from './bridge/browserStore';
 import { getGarden, type FlutterBridge } from './bridge/flutterBridge';
 import { GardenWork } from './gardenWork';
+import { HomeRuong } from './homeRuong';
+import type { RicePlots3D } from './scene/ruongNha';
 import type { Character } from './player/character';
 import type { PlayerController } from './player/controller';
 import type { CropStage, PlotShow } from './scene/cayTrong';
@@ -86,6 +88,8 @@ export interface HomeGardenDeps {
   character: Character;
   /** đặc tả vườn (rào / vườn không rào V-82, cạnh luống) — `gardenWork.ts` */
   spec: GardenSpec;
+  /** 6 thửa ruộng nhà mình (Thôn Hạnh Hoa — R-LANG-7/8): vòng công cụ ruộng `homeRuong.ts`; cảnh không ruộng → thiếu / `null` */
+  rice?: RicePlots3D | null;
 }
 
 /**
@@ -119,6 +123,8 @@ export class HomeGarden {
   private readonly marks: (MarkAt | null)[];
   /** cầm nông cụ, hàng đợi, đi tới + diễn (V-73) */
   readonly work: GardenWork;
+  /** thửa ruộng nhà mình (2026-12-06.7) — dùng chung vòng / hàng dấu / chữ nổi với luống */
+  private readonly rice: HomeRuong | null;
   private readonly sound: VuonSound | null;
   /** dáng luống lần vẽ trước — luống vừa chín lúc đang ở vườn → nảy + "ting" (R-VUON-13, R-AM-4) */
   private stages: (string | null)[] = [];
@@ -126,7 +132,7 @@ export class HomeGarden {
   private ripeIdx: number[] = [];
 
   constructor(private readonly d: HomeGardenDeps) {
-    this.hud = new GardenHud(d.garden.plots.length);
+    this.hud = new GardenHud(d.garden.plots.length + (d.rice?.plots.length ?? 0));
     this.shop = new CuaHangPanel({
       balance: () => d.balance(),
       bag: () => ({ ...this.g.seeds, [FERT_ITEM]: this.g.fert }),
@@ -138,7 +144,7 @@ export class HomeGarden {
       closed: () => undefined,
     });
     this.shopBtn = new CuaHangButton(() => this.openShop());
-    this.marks = d.garden.plots.map(() => null);
+    this.marks = [...d.garden.plots, ...(d.rice?.plots ?? [])].map(() => null);
     this.sound = typeof window.AudioContext === 'function' ? new VuonSound() : null;
     this.work = new GardenWork({
       garden: d.garden,
@@ -161,16 +167,36 @@ export class HomeGarden {
       },
       reason: (why, slot) => this.ring.reason(why, slot),
     });
+    this.rice = d.rice
+      ? new HomeRuong({
+          rice: d.rice,
+          spec: d.spec,
+          player: d.player,
+          character: d.character,
+          sound: this.sound,
+          state: () => this.g,
+          now: () => this.now,
+          speed: () => this.speed,
+          act: (a) => this.act(a),
+          harvested: (crop, got) => {
+            const c = cropOf(crop);
+            if (c) baoNhan({ id: c.id, ten: c.name, n: got, ve: (s) => itemPicture(c.id, s) }); // bông lúa bay vào Túi đồ (2026-12-06.7)
+          },
+          float: (t, at) => this.floats.show(t, at),
+          reason: (why, slot) => this.ring.reason(why, slot),
+        })
+      : null;
     this.ring = new GardenRing({
-      slot: (id) => this.work.choose(id),
+      slot: (id) => (this.rice?.work.ring() ? this.rice.work.choose(id) : this.work.choose(id)),
       seed: (crop) => this.work.chooseSeed(crop),
-      back: () => void this.work.back(),
+      back: () => void (this.work.back() || this.rice?.work.back()),
     });
     // thử vòng công cụ khi chưa có HUD (V-73): luôn có trong Console; `?debug` thêm state / act / spot như cũ
     const w = this.work;
     Object.assign(window, {
       __hocXaVuon: {
         vong: (n: number) => w.openRing(`o-${n}`),
+        ruong: (n: number) => this.rice?.work.openRing(`r-${n}`) ?? false, // thử vòng ruộng (đứng trong vùng ruộng)
         chon: (k: number) => w.key(k),
         dong: () => w.closeRing(),
         ring: () => w.ring(),
@@ -236,27 +262,29 @@ export class HomeGarden {
       this.shop.close();
       return true;
     }
-    return this.work.tapAt(point ?? null);
+    const a = this.work.tapAt(point ?? null);
+    const b = this.rice?.work.tapAt(point ?? null) ?? false;
+    return a || b;
   }
 
   /** Nút quay lại / Esc: đóng hộp xác nhận / cửa hàng / bảng; `true` = đã xử lý. */
   back(): boolean {
-    return this.active ? this.tap() : this.work.back();
+    return this.active ? this.tap() : this.work.back() || !!this.rice?.work.back();
   }
 
   /** Phím 1…6: ô vòng công cụ / loại hạt trong lưới (V-73); vòng đóng → `false`. */
   key(n: number): boolean {
-    return !this.active && this.work.key(n);
+    return !this.active && (this.work.key(n) || !!this.rice?.work.key(n));
   }
 
   /** Phím E: gần luống (< 1,6 m) → mở vòng công cụ luống đó; không → `false` (E về việc khác). */
   use(): boolean {
-    return !this.active && this.work.use();
+    return !this.active && (this.work.use() || !!this.rice?.work.use());
   }
 
   /** Chạm cảnh cần dò luống (vòng công cụ): trong vườn, hoặc vườn không rào — chạm luống từ xa tự đi tới (V-82). */
   get picks(): boolean {
-    return this.work.picks;
+    return this.work.picks || !!this.rice?.work.picks;
   }
 
   /** Vườn đang có (sau `load`). */
@@ -303,8 +331,9 @@ export class HomeGarden {
     this.sound?.setMuted(busy.covered || busy.loading);
     const ring = free ? this.work.ring() : null;
     const i = ring ? this.d.garden.plots.findIndex((p) => p.id === ring.plot) : -1;
+    const riceRing = free && !ring ? (this.rice?.ringFrame(camera) ?? null) : null;
     this.ring.render(
-      {
+      riceRing ?? {
         view: ring ? { ...ring, grid: ring.grid ? seedCards(this.g) : null } : null,
         anchor: ring ? this.ringAnchor(i) : null,
         target: ring ? this.screenOf(i, 0) : null,
@@ -313,7 +342,8 @@ export class HomeGarden {
       dt,
     );
     // gợi ý thao tác (V-201): trong rào, vòng đóng → "E Mở vòng · Click Chọn luống" (cảm ứng "Chạm luống để chăm"); vòng mở → "1–6 Chọn · Esc Đóng"
-    datGoiY('vuon', !free ? null : ring ? 'vuonVong' : this.work.inFence ? 'vuon' : null);
+    datGoiY('vuon', !free ? null : ring ? 'vuonVong' : riceRing ? 'ruongVong' : this.work.inFence ? 'vuon' : null);
+    this.rice?.frameLabel(camera, this.g, this.player, free && !ring && !riceRing);
     const s = free && !ring ? this.spot() : null;
     this.hud.set(s, s ? this.anchorOf(s) : null);
     this.hud.follow(camera);
@@ -326,6 +356,7 @@ export class HomeGarden {
     this.player = player;
     this.d.garden.crops.tick(dt); // nảy khi luống đổi dáng (cây chum)
     this.work.update(dt, player, this.busyNow, this.ripeIdx);
+    this.rice?.update(dt, player, this.busyNow);
     this.acc += dt;
     if (this.acc < TICK_S) return;
     this.acc = 0;
@@ -365,6 +396,7 @@ export class HomeGarden {
     });
     this.stages = shows.map((s) => s?.stage ?? null);
     this.ripeIdx = shows.flatMap((s, i) => (s?.stage === 'chin' ? [i] : []));
+    this.rice?.redraw(this.g);
   }
 
   /** Việc ở chỗ đứng (R-VUON-2): nhãn luống đang lớn gần nhất; không gần gì → `null`. */
@@ -426,6 +458,7 @@ export class HomeGarden {
       const badges = plotBadges(plotLook(this.g, p.id, now, this.speed), ripe, fertLit && p.id === open, dist > MARK_FULL);
       this.marks[i] = { x: p.x, y: this.d.garden.beds.topY(i) + MARK_Y, z: p.z, badges };
     });
+    if (this.rice) this.rice.marks(this.g, this.player).forEach((m, k) => (this.marks[this.d.garden.plots.length + k] = m)); // dấu thửa ruộng
     return this.marks;
   }
 

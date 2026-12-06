@@ -6,13 +6,16 @@
  * Mỗi lần một luống (không lướt). HUD vòng chờ thiết kế (phiếu `2026-11-15-vuon-mole`); tạm ghép ở `gardenWork.ts` bằng
  * click luống + phím 1–6 / E / Esc + Console.
  */
-import { canWater, CROPS, cropOf, plotOf, plotState, remainingMs, type CropId, type Garden, type GardenAct } from './vuon';
+import { canWater, CROPS, cropOf, plotOf, plotState, remainingMs, type Crop, type CropId, type Garden, type GardenAct } from './vuon';
 import { hasBug, weedsOf } from './vuon';
-import { remainText } from './vuonHud';
+import { BUG_FLOAT, FERT_FLOAT, harvestFloat, remainText, SOW_FLOAT, WATER_FLOAT, WEED_FLOAT, type FloatText } from './vuonHud';
+import type { RiceSlot } from './ruongVong';
 
 /** 6 ô của vòng (V-163: không còn ô Mở ô — cả 12 luống mở sẵn). */
 export type SlotId = 'tay' | 'hat' | 'binh' | 'sau' | 'co' | 'phan';
 export type ToolId = SlotId;
+/** Ô của mọi biến thể vòng: luống (`SlotId`) hoặc thửa ruộng (`RiceSlot` — `ruongVong.ts`, thiết kế 2026-12-06.7). */
+export type AnySlot = SlotId | RiceSlot;
 
 /** Mã động tác nhân vật (trùng `WorkId` ở `player/lamVuonDang.ts` — zones không import player). */
 export type WorkKind = 'gieo' | 'tuoi' | 'bat' | 'nho' | 'bon' | 'thu';
@@ -31,7 +34,7 @@ export const RING: readonly { id: ToolId; name: string; work: WorkKind; at: numb
 ];
 
 export interface RingSlot {
-  id: SlotId;
+  id: AnySlot;
   name: string;
   /** phím máy tính (1 = ô giữa) */
   key: number;
@@ -43,6 +46,8 @@ export interface RingSlot {
   why: string | null;
   /** số góc ô: Hạt giống = tổng số hạt, Phân bón = số bao; ô khác `null` */
   count: number | null;
+  /** chữ trên ô thay số (vòng ruộng: lượt giữ nước "n/2" — viên co theo chữ); thiếu / `null` = không */
+  tag?: string | null;
 }
 
 export interface RingView {
@@ -148,7 +153,7 @@ export const whenChosen = (phase: 'walk' | 'work' | null): 'di' | 'doi' | 'cho' 
 export const STAND_OFF = 1.05;
 
 /** Điểm đứng cạnh luống tâm [plot] gần [from] nhất (trên đường nối tâm → người chơi), mặt nhìn về tâm luống. */
-export function standSpot(plot: { x: number; z: number }, from: { x: number; z: number }): { x: number; z: number; faceX: number; faceZ: number } {
+export function standSpot(plot: { x: number; z: number }, from: { x: number; z: number }, off = STAND_OFF): { x: number; z: number; faceX: number; faceZ: number } {
   let dx = from.x - plot.x;
   let dz = from.z - plot.z;
   const len = Math.hypot(dx, dz);
@@ -159,5 +164,36 @@ export function standSpot(plot: { x: number; z: number }, from: { x: number; z: 
     dx /= len;
     dz /= len;
   }
-  return { x: plot.x + dx * STAND_OFF, z: plot.z + dz * STAND_OFF, faceX: plot.x, faceZ: plot.z };
+  return { x: plot.x + dx * off, z: plot.z + dz * off, faceX: plot.x, faceZ: plot.z };
 }
+
+/**
+ * Luật của một biến thể vòng (`gardenWork.ts` dùng chung cho luống và thửa ruộng — thiết kế 2026-12-06.7): vẽ vòng, chọn ô, kiểm
+ * lại việc chờ, chữ nổi. Luống: [LUONG_RULES]; thửa ruộng: `RICE_RULES` ở `ruongVong.ts`.
+ */
+export interface RingRules {
+  view(g: Garden, id: string, now: number, speed: number): RingView;
+  pick(g: Garden, id: string, slot: AnySlot, now: number, speed: number): Pick;
+  /** kiểm lại việc chờ [work] (đã chọn lúc đang diễn) trước khi làm */
+  refit(g: Garden, id: string, work: WorkKind, act: GardenAct, now: number, speed: number): Fit;
+  /** chữ nổi khi thu / gặt ([before] = vườn trước khi thu) */
+  harvestFloat(before: Garden, id: string, crop: Crop, got: number): FloatText;
+  /** chữ nổi khi làm xong việc khác thu; `null` = không */
+  float(work: WorkKind): FloatText | null;
+  /** ô Hạt giống mở lưới hạt (chỉ luống) */
+  grid: boolean;
+}
+
+/** Chữ nổi khi làm xong (thu tính riêng). */
+const LUONG_FLOAT: Readonly<Record<Exclude<WorkKind, 'thu'>, FloatText>> = { gieo: SOW_FLOAT, tuoi: WATER_FLOAT, bat: BUG_FLOAT, nho: WEED_FLOAT, bon: FERT_FLOAT };
+/** Động tác → ô vòng luống. */
+const LUONG_TOOL_OF: Readonly<Record<WorkKind, ToolId>> = { gieo: 'hat', tuoi: 'binh', bat: 'sau', nho: 'co', bon: 'phan', thu: 'tay' };
+
+export const LUONG_RULES: RingRules = {
+  view: (g, id, now, speed) => ringView(g, id, now, speed),
+  pick: (g, id, slot, now, speed) => pickSlot(g, id, slot as SlotId, now, speed),
+  refit: (g, id, work, act, now, speed) => fits(g, id, LUONG_TOOL_OF[work], now, speed, act.act === 'sow' ? act.crop : undefined),
+  harvestFloat,
+  float: (work) => (work === 'thu' ? null : LUONG_FLOAT[work]),
+  grid: true,
+};

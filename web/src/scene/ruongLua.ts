@@ -2,7 +2,7 @@
  * Ruộng cảnh Thôn Hạnh Hoa (V-335 đợt 1 — R-LANG-1, R-LANG-8): thửa ruộng phẳng (bờ đất thấp, mặt nước, lúa theo dáng) và hai sườn
  * ruộng bậc thang (nền ngoài ranh đi — mỗi bậc một khối đất + mặt lúa xanh / chín xen theo đoạn). Ngân sách: bờ + bậc là khối
  * Lambert tĩnh (`mergeSoft` gộp); **mọi khóm lúa một InstancedMesh** (màu theo instance) · **mọi mặt nước ruộng một lưới**
- * (`waterShader` dùng chung khi cảnh mềm) → +2 draw call. Thửa nhà mình chỉ là hình (vòng công cụ ruộng: đợt 5).
+ * (`waterShader` dùng chung khi cảnh mềm) → +2 draw call. Thửa nhà mình (`mine`): ở đây chỉ bờ + đáy; lúa + nước theo luật ở `ruongNha.ts`.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -87,7 +87,7 @@ export function addRuongLua(scene: THREE.Scene, q: LangQueSpec, look: LookSpec, 
       bo.position.set(p.x + dx, y + BO_H / 2 - 0.04, p.z + dz);
       g.add(bo);
     }
-    if (p.dang !== 'chin') {
+    if (p.dang !== 'chin' && !p.mine) {
       const iw = p.w - BO_T;
       const id = p.d - BO_T;
       const plane = new THREE.PlaneGeometry(iw, id, Math.ceil(iw), Math.ceil(id));
@@ -96,6 +96,7 @@ export function addRuongLua(scene: THREE.Scene, q: LangQueSpec, look: LookSpec, 
       nuoc.push(plane);
     }
     const m = BO_T;
+    if (p.mine) continue; // thửa nhà mình: lúa + nước đổi theo luật — `ruongNha.ts`
     raiKhom(khom, rand, p.x - p.w / 2 + m, p.x + p.w / 2 - m, p.z - p.d / 2 + m, p.z + p.d / 2 - m, y + 0.02, BUOC_THUA, p.dang, mauLua(c, p.dang));
   }
   // bậc thang: mỗi bậc chia đoạn ~12 m, mỗi đoạn một dáng (xanh / chín / mạ) — màu mặt + khóm lúa thưa

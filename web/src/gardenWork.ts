@@ -20,21 +20,36 @@ import { gardenZone, inBox, tapPlan, type Box2 } from './scene/vuonLayout';
 import type { Garden3D } from './scene/vuonLuong';
 import type { VuonSound, VuonTieng } from './ui/vuonSound';
 import { cropOf, plotOf, type GardenAct, type Garden, type GardenResult } from './zones/vuon';
-import { BUG_FLOAT, FERT_FLOAT, harvestFloat, PLOT_RANGE, SOW_FLOAT, WATER_FLOAT, WEED_FLOAT, type FloatText } from './zones/vuonHud';
-import { fits, pickSeed, pickSlot, ringView, seedGrid, standSpot, whenChosen, type Pick, type RingView, type SlotId, type ToolId, type WorkKind } from './zones/vuonVong';
+import { PLOT_RANGE, type FloatText } from './zones/vuonHud';
+import { LUONG_RULES, pickSeed, seedGrid, standSpot, STAND_OFF, whenChosen, type AnySlot, type Pick, type RingRules, type RingView, type WorkKind } from './zones/vuonVong';
 import type { CropId } from './zones/vuon';
 
 /** Tiếng theo động tác (R-AM-4). */
 const SOUND: Readonly<Record<WorkKind, VuonTieng>> = { gieo: 'rac', tuoi: 'tuoi', bat: 'tach', nho: 'poc', bon: 'phan', thu: 'bup' };
-/** Chữ nổi khi làm xong (thu tính riêng — `harvestFloat`). */
-const FLOAT: Readonly<Record<Exclude<WorkKind, 'thu'>, FloatText>> = { gieo: SOW_FLOAT, tuoi: WATER_FLOAT, bat: BUG_FLOAT, nho: WEED_FLOAT, bon: FERT_FLOAT };
-/** Động tác → ô vòng (kiểm lại việc chờ lúc bắt đầu). */
-const TOOL_OF: Readonly<Record<WorkKind, ToolId>> = { gieo: 'hat', tuoi: 'binh', bat: 'sau', nho: 'co', bon: 'phan', thu: 'tay' };
+
+/**
+ * Phần cảnh của một vườn mà việc làm cần (luống `Garden3D` thoả sẵn; thửa ruộng làng — `scene/ruongNha.ts`): tâm ô, mặt ô,
+ * lớp cây (nảy / bay khi thu), sâu cỏ, bể hạt.
+ */
+export interface WorkGarden {
+  plots: Garden3D['plots'];
+  beds: Pick3<Garden3D['beds'], 'topY'>;
+  crops: { reduced: boolean; bounce(i: number): void; flyHarvest(i: number, to?: { x: number; y: number; z: number }): void };
+  pests: Pick3<Garden3D['pests'], 'tick' | 'pop'>;
+  hats: Garden3D['hats'];
+}
+type Pick3<T, K extends keyof T> = { [P in K]: T[P] };
 /** Đứng yên mà nhân vật dời quá chừng này (m) khi vòng mở, không phải tự đi / chạm để đi → joystick / phím → đóng vòng. */
 const MOVE_CLOSE = 0.15;
 
 export interface GardenWorkDeps {
-  garden: Garden3D;
+  garden: WorkGarden;
+  /** luật vòng (thiếu = vòng luống); thửa ruộng: `RICE_RULES` (2026-12-06.7) */
+  rules?: RingRules;
+  /** khoảng đứng từ tâm ô (m) khi tự đi tới làm (thiếu = mép luống `STAND_OFF`; thửa ruộng: ra bờ) */
+  standOff?: number;
+  /** "gần" (E mở vòng < 1,6 m) tính tới mép ô: trừ chừng này (m) khỏi khoảng tới tâm (thửa ruộng lớn — nửa cạnh); thiếu = 0 */
+  edge?: number;
   player: PlayerController;
   character: Character;
   /**
@@ -53,7 +68,7 @@ export interface GardenWorkDeps {
   /** chữ nổi trên luống [i] (R-VUON-13) */
   float(t: FloatText, i: number): void;
   /** viên lý do khi chạm ô mờ (R-VUON-2); [slot] = ô vừa chạm (`null` = phím / việc chờ) */
-  reason(why: string, slot: SlotId | null): void;
+  reason(why: string, slot: AnySlot | null): void;
 }
 
 /** Việc: luống, thao tác, động tác, giây đã diễn (hiệu ứng theo mốc `WORK_FX`). */
@@ -84,8 +99,10 @@ export class GardenWork {
   private readonly zone: Box2;
   private readonly tip: THREE.Vector3;
   private readonly dir: THREE.Vector3;
+  private readonly rules: RingRules;
 
   constructor(private readonly d: GardenWorkDeps) {
+    this.rules = d.rules ?? LUONG_RULES;
     const v = d.player.position.clone();
     this.tip = v.clone();
     this.dir = v.clone();
@@ -108,7 +125,7 @@ export class GardenWork {
     const id = this.ringPlot;
     if (!id) return null;
     const g = this.d.state();
-    return { ...ringView(g, id, this.d.now(), this.d.speed()), grid: this.grid ? seedGrid(g) : null };
+    return { ...this.rules.view(g, id, this.d.now(), this.d.speed()), grid: this.grid ? seedGrid(g) : null };
   }
 
   /** Đang đi tới / diễn ở luống [i] (homeGarden giữ sâu / cỏ đã bay khỏi luống tới khi luật ghi xong). */
@@ -150,15 +167,15 @@ export class GardenWork {
       if (s) this.apply(pickSeed(g, id, s.crop, now, speed), 'hat');
       return true;
     }
-    const slot = ringView(g, id, now, speed).slots.find((s) => s.key === n);
-    if (slot) this.apply(pickSlot(g, id, slot.id, now, speed), slot.id);
+    const slot = this.rules.view(g, id, now, speed).slots.find((s) => s.key === n);
+    if (slot) this.apply(this.rules.pick(g, id, slot.id, now, speed), slot.id);
     return true;
   }
 
   /** Bấm ô [slot] trên vòng (HUD). */
-  choose(slot: SlotId): void {
+  choose(slot: AnySlot): void {
     const id = this.ringPlot;
-    if (id) this.apply(pickSlot(this.d.state(), id, slot, this.d.now(), this.d.speed()), slot);
+    if (id) this.apply(this.rules.pick(this.d.state(), id, slot, this.d.now(), this.d.speed()), slot);
   }
 
   /** Bấm loại [crop] trong lưới hạt (HUD). */
@@ -201,7 +218,7 @@ export class GardenWork {
   private walkToOpen(plot: { id: string; x: number; z: number }): boolean {
     this.closeRing();
     if (this.job?.phase === 'walk') this.stop();
-    const at = standSpot(plot, this.d.player.position);
+    const at = standSpot(plot, this.d.player.position, this.d.standOff ?? STAND_OFF);
     const id = plot.id;
     this.approach = id;
     const ok = this.d.player.walkTo(
@@ -262,9 +279,10 @@ export class GardenWork {
 
   /* ---------- chọn ô ---------- */
 
-  private apply(p: Pick, slot: SlotId | null): void {
+  private apply(p: Pick, slot: AnySlot | null): void {
     if (p.kind === 'no') return this.d.reason(p.why, slot);
     if (p.kind === 'grid') {
+      if (!this.rules.grid) return;
       this.grid = true;
       return;
     }
@@ -284,7 +302,7 @@ export class GardenWork {
     const i = this.d.garden.plots.findIndex((p) => p.id === r.plot);
     const job: Job = { ...r, i, t: 0, phase: 'walk' };
     this.job = job;
-    const at = standSpot(this.d.garden.plots[i], this.d.player.position);
+    const at = standSpot(this.d.garden.plots[i], this.d.player.position, this.d.standOff ?? STAND_OFF);
     const ok = this.d.player.walkTo(at.x, at.z, at.faceX, at.faceZ, () => this.begin(job), () => this.cancel(job));
     if (!ok) this.stop();
   }
@@ -311,21 +329,21 @@ export class GardenWork {
         const pos = this.d.player.position;
         garden.crops.flyHarvest(job.i, { x: pos.x, y: pos.y + 2.4, z: pos.z });
         garden.hats.emit('gold', { x: p.x, y: top + 0.4, z: p.z }, { count: 8, radius: 0.5 });
-        this.d.float(harvestFloat(before, job.plot, crop, r.got), job.i);
+        this.d.float(this.rules.harvestFloat(before, job.plot, crop, r.got), job.i);
         this.d.harvested(crop.id, r.got, job.i);
       } else if (job.work !== 'thu') {
         if (job.work === 'bon') {
           garden.hats.emit('sparkle', { x: p.x, y: top + 0.2, z: p.z }, { radius: 0.5 });
           garden.crops.bounce(job.i);
         }
-        this.d.float(FLOAT[job.work], job.i);
+        const t = this.rules.float(job.work);
+        if (t) this.d.float(t, job.i);
       }
     } else if (r) this.d.reason(`Không làm được (${r.reason})`, null);
     const next = this.pending;
     this.pending = null;
     if (!next || this.job) return;
-    const a = next.act;
-    const f = fits(this.d.state(), next.plot, TOOL_OF[next.work], this.d.now(), this.d.speed(), a.act === 'sow' ? a.crop : undefined);
+    const f = this.rules.refit(this.d.state(), next.plot, next.work, next.act, this.d.now(), this.d.speed());
     if (f.ok) this.start({ plot: next.plot, act: f.act, work: f.work });
     else this.d.reason(f.why, null);
   }
@@ -374,7 +392,7 @@ export class GardenWork {
     const pos = this.d.player.position;
     let best: { id: string; d: number } | null = null;
     for (const p of this.d.garden.plots) {
-      const dist = Math.hypot(p.x - pos.x, p.z - pos.z);
+      const dist = Math.hypot(p.x - pos.x, p.z - pos.z) - (this.d.edge ?? 0);
       if (dist < range && (!best || dist < best.d)) best = { id: p.id, d: dist };
     }
     return best?.id ?? null;

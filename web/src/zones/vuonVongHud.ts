@@ -4,7 +4,8 @@
  * Luật ô sáng / mờ ở `vuonVong.ts`; dựng DOM ở `ui/gardenRing.ts`.
  */
 import type { PlotLook } from './vuonHud';
-import type { RingView, SlotId } from './vuonVong';
+import { RICE_SUGGEST } from './ruongVong';
+import type { AnySlot, RingView, SlotId } from './vuonVong';
 
 /** Ô giữa 58, ô quanh 48, bán kính tâm–tâm 64; bán kính ngoài để đặt vòng 90. */
 export const RING_SIZES = { center: 58, slot: 48, radius: 64, outer: 90 } as const;
@@ -32,14 +33,14 @@ export function slotXY(at: number | null, r: number = RING_SIZES.radius): { x: n
 /** Thứ tự ưu tiên ô "nên làm": Tay (chín) › Bình tưới (khô) › Bắt sâu › Nhổ cỏ › Hạt giống (trống). Phân bón không bao giờ. */
 const SUGGEST: readonly SlotId[] = ['tay', 'binh', 'sau', 'co', 'hat'];
 
-/** Ô "nên làm" (viền vàng) của vòng — tối đa 1, chỉ trong các ô sáng. */
-export function suggestSlot(v: RingView): SlotId | null {
-  for (const id of SUGGEST) if (v.slots.some((s) => s.id === id && s.lit)) return id;
+/** Ô "nên làm" (viền vàng) của vòng — tối đa 1, chỉ trong các ô sáng. Vòng ruộng: Gặt › Giữ nước › Cấy (2026-12-06.7). */
+export function suggestSlot(v: RingView): AnySlot | null {
+  for (const id of [...SUGGEST, ...RICE_SUGGEST]) if (v.slots.some((s) => s.id === id && s.lit)) return id;
   return null;
 }
 
-/** Dấu trên luống: khô (giọt) · sâu · cỏ · bón được. Cây chín không có dấu. */
-export type PlotBadge = 'kho' | 'sau' | 'co' | 'bon';
+/** Dấu trên luống: khô (giọt) · sâu · cỏ · bón được. Cây chín không có dấu. Thửa ruộng thêm `chin` (lấp lánh đứng một mình). */
+export type PlotBadge = 'kho' | 'sau' | 'co' | 'bon' | 'chin';
 
 /**
  * Hàng dấu của luống (≤ 25 m): cây chín không hiện dấu nào; thứ tự **sâu · cỏ · khô**, rồi "bón được" chỉ khi vòng của luống này

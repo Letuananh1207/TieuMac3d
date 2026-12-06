@@ -31,4 +31,4 @@ export const PART_BUILDS: Record<PartKey, PartBuilder> = {
 };
 
 /** giá trị API khi phần tắt / không dựng */
-export const PART_APIS: PartApis = { farm: null };
+export const PART_APIS: PartApis = { farm: null, rice: null };
