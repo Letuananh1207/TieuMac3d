@@ -1,5 +1,5 @@
 /**
- * Luống chè Đồi Chè (V-46) — phần thuần (không three, không DOM): chia đoạn mẫu, hộp va chạm, chỗ cấm cỏ, giờ bướm bay /
+ * Luống chè Đồi Chè (V-46) — phần thuần (không three, không DOM): chia đoạn (bướm / sương / chỗ học từ), tâm bụi chè (V-341), hộp va chạm, chỗ cấm cỏ, giờ bướm bay /
  * sương sớm, kiểm đặc tả. Dựng hình ở `luongChe.ts`, bướm `buom.ts`, sương `suongSom.ts`.
  */
 import type { MocGio } from './ngayDem';
@@ -43,6 +43,39 @@ export function teaSegments(row: TeaRowSpec, st: TeaStyle): TeaSegment[] {
   return Array.from({ length: n }, (_, i) => {
     const c = a + length / 2 + i * (length - TEA_OVERLAP);
     return alongX ? { x: c, z: row.from[1], alongX, length, width, height } : { x: row.from[0], z: c, alongX, length, width, height };
+  });
+}
+
+export interface TeaBush {
+  /** tâm gốc bụi (đã cộng độ võng) */
+  x: number;
+  z: number;
+  /** 0…1 vị trí dọc luống (đầu → cuối) */
+  t: number;
+  alongX: boolean;
+  width: number;
+  height: number;
+}
+
+/**
+ * Tâm các bụi chè của một luống (V-341): cách đều ≈ `bush.spacing`, bụi đầu / cuối chạm đúng `from` / `to`; luống võng nhẹ
+ * `bush.bow` m ở giữa (sin) theo đường đồng mức — cùng chiều mọi luống nên rãnh giữa hai hàng giữ đều. Lệch ngang ngẫu nhiên
+ * thêm ở `luongChe.ts`, không ở đây (thuần, kiểm được).
+ */
+export function teaBushes(row: TeaRowSpec, st: TeaStyle): TeaBush[] {
+  const alongX = Math.abs(row.to[0] - row.from[0]) >= Math.abs(row.to[1] - row.from[1]);
+  const a = alongX ? Math.min(row.from[0], row.to[0]) : Math.min(row.from[1], row.to[1]);
+  const len = alongX ? Math.abs(row.to[0] - row.from[0]) : Math.abs(row.to[1] - row.from[1]);
+  const b = st.bush;
+  const bl = Math.min(b.length, len);
+  const n = Math.max(1, Math.round((len - bl) / Math.max(0.2, b.spacing)) + 1);
+  const step = n > 1 ? (len - bl) / (n - 1) : 0;
+  const { width, height } = sizeOf(row, st);
+  return Array.from({ length: n }, (_, i) => {
+    const c = n > 1 ? a + bl / 2 + i * step : a + len / 2;
+    const t = len > 0 ? (c - a) / len : 0.5;
+    const off = b.bow * Math.sin(Math.PI * t);
+    return alongX ? { x: c, z: row.from[1] + off, t, alongX, width, height } : { x: row.from[0] + off, z: c, t, alongX, width, height };
   });
 }
 
@@ -101,6 +134,11 @@ export function checkTea(s: Pick<SceneSpec, 'teaRows' | 'teaStyle'>): string[] {
   range('wind', t.wind, 0, 1);
   range('butterflies', t.butterflies, 0, 60);
   range('mist.opacity', t.mist.opacity, 0, 1);
+  range('bush.spacing', t.bush.spacing, 0.25, 1.2);
+  range('bush.length', t.bush.length, 0.4, 1.5);
+  range('bush.shoots', t.bush.shoots, 0, 1);
+  range('bush.bow', t.bush.bow, 0, 0.3, ' — võng quá thì bụi lọt ra ngoài hộp va chạm');
+  if (t.bush.length < t.bush.spacing) out.push(`teaStyle.bush.length ≥ spacing — bụi phải chồng nhau thành luống liền (đang ${t.bush.length} < ${t.bush.spacing})`);
   if (!(t.mist.from >= 0 && t.mist.from < t.mist.to && t.mist.to <= 24)) out.push('teaStyle.mist: cần 0 ≤ from < to ≤ 24');
   s.teaRows.forEach((r, i) => {
     const h = r.height ?? t.height;

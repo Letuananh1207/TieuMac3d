@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Colliders } from '../collision/colliders';
 import { addTeaGarden, mistSheets } from './doiChe';
-import { butterfliesOut, checkTea, insideTea, mistLevel, TEA_OVERLAP, teaBox, teaSegments } from './luongCheLayout';
+import { teaHillGeometry } from './luongChe';
+import { butterfliesOut, checkTea, insideTea, mistLevel, TEA_OVERLAP, teaBox, teaBushes, teaSegments } from './luongCheLayout';
 import { windChunk } from './materials';
 import { DEFAULT_MOC } from './ngayDem';
 import { addPlateauRails, railRuns } from './cung_dien';
@@ -24,7 +25,7 @@ describe('luống chè Đồi Chè (V-46)', () => {
     expect(KNT.teaRows.every((r) => r.from[1] > -46.5)).toBe(true); // bậc trên cùng (z −49 … −46,5) không còn luống
     const inHill = KNT.trees.yard.filter((t) => t.x > 9 && t.x < 29 && t.z > -52 && t.z < -36);
     expect(inHill).toEqual([]);
-    // mỗi luống ≤ một đoạn mẫu → 10 instance = 10 × 90 tam giác
+    // mỗi luống ≤ một đoạn (bướm / sương / chỗ học từ)
     expect(KNT.teaRows.flatMap((r) => teaSegments(r, KNT.teaStyle))).toHaveLength(10);
   });
 
@@ -68,6 +69,42 @@ describe('luống chè Đồi Chè (V-46)', () => {
       c.resolve(q, 0.5);
       expect(q).toEqual({ x, z });
     }
+  });
+
+  it('V-341: luống là chuỗi bụi chè chồng nhau — chạm hai đầu luống, võng nhẹ giữa luống, nằm trong hộp va chạm', () => {
+    const row = KNT.teaRows[0];
+    const bs = teaBushes(row, KNT.teaStyle);
+    const b = KNT.teaStyle.bush;
+    expect(bs.length).toBeGreaterThanOrEqual(8);
+    expect(bs[0].x - b.length / 2).toBeCloseTo(row.from[0]);
+    expect(bs[bs.length - 1].x + b.length / 2).toBeCloseTo(row.to[0]);
+    for (let i = 1; i < bs.length; i++) expect(bs[i].x - bs[i - 1].x).toBeLessThan(b.length); // chồng nhau, không hở
+    const mid = bs[Math.floor(bs.length / 2)];
+    expect(Math.abs(mid.z - row.from[1])).toBeGreaterThan(b.bow * 0.8); // võng theo đường đồng mức
+    const box = teaBox(row, KNT.teaStyle);
+    for (const p of bs) expect(Math.abs(p.z - box.z)).toBeLessThanOrEqual(b.bow + 1e-9);
+    expect(checkTea({ teaRows: KNT.teaRows, teaStyle: { ...KNT.teaStyle, bush: { ...b, length: 0.3, spacing: 0.5 } } }).join()).toContain('bush.length');
+  });
+
+  it('V-341 ngân sách: cả đồi một lưới (1 draw call), ≤ 10 000 tam giác; có màu đỉnh, gió aSway, đốm búp non trên mặt hái', () => {
+    const { geometry, bushes } = teaHillGeometry(KNT.teaRows, KNT.teaStyle);
+    expect(bushes).toBe(KNT.teaRows.reduce((a, r) => a + teaBushes(r, KNT.teaStyle).length, 0));
+    const tris = geometry.index!.count / 3;
+    expect(tris).toBeLessThanOrEqual(10000);
+    expect(geometry.getAttribute('aSway').count).toBe(geometry.getAttribute('position').count);
+    const pos = geometry.getAttribute('position');
+    const col = geometry.getAttribute('color');
+    const shoot = new THREE.Color(KNT.teaStyle.bush.shoot);
+    const top = new THREE.Color(KNT.teaStyle.colors[2]);
+    let speck = 0;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) < KNT.teaStyle.height * 0.8) continue;
+      const c = new THREE.Color(col.getX(i), col.getY(i), col.getZ(i));
+      if (Math.abs(c.r - shoot.r) + Math.abs(c.g - shoot.g) < Math.abs(c.r - top.r) + Math.abs(c.g - top.g)) speck++;
+    }
+    expect(speck).toBeGreaterThan(50);
+    const g = addTeaGarden(new THREE.Scene(), new Colliders(), KNT, undefined, 1)!;
+    expect(g.parts.rows.geometry.getAttribute('aSway')).toBeDefined();
   });
 
   it('gió luống: pha theo toạ độ thế giới của đỉnh (đoạn nối không lệch pha)', () => {
@@ -123,7 +160,7 @@ describe('bướm + sương sớm Đồi Chè (V-46)', () => {
     const g = addTeaGarden(scene, new Colliders(), KNT, undefined, 0.5)!;
     expect(g.parts.butterflies).toBeNull();
     expect(g.parts.mist).toBeNull();
-    expect(g.parts.rows.count).toBe(10);
+    expect(g.parts.rows.name).toBe('doi-che');
     expect(scene.children).toHaveLength(1);
   });
 

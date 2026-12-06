@@ -1,5 +1,5 @@
 /**
- * Ghép Đồi Chè (V-46): luống chè (`luongChe.ts`) + bướm ban ngày (`buom.ts`) + sương sớm (`suongSom.ts`). `world.ts` chỉ
+ * Ghép Đồi Chè (V-46): luống chè (`luongChe.ts` — chuỗi bụi chè, V-341) + bướm ban ngày (`buom.ts`) + sương sớm (`suongSom.ts`). `world.ts` chỉ
  * gọi `addTeaGarden` (dựng), `update` (mỗi khung), `hour` (giờ VN — từ ngày đêm; tắt ngày đêm = luôn 12 giờ).
  * Mức đồ hoạ Thấp (`detail` < 1 — R-HIEU-1): chỉ luống, không bướm, không sương.
  */
@@ -17,7 +17,7 @@ export interface TeaGarden {
   /** giờ VN 0…24: bướm ra / về, sương dày / tan */
   hour(gio: number): void;
   /** các khối vẽ (mức Thấp: không bướm, không sương) — để test / đo */
-  readonly parts: { rows: THREE.InstancedMesh; butterflies: THREE.InstancedMesh | null; mist: THREE.InstancedMesh | null };
+  readonly parts: { rows: THREE.Mesh; butterflies: THREE.InstancedMesh | null; mist: THREE.InstancedMesh | null };
 }
 
 /** Tấm sương mỗi bậc: gom đoạn luống cùng độ cao (±0,5 m) → hình chữ nhật bao + nới 1,5 m; nhiều nhất 3 tấm (bậc dài nhất). */
