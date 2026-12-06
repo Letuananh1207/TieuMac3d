@@ -10,9 +10,9 @@ import { soTienDo } from './vongHoc';
 const HAN = /[\u3400-\u9fff]/;
 
 describe('R-VONG-5: thầy Thung Trúc (tạm, chờ học đường tre)', () => {
-  test('Thanh Trúc tiên sinh: thoại gọn chào · Hỏi chuyện (Sổ tiến độ) · Tạm biệt; chưa giảng, chưa thi; không chữ Hán', () => {
+  test('Lão Trúc: thoại gọn chào · Hỏi chuyện (Sổ tiến độ) · Tạm biệt; chưa giảng, chưa thi; không chữ Hán', () => {
     const d = DIALOGS.find((x) => x.npc === THAY_THUNG_TRUC)!;
-    expect(d.name).toBe('Thanh Trúc tiên sinh');
+    expect(d.name).toBe('Lão Trúc');
     expect(checkDialog(d)).toEqual([]);
     expect(LOI_GON[THAY_THUNG_TRUC].hoiTu).toBe('so');
     const g = gonThoai(thayThungTrucDialog('Sổ của cháu: HSK 1 …'), null, 0);

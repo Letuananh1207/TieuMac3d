@@ -91,7 +91,7 @@ chỉ là nội dung học (biển / dấu ấn / tên chỉ tiếng Việt — 
 
 1. Cỡ bài **~12 từ** — HSK 1 = 40 bài, HSK 2 = 64 bài; trước mắt **chỉ từ + câu ví dụ**, ngữ pháp để sau.
 2. Thầy + chỗ dạy: **xây học đường tre MỚI** (không dùng Vọng Trúc Đình) → ảnh concept trước (QĐ 0006): phiếu
-   `docs/phieu_thiet_ke/2026-12-06-concept-hoc-duong-tre.md`, **chưa dựng công trình**. Thầy "Thanh Trúc tiên sinh" (mã `thanh-truc` — đề xuất "Trúc Lâm tiên sinh" đổi vì "Trúc Lâm" là tên vùng cũ bị cấm, R-HANH-1) dựng **bằng khối**, đặt
+   `docs/phieu_thiet_ke/2026-12-06-concept-hoc-duong-tre.md`, **chưa dựng công trình**. Thầy "Lão Trúc" (mã `thanh-truc` — đề xuất "Trúc Lâm tiên sinh" đổi vì "Trúc Lâm" là tên vùng cũ bị cấm, R-HANH-1) dựng **bằng khối**, đặt
    **tạm** ở chỗ trống gần lối chính Thung Trúc ("tạm, chờ học đường tre") để vòng học chạy được; phiếu ảnh 4 góc thầy cho `/tai-nguyen`.
    Trong lúc chờ học đường: buổi giảng / thử thách / thi của thầy vùng làm ở lớp chung (dùng lại chỗ dạy Học Đường) — xem nhiệm vụ 12.
 3. Luật vòng học như đề xuất câu 4, 6, 7, 8: thử thách mở khi **mỗi trò đã chơi ≥ 1 ván**; thử thách **10 câu đạt ≥ 8**, trượt làm lại ngay,
@@ -211,7 +211,7 @@ Ký hiệu: **[ngay]** làm được ngay khi kế hoạch duyệt · **[chờ T
   → câu 3 C: **[chờ TK]** concept trước. — **đổi**: không dùng Vọng Trúc Đình; chờ concept `2026-12-06-concept-hoc-duong-tre.md`.
 - [x] 11. NPC thầy: `player/npc.ts` `NPC_IDS` + thế khối (áo theo câu 3), cử chỉ sống động (memory NPC cử chỉ), thoại `lopHocThoai.ts` tham số
   hoá theo thầy (chào; "Vào lớp — Bài n · <chủ đề>"; "Thử thách bài n"; "Thi lên cấp HSK n"; "Sổ tiến độ"; "Tạm biệt") — dùng hộp thoại NPC
-  có sẵn. Model `.glb`: **[chờ TK]** phiếu nhân vật → `/tai-nguyen`. Test `lopHocThoai.test.ts`. (xong khi nói thầy ở `npm run dev` ra đúng lựa chọn) — xong phần khối + thoại gọn (Thanh Trúc tiên sinh, Sổ tiến độ); "Vào lớp" chờ 12; model chờ phiếu nhân vật.
+  có sẵn. Model `.glb`: **[chờ TK]** phiếu nhân vật → `/tai-nguyen`. Test `lopHocThoai.test.ts`. (xong khi nói thầy ở `npm run dev` ra đúng lựa chọn) — xong phần khối + thoại gọn (Lão Trúc, Sổ tiến độ); "Vào lớp" chờ 12; model chờ phiếu nhân vật.
 - [ ] 12. Buổi giảng ngoài Học Đường: `buoiGiang.ts` / `buoiGiangKhung.ts` / `buoiGiangThay.ts` đọc chỗ dạy từ đặc tả cảnh hiện tại (không giả định
   nhà Học Đường); bài ~12 từ, câu hỏi xen sau từ 3, 7, 11 (≤ 3); hết buổi → bảng gợi ý bước kế "Chơi trò · <tên trò 1>". Test `lopHocGiang.test.ts`,
   `lopHocBuoi.test.ts`, `bangGiang.test.ts`; soát Học Đường Bộ thủ không đổi. (ghép · xong khi buổi bài 1 chạy trọn ở Thung Trúc và buổi Bộ thủ ở

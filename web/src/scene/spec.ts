@@ -41,7 +41,7 @@ export const NPC_IDS = [
   'bac-nong-dan',
   'nguoi-thu-mua',
   'muc-dong',
-  // Thung Trúc (V-353, R-VONG-5): Thanh Trúc tiên sinh — thầy vùng HSK 1–2; chưa có model → thế bằng khối (R-NPC-1); đứng tạm chờ học đường tre
+  // Thung Trúc (V-353, R-VONG-5): Lão Trúc — thầy vùng HSK 1–2; chưa có model → thế bằng khối (R-NPC-1); đứng tạm chờ học đường tre
   'thanh-truc',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */

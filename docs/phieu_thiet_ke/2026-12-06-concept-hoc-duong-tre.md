@@ -1,4 +1,4 @@
-# Phiếu concept: Thung Trúc — học đường tre của Thanh Trúc tiên sinh (V-353)
+# Phiếu concept: Thung Trúc — học đường tre của Lão Trúc (V-353)
 
 - Trạng thái: **chờ làm ảnh** (soạn 2026-12-06). Chưa chốt thì **chưa** sửa `design/scene/rung-truc.json` / code (quyết định 0006).
 - Làm: Claude Desktop ('làm ảnh Gemini phiếu 2026-12-06-concept-hoc-duong-tre') — một tab Gemini, lần lượt 3 ảnh.
@@ -8,7 +8,7 @@
   `docs/tasks/2026-12-06-vong-hoc-thung-truc.md`, phiếu nhân vật `2026-12-06-nhan-vat-thay-thung-truc.md`.
 
 ## Yêu cầu (người dùng 2026-12-06)
-Mỗi vùng có **một thầy + một kiến trúc dạy học**. Thung Trúc Gió Hát (HSK 1 + HSK 2) có thầy **Thanh Trúc tiên sinh**; người dùng chọn **dựng học đường tre
+Mỗi vùng có **một thầy + một kiến trúc dạy học**. Thung Trúc Gió Hát (HSK 1 + HSK 2) có thầy **Lão Trúc**; người dùng chọn **dựng học đường tre
 mới**, **không** dùng Vọng Trúc Đình. Công trình cần: chỗ thầy **đứng giảng** + **bảng giảng**, chỗ người chơi **ngồi / đứng nghe**, đọc được là "nơi học"
 ngay từ xa — nhưng vẫn **mộc, thấp**, đúng chất vùng đầu hành trình (không lấn Học Đường ở trấn, không cột son ngói lưu ly).
 
@@ -91,5 +91,5 @@ Draw design C, "the Bamboo Yard Classroom": a round flagstone yard about 14 m wi
 
 ## Sau khi chốt
 Chốt ảnh vào `design/concept/hoc-duong-tre/` → `/canh`: công trình mới trong `design/scene/rung-truc.json` (toạ độ, cỡ, màu; kiểu dựng mới nếu cần) + gắn
-`hoc-duong` cho buổi giảng (R-LOP-8 chỉ giảng ở cảnh có học đường) → dời Thanh Trúc tiên sinh từ chỗ tạm (4,2; 29) vào bục giảng → mở "Vào lớp" trong
+`hoc-duong` cho buổi giảng (R-LOP-8 chỉ giảng ở cảnh có học đường) → dời Lão Trúc từ chỗ tạm (4,2; 29) vào bục giảng → mở "Vào lớp" trong
 thoại thầy (R-VONG-5; nhiệm vụ 12 kế hoạch V-353).

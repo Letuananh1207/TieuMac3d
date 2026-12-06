@@ -1,4 +1,4 @@
-# Phiếu ảnh nhân vật: Thanh Trúc tiên sinh — thầy vùng Thung Trúc (V-353)
+# Phiếu ảnh nhân vật: Lão Trúc — thầy vùng Thung Trúc (V-353)
 
 - Trạng thái: **chờ làm ảnh** (soạn 2026-12-06). Hiện thầy là **NPC khối** đứng tạm (`thanh-truc`, (4,2; 29) trong `design/scene/rung-truc.json` — R-VONG-5).
 - Làm: Claude Desktop tự lái Gemini ('làm ảnh Gemini phiếu 2026-12-06-nhan-vat-thay-thung-truc') — một tab, lần lượt.
@@ -17,7 +17,7 @@
 - Không chữ, không chữ Hán, không số (R-HUD-4).
 
 ## Tỉ lệ
-- Tiểu Mặc = 1,0. Thanh Trúc tiên sinh cao **≈ 1,35** (thấp hơn Long Vương 1,45 — vùng đầu, thầy hiền); dáng 4,5 đầu, không chibi mập.
+- Tiểu Mặc = 1,0. Lão Trúc cao **≈ 1,35** (thấp hơn Long Vương 1,45 — vùng đầu, thầy hiền); dáng 4,5 đầu, không chibi mập.
 - Ảnh `-so-co` chỉ để duyệt, **không** đưa vào Tripo; nếu Gemini vẽ sai tỉ lệ thì ghép bằng code đúng 1,35.
 
 ## Ảnh gửi kèm Gemini

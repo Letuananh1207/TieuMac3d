@@ -1,5 +1,5 @@
 /**
- * Thoại thầy vùng (R-VONG-5, V-353): Thung Trúc = **Thanh Trúc tiên sinh** (`thanh-truc`) — xưng "ta", gọi "cháu" (R-NPC-11), tên chỉ
+ * Thoại thầy vùng (R-VONG-5, V-353): Thung Trúc = **Lão Trúc** (`thanh-truc`) — xưng "ta", gọi "cháu" (R-NPC-11), tên chỉ
  * tiếng Việt (R-HUD-4). Tới khi có học đường tre + màn lớp thầy vùng (chờ concept / thiết kế): thoại gọn chỉ chào + "Hỏi chuyện" =
  * học đường đang dựng + **Sổ tiến độ HSK 1, HSK 2** (R-VONG-4) — chưa giảng, chưa thi (như Long Vương "sắp khai giảng").
  * Thuần — không three, không DOM.
@@ -11,7 +11,7 @@ import { soTienDo, TEN_DAU_AN, type SoTienDo } from './vongHoc';
 
 /** Mã NPC thầy Thung Trúc. */
 export const THAY_THUNG_TRUC = 'thanh-truc';
-export const TEN_THAY_THUNG_TRUC = 'Thanh Trúc tiên sinh';
+export const TEN_THAY_THUNG_TRUC = 'Lão Trúc';
 /** Các cấp thầy Thung Trúc dạy (R-VONG-5). */
 export const CAP_THUNG_TRUC: readonly number[] = [1, 2];
 /** Mã câu Sổ tiến độ trong thoại (trang "Hỏi chuyện" — `LOI_GON[thanh-truc].hoiTu`). */
