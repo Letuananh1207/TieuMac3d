@@ -1,10 +1,10 @@
 /**
- * Nút nổi "Cho cá ăn" trên khe bậc thuỷ tạ Mặc Trì (R-AO-1) — cùng kiểu nút "Ngồi" (`seatButton.ts`): viên thuốc ngọc lục, hình minh
- * hoạ rắc hạt bên trái, mũi nhọn chỉ xuống chỗ đứng; ô phím E (R-DIEU-10). DOM có sẵn trong index.html (#feed).
+ * Nút nổi "Cho cá ăn" trên khe bậc thuỷ tạ Mặc Trì (R-AO-1) — nút nổi giấy kem chung (`nutNoi.ts`, 2026-12-06.5): huy hiệu cá,
+ * mũi chỉ xuống chỗ đứng; ô phím E (R-DIEU-10). DOM có sẵn trong index.html (#feed).
  */
 import * as THREE from 'three';
 import { el } from './dom';
-import { hinhImg } from './hinh';
+import { datNutNoi, huyHieu } from './nutNoi';
 import { ganPhim } from './phimNho';
 
 export class ChoCaButton<T extends { x: number; y: number; z: number }> {
@@ -17,7 +17,7 @@ export class ChoCaButton<T extends { x: number; y: number; z: number }> {
   constructor(onFeed: (spot: T) => void) {
     const btn = el('feedBtn');
     this.phim = ganPhim(btn, 'hanhDong');
-    btn.prepend(hinhImg('gieo', 28));
+    btn.prepend(huyHieu('cho-ca'));
     btn.addEventListener('click', () => {
       if (this.spot) onFeed(this.spot);
     });
@@ -41,7 +41,6 @@ export class ChoCaButton<T extends { x: number; y: number; z: number }> {
     this.root.style.visibility = this.v.z > 1 ? 'hidden' : 'visible';
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.root.style.left = `${Math.min(w - 90, Math.max(90, ((this.v.x + 1) / 2) * w))}px`;
-    this.root.style.top = `${Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h))}px`;
+    datNutNoi(this.root, ((this.v.x + 1) / 2) * w, Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h)));
   }
 }

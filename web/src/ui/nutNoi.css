@@ -1,0 +1,44 @@
+/* Nút nổi hành động — giấy kem (thiết kế 2026-12-06.5, V-340 — design/docs/screen_specs.md "Nút nổi hành động", artboard NutNoi-*).
+   MỘT kiểu chung cho mọi nút gần vật (ui/nutNoi.ts): `.nn` khung bám vật (đầu mũi = điểm neo, nhãn tên treo dưới mũi), `.nn-btn` thân
+   46, `.nn-huy` huy hiệu ngọc 40, `.nn-tip` mũi, `.nn-who` nhãn tên, `.nn-tron` chỉ hình. Token float-paper, float-ink, gold, jade. */
+.nn{position:fixed;z-index:6;transform:translate(-50%,-53px);display:flex;flex-direction:column;align-items:center}
+.nn[hidden]{display:none}
+.nn-btn{position:relative;height:46px;box-sizing:border-box;margin:0;padding:0 18px 0 2px;display:flex;align-items:center;gap:9px;border-radius:23px;
+  background:var(--float-paper);border:1.5px solid var(--gold);box-shadow:0 4px 10px rgba(36,30,20,.28),0 1px 2px rgba(36,30,20,.30),inset 0 1px 0 #fff;
+  font:700 15px/1 var(--ui);letter-spacing:.1px;color:var(--float-ink);white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;transition:transform .08s ease-out}
+.nn-btn:active{background:linear-gradient(#F2E5C9,#EADBBC);transform:scale(.96);box-shadow:0 1px 3px rgba(36,30,20,.30),inset 0 1px 3px rgba(90,60,20,.18),inset 0 1px 0 #fff}
+.nn-huy{flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3F7663,#2B5446 70%);
+  border:2px solid var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none}
+.nn-huy svg{display:block;flex:none}
+.nn-btn:active .nn-huy{background:radial-gradient(circle at 35% 30%,#305E4E,#1F4035 70%)}
+/* hình vật phẩm màu (nông trại, măng): đĩa giấy cùng viền vàng thay nền ngọc */
+.nn-huy.mau,.nn-btn:active .nn-huy.mau{background:#FBF7EE}
+/* mũi: vuông 12 xoay 45° lộ ~7 dưới thân; lệch theo --nn-lech khi thân bị dời khỏi mép màn (datNutNoi) */
+.nn-tip{display:block;flex:none;width:12px;height:12px;margin-top:-7.5px;background:#F4E8D0;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);
+  box-shadow:3px 3px 4px rgba(36,30,20,.12);transform:translateX(var(--nn-lech,0px)) rotate(45deg);pointer-events:none}
+/* nhãn tên (Nói chuyện / Cách chơi): viên ngọc dưới mũi; tên có chữ Hán → Noto Serif (nội dung học) */
+.nn-who{margin-top:5px;height:22px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;gap:5px;border-radius:11px;background:rgba(43,84,70,.9);
+  border:1px solid rgba(212,166,74,.75);box-shadow:0 2px 5px rgba(0,0,0,.25);color:#fff;font:700 12px/20px var(--ui);white-space:nowrap;pointer-events:none;
+  transform:translateX(var(--nn-lech,0px))}
+.nn-who .han{font-family:var(--han);font-weight:700}
+.nn-who .han:empty{display:none}
+/* phím E (R-DIEU-9/10, chỉ máy tính — phimNho.ts): ô 20 trong thân bên phải; lề phải 18 → 8 khi có ô (margin âm) */
+body.ban-may .nn-btn .phim-o{position:static;flex:none;width:20px;height:20px;min-width:0;box-sizing:border-box;margin-right:-10px;padding:0;border-radius:5px;
+  background:#FBF4E4;border:1px solid #C9A76A;border-bottom-width:2.5px;color:#6B5232;font:800 11px/17px var(--ui);text-align:center}
+/* chỉ hình (Nghe lại bia): tròn 46, huy hiệu giữa; ô E nằm góc trên-phải (không có chỗ trong thân) */
+.nn-btn.nn-tron{width:46px;padding:0;justify-content:center;border-radius:50%}
+body.ban-may .nn-btn.nn-tron .phim-o{position:absolute;right:-8px;top:-8px;margin:0}
+.nn-btn.dang .nn-huy{box-shadow:0 0 0 3px rgba(212,166,74,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+/* chữ phụ (nông trại "còn 3 / 5") */
+.nn-btn .sub{height:24px;padding:0 9px;border-radius:999px;background:rgba(43,84,70,.1);color:var(--jade);font-size:13px;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+/* nổi bật ("Giật cần!", măng to): quầng vàng */
+.nn:is(.hot,.big) .nn-btn{box-shadow:0 0 0 4px rgba(212,166,74,.4),0 4px 10px rgba(36,30,20,.28),inset 0 1px 0 #fff}
+/* vô hiệu (đang bận / chờ): xám kem, không chạm */
+.nn.off .nn-btn,.nn-btn:disabled{background:linear-gradient(#F3EFE7,#E8E2D6);border-color:#D3CBBB;box-shadow:0 2px 5px rgba(36,30,20,.15),inset 0 1px 0 #fff;color:#9A8F80;transform:none;pointer-events:none;cursor:default}
+.nn.off .nn-huy,.nn-btn:disabled .nn-huy{background:#9AA39D;border-color:#C9C2B4}
+.nn.off .nn-huy.mau{background:#EFE8DC}
+.nn.off .nn-huy.mau>*{filter:grayscale(1);opacity:.6}
+.nn.off .nn-tip{background:#E8E2D6;border-color:#D3CBBB}
+.nn.off .nn-btn b{font-weight:700}
+@media (prefers-reduced-motion:reduce){.nn-btn{transition:none}}

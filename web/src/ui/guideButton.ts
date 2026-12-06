@@ -1,10 +1,11 @@
 /**
- * Nút nổi "Cách chơi" trên biển tên trò chơi ở Kỳ Văn Uyển (R-GIAO-2): dùng lại kiểu nút "Xem bảng" (thiết kế
- * 2026-11-13.25) — viên thuốc ngọc lục, mũi nhọn xuống, nhãn kính sương ghi tên trò. DOM có sẵn trong index.html (#guide).
+ * Nút nổi "Cách chơi" trên biển tên trò chơi ở Kỳ Văn Uyển (R-GIAO-2) — nút nổi giấy kem chung (`nutNoi.ts`, 2026-12-06.5):
+ * huy hiệu dấu hỏi, mũi xuống, nhãn tên trò viên ngọc dưới mũi. DOM có sẵn trong index.html (#guide).
  */
 import * as THREE from 'three';
 import type { GameSign } from '../zones/gameGuides';
 import { el } from './dom';
+import { datNutNoi, huyHieu } from './nutNoi';
 import { ganPhim } from './phimNho';
 
 /** Nút nổi phía trên đỉnh biển (biển cao ≈ 1,85 m — `gameSign`). */
@@ -20,6 +21,7 @@ export class GuideButton {
   readonly phim = ganPhim(el('guideBtn'), 'hanhDong');
 
   constructor(onOpen: (sign: GameSign) => void) {
+    el('guideBtn').prepend(huyHieu('cach-choi'));
     el('guideBtn').addEventListener('click', () => {
       if (this.sign) onOpen(this.sign);
     });
@@ -48,7 +50,6 @@ export class GuideButton {
     this.root.style.visibility = p.z > 1 ? 'hidden' : 'visible';
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.root.style.left = `${Math.min(w - 110, Math.max(110, ((p.x + 1) / 2) * w))}px`;
-    this.root.style.top = `${Math.min(h - 120, Math.max(130, ((1 - p.y) / 2) * h))}px`;
+    datNutNoi(this.root, ((p.x + 1) / 2) * w, Math.min(h - 120, Math.max(130, ((1 - p.y) / 2) * h)));
   }
 }

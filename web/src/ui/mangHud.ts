@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import './mangHud.css';
 import { keyCap, trucLamFace } from './trucLamFaces';
 import { datGoiY } from './goiY';
+import { datNutNoi } from './nutNoi';
+import { ganPhim } from './phimNho';
 import { ICON_CROSS, shootIcon, strokeIcon } from './trucLamIcons';
 import { coinIcon } from './wallet';
 
@@ -59,7 +61,8 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?
 export class MangHud {
   private readonly btn = node('div');
   private readonly btnTag = node('span', 'mh-tag', T.big);
-  private readonly btnDisc = node('span', 'mh-disc');
+  /** huy hiệu đĩa giấy của nút nổi chung (`nutNoi.ts`) — hình búp măng màu */
+  private readonly btnDisc = node('span', 'nn-huy mau');
   private readonly chip = node('div');
   private readonly sellRoot = node('div');
   private readonly v = new THREE.Vector3();
@@ -71,13 +74,16 @@ export class MangHud {
     private readonly on: { pick(): void; sell(kind: 'mang' | 'mang-to' | null): void; closeSell(): void },
   ) {
     this.btn.id = 'mangPick';
+    this.btn.className = 'nn';
     this.btn.hidden = true;
-    const b = node('button', 'mh-btn');
+    const b = node('button', 'nn-btn');
     b.type = 'button';
     b.setAttribute('aria-label', 'Hái măng');
-    b.append(this.btnDisc, T.pick, keyCap('E'));
+    this.btnDisc.setAttribute('aria-hidden', 'true');
+    b.append(this.btnDisc, T.pick);
+    ganPhim(b, 'hanhDong'); // ô phím E trong thân nút (R-DIEU-9/10, 2026-12-06.5)
     b.addEventListener('click', () => this.on.pick());
-    this.btn.append(this.btnTag, b, node('span', 'mh-tip'));
+    this.btn.append(this.btnTag, b, node('span', 'nn-tip'));
     this.chip.id = 'mangChip';
     this.chip.hidden = true;
     this.chip.setAttribute('role', 'status');
@@ -105,8 +111,7 @@ export class MangHud {
     const pt = this.screen(p, camera);
     this.btn.style.visibility = pt ? 'visible' : 'hidden';
     if (!pt) return;
-    this.btn.style.left = `${Math.min(window.innerWidth - 70, Math.max(70, pt.x))}px`;
-    this.btn.style.top = `${Math.min(window.innerHeight - 110, Math.max(120, pt.y))}px`;
+    datNutNoi(this.btn, pt.x, Math.min(window.innerHeight - 110, Math.max(120, pt.y)));
   }
 
   /** Chip lứa măng (`null` = ẩn). */

@@ -1,11 +1,11 @@
 ﻿/**
  * Nút nổi của cổng bấm nút (R-HANH-4, R-NHA-1 — V-71 cửa gian trong "Ra sân", V-81 mọi cổng có nhãn: "Đi Trúc Lâm", "Về nhà"…)
- * — cùng kiểu nút "Ngồi" / "Nói chuyện": viên thuốc ngọc lục, mũi nhọn chỉ xuống cổng. Đứng trong vùng cổng thì hiện, bấm
- * (phím E) thì sang cảnh. DOM có sẵn trong index.html (#exit).
+ * — nút nổi giấy kem chung (`nutNoi.ts`, thiết kế 2026-12-06.5): huy hiệu ngọc hình nét, mũi chỉ xuống. Đứng trong vùng cổng thì
+ * hiện, bấm (phím E) thì sang cảnh. DOM có sẵn trong index.html (#exit).
  */
 import * as THREE from 'three';
 import { el } from './dom';
-import { hinhImg, type HinhId } from './hinh';
+import { datNutNoi, doiHinh, huyHieu, type NutNoiHinh } from './nutNoi';
 import { ganPhim } from './phimNho';
 
 /** nút bám nhân vật: cao hơn chân (m) — ngay trên đầu nhân vật (~2,2 m), dưới nhãn tên (2,5 m); chạm nhãn thì `avoid` dời xuống */
@@ -24,12 +24,13 @@ export interface ExitSpot {
 }
 
 /**
- * Hình minh hoạ hợp nghĩa chữ trên nút (V-81): "Về nhà" → mái nhà · vào / ra cửa ("Vào nhà", "Ra sân") → cánh cửa · đi nơi
- * khác ("Đi Trúc Lâm", "Về Khởi Nguyên Trấn") → cuộn bản đồ. Thuần.
+ * Hình nét trên huy hiệu hợp nghĩa chữ trên nút (V-81, 2026-12-06.5): "Về nhà" → mái nhà · "Vào …" → cánh cửa · "Ra …" → cửa +
+ * mũi tên · đi nơi khác ("Đi Trúc Lâm", "Về Khởi Nguyên Trấn") → cuộn bản đồ. Thuần.
  */
-export function exitHinh(label: string): HinhId {
+export function exitHinh(label: string): NutNoiHinh {
   if (label === 'Về nhà') return 've-nha';
-  if (/^(Vào|Ra)\s/u.test(label)) return 'ra-san';
+  if (/^Vào\s/u.test(label)) return 'vao-nha';
+  if (/^Ra\s/u.test(label)) return 'ra-san';
   return 'ban-do';
 }
 
@@ -38,13 +39,13 @@ export class ExitButton<T extends ExitSpot> {
   private readonly label = el('exitLabel');
   private readonly v = new THREE.Vector3();
   private spot: T | null = null;
-  private img: HTMLImageElement = hinhImg('ra-san', 28);
-  private hinh: HinhId = 'ra-san';
+  private readonly huy = huyHieu('ra-san');
+  private hinh: NutNoiHinh = 'ra-san';
 
   constructor(onExit: (spot: T) => void) {
     const btn = el('exitBtn');
     ganPhim(btn, 'hanhDong'); // phím E (R-DIEU-9)
-    btn.prepend(this.img); // hình minh hoạ 28 bên trái nhãn (2026-11-16.3)
+    btn.prepend(this.huy); // huy hiệu ngọc bên trái nhãn (2026-12-06.5)
     btn.addEventListener('click', () => {
       if (this.spot) onExit(this.spot);
     });
@@ -56,9 +57,7 @@ export class ExitButton<T extends ExitSpot> {
       this.label.textContent = spot.label;
       const h = exitHinh(spot.label);
       if (h !== this.hinh) {
-        const img = hinhImg(h, 28);
-        this.img.replaceWith(img);
-        this.img = img;
+        doiHinh(this.huy, h);
         this.hinh = h;
       }
     }
@@ -82,8 +81,7 @@ export class ExitButton<T extends ExitSpot> {
     this.root.style.visibility = this.v.z > 1 ? 'hidden' : 'visible';
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.root.style.left = `${Math.min(w - 90, Math.max(90, ((this.v.x + 1) / 2) * w))}px`;
-    this.root.style.top = `${Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h))}px`;
+    datNutNoi(this.root, ((this.v.x + 1) / 2) * w, Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h)));
   }
 
   /** Không đè nhãn tên: hai khung chồng nhau → dời nút xuống tới khi cách ≥ 8 px. Gọi sau `follow`. */

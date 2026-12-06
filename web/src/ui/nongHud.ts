@@ -1,7 +1,7 @@
 /**
- * Nút nổi nông trại (R-NONG-1…6) — dùng lại nút nổi "Bán" của vườn (thiết kế 2026-11-15.29, `nong.css`): một viên neo trên
+ * Nút nổi nông trại (R-NONG-1…6) — nút nổi giấy kem chung (`nutNoi.ts`, thiết kế 2026-12-06.5; hình vật phẩm trên đĩa giấy): một viên neo trên
  * công trình gần nhất ("Rắc thóc", "Nhặt trứng", "Câu cá · còn 3 / 5", "Giật cần!", "Cho cỏ", "Lấy sữa", "Gieo bầu", "Hái
- * dưa leo"); trạng thái chờ ("Gà đã no · mai có trứng", "Bầu · còn 1 giờ") là viên kính không bấm. Máy tính: phím E (nơi
+ * dưa leo"); trạng thái chờ ("Gà đã no · mai có trứng", "Bầu · còn 1 giờ") là trạng thái vô hiệu, không bấm. Máy tính: phím E (nơi
  * ghép gọi `press`). Không biết luật — `nongTrai.ts` đưa dữ liệu. DOM dựng bằng createElement.
  */
 import * as THREE from 'three';
@@ -10,6 +10,7 @@ import type { NongItem } from '../zones/nong';
 import type { CropId } from '../zones/vuon';
 import { h } from './chatText';
 import { itemPicture } from './nongArt';
+import { datNutNoi, huyHieu } from './nutNoi';
 import { ganPhim } from './phimNho';
 
 export interface FarmButtonView {
@@ -31,7 +32,7 @@ export interface FarmButtonView {
 
 export class NongHud {
   private readonly wrap = h('div');
-  private readonly btn = h('button');
+  private readonly btn = h('button', 'nn-btn');
   private readonly side = h('button', 'side');
   private readonly at = new THREE.Vector3();
   private readonly v = new THREE.Vector3();
@@ -41,6 +42,7 @@ export class NongHud {
 
   constructor(onPress: () => void, onSide: () => void = () => {}) {
     this.wrap.id = 'farmBtn';
+    this.wrap.className = 'nn';
     this.wrap.hidden = true;
     this.btn.type = 'button';
     this.phim = ganPhim(this.btn, 'hanhDong');
@@ -57,7 +59,7 @@ export class NongHud {
     });
     const row = h('div', 'row');
     row.append(this.btn, this.side);
-    const tip = h('div', 'tip');
+    const tip = h('div', 'nn-tip');
     tip.setAttribute('aria-hidden', 'true');
     this.wrap.append(row, tip);
     document.body.append(this.wrap);
@@ -72,8 +74,9 @@ export class NongHud {
     this.key = k;
     this.wrap.classList.toggle('off', !!v.off);
     this.wrap.classList.toggle('hot', !!v.hot);
+    this.btn.classList.toggle('chi-chu', !v.item);
     const kids: (Node | string)[] = [];
-    if (v.item) kids.push(itemPicture(v.item, 28));
+    if (v.item) kids.push(huyHieu(itemPicture(v.item, 28)));
     if (v.off) {
       kids.push(h('b', '', v.label));
       if (v.sub) kids.push(` · ${v.sub}`);
@@ -94,7 +97,6 @@ export class NongHud {
     this.wrap.style.visibility = p.z > 1 ? 'hidden' : 'visible';
     const w = window.innerWidth;
     const hh = window.innerHeight;
-    this.wrap.style.left = `${Math.min(w - 110, Math.max(110, ((p.x + 1) / 2) * w))}px`;
-    this.wrap.style.top = `${Math.min(hh - 140, Math.max(120, ((1 - p.y) / 2) * hh))}px`;
+    datNutNoi(this.wrap, ((p.x + 1) / 2) * w, Math.min(hh - 140, Math.max(120, ((1 - p.y) / 2) * hh)));
   }
 }

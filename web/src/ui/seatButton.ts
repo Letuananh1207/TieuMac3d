@@ -1,11 +1,11 @@
 /**
- * Nút nổi "Ngồi" trên chỗ ngồi gần nhất (R-NGOI-1) — cùng kiểu nút "Nói chuyện" (`dialogBox.ts`): viên thuốc ngọc lục,
- * mũi nhọn chỉ xuống chỗ ngồi. Nhãn theo loại chỗ (`SEAT_LABEL`). DOM có sẵn trong index.html (#seat).
+ * Nút nổi "Ngồi" trên chỗ ngồi gần nhất (R-NGOI-1) — nút nổi giấy kem chung (`nutNoi.ts`, 2026-12-06.5): huy hiệu ghế,
+ * mũi chỉ xuống chỗ ngồi. Nhãn theo loại chỗ (`SEAT_LABEL`). DOM có sẵn trong index.html (#seat).
  */
 import * as THREE from 'three';
 import { SEAT_LABEL, type SeatSpot } from '../zones/seats';
 import { el } from './dom';
-import { hinhImg } from './hinh';
+import { datNutNoi, huyHieu } from './nutNoi';
 import { ganPhim } from './phimNho';
 
 export class SeatButton<T extends SeatSpot> {
@@ -17,7 +17,7 @@ export class SeatButton<T extends SeatSpot> {
   constructor(onSit: (spot: T) => void) {
     const btn = el('seatBtn');
     ganPhim(btn, 'hanhDong'); // phím E (R-DIEU-9)
-    btn.prepend(hinhImg('ngoi', 28)); // hình minh hoạ 28 bên trái nhãn (2026-11-16.3)
+    btn.prepend(huyHieu('ngoi'));
     btn.addEventListener('click', () => {
       if (this.spot) onSit(this.spot);
     });
@@ -42,8 +42,7 @@ export class SeatButton<T extends SeatSpot> {
     this.root.style.visibility = this.v.z > 1 ? 'hidden' : 'visible';
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.root.style.left = `${Math.min(w - 90, Math.max(90, ((this.v.x + 1) / 2) * w))}px`;
-    this.root.style.top = `${Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h))}px`;
+    datNutNoi(this.root, ((this.v.x + 1) / 2) * w, Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h)));
   }
 
   /**

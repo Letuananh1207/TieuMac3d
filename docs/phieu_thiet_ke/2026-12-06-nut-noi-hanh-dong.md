@@ -1,5 +1,5 @@
 # Phiếu: Nút nổi hành động (truyền tống / Ngồi / Nói chuyện / Vào nhà…) — làm lại cho chuyên nghiệp
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã áp (2026-12-06.5)
 - Đã vẽ: 2026-12-06.5
 - Đợi bởi: V-340
 - Nguồn: người dùng 2026-12-06 "các nút nhấn khi truyền tống đang chưa chuyên nghiệp"; chốt làm lại **mọi** nút nổi cùng kiểu, **chọn kiểu bằng ảnh mẫu Gemini trước** (3 hướng), rồi mới áp code.

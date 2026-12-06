@@ -1,17 +1,12 @@
 /* HUD Hái măng · bán măng (R-MANG-1…5) — thiết kế 2026-11-16.13 `HaiMang-*`, `BanMang-*`, `TrucLam-nut-trang-thai`.
-   Nút "Hái" = nút nổi luống (viên jade 46, đĩa giấy 34 búp măng, mũi nhọn); chip lứa măng kính 34 dưới bản đồ nhỏ (dọc trái 16
+   Nút "Hái" = nút nổi giấy kem chung `.nn*` (ui/nutNoi.css, thiết kế 2026-12-06.5 — búp măng trên đĩa giấy, mũi nhọn); chip lứa măng kính 34 dưới bản đồ nhỏ (dọc trái 16
    trên safe + 122 · ngang trái safe + 12 trên 112 · máy trái 24 trên 156); thẻ măng chữ kính .96 bo 16 (dọc trái / phải 24 dưới
    116; ngang giữa rộng 320); bảng bán tấm đáy cao 400 (ngang cột phải 340, máy phải 24 rộng 380). */
-#mangPick{position:fixed;z-index:6;transform:translate(-50%,calc(-100% - 6px));display:flex;flex-direction:column;align-items:center;pointer-events:none}
-#mangPick[hidden]{display:none}
-.mh-btn{pointer-events:auto;height:46px;box-sizing:border-box;padding:0 16px 0 5px;font:inherit;font-size:15px;font-weight:700;border-radius:999px;background:var(--jade);color:#fff;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(43,84,70,.35);display:flex;align-items:center;gap:8px;touch-action:manipulation;cursor:pointer}
-.mh-btn:active{background:var(--jade-press)}
-.mh-disc{width:34px;height:34px;border-radius:50%;background:#fbf7ee;display:flex;align-items:center;justify-content:center}
-.mh-btn .tl-key{margin-left:2px}
-.mh-tip{width:12px;height:12px;margin-top:-7px;background:var(--jade);transform:rotate(45deg);border-right:2px solid rgba(255,255,255,.9);border-bottom:2px solid rgba(255,255,255,.9)}
-.mh-tag{display:none;height:20px;margin-bottom:4px;padding:0 8px;border-radius:999px;background:var(--gold);color:var(--slate);font-size:11px;font-weight:800;align-items:center}
+#mangPick{pointer-events:none}
+#mangPick .nn-btn{pointer-events:auto}
+/* nhãn "Măng to" trên thân (đặt tuyệt đối để đầu mũi vẫn ở điểm neo) */
+.mh-tag{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);height:20px;padding:0 8px;border-radius:999px;background:var(--gold);color:var(--slate);font-size:11px;font-weight:800;align-items:center}
 #mangPick.big .mh-tag{display:inline-flex}
-#mangPick.big .mh-btn{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,166,74,.35),0 6px 16px rgba(43,84,70,.35)}
 
 /* nhãn bay "+1 Măng" */
 .mh-fly{position:fixed;z-index:8;transform:translate(-50%,-100%);height:32px;box-sizing:border-box;padding:0 12px 0 6px;border-radius:999px;background:rgba(244,247,246,.92);border:1px solid var(--frost-line);outline:1px solid var(--frost-outline);box-shadow:var(--shadow-hud);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:var(--jade);white-space:nowrap;pointer-events:none;animation:mh-fly .9s ease-out forwards}

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Dialog } from '../zones/dialogs';
 import { el } from './dom';
+import { datNutNoi, huyHieu } from './nutNoi';
 
 // chân dung NPC: design/models/anh/<mã>-chan-dung.png (Vite chép vào bản build, chạy offline)
 const portraits = import.meta.glob('../../../design/models/anh/*-chan-dung.png', { eager: true, query: '?url', import: 'default' });
@@ -9,7 +10,7 @@ export function portraitOf(npc: string): string | undefined {
   return hit?.[1] as string | undefined;
 }
 
-/** Nút "Nói chuyện" bám trên đầu NPC (R-NPC-2) — kiểu nút học nổi, kèm bảng tên. */
+/** Nút "Nói chuyện" bám trên đầu NPC (R-NPC-2) — nút nổi giấy kem chung (`nutNoi.ts`, 2026-12-06.5), nhãn tên viên ngọc dưới mũi. */
 export class TalkButton {
   private readonly root = el('talk');
   private readonly name = el('talkName');
@@ -18,6 +19,7 @@ export class TalkButton {
   private dialog: Dialog | null = null;
 
   constructor(onTalk: (d: Dialog) => void) {
+    el('talkBtn').prepend(huyHieu('noi-chuyen'));
     el('talkBtn').addEventListener('click', () => {
       if (this.dialog) onTalk(this.dialog);
     });
@@ -40,7 +42,6 @@ export class TalkButton {
     this.root.style.visibility = this.v.z > 1 ? 'hidden' : 'visible';
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.root.style.left = `${Math.min(w - 90, Math.max(90, ((this.v.x + 1) / 2) * w))}px`;
-    this.root.style.top = `${Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h))}px`;
+    datNutNoi(this.root, ((this.v.x + 1) / 2) * w, Math.min(h - 120, Math.max(130, ((1 - this.v.y) / 2) * h)));
   }
 }
