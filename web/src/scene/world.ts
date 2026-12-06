@@ -18,6 +18,7 @@ import { staticModelUrl } from './staticModel';
 import { addGrassAndRocks } from './grass';
 import { grassBlocked } from './coLoaiTru';
 import { addSoftGrassAndFlowers } from './coHoa';
+import { addLawnExtras } from './thamCo';
 import { addGarden, emptyGarden, type Garden3D } from './vuonLuong';
 import { addTeaGarden } from './doiChe';
 import { mergeSoft, mergeStatic } from './merge';
@@ -207,6 +208,7 @@ function* worldSteps(
     addGrassAndRocks(scene, spec.terrain, hf, spec.paths, !soft, noGrass);
     yield 'co-da';
     if (soft) addSoftGrassAndFlowers(scene, spec.terrain, hf, spec.paths, spec.look, detail, noGrass, spec.trees.crown === 'chum');
+    if (soft) addLawnExtras(scene, spec, hf, detail, noGrass); // mặt cỏ B / C (V-348 — mẫu so; mặc định không thêm gì)
     yield 'co-hoa';
     waterways = addWaterways(scene, spec.terrain, style, groundY);
   }

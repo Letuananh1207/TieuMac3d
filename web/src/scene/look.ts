@@ -13,6 +13,17 @@ export const LOOK_STYLES = ['cu', 'mem'] as const;
  */
 export const COLOR_PIPELINES = ['chuan', 'cu'] as const;
 
+/**
+ * Kiểu mặt cỏ địa hình của cảnh mềm (V-348 — mẫu so, chưa chốt; `thamCo.ts`): `cu` = như trước (màu đỉnh `terrain.colors.grass`)
+ * · `tu-nhien` (A: sắc độ — loang mảng sáng / tối, tối ở mép viền đá + dưới tán, ngả vàng chỗ nắng) · `ve-tay` (B: A + vệt cỏ
+ * vẽ tay, đốm hoa li ti, khóm cỏ thấp quanh mép / gốc cây) · `diem-xuyet` (C: B + cỏ ba lá, rêu chân đèn / chân tường, khoảnh
+ * hoa dại gom cụm).
+ */
+export const LAWN_STYLES = ['cu', 'tu-nhien', 've-tay', 'diem-xuyet'] as const;
+export type LawnStyle = (typeof LAWN_STYLES)[number];
+/** Tham số URL `?co=a|b|c` (Canvas 3D) → kiểu mặt cỏ. */
+export const LAWN_PARAM: Record<string, LawnStyle> = { cu: 'cu', a: 'tu-nhien', b: 've-tay', c: 'diem-xuyet' };
+
 export interface LookSpec {
   style: (typeof LOOK_STYLES)[number];
   /** đường màu khi `style` là `mem` (xem `COLOR_PIPELINES`) */
@@ -47,6 +58,23 @@ export interface LookSpec {
   /** tối nhẹ mép màn (CSS, không tốn GPU): 0 = tắt … 1 = rất tối; màu tối ở mép */
   vignette: number;
   vignetteColor: string;
+  /**
+   * Mặt cỏ (V-348, `LAWN_STYLES`): `tones` tối (mép / bóng) · giữa · nắng (ngả vàng); `edge` độ sẫm sát viền đá / chân công
+   * trình (0…1), `shade` độ sẫm dưới tán cây (0…1); `strokes` vệt cỏ (0…1, từ B); `dots` 3 màu đốm hoa li ti (B); `tufts` khóm
+   * cỏ thấp quanh mép / gốc cây trên 100 m² mép (B); `moss` màu rêu, `clover` màu cỏ ba lá, `wild` 3 màu hoa dại gom cụm (C).
+   */
+  lawn: {
+    style: LawnStyle;
+    tones: [string, string, string];
+    edge: number;
+    shade: number;
+    strokes: number;
+    dots: [string, string, string];
+    tufts: number;
+    moss: string;
+    clover: string;
+    wild: [string, string, string];
+  };
 }
 
 /** Mặc định: cảnh cũ. Các số còn lại là bảng màu A "Xuân ấm" (hồ sơ docs/tham_khao/canh-hoat-hinh-mem.md) để bật nhanh. */
@@ -69,6 +97,18 @@ export const DEFAULT_LOOK: LookSpec = {
   lanternGlow: { color: '#ffc27a', size: 1.6 },
   vignette: 0.35,
   vignetteColor: '#3c2834',
+  lawn: {
+    style: 'cu', // mặt cỏ như cũ — các số dưới chỉ dùng khi bật kiểu khác (mẫu so V-348)
+    tones: ['#2c4818', '#3e6420', '#6a7a2a'],
+    edge: 0.45,
+    shade: 0.4,
+    strokes: 0.6,
+    dots: ['#fff4e0', '#f2c94c', '#c9a8e8'],
+    tufts: 90,
+    moss: '#22341a',
+    clover: '#3d6a2a',
+    wild: ['#8a63d2', '#e6dcef', '#f2bf2c'],
+  },
 };
 
 /** Cảnh có bật kiểu mềm không. */
@@ -101,6 +141,9 @@ export function checkLook(l: LookSpec): string[] {
   for (const [k, v] of pos) if (v < 0) out.push(`look.${k}: phải ≥ 0`);
   const { mid, top } = l.skyBands;
   if (!(mid > 0 && mid < top && top <= 1)) out.push(`look.skyBands: cần 0 < mid < top ≤ 1 (đang ${mid}, ${top})`);
+  if (!LAWN_STYLES.includes(l.lawn.style)) out.push(`look.lawn.style: chỉ ${LAWN_STYLES.join(' · ')}`);
+  for (const [k, v] of [['edge', l.lawn.edge], ['shade', l.lawn.shade], ['strokes', l.lawn.strokes]] as const) if (v < 0 || v > 1) out.push(`look.lawn.${k}: 0…1 (đang ${v})`);
+  if (l.lawn.tufts < 0 || l.lawn.tufts > 120) out.push(`look.lawn.tufts: 0…120 (đang ${l.lawn.tufts})`);
   if (l.flowers.density > 30) out.push(`look.flowers.density: tối đa 30 bông / 100 m² (đang ${l.flowers.density} — nặng cho điện thoại)`);
   return out;
 }
@@ -116,4 +159,14 @@ export function withLookParam<T extends { look: LookSpec; trees?: { crown: strin
   const out: T = { ...spec, look: { ...spec.look, style: 'cu' } };
   if (oldTrees) out.trees = { ...spec.trees, crown: 'cau' };
   return out;
+}
+
+/**
+ * Tham số URL `?co=a|b|c|cu` (Canvas 3D — mẫu so mặt cỏ V-348): ép kiểu mặt cỏ (`LAWN_PARAM`). Không có / sai → đặc tả gốc.
+ * Trả đặc tả mới, không sửa đặc tả gốc.
+ */
+export function withLawnParam<T extends { look: LookSpec }>(spec: T, param: string | null): T {
+  const style = param ? LAWN_PARAM[param] : undefined;
+  if (!style || style === spec.look.lawn.style) return spec;
+  return { ...spec, look: { ...spec.look, lawn: { ...spec.look.lawn, style } } };
 }

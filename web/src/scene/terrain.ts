@@ -4,6 +4,7 @@ import { brickTexture, paveTileM } from './environment';
 import { lambert, softMaterial } from './materials';
 import { isSoft } from './look';
 import { shadeGround } from './terrainMem';
+import { lawnLevel, lawnMask, lawnMaterial, lawnWeights } from './thamCo';
 import { markDynamic } from './merge';
 import type { SceneSpec } from './spec';
 
@@ -101,7 +102,9 @@ export function addTerrain(scene: THREE.Scene, spec: SceneSpec, hf: Heightfield)
 
   const group = new THREE.Group();
   markDynamic(group); // mergeStatic không gộp các mảnh lại thành một (mất cắt bỏ)
-  const mat = shade ? softMaterial(spec.look.wrap) : lambert(0xffffff, { vertexColors: true, flatShading: true });
+  // mặt cỏ kiểu mới (V-348, mẫu so — `look.lawn.style`; mặc định `cu` giữ vật liệu cũ)
+  const lawn = shade && lawnLevel(spec.look) > 0;
+  const mat = lawn ? lawnMaterial(spec.look, lawnMask(spec, hf)) : shade ? softMaterial(spec.look.wrap) : lambert(0xffffff, { vertexColors: true, flatShading: true });
   for (let j0 = 0; j0 < nz; j0 += TERRAIN_TILE) {
     for (let i0 = 0; i0 < nx; i0 += TERRAIN_TILE) {
       const j1 = Math.min(nz, j0 + TERRAIN_TILE);
@@ -122,6 +125,7 @@ export function addTerrain(scene: THREE.Scene, spec: SceneSpec, hf: Heightfield)
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
       if (shade) geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); // pháp tuyến mượt theo đỉnh lưới
+      if (lawn) geo.setAttribute('aCo', new THREE.BufferAttribute(lawnWeights(t, nor), 1));
       else geo.computeVertexNormals(); // lưới không chia sẻ đỉnh → pháp tuyến từng mặt (flat)
       group.add(new THREE.Mesh(geo, mat));
     }

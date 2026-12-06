@@ -28,7 +28,7 @@ import { viewDistance } from './scene/farMountains';
 import { mergeStatic } from './scene/merge';
 import { portalRect } from './scene/portals';
 import { createStage } from './scene/renderer';
-import { isColorManaged, isSoft, withLookParam } from './scene/look';
+import { isColorManaged, isSoft, withLawnParam, withLookParam } from './scene/look';
 import { addVignette } from './ui/vignette';
 import { signText } from './scene/signAtlas';
 import { TREE_KINDS } from './scene/spec';
@@ -79,7 +79,8 @@ async function boot(): Promise<void> {
   // ?look=cu — xem kiểu nhìn cũ để so (kế hoạch 2026-11-14-canh-dep)
   // &mau-nha=khoi-gop|<mã> · &khoi — nhà kín bằng model / bản khối (nhaPreview.ts, V-88)
   // &cay=hoa-dao&cay-so=2 — thử kiểu cây mới trên cây lẻ (V-187, hoaDaoCanh.ts)
-  const spec = withTreeParam(withHouseParam(withLookParam(SCENE.spec, query.get('look')), query), query, TREE_KINDS);
+  // &co=a|b|c — mẫu so mặt cỏ (V-348: A sắc độ · B vẽ tay · C điểm xuyết), `thamCo.ts`
+  const spec = withLawnParam(withTreeParam(withHouseParam(withLookParam(SCENE.spec, query.get('look')), query), query, TREE_KINDS), query.get('co'));
   await Promise.allSettled([
     document.fonts.load('700 72px Lora', `Aa${signText(spec)}`),
     preloadHoanhPhi(),
