@@ -14,7 +14,9 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
   gạch nâu như các đường vùng) từ làng vòng lên Khởi Nguyên Trấn. Không tạo lại tranh Gemini; không chữ Hán (R-HUD-4).
 - Nhãn phụ dưới tên: làng không lớp → **"Quê nhà"** (code vẽ như nhãn cấp — R-BANDO-8 sửa: thay "Nhà của ta không có nhãn").
 - Code `web/src/zones/journeyMap.ts`: `PLACE_LABELS` / `PLACE_OUTLINES` / `PLACE_LEVELS` của `lang-que` đo lại theo tranh mới.
-  Ghim "đang ở đây" hiện ở làng khi đang ở làng hoặc khu nhà (đã có — `isHomeScene` → `lang-que`).
+  Ghim "đang ở đây" hiện ở làng khi đang ở làng hoặc khu nhà (đã có — `isHomeScene` → `lang-que`); làng có **độ lệch ghim riêng**
+  (`ban-do.json` nơi `lang-que` → `"ghim": {dx −72, dy −127}`, `scene/banDoCap.ts` `pinCenter`) — ghim lên khoảng trống trên đảo,
+  mũi đuôi chạm ngọn cây hạnh, không che nhà / cây, không đè tên Khởi Nguyên Trấn; nơi khác giữ độ lệch chung.
 - Ảnh `docs/tasks/anh/V350-sau.png`, `V350-gan.png`.
 
 ## 2026-12-06.1 — Đồi Chè: luống chè cao ngang thắt lưng–ngực, tán đặc có lõi vòm, màu chè tươi (V-347)

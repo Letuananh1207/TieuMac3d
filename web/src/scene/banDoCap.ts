@@ -35,3 +35,21 @@ export function drawLevelLabels(g: CanvasRenderingContext2D, places: readonly Le
   }
   g.restore();
 }
+
+/** Nơi có ghim "đang ở đây": tâm x/y + độ lệch riêng (`ghim` của nơi trong ban-do.json — V-350). */
+export interface PinPlace {
+  x: number;
+  y: number;
+  ghim?: { dx: number; dy: number };
+}
+
+/**
+ * Tâm ghim "đang ở đây" (R-HANH-2) px tranh: x/y của nơi + độ lệch riêng `ghim` (Thôn Hạnh Hoa — ghim lên khoảng trống
+ * trên đảo, không che làng) hoặc độ lệch chung `trangThai.oDay.ghim.dx/dy`.
+ */
+export function pinCenter(p: PinPlace, style: Record<string, unknown>): [number, number] {
+  const g = (style.oDay as { ghim?: { dx?: unknown; dy?: unknown } } | undefined)?.ghim;
+  const dx = p.ghim?.dx ?? (typeof g?.dx === 'number' ? g.dx : -110);
+  const dy = p.ghim?.dy ?? (typeof g?.dy === 'number' ? g.dy : -60);
+  return [p.x + dx, p.y + dy];
+}

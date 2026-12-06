@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pinCenter } from '../scene/banDoCap';
 import { JOURNEY_MAP, LEVEL_FONT_PX, levelBox, PLACE_LEVELS, placeAt } from './journeyMap';
 
 type Box = readonly [number, number, number, number];
@@ -66,8 +67,7 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
         const by = o.y + num(s, [...badge, 'dy']);
         // trấn + Thôn Hạnh Hoa luôn có cảnh — không bao giờ mang huy hiệu "sắp mở"
         if (!NEVER_SAP_MO.includes(o.id)) expect(distToBox(p.capNhan!, bx, by), `${p.id} ↔ huy hiệu ${o.id}`).toBeGreaterThan(num(s, [...badge, 'r']));
-        const px = o.x + num(s, [...pin, 'dx']);
-        const py = o.y + num(s, [...pin, 'dy']);
+        const [px, py] = pinCenter(o, s);
         const pr = num(s, [...pin, 'r']) + num(s, [...pin, 'net']) + num(s, [...pin, 'netNgoai']) + num(s, [...pin, 'duoi', 'dai']);
         expect(distToBox(p.capNhan!, px, py), `${p.id} ↔ ghim ${o.id}`).toBeGreaterThan(pr);
       }
@@ -78,6 +78,22 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
       const [x0, y0, x1, y1] = p.capNhan!;
       for (const [x, y] of [[(x0 + x1) / 2, (y0 + y1) / 2], [x0 + 2, y0 + 2], [x1 - 2, y1 - 2]]) expect(placeAt(places, x, y)?.id, p.id).toBe(p.id);
     }
+  });
+
+  it('V-350: ghim "đang ở đây" ở Thôn Hạnh Hoa lệch riêng lên khoảng trống trên đảo — không che nhà / cây hạnh, không đè tên Khởi Nguyên Trấn', () => {
+    const s = JOURNEY_MAP.style;
+    const lang = byId('lang-que');
+    const [px, py] = pinCenter(lang, s);
+    const r = num(s, ['oDay', 'ghim', 'r']) + num(s, ['oDay', 'ghim', 'net']) + num(s, ['oDay', 'ghim', 'netNgoai']);
+    const tip = py + num(s, ['oDay', 'ghim', 'r']) + num(s, ['oDay', 'ghim', 'duoi', 'dai']);
+    expect(lang.ghim).toEqual({ dx: -72, dy: -127 });
+    expect(tip).toBeLessThanOrEqual(910); // mũi đuôi chạm ngọn cây hạnh — nhà + cây (y ≥ 905) lộ trọn
+    expect(px - r).toBeGreaterThanOrEqual(0);
+    const tran = byId('van-uyen').nhan!;
+    expect(distToBox(tran, px, py)).toBeGreaterThan(r); // không đè "Khởi Nguyên Trấn"
+    // nơi khác vẫn theo độ lệch chung
+    const tr = byId('van-uyen');
+    expect(pinCenter(tr, s)).toEqual([tr.x + num(s, ['oDay', 'ghim', 'dx']), tr.y + num(s, ['oDay', 'ghim', 'dy'])]);
   });
 
   it('bề rộng khung theo độ dài chữ', () => {

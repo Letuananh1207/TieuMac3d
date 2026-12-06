@@ -5,14 +5,14 @@
  * vàng. Mở: bay lên từ vòng trận rồi trải ra trước camera (dọc: rộng 97 % màn, tâm ở 40 % chiều cao; ngang: cao 76 %).
  * Vẽ đè lên cảnh (không so độ sâu) + một tấm tối 28 % phía sau. Khi mở: +4 draw call (tối, giấy, trục, đầu trục).
  */
-import { drawLevelLabels, levelFont, type LevelLabel } from './banDoCap';
+import { drawLevelLabels, levelFont, pinCenter, type LevelLabel, type PinPlace } from './banDoCap';
 import { MapHoverFx, type HoverBandStroke } from './banDoHoverFx';
 import * as THREE from 'three';
 import { dayNightTag, lambert } from './materials';
 import { markDynamic } from './merge';
 
 /** Dạng dữ liệu bản đồ (trùng `zones/journeyMap.ts` — scene/ không import zones/). */
-export interface ScrollPlace extends LevelLabel {
+export interface ScrollPlace extends LevelLabel, PinPlace {
   id: string;
   x: number;
   y: number;
@@ -206,7 +206,7 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
     // thiết kế 2026-11-14.2: không vòng tròn quanh nơi nào; `mo` không vẽ gì
     for (const p of map.places) {
       const st = states[p.id] ?? 'sapMo';
-      if (st === 'oDay') drawPin(p.x, p.y);
+      if (st === 'oDay') drawPin(...pinCenter(p, s));
       if (st === 'sapMo') {
         const bx = p.x + num(s, ['sapMo', 'huyHieu', 'dx'], 100);
         const by = p.y + num(s, ['sapMo', 'huyHieu', 'dy'], -100);
@@ -221,13 +221,11 @@ export function createMapScroll(scene: THREE.Scene, camera: THREE.PerspectiveCam
     tex.needsUpdate = true;
   }
 
-  /** nơi đang ở: ghim tròn đầu nhân vật chính, đuôi chỉ xuống (số đo `oDay.ghim`) */
-  function drawPin(x: number, y: number): void {
+  /** nơi đang ở: ghim tròn đầu nhân vật chính, đuôi chỉ xuống (số đo `oDay.ghim`; tâm từ `pinCenter` — lệch riêng từng nơi) */
+  function drawPin(cx: number, cy: number): void {
     const s = map.style;
     const k = (key: string, d: number): number => num(s, ['oDay', 'ghim', key], d);
     const c = (key: string, d: string): string => str(s, ['oDay', 'ghim', key], d);
-    const cx = x + k('dx', -110);
-    const cy = y + k('dy', -60);
     const r = k('r', 80);
     const net = k('net', 8);
     const tail = num(s, ['oDay', 'ghim', 'duoi', 'dai'], 30);

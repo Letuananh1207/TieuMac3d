@@ -20,6 +20,8 @@ export interface MapPlace {
   cap?: string;
   /** khung nhãn cấp [x0, y0, x1, y1] px tranh — chạm nhãn cấp cũng ra nơi này (như `nhan`) */
   capNhan?: readonly [number, number, number, number];
+  /** độ lệch ghim "đang ở đây" riêng của nơi này (px tranh, từ tâm x/y) — thiếu thì theo `trangThai.oDay.ghim` chung */
+  ghim?: { dx: number; dy: number };
 }
 
 /** `mo` đi được · `oDay` đang ở đây · `sapMo` chưa có cảnh. Không khoá vùng theo tiến độ (R-HANH-1). */
