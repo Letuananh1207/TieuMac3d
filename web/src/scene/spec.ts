@@ -470,11 +470,11 @@ export interface TeaStyle {
   /** sương sớm trôi trên các bậc chè: giờ VN từ … đến …, độ đặc nhất, màu (mức Thấp: không) */
   mist: { from: number; to: number; opacity: number; color: string };
   /**
-   * Bụi chè (V-341): mỗi luống là chuỗi bụi tròn nối nhau — tâm cách nhau `spacing`, mỗi bụi dài `length` (m) dọc luống, mặt
-   * hái xén phẳng hơi gợn; `shoots` (0…1) phần đỉnh mặt hái lốm đốm màu búp non `shoot`; gốc nâu `trunk` lộ ở chân; rãnh đất
-   * `soil` dưới / giữa hàng; `bow` (m) luống võng nhẹ theo đường đồng mức (0 = thẳng).
+   * Bụi chè (V-341 — `design/models/thuc-vat/bui-che.glb`): tâm bụi cách nhau `spacing` (m), mỗi bụi dài `length` dọc luống
+   * (> spacing → tán chạm thành hàng liền); `shoots` (0…1) độ dày đọt non màu `shoot` lốm đốm mặt trên; `bow` (m) luống võng
+   * nhẹ theo đường đồng mức (0 = thẳng).
    */
-  bush: { spacing: number; length: number; shoots: number; shoot: string; trunk: string; soil: string; bow: number };
+  bush: { spacing: number; length: number; shoots: number; shoot: string; bow: number };
 }
 
 /**
@@ -1846,7 +1846,7 @@ export const DEFAULT_SCENE: SceneSpec = {
     butterflies: 24,
     butterflyColors: ['#fff6e5', '#f6cf5e', '#f4a7b9'],
     mist: { from: 5, to: 9, opacity: 0.5, color: '#f4f1ea' },
-    bush: { spacing: 0.42, length: 1, shoots: 0.5, shoot: '#c2d85a', trunk: '#4e3522', soil: '#54422f', bow: 0.1 },
+    bush: { spacing: 0.75, length: 1.05, shoots: 0.35, shoot: '#c2d85a', bow: 0.1 },
   },
   camera: {
     fov: 55,

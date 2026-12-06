@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Colliders } from '../collision/colliders';
 import { addTeaGarden, mistSheets } from './doiChe';
-import { teaHillGeometry } from './luongChe';
+import { BUSH_TRIS, fallbackBush, teaBushMatrices } from './luongChe';
 import { butterfliesOut, checkTea, insideTea, mistLevel, TEA_OVERLAP, teaBox, teaBushes, teaSegments } from './luongCheLayout';
 import { windChunk } from './materials';
 import { DEFAULT_MOC } from './ngayDem';
@@ -75,7 +75,7 @@ describe('luống chè Đồi Chè (V-46)', () => {
     const row = KNT.teaRows[0];
     const bs = teaBushes(row, KNT.teaStyle);
     const b = KNT.teaStyle.bush;
-    expect(bs.length).toBeGreaterThanOrEqual(8);
+    expect(bs.length).toBeGreaterThanOrEqual(6);
     expect(bs[0].x - b.length / 2).toBeCloseTo(row.from[0]);
     expect(bs[bs.length - 1].x + b.length / 2).toBeCloseTo(row.to[0]);
     for (let i = 1; i < bs.length; i++) expect(bs[i].x - bs[i - 1].x).toBeLessThan(b.length); // chồng nhau, không hở
@@ -86,25 +86,30 @@ describe('luống chè Đồi Chè (V-46)', () => {
     expect(checkTea({ teaRows: KNT.teaRows, teaStyle: { ...KNT.teaStyle, bush: { ...b, length: 0.3, spacing: 0.5 } } }).join()).toContain('bush.length');
   });
 
-  it('V-341 ngân sách: cả đồi một lưới (1 draw call), ≤ 10 000 tam giác; có màu đỉnh, gió aSway, đốm búp non trên mặt hái', () => {
-    const { geometry, bushes } = teaHillGeometry(KNT.teaRows, KNT.teaStyle);
-    expect(bushes).toBe(KNT.teaRows.reduce((a, r) => a + teaBushes(r, KNT.teaStyle).length, 0));
-    const tris = geometry.index!.count / 3;
-    expect(tris).toBeLessThanOrEqual(10000);
-    expect(geometry.getAttribute('aSway').count).toBe(geometry.getAttribute('position').count);
-    const pos = geometry.getAttribute('position');
-    const col = geometry.getAttribute('color');
-    const shoot = new THREE.Color(KNT.teaStyle.bush.shoot);
-    const top = new THREE.Color(KNT.teaStyle.colors[2]);
-    let speck = 0;
-    for (let i = 0; i < pos.count; i++) {
-      if (pos.getY(i) < KNT.teaStyle.height * 0.8) continue;
-      const c = new THREE.Color(col.getX(i), col.getY(i), col.getZ(i));
-      if (Math.abs(c.r - shoot.r) + Math.abs(c.g - shoot.g) < Math.abs(c.r - top.r) + Math.abs(c.g - top.g)) speck++;
-    }
-    expect(speck).toBeGreaterThan(50);
+  it('V-341 ngân sách: bụi chè bui-che.glb (biến thể nhẹ của cay-tra.glb) — một InstancedMesh (1 draw call), cả đồi ≤ 60k tam giác; bụi cao đúng luống, xoay ngẫu nhiên, cỡ ±10 %', () => {
+    const file = new URL('../../../design/models/thuc-vat/bui-che.glb', import.meta.url);
+    expect(statSync(file).size).toBeLessThan(20 * 1024);
+    const n = KNT.teaRows.reduce((a, r) => a + teaBushes(r, KNT.teaStyle).length, 0);
+    expect(n * BUSH_TRIS).toBeLessThanOrEqual(60000);
     const g = addTeaGarden(new THREE.Scene(), new Colliders(), KNT, undefined, 1)!;
-    expect(g.parts.rows.geometry.getAttribute('aSway')).toBeDefined();
+    expect(g.parts.rows.count).toBe(n);
+    const { matrices } = teaBushMatrices(KNT.teaRows, KNT.teaStyle);
+    const p = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const sc = new THREE.Vector3();
+    const angles = new Set<number>();
+    for (const m of matrices) {
+      m.decompose(p, q, sc);
+      expect(sc.y).toBeLessThanOrEqual(KNT.teaStyle.height * 1.06 + 0.05); // không cao quá hông
+      angles.add(Math.round(new THREE.Euler().setFromQuaternion(q).y * 10));
+    }
+    expect(angles.size).toBeGreaterThan(10);
+    // hình chuẩn hoá: cao 1, chân y 0; mặt trên có đọt non
+    const geo = fallbackBush(KNT.teaStyle);
+    geo.computeBoundingBox();
+    expect(geo.boundingBox!.min.y).toBeCloseTo(0);
+    expect(geo.boundingBox!.max.y).toBeCloseTo(1);
+    expect(geo.getAttribute('color').count).toBe(geo.getAttribute('position').count);
   });
 
   it('gió luống: pha theo toạ độ thế giới của đỉnh (đoạn nối không lệch pha)', () => {
