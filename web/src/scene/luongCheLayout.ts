@@ -129,12 +129,12 @@ export function checkTea(s: Pick<SceneSpec, 'teaRows' | 'teaStyle'>): string[] {
     if (!(v >= lo && v <= hi)) out.push(`teaStyle.${k}: ${lo}…${hi}${why} (đang ${v})`);
   };
   range('width', t.width, 0.4, 2);
-  range('height', t.height, 0.4, 1.2, ' — cao quá hông thì che nhân vật');
+  range('height', t.height, 0.4, 1.2, ' — cao quá ngực Tiểu Mặc thì che nhân vật');
   range('segment', t.segment, 2, 12);
   range('wind', t.wind, 0, 1);
   range('butterflies', t.butterflies, 0, 60);
   range('mist.opacity', t.mist.opacity, 0, 1);
-  range('bush.spacing', t.bush.spacing, 0.25, 1.2);
+  range('bush.spacing', t.bush.spacing, 0.25, 1.5);
   range('bush.length', t.bush.length, 0.4, 1.5);
   range('bush.shoots', t.bush.shoots, 0, 1);
   range('bush.bow', t.bush.bow, 0, 0.3, ' — võng quá thì bụi lọt ra ngoài hộp va chạm');

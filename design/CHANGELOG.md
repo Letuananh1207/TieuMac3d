@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-06.1 — Đồi Chè: luống chè cao ngang thắt lưng–ngực, tán đặc có lõi vòm, màu chè tươi (V-347)
+
+- Loại: cảnh 3D — **ngoại hình** · phiên VS Code (người dùng: "cây trà ở đồi chè đang thấp và xấu").
+- `design/scene/scene.json` `teaStyle`: `height` 0,85 → **1,05 m** (bỏ ép dẹt 0,85 trong code: bụi cũ cao ~0,72 m, nay ~1,0–1,1 m
+  — Tiểu Mặc 2,1 m, thắt lưng ~0,7 m); `colors` `#1d3b27 #2e5735 #5e8e2e` → **`#3e6a2e #5d8a3a #8bbf4a`** (xanh chè tươi).
+- Code (`web/src/scene/luongChe.ts`, mặc định `spec.ts`): mỗi bụi thêm **lõi tán** vòm bầu dục mượt, mặt hái ép phẳng, xanh
+  đậm trong lá (lõi bụi kề chồng nhau → luống liền); lá quay mặt ra ngoài, pháp tuyến hướng tâm bụi (bớt lởm chởm);
+  `bush.spacing` 1,1 → 1,35 (4 bụi / luống), đọt non `#d2e65a` dày hơn (0,4).
+- Luật: R-VA-1 (luống chặn như rào thấp) không đổi — hộp va chạm theo bề ngang, không theo cao. `scene:check` không lỗi.
+- Ngân sách: 40 bụi × (1 189 lá + 144 lõi) ≈ 53k tam giác (trước 59k), 1 draw call.
+- Ảnh `docs/tasks/anh/V347-sau.png`, `V347-nhan-vat.png`. Model riêng để đẹp hẳn: phiếu `docs/phieu_thiet_ke/2026-12-06-concept-doan-luong-che.md`.
+
 ## 2026-12-05.7 — Model Long Vương mới (rồng xanh ngọc, Tripo **không xương**) + cử động khớp code như NPC Long Cung (V-332)
 
 - Loại: model nhân vật + code cử động · phiên VS Code (người dùng: "xong Tripo", rồi "rig không chuẩn") · thay model 2026-12-05.5.

@@ -2736,11 +2736,11 @@
   ],
   "teaStyle": {
     "width": 0.85,
-    "height": 0.85,
+    "height": 1.05,
     "colors": [
-      "#1d3b27",
-      "#2e5735",
-      "#5e8e2e"
+      "#3e6a2e",
+      "#5d8a3a",
+      "#8bbf4a"
     ],
     "segment": 6.5,
     "wind": 0.4,

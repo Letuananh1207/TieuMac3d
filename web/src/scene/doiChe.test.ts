@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Colliders } from '../collision/colliders';
 import { addTeaGarden, mistSheets } from './doiChe';
-import { BUSH_TRIS, fallbackBush, teaBushMatrices } from './luongChe';
+import { BUSH_TRIS, fallbackBush, teaBushMatrices, teaCore } from './luongChe';
 import { butterfliesOut, checkTea, insideTea, mistLevel, TEA_OVERLAP, teaBox, teaBushes, teaSegments } from './luongCheLayout';
 import { windChunk } from './materials';
 import { DEFAULT_MOC } from './ngayDem';
@@ -75,7 +75,7 @@ describe('luống chè Đồi Chè (V-46)', () => {
     const row = KNT.teaRows[0];
     const bs = teaBushes(row, KNT.teaStyle);
     const b = KNT.teaStyle.bush;
-    expect(bs.length).toBe(5); // bụi to, kéo dài theo luống (V-341 phương án a)
+    expect(bs.length).toBe(4); // bụi to, kéo dài theo luống (V-341 phương án a; V-347 cách 1,35 m)
     expect(bs[0].x - b.length / 2).toBeCloseTo(row.from[0]);
     expect(bs[bs.length - 1].x + b.length / 2).toBeCloseTo(row.to[0]);
     for (let i = 1; i < bs.length; i++) expect(bs[i].x - bs[i - 1].x).toBeLessThan(b.length); // chồng nhau, không hở
@@ -86,7 +86,7 @@ describe('luống chè Đồi Chè (V-46)', () => {
     expect(checkTea({ teaRows: KNT.teaRows, teaStyle: { ...KNT.teaStyle, bush: { ...b, length: 0.3, spacing: 0.5 } } }).join()).toContain('bush.length');
   });
 
-  it('V-341 ngân sách: bụi chè bui-che.glb (biến thể nhẹ của cay-tra.glb) — một InstancedMesh (1 draw call), cả đồi ≤ 60k tam giác; bụi dẹt thấp hơn luống, kéo dài theo luống, cỡ ±10 %', () => {
+  it('V-341 ngân sách: bụi chè bui-che.glb (biến thể nhẹ của cay-tra.glb) — một InstancedMesh (1 draw call), cả đồi ≤ 60k tam giác; V-347 bụi cao ngang thắt lưng nhân vật (≥ 1 m, không ép dẹt), có lõi tán, kéo dài theo luống, cỡ ±10 %', () => {
     const file = new URL('../../../design/models/thuc-vat/bui-che.glb', import.meta.url);
     expect(statSync(file).size).toBeLessThan(20 * 1024);
     const n = KNT.teaRows.reduce((a, r) => a + teaBushes(r, KNT.teaStyle).length, 0);
@@ -99,7 +99,8 @@ describe('luống chè Đồi Chè (V-46)', () => {
     const sc = new THREE.Vector3();
     for (const m of matrices) {
       m.decompose(p, q, sc);
-      expect(sc.y).toBeLessThanOrEqual(KNT.teaStyle.height * 1.06 + 0.05); // không cao quá hông
+      expect(sc.y).toBeLessThanOrEqual(KNT.teaStyle.height * 1.06 + 0.05); // không cao quá ngực
+      expect(sc.y).toBeGreaterThanOrEqual(1); // V-347: ngang thắt lưng Tiểu Mặc (GLB_HEIGHT 2,1 m) trở lên
       expect(sc.x).toBeGreaterThan(sc.z); // dài theo luống (luống KNT chạy theo x)
     }
     // hình chuẩn hoá: cao 1, chân y 0; mặt trên có đọt non
@@ -108,6 +109,12 @@ describe('luống chè Đồi Chè (V-46)', () => {
     expect(geo.boundingBox!.min.y).toBeCloseTo(0);
     expect(geo.boundingBox!.max.y).toBeCloseTo(1);
     expect(geo.getAttribute('color').count).toBe(geo.getAttribute('position').count);
+    // lõi tán vòm (V-347): nằm trong hình chuẩn, mặt hái phẳng dưới ngọn lá
+    const core = teaCore(KNT.teaStyle);
+    core.computeBoundingBox();
+    expect(core.boundingBox!.max.y).toBeLessThan(0.95);
+    expect(core.boundingBox!.min.y).toBeGreaterThan(0.1);
+    expect(core.getAttribute('position').count / 3).toBeLessThanOrEqual(BUSH_TRIS - 1189);
   });
 
   it('gió luống: pha theo toạ độ thế giới của đỉnh (đoạn nối không lệch pha)', () => {
