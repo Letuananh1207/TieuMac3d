@@ -41,7 +41,7 @@ Mức độ:
 
 **Lịch sử**
 - 2026-12-06: ghi; sửa (V-345, chờ thử máy).
-### L-?1 · Cây trúc chọc xuyên cầu thang + sàn tầng 2 trà lâu (và cây khác chạm lối / nhà / tường)
+### L-49 · Cây trúc chọc xuyên cầu thang + sàn tầng 2 trà lâu (và cây khác chạm lối / nhà / tường)
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu · Phần: cảnh — `design/scene/scene.json`, `nha-ta.json`, `lang-que.json` (`trees`)
 - Báo: 2026-12-06 (V-346) — "hãy kiểm tra xem hiện nay có nơi nào có tình trạng cây chọc vào lối đi hoặc nhà kiến trúc như này không,
