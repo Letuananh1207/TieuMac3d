@@ -3322,5 +3322,81 @@
   "introVillageGate": "Cổng làng",
   "@introVillageGate": {
     "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "riceField": "Thửa ruộng",
+  "@riceField": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceCrop": "Lúa",
+  "@riceCrop": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceToolPlant": "Cấy",
+  "@riceToolPlant": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceToolWater": "Giữ nước",
+  "@riceToolWater": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceToolHarvest": "Gặt",
+  "@riceToolHarvest": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceToolFertilize": "Bón phân",
+  "@riceToolFertilize": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceFloat": "+{n} Lúa",
+  "@riceFloat": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceFloatSub": "Gặt · {n} lượt giữ nước",
+  "@riceFloatSub": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWaterCount": "{n}/2",
+  "@riceWaterCount": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceLabelGrowing": "Còn {t}",
+  "@riceLabelGrowing": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceLabelWaterReady": "Còn {t} · giữ nước được ({n}/2)",
+  "@riceLabelWaterReady": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceLabelRipe": "Chín rồi — chạm thửa để gặt",
+  "@riceLabelRipe": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWhyNoSeed": "Hết hạt Lúa — mua ở chợ",
+  "@riceWhyNoSeed": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWhyWaterWait": "Chưa tới lượt giữ nước · còn {t}",
+  "@riceWhyWaterWait": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWhyWaterDone": "Đã giữ nước đủ 2 lượt",
+  "@riceWhyWaterDone": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWhyNotRipe": "Lúa chưa chín · còn {t}",
+  "@riceWhyNotRipe": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWhyPlantFirst": "Cấy lúa trước đã",
+  "@riceWhyPlantFirst": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWhyFertilized": "Đã bón phân",
+  "@riceWhyFertilized": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "riceWhyNoFert": "Hết phân bón — mua ở Tạp hoá",
+  "@riceWhyNoFert": {
+    "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
   }
 }

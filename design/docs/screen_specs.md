@@ -1878,3 +1878,27 @@ Tổng ≈ 25 s nếu đọc nhanh. Luật: R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHI
   việc xong, nối Chương 0 "Lên Học Đường gặp Mặc Ông".
 - Chân dung Trưởng làng trên artboard là hình vẽ tạm (code dùng ảnh mặt NPC thật). Nền là cảnh chụp giữ chỗ. Ảnh: chưa có ảnh. Nguồn `source/MoDau-*.dc.html`.
 - Chuỗi: `introPlace`, `introPlaceSub`, `introGoOut`, `introGoOutSub`, `introNext`, `introSkip`, `introSetOff`, `introFirstQuest*` (l10n).
+
+## Ruộng lúa — vòng công cụ thửa ruộng (Cấy · Giữ nước · Gặt · Bón phân), nhãn + dấu thửa, chữ nổi gặt (HUD) · artboard `Ruong-{trong,het-hat,vua-cay,dang-lon,nhan,chin,gat}-{ngang,doc}.dc.html`, `Ruong-chin-dau-ngang.dc.html`, `Ruong-trang-thai.dc.html` · từ mục 2026-12-06.7
+
+- Mục đích: phiếu `docs/phieu_thiet_ke/2026-12-05-ruong-lua.md` (kế hoạch `docs/tasks/2026-12-05-lang-que.md` đợt 5, nhiệm vụ 27). Thửa ruộng nhà mình ở
+  Thôn Hạnh Hoa. Luật R-LANG-7/8, R-HUD-4. **Dùng lại nguyên** vòng công cụ luống (mục "Vườn rau kiểu Mole"): neo theo tâm mặt thửa, vành kính sương,
+  kiểu ô (sáng · mờ · nên làm · có số · nhấn), viên tên ô, đặt / kẹp safe area / đẩy tránh HUD / mũi chỉ nét đứt, nhịp mở đóng, phím máy tính (1 Gặt, 2–4 quanh).
+- **Vòng ruộng**: ô giữa **Gặt** (liềm) 58; 3 ô 48 bán kính tâm–tâm 64, chiều kim đồng hồ từ 12 giờ cách **120°**: **Cấy** (bó mạ) · **Giữ nước**
+  (thùng + gáo, `icons/xuat/tuoi.webp`) · **Bón phân** (bao phân `FERT_BAG`). Thửa đang mở vòng: viền `#F7D774` 3 bo 5 + quầng 6 px 25 %.
+  - **Số trên ô**: Cấy = hạt Lúa trong túi (0 → nền xám, ô mờ) · Giữ nước = "lượt đã làm / 2" (viên co theo chữ, đệm 0 5) · Bón phân = số bao.
+  - **Nên làm** (tối đa 1): Gặt (chín) › Giữ nước (tới lượt) › Cấy (trống, có hạt).
+  - Sáng khi: Cấy — thửa trống + có hạt · Giữ nước — đã cấy, chưa chín, tới lượt (≤ 2) · Gặt — chín · Bón phân — đang lớn, chưa bón, có bao (như luống).
+  - **Viên lý do** (ô mờ, như luống): "Hết hạt Lúa — mua ở chợ" · "Chưa tới lượt giữ nước · còn {t}" · "Đã giữ nước đủ 2 lượt" · "Lúa chưa chín · còn {t}" ·
+    "Cấy lúa trước đã" · "Đã bón phân" · "Hết phân bón — mua ở Tạp hoá". Dọc: viên dài kẹp trong màn (lệch trái).
+- **Hành động** (R-LANG-8): chọn ô sáng → vòng thu về, nhân vật đi tới bờ thửa gần nhất rồi làm (cấy cúi cắm mạ · giữ nước múc gáo đổ · gặt cầm liềm cắt ·
+  bón rắc); xong mới hiện chữ nổi.
+- **Vòng đóng**, đứng < 1,6 m: nhãn kính 2 dòng trên thửa (kính .9, bo 12, đệm 6 12): "Thửa ruộng · Lúa" 13/800 + "Còn {t} · giữ nước được (n/2)" hoặc
+  "Chín rồi — chạm thửa để gặt" 12/600 `slate-muted`.
+- **Dấu thửa** (đĩa trắng 92 % 18 ngang / 22 dọc, mép trên thửa): **giọt nước** = tới lượt giữ nước · **lấp lánh** = chín (đứng một mình). Không dấu sâu / cỏ.
+- **Sau gặt**: chữ nổi như luống — "+n Lúa" 18/800 + dòng 2 "Gặt · n lượt giữ nước" 12/700 kem `#FFF3D6`; 3 bông lúa trong đĩa trắng 28 bay cung vào ô
+  Túi đồ (ô sáng quầng vàng lúc nhận). n = 4 + số lượt giữ nước (4–6). Thửa về trống (gốc rạ).
+- **Hình chưa có** (artboard dùng SVG giữ chỗ): bó mạ, liềm, bông lúa, dấu giọt nước, dấu lấp lánh — cần hình Gemini theo phong cách hình minh hoạ đã duyệt;
+  phiên code dùng tạm SVG tương đương. Thời gian trên artboard là ví dụ.
+- Nền là ảnh chụp cảnh làng giữ chỗ (V335). Ảnh: `screens/Ruong-*.png`. Nguồn `source/Ruong-*.dc.html`.
+- Chuỗi: `rice*` (l10n).

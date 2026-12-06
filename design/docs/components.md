@@ -336,3 +336,9 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Khung thoại **dạng trang** (chấm trang + "Tiếp" / "Bỏ qua", trang cuối một nút) — biến thể khung thoại NPC cho lời nhiều trang | `MoDau-loi-*` | jade, frost |
 | Thẻ "Việc đầu tiên" (thẻ Việc bây giờ thu gọn + vầng sáng sự kiện) bay vào khung nhiệm vụ góc | `MoDau-viec-*` | son, `#E4F0E9` |
 | Lớp mở mắt (vignette chớp mắt) + tên nơi chữ trên cảnh | `MoDau-tinh-day-ngang` | notice-text |
+
+## Thêm ở 2026-12-06.7 (ruộng lúa, V-335)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Vòng ruộng — biến thể vòng công cụ luống: ô giữa Gặt + 3 ô cách 120°; ô có số dạng "n/2" | `Ruong-*` | `#FBF7EE`, gold, `#F7D774` |
+| Nhãn thửa 2 dòng (kính) khi đứng gần | `Ruong-nhan-*`, `Ruong-chin-dau-ngang` | frost, slate |

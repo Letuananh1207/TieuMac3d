@@ -3,6 +3,22 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-06.7 — Ruộng lúa: vòng công cụ thửa ruộng Cấy · Giữ nước · Gặt · Bón phân + nhãn / dấu thửa + chữ nổi gặt (V-335)
+
+- Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-05-ruong-lua.md` (kế hoạch
+  `docs/tasks/2026-12-05-lang-que.md` đợt 5, nhiệm vụ 27).
+- Artboard (16): `Ruong-{trong,het-hat,vua-cay,dang-lon,nhan,chin,gat}-{ngang,doc}`, `Ruong-chin-dau-ngang`, `Ruong-trang-thai`. Ảnh `screens/Ruong-*.png`.
+  Đặc tả `docs/screen_specs.md` mục "Ruộng lúa".
+- Chốt chính: dùng lại nguyên vòng luống Vườn Mole — ô giữa Gặt (liềm) 58 + 3 ô 48 cách 120° (Cấy · Giữ nước · Bón phân); số "n/2" lượt giữ nước; viên lý do
+  cho ô mờ ("Hết hạt Lúa — mua ở chợ", "Chưa tới lượt giữ nước · còn …"); nhãn 2 dòng "Thửa ruộng · Lúa" khi đứng gần; dấu giọt nước / lấp lánh; chữ nổi
+  "+n Lúa" + "Gặt · n lượt giữ nước", 3 bông lúa bay vào Túi đồ.
+- Chuỗi mới `rice*` (l10n). Không token mới. Thành phần: `docs/components.md` "Thêm ở 2026-12-06.7".
+- Luật: theo R-LANG-7/8, R-HUD-4 — không đổi luật. Đặt "nên làm" + các câu lý do là chi tiết giao diện (phiên code đối chiếu R-LANG-7).
+- **Cần hình**: bó mạ (Cấy), liềm (Gặt), bông lúa, dấu giọt nước, dấu lấp lánh — Gemini theo phong cách hình minh hoạ đã duyệt; tới lúc có dùng SVG tạm.
+  Giữ nước dùng `tuoi.webp`. Nền artboard là ảnh cảnh làng giữ chỗ.
+- Canvas: gỡ 25 artboard lỗi thời khỏi canvas cho đủ chỗ (giới hạn 512 file) — `VuonRau-*` (17, đã thay bằng VuonMole) và `OnTap-*` (8, màn ôn đã bỏ V-206);
+  bản lưu vẫn ở `design/source/`. Người dùng đồng ý 2026-12-06.
+
 ## 2026-12-06.6 — Mở đầu người chơi mới ở Thôn Hạnh Hoa: tỉnh dậy · lời Trưởng làng · việc đầu (V-335)
 
 - Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-05-mo-dau-lang.md` (kế hoạch
