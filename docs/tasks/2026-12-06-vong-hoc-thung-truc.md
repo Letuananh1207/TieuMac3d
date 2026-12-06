@@ -4,7 +4,7 @@
   (HSK 1–2) trước** rồi nhân ra; giáo trình bám **đề cương HSK 3.0 + bài tự soạn** (không chép bài khoá 《新HSK教程》, không nêu
   tên sách); kèm **Sổ tiến độ HSK** ("HSK 1: 312/500 từ đã gặp · 9/40 bài") và **Thi lên cấp** cuối vùng (một lần, có chấm,
   giấy chứng nhận trong game).
-- Loại: thêm + sửa hành vi + dữ liệu + giao diện · Cỡ: **lớn** (chia 6 đợt) · Trạng thái: **chờ duyệt**
+- Loại: thêm + sửa hành vi + dữ liệu + giao diện · Cỡ: **lớn** (chia 6 đợt) · Trạng thái: **đang làm** (duyệt 2026-12-06)
 - Nối tiếp: V-333 (`docs/tasks/2026-12-05-mac-ong-co-ban.md` — khoá HSK đã rời Học Đường, R-LOP-10 "cơ chế học ở vùng chờ người
   dùng quyết"), V-324/325 (khung trò Long Cung theo bài), V-243 (buổi giảng bảng đen).
 - Đề xuất gộp: **gộp cả 3 phần vào một kế hoạch** — Thi lên cấp dùng lại ~80 % khoá học có sẵn (R-LOP-4/5: 30 câu, đạt 24, trượt thi
@@ -87,7 +87,20 @@ chỉ là nội dung học (biển / dấu ấn / tên chỉ tiếng Việt — 
 - Khoá Nhập môn của Mặc Ông (V-333 nhiệm vụ 7), onboarding "5 phút đầu", Firebase Analytics, mua trong app.
 - Văn tiền / tiệm / quỹ điểm trò cũ — chỉ thêm khoản, không đổi giá.
 
-## Giả định / cần quyết định (hỏi người dùng trước khi làm)
+## Đã chốt (người dùng 2026-12-06)
+
+1. Cỡ bài **~12 từ** — HSK 1 = 40 bài, HSK 2 = 64 bài; trước mắt **chỉ từ + câu ví dụ**, ngữ pháp để sau.
+2. Thầy + chỗ dạy: **xây học đường tre MỚI** (không dùng Vọng Trúc Đình) → ảnh concept trước (QĐ 0006): phiếu
+   `docs/phieu_thiet_ke/2026-12-06-concept-hoc-duong-tre.md`, **chưa dựng công trình**. Thầy "Trúc Lâm tiên sinh" dựng **bằng khối**, đặt
+   **tạm** ở chỗ trống gần lối chính Thung Trúc ("tạm, chờ học đường tre") để vòng học chạy được; phiếu ảnh 4 góc thầy cho `/tai-nguyen`.
+   Trong lúc chờ học đường: buổi giảng / thử thách / thi của thầy vùng làm ở lớp chung (dùng lại chỗ dạy Học Đường) — xem nhiệm vụ 12.
+3. Luật vòng học như đề xuất câu 4, 6, 7, 8: thử thách mở khi **mỗi trò đã chơi ≥ 1 ván**; thử thách **10 câu đạt ≥ 8**, trượt làm lại ngay,
+   đề rút mới (không ưu tiên từ sai — V-206); đạt lần đầu **1 "Ấn trúc" + 10 Văn**, bài kế mở; giữ +10 Văn nghe giảng bài mới; thi lên cấp
+   30 câu đạt 24, trượt thi lại hôm sau, đề rút đủ 500 / 772 từ; giấy chứng nhận ghi **vùng + thầy**.
+4. Hai trò: dùng lại **ghép đôi** (Cua về vỏ) + **nghe → chữ** (Lặn tù và), vỏ tre; **Sổ tiến độ** ở Túi đồ · Sách + một dòng trên màn lớp.
+5. Tiến độ cũ: từ đã học cũ tính **"đã gặp"**; bài mới không tự đánh xong; **chứng chỉ cũ giữ**.
+
+## Giả định / cần quyết định (bản đề xuất gốc — đã trả lời ở mục "Đã chốt")
 
 1. **Cỡ bài** (500 + 772 từ chia bao nhiêu bài?). Giảng 3–5 phút ≈ 10–13 từ theo nhịp R-LOP-8 (≈ 15 s / từ + 3 câu hỏi); trò ván 12 lượt
    cần ≥ 12 từ. → **Đề xuất A: ~12 từ / bài — HSK 1 = 40 bài, HSK 2 = 64 bài**, gom 5 bài / "chương" chỉ để hiện trên lộ trình.
