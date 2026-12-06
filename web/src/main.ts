@@ -86,8 +86,10 @@ import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
 import { BAI_HOC } from './zones/tuVung/bai';
 import { napMoiCap, TU_VUNG } from './zones/tuVung/tu';
 import { musicVolume, TRACKS } from './zones/music';
+import { NHAC_VUNG_VOL } from './zones/nhacVung';
 import { journeyLine } from './zones/tranSu';
 import { AmbientMusic } from './ui/ambientMusic';
+import { NhacVung } from './nhacVung';
 import { HomeDecor } from './homeDecor';
 import { HomeGarden } from './homeGarden';
 import { BaoQuat, measureCover, overviewView } from './baoQuat';
@@ -282,6 +284,7 @@ async function boot(): Promise<void> {
   let appHidden = false;
   let running = true;
   let music: AmbientMusic | null = null; // nhạc nền trà lâu — dựng bên dưới (R-NHAC-1)
+  const nhacVung = new NhacVung(SCENE.id); // nhạc nền vùng (R-NHAC-3/4) — nhacVung.ts
   let town: TownNpcs | null = null; // Tiểu Líu Lo + Lão Canh — dựng bên dưới (townNpcs.ts)
   let tieuNhi: TieuNhi | null = null; // tiểu nhị mang trà (R-TRA-1) — dựng bên dưới (tieuNhi.ts)
   let biaNgam: BiaNgam | null = null; // ngâm đọc bia Vườn Bia (R-AM-8) — biaNgam.ts
@@ -295,6 +298,7 @@ async function boot(): Promise<void> {
     if (want === running) return;
     running = want;
     if (!want) music?.stopNow(); // app xuống nền / tab ẩn → nhạc dừng (R-NHAC-1)
+    if (!want) nhacVung.stopNow(); // nhạc vùng cũng vậy (R-NHAC-3)
     town?.setRunning(want); // tiếng mõ im khi nền / tab ẩn (R-AM-1)
     danTranh?.setRunning(want); // tiếng đàn cũng vậy (R-AM-2)
     biaNgam?.setRunning(want); // ngâm bia (R-AM-8)
@@ -424,7 +428,7 @@ async function boot(): Promise<void> {
   // nhạc nền trà lâu (R-NHAC-1): đài phát theo giờ thật, âm lượng theo khoảng cách tới sàn trà lâu
   const teaIds = new Set(spec.buildings.filter((b) => b.kind === 'tra-lau').map((b) => b.id));
   const teaFloors = world.rooms.filter((r) => teaIds.has(r.zoneId)).map((r) => r.floor);
-  music = teaFloors.length > 0 ? new AmbientMusic(TRACKS, (f) => MUSIC_URLS[`./nhac/${f}`]) : null;
+  music = teaFloors.length > 0 ? new AmbientMusic(TRACKS, (f) => MUSIC_URLS[`./nhac/${f}`], undefined, NHAC_VUNG_VOL) : null;
   const seatGlow = addSeatGlow(scene, spec.lanternStyle.trim);
   // Nhà của ta: trang trí tự do + nút "Trang trí" (R-NHA-2/3/4/6/7 — V-69, thiết kế 2026-11-15.42) — chỉ cảnh có `decorArea`
   const decor: HomeDecor | null = spec.decorArea
@@ -1283,7 +1287,15 @@ async function boot(): Promise<void> {
     nong?.update(dt, pos, camera, !gardenHudShown(hudBusy) || !!garden?.active); // nút nổi nông trại ẩn như HUD vườn (R-NONG-1)
     seatGlow.update(dt);
     // mở bài học / ôn / bảng, màn tải → nhạc tắt dần; đóng → phát tiếp theo giờ (R-NHAC-1)
-    music?.update(dt, paused || covered || loading.active ? 0 : musicVolume(teaFloors, pos.x, pos.z));
+    const traLau = paused || covered || loading.active ? 0 : musicVolume(teaFloors, pos.x, pos.z);
+    music?.update(dt, traLau);
+    // nhạc vùng (R-NHAC-3/4): nhường trà lâu / đàn tranh / ngâm bia; trò chơi 2D, màn che, đổi vùng → tắt dần
+    nhacVung.update(dt, {
+      che: paused || covered || loading.active || travelling || lopHoc.isOpen || sachMau.isOpen || doiQua.isOpen,
+      tro: !!tro?.active || gamePlay.active || !!mini?.active,
+      nhuong: Math.max(teaFloors.length ? traLau : 0, danTranh?.muc ?? 0),
+      ngam: !!biaNgam?.dangNgam,
+    });
     actions.update({
       hidden: paused || covered || loading.active || mapOpen || areaMap.open || talking,
       air: player.state.air,

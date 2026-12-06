@@ -105,6 +105,11 @@ export class DanTranh {
     this.ep = ten ? { ten: ten.split('@')[0], k: ten.includes('@') ? Number(ten.split('@')[1]) : null } : null;
   }
 
+  /** Mức tiếng đàn đang nghe (0..1) — nhạc vùng nhường theo mức này (R-NHAC-4). */
+  get muc(): number {
+    return this.level;
+  }
+
   /** App xuống nền / tab ẩn → tiếng tắt ngay; trở lại → mở lại. */
   setRunning(on: boolean): void {
     if (on) this.sound.resume();

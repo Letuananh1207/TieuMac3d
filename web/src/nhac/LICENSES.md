@@ -6,7 +6,7 @@ phép cho phép đóng gói vào app, ghi rõ điều kiện). Thêm file → s�
 
 | File | Bài | Nguồn (link) | Người thu / biểu diễn | Giấy phép | Thời lượng |
 |---|---|---|---|---|---|
-| `giu-cho.wav` | Giữ chỗ — 4 giây im lặng (tự tạo, không phải nhạc) | — | — | CC0 (tự tạo) | 0:04 |
+| `tra-lau-1.mp3` | "Oriental Somber" (koto, shamisen, shakuhachi — chậm) — nhạc trà lâu R-NHAC-1 (V-352) | https://opengameart.org/content/oriental-somber | Tozan | CC0 | 1:50 |
 | `mo.wav` | Tiếng mõ gỗ của Lão Canh (R-AM-1) — tự tổng hợp bằng `web/scripts/mo-wav.mjs` (sóng sin + nhiễu hạt giống cố định, không lấy mẫu của ai) | — | — | CC0 (tự tạo) | 0:00,28 |
 
 ## Nhạc nền + tiếng trò chơi (V-309 — R-TRO-18, R-AM-7) — `tro/`, `tro/tieng/`
@@ -27,3 +27,26 @@ cắt im đầu. Đóng gói vào bản build (Vite), không tải mạng lúc c
 | `tro/tieng/bong.mp3`, `nuoc`, `hoang` | cá vào hang, nước bắn khi câu lên, cá hoảng bơi đi | "Bubble sound effects" (`bubbles-single1/2/3.wav`) | https://opengameart.org/content/bubble-sound-effects | CC0 |
 | `tro/tieng/nhac.mp3` | nhấc cá (Đưa cá) | "Bubbles pop" (`pop.ogg`) | https://opengameart.org/content/bubbles-pop | CC0 |
 | `tro/tieng/combo.mp3`, `du-cau`, `sang` | combo (đúng liên tiếp), xâu đủ câu, 5 quân cờ sáng | "Bell dings/chimes" (`bell_ding2/1/3.wav`) | https://opengameart.org/content/bell-dingschimes | CC0 |
+
+## Nhạc nền vùng (V-352 — R-NHAC-3/4) — `vung/`
+
+Chỉ bài có giấy phép **CC0 duy nhất** trên chính trang bài OpenGameArt (bỏ bài CC-BY / OGA-BY / nhiều giấy phép, bỏ bài người đăng
+không phải tác giả). Đã đổi như V-309: mono 44,1 kHz MP3 64 kbps, bỏ im đầu / cuối, cắt ≤ 1:50, nối mờ 3 s đuôi vào đầu (lặp liền),
+chuẩn âm lượng −20 LUFS (ffmpeg `loudnorm` hai lượt). Bộ bài theo cảnh: `web/src/zones/nhacVung.ts`; nghe thử + bài dự phòng:
+`design/am/nhac-vung-nghe.md`.
+
+| File | Vùng | Bài · tác giả | Nguồn | Giấy phép | Thời lượng |
+|---|---|---|---|---|---|
+| `vung/tong-mon-1.mp3` | Khởi Nguyên Trấn | "Orient Peace Valley" · Tozan | https://opengameart.org/content/orient-peace-valley | CC0 | 1:50 |
+| `vung/tong-mon-2.mp3` | Khởi Nguyên Trấn | "Tyhosi Sparrow" · Tozan | https://opengameart.org/content/tyhosi-sparrow | CC0 | 1:50 |
+| `vung/lang-que-1.mp3` | Thôn Hạnh Hoa, Nhà của ta | "RpJian" (koto + dây, êm) · Tozan | https://opengameart.org/content/rpjian | CC0 | 1:50 |
+| `vung/lang-que-2.mp3` | Thôn Hạnh Hoa, Nhà của ta | "Bluebonnet" (bản looped) · Kistol | https://opengameart.org/content/bluebonnet | CC0 | 1:46 |
+| `vung/rung-truc-1.mp3` | Thung Trúc Gió Hát, Đỉnh Hạc Bay | "Asianoriental1" (koto, shakuhachi, dây) · Tozan | https://opengameart.org/content/asianoriental1 | CC0 | 1:40 |
+| `vung/rung-truc-2.mp3` | Thung Trúc Gió Hát, Rừng Nấm Tiên | "Lapsy Koto" · Tozan | https://opengameart.org/content/lapsy-koto | CC0 | 1:50 |
+| `vung/bong-lai-1.mp3` | Long Cung | "Underwater Theme II" · CleytonKauffman | https://opengameart.org/content/underwater-theme-ii | CC0 | 1:42 |
+| `vung/bong-lai-2.mp3` | Long Cung | "Underwater Theme" (chuông, sáo, rải hợp âm) · CleytonKauffman | https://opengameart.org/content/underwater-theme | CC0 | 1:50 |
+| `vung/giang-nam-1.mp3` | Chợ Đêm Đèn Hoa | "Tyhosi Asian Sparrow 4 Kimono Market Zone" · Tozan | https://opengameart.org/content/tyhosi-asian-sparrow-4-kimono-market-zone | CC0 | 1:39 |
+| `vung/giang-nam-2.mp3` | Chợ Đêm Đèn Hoa, Thành Cát Ngủ Quên | "Asianoriental2" (kiểu Trung Hoa) · Tozan | https://opengameart.org/content/asianoriental2 | CC0 | 1:50 |
+| `vung/tu-cam-thanh-1.mp3` | Rừng Nấm Tiên | "Meadow Thoughts" (đàn hạc độc tấu) · Écrivain | https://opengameart.org/content/meadow-thoughts | CC0 | 1:50 |
+| `vung/truong-thanh-1.mp3` | Đỉnh Hạc Bay | "Orient 5" (koto, piano) · Tozan | https://opengameart.org/content/orient-5 | CC0 | 1:50 |
+| `vung/to-lua-1.mp3` | Thành Cát Ngủ Quên | "Desert Loop" · iamoneabe | https://opengameart.org/content/desert-loop | CC0 | 1:01 |

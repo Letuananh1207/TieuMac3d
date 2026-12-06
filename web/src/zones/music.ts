@@ -12,10 +12,10 @@ export interface Track {
 }
 
 /**
- * Danh sách phát. Đang dùng file im lặng giữ chỗ: người dùng thêm bản thu cổ cầm / sáo trúc có giấy phép (CC0 / phạm vi
- * công cộng) vào `web/src/nhac/` + ghi nguồn ở `web/src/nhac/LICENSES.md`, rồi thay dòng dưới đây (thời lượng đúng bài).
+ * Danh sách phát trà lâu (V-352: bản thu CC0 "Oriental Somber" — koto, shamisen, shakuhachi chậm; nguồn `web/src/nhac/LICENSES.md`).
+ * Thêm / đổi bài: file vào `web/src/nhac/` + dòng nguồn + sửa dưới đây (thời lượng đúng bài).
  */
-export const TRACKS: readonly Track[] = [{ file: 'giu-cho.wav', seconds: 4, title: 'Giữ chỗ (im lặng)' }];
+export const TRACKS: readonly Track[] = [{ file: 'tra-lau-1.mp3', seconds: 110, title: 'Oriental Somber — Tozan' }];
 
 /** Cách mép sàn từ chừng này (m) trở lên thì tắt hẳn (R-NHAC-1). */
 export const MUSIC_FADE_DIST = 8;

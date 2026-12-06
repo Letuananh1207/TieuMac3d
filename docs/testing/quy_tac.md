@@ -42,7 +42,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | CAM | đàn cầm ở bãi giữa (Thung Trúc Gió Hát) | [quy_tac/CAM.md](quy_tac/CAM.md) | 4 |
 | TRO | trò chơi từ vựng 2D theo vùng: chỗ vào, màn + khoá màn, ván + sao, Câu cá, Đưa cá về hang, Xâu chuỗi ngọc, Mò ngọc trai, âm thanh + hiệu ứng + luồng kết thúc, nhạc nền + tiếng + hiệu ứng riêng từng trò (Long Cung — HSK 4; cả Ngũ Tử Kỳ, Đàn cầm) | [quy_tac/TRO.md](quy_tac/TRO.md) | 18 |
 | DIEM | điểm trò chơi riêng từng trò (Vảy cá, Quân cờ, Nốt nhạc…) + đổi quà ở NPC chủ trò | [quy_tac/DIEM.md](quy_tac/DIEM.md) | 7 |
-| NHAC | nhạc nền trà lâu | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 3 |
+| NHAC | nhạc nền trà lâu + vùng | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 5 |
 | CHAT | trò chuyện kênh chung | [quy_tac/CHAT.md](quy_tac/CHAT.md) | 3 |
 | AM | âm thanh trong cảnh, âm trò chơi đóng gói + trộn, ngâm bia | [quy_tac/AM.md](quy_tac/AM.md) | 8 |
 | AO | ao cảnh trong trấn: cho cá ăn (Mặc Trì Thuỷ Tạ) | [quy_tac/AO.md](quy_tac/AO.md) | 1 |
