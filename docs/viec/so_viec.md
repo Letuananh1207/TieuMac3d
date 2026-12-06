@@ -327,4 +327,5 @@ ha-ta-lowpoly.glb` |
 | V-342 | Nghiên cứu lồng tiếng NPC (repo TTS / nhân bản giọng tiếng Việt) | nghiên cứu | dừng (người dùng 2026-12-06: nghe thử thấy không khả thi — bỏ) | docs/tham_khao/long-tieng-npc.md, C:/ai3d/tts/nghe-thu-npc/ | — |
 | V-343 | Tạp hoá trình bày xấu → dạng sách như sách mẫu quần áo; app + web chung một sách (bỏ màn Flutter); + sách mẫu quần áo chưa giống thiết kế canvas → sửa cho khớp trước | lead | đang làm | viec/tap-hoa-sach | — |
 | V-344 | Đổi thứ tự thanh công cụ: Bản đồ · Về nhà · Sổ từ · Biểu cảm · Túi đồ · Trò chuyện | trực tiếp | chờ thử máy — đã gộp, R-THANH-1 đã chép online | — | thử: thanh đáy (máy tính + điện thoại) đúng thứ tự; bảng Biểu cảm trỏ đúng ô |
-| V-345 | Lỗi: lối vào thư viện bị một cây cột chặn giữa cửa | loi | đang làm | viec/cot-thu-vien | — |
+| V-345 | Lỗi: lối vào thư viện bị một cây cột chặn giữa cửa | loi | chờ thử máy — đã gộp (L-48: bỏ cột trước giữa hai gian mở; test loiVaoNha kiểm mọi nhà vào được) | docs/tasks/anh/V345-sau.png | thử máy: đi thẳng vào Tàng Thư Các tới thủ thư |
+| V-346 | Soát mọi cảnh: cây chọc vào lối đi / nhà (vd. trúc xuyên cầu thang lên tầng 2 thư viện) → sửa + máy kiểm | loi/canh | đang làm | viec/cay-choc | — |
