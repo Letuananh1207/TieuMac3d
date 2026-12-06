@@ -3266,5 +3266,61 @@
   "courseToBoThu": "Sang khoá Bộ thủ",
   "@courseToBoThu": {
     "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "introPlace": "Thôn Hạnh Hoa",
+  "@introPlace": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introPlaceSub": "Nhà mình · sáng sớm",
+  "@introPlaceSub": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introGoOut": "Ra sân thôi",
+  "@introGoOut": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introGoOutSub": "Trưởng làng đang đợi ngoài ngõ",
+  "@introGoOutSub": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introNext": "Tiếp",
+  "@introNext": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introSkip": "Bỏ qua",
+  "@introSkip": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introSetOff": "Lên đường",
+  "@introSetOff": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introPage": "{n} / {tong}",
+  "@introPage": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introFirstQuestLabel": "Việc đầu tiên",
+  "@introFirstQuestLabel": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introFirstQuestChapter": "Mở đầu",
+  "@introFirstQuestChapter": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introFirstQuest": "Lên Khởi Nguyên Trấn",
+  "@introFirstQuest": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introFirstQuestHow": "Theo đường đất qua cổng làng phía bắc, tìm Mặc Ông ở Học Đường.",
+  "@introFirstQuestHow": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introFirstQuestShort": "Qua cổng làng phía bắc",
+  "@introFirstQuestShort": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
+  },
+  "introVillageGate": "Cổng làng",
+  "@introVillageGate": {
+    "description": "Mở đầu ở làng — 2026-12-06.6 (MoDau-*, V-335)"
   }
 }

@@ -329,3 +329,10 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 |---|---|---|
 | **Nút nổi giấy kem** (thân 46 + huy hiệu ngọc 40 + chữ mực + phím E trong thân + mũi giữa) — thay nút nổi viên ngọc cũ cho mọi hành động gần vật | `NutNoi-*` | `float-paper`, `float-ink`, gold, jade |
 | Nhãn tên dưới mũi (viên ngọc 22) · nút chỉ hình tròn 46 (Nghe lại bia) · trạng thái nhấn / vô hiệu | `NutNoi-trang-thai` | jade, gold |
+
+## Thêm ở 2026-12-06.6 (mở đầu ở làng, V-335)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Khung thoại **dạng trang** (chấm trang + "Tiếp" / "Bỏ qua", trang cuối một nút) — biến thể khung thoại NPC cho lời nhiều trang | `MoDau-loi-*` | jade, frost |
+| Thẻ "Việc đầu tiên" (thẻ Việc bây giờ thu gọn + vầng sáng sự kiện) bay vào khung nhiệm vụ góc | `MoDau-viec-*` | son, `#E4F0E9` |
+| Lớp mở mắt (vignette chớp mắt) + tên nơi chữ trên cảnh | `MoDau-tinh-day-ngang` | notice-text |

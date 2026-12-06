@@ -1,5 +1,6 @@
 # Phiếu: Mở đầu người chơi mới ở Thôn Hạnh Hoa (tỉnh dậy + lời giới thiệu + chỉ đường)
 - Trạng thái: chờ thiết kế
+- Đã vẽ: 2026-12-06.6
 - Đợi bởi: kế hoạch `docs/tasks/2026-12-05-lang-que.md` (đợt 3, nhiệm vụ 22) · cảnh làng chờ concept `2026-12-05-concept-lang-que`
 
 ## Dán vào canvas

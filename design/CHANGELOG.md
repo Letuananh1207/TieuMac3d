@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-06.6 — Mở đầu người chơi mới ở Thôn Hạnh Hoa: tỉnh dậy · lời Trưởng làng · việc đầu (V-335)
+
+- Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-05-mo-dau-lang.md` (kế hoạch
+  `docs/tasks/2026-12-05-lang-que.md` đợt 3, nhiệm vụ 22).
+- Artboard (10): `MoDau-tinh-day-ngang`, `-ra-san-ngang`, `-ra-san-doc`, `-loi-1-ngang` (Nam), `-loi-3-ngang` (Nữ), `-loi-1-doc` (Nữ), `-loi-3-doc` (Nam),
+  `-viec-dau-ngang`, `-viec-thu-ngang`, `-viec-dau-doc`. Đặc tả `docs/screen_specs.md` mục "Mở đầu người chơi mới ở Thôn Hạnh Hoa".
+- Chốt chính: không khung mới — mở mắt + tên nơi chữ trên cảnh; gợi ý "Ra sân thôi" chữ trên cảnh V-201 + mũi tên ngọc chỉ cửa; lời Trưởng làng trong khung
+  thoại NPC **dạng trang** (chấm trang, "Tiếp" / "Bỏ qua", trang cuối "Lên đường"), gọi "công tử" / "tiểu thư"; thẻ "Việc đầu tiên" giữa màn 3 s rồi bay
+  vào khung nhiệm vụ góc màn, mũi tên chỉ cổng làng.
+- Chuỗi mới `intro*` (l10n). Không token mới. Thành phần: `docs/components.md` "Thêm ở 2026-12-06.6".
+- Luật: theo R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHIEM-9/11, R-HUD-4. **Đề xuất** (phiên code hỏi người dùng): R-NPC-2 thêm ngoại lệ khung thoại dạng trang
+  (không cột lựa chọn) cho lời mở đầu; "Bỏ qua" cũng ghi đã mở đầu (R-LANG-3).
+- Tạm: chân dung Trưởng làng vẽ tạm; nền là cảnh chụp giữ chỗ; dáng ngồi dậy là hoạt cảnh cần làm (model). Ảnh: chưa có ảnh.
+
 ## 2026-12-06.5 — Nút nổi hành động: một kiểu "giấy kem" cho mọi nút gần vật (V-340)
 
 - Loại: giao diện · token · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-06-nut-noi-hanh-dong.md` (người dùng: "các nút nhấn

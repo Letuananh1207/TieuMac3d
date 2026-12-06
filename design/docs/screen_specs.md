@@ -1850,3 +1850,31 @@ R-DIEU-9/10, R-MAN-1, R-HUD-4. Hướng chọn từ 3 ảnh mẫu Gemini (`desig
 - **Hai nút gần nhau**: khe ≥ 8 px (Ngồi né Nói chuyện — R-NGOI-1). **Mép màn**: thân nút không ra ngoài vùng an toàn + 8 px; mũi vẫn chỉ đúng vật
   (lệch khỏi tâm thân, tối đa tới chỗ bắt đầu bo).
 - Dọc cùng số đo. Ảnh: chưa có ảnh (artboard trên canvas; nền là cảnh chụp giữ chỗ). Nguồn `source/NutNoi-*.dc.html`.
+
+## Mở đầu người chơi mới ở Thôn Hạnh Hoa — tỉnh dậy · lời Trưởng làng · việc đầu "Lên Khởi Nguyên Trấn" · artboard `MoDau-{tinh-day-ngang,ra-san-ngang,ra-san-doc,loi-1-ngang,loi-3-ngang,loi-1-doc,loi-3-doc,viec-dau-ngang,viec-thu-ngang,viec-dau-doc}.dc.html` · từ mục 2026-12-06.6 (phiếu `docs/phieu_thiet_ke/2026-12-05-mo-dau-lang.md`, V-335)
+
+Nối ngay sau màn Chọn đệ tử (2026-11-22.37), chỉ máy chưa mở đầu (R-LANG-3/4). **Không khung mới** — ghép từ khung thoại NPC (mục "Hội thoại NPC"),
+chữ trên cảnh V-201 (mục "Thông báo"), thẻ "Việc bây giờ" + khung nhiệm vụ góc màn (mục "Sổ nhiệm vụ — làm lại", "Nhiệm vụ" (B)). Ngang trước.
+Tổng ≈ 25 s nếu đọc nhanh. Luật: R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHIEM-9/11, R-HUD-4.
+
+- **A · Tỉnh dậy** (`tinh-day-ngang`), trong gian trong nhà mình: 0–1,2 s màn đen mở như chớp mắt 2 nhịp (lớp `radial-gradient(ellipse 62% 30% at 50% 58%,
+  trong suốt 55 %, rgba(12,9,6,.55) 78 %, rgba(12,9,6,.97) 100 %)` mở rộng dần tới hết + phủ ấm rgba(255,236,200,.10) tắt dần); nhân vật **ngồi dậy** trên chiếu
+  (hoạt cảnh); 1,4 s tên nơi chữ trên cảnh giữa trên (đỉnh 64 ngang / 250 dọc): "Thôn Hạnh Hoa" 26/800 + "Nhà mình · sáng sớm" 14/700, giữ 2 s rồi mờ.
+  HUD ẩn tới 2,4 s. Không nút, không chữ khác.
+- **A2 · Ra sân** (`ra-san-*`): HUD hiện, đi được ngay. Gợi ý **chữ trên cảnh** (kiểu dòng thông tin V-201, không nền): hình cửa + mũi tên 34 trắng viền mực
+  + "Ra sân thôi" 17/800 + dòng "Trưởng làng đang đợi ngoài ngõ" 13/700; giữa, đỉnh y 200 (ngang) / 400 (dọc); **giữ tới khi ra khỏi gian** (không hết giờ).
+  Mũi tên ngọc trên sàn (R-NHIEM-9, hai chữ V) chỉ cửa.
+- **B · Lời Trưởng làng** (`loi-*`), ra sân → Trưởng làng đứng chờ ở ngõ, tự mở thoại khi tới gần: **khung thoại NPC** (kính sương .94, chân dung tròn 64,
+  bảng tên ngọc "Trưởng làng"), lời `LOI_MO_DAU` chạy dần, `{Goi}` = **"Công tử" / "Tiểu thư"** theo giới (R-NPC-11 — ví dụ R-LANG-3). **Thay cột lựa
+  chọn**: ngang cột 190 — nút ngọc cao 46 "Tiếp ›" + nút viền "Bỏ qua" cao 40; dưới lời: chấm trang (đang = vạch 16 × 6 ngọc, khác = chấm 6 slate 25 %) +
+  "n / 3" 12/700. Dọc: chấm trang trái, "Bỏ qua" + "Tiếp" phải, dưới lời. **Trang cuối**: chỉ một nút ngọc "Lên đường" (hình cuộn bản đồ). "Bỏ qua" = nhảy
+  thẳng tới C (vẫn ghi **đã mở đầu**). Đóng trang cuối / Bỏ qua → ghi đã mở đầu ngay (R-LANG-3). Đang thoại: ẩn HUD như thoại thường.
+- **C · Việc đầu tiên** (`viec-dau-*`): thẻ giữa màn rộng 300 (ngang tâm y 170 / dọc 380) — nền trắng, viền son 2 + quầng 4 son 8 %, bo 16, đệm 14,
+  khoảng 9: "VIỆC ĐẦU TIÊN" son đậm 12/800 giãn 0,06em + "· Mở đầu" · "Lên Khởi Nguyên Trấn" 21/800 · câu cách làm 14/600 "Theo đường đất qua cổng làng phía
+  bắc, tìm Mặc Ông ở Học Đường." · dòng ngọc nhạt `#E4F0E9` cao 40 "➤ Mũi tên đang chỉ tới **Cổng làng**". Vầng sáng + 6 sao vàng như thông báo sự kiện;
+  vào 280 ms (nảy), giữ 3 s hoặc chạm bất kỳ → **bay vào khung nhiệm vụ góc màn**.
+- **C2 · Thu về góc** (`viec-thu-ngang`): khung nhiệm vụ góc (R-NHIEM-11, chỗ cũ dưới bản đồ nhỏ) hiện dòng "Mở đầu · Thôn Hạnh Hoa" + mắt theo dõi ·
+  "Lên Khởi Nguyên Trấn" 12,5/800 · "Qua cổng làng phía bắc" 11/600; quầng son 4 px 1,2 s rồi tắt. Mũi tên ngọc chỉ cổng làng tới khi qua cổng; tới trấn →
+  việc xong, nối Chương 0 "Lên Học Đường gặp Mặc Ông".
+- Chân dung Trưởng làng trên artboard là hình vẽ tạm (code dùng ảnh mặt NPC thật). Nền là cảnh chụp giữ chỗ. Ảnh: chưa có ảnh. Nguồn `source/MoDau-*.dc.html`.
+- Chuỗi: `introPlace`, `introPlaceSub`, `introGoOut`, `introGoOutSub`, `introNext`, `introSkip`, `introSetOff`, `introFirstQuest*` (l10n).
