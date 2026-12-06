@@ -54,3 +54,63 @@ export function nguoiMau(set: OutfitSet, cls = ''): HTMLElement {
   for (const i of mon) box.append(monHinh(i.id, 160, CHO[i.slot] === 'ben' ? `sm-m-ben${ben++ ? ' sm-m-ben2' : ''}` : `sm-m-${CHO[i.slot]}`));
   return box;
 }
+
+/**
+ * Ảnh người mẫu thật (thiết kế 2026-11-22.28 — `design/source/sach-mau/mau-*.png`, ảnh chụp model 3D nhân vật Nam mặc bộ) + các món chồng
+ * lên ảnh theo đúng chỗ ở artboard `SachMau-trang-*` (tỉ lệ theo khung ảnh: trái, trên, rộng, xoay). Chưa có ảnh (bộ mới / nhân vật nữ)
+ * → người mẫu giữ chỗ `nguoiMau`.
+ */
+const ANH = import.meta.glob('../../../design/source/sach-mau/mau-*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const anhUrl = (ten: string): string | undefined => ANH[`../../../design/source/sach-mau/${ten}.png`];
+
+interface MonChong {
+  mon: string;
+  l: number;
+  t: number;
+  w: number;
+  r?: number;
+}
+
+const MAU_ANH: Readonly<Record<string, { anh: string; chong: readonly MonChong[] }>> = {
+  'thu-sinh': { anh: 'mau-thu-sinh', chong: [{ mon: 'khan-vuong', l: 0.33, t: -0.035, w: 0.34 }, { mon: 'tui-sach', l: 0.62, t: 0.55, w: 0.26, r: 8 }] },
+  'nong-gia': { anh: 'mau-non-la', chong: [] },
+  'du-xuan': {
+    anh: 'mau-nhap-mon',
+    chong: [{ mon: 'tram-hoa-dao', l: 0.52, t: -0.02, w: 0.3, r: 10 }, { mon: 'khan-lua', l: 0.3, t: 0.33, w: 0.4 }, { mon: 'quat-tron', l: -0.06, t: 0.42, w: 0.34, r: -14 }],
+  },
+};
+
+/** Tỉ lệ rộng / cao của ảnh người mẫu (350 × 600). */
+export const MAU_TI_LE = 0.585;
+
+/** Ảnh người mẫu của bộ [set] cao [h] px (lớp `sm-anh`), chỉ món còn trong bộ được chồng lên; không có ảnh / [gioi] nữ → `null`. */
+export function nguoiMauAnh(set: OutfitSet, h: number, gioi: 'nam' | 'nu' = 'nam'): HTMLElement | null {
+  const m = MAU_ANH[set.id];
+  const url = m && gioi === 'nam' ? anhUrl(m.anh) : undefined;
+  if (!m || !url) return null;
+  const w = Math.round(h * MAU_TI_LE);
+  const box = document.createElement('div');
+  box.className = 'sm-anh';
+  box.setAttribute('aria-hidden', 'true');
+  box.style.width = `${w}px`;
+  box.style.height = `${h}px`;
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = '';
+  img.draggable = false;
+  img.decoding = 'async';
+  box.append(img);
+  for (const c of m.chong) {
+    if (!set.mon.includes(c.mon)) continue;
+    const e = monHinh(c.mon, Math.round(w * c.w), 'sm-chong');
+    if (e instanceof HTMLElement || e instanceof SVGElement) {
+      const s = (e as HTMLElement).style;
+      s.left = `${c.l * w}px`;
+      s.top = `${c.t * h}px`;
+      s.width = `${Math.round(w * c.w)}px`;
+      if (c.r) s.transform = `rotate(${c.r}deg)`;
+    }
+    box.append(e);
+  }
+  return box;
+}

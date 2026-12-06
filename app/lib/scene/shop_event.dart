@@ -1,10 +1,11 @@
-/// Sự kiện Văn tiền qua cầu nối (docs/bridge.md `openShop`; `earnGame` — điểm trò, R-DIEM-2) — R-TIEN-4. Danh mục + giá do trang giữ
-/// (`DECOR_ITEMS` ở `web/src/zones/decor.ts` — một nguồn giá); luật tiền ở `journey/wallet.dart`.
+/// Sự kiện Văn tiền qua cầu nối (docs/bridge.md `shopAct` — mua ở sách Tạp hoá, V-343; `earnGame` — điểm trò, R-DIEM-2) — R-TIEN-4.
+/// Danh mục + giá do trang giữ (`SHOP_ITEMS` ở `web/src/zones/decor.ts` — một nguồn giá); luật tiền ở `journey/wallet.dart`.
 library;
 
 import '../journey/diem_tro.dart';
+import '../journey/wallet.dart';
 
-/// Nơi đặt của vật (tab Tạp hoá) — cùng chuỗi `DecorWhere` của web (`where` trong `openShop`, V-69).
+/// Loại hàng (nhóm) — cùng chuỗi `DecorWhere` của web (V-69); `hat` = mục vườn (`seedShopItems`).
 enum SlotKind {
   ngoai('Ngoài trời'), // shopTabOutdoor
   trong('Trong nhà'), // shopTabIndoor
@@ -15,16 +16,9 @@ enum SlotKind {
   const SlotKind(this.label);
 
   final String label;
-
-  /// `where` của trang (`ngoai` / `trong`); bản trang cũ gửi `slot` (`vuon` / `san` → ngoài trời). `hat` không qua cầu nối.
-  static SlotKind? parse(Object? v) => switch (v) {
-        'ngoai' || 'vuon' || 'san' => ngoai,
-        'trong' => trong,
-        _ => null,
-      };
 }
 
-/// Một vật bày bán ở Tạp hoá.
+/// Một món bày bán (mục vườn ở cửa hàng gia viên — `garden_event.dart` `seedShopItems`).
 class ShopItem {
   const ShopItem({required this.id, required this.name, required this.slot, required this.price});
 
@@ -36,29 +30,29 @@ class ShopItem {
   final int price;
 }
 
-/// JS nhờ mở Tạp hoá (nút "Vào tiệm" — R-TIEN-6).
-class OpenShopRequest {
-  const OpenShopRequest({required this.items});
+/// Thao tác `shopAct` (docs/bridge.md, V-343): `{act: 'buy', item, price}` — mua 1 cái đồ trang trí ở sách Tạp hoá. Sai dạng / loại khác → `null`.
+typedef ShopActArgs = ({String act, String item, int price});
 
-  final List<ShopItem> items;
-
-  /// Sai dạng / loại khác / không có vật nào hợp lệ → `null`. Vật sai dạng hoặc giá ≤ 0 → bỏ qua.
-  static OpenShopRequest? parse(List<dynamic> args) {
-    final p = _payload(args, 'openShop');
-    final list = p?['items'];
-    if (list is! List) return null;
-    final items = [for (final i in list) ?_item(i)];
-    return items.isEmpty ? null : OpenShopRequest(items: items);
-  }
+ShopActArgs? shopActArgs(List<dynamic> args) {
+  final p = _payload(args, 'shopAct');
+  final act = p?['act'], item = p?['item'], price = p?['price'];
+  if (act is! String || item is! String || price is! num) return null;
+  return (act: act, item: item, price: price.toInt());
 }
 
-ShopItem? _item(Object? i) {
-  if (i is! Map) return null;
-  final id = i['id'], name = i['name'], price = i['price'];
-  final slot = SlotKind.parse(i['where'] ?? i['slot']);
-  if (id is! String || id.isEmpty || name is! String || price is! num || price <= 0 || slot == null) return null;
-  return ShopItem(id: id, name: name, slot: slot, price: price.toInt());
-}
+/// Trả lời `shopAct`: được → số dư + số cái mỗi vật + tiền đổi (âm); không → lý do (`short` + số thiếu · `invalid`) + số dư.
+Map<String, Object?> shopActReply(BuyResult r, {required int balanceBefore}) => switch (r) {
+      Bought(:final balance, :final owned) => {'ok': true, 'balance': balance, 'owned': owned, 'amount': balance - balanceBefore},
+      BuyRefused(:final error, :final short) => {
+          'ok': false,
+          'reason': error.name,
+          if (error == BuyError.short) 'short': short,
+          'balance': balanceBefore,
+        },
+    };
+
+/// Thao tác lạ (không phải `buy`) → `{ok: false, reason: 'bad'}`.
+Map<String, Object?> shopActBad(int balance) => {'ok': false, 'reason': 'bad', 'balance': balance};
 
 /// Trò + kết quả của sự kiện `earnGame`; sai dạng → `null` (luật điểm tự trả 0 cho trò / kết quả lạ).
 ({String game, String outcome})? earnGameArgs(List<dynamic> args) {

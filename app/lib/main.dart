@@ -3,13 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
-import 'journey/home.dart' show placedCounts;
 import 'journey/journey.dart';
 import 'journey/nhiem_vu.dart' show nhiemVuReply;
 import 'journey/progress_store.dart';
 import 'journey/wallet.dart' show vnDay;
 import 'lesson/reward_overlay.dart';
-import 'lesson/shop_screen.dart';
 import 'lesson/word_lesson_screen.dart';
 import 'scene/course_event.dart';
 import 'scene/diem_event.dart';
@@ -117,16 +115,14 @@ class HocXaApp extends StatelessWidget {
                   : (game, outcome, song) async => earnGameReply(game, await progress!.earnGame(game, outcome, song: song)),
               // Tiểu Líu Lo: cho 5 văn, mỗi ngày giờ VN một lần (R-TIEN-8)
               onGiveAlms: progress == null ? null : () async => giveAlmsReply(await progress!.giveAlms()),
-              onOpenShop: progress == null
+              // sách Tạp hoá (HTML trong trang — V-343): mua 1 cái → trừ ví + số cái (R-TIEN-4)
+              onShopAct: progress == null
                   ? null
-                  : (context, request) => Navigator.of(context).push(ShopScreen.route(
-                        items: request.items,
-                        balance: progress!.coins,
-                        owned: progress!.ownedDecor,
-                        placed: placedCounts(progress!.homeItems),
-                        onBuy: (i) => progress!.buyDecor(i.id, i.price),
-                        // V-121: hạt giống + phân bón không còn ở Tạp hoá — mua ở cửa hàng gia viên trong trang (gardenAct buy)
-                      )),
+                  : (a) async {
+                      final before = progress!.coins;
+                      if (a.act != 'buy') return shopActBad(before);
+                      return shopActReply(await progress!.buyDecor(a.item, a.price), balanceBefore: before);
+                    },
               // vườn rau: gieo / tưới / thu / bán / mở ô, giữ qua tắt app (R-VUON-1…9)
               onGetGarden: progress == null ? null : () => gardenReply(progress!.garden, progress!.now),
               onGardenAct: progress == null

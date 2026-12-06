@@ -1,6 +1,6 @@
 /**
  * Nhà của ta: danh mục đồ trang trí + sở hữu **theo cái** + món đã đặt tự do (R-NHA-2, R-NHA-3, R-NHA-4 — V-69) + giá ở Tạp hoá
- * (R-TIEN-4 — **một nguồn giá**, Flutter nhận qua `openShop`; luật mua ở Dart `wallet.dart`). Thuần dữ liệu — không three, không
+ * (R-TIEN-4 — **một nguồn giá**, sách Tạp hoá mua qua `shopAct` (giá gửi kèm); luật mua ở Dart `wallet.dart`). Thuần dữ liệu — không three, không
  * DOM. Chỗ hợp lệ: `decorPlace.ts`; thao tác: `decorEdit.ts`; lưu ở Flutter (`getHome` / `setHome`, docs/bridge.md).
  */
 

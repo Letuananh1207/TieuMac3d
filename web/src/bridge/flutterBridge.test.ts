@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHOP_ITEMS } from '../zones/decor';
-import { parseAlmsReply, parseProgress, shopPayload } from './flutterBridge';
+import { parseAlmsReply, parseProgress, parseShopReply } from './flutterBridge';
 
 describe('getProgress (docs/bridge.md)', () => {
   it('R-HANH-1: không khoá vùng — trả lời không cần `open` / `need`, đọc bài + từ đã học', () => {
@@ -27,10 +27,13 @@ describe('Văn tiền (docs/bridge.md)', () => {
     expect(parseProgress({ lessons: [], coins: -3 })?.coins).toBe(0);
   });
 
-  it('R-TIEN-4: openShop gửi đủ 13 vật với giá + số chữ Hán (một nguồn giá decor.ts)', () => {
-    const items = shopPayload(SHOP_ITEMS);
-    expect(items).toHaveLength(13);
-    expect(items.find((i) => i.id === 'da-thai-ho')).toEqual({ id: 'da-thai-ho', name: 'Đá Thái Hồ', where: 'ngoai', price: 160 });
+  it('R-TIEN-4: shopAct (V-343) — được → số dư + số cái + tiền đổi; không → lý do (+ số thiếu); sai dạng → null', () => {
+    expect(parseShopReply({ ok: true, balance: 80, owned: { mai: 2, la: 3, 'den-long': 0 }, amount: -60 })).toEqual({ ok: true, balance: 80, owned: { mai: 2 }, amount: -60 });
+    expect(parseShopReply({ ok: false, reason: 'short', short: 40, balance: 40 })).toEqual({ ok: false, reason: 'short', short: 40, balance: 40 });
+    expect(parseShopReply({ ok: false, reason: '??', balance: 5 })).toEqual({ ok: false, reason: 'bad', balance: 5 });
+    expect(parseShopReply({ ok: true, balance: 1 })).toBeNull();
+    expect(parseShopReply(null)).toBeNull();
+    expect(SHOP_ITEMS).toHaveLength(13); // một nguồn giá decor.ts
   });
 });
 

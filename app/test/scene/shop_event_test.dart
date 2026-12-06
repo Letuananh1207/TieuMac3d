@@ -1,36 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoc_xa_3d/journey/diem_tro.dart';
+import 'package:hoc_xa_3d/journey/wallet.dart';
 import 'package:hoc_xa_3d/scene/shop_event.dart';
 
 void main() {
-  // dạng JS gửi (docs/bridge.md `openShop`, web/src/bridge/flutterBridge.ts)
-  Map<String, Object?> openShop(List<Object?> items) => {'type': 'openShop', 'payload': {'items': items}};
+  // dạng JS gửi (docs/bridge.md `shopAct`, web/src/bridge/flutterBridge.ts) — sách Tạp hoá V-343
+  Map<String, Object?> shopAct(Map<String, Object?> p) => {'type': 'shopAct', 'payload': p};
 
-  test('R-TIEN-4: openShop — đọc vật, loại ô, giá (không chữ Hán — R-HUD-4)', () {
-    final r = OpenShopRequest.parse([
-      openShop([
-        {'id': 'mai', 'name': 'Mai', 'slot': 'vuon', 'price': 60},
-        {'id': 'den-long', 'name': 'Đèn lồng', 'slot': 'san', 'price': 30},
-      ]),
-    ])!;
-    expect(r.items.map((i) => i.id), ['mai', 'den-long']);
-    expect(r.items.first.slot, SlotKind.ngoai);
-    expect(r.items.first.slot.label, 'Ngoài trời');
-    expect(r.items.first.price, 60);
+  test('R-TIEN-4: shopAct — đọc mã + giá; sai dạng / loại khác → null', () {
+    expect(shopActArgs([shopAct({'act': 'buy', 'item': 'mai', 'price': 60})]), (act: 'buy', item: 'mai', price: 60));
+    expect(shopActArgs([shopAct({'act': 'buy', 'item': 'mai'})]), isNull);
+    expect(shopActArgs([{'type': 'openShop', 'payload': {'items': []}}]), isNull); // trang cũ: openShop đã bỏ
+    expect(shopActArgs([]), isNull);
   });
 
-  test('R-TIEN-4: openShop — vật sai dạng / giá 0 bỏ qua; không còn vật nào → null', () {
-    final r = OpenShopRequest.parse([
-      openShop([
-        {'id': 'mai', 'name': 'Mai', 'slot': 'vuon', 'price': 0},
-        {'id': 'x', 'name': 'X', 'slot': 'mai-nha', 'price': 10},
-        {'id': 'tung', 'name': 'Tùng', 'slot': 'vuon', 'price': 80},
-      ]),
-    ])!;
-    expect(r.items.map((i) => i.id), ['tung']);
-    expect(OpenShopRequest.parse([openShop([])]), isNull);
-    expect(OpenShopRequest.parse([{'type': 'openLibrary', 'payload': {'items': []}}]), isNull);
-    expect(OpenShopRequest.parse([]), isNull);
+  test('R-TIEN-4: shopAct — có 200 mua Mai 60 → còn 140, Mai 1 cái, tiền đổi −60; có 40 mua Tùng 80 → thiếu 40', () {
+    final ok = buyDecor(balance: 200, owned: const {}, item: 'mai', price: 60);
+    expect(shopActReply(ok, balanceBefore: 200), {'ok': true, 'balance': 140, 'owned': {'mai': 1}, 'amount': -60});
+    final no = buyDecor(balance: 40, owned: const {}, item: 'tung', price: 80);
+    expect(shopActReply(no, balanceBefore: 40), {'ok': false, 'reason': 'short', 'short': 40, 'balance': 40});
+    expect(shopActReply(buyDecor(balance: 40, owned: const {}, item: '', price: 80), balanceBefore: 40), {'ok': false, 'reason': 'invalid', 'balance': 40});
+    expect(shopActBad(7), {'ok': false, 'reason': 'bad', 'balance': 7});
   });
 
   test('R-DIEM-2: earnGame — đọc trò + kết quả; trả điểm vừa cộng, quỹ, hôm nay, đủ trần, đơn vị', () {

@@ -1,4 +1,4 @@
-import type { DecorItem, PlacedDecor } from '../zones/decor';
+import { decorItem, type DecorItem, type PlacedDecor } from '../zones/decor';
 import { parseGender, type Gender } from '../zones/gioiTinh';
 import { parseIntro } from '../zones/moDau';
 import type { BaiHoc } from '../zones/tuVung/bai';
@@ -195,9 +195,22 @@ export function parseProgress(v: unknown): JourneyProgress | null {
   };
 }
 
-/** Vật bày bán gửi Flutter (`openShop`, docs/bridge.md) — bỏ trường chỉ cảnh dùng (`blocks`). */
-export function shopPayload(items: readonly DecorItem[]): Record<string, unknown>[] {
-  return items.map(({ id, name, where, price }) => ({ id, name, where, price }));
+/** Câu trả lời `shopAct` (docs/bridge.md — mua 1 cái ở sách Tạp hoá, R-TIEN-4): được → số dư + số cái; không → lý do (+ số thiếu). */
+export type ShopReply = { ok: true; balance: number; owned: Record<string, number>; amount: number } | { ok: false; reason: 'short' | 'invalid' | 'bad'; short?: number; balance: number };
+
+/** Đọc câu trả lời `shopAct`; sai dạng → `null`. `owned` chỉ giữ số nguyên ≥ 1 của vật trong danh mục; lý do lạ → `bad`. */
+export function parseShopReply(v: unknown): ShopReply | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o.balance !== 'number' || !Number.isFinite(o.balance)) return null;
+  if (o.ok === true) {
+    if (!o.owned || typeof o.owned !== 'object') return null;
+    const owned: Record<string, number> = {};
+    for (const [id, n] of Object.entries(o.owned as Record<string, unknown>)) if (decorItem(id) && typeof n === 'number' && n >= 1) owned[id] = Math.floor(n);
+    return { ok: true, balance: o.balance, owned, amount: typeof o.amount === 'number' ? o.amount : 0 };
+  }
+  const reason = o.reason === 'short' || o.reason === 'invalid' ? o.reason : 'bad';
+  return { ok: false, reason, ...(reason === 'short' && typeof o.short === 'number' ? { short: o.short } : {}), balance: o.balance };
 }
 
 /**
@@ -311,11 +324,17 @@ export class FlutterBridge {
   }
 
   /**
-   * Mở Tạp hoá (R-TIEN-4, R-TIEN-6) với danh mục + giá của `zones/decor.ts` (một nguồn giá). `false` = không có Flutter /
-   * Flutter không mở (không có Flutter thì trang mở Tạp hoá bản web — R-TIEN-7, không gọi tới đây).
+   * Mua 1 cái [item] ở sách Tạp hoá (`shopAct` — R-TIEN-4, V-343): Flutter tính theo `wallet.dart` `buyDecor` và ghi ngay; giá lấy từ
+   * `zones/decor.ts` (một nguồn giá). `null` = không có Flutter / lỗi / bản cũ (không có Flutter thì trang mua bằng ví thử, không gọi tới đây).
    */
-  openShop(items: readonly DecorItem[]): Promise<boolean> {
-    return this.ask({ type: 'openShop', payload: { items: shopPayload(items) } });
+  async shopAct(item: DecorItem): Promise<ShopReply | null> {
+    const host = window.flutter_inappwebview;
+    if (!host || typeof host.callHandler !== 'function') return null;
+    try {
+      return parseShopReply(await host.callHandler(HANDLER, { type: 'shopAct', payload: { act: 'buy', item: item.id, price: item.price } } satisfies SceneEvent));
+    } catch {
+      return null;
+    }
   }
 
   private async ask(event: SceneEvent): Promise<boolean> {

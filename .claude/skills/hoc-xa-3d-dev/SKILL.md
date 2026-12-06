@@ -46,7 +46,7 @@ tạm, soạn phiếu (`/ui-apply phieu`).
 | lớp học (khoá, buổi, kiểm tra) · từ trên vật | `web/src/lopHoc.ts` + `zones/lopHoc*.ts` · `web/src/tuVat.ts` + `zones/tuVat*.ts` |
 | fps, nhãn tên | `web/src/ui/hud.ts`, DOM ở `web/index.html`, CSS `web/src/style.css` |
 | nhà vào được (nội thất, cửa, mái mờ) | `web/src/scene/rooms.ts`, `web/src/scene/kien_truc/noi_that.ts` |
-| màn Flutter | `app/lib/main.dart`, `app/lib/lesson/` (Tạp hoá, màn bài từ); WebView `app/lib/scene/` |
+| màn Flutter | `app/lib/main.dart`, `app/lib/lesson/` (màn bài từ; Tạp hoá là sách HTML `web/src/ui/tapHoaSach.ts` — V-343); WebView `app/lib/scene/` |
 | cầu nối Flutter ↔ JS | hợp đồng `docs/bridge.md`; web `web/src/bridge/flutterBridge.ts`; Flutter `app/lib/scene/scene_event.dart`, `scene_view.dart` |
 | script build (font, model, kiểm cảnh) | `web/scripts/*.mjs` |
 | test của `app/lib/a/b.dart` | `app/test/a/b_test.dart`; test theo quy tắc: `app/test/rules/` |

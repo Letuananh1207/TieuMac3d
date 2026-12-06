@@ -34,7 +34,7 @@ class SceneView extends StatefulWidget {
     this.onSetHome,
     this.onEarnGame,
     this.onGiveAlms,
-    this.onOpenShop,
+    this.onShopAct,
     this.onGetGarden,
     this.onGardenAct,
     this.onGetMang,
@@ -81,8 +81,8 @@ class SceneView extends StatefulWidget {
   /// Cho Tiểu Líu Lo (`giveAlms` — R-TIEN-8): Flutter tính + ghi, trả `giveAlmsReply`. `null` → trả `null` (không cho được).
   final Future<Map<String, Object?>> Function()? onGiveAlms;
 
-  /// Mở Tạp hoá (`openShop` — R-TIEN-4, R-TIEN-6); đóng → `resume`. `null` → trả `false`, trang báo "Tiệm chưa mở".
-  final Future<void> Function(BuildContext context, OpenShopRequest request)? onOpenShop;
+  /// Mua 1 cái ở sách Tạp hoá (`shopAct` — R-TIEN-4, V-343): Flutter tính + ghi, trả `shopActReply`. `null` → trả `null` (trang dùng ví thử).
+  final Future<Map<String, Object?>> Function(ShopActArgs args)? onShopAct;
 
   /// Trả lời `getGarden` — vườn rau đã lưu (R-VUON-1…9). `null` → trả `null`, trang coi vườn mới chỉ xem.
   final Map<String, Object?> Function()? onGetGarden;
@@ -311,12 +311,10 @@ class _SceneViewState extends State<SceneView> {
       final act = widget.onGardenAct;
       return act != null && a != null ? act(a) : null;
     }
-    if (type == 'openShop') {
-      final f = widget.onOpenShop;
-      final req = OpenShopRequest.parse(args);
-      if (f == null || req == null) return false;
-      f(context, req).whenComplete(() => _controller?.evaluateJavascript(source: resumeScript()));
-      return true;
+    if (type == 'shopAct') {
+      final a = shopActArgs(args);
+      final act = widget.onShopAct;
+      return act != null && a != null ? act(a) : null;
     }
     if (type == 'openWordLesson') {
       final openR = widget.onOpenWordLesson;

@@ -1,29 +1,30 @@
 /**
  * Ghép Văn tiền 文錢 trên cảnh (R-TIEN-1…7; thiết kế 2026-11-14.12): ví HUD theo `getProgress`; hết ván cờ / bài Đàn cầm → **điểm của
  * trò** (`earnGame` → dòng "+n Quân cờ" / "+n Nốt nhạc" trên thẻ kết quả — R-DIEM-2/7, không Văn tiền, không xu bay), "Cho xem hàng" của chưởng quỹ Phúc đại thúc
- * (thoại `tap-hoa` — R-TIEN-6, V-253; nút nổi "Vào tiệm" đã bỏ) → `openShop`. Tách khỏi main.ts như chatRoom.ts. Có Flutter: luật tiền ở Flutter (`journey/wallet.dart`), trang chỉ hiện.
- * **Không có Flutter → chế độ thử** (R-TIEN-7): ví thử `bridge/browserStore.ts`, luật `zones/walletRules.ts`, Tạp hoá bản web
- * `ui/shopPanel.ts`, +10 khi lần đầu mở bài từ trên bảng HTML.
+ * (thoại `tap-hoa` — R-TIEN-6, V-253; nút nổi "Vào tiệm" đã bỏ) → **sách Tạp hoá** (`ui/tapHoaSach.ts`, V-343 — cả app lẫn trình duyệt). Tách khỏi main.ts như chatRoom.ts. Có Flutter: luật tiền ở Flutter (`journey/wallet.dart`), trang chỉ hiện.
+ * Mua ở sách: có Flutter → cầu nối `shopAct` (Flutter ghi ví + số cái); **không có Flutter → chế độ thử** (R-TIEN-7): ví thử
+ * `bridge/browserStore.ts`, luật `zones/walletRules.ts` `buyTrial`.
  */
 import type { TrialStore } from './bridge/browserStore';
-import type { FlutterBridge, JourneyProgress } from './bridge/flutterBridge';
+import { getHome, type FlutterBridge, type JourneyProgress } from './bridge/flutterBridge';
 import type { GameResult } from './ui/gameView';
 import type { DialogChoice } from './zones/dialogs';
-import { ShopPanel } from './ui/shopPanel';
+import { hinhVat, TapHoaSach } from './ui/tapHoaSach';
+import { baoLoi, baoNhan } from './ui/thongBao';
 import { WalletHud } from './ui/wallet';
-import { DECOR_ITEMS, placedCount, SHOP_ITEMS } from './zones/decor';
-import { DECOR_ENTRIES } from './zones/shopView';
+import { cleanHome, DECOR_ITEMS, placedCount, type DecorCounts, type DecorItem, type PlacedDecor } from './zones/decor';
+import { daMua, khoDong, tuChoi, type KhoDo } from './zones/tapHoaSach';
 import type { GameKind, GameOutcome } from './zones/wallet';
 import { diemLine, type DiemCong, type DiemDong } from './zones/diemTro';
-import { buyTrial, earnTrialDiem, type BuyResult } from './zones/walletRules';
+import { buyTrial, earnTrialDiem } from './zones/walletRules';
 
 export interface WalletRoomHost {
-  bridge: Pick<FlutterBridge, 'earnGame' | 'openShop'>;
+  bridge: Pick<FlutterBridge, 'earnGame' | 'shopAct'>;
   /** kho ví thử khi không có Flutter (R-TIEN-7); `null` = có Flutter → mọi thứ như cũ */
   trial: TrialStore | null;
-  /** Tạp hoá đang che cảnh (Flutter hoặc bản web): nhân vật đứng yên, ngừng vẽ (R-TIEN-4) */
+  /** sách Tạp hoá mở: nhân vật đứng yên, ngừng vẽ (R-TIEN-4) */
   cover(): void;
-  /** Tạp hoá bản web vừa đóng → cảnh chạy tiếp (như `resume`) */
+  /** sách Tạp hoá vừa đóng → cảnh chạy tiếp (như `resume`) */
   uncover(): void;
   /** gắn dòng "+n Quân cờ" lên thẻ kết quả ván (`GamePlay.setReward`) — R-DIEM-7 */
   setReward(result: GameResult, line: DiemDong | null): void;
@@ -36,27 +37,24 @@ export interface WalletFrame {
 
 export class WalletRoom {
   private readonly wallet = new WalletHud();
-  /** Tạp hoá bản web — chỉ dựng ở chế độ thử */
-  private readonly panel: ShopPanel | null;
+  /** sách Tạp hoá — dựng lần đầu mở */
+  private sach: TapHoaSach | null = null;
   private opening = false;
+  /** số dư đã biết (Flutter: `getProgress` / `shopAct`) + số cái từng vật lúc mở sách */
+  private bal = 0;
+  private kho: KhoDo = { owned: {}, placed: {} };
 
   constructor(private readonly host: WalletRoomHost) {
-    const trial = host.trial;
-    this.panel = trial
-      ? new ShopPanel(DECOR_ENTRIES, {
-          bag: () => ({}),
-          // V-121: Tạp hoá chỉ bán đồ trang trí — hạt giống + phân bón ở cửa hàng gia viên (Nhà của ta, R-VUON-14)
-          buy: (item): BuyResult => {
-            const r = buyTrial(trial.wallet, item.id);
-            trial.update(() => r.wallet);
-            return r.result;
-          },
-          closed: () => {
-            host.uncover();
-            this.syncTrial(); // ví HUD "−n" nếu vừa mua (R-TIEN-4)
-          },
-        })
-      : null;
+    // Esc / Enter / phím số khi sách mở: bắt trước phím của cảnh (input/keyboard.ts)
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (!this.sach?.isOpen || !this.sach.key(e.key)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      },
+      true,
+    );
   }
 
   /**
@@ -65,7 +63,10 @@ export class WalletRoom {
    */
   sync(p: JourneyProgress | null): void {
     if (this.host.trial) this.syncTrial();
-    else this.wallet.sync(p?.coins ?? null, 0);
+    else {
+      if (p?.coins != null) this.bal = p.coins;
+      this.wallet.sync(p?.coins ?? null, 0);
+    }
   }
 
   /** Hết một ván cờ (R-DIEM-2): ghi điểm của trò ngay; thẻ kết quả thêm "+n Quân cờ" (R-DIEM-7). Không Văn tiền. */
@@ -99,9 +100,14 @@ export class WalletRoom {
     this.wallet.push({ amount, label }, balance, 0);
   }
 
-  /** Tạp hoá bản web đang mở (Esc do `ShopPanel` tự bắt). */
+  /** sách Tạp hoá đang mở (Esc / Enter / phím số do `WalletRoom` tự bắt). */
   get shopOpen(): boolean {
-    return !!this.panel?.isOpen;
+    return !!this.sach?.isOpen;
+  }
+
+  /** Nút quay lại của máy: hộp mua → Thôi, rồi đóng sách. */
+  back(): boolean {
+    return !!this.sach?.back();
   }
 
   update(f: WalletFrame): void {
@@ -122,21 +128,61 @@ export class WalletRoom {
     if (w) this.wallet.sync(w.coins, 0);
   }
 
+  /** "Cho xem hàng" (R-TIEN-6): mở sách Tạp hoá ở bìa với số dư + số cái hiện tại (Flutter: `getHome`; chế độ thử: ví thử). */
   private openShop(): void {
     if (this.opening || this.shopOpen) return;
-    const trial = this.host.trial;
-    if (trial && this.panel) {
-      // không có Flutter → Tạp hoá bản web (R-TIEN-6, R-TIEN-7)
-      this.host.cover();
-      const w = trial.wallet;
-      const placed = Object.fromEntries(DECOR_ITEMS.map((i) => [i.id, placedCount(w.items, i.id)]));
-      this.panel.open(w.coins, { owned: w.owned, placed });
-      return;
-    }
     this.opening = true;
-    void this.host.bridge.openShop(SHOP_ITEMS).then((native) => {
+    void this.loadKho().then(() => {
       this.opening = false;
-      if (native) this.host.cover(); // "Đóng" → resume → main hỏi lại getProgress → sync → "−n"
+      this.host.cover();
+      this.sach ??= new TapHoaSach({ close: () => this.closeShop(), buy: (it) => this.buy(it) });
+      this.sach.show(true);
+      this.sach.render({ balance: this.balance, kho: this.kho });
     });
   }
+
+  private closeShop(): void {
+    if (!this.sach?.isOpen) return;
+    this.sach.show(false);
+    this.host.uncover();
+    if (this.host.trial) this.syncTrial();
+    else this.wallet.sync(this.bal, 0); // ví HUD "−n" nếu vừa mua (R-TIEN-4)
+  }
+
+  private get balance(): number {
+    return this.host.trial ? this.host.trial.wallet.coins : this.bal;
+  }
+
+  private async loadKho(): Promise<void> {
+    const t = this.host.trial;
+    const home = t ? { items: t.wallet.items, owned: t.wallet.owned } : cleanHome(await getHome());
+    this.kho = { owned: { ...home.owned }, placed: placedOf(home.items) };
+  }
+
+  /** "Mua · n" (R-TIEN-4): 1 cái vào túi, trừ đúng giá — báo "Đã mua {vật}" + "Trong túi k · về nhà để đặt" trên sách (không bay); bị từ chối → báo lỗi. */
+  private async buy(it: DecorItem): Promise<void> {
+    const t = this.host.trial;
+    let r: { ok: true; balance: number; owned: DecorCounts } | { ok: false; reason: string; short?: number; balance?: number } | null;
+    if (t) {
+      const x = buyTrial(t.wallet, it.id);
+      t.update(() => x.wallet);
+      r = x.result;
+    } else r = await this.host.bridge.shopAct(it);
+    const ve = (size: number): Element => hinhVat(it.id, size);
+    if (r?.ok) {
+      this.bal = r.balance;
+      this.kho = { ...this.kho, owned: { ...r.owned } };
+      const v = daMua(it, khoDong(it, this.kho).inBag);
+      baoNhan({ id: it.id, ten: it.name, ve, chu: v.title, lyDo: v.sub, taiCho: true });
+    } else {
+      if (r && typeof r.balance === 'number') this.bal = r.balance;
+      baoLoi(tuChoi(r?.reason ?? 'bad', r?.short), null, ve);
+    }
+    this.sach?.render({ balance: this.balance, kho: this.kho });
+  }
+}
+
+/** Số món đang đặt của từng vật. */
+function placedOf(items: readonly PlacedDecor[]): Record<string, number> {
+  return Object.fromEntries(DECOR_ITEMS.map((i) => [i.id, placedCount(items, i.id)]));
 }

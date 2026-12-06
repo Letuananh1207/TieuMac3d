@@ -1,4 +1,4 @@
-/* Đồng xu Văn tiền 文錢 (R-TIEN-1) + viên "−n" ở ví đầu Tạp hoá (shopPanel). Báo nhận / tiêu tiền trên cảnh: ui/thongBao.ts (V-201). */
+/* Đồng xu Văn tiền 文錢 (R-TIEN-1). Báo nhận / tiêu tiền trên cảnh: ui/thongBao.ts (V-201). */
 .coin{flex:0 0 auto;display:block}
 .coin .rim{fill:var(--coin-rim)}
 .coin .face{fill:var(--gold)}

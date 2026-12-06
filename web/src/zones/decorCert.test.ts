@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bagCards, capCuaDecor, certCounts, certDecorId, cleanHome, decorItem, SHOP_ITEMS } from './decor';
 import { bagStock } from './decorStock';
-import { DECOR_ENTRIES } from './shopView';
 import { buyTrial, newTrial } from './walletRules';
 
 describe('R-LOP-5: chứng chỉ thành đồ trang trí gian trong (thiết kế 2026-11-22.19 `LopHoc-treo-nha-doc`)', () => {
@@ -16,7 +15,6 @@ describe('R-LOP-5: chứng chỉ thành đồ trang trí gian trong (thiết k�
 
   it('không bán ở Tạp hoá (R-TIEN-4): không có trong hàng bán; ví thử mua → không được', () => {
     expect(SHOP_ITEMS.some((i) => i.id.startsWith('chung-chi'))).toBe(false);
-    expect(DECOR_ENTRIES.some((e) => e.id.startsWith('chung-chi'))).toBe(false);
     const w = newTrial();
     expect(buyTrial(w, 'chung-chi-1').result.ok).toBe(false);
   });

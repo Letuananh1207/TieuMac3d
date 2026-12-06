@@ -1,9 +1,10 @@
 /* Sách mẫu trang phục (R-TP-1 — thiết kế 2026-11-22.28, `design/source/SachMau-*.dc.html`): khung bảng chung R-HUD-5 (cỡ gốc 792 × 632
    ngang / 464 × 826 dọc, co bằng --k — bangFit), sổ = khung túi đồ (gỗ + giấy), không cột tab. Bìa vải chàm (book-indigo), trang hàng
    đặt chỗ tuyệt đối theo artboard (số đo trong `ui/sachMauTrang.ts`), hộp xác nhận khung gỗ. */
-#sachMauDim{position:fixed;inset:0;z-index:8;background:rgba(36,50,58,.22)}
-#sachMauDim[hidden],#sachMauPanel[hidden]{display:none}
-#sachMauPanel{
+/* khung chung (ui/sachKhung.ts): màn mờ .sm-mo + sổ .sm-khung (trang phục, Tạp hoá) */
+.sm-mo{position:fixed;inset:0;z-index:8;background:rgba(36,50,58,.22)}
+.sm-mo[hidden],.sm-khung[hidden]{display:none}
+.sm-khung{
   --wood:#A8714A;--wood-dark:#7E4F31;--paper:#FBF5EA;--paper-2:#F3E9D8;--slot:#EFE3D0;--line:#D6BC9C;--ink:#5B3B26;--muted:#8A6A52;
   --son:#E0533B;--son-dark:#B8392A;
   position:fixed;z-index:9;width:calc(var(--bang-wn) * 1px);height:calc(var(--bang-hn) * 1px);left:var(--bang-x);top:var(--bang-y);
@@ -55,6 +56,12 @@
 .sm-m-chan{left:24%;width:52%;height:22%;bottom:5%}
 .sm-m-ben{right:-4%;width:36%;height:22%;top:46%}
 .sm-m-ben2{right:auto;left:-4%}
+/* ảnh người mẫu thật (design/source/sach-mau/mau-*.png) + món chồng lên — artboard `.stage`: chân cách đáy 12, đĩa cỏ cao 34 */
+.sm-stage.co-anh{display:flex;align-items:flex-end;justify-content:center}
+.sm-stage.co-anh>.sm-dia{height:34px;max-height:none}
+.sm-anh{position:relative;flex:none;margin-bottom:12px}
+.sm-anh>img{display:block;width:100%;height:100%}
+.sm-anh>.sm-chong{position:absolute;height:auto}
 /* chân trang */
 .sm-coins{position:absolute;display:flex;align-items:center}
 .sm-coins svg{position:relative;z-index:1;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
@@ -115,5 +122,29 @@
 .sm-thoi{flex:1;background:#fff;color:var(--ink);border:2px solid var(--line)}
 .sm-buy{flex:1.5;border:0;background:var(--jade,#2B5446);color:#fff;box-shadow:0 3px 0 var(--jade-press,#1F4035)}
 .sm-bt .tv-phim{left:-7px;top:-7px}
+/* dải đánh dấu trang (khung chung, tuỳ chọn — Tạp hoá V-343): ngang ở mép phải, dọc ở mép trên; nằm dưới khung sổ, dải đang xem nhô ra hơn */
+.sm-dd{position:absolute;z-index:-1;top:92px;right:-44px;display:flex;flex-direction:column;gap:12px}
+.sm-dd-b{position:relative;width:64px;height:128px;padding:0 0 0 20px;border:0;border-radius:0 14px 14px 0;color:#fff;font:inherit;font-weight:800;font-size:16px;line-height:1;
+  background:var(--dd,#4F7F5A);box-shadow:0 0 0 2px rgba(0,0,0,.12) inset,0 4px 8px rgba(36,30,20,.25);transform:translateX(-8px);transition:transform .15s;touch-action:manipulation}
+.sm-dd-b span{writing-mode:vertical-rl;display:inline-block;letter-spacing:.02em}
+.sm-dd-b:nth-child(2){--dd:var(--son)}
+.sm-dd-b:nth-child(3){--dd:#5B6FA0}
+.sm-dd-b.on{transform:none;box-shadow:0 0 0 2px rgba(255,255,255,.5) inset,0 4px 10px rgba(36,30,20,.32)}
+.sm-dd.tren{top:-48px;right:auto;left:48px;flex-direction:row}
+.sm-dd.tren .sm-dd-b{width:136px;height:66px;padding:0 0 18px;border-radius:14px 14px 0 0;transform:translateY(8px)}
+.sm-dd.tren .sm-dd-b span{writing-mode:horizontal-tb}
+.sm-dd.tren .sm-dd-b.on{transform:none}
+/* Tạp hoá (V-343): bìa giấy nâu thay vải chàm, ô vòm bày hàng, dòng kho trên thẻ */
+.tap-hoa .sm-cloth{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px),repeating-linear-gradient(90deg,rgba(60,30,10,.07) 0 2px,transparent 2px 5px),
+  radial-gradient(120% 90% at 50% 40%,#A3743F,#76502C)}
+.tap-hoa .sm-t1{font-size:40px}
+.tap-hoa .sm-seal{font-size:13px}
+.sm-window.hang{background:radial-gradient(120% 30% at 50% 100%,#8DBF62 0 55%,transparent 56%),linear-gradient(#FDF8EF,#F3E9D8)}
+.sm-bay{position:absolute;filter:drop-shadow(0 3px 3px rgba(91,59,38,.2))}
+.sm-bay>svg{display:block}
+.sm-kho{margin-top:2px;height:28px;font-weight:600;font-size:11.5px;line-height:1.2;color:var(--muted);text-align:center}
+.th-row{height:130px}
+.th-row .sm-kho{height:auto;margin-top:4px;font-size:15px;text-align:left}
+.th-row .sm-pr{margin-top:4px}
 /* sách mở: nhân vật đứng yên — cất cần điều khiển, cụm hành động, cột phải, trò chuyện (như túi đồ — toolbar.css) */
 body.sach-mau-open :is(#joy,#joyGhost,#actions,#chatBtn,#chatForm,#chatBox,#decorBtn,.learn,#talk,#seat,#exit,#guide,#cuaHangBtn,#nongShopBtn,#nongKhoBtn,#mangChip){display:none !important}

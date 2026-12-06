@@ -318,7 +318,7 @@ async function boot(): Promise<void> {
       setRunning();
     },
     onDebug: (on) => fps.setEnabled(on),
-    onBack: (): boolean => !!buoiGiang?.back() || doiQua.back() || sachMau.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back() || !!tro?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
+    onBack: (): boolean => !!buoiGiang?.back() || doiQua.back() || sachMau.back() || walletRoom.back() || lopHoc.back() || !!tuVat?.back() || mapBack() || !!decor?.back() || (gamePlay.active && (gamePlay.stand(), true)) || !!mini?.back() || !!tro?.back(), // nút quay lại: đóng lớp phủ, rồi rời bàn / tiệc / đàn
   });
 
   /* ---------- tĩnh toạ / chỗ ngồi: chỉ tư thế ngồi + góc toàn cảnh (R-DIEU-7 — cuộn Tĩnh toạ bỏ V-288) ---------- */
@@ -726,7 +726,7 @@ async function boot(): Promise<void> {
       covered = true;
       player.moveTarget = null;
     },
-    uncover: closeLesson, // Tạp hoá bản web đóng ("Đóng" / Esc)
+    uncover: closeLesson, // sách Tạp hoá đóng (nút đóng / Esc / chạm ngoài sổ)
     setReward: (result, line) => gamePlay.setReward(result, line),
   });
   walletRoom.sync(progress);

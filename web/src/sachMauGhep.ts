@@ -147,7 +147,7 @@ export class SachMauGhep {
 
   /** Dữ liệu trang sách: đồ + số dư + bộ hợp giới (R-TP-1). */
   private get trang(): TrangData {
-    return { outfit: this.state, balance: this.balance, sets: setsForGender(this.host.gioi ?? 'nam') };
+    return { outfit: this.state, balance: this.balance, sets: setsForGender(this.host.gioi ?? 'nam'), gioi: this.host.gioi ?? 'nam' };
   }
 
   private get balance(): number {

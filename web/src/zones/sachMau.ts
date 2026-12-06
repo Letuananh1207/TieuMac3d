@@ -3,6 +3,7 @@
  * số trên nút Mua, số của hộp xác nhận, chữ báo khi bị từ chối. Thuần — không DOM, không three (test `sachMau.test.ts`). Màn:
  * `ui/sachMau.ts`, ghép `sachMauGhep.ts`.
  */
+import { bookMode, buyFor, NGANG_K, shortText, type BookMode } from './sach';
 import { BASE_SET, OUTFIT_SETS, SLOT_NAMES, bookPages, outfitItem, owns, type OutfitItem, type OutfitRefusal, type OutfitSet, type OutfitState } from './trangPhuc';
 
 /** Chuỗi (chỉ tiếng Việt — R-HUD-4), tên khoá như `design/l10n/vi.arb` (`outfit*`). */
@@ -26,22 +27,10 @@ export const SACH_TEXT = {
 
 export const coverHint = (n: number): string => `${n} bộ mới · mua lẻ từng món bằng Văn tiền`; // outfitBookCoverHint
 export const setCount = (n: number, short = false): string => (short ? `${n} món · mua lẻ` : `${n} món · mua lẻ từng món`); // outfitSetCount(Short)
-export const shortText = (n: number): string => `Thiếu ${n} Văn`; // outfitShort
 export const boughtText = (mon: string): string => `Đã mua ${mon}`; // outfitBought
-export const buyFor = (gia: number): string => `Mua · ${gia}`; // outfitConfirmBuy
 
-/**
- * Kiểu trải (người dùng 2026-11-22): `may` máy tính (khung k ≥ 0,75) — 2 bộ / trải, mỗi trang giấy 1 bộ · `doc` màn dọc — 2 bộ / trang ·
- * `ngang` ngang điện thoại (khung co k < 0,75) — 1 bộ / lần lật.
- */
-export type BookMode = 'may' | 'doc' | 'ngang';
-
-/** Khung co dưới mức này (ngang) → kiểu `ngang` 1 bộ / lần lật. */
-export const NGANG_K = 0.75;
-
-export function bookMode(portrait: boolean, k: number): BookMode {
-  return portrait ? 'doc' : k < NGANG_K ? 'ngang' : 'may';
-}
+/** Kiểu trải + chữ chung của mọi cuốn sách (`zones/sach.ts`). */
+export { bookMode, buyFor, NGANG_K, shortText, type BookMode };
 
 /** Các bộ bán (bỏ Bộ nhập môn), theo thứ tự danh mục. */
 export const saleSets = (sets: readonly OutfitSet[] = OUTFIT_SETS): OutfitSet[] => sets.filter((s) => s.id !== BASE_SET);
