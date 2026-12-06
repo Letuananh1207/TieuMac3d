@@ -305,6 +305,16 @@
       "value": "#C8402C",
       "note": "con dấu Ấn trúc (thưởng đạt thử thách bài, R-VONG-3); viền trong #F6D2C6, bóng #9E2E1F — 2026-12-06.4",
       "code": "chưa có"
+    },
+    "float-paper": {
+      "value": "linear-gradient(#FFFBF1,#F4E8D0)",
+      "note": "nền nút nổi hành động giấy kem (nhấn #F2E5C9→#EADBBC) — 2026-12-06.5",
+      "code": "chưa có"
+    },
+    "float-ink": {
+      "value": "#3A2E26",
+      "note": "chữ nút nổi giấy kem — 2026-12-06.5",
+      "code": "chưa có"
     }
   },
   "font": {

@@ -1,5 +1,6 @@
 # Phiếu: Nút nổi hành động (truyền tống / Ngồi / Nói chuyện / Vào nhà…) — làm lại cho chuyên nghiệp
 - Trạng thái: chờ thiết kế
+- Đã vẽ: 2026-12-06.5
 - Đợi bởi: V-340
 - Nguồn: người dùng 2026-12-06 "các nút nhấn khi truyền tống đang chưa chuyên nghiệp"; chốt làm lại **mọi** nút nổi cùng kiểu, **chọn kiểu bằng ảnh mẫu Gemini trước** (3 hướng), rồi mới áp code.
 - Ảnh hiện trạng: `docs/tasks/anh/V340-nut-hien-tai.png` (viên thuốc xanh rêu đậm + icon cuộn giấy + chữ trắng "Về Thôn Hạnh Hoa", huy hiệu phím "E" xám chìa ra góc trái, mũi nhọn dưới; phía sau lộ biểu tượng thế giới khác có số "1" chồi lên → rối).
@@ -75,5 +76,5 @@ Draw STYLE C, "Translucent jade glass": the buttons are minimalist translucent j
 
 ## Người dùng chọn
 
-- Hướng chọn: (chờ — xem ảnh `C:/ai3d/gemini/ra/nut-noi-hanh-dong/huong-*-1.png`, chọn A / B / C hoặc trộn)
+- Hướng chọn: **A · giấy kem** (người dùng 2026-12-06) — ảnh `design/concept/nut-noi-hanh-dong/`; vẽ đủ trạng thái ở 2026-12-06.5.
 - Sau khi chọn: `/ui-design` vẽ đủ trạng thái trên canvas (artboard `NutNoi-*`), chốt vào `design/` → `/ui-apply` sửa `style.css` khối `#talk,#seat,…`, `exitButton.ts`, `seatButton.ts`, `choCaButton.ts`, `phimNho.ts` (huy hiệu E) và các nút ghép riêng (vườn / nông / măng).

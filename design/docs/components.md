@@ -323,3 +323,9 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Dòng Sổ tiến độ (bài · từ · ấn · 2 vạch · Thi lên cấp · "Thi ngay") + thẻ cấp HSK trong Túi đồ (thẻ mờ "Chưa học") | `LopVung-khoa-*`, `TuiDo-so-tien-do-doc` | `lop-truc` |
 | Trang chia 10 bài: "Bài 1 – 10" + ‹ › + chấm trang | `LopVung-khoa-*` | — |
 | Ô tab cao có hình (96 × 118 / 82 × 100) — Nhập môn lam, Bộ thủ ngọc | `LopHoc-nhap-mon-*` | `lop-lam`, ngọc `#2F8F6A` |
+
+## Thêm ở 2026-12-06.5 (nút nổi hành động, V-340)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| **Nút nổi giấy kem** (thân 46 + huy hiệu ngọc 40 + chữ mực + phím E trong thân + mũi giữa) — thay nút nổi viên ngọc cũ cho mọi hành động gần vật | `NutNoi-*` | `float-paper`, `float-ink`, gold, jade |
+| Nhãn tên dưới mũi (viên ngọc 22) · nút chỉ hình tròn 46 (Nghe lại bia) · trạng thái nhấn / vô hiệu | `NutNoi-trang-thai` | jade, gold |

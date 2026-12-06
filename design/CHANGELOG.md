@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-06.5 — Nút nổi hành động: một kiểu "giấy kem" cho mọi nút gần vật (V-340)
+
+- Loại: giao diện · token · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-06-nut-noi-hanh-dong.md` (người dùng: "các nút nhấn
+  khi truyền tống đang chưa chuyên nghiệp").
+- Ảnh mẫu Gemini 3 hướng (Claude Desktop làm trên trình duyệt người dùng 2026-12-06, câu lệnh trong phiếu): `design/concept/nut-noi-hanh-dong/huong-a-giay-do.png`,
+  `huong-b-bang-go-son.png`, `huong-c-ngoc-bich-kim.png` → người dùng chọn **A · giấy kem**.
+- Artboard: `NutNoi-truyen-tong-ngang`, `-noi-chuyen-ngang`, `-dem-ngang`, `-doc`, `-trang-thai`. Đặc tả `docs/screen_specs.md` mục "Nút nổi hành động".
+- Chốt chính: thân giấy kem 46 viền vàng, huy hiệu ngọc 40 có hình nét trắng, chữ mực 700 / 15, **phím E nằm trong thân** (chỉ máy tính), mũi giữa
+  chỉ vật, nhãn tên NPC viên ngọc dưới mũi; trạng thái nhấn / vô hiệu; khe ≥ 8 px giữa hai nút; giữ trong vùng an toàn.
+- Thay phần nút nổi của `HUD-hanh-dong-*` / `NutNgoi-*` (cụm nút tròn góc giữ nguyên). Token mới `color.float-paper`, `color.float-ink`. Chuỗi: không mới.
+- Code cần sửa (phiên `/ui-apply`): `web/src/style.css` khối `#talk,#seat,#feed,#biaLoa,#exit,#guide` + `.tip` `.who` `.hinh`, `web/src/ui/phimNho.ts`
+  (phím E vào trong nút), `exitButton.ts`, `seatButton.ts`, `choCaButton.ts`, nút ghép riêng `gardenFloat.ts`, `khoNongButtons.ts`, `mangHud.css`.
+- Luật: không đổi (R-HANH-4, R-NGOI-1, R-NPC-2, R-DIEU-9/10, R-MAN-1, R-HUD-4). Ảnh màn: chưa có ảnh.
+
 ## 2026-12-06.4 — Màn lớp thầy vùng Thung Trúc (bài 4 bước + Ấn trúc, thử thách, chứng chỉ vùng, Sổ tiến độ HSK) + cột tab Mặc Ông "Nhập môn · Bộ thủ" (V-353, V-333)
 
 - Loại: giao diện · chuỗi · token · phiên thiết kế `/ui-design phieu` (người dùng chọn "Màn lớp Thung Trúc" — hai phiếu vẽ chung một lượt).

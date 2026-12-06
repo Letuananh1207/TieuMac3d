@@ -1824,3 +1824,29 @@ Thay cột 8 ô (mục "Khoá Bộ thủ …") bằng **2 ô cao** — Mặc Ôn
 - **Giấy chứng nhận HSK cũ** (đề xuất, không vẽ thêm): "Xem" ở Túi đồ mở thẳng trang giấy chứng nhận (mẫu `LopHoc-chung-chi-*`), **không cột tab**,
   không nút lộ trình / đăng ký — thay ô tạm "HSK n · Đã đạt" cuối cột (R-LOP-5).
 - Ảnh: chưa có ảnh. Nguồn `source/LopHoc-nhap-mon-*.dc.html`.
+
+## Nút nổi hành động — một kiểu "giấy kem" cho mọi nút gần vật · artboard `NutNoi-{truyen-tong-ngang,noi-chuyen-ngang,dem-ngang,doc,trang-thai}.dc.html` · từ mục 2026-12-06.5 (phiếu `docs/phieu_thiet_ke/2026-12-06-nut-noi-hanh-dong.md`, V-340)
+
+**Thay** kiểu viên ngọc đậm + huy hiệu E chìa góc (mục "Nút hành động" `HUD-hanh-dong-*`, `NutNgoi-*` — phần nút nổi). Áp cho: truyền tống / cổng
+("Đi …", "Về …", "Về nhà", "Vào nhà", "Ra sân"), "Ngồi", "Nói chuyện" (+ nhãn tên NPC), "Cho cá ăn", "Cách chơi" (+ tên trò), "Nghe lại bia" (chỉ hình),
+nút vườn / nông trại / hái măng. Không đổi: cụm nút tròn góc (Nhảy / Chào / Tĩnh toạ), nút Ngồi ôn, nút đóng bản đồ. Luật: R-HANH-4, R-NGOI-1, R-NPC-2,
+R-DIEU-9/10, R-MAN-1, R-HUD-4. Hướng chọn từ 3 ảnh mẫu Gemini (`design/concept/nut-noi-hanh-dong/huong-{a,b,c}-*.png`) — người dùng chọn **A**.
+
+- **Thân**: viên cao **46**, bo 23, nền `float-paper` `linear-gradient(#FFFBF1,#F4E8D0)`, viền `gold` #D4A64A 1,5, bóng `0 4px 10px rgba(36,30,20,.28),
+  0 1px 2px rgba(36,30,20,.30)` + sáng trong `inset 0 1px 0 #fff`. Không kính mờ (đọc rõ trên tuyết sáng lẫn đêm).
+- **Huy hiệu hình**: tròn 40, cách mép trái 2, nền `radial-gradient(circle at 35% 30%,#3F7663,#2B5446 70%)` (jade), viền gold 2; hình nét trắng 20
+  (nét 1,9): cuộn bản đồ (đi / về nơi khác) · mái nhà (Về nhà) · cánh cửa (Vào nhà) · cửa + mũi tên (Ra sân) · ghế (Ngồi) · bong bóng 3 chấm (Nói
+  chuyện) · cá (Cho cá ăn) · dấu hỏi tròn (Cách chơi) · loa (Nghe lại bia).
+- **Chữ**: Be Vietnam Pro 700 / 15, `float-ink` #3A2E26, cách huy hiệu 9; lề phải **8** khi có phím E, **18** khi không. Chữ dài nhất "Về Khởi Nguyên
+  Trấn" ≈ 232 px. Chỉ tiếng Việt.
+- **Phím E** (R-DIEU-9/10, chỉ máy tính — điện thoại bỏ hẳn): ô 20 × 20 **trong** thân nút bên phải, bo 5, nền #FBF4E4, viền #C9A76A (đáy 2,5), chữ
+  800 / 11 #6B5232. Bỏ huy hiệu chìa góc cũ.
+- **Mũi**: ô vuông 12 xoay 45° cùng nền + viền vàng hai cạnh dưới, lộ ~7 dưới thân, ở giữa; đầu mũi = điểm neo (`translate(-50%,-100%)` như cũ).
+- **Nhãn tên** (Nói chuyện / Cách chơi): viên cao 22, bo 11, `rgba(43,84,70,.9)` viền `rgba(212,166,74,.75)`, chữ trắng 700 / 12, cách mũi 5 (tên NPC có
+  chữ Hán → Noto Serif SC, nội dung học).
+- **Chỉ hình** (Nghe lại bia): tròn 46 cùng nền / viền, huy hiệu 40 giữa, mũi dưới.
+- **Trạng thái**: đang nhấn — nền `linear-gradient(#F2E5C9,#EADBBC)`, scale .96, bóng `0 1px 3px` + bóng trong, huy hiệu #305E4E→#1F4035 · vô hiệu (đang
+  bận) — nền #F3EFE7→#E8E2D6, viền #D3CBBB, huy hiệu #9AA39D viền #C9C2B4, chữ #9A8F80, không chạm. Ẩn khi `talking` / `map-open` / `at-table` như cũ.
+- **Hai nút gần nhau**: khe ≥ 8 px (Ngồi né Nói chuyện — R-NGOI-1). **Mép màn**: thân nút không ra ngoài vùng an toàn + 8 px; mũi vẫn chỉ đúng vật
+  (lệch khỏi tâm thân, tối đa tới chỗ bắt đầu bo).
+- Dọc cùng số đo. Ảnh: chưa có ảnh (artboard trên canvas; nền là cảnh chụp giữ chỗ). Nguồn `source/NutNoi-*.dc.html`.
