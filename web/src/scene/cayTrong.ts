@@ -69,22 +69,23 @@ export interface CropPart {
 
 const p = (shape: CropShape, scale: number, count: 1 | 2 | 4): CropPart => ({ shape, scale, count });
 
-/** Vừa gieo: 4 ụ đất (cây nào cũng vậy). */
-const SOWN = p('dat', 1, 4);
+/** Vừa gieo: một ụ đất (cây nào cũng vậy). */
+const SOWN = p('dat', 1.5, 1);
 
 /**
+ * Mỗi luống **một cây** mọi giai đoạn (V-356 — trước 2–4 khóm; cỡ hình nhân 1,25 / 1,5 bù số khóm cũ).
  * Dáng từng cây ở mầm · đang lớn · chín. Gói không có đậu xanh → cây `ngo` (Ngô, đủ 3 dáng); không có cải / trà → Cải ngọt
  * dùng lá `la-a` / `la-b`, Trà dùng bụi `bui-nho` / `bui`; lúa mầm / đang lớn dùng lá + ngô non (`crops_wheatStageA` quá nặng).
  */
 export const CROP_LOOKS: Readonly<Record<string, readonly [CropPart, CropPart, CropPart]>> = {
-  cai: [p('la-a', 0.6, 4), p('la-a', 1, 4), p('la-b', 1.1, 4)],
-  'cu-cai': [p('la-a', 0.6, 4), p('la-b', 0.9, 4), p('cu-cai', 1.1, 4)],
-  ngo: [p('ngo-a', 0.7, 4), p('ngo-c', 0.9, 2), p('ngo-d', 1, 2)],
-  lua: [p('la-a', 0.5, 4), p('ngo-a', 0.75, 4), p('lua-b', 1.3, 1)],
-  bi: [p('la-a', 0.7, 2), p('la-b', 1.2, 2), p('bi', 1.5, 1)],
-  cuc: [p('la-a', 0.6, 4), p('bui-nho', 1.2, 4), p('cuc', 2.2, 4)],
-  dua: [p('la-a', 0.7, 2), p('la-b', 1.2, 2), p('dua', 1.5, 1)],
-  tra: [p('la-a', 0.6, 4), p('bui-nho', 1.5, 4), p('bui', 2.2, 2)],
+  cai: [p('la-a', 0.9, 1), p('la-a', 1.5, 1), p('la-b', 1.65, 1)],
+  'cu-cai': [p('la-a', 0.9, 1), p('la-b', 1.35, 1), p('cu-cai', 1.65, 1)],
+  ngo: [p('ngo-a', 1.05, 1), p('ngo-c', 1.12, 1), p('ngo-d', 1.25, 1)],
+  lua: [p('la-a', 0.75, 1), p('ngo-a', 1.12, 1), p('lua-b', 1.3, 1)],
+  bi: [p('la-a', 0.88, 1), p('la-b', 1.5, 1), p('bi', 1.5, 1)],
+  cuc: [p('la-a', 0.9, 1), p('bui-nho', 1.8, 1), p('cuc', 3.3, 1)],
+  dua: [p('la-a', 0.88, 1), p('la-b', 1.5, 1), p('dua', 1.5, 1)],
+  tra: [p('la-a', 0.9, 1), p('bui-nho', 2.25, 1), p('bui', 2.75, 1)],
 };
 
 /** Dáng của một luống. Cây lạ → lá. */

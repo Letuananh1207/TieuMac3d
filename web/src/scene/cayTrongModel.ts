@@ -41,11 +41,12 @@ export const MAX_WIDTH: Readonly<Record<1 | 2 | 4, number>> = { 1: 0.95, 2: 0.62
  * cải ngọt ~0,4 m (lá) · củ cải ~0,4 m (lá) · bí ngô và dưa hấu: cả dây + quả (quả ∅ / dài ~0,35 m) cao ~0,55 m.
  * Cải / củ cải giữ gần mức người dùng đã chấp nhận ở V-220 (cải ≈ 0,7 m game).
  */
+/** Mỗi luống chỉ một cây (V-356, người dùng 2026-12-06 — trước cải / củ cải / cúc 4 khóm). */
 export const MODEL_LOOKS: Readonly<Record<string, ModelLook>> = {
-  cai: m(4, 0.4),
-  'cu-cai': m(4, 0.4),
+  cai: m(1, 0.4),
+  'cu-cai': m(1, 0.4),
   lua: m(1, 0.9),
-  cuc: m(4, 0.5),
+  cuc: m(1, 0.5),
   ngo: m(1, 1.8, 2.2),
   tra: m(1, 0.9),
   bi: m(1, 0.55),
