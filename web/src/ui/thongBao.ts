@@ -6,6 +6,7 @@
  * Lớp trên cảnh + HUD, dưới bảng; `pointer-events: none`. DOM dựng bằng `createElement`.
  */
 import { HangThongBao, MA_NHIEU_MON, NHIP, NHIP_DONG, NHIP_GIAM, type DangHien, type MonBao } from '../zones/thongBao';
+import { canhAm } from './canhAm';
 import { hinhImg } from './hinh';
 import './thongBao.css';
 
@@ -339,10 +340,16 @@ class ThongBao {
 }
 
 let mot: ThongBao | null = null;
+
+/** Tiếng xu (bản thu, `nhac/canh/xu.mp3`) — mua / bán / nhận / trừ Văn tiền. Chưa mở tiếng / file lỗi → im. */
+export function tiengXu(): void {
+  canhAm()?.phat('xu', 0.45, 0, 0.97 + Math.random() * 0.06);
+}
 const tb = (): ThongBao => (mot ??= new ThongBao());
 
 /** (a) Sự kiện — nhận món: hình to giữa màn rồi bay vào nút Túi đồ (`noticeItemCount`). */
 export function baoNhan(m: MonNhan): void {
+  if (m.taiCho || m.tien) tiengXu(); // mua / đổi tại quầy, nhận Văn tiền → tiếng xu (V-354, R-AM-10)
   tb().nhan(m);
 }
 

@@ -1,15 +1,27 @@
 /**
- * Tiếng vườn rau (R-AM-4) **tự tổng hợp** bằng Web Audio — không file, không mạng: rắc hạt, róc rách tưới, "tách" bắt sâu,
- * "pốc" nhổ cỏ, rắc phân, "ting" vừa chín, "bụp" thu. Dựng mẫu là hàm thuần (có test); lớp `VuonSound` chỉ nối nút. Màn che /
- * nền → im (`setMuted`, `suspend` — như R-AM-2); tiếng lỡ không phát bù. WebView chặn tiếng khi chưa chạm → mở ở lần chạm /
- * phím kế tiếp.
+ * Tiếng vườn rau (R-AM-4): rắc hạt, róc rách tưới, sột soạt bắt sâu, nhổ cỏ, rắc phân, "ting" vừa chín, thu. V-354: phát **bản thu
+ * thật** đóng gói (`nhac/canh/vuon-*.mp3` qua `canhAm.ts`); file không giải mã được → bản **tự tổng hợp** bằng Web Audio dưới đây
+ * (dự phòng — dựng mẫu là hàm thuần, có test). Màn che / nền → im (`setMuted`, `suspend` — như R-AM-2); tiếng lỡ không phát bù.
+ * WebView chặn tiếng khi chưa chạm → mở ở lần chạm / phím kế tiếp.
  */
+import { canhAm } from './canhAm';
 
 export type VuonTieng = 'rac' | 'tuoi' | 'tach' | 'poc' | 'phan' | 'ting' | 'bup';
 export const VUON_TIENG: readonly VuonTieng[] = ['rac', 'tuoi', 'tach', 'poc', 'phan', 'ting', 'bup'];
 
 /** Độ dài từng tiếng (s): rắc hạt / phân theo nhịp vung tay, tưới bằng lúc rót (WORK_FX tưới 0,3 → 1,0 s). */
 export const TIENG_LEN: Readonly<Record<VuonTieng, number>> = { rac: 0.4, tuoi: 0.75, tach: 0.08, poc: 0.16, phan: 0.42, ting: 0.9, bup: 0.22 };
+
+/** Bản thu của từng tiếng (`nhac/canh/<file>.mp3`) + âm lượng (file đã chuẩn ~−18 LUFS). */
+export const VUON_FILE: Readonly<Record<VuonTieng, { file: string; vol: number }>> = {
+  rac: { file: 'vuon-rac', vol: 0.55 },
+  tuoi: { file: 'vuon-tuoi', vol: 0.6 },
+  tach: { file: 'vuon-tach', vol: 0.6 },
+  poc: { file: 'vuon-nho', vol: 0.55 },
+  phan: { file: 'vuon-phan', vol: 0.5 },
+  ting: { file: 'vuon-ting', vol: 0.35 },
+  bup: { file: 'vuon-thu', vol: 0.6 },
+};
 
 /** Âm lượng riêng (so với nhau) — chuông "ting" nhỏ để không chói. */
 const GAIN: Readonly<Record<VuonTieng, number>> = { rac: 0.45, tuoi: 0.35, tach: 0.5, poc: 0.6, phan: 0.4, ting: 0.3, bup: 0.55 };
@@ -122,6 +134,12 @@ export class VuonSound {
 
   /** Phát tiếng [id] (âm lượng 0…1). Chưa mở tiếng / đang im / tab ẩn → bỏ. */
   play(id: VuonTieng, vol = 1): void {
+    if (this.muted || document.hidden) return;
+    const f = VUON_FILE[id];
+    const v = Math.min(1, Math.max(0, vol));
+    // bản thu thật; lệch cao độ nhẹ mỗi lần (không lặp y hệt) — chuông giữ nguyên
+    const r = canhAm()?.phat(f.file, v * f.vol, 0, id === 'ting' ? 1 : 0.95 + Math.random() * 0.1) ?? 'thieu';
+    if (r !== 'thieu') return;
     const ctx = this.ctx;
     const buf = this.bufs.get(id);
     if (!ctx || !buf || this.muted || ctx.state !== 'running' || document.hidden) return;

@@ -50,3 +50,35 @@ chuẩn âm lượng −20 LUFS (ffmpeg `loudnorm` hai lượt). Bộ bài theo 
 | `vung/tu-cam-thanh-1.mp3` | Rừng Nấm Tiên | "Meadow Thoughts" (đàn hạc độc tấu) · Écrivain | https://opengameart.org/content/meadow-thoughts | CC0 | 1:50 |
 | `vung/truong-thanh-1.mp3` | Đỉnh Hạc Bay | "Orient 5" (koto, piano) · Tozan | https://opengameart.org/content/orient-5 | CC0 | 1:50 |
 | `vung/to-lua-1.mp3` | Thành Cát Ngủ Quên | "Desert Loop" · iamoneabe | https://opengameart.org/content/desert-loop | CC0 | 1:01 |
+
+## Tiếng cảnh bản thu thật (V-354 — R-AM-3/4/9/10) — `canh/`
+
+Nguồn **Mixkit** (https://mixkit.co/free-sound-effects/), giấy phép **Mixkit Sound Effects Free License**
+(https://mixkit.co/license/#sfxFree): được đóng gói vào app / game, dùng thương mại, **không bắt ghi công**; **không được phát tán lại
+file như một kho âm riêng** (bán / chia sẻ lại nguyên file, đưa vào thư viện âm thanh khác). Vì vậy file chỉ nằm trong bản build của app,
+không đưa lên kho / trang tải riêng. Tải bản `https://assets.mixkit.co/active_storage/sfx/<id>/<id>-preview.mp3` (trang tìm theo số `<id>`).
+Đã đổi: mono 44,1 kHz; tiếng ngắn MP3 64 kbps, cắt im đầu, cắt ngắn + mờ cuối 60 ms, chuẩn ~−18 LUFS (đỉnh ≤ −1 dBFS); nền MP3 48 kbps,
+cắt 11,5–24 s, nối mờ 2,5–3 s đuôi vào đầu (công suất đều — lặp liền không nghe chỗ nối), chuẩn −22 LUFS. Đóng gói qua Vite, không tải mạng
+lúc chạy. Tổng ≈ 1,0 MB.
+
+| File | Dùng cho | Bản gốc Mixkit (id) | Đoạn lấy |
+|---|---|---|---|
+| `canh/chim-vuon.mp3` (24 s, lặp) | nền ngày Thôn Hạnh Hoa, Nhà của ta | "Morning sound in a garden" (2464) | 10–36,5 s |
+| `canh/chim-rung.mp3` (24 s, lặp) | nền ngày Khởi Nguyên Trấn, Thung Trúc, Rừng Nấm Tiên | "Birds in forest loop" (1239) | 4–30,5 s |
+| `canh/de-men.mp3` (24 s, lặp) | nền đêm (19:00 – 5:00) các vùng trên | "Summer night crickets loop" (1789) | 2–28,5 s |
+| `canh/gio-truc.mp3` (11,5 s, lặp) | gió lùa trúc Thung Trúc | "Breeze through the trees" (2427) | 0,5–14,5 s |
+| `canh/gio-nui.mp3` (24 s, lặp) | gió núi Đỉnh Hạc Bay, Thành Cát Ngủ Quên | "Wind in the top of the mountain" (1267) | 2–29 s |
+| `canh/nuoc.mp3` (20 s, lặp) | róc rách mương Khúc Thuỷ Đài (R-AM-3) | "Water flowing ambience loop" (3126) | 3–25,5 s |
+| `canh/mua.mp3` (12 s, lặp) | mưa phùn Thung Trúc (R-AM-3) | "Light rain loop" (2393) | 0,5–15 s |
+| `canh/trau-1.mp3`, `trau-2` | trâu (phát chậm 0,85 — trầm), bò nông trại | "Cow single moo" (1747), "Cow moo" (1744) | cả tiếng |
+| `canh/de-1.mp3`, `de-2` | dê | "Goat single baa" (1760), "Farm goat baa" (1763) | cả tiếng |
+| `canh/ga-1.mp3`, `ga-2`, `ga-gay` | gà cục tác, gà trống gáy sớm | "Chickens clucking short" (1772), "Chickens crying" (1766), "Short rooster crowing" (2470) | cả tiếng |
+| `canh/vuon-rac.mp3` | gieo hạt (R-AM-4) | "Sand swish" (1494) | 0–1,1 s |
+| `canh/vuon-tuoi.mp3` | tưới | "Water garden sprinkler" (1305) | 0,3–1,4 s |
+| `canh/vuon-tach.mp3` | bắt sâu (sột soạt lá) | "Dry leaves sound" (2428) | 0–0,47 s |
+| `canh/vuon-nho.mp3` | nhổ cỏ | "Handling grass" (1925) | 12,8–13,6 s |
+| `canh/vuon-phan.mp3` | bón phân | "Garden digging" (1917) | 0–0,45 s |
+| `canh/vuon-thu.mp3` | thu hoạch | "Garden digging single" (1916) | 0–0,42 s |
+| `canh/vuon-ting.mp3` | cây vừa chín | "Relaxing bell chime" (3109) | 0–1,1 s |
+| `canh/mang-be.mp3` | "rắc" hái măng (R-AM-3, R-MANG-3) | "Twig breaking" (2945) | 0–0,6 s |
+| `canh/xu.mp3` | mua / đổi tại quầy, nhận / trừ Văn tiền | "Coins handling" (1939) | 0–0,6 s |

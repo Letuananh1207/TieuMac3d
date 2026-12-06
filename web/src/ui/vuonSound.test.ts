@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TIENG_LEN, VUON_TIENG, vuonSamples } from './vuonSound';
+import { TIENG_LEN, VUON_FILE, VUON_TIENG, vuonSamples } from './vuonSound';
 
 const peak = (a: Float32Array, from = 0, to = a.length): number => {
   let m = 0;
@@ -45,5 +45,16 @@ describe('R-AM-4: tiếng vườn tự tổng hợp', () => {
     const rate = 8000;
     const t = vuonSamples('tuoi', rate);
     for (const s of [0.1, 0.3, 0.5]) expect(peak(t, s * rate, (s + 0.05) * rate)).toBeGreaterThan(0.2);
+  });
+});
+
+describe('R-AM-4 bản thu thật (V-354)', () => {
+  it('mỗi tiếng vườn một file riêng, âm lượng 0…1', () => {
+    const files = VUON_TIENG.map((v) => VUON_FILE[v].file);
+    expect(new Set(files).size).toBe(VUON_TIENG.length);
+    for (const v of VUON_TIENG) {
+      expect(VUON_FILE[v].vol).toBeGreaterThan(0);
+      expect(VUON_FILE[v].vol).toBeLessThanOrEqual(1);
+    }
   });
 });

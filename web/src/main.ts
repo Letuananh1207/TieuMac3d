@@ -90,6 +90,8 @@ import { NHAC_VUNG_VOL } from './zones/nhacVung';
 import { journeyLine } from './zones/tranSu';
 import { AmbientMusic } from './ui/ambientMusic';
 import { NhacVung } from './nhacVung';
+import { TiengCanh } from './tiengCanh';
+import { canhAm } from './ui/canhAm';
 import { HomeDecor } from './homeDecor';
 import { HomeGarden } from './homeGarden';
 import { BaoQuat, measureCover, overviewView } from './baoQuat';
@@ -285,6 +287,11 @@ async function boot(): Promise<void> {
   let running = true;
   let music: AmbientMusic | null = null; // nhạc nền trà lâu — dựng bên dưới (R-NHAC-1)
   const nhacVung = new NhacVung(SCENE.id); // nhạc nền vùng (R-NHAC-3/4) — nhacVung.ts
+  // tiếng cảnh (V-354): nền theo vùng (R-AM-10) + con vật kêu (R-AM-9: trâu, dê ở làng; gà, bò nông trại) — tiengCanh.ts
+  const tiengCanh = new TiengCanh(SCENE.id, () => [
+    ...(spec.langQue.enabled ? spec.langQue.animals.map((a) => ({ loai: a.kind, x: a.x, z: a.z })) : []),
+    ...(world.farm ? (['ga', 'bo'] as const).flatMap((k) => world.farm?.animals()[k].map((p) => ({ loai: k, x: p.x, z: p.z })) ?? []) : []),
+  ]);
   let town: TownNpcs | null = null; // Tiểu Líu Lo + Lão Canh — dựng bên dưới (townNpcs.ts)
   let tieuNhi: TieuNhi | null = null; // tiểu nhị mang trà (R-TRA-1) — dựng bên dưới (tieuNhi.ts)
   let biaNgam: BiaNgam | null = null; // ngâm đọc bia Vườn Bia (R-AM-8) — biaNgam.ts
@@ -303,6 +310,7 @@ async function boot(): Promise<void> {
     danTranh?.setRunning(want); // tiếng đàn cũng vậy (R-AM-2)
     biaNgam?.setRunning(want); // ngâm bia (R-AM-8)
     mini?.setRunning(want); // tiếng Trúc Lâm (R-AM-3)
+    canhAm()?.setRunning(want); // tiếng cảnh thu thật (R-AM-3/4/9/10)
     if (want) {
       clock.getDelta(); // bỏ khoảng thời gian đã dừng
       requestAnimationFrame(tick);
@@ -1296,6 +1304,14 @@ async function boot(): Promise<void> {
       nhuong: Math.max(teaFloors.length ? traLau : 0, danTranh?.muc ?? 0),
       ngam: !!biaNgam?.dangNgam,
     });
+    tiengCanh.update({
+      dt,
+      gio: ngayDem.hour,
+      player: pos,
+      camera,
+      im: paused || covered || loading.active || travelling || lopHoc.isOpen || sachMau.isOpen || doiQua.isOpen || !!tro?.active || gamePlay.active || !!mini?.active,
+      trongNha: !!room,
+    }); // nền vùng + con vật (R-AM-9/10)
     actions.update({
       hidden: paused || covered || loading.active || mapOpen || areaMap.open || talking,
       air: player.state.air,

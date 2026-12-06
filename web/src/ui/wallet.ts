@@ -5,7 +5,7 @@
  * Flutter). Bỏ xu nhỏ bay lên đỉnh màn + nhãn viên kính (luồng cũ). Số liệu do Flutter trả (`getProgress`, `earnGame`) — ở đây không tính tiền.
  */
 import { lyDoTien } from '../zones/wallet';
-import { baoNhan, baoTin } from './thongBao';
+import { baoNhan, baoTin, tiengXu } from './thongBao';
 import './wallet.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -71,6 +71,8 @@ export class WalletHud {
 export function baoTien(fx: WalletFx): void {
   const lyDo = lyDoTien(fx.label);
   if (fx.amount > 0) baoNhan({ id: 'van-tien', ten: 'Văn tiền', n: fx.amount, tien: true, lyDo, ve: (s) => coinIcon(s) }); // noticeCoin
-  else if (fx.amount < 0) baoTin(`−${-fx.amount} Văn tiền · ${lyDo}`, () => coinIcon(26)); // noticeCoinSpend
-  else baoTin(fx.label);
+  else if (fx.amount < 0) {
+    tiengXu(); // trừ Văn tiền (mua, cho…) — V-354
+    baoTin(`−${-fx.amount} Văn tiền · ${lyDo}`, () => coinIcon(26)); // noticeCoinSpend
+  } else baoTin(fx.label);
 }

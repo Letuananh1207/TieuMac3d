@@ -1,8 +1,10 @@
 /**
- * Tiếng Trúc Lâm (R-AM-3) **tự tổng hợp** bằng Web Audio — không file, không mạng: róc rách mương (nhiễu hồng lọc dải,
- * lặp), mưa phùn (nhiễu trắng lọc cao, lặp), gỗ "cạch" khi chén lệnh dừng, "rắc" khi hái măng. Phần dựng mẫu + âm lượng
- * là hàm thuần (có test); lớp `LamSound` chỉ nối nút. WebView chặn tiếng khi chưa chạm → mở ở lần chạm / phím kế tiếp.
+ * Tiếng Trúc Lâm (R-AM-3): róc rách mương, mưa phùn, "rắc" khi hái măng, sáo gió quanh tháp. V-354: róc rách, mưa, "rắc" là **bản thu
+ * thật** đóng gói (`nhac/canh/nuoc|mua|mang-be.mp3` qua `canhAm.ts`); file không giải mã được → bản **tự tổng hợp** (nhiễu lọc) dưới
+ * đây làm dự phòng. Sáo gió vẫn tự tổng hợp (nhạc cụ của tháp). Phần dựng mẫu + âm lượng là hàm thuần (có test); lớp `LamSound`
+ * chỉ nối nút. WebView chặn tiếng khi chưa chạm → mở ở lần chạm / phím kế tiếp.
  */
+import { canhAm } from './canhAm';
 
 /** Róc rách: gần hơn chừng này (m) → đầy; xa từ `WATER_SILENT` trở lên → tắt (R-AM-3). */
 export const WATER_FULL = 4;
@@ -150,13 +152,18 @@ export class LamSound {
   setLevels(water: number, rain: number, flute = 0): void {
     const c = (v: number): number => Math.min(1, Math.max(0, v));
     this.levels = { water: c(water), rain: c(rain), flute: c(flute) };
-    if (this.water) this.water.gain.value = this.levels.water * 0.35;
-    if (this.rain) this.rain.gain.value = this.levels.rain;
+    // bản thu (mức đã cân với nhạc vùng); file hỏng → bản tổng hợp
+    const am = canhAm();
+    const fileWater = !!this.withWater && !!am?.nen('nuoc', this.levels.water * 0.45);
+    const fileRain = !!this.withRain && !!am?.nen('mua', this.levels.rain * 0.7);
+    if (this.water) this.water.gain.value = fileWater ? 0 : this.levels.water * 0.35;
+    if (this.rain) this.rain.gain.value = fileRain ? 0 : this.levels.rain;
     if (this.flute) this.flute.gain.value = this.levels.flute * 0.18;
   }
 
   snap(vol = 1): void {
-    this.once(this.snapBuf, vol * 0.7);
+    const r = canhAm()?.phat('mang-be', vol * 0.8, 0, 0.95 + Math.random() * 0.1) ?? 'thieu';
+    if (r === 'thieu') this.once(this.snapBuf, vol * 0.7);
   }
 
   suspend(): void {
