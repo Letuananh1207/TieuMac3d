@@ -158,6 +158,19 @@ trung tâm / trường và cấp cao hơn (HSK 3–4 là cấp du học hay cầ
    đo thì không biết qua giai đoạn chưa.
 8. **Đóng băng tính năng**: từ nay tới thử kín chỉ làm việc trong §5 "PHẢI" + sửa lỗi? → *Đề xuất: có* (cảnh đẹp thêm để sau).
 
+### Đã chốt (người dùng, 2026-12-06)
+
+| # | Câu | Chốt | Khác đề xuất? |
+|---|---|---|---|
+| 1 | Mũi nhọn | HS/SV mới học HSK 1–3; người đi làm GĐ3 | theo đề xuất |
+| 2 | Pháp lý | **Để sau, gần ra mắt** mới hỏi luật sư / G4 | khác — rủi ro lùi ngày lên store, nhắc lại trước thử kín |
+| 3 | Giá | **Tạm thời miễn phí**; chưa làm mua trong app | khác — bỏ "mua trong app + khôi phục" khỏi danh sách PHẢI |
+| 4 | Phạm vi ra mắt | **Mở hết các vùng** đã có (không khoá "sắp mở") | khác — vùng có sẵn giữ mở; không làm thêm vùng mới |
+| 5 | Giáo trình | Bám đề cương HSK 3.0 + bài tự soạn; không chép bài khoá, không nêu tên sách | theo đề xuất |
+| 6 | Cơ chế thầy (V-333) | Vòng "giảng → 2 trò → thử thách → dấu ấn", làm **Thung Trúc trước** rồi nhân ra | theo đề xuất |
+| 7 | Chỉ số | Firebase Analytics ẩn danh, có hỏi đồng ý — bật lúc thử kín | theo đề xuất |
+| 8 | Đóng băng | Từ nay tới thử kín chỉ làm việc PHẢI (§5) + sửa lỗi; cảnh đẹp thêm để sau | theo đề xuất |
+
 ## Nguồn
 
 1. Korea Times (09/2026) — 146.000 lượt thi HSK ở VN năm 2025, đông nhất thế giới: https://koreatimes.co.kr/world/20260917/from-korean-to-chinese-vietnams-language-learners-follow-the-jobs
