@@ -22,9 +22,7 @@
   body.ban-may .tb-cell{flex:none;position:relative;width:66px;min-width:0;height:var(--tb-h);padding:0;justify-content:flex-start;gap:0;background:transparent;border-radius:0;cursor:pointer;transition:transform .12s ease}
   body.ban-may .tb-troChuyen{display:flex}
   /* thứ tự hàng: Bản đồ · Trò chuyện · Biểu cảm · Về nhà · Túi đồ · Sổ từ (V-74/76/77) */
-  body.ban-may .tb-troChuyen{order:-2}
-  body.ban-may .tb-banDo{order:-3}
-  body.ban-may .tb-bieuCam{order:-1}
+  body.ban-may .tb-troChuyen{order:1}
   body.ban-may .tb-disc{width:56px;height:56px;margin:0 auto}
   body.ban-may .tb-disc .hinh{width:56px;height:56px;filter:var(--hinh-shadow);transition:transform .12s ease,filter .12s}
   /* nhãn: chữ trắng viền bóng mềm, không nền (V-100 A) */

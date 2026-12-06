@@ -8,7 +8,7 @@
 export type ToolId = 'banDo' | 'veNha' | 'bieuCam' | 'tuiDo' | 'soTu';
 
 /** Thứ tự trên thanh, trái → phải (R-THANH-1). */
-export const TOOL_ORDER: readonly ToolId[] = ['banDo', 'veNha', 'bieuCam', 'tuiDo', 'soTu'];
+export const TOOL_ORDER: readonly ToolId[] = ['banDo', 'veNha', 'soTu', 'bieuCam', 'tuiDo']; // V-344: Bản đồ · Về nhà · Sổ từ · Biểu cảm · Túi đồ (· Trò chuyện cuối — bản máy tính)
 
 /** Tên nút (chỉ tiếng Việt — R-HUD-4). */
 export const TOOL_NAMES: Record<ToolId, string> = {

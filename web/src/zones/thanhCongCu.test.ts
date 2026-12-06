@@ -22,7 +22,7 @@ const at = (o: Partial<ToolContext>): ToolContext => ({ ...base, ...o });
 
 describe('thanh công cụ (R-THANH-1)', () => {
   it('R-THANH-1: 5 nút theo thứ tự, tên tiếng Việt (ô cuối Sổ từ — V-153); 2 từ mới chưa xem → hiện, Sổ từ chấm 2', () => {
-    expect(TOOL_ORDER.map((id) => TOOL_NAMES[id])).toEqual(['Bản đồ', 'Về nhà', 'Biểu cảm', 'Túi đồ', 'Sổ từ']);
+    expect(TOOL_ORDER.map((id) => TOOL_NAMES[id])).toEqual(['Bản đồ', 'Về nhà', 'Sổ từ', 'Biểu cảm', 'Túi đồ']);
     for (const id of TOOL_ORDER) expect(TOOL_NAMES[id]).not.toMatch(/\p{Script=Han}/u); // R-HUD-4
     const v = toolbarView(at({ soTuMoi: 2 }));
     expect(v.visible).toBe(true);
