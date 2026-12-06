@@ -87,11 +87,7 @@ import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
 import { GIAO_TRINH_HSK12 } from './zones/giaoTrinh/hsk12';
 import { BAI_HOC } from './zones/tuVung/bai';
 import { napMoiCap, TU_VUNG } from './zones/tuVung/tu';
-import { musicVolume, TRACKS } from './zones/music';
-import { NHAC_VUNG_VOL } from './zones/nhacVung';
 import { journeyLine } from './zones/tranSu';
-import { AmbientMusic } from './ui/ambientMusic';
-import { NhacVung } from './nhacVung';
 import { TiengCanh } from './tiengCanh';
 import { canhAm } from './ui/canhAm';
 import { HomeDecor } from './homeDecor';
@@ -121,8 +117,6 @@ installCursors(cursorArrow, cursorButton);
 
 /** Nhãn tên cao hơn đỉnh búi tóc đệ tử (~2,2 m) một chút. */
 const NAME_TAG_HEIGHT = 2.5;
-/** file nhạc đóng gói (R-NHAC-1): đường dẫn `./nhac/<file>` → URL sau build */
-const MUSIC_URLS = import.meta.glob('./nhac/*.{ogg,mp3,wav,m4a}', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 
 async function boot(): Promise<void> {
   // mỗi vùng một cảnh: ?vung=<mã> (không có = tông môn); về nhà: ?tu=<mã vùng vừa rời> (R-HANH-2);
@@ -287,8 +281,6 @@ async function boot(): Promise<void> {
   // dừng hẳn vòng lặp khi app xuống nền (Flutter gửi `lifecycle`) hoặc tab bị ẩn — đỡ tốn pin (mốc 4)
   let appHidden = false;
   let running = true;
-  let music: AmbientMusic | null = null; // nhạc nền trà lâu — dựng bên dưới (R-NHAC-1)
-  const nhacVung = new NhacVung(SCENE.id); // nhạc nền vùng (R-NHAC-3/4) — nhacVung.ts
   // tiếng cảnh (V-354): nền theo vùng (R-AM-10) + con vật kêu (R-AM-9: trâu, dê ở làng; gà, bò nông trại) — tiengCanh.ts
   const tiengCanh = new TiengCanh(SCENE.id, () => [
     ...(spec.langQue.enabled ? spec.langQue.animals.map((a) => ({ loai: a.kind, x: a.x, z: a.z })) : []),
@@ -306,8 +298,6 @@ async function boot(): Promise<void> {
     const want = !appHidden && !document.hidden;
     if (want === running) return;
     running = want;
-    if (!want) music?.stopNow(); // app xuống nền / tab ẩn → nhạc dừng (R-NHAC-1)
-    if (!want) nhacVung.stopNow(); // nhạc vùng cũng vậy (R-NHAC-3)
     town?.setRunning(want); // tiếng mõ im khi nền / tab ẩn (R-AM-1)
     danTranh?.setRunning(want); // tiếng đàn cũng vậy (R-AM-2)
     biaNgam?.setRunning(want); // ngâm bia (R-AM-8)
@@ -435,10 +425,6 @@ async function boot(): Promise<void> {
   };
   const seatButton = new SeatButton<SeatPick>((spot) => sitAt(spot));
   const choCa = new ChoCa(scene, world.feeds, spec.water, groundAt, player); // cho cá ăn ở thuỷ tạ Mặc Trì (R-AO-1, V-317)
-  // nhạc nền trà lâu (R-NHAC-1): đài phát theo giờ thật, âm lượng theo khoảng cách tới sàn trà lâu
-  const teaIds = new Set(spec.buildings.filter((b) => b.kind === 'tra-lau').map((b) => b.id));
-  const teaFloors = world.rooms.filter((r) => teaIds.has(r.zoneId)).map((r) => r.floor);
-  music = teaFloors.length > 0 ? new AmbientMusic(TRACKS, (f) => MUSIC_URLS[`./nhac/${f}`], undefined, NHAC_VUNG_VOL) : null;
   const seatGlow = addSeatGlow(scene, spec.lanternStyle.trim);
   // Nhà của ta: trang trí tự do + nút "Trang trí" (R-NHA-2/3/4/6/7 — V-69, thiết kế 2026-11-15.42) — chỉ cảnh có `decorArea`
   const decor: HomeDecor | null = spec.decorArea
@@ -1298,16 +1284,6 @@ async function boot(): Promise<void> {
     garden?.frame(camera, hudBusy, dt);
     nong?.update(dt, pos, camera, !gardenHudShown(hudBusy) || !!garden?.active); // nút nổi nông trại ẩn như HUD vườn (R-NONG-1)
     seatGlow.update(dt);
-    // mở bài học / ôn / bảng, màn tải → nhạc tắt dần; đóng → phát tiếp theo giờ (R-NHAC-1)
-    const traLau = paused || covered || loading.active ? 0 : musicVolume(teaFloors, pos.x, pos.z);
-    music?.update(dt, traLau);
-    // nhạc vùng (R-NHAC-3/4): nhường trà lâu / đàn tranh / ngâm bia; trò chơi 2D, màn che, đổi vùng → tắt dần
-    nhacVung.update(dt, {
-      che: paused || covered || loading.active || travelling || lopHoc.isOpen || sachMau.isOpen || doiQua.isOpen,
-      tro: !!tro?.active || gamePlay.active || !!mini?.active,
-      nhuong: Math.max(teaFloors.length ? traLau : 0, danTranh?.muc ?? 0),
-      ngam: !!biaNgam?.dangNgam,
-    });
     tiengCanh.update({
       dt,
       gio: ngayDem.hour,

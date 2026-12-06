@@ -1,7 +1,7 @@
 /**
  * Trà lâu 茶樓 (`tra-lau`, bản mẫu design/source/TienIch-kien-truc.dc.html): hai tầng, 3 gian. Tầng 1 mở hết mặt
  * tiền (chỉ cột) — đi vào ngồi được: 3 bàn trà, mỗi bàn 4 đôn ngồi được (R-NHAC-2), quầy trà sát tường sau, cầm án góc sau
- * – tây; nhạc nền (R-NHAC-1) phát ở `main.ts` theo sàn nhà này. Lên được tầng 2 (R-VA-3) bằng thang
+ * – tây. Lên được tầng 2 (R-VA-3) bằng thang
  * thẳng ngoài trời dọc đầu hồi phải (`cau_thang.ts`, như Tàng Thư Các — L-6); tầng 2 **mở bốn phía** — chỉ cột +
  * lan can gỗ thấp — 18 chỗ ngồi được (R-VA-4): 2 sập trà sát tường sau, 4 ghế đơn sát lan can quay ra ngoài, 1 bàn dài
  * tụ hội 6 chỗ, 2 bàn trà đôi; dải phía đông (lối từ cầu nối thang) để trống. Hiên lửng (腰檐) giữa hai tầng; mái yết sơn;

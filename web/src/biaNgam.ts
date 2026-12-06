@@ -69,11 +69,6 @@ export class BiaNgam {
   }
 
   /** Nút loa đang hiện (phím E — R-DIEU-10): chỗ bia + ô phím; ẩn → `null`. */
-  /** Đang ngâm một bia — nhạc vùng hạ xuống cho nghe rõ (R-NHAC-4). */
-  get dangNgam(): boolean {
-    return !!this.audio && !this.audio.paused;
-  }
-
   get nutE(): { x: number; z: number; phim: HTMLElement } | null {
     const s = this.nut.current;
     return s ? { x: s.x, z: s.z, phim: this.nut.phim } : null;
