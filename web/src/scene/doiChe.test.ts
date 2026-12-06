@@ -75,7 +75,7 @@ describe('luống chè Đồi Chè (V-46)', () => {
     const row = KNT.teaRows[0];
     const bs = teaBushes(row, KNT.teaStyle);
     const b = KNT.teaStyle.bush;
-    expect(bs.length).toBeGreaterThanOrEqual(6);
+    expect(bs.length).toBe(5); // bụi to, kéo dài theo luống (V-341 phương án a)
     expect(bs[0].x - b.length / 2).toBeCloseTo(row.from[0]);
     expect(bs[bs.length - 1].x + b.length / 2).toBeCloseTo(row.to[0]);
     for (let i = 1; i < bs.length; i++) expect(bs[i].x - bs[i - 1].x).toBeLessThan(b.length); // chồng nhau, không hở
@@ -86,7 +86,7 @@ describe('luống chè Đồi Chè (V-46)', () => {
     expect(checkTea({ teaRows: KNT.teaRows, teaStyle: { ...KNT.teaStyle, bush: { ...b, length: 0.3, spacing: 0.5 } } }).join()).toContain('bush.length');
   });
 
-  it('V-341 ngân sách: bụi chè bui-che.glb (biến thể nhẹ của cay-tra.glb) — một InstancedMesh (1 draw call), cả đồi ≤ 60k tam giác; bụi cao đúng luống, xoay ngẫu nhiên, cỡ ±10 %', () => {
+  it('V-341 ngân sách: bụi chè bui-che.glb (biến thể nhẹ của cay-tra.glb) — một InstancedMesh (1 draw call), cả đồi ≤ 60k tam giác; bụi dẹt thấp hơn luống, kéo dài theo luống, cỡ ±10 %', () => {
     const file = new URL('../../../design/models/thuc-vat/bui-che.glb', import.meta.url);
     expect(statSync(file).size).toBeLessThan(20 * 1024);
     const n = KNT.teaRows.reduce((a, r) => a + teaBushes(r, KNT.teaStyle).length, 0);
@@ -97,13 +97,11 @@ describe('luống chè Đồi Chè (V-46)', () => {
     const p = new THREE.Vector3();
     const q = new THREE.Quaternion();
     const sc = new THREE.Vector3();
-    const angles = new Set<number>();
     for (const m of matrices) {
       m.decompose(p, q, sc);
       expect(sc.y).toBeLessThanOrEqual(KNT.teaStyle.height * 1.06 + 0.05); // không cao quá hông
-      angles.add(Math.round(new THREE.Euler().setFromQuaternion(q).y * 10));
+      expect(sc.x).toBeGreaterThan(sc.z); // dài theo luống (luống KNT chạy theo x)
     }
-    expect(angles.size).toBeGreaterThan(10);
     // hình chuẩn hoá: cao 1, chân y 0; mặt trên có đọt non
     const geo = fallbackBush(KNT.teaStyle);
     geo.computeBoundingBox();

@@ -1846,7 +1846,7 @@ export const DEFAULT_SCENE: SceneSpec = {
     butterflies: 24,
     butterflyColors: ['#fff6e5', '#f6cf5e', '#f4a7b9'],
     mist: { from: 5, to: 9, opacity: 0.5, color: '#f4f1ea' },
-    bush: { spacing: 0.75, length: 1.05, shoots: 0.35, shoot: '#c2d85a', bow: 0.1 },
+    bush: { spacing: 1.1, length: 1.5, shoots: 0.35, shoot: '#c2d85a', bow: 0.1 },
   },
   camera: {
     fov: 55,

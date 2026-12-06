@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Bụi chè cho Đồi Chè (V-341) từ cây chè nông trại `design/models/cay-tra.glb` (Tripo — không sửa file gốc):
-//   cd web && node scripts/model-bui-che.mjs ../design/models/cay-tra.glb --ra ../design/models/thuc-vat/bui-che.glb [--tam-giac 800] [--sai-so 0.08]
-// Làm: texture → màu đỉnh COLOR_0 (tuyến tính), bỏ UV / texture; bỏ ụ đất dưới chân (tam giác thấp, màu nâu, xa trục gốc);
+//   cd web && node scripts/model-bui-che.mjs ../design/models/cay-tra.glb --ra ../design/models/thuc-vat/bui-che.glb [--tam-giac 1200] [--sai-so 0.05] [--giu-canh]
+// Làm: texture → màu đỉnh COLOR_0 (tuyến tính), bỏ UV / texture; bỏ ụ đất dưới chân (tam giác thấp, màu nâu, xa trục gốc)
+// và cành trơ nâu phía trên;
 // bớt hoa trắng (giữ tỉ lệ `--hoa`, phần còn lại tô màu lá quanh đó); hàn đỉnh, giảm còn ~`--tam-giac` tam giác
 // (meshoptimizer), nén meshopt. Chạy offline (gói npm đã ghim).
 import { mkdirSync, statSync } from 'node:fs';
@@ -19,10 +20,10 @@ const opt = (name, def) => {
 };
 const input = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
 const outArg = opt('ra');
-const target = Number(opt('tam-giac', '800'));
+const target = Number(opt('tam-giac', '1200'));
 const keepFlowers = Number(opt('hoa', '0.25'));
 if (!input || !outArg) {
-  console.error('Cách dùng: node scripts/model-bui-che.mjs <cay-tra.glb> --ra <bui-che.glb> [--tam-giac 800] [--sai-so 0.08] [--hoa 0.25]');
+  console.error('Cách dùng: node scripts/model-bui-che.mjs <cay-tra.glb> --ra <bui-che.glb> [--tam-giac 1200] [--sai-so 0.05] [--giu-canh] [--hoa 0.25]');
   process.exit(1);
 }
 const out = resolve(outArg);
@@ -90,7 +91,9 @@ for (const prim of prims(doc)) {
       if (brown(c)) nb++;
     }
     const soil = sy < y0 + H * 0.22 && nb >= 2 && sr > R * 0.12;
-    if (soil) droppedSoil++;
+    // cành trơ: tam giác nâu cao hơn gốc (> 35 % chiều cao) — lá che, bỏ cho tán dày đọc ra lá (`--giu-canh` để giữ)
+    const branch = !args.includes('--giu-canh') && nb >= 2 && sy > y0 + H * 0.35;
+    if (soil || branch) droppedSoil++;
     else keep.push(...ids);
   }
   idx.setArray(new Uint32Array(keep));
@@ -108,7 +111,7 @@ for (const prim of prims(doc)) {
   }
   console.log(`cỡ: cao ${H.toFixed(3)}, bán kính ${R.toFixed(3)}`);
 }
-console.log(`Bỏ ${droppedSoil} tam giác ụ đất · ${flowers} đỉnh hoa (giữ ~${Math.round(keepFlowers * 100)} %)`);
+console.log(`Bỏ ${droppedSoil} tam giác ụ đất + cành trơ · ${flowers} đỉnh hoa (giữ ~${Math.round(keepFlowers * 100)} %)`);
 // đường nối UV: đỉnh trùng chỗ khác màu → hàn không được, giảm tam giác kẹt. Lấy màu trung bình theo vị trí rồi mới hàn.
 for (const prim of prims(doc)) {
   const pos = prim.getAttribute('POSITION');
@@ -132,7 +135,7 @@ for (const prim of prims(doc)) {
 }
 await doc.transform(prune(), weld());
 const before = tris(doc);
-await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / before), error: Number(opt('sai-so', '0.08')) }));
+await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / before), error: Number(opt('sai-so', '0.05')) }));
 await doc.transform(prune(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
 mkdirSync(dirname(out), { recursive: true });
 await io.write(out, doc);

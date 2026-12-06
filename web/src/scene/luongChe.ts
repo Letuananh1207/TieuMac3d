@@ -1,8 +1,8 @@
 /**
  * Luống chè (V-46; V-341 dùng bụi chè thật): mỗi luống là hàng bụi chè đặt khít nhau (`teaBushes`) để tán chạm thành hàng
  * liền như luống chè xén. Hình bụi `design/models/thuc-vat/bui-che.glb` — biến thể nhẹ của cây chè nông trại `cay-tra.glb`
- * (Tripo; bỏ ụ đất, ~750 tam giác, màu đỉnh — `web/scripts/model-bui-che.mjs`). Mọi bụi một `InstancedMesh` (1 draw call):
- * xoay ngẫu nhiên quanh trục đứng, lệch cỡ ±10 %, ép dẹt theo chiều cao luống (mặt hái). Màu tô lại theo độ cao từ đặc tả
+ * (Tripo; bỏ ụ đất, ~1 190 tam giác, bỏ cành trơ, màu đỉnh — `web/scripts/model-bui-che.mjs`). Mọi bụi một `InstancedMesh` (1 draw call):
+ * kéo dài theo trục luống cho tán chạm liền, xoay 0 / 180° ± 11°, lệch cỡ ±10 %, ép dẹt (mặt hái). Màu tô lại theo độ cao từ đặc tả
  * (`teaStyle.colors`: chân tối — bóng nướng → sườn → mặt hái) nhân độ sáng gốc của lá, đọt non vàng chanh lốm đốm mặt trên;
  * gốc nâu giữ màu model. Gió: vật liệu mềm, chỉ ngọn lay, pha theo toạ độ đỉnh. Hình nạp sau (Vite gói file — offline);
  * va chạm đăng ký ngay lúc dựng (một hộp thấp mỗi luống — như cũ).
@@ -25,8 +25,10 @@ const MODEL_URL = MODELS['../../../design/models/thuc-vat/bui-che.glb'] ?? null;
 
 /** chìm chân bụi xuống đất một chút để không hở trên đất hơi gồ */
 const SINK = 0.04;
-/** trần tam giác mỗi bụi (bui-che.glb 752) — ngân sách cả đồi ≤ 60k */
-export const BUSH_TRIS = 800;
+/** trần tam giác mỗi bụi (bui-che.glb 1 189) — ngân sách cả đồi ≤ 60k */
+/** ép dẹt: bụi cao bằng bao nhiêu phần chiều cao luống (mặt hái xén) */
+const FLAT = 0.85;
+export const BUSH_TRIS = 1200;
 
 export interface TeaRows {
   mesh: THREE.InstancedMesh;
@@ -96,7 +98,7 @@ async function loadBush(url: string, st: TeaStyle): Promise<THREE.BufferGeometry
   return shapeTeaBush(meshes[0].geometry, st);
 }
 
-/** Đặt từng bụi: vị trí lệch nhẹ, xoay ngẫu nhiên quanh trục đứng, cỡ ±10 %, cao theo luống (dẹt — mặt hái). */
+/** Đặt từng bụi: vị trí lệch nhẹ, kéo dài theo luống, xoay 0 / 180° ± 11°, cỡ ±10 %, dẹt (mặt hái). */
 export function teaBushMatrices(rows: TeaRowSpec[], st: TeaStyle, groundY: GroundY = () => 0): { matrices: THREE.Matrix4[]; tints: number[] } {
   const rand = seededRandom(rows.length * 131 + 7);
   const matrices: THREE.Matrix4[] = [];
@@ -109,11 +111,12 @@ export function teaBushMatrices(rows: TeaRowSpec[], st: TeaStyle, groundY: Groun
       const x = b.x + (b.alongX ? j : (rand() - 0.5) * 0.05);
       const z = b.z + (b.alongX ? (rand() - 0.5) * 0.05 : j);
       const s = 0.9 + rand() * 0.2;
-      // tán tròn xoay tự do: bề ngang = trung bình dài bụi / bề ngang luống
-      const r = ((b.width * 1.12 + st.bush.length) / 2) * s;
-      const h = b.height * (0.95 + rand() * 0.1) + SINK;
-      q.setFromAxisAngle(up, rand() * Math.PI * 2);
-      matrices.push(new THREE.Matrix4().compose(new THREE.Vector3(x, groundY(x, z) - SINK, z), q, new THREE.Vector3(r, h, r)));
+      // kéo dài theo trục luống (tán bụi kề chạm nhau thành luống liền), ép dẹt mặt hái; xoay 0 / 180° ± 11° quanh trục đứng
+      const l = st.bush.length * s;
+      const w = b.width * 1.15 * s;
+      const h = b.height * FLAT * (0.95 + rand() * 0.1) + SINK;
+      q.setFromAxisAngle(up, (b.alongX ? 0 : Math.PI / 2) + (rand() < 0.5 ? 0 : Math.PI) + (rand() - 0.5) * 0.4);
+      matrices.push(new THREE.Matrix4().compose(new THREE.Vector3(x, groundY(x, z) - SINK, z), q, new THREE.Vector3(l, h, w)));
       tints.push(0.92 + rand() * 0.14);
     }
   return { matrices, tints };
