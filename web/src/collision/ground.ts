@@ -44,7 +44,7 @@ export interface Pad {
 const TAU = Math.PI * 2;
 
 /** Mặt tấm `p` tại (x, z) cao bao nhiêu; ngoài tấm → `null`. Thang xoắn chọn vòng cao nhất chân với tới (`fromY`). */
-function surfaceY(p: Pad, x: number, z: number, fromY?: number): number | null {
+export function surfaceY(p: Pad, x: number, z: number, fromY?: number): number | null {
   if (!(x >= p.minX && x <= p.maxX && z >= p.minZ && z <= p.maxZ)) return null;
   const cx = (p.minX + p.maxX) / 2;
   const cz = (p.minZ + p.maxZ) / 2;
@@ -83,8 +83,9 @@ function padSlope(p: Pad, x: number, z: number): number {
 /** Địa hình + tấm. Tấm khai báo trước thắng khi chồng nhau; ngoài mọi tấm → `base` (thiếu = phẳng y 0). */
 export class LayeredGround implements Ground {
   constructor(
-    private readonly base: Ground | null,
-    private readonly pads: Pad[],
+    readonly base: Ground | null,
+    /** các tấm (đọc được — máy kiểm cây chọc vào nền / thang, `scene/cayChoc.ts`) */
+    readonly pads: readonly Pad[],
   ) {}
 
   private padAt(x: number, z: number, fromY?: number): { p: Pad; y: number } | undefined {

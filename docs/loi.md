@@ -41,6 +41,32 @@ Mức độ:
 
 **Lịch sử**
 - 2026-12-06: ghi; sửa (V-345, chờ thử máy).
+### L-?1 · Cây trúc chọc xuyên cầu thang + sàn tầng 2 trà lâu (và cây khác chạm lối / nhà / tường)
+
+- Trạng thái: chờ thử máy · Mức độ: khó chịu · Phần: cảnh — `design/scene/scene.json`, `nha-ta.json`, `lang-que.json` (`trees`)
+- Báo: 2026-12-06 (V-346) — "hãy kiểm tra xem hiện nay có nơi nào có tình trạng cây chọc vào lối đi hoặc nhà kiến trúc như này không,
+  đây là ở lối lên tầng 2 thư viện". Ảnh `docs/tasks/anh/V346-truc-thu-vien.png`: thân + lá trúc to xuyên bậc thang, lan can cầu
+  thang lên tầng 2 (cột đỏ, thang ngoài trời hồi phải — là trà lâu **Phẩm Minh Các** (37; −36); Tàng Thư Các (−33; −22) không có cây
+  nào chạm, máy kiểm xác nhận).
+- Mong đợi / thực tế: lối, thang, sàn tầng 2 trống / khóm trúc đầu hàng trúc đông (42,4; −25,2) đứng đúng đầu thang + cầu nối.
+- Gốc: R-VA-6 chỉ xét vòng thân ở mặt đất với lối / chân nhà theo đặc tả — không biết thang ngoài, chiếu nghỉ, cầu nối, sàn tầng 2
+  (ngoài chân nhà w × d), cũng không xét tán / thân trúc nghiêng, cành liễu rủ.
+
+**Sửa**
+- Máy kiểm mới R-VA-8 `web/src/scene/cayChoc.ts` + `cayChoc.test.ts`: dựng thật mọi cảnh `design/scene/*.json`, lấy mẫu đỉnh + cạnh
+  hình cây đã dựng (mesh `userData.thanCay` do `trees.ts` gắn; bỏ cánh rơi / lấp lánh / đĩa sáng hoa đào — `userData.roi`) so với tấm đi
+  được (`LayeredGround.pads` — thang, sàn tầng 2… — nay đọc được), lối lát / bậc đá, chân nhà, lòng cổng, vật cản công trình.
+- Tìm thấy 19 chỗ / 10 cây ở 3 cảnh (6 cảnh còn lại sạch): Khởi Nguyên Trấn 13 (trúc (42,4; −25,2) xuyên thang + cầu nối + sàn tầng 2
+  trà lâu; trúc (42,4; −22,9) chĩa ngọn vào sàn tầng 2; tùng (37; −23,2) chạm thang 3,5 m; liễu (27,8; 8,3), (41; 23) rủ xuống lối lát
+  1,3 m; tùng (11; 22) chạm tường trước Tiệm May) · Nhà của ta 4 (tùng chạm tường sân / rào đá, hoa đào chạm tường đông) · Thôn Hạnh
+  Hoa 2 (hoa đào (−4,4; 32,6) mọc sát góc nhà hàng xóm, tán vào nhà).
+- Dời (không đổi nhà / lối, giữ số cây): khóm trúc đầu thang → sau chiếu nghỉ (45,6; −25,2); khóm (42,4; −22,9) → bụi thấp
+  (43; −22,7) scale 2 (ranh đông R-VA-1 vẫn kín: thân thang + bụi + tùng — `ranhDong.test.ts`; `walls.test.ts` bỏ điểm xuất phát
+  nằm trong thân thang); tùng → (37; −20,8); liễu →
+  (27,8; 8,8), (44; 22,6); tùng cổng Tiệm May / Tạp Hoá → z 21,6 (giữ đối xứng); Nhà của ta: cụm tùng tây → x −14,4, cụm tùng đông →
+  z −14,9, hoa đào → (9,3; 6,6); Thôn Hạnh Hoa: hoa đào → (−12,4; 32,2).
+- Test: `web/src/scene/cayChoc.test.ts` (10 cảnh). Ảnh sau (Canvas 3D): `docs/tasks/anh/V346-sau.png` (đầu thang nhìn xuống, góc ảnh báo),
+  `V346-sau-duoi.png` (chân thang nhìn lên), `V346-ngoai-tra-lau.png` (thang + hàng trúc đông), `V346-lang-que.png` (nhà hàng xóm).
 
 ### L-47 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
 

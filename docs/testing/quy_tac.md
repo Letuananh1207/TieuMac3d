@@ -31,7 +31,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | LOP | lớp học Học Đường (Mặc Ông: Nhập môn + Bộ thủ; khoá HSK rời sang thầy vùng — V-333): khoá, buổi học, bài kiểm tra, chứng chỉ | [quy_tac/LOP.md](quy_tac/LOP.md) | 10 |
 | VAT | học từ vựng từ vật xung quanh (bong bóng, thẻ từ, Sổ từ; nghe rồi tìm đã bỏ — V-250) | [quy_tac/VAT.md](quy_tac/VAT.md) | 7 |
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 10 |
-| VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 6 |
+| VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 7 |
 | NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 13 |
 | MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm, con ngươi động) | [quy_tac/MAT.md](quy_tac/MAT.md) | 4 |
 | HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 6 |

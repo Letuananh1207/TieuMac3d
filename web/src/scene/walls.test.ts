@@ -151,7 +151,9 @@ describe('R-VA-1: phía đông — Sân Cổ Thụ + Mặc Trì không tường 
   it('R-VA-1 (V-49): hàng trúc xen tùng mép đông x 42,4 — đi về đông dừng ở x 41 (trước khóm trúc), 41,09 (trước tùng z 0); đoạn đất phẳng z −25,2 … −9 không khe nào lọt ra ngoài', () => {
     expect(walk(real(), 35, -9, 1, 0, 15).x).toBeCloseTo(41, 2);
     expect(walk(real(), 35, 0, 1, 0, 15).x).toBeCloseTo(41.09, 2);
-    for (let z = -25.5; z <= -9.5; z += 0.25) expect(walk(real(), 41, z, 1, 0, 10).x, `z ${z}`).toBeLessThan(42);
+    // z −26,1 … −24,3 (x ≤ 42,3) là thân thang ngoài trà lâu — khóm trúc cũ ở đó xuyên thang, dời ra sau (V-346, R-VA-8); test này
+    // chỉ dựng tường + lan can + cây, góc chân thang soát bằng cảnh thật ở `ranhDong.test.ts`
+    for (let z = -23.5; z <= -9.5; z += 0.25) expect(walk(real(), 41, z, 1, 0, 10).x, `z ${z}`).toBeLessThan(42);
   });
 
   it('R-VA-1 (V-49): hàng trúc xen tùng nam Mặc Trì z 25,2 — đi về nam dừng ở z 23,8; không khe nào lọt ra ngoài', () => {

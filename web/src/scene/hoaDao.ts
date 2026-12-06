@@ -289,6 +289,7 @@ export function addHoaDao(scene: THREE.Scene, trees: SceneSpec['trees'], list: P
     glow.setMatrixAt(i, m.compose(v(t.x, (t.y ?? 0) + 0.03, t.z), new THREE.Quaternion(), v(r, 1, r)));
   });
   glow.renderOrder = 1;
+  glow.userData.roi = true; // đĩa sáng trên đất, không phải thân / tán (R-VA-8)
   glow.computeBoundingSphere();
   scene.add(glow);
   meshes.push(glow);
@@ -311,6 +312,7 @@ export function addHoaDao(scene: THREE.Scene, trees: SceneSpec['trees'], list: P
   for (let i = 0; i < rain.count; i++) petals.setColorAt(i, tint.copy(pc[i % 2]).multiplyScalar(0.94 + r0() * 0.12));
   petals.frustumCulled = false; // cánh bay khỏi khung bao ban đầu — ≤ 120 cánh, không đáng cắt
   petals.userData.cay = true; // camera bao quát ẩn cùng tán (V-191); ánh hồng dưới gốc giữ
+  petals.userData.roi = true; // bay rời, không phải thân / tán (R-VA-8 — cayChoc.ts)
   scene.add(petals);
   meshes.push(petals);
 
@@ -328,6 +330,7 @@ export function addHoaDao(scene: THREE.Scene, trees: SceneSpec['trees'], list: P
     });
     sparkles.frustumCulled = false;
     sparkles.userData.cay = true;
+    sparkles.userData.roi = true;
     scene.add(sparkles);
     meshes.push(sparkles);
   }

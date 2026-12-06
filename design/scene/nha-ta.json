@@ -137,14 +137,14 @@
   ],
   "trees": {
     "crown": "chum",
-    "yard": [{ "x": -9.4, "z": -9.2, "scale": 1.5, "kind": "hoa-dao" }, { "x": 9.8, "z": 6.6, "scale": 1.5, "kind": "hoa-dao" }],
+    "yard": [{ "x": -9.4, "z": -9.2, "scale": 1.5, "kind": "hoa-dao" }, { "x": 9.3, "z": 6.6, "scale": 1.5, "kind": "hoa-dao" }],
     "groves": [
       { "kind": "truc-mao", "x": 0, "z": -18.3, "w": 25, "d": 2.6, "count": 16, "collide": false, "scale": 0.7 },
       { "kind": "truc-mao", "x": -13.4, "z": -6, "w": 1.6, "d": 17, "count": 8, "collide": false, "scale": 0.65 },
       { "kind": "truc-mao", "x": 13.4, "z": -11.5, "w": 1.6, "d": 7, "count": 4, "collide": false, "scale": 0.65 },
       { "kind": "truc-mao", "x": 13.4, "z": 2.5, "w": 1.6, "d": 8, "count": 4, "collide": false, "scale": 0.65 },
-      { "kind": "tung", "x": -13.8, "z": -15, "w": 1, "d": 1, "count": 1, "collide": false },
-      { "kind": "tung", "x": 14, "z": -15.5, "w": 1, "d": 1, "count": 1, "collide": false },
+      { "kind": "tung", "x": -14.4, "z": -15, "w": 1, "d": 1, "count": 1, "collide": false },
+      { "kind": "tung", "x": 14, "z": -14.9, "w": 1, "d": 1, "count": 1, "collide": false },
       { "kind": "tung", "x": 25, "z": -14.5, "w": 1.5, "d": 1.5, "count": 1, "collide": true },
       { "kind": "truc-mao", "x": 36.9, "z": -5, "w": 1.4, "d": 4, "count": 2, "collide": false, "scale": 0.55 }
     ],

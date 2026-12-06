@@ -99,6 +99,7 @@ export function finish(scene: THREE.Scene, meshes: THREE.InstancedMesh[]): void 
  */
 export function addTrees(scene: THREE.Scene, colliders: Colliders, spec: SceneSpec['trees'], groundY?: GroundY, look?: LookSpec, detail = 1): ChumUpdate {
   const rand = seededRandom(spec.seed);
+  const before = scene.children.length;
   const { ring } = spec;
   const ringTrees: Placed[] = [];
   for (let i = 0; i < ring.count; i++) {
@@ -135,6 +136,8 @@ export function addTrees(scene: THREE.Scene, colliders: Colliders, spec: SceneSp
     chum?.update(dt, focus, eye);
     hoaDao?.update(dt, focus, eye);
   };
+  // hình thân + tán (không cánh rơi / lấp lánh, không bồn): máy kiểm cây chọc vào nhà / lối (R-VA-8 — cayChoc.ts)
+  for (const o of scene.children.slice(before)) if (!o.userData.roi) o.userData.thanCay = true;
   // va chạm: thân cây, to nhỏ theo kiểu; bồn cây (R-VA-6) luôn chặn, bằng cỡ bồn (kể cả cụm `collide: false`)
   const pots: { x: number; z: number; y: number; r: number }[] = [];
   for (const [kind, list] of Object.entries(byKind) as [keyof typeof TRUNK_SIZE, Placed[]][]) {
