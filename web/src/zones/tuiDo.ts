@@ -4,6 +4,7 @@
  * (chỉ món có số lượng: hạt + vật tư) · Nông sản (vườn + nông trại + lâm sản) · Sách. Không có Trang trí (đồ trang trí ở dải kho — R-NHA-4).
  * Thuần (không DOM) — test `tuiDo.test.ts`. Khung sổ: `ui/bagPanel.ts`.
  */
+import type { TheTienDo } from './lopVungView';
 import { chiTietChungChi, type ChungChiCo } from './lopHocView';
 import { tenChungChi } from './lopHoc';
 import type { MangKind } from './mang';
@@ -66,6 +67,8 @@ export interface BagSource {
   soTu?: string | null;
   /** chứng chỉ lớp học đã có (R-LOP-5) — ô đầu ngăn Sách; thiếu = không có */
   certs?: readonly ChungChiCo[];
+  /** Sổ tiến độ HSK của thầy vùng (R-VONG-4 — `theTienDo`) — khối đầu ngăn Sách; thiếu = không có */
+  tienDo?: readonly TheTienDo[];
   /** đồ đã có + đang mặc (`getOutfit` — R-TP-3); thiếu = chỉ Bộ nhập môn */
   outfit?: OutfitState | null;
   /** bộ hiện ở ô "Cả bộ" theo giới đang chơi (`setsForGender` — R-TUI-1, R-TP-1); không có → mọi bộ */
@@ -101,7 +104,7 @@ export interface BagView {
   /** nông sản vườn — đầu ngăn Nông sản; `total` tính cả nông trại + lâm sản */
   crops: { total: number; items: BagCrop[]; empty: string };
   /** ngăn Sách: chứng chỉ (tên + "điểm/30 · ngày") rồi ô Sổ từ (R-TUI-1) */
-  book: { title: string; empty: string; soTu: string | null; certs: BagCert[] };
+  book: { title: string; empty: string; soTu: string | null; certs: BagCert[]; tienDo: readonly TheTienDo[] };
   /** sản phẩm nông trại sau nông sản vườn trong ngăn Nông sản (R-NONG-8) */
   farm: BagFarm[];
   /** thức ăn nông trại (Cỏ khô, Thức ăn cá) — vật tư ngăn Đồ dùng sau Phân bón */
@@ -150,7 +153,7 @@ export function bagView(s: BagSource): BagView {
     coins: s.coins === null ? null : Math.max(0, Math.floor(s.coins)),
     seeds: { total: sum(seeds), items: seeds, empty: BAG_TEXT.bagSeedsEmpty },
     crops: { total: sum(crops) + sum(farm) + sum(forest), items: crops, empty: BAG_TEXT.bagCropsEmpty },
-    book: { title: BAG_TEXT.bagBooks, empty: BAG_TEXT.bagBooksEmpty, soTu: s.soTu ?? null, certs: (s.certs ?? []).map((c) => ({ cap: c.cap, name: tenChungChi(c.cap), detail: chiTietChungChi(c) })) },
+    book: { title: BAG_TEXT.bagBooks, empty: BAG_TEXT.bagBooksEmpty, soTu: s.soTu ?? null, certs: (s.certs ?? []).map((c) => ({ cap: c.cap, name: tenChungChi(c.cap), detail: chiTietChungChi(c) })), tienDo: s.tienDo ?? [] },
     farm,
     feed: all.filter(isFeed),
     forest: { total: sum(forest), items: forest },

@@ -9,7 +9,9 @@ import type { TrialStore } from './bridge/browserStore';
 import { courseAct, getCourse } from './bridge/courseBridge';
 import type { Dialog, DialogChoice } from './zones/dialogs';
 import { maNgayVN } from './zones/gioVN';
-import { courseState, freshKhoa, khoaDangHoc, khoaHocDuong, tenChungChi, type CapView, type CourseAct, type KhoaLuu } from './zones/lopHoc';
+import { courseState, freshKhoa, giayDaDat, khoaDangHoc, khoaHocDuong, tenChungChi, type CapView, type CourseAct, type KhoaLuu } from './zones/lopHoc';
+import type { KetThuThach, OBaiVung } from './zones/lopVungView';
+import { CAP_THUNG_TRUC } from './zones/vongHocThoai';
 import type { BuoiRun } from './zones/lopHocBuoi';
 import { examQuestions, gradeExam, type CauThi, type ExamRun } from './zones/lopHocThi';
 import { THAY_LOP, teacherDialog } from './zones/lopHocThoai';
@@ -34,6 +36,8 @@ export interface LopHocHost {
   vaoLop(v: VaoLop): void;
   /** tên người học (giấy chứng nhận) */
   name(): string;
+  /** từ đã gặp (Sổ tiến độ — R-VONG-4) */
+  daGap(): ReadonlySet<string>;
   /** màn đóng */
   closed(): void;
 }
@@ -71,8 +75,8 @@ export class LopHoc {
   private panel: LopHocPanel | null = null;
   /** đã mở màn rồi đóng → Mặc Ông hỏi "học tiếp" */
   private again = false;
-  /** cấp ngoài Học Đường đang xem giấy chứng nhận (mở từ Túi đồ — R-LOP-5, V-333); mở màn từ thoại → bỏ */
-  private xemCap: number | undefined;
+  /** từ đã gặp của bản thử (thiếu → của người học) */
+  private gapThu: ReadonlySet<string> | undefined;
 
   constructor(private readonly host: LopHocHost | null = null) {}
 
@@ -125,8 +129,8 @@ export class LopHoc {
    * bài trên bảng · "Thi ngay" → hộp xác nhận rồi vào lớp (R-LOP-2, V-243).
    */
   act(c: DialogChoice): void {
+    if (c.lop === 'vung') return this.moLopVung();
     const views = khoaHocDuong(this.views);
-    this.xemCap = undefined;
     const dang = khoaDangHoc(views);
     if (c.lop === 'hoc-buoi' && dang) {
       const o = this.buoiKe(dang.cap);
@@ -140,10 +144,31 @@ export class LopHoc {
     } else p.moCap(views.find((v) => v.status === 'mo')?.cap);
   }
 
-  /** Xem giấy chứng nhận cấp [cap] (túi đồ · tab Sách — R-LOP-5): mở màn ở tab cấp đó. */
+  /** Xem giấy chứng nhận cấp [cap] (túi đồ · tab Sách — R-LOP-5): mở thẳng trang giấy, không cột tab. */
   xemChungChi(cap: number): void {
-    this.xemCap = cap;
+    const v = giayDaDat(this.views, cap);
+    if (v) this.mo().moGiay(v);
+  }
+
+  /** Màn lớp thầy vùng Thung Trúc ở tab [cap] (V-353 — R-VONG-1); lối mở từ thoại chờ học đường tre (`LOP_VUNG_MO` ở `vongHoc.ts`). */
+  moLopVung(cap?: number): void {
+    this.mo().moVung(cap);
+  }
+
+  /** Trang kết thử thách (R-VONG-2/3) — bảng thử thách chờ học đường tre; hôm nay chỉ bản thử. */
+  moKetThuThach(r: KetThuThach): void {
+    this.mo().moKet(r);
+  }
+
+  /** Lớp Mặc Ông ở tab [cap] (bản thử). */
+  moLop(cap?: number): void {
     this.mo().moCap(cap);
+  }
+
+  /** Thay khoá học + từ đã gặp đang giữ (bản thử `?lop-vung=…` — không lưu). */
+  thuKhoa(khoa: KhoaLuu, lessons: readonly string[], daGap?: ReadonlySet<string>): void {
+    this.snap = { ...this.snap, khoa, lessons: [...lessons] };
+    this.gapThu = daGap;
   }
 
   /** Buổi kế của cấp [cap]: buổi chưa học đầu tiên; [sau] > 0 → buổi [sau] + 1 nếu mở được ("Học tiếp" cuối buổi giảng); không có → `null`. */
@@ -177,7 +202,7 @@ export class LopHoc {
   private mo(): LopHocPanel {
     this.host?.halt();
     this.panel ??= new LopHocPanel({
-      data: (): LopHocData => ({ views: khoaHocDuong(this.views, this.xemCap), lessons: new Set(this.snap.lessons), khoa: this.snap.khoa, today: this.snap.today }),
+      data: (): LopHocData => ({ views: khoaHocDuong(this.views), lessons: new Set(this.snap.lessons), khoa: this.snap.khoa, today: this.snap.today }),
       name: () => this.host?.name() ?? '',
       dangKy: async (cap) => !!(await this.doAct({ act: 'dang-ky', cap })),
       vaoBuoi: (o) => this.vaoBuoi(o),
@@ -186,8 +211,21 @@ export class LopHoc {
         this.again = true;
         this.host?.closed();
       },
+      vung: {
+        data: () => ({ views: this.views.filter((v) => CAP_THUNG_TRUC.includes(v.cap)), daGap: this.gapThu ?? this.host?.daGap() ?? new Set() }),
+        ngheGiang: (o) => void this.ngheGiangVung(o),
+        // trò (R-TRO-20) + bảng thử thách (R-VONG-2): chưa có màn → "Sắp có"
+      },
     });
     return this.panel;
+  }
+
+  /** "Nghe giảng" bài vòng học: chưa đăng ký cấp → đăng ký trước (R-LOP-2), rồi vào buổi giảng (R-VONG-1). */
+  private async ngheGiangVung(o: OBaiVung): Promise<void> {
+    const v = this.views.find((c) => c.cap === o.bai.cap);
+    if (v && !v.registered && v.status !== 'dat' && !(await this.doAct({ act: 'dang-ky', cap: o.bai.cap }))) return;
+    this.host?.halt();
+    this.host?.vaoLop({ k: 'buoi', lesson: o.bai, index: o.index, total: v?.total ?? 40 });
   }
 
   /** Nghe hết buổi giảng (R-LOP-3): ghi bài + thưởng (+10 lần đầu); `null` = không ghi được. */

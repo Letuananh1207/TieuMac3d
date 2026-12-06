@@ -53,14 +53,19 @@ export function matThay(): HTMLElement {
   return mat;
 }
 
-/** Tab khoá ở cột phải (khoá Học Đường Nhập môn · Bộ thủ ngọc — V-333; trước: 8 ô Bộ thủ · HSK 1…6 · HSK 7–9): tên + nhãn phụ, dấu son ✓ khi đạt (R-LOP-2 — không khoá cấp, V-261). */
-export function tabCap(v: CapView, on: boolean, pick: () => void): HTMLButtonElement {
-  const b = h('button', `bg-tab st-tab lh-tab cap-${v.cap} lh-tab-${v.status}${laKhoaBo(v.cap) ? ' lh-tab-bo' : ''}${on ? ' on' : ''}`);
+/**
+ * Tab khoá ở cột phải (R-LOP-2 — không khoá cấp, V-261): tên + nhãn phụ, dấu son ✓ khi đạt. [hinh] = ô cao có hình nhỏ trên nhãn (cột Mặc Ông
+ * "Nhập môn · Bộ thủ" — thiết kế 2026-12-06.4: Nhập môn lam, Bộ thủ ngọc); [cls] = lớp thêm (tab thầy vùng — trúc).
+ */
+export function tabCap(v: CapView, on: boolean, pick: () => void, hinh?: readonly SvgNode[], cls = ''): HTMLButtonElement {
+  const nm = v.cap === KHOA_NHAP_MON ? ' lh-tab-nm' : '';
+  const b = h('button', `bg-tab st-tab lh-tab cap-${v.cap} lh-tab-${v.status}${laKhoaBo(v.cap) ? ' lh-tab-bo' : ''}${nm}${hinh ? ' lh-tab-cao' : ''}${cls ? ` ${cls}` : ''}${on ? ' on' : ''}`);
   b.type = 'button';
   b.setAttribute('role', 'tab');
   b.setAttribute('aria-selected', String(on));
   const phu = h('span', 'lh-tab-phu');
   phu.append(h('span', '', nhanTab(v)));
+  if (hinh) b.append(icon(hinh, 20, '2.2'));
   b.append(h('span', '', v.name), phu);
   if (v.status === 'dat') {
     const dau = h('i', 'lh-tab-ok');

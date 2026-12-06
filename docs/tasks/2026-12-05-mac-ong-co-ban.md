@@ -136,7 +136,7 @@ Nhập môn" trên giấy) — giữ, phiếu thiết kế xem lại. Ảnh: `do
   theo tiến độ cũ giữ "xong". (`zones/nhiemVu/trangThai.ts` + nơi dựng `TienDo` · zones · test `zones/nhiemVu/*.test.ts`: mục
   tiêu HSK 2, chưa học → chương HSK 1 bước đăng ký "Sắp có"; đã có chứng chỉ HSK 1 → chương HSK 1 vẫn xong · xong khi xanh)
 - [x] 6. (phiếu đã soạn — dựng cột mới **chờ thiết kế**) **Phiếu thiết kế** màn lớp Mặc Ông 2 khoá (Nhập môn + Bộ thủ): `/ui-apply phieu` → `docs/phieu_thiet_ke/2026-12-05-lop-mac-ong-co-ban.md`.
-  **chờ thiết kế** + chờ câu 1 (danh mục). Dựng trang Nhập môn = việc sau, cùng lúc người dùng quyết cơ chế học.
+  **chờ thiết kế** + chờ câu 1 (danh mục). Dựng trang Nhập môn = việc sau, cùng lúc người dùng quyết cơ chế học. — V-353 (2026-12-06.4): cột tab cao Nhập môn · Bộ thủ + trang Nhập môn "Đang biên soạn" đã dựng (`ui/lopHocNhapMon.ts`); nội dung học chờ câu 1.
 - [ ] 7. **Nội dung "cơ bản"** (dữ liệu pinyin / nét / cấu tạo): **chờ người dùng quyết** (câu 1) — không làm trong việc này.
 - [x] 8. Bản đồ tính năng `lead/SKILL.md` dòng lớp học: ghi Mặc Ông = Bộ thủ (+ Nhập môn), HSK = thầy vùng (R-LOP-10).
 

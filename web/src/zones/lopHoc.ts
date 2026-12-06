@@ -185,17 +185,13 @@ const nhapMonView = (): CapView => ({
   passDay: -1,
 });
 
-/**
- * Các khoá của màn lớp + thoại Mặc Ông (R-LOP-2, V-333): khoá Học Đường (Nhập môn · Bộ thủ) lấy từ [views] (`courseState`);
- * [them] = cấp ngoài Học Đường cần hiện tạm (giấy chứng nhận HSK cũ mở từ Túi đồ — R-LOP-5), đặt cuối cột.
- */
-export function khoaHocDuong(views: readonly CapView[], them?: number): CapView[] {
-  const ds = KHOA_HOC_DUONG.map((cap) => (cap === KHOA_NHAP_MON ? nhapMonView() : views.find((v) => v.cap === cap))).filter(
-    (v): v is CapView => !!v,
-  );
-  const x = them !== undefined && !coNoiDay(them) ? views.find((v) => v.cap === them) : undefined;
-  return x ? [...ds, x] : ds;
+/** Các khoá của màn lớp + thoại Mặc Ông (R-LOP-2, V-333): khoá Học Đường (Nhập môn · Bộ thủ) lấy từ [views] (`courseState`). */
+export function khoaHocDuong(views: readonly CapView[]): CapView[] {
+  return KHOA_HOC_DUONG.map((cap) => (cap === KHOA_NHAP_MON ? nhapMonView() : views.find((v) => v.cap === cap))).filter((v): v is CapView => !!v);
 }
+
+/** Cấp [cap] đã có chứng chỉ → giấy chứng nhận mở thẳng từ Túi đồ (R-LOP-5 — không cột tab); chưa đạt → `null`. */
+export const giayDaDat = (views: readonly CapView[], cap: number): CapView | null => views.find((v) => v.cap === cap && v.status === 'dat') ?? null;
 
 /** Người học có tiến độ khoá HSK (đã đăng ký / đã học buổi / đã thi) — Mặc Ông nói câu chuyển lời (R-LOP-10). */
 export const coTienDoHsk = (views: readonly CapView[]): boolean =>

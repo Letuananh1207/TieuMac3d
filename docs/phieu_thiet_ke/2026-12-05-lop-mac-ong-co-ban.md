@@ -1,5 +1,5 @@
 # Phiếu: màn lớp Học Đường — cột tab mới "Nhập môn · Bộ thủ" (Mặc Ông chỉ dạy cơ bản + bộ thủ)
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã áp (2026-12-06.4) — V-353 (cột tab + trang Nhập môn "Đang biên soạn"; nội dung học chờ người dùng)
 - Đã vẽ: 2026-12-06.4
 - Đợi bởi: kế hoạch `docs/tasks/2026-12-05-mac-ong-co-ban.md` (V-333, nhiệm vụ 6)
 

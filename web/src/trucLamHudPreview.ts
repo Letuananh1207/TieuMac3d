@@ -12,6 +12,9 @@ import { MangHud } from './ui/mangHud';
 import { createPlayerCharacter } from './player/playerCharacter';
 import { bagView, type BagTab } from './zones/tuiDo';
 import { freshGarden } from './zones/vuon';
+import { baiHsk12 } from './zones/giaoTrinh/hsk12';
+import { chungChiDaCo } from './zones/lopHocView';
+import { theTienDo } from './zones/lopVungView';
 
 export function addTrucLamHudPreview(params: URLSearchParams, camera: THREE.Camera, groundAt: (x: number, z: number) => number): string | null {
   const hud = params.get('hud');
@@ -47,7 +50,10 @@ export function addTrucLamHudPreview(params: URLSearchParams, camera: THREE.Came
       const full = hud.length > 4 && hud !== 'tui-trong';
       const garden = full ? { ...freshGarden(), seeds: { cai: 9, ngo: 4, tra: 2 }, barn: { cai: 15, bi: 5, dua: 8 } } : null;
       const farm = full ? { trung: 3, 'co-kho': 2, 'thuc-an-ca': 4 } : null;
-      bag.render(bagView({ garden, coins: full ? 12000 : 1280, farm, forest: hud === 'tui-trong' ? {} : { mang: 5, 'mang-to': 1 } }));
+      // tui-sach: Sổ tiến độ HSK (thiết kế 2026-12-06.4 `TuiDo-so-tien-do-doc`): HSK 1 bài 1–3 có Ấn trúc, HSK 2 chưa học + chứng chỉ HSK 1
+      const k = { registered: [1], exams: { '1': { passDay: 20414, best: 26, failDay: -1 } }, stamps: ['h1-01', 'h1-02', 'h1-03'] };
+      const sach = hud === 'tui-sach' ? { certs: chungChiDaCo(k), tienDo: theTienDo({ ...k, exams: {} }, new Set(baiHsk12(1).slice(0, 4).flatMap((b) => b.tu))), soTu: '46/500' } : {};
+      bag.render(bagView({ garden, coins: full ? 12000 : 1280, farm, forest: hud === 'tui-trong' ? {} : { mang: 5, 'mang-to': 1 }, ...sach }));
       const tab = (full ? hud.slice(4) : 'nong') as BagTab;
       const pick = params.get('chon') ?? (hud === 'tui' ? 'mang-to' : null);
       bag.show(true);

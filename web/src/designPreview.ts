@@ -45,6 +45,9 @@ import { addChoCaPreview } from './choCaPreview';
 import { addDecorPreview } from './decorPreview';
 import { addTrucLamPreview } from './trucLamPreview';
 import { addTrucLamHudPreview } from './trucLamHudPreview';
+import { LopHoc } from './lopHoc';
+import { VongHoc } from './vongHoc';
+import { freshKhoa } from './zones/lopHoc';
 import { addDongTacPreview } from './dongTacPreview';
 import { inRect } from './scene/rooms';
 import { el } from './ui/dom';
@@ -354,6 +357,8 @@ async function boot(): Promise<void> {
   if (truc?.lines.length) el('problems').append(...truc.lines.map((t) => li(t)));
   // &hud=… — HUD 3 trò Trúc Lâm dựng bằng lớp HUD của app với dữ liệu mẫu (trucLamHudPreview.ts, thiết kế 2026-11-16.13)
   const trucHud = addTrucLamHudPreview(params, camera, (x, z) => world.surface.heightAt(x, z));
+  // &lop-vung=khoa|moi|dat|chua-dat|chung-chi|nhap-mon — màn lớp thầy vùng / cột tab Mặc Ông (thiết kế 2026-12-06.4, vongHoc.ts)
+  if (params.has('lop-vung')) new VongHoc({ khoa: freshKhoa, daGap: () => new Set() }).preview(params, new LopHoc(null));
   if (trucHud) el('problems').append(li(trucHud));
   // ?dang=dong-tac&nv=thu-thu[&tinh=…] — phòng thử động tác xương chuẩn + thanh trượt (dongTacPreview.ts, R-NPC-10)
   const dong = await addDongTacPreview(scene, colliders, spec, (x, z) => world.surface.heightAt(x, z), params, (x, z) => {

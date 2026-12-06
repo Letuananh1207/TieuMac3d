@@ -26,7 +26,7 @@ export interface DialogChoice {
    *  trả chương · nhận / trả việc phụ · bắt đầu câu đố · trả lời câu đố (`i` = lựa chọn) · câu đố tiếp */
   nv?: { loai: 'muc-tieu' | 'tra-chuong' | 'nhan' | 'tra' | 'do' | 'dap' | 'cau-tiep'; cap?: number; viec?: string; buoc?: number; i?: number };
   /** việc lớp học cho `action: 'lop'`: đăng ký khoá · học buổi kế · làm bài kiểm tra khoá đang học · "Thi ngay" (R-LOP-2) */
-  lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'thi-ngay';
+  lop?: 'dang-ky' | 'hoc-buoi' | 'thi' | 'thi-ngay' | 'vung';
   /** việc của trò nhỏ Trúc Lâm cho `action: 'mini'` (V-66 B4 — `zones/trucLamThoai.ts`): `mang-ban` bán hết măng,
    *  `mang-cach` cách chơi hái măng */
   mini?: 'mang-ban' | 'mang-cach';

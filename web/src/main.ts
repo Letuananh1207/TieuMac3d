@@ -81,6 +81,7 @@ import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
 import { gioiLucVao } from './gioiTinh';
 import { VongHoc } from './vongHoc';
+import { theTienDo } from './zones/lopVungView';
 import { LopHoc } from './lopHoc';
 import { SachMauGhep } from './sachMauGhep';
 import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
@@ -612,8 +613,10 @@ async function boot(): Promise<void> {
   };
   const guideButton = signs.length ? new GuideButton(openGuide) : null;
   const troChon = (game: string, cachChoi: boolean) => (): void => (cachChoi ? openGuide({ kind: game, npc: '', x: 0, z: 0, han: '', name: '' }) : tro?.openGame(game));
+  const daGap = (): Set<string> => new Set([...learnedWords(), ...(tuVat?.nhat ?? [])]); // từ đã gặp (Sổ tiến độ — R-VONG-4)
   // Học Đường (V-206): Mặc Ông ở lớp — thoại theo khoá học + màn lớp học HTML (lopHoc.ts, thiết kế 2026-11-22.19 — V-231)
   const lopHoc = new LopHoc({
+    daGap,
     trial,
     halt: () => {
       player.moveTarget = null;
@@ -683,7 +686,7 @@ async function boot(): Promise<void> {
     ten: (npc) => dialogFor(npc)?.name ?? tenNpcMoiCanh(npc) ?? npc,
   });
   // vòng học thầy vùng (V-353): thầy Thung Trúc đọc Sổ tiến độ HSK 1–2 — vongHoc.ts
-  const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap: () => new Set([...learnedWords(), ...(tuVat?.nhat ?? [])]) });
+  const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap });
   const baseDialog = (npcId: string): Dialog | undefined => vongHoc.dialog(npcId, lopHoc.dialog(npcId, dialogOf.get(npcId)));
   // lời NPC gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — R-NPC-11)
   const dialogFor = (npcId: string): Dialog | undefined => {
@@ -821,6 +824,7 @@ async function boot(): Promise<void> {
   await vat.load();
   tuVat = vat;
   await lopHoc.load(); // khoá học đã lưu — thoại Mặc Ông, chứng chỉ (R-LOP-6)
+  vongHoc.preview(params, lopHoc); // ?lop-vung=… — bản thử màn lớp thầy vùng (chụp so thiết kế, không lưu)
   void nhiemVu.init(); // tuyến nhiệm vụ: bản lưu + đã đến cảnh này + tiến độ (R-NHIEM-3/10)
   await sachMau.load(); // đồ đã có / đang mặc (R-TP-6)
   // ?lop=6[&buoc=giang|tam-dung|hoi|sai|het] · ?lop=thi — thử buổi giảng ngồi sẵn (chụp so thiết kế BuoiGiang-*); chỉ gỡ lỗi
@@ -1035,7 +1039,7 @@ async function boot(): Promise<void> {
       const w = trial?.wallet;
       const [garden, mang, farm] = w ? [w.garden, w.mang, w.nong] : await Promise.all([getGarden(), getMang(), getNong()]);
       // + măng (getMang — R-TUI-1) + nông trại (getNong — R-NONG-8; từ HSK chỉ khi đã học)
-      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa), outfit: outfitForGender(sachMau.outfit, gioi), outfitSets: setsForGender(gioi) }; // món chưa có bản của giới ẩn (R-TP-1)
+      return { garden, coins: w?.coins ?? progress?.coins ?? null, forest: mang?.bag, farm: farm?.kho, learned: learnedWords(), soTu: tuVat?.ribbon ?? null, certs: chungChiDaCo(lopHoc.khoa), tienDo: theTienDo(lopHoc.khoa, daGap()), outfit: outfitForGender(sachMau.outfit, gioi), outfitSets: setsForGender(gioi) }; // món chưa có bản của giới ẩn (R-TP-1)
     },
     toggleChat: () => void (chat.typing ? chat.close() : chat.open()), // hình Trò chuyện = phím Enter (R-CHAT-3)
     portrait: () => createPlayerCharacter(params.get('nhan-vat'), gioi).then((c) => phuc.macCho(c)), // thẻ nhân vật 3D trong túi (R-TUI-1, 2026-11-18.13), mặc đúng đồ (R-TP-6), đúng giới (R-NV-4)

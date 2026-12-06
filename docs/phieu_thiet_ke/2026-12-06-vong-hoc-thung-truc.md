@@ -1,5 +1,5 @@
 # Phiếu: màn lớp thầy vùng (Thung Trúc) — bài 4 bước + dấu ấn, thử thách, Thi lên cấp, Sổ tiến độ HSK
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã áp (2026-12-06.4) — V-353; lối "Vào lớp" từ thoại tắt tới khi có học đường tre
 - Đã vẽ: 2026-12-06.4
 - Đợi bởi: kế hoạch `docs/tasks/2026-12-06-vong-hoc-thung-truc.md` (V-353, nhiệm vụ 13, 14, 15)
 - Ghép với phiếu `2026-12-05-lop-mac-ong-co-ban.md` (cột tab khoá Mặc Ông: Nhập môn · Bộ thủ) — **cùng một màn lớp**, hai phiếu vẽ chung một

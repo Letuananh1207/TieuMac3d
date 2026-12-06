@@ -31,10 +31,10 @@ import { coinIcon } from './wallet';
 import { ganLatTrang } from './latTrang';
 import { ganPhim } from './phimNho';
 import { chipCap, chungChiMini } from './lopHocTrang';
+import { SoTienDoTui } from './bagSoTienDo';
 
 /** Chữ riêng của khung sổ (chỉ tiếng Việt — R-HUD-4). Chưa có tên người chơi → dải tên ghi "Đệ tử". */
 const UI_TEXT = { name: 'Đệ tử', prev: 'Trang trước', next: 'Trang sau' } as const;
-
 /** Cỡ hình gốc trong ô (px) — CSS co theo cỡ ô. */
 const ART = 52;
 
@@ -47,7 +47,6 @@ function certArt(cap: number): HTMLElement {
 
 /** Hình tab (V-164): Đồ dùng = bình tưới, Nông sản = giỏ thu hoạch (hình đợt 2); Sách = cuốn sách nét bên dưới. */
 const TAB_HINH: Readonly<Record<'dung' | 'nong', HinhId>> = { dung: 'tuoi', nong: 'thu' };
-
 /** Hình tab Trang phục (phiếu `docs/phieu_thiet_ke/2026-11-21-hinh-tab-trang-phuc.md`) — chưa có trong `hinh.g.ts` → ẩn tab. */
 const OUTFIT_ID: string = 'trang-phuc';
 const OUTFIT: HinhId | null = isHinh(OUTFIT_ID) ? OUTFIT_ID : null;
@@ -61,7 +60,6 @@ const BOOK: readonly SvgNode[] = [
   ['path', { d: 'M30 39v8l3-2.2 3 2.2v-8z', fill: '#4FA383', stroke: '#2F6E55', 'stroke-width': '1.4', 'stroke-linejoin': 'round' }],
 ];
 const bookIcon = (size: number): SVGElement => svgIcon(BOOK, size, '0 0 48 48');
-
 /** Ngôi sao ngọc ở góc khung ảnh. */
 const STAR: readonly SvgNode[] = [
   ['path', { d: 'M24 3l6.2 13 14.3 1.9-10.4 10 2.6 14.1L24 35.2 11.3 42l2.6-14.1L3.5 17.9 17.8 16z', fill: '#7CC7A6', stroke: '#3E8C6E', 'stroke-width': '2.4', 'stroke-linejoin': 'round' }],
@@ -110,6 +108,7 @@ export class BagPanel {
   private readonly prev = h('button', 'bg-turn');
   private readonly next = h('button', 'bg-turn');
   private readonly tabs = h('div', 'bg-tabs');
+  private readonly tienDo = new SoTienDoTui(); // Sổ tiến độ HSK đầu ngăn Sách (R-VONG-4)
   private readonly portrait: BagPortrait | null;
   /** nhãn tên món vừa chạm trên người (R-TP-3, V-254) */
   private readonly tag = new NhanMon();
@@ -170,7 +169,7 @@ export class BagPanel {
     this.turnButton(this.prev, '‹', UI_TEXT.prev, -1);
     this.turnButton(this.next, '›', UI_TEXT.next, 1);
     pager.append(this.prev, this.pageNo, this.next);
-    right.append(this.loc.el, this.grid, this.info, pager);
+    right.append(this.loc.el, this.tienDo.el, this.grid, this.info, pager);
     ganEnter(this.info, () => this.open); // máy: Enter = nút dòng chi tiết
 
     const book = h('div', 'bg-book');
@@ -244,11 +243,14 @@ export class BagPanel {
     this.tabs.replaceChildren(...TABS.map(({ tab, label }) => this.tabButton(tab, label)));
     this.loc.el.hidden = this.tab !== 'phuc';
     if (this.tab === 'phuc') this.loc.render(v.outfit, this.filter, v.outfitSets);
+    this.tienDo.ve(v.book.tienDo, this.tab === 'sach', v.book.certs.length > 0);
+    this.root.classList.toggle('co-tien-do', this.tab === 'sach' && v.book.tienDo.length > 0);
     const all = this.slots(v);
     const pg = bagPage(all, this.page);
     this.page = pg.page;
     const cells: HTMLElement[] = pg.items.map((s) => this.cell(s));
-    while (cells.length < 12) cells.push(h('span', 'bg-cell empty'));
+    const so = this.tab === 'sach' && v.book.tienDo.length ? Math.max(3, Math.ceil(cells.length / 3) * 3) : 12; // Sách có Sổ tiến độ: chỉ đủ hàng
+    while (cells.length < so) cells.push(h('span', 'bg-cell empty'));
     this.grid.replaceChildren(...cells);
     this.pageNo.textContent = pg.label;
     this.prev.disabled = pg.page === 0;
@@ -395,5 +397,4 @@ export class BagPanel {
     btn.addEventListener('click', () => this.openSoTu());
     return btn;
   }
-
 }

@@ -61,6 +61,11 @@
   --slate-muted:#5e6a70; /* chữ phụ (token slate-muted, 2026-11-14.12) */
   --wallet:36px;        /* viên ví — token size.wallet */
   --count-badge:22px;   /* chấm son đếm trên nút tròn ("còn N bộ") — token size.count-badge, 2026-11-13.19 */
+  --lop-truc:#4E8F4A;   /* khoá lớp thầy vùng Thung Trúc — token lop-truc, 2026-12-06.4 (bóng #356A33) */
+  --lop-truc-dark:#356A33;
+  --lop-lam:#3D6A9E;    /* khoá Nhập môn (Mặc Ông) — token lop-lam, 2026-12-06.4 (bóng #2A4D76, nền ô #E6EEF7) */
+  --lop-lam-dark:#2A4D76;
+  --an-truc:#C8402C;    /* con dấu Ấn trúc — token an-truc, 2026-12-06.4 (viền trong #F6D2C6, bóng #9E2E1F) */
   --display:"Lora",Georgia,serif;
   --ui:"Be Vietnam Pro",system-ui,-apple-system,sans-serif;
   /* Chữ Hán: Noto Serif SC 700 cắt đúng các chữ app dùng ("Han Serif", scripts/subset-han.mjs); chữ khác rơi về font hệ thống */

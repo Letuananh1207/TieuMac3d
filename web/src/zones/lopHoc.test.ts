@@ -9,6 +9,7 @@ import {
   freshKhoa,
   KHOA_HOC_DUONG,
   KHOA_NHAP_MON,
+  giayDaDat,
   khoaHocDuong,
   KHOA_SO_BAI,
   khoaDangHoc,
@@ -239,11 +240,13 @@ describe('R-LOP-2 / R-LOP-10: khoá Học Đường (V-333)', () => {
     expect([0, 1, 2, 7].map(coNoiDay)).toEqual([true, false, false, false]);
   });
 
-  test('giấy chứng nhận HSK cũ mở từ Túi đồ → tab tạm cuối cột; khoá Học Đường không lặp', () => {
+  test('R-LOP-5: giấy chứng nhận HSK cũ mở thẳng từ Túi đồ — không thêm tab tạm vào cột Mặc Ông', () => {
     const k: KhoaLuu = { registered: [], exams: { '2': { passDay: DAY, best: 27, failDay: -1 } } };
     const all = courseState(k, [], DAY);
-    expect(khoaHocDuong(all, 2).map((v) => v.cap)).toEqual([KHOA_NHAP_MON, 0, 2]);
-    expect(khoaHocDuong(all, 0).map((v) => v.cap)).toEqual([KHOA_NHAP_MON, 0]);
+    expect(khoaHocDuong(all).map((v) => v.cap)).toEqual([KHOA_NHAP_MON, 0]);
+    expect(giayDaDat(all, 2)).toMatchObject({ cap: 2, status: 'dat', passDay: DAY });
+    expect(giayDaDat(all, 1)).toBeNull(); // chưa đạt → không có giấy
+    expect(giayDaDat(all, 9)).toBeNull();
   });
 
   test('có tiến độ HSK: đăng ký / buổi đã học / chứng chỉ / đã thi; Bộ thủ không tính', () => {

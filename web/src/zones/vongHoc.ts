@@ -8,9 +8,12 @@
 import { baiHsk12, baiHsk12TheoMa } from './giaoTrinh/hsk12';
 import type { CourseResult, KhoaLuu } from './lopHoc';
 
-/** Hai trò của vòng học (R-TRO-20): trò 1 ghép đôi · trò 2 nghe → chữ — `loopGames` ở Dart. Tên hiện chờ phiếu thiết kế. */
+/** Hai trò của vòng học (R-TRO-20): trò 1 ghép đôi · trò 2 nghe → chữ — `loopGames` ở Dart. */
 export const VONG_TRO = ['mang-gio', 'gio-truc'] as const;
 export type VongTro = (typeof VONG_TRO)[number];
+/** Tên trò (người dùng chốt 2026-12-06 — R-TRO-20) + đơn vị quỹ điểm (R-DIEM-1). */
+export const TEN_TRO: Readonly<Record<VongTro, string>> = { 'mang-gio': 'Măng về giỏ', 'gio-truc': 'Gió qua rừng trúc' };
+export const DON_VI_TRO: Readonly<Record<VongTro, string>> = { 'mang-gio': 'Măng non', 'gio-truc': 'Lá trúc' };
 
 /** Thử thách cuối bài (R-VONG-2/3): số câu · đạt · thưởng lần đầu — `challengeSize`, `challengePass`, `challengeCoins` ở Dart. */
 export const SO_CAU_THU_THACH = 10;

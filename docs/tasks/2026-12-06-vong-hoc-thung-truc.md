@@ -219,10 +219,10 @@ Ký hiệu: **[ngay]** làm được ngay khi kế hoạch duyệt · **[chờ T
 
 ### Đợt 4 — giao diện (chờ thiết kế, trừ phần dùng lại nguyên thành phần)
 - [ ] 13. [ngay — dùng lại] Thử thách trên bảng: tái dùng bảng kiểm tra R-LOP-4 (`zones/bangGiang.ts`, `ui/bangDen.ts`) với "Thử thách bài n",
-  10 câu, nộp → kết quả đạt / chưa đạt + "Làm lại". Chỗ **dấu ấn đóng xuống** trên bảng kết: **[chờ TK]** (`2026-12-06-vong-hoc-thung-truc.md`). — **chờ** 12 + 9/16 (thử thách cần trò; dấu ấn chờ TK).
-- [ ] 14. **[chờ TK]** Màn lớp thầy vùng: ô bài 4 bước + dấu ấn, ô "Thi lên cấp", giấy chứng nhận bản Thung Trúc (`ui/lopHocPanel.ts`,
-  `lopHocTrang.ts`, `ui/lopHocHoc.ts`). Trước khi có thiết kế: màn lớp có sẵn chạy với tab HSK 1 / 2 + lộ trình bài như cũ (không thêm phần tử mới).
-- [ ] 15. **[chờ TK]** Sổ tiến độ HSK (Túi đồ · Sách + dòng tóm tắt màn lớp) — `ui/bagPanel.ts` (+ file ui mới theo phiếu), số liệu từ `soTienDo`.
+  10 câu, nộp → kết quả đạt / chưa đạt + "Làm lại". Chỗ **dấu ấn đóng xuống** trên bảng kết: **[chờ TK]** (`2026-12-06-vong-hoc-thung-truc.md`). — **chờ** 12 + 9/16 (thử thách cần trò; dấu ấn chờ TK). — V-353: trang kết thử thách (đạt / chưa đạt, Ấn trúc đóng, phần thưởng) đã dựng theo 2026-12-06.4 (`ui/lopVungTrang.ts` `trangKetThuThach`, `LopHoc.moKetThuThach`); bảng 10 câu chưa nối — chờ 12 + 9/16.
+- [x] 14. Màn lớp thầy vùng: ô bài 4 bước + dấu ấn, ô "Thi lên cấp", giấy chứng nhận bản Thung Trúc (`ui/lopHocPanel.ts`,
+  `lopHocTrang.ts`, `ui/lopHocHoc.ts`). — xong V-353 (2026-12-06.4): `ui/lopVungTrang.ts`, `zones/lopVungView.ts`; lối "Vào lớp" tắt (`LOP_VUNG_MO`) tới khi có học đường tre.
+- [x] 15. Sổ tiến độ HSK (Túi đồ · Sách + dòng tóm tắt màn lớp) — `ui/bagPanel.ts` (+ file ui mới theo phiếu), số liệu từ `soTienDo`. — xong V-353: `ui/bagSoTienDo.ts` (`theTienDo`), dòng tóm tắt đầu màn lớp.
 - [ ] 16. **[chờ TK]** 2 vỏ trò Thung Trúc (nền, chủ trò, Tiểu Mặc, màn chọn bài nhiều trang) — `tuVungTro*.ts`, `ui/tro/troArt.ts`; chỗ vào trò =
   bước vòng học trên màn lớp + (tuỳ phiếu) chủ trò đứng trong cảnh. Trước đó chỉ mở bằng `?tro=…&giaoTrinh=hsk12` ở `npm run dev`.
 

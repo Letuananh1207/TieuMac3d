@@ -6,6 +6,7 @@
 import { tenCap, type CapView, type KhoaLuu } from '../zones/lopHoc';
 import { bangThi, cuoi } from '../zones/lopHocView';
 import type { OBuoi } from '../zones/lopHocView';
+import type { OBaiVung } from '../zones/lopVungView';
 import { h } from './chatText';
 import { nut } from './lopHocTrang';
 
@@ -80,4 +81,16 @@ export interface LopHocHooks {
   /** "Bắt đầu thi" → đóng màn, vào lớp làm bài trên bảng (R-LOP-4) */
   vaoThi(cap: number, vuot: boolean): void;
   closed(): void;
+  /** màn lớp thầy vùng (V-353 — thiết kế 2026-12-06.4); thiếu = chỉ lớp Mặc Ông */
+  vung?: LopVungHooks;
+}
+
+/** Màn lớp thầy vùng: dữ liệu (cấp của thầy + từ đã gặp) + bước của bài. Trò / thử thách thiếu = chưa có màn → "Sắp có". */
+export interface LopVungHooks {
+  /** cấp của thầy (HSK 1, HSK 2 — `courseState`) + từ đã gặp (R-VONG-4) */
+  data(): { views: CapView[]; daGap: ReadonlySet<string> };
+  /** "Nghe giảng" bài [o] → đóng màn, vào buổi giảng */
+  ngheGiang(o: OBaiVung): void;
+  choiTro?(o: OBaiVung, tro: string): void;
+  thuThach?(o: OBaiVung): void;
 }
