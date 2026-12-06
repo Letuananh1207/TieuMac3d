@@ -1,5 +1,6 @@
 # Phiếu: màn lớp thầy vùng (Thung Trúc) — bài 4 bước + dấu ấn, thử thách, Thi lên cấp, Sổ tiến độ HSK
 - Trạng thái: chờ thiết kế
+- Đã vẽ: 2026-12-06.4
 - Đợi bởi: kế hoạch `docs/tasks/2026-12-06-vong-hoc-thung-truc.md` (V-353, nhiệm vụ 13, 14, 15)
 - Ghép với phiếu `2026-12-05-lop-mac-ong-co-ban.md` (cột tab khoá Mặc Ông: Nhập môn · Bộ thủ) — **cùng một màn lớp**, hai phiếu vẽ chung một
   lượt cho đồng bộ; phiếu này **không** vẽ lại phần cột tab Mặc Ông, chỉ phần lớp thầy vùng.

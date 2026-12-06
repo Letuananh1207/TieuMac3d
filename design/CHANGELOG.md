@@ -3,6 +3,27 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-06.4 — Màn lớp thầy vùng Thung Trúc (bài 4 bước + Ấn trúc, thử thách, chứng chỉ vùng, Sổ tiến độ HSK) + cột tab Mặc Ông "Nhập môn · Bộ thủ" (V-353, V-333)
+
+- Loại: giao diện · chuỗi · token · phiên thiết kế `/ui-design phieu` (người dùng chọn "Màn lớp Thung Trúc" — hai phiếu vẽ chung một lượt).
+- Phiếu: `docs/phieu_thiet_ke/2026-12-06-vong-hoc-thung-truc.md` (V-353, kế hoạch `docs/tasks/2026-12-06-vong-hoc-thung-truc.md` nhiệm vụ
+  13–15) · `docs/phieu_thiet_ke/2026-12-05-lop-mac-ong-co-ban.md` (V-333 nhiệm vụ 6).
+- Artboard (9, hàng y 125 460 + 126 684 trên canvas): `LopVung-khoa-ngang`, `-khoa-doc`, `-thu-thach-dat-ngang`, `-thu-thach-chua-dat-ngang`,
+  `-thu-thach-dat-doc`, `-chung-chi-ngang`, `TuiDo-so-tien-do-doc`, `LopHoc-nhap-mon-ngang`, `-nhap-mon-doc`. Đặc tả: `docs/screen_specs.md` mục
+  "Lớp thầy vùng", "Túi đồ · Sách — khối Sổ tiến độ HSK", "Lớp Mặc Ông — cột tab 2 khoá".
+- Chốt chính: khung sổ "Giấy + son" dùng lại; **màu trúc** cho khoá thầy vùng, **màu lam** cho Nhập môn; danh sách bài **10 bài / trang** lưới 4
+  cột, mỗi ô 4 nấc bước + Ấn trúc; trang phải "BÀI KẾ" 4 hàng bước + nút chính theo bước kế; thử thách đạt = Ấn trúc đóng (rơi + nảy 0,4 s, bay về ô
+  bài), thưởng chỉ lần đầu; chưa đạt = "Làm lại" đề mới, **không** danh sách từ sai; giấy chứng nhận ghi vùng + thầy + Ấn trúc; Túi đồ đầu ngăn Sách
+  có thẻ Sổ tiến độ từng cấp; cột tab Mặc Ông 2 ô cao có hình.
+- Token mới: `color.lop-truc` `#4E8F4A`, `color.lop-lam` `#3D6A9E`, `color.an-truc` `#C8402C`. Chuỗi mới: `vong*`, `courseNhapMon*`,
+  `courseSoon`, `courseToBoThu` (dùng lại `courseTabDrafting`). Thành phần: `docs/components.md` "Thêm ở 2026-12-06.4".
+- Luật: theo R-VONG-1…4, R-LOP-2/4/5, R-HUD-4/5 — không đổi luật. **Đề xuất** (R-LOP-5, phiên code hỏi người dùng): giấy chứng nhận HSK cũ mở thẳng
+  từ Túi đồ, không qua cột tab (bỏ ô tạm "HSK n · Đã đạt").
+- Chờ / tạm: tên trò "Trò 1 · Ghép đôi", "Trò 2 · Nghe → chữ" tạm — chờ phiếu `2026-12-06-tro-thung-truc`; chân dung thầy trên artboard là ảnh Mặc
+  Ông giữ chỗ (code dùng Lão Trúc khi có); nền rừng trúc = `screens/Canh-rung-truc-dinh.png` giữ chỗ; Túi đồ ngang + chứng chỉ dọc + chưa đạt dọc
+  không vẽ riêng (theo bố cục ngang / dọc đã có).
+- Ảnh: chưa có ảnh (xem trên canvas). Nguồn `design/source/` 9 file trên.
+
 ## 2026-12-06.3 — Bản đồ truyền tống: vẽ Thôn Hạnh Hoa thay đảo "Nhà của ta" (V-350)
 
 - Loại: giao diện (tranh nền) · dữ liệu · phiên VS Code (người dùng: "ở map hãy thêm Thôn Hạnh Hoa"). Phiếu

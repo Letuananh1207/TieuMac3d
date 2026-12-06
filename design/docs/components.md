@@ -313,3 +313,13 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Nhóm việc phụ "Bạn đang ở đây" / "Nơi khác" + dòng việc phụ một chỉ số, mở tại chỗ | `SoNhiemVu-doc`, `-dai-doc`, `-chi-duong-doc` | jade, lacquer |
 | Nút viên "Thành tích" (cúp) + trang Thành tích (danh hiệu + đã xong) | `SoNhiemVu-thanh-tich-*` | `#E2C79F`, lacquer |
 | Dòng "Chương khác" nét đứt mở được | `SoNhiemVu-chuong-doc` | `#CDB898` |
+
+## Thêm ở 2026-12-06.4 (lớp thầy vùng V-353, cột tab Mặc Ông V-333)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| **Ấn trúc** — con dấu son vuông bo góc, lá trúc trắng + chữ "Ấn trúc" (không chữ Hán); cỡ lớn (thử thách, chứng chỉ) / nhỏ 14–18 (ô bài, sổ, Túi đồ) | `LopVung-*`, `TuiDo-so-tien-do-doc` | `an-truc` `#C8402C`, viền `#F6D2C6`, bóng `#9E2E1F` |
+| Ô bài 66 × 70: số + chủ đề + **4 nấc bước** (xong · đang tới · khoá) + Ấn trúc góc; trạng thái xong / đang học "Học tiếp" / khoá | `LopVung-khoa-*` | `lop-truc`, son |
+| Hàng bước (số tròn · tên · dòng phụ · nút nhỏ "Nghe lại" / "Chơi lại"; bước kế nổi nền kem viền son; khoá mờ) | `LopVung-khoa-*` | `lop-truc`, son |
+| Dòng Sổ tiến độ (bài · từ · ấn · 2 vạch · Thi lên cấp · "Thi ngay") + thẻ cấp HSK trong Túi đồ (thẻ mờ "Chưa học") | `LopVung-khoa-*`, `TuiDo-so-tien-do-doc` | `lop-truc` |
+| Trang chia 10 bài: "Bài 1 – 10" + ‹ › + chấm trang | `LopVung-khoa-*` | — |
+| Ô tab cao có hình (96 × 118 / 82 × 100) — Nhập môn lam, Bộ thủ ngọc | `LopHoc-nhap-mon-*` | `lop-lam`, ngọc `#2F8F6A` |

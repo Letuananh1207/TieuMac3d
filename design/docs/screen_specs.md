@@ -1764,3 +1764,63 @@ thông báo, danh hiệu dưới tên giữ nguyên. Bảng `SoNhiemVu-nhu-cau` 
 - **Ngang**: trái = dòng trên + thẻ VIỆC BÂY GIỜ (không dải bước); phải = VIỆC PHỤ (+ Chương khác) **hoặc** "CÁC BƯỚC · CHƯƠNG n" (khi mở) + ô giao việc (Mặc Ông) + danh hiệu sẽ nhận.
   Thành tích ngang: trái danh hiệu + xem trước, phải đã xong.
 - Chuỗi mới: `questNow*`, `questTrack*`, `questSteps*`, `questAchievements`, `questHere`, `questElsewhere`, `questOtherChapters` (l10n). Luật chạm: R-NHIEM-8, R-NHIEM-9, R-NHIEM-11 (đề xuất ở CHANGELOG).
+
+## Lớp thầy vùng (Thung Trúc · Lão Trúc) — trang khoá HSK n với bài 4 bước + Ấn trúc, thử thách đạt / chưa đạt, giấy chứng nhận bản vùng · artboard `LopVung-{khoa-ngang,khoa-doc,thu-thach-dat-ngang,thu-thach-chua-dat-ngang,thu-thach-dat-doc,chung-chi-ngang}.dc.html` · từ mục 2026-12-06.4 (phiếu `docs/phieu_thiet_ke/2026-12-06-vong-hoc-thung-truc.md`, V-353)
+
+Mở khi chọn "Vào lớp" trong thoại thầy vùng. **Cùng khung sổ "Giấy + son"** của mục "Lớp học HSK" (nền ảnh lớp, sổ hai trang, nút đóng son,
+cột tab mép phải) — chỉ ghi phần khác. Màn **ngang trước** (màn ngang là chính), dọc sau. Luật: R-VONG-1…4, R-LOP-4/5, R-HUD-4/5.
+
+- **Màu khoá thầy vùng = trúc** `lop-truc` `#4E8F4A` (bóng `#356A33`): băng tiêu đề "HSK 1 · Lão Trúc", tab đang chọn, nấc bước xong, nút
+  chính. Son `#E0533B` chỉ cho Ấn trúc + nút "Thi ngay". Nền thử thách / chứng chỉ: ảnh rừng trúc (`design/screens/Canh-rung-truc-dinh.png`, giữ chỗ).
+- **Cột tab** mép phải: `HSK 1` (Đang học · Đã đạt ✓) · `HSK 2` (Khoá — mờ, chưa xong HSK 1 · Chưa học). Ô ngang 89 × 72, dọc 82 × 72.
+- **Dòng Sổ tiến độ** (R-VONG-4) đầu trang trái: nhãn "SỔ TIẾN ĐỘ" · "3 / 40 bài" · "· 46 / 500 từ đã gặp" · Ấn trúc nhỏ + số · hai vạch
+  mảnh "Bài" / "Từ" · "Thi lên cấp: chưa" (hoặc "đạt 26 / 30") · nút viên son "Thi ngay" (R-LOP-4: thi bất cứ lúc nào).
+- **Danh sách bài** — trang **10 bài** ("Bài 1 – 10", mũi ‹ › + chấm trang: HSK 1 = 4 trang, HSK 2 = 7 trang), lưới **4 cột** ô 66 × 70 (ngang) /
+  4 cột theo bề dọc. Mỗi ô: số bài to + chủ đề 2 dòng (tên thật `web/src/zones/giaoTrinh/hsk12.ts`) + **4 nấc bước** (chấm 7, theo thứ tự
+  Nghe giảng · Trò 1 · Trò 2 · Thử thách: xong = trúc đặc · đang tới = vòng son · khoá = xám nhạt).
+  Trạng thái ô: **xong** — Ấn trúc nhỏ góc phải trên, 4 nấc đặc; **đang học** — viền son 2, nhãn "Học tiếp"; **khoá** — mờ .5 + ổ khoá, không chạm
+  (bài trước chưa xong; cấp đã có chứng chỉ → mọi bài mở, R-VONG-1).
+- Ô cuối trang cuối **"Thi lên cấp HSK n"** (nét đứt): "30 câu · mở khi xong 40 bài" (khoá) → mở: nút "Thi" (30 câu, đạt 24) → trượt: "Thi lại
+  từ mai" (R-LOP-4/5). Dòng chú dưới lưới: "4 nấc: Nghe giảng · Trò 1 · Trò 2 · Thử thách".
+- **Trang phải "BÀI KẾ"** (chạm ô bài nào → trang phải hiện bài đó): "Bài 4 · Người quanh ta 3" + "13 từ"; **4 hàng bước** (số tròn + tên + dòng
+  phụ + nút nhỏ): 1 Nghe giảng "Đã nghe · 13 từ" [Nghe lại] · 2 Trò 1 "Đã chơi 2 ván" [Chơi lại] · 3 Trò 2 **bước kế** (nền kem đậm, viền son)
+  "Bước kế — chơi ít nhất 1 ván" · 4 Thử thách **khoá** "Mở khi đã chơi đủ hai trò · 10 câu, đạt 8". Dưới: chip từ của bài (Hán + pinyin, ngang
+  hết ~12 chip, dọc 5 chip + cuộn) và **nút chính trúc** theo bước kế: "Nghe giảng" / "Chơi trò 1 · <tên>" / "Chơi trò 2 · <tên>" / "Thử thách".
+  Bài xong: 4 hàng đều "Làm lại" (không thưởng lại).
+- Tên trò **tạm** "Trò 1 · Ghép đôi", "Trò 2 · Nghe → chữ" — chờ phiếu `2026-12-06-tro-thung-truc` (code đọc tên từ dữ liệu trò).
+- Dọc (`khoa-doc`): sổ một trang — dòng Sổ tiến độ → lưới 10 bài → thẻ "BÀI KẾ" dưới; tab ngang trên đầu sổ.
+- **Thử thách** (trên bảng kết của bài kiểm tra, khung như `LopHoc-ket-qua-*`): tiêu đề "Thử thách bài n"; "SỐ CÂU ĐÚNG" **9** / 10 + "cần 8 câu để
+  đạt". **Đạt** (`thu-thach-dat-*`): **Ấn trúc lớn** đóng giữa trang — hoạt cảnh rơi + nảy 0,4 s rồi bay thu nhỏ về ô bài trong lưới; lời thầy
+  ("Vững như gốc trúc! Ấn trúc bài 4 là của con. Sang bài 5 nhé."); hàng thưởng **chỉ lần đầu đạt** 3 ô: Ấn trúc "bài 4 · đóng vào sổ" · "+10 Văn
+  tiền · vào ví" · "Mở bài 5 · <chủ đề>"; nút "Bài kế" (trúc) + "Về lớp". Đạt lại bài đã có ấn: chỉ "Đạt", không ấn, không hàng thưởng.
+  **Chưa đạt** (`thu-thach-chua-dat-ngang`, ≤ 7): dấu chữ "CHƯA ĐẠT" viền xám nghiêng; "Cần 8 / 10 — làm lại ngay, đề mới."; lời thầy động viên;
+  ô "Chưa có Ấn trúc — Đạt 8 / 10 để nhận Ấn trúc bài n và +10 Văn. Làm lại bao nhiêu lần cũng được."; nút "Làm lại" (đề rút lại ngẫu nhiên) + "Về
+  lớp". **Không** liệt kê từ sai, không "ôn" (R-VONG-2, V-206).
+- **Giấy chứng nhận bản vùng** (`chung-chi-ngang`): như `LopHoc-chung-chi-*`, đổi: dòng đầu "THUNG TRÚC GIÓ HÁT", "HSK 1 · Sơ cấp", "500 từ · 40
+  bài · 40 Ấn trúc · điểm thi 26 / 30", ngày, "Thầy dạy Lão Trúc", **Ấn trúc** thay ấn Học Đường, lá trúc góc giấy. Trang trái: lời thầy + "Giấy cất
+  vào Túi đồ · Sách, treo vách được ở Nhà của ta."; nút "Học HSK 2" + "Về lớp". Tab HSK 1 "Đã đạt", HSK 2 "Chưa học". Chứng chỉ cũ của Mặc Ông giữ mẫu cũ.
+- Chân dung thầy trên artboard là ảnh Mặc Ông **giữ chỗ** — code dùng chân dung Lão Trúc khi có.
+- Chuỗi: khoá `vong*` trong `l10n/vi.arb`. Ảnh: **chưa có ảnh** (xem artboard trên canvas). Nguồn `source/LopVung-*.dc.html`.
+
+## Túi đồ · Sách — khối "Sổ tiến độ HSK" · artboard `TuiDo-so-tien-do-doc.dc.html` · từ mục 2026-12-06.4 (phiếu `2026-12-06-vong-hoc-thung-truc.md` mục 4a)
+
+Sửa từ `LopHoc-tui-do-doc` (ngăn Sách): **đầu ngăn** thêm khối "SỔ TIẾN ĐỘ HSK", dưới là "GIẤY CHỨNG NHẬN" (lưới giấy như cũ). Luật R-VONG-4.
+- **Thẻ cấp** (một thẻ / cấp đã bắt đầu): "HSK 1" chip trúc + "Lão Trúc · Thung Trúc"; vạch "46 / 500 từ đã gặp" + vạch "3 / 40 bài"; hàng Ấn trúc
+  thu nhỏ (tối đa ~10, thừa "+n") + "3 Ấn trúc"; "Thi lên cấp: chưa" / "đạt 22/11 (26 / 30)". Chạm: đang ở đúng vùng → mở màn lớp thầy cấp đó, nơi
+  khác → chỉ xem (không làm gì thêm).
+- **Cấp chưa học**: thẻ mờ nét đứt "HSK 2 · Chưa học — gặp Lão Trúc ở Thung Trúc".
+- Ngang: chưa vẽ — dùng bố cục ngang của Túi đồ hiện có, khối thẻ cấp xếp 2 cột. Ảnh: chưa có ảnh.
+
+## Lớp Mặc Ông — cột tab 2 khoá "Nhập môn · Bộ thủ" + trang Nhập môn "Đang biên soạn" · artboard `LopHoc-nhap-mon-{ngang,doc}.dc.html` · từ mục 2026-12-06.4 (phiếu `docs/phieu_thiet_ke/2026-12-05-lop-mac-ong-co-ban.md`, V-333)
+
+Thay cột 8 ô (mục "Khoá Bộ thủ …") bằng **2 ô cao** — Mặc Ông chỉ dạy Nhập môn + Bộ thủ (R-LOP-2). Khung sổ, trang Bộ thủ giữ nguyên.
+- **Ô tab cao** ngang 96 × 118 / dọc 82 × 100, khe 8, có **hình nhỏ** trên nhãn: Nhập môn = chữ "a" có dấu thanh (pinyin) màu **lam**
+  `lop-lam` `#3D6A9E` (bóng `#2A4D76`; thường nền `#E6EEF7` chữ `#2A4D76`); Bộ thủ = khung ngọc như cũ (`#2F8F6A`). Nhãn phụ: Chưa học · Đang học ·
+  Đã đạt (✓ son góc) · Đang soạn (mờ .6). Ô đang chọn: nền màu khoá, chữ trắng, viền sáng.
+- **Trang Nhập môn**: băng "Khoá Nhập môn" (lam); tiêu đề "Nhập môn · Đang biên soạn"; dòng phụ "Thầy Mặc Ông đang soạn khoá này: pinyin, nét bút,
+  cấu tạo chữ. Học Bộ thủ trước nhé."; bong bóng Mặc Ông "Pinyin, nét bút, cách chữ ghép nên — lão soạn kỹ rồi mới dạy. Cháu học Bộ thủ trước đã.";
+  hình chồng cuộn (như trang "Đang biên soạn" cũ); "Khoá sẽ dạy" 3 dòng mờ có nhãn "Sắp có": Pinyin (thanh mẫu, vận mẫu, 4 thanh, biến điệu) · Nét
+  bút (nét cơ bản, bút thuận — nhận biết) · Cấu tạo chữ (chữ ghép từ bộ thủ và phần chỉ âm); nút ngọc "Sang khoá Bộ thủ".
+- **Giấy chứng nhận HSK cũ** (đề xuất, không vẽ thêm): "Xem" ở Túi đồ mở thẳng trang giấy chứng nhận (mẫu `LopHoc-chung-chi-*`), **không cột tab**,
+  không nút lộ trình / đăng ký — thay ô tạm "HSK n · Đã đạt" cuối cột (R-LOP-5).
+- Ảnh: chưa có ảnh. Nguồn `source/LopHoc-nhap-mon-*.dc.html`.

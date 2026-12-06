@@ -3082,5 +3082,189 @@
   "questHowReport": "Nói chuyện với {npc}, chọn \"Thưa thầy, con đã xong chương\".",
   "@questHowReport": {
     "description": "Sổ nhiệm vụ làm lại — 2026-12-03.3 (SoNhiemVu-*, V-283)"
+  },
+  "vongSoTienDo": "Sổ tiến độ",
+  "@vongSoTienDo": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongSoTienDoHsk": "Sổ tiến độ HSK",
+  "@vongSoTienDoHsk": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongBaiDem": "{xong} / {tong} bài",
+  "@vongBaiDem": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongTuDaGap": "{gap} / {tong} từ đã gặp",
+  "@vongTuDaGap": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThiLenCapChua": "Thi lên cấp: chưa",
+  "@vongThiLenCapChua": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThiLenCapDat": "Thi lên cấp: đạt {ngay} ({diem} / 30)",
+  "@vongThiLenCapDat": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThiNgay": "Thi ngay",
+  "@vongThiNgay": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongTrangBai": "Bài {tu} – {den}",
+  "@vongTrangBai": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongHocTiep": "Học tiếp",
+  "@vongHocTiep": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThiLenCap": "Thi lên cấp HSK {cap}",
+  "@vongThiLenCap": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThiLenCapKhoa": "30 câu · mở khi xong {tong} bài",
+  "@vongThiLenCapKhoa": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThiLaiTuMai": "Thi lại từ mai",
+  "@vongThiLaiTuMai": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongBonNac": "4 nấc: Nghe giảng · Trò 1 · Trò 2 · Thử thách",
+  "@vongBonNac": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongBaiKe": "Bài kế",
+  "@vongBaiKe": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongBaiKeNhan": "BÀI KẾ",
+  "@vongBaiKeNhan": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongBuocNghe": "Nghe giảng",
+  "@vongBuocNghe": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongBuocThuThach": "Thử thách",
+  "@vongBuocThuThach": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongDaNghe": "Đã nghe · {so} từ",
+  "@vongDaNghe": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongDaChoi": "Đã chơi {so} ván",
+  "@vongDaChoi": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongBuocKeTro": "Bước kế — chơi ít nhất 1 ván",
+  "@vongBuocKeTro": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThuThachKhoa": "Mở khi đã chơi đủ hai trò · 10 câu, đạt 8",
+  "@vongThuThachKhoa": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongNgheLai": "Nghe lại",
+  "@vongNgheLai": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongChoiLai": "Chơi lại",
+  "@vongChoiLai": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongChoiTro": "Chơi {tro}",
+  "@vongChoiTro": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongLamLai": "Làm lại",
+  "@vongLamLai": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThuThachTieuDe": "Thử thách bài {so}",
+  "@vongThuThachTieuDe": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongCanDat": "cần 8 câu để đạt",
+  "@vongCanDat": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongChuaDat": "Cần 8 / 10 — làm lại ngay, đề mới.",
+  "@vongChuaDat": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongAnTruc": "Ấn trúc",
+  "@vongAnTruc": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongChuaCoAn": "Chưa có Ấn trúc",
+  "@vongChuaCoAn": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongChuaCoAnPhu": "Đạt 8 / 10 để nhận Ấn trúc bài {so} và +10 Văn. Làm lại bao nhiêu lần cũng được.",
+  "@vongChuaCoAnPhu": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongThuongLanDau": "Phần thưởng lần đầu đạt",
+  "@vongThuongLanDau": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongMoBai": "Mở bài {so}",
+  "@vongMoBai": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongVeLop": "Về lớp",
+  "@vongVeLop": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongHocCapKe": "Học HSK {cap}",
+  "@vongHocCapKe": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongChungChiVung": "Thung Trúc Gió Hát",
+  "@vongChungChiVung": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongChungChiSoLieu": "{tu} từ · {bai} bài · {an} Ấn trúc · điểm thi {diem} / 30",
+  "@vongChungChiSoLieu": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "vongCapChuaHoc": "Chưa học — gặp {thay} ở {vung}",
+  "@vongCapChuaHoc": {
+    "description": "Lớp thầy vùng — 2026-12-06.4 (LopVung-*, TuiDo-so-tien-do-doc, V-353)"
+  },
+  "courseNhapMon": "Nhập môn",
+  "@courseNhapMon": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "courseNhapMonTitle": "Nhập môn · Đang biên soạn",
+  "@courseNhapMonTitle": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "courseNhapMonBand": "Khoá Nhập môn",
+  "@courseNhapMonBand": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "courseNhapMonSub": "Thầy Mặc Ông đang soạn khoá này: pinyin, nét bút, cấu tạo chữ. Học Bộ thủ trước nhé.",
+  "@courseNhapMonSub": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "courseNhapMonTeacher": "Pinyin, nét bút, cách chữ ghép nên — lão soạn kỹ rồi mới dạy. Cháu học Bộ thủ trước đã.",
+  "@courseNhapMonTeacher": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "courseNhapMonWillTeach": "Khoá sẽ dạy",
+  "@courseNhapMonWillTeach": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "courseSoon": "Sắp có",
+  "@courseSoon": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
+  },
+  "courseToBoThu": "Sang khoá Bộ thủ",
+  "@courseToBoThu": {
+    "description": "Lớp Mặc Ông Nhập môn — 2026-12-06.4 (LopHoc-nhap-mon-*, V-333)"
   }
 }
