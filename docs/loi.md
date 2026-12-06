@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Cột giữa chắn lối vào Thư viện (Tàng Thư Các)
+### L-48 · Cột giữa chắn lối vào Thư viện (Tàng Thư Các)
 
 - Trạng thái: chờ thử máy · Mức độ: chặn dùng (không vào được thư viện) · Phần: cảnh 3D — `web/src/scene/kien_truc/lau_sach.ts` ·
   Quy tắc: R-VA-3

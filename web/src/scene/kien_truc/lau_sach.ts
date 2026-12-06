@@ -2,7 +2,7 @@
  * Tàng Thư Các 藏書閣 (`lau-sach`, bản mẫu design/source/TienIch-kien-truc.dc.html): lầu sách dài và thấp, hai tầng,
  * 6 gian (số chẵn như Thiên Nhất Các); ngói theo `roofColor` (đen), bờ nóc + viền mép mái theo `trim` (lục — đen là
  * thuỷ, như Văn Uyên Các), cột theo `pillarColor` (lục). Tầng 1 vào được qua hai gian giữa: kệ sách + án đọc (nội thất
- * thư viện) — một lối rộng, không cột trước giữa (L-?1); nền đá có lan can + bậc như giảng đường. Hiên lửng giữa hai tầng; không treo đèn lồng (lầu sách kỵ lửa).
+ * thư viện) — một lối rộng, không cột trước giữa (L-48); nền đá có lan can + bậc như giảng đường. Hiên lửng giữa hai tầng; không treo đèn lồng (lầu sách kỵ lửa).
  * Lên được tầng 2 (R-VA-3) bằng thang thẳng ngoài trời dọc đầu hồi phải (`cau_thang.ts`, L-6); tầng 2 mở bốn phía (chỉ cột +
  * lan can thấp), 24 bồ đoàn vuông ngồi được (ngồi đủ 1 giây → cuộn Tĩnh toạ), không án (R-VA-4). Biển "Khu tự học"
  * đã bỏ cùng luồng học (V-206).
@@ -107,7 +107,7 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   const circles: Shell['circles'] = [];
   for (const x of xs) {
     g.add(column(0.22, h1, pillar, x, plat, -d / 2 + 0.3));
-    // L-?1: cột trước giữa (x = 0) đứng ngay trục bậc → chắn lối vào; hai gian giữa gộp thành một lối, cột sau vẫn giữ
+    // L-48: cột trước giữa (x = 0) đứng ngay trục bậc → chắn lối vào; hai gian giữa gộp thành một lối, cột sau vẫn giữ
     if (x > gapL && x < gapR) continue;
     g.add(column(0.22, h1, pillar, x, plat, d / 2 - 0.3));
     circles.push({ x, z: d / 2 - 0.3, r: 0.27 });

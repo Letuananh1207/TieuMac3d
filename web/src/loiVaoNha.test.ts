@@ -1,5 +1,5 @@
 /**
- * Lối vào nhà vào được (L-?1 — R-VA-3): mọi nhà `WALK_IN` trong mọi đặc tả cảnh — đứng trước bậc chính (dốc bậc mặt
+ * Lối vào nhà vào được (L-48 — R-VA-3): mọi nhà `WALK_IN` trong mọi đặc tả cảnh — đứng trước bậc chính (dốc bậc mặt
  * trước), chạm để đi thẳng vào giữa sàn thì tới được, không cột / vật cản nào đứng chắn giữa lối cửa. Nhà kín (cửa đóng,
  * vào bằng cổng sang cảnh) và gian trong (cảnh trong nhà) không kiểm.
  */
@@ -31,13 +31,13 @@ for (const id of [HOME_SCENE, ...REGION_SCENES]) {
   }
 }
 
-describe('R-VA-3 (L-?1): lối vào nhà vào được không bị chắn', () => {
+describe('R-VA-3 (L-48): lối vào nhà vào được không bị chắn', () => {
   it('có nhà vào được để kiểm (có Thư viện — lau-sach)', () => {
     expect(cases.some((c) => c.b.kind === 'lau-sach')).toBe(true);
   });
 
   it.each(cases.map((c) => [`${c.scene} · ${c.b.id} (${c.b.kind} ${c.b.w}×${c.b.d})`, c] as const))(
-    'R-VA-3 (L-?1): %s — từ trước bậc chính đi thẳng vào giữa sàn',
+    'R-VA-3 (L-48): %s — từ trước bậc chính đi thẳng vào giữa sàn',
     (_name, { b, style }) => {
       const scene = new THREE.Scene();
       const colliders = new Colliders();
