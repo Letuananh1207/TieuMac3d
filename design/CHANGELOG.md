@@ -14,6 +14,21 @@ luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu
 - Luật: R-VA-1 (luống chặn như rào thấp) không đổi — hộp va chạm theo bề ngang, không theo cao. `scene:check` không lỗi.
 - Ngân sách: 40 bụi × (1 189 lá + 144 lõi) ≈ 53k tam giác (trước 59k), 1 draw call.
 - Ảnh `docs/tasks/anh/V347-sau.png`, `V347-nhan-vat.png`. Model riêng để đẹp hẳn: phiếu `docs/phieu_thiet_ke/2026-12-06-concept-doan-luong-che.md`.
+## 2026-12-06.2 — Mặt cỏ "vẽ tay + rêu": bớt sáng, có sắc độ, vệt cỏ, sẫm mép, rêu chân đèn (V-348)
+
+- Loại: cảnh 3D — **ngoại hình** · phiên VS Code (người dùng: "màu cỏ đang sáng và đơn giản quá"; so 3 hướng A / B / C
+  `docs/tasks/anh/V348-so.png`, `V348-so-rong.png` → chọn **B + rêu chân đèn**, bỏ cỏ ba lá + hoa dại cụm).
+- Trường mới `look.lawn` (mặc định `style: "cu"` — cảnh không khai báo giữ nguyên): `style` `cu · tu-nhien · ve-tay · ve-tay-reu`,
+  `tones` (tối · giữa · nắng) `#2c4818 · #3e6420 · #6a7a2a`, `edge` 0,45, `shade` 0,4, `strokes` 0,6, `dots`, `tufts` 50, `moss` `#22341a`.
+- Đặt `look.lawn.style: "ve-tay-reu"`: `scene.json` (Khởi Nguyên Trấn), `giang-nam`, `lang-que`, `truong-thanh`, `tu-cam-thanh`;
+  `bong-lai` (Long Cung) cùng kiểu, tông xanh ngọc đáy biển riêng `#2c6c68 · #3c8680 · #62a08c`, rêu `#225652`.
+  Giữ `cu`: `to-lua` (sa mạc — màu "cỏ" là cát), `rung-truc`, `nha-ta` (kiểu nhìn cũ).
+- Cách dựng (`web/src/scene/thamCo.ts`): shader mặt đất chỉ tô phần cỏ (trọng số theo độ dốc) — loang mảng bằng nhiễu, ngả
+  vàng chỗ nắng, vệt cỏ vẽ tay mờ dần theo khoảng cách, đốm hoa li ti; sẫm sát viền đá / chân công trình, dưới tán cây, rêu chân
+  đèn đá / tường / nhà đọc từ mặt nạ nướng sẵn (DataTexture 0,5 m, không texture ngoài); khóm cỏ thấp có gió quanh mép bồn + gốc cây.
+- Hiệu năng (góc vườn đá trấn, `cam=17,4.5,6&tam=29,-6`): 59 → 62 draw call, 147 875 → 149 263 tam giác (≤ 150k). fps Android chưa đo.
+- `scene:check`: không lỗi. Canvas 3D: `?co=cu | a | b | c` để so (c = kiểu chốt).
+- Ảnh: `docs/tasks/anh/V348-chot-tran.png`, `-giang-nam`, `-lang-que`, `-long-cung`.
 
 ## 2026-12-05.7 — Model Long Vương mới (rồng xanh ngọc, Tripo **không xương**) + cử động khớp code như NPC Long Cung (V-332)
 

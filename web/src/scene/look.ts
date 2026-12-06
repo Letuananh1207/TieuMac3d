@@ -16,13 +16,13 @@ export const COLOR_PIPELINES = ['chuan', 'cu'] as const;
 /**
  * Kiểu mặt cỏ địa hình của cảnh mềm (V-348 — mẫu so, chưa chốt; `thamCo.ts`): `cu` = như trước (màu đỉnh `terrain.colors.grass`)
  * · `tu-nhien` (A: sắc độ — loang mảng sáng / tối, tối ở mép viền đá + dưới tán, ngả vàng chỗ nắng) · `ve-tay` (B: A + vệt cỏ
- * vẽ tay, đốm hoa li ti, khóm cỏ thấp quanh mép / gốc cây) · `diem-xuyet` (C: B + cỏ ba lá, rêu chân đèn / chân tường, khoảnh
- * hoa dại gom cụm).
+ * vẽ tay, đốm hoa li ti, khóm cỏ thấp quanh mép / gốc cây) · `ve-tay-reu` (B + rêu sẫm chân đèn đá / tường / nhà — kiểu chốt
+ * cho các cảnh cỏ, người dùng chọn 2026-12-06).
  */
-export const LAWN_STYLES = ['cu', 'tu-nhien', 've-tay', 'diem-xuyet'] as const;
+export const LAWN_STYLES = ['cu', 'tu-nhien', 've-tay', 've-tay-reu'] as const;
 export type LawnStyle = (typeof LAWN_STYLES)[number];
 /** Tham số URL `?co=a|b|c` (Canvas 3D) → kiểu mặt cỏ. */
-export const LAWN_PARAM: Record<string, LawnStyle> = { cu: 'cu', a: 'tu-nhien', b: 've-tay', c: 'diem-xuyet' };
+export const LAWN_PARAM: Record<string, LawnStyle> = { cu: 'cu', a: 'tu-nhien', b: 've-tay', c: 've-tay-reu' };
 
 export interface LookSpec {
   style: (typeof LOOK_STYLES)[number];
@@ -61,7 +61,7 @@ export interface LookSpec {
   /**
    * Mặt cỏ (V-348, `LAWN_STYLES`): `tones` tối (mép / bóng) · giữa · nắng (ngả vàng); `edge` độ sẫm sát viền đá / chân công
    * trình (0…1), `shade` độ sẫm dưới tán cây (0…1); `strokes` vệt cỏ (0…1, từ B); `dots` 3 màu đốm hoa li ti (B); `tufts` khóm
-   * cỏ thấp quanh mép / gốc cây trên 100 m² mép (B); `moss` màu rêu, `clover` màu cỏ ba lá, `wild` 3 màu hoa dại gom cụm (C).
+   * cỏ thấp quanh mép / gốc cây trên 100 m² mép (B); `moss` màu rêu (`ve-tay-reu`).
    */
   lawn: {
     style: LawnStyle;
@@ -72,8 +72,6 @@ export interface LookSpec {
     dots: [string, string, string];
     tufts: number;
     moss: string;
-    clover: string;
-    wild: [string, string, string];
   };
 }
 
@@ -104,10 +102,8 @@ export const DEFAULT_LOOK: LookSpec = {
     shade: 0.4,
     strokes: 0.6,
     dots: ['#fff4e0', '#f2c94c', '#c9a8e8'],
-    tufts: 90,
+    tufts: 50,
     moss: '#22341a',
-    clover: '#3d6a2a',
-    wild: ['#8a63d2', '#e6dcef', '#f2bf2c'],
   },
 };
 

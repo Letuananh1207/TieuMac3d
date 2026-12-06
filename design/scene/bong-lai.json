@@ -249,6 +249,20 @@
     "to": [44, 77]
   },
   "look": {
+    "lawn": {
+      "style": "ve-tay-reu",
+      "tones": [
+        "#2c6c68",
+        "#3c8680",
+        "#62a08c"
+      ],
+      "moss": "#225652",
+      "dots": [
+        "#f4fbf8",
+        "#bfe6dc",
+        "#f2b8c6"
+      ]
+    },
     "style": "mem",
     "colorPipeline": "cu",
     "wrap": 0.6,

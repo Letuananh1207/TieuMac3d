@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Heightfield } from '../collision/heightfield';
-import { flowerGeometry, GRASS_TILE, softTuftGeometry } from './coHoa';
-import { FLOWER_MESH, GRASS_MESH, inZone, noGrassZones, type NoGrassZone } from './coLoaiTru';
+import { GRASS_TILE, softTuftGeometry } from './coHoa';
+import { GRASS_MESH, inZone, noGrassZones, type NoGrassZone } from './coLoaiTru';
 import type { LawnStyle, LookSpec } from './look';
 import { softMaterial } from './materials';
 import { seededRandom } from './random';
@@ -17,13 +17,13 @@ import { finish } from './trees';
  *   **mặt nạ nướng sẵn** (DataTexture 0,5 m / điểm, dựng một lần từ đặc tả: nền công trình `coLoaiTru` + cây sân).
  * - **B `ve-tay`**: A + vệt cỏ vẽ tay (nhiễu kéo dài theo hướng xoay chậm, mờ dần theo khoảng cách) + đốm hoa li ti;
  *   khóm cỏ thấp InstancedMesh dày quanh mép bồn và gốc cây (gió chung `softMaterial`).
- * - **C `diem-xuyet`**: B + rêu sẫm loang ở chân đèn đá / chân tường / nhà (kênh mặt nạ riêng), cỏ ba lá thành khoảnh, hoa
- *   dại tím / trắng / vàng gom cụm gần mép và gốc cây.
+ * - **`ve-tay-reu`** (chốt V-348 — người dùng chọn B + rêu): B + rêu sẫm loang ở chân đèn đá / chân tường / nhà (kênh mặt nạ
+ *   riêng, chỉ shader — không thêm tam giác).
  *
  * Không texture tải ngoài, không shadow realtime, không hậu kỳ (luật 4) — shader riêng nằm trong `scene/` như nước / trời.
  */
 
-const LEVEL: Record<LawnStyle, number> = { cu: 0, 'tu-nhien': 1, 've-tay': 2, 'diem-xuyet': 3 };
+const LEVEL: Record<LawnStyle, number> = { cu: 0, 'tu-nhien': 1, 've-tay': 2, 've-tay-reu': 3 };
 
 export const lawnLevel = (look: LookSpec): number => LEVEL[look.lawn.style] ?? 0;
 
@@ -196,7 +196,7 @@ float lawnNoise(vec2 p) {
 
 /**
  * Vật liệu mặt đất có mặt cỏ (thay `softMaterial(wrap)` của `terrain.ts` khi `look.lawn.style` khác `cu`). Cần thuộc tính
- * `aCo` (`lawnWeights`). Chi phí điểm ảnh thêm: A ≈ 2 nhiễu + 1 texture; B ≈ +3 nhiễu + 1 băm; C ≈ +1 nhiễu.
+ * `aCo` (`lawnWeights`). Chi phí điểm ảnh thêm: A ≈ 2 nhiễu + 1 texture; B ≈ +3 nhiễu + 1 băm; rêu ≈ +2 nhiễu.
  */
 export function lawnMaterial(look: LookSpec, mask: LawnMask): THREE.MeshLambertMaterial {
   const level = lawnLevel(look);
@@ -284,33 +284,8 @@ ${shader.fragmentShader.replace(
   return m;
 }
 
-/** Cỏ ba lá: 3 lá tròn (mỗi lá 3 tam giác quạt) quanh cuống, nằm gần mặt đất (cao 0,08 m). 9 tam giác. */
-export function cloverGeometry(): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const col: number[] = [];
-  const y = 0.08;
-  for (let k = 0; k < 3; k++) {
-    const a = (k / 3) * Math.PI * 2;
-    const cx = Math.cos(a) * 0.06;
-    const cz = Math.sin(a) * 0.06;
-    for (let s = 0; s < 3; s++) {
-      const b0 = a - 1.4 + (s / 3) * 2.8;
-      const b1 = a - 1.4 + ((s + 1) / 3) * 2.8;
-      pos.push(0, y - 0.01, 0, cx + Math.cos(b1) * 0.06, y, cz + Math.sin(b1) * 0.06, cx + Math.cos(b0) * 0.06, y, cz + Math.sin(b0) * 0.06);
-      col.push(0.8, 0.8, 0.8, 1.05, 1.05, 1.05, 1.05, 1.05, 1.05);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  return geo;
-}
-
-/** Tối đa (điện thoại): khóm cỏ thấp mép / gốc, cỏ ba lá, hoa dại. */
+/** Tối đa (điện thoại): khóm cỏ thấp mép / gốc cây. */
 export const MAX_EDGE_TUFTS = 4000;
-export const MAX_CLOVER = 900;
-export const MAX_WILD = 500;
 
 type Item = { m: THREE.Matrix4; c: THREE.Color };
 
@@ -338,8 +313,7 @@ function tiled(scene: THREE.Scene, items: Item[], geo: THREE.BufferGeometry, mat
 }
 
 /**
- * Vật rải thêm của mặt cỏ B / C (gọi sau cỏ mềm `coHoa.ts`): khóm cỏ thấp dày ở dải mép bồn + gốc cây (B); cỏ ba lá thành
- * khoảnh, hoa dại gom cụm gần mép / gốc (C). Chỉ trên đất cỏ thoải, ngoài nền công trình (mặt nạ `coLoaiTru` — R-VA-7).
+ * Vật rải thêm của mặt cỏ B (gọi sau cỏ mềm `coHoa.ts`): khóm cỏ thấp dày ở dải mép bồn + gốc cây. Chỉ trên đất cỏ thoải, ngoài nền công trình (mặt nạ `coLoaiTru` — R-VA-7).
  * Trả số tam giác / draw call thêm (đo cho báo cáo).
  */
 export function addLawnExtras(
@@ -390,64 +364,6 @@ export function addLawnExtras(
     const geo = softTuftGeometry();
     draws += tiled(scene, tufts, geo, softMaterial(spec.look.wrap, THREE.DoubleSide, { amp: spec.look.wind * 1.5, tip: 0.5 }), GRASS_MESH);
     tris += tufts.length * 4;
-  }
-  if (level < 3) return { tris, draws };
-
-  // C: cỏ ba lá — khoảnh 15–40 lá quanh tâm khoảnh (bán kính 0,5–1,1 m), tâm ưu tiên nửa mép / bóng
-  const r2 = seededRandom(t.noise.seed * 61 + 7);
-  const clover: Item[] = [];
-  const cloverC = new THREE.Color(L.clover);
-  const wantC = Math.round(MAX_CLOVER * detail);
-  for (let tries = 0; tries < 4000 && clover.length < wantC; tries++) {
-    const [x0, z0] = land.sample(r2);
-    const mk = maskAt(mask, x0, z0);
-    if (mk.built || mk.edge < 0.08 || ok(x0, z0) === null) continue;
-    const count = 15 + Math.floor(r2() * 25);
-    const rad = 0.5 + r2() * 0.6;
-    for (let k = 0; k < count && clover.length < wantC; k++) {
-      const a = r2() * Math.PI * 2;
-      const d = Math.sqrt(r2()) * rad;
-      const x = x0 + Math.cos(a) * d;
-      const z = z0 + Math.sin(a) * d;
-      const y = ok(x, z);
-      if (y === null) continue;
-      const s = 0.8 + r2() * 0.6;
-      clover.push({ m: new THREE.Matrix4().compose(pv.set(x, y, z), q.setFromEuler(e.set(0, r2() * Math.PI * 2, 0)), sv.set(s, s, s)), c: cloverC.clone().multiplyScalar(0.9 + r2() * 0.25) });
-    }
-  }
-  if (clover.length) {
-    draws += tiled(scene, clover, cloverGeometry(), softMaterial(spec.look.wrap, THREE.DoubleSide), GRASS_MESH);
-    tris += clover.length * 9;
-  }
-
-  // C: hoa dại gom cụm — mỗi cụm một màu (tím / trắng / vàng), 10–24 bông sát nhau, chỉ ở mép / gốc cây
-  const r3 = seededRandom(t.noise.seed * 67 + 3);
-  const wild: Item[] = [];
-  const wildC = L.wild.map((c) => new THREE.Color(c));
-  const wantW = Math.round(MAX_WILD * detail);
-  for (let tries = 0; tries < 3000 && wild.length < wantW; tries++) {
-    const [x0, z0] = land.sample(r3);
-    const mk = maskAt(mask, x0, z0);
-    if (mk.built || Math.max(mk.edge, mk.shade * 0.7) < 0.2 || ok(x0, z0) === null) continue;
-    const kind = Math.floor(r3() * wildC.length);
-    const count = 10 + Math.floor(r3() * 15);
-    for (let k = 0; k < count && wild.length < wantW; k++) {
-      const a = r3() * Math.PI * 2;
-      const d = Math.sqrt(r3()) * 0.6;
-      const x = x0 + Math.cos(a) * d;
-      const z = z0 + Math.sin(a) * d;
-      const y = ok(x, z);
-      if (y === null) continue;
-      const s = 0.35 + r3() * 0.25;
-      wild.push({
-        m: new THREE.Matrix4().compose(pv.set(x, y, z), q.setFromEuler(e.set((r3() - 0.5) * 0.4, r3() * Math.PI * 2, (r3() - 0.5) * 0.4)), sv.set(s, s * (0.6 + r3() * 0.6), s)),
-        c: wildC[kind].clone(),
-      });
-    }
-  }
-  if (wild.length) {
-    draws += tiled(scene, wild, flowerGeometry(), softMaterial(spec.look.wrap, THREE.DoubleSide, { amp: spec.look.wind }), FLOWER_MESH);
-    tris += wild.length * 5;
   }
   return { tris, draws };
 }

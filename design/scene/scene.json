@@ -2812,6 +2812,9 @@
     }
   ],
   "look": {
+    "lawn": {
+      "style": "ve-tay-reu"
+    },
     "style": "mem",
     "colorPipeline": "cu",
     "wrap": 0.5,
