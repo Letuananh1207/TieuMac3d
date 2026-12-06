@@ -80,6 +80,11 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     chao: ['{Goi} ơi, suỵt! Trai đang hát đấy.', 'Nhanh tay kẻo trai khép miệng nha!', 'Hôm nay ngọc trai nhiều lắm!'],
     hoi: 'Nghe ốc loa đọc chữ, rồi chạm đúng ngọc trai mang chữ đó — nhanh tay kẻo trai khép miệng!',
   },
+  // thầy Thung Trúc (V-353, R-VONG-5): "Hỏi chuyện" = học đường đang dựng + Sổ tiến độ (câu `so`, thay lúc mở)
+  'thanh-truc': {
+    chao: ['Cháu đến rồi. Thung trúc này yên, hợp để học chữ.', 'Gió qua trúc cũng là một bài giảng đấy.', 'Học chữ như trồng trúc, cháu ạ — từng đốt một.'],
+    hoiTu: 'so',
+  },
   'truc-ong': {
     chao: ['Măng rừng sau mưa ngọt lắm.', 'Cháu hái được bao nhiêu, bà mua bấy nhiêu.', 'Mưa chiều xong là măng lại nhú.'],
     hoi: 'Măng nhú quanh rừng trúc, cháu đến gần mà hái. Hái xong mang về đây bà mua.',

@@ -80,6 +80,7 @@ import { DIALOGS, DialogRunner, type Dialog, type DialogLine } from './zones/dia
 import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
 import { gioiLucVao } from './gioiTinh';
+import { VongHoc } from './vongHoc';
 import { LopHoc } from './lopHoc';
 import { SachMauGhep } from './sachMauGhep';
 import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
@@ -695,7 +696,9 @@ async function boot(): Promise<void> {
     say: (npc, text) => say(npc, text, () => {}),
     ten: (npc) => dialogFor(npc)?.name ?? tenNpcMoiCanh(npc) ?? npc,
   });
-  const baseDialog = (npcId: string): Dialog | undefined => lopHoc.dialog(npcId, dialogOf.get(npcId));
+  // vòng học thầy vùng (V-353): thầy Thung Trúc đọc Sổ tiến độ HSK 1–2 — vongHoc.ts
+  const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap: () => new Set([...learnedWords(), ...(tuVat?.nhat ?? [])]) });
+  const baseDialog = (npcId: string): Dialog | undefined => vongHoc.dialog(npcId, lopHoc.dialog(npcId, dialogOf.get(npcId)));
   // lời NPC gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — R-NPC-11)
   const dialogFor = (npcId: string): Dialog | undefined => {
     const d = town?.dialog(npcId) ?? mini?.dialog(npcId) ?? baseDialog(npcId);

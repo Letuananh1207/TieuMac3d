@@ -16,7 +16,7 @@ describe('Tiểu nhị đi mang trà (R-TRA-1)', () => {
 describe('NPC trò chơi thế bằng khối', () => {
   it('R-NPC-1: NPC thế khối (Măng bà bà, Tô đại nương Tiệm may — V-240, Phúc đại thúc Tạp hoá — V-253; người Thôn Hạnh Hoa — V-335 chờ model; văn nhân Lưu Thương + Trúc Lão đã bỏ — V-206) có trong NPC_IDS và có bảng màu áo riêng', () => {
     const nguoi = GAME_NPC_IDS.filter((id) => !hasLongCungBlock(id));
-    expect(nguoi).toEqual(['truc-ong', 'tho-may', 'chuong-quy', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong']);
+    expect(nguoi).toEqual(['truc-ong', 'tho-may', 'chuong-quy', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong', 'thanh-truc']);
     for (const id of GAME_NPC_IDS) expect((NPC_IDS as readonly string[]).includes(id)).toBe(true);
     for (const id of nguoi) expect(BLOCK_NPC_COLORS[id]?.robe).toMatch(/^#/);
     expect(new Set(nguoi.map((id) => BLOCK_NPC_COLORS[id].robe)).size).toBe(nguoi.length); // mỗi người một màu áo

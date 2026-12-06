@@ -91,7 +91,7 @@ chỉ là nội dung học (biển / dấu ấn / tên chỉ tiếng Việt — 
 
 1. Cỡ bài **~12 từ** — HSK 1 = 40 bài, HSK 2 = 64 bài; trước mắt **chỉ từ + câu ví dụ**, ngữ pháp để sau.
 2. Thầy + chỗ dạy: **xây học đường tre MỚI** (không dùng Vọng Trúc Đình) → ảnh concept trước (QĐ 0006): phiếu
-   `docs/phieu_thiet_ke/2026-12-06-concept-hoc-duong-tre.md`, **chưa dựng công trình**. Thầy "Trúc Lâm tiên sinh" dựng **bằng khối**, đặt
+   `docs/phieu_thiet_ke/2026-12-06-concept-hoc-duong-tre.md`, **chưa dựng công trình**. Thầy "Thanh Trúc tiên sinh" (mã `thanh-truc` — đề xuất "Trúc Lâm tiên sinh" đổi vì "Trúc Lâm" là tên vùng cũ bị cấm, R-HANH-1) dựng **bằng khối**, đặt
    **tạm** ở chỗ trống gần lối chính Thung Trúc ("tạm, chờ học đường tre") để vòng học chạy được; phiếu ảnh 4 góc thầy cho `/tai-nguyen`.
    Trong lúc chờ học đường: buổi giảng / thử thách / thi của thầy vùng làm ở lớp chung (dùng lại chỗ dạy Học Đường) — xem nhiệm vụ 12.
 3. Luật vòng học như đề xuất câu 4, 6, 7, 8: thử thách mở khi **mỗi trò đã chơi ≥ 1 ván**; thử thách **10 câu đạt ≥ 8**, trượt làm lại ngay,

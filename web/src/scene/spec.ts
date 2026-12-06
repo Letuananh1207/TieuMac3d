@@ -41,9 +41,11 @@ export const NPC_IDS = [
   'bac-nong-dan',
   'nguoi-thu-mua',
   'muc-dong',
+  // Thung Trúc (V-353, R-VONG-5): Thanh Trúc tiên sinh — thầy vùng HSK 1–2; chưa có model → thế bằng khối (R-NPC-1); đứng tạm chờ học đường tre
+  'thanh-truc',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong'];
+export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong', 'thanh-truc'];
 
 /** Trò nhỏ ở Trúc Lâm (`miniGames` — V-66 B4). */
 export const MINI_GAME_KINDS = ['hai-mang', 'dan-cam'] as const;

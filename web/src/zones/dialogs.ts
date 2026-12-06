@@ -6,6 +6,7 @@ import { placeName } from './journeyMap';
 import { LONG_CUNG_DIALOGS } from './longCungThoai';
 import { CHU_TRO_DIALOGS, doiQuaChoice } from './chuTroThoai';
 import { LANG_DIALOGS } from './langThoai';
+import { thayThungTrucDialog } from './vongHocThoai';
 
 /** vùng học bài từ: tên lấy từ bản đồ (R-HANH-1), không viết cứng */
 const FOREST = placeName('rung-truc');
@@ -299,6 +300,7 @@ export const DIALOGS: Dialog[] = [
   ...LONG_CUNG_DIALOGS, // chủ trò Long Cung (V-264)
   ...CHU_TRO_DIALOGS, // Cầm Nương (đàn) — chủ trò đổi quà (V-265); Kỳ Muội (cờ) ở trên
   ...LANG_DIALOGS, // Thôn Hạnh Hoa (V-335 đợt 1, R-LANG-9)
+  thayThungTrucDialog(), // thầy Thung Trúc — Sổ tiến độ thay lúc mở (`web/src/vongHoc.ts`, R-VONG-5)
 ];
 
 /** Lỗi dữ liệu hội thoại: câu bắt đầu / câu tiếp không tồn tại, câu thiếu "Tạm biệt", quá 3 lựa chọn, mã trùng. */

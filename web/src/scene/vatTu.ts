@@ -71,6 +71,7 @@ export const NPC_VAT: Readonly<Record<string, VatKindId>> = {
   'go-mo': 'tien-sinh',
   'tran-su': 'tien-sinh',
   'truc-ong': 'tien-sinh',
+  'thanh-truc': 'thay',
 };
 
 /** Mỗi từ tối đa bấy nhiêu chỗ gắn / cảnh (V-202, người dùng 2026-11-22 — R-VAT-1). */

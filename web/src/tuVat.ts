@@ -177,6 +177,11 @@ export class TuVatRoom {
   }
 
   /** Dải "n/N" cho ô Sổ từ trong túi đồ (R-TUI-1). */
+  /** Từ đã nhặt (Sổ từ — R-VAT-3) — Sổ tiến độ đếm "đã gặp" (R-VONG-4). */
+  get nhat(): readonly string[] {
+    return this.cur.nhat;
+  }
+
   get ribbon(): string {
     return soTu(this.cur, [], '', null).ribbon;
   }
