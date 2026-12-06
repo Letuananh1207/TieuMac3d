@@ -19,6 +19,29 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Cột giữa chắn lối vào Thư viện (Tàng Thư Các)
+
+- Trạng thái: chờ thử máy · Mức độ: chặn dùng (không vào được thư viện) · Phần: cảnh 3D — `web/src/scene/kien_truc/lau_sach.ts` ·
+  Quy tắc: R-VA-3
+- Báo: 2026-12-06 (V-345) — "lối vào thư viện đang bị chặn bởi 1 cây cột". Ảnh `docs/tasks/anh/L-cot-thu-vien.png`: đứng
+  trước mặt tiền Thư viện (`tang-thu-cac`, kiểu `lau-sach`), một cột xanh ngọc đứng ngay giữa lối, thủ thư sau quầy bị che.
+- Các bước: 1. Tông môn, đi tới Thư viện (x −33, z −22). 2. Lên bậc chính, đi thẳng vào trong.
+- Mong đợi / thực tế: vào thẳng tới quầy thủ thư / bị cột giữa chặn ở ngưỡng cửa, phải lách sang bên.
+
+**Sửa**
+- Nguyên nhân: lầu sách 6 gian (số chẵn) → hàng cột trước có cột thứ 4 ở x = 0, đúng trục bậc; hai gian giữa "mở" nhưng
+  cột giữa (vật cản tròn r 0,27) vẫn đứng chắn giữa lối, có từ lúc dựng nhà.
+- Test: `web/src/loiVaoNha.test.ts` — mọi nhà vào được (`WALK_IN`) trong mọi đặc tả cảnh (trừ nhà kín, gian trong): từ trước bậc
+  chính đi thẳng vào giữa sàn phải qua ngưỡng cửa. Đỏ trước khi sửa (Thư viện kẹt ở z 4,97); các nhà khác đạt.
+- Code: `lau_sach.ts` — bỏ cột trước nằm giữa hai gian mở (cả hình + vật cản), cột sau giữ; hai gian giữa thành một lối
+  rộng, mặt tiền vẫn đối xứng. Không thêm số mới.
+- Ảnh sau: `docs/tasks/anh/V345-sau.png` (Canvas 3D, đứng trên bậc nhìn vào: lối thông, thấy thủ thư).
+- Thử máy: `cd web && npm run dev` → đi tới Thư viện, lên bậc, đi thẳng vào tới quầy thủ thư.
+- Commit: …
+
+**Lịch sử**
+- 2026-12-06: ghi; sửa (V-345, chờ thử máy).
+
 ### L-47 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ · Phần: ảnh — `design/scene/ban-do/ban-do-nen.webp`, `web/src/ui/tro/nen.webp`,

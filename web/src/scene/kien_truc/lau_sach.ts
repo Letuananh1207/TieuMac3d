@@ -2,7 +2,7 @@
  * Tàng Thư Các 藏書閣 (`lau-sach`, bản mẫu design/source/TienIch-kien-truc.dc.html): lầu sách dài và thấp, hai tầng,
  * 6 gian (số chẵn như Thiên Nhất Các); ngói theo `roofColor` (đen), bờ nóc + viền mép mái theo `trim` (lục — đen là
  * thuỷ, như Văn Uyên Các), cột theo `pillarColor` (lục). Tầng 1 vào được qua hai gian giữa: kệ sách + án đọc (nội thất
- * thư viện); nền đá có lan can + bậc như giảng đường. Hiên lửng giữa hai tầng; không treo đèn lồng (lầu sách kỵ lửa).
+ * thư viện) — một lối rộng, không cột trước giữa (L-?1); nền đá có lan can + bậc như giảng đường. Hiên lửng giữa hai tầng; không treo đèn lồng (lầu sách kỵ lửa).
  * Lên được tầng 2 (R-VA-3) bằng thang thẳng ngoài trời dọc đầu hồi phải (`cau_thang.ts`, L-6); tầng 2 mở bốn phía (chỉ cột +
  * lan can thấp), 24 bồ đoàn vuông ngồi được (ngồi đủ 1 giây → cuộn Tĩnh toạ), không án (R-VA-4). Biển "Khu tự học"
  * đã bỏ cùng luồng học (V-206).
@@ -100,18 +100,21 @@ export function lauSach(g: THREE.Group, b: BuildingSpec, style: Style, fade: THR
   g.add(box(iw, h1, WALL, style.wall, 0, plat + h1 / 2, -id / 2 + WALL / 2));
   for (const s of [-1, 1]) g.add(box(WALL, h1, id, style.wall, s * (iw / 2 - WALL / 2), plat + h1 / 2, 0));
 
-  /* ---------- 6 gian: cột lục, cửa song 4 gian bên, 2 gian giữa mở ---------- */
+  /* ---------- 6 gian: cột lục, cửa song 4 gian bên, 2 gian giữa mở (một lối rộng, không cột giữa) ---------- */
   const xs = columnXs(w, w / BAYS);
+  const gapL = xs[2];
+  const gapR = xs[4];
   const circles: Shell['circles'] = [];
   for (const x of xs) {
-    for (const z of [-d / 2 + 0.3, d / 2 - 0.3]) g.add(column(0.22, h1, pillar, x, plat, z));
+    g.add(column(0.22, h1, pillar, x, plat, -d / 2 + 0.3));
+    // L-?1: cột trước giữa (x = 0) đứng ngay trục bậc → chắn lối vào; hai gian giữa gộp thành một lối, cột sau vẫn giữ
+    if (x > gapL && x < gapR) continue;
+    g.add(column(0.22, h1, pillar, x, plat, d / 2 - 0.3));
     circles.push({ x, z: d / 2 - 0.3, r: 0.27 });
   }
   const zDoor = (d - 0.8) / 2 + 0.07;
   addDoors(g, xs.slice(0, 3), plat, h1, zDoor, style, 2);
   addDoors(g, xs.slice(BAYS - 2), plat, h1, zDoor, style, 2);
-  const gapL = xs[2];
-  const gapR = xs[4];
   const y1 = plat + h1;
   const yf = y1 + 0.5;
   const stairs = lauSachStairs(b, style);
