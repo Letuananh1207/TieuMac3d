@@ -15,7 +15,7 @@ describe('R-LOP-4: đề 30 câu', () => {
         expect(q.answer).toBeLessThan(4);
       }
     }
-    expect(tuCuaCap(1)).toHaveLength(152);
+    expect(tuCuaCap(1)).toHaveLength(500); // toàn bộ từ HSK 3.0 cấp 1 (V-353)
   });
 
   test('dạng câu trộn đều a · c · d · b · e; câu nghe chỉ với từ có âm (thiết kế 2026-12-02.3)', () => {

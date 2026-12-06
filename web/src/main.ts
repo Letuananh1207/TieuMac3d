@@ -83,6 +83,7 @@ import { gioiLucVao } from './gioiTinh';
 import { LopHoc } from './lopHoc';
 import { SachMauGhep } from './sachMauGhep';
 import { chungChiDaCo, TEN_MAC_DINH } from './zones/lopHocView';
+import { GIAO_TRINH_HSK12 } from './zones/giaoTrinh/hsk12';
 import { BAI_HOC } from './zones/tuVung/bai';
 import { napMoiCap, TU_VUNG } from './zones/tuVung/tu';
 import { musicVolume, TRACKS } from './zones/music';
@@ -337,7 +338,7 @@ async function boot(): Promise<void> {
   // Bài học là lớp riêng của người học (theo tiến độ của họ) — cảnh không đổi theo tiến độ (R-VUNG-1).
   let learnedLessons = new Set(progress?.lessons ?? trial?.wallet.lessons ?? []); // chế độ thử: bài đã mở bảng HTML (R-TIEN-7)
   /** từ đã học = từ của các bài đã học (R-TU-1) */
-  const learnedWords = (): Set<string> => new Set(BAI_HOC.filter((b) => learnedLessons.has(b.id)).flatMap((b) => b.tu));
+  const learnedWords = (): Set<string> => new Set([...BAI_HOC, ...GIAO_TRINH_HSK12].filter((b) => learnedLessons.has(b.id)).flatMap((b) => b.tu)); // + giáo trình thầy vùng (V-353)
   let onSeat = false; // ngồi bằng nút nổi "Ngồi" / "Vào bàn" (R-NGOI-1)
   let seatStudy = false; // bồ đoàn khu tự học Tàng Thư Các: góc như Tĩnh toạ (R-VA-4)
   let seatHold: Pick<SeatSpot, 'hold' | 'rail'> = {}; // vật cầm / lan can ở chỗ ngồi khi nhìn từ mắt (R-NGOI-1, R-VA-4)

@@ -21,15 +21,15 @@ describe('R-LOP-6: cầu nối lớp học (docs/bridge.md)', () => {
     const l = p.levels as Record<string, unknown>[];
     expect(l).toHaveLength(8);
     expect(l[0]).toMatchObject({ cap: 0, name: 'Bộ thủ', status: 'mo', next: 'bo-01', total: 36 });
-    expect(l[1]).toMatchObject({ cap: 1, status: 'mo', next: 'bai-01', total: 25 });
+    expect(l[1]).toMatchObject({ cap: 1, status: 'mo', next: 'h1-01', total: 40 });
     // khoá Bộ thủ (mã 0 — không bị bỏ vì falsy): buổi kèm "từ" = bộ
     const b = coursePayload('lo-trinh', levels, { cap: 0, sessions: buoiCua(0) });
     expect(b.cap).toBe(0);
     expect((b.sessions as { words: { id: string }[] }[])[0].words.map((w) => w.id)).toEqual(['nhan', 'khau', 'thu', 'tuc', 'muc', 'tam']);
     const s = p.sessions as { id: string; index: number; total: number; words: unknown[] }[];
-    expect(s).toHaveLength(25);
-    expect(s[0]).toMatchObject({ id: 'bai-01', title: 'Chào hỏi', index: 1, total: 25 });
-    expect(s[0].words).toHaveLength(6);
+    expect(s).toHaveLength(40);
+    expect(s[0]).toMatchObject({ id: 'h1-01', index: 1, total: 40 });
+    expect(s[0].words).toHaveLength(13);
     const t = coursePayload('thi', levels, { cap: 1, exam: { cap: 1, vuot: true, questions: examQuestions(1, 1) } });
     expect((t.exam as { questions: unknown[] }).questions).toHaveLength(30);
     expect(JSON.parse(JSON.stringify(t))).toEqual(t); // gửi được qua cầu nối

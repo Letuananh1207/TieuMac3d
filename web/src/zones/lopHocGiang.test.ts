@@ -1,3 +1,4 @@
+import { GIAO_TRINH_HSK1, GIAO_TRINH_HSK2 } from './giaoTrinh/hsk12';
 import { describe, expect, it } from 'vitest';
 import { BAI_HOC } from './tuVung/bai';
 import { tuCuaBai } from './tuVung/tu';
@@ -84,13 +85,14 @@ describe('kịch bản buổi giảng (R-LOP-8)', () => {
     expect(amDeThi({ kind: 'nghe-nghia' }, t)).toEqual({ k: 'zh', tu: t, cau: false });
   });
 
-  it('hết buổi: hỏi học tiếp buổi n + 1 cùng cấp; buổi 25 → làm bài kiểm tra', () => {
-    expect(buoiThu(bai6)).toBe(6);
-    expect(baiKe(bai6)?.ten).toBe('Trường lớp');
-    expect(loiHet(6, baiKe(bai6))).toBe('Hết buổi 6. Cháu học tiếp buổi 7, Trường lớp, chứ?');
-    expect(baiKe(BAI_HOC[24])).toBeNull();
-    expect(loiHet(25, null)).toContain('bài kiểm tra');
-    expect(buoiThu(BAI_HOC[25])).toBe(1); // HSK 2 đếm lại từ buổi 1
+  it('hết buổi: hỏi học tiếp buổi n + 1 cùng cấp; buổi cuối cấp → làm bài kiểm tra (giáo trình HSK 3.0 — V-353)', () => {
+    const h6 = GIAO_TRINH_HSK1[5];
+    expect(buoiThu(h6)).toBe(6);
+    expect(baiKe(h6)?.id).toBe('h1-07');
+    expect(loiHet(6, baiKe(h6))).toBe(`Hết buổi 6. Cháu học tiếp buổi 7, ${GIAO_TRINH_HSK1[6].ten}, chứ?`);
+    expect(baiKe(GIAO_TRINH_HSK1[39])).toBeNull();
+    expect(loiHet(40, null)).toContain('bài kiểm tra');
+    expect(buoiThu(GIAO_TRINH_HSK2[0])).toBe(1); // HSK 2 đếm lại từ buổi 1
   });
 });
 

@@ -11,8 +11,9 @@ bool isGetCourse(List<dynamic> args) => args.isNotEmpty && args.first is Map && 
 /// Trả lời `getCourse`: khoá đã lưu + bài đã học + mã ngày giờ VN (thi lại — R-LOP-4).
 Map<String, Object?> courseReply(CourseState s, List<String> lessons, int today) => {'course': s.toJson(), 'lessons': lessons, 'today': today};
 
-/// Thao tác `courseAct`: `dang-ky` (+ `cap`) · `hoc-buoi` (+ `lesson`, `words`, `title`) · `thi` (+ `cap`, `correct`, `total`, `vuot`).
-typedef CourseActArgs = ({String act, int? level, String? lesson, List<String>? words, String? title, int? correct, int? total, bool skip});
+/// Thao tác `courseAct`: `dang-ky` (+ `cap`) · `hoc-buoi` (+ `lesson`, `words`, `title`) · `thi` (+ `cap`, `correct`, `total`, `vuot`) ·
+/// `tro` (+ `lesson`, `game` — R-VONG-1) · `thu-thach` (+ `lesson`, `correct`, `total`, `title` — R-VONG-2).
+typedef CourseActArgs = ({String act, int? level, String? lesson, List<String>? words, String? title, int? correct, int? total, bool skip, String? game});
 
 /// Sai dạng → `null` (trả `null`).
 CourseActArgs? courseActArgs(List<dynamic> args) {
@@ -22,7 +23,7 @@ CourseActArgs? courseActArgs(List<dynamic> args) {
   final p = e['payload'];
   if (p is! Map || p['act'] is! String) return null;
   int? n(Object? v) => v is num && v == v.roundToDouble() ? v.toInt() : null;
-  final words = p['words'], lesson = p['lesson'], title = p['title'];
+  final words = p['words'], lesson = p['lesson'], title = p['title'], game = p['game'];
   return (
     act: p['act'] as String,
     level: n(p['cap']),
@@ -32,17 +33,19 @@ CourseActArgs? courseActArgs(List<dynamic> args) {
     correct: n(p['correct']),
     total: n(p['total']),
     skip: p['vuot'] == true,
+    game: game is String ? game : null,
   );
 }
 
 /// Trả lời `courseAct`: được → khoá mới + thưởng (+ buổi mới / kết quả thi) + số dư; không → lý do + số dư.
 Map<String, Object?> courseActReply(CourseResult r, int balance) => switch (r) {
-      CourseDone(:final state, :final amount, :final lesson, :final passed) => {
+      CourseDone(:final state, :final amount, :final lesson, :final passed, :final stamp) => {
           'ok': true,
           'course': state.toJson(),
           'amount': amount,
           'lesson': ?lesson,
           'passed': ?passed,
+          'stamp': ?stamp,
           'balance': balance,
         },
       CourseRefused(:final error) => {'ok': false, 'reason': error.wire, 'balance': balance},

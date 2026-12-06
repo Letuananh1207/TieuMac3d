@@ -6,7 +6,9 @@
  * (`lopHoc.test.ts` ↔ `app/test/rules/lop_hoc_test.dart`). Thuần — không three, không DOM, không lưu.
  */
 import { BUOI_BO_THU, KHOA_BO_THU } from './boThu/buoi';
-import { BAI_HOC, type BaiHoc } from './tuVung/bai';
+import { baiHsk12 } from './giaoTrinh/hsk12';
+import type { BaiHoc } from './tuVung/bai';
+import { choiTro, coVongHoc, dauAnCua, nopThuThach, VONG_TRO } from './vongHoc';
 
 /** Các khoá của lớp theo thứ tự cột tab (R-LOP-2): Bộ thủ (0) · HSK 1…6 · HSK 7–9 (7, một khoá — chuẩn HSK 3.0). */
 export const CAP_KHOA = [KHOA_BO_THU, 1, 2, 3, 4, 5, 6, 7] as const;
@@ -22,8 +24,13 @@ export const KHOA_HOC_DUONG: readonly number[] = [KHOA_NHAP_MON, KHOA_BO_THU];
 /** Khoá [cap] có nơi dạy (hôm nay: chỉ khoá Học Đường; thầy vùng có thì thêm cấp của vùng — R-LOP-10, R-NHIEM-4). */
 export const coNoiDay = (cap: number): boolean => KHOA_HOC_DUONG.includes(cap);
 
-/** Bài của từng cấp có bài: [bài đầu, bài cuối] (số thứ tự bài) — `courseRanges` ở Dart; test kiểm khớp `BAI_HOC`. */
-export const KHOA_PHAM_VI: Readonly<Record<number, readonly [number, number]>> = { 1: [1, 25], 2: [26, 50] };
+/**
+ * Số bài của từng cấp có bài — giáo trình HSK 3.0 tự soạn của thầy Thung Trúc (`giaoTrinh/hsk12.ts`, mã `h<cấp>-NN` — R-TU-1, V-353;
+ * vòng học R-VONG-1) — `courseLessonCounts` ở Dart; test kiểm khớp giáo trình.
+ */
+export const KHOA_SO_BAI: Readonly<Record<number, number>> = { 1: 40, 2: 64 };
+/** Bài giáo trình cũ (trước V-353, `bai-NN` — số thứ tự): chỉ để coi cấp đã đăng ký (R-LOP-6, R-VONG-6) — `legacyRanges` ở Dart. */
+export const KHOA_BAI_CU: Readonly<Record<number, readonly [number, number]>> = { 1: [1, 25], 2: [26, 50] };
 
 /** Số câu bài kiểm tra · số câu đúng để đạt (R-LOP-4) · thưởng chứng chỉ (R-LOP-5) — `examSize`, `examPass`, `certificateCoins` ở Dart. */
 export const SO_CAU_THI = 30;
@@ -40,10 +47,15 @@ export interface ThiCap {
   failDay: number;
 }
 
-/** Khoá học đã lưu (R-LOP-6): cấp đã đăng ký + kết quả thi theo cấp (khoá `'1'`, `'2'`…). */
+/**
+ * Khoá học đã lưu (R-LOP-6): cấp đã đăng ký + kết quả thi theo cấp (khoá `'1'`, `'2'`…) + vòng học (R-VONG-6): [stamps] = bài có dấu
+ * ấn, [played] = bài → trò đã chơi (thiếu = rỗng).
+ */
 export interface KhoaLuu {
   registered: number[];
   exams: Record<string, ThiCap>;
+  stamps?: string[];
+  played?: Record<string, string[]>;
 }
 
 export const freshKhoa = (): KhoaLuu => ({ registered: [], exams: {} });
@@ -75,22 +87,31 @@ export interface CapView {
 
 const NO_THI: ThiCap = { passDay: -1, best: 0, failDay: -1 };
 
-/** Bài (buổi) của khoá [cap] theo thứ tự (Bộ thủ: 36 buổi); khoá chưa có bài → rỗng. */
-export function buoiCua(cap: number, pool: readonly BaiHoc[] = BAI_HOC): BaiHoc[] {
+/** Bài (buổi) của khoá [cap] theo thứ tự (Bộ thủ: 36 buổi; HSK 1–2: giáo trình HSK 3.0 tự soạn); khoá chưa có bài → rỗng. */
+export function buoiCua(cap: number): BaiHoc[] {
   if (cap === KHOA_BO_THU) return [...BUOI_BO_THU];
-  const r = KHOA_PHAM_VI[cap];
-  return r ? pool.slice(r[0] - 1, r[1]) : [];
+  return KHOA_SO_BAI[cap] ? [...baiHsk12(cap)] : [];
 }
 
-/** Khoá của bài [lessonId] (`bai-07` → 1, `bo-03` → 0 Bộ thủ); lạ → −1. */
+/** Khoá của bài [lessonId] (`h1-07` → 1, `bo-03` → 0 Bộ thủ, bài cũ `bai-07` → 1 — R-VONG-6); lạ → −1. */
 export function capCuaBai(lessonId: string): number {
   if (BUOI_BO_THU.some((b) => b.id === lessonId)) return KHOA_BO_THU;
+  const h = /^h(\d)-(\d{2})$/.exec(lessonId);
+  if (h) {
+    const cap = Number(h[1]);
+    const i = Number(h[2]);
+    return i >= 1 && i <= (KHOA_SO_BAI[cap] ?? 0) ? cap : -1;
+  }
   const n = /^bai-(\d+)$/.exec(lessonId)?.[1];
   if (!n) return -1;
   const i = Number(n);
-  for (const [cap, [a, b]] of Object.entries(KHOA_PHAM_VI)) if (i >= a && i <= b) return Number(cap);
+  for (const [cap, [a, b]] of Object.entries(KHOA_BAI_CU)) if (i >= a && i <= b) return Number(cap);
   return -1;
 }
+
+/** Bài đã "xong" của khoá [cap]: có vòng học → bài có dấu ấn (R-VONG-1); khác → bài đã học. */
+const xongCua = (k: KhoaLuu, cap: number, lessons: readonly string[]): ReadonlySet<string> =>
+  new Set(coVongHoc(cap) ? dauAnCua(k) : lessons);
 
 /** Tên khoá: "Bộ thủ" · "HSK n" · "HSK 7–9" (R-LOP-2). */
 export const tenCap = (cap: number): string =>
@@ -98,7 +119,7 @@ export const tenCap = (cap: number): string =>
 /** "Chứng chỉ HSK 1" · "Chứng chỉ Bộ thủ" (R-LOP-5, chữ Việt — R-HUD-4). */
 export const tenChungChi = (cap: number): string => `Chứng chỉ ${tenCap(cap)}`;
 
-const coBai = (cap: number) => cap === KHOA_BO_THU || KHOA_PHAM_VI[cap] !== undefined;
+const coBai = (cap: number) => cap === KHOA_BO_THU || KHOA_SO_BAI[cap] !== undefined;
 const thiCua = (k: KhoaLuu, cap: number): ThiCap => k.exams[String(cap)] ?? NO_THI;
 const dat = (k: KhoaLuu, cap: number) => thiCua(k, cap).passDay >= 0;
 
@@ -113,9 +134,9 @@ const toiNgay = (k: KhoaLuu, cap: number, today: number) => thiCua(k, cap).failD
 /** Các khoá như trang hiện (R-LOP-2…5), theo `CAP_KHOA`. [today] = mã ngày giờ VN. */
 export function courseState(k: KhoaLuu, lessons: readonly string[], today: number): CapView[] {
   const reg = daDangKy(k, lessons);
-  const known = new Set(lessons);
   return CAP_KHOA.map((cap) => {
     const buoi = buoiCua(cap);
+    const known = xongCua(k, cap, lessons);
     const t = thiCua(k, cap);
     const done = buoi.filter((b) => known.has(b.id)).length;
     const i = buoi.findIndex((b) => !known.has(b.id));
@@ -190,13 +211,17 @@ export type CourseAct =
   | { act: 'dang-ky'; cap: number }
   /** [words] = mã từ của bài theo trang, [title] = chủ đề — Flutter cần để ghi từ đã học + nhãn thưởng (dữ liệu từ chỉ ở trang) */
   | { act: 'hoc-buoi'; lesson: string; words?: string[]; title?: string }
-  | { act: 'thi'; cap: number; correct: number; total: number; vuot?: boolean };
+  | { act: 'thi'; cap: number; correct: number; total: number; vuot?: boolean }
+  /** hết một ván trò của bài vòng học (R-VONG-1, R-TRO-20) */
+  | { act: 'tro'; lesson: string; game: string }
+  /** nộp thử thách cuối bài (R-VONG-2); [title] = chủ đề — nhãn thưởng */
+  | { act: 'thu-thach'; lesson: string; correct: number; total: number; title?: string };
 
 /** Lý do không làm được (`reason` trên cầu nối). */
 export type CourseError = 'bad' | 'bien-soan' | 'da-dang-ky' | 'dat' | 'chua-dang-ky' | 'chua-den' | 'chua-xong' | 'chua-den-ngay';
 
 export type CourseResult =
-  | { ok: true; khoa: KhoaLuu; amount: number; lesson?: string; passed?: boolean }
+  | { ok: true; khoa: KhoaLuu; amount: number; lesson?: string; passed?: boolean; stamp?: string }
   | { ok: false; reason: CourseError };
 
 const no = (reason: CourseError): CourseResult => ({ ok: false, reason });
@@ -216,11 +241,12 @@ export function dangKy(k: KhoaLuu, lessons: readonly string[], cap: number): Cou
  */
 export function hocBuoi(k: KhoaLuu, lessons: readonly string[], lessonId: string, learnCoins: number): CourseResult {
   const cap = capCuaBai(lessonId);
-  if (cap < 0) return no('bad');
+  if (cap < 0 || !buoiCua(cap).some((b) => b.id === lessonId)) return no('bad');
   if (lessons.includes(lessonId)) return { ok: true, khoa: k, amount: 0 };
   const hasCert = dat(k, cap);
   if (!hasCert && !daDangKy(k, lessons).has(cap)) return no('chua-dang-ky');
-  const next = buoiCua(cap).find((b) => !lessons.includes(b.id));
+  const xong = xongCua(k, cap, lessons);
+  const next = buoiCua(cap).find((b) => !xong.has(b.id));
   if (!hasCert && next?.id !== lessonId) return no('chua-den');
   return { ok: true, khoa: k, amount: learnCoins, lesson: lessonId };
 }
@@ -254,6 +280,10 @@ export function applyCourseAct(k: KhoaLuu, lessons: readonly string[], a: Course
       return hocBuoi(k, lessons, a.lesson, learnCoins);
     case 'thi':
       return nopThi(k, lessons, a, today);
+    case 'tro':
+      return choiTro(k, lessons, a.lesson, a.game);
+    case 'thu-thach':
+      return nopThuThach(k, lessons, a);
     default:
       return no('bad');
   }
@@ -278,7 +308,17 @@ export function parseKhoa(v: unknown): KhoaLuu {
       exams[cap] = { passDay: int(x.passDay, -1), best: Math.min(SO_CAU_THI, Math.max(0, int(x.best, 0))), failDay: int(x.failDay, -1) };
     }
   }
-  return { registered, exams };
+  const vong = (id: unknown): id is string => typeof id === 'string' && id.startsWith('h') && coVongHoc(capCuaBai(id));
+  const stamps = Array.isArray(o.stamps) ? [...new Set(o.stamps.filter(vong))] : [];
+  const played: Record<string, string[]> = {};
+  if (o.played && typeof o.played === 'object' && !Array.isArray(o.played)) {
+    for (const [id, g] of Object.entries(o.played as Record<string, unknown>)) {
+      if (!vong(id) || !Array.isArray(g)) continue;
+      const ds = [...new Set(g.filter((x): x is string => (VONG_TRO as readonly unknown[]).includes(x)))];
+      if (ds.length) played[id] = ds;
+    }
+  }
+  return { registered, exams, ...(stamps.length ? { stamps } : {}), ...(Object.keys(played).length ? { played } : {}) };
 }
 
 /** Câu trả lời `courseAct` của Flutter; sai dạng → `null`. */
@@ -293,6 +333,7 @@ export function parseCourseReply(v: unknown): (CourseResult & { balance: number 
       amount: int(o.amount, 0),
       ...(typeof o.lesson === 'string' ? { lesson: o.lesson } : {}),
       ...(typeof o.passed === 'boolean' ? { passed: o.passed } : {}),
+      ...(typeof o.stamp === 'string' ? { stamp: o.stamp } : {}),
       balance: o.balance,
     };
   }

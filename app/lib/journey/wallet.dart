@@ -17,7 +17,7 @@ const learnCoins = 10;
 /// Vật sở hữu sẵn khi mới cài app (R-NHA-4): Trúc cảnh, Đèn lồng, Tranh chữ.
 const starterDecor = ['truc-canh', 'den-long', 'tranh-chu'];
 
-enum RewardKind { learn, certificate }
+enum RewardKind { learn, certificate, challenge }
 
 /// Một khoản thưởng — để màn Flutter chạy hiệu ứng xu bay + nhãn (R-TIEN-5). Số dư đã cộng sẵn trong kho.
 class Reward {
@@ -56,6 +56,9 @@ Reward learnReward(String title, String firstWord) => Reward(RewardKind.learn, l
 /// Đạt bài kiểm tra cuối cấp (R-LOP-5, R-TIEN-2): [title] = "Chứng chỉ HSK 1", [amount] = 50 (`certificateCoins` ở `course.dart`).
 Reward certificateReward(String title, int amount) => Reward(RewardKind.certificate, amount, title: title);
 
+/// Đạt thử thách bài lần đầu (R-VONG-3, R-TIEN-2): [title] = chủ đề bài, [amount] = 10 (`challengeCoins` ở `course.dart`).
+Reward challengeReward(String title, int amount) => Reward(RewardKind.challenge, amount, title: title);
+
 /// Số xu bay của một khoản: 1 xu / 5 Văn tiền, làm tròn lên, tối đa 5 (R-TIEN-5).
 int coinsToFly(int amount) => amount <= 0 ? 0 : ((amount + 4) ~/ 5).clamp(1, 5);
 
@@ -63,6 +66,7 @@ int coinsToFly(int amount) => amount <= 0 ? 0 : ((amount + 4) ~/ 5).clamp(1, 5);
 String rewardLabel(Reward r) => switch (r.kind) {
       RewardKind.learn => '+${r.amount} · Học bài ${r.title ?? ''}',
       RewardKind.certificate => '+${r.amount} · ${r.title ?? ''}',
+      RewardKind.challenge => '+${r.amount} · Thử thách ${r.title ?? ''}',
     };
 
 /// Số ngăn nghìn bằng dấu cách: 1280 → "1 280" (R-TIEN-1). Số âm → "0" (ví không âm).

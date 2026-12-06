@@ -16,6 +16,8 @@ void main() {
         'exams': {
           '1': {'passDay': -1, 'best': 20, 'failDay': 9},
         },
+        'stamps': <String>[],
+        'played': <String, List<String>>{},
       },
       'lessons': ['bai-01'],
       'today': 10,
@@ -51,6 +53,38 @@ void main() {
       'balance': 70,
     });
     expect(courseActReply(const CourseRefused(CourseError.notToday), 3), {'ok': false, 'reason': 'chua-den-ngay', 'balance': 3});
+  });
+
+  test('R-VONG-1/2: courseAct tro / thu-thach — dạng hai phía (docs/bridge.md)', () {
+    final t = courseActArgs([
+      {
+        'type': 'courseAct',
+        'payload': {'act': 'tro', 'lesson': 'h1-03', 'game': 'mang-gio'},
+      },
+    ])!;
+    expect((t.act, t.lesson, t.game), ('tro', 'h1-03', 'mang-gio'));
+    final c = courseActArgs([
+      {
+        'type': 'courseAct',
+        'payload': {'act': 'thu-thach', 'lesson': 'h1-03', 'correct': 8, 'total': 10, 'title': 'Người quanh ta 2'},
+      },
+    ])!;
+    expect((c.act, c.lesson, c.correct, c.total, c.title), ('thu-thach', 'h1-03', 8, 10, 'Người quanh ta 2'));
+    const s = CourseState(registered: [1], stamps: ['h1-03'], played: {
+      'h1-03': ['mang-gio', 'gio-truc'],
+    });
+    expect(courseActReply(const CourseDone(s, amount: 10, passed: true, stamp: 'h1-03'), 30), {
+      'ok': true,
+      'course': s.toJson(),
+      'amount': 10,
+      'passed': true,
+      'stamp': 'h1-03',
+      'balance': 30,
+    });
+    expect(s.toJson()['stamps'], ['h1-03']);
+    expect(s.toJson()['played'], {
+      'h1-03': ['mang-gio', 'gio-truc'],
+    });
   });
 
   test('R-LOP-4: openCourse — bài kiểm tra cần đủ 30 câu', () {

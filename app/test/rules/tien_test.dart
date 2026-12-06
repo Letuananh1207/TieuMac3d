@@ -83,7 +83,7 @@ void main() {
       await store.troAct((game: 'cau-ca', cap: 4, man: 1, sao: 3, sai: const <String>[]));
       expect(store.coins, 120);
       expect(store.takeRewards(), isEmpty);
-      expect(RewardKind.values, [RewardKind.learn, RewardKind.certificate]);
+      expect(RewardKind.values, [RewardKind.learn, RewardKind.certificate, RewardKind.challenge]); // thử thách bài (R-VONG-3) — không phải trò
     });
   });
 

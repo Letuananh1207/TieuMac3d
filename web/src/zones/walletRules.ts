@@ -5,6 +5,7 @@
  * `walletRules.test.ts` ↔ `app/test/rules/tien_test.dart`). Có Flutter thì Dart là nguồn thật, file này không chạy.
  * Thuần — không DOM, không lưu (lưu: `bridge/browserStore.ts`). Giá một nguồn ở `decor.ts`.
  */
+import { GIAO_TRINH_HSK12 } from './giaoTrinh/hsk12';
 import { docNv, nvMoi, type NhiemVuLuu } from './nhiemVu/luu';
 import { cleanHome, decorItem, STARTER_COUNTS, type DecorCounts, type PlacedDecor } from './decor';
 import { applyAct, freshGarden, parseGarden, type Garden, type GardenAct, type GardenResult } from './vuon';
@@ -120,7 +121,9 @@ export function parseTrial(raw: unknown): TrialWallet {
 }
 
 /** Từ của các bài đã học (thứ tự giáo trình). */
-const tuCuaBaiDaHoc = (lessons: readonly string[]): string[] => BAI_HOC.filter((b) => lessons.includes(b.id)).flatMap((b) => b.tu);
+/** Từ của các bài đã học — giáo trình cũ (`bai-NN`) + giáo trình HSK 3.0 của thầy vùng (`h1-NN` — V-353). */
+const tuCuaBaiDaHoc = (lessons: readonly string[]): string[] =>
+  [...BAI_HOC, ...GIAO_TRINH_HSK12].filter((b) => lessons.includes(b.id)).flatMap((b) => b.tu);
 
 /* ---------- Điểm trò chơi (R-DIEM-1…6) — luật ở `diemTro.ts` (chép `diem_tro.dart`) ---------- */
 

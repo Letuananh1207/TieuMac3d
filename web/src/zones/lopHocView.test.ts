@@ -22,10 +22,10 @@ import {
   trangCuaCap,
 } from './lopHocView';
 import { maNgayVN } from './gioVN';
-import { BAI_HOC } from './tuVung/bai';
+import { GIAO_TRINH_HSK1 } from './giaoTrinh/hsk12';
 
 const DAY = 20414; // 22/11/2025 giờ VN
-const all1 = BAI_HOC.slice(0, 25).map((b) => b.id);
+const all1 = GIAO_TRINH_HSK1.map((b) => b.id); // 40 bài giáo trình HSK 3.0 (V-353)
 const views = (k: KhoaLuu, lessons: string[] = []) => courseState(k, lessons, DAY);
 const cap = (v: CapView[], n: number) => v.find((c) => c.cap === n)!;
 const HAN = /\p{Script=Han}/u;
@@ -75,19 +75,19 @@ describe('R-LOP-2: cột tab 8 ô Bộ thủ · HSK 1…6 · HSK 7–9 + trang c
   });
 });
 
-describe('R-LOP-3: lộ trình 25 buổi', () => {
+describe('R-LOP-3: lộ trình buổi (HSK 1 = 40 bài)', () => {
   test('đã học = xong, buổi kế = kế (một ô), còn lại khoá; ô khoá không mở được', () => {
-    const v = cap(views({ registered: [1], exams: {} }, all1.slice(0, 5)), 1);
+    const v = cap(views({ registered: [1], exams: {}, stamps: all1.slice(0, 5) }, all1.slice(0, 5)), 1);
     const o = luoiBuoi(v, new Set(all1.slice(0, 5)));
-    expect(o).toHaveLength(25);
+    expect(o).toHaveLength(40);
     expect(o.map((x) => x.state).slice(0, 7)).toEqual(['xong', 'xong', 'xong', 'xong', 'xong', 'ke', 'khoa']);
-    expect(o[5].lesson.ten).toBe('Gia đình');
+    expect(o[5].lesson.ten).toBe(GIAO_TRINH_HSK1[5].ten);
     expect(o.filter((x) => x.state === 'ke')).toHaveLength(1);
     expect(moDuocBuoi(o[0])).toBe(true);
     expect(moDuocBuoi(o[5])).toBe(true);
     expect(moDuocBuoi(o[6])).toBe(false);
     const td = tienDo(v, new Set(all1.slice(0, 5)));
-    expect(td).toMatchObject({ done: 5, total: 25, pct: 20, wordsTotal: 152 });
+    expect(td).toMatchObject({ done: 5, total: 40, pct: 12, wordsTotal: 500 });
   });
 
   test('R-LOP-5: cấp có chứng chỉ (thi vượt) — buổi chưa học đều mở', () => {
@@ -106,9 +106,10 @@ describe('R-LOP-3: lộ trình 25 buổi', () => {
     expect(tienDo(v, new Set(bo))).toMatchObject({ done: 5, total: 36, words: 30, wordsTotal: 214, pct: 13 });
   });
 
-  test('R-LOP-4: ô kiểm tra khoá tới khi học xong 25 buổi', () => {
-    expect(kiemTraMo(cap(views({ registered: [1], exams: {} }, all1.slice(0, 24)), 1))).toBe(false);
-    expect(kiemTraMo(cap(views({ registered: [1], exams: {} }, all1), 1))).toBe(true);
+  test('R-LOP-4: ô kiểm tra khoá tới khi xong hết bài (đủ dấu ấn — R-VONG-1)', () => {
+    expect(kiemTraMo(cap(views({ registered: [1], exams: {}, stamps: all1.slice(0, 39) }, all1), 1))).toBe(false);
+    expect(kiemTraMo(cap(views({ registered: [1], exams: {} }, all1), 1))).toBe(false);
+    expect(kiemTraMo(cap(views({ registered: [1], exams: {}, stamps: all1 }, all1), 1))).toBe(true);
   });
 });
 
@@ -142,7 +143,7 @@ describe('R-LOP-5: giấy chứng nhận + chứng chỉ trong túi', () => {
     expect(g.title).toBe('Giấy Chứng Nhận');
     expect(g.name).toBe('Tiểu Long');
     expect(g.level).toBe('HSK 1 · Sơ cấp');
-    expect(g.stats).toBe('152 từ vựng · 25 buổi · điểm kiểm tra 26 / 30');
+    expect(g.stats).toBe('500 từ vựng · 40 buổi · điểm kiểm tra 26 / 30');
     expect(g.date).toBe('Ngày 22 tháng 11 năm 2025');
     expect(g.seal).toEqual(['MẶC', 'ÔNG']);
     const b = giayChungNhan(0, { best: 27, passDay: DAY }, 'Tiểu Long');

@@ -71,6 +71,9 @@ class ProgressStore {
   /// lớp học (R-LOP-6): cấp đã đăng ký (JSON danh sách) · kết quả thi theo cấp (JSON {cấp: {passDay, best, failDay}})
   static const _courseRegKey = 'lop-hoc.dang-ky';
   static const _courseExamKey = 'lop-hoc.thi';
+  /// vòng học (R-VONG-6): bài có dấu ấn (JSON danh sách mã bài) · trò đã chơi theo bài (JSON {mã bài: [mã trò]})
+  static const _loopStampKey = 'vong-hoc.dau-an';
+  static const _loopGameKey = 'vong-hoc.tro';
   /// trang phục (R-TP-2, R-TP-6): món đã mua (JSON danh sách) · đang mặc (JSON {vị trí: mã})
   static const _outfitOwnedKey = 'phuc.co';
   static const _outfitWornKey = 'phuc.mac';
@@ -150,18 +153,23 @@ class ProgressStore {
   }
 
   /// Khoá học ở lớp (R-LOP-6); chưa có / hỏng → chưa đăng ký, chưa thi. Buổi đã học = [courseLessons].
-  lop.CourseState get course => lop.CourseState.fromJson(_json(_courseRegKey), _json(_courseExamKey));
+  lop.CourseState get course => lop.CourseState.fromJson(_json(_courseRegKey), _json(_courseExamKey), _json(_loopStampKey), _json(_loopGameKey));
 
   /// Một thao tác khoá học (docs/bridge.md `courseAct`, R-LOP-2…5) — ngày giờ VN. Buổi mới → như [learnLesson] ([words] = từ
-  /// của bài, thiếu → `bad`; [title] = chủ đề); đạt kiểm tra → +50 (R-LOP-5). Làm được → ghi ngay.
-  Future<lop.CourseResult> courseAct(String act, {int? level, String? lesson, List<String>? words, String? title, int? correct, int? total, bool skip = false}) async {
+  /// của bài, thiếu → `bad`; [title] = chủ đề); đạt kiểm tra → +50 (R-LOP-5); vòng học: `tro` ([game]) ghi trò đã chơi, `thu-thach`
+  /// đạt lần đầu → dấu ấn + 10 (R-VONG-1…3). Làm được → ghi ngay.
+  Future<lop.CourseResult> courseAct(String act,
+      {int? level, String? lesson, List<String>? words, String? title, int? correct, int? total, bool skip = false, String? game}) async {
     final s = course;
     final r = lop.courseAct(s, courseLessons, act, vnDay(_clock()),
-        level: level, lesson: lesson, correct: correct, total: total, skip: skip, learnCoins: learnCoins);
+        level: level, lesson: lesson, correct: correct, total: total, skip: skip, game: game, learnCoins: learnCoins);
     if (r is! lop.CourseDone) return r;
     if (r.lesson != null && !await learnLesson(r.lesson!, words ?? const [], title: title)) return const lop.CourseRefused(lop.CourseError.bad);
     await _prefs.setString(_courseRegKey, jsonEncode(r.state.registered));
     await _prefs.setString(_courseExamKey, jsonEncode(r.state.toJson()['exams']));
+    await _prefs.setString(_loopStampKey, jsonEncode(r.state.stamps));
+    await _prefs.setString(_loopGameKey, jsonEncode(r.state.played));
+    if (r.stamp != null && r.amount > 0) await _credit([challengeReward(title ?? r.stamp!, r.amount)]);
     if (r.passed == true && level != null) await _credit([certificateReward(lop.certificateName(level), r.amount)]);
     return r;
   }

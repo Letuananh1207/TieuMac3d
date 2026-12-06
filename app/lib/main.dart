@@ -152,7 +152,7 @@ class HocXaApp extends StatelessWidget {
                   ? null
                   : (a) async {
                       final r = await progress!.courseAct(a.act,
-                          level: a.level, lesson: a.lesson, words: a.words, title: a.title, correct: a.correct, total: a.total, skip: a.skip);
+                          level: a.level, lesson: a.lesson, words: a.words, title: a.title, correct: a.correct, total: a.total, skip: a.skip, game: a.game);
                       // màn lớp học là bảng HTML (V-231): trang tự cho xu bay vào ví → bỏ khoản thưởng chờ màn Flutter (R-TIEN-5)
                       progress!.takeRewards();
                       return courseActReply(r, progress!.coins);

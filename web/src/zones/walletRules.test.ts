@@ -1,6 +1,7 @@
 import { nvMoi } from './nhiemVu/luu';
 import { freshTuVat, nhatNhieu } from './tuVat';
 import { BAI_HOC } from './tuVung/bai';
+import { GIAO_TRINH_HSK1 } from './giaoTrinh/hsk12';
 import { describe, expect, it } from 'vitest';
 import { STARTER_COUNTS } from './decor';
 import { freshGarden } from './vuon';
@@ -146,14 +147,28 @@ describe('R-LOP-7: khoá học ở ví thử', () => {
     let w = newTrial();
     expect(w.course).toEqual({ registered: [], exams: {} });
     w = courseTrialAct(w, { act: 'dang-ky', cap: 1 }, t0).wallet;
-    const r = courseTrialAct(w, { act: 'hoc-buoi', lesson: 'bai-01' }, t0);
-    expect(r.result).toMatchObject({ ok: true, amount: LEARN_COINS, lesson: 'bai-01' });
+    const r = courseTrialAct(w, { act: 'hoc-buoi', lesson: 'h1-01' }, t0);
+    expect(r.result).toMatchObject({ ok: true, amount: LEARN_COINS, lesson: 'h1-01' });
     expect(r.wallet.coins).toBe(w.coins + LEARN_COINS);
-    expect(r.wallet.lessons).toEqual(['bai-01']);
-    expect(r.wallet.tuVat.nhat).toContain('你');
+    expect(r.wallet.lessons).toEqual(['h1-01']);
+    expect(r.wallet.tuVat.nhat).toContain(GIAO_TRINH_HSK1[0].tu[0]);
     const back = parseTrial(JSON.parse(JSON.stringify(r.wallet)));
     expect(back.course.registered).toEqual([1]);
-    expect(courseTrialAct(back, { act: 'hoc-buoi', lesson: 'bai-03' }, t0).result).toEqual({ ok: false, reason: 'chua-den' });
+    expect(courseTrialAct(back, { act: 'hoc-buoi', lesson: 'h1-03' }, t0).result).toEqual({ ok: false, reason: 'chua-den' });
+  });
+
+  it('R-VONG-7: vòng học ở ví thử — trò đã chơi, thử thách đạt → dấu ấn + 10, giữ qua đọc lại', () => {
+    let w = courseTrialAct(newTrial(), { act: 'dang-ky', cap: 1 }, t0).wallet;
+    w = courseTrialAct(w, { act: 'hoc-buoi', lesson: 'h1-01' }, t0).wallet;
+    w = courseTrialAct(w, { act: 'tro', lesson: 'h1-01', game: 'mang-gio' }, t0).wallet;
+    w = courseTrialAct(w, { act: 'tro', lesson: 'h1-01', game: 'gio-truc' }, t0).wallet;
+    const r = courseTrialAct(w, { act: 'thu-thach', lesson: 'h1-01', correct: 9, total: 10 }, t0);
+    expect(r.result).toMatchObject({ ok: true, amount: 10, stamp: 'h1-01' });
+    expect(r.wallet.coins).toBe(w.coins + 10);
+    const back = parseTrial(JSON.parse(JSON.stringify(r.wallet)));
+    expect(back.course.stamps).toEqual(['h1-01']);
+    expect(back.course.played).toEqual({ 'h1-01': ['mang-gio', 'gio-truc'] });
+    expect(courseTrialAct(back, { act: 'hoc-buoi', lesson: 'h1-02' }, t0).result).toMatchObject({ ok: true, lesson: 'h1-02' });
   });
 
   it('đạt kiểm tra (thi ngay) → +50; trượt → ví giữ, thi lại ngày sau', () => {
