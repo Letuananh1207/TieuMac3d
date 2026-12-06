@@ -7,7 +7,7 @@ import { gonThoai, HOI_CHUYEN, LOI_GON } from './thoaiGon';
 import { dongSoTienDo, loiSoTienDo, THAY_THUNG_TRUC, thayThungTrucDialog } from './vongHocThoai';
 import { soTienDo } from './vongHoc';
 
-const HAN = /[㐀-鿿]/;
+const HAN = /[\u3400-\u9fff]/;
 
 describe('R-VONG-5: thầy Thung Trúc (tạm, chờ học đường tre)', () => {
   test('Thanh Trúc tiên sinh: thoại gọn chào · Hỏi chuyện (Sổ tiến độ) · Tạm biệt; chưa giảng, chưa thi; không chữ Hán', () => {
