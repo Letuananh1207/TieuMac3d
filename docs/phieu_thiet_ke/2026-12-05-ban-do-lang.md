@@ -1,5 +1,5 @@
 # Phiếu: Thôn Hạnh Hoa trên bản đồ truyền tống + bản đồ nhỏ làng
-- Trạng thái: chờ thiết kế (sau khi concept `2026-12-05-concept-lang-que` chốt hướng làng)
+- Trạng thái: **đã áp (V-350)** — phần A: tranh nền vẽ lại góc trái dưới (design/CHANGELOG 2026-12-06.3); phần B (bản đồ nhỏ / lớn cảnh làng) đã có từ V-335
 - Đợi bởi: kế hoạch `docs/tasks/2026-12-05-lang-que.md` (đợt 1, nhiệm vụ 14)
 
 ## Dán vào canvas

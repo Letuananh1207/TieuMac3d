@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-06.3 — Bản đồ truyền tống: vẽ Thôn Hạnh Hoa thay đảo "Nhà của ta" (V-350)
+
+- Loại: giao diện (tranh nền) · dữ liệu · phiên VS Code (người dùng: "ở map hãy thêm Thôn Hạnh Hoa"). Phiếu
+  `docs/phieu_thiet_ke/2026-12-05-ban-do-lang.md` (phần A; phần B bản đồ nhỏ làng đã có — V-335).
+- Tranh `design/scene/ban-do/ban-do-nen.webp`: góc trái dưới vẽ lại bằng script `ban-do/ve-thon-hanh-hoa.py` (PIL, vẽ phóng 4×) —
+  xoá đảo nhà + chữ "Nhà của ta" (lấp mây chép từ dải mây bên cạnh), dựng **đảo mây Thôn Hạnh Hoa** cùng lối vẽ phẳng của tranh:
+  nhà mái ngói xám lam + 2 nhà mái tranh, cây hạnh hoa hồng – trắng, ruộng bậc thang, ao nhỏ; nhãn **"Thôn Hạnh Hoa"** Be Vietnam
+  Pro đậm, mực #23313A, quầng kem (như "Long Cung" 2026-11-24.11), khung [29, 995, 414, 1065]; **đường mòn đứt nét** (dải kem +
+  gạch nâu như các đường vùng) từ làng vòng lên Khởi Nguyên Trấn. Không tạo lại tranh Gemini; không chữ Hán (R-HUD-4).
+- Nhãn phụ dưới tên: làng không lớp → **"Quê nhà"** (code vẽ như nhãn cấp — R-BANDO-8 sửa: thay "Nhà của ta không có nhãn").
+- Code `web/src/zones/journeyMap.ts`: `PLACE_LABELS` / `PLACE_OUTLINES` / `PLACE_LEVELS` của `lang-que` đo lại theo tranh mới.
+  Ghim "đang ở đây" hiện ở làng khi đang ở làng hoặc khu nhà (đã có — `isHomeScene` → `lang-que`).
+- Ảnh `docs/tasks/anh/V350-sau.png`, `V350-gan.png`.
+
 ## 2026-12-06.1 — Đồi Chè: luống chè cao ngang thắt lưng–ngực, tán đặc có lõi vòm, màu chè tươi (V-347)
 
 - Loại: cảnh 3D — **ngoại hình** · phiên VS Code (người dùng: "cây trà ở đồi chè đang thấp và xấu").

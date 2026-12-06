@@ -32,7 +32,7 @@ const ICON: Record<string, [number, number]> = {
   'giang-nam': [1405, 768], // cây đèn trăm tầng
   'bong-lai': [1875, 575], // cung vỏ sò dưới nước
   'van-uyen': [442, 805], // mái trấn giữa núi mây
-  'lang-que': [222, 955], // đảo nhà nổi trên biển mây — ô Thôn Hạnh Hoa (R-LANG-1, tranh vẽ lại chờ phiếu)
+  'lang-que': [222, 955], // đảo làng nổi trên biển mây — Thôn Hạnh Hoa (R-LANG-1, vẽ lại V-350)
 };
 const LABEL: Record<string, [number, number]> = {
   'to-lua': [327, 353],
@@ -42,7 +42,7 @@ const LABEL: Record<string, [number, number]> = {
   'giang-nam': [1403, 857],
   'bong-lai': [1860, 681], // "Long Cung" (V-271)
   'van-uyen': [436, 868],
-  'lang-que': [224, 1043],
+  'lang-que': [222, 1030], // "Thôn Hạnh Hoa" (V-350)
 };
 const TOL = 25;
 

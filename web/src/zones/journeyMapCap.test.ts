@@ -16,7 +16,7 @@ const NEVER_SAP_MO = ['van-uyen', 'lang-que'];
 const byId = (id: string) => places.find((p) => p.id === id)!;
 
 describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () => {
-  it('cấp từng nơi theo chốt V-261 (HSK 3.0); Thôn Hạnh Hoa (chỗ Nhà của ta cũ — R-LANG-1) không nhãn', () => {
+  it('cấp từng nơi theo chốt V-261 (HSK 3.0); Thôn Hạnh Hoa (chỗ Nhà của ta cũ — R-LANG-1) không lớp → "Quê nhà" (V-350)', () => {
     expect(Object.fromEntries(places.filter((p) => p.cap).map((p) => [p.ten, p.cap]))).toEqual({
       'Khởi Nguyên Trấn': '214 bộ thủ',
       'Thung Trúc Gió Hát': 'HSK 1–2',
@@ -25,9 +25,9 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
       'Rừng Nấm Tiên': 'HSK 5',
       'Đỉnh Hạc Bay': 'HSK 6',
       'Thành Cát Ngủ Quên': 'HSK 7–9',
+      'Thôn Hạnh Hoa': 'Quê nhà',
     });
-    expect(byId('lang-que').cap).toBeUndefined();
-    expect(byId('lang-que').capNhan).toBeUndefined();
+    expect(byId('lang-que').capNhan).toBeDefined();
   });
 
   it('chỉ chữ Việt + số, không chữ Hán (R-HUD-4)', () => {
@@ -64,7 +64,7 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
       for (const o of places) {
         const bx = o.x + num(s, [...badge, 'dx']);
         const by = o.y + num(s, [...badge, 'dy']);
-        // trấn + Nhà của ta luôn có cảnh — không bao giờ mang huy hiệu "sắp mở"
+        // trấn + Thôn Hạnh Hoa luôn có cảnh — không bao giờ mang huy hiệu "sắp mở"
         if (!NEVER_SAP_MO.includes(o.id)) expect(distToBox(p.capNhan!, bx, by), `${p.id} ↔ huy hiệu ${o.id}`).toBeGreaterThan(num(s, [...badge, 'r']));
         const px = o.x + num(s, [...pin, 'dx']);
         const py = o.y + num(s, [...pin, 'dy']);

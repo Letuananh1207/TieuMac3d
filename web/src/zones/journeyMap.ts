@@ -16,7 +16,7 @@ export interface MapPlace {
   vung?: ReadonlyArray<readonly [number, number]>;
   /** khung nhãn tên in trên tranh [x0, y0, x1, y1] px — chạm nhãn luôn ra nơi này (đứng trước `vung`) */
   nhan?: readonly [number, number, number, number];
-  /** nhãn cấp học dưới tên ("HSK 3", "214 bộ thủ" — R-BANDO-8); Nhà của ta không có */
+  /** nhãn phụ dưới tên: cấp học ("HSK 3", "214 bộ thủ" — R-BANDO-8), làng "Quê nhà" */
   cap?: string;
   /** khung nhãn cấp [x0, y0, x1, y1] px tranh — chạm nhãn cấp cũng ra nơi này (như `nhan`) */
   capNhan?: readonly [number, number, number, number];
@@ -56,7 +56,7 @@ export const PLACE_OUTLINES: Readonly<Record<string, ReadonlyArray<readonly [num
   'giang-nam': [[1198, 505], [1400, 505], [1600, 500], [1725, 498], [1690, 540], [1640, 560], [1590, 640], [1598, 762], [1608, 912], [1638, 1032], [1660, 1120], [1500, 1092], [1378, 1072], [1248, 1052], [1160, 1032], [1188, 982], [1218, 932], [1248, 862], [1268, 762], [1278, 662], [1248, 612], [1205, 560]],
   'bong-lai': [[1790, 525], [1860, 500], [1950, 505], [2010, 540], [2040, 600], [2045, 680], [2000, 735], [1940, 748], [1930, 705], [1800, 712], [1660, 708], [1640, 672], [1665, 645], [1760, 640], [1782, 600]],
   'van-uyen': [[0, 515], [255, 518], [300, 520], [445, 532], [470, 555], [540, 562], [590, 555], [585, 620], [600, 700], [610, 760], [640, 800], [660, 870], [600, 900], [480, 915], [300, 905], [150, 890], [0, 880]],
-  'lang-que': [[155, 905], [200, 890], [265, 900], [285, 935], [292, 980], [275, 1010], [310, 1030], [312, 1075], [220, 1082], [140, 1075], [135, 1030], [165, 1005], [150, 960]],
+  'lang-que': [[95, 985], [100, 955], [115, 928], [150, 915], [200, 902], [250, 902], [300, 922], [334, 955], [332, 988], [290, 1012], [222, 1040], [150, 1015]], // V-350: đảo Thôn Hạnh Hoa
 };
 
 /**
@@ -72,12 +72,13 @@ export const PLACE_LABELS: Readonly<Record<string, readonly [number, number, num
   'giang-nam': [1185, 830, 1620, 890],
   'bong-lai': [1727, 650, 1993, 712], // "Long Cung" (V-271 — vẽ lại nhãn trên tranh, giữa dưới cung vỏ sò)
   'van-uyen': [225, 840, 645, 900],
-  'lang-que': [95, 1015, 355, 1075], // V-335: ô "Nhà của ta" cũ thành Thôn Hạnh Hoa — nhãn trên tranh chờ vẽ lại (phiếu 2026-12-05-ban-do-lang)
+  'lang-que': [29, 995, 414, 1065], // "Thôn Hạnh Hoa" (V-350 — vẽ lại góc tranh bằng ban-do/ve-thon-hanh-hoa.py, chỗ đảo "Nhà của ta" cũ)
 };
 
 /**
- * Cấp học của từng nơi (R-BANDO-8, chốt 2026-11-23 — V-261, HSK 3.0): trấn = 214 bộ thủ, mỗi vùng một dải HSK. Nhãn nhỏ
- * luôn hiện ngay dưới tên nơi trên bản đồ truyền tống (cả nơi "sắp mở"); Nhà của ta không có. Chữ Việt + số (R-HUD-4).
+ * Cấp học của từng nơi (R-BANDO-8, chốt 2026-11-23 — V-261, HSK 3.0): trấn = 214 bộ thủ, mỗi vùng một dải HSK; Thôn Hạnh
+ * Hoa không có lớp → nhãn phụ "Quê nhà" (V-350). Nhãn nhỏ luôn hiện ngay dưới tên nơi trên bản đồ truyền tống (cả nơi
+ * "sắp mở"). Chữ Việt + số (R-HUD-4).
  */
 export const PLACE_LEVELS: Readonly<Record<string, string>> = {
   'van-uyen': '214 bộ thủ',
@@ -87,6 +88,7 @@ export const PLACE_LEVELS: Readonly<Record<string, string>> = {
   'tu-cam-thanh': 'HSK 5',
   'truong-thanh': 'HSK 6',
   'to-lua': 'HSK 7–9',
+  'lang-que': 'Quê nhà',
 };
 
 /**
