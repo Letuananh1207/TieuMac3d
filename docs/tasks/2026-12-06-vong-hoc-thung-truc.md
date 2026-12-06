@@ -171,55 +171,55 @@ chỉ là nội dung học (biển / dấu ấn / tên chỉ tiếng Việt — 
 Ký hiệu: **[ngay]** làm được ngay khi kế hoạch duyệt · **[chờ TK]** chờ thiết kế · **[chờ QĐ n]** chờ trả lời câu n.
 
 ### Đợt 0 — quyết định + sổ luật
-- [ ] 0. Hỏi người dùng câu 1–10 (gom một lần), ghi trả lời vào "Giả định". (xong khi có trả lời)
-- [ ] 1. [ngay sau 0] Sổ luật: tạo `VONG.md` + sửa LOP / TRO / DIEM / TIEN / TU / NHIEM / NPC theo mục "Luật đề xuất" → `/dong-bo-quy-tac`
-  (phiên chính chép một lượt sau gộp). (`docs/testing/quy_tac/*` · xong khi `dart tool/rule_trace.dart --pending` chỉ còn luật mới chờ chép)
-- [ ] 2. [ngay sau 0] Soạn 3 phiếu thiết kế ở bảng trên (`/ui-apply phieu`, `/tai-nguyen` phiếu nhân vật). (xong khi phiếu nằm trong
-  `docs/phieu_thiet_ke/` + dòng sổ việc "chờ thiết kế")
+- [x] 0. Hỏi người dùng câu 1–10 (gom một lần), ghi trả lời vào "Giả định". (xong khi có trả lời) — xong 2026-12-06 (mục "Đã chốt").
+- [x] 1. [ngay sau 0] Sổ luật: tạo `VONG.md` + sửa LOP / TRO / DIEM / TIEN / TU / NHIEM / NPC theo mục "Luật đề xuất" → `/dong-bo-quy-tac`
+  (phiên chính chép một lượt sau gộp). (`docs/testing/quy_tac/*` · xong khi `dart tool/rule_trace.dart --pending` chỉ còn luật mới chờ chép) — xong: `VONG.md` R-VONG-1…7 + LOP/TRO/DIEM/TIEN/TU/NHIEM; chờ phiên chính chép online.
+- [x] 2. [ngay sau 0] Soạn 3 phiếu thiết kế ở bảng trên (`/ui-apply phieu`, `/tai-nguyen` phiếu nhân vật). (xong khi phiếu nằm trong
+  `docs/phieu_thiet_ke/` + dòng sổ việc "chờ thiết kế") — xong: 4 phiếu `2026-12-06-{concept-hoc-duong-tre,nhan-vat-thay-thung-truc,vong-hoc-thung-truc,tro-thung-truc}.md`.
 
 ### Đợt 1 — dữ liệu giáo trình (zones · làm ngay sau câu 1, 2)
-- [ ] 3. Giáo trình HSK 3.0 cấp 1–2 tự soạn: `zones/giaoTrinh/hsk12.ts` — bài (mã `h1-01…`, `h2-01…`), chủ đề tiếng Việt, ~12 từ / bài,
+- [x] 3. Giáo trình HSK 3.0 cấp 1–2 tự soạn: `zones/giaoTrinh/hsk12.ts` — bài (mã `h1-01…`, `h2-01…`), chủ đề tiếng Việt, ~12 từ / bài,
   thứ tự dễ → khó (chào hỏi, số, người… theo nhóm chủ đề đề cương, **không** theo thứ tự bài sách). Test `hsk12.test.ts`: mỗi từ của
-  `hsk30-1/2` thuộc đúng 1 bài, bài ≥ 12 từ (ván trò), tên bài không chữ Hán; `npm run tu:check` xanh. (xong khi vitest + tu:check xanh)
-- [ ] 4. Nối nguồn bài: `zones/tuVung/bai.ts` / `tu.ts` đọc giáo trình mới cho cấp 1–2 (mã bài cũ `bai-01…50` vẫn tra được → "đã gặp");
-  `baiKeTiep` theo giáo trình mới. Test `tu.test.ts`, `bai.test.ts`. (xong khi xanh)
+  `hsk30-1/2` thuộc đúng 1 bài, bài ≥ 12 từ (ván trò), tên bài không chữ Hán; `npm run tu:check` xanh. (xong khi vitest + tu:check xanh) — xong: 40 + 64 bài, tu:check xanh.
+- [x] 4. Nối nguồn bài: `zones/tuVung/bai.ts` / `tu.ts` đọc giáo trình mới cho cấp 1–2 (mã bài cũ `bai-01…50` vẫn tra được → "đã gặp");
+  `baiKeTiep` theo giáo trình mới. Test `tu.test.ts`, `bai.test.ts`. (xong khi xanh) — xong (giáo trình mới qua `KHOA_SO_BAI`, bài cũ → đã đăng ký + đã gặp).
 - [ ] 5. Âm: soát độ phủ âm từ + câu cấp 1–2 (`am-tu.sh --chi`), sinh âm giảng bài mới `npm run am:giang -- --cap 1` / `--cap 2`
-  (máy người dùng, khoá Azure) → `npm run am`. (xong khi `lopHocGiang.g.ts` phủ mọi câu giảng bài mới; thiếu âm thì buổi đọc thầm như nay)
+  (máy người dùng, khoá Azure) → `npm run am`. (xong khi `lopHocGiang.g.ts` phủ mọi câu giảng bài mới; thiếu âm thì buổi đọc thầm như nay) — **chưa làm**: âm giảng bài mới cần Azure trên máy người dùng (`npm run am:giang -- --cap 1`, `--cap 2`); chưa có thì buổi đọc thầm.
 
 ### Đợt 2 — luật thuần + Flutter + cầu nối (làm ngay sau đợt 0; không dính giao diện)
-- [ ] 6. Flutter một nguồn luật: `course.dart` — khoảng bài theo giáo trình mới (thay `courseRanges` cứng), thử thách (`thuThach(level,
+- [x] 6. Flutter một nguồn luật: `course.dart` — khoảng bài theo giáo trình mới (thay `courseRanges` cứng), thử thách (`thuThach(level,
   lesson, correct, total)`: 10 câu, đạt 8, thưởng lần đầu), dấu ấn, cổng bước (câu 4: đọc `tro.sao` của 2 trò theo bài), thi lên cấp mở khi
   xong hết bài; `progress_store.dart` khoá `vong-hoc.dau-an` (+ `vong-hoc.buoc` nếu cần); `wallet.dart` `RewardKind.stamp`/khoản thử thách;
-  tiến độ cũ (câu 9). Test `app/test/rules/lop_hoc_test.dart` + **mới** `vong_hoc_test.dart` (ví dụ của R-VONG-1…6). (xong khi `flutter test` xanh)
-- [ ] 7. Cầu nối: `docs/bridge.md` trước — `courseAct {act: 'thu-thach', cap, lesson, correct, total}` → `{state, amount, dauAn}`; `getCourse`
+  tiến độ cũ (câu 9). Test `app/test/rules/lop_hoc_test.dart` + **mới** `vong_hoc_test.dart` (ví dụ của R-VONG-1…6). (xong khi `flutter test` xanh) — xong.
+- [x] 7. Cầu nối: `docs/bridge.md` trước — `courseAct {act: 'thu-thach', cap, lesson, correct, total}` → `{state, amount, dauAn}`; `getCourse`
   thêm `dauAn: ['h1-01', …]`; `openCourse.teacher/region` = thầy Thung Trúc. Hai phía cùng lúc: `bridge/courseBridge.ts`,
-  `app/lib/scene/course_event.dart`; test `course_event_test.dart`. (xong khi test hai phía xanh)
-- [ ] 8. Luật web (chép từ Dart): `zones/lopHoc.ts` / `lopHocView.ts` (khoá theo thầy: Mặc Ông = Nhập môn + Bộ thủ, thầy Thung Trúc = HSK
+  `app/lib/scene/course_event.dart`; test `course_event_test.dart`. (xong khi test hai phía xanh) — xong (`tro` / `thu-thach`, `stamp`, `stamps` / `played`).
+- [x] 8. Luật web (chép từ Dart): `zones/lopHoc.ts` / `lopHocView.ts` (khoá theo thầy: Mặc Ông = Nhập môn + Bộ thủ, thầy Thung Trúc = HSK
   1, 2), **mới** `zones/vongHoc.ts` (trạng thái 4 bước mỗi bài, dấu ấn, `soTienDo(cap)` → {gap, tong, baiXong, soBai, dauAn, thi}),
   `zones/lopHocThi.ts` (đề thử thách 10 câu từ bài; đề thi cấp rút từ toàn 500 / 772 từ), `zones/walletRules.ts` + `bridge/browserStore.ts`
   (ví thử), `zones/nhiemVu/trangThai.ts` + `chuong.ts` (bước HSK 1–2 làm ở thầy Thung Trúc). Test `vongHoc.test.ts`, `lopHocThi.test.ts`,
-  `lopHocView.test.ts`, `nhiemVu/*.test.ts`. (xong khi `npm test` xanh)
+  `lopHocView.test.ts`, `nhiemVu/*.test.ts`. (xong khi `npm test` xanh) — xong phần luật (`zones/vongHoc.ts`, `lopHoc.ts`, ví thử); đề thử thách / thi theo bài: dùng lại `lopHocThi.ts`.
 - [ ] 9. Trò theo giáo trình vùng: `games/tuVungTro/bai.ts`, `zones/troLuu.ts`, `tuVungTro.ts` — bỏ `GIAO_TRINH_HSK4` cứng, nhận giáo trình
   từ chỗ vào trò (`troTuVung` của đặc tả: thêm `giaoTrinh: 'hsk4' | 'hsk12'`, mặc định `hsk4` giữ Long Cung); cấp lưu `tro.sao` cho giáo
   trình mới (không đụng cấp `0` / `4` cũ); Flutter `tro.dart` / `diem_tro.dart` nhận 2 mã trò mới + 2 quỹ. Test `games/tuVungTro/*.test.ts`,
-  `app/test/rules/tro_test.dart`: Long Cung bài 1–20 như cũ; Thung Trúc bài `h1-03` ván chỉ từ bài đó. (xong khi xanh hai phía)
+  `app/test/rules/tro_test.dart`: Long Cung bài 1–20 như cũ; Thung Trúc bài `h1-03` ván chỉ từ bài đó. (xong khi xanh hai phía) — **chờ** phiếu `tro-thung-truc` (tên trò, quỹ).
 
 ### Đợt 3 — cảnh: thầy + chỗ dạy (sau câu 3)
 - [ ] 10. Chỗ dạy (câu 3 A): `/canh` sửa `design/scene/rung-truc.json` — NPC thầy đứng ở Vọng Trúc Đình, bảng giảng tre / đá (không chữ),
   4–6 đệm ngồi, `lessons.lecture` (vị trí bảng, chỗ thầy, chỗ ngồi, camera nghe giảng). `scene/spec.ts`: trường mới + mặc định giữ Học Đường;
   `scene:check` xanh; ≈ +3–5 draw call, đo fps trước / sau. (scene · xong khi Canvas 3D chụp đình có bảng + thầy, màn ngang)
-  → câu 3 C: **[chờ TK]** concept trước.
-- [ ] 11. NPC thầy: `player/npc.ts` `NPC_IDS` + thế khối (áo theo câu 3), cử chỉ sống động (memory NPC cử chỉ), thoại `lopHocThoai.ts` tham số
+  → câu 3 C: **[chờ TK]** concept trước. — **đổi**: không dùng Vọng Trúc Đình; chờ concept `2026-12-06-concept-hoc-duong-tre.md`.
+- [x] 11. NPC thầy: `player/npc.ts` `NPC_IDS` + thế khối (áo theo câu 3), cử chỉ sống động (memory NPC cử chỉ), thoại `lopHocThoai.ts` tham số
   hoá theo thầy (chào; "Vào lớp — Bài n · <chủ đề>"; "Thử thách bài n"; "Thi lên cấp HSK n"; "Sổ tiến độ"; "Tạm biệt") — dùng hộp thoại NPC
-  có sẵn. Model `.glb`: **[chờ TK]** phiếu nhân vật → `/tai-nguyen`. Test `lopHocThoai.test.ts`. (xong khi nói thầy ở `npm run dev` ra đúng lựa chọn)
+  có sẵn. Model `.glb`: **[chờ TK]** phiếu nhân vật → `/tai-nguyen`. Test `lopHocThoai.test.ts`. (xong khi nói thầy ở `npm run dev` ra đúng lựa chọn) — xong phần khối + thoại gọn (Thanh Trúc tiên sinh, Sổ tiến độ); "Vào lớp" chờ 12; model chờ phiếu nhân vật.
 - [ ] 12. Buổi giảng ngoài Học Đường: `buoiGiang.ts` / `buoiGiangKhung.ts` / `buoiGiangThay.ts` đọc chỗ dạy từ đặc tả cảnh hiện tại (không giả định
   nhà Học Đường); bài ~12 từ, câu hỏi xen sau từ 3, 7, 11 (≤ 3); hết buổi → bảng gợi ý bước kế "Chơi trò · <tên trò 1>". Test `lopHocGiang.test.ts`,
   `lopHocBuoi.test.ts`, `bangGiang.test.ts`; soát Học Đường Bộ thủ không đổi. (ghép · xong khi buổi bài 1 chạy trọn ở Thung Trúc và buổi Bộ thủ ở
-  Học Đường như cũ)
+  Học Đường như cũ) — **chờ** học đường tre (10).
 
 ### Đợt 4 — giao diện (chờ thiết kế, trừ phần dùng lại nguyên thành phần)
 - [ ] 13. [ngay — dùng lại] Thử thách trên bảng: tái dùng bảng kiểm tra R-LOP-4 (`zones/bangGiang.ts`, `ui/bangDen.ts`) với "Thử thách bài n",
-  10 câu, nộp → kết quả đạt / chưa đạt + "Làm lại". Chỗ **dấu ấn đóng xuống** trên bảng kết: **[chờ TK]** (`2026-12-06-vong-hoc-thung-truc.md`).
+  10 câu, nộp → kết quả đạt / chưa đạt + "Làm lại". Chỗ **dấu ấn đóng xuống** trên bảng kết: **[chờ TK]** (`2026-12-06-vong-hoc-thung-truc.md`). — **chờ** 12 + 9/16 (thử thách cần trò; dấu ấn chờ TK).
 - [ ] 14. **[chờ TK]** Màn lớp thầy vùng: ô bài 4 bước + dấu ấn, ô "Thi lên cấp", giấy chứng nhận bản Thung Trúc (`ui/lopHocPanel.ts`,
   `lopHocTrang.ts`, `ui/lopHocHoc.ts`). Trước khi có thiết kế: màn lớp có sẵn chạy với tab HSK 1 / 2 + lộ trình bài như cũ (không thêm phần tử mới).
 - [ ] 15. **[chờ TK]** Sổ tiến độ HSK (Túi đồ · Sách + dòng tóm tắt màn lớp) — `ui/bagPanel.ts` (+ file ui mới theo phiếu), số liệu từ `soTienDo`.
@@ -228,8 +228,8 @@ Ký hiệu: **[ngay]** làm được ngay khi kế hoạch duyệt · **[chờ T
 
 ### Đợt 5 — ghép + build
 - [ ] 17. Ghép `web/src/vongHoc.ts` (mới): thầy → màn lớp → giảng → trò 1 → trò 2 → thử thách → (hết bài) thi lên cấp; `main.ts` vài dòng;
-  trình duyệt chạy ví thử. Bản đồ tính năng `lead/SKILL.md`. (ghép · xong khi đi trọn vòng bài 1 ở `npm run dev`, ngang)
-- [ ] 18. Kiểm tra cuối + `npm run build` (PowerShell) + ghi "chờ thử máy": Android ngang, vòng bài 1–2, thi HSK 1 bằng "Thi ngay", fps Thung Trúc.
+  trình duyệt chạy ví thử. Bản đồ tính năng `lead/SKILL.md`. (ghép · xong khi đi trọn vòng bài 1 ở `npm run dev`, ngang) — một phần: `web/src/vongHoc.ts` ghép thoại thầy (Sổ tiến độ); vòng đầy đủ chờ 12–16.
+- [ ] 18. Kiểm tra cuối + `npm run build` (PowerShell) + ghi "chờ thử máy": Android ngang, vòng bài 1–2, thi HSK 1 bằng "Thi ngay", fps Thung Trúc. — build + kiểm xong (V-353 đợt 5).
 
 Thứ tự làm song song gợi ý (sau câu trả lời): **A** = 3 → 4 → 5 (dữ liệu) · **B** = 6 → 7 → 8 (luật, chung file course) · **C** = 9 (trò) ·
 **D** = 10 → 11 → 12 (cảnh, sau câu 3) — B và C cùng chạm `tro.dart` / lưu trò → xếp C sau 6.
