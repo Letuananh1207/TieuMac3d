@@ -14,7 +14,7 @@ import { CHAO, diCuDang, diCuMoi, diCuTien, dungLauDang, gayDanDang, goMoDang, N
 import { createGardenProps, type GardenProps } from './doLamVuon';
 import { tronCuoi } from './cuoiDang';
 import { GO_MO_DI, soTiengGoDi, tayGo, tocGoDi, tronGoMoDi } from './goMoDi';
-import { QUY_NGOI, quyMotGoi } from './dangNgoi';
+import { KHOANH_CHAN, quyMotGoi } from './dangNgoi';
 import { DongTac, TINH, tinhTheoModel, type Tinh, type TinhId } from './dongTac';
 import { propFor, workPose } from './lamVuonDang';
 import { themRanh } from './ranhXuong';
@@ -70,8 +70,6 @@ export function mixamoCharacter(
   bob.add(model);
   const dong = new DongTac(tinhFor(opts, mx.aPose), opts.seed ?? 0);
   const sitDrop = sitDropFor(mx.hipY, !!opts.player);
-  // người chơi Tĩnh toạ / bồ đoàn (`state.quy` — V-294): quỳ ngồi trên gót, hông cao hơn xếp bằng
-  const quyDrop = Math.max(0, mx.hipY - QUY_NGOI.ghe);
   const hand = mx.bone('handR') ?? mx.bone('foreR');
   let props: GardenProps | null = null;
   let lastYaw = body.rotation.y;
@@ -108,9 +106,9 @@ export function mixamoCharacter(
         chop.chopNgay();
       }
       const phaTruoc = dong.stepPhase;
-      const quy = !!opts.player && !!state?.quy && !state.ride && !state.beg;
-      dong.dangNgoi = quy ? QUY_NGOI : null;
-      const pose = dong.update(dt, { mps, turn: dt > 0 ? dy / dt : 0, air: state?.air, sit: state?.sit, sitDrop: quy ? quyDrop : sitDrop, tuDi: !!di, look: state?.look });
+      // người chơi: mọi chỗ ngồi khoanh chân (V-357); cưỡi hạc giữ dáng cưỡi (R-HANH-5)
+      dong.chanNgoi = opts.player && !state?.ride ? KHOANH_CHAN : null;
+      const pose = dong.update(dt, { mps, turn: dt > 0 ? dy / dt : 0, air: state?.air, sit: state?.sit, sitDrop, tuDi: !!di, look: state?.look });
       const cal = { off: dong.tinh.haTay - REST };
       let move = dong.moving;
       let airB = dong.airborne;

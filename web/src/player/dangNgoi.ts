@@ -1,67 +1,30 @@
 /**
- * Dáng ngồi quỳ trên gót của nhân vật người chơi (V-294 — người dùng chọn phương án b2 trong 10 đề án, 2026-12-03): Tĩnh
- * toạ tại chỗ và bồ đoàn (R-DIEU-7, R-VA-4) — hai gối chụm phía trước chạm đệm, mông đặt lên gót, lưng thẳng hơi ngả sau,
- * hai tay chồng trong lòng (tay phải trên). Ghế / đôn / lan can / bàn chơi giữ dáng xếp bằng `NGOI` của `dongTac.ts`.
- * Thuần — không three.
+ * Dáng chân riêng của nhân vật người chơi (xương Mixamo `nhan-vat.glb`): ngồi khoanh chân mọi chỗ ngồi (V-357) và quỳ một gối
+ * rắc mồi cho cá (R-AO-1, V-326). Thuần — không three.
  *
- * Góc theo quy ước của `dongTac.ts` (tay / chân `x` âm = ra trước; thân `x` dương = cúi; tay trái `z` âm = khép), thứ tự
- * Euler XYZ như `mixamoRig.ts`. Riêng cánh tay: `z` là phần **cộng thêm** vào tay buông (`sitDang` cộng `∓haTay`): tay trái
- * dương = dạng ra, tay phải ngược dấu. Bộ số giải từ hướng đùi / ống chân / bàn chân / cánh tay mong muốn (khung nhân vật,
- * số xương model `nhan-vat.glb`) rồi chỉnh theo ảnh chụp; tay chibi ngắn (vai cao ~0,7 m trên mặt ngồi, cả tay ~0,5 m).
+ * Góc theo quy ước của `dongTac.ts`, thứ tự Euler XYZ như `mixamoRig.ts`.
  */
-import type { Euler3, Joint, Pose } from './dongTac';
+import type { ChanNgoi, Euler3, Joint, Pose } from './dongTac';
 
-export interface DangNgoi {
-  /** tâm khớp háng cách mặt ngồi (m, khung model đã co giãn — như `SIT_SEAT_PLAYER`) */
-  ghe: number;
-  /** góc khớp (rad); thiếu = 0. Cánh tay: `z` tính từ tay buông */
-  j: Partial<Record<Joint, Euler3>>;
-  /** tay nào nhấp nhô theo thở (mặc định cả hai; ngực / vai / đầu luôn thở) — tay chống đất thì không */
-  thoTay?: { L: boolean; R: boolean };
-}
-
-/** Quỳ ngồi trên gót, lưng hơi ngả sau, hai tay chồng trong lòng (V-294 b2). */
-export const QUY_NGOI: DangNgoi = {
-  ghe: 0.2,
-  j: {
-    spine: [-0.05, 0, 0], chest: [-0.02, 0, 0], upperChest: [0, 0, 0], neck: [0.04, 0, 0], head: [0.05, 0, 0],
-    upLegL: [-0.85, -0.28, 0.21], legL: [2.39, 0, 0], footL: [1.36, -0.38, 0.34],
-    upLegR: [-0.85, 0.28, -0.21], legR: [2.39, 0, 0], footR: [1.36, 0.38, -0.34],
-    armL: [-0.59, -1.08, -0.34], foreL: [-0.5, -0.38, -0.1], handL: [0.2, 0, 0],
-    armR: [-0.56, 1, 0.31], foreR: [-0.61, 0.45, 0.14], handR: [0.1, 0, 0],
-  },
+/**
+ * Ngồi khoanh chân (xếp bằng — V-357, người dùng 2026-12-11: thay dáng quỳ trên gót V-294) cho mọi chỗ ngồi của người chơi —
+ * Tĩnh toạ, bồ đoàn, đệm, ghế, đôn, bàn chơi (R-DIEU-7, R-VA-4, R-NGOI-1). Chân chibi ngắn (đùi ≈ ống chân ≈ 0,21 m) nên
+ * `NGOI` chung (gối chĩa ngang, cổ chân lùi dưới mông) làm gối cắm xuống mặt ngồi; bộ này giải ngược từ vị trí mong muốn
+ * (khung nhân vật, háng cao 0,07 m trên mặt ngồi như `SIT_SEAT_PLAYER`): gối ra hai bên – trước, sát mặt ngồi (≈ 0,045 m);
+ * cẳng chân vào giữa, hai cổ chân gặp nhau ở đường giữa trước bụng — trái trên (cao 0,085, trước 0,24), phải dưới (0,045,
+ * 0,17); bàn chân dựng trên mép ngoài, mũi chỉ vào trong (dưới gối bên kia), lòng bàn chân quay về bụng. Góc đùi lớn vì
+ * đùi chĩa ra trước còn khớp gối phải gập theo phương ngang (xoay đùi gần 90°). Tay chibi ngắn (vai cao ~0,66 m, cả tay
+ * ~0,4 m) nên bàn tay khép vào trước bụng, đặt trong lòng trên hai cổ chân (cổ tay ≈ ±0,12; 0,31; 0,19). Lưng, đầu giữ `NGOI`.
+ */
+export const KHOANH_CHAN: ChanNgoi = {
+  upLegL: [-0.49, 1.91, -0.93], legL: [1.68, 0, 0], footL: [1.35, 0.15, 0.2],
+  upLegR: [0.32, -1.84, 1.71], legR: [1.98, 0, 0], footR: [1.05, 0.1, -0.15],
+  tay: { arm: [-0.17, -0.09, -0.47], fore: [0.31, 0.28, 0] },
 };
-
-const ZERO: Euler3 = [0, 0, 0];
-
-/** dáng ngồi theo phương án [d] (V-294): góc từ bảng, cánh tay đổi độ dạng sang góc khớp, cổ / đầu giữ hướng nhìn; thở nhẹ */
-export function sitDang(j: Record<Joint, Euler3>, d: DangNgoi, haTay: number, br: number, w: number): void {
-  for (const k of Object.keys(j) as Joint[]) {
-    const e = d.j[k] ?? ZERO;
-    if (k === 'armL' || k === 'armR') {
-      const s = k === 'armL' ? 1 : -1;
-      const tho = (k === 'armL' ? d.thoTay?.L : d.thoTay?.R) ?? true;
-      mixTo(j[k], [e[0], e[1], e[2] + s * (-haTay + (tho ? br * 0.4 : 0))], w);
-    } else if (k === 'neck' || k === 'head') {
-      mixX(j[k], e[0], w);
-      j[k][1] += e[1] * w;
-      j[k][2] += (e[2] - j[k][2]) * w;
-    } else mixTo(j[k], e, w);
-  }
-  j.spine[0] -= br * 0.3 * w;
-  j.chest[0] -= br * 0.5 * w;
-  j.upperChest[0] -= br * w;
-  j.head[0] += br * 0.3 * w;
-}
 
 /** trộn góc khớp [e] về [to] theo trọng số [w] (tại chỗ) */
 function mixTo(e: Euler3, to: Euler3, w: number): void {
   for (let i = 0; i < 3; i++) e[i] += (to[i] - e[i]) * w;
-}
-
-/** trộn riêng trục `x` (cúi) */
-function mixX(e: Euler3, x: number, w: number): void {
-  e[0] += (x - e[0]) * w;
 }
 
 /**

@@ -452,9 +452,7 @@ async function boot(): Promise<void> {
   if (pose === 'chay') poseState.mps = RUN_SPEED;
   else if (pose === 'nhay') poseState.air = true;
   else if (pose === 'ngoi' || pose === 'ngoi-mat' || pose === 'tieu-nhi' || pose === 'hac') poseState.sit = 1;
-  // Tĩnh toạ tại chỗ / bồ đoàn: quỳ ngồi trên gót như app (V-294)
-  if (pose === 'ngoi' || (pose === 'ngoi-mat' && ['on', 'tu-hoc'].includes(params.get('cho') ?? 'on'))) poseState.quy = true;
-  // &bo-doan — Tĩnh toạ (`ngoi` / `ngoi-mat` chỗ `on`) trên bồ đoàn rơm đặt tại chỗ (xem dáng quỳ V-294)
+  // &bo-doan — Tĩnh toạ (`ngoi` / `ngoi-mat` chỗ `on`) trên bồ đoàn rơm đặt tại chỗ (xem dáng xếp bằng V-357)
   if ((pose === 'ngoi' || (pose === 'ngoi-mat' && (params.get('cho') ?? 'on') === 'on')) && params.has('bo-doan')) {
     const p = character.root.position;
     addCushion(scene, p.x, p.y, p.z);
@@ -529,9 +527,20 @@ async function boot(): Promise<void> {
     world.update(1 / 30, character.root.position, camera.position);
     choCa?.(1 / 30);
   }
+  // &soi=<góc °>,<xa m>,<cao m> — cận nhân vật: camera quanh nhân vật theo hướng mặt (0 = trước mặt, 90 = bên trái nhân vật),
+  // nhìn vào hông + 0,4 m — soát dáng ngồi trên ghế / đôn / đất (V-357); đè góc toàn cảnh của `ngoi-mat`
+  const [soiGoc, soiXa, soiCao] = nums('soi');
+  const soi = [soiGoc, soiXa, soiCao].every(Number.isFinite);
+  const datSoi = (): void => {
+    const p = character.root.position;
+    const a = character.facing.rotation.y + THREE.MathUtils.degToRad(soiGoc);
+    camera.position.set(p.x + Math.sin(a) * soiXa, p.y + soiCao, p.z + Math.cos(a) * soiXa);
+    camera.lookAt(p.x, p.y + 0.4, p.z);
+  };
   function tick(): void {
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (mat) {
+    if (soi) datSoi();
+    else if (mat) {
       // chụp headless: thời gian ảo có thể không trôi giữa các khung → mỗi khung ít nhất 1/30 s để chuyển ngôi xong
       const step = Math.max(dt, 1 / 30);
       mat.ngoi.update(step, camera, mat.third);

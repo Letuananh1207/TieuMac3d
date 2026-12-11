@@ -57,9 +57,6 @@ export interface CharacterState {
   vy: number;
   /** 0 → 1: đang ngồi xuống / đã ngồi thiền (mượt) */
   sit: number;
-  /** ngồi quỳ trên gót (Tĩnh toạ tại chỗ / bồ đoàn — R-DIEU-7, R-VA-4, V-294) thay xếp bằng; nhân vật người chơi xương
-   *  Mixamo. Giữ nguyên lúc đứng dậy (để dáng hạ dần) — nơi gọi đặt lại khi ngồi chỗ khác */
-  quy?: boolean;
   /** 0 → 1 → 0: đang chắp tay chào */
   bow: number;
   /** giây đứng yên liên tục (không ngồi, không chào) — động tác khi đứng lâu */

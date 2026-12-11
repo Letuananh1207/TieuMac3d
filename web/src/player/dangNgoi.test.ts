@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { QUY_NGOI } from './dangNgoi';
+import { KHOANH_CHAN } from './dangNgoi';
+import { sitDropFor } from './mixamoCharacter';
 import { DongTac, NGOI, TINH, type Joint, type Pose } from './dongTac';
 
 /** Khớp ở tư thế gốc của `nhan-vat.glb` (khung model đã co giãn ×2,125 — chân y = 0, mặt trước +z), bên trái; phải đối xứng. */
@@ -38,37 +39,53 @@ function viTri(pose: Pose): Record<string, THREE.Vector3> {
   return P;
 }
 
-function ngoiQuy(): Pose {
+/** Dáng ngồi của người chơi sau 2 s ngồi (mọi chỗ ngồi — V-357): chân `KHOANH_CHAN`, hạ thân như `mixamoCharacter` */
+function ngoi(): Pose {
   const d = new DongTac({ ...TINH['hoat-bat'], haTay: A_POSE - 0.06 }, 1);
-  d.dangNgoi = QUY_NGOI;
-  for (let i = 0; i < 120; i++) d.update(1 / 60, { mps: 0, sit: 1, sitDrop: HIP_Y - QUY_NGOI.ghe, tuDi: true });
+  d.chanNgoi = KHOANH_CHAN;
+  for (let i = 0; i < 120; i++) d.update(1 / 60, { mps: 0, sit: 1, sitDrop: sitDropFor(HIP_Y, true), tuDi: true });
   return d.pose;
 }
 
-describe('R-DIEU-7 / R-VA-4: Tĩnh toạ / bồ đoàn — quỳ ngồi trên gót (V-294)', () => {
-  it('không đặt dáng quỳ (ghế, đôn, bàn chơi) → vẫn xếp bằng `NGOI`', () => {
+describe('R-DIEU-7 / R-VA-4 / R-NGOI-1: mọi chỗ ngồi của người chơi — ngồi khoanh chân (xếp bằng, V-357)', () => {
+  it('NPC (không đặt chân riêng) vẫn xếp bằng `NGOI` chung', () => {
     const d = new DongTac(TINH['hoat-bat'], 1);
     for (let i = 0; i < 120; i++) d.update(1 / 60, { mps: 0, sit: 1 });
     expect(d.pose.j.legL[0]).toBeCloseTo(NGOI.goi, 6);
     expect(d.pose.j.upLegL[2]).toBeCloseTo(NGOI.dang, 6);
   });
 
-  it('hông chạm gót đúng độ cao, gối / cổ chân không xuyên đệm, gối ra trước, cổ chân dưới mông', () => {
-    const P = viTri(ngoiQuy());
-    const hongY = (P.upLegL.y + P.upLegR.y) / 2;
-    expect(hongY).toBeCloseTo(QUY_NGOI.ghe, 1);
-    for (const k of ['legL', 'legR', 'footL', 'footR']) expect(P[k].y, k).toBeGreaterThan(0.03);
-    expect(P.legL.z).toBeGreaterThan(0.1); // gối chụm phía trước
-    expect(P.footL.z).toBeLessThan(0.05); // gót dưới mông
+  it('mông chạm mặt ngồi; gối ra hai bên – trước, sát mặt ngồi mà không lún', () => {
+    const P = viTri(ngoi());
+    expect((P.upLegL.y + P.upLegR.y) / 2).toBeCloseTo(0.07, 2); // háng 0,07 m trên mặt ngồi (`SIT_SEAT_PLAYER`)
+    for (const s of ['L', 'R']) {
+      const goi = P['leg' + s];
+      expect(goi.y, 'gối ' + s).toBeGreaterThan(0.02);
+      expect(goi.y, 'gối ' + s).toBeLessThan(0.08);
+      expect(Math.abs(goi.x), 'gối ra ngoài háng ' + s).toBeGreaterThan(Math.abs(P['upLeg' + s].x) + 0.03);
+      expect(goi.z, 'gối ra trước ' + s).toBeGreaterThan(0.12);
+    }
   });
 
-  it('hai tay chồng trong lòng: cổ tay thấp hơn vai, khuỷu không giơ, hai bàn tay gần nhau trước bụng', () => {
-    const P = viTri(ngoiQuy());
+  it('hai cẳng chân bắt chéo trước bụng: cổ chân vượt đường giữa, trái trên phải, cả hai trước háng, trên mặt ngồi', () => {
+    const P = viTri(ngoi());
+    expect(P.footL.x).toBeLessThan(0.01); // cổ chân trái sang phía phải (x âm) — chéo
+    expect(P.footR.x).toBeGreaterThan(-0.01);
+    expect(P.footL.y).toBeGreaterThan(P.footR.y); // trái gác trên
+    for (const s of ['L', 'R']) {
+      expect(P['foot' + s].y, 'cổ chân ' + s).toBeGreaterThan(0.03);
+      expect(P['foot' + s].z, 'trước háng ' + s).toBeGreaterThan(P['upLeg' + s].z + 0.1);
+    }
+  });
+
+  it('tay đặt trong lòng: cổ tay thấp hơn vai, khuỷu không giơ, hai bàn tay khép trước bụng, trên mặt ngồi', () => {
+    const P = viTri(ngoi());
     for (const s of ['L', 'R']) {
       expect(P['hand' + s].y, 'cổ tay ' + s).toBeLessThan(P['arm' + s].y - 0.1);
       expect(P['fore' + s].y, 'khuỷu ' + s).toBeLessThan(P['arm' + s].y);
-      expect(P['hand' + s].z, 'trước bụng ' + s).toBeGreaterThan(0.05);
+      expect(P['hand' + s].z, 'trước bụng ' + s).toBeGreaterThan(0.12);
+      expect(Math.abs(P['hand' + s].x), 'khép vào ' + s).toBeLessThan(Math.abs(P['arm' + s].x) - 0.08);
+      expect(P['hand' + s].y, 'trên mặt ngồi ' + s).toBeGreaterThan(0.15);
     }
-    expect(P.handL.distanceTo(P.handR)).toBeLessThan(0.2);
   });
 });
