@@ -104,6 +104,9 @@ Mức độ:
   tây ↔ lối Thung Trúc). Chờ người dùng xem trên máy.
 - Luật: không có luật nghiệp vụ về hình lối lát (R-VA-* chỉ nói va chạm) — không đổi sổ luật.
 - Commit: (nhánh `viec/duong-chong`)
+
+- 2026-12-12: người dùng thử bản 5872e718 → **còn xiên xẹo**: ảnh `docs/tasks/anh/L50-con-1.png` (trước trà lâu — gờ có khấc gãy, lưới ô gạch hai đoạn lệch nhau), `L50-con-2.png` (lối dọc chân cầu thang ngoài — ô gạch méo, gờ răng cưa / chồng gần bậc). Mở lại.
+
 ### L-47 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ · Phần: ảnh — `design/scene/ban-do/ban-do-nen.webp`, `web/src/ui/tro/nen.webp`,
