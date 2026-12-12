@@ -93,9 +93,9 @@ const List<String> nameSuggestions = [
 
 /// Lý do tên không hợp lệ — `wire` là `reason` trên cầu nối (R-NV-6).
 enum NameError {
-  chars('ky-tu', 'Tên chỉ gồm chữ cái, không số hay ký hiệu.'),
+  chars('ky-tu', 'Chỉ dùng chữ cái, không số hay ký hiệu.'),
   short('ngan', 'Tên cần ít nhất 2 chữ.'),
-  long('dai', 'Tên dài tối đa 12 chữ.'),
+  long('dai', 'Tên tối đa 12 chữ.'),
   bad('xau', 'Tên này không dùng được, chọn tên khác nhé.');
 
   const NameError(this.wire, this.message);

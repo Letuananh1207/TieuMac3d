@@ -1,7 +1,7 @@
 /** Tên nhân vật (R-NV-5…8) — cùng ví dụ sổ `NV.md` như `app/test/rules/nhan_vat_test.dart`. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CAU_LOI_TEN, chonTen, chuNhanTen, docTen, goiYTen, kiemTen, LOI_TEN, parseTenReply, TEN_GOI_Y, tenTuUrl, TU_XAU_NGUYEN, TU_XAU_TRONG } from './tenNhanVat';
+import { CAU_LOI_TEN, catTen, chonTen, chuNhanTen, docTen, goiYTen, kiemTen, LOI_TEN, loiKhiGo, loiKhiXong, parseTenReply, TEN_GOI_Y, tenTuUrl, TU_XAU_NGUYEN, TU_XAU_TRONG } from './tenNhanVat';
 
 const loi = (s: unknown) => kiemTen(s).loi;
 
@@ -35,6 +35,8 @@ describe('tên nhân vật (R-NV-5…8)', () => {
     expect(loi('Thanh Phương')).toBeNull();
     expect(loi('Thanh PhươngA')).toBe('dai');
     expect(CAU_LOI_TEN.xau).toBe('Tên này không dùng được, chọn tên khác nhé.');
+    expect(CAU_LOI_TEN['ky-tu']).toBe('Chỉ dùng chữ cái, không số hay ký hiệu.');
+    expect(CAU_LOI_TEN.dai).toBe('Tên tối đa 12 chữ.');
     expect([...LOI_TEN]).toEqual(['ky-tu', 'ngan', 'dai', 'xau']);
   });
 
@@ -68,6 +70,23 @@ describe('tên nhân vật (R-NV-5…8)', () => {
   it('R-NV-7: nhãn tên trên đầu = tên; chưa có → giữ chữ cũ', () => {
     expect(chuNhanTen('Minh', 'Tuấn Anh')).toBe('Minh');
     expect(chuNhanTen(null, 'Tuấn Anh')).toBe('Tuấn Anh');
+  });
+
+  it('R-NV-6: ô nhập — chặn chữ thứ 13, lỗi khi gõ (ký tự → dài), ngắn / xấu chỉ khi bấm Xong, ô trống không báo', () => {
+    expect(catTen('Minh An')).toEqual({ chu: 'Minh An', dem: 7, cat: false });
+    expect(catTen('Thanh PhươngA')).toEqual({ chu: 'Thanh Phương', dem: 12, cat: true });
+    expect(catTen('Ha\u0300 My').chu).toBe('Hà My');
+    expect(loiKhiGo('', false)).toBeNull();
+    expect(loiKhiGo('   ', false)).toBeNull();
+    expect(loiKhiGo('Minh An 99', false)).toBe('ky-tu');
+    expect(loiKhiGo('Minh An 9999', true)).toBe('ky-tu'); // ký tự trước dài
+    expect(loiKhiGo('Thanh Phương', true)).toBe('dai');
+    expect(loiKhiGo('A', false)).toBeNull(); // ngắn: đợi Xong
+    expect(loiKhiGo('Đ M', false)).toBeNull(); // xấu: đợi Xong
+    expect(loiKhiXong('')).toBeNull();
+    expect(loiKhiXong('A')?.loi).toBe('ngan');
+    expect(loiKhiXong('Đ M')?.loi).toBe('xau');
+    expect(loiKhiXong(' Minh  An ')).toEqual({ ten: 'Minh An', loi: null });
   });
 
   it('R-NV-6: danh sách từ xấu + tên gợi ý trùng bản Dart (một nguồn luật)', () => {

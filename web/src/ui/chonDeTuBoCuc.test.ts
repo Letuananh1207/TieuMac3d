@@ -1,32 +1,42 @@
 /** Màn Chọn đệ tử (R-NV-1/2, thiết kế 2026-11-22.37): trạng thái + bố cục khớp số đo artboard `design/source/ChonDeTu-*.dc.html`. */
 import { describe, expect, it } from 'vitest';
-import { buoc, DOC, khop, kieuMan, MAN_DAU, NGANG, type ManChon, type Rect } from './chonDeTuBoCuc';
+import { buoc, DOC, khop, kieuMan, MAN_DAU, manCu, NGANG, type ManChon, type Rect } from './chonDeTuBoCuc';
 
 const gan = (r: Rect, x: number, y: number, w: number, h: number): void => {
   for (const [a, b] of [[r.x, x], [r.y, y], [r.w, w], [r.h, h]] as const) expect(Math.abs(a - b)).toBeLessThan(0.2);
 };
 
-describe('R-NV-1: màn Chọn đệ tử — trạng thái', () => {
-  it('chưa chọn: "Vào Học Xá" không mở hộp; chạm Nữ → chọn Nữ; chạm Nam → đổi sang Nam', () => {
+describe('R-NV-1, R-NV-5: màn Chọn đệ tử — trạng thái (bước tên + hộp xác nhận gộp)', () => {
+  it('chưa chọn: "Vào Học Xá" không qua; chạm Nữ → chọn Nữ; chạm Nam → đổi sang Nam', () => {
     expect(buoc(MAN_DAU, { loai: 'vao-hoc-xa' })).toEqual(MAN_DAU);
     const nu = buoc(MAN_DAU, { loai: 'chon', gioi: 'nu' });
     expect(nu.chon).toBe('nu');
     expect(buoc(nu, { loai: 'chon', gioi: 'nam' }).chon).toBe('nam');
   });
 
-  it('Nữ → Vào Học Xá → hộp; Quay lại → còn ở màn chọn (giữ Nữ); Chọn → vào, không quay lại được', () => {
+  it('Nữ → Vào Học Xá → bước tên; Xong (tên lỗi) đứng yên; Xong (hợp lệ) → hộp; Quay lại → bước tên → chọn giới; Chọn → vào', () => {
     let s: ManChon = buoc(MAN_DAU, { loai: 'chon', gioi: 'nu' });
     s = buoc(s, { loai: 'vao-hoc-xa' });
-    expect(s).toEqual({ chon: 'nu', hop: true, vao: false });
-    expect(buoc(s, { loai: 'chon', gioi: 'nam' })).toBe(s); // hộp đang mở: thẻ dưới không nhận chạm
-    expect(buoc(s, { loai: 'quay-lai' })).toEqual({ chon: 'nu', hop: false, vao: false });
-    s = buoc(s, { loai: 'xac-nhan' });
-    expect(s).toEqual({ chon: 'nu', hop: false, vao: true });
-    for (const a of [{ loai: 'quay-lai' }, { loai: 'chon', gioi: 'nam' }, { loai: 'vao-hoc-xa' }] as const) expect(buoc(s, a)).toBe(s);
+    expect(s).toEqual({ chon: 'nu', buoc: 'ten', hop: false, vao: false, cu: false });
+    expect(buoc(s, { loai: 'chon', gioi: 'nam' })).toBe(s); // bước tên: thẻ giới không nhận chạm
+    expect(buoc(s, { loai: 'xong', ok: false })).toBe(s);
+    expect(buoc(s, { loai: 'xac-nhan' })).toBe(s); // chưa mở hộp
+    const hop = buoc(s, { loai: 'xong', ok: true });
+    expect(hop.hop).toBe(true);
+    expect(buoc(hop, { loai: 'quay-lai' })).toEqual(s); // hộp → bước tên (giữ chữ — màn giữ ô)
+    expect(buoc(s, { loai: 'quay-lai' })).toEqual({ chon: 'nu', buoc: 'gioi', hop: false, vao: false, cu: false });
+    const vao = buoc(hop, { loai: 'xac-nhan' });
+    expect(vao).toEqual({ chon: 'nu', buoc: 'ten', hop: false, vao: true, cu: false });
+    for (const a of [{ loai: 'quay-lai' }, { loai: 'chon', gioi: 'nam' }, { loai: 'vao-hoc-xa' }, { loai: 'xong', ok: true }] as const) expect(buoc(vao, a)).toBe(vao);
   });
 
-  it('"Chọn" khi hộp chưa mở → không làm gì', () => {
-    expect(buoc({ chon: 'nam', hop: false, vao: false }, { loai: 'xac-nhan' }).vao).toBe(false);
+  it('R-NV-8: người chơi cũ — thẳng bước tên, "Quay lại" ở bước tên không có tác dụng, hộp vẫn quay lại được', () => {
+    const s = manCu('nam');
+    expect(s).toEqual({ chon: 'nam', buoc: 'ten', hop: false, vao: false, cu: true });
+    expect(buoc(s, { loai: 'quay-lai' })).toBe(s);
+    const hop = buoc(s, { loai: 'xong', ok: true });
+    expect(buoc(hop, { loai: 'quay-lai' })).toEqual(s);
+    expect(buoc(hop, { loai: 'xac-nhan' }).vao).toBe(true);
   });
 });
 
@@ -47,15 +57,7 @@ describe('màn Chọn đệ tử — bố cục theo artboard', () => {
     gan(DOC.vao.chu, 77, 601.7, 236, 76.7);
   });
 
-  it('dọc: hộp xác nhận + màn tải (ChonDeTu-xac-nhan-doc, -vao-doc)', () => {
-    gan(DOC.hop.hop, 60, 237.9, 270, 384.1);
-    gan(DOC.hop.bien, 78.9, 192, 232.2, 77.8);
-    gan(DOC.hop.chuBien, 78.9, 195.2, 232.2, 48.2);
-    gan(DOC.hop.nv, 150.2, 299.4, 89.5, 153.6);
-    gan(DOC.hop.hoi, 60, 468.4, 270, 34.6);
-    gan(DOC.hop.ghi, 60, 503, 270, 23);
-    gan(DOC.hop.quayLai.nut, 82.9, 537.6, 108, 35.1);
-    gan(DOC.hop.chon.nut, 199.1, 537.6, 108, 35.1);
+  it('dọc: màn tải (ChonDeTu-vao-doc)', () => {
     gan(DOC.manVao.bien, 45, 120, 300, 100.5);
     gan(DOC.manVao.beChon, 94, 470, 202, 128.6);
     gan(DOC.manVao.nv, 122.1, 290.7, 145.7, 250);
@@ -64,7 +66,7 @@ describe('màn Chọn đệ tử — bố cục theo artboard', () => {
     gan(DOC.manVao.so, 75, 732.2, 240, 22);
   });
 
-  it('ngang (ChonDeTu-chon-ngang, -xac-nhan-ngang)', () => {
+  it('ngang (ChonDeTu-chon-ngang)', () => {
     gan(NGANG.bien.bien, 290, 8, 264, 88.5);
     gan(NGANG.bien.chu, 290, 11.5, 264, 54.8);
     gan(NGANG.bien.phu, 358.6, 70.8, 126.7, 19.5);
@@ -77,11 +79,6 @@ describe('màn Chọn đệ tử — bố cục theo artboard', () => {
     gan(NGANG.nu.dau, 532.1, 102.6, 31.3, 31.3);
     expect(NGANG.nam.coTen).toBe(13);
     gan(NGANG.vao.nut, 606, 280, 176, 57.2);
-    gan(NGANG.hop.hop, 308, 42.8, 228, 324.4);
-    gan(NGANG.hop.bien, 324, 4.1, 196.1, 65.7);
-    gan(NGANG.hop.nv, 384.2, 94.7, 75.6, 129.7);
-    gan(NGANG.hop.quayLai.nut, 327.4, 295.8, 91.2, 29.6);
-    gan(NGANG.hop.chon.nut, 425.4, 295.8, 91.2, 29.6);
   });
 
   it('màn tải ngang (tự suy) nằm trong vùng an toàn, không đè biển', () => {

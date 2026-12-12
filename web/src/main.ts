@@ -79,7 +79,7 @@ import { PortalTrigger } from './zones/portal';
 import { DIALOGS, DialogRunner, type Dialog, type DialogLine } from './zones/dialogs';
 import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
-import { nhanVatLucVao } from './gioiTinh';
+import { luuTen, nhanVatLucVao } from './gioiTinh';
 import { MoDau, moDauLucVao, specMoDau } from './moDau';
 import { specTruyen, Truyen } from './truyen';
 import { theViecDau } from './ui/moDau';
@@ -189,7 +189,9 @@ async function boot(): Promise<void> {
   ]);
   let progress = await progressAsk;
   const trial = await trialAsk;
-  const { gioi, ten: tenMinh } = await nhanVatAsk;
+  const nvVao = await nhanVatAsk;
+  const gioi = nvVao.gioi;
+  let tenMinh = nvVao.ten; // đổi được ở Sổ › Thành tích (R-NV-8)
   loading.progress(30);
   lap('font');
   await nextPaint();
@@ -960,6 +962,12 @@ async function boot(): Promise<void> {
       player.moveTarget = null;
       joystick.end();
     },
+    // đổi tên ở Sổ (R-NV-8): lưu (Flutter / ví thử) → nhãn tên + câu "我叫" đổi ngay
+    luuTen: async (t) => {
+      const r = await luuTen(t, trial);
+      if (r.ok) nameTag.setText((tenMinh = r.name));
+      return r;
+    },
   });
   // HUD trò chơi (thiết kế 2026-11-13.27): "Rời bàn", tỉ số, lượt, câu hỏi Đấu chữ, thẻ kết quả
   // mở đầu người chơi mới (R-LANG-3, thiết kế 2026-12-06.6): tỉnh dậy, "Ra sân thôi", lời Trưởng làng, thẻ "Việc đầu tiên" — moDau.ts
@@ -1187,7 +1195,7 @@ async function boot(): Promise<void> {
 
   /* ---------- vòng lặp ---------- */
   const nameTag = new NameTag();
-  nameTag.setText(tenMinh); // tên đã đặt (R-NV-7); chưa có → giữ chữ cũ
+  nameTag.setText(tenMinh); // tên đã đặt (R-NV-7); chưa có (`?gioi=` ép / Flutter lỗi) → nhãn trống, ẩn
   const input: MoveInput = { x: 0, y: 0 };
   // tường / nhà chắn tầm nhìn → camera kéo lại gần (R-DIEU-4)
   const sight = colliders.sightBlock.bind(colliders);

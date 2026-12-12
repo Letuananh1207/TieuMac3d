@@ -18,7 +18,9 @@ import { STROKE, svgIcon } from './decorIcons';
 import { phimNho } from './phimNho';
 import { ICON_CLOSE } from './toolbarIcons';
 import { dongTren, khoiDat, mucChuongKhac, mucPhu, theBayGio, trangCacBuoc, type SoData } from './nhiemVuSoTrang';
-import { mucDanhHieu, mucDaXong, nutQuay } from './nhiemVuThanhTich';
+import { hangQuay, mucDanhHieu, mucDaXong } from './nhiemVuThanhTich';
+import { DoiTen } from './doiTen';
+import type { KetQuaTen } from '../zones/tenNhanVat';
 
 export type { SoData } from './nhiemVuSoTrang';
 
@@ -35,6 +37,8 @@ export interface SoHooks {
   doi(open: boolean): void;
   /** mở bảng điểm viện (sổ đóng trước) */
   diemVien(): void;
+  /** lưu tên mới (hộp Đổi tên ở trang Thành tích — R-NV-8): Flutter `setName` / ví thử; ok → nhãn tên đã đổi */
+  luuTen(ten: string): Promise<KetQuaTen>;
 }
 
 /** Hai trang khi màn ngang (cả máy tính — khổ riêng 1180 × 572, ngoại lệ R-HUD-5); dọc → một trang, khung bảng chung. */
@@ -56,8 +60,10 @@ export class NhiemVuSo {
   private chonDh: Chuong | null = null;
   /** "Để sau" ở khối Đạt mục tiêu → thu khối */
   private boDat = false;
+  private readonly doiTen: DoiTen;
 
   constructor(private readonly hooks: SoHooks) {
+    this.doiTen = new DoiTen((t) => this.hooks.luuTen(t));
     this.dim.id = 'nhiemVuDim';
     this.dim.hidden = true;
     this.dim.addEventListener('pointerdown', () => this.dong());
@@ -97,6 +103,7 @@ export class NhiemVuSo {
 
   dong(): void {
     if (!this.isOpen) return;
+    this.doiTen.dong();
     this.root.hidden = true;
     this.dim.hidden = true;
     document.body.classList.remove('nv-so-open');
@@ -112,7 +119,8 @@ export class NhiemVuSo {
   /** Nút quay lại của máy: trang Thành tích → màn chính; màn chính → đóng. */
   back(): boolean {
     if (!this.isOpen) return false;
-    if (this.trang === 'thanh-tich') this.veTrang('chinh');
+    if (this.doiTen.isOpen) this.doiTen.dong();
+    else if (this.trang === 'thanh-tich') this.veTrang('chinh');
     else this.dong();
     return true;
   }
@@ -121,6 +129,10 @@ export class NhiemVuSo {
   key(key: string): boolean {
     if (!this.isOpen || !key) return this.isOpen;
     const k = key.toLowerCase();
+    if (this.doiTen.isOpen) {
+      if (k === 'escape') this.doiTen.dong();
+      return true;
+    }
     if (k === 'escape' || k === 'l') this.dong();
     return true;
   }
@@ -210,7 +222,11 @@ export class NhiemVuSo {
 
   private veThanhTich(d: SoData, trai: HTMLElement, phai: HTMLElement): void {
     trai.append(
-      nutQuay(() => this.veTrang('chinh')),
+      hangQuay(
+        () => this.veTrang('chinh'),
+        d.ten,
+        () => this.doiTen.mo(d.ten, () => this.ve()),
+      ),
       ...mucDanhHieu(d, this.chonDh, {
         chon: (c) => ((this.chonDh = c), this.ve()),
         deo: (c) => void this.hooks.deo(c).then(() => ((this.chonDh = null), this.ve())),

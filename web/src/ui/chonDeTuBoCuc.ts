@@ -1,32 +1,56 @@
 /**
  * Màn Chọn đệ tử Nam / Nữ (thiết kế 2026-11-22.37, `design/docs/screen_specs.md` "Chọn đệ tử Nam / Nữ", R-NV-1/2) — phần **thuần**:
- * trạng thái màn (chọn · hộp xác nhận · đang vào) và bố cục theo artboard `design/source/ChonDeTu-*.dc.html` (dọc 390 × 844, ngang
+ * trạng thái màn (chọn giới · bước Đặt tên · hộp xác nhận gộp · đang vào — V-364, bố cục bước tên ở `datTenBoCuc.ts`) và bố cục theo artboard `design/source/ChonDeTu-*.dc.html` (dọc 390 × 844, ngang
  * 844 × 390; số đo khung, tỉ lệ ảnh cắt từ `design/icons/chon-de-tu/`). DOM ở `chonDeTu.ts`. Không DOM, không three.
  */
 import type { Gender } from '../zones/gioiTinh';
 
 // ---- trạng thái ----
 
-/** `chon` = bên đang chọn (chưa lưu); `hop` = hộp xác nhận đang mở; `vao` = đã bấm "Chọn" (màn tải, không quay lại được). */
-export type ManChon = { readonly chon: Gender | null; readonly hop: boolean; readonly vao: boolean };
+/**
+ * `chon` = giới đang chọn (chưa lưu); `buoc` = bước chọn giới / bước Đặt tên (V-364); `hop` = hộp xác nhận gộp đang mở; `vao` = đã bấm
+ * "Chọn" (màn tải, không quay lại được); `cu` = người chơi cũ (đã có giới, chưa có tên — R-NV-8): chỉ bước tên, không "Quay lại" ở bước tên.
+ */
+export type ManChon = {
+  readonly chon: Gender | null;
+  readonly buoc: 'gioi' | 'ten';
+  readonly hop: boolean;
+  readonly vao: boolean;
+  readonly cu: boolean;
+};
 
-export type HanhDong = { loai: 'chon'; gioi: Gender } | { loai: 'vao-hoc-xa' } | { loai: 'quay-lai' } | { loai: 'xac-nhan' };
+export type HanhDong =
+  | { loai: 'chon'; gioi: Gender }
+  | { loai: 'vao-hoc-xa' }
+  | { loai: 'quay-lai' }
+  /** "Xong" ở bước tên; [ok] = tên hợp lệ (R-NV-6) — lỗi thì màn báo dưới ô, không mở hộp */
+  | { loai: 'xong'; ok: boolean }
+  | { loai: 'xac-nhan' };
 
-export const MAN_DAU: ManChon = { chon: null, hop: false, vao: false };
+export const MAN_DAU: ManChon = { chon: null, buoc: 'gioi', hop: false, vao: false, cu: false };
+
+/** Người chơi cũ có giới [gioi], chưa có tên (R-NV-8): vào thẳng bước tên. */
+export function manCu(gioi: Gender): ManChon {
+  return { chon: gioi, buoc: 'ten', hop: false, vao: false, cu: true };
+}
 
 /**
- * Bước trạng thái (R-NV-1): chạm một bên → chọn bên đó (chạm bên kia = đổi, chưa lưu); "Vào Học Xá" chỉ khi đã chọn → hộp xác nhận;
- * "Quay lại" → về màn chọn, giữ bên đã chọn; "Chọn" → đang vào. Không có bước đóng / bỏ qua.
+ * Bước trạng thái (R-NV-1, R-NV-5): chạm một bên → chọn bên đó (chạm bên kia = đổi, chưa lưu); "Vào Học Xá" chỉ khi đã chọn → bước
+ * Đặt tên; "Xong" với tên hợp lệ → hộp xác nhận gộp; "Quay lại" → hộp về bước tên (giữ chữ), bước tên về chọn giới (giữ bên đã chọn —
+ * người chơi cũ không có); "Chọn" → đang vào. Không có bước đóng / bỏ qua.
  */
 export function buoc(s: ManChon, a: HanhDong): ManChon {
   if (s.vao) return s;
   switch (a.loai) {
     case 'chon':
-      return s.hop ? s : { ...s, chon: a.gioi };
+      return s.hop || s.buoc !== 'gioi' ? s : { ...s, chon: a.gioi };
     case 'vao-hoc-xa':
-      return s.chon && !s.hop ? { ...s, hop: true } : s;
+      return s.chon && s.buoc === 'gioi' ? { ...s, buoc: 'ten' } : s;
+    case 'xong':
+      return a.ok && s.buoc === 'ten' && !s.hop ? { ...s, hop: true } : s;
     case 'quay-lai':
-      return s.hop ? { ...s, hop: false } : s;
+      if (s.hop) return { ...s, hop: false };
+      return s.buoc === 'ten' && !s.cu ? { ...s, buoc: 'gioi' } : s;
     case 'xac-nhan':
       return s.hop && s.chon ? { ...s, hop: false, vao: true } : s;
   }
@@ -97,33 +121,6 @@ export function nut(cx: number, y: number, w: number): { nut: Rect; chu: Rect } 
   return { nut: { x: cx - w / 2, y, w, h }, chu: { x: cx - w / 2, y: y - 0.03 * h, w, h } };
 }
 
-/** Hộp xác nhận: khung `the.png` rộng [w] tâm [cx], đỉnh [y]. */
-export function hopXacNhan(cx: number, y: number, w: number): {
-  hop: Rect; bien: Rect; chuBien: Rect; nv: Rect; hoi: Rect; ghi: Rect; quayLai: { nut: Rect; chu: Rect }; chon: { nut: Rect; chu: Rect };
-} {
-  const h = w * TI.the;
-  const hop = { x: cx - w / 2, y, w, h };
-  const bw = 0.86 * w;
-  const bh = bw * TI.bien;
-  const bTop = y - 0.59 * bh;
-  const nh = 0.4 * h;
-  const nw = nh * TI.nv;
-  const hoi = { x: hop.x, y: y + 0.6 * h, w, h: 0.09 * h };
-  const nutW = 0.4 * w;
-  const khe = 0.015 * w;
-  const nutY = y + 0.78 * h;
-  return {
-    hop,
-    bien: { x: cx - bw / 2, y: bTop, w: bw, h: bh },
-    chuBien: { x: cx - bw / 2, y: bTop + (4 * bw) / 300, w: bw, h: 0.62 * bh },
-    nv: { x: cx - nw / 2, y: y + 0.16 * h, w: nw, h: nh },
-    hoi,
-    ghi: { x: hop.x, y: hoi.y + hoi.h, w, h: 0.06 * h },
-    quayLai: nut(cx - khe - nutW / 2, nutY, nutW),
-    chon: nut(cx + khe + nutW / 2, nutY, nutW),
-  };
-}
-
 /** Màn tải sau khi chọn: biển nơi đến, đệ tử trên bệ ngọc, thanh tiến trình trong nhãn giấy. */
 export type BoCucVao = { bien: Rect; chu: Rect; phu: Rect; beChon: Rect; nv: Rect; khung: Rect; ray: Rect; so: Rect };
 
@@ -142,8 +139,6 @@ export type BoCuc = {
   coNut: number;
   ghi: Rect;
   coGhi: number;
-  hop: ReturnType<typeof hopXacNhan>;
-  coHop: { bien: number; hoi: number; ghi: number; quayLai: number; chon: number };
   manVao: BoCucVao;
   coVao: { bien: number; phu: number; so: number };
 };
@@ -185,8 +180,6 @@ export const DOC: BoCuc = {
   coNut: 20,
   ghi: { x: 20, y: 690, w: 350, h: 24 },
   coGhi: 12.5,
-  hop: hopXacNhan(195, 237.9, 270),
-  coHop: { bien: 19, hoi: 20, ghi: 14, quayLai: 16, chon: 17 },
   manVao: manVao(195, 120, 300, 470, 202, 250, 640, 240),
   coVao: { bien: 22, phu: 11.5, so: 12.5 },
 };
@@ -209,8 +202,6 @@ export const NGANG: BoCuc = {
   coNut: 16,
   ghi: { x: 586, y: 338, w: 220, h: 22 },
   coGhi: 10.5,
-  hop: hopXacNhan(422, 42.8, 228),
-  coHop: { bien: 19, hoi: 17, ghi: 11, quayLai: 13, chon: 14 },
   manVao: manVao(422, 8, 264, 240, 150, 190, 262, 176, 694),
   coVao: { bien: 19, phu: 10.5, so: 10.5 },
 };
@@ -223,7 +214,7 @@ export function kieuMan(w: number, h: number): KieuMan {
  * Khớp artboard vào màn thật: vùng an toàn của mẫu ([b].an) vừa khít vùng an toàn thật [an] (giữ tỉ lệ, canh giữa). Trả hệ số [k] và
  * độ dời của gốc artboard — `transform: translate(dx, dy) scale(k)`.
  */
-export function khop(b: BoCuc, an: Rect): { k: number; dx: number; dy: number } {
+export function khop(b: { an: Rect }, an: Rect): { k: number; dx: number; dy: number } {
   const k = Math.min(an.w / b.an.w, an.h / b.an.h);
   return { k, dx: an.x + (an.w - b.an.w * k) / 2 - b.an.x * k, dy: an.y + (an.h - b.an.h * k) / 2 - b.an.y * k };
 }

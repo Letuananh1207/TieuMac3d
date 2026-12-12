@@ -2,14 +2,16 @@
  * Màn Chọn đệ tử Nam / Nữ (thiết kế 2026-11-22.37, R-NV-1/2): toàn màn trước khi vào cảnh, máy mới. Dựng theo ảnh mẫu A — mọi đồ hoạ
  * cắt sẵn ở `design/icons/chon-de-tu/` (Vite gói thẳng từ design/, không vẽ lại bằng CSS); chỉ chữ do code (tiếng Việt — R-HUD-4).
  * Không có nút đóng / bỏ qua. Bố cục + trạng thái thuần ở `chonDeTuBoCuc.ts`: artboard dọc / ngang khớp vào vùng an toàn thật.
- * "Chọn" trong hộp xác nhận → `chon` trả giới; màn chuyển sang màn tải (đệ tử trên bệ ngọc) theo tiến độ dựng cảnh tới khi xong.
+ * "Vào Học Xá" → bước Đặt tên + hộp xác nhận gộp (thiết kế 2026-12-12.9, R-NV-5…8 — `chonDeTuTen.ts`); "Chọn" → `chon` trả giới + tên;
+ * màn chuyển sang màn tải (đệ tử trên bệ ngọc) theo tiến độ dựng cảnh tới khi xong.
  */
 import type { Gender } from '../zones/gioiTinh';
-import { buoc, DOC, khop, kieuMan, MAN_DAU, NGANG, type BoCuc, type HanhDong, type ManChon, type Rect } from './chonDeTuBoCuc';
+import { kiemTen, loiKhiXong } from '../zones/tenNhanVat';
+import { buoc, DOC, khop, kieuMan, MAN_DAU, manCu, NGANG, type BoCuc, type HanhDong, type ManChon } from './chonDeTuBoCuc';
+import { anh, chu, dat, datNut, hinh, nutSang, tao, taoNut, type NutAnh } from './chonDeTuDom';
+import { BuocTen } from './chonDeTuTen';
+import { banPhimMo, boCucTen, catVungThay } from './datTenBoCuc';
 import './chonDeTu.css';
-
-const FILES = import.meta.glob('../../../design/icons/chon-de-tu/*.{png,jpg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const anh = (ten: string): string => FILES[`../../../design/icons/chon-de-tu/${ten}`] ?? '';
 
 /** Chuỗi `chonDeTu*` (design/l10n/vi.arb). */
 const CHU = {
@@ -19,12 +21,6 @@ const CHU = {
   nu: 'Nữ',
   vao: 'Vào Học Xá',
   ghi: 'Chọn một lần — sau này không đổi được.',
-  hopTieuDe: 'Nhập môn',
-  hopNam: 'Chọn đệ tử nam?',
-  hopNu: 'Chọn đệ tử nữ?',
-  hopGhi: 'Sau này không đổi được.',
-  chon: 'Chọn',
-  quayLai: 'Quay lại',
   dangVao: 'Đang vào Học Xá…',
 } as const;
 
@@ -34,34 +30,8 @@ const FADE_MS = 400;
 /** Theo tiến độ màn tải (`LoadingScreen.theo`): gọi ngay với tiến độ hiện có; trả hàm bỏ theo. */
 export type TheoTai = (fn: (phanTram: number, xong: boolean) => void) => () => void;
 
-function tao<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?: HTMLElement): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  e.className = cls;
-  parent?.append(e);
-  return e;
-}
-
-function hinh(ten: string, cls: string, parent: HTMLElement): HTMLImageElement {
-  const i = tao('img', `cdt-anh ${cls}`, parent);
-  i.src = anh(ten);
-  i.alt = '';
-  i.draggable = false;
-  return i;
-}
-
-function chu(text: string, cls: string, parent: HTMLElement): HTMLDivElement {
-  const d = tao('div', `cdt-chu ${cls}`, parent);
-  d.textContent = text;
-  return d;
-}
-
-/** Đặt [e] theo khung [r] (px artboard), tương đối với gốc [goc] của khung cha. */
-function dat(e: HTMLElement, r: Rect, goc: { x: number; y: number } = { x: 0, y: 0 }): void {
-  e.style.left = `${r.x - goc.x}px`;
-  e.style.top = `${r.y - goc.y}px`;
-  e.style.width = `${r.w}px`;
-  e.style.height = `${r.h}px`;
-}
+/** Kết quả màn: giới + tên (đã kiểm R-NV-6, chuẩn hoá NFC) — chưa lưu, người gọi lưu. */
+export type DeTuChon = { gioi: Gender; ten: string };
 
 type The = { nut: HTMLButtonElement; the: HTMLImageElement; be: HTMLImageElement; nv: HTMLImageElement; nhan: HTMLImageElement; ten: HTMLDivElement; dau: HTMLImageElement };
 
@@ -81,40 +51,25 @@ function taoThe(gioi: Gender, parent: HTMLElement, bam: (a: HanhDong) => void): 
   };
 }
 
-function taoNut(cls: string, parent: HTMLElement, bam: () => void): { nut: HTMLButtonElement; nen: HTMLImageElement; chu: HTMLDivElement } {
-  const nut = tao('button', `cdt-nut ${cls}`, parent);
-  nut.type = 'button';
-  nut.addEventListener('click', bam);
-  return { nut, nen: hinh('nut.png', '', nut), chu: chu('', 'cdt-nut-chu', nut) };
-}
-
-/** Màn chọn — một lần mỗi máy mới; `chon` xong thì tự ở lại làm màn tải tới khi cảnh vẽ khung đầu. */
+/**
+ * Màn chọn — máy mới: chọn giới → bước Đặt tên → hộp xác nhận gộp; người chơi cũ chưa có tên ([cu] = giới đã lưu — R-NV-8): chỉ bước
+ * tên. `chon` xong thì tự ở lại làm màn tải tới khi cảnh vẽ khung đầu.
+ */
 export class ChonDeTu {
   private readonly root = tao('div', 'cdt');
   private readonly nen = hinh('nen-doc.jpg', 'cdt-nen', this.root);
   private readonly sang = tao('div', 'cdt-phu-sang', this.root);
   private readonly an = tao('div', 'cdt-an-toan', this.root);
   private readonly sanChon = tao('div', 'cdt-san', this.root);
-  private readonly toi = tao('div', 'cdt-toi', this.root);
-  private readonly sanHop = tao('div', 'cdt-san', this.root);
+  private readonly ten: BuocTen;
   private readonly sanVao = tao('div', 'cdt-san', this.root);
 
   private readonly bien = hinh('tieu-de.png', '', this.sanChon);
   private readonly tieuDe = chu(CHU.tieuDe, 'cdt-bien-chu', this.sanChon);
   private readonly hoi = chu(CHU.hoi, 'cdt-phu', this.sanChon);
   private readonly the: Record<Gender, The>;
-  private readonly vao: ReturnType<typeof taoNut>;
+  private readonly vao: NutAnh;
   private readonly ghi = chu(CHU.ghi, 'cdt-ghi', this.sanChon);
-
-  private readonly hop = tao('div', 'cdt-hop', this.sanHop);
-  private readonly hopKhung = hinh('the.png', '', this.hop);
-  private readonly hopBien = hinh('tieu-de.png', '', this.hop);
-  private readonly hopBienChu = chu(CHU.hopTieuDe, 'cdt-bien-chu', this.hop);
-  private readonly hopNv = hinh('nhan-vat-nam.png', '', this.hop);
-  private readonly hopHoi = chu('', 'cdt-hop-hoi', this.hop);
-  private readonly hopGhi = chu(CHU.hopGhi, 'cdt-hop-ghi', this.hop);
-  private readonly quayLai: ReturnType<typeof taoNut>;
-  private readonly chonNut: ReturnType<typeof taoNut>;
 
   private readonly vaoBien = hinh('tieu-de.png', '', this.sanVao);
   private readonly vaoTen = chu('', 'cdt-bien-chu', this.sanVao);
@@ -127,27 +82,28 @@ export class ChonDeTu {
   private readonly vaoDay = tao('div', 'cdt-day', this.vaoRay);
   private readonly vaoSo = chu('', 'cdt-ghi', this.sanVao);
 
-  private s: ManChon = MAN_DAU;
+  private s: ManChon;
   private bc: BoCuc = DOC;
-  private xong: ((g: Gender) => void) | null = null;
-  /** Giới đã chọn — resolve khi bấm "Chọn" trong hộp xác nhận. */
-  readonly chon: Promise<Gender>;
+  /** bàn phím ảo đang mở (ô tên đang gõ + vùng nhìn thấy thấp hẳn — `visualViewport`) */
+  private banPhim = false;
+  /** chiều cao vùng nhìn thấy lúc chưa gõ (so để biết bàn phím mở) + bề ngang lúc đo (xoay máy → đo lại) */
+  private caoDu = 0;
+  private rongDo = 0;
+  private xong: ((v: DeTuChon) => void) | null = null;
+  /** Giới + tên đã chọn — resolve khi bấm "Chọn" trong hộp xác nhận. */
+  readonly chon: Promise<DeTuChon>;
   private readonly onResize = (): void => this.khopMan();
 
-  constructor(tenNoi: string) {
+  constructor(tenNoi: string, cu?: Gender) {
     this.chon = new Promise((r) => (this.xong = r));
+    this.s = cu ? manCu(cu) : MAN_DAU;
     const bam = (a: HanhDong): void => this.lam(a);
     this.the = { nam: taoThe('nam', this.sanChon, bam), nu: taoThe('nu', this.sanChon, bam) };
     this.vao = taoNut('cdt-nut-vao', this.sanChon, () => bam({ loai: 'vao-hoc-xa' }));
     this.vao.chu.textContent = CHU.vao;
-    this.quayLai = taoNut('cdt-nut-da', this.hop, () => bam({ loai: 'quay-lai' }));
-    this.quayLai.nen.src = anh('nut-mo.png');
-    this.quayLai.chu.textContent = CHU.quayLai;
-    this.chonNut = taoNut('', this.hop, () => bam({ loai: 'xac-nhan' }));
-    this.chonNut.chu.textContent = CHU.chon;
+    this.ten = new BuocTen(this.root, bam, () => this.bamXong(), () => this.ve());
+    this.root.append(this.sanVao); // màn tải trên cùng
     this.vaoTen.textContent = tenNoi;
-    this.hop.setAttribute('role', 'dialog');
-    this.hop.setAttribute('aria-label', 'Xác nhận chọn đệ tử');
     this.vaoThanh.setAttribute('role', 'progressbar');
     this.vaoThanh.setAttribute('aria-label', 'Đang tải cảnh');
     this.vaoThanh.setAttribute('aria-valuemin', '0');
@@ -155,6 +111,8 @@ export class ChonDeTu {
     this.root.hidden = true;
     document.body.append(this.root);
     addEventListener('resize', this.onResize);
+    visualViewport?.addEventListener('resize', this.onResize);
+    visualViewport?.addEventListener('scroll', this.onResize);
     this.ve();
   }
 
@@ -181,7 +139,22 @@ export class ChonDeTu {
 
   private go(): void {
     removeEventListener('resize', this.onResize);
+    visualViewport?.removeEventListener('resize', this.onResize);
+    visualViewport?.removeEventListener('scroll', this.onResize);
     this.root.remove();
+  }
+
+  /** "Xong" / Enter ở bước tên: ô trống → không gì; lỗi (ngắn / xấu…) → báo dưới ô; hợp lệ → hộp xác nhận gộp (R-NV-5/6). */
+  private bamXong(): void {
+    if (this.s.buoc !== 'ten' || this.s.hop) return;
+    const k = loiKhiXong(this.ten.o.gia);
+    if (!k) return;
+    if (k.loi) {
+      this.ten.o.baoLoi(k.loi);
+      return;
+    }
+    this.ten.o.input.blur(); // bàn phím đóng, hộp giữa màn
+    this.lam({ loai: 'xong', ok: true });
   }
 
   private lam(a: HanhDong): void {
@@ -190,7 +163,7 @@ export class ChonDeTu {
     if (this.s === truoc) return;
     if (a.loai === 'chon' && truoc.chon !== a.gioi) this.nhun(a.gioi);
     this.ve();
-    if (this.s.vao && !truoc.vao && this.s.chon) this.xong?.(this.s.chon);
+    if (this.s.vao && !truoc.vao && this.s.chon) this.xong?.({ gioi: this.s.chon, ten: kiemTen(this.ten.o.gia).ten });
   }
 
   /** Bên vừa chọn nhún nhẹ một lần (gợi ý đặc tả). */
@@ -201,9 +174,10 @@ export class ChonDeTu {
     nv.classList.add('cdt-nhun');
   }
 
-  /** Vẽ theo trạng thái (ảnh thường / chọn, mờ bên kia, nút sáng / tối, hộp, màn tải). */
+  /** Vẽ theo trạng thái (ảnh thường / chọn, mờ bên kia, nút sáng / tối, bước tên, hộp, màn tải). */
   private ve(): void {
-    const { chon, hop, vao } = this.s;
+    const { chon, buoc: b, vao } = this.s;
+    const dangChon = b === 'gioi' && !vao;
     for (const g of ['nam', 'nu'] as const) {
       const t = this.the[g];
       const dang = chon === g;
@@ -213,38 +187,58 @@ export class ChonDeTu {
       t.dau.hidden = !dang;
       t.nut.classList.toggle('cdt-mo', chon !== null && !dang);
       t.nut.setAttribute('aria-pressed', String(dang));
-      t.nut.disabled = hop || vao;
+      t.nut.disabled = !dangChon;
     }
-    this.vao.nen.src = anh(chon ? 'nut.png' : 'nut-mo.png');
-    this.vao.nut.classList.toggle('cdt-nut-mo', !chon);
-    this.vao.nut.disabled = !chon || hop || vao;
-    this.toi.hidden = !hop;
-    this.sanHop.hidden = !hop;
-    this.sanChon.hidden = vao;
+    nutSang(this.vao, !!chon);
+    this.vao.nut.disabled = !chon || !dangChon;
+    this.sanChon.hidden = !dangChon;
     this.sanVao.hidden = !vao;
     this.sang.hidden = !vao;
-    if (chon) {
-      this.hopNv.src = anh(`nhan-vat-${chon}.png`);
-      this.vaoNv.src = anh(`nhan-vat-${chon}.png`);
-      this.hopHoi.textContent = chon === 'nu' ? CHU.hopNu : CHU.hopNam;
-    }
+    if (chon) this.vaoNv.src = anh(`nhan-vat-${chon}.png`);
+    this.banPhim = this.doBanPhim();
     this.datBoCuc();
-    if (hop) this.chonNut.nut.focus({ preventScroll: true });
+    this.ten.ve(this.s, this.bc.kieu, this.banPhim);
+    if (this.s.hop) this.ten.hopChon.nut.focus({ preventScroll: true });
+  }
+
+  /** Bàn phím ảo mở: ô tên đang gõ và vùng nhìn thấy thấp hơn hẳn lúc chưa gõ (máy tính: không đổi → bố cục thường). */
+  private doBanPhim(): boolean {
+    const cao = visualViewport?.height ?? innerHeight;
+    if (!this.ten.o.dangGo || !this.caoDu || innerWidth !== this.rongDo) {
+      if (!this.ten.o.dangGo) {
+        this.caoDu = cao;
+        this.rongDo = innerWidth;
+      }
+      return false;
+    }
+    return banPhimMo(cao, this.caoDu);
   }
 
   private khopMan(): void {
-    const bc = kieuMan(innerWidth, innerHeight) === 'ngang' ? NGANG : DOC;
-    if (bc !== this.bc) {
+    const bc = kieuMan(innerWidth, this.ten.o.dangGo && this.caoDu ? this.caoDu : innerHeight) === 'ngang' ? NGANG : DOC;
+    const banPhim = this.doBanPhim();
+    if (bc !== this.bc || banPhim !== this.banPhim) {
       this.bc = bc;
+      this.banPhim = banPhim;
       this.datBoCuc();
+      this.ten.ve(this.s, bc.kieu, banPhim);
     }
     const r = this.an.getBoundingClientRect();
-    const { k, dx, dy } = khop(this.bc, { x: r.left, y: r.top, w: r.width, h: r.height });
-    for (const san of [this.sanChon, this.sanHop, this.sanVao]) {
-      san.style.width = `${this.bc.W}px`;
-      san.style.height = `${this.bc.H}px`;
-      san.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`;
-    }
+    const an = { x: r.left, y: r.top, w: r.width, h: r.height };
+    const vv = visualViewport;
+    const thay = vv ? catVungThay(an, vv.offsetTop, vv.height) : an;
+    const k1 = khop(this.bc, thay);
+    for (const san of [this.sanChon, this.sanVao]) this.datSan(san, this.bc.W, this.bc.H, k1);
+    const go = boCucTen(this.bc.kieu, this.banPhim);
+    const k2 = khop(go, thay);
+    this.datSan(this.ten.san, this.bc.W, this.bc.H, k2);
+    this.datSan(this.ten.sanHop, this.bc.W, this.bc.H, khop(this.bc, an));
+  }
+
+  private datSan(san: HTMLElement, w: number, h: number, t: { k: number; dx: number; dy: number }): void {
+    san.style.width = `${w}px`;
+    san.style.height = `${h}px`;
+    san.style.transform = `translate(${t.dx}px, ${t.dy}px) scale(${t.k})`;
   }
 
   /** Đặt mọi mảnh theo bố cục dọc / ngang hiện tại. */
@@ -270,29 +264,9 @@ export class ChonDeTu {
       t.ten.style.fontSize = `${b.coTen}px`;
       dat(t.dau, b.dau, goc);
     }
-    dat(this.vao.nut, bc.vao.nut);
-    dat(this.vao.nen, bc.vao.nut, bc.vao.nut);
-    dat(this.vao.chu, bc.vao.chu, bc.vao.nut);
-    this.vao.chu.style.fontSize = `${bc.coNut}px`;
+    datNut(this.vao, bc.vao, bc.coNut);
     dat(this.ghi, bc.ghi);
     this.ghi.style.fontSize = `${bc.coGhi}px`;
-
-    const h = bc.hop;
-    dat(this.hopKhung, h.hop);
-    dat(this.hopBien, h.bien);
-    dat(this.hopBienChu, h.chuBien);
-    this.hopBienChu.style.fontSize = `${bc.coHop.bien}px`;
-    dat(this.hopNv, h.nv);
-    dat(this.hopHoi, h.hoi);
-    this.hopHoi.style.fontSize = `${bc.coHop.hoi}px`;
-    dat(this.hopGhi, h.ghi);
-    this.hopGhi.style.fontSize = `${bc.coHop.ghi}px`;
-    for (const [n, r, co] of [[this.quayLai, h.quayLai, bc.coHop.quayLai], [this.chonNut, h.chon, bc.coHop.chon]] as const) {
-      dat(n.nut, r.nut);
-      dat(n.nen, r.nut, r.nut);
-      dat(n.chu, r.chu, r.nut);
-      n.chu.style.fontSize = `${co}px`;
-    }
 
     const v = bc.manVao;
     dat(this.vaoBien, v.bien);

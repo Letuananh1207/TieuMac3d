@@ -1,4 +1,4 @@
-appliedVersion: 2026-12-12.8
+appliedVersion: 2026-12-12.9
 
 2026-11-11.2: "Cần code" (không gấp — liễu mềm hơn, đảo nổi có cỏ / cây / đá, khe đoạn tường khu thành cổng trăng) chưa làm; để sau mốc 3 — docs/tasks/2026-11-11-phong-cach-trung-hoa.md.
 
@@ -106,3 +106,4 @@ appliedVersion: 2026-12-12.8
 2026-12-12.6 (/ui-apply, V-335): **Chợ quê gộp** đã áp (`appliedVersion` không đổi). `web/src/ui/choQuePanel.ts` (quầy chợ mái ngói dùng chung `cuaHangKhung.ts` + `cuaHang.css` mục `#choQue`): tiêu đề "Chợ quê", 3 tab sạp, dòng NPC + bán gì (dọc: kèm ô xu), tai theo sạp (Phân bón là tai Sạp hạt giống), thẻ vật nuôi ghi chỗ ở, chân Quầy thu mua dải đã bán / 60, đủ trần, kho trống; chữ + lọc ở `web/src/zones/choQue.ts` (test `langQue.test.ts`). Mở từ thoại NPC sạp (`action: 'cho-que'` → `homeGarden.openCho`; thử `?vung=lang-que&cho=<sạp>`). Hai bảng cũ còn cho nút ở khu nhà / nông trại. Khác thiết kế: thẻ vật nuôi chỗ ở đầy không mờ / không khoá mua (luật cũ: mua vào Kho) — chờ quyết định. Ảnh `docs/tasks/anh/V335-cho-que-*.png`.
 
 2026-12-12.8 (/ui-apply, V-363): **Huy hiệu 4 viện** đã áp. `huyHieu` (ui/leBonChuong.ts) dùng `hinhImg(huy-hieu-<viện>)` — thẻ "Hai chuông gọi con", hộp xác nhận, bảng điểm viện; cỡ >= 40 vòng `gold` ngoài, nhỏ hơn nguyên hình (bỏ viền trắng). Nhãn tên (`datHuyHieuTen`) và hình viện tròn 20 của Nghe thanh (`ngheThanhO.ts`) cùng dùng hình. Bỏ SVG giữ chỗ. Không chụp ảnh so.
+2026-12-12.9 (/ui-apply, V-364): **Đặt tên đệ tử** đã áp — bước 2 màn Chọn đệ tử (`web/src/ui/chonDeTuTen.ts`, bố cục `datTenBoCuc.ts` theo `DatTen-*`), ô nhập 9 lát `nhan.png` + đếm + dải lỗi + "Gợi ý tên" (`oTen.ts`, `datTen.css`), bàn phím mở (`visualViewport`, `DatTen-go-*`), hộp xác nhận gộp thay hộp cũ, người chơi cũ chỉ bước tên ("Đặt tên đệ tử", hộp "Tên con là {tên}?"), Sổ › Thành tích dòng "Tên đệ tử" + "Đổi tên" → hộp Đổi tên (`doiTen.ts`, lưu ngay). Nhãn tên bỏ "Tuấn Anh". Luật R-NV-1, 5, 6 (câu lỗi), 7, 8 sửa sổ — chờ chép online. Chờ thử máy (Telex, bàn phím ngang). Ảnh so `docs/tasks/anh/V364-dat-ten-*.png`.

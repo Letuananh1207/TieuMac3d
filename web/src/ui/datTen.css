@@ -1,0 +1,58 @@
+/* Đặt tên đệ tử (thiết kế 2026-12-12.9, V-364): ô nhập giấy 9 lát `nhan.png` + dải lỗi + "Gợi ý tên" (oTen.ts), bước tên (chonDeTuTen.ts),
+   hộp Đổi tên ở Sổ (doiTen.ts). Số đo theo artboard `DatTen-*` (px) — khung cha co giãn bằng transform. */
+.dt-vong,.dt-o,.dt-nhac,.dt-loi{position:absolute;box-sizing:border-box}
+.dt-vong{border:2px solid rgba(43,84,70,.75);pointer-events:none}
+.dt-vong.dt-vong-loi{border:2.5px solid #A8322A;box-shadow:0 0 0 3px rgba(168,50,42,.18)}
+.dt-o{border-style:solid;border-image-slice:46 62 fill;border-image-repeat:stretch;border-radius:12px}
+.dt-o-hang{display:flex;align-items:center;justify-content:space-between;gap:8px;height:100%;cursor:text}
+.dt-o-nhap{all:unset;flex:1;min-width:0;height:100%;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-weight:800;color:#5B3B26;
+  caret-color:#2B5446;user-select:text;-webkit-user-select:text;white-space:nowrap}
+.dt-o-nhap::placeholder{color:#B39A80;font-weight:600;opacity:1}
+.dt-o-dem{flex:none;font-weight:700;color:#A88B70;pointer-events:none}
+.dt-o-dem.dt-son{color:#A8322A}
+.dt-nhac{font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 6px rgba(0,0,0,.35)}
+.dt-nhac.dt-nhac-trai{justify-content:flex-start;text-align:left}
+.dt-loi{display:flex;align-items:center;justify-content:center;gap:5px;border-style:solid;border-image-slice:46 62 fill;border-image-repeat:stretch;
+  font-weight:700;color:#A8322A;white-space:nowrap}
+.dt-loi svg{flex:none}
+.dt-goi-y .cdt-nut-chu{gap:5px}
+.dt-xuc{flex:none}
+.dt-lac{animation:dt-lac .45s ease-out}
+@keyframes dt-lac{0%,100%{transform:none}25%{transform:rotate(-18deg)}50%{transform:rotate(14deg)}75%{transform:rotate(-6deg)}}
+.dt-vong[hidden],.dt-nhac[hidden],.dt-loi[hidden]{display:none !important}
+
+/* bước tên: nền tối khi bàn phím mở ngang, chữ "Con tên là gì?" trắng trên ô */
+.dt-toi-go{position:absolute;inset:0;background:rgba(30,24,16,.28)}
+.dt-hoi-go{justify-content:flex-start;text-align:left;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 6px rgba(0,0,0,.35)}
+.dt-nhan-ten{font-weight:800;color:#5B3B26}
+
+/* hộp Đổi tên ở Sổ › Thành tích (trên sổ, dưới không gì) */
+.dt-man{position:fixed;inset:0;z-index:12;overflow:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#5B3B26;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.dt-man[hidden]{display:none}
+.dt-man [hidden]{display:none !important}
+.dt-man .cdt-toi{position:absolute;inset:0;background:rgba(30,24,16,.5)}
+.dt-man .cdt-an-toan{position:absolute;visibility:hidden;pointer-events:none;top:var(--sa-top);right:var(--sa-right);bottom:var(--sa-bottom);left:var(--sa-left)}
+.dt-man .cdt-san{position:absolute;left:0;top:0;transform-origin:0 0}
+.dt-man .cdt-anh{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.dt-man .cdt-chu{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;pointer-events:none;line-height:1.2}
+.dt-man .cdt-bien-chu{font-weight:800;color:#FFF3D6;letter-spacing:.02em;text-shadow:0 2px 0 #7A2416,0 0 6px rgba(90,20,10,.5)}
+.dt-man button{all:unset;position:absolute;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dt-man button:disabled{cursor:default}
+.dt-man button:focus-visible{outline:2px solid #FFF3D6;outline-offset:2px;border-radius:12px}
+.dt-man .cdt-nut img{left:0;top:0}
+.dt-man .cdt-nut-chu{font-weight:800;color:#fff;text-shadow:0 2px 0 #1E6B3C,0 0 6px rgba(20,80,40,.5)}
+.dt-man .cdt-nut-mo .cdt-nut-chu,.cdt .dt-xong.cdt-nut-mo .cdt-nut-chu{color:#9A8C7C;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.dt-man .cdt-nut-mo img,.cdt .dt-xong.cdt-nut-mo img{opacity:.85}
+.dt-man .cdt-nut-da .cdt-nut-chu{color:#5B3B26;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.dt-hoi{font-weight:700;color:#5B3B26}
+.dt-cu,.dt-man .dt-nhac{font-weight:600;color:#8A6A52;text-shadow:none}
+
+/* dòng "Tên đệ tử {tên}" + viên "Đổi tên" (Sổ › Thành tích) */
+.nvs-quay-hang{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nvs-ten{margin-left:auto;display:inline-flex;align-items:center;gap:10px;font:600 13px var(--ui);color:#8A6A52;min-width:0}
+.nvs-ten b{font:800 16px var(--ui);color:#5B3B26;white-space:nowrap}
+.nvs-doi-ten{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid #E2C79F;
+  box-shadow:0 2px 4px rgba(91,59,38,.12);font:800 13.5px var(--ui) !important;color:#5B3B26 !important;cursor:pointer;white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){.dt-lac{animation:none}}

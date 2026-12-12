@@ -53,14 +53,14 @@ export class NameTag {
   private readonly tag = el('nameTag');
   private readonly v = new THREE.Vector3();
 
-  /** Chữ nhãn = tên nhân vật (R-NV-7); `null` = chưa đặt → giữ chữ đang có. Chỉ đổi chữ — huy hiệu viện (`data-vien`, ::before) giữ nguyên. */
+  /** Chữ nhãn = tên nhân vật (R-NV-7); `null` = chưa đặt → giữ chữ đang có (trống). Chỉ đổi chữ — huy hiệu viện (`data-vien`, ::before) giữ nguyên. */
   setText(ten: string | null): void {
     this.tag.textContent = chuNhanTen(ten, this.tag.textContent ?? '');
   }
 
-  /** Ẩn khi chữ nhập định hiện trên đầu (khỏi chồng — thiết kế 2026-11-13.19). */
+  /** Ẩn khi chữ nhập định hiện trên đầu (khỏi chồng — thiết kế 2026-11-13.19); chưa có tên (`?gioi=` ép / Flutter lỗi) → ẩn. */
   setVisible(on: boolean): void {
-    this.tag.style.visibility = on ? '' : 'hidden';
+    this.tag.style.visibility = on && this.tag.textContent ? '' : 'hidden';
   }
 
   update(world: THREE.Vector3, camera: THREE.Camera, height = 2.25): void {

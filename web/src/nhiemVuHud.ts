@@ -51,6 +51,7 @@ import type { DauBanDo, MapNv } from './ui/nhiemVuMapIcons';
 import { bienDanhHieu, dauTron } from './ui/nhiemVuNet';
 import { NhiemVuSo, type SoData } from './ui/nhiemVuSo';
 import { baoNhan, baoTinPhu } from './ui/thongBao';
+import type { KetQuaTen } from './zones/tenNhanVat';
 export { tenNpcMoiCanh } from './zones/nhiemVu/tenNpc';
 
 export interface NhiemVuHudHost {
@@ -67,6 +68,8 @@ export interface NhiemVuHudHost {
   dinhBong(npc: string): number | null;
   /** sổ mở / đóng → nhân vật đứng / thả joystick */
   soDoi(open: boolean): void;
+  /** đổi tên ở Sổ › Thành tích (R-NV-8): lưu + đổi nhãn tên */
+  luuTen(ten: string): Promise<KetQuaTen>;
 }
 
 export interface NhiemVuFrame {
@@ -135,6 +138,7 @@ export class NhiemVuHud {
       },
       xemThanhTich: () => ghiLuu(DH_XEM_LUU, String(danhHieu(this.host.nv.luu).daCo.length)),
       doi: (open) => this.host.soDoi(open),
+      luuTen: (t) => this.host.luuTen(t),
       diemVien: () => moDiemVien(this.diemVien()),
     });
     if (docLuu(DH_XEM_LUU) === null) ghiLuu(DH_XEM_LUU, String(danhHieu(this.host.nv.luu).daCo.length)); // người cũ: không chấm

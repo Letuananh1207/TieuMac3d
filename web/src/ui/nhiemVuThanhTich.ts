@@ -1,11 +1,13 @@
 /**
  * Trang **Thành tích** của sổ nhiệm vụ (R-NHIEM-8; thiết kế 2026-12-03.3 — `SoNhiemVu-thanh-tich-{doc,ngang}`): "‹ Nhiệm vụ", Danh hiệu
- * (lưới 3 × 3 + ô xem trước nhãn tên + "Đeo {tên}"), Đã xong (chương mới trước + việc phụ đã trả, 3 dòng + "Xem thêm"). Thuần dựng DOM.
+ * (lưới 3 × 3 + ô xem trước nhãn tên + "Đeo {tên}"), dòng "Tên đệ tử" + "Đổi tên" (2026-12-12.9), Đã xong (chương mới trước + việc phụ đã trả, 3 dòng + "Xem thêm"). Thuần dựng DOM.
  */
 import { CHUONG } from '../zones/nhiemVu/chuong';
 import type { Chuong } from '../zones/nhiemVu/kieu';
 import { bacDanhHieu, chuDanhHieu, tenChuong } from '../zones/nhiemVu/xem';
 import { h } from './chatText';
+import { BUT, svg } from './chonDeTuDom';
+import './datTen.css';
 import { bienDanhHieu, chuHan, net, NV_KHOA, NV_TRAI, NV_XONG, NV_XUONG } from './nhiemVuNet';
 import type { SoData } from './nhiemVuSoTrang';
 
@@ -21,6 +23,18 @@ export function nutQuay(quay: () => void): HTMLElement {
   q.append(net(NV_TRAI, 15, '#B7412C', '2.6'), 'Nhiệm vụ');
   q.addEventListener('click', quay);
   return q;
+}
+
+/** "‹ Nhiệm vụ" + dòng "Tên đệ tử {tên}" + viên "✎ Đổi tên" (thiết kế 2026-12-12.9 `DatTen-so-ngang`, R-NV-8). */
+export function hangQuay(quay: () => void, ten: string, doiTen: () => void): HTMLElement {
+  const hang = h('div', 'nvs-quay-hang');
+  const t = h('span', 'nvs-ten');
+  const b = nut('nvs-doi-ten');
+  b.append(svg(15, '0 0 24 24', BUT), 'Đổi tên');
+  b.addEventListener('click', doiTen);
+  t.append('Tên đệ tử', h('b', '', ten), b);
+  hang.append(nutQuay(quay), t);
+  return hang;
 }
 
 /** Nhãn tên + dòng danh hiệu trong ô xem trước (cùng kiểu trên cảnh). */

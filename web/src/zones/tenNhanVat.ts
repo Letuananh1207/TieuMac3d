@@ -46,9 +46,9 @@ export type LoiTen = (typeof LOI_TEN)[number];
 
 /** Câu báo dưới ô nhập (tiếng Việt) — như `NameError.message`. */
 export const CAU_LOI_TEN: Readonly<Record<LoiTen, string>> = {
-  'ky-tu': 'Tên chỉ gồm chữ cái, không số hay ký hiệu.',
+  'ky-tu': 'Chỉ dùng chữ cái, không số hay ký hiệu.',
   ngan: 'Tên cần ít nhất 2 chữ.',
-  dai: 'Tên dài tối đa 12 chữ.',
+  dai: 'Tên tối đa 12 chữ.',
   xau: 'Tên này không dùng được, chọn tên khác nhé.',
 };
 
@@ -116,7 +116,30 @@ export function tenTuUrl(search: string): string | null {
   return v === null ? null : docTen(v);
 }
 
-/** Chữ trên nhãn tên đầu nhân vật (R-NV-7): có tên → tên; chưa có (tới khi có bước Đặt tên) → giữ chữ [cu] đang có. */
+/** Ô nhập tên (thiết kế 2026-12-12.9): NFC, chặn từ ký tự thứ 13 (đếm theo ký tự, cả khoảng trắng — "n/12"). */
+export function catTen(raw: string): { chu: string; dem: number; cat: boolean } {
+  const cs = [...raw.normalize('NFC')];
+  const cat = cs.length > TEN_MAX;
+  const giu = cat ? cs.slice(0, TEN_MAX) : cs;
+  return { chu: giu.join(''), dem: giu.length, cat };
+}
+
+/**
+ * Lỗi báo ngay khi gõ (R-NV-6, một câu một lúc): ký tự lạ → `ky-tu`; vừa bị chặn chữ thứ 13 → `dai`. Ngắn / xấu chỉ báo khi bấm "Xong"
+ * (`loiKhiXong`). Ô trống không báo lỗi.
+ */
+export function loiKhiGo(raw: string, cat: boolean): LoiTen | null {
+  if (!chuanHoaTen(raw)) return null;
+  if (kiemTen(raw).loi === 'ky-tu') return 'ky-tu';
+  return cat ? 'dai' : null;
+}
+
+/** Bấm "Xong" / "Lưu tên": ô trống → `null` (không làm gì, không báo); còn lại = kết quả `kiemTen` (thứ tự ký tự → ngắn → dài → xấu). */
+export function loiKhiXong(raw: string): KiemTen | null {
+  return chuanHoaTen(raw) ? kiemTen(raw) : null;
+}
+
+/** Chữ trên nhãn tên đầu nhân vật (R-NV-7): có tên → tên; chưa có (`?gioi=` ép mà chưa đặt / Flutter lỗi) → giữ chữ [cu] đang có. */
 export function chuNhanTen(ten: string | null, cu: string): string {
   return ten ?? cu;
 }
