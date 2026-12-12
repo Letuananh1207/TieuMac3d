@@ -19,6 +19,17 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Pinyin nghiêng (Lora) vỡ dấu ở ǐ, ǒ: "nǐ" hiện i + ˇ lệch
+
+- Trạng thái: mới · Mức độ: khó chịu (chữ vỡ dấu ở nội dung học) · Phần: font — `web/src/style.css` (`@fontsource/lora`), pinyin nghiêng
+  `ui/thoaiTrung.css` (`.ttr-py`), `ui/tro/tro.css` (`.py`) · Quy tắc: R-TRUYEN-2
+- Báo: 2026-12-12 (V-363 nhiệm vụ 11, phiên code tự thấy khi chụp so khung thoại tiếng Trung).
+- Các bước: 1. Mở khung thoại tiếng Trung có câu 你好 (nǐ hǎo) hoặc 我叫 (wǒ jiào). 2. Nhìn dòng pinyin.
+- Mong đợi / thực tế: ǐ, ǒ liền nét như ǎ / ǐ thành "i" với dấu ˇ tách lệch (Chrome máy tính; điện thoại chưa thử).
+- Bằng chứng: kiểm bảng glyph `@fontsource/lora` (mọi phần, cả 500-italic / 700): **có** U+01CE ǎ, U+01D4 ǔ, **không có** U+01D0 ǐ,
+  U+01D2 ǒ; Be Vietnam Pro cũng không có → trình duyệt rơi về font hệ thống. Ảnh `docs/tasks/anh/V363-thoai-cau-ngang.png`.
+  Ghi chú style.css (V-325) tưởng đã sửa bằng latin-ext — Lora vốn thiếu hai chữ này.
+
 ### L-48 · Cột giữa chắn lối vào Thư viện (Tàng Thư Các)
 
 - Trạng thái: chờ thử máy · Mức độ: chặn dùng (không vào được thư viện) · Phần: cảnh 3D — `web/src/scene/kien_truc/lau_sach.ts` ·

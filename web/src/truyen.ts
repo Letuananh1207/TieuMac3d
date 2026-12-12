@@ -1,7 +1,8 @@
 /**
- * Ghép mạch truyện Hồi 1 (R-TRUYEN-1…7, R-VIEN-1…4, V-363 — kế hoạch `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 9): NPC có cảnh
- * đang chờ → "Nói chuyện" mở **thẳng cảnh** (bỏ qua thoại gọn); cảnh tự mở khi vào cảnh 3D (đò, đêm đầu); câu chọn / Nghe thanh / chọn viện
- * **bản tạm trên khung thoại có sẵn** (thiết kế đợt B chờ); hỏi "请问" / chào "你好" thêm vào thoại NPC Học Viện khi đang làm việc truyện;
+ * Ghép mạch truyện Hồi 1 (R-TRUYEN-1…7, R-VIEN-1…4, V-363 — kế hoạch `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 9, 11): NPC có cảnh
+ * đang chờ → "Nói chuyện" mở **thẳng cảnh** (bỏ qua thoại gọn); cảnh tự mở khi vào cảnh 3D (đò, đêm đầu); phần thoại (lời, câu tiếng
+ * Trung, câu chọn, nói theo, ba kiểu đáp) trên **khung thoại tiếng Trung** `ui/thoaiTrung.ts` (thiết kế 2026-12-12.3); Nghe thanh / chọn
+ * viện **bản tạm trên khung thoại có sẵn** (thiết kế đợt B chờ); hỏi "请问" / chào "你好" thêm vào thoại NPC Học Viện khi đang làm việc truyện;
  * trả Tuần 1 → thẻ chương "Năm 1 · Chương 1 — Chép Ruộng". Ghi qua `nhiemVu.ap` (sự kiện `truyen:<cảnh>`, nhận việc, chọn viện) — không
  * lưu câu sai (V-206). Âm thoại (R-AM-11): câu có âm đóng gói (`zones/truyen/am.g.ts`) tự phát một lần khi hiện (`hien`), mỗi lúc một âm;
  * thiếu âm → chỉ hiện chữ. `main.ts` gọi vài hàm.
@@ -11,11 +12,13 @@ import { getNhiemVu } from './bridge/nhiemVuBridge';
 import type { NhiemVu } from './nhiemVu';
 import type { NpcSpec, SceneSpec } from './scene/spec';
 import { phatAm } from './ui/amTu';
+import { ThoaiTrung } from './ui/thoaiTrung';
 import type { Dialog, DialogChoice, DialogLine } from './zones/dialogs';
+import type { Nhip } from './zones/truyen/canh';
 import { maNgayVN } from './zones/gioVN';
 import type { NvAct } from './zones/nhiemVu/luu';
 import { amThoaiPath, coAmThoai } from './zones/truyen/am';
-import { dungNgheThanh, dungThoai, type ThoaiTruyen } from './zones/truyen/canh';
+import { dungNgheThanh, type ThoaiTruyen } from './zones/truyen/canh';
 import { su, TEN_NPC_TRUYEN, type CanhTruyen, type Phan } from './zones/truyen/hoi1';
 import { loiChao, loiChonVien, loiHoi, loiSauVien, NUT_CHAO, NUT_HOI, nutVien, THE_CHUONG } from './zones/truyen/hoi1Sau';
 import { canhTai, canhTuDong, demSu, HOI_CAN, quyOCong, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
@@ -61,6 +64,10 @@ export interface TruyenHost {
   theChuong(v: { nhan: string; chuong: string; ten: string; cach: string; noi: string }): void;
   /** đang bận (thoại khác, màn tải, mở đầu) → chưa tự mở cảnh */
   ban(): boolean;
+  /** khung thoại tiếng Trung mở với [npc] / đóng (`null`) — đứng yên, ẩn HUD như thoại thường */
+  noiTrung(npc: string | null): void;
+  /** thay xưng hô trong lời Việt (R-NPC-11) */
+  xung(text: string): string;
 }
 
 /** Cảnh đang chơi: phần hiện tại, câu trả lời lần đầu (chấm Nghe thanh / bốn chuông), lượt Nghe thanh. */
@@ -76,6 +83,8 @@ export class Truyen {
   /** mã âm từng câu của khung đang mở + câu đã tự phát (R-AM-11 — mỗi câu một lần) */
   private am: Readonly<Record<string, string>> = {};
   private daPhat = new Set<string>();
+  /** khung thoại tiếng Trung (thiết kế 2026-12-12.3) — phần thoại của cảnh; Nghe thanh / chọn viện vẫn khung có sẵn (chờ thiết kế) */
+  private trung_: ThoaiTrung | null = null;
 
   constructor(private readonly host: TruyenHost) {
     (window as unknown as Record<string, unknown>).__hocXaTruyen = {
@@ -97,12 +106,13 @@ export class Truyen {
     return TEN_NPC_TRUYEN[npc] ?? this.host.ten(npc);
   }
 
-  /** Thoại khi bấm "Nói chuyện" với [npc]: cảnh đang chờ → khung cảnh (thay thoại gọn); `null` = không có cảnh. */
-  dialog(npc: string): Dialog | null {
+  /** Bấm "Nói chuyện" với [npc]: cảnh đang chờ → mở thẳng cảnh (thay thoại gọn); `false` = không có cảnh. */
+  moTai(npc: string): boolean {
     const c = canhTai(npc, this.host.canh, this.trang);
-    if (!c) return null;
+    if (!c) return false;
     this.dang = { c: moRongCanh(c, this.ten(c.npc)), phan: 0, dau: new Map(), luot: [] };
-    return this.khung();
+    this.mo();
+    return true;
   }
 
   /** Vào cảnh (gọi sau khi nạp bản lưu nhiệm vụ): cảnh tự mở (đò, đêm đầu) — chờ hết bận. */
@@ -172,16 +182,15 @@ export class Truyen {
     return d?.c.phan[d.phan];
   }
 
-  /** Khung thoại của phần hiện tại. */
+  /** Khung thoại có sẵn của phần Nghe thanh / chọn viện (phần thoại → `moTrung`). */
   private khung(): Dialog | null {
     const d = this.dang;
     const p = this.phanHien();
-    if (!d || !p || p.k === 'the') return null;
+    if (!d || !p || p.k === 'the' || p.k === 'thoai') return null;
     const ma = `${d.c.id}-${d.phan}`;
     const ten = this.ten(d.c.npc);
     let t: ThoaiTruyen;
-    if (p.k === 'thoai') t = dungThoai(ma, d.c.npc, ten, p.nhip);
-    else if (p.k === 'nghe') {
+    if (p.k === 'nghe') {
       d.luot = taoLuot(Math.random, p.so, p.amTiet);
       t = dungNgheThanh(ma, d.c.npc, ten, d.luot, Math.random, coAmThoai, p.tag);
     } else t = this.khungVien(ma, d);
@@ -215,8 +224,24 @@ export class Truyen {
       });
       return;
     }
+    if (d && p?.k === 'thoai') return this.moTrung(`${d.c.id}-${d.phan}`, d, p.nhip);
     const k = this.khung();
     if (k) this.host.open(k);
+  }
+
+  /** Mở khung thoại tiếng Trung cho [nhip]: câu trả lời lần đầu ghi vào `dau` (không lưu sai — V-206); hết → hết phần; đóng giữa chừng → cảnh chưa xong. */
+  private moTrung(ma: string, d: Dang, nhip: readonly Nhip[]): void {
+    this.trung_ ??= new ThoaiTrung((npc) => this.host.noiTrung(npc));
+    this.trung_.mo(
+      { ma, npc: d.c.npc, ten: this.ten(d.c.npc), nhip, tenMinh: null, xung: (s) => this.host.xung(s) },
+      {
+        traLoi: (q, dung, tag) => {
+          if (!d.dau.has(q)) d.dau.set(q, { dung, ...(tag ? { tag } : {}) });
+        },
+        het: () => void this.hetPhan(),
+        dong: () => {},
+      },
+    );
   }
 
   /** Chọn viện (R-VIEN-2): chấm bốn chuông từ câu trả lời lần đầu → hai chuông gợi ý. */
@@ -287,9 +312,7 @@ export class Truyen {
     await this.ghi({ act: 'vien', vien: v });
     // lời sau chọn viện → hết phần → xong cảnh Lễ Bốn Chuông
     d.phan = d.c.phan.length - 1;
-    const ma = `${d.c.id}-sau`;
-    const t = dungThoai(ma, d.c.npc, this.ten(d.c.npc), loiSauVien(vienTheoMa(v)));
-    window.setTimeout(() => this.host.open(t.dialog), 60);
+    window.setTimeout(() => this.moTrung(`${d.c.id}-sau`, d, loiSauVien(vienTheoMa(v))), 60);
   }
 
   private async xongCanh(c: CanhTruyen): Promise<void> {

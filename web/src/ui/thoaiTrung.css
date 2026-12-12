@@ -1,0 +1,100 @@
+/* Khung thoại tiếng Trung (thiết kế 2026-12-12.3 — design/source/ThoaiTrung-*.dc.html). Khung = khung thoại NPC (kính sương .94, chân dung 64,
+   bảng tên ngọc). Ngang trước: câu đáp một hàng; dọc: một cột. */
+.ttr{position:fixed;z-index:20;left:calc(var(--sa-left) + 12px);right:calc(var(--sa-right) + 12px);bottom:calc(var(--sa-bottom) + 12px);
+  max-width:820px;margin:0 auto;box-sizing:border-box;padding:40px 18px 14px;background:rgba(244,247,246,.94);border:1px solid var(--frost-line);
+  outline:1px solid var(--frost-outline);border-radius:16px;box-shadow:0 -6px 28px rgba(36,50,58,.25);display:flex;flex-direction:column;gap:12px;
+  font-family:var(--ui);color:var(--slate);max-height:calc(100% - var(--sa-top) - var(--sa-bottom) - 60px);overflow:visible}
+.ttr[hidden]{display:none}
+.ttr-anh{position:absolute;left:4px;top:-36px;width:64px;height:64px;box-sizing:border-box;border-radius:50%;border:3px solid #fff;
+  outline:1px solid rgba(36,50,58,.2);background:#E9DFCB;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.ttr-anh img{width:100%;height:100%;object-fit:cover}
+.ttr-anh img.chan-dung{object-position:50% 12%}
+.ttr-anh-chu{font:800 26px/1 var(--display);color:#8A6A52}
+.ttr-ten{position:absolute;left:76px;top:-16px;height:32px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;background:var(--jade);
+  color:#fff;border:1px solid var(--frost-line);border-radius:999px;font:700 14px/1 var(--ui);white-space:nowrap}
+/* lời kể: không chân dung / bảng tên */
+.ttr.ke .ttr-anh,.ttr.ke .ttr-ten{display:none}
+.ttr.ke{padding-top:40px}
+/* "Bỏ qua" viên thuốc nhỏ góc trên phải (mọi trạng thái — R-NPC-2) */
+.ttr-bo-qua{position:absolute;right:12px;top:8px;height:28px;box-sizing:border-box;padding:0 10px 0 12px;border:0;border-radius:999px;
+  background:rgba(36,50,58,.06);color:var(--slate);font:700 12px/1 var(--ui);display:flex;align-items:center;gap:4px;cursor:pointer}
+.ttr-bo-qua:active{background:rgba(36,50,58,.12)}
+
+.ttr-than{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ttr-loi{margin:0;font:500 16px/1.55 var(--ui);color:var(--slate)}
+.ttr-loi-cham{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--jade);vertical-align:middle}
+.ttr-dan{margin:0;font:700 15px/1.4 var(--ui);color:var(--slate)}
+
+/* câu tiếng Trung: loa 36 + chữ Hán 30 · pinyin 16 nghiêng · nghĩa 13 */
+.ttr-cau{display:flex;align-items:flex-start;gap:12px}
+.ttr-loa.tv-nghe{width:36px;height:36px;margin-top:4px;border:1px solid rgba(36,50,58,.16);background:rgba(255,255,255,.86);color:var(--jade);
+  box-shadow:0 1px 3px rgba(36,50,58,.12)}
+.ttr-loa.tv-nghe.dang{background:var(--jade);color:#fff;border-color:var(--jade);box-shadow:0 0 0 5px rgba(43,84,70,.18),0 0 0 10px rgba(43,84,70,.08)}
+.ttr-loa.tv-nghe.dang::after{display:none}
+.ttr-loa.tv-nghe.im{background:rgba(255,255,255,.6);color:#9BA6AB}
+.ttr-cau-chu{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ttr-han{font:600 30px/1.2 var(--han);color:var(--slate);word-break:break-all}
+.ttr-han.dai{font-size:28px}
+.ttr-py{font:italic 500 16px/1.35 var(--display);color:#2F5E4E}
+.ttr-py.chinh{font-size:22px}
+.ttr-nghia{font:600 13px/1.35 var(--ui);color:#5D6B72}
+/* tên người chơi trong câu "我叫 [Tên]": chữ Việt jade, gạch chân nhạt */
+.ttr-han .ttr-ten-minh{font:800 24px/1 var(--ui);color:var(--jade);margin:0 2px;text-decoration:underline;text-decoration-color:rgba(43,84,70,.35);text-underline-offset:4px}
+
+/* hàng dưới: câu đáp / Nói theo / Tiếp */
+.ttr-day{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-height:0}
+.ttr-day:empty{display:none}
+.ttr-daps{flex:1 1 auto;display:flex;gap:10px;min-width:0}
+.ttr-dap{position:relative;flex:1 1 0;min-width:0;min-height:62px;box-sizing:border-box;padding:7px 12px 8px;border:1px solid rgba(36,50,58,.18);border-radius:12px;
+  background:rgba(255,255,255,.72);color:var(--slate);text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;
+  font-family:var(--ui);transition:opacity .2s}
+.ttr-dap:active{transform:translateY(1px)}
+.ttr-dap-han{font:600 20px/1.25 var(--han);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttr-dap-han .ttr-ten-minh{font:800 16px/1 var(--ui);color:var(--jade);margin:0 2px}
+.ttr-dap-py{font:italic 500 13px/1.3 var(--display);color:#2F5E4E}
+.ttr-dap-nghia{font:600 11.5px/1.3 var(--ui);color:#5D6B72}
+.ttr-dap-viet{font:700 14px/1.4 var(--ui);color:var(--slate)}
+.ttr-dap.dung{background:#E4F0E9;border:2px solid var(--jade);padding:6px 11px 7px}
+.ttr-dap.mo{opacity:.45}
+.ttr-dap.sai{background:#FFF6DF;border:2px solid #D4A64A;padding:6px 11px 7px;opacity:.62;cursor:default}
+.ttr-dau{position:absolute;right:-6px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--jade);color:#fff;border:2px solid #fff;
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+
+/* ba kiểu đáp: hình tròn 30 phân giọng + câu Việt */
+.ttr-kieu{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+.ttr-kieu-hinh{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid rgba(36,50,58,.14)}
+.ttr-kieu.hai .ttr-kieu-hinh{color:#F2B33D;background:#FFF6DF}
+.ttr-kieu.ngau .ttr-kieu-hinh{color:#5B6BD6;background:#ECEEFB}
+.ttr-kieu.that .ttr-kieu-hinh{color:#3E8C6A;background:#E4F0E9}
+
+/* "Tiếp ›" ngọc 46 */
+.ttr-tiep{position:relative;flex:none;min-height:46px;padding:0 18px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.9);
+  background:var(--jade);color:#fff;font:700 15px/1 var(--ui);display:flex;align-items:center;gap:8px;cursor:pointer;margin-left:auto;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 4px 10px rgba(43,84,70,.3)}
+.ttr-tiep:active{background:var(--jade-press)}
+
+/* Nói theo: nút micro son 48 (dùng lại tt-mic) */
+.ttr-day .ttr-mic{flex:none;min-width:122px;padding:0 18px;font-size:15px}
+.ttr-mic.dang{box-shadow:0 0 0 5px rgba(224,83,59,.18),0 3px 0 var(--tv-son-dark)}
+.ttr-noi-theo .ttr-day{justify-content:flex-start}
+.ttr-goi-y{font:600 12.5px/1.3 var(--ui);color:#5D6B72}
+.ttr-dem{display:flex;flex-direction:column;gap:5px}
+.ttr-dem-chu{font:700 12.5px/1 var(--ui);color:var(--tv-son)}
+.ttr-dem-vach{display:block;width:90px;height:5px;border-radius:3px;background:rgba(224,83,59,.18);overflow:hidden}
+.ttr-dem-vach i{display:block;height:100%;background:var(--tv-son);border-radius:3px;transition:width 1s linear}
+.ttr-noi-xong{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ttr-phu{height:40px;box-sizing:border-box;padding:0 14px 0 10px;border:1px solid rgba(36,50,58,.3);border-radius:999px;background:rgba(255,255,255,.7);
+  color:var(--slate);font:700 14px/1 var(--ui);display:flex;align-items:center;gap:6px;cursor:pointer}
+.ttr-phu-tam{color:var(--jade);display:flex}
+.ttr-noi-lai{height:40px;padding:0 10px;border:0;background:transparent;color:var(--tv-son);font:700 14px/1 var(--ui);display:flex;align-items:center;gap:5px;cursor:pointer}
+
+/* dọc: câu đáp xếp cột, rộng hết khung */
+@media (orientation:portrait){
+  .ttr{bottom:calc(var(--sa-bottom) + 12px)}
+  .ttr-han{font-size:28px}
+  .ttr-han.dai{font-size:26px}
+  .ttr-day{flex-wrap:wrap}
+  .ttr-daps{flex-direction:column;gap:8px;width:100%}
+  .ttr-dap{flex:none;width:100%}
+}
+@media (prefers-reduced-motion:reduce){.ttr-dap{transition:none}.ttr-dem-vach i{transition:none}.ttr-loa.tv-nghe.dang{box-shadow:0 0 0 5px rgba(43,84,70,.18)}}

@@ -590,11 +590,10 @@ async function boot(): Promise<void> {
   let epViec: 'khong' | null = null; // chụp so: ép "không có việc" (`__hocXaThoai.mo(id, 'khong')`)
   const moiNoiGon = (d: Dialog): Dialog => truyen.them(xungHoDialog(gonThoai(d, epViec ? null : nhiemVu.viecTai(d.npc), lanChao++), gioi));
   // Hồi 1 (V-363): NPC có cảnh truyện đang chờ → mở thẳng cảnh (R-TRUYEN-5) — truyen.ts
-  const moiNoi = (d: Dialog): Dialog => {
-    const tr = truyen.dialog(d.npc);
-    return tr ? xungHoDialog(tr, gioi) : moiNoiGon(d);
+  const moiNoi = (d: Dialog): void => {
+    if (!truyen.moTai(d.npc)) startTalk(moiNoiGon(d));
   };
-  const talk = new TalkButton((d) => startTalk(moiNoi(d)));
+  const talk = new TalkButton(moiNoi);
   // thử tay / chụp so (V-315): `__hocXaThoai.mo('tieu-nhi')` — đứng trước NPC rồi mở thoại như bấm "Nói chuyện"
   (window as unknown as Record<string, unknown>).__hocXaThoai = {
     mo: (id: string, ep?: 'khong'): boolean => {
@@ -607,7 +606,7 @@ async function boot(): Promise<void> {
       character.facing.rotation.y = Math.atan2(p.x - player.position.x, p.z - player.position.z);
       orbit.yaw = character.facing.rotation.y - Math.PI + 0.45; // lệch chút để thấy cả NPC lẫn nhân vật
       epViec = ep ?? null;
-      startTalk(moiNoi(d));
+      moiNoi(d);
       epViec = null;
       return true;
     },
@@ -723,6 +722,13 @@ async function boot(): Promise<void> {
     // thẻ chương kết (TheCanh-chuong) → "Tiếp" → thẻ "Việc đầu tiên" bay vào khung nhiệm vụ (R-TRUYEN-7)
     theChuong: (v) => theChuongKet(chuongKet(v), () => theViecDau(v, () => nvHud.khungDich, () => nvHud.quangKhung())),
     ban: () => talking || paused || loading.active || moDau.dangThoai || theCanhMo(),
+    noiTrung: (npc) => {
+      talking = npc !== null; // khung thoại tiếng Trung (ui/thoaiTrung.ts): đứng yên như thoại thường
+      player.moveTarget = null;
+      joystick.end();
+      if (npc) nhiemVu.gap(npc);
+    },
+    xung: (text) => xungHo(text, gioi),
   });
   // vòng học thầy vùng (V-353): Lão Trúc ở Học Đường đọc Sổ tiến độ, "Vào lớp" HSK 1–2 (V-360) — vongHoc.ts
   const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap });
