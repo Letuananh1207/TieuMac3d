@@ -190,6 +190,16 @@ abstract final class AppHinh {
   static const quaAoCamSu = 'assets/scene/hinh/qua-ao-cam-su.webp';
   /// Quà đổi điểm trò (đợt 4)
   static const quaCoCam = 'assets/scene/hinh/qua-co-cam.webp';
+  /// Cấy (đợt 5)
+  static const boMa = 'assets/scene/hinh/bo-ma.webp';
+  /// Gặt (đợt 5)
+  static const liem = 'assets/scene/hinh/liem.webp';
+  /// Lúa (đợt 5)
+  static const bongLua = 'assets/scene/hinh/bong-lua.webp';
+  /// Dấu thửa tới lượt giữ nước (đợt 5)
+  static const dauGiotNuoc = 'assets/scene/hinh/dau-giot-nuoc.webp';
+  /// Dấu thửa chín (đợt 5)
+  static const dauLapLanh = 'assets/scene/hinh/dau-lap-lanh.webp';
 
   /// Mã hình từ vựng HSK có sẵn (`tu-<mã điểm>`, file `assets/scene/hinh/<mã>.webp`; 304 hình) — tra bằng `HinhTu.asset`
   /// (app/lib/lesson/hinh_tu.dart). Lô mới chốt → `npm run hinh` / build sinh lại, không sửa code.
