@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Pinyin nghiêng (Lora) vỡ dấu ở ǐ, ǒ: "nǐ" hiện i + ˇ lệch
+### L-51 · Pinyin nghiêng (Lora) vỡ dấu ở ǐ, ǒ: "nǐ" hiện i + ˇ lệch
 
 - Trạng thái: mới · Mức độ: khó chịu (chữ vỡ dấu ở nội dung học) · Phần: font — `web/src/style.css` (`@fontsource/lora`), pinyin nghiêng
   `ui/thoaiTrung.css` (`.ttr-py`), `ui/tro/tro.css` (`.py`) · Quy tắc: R-TRUYEN-2
