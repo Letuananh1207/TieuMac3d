@@ -7,7 +7,7 @@ import { CAU } from './cau';
 import { su, TEN_NPC_TRUYEN } from './hoi1';
 import { loiSauVien, SAU_LE } from './hoi1Sau';
 import { CANH_HOI_1, canhTai, canhTuDong, quyOCong, VIEC_TRUYEN } from './mach';
-import { taoLuot } from './ngheThanh';
+import { maAmThanh, taoLuot } from './ngheThanh';
 import { TRUYEN_DIALOGS } from './thoaiNen';
 import { VIEN } from './vien';
 
@@ -59,7 +59,8 @@ describe('kịch bản Hồi 1 (R-TRUYEN-2…5, V-363)', () => {
     for (const v of VIEC_TRUYEN) for (const t of [v.ten, v.loiNho, v.loiTra ?? '', ...v.buoc.map((b) => ('ten' in b ? b.ten : ''))]) expect(ngoaiHsk1(t), t).toEqual([]);
   });
 
-  it('R-TRUYEN-2: câu tiếng Trung có pinyin + nghĩa + mã âm hoi1-…', () => {
+  it('R-TRUYEN-2 / R-AM-11: câu tiếng Trung có pinyin + nghĩa + mã âm hoi1-…; âm tiết Nghe thanh thanh-<âm><thanh>', () => {
+    expect(maAmThanh('ma', 3)).toBe('thanh-ma3');
     for (const c of Object.values(CAU)) {
       expect(c.py.length).toBeGreaterThan(0);
       expect(c.nghia.length).toBeGreaterThan(0);
@@ -108,6 +109,19 @@ describe('kịch bản Hồi 1 (R-TRUYEN-2…5, V-363)', () => {
     expect(d.lines.find((l) => l.id === 'x-2')?.choices[0]).toMatchObject({ next: null, action: 'truyen', tr: { het: true } });
     // "Bỏ qua" ở lời kể nhảy tới câu hỏi kế, không qua câu hỏi
     expect(d.lines.find((l) => l.id === 'x-0')?.choices.map((c) => c.next)).toEqual(['x-1']);
+  });
+
+  it('R-TRUYEN-6: Mặc Ông — giảng bốn thanh → Nghe thanh 8 lượt qua ≥ 6 → nói theo bốn âm → Ấn Bốn Thanh, nhắc Hang Thác', () => {
+    const c = CANH_HOI_1.find((x) => x.id === 'an-bon-thanh');
+    expect(c?.npc).toBe('su-phu');
+    expect(c?.phan.map((p) => p.k)).toEqual(['thoai', 'nghe', 'thoai']);
+    expect(c?.phan[1]).toMatchObject({ k: 'nghe', so: 8, dat: 6 });
+    const sau = c?.phan[2];
+    if (sau?.k !== 'thoai') throw new Error('thiếu thoại sau');
+    expect(sau.nhip[0]).toMatchObject({ k: 'noi-theo', cau: CAU.bonThanh });
+    const loi = sau.nhip.map((n) => ('viet' in n ? n.viet : '')).join(' ');
+    expect(loi).toContain('Ấn Bốn Thanh');
+    expect(loi).toContain('Hang Thác');
   });
 
   it('R-TRUYEN-4: ba kiểu đáp chỉ đổi lời NPC, cùng đi tiếp một câu', () => {
