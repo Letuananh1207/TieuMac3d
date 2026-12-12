@@ -16,6 +16,12 @@ FunASR) — chỉ dùng để máy "nghe" soát (`am-tu.sh --nghe` → `tu-vung/
 Đã cân nhắc, không dùng: MeloTTS-ZH (MIT — một giọng nữ, thử cùng cách soát không hơn Kokoro); TTS dữ liệu Baker / CSMSC (chỉ phi thương mại); F5-TTS, Spark-TTS, ZipVoice
 (model hoặc dữ liệu Emilia giấy phép phi thương mại).
 
+## Âm thoại truyện Hồi 1 (`thoai/*.mp3` — R-AM-11, V-363)
+
+Cùng công cụ + giấy phép như dòng Kokoro ở bảng trên (**Kokoro-82M-v1.1-zh**, Apache-2.0; misaki, ffmpeg), sinh 2026-12-12 bằng
+`am-tu.sh --bo thoai`. 16 âm tiết `thanh-*.mp3` + `hoi1-bon-thanh.mp3` thêm bước thay đường cao độ bằng vocoder **WORLD**
+(`pyworld`, MIT — chỉ là công cụ xử lý, không vào app; `am_thanh.py`). Được đóng gói trong app, kể cả thương mại.
+
 ## Ngâm đọc bia Vườn Bia (`bia/*.mp3` — R-AM-8, V-329)
 
 **Giọng người thật**, bản ghi **phạm vi công cộng** của LibriVox (người đọc tình nguyện — *Luận Ngữ* đọc tiếng Trung:

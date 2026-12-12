@@ -133,3 +133,33 @@ ví dụ 熬夜 `71ac-591c.mp3`, 嗯 `55ef.mp3`, AI眼镜 `41-49-773c-955c.mp3` 
 `33-44-6253-5370-673a.mp3`. Nên nghe trước: 嗯 (sổ ghi "èn"; sách ghi ǹg), 3D打印机 / AI眼镜 (máy có thể bỏ phần chữ Latin), từ đa âm
 便于 不便 顺便 当(dàng) 有着 随着 使得 转发 目的地.
 Nâng lên CosyVoice khi máy rảnh: `bash .claude/skills/tai-nguyen/scripts/am-tu.sh --nguon cosyvoice --chi <tên tệp,…>` (chỉ thay tệp đạt).
+
+## V-363 — âm thoại Hồi 1 (`design/am/thoai/` — R-AM-11) — 2026-12-12
+
+**Chờ người dùng nghe duyệt.** 40 tệp (0,23 MB): 24 câu tiếng Trung của lời Hồi 1 đã duyệt (`hoi1-<tên>.mp3` — mã trong
+`web/src/zones/truyen/cau.ts`) + 16 âm tiết trò Nghe thanh (`thanh-<âm tiết><thanh>.mp3`: ma / ba / da / yi × thanh 1–4). Sinh bằng
+`bash .claude/skills/tai-nguyen/scripts/am-tu.sh --bo thoai --nghe` — **Kokoro** `zf_001`, đọc theo pinyin `cau.ts` (câu tốc 0,9, âm
+tiết 1,0). Danh sách: `node web/scripts/am-thoai-list.mjs`.
+
+**Âm tiết đơn đã ép đường thanh.** Đo cao độ (F0): Kokoro đọc âm tiết đứng riêng gần **phẳng** — mā / má / mǎ / mà, bā / bá / bǎ,
+dā / dá / dǎ, yī / yí / yǐ / yì chênh < 2 bán cung (chỉ bà, dà rơi đúng); CosyVoice 2 thử cùng 16 âm cũng thất thường (mà phẳng,
+mǎ / yǐ vút cuối như hỏi, bá mất tiếng). Nên `am_thanh.py` giữ giọng Kokoro, **thay đường cao độ bằng đường chuẩn** (thanh 1 cao
+ngang · thanh 2 đi lên · thanh 3 võng xuống rồi lên, dài hơn · thanh 4 rơi mạnh) — đo lại: thanh 1 phẳng, thanh 2 lên ~5 bán cung,
+thanh 3 xuống ~2 rồi lên ~5, thanh 4 rơi ~9–11 bán cung. Câu Mặc Ông đọc mẫu `hoi1-bon-thanh.mp3` ghép từ thanh-ma1…4 đã ép.
+Bản Kokoro gốc (chưa ép) để so: `C:/ai3d/tts/thoai-goc/` (ngoài repo).
+
+| # | Nghe | Nghe xem |
+|---|---|---|
+| 1 | `design/am/thoai/thanh-ma1.mp3` … `thanh-ma4.mp3` (và ba / da / yi) | **Đúng thanh không**; giọng ép có rè / "máy" quá không (nếu rè quá: báo — đổi cách khác) |
+| 2 | `design/am/thoai/hoi1-bon-thanh.mp3` | mā · má · mǎ · mà rõ bốn thanh, nghỉ vừa |
+| 3 | `design/am/thoai/hoi1-chao.mp3`, `hoi1-ten-gi.mp3`, `hoi1-ras-vui.mp3` | câu thường: tự nhiên, 你好 "ní hǎo" (3 + 3) |
+| 4 | `design/am/thoai/hoi1-ten-gi-cham.mp3` | đọc ngắt từng chữ (câu nói chậm cho người mới) |
+| 5 | `design/am/thoai/hoi1-toi-ten.mp3` | chỉ "wǒ jiào" (tên người chơi không đọc) |
+| 6 | `design/am/thoai/hoi1-khong-co.mp3`, `hoi1-xin-loi.mp3`, `hoi1-cam-on.mp3` | "bú kèqi", "duìbuqǐ", "xièxie" thanh nhẹ |
+| 7 | `design/am/thoai/hoi1-hao.mp3`, `hoi1-moi-ngoi.mp3`, `hoi1-hoi-dau.mp3` | câu một – hai chữ: máy nghe ra thừa chữ "你" đầu (máy nghe đoán khi câu quá ngắn — nghe xem có tiếng lạ đầu câu không) |
+
+Máy soát: `thoai/bao-cao.tsv` (学生 "shēng" máy đọc nhẹ → đã đọc theo pinyin), `thoai/nghe-kiem.tsv` (máy nghe gần như không nhận
+được âm tiết đứng riêng — cả bản gốc lẫn bản ép; không dùng để chấm thanh). Thử trong game: `cd web && npm run dev` → `?mo-dau`, gặp
+Mặc Ông (Nghe thanh: có âm thì lượt chỉ hiện "Nghe kỹ âm này.") — câu tiếng Trung tự đọc một lần khi hiện.
+Sửa một câu: sửa pinyin / chữ trong `cau.ts` rồi `am-tu.sh --bo thoai --chi hoi1-<tên> --ghi-de`; sinh lại âm tiết:
+`--chi thanh-ma3 --ghi-de` (tự ép lại).

@@ -7,7 +7,14 @@
 #        [--kbps 48] [--nghe] [--ra <thư mục>]
 #   bash .claude/skills/tai-nguyen/scripts/am-tu.sh --nguon cosyvoice [--chi …] [--loai …] [--ghi-de] [--cach khung]
 #        [--tam <thư mục tạm>] [--chi-cham]
+#   bash .claude/skills/tai-nguyen/scripts/am-tu.sh --bo thoai [--chi hoi1-chao,thanh-ma3] [--ghi-de] [--nghe]
 #   bash .claude/skills/tai-nguyen/scripts/am-tu.sh --cai     # cài một lần (cần mạng lúc cài)
+#
+# Bộ âm (--bo): tu-vung (mặc định — từ + câu ví dụ, R-AM-5) | thoai — âm thoại truyện Hồi 1 (R-AM-11, V-363): câu tiếng Trung
+# `web/src/zones/truyen/cau.ts` + 16 âm tiết Nghe thanh (`ngheThanh.ts`), danh sách `node web/scripts/am-thoai-list.mjs`, ra
+# design/am/thoai/<mã âm>.mp3 (tên phẳng: hoi1-<tên>, thanh-<âm tiết><thanh>) + bao-cao.tsv / nghe-kiem.tsv cùng thư mục. Chỉ Kokoro;
+# 16 âm tiết + câu bốn thanh sau đó ép đường thanh chuẩn bằng am_thanh.py (Kokoro đọc âm tiết đơn gần phẳng).
+# Sửa câu: sửa pinyin trong cau.ts (nguồn sự thật) rồi `--bo thoai --chi <mã âm> --ghi-de`.
 #
 # Nguồn (--nguon): kokoro (mặc định) | cosyvoice — CosyVoice 2 (CosyVoice2-0.5B, Apache-2.0, cài sẵn C:/ai3d/tts/cosyvoice,
 # CPU, ~10–20 s / tệp). CosyVoice sinh vào thư mục tạm (mặc định C:/ai3d/tts/cosy-tam) → am_cham.py chấm từng tệp (máy nghe
@@ -53,6 +60,7 @@ command -v ffmpeg >/dev/null || { echo "Cần ffmpeg trong PATH (winget install 
 [[ -d "$HF_HOME/hub/models--hexgrad--Kokoro-82M-v1.1-zh" ]] && export HF_HUB_OFFLINE=1
 
 NGHE=0
+BO=tu-vung
 NGUON=kokoro
 TAM="$TTS/cosy-tam"
 CHI_CHAM=0
@@ -61,6 +69,7 @@ CHAM_ARGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --nghe) NGHE=1 ;;
+    --bo) BO="$2"; shift ;;
     --ra) RA="$2"; shift ;;
     --nguon) NGUON="$2"; shift ;;
     --tam) TAM="$2"; shift ;;
@@ -71,9 +80,30 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
+S="$ROOT/.claude/skills/tai-nguyen/scripts"
+if [[ "$BO" == thoai ]]; then
+  [[ "$NGUON" == kokoro ]] || { echo "--bo thoai: chỉ nguồn kokoro" >&2; exit 1; }
+  [[ "$RA" == "$ROOT/design/am/tu-vung" ]] && RA="$ROOT/design/am/thoai"
+  DS="$TTS/am-thoai.tsv"
+  (cd "$ROOT/web" && node scripts/am-thoai-list.mjs --ra "$DS")
+  "$PY" "$S/am_tu.py" --ds "$DS" --ra "$RA" --phang "${ARGS[@]}"
+  # âm tiết đơn Kokoro đọc gần phẳng → ép đường thanh chuẩn (am_thanh.py, pyworld của venv CosyVoice); bản gốc giữ ở $TTS/thoai-goc
+  CPY="$TTS/cosyvoice/venv/Scripts/python.exe"
+  if [[ -x "$CPY" ]]; then
+    mkdir -p "$TTS/thoai-goc"
+    for f in "$RA"/thanh-*.mp3; do grep -q "^$(basename "$f") $(stat -c %Y "$f")\$" "$RA/thanh-ep.txt" 2>/dev/null || cp "$f" "$TTS/thoai-goc/"; done
+    "$CPY" "$S/am_thanh.py" --ra "$RA"
+  else
+    echo "CẢNH BÁO: chưa có $CPY (pyworld) — âm tiết Nghe thanh chưa ép đường thanh, thanh có thể phẳng" >&2
+  fi
+  [[ $NGHE == 1 ]] && "$PY" "$S/am_nghe.py" --ds "$DS" --ra "$RA" --phang
+  du -sh "$RA" 2>/dev/null || true
+  echo "Xong. Chép vào app: cd web && npm run am (build tự chạy). Nghe duyệt: design/am/mau-nghe.md"
+  exit 0
+fi
+[[ "$BO" == tu-vung ]] || { echo "--bo: tu-vung | thoai" >&2; exit 1; }
 DS="$TTS/am-list.tsv"
 (cd "$ROOT/web" && node scripts/check-tu.mjs --am-list --ra "$DS")
-S="$ROOT/.claude/skills/tai-nguyen/scripts"
 case "$NGUON" in
   kokoro) "$PY" "$S/am_tu.py" --ds "$DS" --ra "$RA" "${ARGS[@]}" ;;
   cosyvoice)

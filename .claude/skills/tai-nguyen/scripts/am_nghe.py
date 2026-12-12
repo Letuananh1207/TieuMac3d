@@ -48,6 +48,7 @@ def main() -> None:
     ap.add_argument('--model', default='C:/ai3d/tts/asr/sherpa-onnx-paraformer-zh-2024-03-09')
     ap.add_argument('--ffmpeg', default='ffmpeg')
     ap.add_argument('--giong', default='zf_001', help='giọng đọc câu dẫn (như am_tu.py)')
+    ap.add_argument('--phang', action='store_true', help='tệp ở thẳng <ra>/<tên tệp> (âm thoại — R-AM-11)')
     a = ap.parse_args()
     # Nhận dạng từ đứng một mình (nhất là một âm tiết) rất kém → đặt câu dẫn "请跟我读：" (cùng giọng) trước âm từ.
     from kokoro import KModel, KPipeline
@@ -64,7 +65,7 @@ def main() -> None:
     rows = [l.rstrip('\n').split('\t') for l in open(a.ds, encoding='utf-8') if l.count('\t') >= 4]
     out, dem = [], {}
     for loai, tep, han, pinyin, so in rows:
-        f = os.path.join(a.ra, loai, tep)
+        f = os.path.join(a.ra, tep) if a.phang else os.path.join(a.ra, loai, tep)
         if not os.path.exists(f):
             continue
         y = doc_mp3(f, a.ffmpeg)

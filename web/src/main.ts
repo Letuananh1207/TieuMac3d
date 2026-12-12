@@ -560,7 +560,9 @@ async function boot(): Promise<void> {
       if (nvSau) afterSay = nvSau;
       const trSau = runner ? truyen.chon(c, runner.dialog.npc) : null; // truyện Hồi 1: chấm, hết phần, chọn viện, hỏi / chào (R-TRUYEN-*)
       if (trSau) afterSay = trSau;
-      return runner?.choose(i) ?? null;
+      const sau = runner?.choose(i) ?? null;
+      if (runner) truyen.hien(runner.dialog.npc, sau); // câu tiếng Trung có âm tự phát (R-AM-11)
+      return sau;
   };
   const dongThoai = (): void => {
       runner?.close();
@@ -577,7 +579,9 @@ async function boot(): Promise<void> {
     talking = true;
     player.moveTarget = null;
     joystick.end();
-    dialogBox.open(d, runner.start());
+    const dau = runner.start();
+    dialogBox.open(d, dau);
+    truyen.hien(d.npc, dau); // câu tiếng Trung có âm tự phát (R-AM-11)
   };
   // thoại gọn (V-315): câu chào xoay vòng, ≤ 3 nút, nhiệm vụ chỉ khi NPC có việc — zones/thoaiGon.ts
   let lanChao = 0;

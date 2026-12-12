@@ -1,0 +1,42 @@
+# Máy nghe soát (sherpa-onnx Paraformer-zh) — lọc sơ, người dùng nghe duyệt mới chốt. Sinh bởi am-tu.sh --nghe
+mức	loại	tệp	chữ	pinyin sổ	máy nghe	pinyin máy nghe
+khac	tu	thanh-ba1.mp3	八	bā	 y	
+khac	tu	thanh-ba2.mp3	拔	bá	拜	bai4
+khac	tu	thanh-ba3.mp3	把	bǎ	喂	wei4
+khac	tu	thanh-ba4.mp3	爸	bà	办	ban4
+khac	tu	thanh-da1.mp3	搭	dā	应当	ying1 dang1
+khac	tu	thanh-da2.mp3	答	dá		
+khac	tu	thanh-da3.mp3	打	dǎ		
+khac	tu	thanh-da4.mp3	大	dà	等	deng3
+khac	tu	thanh-ma1.mp3	妈	mā	 my	
+khac	tu	thanh-ma2.mp3	麻	má	 my	
+khac	tu	thanh-ma3.mp3	马	mǎ	门	men2
+khac	tu	thanh-yi1.mp3	衣	yī	你	ni3
+khac	tu	thanh-yi2.mp3	姨	yí	你	ni3
+khac	tu	thanh-yi3.mp3	椅	yǐ	你	ni3
+khac	tu	thanh-yi4.mp3	意	yì	你	ni3
+khac	cau	hoi1-bon-thanh.mp3	妈，麻，马，骂。	mā · má · mǎ · mà	my my 买 my	mai3
+khac	cau	hoi1-cam-on.mp3	谢谢！	xièxie!	不谢谢	bu4 xie4 xie4
+khac	cau	hoi1-hao.mp3	好！	hǎo!	你好	ni3 hao3
+khac	cau	hoi1-hoi-dau.mp3	请问。	qǐngwèn…	你请问	ni3 qing3 wen4
+khac	cau	hoi1-moi-ngoi.mp3	请坐。	qǐng zuò.	你请坐	ni3 qing3 zuo4
+sai-thanh	tu	thanh-ma4.mp3	骂	mà	嘛	ma
+dung	cau	hoi1-an-com-chua.mp3	你吃饭了吗？	nǐ chīfàn le ma?	你吃饭了吗	ni3 chi1 fan4 le ma
+dung	cau	hoi1-cam-on-nghe.mp3	谢谢你听我说。	xièxie nǐ tīng wǒ shuō.	谢谢你听我说	xie4 xie ni3 ting1 wo3 shuo1
+dung	cau	hoi1-chao-thay.mp3	老师好！	lǎoshī hǎo!	老师好	lao3 shi1 hao3
+dung	cau	hoi1-chao.mp3	你好！	nǐ hǎo!	你好	ni3 hao3
+dung	cau	hoi1-hoc-sinh.mp3	我是学生。	wǒ shì xuéshēng.	我是学生	wo3 shi4 xue2 sheng
+dung	cau	hoi1-hoi-lai.mp3	请问，你说什么？	qǐngwèn, nǐ shuō shénme?	请问你说什么	qing3 wen4 ni3 shuo1 shi2 mo3
+dung	cau	hoi1-khong-co.mp3	不客气。	bú kèqi.	不客气	bu2 ke4 qi4
+dung	cau	hoi1-khong-sao.mp3	没关系。	méi guānxi.	没关系	mei2 guan1 xi4
+dung	cau	hoi1-la-thay.mp3	我是老师。	wǒ shì lǎoshī.	我是老师	wo3 shi4 lao3 shi1
+dung	cau	hoi1-may-tuoi.mp3	你几岁？	nǐ jǐ suì?	你几岁	ni3 ji3 sui4
+dung	cau	hoi1-mon-an.mp3	包子，米饭，茶	bāozi · mǐfàn · chá	包子米饭茶	bao1 zi mi3 fan4 cha2
+dung	cau	hoi1-muoi-tuoi.mp3	我十岁！	wǒ shí suì!	我十岁	wo3 shi2 sui4
+dung	cau	hoi1-ras-vui.mp3	很高兴认识你。	hěn gāoxìng rènshi nǐ.	很高兴认识你	hen3 gao1 xing4 ren4 shi2 ni3
+dung	cau	hoi1-tam-biet.mp3	再见！	zàijiàn!	再见	zai4 jian4
+dung	cau	hoi1-ten-gi-cham.mp3	你，叫，什么，名字？	nǐ… jiào… shénme… míngzi?	你叫什么名字	ni3 jiao4 shen2 me ming2 zi
+dung	cau	hoi1-ten-gi.mp3	你叫什么名字？	nǐ jiào shénme míngzi?	你叫什么名字	ni3 jiao4 shen2 me ming2 zi
+dung	cau	hoi1-ten.mp3	名字	míngzi	名字	ming2 zi
+dung	cau	hoi1-toi-ten.mp3	我叫。	wǒ jiào …	我叫	wo3 jiao4
+dung	cau	hoi1-xin-loi.mp3	对不起！	duìbuqǐ!	对不起	dui4 bu4 qi3

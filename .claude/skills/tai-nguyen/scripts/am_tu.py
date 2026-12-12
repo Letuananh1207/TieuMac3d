@@ -172,6 +172,7 @@ def main() -> None:
     ap.add_argument('--loai', default='', help='tu | cau (trống = cả hai)')
     ap.add_argument('--ghi-de', action='store_true', help='sinh lại cả file đã có')
     ap.add_argument('--ffmpeg', default='ffmpeg')
+    ap.add_argument('--phang', action='store_true', help='tệp ra thẳng <ra>/<tên tệp> (âm thoại design/am/thoai/ — R-AM-11)')
     a = ap.parse_args()
 
     import torch
@@ -190,13 +191,13 @@ def main() -> None:
             if len(p) >= 5:
                 rows.append(p[:5])
     chi = {c.strip().removesuffix('.mp3') for c in a.chi.split(',') if c.strip()}
-    os.makedirs(os.path.join(a.ra, 'tu'), exist_ok=True)
-    os.makedirs(os.path.join(a.ra, 'cau'), exist_ok=True)
+    for d in ([''] if a.phang else ['tu', 'cau']):
+        os.makedirs(os.path.join(a.ra, d), exist_ok=True)
     bao = doc_bao_cao(os.path.join(a.ra, 'bao-cao.tsv'))
     t0, made = time.time(), 0
     tmp = tempfile.mkdtemp(prefix='am-tu-')
     for loai, tep, han, pinyin, so in rows:
-        out = os.path.join(a.ra, loai, tep)
+        out = os.path.join(a.ra, tep) if a.phang else os.path.join(a.ra, loai, tep)
         text = han.replace('…', '，').replace('——', '，')
         ps, _ = g2p(text)
         ps2, notes = doi_chieu(ps, so.split())

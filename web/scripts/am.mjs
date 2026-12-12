@@ -3,7 +3,7 @@
 // copy-to-app đưa sang app/assets/scene/am/ — WebView localhost và trình duyệt đọc cùng bản, offline) → sinh
 // web/src/zones/tuVung/am.g.ts (tên tệp có âm — `am` / `amCau` của từ). Chỉ đọc / chép file, không mạng.
 // Âm giảng tiếng Việt của buổi giảng (R-AM-6, V-243): design/am/giang/<mã>.mp3 (tạo bằng `npm run am:giang`) → web/public/am/giang/ +
-// web/src/zones/lopHocGiang.g.ts (mã câu có âm). Chạy trong `npm run dev` / `build` / `build:design` (sau hinh) hoặc `npm run am`.
+// web/src/zones/lopHocGiang.g.ts (mã câu có âm). Âm thoại truyện (R-AM-11): design/am/thoai/ → public/am/thoai/ + zones/truyen/am.g.ts. Chạy trong `npm run dev` / `build` / `build:design` (sau hinh) hoặc `npm run am`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -104,3 +104,27 @@ export const AM_BIA: readonly string[] = [${list(bia.map((t) => t.slice(0, -4)))
 `,
 );
 console.log(`am: ${bia.length} âm ngâm bia (${(biaTong / 1024 / 1024).toFixed(2)} MB) → public/am/bia/`);
+
+// âm thoại truyện Hồi 1 (R-AM-11, V-363): câu tiếng Trung + 16 âm tiết Nghe thanh (TTS offline — `am-tu.sh --bo thoai`) →
+// public/am/thoai/ + web/src/zones/truyen/am.g.ts (mã âm `hoi1-<tên>`, `thanh-<âm tiết><thanh>`)
+const THOAI_SRC = join(WEB, '../design/am/thoai');
+const THOAI_TS = join(WEB, 'src/zones/truyen/am.g.ts');
+const thoai = existsSync(THOAI_SRC) ? readdirSync(THOAI_SRC).filter((t) => /^(hoi1|thanh)-[a-z0-9-]+\.mp3$/.test(t)).sort() : [];
+const thoaiOut = join(OUT, 'thoai');
+mkdirSync(thoaiOut, { recursive: true });
+const giuThoai = new Set(thoai);
+for (const t of readdirSync(thoaiOut)) if (!giuThoai.has(t)) rmSync(join(thoaiOut, t), { force: true });
+let thoaiTong = 0;
+for (const t of thoai) {
+  ghi(join(thoaiOut, t), readFileSync(join(THOAI_SRC, t)));
+  thoaiTong += statSync(join(THOAI_SRC, t)).size;
+}
+ghi(
+  THOAI_TS,
+  `// Sinh bởi web/scripts/am.mjs từ design/am/thoai/ — không sửa tay (\`npm run am\`).
+// Mã âm thoại truyện có file (R-AM-11); file ở public/am/thoai/<mã>.mp3.
+
+export const AM_THOAI: readonly string[] = [${list(thoai.map((t) => t.slice(0, -4)))}];
+`,
+);
+console.log(`am: ${thoai.length} âm thoại truyện (${(thoaiTong / 1024 / 1024).toFixed(2)} MB) → public/am/thoai/`);

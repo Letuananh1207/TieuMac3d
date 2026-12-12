@@ -73,6 +73,11 @@ export function phatTu(t: Pick<Tu, 'id' | 'am' | 'amCau'>, cau = false): boolean
   return true;
 }
 
+/** Phát âm theo đường dẫn (âm thoại truyện — R-AM-11): dùng chung `<audio>` với âm từ, mỗi lúc một âm. */
+export function phatAm(src: string): void {
+  play(src);
+}
+
 /** Dừng âm đang phát (app xuống nền, đóng màn). */
 export function dungAm(): void {
   pending = null;

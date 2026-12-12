@@ -3,24 +3,24 @@
  * đang chờ → "Nói chuyện" mở **thẳng cảnh** (bỏ qua thoại gọn); cảnh tự mở khi vào cảnh 3D (đò, đêm đầu); câu chọn / Nghe thanh / chọn viện
  * **bản tạm trên khung thoại có sẵn** (thiết kế đợt B chờ); hỏi "请问" / chào "你好" thêm vào thoại NPC Học Viện khi đang làm việc truyện;
  * trả Tuần 1 → thẻ chương "Năm 1 · Chương 1 — Chép Ruộng". Ghi qua `nhiemVu.ap` (sự kiện `truyen:<cảnh>`, nhận việc, chọn viện) — không
- * lưu câu sai (V-206). Âm thoại (R-AM-11) chỉ phát khi đã đóng gói (`AM_THOAI` rỗng tới nhiệm vụ 4 → im lặng). `main.ts` gọi vài hàm.
+ * lưu câu sai (V-206). Âm thoại (R-AM-11): câu có âm đóng gói (`zones/truyen/am.g.ts`) tự phát một lần khi hiện (`hien`), mỗi lúc một âm;
+ * thiếu âm → chỉ hiện chữ. `main.ts` gọi vài hàm.
  */
 import type { TrialStore } from './bridge/browserStore';
 import { getNhiemVu } from './bridge/nhiemVuBridge';
 import type { NhiemVu } from './nhiemVu';
 import type { NpcSpec, SceneSpec } from './scene/spec';
-import type { Dialog, DialogChoice } from './zones/dialogs';
+import { phatAm } from './ui/amTu';
+import type { Dialog, DialogChoice, DialogLine } from './zones/dialogs';
 import { maNgayVN } from './zones/gioVN';
 import type { NvAct } from './zones/nhiemVu/luu';
+import { amThoaiPath, coAmThoai } from './zones/truyen/am';
 import { dungNgheThanh, dungThoai, type ThoaiTruyen } from './zones/truyen/canh';
 import { su, TEN_NPC_TRUYEN, type CanhTruyen, type Phan } from './zones/truyen/hoi1';
 import { loiChao, loiChonVien, loiHoi, loiSauVien, NUT_CHAO, NUT_HOI, nutVien, THE_CHUONG } from './zones/truyen/hoi1Sau';
 import { canhTai, canhTuDong, demSu, HOI_CAN, quyOCong, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
 import { cham, taoLuot, type Luot } from './zones/truyen/ngheThanh';
 import { CHAO_CAN, demLoiChao, diemChuong, haiGoiY, laVien, vienTheoMa, type KetQuaLe, type VienMa } from './zones/truyen/vien';
-
-/** Mã âm thoại đã đóng gói (R-AM-11) — nhiệm vụ 4 thay bằng danh sách sinh `zones/truyen/am.g.ts`; rỗng = chưa có âm. */
-const AM_THOAI: ReadonlySet<string> = new Set<string>();
 
 /** Học Viện — nơi hỏi / chào tính (R-TRUYEN-7, R-VIEN-4). */
 const HOC_VIEN = 'tong-mon';
@@ -70,6 +70,9 @@ interface Dang {
 
 export class Truyen {
   private dang: Dang | null = null;
+  /** mã âm từng câu của khung đang mở + câu đã tự phát (R-AM-11 — mỗi câu một lần) */
+  private am: Readonly<Record<string, string>> = {};
+  private daPhat = new Set<string>();
 
   constructor(private readonly host: TruyenHost) {
     (window as unknown as Record<string, unknown>).__hocXaTruyen = {
@@ -177,9 +180,24 @@ export class Truyen {
     if (p.k === 'thoai') t = dungThoai(ma, d.c.npc, ten, p.nhip);
     else if (p.k === 'nghe') {
       d.luot = taoLuot(Math.random, p.so, p.amTiet);
-      t = dungNgheThanh(ma, d.c.npc, ten, d.luot, Math.random, (m) => AM_THOAI.has(m), p.tag);
+      t = dungNgheThanh(ma, d.c.npc, ten, d.luot, Math.random, coAmThoai, p.tag);
     } else t = this.khungVien(ma, d);
+    this.am = t.am;
+    this.daPhat = new Set();
     return t.dialog;
+  }
+
+  /**
+   * Câu [line] của khung thoại NPC [npc] vừa hiện (`main.ts` gọi khi mở / chọn): câu có âm đóng gói → tự phát một lần (R-AM-11); thiếu
+   * âm hoặc không phải khung truyện → im.
+   */
+  hien(npc: string, line: DialogLine | null): void {
+    if (!line || this.dang?.c.npc !== npc || this.daPhat.has(line.id)) return;
+    const ma = this.am[line.id];
+    const src = ma ? amThoaiPath(ma) : null;
+    if (!src) return;
+    this.daPhat.add(line.id);
+    phatAm(src);
   }
 
   private mo(): void {

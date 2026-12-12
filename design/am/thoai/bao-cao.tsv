@@ -1,0 +1,43 @@
+# Mỗi tệp âm: nguồn (kokoro | cosyvoice) + điểm máy chấm (am_cham.py — máy nghe "mức:nghe ra"; vút cuối = số bán
+# cung âm tiết cuối của âm từ đi lên) + sửa (Kokoro: chỗ máy đọc chữ khác pinyin sổ → đã đọc theo sổ). Sinh bởi am-tu.sh
+loại	tệp	chữ	pinyin	nguồn	máy nghe	vút cuối	sửa
+cau	hoi1-chao.mp3	你好！	nǐ hǎo!	kokoro			
+cau	hoi1-hao.mp3	好！	hǎo!	kokoro			
+cau	hoi1-cam-on-nghe.mp3	谢谢你听我说。	xièxie nǐ tīng wǒ shuō.	kokoro			
+cau	hoi1-cam-on.mp3	谢谢！	xièxie!	kokoro			
+cau	hoi1-khong-co.mp3	不客气。	bú kèqi.	kokoro			
+cau	hoi1-tam-biet.mp3	再见！	zàijiàn!	kokoro			
+cau	hoi1-xin-loi.mp3	对不起！	duìbuqǐ!	kokoro			
+cau	hoi1-khong-sao.mp3	没关系。	méi guānxi.	kokoro			
+cau	hoi1-ten-gi.mp3	你叫什么名字？	nǐ jiào shénme míngzi?	kokoro			
+cau	hoi1-ten-gi-cham.mp3	你，叫，什么，名字？	nǐ… jiào… shénme… míngzi?	kokoro			
+cau	hoi1-toi-ten.mp3	我叫。	wǒ jiào …	kokoro			
+cau	hoi1-ras-vui.mp3	很高兴认识你。	hěn gāoxìng rènshi nǐ.	kokoro			
+cau	hoi1-chao-thay.mp3	老师好！	lǎoshī hǎo!	kokoro			
+cau	hoi1-moi-ngoi.mp3	请坐。	qǐng zuò.	kokoro			
+cau	hoi1-hoi-lai.mp3	请问，你说什么？	qǐngwèn, nǐ shuō shénme?	kokoro			
+cau	hoi1-mon-an.mp3	包子，米饭，茶	bāozi · mǐfàn · chá	kokoro			
+cau	hoi1-ten.mp3	名字	míngzi	kokoro			
+cau	hoi1-hoc-sinh.mp3	我是学生。	wǒ shì xuéshēng.	kokoro			sheng1: máy ㄕㄥ5 → sổ ㄕㄥ1
+cau	hoi1-la-thay.mp3	我是老师。	wǒ shì lǎoshī.	kokoro			
+cau	hoi1-an-com-chua.mp3	你吃饭了吗？	nǐ chīfàn le ma?	kokoro			
+cau	hoi1-may-tuoi.mp3	你几岁？	nǐ jǐ suì?	kokoro			
+cau	hoi1-muoi-tuoi.mp3	我十岁！	wǒ shí suì!	kokoro			
+cau	hoi1-hoi-dau.mp3	请问。	qǐngwèn…	kokoro			
+cau	hoi1-bon-thanh.mp3	妈，麻，马，骂。	mā · má · mǎ · mà	kokoro			
+tu	thanh-ma1.mp3	妈	mā	kokoro			
+tu	thanh-ma2.mp3	麻	má	kokoro			
+tu	thanh-ma3.mp3	马	mǎ	kokoro			
+tu	thanh-ma4.mp3	骂	mà	kokoro			
+tu	thanh-ba1.mp3	八	bā	kokoro			
+tu	thanh-ba2.mp3	拔	bá	kokoro			
+tu	thanh-ba3.mp3	把	bǎ	kokoro			
+tu	thanh-ba4.mp3	爸	bà	kokoro			
+tu	thanh-da1.mp3	搭	dā	kokoro			
+tu	thanh-da2.mp3	答	dá	kokoro			
+tu	thanh-da3.mp3	打	dǎ	kokoro			
+tu	thanh-da4.mp3	大	dà	kokoro			
+tu	thanh-yi1.mp3	衣	yī	kokoro			
+tu	thanh-yi2.mp3	姨	yí	kokoro			
+tu	thanh-yi3.mp3	椅	yǐ	kokoro			
+tu	thanh-yi4.mp3	意	yì	kokoro			
