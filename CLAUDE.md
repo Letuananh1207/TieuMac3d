@@ -1,13 +1,18 @@
 # Học Xá 3D (TieuMac3d)
 
-App mobile thử nghiệm: một "học xá" low-poly 3D, người dùng điều khiển một nhân vật đi trong sân, đến gần lớp
-học thì hiện thẻ mời vào học chữ Hán. Giao diện **tiếng Việt**; trả lời người dùng bằng tiếng Việt. Người dùng là
+App mobile **dạy tiếng Trung** cho người Việt (như Ninchanese / Duolingo: nghe, nói, pinyin + thanh điệu, từ vựng,
+mẫu câu, ngữ pháp, hội thoại theo HSK 3.0 — chữ Hán chỉ là một phần) trong một thế giới cổ trang low-poly 3D **nhiều
+người chơi, có tương tác** (kiểu 摩尔庄园): người chơi đi lại, gặp nhau, học và chơi cùng nhau. Kịch bản đang chốt:
+`docs/y_tuong/2026-12-12-kich-ban-hoc-vien.md` (V-355). Giao diện **tiếng Việt**; trả lời người dùng bằng tiếng Việt. Người dùng là
 dev Flutter chưa làm game: mỗi khi chọn thư viện / cách làm, giải thích ngắn vì sao; chỗ cần quyết định thì hỏi.
 
 - `web/` — scene 3D: three.js + TypeScript + Vite, build ra file tĩnh, **chạy offline (không CDN)**.
 - `app/` — Flutter (Android, iOS, **web**), hiển thị scene bằng WebView (`flutter_inappwebview`; Android / iOS qua
   `InAppLocalhostServer`, web nạp thẳng asset — `app/lib/scene/scene_server.dart`). Không làm bản desktop.
-- Làm theo mốc; xong mốc nào báo người dùng rồi mới sang mốc sau. Không multiplayer / đăng nhập / backend.
+- Làm theo mốc; xong mốc nào báo người dùng rồi mới sang mốc sau. **Định hướng nhiều người chơi** (người dùng
+  2026-12-11): được tính tới backend, tài khoản, kênh mạng — nhưng phần mạng / đăng nhập / máy chủ phải có kế hoạch
+  `/lead` + quyết định riêng (kiến trúc, an toàn trẻ em, pháp lý game trực tuyến G1) trước khi code; tới lúc đó app vẫn chạy
+  offline được (người chơi ảo / NPC lấp chỗ).
 
 ## Nguồn sự thật ngoài code
 
