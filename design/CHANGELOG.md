@@ -3,6 +3,15 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.7 — Hình ruộng lúa: bó mạ, liềm, bông lúa, dấu giọt nước, dấu lấp lánh (V-335)
+
+- Loại: dữ liệu (hình minh hoạ) · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-06-hinh-ruong-lua.md`.
+- Hình (5): `icons/nguon/{bo-ma,liem,bong-lua,dau-giot-nuoc,dau-lap-lanh}.png` (512) + `icons/xuat/*.webp` (160); dòng `icons/hinh.json` nhóm `nut-noi`, đợt 5.
+- Cách làm: Gemini (Claude Desktop lái Chrome), một ảnh lưới 3 × 2 neo đàn tranh + `gieo` + `tuoi`; câu lệnh = khối chung + 5 khối ô của phiếu gộp một lần. Người dùng chốt cả 5 bản đầu.
+- Ghi chú cho phiên code: thay SVG giữ chỗ — `SEEDLINGS` → `bo-ma`, `SICKLE` → `liem` (`web/src/ui/vuonIcons.ts`), `DROP` → `dau-giot-nuoc`, `SPARKLE` → `dau-lap-lanh` (`web/src/ui/cropArt.ts`);
+  `bong-lua` cho bông lúa bay vào Túi đồ + thẻ món Lúa. Ô Giữ nước giữ `tuoi`. Dấu lấp lánh hơi nhạt ở 18 px — xem trên máy, cần thì xin làm lại.
+- Không giao diện / chuỗi / token mới. Luật: R-HUD-4 (không chữ).
+
 ## 2026-12-12.6 — Chợ quê gộp: ba sạp một màn (Sạp hạt giống · Sạp con giống · Quầy thu mua), mua / bán, thiếu tiền, đủ trần, kho trống (V-335)
 
 - Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-05-cho-que.md` (tuỳ chọn — người dùng chọn vẽ 2026-12-12).

@@ -4367,6 +4367,61 @@
       ],
       "cau_lenh": "Lưới Gemini một ảnh (Long Cung 5 × 3 · cờ + đàn 4 × 2), kiểu tranh vẽ mềm theo bộ trò Cung Ngọc — người dùng chọn giữ 2026-12-03.",
       "ngay": "2026-12-03"
+    },
+    {
+      "ma": "bo-ma",
+      "nhom": "nut-noi",
+      "dot": 5,
+      "mo_ta": "Cấy — bó mạ xanh non, gốc buộc lạt rơm, rễ dính bùn (ô Cấy, V-335)",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini một ảnh 3 × 2 (ô 6 trống), neo đàn tranh + gieo + tưới, kiểu đất sét mềm — câu lệnh phiếu 2026-12-06-hinh-ruong-lua (V-335).",
+      "ngay": "2026-12-12"
+    },
+    {
+      "ma": "liem",
+      "nhom": "nut-noi",
+      "dot": 5,
+      "mo_ta": "Gặt — liềm cán gỗ, lưỡi sắt cong, kèm bông lúa vàng (ô giữa Gặt, V-335)",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini một ảnh 3 × 2 (ô 6 trống), neo đàn tranh + gieo + tưới, kiểu đất sét mềm — câu lệnh phiếu 2026-12-06-hinh-ruong-lua (V-335).",
+      "ngay": "2026-12-12"
+    },
+    {
+      "ma": "bong-lua",
+      "nhom": "nut-noi",
+      "dot": 5,
+      "mo_ta": "Lúa — ba bông lúa chín trĩu hạt, cuống buộc chung (bay vào Túi đồ, thẻ món Lúa, V-335)",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini một ảnh 3 × 2 (ô 6 trống), neo đàn tranh + gieo + tưới, kiểu đất sét mềm — câu lệnh phiếu 2026-12-06-hinh-ruong-lua (V-335).",
+      "ngay": "2026-12-12"
+    },
+    {
+      "ma": "dau-giot-nuoc",
+      "nhom": "nut-noi",
+      "dot": 5,
+      "mo_ta": "Dấu thửa tới lượt giữ nước — giọt nước xanh trong (18–22 px, V-335)",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini một ảnh 3 × 2 (ô 6 trống), neo đàn tranh + gieo + tưới, kiểu đất sét mềm — câu lệnh phiếu 2026-12-06-hinh-ruong-lua (V-335).",
+      "ngay": "2026-12-12"
+    },
+    {
+      "ma": "dau-lap-lanh",
+      "nhom": "nut-noi",
+      "dot": 5,
+      "mo_ta": "Dấu thửa chín — sao bốn cánh vàng đất sét (18–22 px, V-335)",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini một ảnh 3 × 2 (ô 6 trống), neo đàn tranh + gieo + tưới, kiểu đất sét mềm — câu lệnh phiếu 2026-12-06-hinh-ruong-lua (V-335).",
+      "ngay": "2026-12-12"
     }
   ]
 }
