@@ -358,3 +358,11 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Ô ba kiểu đáp (câu Việt + hình phân giọng) | `ThoaiTrung-ba-kieu-*` | `#F2B33D`, `#5B6BD6`, `#3E8C6A` |
 | Nút "Bỏ qua" nhỏ góc khung thoại | `ThoaiTrung-*` | slate 6 % |
 | Nói theo trong khung thoại (dùng lại `tt-mic`) | `ThoaiTrung-noi-*` | son |
+
+## Thêm ở 2026-12-12.4 (trò Nghe thanh, V-363)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Ô thanh điệu (màu viện + hình viện + số thanh + âm tiết có dấu + đường cao độ) | `NgheThanh-*` | Rùa `#2E8C7A` · Sóng `#D9781E` · Chép `#C24A3A` · Thác `#4B4A8C` |
+| Hình viện tròn (dấu thanh trong nước, 16–20) — dùng chung cho Lễ Bốn Chuông | `NgheThanh-*` | màu viện |
+| Nút "Nghe lại" của trò (loa cam `mn-loa` trong viên kem) + trạng thái đang phát | `NgheThanh-vao-*`, `-phat-*` | kem `#C99D74` |
+| Dải 8 chấm tiến độ lượt | `NgheThanh-*` | `#2E9E64`, `#C9BBA8`, son |

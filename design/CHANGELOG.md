@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.4 — Trò Nghe thanh: bốn ô thanh theo viện, nghe lại, đúng / sai hiện đáp án, kết quả đạt / trượt (Hồi 1, V-363)
+
+- Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-tro-nghe-thanh.md` (kế hoạch `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 12).
+- Artboard (11): `NgheThanh-{vao,phat,dung,sai,cuoi,dat,truot,roi-van,giam}-ngang`, `NgheThanh-{vao,dat}-doc`. Ảnh `screens/NgheThanh-*.png`. Đặc tả `docs/screen_specs.md` mục "Trò Nghe thanh".
+- Chốt chính: dùng lại nguyên bộ trò Cung Ngọc (nền đáy biển, ô đề mây, ô điểm = lượt n / 8, ×, Nhạc / Tiếng, thẻ kết quả, Rời ván?); mới: nút "Nghe lại" (loa cam trong viên kem), 8 chấm tiến độ,
+  bốn ô thanh màu bốn viện (Rùa ngọc lam · Sóng cam · Chép son · Thác tím than — theo bảng viện trong kịch bản) + hình viện + số thanh + âm tiết có dấu + đường cao độ. Sai → hiện ô đúng, đi tiếp.
+  Sao 8/8 = 3, 7/8 = 2, 6/8 = 1. Đạt: nút chính "Tiếp" về mạch truyện; trượt: "Chơi lại" nổi bật.
+- Chuỗi `ngheThanh*` (15 khoá), dùng lại `tro*`. Không token mới (màu viện ghi ở thành phần — Lễ Bốn Chuông nên dùng lại cùng màu / hình). Thành phần: `docs/components.md` "Thêm ở 2026-12-12.4".
+- Luật: theo R-TRO-21 (chờ sổ), R-TRO-9/13/14, R-HUD-4, R-MAN-1, V-206. **Lệch nhẹ với R-TRO-13**: câu báo sai đổi thành "Chưa đúng — đây là {âm} · thanh {n}" (trò này sai là đi tiếp, không
+  thử lại) — phiên code ghi vào R-TRO-21 khi chép sổ. Ghi chú cho phiên code: bốn ô không nhận chạm khi âm đang phát; phím 1–4 chọn thanh.
+- Canvas còn trống 8 / 512 chỗ.
+
 ## 2026-12-12.3 — Khung thoại tiếng Trung: câu NPC + loa, câu đáp, nhắc vàng khi sai, Nói theo, ba kiểu đáp (Hồi 1, V-363)
 
 - Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-thoai-tieng-trung.md`.

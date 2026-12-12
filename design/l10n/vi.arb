@@ -3450,5 +3450,65 @@
   "talkSayAgain": "Nói lại",
   "@talkSayAgain": {
     "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "ngheThanhDe": "Nghe — thanh mấy?",
+  "@ngheThanhDe": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhReplay": "Nghe lại",
+  "@ngheThanhReplay": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhPlaying": "Đang phát…",
+  "@ngheThanhPlaying": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhTone": "Thanh {n}",
+  "@ngheThanhTone": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhVien": "viện {ten}",
+  "@ngheThanhVien": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhRight": "Chính xác! {am} · thanh {n}",
+  "@ngheThanhRight": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhWrong": "Chưa đúng — đây là {am} · thanh {n}",
+  "@ngheThanhWrong": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhLast": "Lượt cuối",
+  "@ngheThanhLast": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhScore": "âm đúng",
+  "@ngheThanhScore": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhNeed": "cần 6 / 8 để qua",
+  "@ngheThanhNeed": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhFail": "Chưa qua — nghe lại nhé",
+  "@ngheThanhFail": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhPicked": "bạn chọn thanh {n}",
+  "@ngheThanhPicked": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhList": "Âm trong ván",
+  "@ngheThanhList": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhChip": "Nghe thanh",
+  "@ngheThanhChip": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "ngheThanhLeaveBody": "Đang ở lượt {n} / 8 — điểm ván sẽ mất.",
+  "@ngheThanhLeaveBody": {
+    "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
   }
 }

@@ -1959,3 +1959,35 @@ Tổng ≈ 25 s nếu đọc nhanh. Luật: R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHI
 - Máy tính: phím 1 / 2 / 3 chọn đáp (ô phím nhỏ `phimNho`, R-DIEU-9), R = nghe lại, Space / Enter = Tiếp, Esc = Bỏ qua.
 - Ảnh `screens/ThoaiTrung-*.png`. Nguồn `source/ThoaiTrung-*.dc.html`. Chuỗi: `talkReplay`, `talkSayAfter`, `talkTryAgain`, `talkHint`, `talkSayHint`,
   `talkRecording`, `talkSecondsLeft`, `talkListenSelf`, `talkListenModel`, `talkSayAgain`; có sẵn "Nói chuyện", "Bỏ qua", "Tiếp".
+
+## Trò Nghe thanh — 4 thanh điệu · artboard `NgheThanh-{vao,phat,dung,sai,cuoi,dat,truot,roi-van,giam}-ngang.dc.html`, `NgheThanh-{vao,dat}-doc.dc.html` · từ mục 2026-12-12.4
+
+- Mục đích: phiếu `docs/phieu_thiet_ke/2026-12-12-tro-nghe-thanh.md` (kế hoạch `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 12, V-363). Mở khi Mặc Ông dạy bốn thanh,
+  chuông Rùa (Lễ Bốn Chuông), tuần 2. Luật R-TRO-21 (chờ sổ), R-TRO-9/13/14, R-HUD-4, R-MAN-1, V-206.
+- **Khung** = bộ trò Cung Ngọc (mục "Trò Cung Ngọc"): ngang 844 × 390, nền đáy biển `nen.webp`; dọc 390 × 844 = khung ngang co 0,462 giữa màn, phần thừa là nền kéo dài (R-TRO-9).
+  Góc phải: ô điểm `o-diem` 50 × 46 tại (707; 10) ghi **lượt** "n / 8" 12/800 `#8A5A3B`; nút × `nut-dong` 42 tại (764; 12); Nhạc / Tiếng tròn 34 kem tại (764; 60 / 98).
+- **Chấm tiến độ** (62; 24): 8 chấm 16 khe 5 — đúng = ngọc `#2E9E64` viền trắng 2; sai = xám `#C9BBA8`; lượt hiện tại = kem `#FFF6E2` viền son 2,5 + quầng son 25 %; chưa = trắng 55 %.
+- **Ô đề** mây `khung-de` 290 × 72 giữa (x 277, y 8): "Nghe — thanh mấy?" Lora 21/700 `#6B4A3A`. Không chữ Hán, không lộ âm tiết.
+- **Nút "Nghe lại"** giữa, đỉnh 86: viên kem (`#FFFBF1→#F6E8CF`, viền `#C99D74` 2, bóng đáy 3) đệm 4 16 4 4: loa cam `mn-loa` 52 + "Nghe lại" 15/800 `#8A5A3B`. Âm tiết **tự phát
+  khi lượt mở**; chạm = phát lại, không giới hạn. **Đang phát**: hai vòng sóng vàng `rgba(255,214,120,.9 / .5)` 76 / 96 quanh loa, nhãn "Đang phát…"; bốn ô mờ 60 % và chưa nhận chạm tới khi
+  âm phát xong (≈ 1 s).
+- **Bốn ô thanh** một hàng tại (68; 196), mỗi ô 168 × 156 khe 12, bo 20, nền `#FFFBF2→#FBF3E1`, viền 2 màu viện 33 %, bóng đáy 4; dải đầu 30 màu nhạt của viện. Trong ô (giữa): hình viện tròn 20
+  + "Thanh n" 13/800 màu viện · âm tiết của lượt mang dấu thanh của ô Lora 40/700 `#5B3B26` (bā · bá · bǎ · bà) · **đường cao độ** 88 × 40 (lưới 5 bậc mảnh, nét 4 màu viện: 1 ngang cao,
+  2 lên chéo, 3 xuống rồi lên, 4 xuống mạnh) · "viện {Tên}" 11,5/700. Nhấn: ô lún 3.
+  Màu viện (thanh 1–4): **Rùa** `#2E8C7A` / nhạt `#DDF0EA` · **Sóng** `#D9781E` / `#FCEBD8` · **Chép** `#C24A3A` / `#F9E1DC` · **Thác** `#4B4A8C` / `#E4E3F2`. Hình viện trắng trên tròn màu: rùa trên
+  mặt nước phẳng · sóng vút lên · cá uốn chữ V · thác gãy khúc. Phân biệt bằng số thanh + hình + đường cao độ, không chỉ màu.
+- **Đúng**: ô chọn viền `#2E9E64` 3 + quầng 5 xanh 22 % + ✓ tròn 28 góc trên phải; ô khác mờ 45 %; quầng xanh quanh ô đề; viên "Chính xác! {âm} · thanh {n}" (nền `#E5F6EC` viền xanh 2,
+  14/800) đỉnh 152, 1,3 s; ô điểm nảy 1,14 + "+1" xanh; chấm lượt thành xanh → lượt sau.
+- **Sai**: ô đề rung ngang ±5 px 320 ms + quầng son; ô chọn viền son `#D44A3A` 3 + × tròn 28; **hiện đúng**: ô đúng viền xanh + ✓; viên son "Chưa đúng — đây là {âm} · thanh {n}" (nền
+  `#FFE9E4`); âm phát lại 1 lần; 1,6 s rồi đi tiếp (không chặn, không lưu sai, không hỏi lại — V-206); chấm lượt xám.
+- **Lượt cuối**: viên son "Lượt cuối" 11/800 cạnh ô điểm. Trả lời xong → 1,3 s → thẻ kết quả.
+- **Thẻ kết quả** = thẻ Cung Ngọc 600 × 340: chip "Nghe thanh"; sao 8/8 = 3 · 7/8 = 2 · 6/8 = 1 (bật 120 / 250 / 380 ms); "x / 8 âm đúng"; cột phải "Âm trong ván" (8 dòng cuộn: âm Lora 19 · hình
+  viện 16 · "thanh n" · âm sai chữ son + "· bạn chọn thanh m" + viên "sai" · loa 15 nghe lại).
+  **Đạt** (≥ 6/8): ô đề "Hoàn thành!"; nút son **"Tiếp ›"** (về mạch truyện) · kem "Chơi lại". **Trượt** (< 6/8): ô đề rộng 330 "Chưa qua — nghe lại nhé" Lora 19; sao xám; dòng son "cần 6 / 8 để qua";
+  nút son **"Chơi lại"** 210 (ván mới ngay) · kem "Rời ván".
+- **Rời ván?** (chạm × giữa ván): thẻ kem 320 × 210 giữa màn + ô đề mây 220 "Rời ván?"; "Ván này không được tính." 15/700 + "Đang ở lượt n / 8 — điểm ván sẽ mất." 12,5; "Ở lại" son · "Rời ván" kem.
+- **Giảm chuyển động**: không rung, không nảy, không pháo giấy, sao hiện ngay, vòng sóng loa đứng yên — chỉ đổi viền / màu + chữ.
+- Máy tính: phím 1–4 chọn thanh (ô phím nhỏ `phimNho`, R-DIEU-9), R = nghe lại, Esc = Rời ván?.
+- Ảnh `screens/NgheThanh-*.png`. Nguồn `source/NgheThanh-*.dc.html`. Chuỗi: `ngheThanhDe`, `ngheThanhReplay`, `ngheThanhPlaying`, `ngheThanhTone`, `ngheThanhVien`, `ngheThanhRight`,
+  `ngheThanhWrong`, `ngheThanhLast`, `ngheThanhScore`, `ngheThanhNeed`, `ngheThanhFail`, `ngheThanhPicked`, `ngheThanhList`, `ngheThanhChip`, `ngheThanhLeaveBody`; dùng lại `troDone`, `troReplay`,
+  `troStay`, `troLeave`, "Tiếp".
