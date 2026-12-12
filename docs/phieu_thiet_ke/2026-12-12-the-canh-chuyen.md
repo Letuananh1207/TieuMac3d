@@ -1,5 +1,5 @@
 # Phiếu: Thẻ cảnh chuyển 2D + 8 tranh (Hồi 1 thử kín — V-363)
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã áp (2026-12-12.2)
 - Đã vẽ: 2026-12-12.2
 - Đợi bởi: docs/tasks/2026-12-12-hoi-1-thu-kin.md (nhiệm vụ 11–14; phiếu này chặn nhiệm vụ 14, `web/src/ui/theCanh.ts`); 3 tranh có thác / sông chờ concept `nen-song-thac` (`2026-12-12-concept-nen-song-thac.md`)
 - Phiếu ảnh 8 tranh: `docs/phieu_thiet_ke/2026-12-12-tranh-hoi-1.md`.
