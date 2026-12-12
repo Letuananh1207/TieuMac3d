@@ -75,7 +75,7 @@ class HocXaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Tiểu Mặc 3D',
+      title: 'Học Viện Tiếng Trung',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,

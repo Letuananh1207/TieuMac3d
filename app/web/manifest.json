@@ -1,11 +1,11 @@
 {
-    "name": "Tiểu Mặc 3D",
-    "short_name": "Tiểu Mặc 3D",
+    "name": "Học Viện Tiếng Trung",
+    "short_name": "Học Viện Tiếng Trung",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#141B2C",
     "theme_color": "#141B2C",
-    "description": "Tiểu Mặc 3D — học chữ Hán trong không gian 3D",
+    "description": "Học Viện Tiếng Trung — học tiếng Trung trong thế giới 3D",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
