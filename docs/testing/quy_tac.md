@@ -33,7 +33,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | VAT | học từ vựng từ vật xung quanh (bong bóng, thẻ từ, Sổ từ; nghe rồi tìm đã bỏ — V-250) | [quy_tac/VAT.md](quy_tac/VAT.md) | 7 |
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 10 |
 | VA | va chạm | [quy_tac/VA.md](quy_tac/VA.md) | 7 |
-| NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 13 |
+| NPC | nhân vật không điều khiển | [quy_tac/NPC.md](quy_tac/NPC.md) | 16 |
 | MAT | mắt nhân vật (chớp mắt, mắt theo biểu cảm, con ngươi động) | [quy_tac/MAT.md](quy_tac/MAT.md) | 4 |
 | HUD | chữ trên màn, cỡ bảng giữa màn | [quy_tac/HUD.md](quy_tac/HUD.md) | 6 |
 | HANH | hành trình nhiều vùng | [quy_tac/HANH.md](quy_tac/HANH.md) | 9 |
@@ -41,11 +41,11 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | GIAO | khu giao lưu Kỳ Văn Uyển (Ngũ Tử Kỳ) | [quy_tac/GIAO.md](quy_tac/GIAO.md) | 5 |
 | MANG | hái măng sau mưa — **tạm cất (V-360)** (vùng Thung Trúc Gió Hát đã bỏ; măng trong túi giữ) | [quy_tac/MANG.md](quy_tac/MANG.md) | 4 |
 | CAM | đàn cầm ở bờ ao Hậu Sơn (Học Viện Vũ Môn — V-360) | [quy_tac/CAM.md](quy_tac/CAM.md) | 4 |
-| TRO | trò chơi từ vựng 2D theo vùng: chỗ vào, màn + khoá màn, ván + sao, Câu cá, Đưa cá về hang, Xâu chuỗi ngọc, Mò ngọc trai, âm thanh + hiệu ứng + luồng kết thúc, nhạc nền + tiếng + hiệu ứng riêng từng trò (Long Cung — HSK 4; 2 trò vòng học Lão Trúc; cả Ngũ Tử Kỳ, Đàn cầm) | [quy_tac/TRO.md](quy_tac/TRO.md) | 19 |
+| TRO | trò chơi từ vựng 2D theo vùng: chỗ vào, màn + khoá màn, ván + sao, Câu cá, Đưa cá về hang, Xâu chuỗi ngọc, Mò ngọc trai, âm thanh + hiệu ứng + luồng kết thúc, nhạc nền + tiếng + hiệu ứng riêng từng trò (Long Cung — HSK 4; 2 trò vòng học Lão Trúc; cả Ngũ Tử Kỳ, Đàn cầm) | [quy_tac/TRO.md](quy_tac/TRO.md) | 21 |
 | DIEM | điểm trò chơi riêng từng trò (Vảy cá, Quân cờ, Nốt nhạc…) + đổi quà ở NPC chủ trò | [quy_tac/DIEM.md](quy_tac/DIEM.md) | 7 |
 | NHAC | chỗ ngồi trà lâu + tiểu nhị mang trà (nhạc nền map đã bỏ — V-355) | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 2 |
 | CHAT | trò chuyện kênh chung | [quy_tac/CHAT.md](quy_tac/CHAT.md) | 3 |
-| AM | âm thanh trong cảnh, âm trò chơi đóng gói + trộn, ngâm bia, tiếng con vật, nền theo vùng | [quy_tac/AM.md](quy_tac/AM.md) | 10 |
+| AM | âm thanh trong cảnh, âm trò chơi đóng gói + trộn, ngâm bia, tiếng con vật, nền theo vùng | [quy_tac/AM.md](quy_tac/AM.md) | 11 |
 | AO | ao cảnh trong học viện: cho cá ăn (Mặc Trì Thuỷ Tạ) | [quy_tac/AO.md](quy_tac/AO.md) | 1 |
 | NHA | nhà của ta: nhà riêng, vườn, trang trí | [quy_tac/NHA.md](quy_tac/NHA.md) | 7 |
 | TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 9 |
@@ -57,6 +57,8 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | BIEU | biểu cảm nhân vật | [quy_tac/BIEU.md](quy_tac/BIEU.md) | 3 |
 | NV | nhân vật chính: giới tính Nam / Nữ (chọn một lần, người chơi cũ giữ Nam, model theo giới) | [quy_tac/NV.md](quy_tac/NV.md) | 4 |
 | NHIEM | tuyến nhiệm vụ theo mục tiêu HSK: chương chính (Bộ thủ → HSK n), việc phụ của NPC, câu đố trong thoại, danh hiệu, dấu chỉ đường | [quy_tac/NHIEM.md](quy_tac/NHIEM.md) | 11 |
+| TRUYEN | mạch truyện Hồi 1 "Ngược dòng" (Học Viện Vũ Môn, năm 1): ba chương Tuần 1–3 thay Chương 0, thoại tiếng Trung, thẻ cảnh chuyển, ba kiểu đáp, cảnh chờ ở NPC, Mặc Ông dạy bốn thanh, việc truyện | [quy_tac/TRUYEN.md](quy_tac/TRUYEN.md) | 7 |
+| VIEN | bốn viện = bốn thanh, Lễ Bốn Chuông (chọn viện), Vảy (điểm viện), Trăm Lời Chào | [quy_tac/VIEN.md](quy_tac/VIEN.md) | 4 |
 | TUI | túi đồ | [quy_tac/TUI.md](quy_tac/TUI.md) | 1 |
 | TP | trang phục: sách mẫu, mua, mặc / cởi, đồ đang mặc, Tiệm May | [quy_tac/TP.md](quy_tac/TP.md) | 7 |
 | MAN | màn hình | [quy_tac/MAN.md](quy_tac/MAN.md) | 2 |
