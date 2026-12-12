@@ -69,6 +69,9 @@ describe('Tạp hoá — chưởng quỹ Phúc đại thúc (V-253)', () => {
     expect(d.name).not.toMatch(/\p{Script=Han}/u);
     const xem = d.lines[0].choices.find((c) => c.text === 'Cho xem hàng')!;
     expect(xem).toMatchObject({ next: null, action: 'tap-hoa' }); // đóng thoại → walletRoom.openShop
+    const ban = d.lines[0].choices.find((c) => c.text === 'Bán măng')!;
+    expect(ban).toMatchObject({ next: null, action: 'ban-mang' }); // R-TIEN-9 (V-362): đóng thoại → walletRoom.banMang
+    expect(d.lines[0].choices).toHaveLength(4);
     const chao = (g: 'nam' | 'nu'): string => xungHoDialog(d, g).lines[0].text;
     expect(chao('nam').startsWith('Công tử vào xem hàng à?')).toBe(true);
     expect(chao('nu').startsWith('Tiểu thư vào xem hàng à?')).toBe(true);

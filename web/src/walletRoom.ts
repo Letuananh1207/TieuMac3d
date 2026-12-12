@@ -16,10 +16,11 @@ import { cleanHome, DECOR_ITEMS, placedCount, type DecorCounts, type DecorItem, 
 import { daMua, khoDong, tuChoi, type KhoDo } from './zones/tapHoaSach';
 import type { GameKind, GameOutcome } from './zones/wallet';
 import { diemLine, type DiemCong, type DiemDong } from './zones/diemTro';
-import { buyTrial, earnTrialDiem } from './zones/walletRules';
+import { buyTrial, earnTrialDiem, mangTrialAct } from './zones/walletRules';
+
 
 export interface WalletRoomHost {
-  bridge: Pick<FlutterBridge, 'earnGame' | 'shopAct'>;
+  bridge: Pick<FlutterBridge, 'earnGame' | 'shopAct' | 'mangAct'>;
   /** kho ví thử khi không có Flutter (R-TIEN-7); `null` = có Flutter → mọi thứ như cũ */
   trial: TrialStore | null;
   /** sách Tạp hoá mở: nhân vật đứng yên, ngừng vẽ (R-TIEN-4) */
@@ -116,11 +117,31 @@ export class WalletRoom {
 
   /** "Cho xem hàng" của chưởng quỹ Phúc đại thúc (R-TIEN-6). */
   handles(c: DialogChoice | undefined): boolean {
-    return c?.action === 'tap-hoa';
+    return c?.action === 'tap-hoa' || c?.action === 'ban-mang';
   }
 
-  act(_c: DialogChoice): void {
-    this.openShop();
+  act(c: DialogChoice): void {
+    if (c.action === 'ban-mang') void this.banMang();
+    else this.openShop();
+  }
+
+  /**
+   * "Bán măng" (R-TIEN-9, V-362): Phúc đại thúc thu hết măng trong túi theo giá cũ (măng 3 / măng to 8 Văn) — luật `sellMang`
+   * (Flutter `mangAct` sell hết; không có Flutter: ví thử). Có tiền → ví hiện "+n · Bán măng" + xu; túi không có măng → báo lỗi.
+   */
+  private async banMang(): Promise<void> {
+    const t = this.host.trial;
+    let r: { ok: boolean; amount?: number; balance?: number } | null;
+    if (t) {
+      const x = mangTrialAct(t.wallet, { act: 'sell', kind: null }, Date.now());
+      t.update(() => x.wallet);
+      r = x.result.ok ? { ok: true, amount: x.result.amount, balance: x.wallet.coins } : { ok: false };
+    } else r = await this.host.bridge.mangAct({ act: 'sell', kind: null });
+    if (r?.ok && typeof r.amount === 'number') {
+      const balance = r.balance ?? this.bal + r.amount;
+      this.bal = balance;
+      this.wallet.push({ amount: r.amount, label: 'Bán măng' }, balance, 0);
+    } else baoLoi('Túi chưa có măng để bán');
   }
 
   private syncTrial(): void {

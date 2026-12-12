@@ -19,7 +19,7 @@ export interface DialogChoice {
   /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `sach-mau` = Tô đại nương mở Sách mẫu trang phục (R-TP-7 — `sachMauGhep.ts`); `alms` = cho
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro' | 'doi-qua' | 'nhiem-vu' | 'cho-que';
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro' | 'doi-qua' | 'nhiem-vu' | 'cho-que' | 'ban-mang';
   /** sạp chợ quê cho `action: 'cho-que'` (R-LANG-5 — `zones/choQue.ts` `SAP_CHO`): mở bảng của sạp đó (ghép khi làng có cảnh) */
   sap?: string;
   /** việc nhiệm vụ cho `action: 'nhiem-vu'` (R-NHIEM-1…7 — `zones/nhiemVu/thoai.ts`, ghép `web/src/nhiemVu.ts`): chọn mục tiêu ·
@@ -288,7 +288,7 @@ export const DIALOGS: Dialog[] = [
       {
         id: 'chao',
         text: '{Goi} vào xem hàng à? Tiệm ta có đủ đồ bày nhà: cây cảnh, đèn lồng, tranh chữ, bàn trà…',
-        choices: [{ text: 'Cho xem hàng', next: null, action: 'tap-hoa' }, { text: 'Tiệm bán những gì?', next: 'tiem' }, BYE],
+        choices: [{ text: 'Cho xem hàng', next: null, action: 'tap-hoa' }, { text: 'Bán măng', next: null, action: 'ban-mang' }, { text: 'Tiệm bán những gì?', next: 'tiem' }, BYE], // 'Bán măng' R-TIEN-9 (V-362)
       },
       {
         id: 'tiem',
@@ -314,7 +314,7 @@ export function checkDialog(d: Dialog): string[] {
   if (!ids.has(d.start)) out.push(`${d.npc}: câu bắt đầu "${d.start}" không có`);
   for (const l of d.lines) {
     // 1–3 lựa chọn; chủ trò có "Đổi quà" được 4 (Chơi · Cách chơi · Đổi quà · Tạm biệt — R-DIEM-5)
-    const max = l.choices.some((c) => c.action === 'doi-qua') ? 4 : 3;
+    const max = l.choices.some((c) => c.action === 'doi-qua' || c.action === 'ban-mang') ? 4 : 3;
     if (l.choices.length < 1 || l.choices.length > max) out.push(`${d.npc}/${l.id}: cần 1–${max} lựa chọn`);
     if (!l.choices.some((c) => c.next === null)) out.push(`${d.npc}/${l.id}: thiếu lựa chọn đóng (Tạm biệt)`);
     for (const c of l.choices) if (c.next !== null && !ids.has(c.next)) out.push(`${d.npc}/${l.id}: "${c.text}" trỏ tới câu không có "${c.next}"`);

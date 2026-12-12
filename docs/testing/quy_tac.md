@@ -48,7 +48,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | AM | âm thanh trong cảnh, âm trò chơi đóng gói + trộn, ngâm bia, tiếng con vật, nền theo vùng | [quy_tac/AM.md](quy_tac/AM.md) | 10 |
 | AO | ao cảnh trong học viện: cho cá ăn (Mặc Trì Thuỷ Tạ) | [quy_tac/AO.md](quy_tac/AO.md) | 1 |
 | NHA | nhà của ta: nhà riêng, vườn, trang trí | [quy_tac/NHA.md](quy_tac/NHA.md) | 7 |
-| TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 8 |
+| TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 9 |
 | VUON | vườn rau ở Nhà của ta: gieo, tưới, thu, bán | [quy_tac/VUON.md](quy_tac/VUON.md) | 14 |
 | NONG | nông trại ở Nhà của ta: chuồng gà, ao cá, chuồng bò con, Cửa hàng + Kho nông trại | [quy_tac/NONG.md](quy_tac/NONG.md) | 20 |
 | LANG | Thôn Hạnh Hoa — làng quê nơi sinh ra: khu nhà riêng (cảnh riêng, cổng ngõ), mở đầu người chơi mới, chợ quê, gia súc làng, thửa ruộng nhà mình, ao cá làng | [quy_tac/LANG.md](quy_tac/LANG.md) | 11 |

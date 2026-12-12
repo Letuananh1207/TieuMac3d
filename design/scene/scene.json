@@ -750,12 +750,6 @@
       "scale": 1.1
     },
     {
-      "kind": "buc-dan",
-      "x": 8.5,
-      "z": 14.3,
-      "rotY": 180
-    },
-    {
       "kind": "den-da",
       "x": 25.6,
       "z": -51.2
@@ -2782,7 +2776,7 @@
   "miniGames": [
     {
       "kind": "dan-cam",
-      "prop": 58,
+      "prop": 57,
       "seat": { "dx": 0, "dz": -1.25, "rotY": 0 },
       "guide": [36.8, -70.5]
     }
