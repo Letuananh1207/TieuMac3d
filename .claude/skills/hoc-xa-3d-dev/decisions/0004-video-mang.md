@@ -24,4 +24,4 @@ cố định, file `.mp4` / `.webm` **trên mạng** (không đóng gói — app
 
 - App cần quyền Internet (Android đã có cho WebView; iOS không cần khai thêm với HTTPS).
 - Chỉ dùng link `https://`.
-- Multiplayer (xem cùng người thật) vẫn ngoài phạm vi (CLAUDE.md) — ghế dư chừa cho sau.
+- Xem cùng người thật: theo định hướng nhiều người chơi (CLAUDE.md, 2026-12-11) — làm khi có phần mạng (kế hoạch + quyết định riêng); tới lúc đó ghế dư chừa sẵn.
