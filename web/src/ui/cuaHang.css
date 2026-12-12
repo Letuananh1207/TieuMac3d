@@ -2,15 +2,16 @@
    quầy gỗ mái ngói đỏ, dải tên giấy cuộn, nút đóng tròn son; tab viên (chọn = son viền ngọc), tab phụ dạng tai hồ sơ; bảng giấy
    kem, thẻ giấy treo dây hơi nghiêng (tên · ô hình · giá / thời gian / thu hoạch); lật trang trên bảng gỗ nhỏ. Chất liệu cùng
    túi đồ "Giấy + son" (bag.css). Cả quầy co theo màn bằng --k (cuaHangPanel.ts). Nút mở: giỏ rau quả mép phải dưới ví. */
+/* 2026-12-12.6: bảng Chợ quê (#choQue, choQuePanel.ts) — cùng quầy, thêm dòng sạp + dải đã bán (cuối file) */
 /* V-171: Cửa hàng nông trại (#cuaHangNong, cuaHangNongPanel.ts) dùng lại nguyên quầy này — khung chung cuaHangKhung.ts */
-:is(#cuaHang,#cuaHangNong){
+:is(#cuaHang,#cuaHangNong,#choQue){
   --wood:#A8714A;--wood-dark:#7E4F31;--paper:#FBF5EA;--paper-2:#F3E9D8;--slot:#EFE3D0;--line:#D6BC9C;--ink:#5B3B26;--muted:#8A6A52;
   --son:#E0533B;--son-dark:#B8392A;--ngoc:#4F9C7E;--tile:#D9583E;--tile-dark:#A93A28;
   position:fixed;z-index:9;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
   padding:var(--sa-top) var(--sa-right) var(--sa-bottom) var(--sa-left);box-sizing:border-box;color:var(--ink);user-select:none;-webkit-user-select:none
 }
-#cuaHang[hidden],#cuaHangDim[hidden],#cuaHangNong[hidden],#cuaHangNongDim[hidden]{display:none}
-:is(#cuaHangDim,#cuaHangNongDim){position:fixed;inset:0;z-index:8;background:rgba(36,50,58,.26)}
+#cuaHang[hidden],#cuaHangDim[hidden],#cuaHangNong[hidden],#cuaHangNongDim[hidden],#choQue[hidden],#choQueDim[hidden]{display:none}
+:is(#cuaHangDim,#cuaHangNongDim,#choQueDim){position:fixed;inset:0;z-index:8;background:rgba(36,50,58,.26)}
 .ch-fit{transform:scale(var(--k,1));pointer-events:auto}
 .ch-stall{position:relative;padding-top:60px;margin:0 34px 6px}
 
@@ -132,6 +133,31 @@
   .ch-sub.folders{flex:1}
   .ch-title{min-width:240px}
   .ch-title h2{font-size:19px}
+}
+
+/* Chợ quê (thiết kế 2026-12-12.6 — ChoQue-*): tab lớn = sạp, dòng sạp (NPC + bán gì) dưới tab, ô xu cạnh tai hồ sơ (dọc: lên dòng sạp),
+   chân Quầy thu mua: dải "đã bán / 60" + thanh 150 */
+#choQue .ch-tab{min-width:0}
+#choQue .ch-row.cho-o:not(.note){font-size:11.5px;gap:4px}
+#choQue .ch-tab .ti{width:26px;height:26px;flex:none;object-fit:contain;pointer-events:none}
+.ch-sapline{display:flex;align-items:center;justify-content:center;gap:6px;margin:-4px 0 8px;font-size:12.5px;font-weight:700;color:#FBEBD6}
+.ch-sapline b{color:#fff}
+.ch-sapline .ch-money{display:none;height:26px;font-size:14px;margin-left:auto;color:var(--ink)}
+.ch-sapline .ch-money b{color:var(--ink)}
+.ch-foot .ch-sold{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.ch-foot .ch-sold .ch-bar{width:150px}
+.ch-empty > svg{flex:none}
+@media (orientation:portrait){
+  #choQue .ch-tabs{gap:6px}
+  #choQue .ch-tab{flex:1;height:58px;flex-direction:column;gap:2px;padding:4px 6px;font-size:13px;border-radius:16px}
+  #choQue .ch-tab .ti,#choQue .ch-tab svg{width:24px;height:24px}
+  #choQue .ch-folder{padding:0 4px;font-size:12.5px;white-space:nowrap}
+  #choQue .ch-head .ch-money{display:none}
+  #choQue .ch-sapline{justify-content:flex-start;padding:0 4px}
+  #choQue .ch-sapline .ch-money{display:flex}
+  #choQue .ch-title{min-width:220px}
+  #choQue .ch-foot{gap:8px 10px}
+  #choQue .ch-foot .ch-sold{width:100%;align-items:center}
 }
 
 /* nút mở: giỏ rau quả trong đĩa kính sương + nhãn, mép phải dưới ví */

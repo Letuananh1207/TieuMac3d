@@ -557,6 +557,7 @@ async function boot(): Promise<void> {
       if (c && lopHoc.handles(c)) afterSay = () => lopHoc.act(c); // lớp học: chọn cấp / buổi / kiểm tra (R-LOP-2)
       if (c && sachMau.handles(c)) afterSay = () => sachMau.act(c); // Tô đại nương mở Sách mẫu trang phục (R-TP-7)
       if (c && walletRoom.handles(c)) afterSay = () => walletRoom.act(c); // Phúc đại thúc mở Tạp hoá (R-TIEN-6)
+      if (c?.action === 'cho-que' && garden) afterSay = () => void garden.openCho(c.sap); // NPC sạp mở bảng Chợ quê đúng tab (R-LANG-5)
       if (c?.action === 'tro' && c.tro) afterSay = troChon(c.tro, !!c.troCach); // chủ trò Long Cung: Chơi / Cách chơi (V-264, R-TRO-1)
       if (c && doiQua.handles(c) && runner) { const { npc, name } = runner.dialog; afterSay = () => void doiQua.act(c, npc, name); } // chủ trò: Đổi quà (R-DIEM-5)
       const nvSau = runner ? nhiemVu.chon(c, runner.dialog.npc) : null; // nhiệm vụ: mục tiêu, trả chương, việc phụ, câu đố (R-NHIEM-1…7)
@@ -854,6 +855,7 @@ async function boot(): Promise<void> {
       })
     : null;
   await nong?.load();
+  if (params.get('cho')) garden?.openCho(params.get('cho')); // thử bảng Chợ quê: ?vung=lang-que&cho=quay-thu-mua (R-LANG-5)
   // học từ vựng từ vật: bong bóng, thẻ từ, Sổ từ (R-VAT-1…8, V-148) — tuVat.ts
   const vat = new TuVatRoom({
     spec,

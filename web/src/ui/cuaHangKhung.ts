@@ -35,7 +35,7 @@ export function button(cls: string, ...kids: (Node | string)[]): HTMLButtonEleme
 
 export const coin = (size: number): SVGElement => svgIcon(COIN, size, '0 0 100 100');
 export const clockIcon = (): SVGElement => svgIcon(CLOCK, 15, undefined, { ...STROKE, 'stroke-width': '2' });
-export const basketIcon = (): SVGElement => svgIcon(BASKET, 16);
+export const basketIcon = (size = 16): SVGElement => svgIcon(BASKET, size);
 
 /** Một dòng nhỏ trên thẻ: biểu tượng + chữ. */
 export const line = (icon: SVGElement, text: string): HTMLElement => {

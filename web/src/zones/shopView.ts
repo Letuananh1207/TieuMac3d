@@ -88,7 +88,7 @@ export function confirmView(item: ShopEntry, balance: number, seed?: { count: nu
   return {
     before: `Mua ${item.name}`,
     after: isSeed ? `· ${unit} Văn tiền / ${per}` : `với ${unit} Văn tiền?`,
-    sub: fert ? `Phân vào túi · bón ở Vườn rau cho mau lớn. Trong túi: ${seed?.inBag ?? 0}.` : isSeed ? `Hạt vào túi hạt · gieo ở Vườn rau. Trong túi: ${seed?.inBag ?? 0}.` : decorConfirmSub(item, stock),
+    sub: fert ? `Phân vào túi · bón ở Vườn rau cho mau lớn. Trong túi: ${seed?.inBag ?? 0}.` : isSeed ? `Hạt vào túi hạt · gieo ở Vườn rau${seedCrop(item)?.id === 'lua' ? ' hoặc ruộng' : ''}. Trong túi: ${seed?.inBag ?? 0}.` : decorConfirmSub(item, stock),
     rows: [
       ['Đang có', formatCoins(balance)],
       [isSeed ? `Giá (${k} ${per})` : 'Giá', `−${formatCoins(total)}`],

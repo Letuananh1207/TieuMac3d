@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { GIA_THU_MUA, HANG_CON_GIONG, HANG_HAT, SAP_CHO, sapCuaNpc } from './choQue';
+import { choOText, daBanText, GIA_THU_MUA, HANG_CON_GIONG, HANG_HAT, laSapCho, SAP_CHO, sapCuaNpc, TAI_CHO, theThuMua } from './choQue';
 import { LANG_DIALOGS, LANG_VIEC_PHU, LOI_ME, LOI_MO_DAU, VAT_LANG } from './langThoai';
 import { canhLucVao, choTruongLang, ketThucMoDau, moDauCho, nutTrang, parseIntro, parseIntroReply, pickIntro, sauTiep, trangMoDau, TU_MO_M } from './moDau';
-import { FARM_GOODS, NONG_PRICES } from './nong';
+import { FARM_GOODS, freshNong, NONG_PRICES, type NongState } from './nong';
 import { BUOC_TUAN_1, CHUONG, LANG_QUE_CO_CANH } from './nhiemVu/chuong';
 import { nvMoi, type NhiemVuLuu } from './nhiemVu/luu';
 import { tienDoTrong, trangThaiBuoc } from './nhiemVu/trangThai';
 import { isRuong, ruongId, RUONG_NUMS } from './ruong';
-import { SEED_ITEMS } from './shopView';
+import { confirmView, SEED_ITEMS } from './shopView';
 import { VAT_TU } from './tuVat';
 import { tuTheoMa } from './tuVung/tu';
 import { CROPS, cropOf, freshGarden, harvest, parseGarden, plotState, sow, water, applyAct, catchBug, pullWeed, ripeCount, type Garden } from './vuon';
@@ -164,12 +164,50 @@ describe('chợ quê (R-LANG-5)', () => {
     expect(GIA_THU_MUA.length).toBe(CROPS.length + Object.keys(NONG_PRICES).length);
   });
 
-  it('R-LANG-5: mỗi sạp một NPC, mở bảng đã thiết kế; tên tiếng Việt', () => {
+  it('R-LANG-5: mỗi sạp một NPC = một tab của bảng Chợ quê (2026-12-12.6); tên tiếng Việt', () => {
     expect(new Set(SAP_CHO.map((s) => s.npc)).size).toBe(SAP_CHO.length);
-    expect(SAP_CHO.map((s) => s.bang)).toEqual(['gia-vien', 'nong', 'gia-vien']);
-    for (const s of SAP_CHO) expect(HAN.test(s.ten + s.nut)).toBe(false);
+    expect(SAP_CHO.map((s) => s.ten)).toEqual(['Sạp hạt giống', 'Sạp con giống', 'Quầy thu mua']);
+    expect(SAP_CHO.map((s) => `${s.nguoi} · ${s.ban}`)).toEqual(['Bà bán hàng · hạt giống + phân bón', 'Bác nông dân · vật nuôi · cá giống · thức ăn cá', 'Người thu mua · mua lại nông sản']);
+    for (const s of SAP_CHO) {
+      expect(LANG_DIALOGS.find((d) => d.npc === s.npc)?.name).toBe(s.nguoi);
+      expect(HAN.test(s.ten + s.nut + s.nguoi + s.ban + TAI_CHO[s.id].map((t) => t.label).join(''))).toBe(false);
+    }
+    expect(TAI_CHO['sap-hat'].map((t) => t.label)).toEqual(['Mau lớn', 'Thường', 'Lâu lớn', 'Phân bón']);
+    expect(TAI_CHO['quay-thu-mua'].map((t) => t.label)).toEqual(['Tất cả', 'Vườn ruộng', 'Nông trại']);
+    expect(laSapCho('quay-thu-mua')).toBe(true);
+    expect(laSapCho('gia-vien')).toBe(false);
     expect(sapCuaNpc('nguoi-thu-mua')?.id).toBe('quay-thu-mua');
     expect(sapCuaNpc('truong-lang')).toBeUndefined();
+  });
+});
+
+describe('Bảng Chợ quê gộp (R-LANG-5, thiết kế 2026-12-12.6)', () => {
+  it('R-LANG-5: Quầy thu mua lọc theo tai, dải đã bán ghi "vườn ruộng"; giá thẻ vẫn là giá cũ', () => {
+    const cards = [
+      { id: 'lua' as const, farm: false, name: 'Lúa', count: 14, price: 6, canSell: true },
+      { id: 'trung' as const, farm: true, name: 'Trứng gà', count: 5, price: NONG_PRICES.trung, canSell: true },
+    ];
+    expect(theThuMua(cards, 'tat-ca').map((c) => c.id)).toEqual(['lua', 'trung']);
+    expect(theThuMua(cards, 'vuon-ruong').map((c) => c.id)).toEqual(['lua']);
+    expect(theThuMua(cards, 'nong-trai').map((c) => c.id)).toEqual(['trung']);
+    expect(daBanText('Hôm nay đã bán 24 / 60 Văn tiền')).toBe('Hôm nay đã bán 24 / 60 Văn tiền · vườn ruộng');
+  });
+
+  it('R-LANG-5: thẻ vật nuôi ghi chỗ ở (sân gà n / 8, chuồng bò n / 2, trong kho n), đầy → "Sân gà đầy"', () => {
+    const s = { ...freshNong(), ga: ['trang', 'nau'] as NongState['ga'], bo: 2, nuoi: { vit: 1 } };
+    expect(choOText(s, 'ga-trang')).toEqual({ text: 'Sân gà 2 / 8', day: false });
+    expect(choOText(s, 'bo-con')).toEqual({ text: 'Chuồng bò đầy', day: true });
+    expect(choOText(s, 'vit')).toEqual({ text: 'Trong kho 1', day: false });
+    expect(choOText({ ...s, ga: Array(8).fill('trang') as NongState['ga'] }, 'ga-nau')).toEqual({ text: 'Sân gà đầy', day: true });
+    expect(choOText(s, 'ca-chep-giong')).toBeNull();
+    expect(choOText(s, 'thuc-an-ca')).toBeNull();
+  });
+
+  it('R-LANG-7: câu phụ hạt Lúa "gieo ở Vườn rau hoặc ruộng", hạt khác chỉ Vườn rau', () => {
+    const lua = SEED_ITEMS.find((i) => i.id === 'hat-lua')!;
+    const cai = SEED_ITEMS.find((i) => i.id === 'hat-cai')!;
+    expect(confirmView(lua, 50, { count: 1, inBag: 0 }).sub).toBe('Hạt vào túi hạt · gieo ở Vườn rau hoặc ruộng. Trong túi: 0.');
+    expect(confirmView(cai, 50, { count: 1, inBag: 0 }).sub).toBe('Hạt vào túi hạt · gieo ở Vườn rau. Trong túi: 0.');
   });
 });
 

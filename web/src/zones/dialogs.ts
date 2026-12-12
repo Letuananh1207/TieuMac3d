@@ -21,7 +21,7 @@ export interface DialogChoice {
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
   action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro' | 'doi-qua' | 'nhiem-vu' | 'cho-que' | 'ban-mang' | 'truyen';
-  /** sạp chợ quê cho `action: 'cho-que'` (R-LANG-5 — `zones/choQue.ts` `SAP_CHO`): mở bảng của sạp đó (ghép khi làng có cảnh) */
+  /** sạp chợ quê cho `action: 'cho-que'` (R-LANG-5 — `zones/choQue.ts` `SAP_CHO`): mở bảng Chợ quê ở tab sạp đó (`homeGarden.openCho`) */
   sap?: string;
   /** việc nhiệm vụ cho `action: 'nhiem-vu'` (R-NHIEM-1…7 — `zones/nhiemVu/thoai.ts`, ghép `web/src/nhiemVu.ts`): chọn mục tiêu ·
    *  trả chương · nhận / trả việc phụ · bắt đầu câu đố · trả lời câu đố (`i` = lựa chọn) · câu đố tiếp */

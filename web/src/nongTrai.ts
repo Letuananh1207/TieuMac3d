@@ -97,6 +97,8 @@ export class NongTrai {
     d.garden.attachFarm({
       rows: () => farmStoreRows(this.s),
       sell: (item, count) => this.sell(item, count),
+      state: () => this.s,
+      buy: (item, count) => this.buy(item, count), // Sạp con giống ở chợ quê (R-LANG-5)
       weeded: () => {
         this.s = addHay(this.s, 1); // Flutter / ví thử đã ghi — trang giữ bản sao (R-NONG-5)
         baoNhan({ id: 'co-kho', ten: NONG_NAMES['co-kho'], ve: (s) => itemPicture('co-kho', s) }); // R-NONG-5: bay vào Túi đồ (V-201)

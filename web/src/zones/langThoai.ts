@@ -15,7 +15,7 @@ export const TEN_LANG = 'Thôn Hạnh Hoa';
 
 const BYE: DialogChoice = { text: 'Tạm biệt', next: null };
 const KHAC: DialogChoice = { text: 'Hỏi chuyện khác', next: 'chao' };
-/** Lựa chọn mở bảng chợ của sạp (hành động ghép ở `langQue.ts` — mở cửa hàng gia viên / Cửa hàng nông trại). */
+/** Lựa chọn mở bảng Chợ quê ở tab sạp đó (ghép ở `main.ts` → `homeGarden.openCho` — thiết kế 2026-12-12.6). */
 const choChoice = (s: SapCho): DialogChoice => ({ text: s.nut, next: null, action: 'cho-que', sap: s.id });
 
 /**

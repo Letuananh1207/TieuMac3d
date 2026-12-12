@@ -28,9 +28,11 @@ import { datGoiY } from './ui/goiY';
 import { itemPicture } from './ui/nongArt';
 import { hinhImg } from './ui/hinh';
 import { CuaHangButton } from './ui/cuaHangButton';
-import { CuaHangPanel } from './ui/cuaHangPanel';
+import { CuaHangPanel, type CuaHangHost } from './ui/cuaHangPanel';
+import { ChoQuePanel } from './ui/choQuePanel';
+import { laSapCho } from './zones/choQue';
 import type { FarmRow, SellCard } from './zones/cuaHang';
-import type { NongProduct } from './zones/nong';
+import { freshNong, type FarmGood, type NongProduct, type NongState } from './zones/nong';
 import { seedCrop, type ShopEntry } from './zones/shopView';
 import { FERT_ITEM } from './zones/vuonCham';
 import { GardenRing } from './ui/gardenRing';
@@ -99,6 +101,9 @@ export interface FarmHooks {
   rows(): FarmRow[];
   sell(item: NongProduct | null, count?: number): Promise<boolean>;
   weeded(): void;
+  /** nông trại hiện tại + mua con giống (bảng Chợ quê — R-LANG-5) */
+  state(): NongState;
+  buy(item: FarmGood, count: number): Promise<boolean>;
 }
 
 export class HomeGarden {
@@ -112,6 +117,8 @@ export class HomeGarden {
   private readonly hud: GardenHud;
   /** cửa hàng gia viên (R-VUON-14) */
   private readonly shop: CuaHangPanel;
+  /** bảng Chợ quê ba sạp (R-LANG-5, thiết kế 2026-12-12.6) — mở từ thoại NPC sạp */
+  private readonly cho: ChoQuePanel;
   private readonly shopBtn: CuaHangButton;
   private noShopBtn = false;
   private readonly ring: GardenRing;
@@ -132,7 +139,7 @@ export class HomeGarden {
 
   constructor(private readonly d: HomeGardenDeps) {
     this.hud = new GardenHud(d.garden.plots.length + (d.rice?.plots.length ?? 0));
-    this.shop = new CuaHangPanel({
+    const host: CuaHangHost = {
       balance: () => d.balance(),
       bag: () => ({ ...this.g.seeds, [FERT_ITEM]: this.g.fert }),
       garden: () => this.g,
@@ -141,7 +148,9 @@ export class HomeGarden {
       buy: (entry, count) => this.buy(entry, count),
       sell: (card) => this.sellCard(card),
       closed: () => undefined,
-    });
+    };
+    this.shop = new CuaHangPanel(host);
+    this.cho = new ChoQuePanel({ ...host, nong: () => this.farm?.state() ?? freshNong(), buyGood: async (item, count) => (await this.farm?.buy(item, count)) ?? false });
     this.shopBtn = new CuaHangButton(() => this.openShop());
     this.marks = [...d.garden.plots, ...(d.rice?.plots ?? [])].map(() => null);
     this.sound = typeof window.AudioContext === 'function' ? new VuonSound() : null;
@@ -252,13 +261,23 @@ export class HomeGarden {
 
   /** Bảng vườn / cửa hàng đang mở → nhân vật đứng yên, không joystick (đặc tả "Vườn rau", R-VUON-14). */
   get active(): boolean {
-    return this.shop.isOpen;
+    return this.shop.isOpen || this.cho.isOpen;
+  }
+
+  /** Mở bảng Chợ quê ở tab sạp [sap] (thoại NPC sạp — R-LANG-5); mã sạp lạ → `false`. */
+  openCho(sap: unknown): boolean {
+    if (!laSapCho(sap)) return false;
+    this.work.closeRing();
+    this.d.onOpen();
+    this.cho.open(sap);
+    return true;
   }
 
   /** Chạm cảnh khi bảng mở → đóng bảng; `true` = đã nhận chạm. Bảng đóng: chạm luống → vòng công cụ (V-73). */
   tap(point?: { x: number; z: number } | null): boolean {
-    if (this.shop.isOpen) {
+    if (this.shop.isOpen || this.cho.isOpen) {
       this.shop.close();
+      this.cho.close();
       return true;
     }
     const a = this.work.tapAt(point ?? null);
