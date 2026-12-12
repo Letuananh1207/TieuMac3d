@@ -67,7 +67,7 @@ describe('Long Cung trang trí (V-278, R-HANH-10)', () => {
   it('đá, rào, chậu chặn; cây san hô lớn đi xuyên được (R-VA-1)', () => {
     expect(clearanceAt(colliders, -17, 60)).toBeLessThanOrEqual(0); // tảng đá giữa
     expect(clearanceAt(colliders, -33.7, 0.4)).toBeLessThanOrEqual(0); // cọc rào sau Thuỷ Trại
-    expect(clearanceAt(colliders, -5.7, 57.6)).toBeLessThanOrEqual(0); // chậu bên cổng
+    expect(clearanceAt(colliders, -5.7, 58.5)).toBeLessThanOrEqual(0); // chậu bên cổng (L-50: dời 0,9 m khỏi lối)
     expect(clearanceAt(colliders, -15, 26)).toBeGreaterThan(0.45); // cụm cây san hô lớn — không cản
   });
 
