@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bangDiem, demLoiChao, diemBan, diemChuong, haiGoiY, laVien, vayCua, VIEN } from './vien';
+import { bangDiem, chamNgan, chiaLoiChao, demLoiChao, diemBan, diemChuong, haiChuong, haiGoiY, laVien, trangBonChuong, vayCua, VIEN } from './vien';
 
 describe('bốn viện (R-VIEN-1…4, V-363)', () => {
   it('R-VIEN-1: bốn viện = bốn thanh, tên / dấu chỉ chữ Việt + dấu thanh (R-HUD-4)', () => {
@@ -45,5 +45,26 @@ describe('bốn viện (R-VIEN-1…4, V-363)', () => {
     expect(n).toBeLessThanOrEqual(59);
     expect(demLoiChao(3, 20000)).toBe(n + 3);
     expect(demLoiChao(500, 20000)).toBe(100);
+  });
+
+  it('R-VIEN-4: Trăm Lời Chào tách phần — mình góp + các bạn góp = tổng', () => {
+    const c = chiaLoiChao(6, 20000);
+    expect(c.minh).toBe(6);
+    expect(c.minh + c.ban).toBe(c.tong);
+    expect(c.tong).toBe(demLoiChao(6, 20000));
+    const day = chiaLoiChao(500, 20000);
+    expect(day).toEqual({ tong: 100, minh: 100, ban: 0 });
+  });
+
+  it('R-VIEN-2: cụm 4 chuông — xong / đang (chuông đầu chưa xong) / chưa; chấm Chuông ngân 0…5', () => {
+    expect(trangBonChuong({ rua: false, song: false, chep: false, thac: false })).toEqual({ rua: 'dang', song: 'chua', chep: 'chua', thac: 'chua' });
+    expect(trangBonChuong({ rua: true, song: true, chep: false, thac: false })).toEqual({ rua: 'xong', song: 'xong', chep: 'dang', thac: 'chua' });
+    expect(trangBonChuong({ rua: true, song: true, chep: true, thac: true })).toEqual({ rua: 'xong', song: 'xong', chep: 'xong', thac: 'xong' });
+    expect([0, 0.75, 0.8, 1].map(chamNgan)).toEqual([0, 4, 4, 5]);
+  });
+
+  it('R-VIEN-2: thẻ hai chuông — ô trái điểm cao hơn; hoà → thứ tự Rùa, Sóng, Chép, Thác + báo hoà', () => {
+    expect(haiChuong({ rua: [4, 4], song: [0, 1], chep: [4, 5], thac: true })).toMatchObject({ goiY: ['rua', 'chep'], hoa: false });
+    expect(haiChuong({ rua: [4, 4], song: [1, 1], chep: [5, 5], thac: true })).toMatchObject({ goiY: ['rua', 'song'], hoa: true });
   });
 });

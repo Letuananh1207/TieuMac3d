@@ -39,6 +39,11 @@ import {
   type TuyenXem,
   type ViecTd,
 } from './zones/nhiemVu/xem';
+import { TUAN_1_NV, TUAN_2_NV, TUAN_3_NV } from './zones/nhiemVu/chuong';
+import { maNgayVN } from './zones/gioVN';
+import { demSu, TIEN_CHAO } from './zones/truyen/mach';
+import { bangDiem, chiaLoiChao, vayCua } from './zones/truyen/vien';
+import { moDiemVien, type DiemVien } from './ui/leBonChuong';
 import { h } from './ui/chatText';
 import { NhiemVuCanh, type DichCanh, type NpcDau } from './ui/nhiemVuCanh';
 import { NhiemVuKhung } from './ui/nhiemVuKhung';
@@ -130,6 +135,7 @@ export class NhiemVuHud {
       },
       xemThanhTich: () => ghiLuu(DH_XEM_LUU, String(danhHieu(this.host.nv.luu).daCo.length)),
       doi: (open) => this.host.soDoi(open),
+      diemVien: () => moDiemVien(this.diemVien()),
     });
     if (docLuu(DH_XEM_LUU) === null) ghiLuu(DH_XEM_LUU, String(danhHieu(this.host.nv.luu).daCo.length)); // người cũ: không chấm
     this.danhHieuTag.id = 'nvDanhHieu';
@@ -251,6 +257,7 @@ export class NhiemVuHud {
       deo: dh.deo,
       dhMoi: dh.daCo.length > Number(docLuu(DH_XEM_LUU) ?? dh.daCo.length),
       ten: this.nameTag?.textContent ?? '',
+      vien: this.host.nv.luu.vien,
       canh: this.host.canh,
       tenNpc: this.host.tenNpc,
       tenCanh: (c) => this.tenCanh(c),
@@ -258,6 +265,15 @@ export class NhiemVuHud {
       noiNpc: (v) => this.noiCua({ canh: v.canh, npc: v.giao }),
       cach: (v) => this.cach(v),
     };
+  }
+
+  /** Bảng điểm viện (R-VIEN-3/4): Vảy tính lại từ tiến độ, bạn NPC + Trăm Lời Chào theo ngày VN. */
+  private diemVien(): DiemVien {
+    const { luu, td } = this.host.nv;
+    const ngay = maNgayVN(Date.now());
+    const chao = demSu(luu.su, TIEN_CHAO);
+    const vayMinh = vayCua({ bai: td.bai.size, chuong: [TUAN_1_NV, TUAN_2_NV, TUAN_3_NV].filter((c) => luu.chuong[c] !== undefined).length, chao });
+    return { vien: luu.vien, vay: bangDiem(luu.vien, vayMinh, ngay), vayMinh, chao: chiaLoiChao(chao, ngay) };
   }
 
   /** Mỗi khung. */

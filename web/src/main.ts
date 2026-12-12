@@ -84,6 +84,7 @@ import { MoDau, moDauLucVao, specMoDau } from './moDau';
 import { specTruyen, Truyen } from './truyen';
 import { theViecDau } from './ui/moDau';
 import { moTheCanh, theCanhMo, theChuongKet } from './ui/theCanh';
+import { CumChuong, datHuyHieuTen, haiChuongMo, moHaiChuong } from './ui/leBonChuong';
 import { chuongKet } from './zones/truyen/theCanh';
 import { VongHoc } from './vongHoc';
 import { dauAnCua } from './zones/vongHoc';
@@ -721,7 +722,7 @@ async function boot(): Promise<void> {
     },
     // thẻ chương kết (TheCanh-chuong) → "Tiếp" → thẻ "Việc đầu tiên" bay vào khung nhiệm vụ (R-TRUYEN-7)
     theChuong: (v) => theChuongKet(chuongKet(v), () => theViecDau(v, () => nvHud.khungDich, () => nvHud.quangKhung())),
-    ban: () => talking || paused || loading.active || moDau.dangThoai || theCanhMo(),
+    ban: () => talking || paused || loading.active || moDau.dangThoai || theCanhMo() || haiChuongMo(),
     noiTrung: (npc) => {
       talking = npc !== null; // khung thoại tiếng Trung (ui/thoaiTrung.ts): đứng yên như thoại thường
       player.moveTarget = null;
@@ -729,7 +730,15 @@ async function boot(): Promise<void> {
       if (npc) nhiemVu.gap(npc);
     },
     xung: (text) => xungHo(text, gioi),
+    // Lễ Bốn Chuông + viện (R-VIEN-2, thiết kế 2026-12-12.5 — ui/leBonChuong.ts)
+    bonChuong: (t) => cumChuong.set(t),
+    haiChuong: (o, chon) => {
+      joystick.end();
+      moHaiChuong(o, chon);
+    },
+    huyHieu: (v) => datHuyHieuTen(el('nameTag'), v),
   });
+  const cumChuong = new CumChuong(() => truyen.tiepLe());
   // vòng học thầy vùng (V-353): Lão Trúc ở Học Đường đọc Sổ tiến độ, "Vào lớp" HSK 1–2 (V-360) — vongHoc.ts
   const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap });
   const baseDialog = (npcId: string): Dialog | undefined => vongHoc.dialog(npcId, lopHoc.dialog(npcId, dialogOf.get(npcId)));

@@ -15,7 +15,7 @@ export interface Vien {
   am: string;
   /** dấu thanh làm biểu tượng (không chữ Hán) */
   dau: string;
-  /** màu chính + phụ (dải lụa chuông, huy hiệu — chờ thiết kế) */
+  /** màu chính + phụ theo R-VIEN-1 (dải lụa chuông 3D); màu giao diện ở `ui/leBonChuong.ts` (thiết kế 2026-12-12.5) */
   mau: readonly [string, string];
   cau: string;
 }
@@ -86,6 +86,46 @@ export const CHAO_CAN = 10;
 
 /** Bộ đếm Trăm Lời Chào bản máy: của mình + của bạn NPC (20…59 theo ngày), tối đa 100. */
 export function demLoiChao(cuaMinh: number, ngay: number): number {
-  const ban = 20 + (bam(ngay, 97) % 40);
-  return Math.min(TRAM_LOI_CHAO, ban + Math.max(0, Math.floor(cuaMinh)));
+  return chiaLoiChao(cuaMinh, ngay).tong;
+}
+
+/** Trăm Lời Chào tách phần (bảng điểm viện): tổng = mình góp + các bạn góp, tối đa 100 (R-VIEN-4). */
+export function chiaLoiChao(cuaMinh: number, ngay: number): { tong: number; minh: number; ban: number } {
+  const minh = Math.min(TRAM_LOI_CHAO, Math.max(0, Math.floor(cuaMinh)));
+  const tong = Math.min(TRAM_LOI_CHAO, 20 + (bam(ngay, 97) % 40) + minh);
+  return { tong, minh, ban: tong - minh };
+}
+
+/* ---------- Lễ Bốn Chuông — giao diện (thiết kế 2026-12-12.5) ---------- */
+
+export type TrangChuong = 'chua' | 'dang' | 'xong';
+
+/** Cụm 4 chuông: chuông đã xong; chuông đầu tiên chưa xong (thứ tự Rùa, Sóng, Chép, Thác) = đang làm; còn lại chưa. */
+export function trangBonChuong(xong: Readonly<Record<VienMa, boolean>>): Record<VienMa, TrangChuong> {
+  const out = {} as Record<VienMa, TrangChuong>;
+  let dang = false;
+  for (const ma of MA_VIEN) {
+    if (xong[ma]) out[ma] = 'xong';
+    else {
+      out[ma] = dang ? 'chua' : 'dang';
+      dang = true;
+    }
+  }
+  return out;
+}
+
+/** Số chấm "Chuông ngân" 0…5 từ điểm chuông 0…1. */
+export const chamNgan = (d: number): number => Math.round(Math.max(0, Math.min(1, d)) * 5);
+
+/** Thẻ "Hai chuông gọi con": hai viện gợi ý (ô trái = điểm cao hơn), điểm bốn chuông, hoà điểm? (R-VIEN-2). */
+export interface HaiChuong {
+  goiY: readonly [VienMa, VienMa];
+  diem: Readonly<Record<VienMa, number>>;
+  hoa: boolean;
+}
+
+export function haiChuong(kq: KetQuaLe): HaiChuong {
+  const diem = diemChuong(kq);
+  const goiY = haiGoiY(diem);
+  return { goiY, diem, hoa: diem[goiY[0]] === diem[goiY[1]] };
 }

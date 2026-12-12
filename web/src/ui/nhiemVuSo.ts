@@ -33,6 +33,8 @@ export interface SoHooks {
   xemThanhTich(): void;
   /** sổ vừa mở / đóng (nhân vật đứng / đi lại) */
   doi(open: boolean): void;
+  /** mở bảng điểm viện (sổ đóng trước) */
+  diemVien(): void;
 }
 
 /** Hai trang khi màn ngang (cả máy tính — khổ riêng 1180 × 572, ngoại lệ R-HUD-5); dọc → một trang, khung bảng chung. */
@@ -158,7 +160,16 @@ export class NhiemVuSo {
   }
 
   private veChinh(d: SoData, trai: HTMLElement, phai: HTMLElement, hai: boolean): void {
-    trai.append(dongTren(d, () => this.veTrang('thanh-tich')));
+    trai.append(
+      dongTren(
+        d,
+        () => this.veTrang('thanh-tich'),
+        () => {
+          this.dong();
+          this.hooks.diemVien();
+        },
+      ),
+    );
     const chinh = chuongChinh(d.t);
     if (d.t.dat) {
       trai.append(

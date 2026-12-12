@@ -18,9 +18,11 @@ import {
   type TuyenXem,
   type ViecTd,
 } from '../zones/nhiemVu/xem';
+import type { VienMa } from '../zones/truyen/vien';
 import type { SvgNode } from './decorIcons';
 import { h } from './chatText';
 import { bienDanhHieu, chuHan, dauTron, net, NV_CAT, NV_GHIM, NV_KHOA, NV_NGUOI, NV_XONG, NV_XUONG } from './nhiemVuNet';
+import { huyHieu } from './leBonChuong';
 import { npcFace } from './npcFace';
 
 /** Dữ liệu sổ (nơi gọi tính lại mỗi lần vẽ). */
@@ -35,6 +37,8 @@ export interface SoData {
   dhMoi: boolean;
   /** tên nhân vật (xem trước nhãn tên) */
   ten: string;
+  /** viện đã chọn (Lễ Bốn Chuông — R-VIEN-2); có → nút "Điểm viện" ở dòng trên */
+  vien: VienMa | null;
   /** cảnh đang đứng ("Bạn đang ở đây") */
   canh: string;
   tenNpc(npc: string): string;
@@ -140,11 +144,18 @@ const chuDem = (b: BuocTd): string => (b.dem ? `${b.dem[0]} / ${b.dem[1]}${donVi
 
 /* ---------- dòng trên ---------- */
 
-export function dongTren(d: SoData, thanhTich: () => void): HTMLElement {
+export function dongTren(d: SoData, thanhTich: () => void, diemVien?: () => void): HTMLElement {
   const e = h('div', 'nvs-tren');
   if (d.t.mt !== null) e.append(h('span', 'nvs-chip', `Mục tiêu ${tenCapNv(d.t.mt)}`));
   if (d.deo) e.append(bienDanhHieu(d.deo, 0.58));
   else e.append(h('span', 'nvs-chua-dh', 'Chưa có danh hiệu'));
+  if (d.vien && diemVien) {
+    // bảng điểm viện + Trăm Lời Chào (thiết kế 2026-12-12.5 (D) — ui/leBonChuong.ts)
+    const dv = nut('nvs-tt nvs-dv');
+    dv.append(huyHieu(d.vien, 22), 'Điểm viện');
+    dv.addEventListener('click', diemVien);
+    e.append(dv);
+  }
   const b = nut('nvs-tt');
   b.append(net(NV_CUP, 17, '#B7412C', '2'), 'Thành tích');
   if (d.dhMoi) b.append(h('span', 'nvs-tt-cham'));

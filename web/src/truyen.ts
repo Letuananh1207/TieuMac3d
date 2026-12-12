@@ -1,8 +1,8 @@
 /**
  * Ghép mạch truyện Hồi 1 (R-TRUYEN-1…7, R-VIEN-1…4, V-363 — kế hoạch `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 9, 11): NPC có cảnh
  * đang chờ → "Nói chuyện" mở **thẳng cảnh** (bỏ qua thoại gọn); cảnh tự mở khi vào cảnh 3D (đò, đêm đầu); phần thoại (lời, câu tiếng
- * Trung, câu chọn, nói theo, ba kiểu đáp) trên **khung thoại tiếng Trung** `ui/thoaiTrung.ts` (thiết kế 2026-12-12.3); Nghe thanh / chọn
- * viện **bản tạm trên khung thoại có sẵn** (thiết kế đợt B chờ); hỏi "请问" / chào "你好" thêm vào thoại NPC Học Viện khi đang làm việc truyện;
+ * Trung, câu chọn, nói theo, ba kiểu đáp) trên **khung thoại tiếng Trung** `ui/thoaiTrung.ts` (thiết kế 2026-12-12.3); Nghe thanh trên khung
+ * thoại có sẵn; Lễ Bốn Chuông qua `ui/leBonChuong.ts` (cụm 4 chuông, thẻ "Hai chuông gọi con", huy hiệu nhãn tên — thiết kế 2026-12-12.5); hỏi "请问" / chào "你好" thêm vào thoại NPC Học Viện khi đang làm việc truyện;
  * trả Tuần 1 → thẻ chương "Năm 1 · Chương 1 — Chép Ruộng". Ghi qua `nhiemVu.ap` (sự kiện `truyen:<cảnh>`, nhận việc, chọn viện) — không
  * lưu câu sai (V-206). Âm thoại (R-AM-11): câu có âm đóng gói (`zones/truyen/am.g.ts`) tự phát một lần khi hiện (`hien`), mỗi lúc một âm;
  * thiếu âm → chỉ hiện chữ. `main.ts` gọi vài hàm.
@@ -20,11 +20,11 @@ import type { NvAct } from './zones/nhiemVu/luu';
 import { amThoaiPath, coAmThoai } from './zones/truyen/am';
 import { dungNgheThanh, type ThoaiTruyen } from './zones/truyen/canh';
 import { su, TEN_NPC_TRUYEN, type CanhTruyen, type Phan } from './zones/truyen/hoi1';
-import { loiChao, loiChonVien, loiHoi, loiSauVien, NUT_CHAO, NUT_HOI, nutVien, THE_CHUONG } from './zones/truyen/hoi1Sau';
+import { loiChao, loiHoi, loiSauVien, NUT_CHAO, NUT_HOI, THE_CHUONG } from './zones/truyen/hoi1Sau';
 import { canhTai, canhTuDong, demSu, HOI_CAN, quyOCong, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
 import { cham, taoLuot, type Luot } from './zones/truyen/ngheThanh';
 import { moRongCanh, type TheCanh } from './zones/truyen/theCanh';
-import { CHAO_CAN, demLoiChao, diemChuong, haiGoiY, laVien, vienTheoMa, type KetQuaLe, type VienMa } from './zones/truyen/vien';
+import { CHAO_CAN, demLoiChao, haiChuong, laVien, MA_VIEN, trangBonChuong, vienTheoMa, type HaiChuong, type TrangChuong, type VienMa } from './zones/truyen/vien';
 
 /** Học Viện — nơi hỏi / chào tính (R-TRUYEN-7, R-VIEN-4). */
 const HOC_VIEN = 'tong-mon';
@@ -68,7 +68,16 @@ export interface TruyenHost {
   noiTrung(npc: string | null): void;
   /** thay xưng hô trong lời Việt (R-NPC-11) */
   xung(text: string): string;
+  /** cụm 4 chuông (R-VIEN-2 — `ui/leBonChuong.ts`); `null` = đóng */
+  bonChuong(t: Readonly<Record<VienMa, TrangChuong>> | null): void;
+  /** thẻ "Hai chuông gọi con" → người chơi chọn + xác nhận một viện */
+  haiChuong(o: HaiChuong, chon: (v: VienMa) => void): void;
+  /** huy hiệu viện cạnh nhãn tên; `null` = chưa có viện */
+  huyHieu(v: VienMa | null): void;
 }
+
+/** Thẻ "Hai chuông gọi con" mở sau chuông thứ tư (thiết kế: 0,8 s). */
+const GOI_MS = 800;
 
 /** Cảnh đang chơi: phần hiện tại, câu trả lời lần đầu (chấm Nghe thanh / bốn chuông), lượt Nghe thanh. */
 interface Dang {
@@ -83,7 +92,7 @@ export class Truyen {
   /** mã âm từng câu của khung đang mở + câu đã tự phát (R-AM-11 — mỗi câu một lần) */
   private am: Readonly<Record<string, string>> = {};
   private daPhat = new Set<string>();
-  /** khung thoại tiếng Trung (thiết kế 2026-12-12.3) — phần thoại của cảnh; Nghe thanh / chọn viện vẫn khung có sẵn (chờ thiết kế) */
+  /** khung thoại tiếng Trung (thiết kế 2026-12-12.3) — phần thoại của cảnh; Nghe thanh vẫn khung có sẵn, chọn viện = thẻ Lễ Bốn Chuông */
   private trung_: ThoaiTrung | null = null;
 
   constructor(private readonly host: TruyenHost) {
@@ -111,12 +120,14 @@ export class Truyen {
     const c = canhTai(npc, this.host.canh, this.trang);
     if (!c) return false;
     this.dang = { c: moRongCanh(c, this.ten(c.npc)), phan: 0, dau: new Map(), luot: [] };
+    this.veChuong();
     this.mo();
     return true;
   }
 
   /** Vào cảnh (gọi sau khi nạp bản lưu nhiệm vụ): cảnh tự mở (đò, đêm đầu) — chờ hết bận. */
   vaoCanh(): void {
+    this.host.huyHieu(this.host.nv.luu.vien);
     const c = canhTuDong(this.host.canh, this.trang);
     if (!c) return;
     const thu = (): void => {
@@ -161,13 +172,21 @@ export class Truyen {
     if (tr.hoi) return () => void this.hoi(npc);
     if (tr.chao) return () => void this.chao(npc);
     const d = this.dang;
-    if (d && tr.q && tr.dung !== undefined && !d.dau.has(tr.q)) d.dau.set(tr.q, { dung: tr.dung, ...(tr.tag ? { tag: tr.tag } : {}) });
+    if (d && tr.q && tr.dung !== undefined && !d.dau.has(tr.q)) {
+      d.dau.set(tr.q, { dung: tr.dung, ...(tr.tag ? { tag: tr.tag } : {}) });
+      if (tr.tag) this.veChuong();
+    }
     if (tr.vien && laVien(tr.vien)) {
       const v = tr.vien;
       return () => void this.chonVien(v);
     }
     if (tr.het) return () => void this.hetPhan();
     return null;
+  }
+
+  /** Chạm cụm 4 chuông: đang lễ, rảnh → mở lại phần đang làm. */
+  tiepLe(): void {
+    if (this.dang && !this.host.ban()) this.mo();
   }
 
   /** Trả chương xong (`nhiemVu.ts`): Tuần 1 → thẻ chương mới (R-TRUYEN-7). */
@@ -186,14 +205,14 @@ export class Truyen {
   private khung(): Dialog | null {
     const d = this.dang;
     const p = this.phanHien();
-    if (!d || !p || p.k === 'the' || p.k === 'thoai') return null;
+    if (!d || !p || p.k === 'the' || p.k === 'thoai' || p.k === 'vien') return null;
     const ma = `${d.c.id}-${d.phan}`;
     const ten = this.ten(d.c.npc);
     let t: ThoaiTruyen;
     if (p.k === 'nghe') {
       d.luot = taoLuot(Math.random, p.so, p.amTiet);
       t = dungNgheThanh(ma, d.c.npc, ten, d.luot, Math.random, coAmThoai, p.tag);
-    } else t = this.khungVien(ma, d);
+    } else return null;
     this.am = t.am;
     this.daPhat = new Set();
     return t.dialog;
@@ -225,6 +244,10 @@ export class Truyen {
       return;
     }
     if (d && p?.k === 'thoai') return this.moTrung(`${d.c.id}-${d.phan}`, d, p.nhip);
+    if (d && p?.k === 'vien') {
+      this.moVien(d);
+      return;
+    }
     const k = this.khung();
     if (k) this.host.open(k);
   }
@@ -236,7 +259,9 @@ export class Truyen {
       { ma, npc: d.c.npc, ten: this.ten(d.c.npc), nhip, tenMinh: null, xung: (s) => this.host.xung(s) },
       {
         traLoi: (q, dung, tag) => {
-          if (!d.dau.has(q)) d.dau.set(q, { dung, ...(tag ? { tag } : {}) });
+          if (d.dau.has(q)) return;
+          d.dau.set(q, { dung, ...(tag ? { tag } : {}) });
+          if (tag) this.veChuong();
         },
         het: () => void this.hetPhan(),
         dong: () => {},
@@ -244,16 +269,37 @@ export class Truyen {
     );
   }
 
-  /** Chọn viện (R-VIEN-2): chấm bốn chuông từ câu trả lời lần đầu → hai chuông gợi ý. */
-  private khungVien(ma: string, d: Dang): ThoaiTruyen {
-    const dem = (tag: string): readonly [number, number] => {
-      const ds = [...d.dau.values()].filter((x) => x.tag === tag);
-      return [ds.filter((x) => x.dung).length, ds.length];
-    };
-    const kq: KetQuaLe = { rua: dem('rua'), song: dem('song'), chep: dem('chep'), thac: dem('thac')[1] > 0 };
-    const [a, b] = haiGoiY(diemChuong(kq)).map(vienTheoMa);
-    const nut = (v: typeof a): DialogChoice => ({ text: nutVien(v), next: null, action: 'truyen', tr: { vien: v.ma } });
-    return { dialog: { npc: d.c.npc, name: this.ten(d.c.npc), start: `${ma}-0`, lines: [{ id: `${ma}-0`, text: loiChonVien(a, b), choices: [nut(a), nut(b)] }] }, am: {} };
+  /** Chấm từng chuông từ câu trả lời lần đầu (R-VIEN-2): [đúng, số câu đã trả lời] và số câu cần của mỗi chuông. */
+  private chamChuong(d: Dang): Record<VienMa, { dung: number; co: number; can: number }> {
+    const out = {} as Record<VienMa, { dung: number; co: number; can: number }>;
+    for (const ma of MA_VIEN) {
+      const ds = [...d.dau.values()].filter((x) => x.tag === ma);
+      const can = d.c.phan.reduce((n, p) => n + (p.k === 'nghe' && p.tag === ma ? p.so : p.k === 'thoai' ? p.nhip.filter((x) => 'tag' in x && x.tag === ma).length : 0), 0);
+      out[ma] = { dung: ds.filter((x) => x.dung).length, co: ds.length, can };
+    }
+    return out;
+  }
+
+  /** Cụm 4 chuông: hiện khi đang Lễ Bốn Chuông và chưa có viện; khác → đóng. */
+  private veChuong(): void {
+    const d = this.dang;
+    if (!d || !d.c.phan.some((p) => p.k === 'vien') || this.host.nv.luu.vien !== null) {
+      this.host.bonChuong(null);
+      return;
+    }
+    const c = this.chamChuong(d);
+    const xong = {} as Record<VienMa, boolean>;
+    for (const ma of MA_VIEN) xong[ma] = c[ma].can > 0 && c[ma].co >= c[ma].can;
+    this.host.bonChuong(trangBonChuong(xong));
+  }
+
+  /** Chọn viện (R-VIEN-2): chấm bốn chuông → thẻ "Hai chuông gọi con" (0,8 s sau chuông thứ tư). */
+  private moVien(d: Dang): void {
+    const c = this.chamChuong(d);
+    const o = haiChuong({ rua: [c.rua.dung, c.rua.co], song: [c.song.dung, c.song.co], chep: [c.chep.dung, c.chep.co], thac: c.thac.co > 0 });
+    window.setTimeout(() => {
+      if (this.dang === d) this.host.haiChuong(o, (v) => void this.chonVien(v));
+    }, GOI_MS);
   }
 
   /** Hết một phần: Nghe thanh trượt → chơi lại; còn phần → mở phần sau; hết cảnh → ghi sự kiện + việc kèm. */
@@ -310,6 +356,8 @@ export class Truyen {
     const d = this.dang;
     if (!d) return;
     await this.ghi({ act: 'vien', vien: v });
+    this.host.bonChuong(null);
+    this.host.huyHieu(this.host.nv.luu.vien);
     // lời sau chọn viện → hết phần → xong cảnh Lễ Bốn Chuông
     d.phan = d.c.phan.length - 1;
     window.setTimeout(() => this.moTrung(`${d.c.id}-sau`, d, loiSauVien(vienTheoMa(v))), 60);
@@ -317,6 +365,7 @@ export class Truyen {
 
   private async xongCanh(c: CanhTruyen): Promise<void> {
     this.dang = null;
+    this.veChuong();
     await this.ghi({ act: 'su', su: su(c.id) });
     if (c.id === 'ca-chep') await this.ghi({ act: 'nhan', viec: VIEC_MU });
     if (c.id === 'an-bon-thanh' && this.host.nv.luu.mt === null) this.moThuongKhiRanh(c.npc);

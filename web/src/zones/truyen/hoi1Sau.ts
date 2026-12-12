@@ -131,10 +131,6 @@ export function loiSauVien(v: Vien): Nhip[] {
   ];
 }
 
-/** Câu chọn viện (R-VIEN-2). */
-export const loiChonVien = (a: Vien, b: Vien): string => `Hai chuông cùng ngân: ${a.chuong} và ${b.chuong}. Hai chuông gọi con — đánh chuông con chọn.`;
-export const nutVien = (v: Vien): string => `${v.ten} · thanh ${v.thanh} ${v.dau}`;
-
 /** Hỏi "请问" (việc Mũ của Trưởng làng — R-TRUYEN-7): nút + lời NPC đáp theo số đã hỏi. */
 export const NUT_HOI = '请问…… · qǐngwèn — hỏi về con cá đồng';
 export const loiHoi = (da: number, can: number): string =>

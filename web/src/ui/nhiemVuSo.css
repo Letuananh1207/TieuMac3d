@@ -27,6 +27,8 @@ body #nhiemVuPanel{--muted:#8A6A52;--jade:#2B5446;--jade-2:#3E8C6A}
 .nvs-chua-dh{font-size:12px;font-weight:600;color:var(--muted)}
 .nvs-tt{margin-left:auto;position:relative;display:flex;align-items:center;gap:5px;height:36px;padding:0 12px 0 9px;border-radius:18px;background:#fff;border:2px solid #E2C79F;font:800 13px var(--ui);color:var(--ink)}
 .nvs-tt:active{transform:scale(.96)}
+.nvs-dv{gap:6px;padding-left:6px}
+.nvs-dv + .nvs-tt{margin-left:0}
 .nvs-tt-cham{position:absolute;right:-5px;top:-6px;width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:#E0533B;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 
 /* tiêu đề nhóm */

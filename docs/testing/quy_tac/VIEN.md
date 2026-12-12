@@ -5,7 +5,7 @@
 Code: luật thuần [web/src/zones/truyen/vien.ts](../../../web/src/zones/truyen/vien.ts); lưu viện trong bản lưu nhiệm vụ (`vien` — R-NHIEM-10,
 `zones/nhiemVu/luu.ts` + `app/lib/journey/nhiem_vu.dart`); ghép [web/src/truyen.ts](../../../web/src/truyen.ts). Kế hoạch
 [docs/tasks/2026-12-12-hoi-1-thu-kin.md](../../tasks/2026-12-12-hoi-1-thu-kin.md) (V-363), kịch bản §4. Giao diện tiến độ 4 chuông, chọn viện, huy
-hiệu, bảng điểm viện **chờ thiết kế** `le-bon-chuong` — tới lúc đó dùng khung thoại có sẵn.
+hiệu, bảng điểm viện: [web/src/ui/leBonChuong.ts](../../../web/src/ui/leBonChuong.ts) (thiết kế 2026-12-12.5).
 
 | Mã | Quy tắc | Ví dụ | Xác nhận | App |
 |---|---|---|---|---|
