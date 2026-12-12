@@ -21,7 +21,7 @@ Việc chính: **khoanh đúng phạm vi trước khi đọc code.** Viết code
 - Không sửa tay: `app/assets/scene/` (chạy `npm run build`), `reference/hoc-xa-3d.html`.
 - Báo một lỗi cụ thể → chuyển sang `/loi`. `/lead` chỉ nhận lỗi khi `/loi` chuyển sang vì việc sửa lớn.
 - Yêu cầu đồng bộ thiết kế ("thiết kế vừa cập nhật", "áp thiết kế") → chuyển sang `/ui-apply`.
-- Giai đoạn này không làm multiplayer, đăng nhập, backend — yêu cầu chạm tới thì báo lại trước.
+- Định hướng nhiều người chơi (CLAUDE.md), nhưng phần mạng / đăng nhập / backend chưa có: yêu cầu chạm tới → kế hoạch + quyết định riêng (kiến trúc, an toàn trẻ em, pháp lý G1), báo người dùng trước.
 
 ## 2. Khoanh phạm vi (rẻ → đắt, đủ thì dừng)
 

@@ -55,7 +55,7 @@ mỗi ngày, học được chữ gì", không phải "dựng thế nào".
 
 Kiểm lại ở `CLAUDE.md` mỗi lần chạy, vì giai đoạn có thể đã đổi. Lúc viết skill này:
 
-- **Chưa có đăng nhập, backend, multiplayer thật.** Ý tưởng cần nhiều người (thăm nhà bạn, tặng quà, chợ trao đổi, bảng
+- **Định hướng nhiều người chơi (2026-12-11), nhưng chưa có đăng nhập, backend, mạng thật.** Ý tưởng cần nhiều người (thăm nhà bạn, tặng quà, chợ trao đổi, bảng
   xếp hạng chung) → ghi **"chờ giai đoạn mạng"**, rồi đề xuất bản **chơi một mình / với NPC** làm trước. Ví dụ: kênh
   chung hiện do NPC nói (`web/src/chat/`), nhà người dùng lưu máy.
 - Điện thoại: ≤ 150 draw call, ≤ 150k tam giác mỗi cảnh; tiến độ lưu ở Flutter (`progress_store`).
