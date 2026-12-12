@@ -4422,6 +4422,50 @@
       ],
       "cau_lenh": "Lưới Gemini một ảnh 3 × 2 (ô 6 trống), neo đàn tranh + gieo + tưới, kiểu đất sét mềm — câu lệnh phiếu 2026-12-06-hinh-ruong-lua (V-335).",
       "ngay": "2026-12-12"
+    },
+    {
+      "ma": "huy-hieu-rua",
+      "nhom": "vien",
+      "dot": 5,
+      "mo_ta": "Huy hiệu Viện Rùa — đĩa xanh ngọc, rùa nằm trên mặt nước phẳng (thanh 1). Nền trong suốt, cắt tròn.",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini 2 × 2 neo đàn tranh + gieo + tưới (Sóng làm lại kèm 3 huy hiệu kia làm mẫu, chọn bản A), kiểu đĩa đất sét — câu lệnh phiếu 2026-12-12-huy-hieu-vien (V-363).",
+      "ngay": "2026-12-12"
+    },
+    {
+      "ma": "huy-hieu-song",
+      "nhom": "vien",
+      "dot": 5,
+      "mo_ta": "Huy hiệu Viện Sóng — đĩa cam, sóng cuộn dốc lên (thanh 2). Nền trong suốt, cắt tròn.",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini 2 × 2 neo đàn tranh + gieo + tưới (Sóng làm lại kèm 3 huy hiệu kia làm mẫu, chọn bản A), kiểu đĩa đất sét — câu lệnh phiếu 2026-12-12-huy-hieu-vien (V-363).",
+      "ngay": "2026-12-12"
+    },
+    {
+      "ma": "huy-hieu-chep",
+      "nhom": "vien",
+      "dot": 5,
+      "mo_ta": "Huy hiệu Viện Chép — đĩa đỏ son, cá chép (thanh 3). Nền trong suốt, cắt tròn.",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini 2 × 2 neo đàn tranh + gieo + tưới (Sóng làm lại kèm 3 huy hiệu kia làm mẫu, chọn bản A), kiểu đĩa đất sét — câu lệnh phiếu 2026-12-12-huy-hieu-vien (V-363).",
+      "ngay": "2026-12-12"
+    },
+    {
+      "ma": "huy-hieu-thac",
+      "nhom": "vien",
+      "dot": 5,
+      "mo_ta": "Huy hiệu Viện Thác — đĩa chàm, thác đổ từ gờ đá (thanh 4). Nền trong suốt, cắt tròn.",
+      "co": [
+        160
+      ],
+      "cau_lenh": "Lưới Gemini 2 × 2 neo đàn tranh + gieo + tưới (Sóng làm lại kèm 3 huy hiệu kia làm mẫu, chọn bản A), kiểu đĩa đất sét — câu lệnh phiếu 2026-12-12-huy-hieu-vien (V-363).",
+      "ngay": "2026-12-12"
     }
   ]
 }

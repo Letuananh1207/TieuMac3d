@@ -3,6 +3,18 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.8 — Huy hiệu 4 viện: Rùa, Sóng, Chép, Thác (hình đất sét thay huy hiệu SVG giữ chỗ — Hồi 1, V-363)
+
+- Loại: dữ liệu (hình minh hoạ) · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-huy-hieu-vien.md` (đề xuất ở mục 2026-12-12.5).
+- Hình (4): `icons/nguon/huy-hieu-{rua,song,chep,thac}.png` (512, nền trong suốt, cắt tròn) + `icons/xuat/*.webp` (160); dòng `icons/hinh.json` nhóm `vien`.
+- Hình: đĩa đất sét chính diện, viền ngà, mặt màu viện (đúng mã màu Nghe thanh), hình nổi ngà — rùa trên mặt nước phẳng · sóng cuộn dốc lên · cá chép · thác đổ từ gờ đá.
+  Sóng làm lại một lần (bản đầu khó đọc ở 18 px) — gửi kèm 3 huy hiệu kia làm mẫu, người dùng chọn bản A. Chép thân chưa võng rõ như phiếu — người dùng chốt vẫn giữ.
+- Cách làm: Gemini (Claude Desktop lái Chrome), lưới 2 × 2 neo đàn tranh + `gieo` + `tuoi`; Pillow cắt tròn theo đĩa (bỏ bóng đổ, dấu sao Gemini ở Thác).
+- Ghi chú cho phiên code: thay huy hiệu SVG giữ chỗ ở thẻ "Hai chuông gọi con", hộp xác nhận, bảng điểm viện, nhãn tên (`hinhImg('huy-hieu-<viện>')`).
+  Cỡ 96 / 64 / 52 / 40 thêm vòng `gold` ngoài như thiết kế 2026-12-12.5; cỡ 30 / 28 / 18 dùng nguyên hình (đĩa đã có viền ngà — bỏ viền trắng 1,5 nếu thấy dày).
+  Trò Nghe thanh có thể dùng cùng hình cho "hình viện tròn 20" trên ô thanh (tuỳ phiên code).
+- Không giao diện / chuỗi / token mới. Luật: R-VIEN-1..4, R-HUD-4 (không chữ).
+
 ## 2026-12-12.7 — Hình ruộng lúa: bó mạ, liềm, bông lúa, dấu giọt nước, dấu lấp lánh (V-335)
 
 - Loại: dữ liệu (hình minh hoạ) · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-06-hinh-ruong-lua.md`.
