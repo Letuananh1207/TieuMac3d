@@ -49,6 +49,7 @@ class SceneView extends StatefulWidget {
     this.onGetOutfit,
     this.onOutfitAct,
     this.onSetGender,
+    this.onSetName,
     this.onSetIntro,
     this.onGetTro,
     this.onTroAct,
@@ -125,6 +126,9 @@ class SceneView extends StatefulWidget {
 
   /// Chọn giới tính lần đầu (`setGender` — R-NV-1/2; giá trị thô, kho kiểm): Flutter ghi, trả `setGenderReply`. `null` → trả `null`.
   final Future<Map<String, Object?>> Function(Object? gender)? onSetGender;
+
+  /// Đặt / đổi tên nhân vật (`setName` — R-NV-5/8; giá trị thô, kho kiểm): Flutter ghi, trả `setNameReply`. `null` → trả `null`.
+  final Future<Map<String, Object?>> Function(Object? name)? onSetName;
 
   /// Người chơi mới nghe xong lời giới thiệu ở Thôn Hạnh Hoa (`setIntro` — R-LANG-3/4): Flutter ghi, trả `setIntroReply`. `null` → trả `null`.
   final Future<Map<String, Object?>> Function()? onSetIntro;
@@ -286,6 +290,11 @@ class _SceneViewState extends State<SceneView> {
     if (type == 'setGender') {
       final a = setGenderArg(args);
       final set = widget.onSetGender;
+      return set != null && a != null ? set(a) : null;
+    }
+    if (type == 'setName') {
+      final a = setNameArg(args);
+      final set = widget.onSetName;
       return set != null && a != null ? set(a) : null;
     }
     if (type == 'setIntro' && isSetIntro(args)) return widget.onSetIntro?.call();

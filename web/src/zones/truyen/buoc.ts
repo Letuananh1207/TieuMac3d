@@ -111,6 +111,11 @@ export function cauTen(c: CauTrung, ten: string | null): { han: string; ten: str
   return { han: '我叫', ten, cuoi: '。', py: 'wǒ jiào …', nghia: `tôi tên là ${ten}` };
 }
 
+/** Lời chọn có "我叫……" (vd. "我叫…… Nhớ lấy tên đó." — Tạ Lăng Ba, cảnh cổng) → "我叫 [Tên]. …" khi có tên (R-NV-7); chưa có → nguyên lời. */
+export function loiCoTen(noi: string, ten: string | null): string {
+  return ten ? noi.replace('我叫……', `我叫 ${ten}.`) : noi;
+}
+
 /** Số chữ Hán trong câu — câu dài (≥ 12) dùng chữ nhỏ hơn, xuống dòng. */
 export const soChuHan = (s: string): number => (s.match(/\p{Script=Han}/gu) ?? []).length;
 export const CAU_DAI = 12;

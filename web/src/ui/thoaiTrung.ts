@@ -7,7 +7,7 @@
  * "Tiếp" là qua); ba kiểu đáp có hình phân giọng, không nhãn. Máy tính (R-DIEU-9): 1 / 2 / 3 chọn, R nghe lại, E / Space / Enter Tiếp (chờ thu: Nói theo), Esc
  * Bỏ qua. Chỉ vẽ + báo lại (`traLoi`, `het`, `dong`) — chấm / ghi ở `truyen.ts`. DOM bằng createElement / textContent.
  */
-import { boQua, CAU_DAI, cauTen, dungBuoc, soChuHan, type Buoc, type KieuDap } from '../zones/truyen/buoc';
+import { boQua, CAU_DAI, cauTen, dungBuoc, loiCoTen, soChuHan, type Buoc, type KieuDap } from '../zones/truyen/buoc';
 import type { CauTrung, DapAn, Nhip } from '../zones/truyen/canh';
 import { amThoaiPath } from '../zones/truyen/am';
 import { TEN_NPC_TRUYEN } from '../zones/truyen/hoi1';
@@ -374,7 +374,7 @@ export class ThoaiTrung {
       nut.type = 'button';
       const hinh = h('span', 'ttr-kieu-hinh');
       hinh.append(net(ICON_KIEU[d.kieu], 18, '2'));
-      nut.append(hinh, h('span', 'ttr-dap-viet', o.xung(d.noi)), phimNho(String(k + 1)));
+      nut.append(hinh, h('span', 'ttr-dap-viet', o.xung(loiCoTen(d.noi, o.tenMinh))), phimNho(String(k + 1)));
       const bam = (): void => {
         // chỉ đổi lời NPC đáp lại (R-TRUYEN-4)
         this.lan++;

@@ -79,7 +79,7 @@ import { PortalTrigger } from './zones/portal';
 import { DIALOGS, DialogRunner, type Dialog, type DialogLine } from './zones/dialogs';
 import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
-import { gioiLucVao } from './gioiTinh';
+import { nhanVatLucVao } from './gioiTinh';
 import { MoDau, moDauLucVao, specMoDau } from './moDau';
 import { specTruyen, Truyen } from './truyen';
 import { theViecDau } from './ui/moDau';
@@ -145,8 +145,9 @@ async function boot(): Promise<void> {
   // màn tải che tới khung hình đầu (R-MAN-2); tiến độ theo các bước dựng thật
   const loading = new LoadingScreen(spec.site);
   loading.progress(10);
-  // giới tính nhân vật chính (R-NV-1…4): `?gioi=` ép · đã lưu · máy mới → màn Chọn đệ tử (ở lại làm màn tải) — gioiTinh.ts
-  const genderAsk = gioiLucVao(location.search, progressAsk, trialAsk, loading);
+  // giới tính + tên nhân vật chính (R-NV-1…8): `?gioi=` / `?ten=` ép · đã lưu · máy mới → màn Chọn đệ tử (ở lại làm màn tải) — gioiTinh.ts
+  const nhanVatAsk = nhanVatLucVao(location.search, progressAsk, trialAsk, loading);
+  const genderAsk = nhanVatAsk.then((v) => v.gioi);
   // đo thời gian dựng (kế hoạch cưỡi hạc NV1) — `?debug` in bảng ms từng bước
   const laps: [string, number][] = [['bat-dau', performance.now()]];
   const lap = (name: string): void => void laps.push([name, performance.now()]);
@@ -188,7 +189,7 @@ async function boot(): Promise<void> {
   ]);
   let progress = await progressAsk;
   const trial = await trialAsk;
-  const gioi = await genderAsk;
+  const { gioi, ten: tenMinh } = await nhanVatAsk;
   loading.progress(30);
   lap('font');
   await nextPaint();
@@ -731,6 +732,7 @@ async function boot(): Promise<void> {
       if (npc) nhiemVu.gap(npc);
     },
     xung: (text) => xungHo(text, gioi),
+    tenMinh: () => tenMinh, // câu "我叫 [Tên]" (R-NV-7)
     // Lễ Bốn Chuông + viện (R-VIEN-2, thiết kế 2026-12-12.5 — ui/leBonChuong.ts)
     bonChuong: (t) => cumChuong.set(t),
     haiChuong: (o, chon) => {
@@ -1185,6 +1187,7 @@ async function boot(): Promise<void> {
 
   /* ---------- vòng lặp ---------- */
   const nameTag = new NameTag();
+  nameTag.setText(tenMinh); // tên đã đặt (R-NV-7); chưa có → giữ chữ cũ
   const input: MoveInput = { x: 0, y: 0 };
   // tường / nhà chắn tầm nhìn → camera kéo lại gần (R-DIEU-4)
   const sight = colliders.sightBlock.bind(colliders);

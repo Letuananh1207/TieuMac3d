@@ -29,7 +29,7 @@ import 'wallet.dart' as rules show giveAlms;
 /// nhỏ của nền tảng (Android SharedPreferences, iOS NSUserDefaults, web localStorage).
 /// Kèm bài / từ đã học (R-TU-1; tiến độ bộ thủ bản cũ, lịch ôn, nhiệm vụ hằng ngày, sách mượn cất, không đọc — R-TU-5), nhà của ta (R-NHA-3, R-NHA-4), ví Văn tiền (R-TIEN-1…4), vườn rau
 /// (R-VUON-1…9, khoá `vuon.state`), măng Trúc Lâm (R-MANG-1…5, khoá `mang.state`), điểm trò chơi (R-DIEM-4, khoá `diem.tro`), nông trại (R-NONG-1…8, khoá `nong.state`), học từ vật (R-VAT-7, khoá `tu-vat.state`), trang phục (R-TP-2/6, khoá `phuc.*`), giới tính nhân vật
-/// (R-NV-1…3, khoá `nv.gioi-tinh`).
+/// (R-NV-1…3, khoá `nv.gioi-tinh`), tên nhân vật (R-NV-5…8, khoá `nv.ten`).
 class ProgressStore {
   /// [clock] = đồng hồ (test truyền giờ giả để đi qua nhiều ngày); [random] = số ngẫu nhiên 0…1 (con cá cắn câu — test truyền số cố định).
   ProgressStore(this._prefs, {DateTime Function()? clock, double Function()? random})
@@ -38,7 +38,7 @@ class ProgressStore {
         _lessonDays = _readLessons(_prefs),
         _words = [...?_prefs.getStringList(_wordsKey)],
         // đọc trước `_adoptOwned` (kho tự ghi `nha.so-luong` cả trên máy mới)
-        _hadData = _prefs.getKeys().any((k) => k != _genderKey && k != _countKey && k != _introKey) {
+        _hadData = _prefs.getKeys().any((k) => k != _genderKey && k != _nameKey && k != _countKey && k != _introKey) {
     _adoptOwned();
     // máy mới: ghi ngay "chưa mở đầu" — lần mở sau (đã có khoá khác) vẫn là người mới tới khi `setIntro` (R-LANG-4)
     if (!_hadData && _prefs.get(_introKey) == null) unawaited(_prefs.setBool(_introKey, false));
@@ -79,6 +79,8 @@ class ProgressStore {
   static const _outfitWornKey = 'phuc.mac';
   /// giới tính nhân vật chính (R-NV-1…3): `'nam'` / `'nu'`; chưa có = chưa chọn
   static const _genderKey = 'nv.gioi-tinh';
+  /// tên nhân vật chính (R-NV-5…8): chuỗi đã chuẩn hoá; chưa có = chưa đặt (không tính là dữ liệu cũ — như giới tính)
+  static const _nameKey = 'nv.ten';
   // đã mở đầu ở Thôn Hạnh Hoa (R-LANG-3/4, V-335)
   static const _introKey = 'lang.mo-dau';
 
@@ -209,6 +211,16 @@ class ProgressStore {
   Future<GenderResult> setGender(Object? want) async {
     final r = chooseGender(gender, want);
     if (r.error == null) await _prefs.setString(_genderKey, r.gender!.wire);
+    return r;
+  }
+
+  /// Tên nhân vật chính (R-NV-7/8): đã đặt và còn hợp lệ → tên đó; chưa có / không còn hợp lệ → `null` (bước Đặt tên).
+  String? get name => pickName(_prefs.get(_nameKey));
+
+  /// Đặt / đổi tên (`setName` — R-NV-5/6/8): hợp lệ → ghi ngay (đổi không giới hạn — offline); lỗi → từ chối, giữ tên cũ.
+  Future<NameResult> setName(Object? want) async {
+    final r = chooseName(name, want);
+    if (r.error == null) await _prefs.setString(_nameKey, r.name!);
     return r;
   }
 

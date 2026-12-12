@@ -55,7 +55,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | BANDO | bản đồ vùng: bản đồ nhỏ + bản đồ lớn, trỏ vào khu / nơi, nhãn cấp trên bản đồ truyền tống | [quy_tac/BANDO.md](quy_tac/BANDO.md) | 8 |
 | THANH | thanh công cụ đáy màn | [quy_tac/THANH.md](quy_tac/THANH.md) | 4 |
 | BIEU | biểu cảm nhân vật | [quy_tac/BIEU.md](quy_tac/BIEU.md) | 3 |
-| NV | nhân vật chính: giới tính Nam / Nữ (chọn một lần, người chơi cũ giữ Nam, model theo giới) | [quy_tac/NV.md](quy_tac/NV.md) | 4 |
+| NV | nhân vật chính: giới tính Nam / Nữ (chọn một lần, người chơi cũ giữ Nam, model theo giới), tên nhân vật (đặt lần đầu, hợp lệ, hiện ở đâu, đổi tên) | [quy_tac/NV.md](quy_tac/NV.md) | 8 |
 | NHIEM | tuyến nhiệm vụ theo mục tiêu HSK: chương chính (Bộ thủ → HSK n), việc phụ của NPC, câu đố trong thoại, danh hiệu, dấu chỉ đường | [quy_tac/NHIEM.md](quy_tac/NHIEM.md) | 11 |
 | TRUYEN | mạch truyện Hồi 1 "Ngược dòng" (Học Viện Vũ Môn, năm 1): ba chương Tuần 1–3 thay Chương 0, thoại tiếng Trung, thẻ cảnh chuyển, ba kiểu đáp, cảnh chờ ở NPC, Mặc Ông dạy bốn thanh, việc truyện | [quy_tac/TRUYEN.md](quy_tac/TRUYEN.md) | 7 |
 | VIEN | bốn viện = bốn thanh, Lễ Bốn Chuông (chọn viện), Vảy (điểm viện), Trăm Lời Chào | [quy_tac/VIEN.md](quy_tac/VIEN.md) | 4 |

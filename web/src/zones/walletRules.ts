@@ -15,6 +15,7 @@ import { freshTuVat, nhatNhieu, parseTuVat, tuVatAct, type TuVatAct, type TuVatR
 import { applyCourseAct, freshKhoa, parseKhoa, type CourseAct, type CourseResult, type KhoaLuu } from './lopHoc';
 import { freshOutfit, outfitItem, owns, parseOutfit, takeOffOutfit, wearOutfit, wearOutfitSet, type OutfitAct, type OutfitResult, type OutfitState } from './trangPhuc';
 import { pickGender, type Gender } from './gioiTinh';
+import { docTen } from './tenNhanVat';
 import { pickIntro } from './moDau';
 import { BAI_HOC } from './tuVung/bai';
 import { maNgayVN } from './gioVN';
@@ -72,6 +73,8 @@ export interface TrialWallet {
   outfit: OutfitState;
   /** giới tính nhân vật chính (R-NV-1…3); `null` = chưa chọn */
   gioi: Gender | null;
+  /** tên nhân vật chính (R-NV-5…8); `null` = chưa đặt (ví thử cũ thiếu trường → `null`) */
+  ten: string | null;
   /** tiến độ trò từ vựng: sao từng màn + từ sai (R-TRO-8) */
   tro: TroLuu;
   /** điểm trò chơi từng trò + quà một lần đã đổi (R-DIEM-4) */
@@ -84,7 +87,7 @@ export interface TrialWallet {
 
 /** Ví thử mới: 300 Văn tiền, 3 vật khởi đầu mỗi vật 1 cái, nhà trống, chưa học bài nào, vườn mới (6 luống trống, 3 hạt Cải ngọt), túi măng trống. */
 export function newTrial(): TrialWallet {
-  return { coins: TRIAL_START_COINS, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, tro: {}, diem: diemTrong(), nv: nvMoi(), moDau: false };
+  return { coins: TRIAL_START_COINS, owned: { ...STARTER_COUNTS }, items: [], placed: {}, lessons: [], alms: { ...NO_ALMS }, garden: freshGarden(), mang: freshMang(), nong: freshNong(), tuVat: freshTuVat(), course: freshKhoa(), outfit: freshOutfit(), gioi: null, ten: null, tro: {}, diem: diemTrong(), nv: nvMoi(), moDau: false };
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -113,6 +116,7 @@ export function parseTrial(raw: unknown): TrialWallet {
     course: parseKhoa(o.course),
     outfit: parseOutfit(o.outfit),
     gioi: pickGender(o.gioi, true), // ví thử đã có dữ liệu mà chưa có giới tính → Nam (R-NV-3)
+    ten: docTen(o.ten), // chưa đặt / không còn hợp lệ → null (bước Đặt tên — R-NV-8)
     tro: parseTroLuu(o.tro),
     diem: parseDiemLuu(o.diem),
     nv: docNv(o.nv),

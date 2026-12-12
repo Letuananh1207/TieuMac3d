@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { el } from './dom';
 import { frameStats, FrameWindow } from './frameStats';
+import { chuNhanTen } from '../zones/tenNhanVat';
 
 /** Bảng gỡ lỗi: fps, ms / khung, 1 % chậm nhất, khựng, draw call, tam giác; cập nhật mỗi 0,5 s; chỉ hiện ở chế độ gỡ lỗi (`?debug`). */
 export class FpsCounter {
@@ -51,6 +52,11 @@ ${this.info}` : line;
 export class NameTag {
   private readonly tag = el('nameTag');
   private readonly v = new THREE.Vector3();
+
+  /** Chữ nhãn = tên nhân vật (R-NV-7); `null` = chưa đặt → giữ chữ đang có. Chỉ đổi chữ — huy hiệu viện (`data-vien`, ::before) giữ nguyên. */
+  setText(ten: string | null): void {
+    this.tag.textContent = chuNhanTen(ten, this.tag.textContent ?? '');
+  }
 
   /** Ẩn khi chữ nhập định hiện trên đầu (khỏi chồng — thiết kế 2026-11-13.19). */
   setVisible(on: boolean): void {

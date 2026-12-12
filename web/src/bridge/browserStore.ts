@@ -5,6 +5,7 @@
  * Flutter) — không chép qua lại. `?tien=xoa` xoá kho thử, `?diem=<số>` đặt mọi quỹ điểm thử (R-DIEM-4). Luật: `zones/walletRules.ts`.
  */
 import { chooseGender, type GenderResult } from '../zones/gioiTinh';
+import { chonTen, type KetQuaTen } from '../zones/tenNhanVat';
 import { newTrial, parseTrial, setTrialDiem, type TrialWallet } from '../zones/walletRules';
 
 /** Khoá lưu (đổi dạng dữ liệu → đổi số phiên bản). */
@@ -61,6 +62,13 @@ export class TrialStore {
   setGender(want: unknown): GenderResult {
     const r = chooseGender(this.w.gioi, want);
     if (r.ok) this.update((w) => ({ ...w, gioi: r.gender }));
+    return r;
+  }
+
+  /** Đặt / đổi tên ở ví thử (R-NV-5/8 — như `setName` của Flutter): hợp lệ → ghi; lỗi → giữ tên cũ. */
+  setName(want: unknown): KetQuaTen {
+    const r = chonTen(this.w.ten, want);
+    if (r.ok) this.update((w) => ({ ...w, ten: r.name }));
     return r;
   }
 

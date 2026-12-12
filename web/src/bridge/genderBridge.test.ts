@@ -39,4 +39,19 @@ describe('giới tính: ví thử + cầu nối (R-NV-1…3)', () => {
     expect(parseGenderReply({ ok: false, reason: 'da-chon', gender: 'nam' })).toEqual({ ok: false, reason: 'da-chon', gender: 'nam' });
     expect(parseGenderReply('x')).toBeNull();
   });
+  it('R-NV-8: ví thử — chưa có tên → null; đặt, đổi, tên lỗi giữ tên cũ; tải lại còn tên', () => {
+    const s = fakeStorage({ [TRIAL_KEY]: JSON.stringify({ coins: 240, gioi: 'nam' }) });
+    const a = new TrialStore(s);
+    expect(a.wallet.ten).toBeNull();
+    expect(a.setName('  Gia   Huy ')).toEqual({ ok: true, name: 'Gia Huy' });
+    expect(a.setName('Hải Đăng')).toEqual({ ok: true, name: 'Hải Đăng' });
+    expect(a.setName('Đ M')).toEqual({ ok: false, reason: 'xau', name: 'Hải Đăng' });
+    expect(new TrialStore(s).wallet.ten).toBe('Hải Đăng');
+  });
+
+  it('R-NV-8: getProgress — Flutter bản cũ không gửi name → null; tên không hợp lệ → null', () => {
+    expect(parseProgress({ lessons: [] })?.name).toBeNull();
+    expect(parseProgress({ lessons: [], name: 'Minh' })?.name).toBe('Minh');
+    expect(parseProgress({ lessons: [], name: 'Minh2' })?.name).toBeNull();
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boQua, cauTen, dungBuoc, soChuHan, xao } from './buoc';
+import { boQua, cauTen, dungBuoc, loiCoTen, soChuHan, xao } from './buoc';
 import { CAU } from './cau';
 import type { Nhip } from './canh';
 import { TUAN_1 } from './hoi1';
@@ -66,6 +66,12 @@ describe('khung thoại tiếng Trung — bước (R-TRUYEN-2/4/5)', () => {
     expect(cauTen(CAU.toiTen, 'Minh An')).toEqual({ han: '我叫', ten: 'Minh An', cuoi: '。', py: 'wǒ jiào …', nghia: 'tôi tên là Minh An' });
     expect(cauTen(CAU.toiTen, null).han).toBe(CAU.toiTen.han);
     expect(cauTen(CAU.chao, 'Minh An').ten).toBeNull();
+  });
+
+  it('R-NV-7: lời chọn "我叫……" ở cảnh cổng ghép tên; chưa có tên → nguyên lời', () => {
+    expect(loiCoTen('我叫…… Nhớ lấy tên đó.', 'Minh')).toBe('我叫 Minh. Nhớ lấy tên đó.');
+    expect(loiCoTen('我叫…… Nhớ lấy tên đó.', null)).toBe('我叫…… Nhớ lấy tên đó.');
+    expect(loiCoTen('Trâu nhà tôi nói 你好 giỏi lắm.', 'Minh')).toBe('Trâu nhà tôi nói 你好 giỏi lắm.');
   });
 
   it('đếm chữ Hán (câu dài ≥ 12)', () => {

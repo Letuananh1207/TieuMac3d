@@ -99,7 +99,7 @@ class HocXaApp extends StatelessWidget {
               onGetProgress: () {
                 final store = progress;
                 if (store == null) return progressReply(const Progress());
-                return progressReply(store.progress, coins: store.coins, alms: store.alms, gender: store.gender, intro: store.intro);
+                return progressReply(store.progress, coins: store.coins, alms: store.alms, gender: store.gender, name: store.name, intro: store.intro);
               },
               // nhà của ta: món đang đặt + số cái mỗi vật, giữ qua tắt app (R-NHA-2…4); ô cũ chỉ gửi khi chưa chuyển (V-69)
               onGetHome: progress == null
@@ -164,6 +164,7 @@ class HocXaApp extends StatelessWidget {
                   : (a) async => outfitActReply(await progress!.outfitAct(a.act, item: a.item, slot: a.slot, set: a.set), progress!.coins),
               // giới tính nhân vật chính: chọn một lần ở màn đầu (R-NV-1/2 — màn chọn chờ thiết kế)
               onSetGender: progress == null ? null : (g) async => setGenderReply(await progress!.setGender(g)),
+              onSetName: progress == null ? null : (n) async => setNameReply(await progress!.setName(n)),
               // mở đầu người chơi mới ở Thôn Hạnh Hoa (R-LANG-3/4): ghi "đã mở đầu" sau lời giới thiệu
               onSetIntro: progress == null ? null : () async => setIntroReply(await progress!.setIntro()),
               // trò từ vựng 2D (R-TRO-7/8): sao từng màn + điểm của trò (sao đạt + sao mới — R-DIEM-2)

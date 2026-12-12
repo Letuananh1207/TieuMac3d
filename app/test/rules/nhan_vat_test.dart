@@ -77,4 +77,85 @@ void main() {
       expect(setGenderReply((gender: null, error: GenderError.bad)), {'ok': false, 'reason': 'bad', 'gender': null});
     });
   });
+
+  group('tên (R-NV-5…8)', () {
+    test('R-NV-6: chuẩn hoá khoảng trắng; ví dụ sổ', () {
+      expect(checkName('  minh   an '), (name: 'minh an', error: null));
+      expect(checkName('A').error, NameError.short);
+      expect(checkName('').error, NameError.short);
+      expect(checkName(null).error, NameError.short);
+      expect(checkName('Nguyễn Thị Minh Khai').error, NameError.long);
+      expect(checkName('Minh2010').error, NameError.chars);
+      expect(checkName('An😀').error, NameError.chars);
+      expect(checkName('小明').error, NameError.chars);
+      expect(checkName('Minh_An').error, NameError.chars);
+      expect(checkName('Đ M').error, NameError.bad);
+      expect(checkName('F u c k').error, NameError.bad);
+      expect(checkName('ĐỊT').error, NameError.bad);
+      expect(checkName('Con Cặc').error, NameError.bad);
+      expect(checkName('Long').error, isNull);
+      expect(checkName('Cát Tường').error, isNull);
+      expect(checkName('Đài Trang').error, isNull);
+      expect(checkName('Hiệp').error, isNull);
+      expect(checkName('Ánh Dương').error, isNull);
+    });
+
+    test('R-NV-6: 12 ký tự được, 13 → dai; câu báo tiếng Việt', () {
+      expect(checkName('Thanh Phương').error, isNull);
+      expect(checkName('Thanh PhươngA').error, NameError.long);
+      expect(NameError.bad.message, 'Tên này không dùng được, chọn tên khác nhé.');
+      expect([for (final e in NameError.values) e.wire], ['ky-tu', 'ngan', 'dai', 'xau']);
+    });
+
+    test('R-NV-5: mọi tên gợi ý hợp lệ; gợi ý vòng lại danh sách', () {
+      for (final n in nameSuggestions) {
+        expect(checkName(n), (name: n, error: null), reason: n);
+      }
+      expect(suggestName(0), nameSuggestions.first);
+      expect(suggestName(nameSuggestions.length), nameSuggestions.first);
+      expect(suggestName(-1), nameSuggestions[1]);
+    });
+
+    test('R-NV-8: đổi tên không giới hạn; tên lỗi → giữ tên cũ', () {
+      expect(chooseName(null, 'Gia Huy'), (name: 'Gia Huy', error: null));
+      expect(chooseName('Gia Huy', 'Hải Đăng'), (name: 'Hải Đăng', error: null));
+      expect(chooseName('Hải Đăng', 'F u c k'), (name: 'Hải Đăng', error: NameError.bad));
+      expect(pickName(null), isNull);
+      expect(pickName(3), isNull);
+      expect(pickName('dm'), isNull);
+      expect(pickName('Minh'), 'Minh');
+    });
+
+    test('R-NV-5: máy mới chưa có tên; setName ghi, mở lại còn; đặt tên không làm máy thành "có dữ liệu"', () async {
+      final store = await ProgressStore.open();
+      expect(store.name, isNull);
+      expect(await store.setName('  Minh   An '), (name: 'Minh An', error: null));
+      final again = await ProgressStore.open();
+      expect(again.name, 'Minh An');
+      expect(again.gender, isNull); // R-NV-3: khoá tên không tính là dữ liệu cũ
+    });
+
+    test('R-NV-8: người chơi cũ (đã có giới) chưa có tên → null; đổi tên lỗi giữ tên cũ', () async {
+      SharedPreferences.setMockInitialValues({'nv.gioi-tinh': 'nam'});
+      final store = await ProgressStore.open();
+      expect(store.name, isNull);
+      await store.setName('Gia Huy');
+      expect(await store.setName('Hải Đăng'), (name: 'Hải Đăng', error: null));
+      final r = await store.setName('Đ M');
+      expect(setNameReply(r), {'ok': false, 'reason': 'xau', 'name': 'Hải Đăng'});
+      expect((await ProgressStore.open()).name, 'Hải Đăng');
+    });
+
+    test('R-NV-8: getProgress gửi name (null khi chưa đặt); setName đọc payload', () {
+      expect(progressReply(const Progress())['name'], isNull);
+      expect(progressReply(const Progress(), name: 'Minh')['name'], 'Minh');
+      expect(setNameArg([
+        {'type': 'setName', 'payload': {'name': 'Minh'}}
+      ]), 'Minh');
+      expect(setNameArg([
+        {'type': 'setGender', 'payload': {'gender': 'nu'}}
+      ]), isNull);
+      expect(setNameReply((name: 'Minh', error: null)), {'ok': true, 'name': 'Minh'});
+    });
+  });
 }

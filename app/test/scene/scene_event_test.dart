@@ -24,6 +24,7 @@ void main() {
       'lessons': ['bai-01'],
       'words': ['你', '我'],
       'gender': null, // máy mới chưa chọn giới tính (R-NV-1)
+      'name': null, // chưa đặt tên (R-NV-8)
     });
   });
 

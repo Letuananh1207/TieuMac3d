@@ -68,6 +68,8 @@ export interface TruyenHost {
   noiTrung(npc: string | null): void;
   /** thay xưng hô trong lời Việt (R-NPC-11) */
   xung(text: string): string;
+  /** tên người chơi (R-NV-7 — câu "我叫 [Tên]"); `null` = chưa đặt → "我叫……" */
+  tenMinh(): string | null;
   /** cụm 4 chuông (R-VIEN-2 — `ui/leBonChuong.ts`); `null` = đóng */
   bonChuong(t: Readonly<Record<VienMa, TrangChuong>> | null): void;
   /** thẻ "Hai chuông gọi con" → người chơi chọn + xác nhận một viện */
@@ -235,7 +237,7 @@ export class Truyen {
   private moTrung(ma: string, d: Dang, nhip: readonly Nhip[]): void {
     this.trung_ ??= new ThoaiTrung((npc) => this.host.noiTrung(npc));
     this.trung_.mo(
-      { ma, npc: d.c.npc, ten: this.ten(d.c.npc), nhip, tenMinh: null, xung: (s) => this.host.xung(s) },
+      { ma, npc: d.c.npc, ten: this.ten(d.c.npc), nhip, tenMinh: this.host.tenMinh(), xung: (s) => this.host.xung(s) },
       {
         traLoi: (q, dung, tag) => {
           if (d.dau.has(q)) return;
