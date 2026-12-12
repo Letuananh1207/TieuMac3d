@@ -19,7 +19,7 @@ Mức độ:
 
 ## Đang mở
 
-### L-?1 · Cụm 4 chuông bị khung thoại che ở màn ngang (chân dung NPC đè nhãn chuông)
+### L-52 · Cụm 4 chuông bị khung thoại che ở màn ngang (chân dung NPC đè nhãn chuông)
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (che tiến độ lễ) · Phần: Lễ Bốn Chuông `ui/leBonChuong.ts`, khung thoại · Quy tắc: R-VIEN-1
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
@@ -36,7 +36,7 @@ Mức độ:
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
-### L-?1 · Cảnh đò mở khi đã đứng giữa phố Học Viện; nút cuối thẻ ghi "Tiếp" thay "Lên cổng"; "Ra bến đò" không dẫn đi đâu
+### L-53 · Cảnh đò mở khi đã đứng giữa phố Học Viện; nút cuối thẻ ghi "Tiếp" thay "Lên cổng"; "Ra bến đò" không dẫn đi đâu
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (lệch mạch truyện) · Phần: truyện Hồi 1 `truyen.ts`, `zones/truyen/hoi1.ts`, `theCanh.ts` · Quy tắc: R-TRUYEN-3, R-TRUYEN-1
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
@@ -54,7 +54,7 @@ Mức độ:
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
-### L-?1 · Khung nhiệm vụ ghi "Nhập môn" khi chưa chọn mục tiêu, thay vì "Tuần 1 · Ngược dòng"
+### L-54 · Khung nhiệm vụ ghi "Nhập môn" khi chưa chọn mục tiêu, thay vì "Tuần 1 · Ngược dòng"
 
 - Trạng thái: xong · Mức độ: nhỏ · Phần: nhiệm vụ `ui/nhiemVuKhung.ts:130` · Quy tắc: R-NHIEM-10
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
@@ -72,7 +72,7 @@ Mức độ:
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
-### L-?1 · Lệch lời: Trưởng làng bảo "dắt trâu về" mà bước là "Chạm con trâu", thẻ 牛 ghi nghĩa "bò"; ô "Nói theo" mang chân dung NPC dù tới lượt người chơi
+### L-55 · Lệch lời: Trưởng làng bảo "dắt trâu về" mà bước là "Chạm con trâu", thẻ 牛 ghi nghĩa "bò"; ô "Nói theo" mang chân dung NPC dù tới lượt người chơi
 
 - Trạng thái: chờ thử máy (phần lời); ô Nói theo chờ thiết kế · Mức độ: nhỏ · Phần: `zones/truyen/hoi1.ts`, thẻ học từ vật, `ui/thoaiTrung.ts` · Quy tắc: R-TRUYEN-2
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
@@ -91,7 +91,7 @@ Mức độ:
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
-### L-?1 · Bước "Đêm đầu": nút "Về nhà" ở Học Viện đưa về Thôn Hạnh Hoa, không vào thẳng Nhà của ta
+### L-56 · Bước "Đêm đầu": nút "Về nhà" ở Học Viện đưa về Thôn Hạnh Hoa, không vào thẳng Nhà của ta
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ (phải đi thêm một chặng) · Phần: về nhà `truyen.ts` / nút Về nhà · Quy tắc: R-TRUYEN-1
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
@@ -109,7 +109,7 @@ Mức độ:
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
-### L-?1 · Mở lại Lễ Bốn Chuông: nói lại với Ninh thì về 0/4 (nghe lại Chuông Rùa), chạm cụm chuông thì làm tiếp — hai đường vào khác kết quả
+### L-57 · Mở lại Lễ Bốn Chuông: nói lại với Ninh thì về 0/4 (nghe lại Chuông Rùa), chạm cụm chuông thì làm tiếp — hai đường vào khác kết quả
 
 - Trạng thái: chờ thử máy · Mức độ: khó chịu (mất tiến độ lễ) · Phần: `truyen.ts` (`tiepLe`, moTai Ninh) · Quy tắc: R-TRUYEN-5, R-VIEN-1 — cần người dùng chọn cùng câu "chạm cụm chuông"
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
