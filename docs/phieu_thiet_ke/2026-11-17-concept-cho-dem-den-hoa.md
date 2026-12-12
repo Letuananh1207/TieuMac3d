@@ -1,6 +1,6 @@
 # Phiếu: Ảnh concept Chợ Đêm Đèn Hoa (vùng `giang-nam`, mở HSK 1)
 
-- Trạng thái: chờ thiết kế
+- Trạng thái: bỏ (vùng giang-nam đã bỏ — V-360; concept giữ ở design/concept/cho-dem-den-hoa/) — dọn 2026-12-12
 - Việc: V-20261117-79. Phiếu ý tưởng: `docs/y_tuong/2026-11-17-the-gioi-moi.md` §2. Quyết định 0006.
 - Cảnh hiện tại: nền trống (đã xoá kiến trúc V-66 B0), đặc tả `design/scene/giang-nam.json` (nền 160 m).
 - Nên `/khao-cuu` trước khi dựng (không cần trước ảnh): "đèn thụ" 灯树 hội Nguyên tiêu thời Đường, chợ đêm thời Tống.

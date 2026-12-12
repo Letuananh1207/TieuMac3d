@@ -1,6 +1,6 @@
 # Phiếu: Ảnh concept Thành Cát Ngủ Quên (vùng `to-lua`, mở HSK 7–9 / mở rộng)
 
-- Trạng thái: chờ thiết kế
+- Trạng thái: bỏ (vùng to-lua đã bỏ — V-360; concept giữ ở design/concept/thanh-cat-ngu-quen/) — dọn 2026-12-12
 - Việc: V-20261117-79. Phiếu ý tưởng: `docs/y_tuong/2026-11-17-the-gioi-moi.md` §2. Quyết định 0006.
 - Cảnh hiện tại: nền trống, đặc tả `design/scene/to-lua.json` (nền 160 m, màu cát `#cfae74`).
 - Nên `/khao-cuu` trước khi dựng: thành lũy đất nện vùng sa mạc cổ (cổng thành, lầu cổng), cây hồ dương, ốc đảo.

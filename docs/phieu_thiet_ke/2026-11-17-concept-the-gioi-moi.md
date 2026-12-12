@@ -1,7 +1,7 @@
 # Phiếu: Ảnh concept bản đồ thế giới mới (8 nơi, bộ "Phiêu lưu kỳ ảo")
 
 - Sửa 2026-11-18 (V-115): người dùng muốn bản đồ trong game "sống động như ảnh này" (ảnh Gemini lần 1) → tạo lại không chữ, bỏ tổ hạc, chọn bản làm nền bản đồ.
-- Trạng thái: chờ thiết kế
+- Trạng thái: bỏ (bản đồ 8 nơi — nay chỉ giữ 3 map, V-360; concept giữ ở design/concept/the-gioi-moi/) — dọn 2026-12-12
 - Việc: V-20261117-79. Phiếu ý tưởng: `docs/y_tuong/2026-11-17-the-gioi-moi.md` (người dùng chọn bộ 2, 2026-11-17; giữ
   Khởi Nguyên Trấn + Nhà của ta). Quyết định: `.claude/skills/hoc-xa-3d-dev/decisions/0006-anh-concept-truoc.md`.
 - Nơi lưu khi chốt: `design/concept/the-gioi-moi/ban-do.png` (+ `CHANGELOG` loại concept).

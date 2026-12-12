@@ -1,6 +1,6 @@
 # Phiếu: Ảnh concept Cung Ngọc Đáy Biển (vùng `bong-lai`, mở HSK 3)
 
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã chốt (design/concept/cung-ngoc-day-bien/; Long Cung đã dựng) — dọn 2026-12-12
 - Việc: V-20261117-79. Phiếu ý tưởng: `docs/y_tuong/2026-11-17-the-gioi-moi.md` §2, §3. Quyết định 0006.
 - Cảnh hiện tại: nền trống, đặc tả `design/scene/bong-lai.json` (nền 160 m).
 - Nên `/khao-cuu` trước khi dựng: long cung (龍宮) trong truyện / tranh cổ, ốc xà cừ, san hô trong đồ trang trí cổ.

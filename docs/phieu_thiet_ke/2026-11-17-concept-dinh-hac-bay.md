@@ -1,7 +1,7 @@
 # Phiếu: Ảnh concept Đỉnh Hạc Bay (vùng `truong-thanh`, mở HSK 4–6)
 
 - Sửa 2026-11-18: người dùng chê tổ hạc lớn "nhìn không phù hợp" → công trình đổi thành đình bát giác + tùng cổ trên đỉnh cột, không tổ.
-- Trạng thái: chờ thiết kế
+- Trạng thái: bỏ (vùng truong-thanh đã bỏ — V-360; concept giữ ở design/concept/dinh-hac-bay/) — dọn 2026-12-12
 - Việc: V-20261117-79. Phiếu ý tưởng: `docs/y_tuong/2026-11-17-the-gioi-moi.md` §2. Quyết định 0006.
 - Cảnh hiện tại: nền trống, đặc tả `design/scene/truong-thanh.json` (nền 160 m). Hạc + cưỡi hạc đã có (`2026-11-15-cuoi-hac.md`,
   `2026-11-16-anh-hac.md`) — dùng lại dáng hạc đó.

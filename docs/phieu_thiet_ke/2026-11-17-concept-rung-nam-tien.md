@@ -1,6 +1,6 @@
 # Phiếu: Ảnh concept Rừng Nấm Tiên (vùng `tu-cam-thanh`, mở HSK 2)
 
-- Trạng thái: chờ thiết kế
+- Trạng thái: bỏ (vùng tu-cam-thanh đã bỏ — V-360; concept giữ ở design/concept/rung-nam-tien/) — dọn 2026-12-12
 - Việc: V-20261117-79. Phiếu ý tưởng: `docs/y_tuong/2026-11-17-the-gioi-moi.md` §2. Quyết định 0006.
 - Cảnh hiện tại: nền trống, đặc tả `design/scene/tu-cam-thanh.json` (nền 260 m — rộng nhất; có thể thu nhỏ khi dựng).
 - Nên `/khao-cuu` trước khi dựng: đỉnh luyện đan (丹爐 / 鼎) — dáng ba chân hai quai; linh chi trong tranh tiên.

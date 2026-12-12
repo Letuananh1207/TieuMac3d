@@ -1,6 +1,6 @@
 # Phiếu: Ảnh concept Thung Trúc Gió Hát — thêm Tháp Sáo Trúc (vùng `rung-truc`)
 
-- Trạng thái: chờ thiết kế
+- Trạng thái: bỏ (vùng rung-truc đã bỏ — V-360; concept giữ ở design/concept/thung-truc-gio-hat/) — dọn 2026-12-12
 - Việc: V-20261117-79. Phiếu ý tưởng: `docs/y_tuong/2026-11-17-the-gioi-moi.md` §2, §4. Quyết định 0006.
 - Phạm vi: **chỉ thêm một công trình** vào cảnh đã có. Địa hình thung suối, rừng trúc, Vọng Trúc Đình (-31; -30), Trúc Lư
   (-35; 24,5), Khúc Thuỷ Đài (chân thác), 3 trò, bãi hạc, cổng giữ nguyên.

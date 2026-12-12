@@ -1,5 +1,5 @@
 # Phiếu: Màn chọn nhân vật Nam / Nữ (lần đầu vào game)
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã áp (2026-11-22.37) — dọn 2026-12-12
 - Đã vẽ: 2026-11-22.37 — dựng theo ảnh mẫu A (bệ đá trước cổng học xá), đồ hoạ cắt `design/icons/chon-de-tu/`; hình nhân vật = ảnh tĩnh
 - Đợi bởi: kế hoạch `docs/tasks/2026-11-22-gioi-tinh.md` phần C (nhiệm vụ 8–9), việc V-20261122-251
 - Liên quan: phiếu concept `2026-11-22-concept-nhan-vat-nu.md` (hình nhân vật nữ — cần trước khi vẽ ảnh nữ trên màn)
