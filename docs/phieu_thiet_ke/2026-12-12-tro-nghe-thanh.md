@@ -1,5 +1,5 @@
 # Phiếu: Trò Nghe thanh — 4 thanh điệu (Hồi 1 thử kín — V-363)
-- Trạng thái: chờ thiết kế
+- Trạng thái: đã áp (2026-12-12.4)
 - Đã vẽ: 2026-12-12.4
 - Đợi bởi: docs/tasks/2026-12-12-hoi-1-thu-kin.md (nhiệm vụ 11–14; phiếu này chặn nhiệm vụ 12, `web/src/ui/ngheThanh.ts`)
 - Nguồn: kịch bản §9 cảnh 8 (Mặc Ông dạy bốn thanh), Lễ Bốn Chuông (chuông Rùa), tuần 2 (Lam Yên sửa thanh → chơi lại).

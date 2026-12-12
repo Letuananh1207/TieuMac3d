@@ -3,7 +3,7 @@
  * "Trò Cung Ngọc — thẻ kết quả …"): thẻ kem 600 × 340 trong khung 844 × 390, **ô đề mây** (hình cắt `khung-de.webp` của bộ trò)
  * chồng mép trên, chip "<tên trò> · Bài n", cột trái 3 sao + "x / 12 câu đúng" + dòng điểm đơn vị trò, cột phải "Từ trong ván" cuộn (chạm từ → nghe âm, R-AM-5), nút son / kem; pháo giấy 5 màu đáy biển + bong bóng. V-324: không còn nhánh thua (ván luôn hết lượt — R-TRO-4). Luồng
  * V-263: lớp tối hiện dần, thẻ phóng 95 → 100 %, sao bật lần lượt. Cũng dựng hộp **"Rời ván?"** (`moHopRoiVan`) và thẻ **"Đang
- * biên soạn"** (`theBienSoan`). Hoạt ảnh CSS (`tro.css`, tắt khi giảm chuyển động). DOM bằng `createElement`.
+ * biên soạn"** (`theBienSoan`). Mảnh (ô đề mây, nút, sao, loa, pháo giấy) xuất ra cho thẻ kết quả trò Nghe thanh (`ui/ngheThanh.ts`). Hoạt ảnh CSS (`tro.css`, tắt khi giảm chuyển động). DOM bằng `createElement`.
  */
 import { phatTu } from '../amTu';
 import { ICON_AGAIN, ICON_LIST, strokeIcon } from '../trucLamIcons';
@@ -75,7 +75,7 @@ function svgPath(size: number, d: string, attrs: Record<string, string>): SVGSVG
   return s;
 }
 
-function veLoa(size = 15): SVGSVGElement {
+export function veLoa(size = 15): SVGSVGElement {
   return svgPath(size, 'M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a7.5 7.5 0 0 1 0 11', {
     fill: 'none',
     stroke: 'currentColor',
@@ -86,7 +86,7 @@ function veLoa(size = 15): SVGSVGElement {
 }
 
 /** Sao của thẻ (artboard: vàng `#FFD84A` viền `#C98A1E` + nét sáng; tắt xám `#D5DBDE`). */
-function veSao(size: number, bat: boolean): SVGSVGElement {
+export function veSao(size: number, bat: boolean): SVGSVGElement {
   const s = svgPath(size, 'M12 2.2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6L2.5 9.1l6.6-.8z', {
     fill: bat ? '#FFD84A' : '#D5DBDE',
     stroke: bat ? '#C98A1E' : '#A6B0B5',
@@ -106,7 +106,7 @@ function veSao(size: number, bat: boolean): SVGSVGElement {
 }
 
 /** Ô đề mây (hình cắt) + chữ Lora — [cls] chỉnh cỡ theo chỗ dùng. */
-function oDeMay(chu: string, cls: string): HTMLElement {
+export function oDeMay(chu: string, cls: string): HTMLElement {
   const o = el('div', `tro-de-may ${cls}`);
   const img = el('img');
   img.src = ANH_KHUNG_DE;
@@ -117,7 +117,7 @@ function oDeMay(chu: string, cls: string): HTMLElement {
 }
 
 /** Nút son (chính) / kem (phụ) của bộ trò. */
-function nutTro(loai: 'son' | 'kem', text: string, icon: Element | null, act: () => void): HTMLButtonElement {
+export function nutTro(loai: 'son' | 'kem', text: string, icon: Element | null, act: () => void): HTMLButtonElement {
   const b = el('button', `tro-nut ${loai}`);
   b.type = 'button';
   if (icon) b.append(icon);
@@ -152,7 +152,7 @@ function dsTu(ds: readonly TuDong[]): HTMLElement {
 }
 
 /** Pháo giấy + 6 bong bóng (thắng) — lớp phủ cả màn. */
-function phaoVaBong(rand: () => number): HTMLElement {
+export function phaoVaBong(rand: () => number): HTMLElement {
   const phao = el('div', 'tro-phao');
   phao.setAttribute('aria-hidden', 'true');
   for (const m of phaoGiay(26, rand)) {

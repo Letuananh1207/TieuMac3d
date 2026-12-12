@@ -1,102 +1,103 @@
 /* Màn trò từ vựng 2D (R-TRO-1/9, V-262 — ảnh mẫu 2026-11-24.2): canvas phủ toàn màn trên cảnh + HUD. Lớp DOM `.tro-khung` theo
    khung 844 × 390 (toạ độ artboard, co như canvas): thẻ kết quả, hộp "Rời ván?", viên điểm, thẻ "Đang biên soạn" — thiết kế
-   2026-12-02.2 (`TroCungNgoc-*-ngang`, đặc tả "Trò Cung Ngọc — thẻ kết quả …"). */
+   2026-12-02.2 (`TroCungNgoc-*-ngang`, đặc tả "Trò Cung Ngọc — thẻ kết quả …"). Lớp trong khung dùng chung cho màn Nghe thanh
+   `#nghe-thanh` (`ui/ngheThanh.ts`, thiết kế 2026-12-12.4). */
 #tro{position:fixed;inset:0;z-index:40;background:#5FB7B0;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--ui)}
 #tro[hidden]{display:none}
 #tro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tro button{font:inherit;cursor:pointer;touch-action:manipulation}
-#tro .tro-khung{position:absolute;left:0;top:0;width:844px;height:390px;transform-origin:0 0;pointer-events:none;color:#5B3B26}
-#tro .tro-khung>*{pointer-events:auto}
-#tro .tro-dim{position:absolute;inset:0;background:rgba(20,50,60,.38)}
-#tro .tro-dim.hop{background:rgba(20,50,60,.42)}
-#tro .tro-dim.tro-hien{animation:tro-mo .2s ease-out both}
+:is(#tro,#nghe-thanh) .tro-khung{position:absolute;left:0;top:0;width:844px;height:390px;transform-origin:0 0;pointer-events:none;color:#5B3B26}
+:is(#tro,#nghe-thanh) .tro-khung>*{pointer-events:auto}
+:is(#tro,#nghe-thanh) .tro-dim{position:absolute;inset:0;background:rgba(20,50,60,.38)}
+:is(#tro,#nghe-thanh) .tro-dim.hop{background:rgba(20,50,60,.42)}
+:is(#tro,#nghe-thanh) .tro-dim.tro-hien{animation:tro-mo .2s ease-out both}
 @keyframes tro-mo{from{opacity:0}}
 
 /* ô đề mây (hình cắt khung-de.webp) + chữ Lora son */
-#tro .tro-de-may{position:absolute;left:50%;transform:translateX(-50%)}
-#tro .tro-de-may img{display:block;width:100%;height:100%;object-fit:fill}
-#tro .tro-de-may b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 26px Lora,Georgia,serif;color:#8A3B2A;white-space:nowrap}
-#tro .tro-de-may.thang,#tro .tro-de-may.thua{top:-24px;width:290px;height:76px}
-#tro .tro-de-may.thua b{font-size:22px;color:#6B4A3A}
-#tro .tro-de-may.hop{top:-22px;width:220px;height:58px}
-#tro .tro-de-may.hop b{font-size:21px}
+:is(#tro,#nghe-thanh) .tro-de-may{position:absolute;left:50%;transform:translateX(-50%)}
+:is(#tro,#nghe-thanh) .tro-de-may img{display:block;width:100%;height:100%;object-fit:fill}
+:is(#tro,#nghe-thanh) .tro-de-may b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 26px Lora,Georgia,serif;color:#8A3B2A;white-space:nowrap}
+:is(#tro,#nghe-thanh) .tro-de-may.thang,:is(#tro,#nghe-thanh) .tro-de-may.thua{top:-24px;width:290px;height:76px}
+:is(#tro,#nghe-thanh) .tro-de-may.thua b{font-size:22px;color:#6B4A3A}
+:is(#tro,#nghe-thanh) .tro-de-may.hop{top:-22px;width:220px;height:58px}
+:is(#tro,#nghe-thanh) .tro-de-may.hop b{font-size:21px}
 
 /* thẻ kết quả 600 × 340 tại (122; 30) */
-#tro .tro-the{position:absolute;left:122px;top:30px;width:600px;height:340px;box-sizing:border-box;border-radius:26px;background:#FBF3E1;border:3px solid #E7B98F;box-shadow:inset 0 0 0 3px #FFF9EE,inset 0 0 0 5px #F3D2B4,0 14px 30px rgba(20,40,50,.35)}
-#tro .tro-the.tro-hien{animation:tro-phong .2s ease-out both}
+:is(#tro,#nghe-thanh) .tro-the{position:absolute;left:122px;top:30px;width:600px;height:340px;box-sizing:border-box;border-radius:26px;background:#FBF3E1;border:3px solid #E7B98F;box-shadow:inset 0 0 0 3px #FFF9EE,inset 0 0 0 5px #F3D2B4,0 14px 30px rgba(20,40,50,.35)}
+:is(#tro,#nghe-thanh) .tro-the.tro-hien{animation:tro-phong .2s ease-out both}
 @keyframes tro-phong{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
-#tro .tro-chip{position:absolute;left:22px;top:12px;padding:2px 10px;border-radius:999px;background:#F6DCC8;color:#8A5A3B;font:800 11.5px/1.6 var(--ui)}
-#tro .tro-trai{position:absolute;left:22px;top:58px;width:210px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#tro .tro-sao{display:flex;align-items:flex-end;gap:4px}
-#tro .tro-sao span{display:block}
-#tro .tro-sao span:nth-child(2){margin-bottom:10px}
-#tro .tro-sao svg{display:block;filter:drop-shadow(0 2px 0 #B9802A)}
-#tro .tro-sao .tat svg{filter:drop-shadow(0 2px 0 #9AA3A8)}
-#tro .tro-sao .bat{animation:tro-sao .42s cubic-bezier(.3,1.4,.5,1) both}
+:is(#tro,#nghe-thanh) .tro-chip{position:absolute;left:22px;top:12px;padding:2px 10px;border-radius:999px;background:#F6DCC8;color:#8A5A3B;font:800 11.5px/1.6 var(--ui)}
+:is(#tro,#nghe-thanh) .tro-trai{position:absolute;left:22px;top:58px;width:210px;display:flex;flex-direction:column;align-items:center;gap:8px}
+:is(#tro,#nghe-thanh) .tro-sao{display:flex;align-items:flex-end;gap:4px}
+:is(#tro,#nghe-thanh) .tro-sao span{display:block}
+:is(#tro,#nghe-thanh) .tro-sao span:nth-child(2){margin-bottom:10px}
+:is(#tro,#nghe-thanh) .tro-sao svg{display:block;filter:drop-shadow(0 2px 0 #B9802A)}
+:is(#tro,#nghe-thanh) .tro-sao .tat svg{filter:drop-shadow(0 2px 0 #9AA3A8)}
+:is(#tro,#nghe-thanh) .tro-sao .bat{animation:tro-sao .42s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes tro-sao{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none;opacity:1}}
-#tro .tro-dung{font:800 22px var(--ui);color:#5B3B26;white-space:nowrap}
-#tro .tro-dung span{font:700 12px var(--ui);color:#8A6A52;margin-left:4px}
-#tro .tro-o-diem{padding:6px 14px;border-radius:12px;background:#fff;border:1.5px solid #EED6BC}
-#tro .tro-o-diem .diem-dong b{font-size:17px}
-#tro .tro-o-diem .diem-dong .diem-phu{font-size:11px;color:#8A6A52}
-#tro .tro-o-diem:has(.diem-dong.off){background:#F3E9D8;border-color:#F3E9D8}
-#tro .tro-phai{position:absolute;left:246px;top:54px;right:20px;height:196px;display:flex;flex-direction:column;gap:6px}
-#tro .tro-nhan{font:800 11.5px var(--ui);letter-spacing:.04em;color:#8A5A3B}
-#tro .tro-dap{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:#FFF0EA;border:1.5px solid #F2B6A4}
-#tro .tro-dap .chu{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#tro .tro-nhan-son{font:800 10.5px var(--ui);color:#D44A3A}
-#tro .tro-dap .dong{display:flex;align-items:baseline;gap:8px;min-width:0}
-#tro .tro-dap .han{font:700 22px var(--han);color:#5B3B26}
-#tro .tro-dap .py{font:italic 500 13px Lora,Georgia,serif;color:#8A6A52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tro .tro-dap .loa{flex:none;border:0;background:none;padding:4px;color:#D44A3A;display:flex}
-#tro .tro-tu{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
-#tro .tro-tu ul{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;background:#fff;border:1.5px solid #EED6BC}
-#tro .tro-tu li{border-bottom:1px solid #F0E0C8}
-#tro .tro-tu button{width:100%;display:flex;align-items:center;gap:8px;padding:5px 8px;border:0;background:none;text-align:left;color:#5B3B26;-webkit-tap-highlight-color:transparent}
-#tro .tro-tu button:disabled{cursor:default;color:#5B3B26}
-#tro .tro-tu .han{font:700 18px var(--han);min-width:38px}
-#tro .tro-tu .py{font:italic 500 13px Lora,Georgia,serif;color:#8A6A52}
-#tro .tro-tu .ng{font:600 12.5px var(--ui);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tro .tro-tu svg{flex:none;color:#8A6A52}
-#tro .tro-tu .loa-trong{flex:none;width:15px}
-#tro .tro-tu .dau-sai{flex:none;padding:0 7px;border-radius:999px;background:#D44A3A;color:#fff;font:800 10px/1.7 var(--ui)}
-#tro .tro-tu button.sai .han{color:#D44A3A}
-#tro .tro-nuts{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:12px}
+:is(#tro,#nghe-thanh) .tro-dung{font:800 22px var(--ui);color:#5B3B26;white-space:nowrap}
+:is(#tro,#nghe-thanh) .tro-dung span{font:700 12px var(--ui);color:#8A6A52;margin-left:4px}
+:is(#tro,#nghe-thanh) .tro-o-diem{padding:6px 14px;border-radius:12px;background:#fff;border:1.5px solid #EED6BC}
+:is(#tro,#nghe-thanh) .tro-o-diem .diem-dong b{font-size:17px}
+:is(#tro,#nghe-thanh) .tro-o-diem .diem-dong .diem-phu{font-size:11px;color:#8A6A52}
+:is(#tro,#nghe-thanh) .tro-o-diem:has(.diem-dong.off){background:#F3E9D8;border-color:#F3E9D8}
+:is(#tro,#nghe-thanh) .tro-phai{position:absolute;left:246px;top:54px;right:20px;height:196px;display:flex;flex-direction:column;gap:6px}
+:is(#tro,#nghe-thanh) .tro-nhan{font:800 11.5px var(--ui);letter-spacing:.04em;color:#8A5A3B}
+:is(#tro,#nghe-thanh) .tro-dap{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:#FFF0EA;border:1.5px solid #F2B6A4}
+:is(#tro,#nghe-thanh) .tro-dap .chu{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:is(#tro,#nghe-thanh) .tro-nhan-son{font:800 10.5px var(--ui);color:#D44A3A}
+:is(#tro,#nghe-thanh) .tro-dap .dong{display:flex;align-items:baseline;gap:8px;min-width:0}
+:is(#tro,#nghe-thanh) .tro-dap .han{font:700 22px var(--han);color:#5B3B26}
+:is(#tro,#nghe-thanh) .tro-dap .py{font:italic 500 13px Lora,Georgia,serif;color:#8A6A52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#tro,#nghe-thanh) .tro-dap .loa{flex:none;border:0;background:none;padding:4px;color:#D44A3A;display:flex}
+:is(#tro,#nghe-thanh) .tro-tu{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+:is(#tro,#nghe-thanh) .tro-tu ul{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;background:#fff;border:1.5px solid #EED6BC}
+:is(#tro,#nghe-thanh) .tro-tu li{border-bottom:1px solid #F0E0C8}
+:is(#tro,#nghe-thanh) .tro-tu button{width:100%;display:flex;align-items:center;gap:8px;padding:5px 8px;border:0;background:none;text-align:left;color:#5B3B26;-webkit-tap-highlight-color:transparent}
+:is(#tro,#nghe-thanh) .tro-tu button:disabled{cursor:default;color:#5B3B26}
+:is(#tro,#nghe-thanh) .tro-tu .han{font:700 18px var(--han);min-width:38px}
+:is(#tro,#nghe-thanh) .tro-tu .py{font:italic 500 13px Lora,Georgia,serif;color:#8A6A52}
+:is(#tro,#nghe-thanh) .tro-tu .ng{font:600 12.5px var(--ui);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#tro,#nghe-thanh) .tro-tu svg{flex:none;color:#8A6A52}
+:is(#tro,#nghe-thanh) .tro-tu .loa-trong{flex:none;width:15px}
+:is(#tro,#nghe-thanh) .tro-tu .dau-sai{flex:none;padding:0 7px;border-radius:999px;background:#D44A3A;color:#fff;font:800 10px/1.7 var(--ui)}
+:is(#tro,#nghe-thanh) .tro-tu button.sai .han{color:#D44A3A}
+:is(#tro,#nghe-thanh) .tro-nuts{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:12px}
 
 /* nút son / kem của bộ trò */
-#tro .tro-nut{box-sizing:border-box;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex:none;font:800 15px var(--ui)}
-#tro .tro-nut.son{min-width:130px;padding:0 20px;background:linear-gradient(#F68A78,#D44A3A);border:2.5px solid #FFE9D2;box-shadow:0 0 0 1.5px #B0473A,0 4px 0 #A33B2F,0 6px 12px rgba(80,30,20,.3);color:#fff;font-size:16px;text-shadow:0 1px 0 rgba(120,30,20,.5)}
-#tro .tro-nuts .tro-nut.son{width:170px}
-#tro .tro-nut.kem{min-width:120px;padding:0 18px;background:linear-gradient(#FFFBF1,#F6E8CF);border:2px solid #C99D74;box-shadow:0 3px 0 #C99D74,0 5px 10px rgba(80,50,20,.18);color:#8A5A3B}
-#tro .tro-nut:active{transform:translateY(2px)}
-#tro .tro-nut svg{flex:none}
+:is(#tro,#nghe-thanh) .tro-nut{box-sizing:border-box;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex:none;font:800 15px var(--ui)}
+:is(#tro,#nghe-thanh) .tro-nut.son{min-width:130px;padding:0 20px;background:linear-gradient(#F68A78,#D44A3A);border:2.5px solid #FFE9D2;box-shadow:0 0 0 1.5px #B0473A,0 4px 0 #A33B2F,0 6px 12px rgba(80,30,20,.3);color:#fff;font-size:16px;text-shadow:0 1px 0 rgba(120,30,20,.5)}
+:is(#tro,#nghe-thanh) .tro-nuts .tro-nut.son{width:170px}
+:is(#tro,#nghe-thanh) .tro-nut.kem{min-width:120px;padding:0 18px;background:linear-gradient(#FFFBF1,#F6E8CF);border:2px solid #C99D74;box-shadow:0 3px 0 #C99D74,0 5px 10px rgba(80,50,20,.18);color:#8A5A3B}
+:is(#tro,#nghe-thanh) .tro-nut:active{transform:translateY(2px)}
+:is(#tro,#nghe-thanh) .tro-nut svg{flex:none}
 
 /* hộp "Rời ván?" — thẻ kem 320 tại (262; 96) */
-#tro .tro-hop{position:absolute;left:262px;top:96px;width:320px;box-sizing:border-box;padding:46px 20px 18px;border-radius:24px;background:#FBF3E1;border:3px solid #E7B98F;box-shadow:inset 0 0 0 3px #FFF9EE,inset 0 0 0 5px #F3D2B4,0 14px 30px rgba(20,40,50,.35);display:flex;flex-direction:column;align-items:center;gap:14px}
-#tro .tro-hop.tro-hien{animation:tro-phong .2s ease-out both}
-#tro .tro-hop-chu{margin:0;font:600 15px/1.45 var(--ui);color:#5B3B26;text-align:center}
-#tro .tro-hop-chu span{font-size:12.5px;font-weight:500;color:#8A6A52;white-space:nowrap}
-#tro .tro-hop-nuts{display:flex;gap:10px}
-#tro .tro-hop-nuts .tro-nut{width:130px}
+:is(#tro,#nghe-thanh) .tro-hop{position:absolute;left:262px;top:96px;width:320px;box-sizing:border-box;padding:46px 20px 18px;border-radius:24px;background:#FBF3E1;border:3px solid #E7B98F;box-shadow:inset 0 0 0 3px #FFF9EE,inset 0 0 0 5px #F3D2B4,0 14px 30px rgba(20,40,50,.35);display:flex;flex-direction:column;align-items:center;gap:14px}
+:is(#tro,#nghe-thanh) .tro-hop.tro-hien{animation:tro-phong .2s ease-out both}
+:is(#tro,#nghe-thanh) .tro-hop-chu{margin:0;font:600 15px/1.45 var(--ui);color:#5B3B26;text-align:center}
+:is(#tro,#nghe-thanh) .tro-hop-chu span{font-size:12.5px;font-weight:500;color:#8A6A52;white-space:nowrap}
+:is(#tro,#nghe-thanh) .tro-hop-nuts{display:flex;gap:10px}
+:is(#tro,#nghe-thanh) .tro-hop-nuts .tro-nut{width:130px}
 
 /* viên điểm màn chọn màn (59; 14) — cùng chất nút phân trang */
-#tro .tro-vien-diem{position:absolute;left:59px;top:14px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border-radius:999px;background:linear-gradient(#FFFBF1,#F6E8CF);border:2px solid #C99D74;box-shadow:0 2px 0 #C99D74;pointer-events:none}
-#tro .tro-vien-diem .so{display:flex;flex-direction:column;gap:1px}
-#tro .tro-vien-diem b{font:800 15px/1 var(--ui);color:#5B3B26;white-space:nowrap}
-#tro .tro-vien-diem b span{font:700 11px var(--ui);color:#8A6A52}
-#tro .tro-vien-diem .hom-nay{font:700 10px/1 var(--ui);color:#8A6A52;white-space:nowrap}
+:is(#tro,#nghe-thanh) .tro-vien-diem{position:absolute;left:59px;top:14px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border-radius:999px;background:linear-gradient(#FFFBF1,#F6E8CF);border:2px solid #C99D74;box-shadow:0 2px 0 #C99D74;pointer-events:none}
+:is(#tro,#nghe-thanh) .tro-vien-diem .so{display:flex;flex-direction:column;gap:1px}
+:is(#tro,#nghe-thanh) .tro-vien-diem b{font:800 15px/1 var(--ui);color:#5B3B26;white-space:nowrap}
+:is(#tro,#nghe-thanh) .tro-vien-diem b span{font:700 11px var(--ui);color:#8A6A52}
+:is(#tro,#nghe-thanh) .tro-vien-diem .hom-nay{font:700 10px/1 var(--ui);color:#8A6A52;white-space:nowrap}
 
 /* "Đang biên soạn" — màn chọn màn rỗng, thẻ kem 400 tại (222; 136) */
-#tro .tro-bien-soan{position:absolute;left:222px;top:136px;width:400px;box-sizing:border-box;padding:18px 20px;border-radius:22px;background:#FBF3E1;border:3px solid #E7B98F;box-shadow:inset 0 0 0 3px #FFF9EE,inset 0 0 0 5px #F3D2B4,0 10px 24px rgba(20,40,50,.28);display:flex;align-items:center;gap:14px}
-#tro .tro-bien-soan img{width:70px;height:62px;object-fit:contain;filter:grayscale(1) opacity(.7)}
-#tro .tro-bien-soan .chu{display:flex;flex-direction:column;gap:4px}
-#tro .tro-bien-soan b{font:800 18px var(--ui);color:#8A5A3B}
-#tro .tro-bien-soan span{font:600 12.5px/1.45 var(--ui);color:#8A6A52}
+:is(#tro,#nghe-thanh) .tro-bien-soan{position:absolute;left:222px;top:136px;width:400px;box-sizing:border-box;padding:18px 20px;border-radius:22px;background:#FBF3E1;border:3px solid #E7B98F;box-shadow:inset 0 0 0 3px #FFF9EE,inset 0 0 0 5px #F3D2B4,0 10px 24px rgba(20,40,50,.28);display:flex;align-items:center;gap:14px}
+:is(#tro,#nghe-thanh) .tro-bien-soan img{width:70px;height:62px;object-fit:contain;filter:grayscale(1) opacity(.7)}
+:is(#tro,#nghe-thanh) .tro-bien-soan .chu{display:flex;flex-direction:column;gap:4px}
+:is(#tro,#nghe-thanh) .tro-bien-soan b{font:800 18px var(--ui);color:#8A5A3B}
+:is(#tro,#nghe-thanh) .tro-bien-soan span{font:600 12.5px/1.45 var(--ui);color:#8A6A52}
 
 /* pháo giấy + bong bóng (thắng) */
-#tro .tro-phao{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
-#tro .tro-phao i{position:absolute;top:-14px;left:var(--x);width:var(--w);height:var(--h);background:var(--c);border:.5px solid rgba(120,70,40,.25);border-radius:1px;opacity:0;animation:tro-roi var(--d) ease-in var(--dl) both}
-#tro .tro-phao i.bong{top:auto;bottom:-14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(190,235,245,.25));animation-name:tro-noi;animation-timing-function:ease-out}
+:is(#tro,#nghe-thanh) .tro-phao{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+:is(#tro,#nghe-thanh) .tro-phao i{position:absolute;top:-14px;left:var(--x);width:var(--w);height:var(--h);background:var(--c);border:.5px solid rgba(120,70,40,.25);border-radius:1px;opacity:0;animation:tro-roi var(--d) ease-in var(--dl) both}
+:is(#tro,#nghe-thanh) .tro-phao i.bong{top:auto;bottom:-14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(190,235,245,.25));animation-name:tro-noi;animation-timing-function:ease-out}
 @keyframes tro-roi{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),105vh) rotate(var(--r))}}
 @keyframes tro-noi{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-70vh)}}
-@media (prefers-reduced-motion:reduce){#tro .tro-dim.tro-hien,#tro .tro-the.tro-hien,#tro .tro-hop.tro-hien,#tro .tro-sao .bat{animation:none}#tro .tro-phao{display:none}}
+@media (prefers-reduced-motion:reduce){:is(#tro,#nghe-thanh) .tro-dim.tro-hien,:is(#tro,#nghe-thanh) .tro-the.tro-hien,:is(#tro,#nghe-thanh) .tro-hop.tro-hien,:is(#tro,#nghe-thanh) .tro-sao .bat{animation:none}:is(#tro,#nghe-thanh) .tro-phao{display:none}}

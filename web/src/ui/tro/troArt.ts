@@ -60,6 +60,8 @@ export const ANH_NUT_CAU_CA: string = FILES['./ca-1.webp'] ?? '';
 export const ANH_KHUNG_DE: string = FILES['./khung-de.webp'] ?? '';
 /** Vỏ sò (thẻ "Đang biên soạn" — vẽ xám bằng CSS). */
 export const ANH_VO_SO: string = FILES['./vo-so.webp'] ?? '';
+/** Đường dẫn một hình của bộ trò theo tên tệp (`nen`, `o-diem`, `nut-dong`, `mn-loa` …) — lớp DOM dùng thẳng (trò Nghe thanh). */
+export const anhTro = (ten: string): string => FILES[`./${ten}.webp`] ?? '';
 /** Ảnh trên nút vào từng trò (R-TRO-1). */
 export const ANH_NUT_TRO: Readonly<Record<'cau-ca' | 'dua-ca' | 'xau-chuoi' | 'mo-ngoc', string>> = {
   'cau-ca': FILES['./ca-1.webp'] ?? '',

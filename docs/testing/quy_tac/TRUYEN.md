@@ -6,8 +6,8 @@ Code: dữ liệu + luật thuần [web/src/zones/truyen/](../../../web/src/zone
 thoại từ nhịp, `mach.ts` cảnh nào đang chờ ở NPC / cảnh nào tự mở, `vien.ts` bốn viện, `ngheThanh.ts` trò Nghe thanh); chương ở
 `zones/nhiemVu/chuong.ts`; ghép [web/src/truyen.ts](../../../web/src/truyen.ts). Kế hoạch [docs/tasks/2026-12-12-hoi-1-thu-kin.md](../../tasks/2026-12-12-hoi-1-thu-kin.md)
 (V-363), kịch bản `docs/y_tuong/2026-12-12-kich-ban-hoc-vien.md` §6, §9; lời duyệt [docs/tasks/2026-12-12-hoi-1-loi-thoai.md](../../tasks/2026-12-12-hoi-1-loi-thoai.md).
-Giai đoạn 0 (thử kín): chơi một mình, không mạng; khung thoại tiếng Trung / Nghe thanh / Lễ Bốn Chuông / thẻ cảnh chuyển **tạm dùng khung thoại có
-sẵn** tới khi thiết kế về (đợt B).
+Giai đoạn 0 (thử kín): chơi một mình, không mạng; giao diện theo thiết kế đợt B: khung thoại tiếng Trung `ui/thoaiTrung.ts` (2026-12-12.3),
+trò Nghe thanh `ui/ngheThanh.ts` (2026-12-12.4), Lễ Bốn Chuông `ui/leBonChuong.ts` (2026-12-12.5), thẻ cảnh chuyển `ui/theCanh.ts` (2026-12-12.2).
 
 | Mã | Quy tắc | Ví dụ | Xác nhận | App |
 |---|---|---|---|---|

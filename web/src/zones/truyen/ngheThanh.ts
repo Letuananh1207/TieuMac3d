@@ -1,7 +1,7 @@
 /**
  * Luật trò **Nghe thanh** (R-TRO-21, V-363 — Mặc Ông dạy bốn thanh, Chuông Rùa): 8 lượt, mỗi lượt một âm tiết ở một thanh, mỗi thanh đúng
- * 2 lượt (trộn); ≥ 6 / 8 là qua; sai → hiện đúng rồi đi tiếp; trượt → chơi lại ngay; không lưu sai (V-206). Giao diện chờ thiết kế
- * `tro-nghe-thanh` — bản tạm khung thoại dùng `luaChon` (3 nút). Thuần.
+ * 2 lượt (trộn); ≥ 6 / 8 là qua; sai → hiện đúng rồi đi tiếp; trượt → chơi lại ngay; không lưu sai (V-206). Giao diện: màn 2D
+ * `ui/ngheThanh.ts` (thiết kế 2026-12-12.4 — bốn ô thanh theo viện) chạy một `VanNghe`; `luaChon` còn cho bản khung thoại cũ (test). Thuần.
  */
 
 export type Thanh = 1 | 2 | 3 | 4;
@@ -60,4 +60,58 @@ export function luaChon(dung: Thanh, rand: () => number): Thanh[] {
   const khac = THANH.filter((t) => t !== dung);
   const bo = khac[Math.floor(rand() * khac.length) % khac.length];
   return THANH.filter((t) => t !== bo);
+}
+
+/** Sao của ván (thiết kế 2026-12-12.4): 8/8 = 3 · 7/8 = 2 · 6/8 = 1 — mỗi lượt sai bớt một sao; ván ngắn (Chuông Rùa 4 lượt) cùng cách. */
+export const saoNghe = (dung: number, tong: number): number => Math.max(0, 3 - Math.max(0, tong - dung));
+
+/** Một ván Nghe thanh: lượt hiện tại, câu đã chọn (một lần mỗi lượt — sai thì đi tiếp, không hỏi lại — V-206). Thuần. */
+export class VanNghe {
+  readonly chon: (Thanh | null)[];
+  private i_ = 0;
+
+  constructor(readonly luot: readonly Luot[]) {
+    this.chon = luot.map(() => null);
+  }
+
+  /** Số thứ tự lượt hiện tại (0…). */
+  get i(): number {
+    return this.i_;
+  }
+
+  get hien(): Luot | undefined {
+    return this.luot[this.i_];
+  }
+
+  get cuoi(): boolean {
+    return this.i_ === this.luot.length - 1;
+  }
+
+  get het(): boolean {
+    return this.i_ >= this.luot.length;
+  }
+
+  /** Lượt hiện tại đã trả lời chưa. */
+  get daTra(): boolean {
+    return !this.het && this.chon[this.i_] !== null;
+  }
+
+  /** Chọn thanh [t] cho lượt hiện tại (lần đầu mới tính); trả đúng / sai. */
+  tra(t: Thanh): boolean {
+    const l = this.hien;
+    if (!l) return false;
+    if (this.chon[this.i_] === null) this.chon[this.i_] = t;
+    return this.chon[this.i_] === l.thanh;
+  }
+
+  /** Sang lượt sau (chỉ khi lượt hiện tại đã trả lời). */
+  tiep(): void {
+    if (this.daTra) this.i_++;
+  }
+
+  /** Kết quả ván: số đúng, qua chưa (≥ [dat]; 0 = không xét — luôn qua), sao. */
+  ketQua(dat = DAT): { dung: number; qua: boolean; sao: number } {
+    const { dung, qua } = cham(this.luot, this.chon, dat);
+    return { dung, qua, sao: saoNghe(dung, this.luot.length) };
+  }
 }

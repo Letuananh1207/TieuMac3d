@@ -1,0 +1,93 @@
+/* Màn trò Nghe thanh (ui/ngheThanh.ts, R-TRO-21 — thiết kế 2026-12-12.4 `NgheThanh-*`, đặc tả "Trò Nghe thanh"). Khung 844 × 390 `.tro-khung`
+   (toạ độ artboard, co vừa vùng an toàn), nền đáy biển phủ kín màn (dọc: nền kéo dài — R-TRO-9). Thẻ kết quả / "Rời ván?" dùng `tro.css`. */
+#nghe-thanh{position:fixed;inset:0;z-index:40;background:#2F6E78;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--ui);color:#5B3B26}
+#nghe-thanh button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#nghe-thanh .nt-nen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+
+/* 8 chấm tiến độ (62; 24) */
+#nghe-thanh .nt-cham{position:absolute;left:62px;top:24px;display:flex;gap:5px;pointer-events:none}
+#nghe-thanh .nt-cham i{width:16px;height:16px;border-radius:50%;background:rgba(255,250,238,.55);border:2px solid rgba(255,255,255,.85)}
+#nghe-thanh .nt-cham i.hien{background:#FFF6E2;border:2.5px solid #E0533B;width:15px;height:15px;box-shadow:0 0 0 3px rgba(224,83,59,.25)}
+#nghe-thanh .nt-cham i.dung{background:#2E9E64;border-color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+#nghe-thanh .nt-cham i.sai{background:#C9BBA8;border-color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+
+/* góc phải: ô điểm (lượt) · "Lượt cuối" · × · Tiếng */
+#nghe-thanh .nt-diem{position:absolute;left:707px;top:10px;width:50px;height:46px;pointer-events:none}
+#nghe-thanh .nt-diem img{display:block;width:50px;height:46px;object-fit:contain}
+#nghe-thanh .nt-diem b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:6px;font:800 12px var(--ui);color:#8A5A3B;white-space:nowrap}
+#nghe-thanh .nt-diem.nay{animation:nt-nay .32s ease-out}
+@keyframes nt-nay{50%{transform:scale(1.14)}}
+#nghe-thanh .nt-cong{position:absolute;left:50%;top:44px;transform:translateX(-50%);font:800 14px var(--ui);color:#2E9E64;text-shadow:0 1px 0 #fff;animation:nt-cong .9s ease-out both}
+@keyframes nt-cong{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-18px}}
+#nghe-thanh .nt-cuoi{position:absolute;left:640px;top:22px;padding:2px 9px;border-radius:999px;background:#E0533B;color:#fff;font:800 11px/1.6 var(--ui);pointer-events:none}
+#nghe-thanh .nt-cuoi[hidden]{display:none}
+#nghe-thanh .nt-dong{position:absolute;left:764px;top:12px;width:42px;height:42px;padding:0;border:0;background:none}
+#nghe-thanh .nt-dong img{display:block;width:42px;height:42px;object-fit:contain}
+#nghe-thanh .nt-tron{position:absolute;left:764px;top:60px;width:34px;height:34px;box-sizing:border-box;padding:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFF8E8,#F1DDB9);border:2px solid #C99D74;box-shadow:0 2px 0 #C99D74;display:flex;align-items:center;justify-content:center;color:#8A5A3B}
+#nghe-thanh .nt-tron.tat svg{opacity:.4}
+#nghe-thanh .nt-tron.tat::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:2.4px;margin:-1.2px 0 0 -12px;border-radius:2px;background:#a8322a;transform:rotate(45deg)}
+#nghe-thanh .nt-tron:active,#nghe-thanh .nt-dong:active{transform:translateY(2px)}
+
+/* ô đề mây 290 × 72 (277; 8) — đúng: quầng xanh; sai: rung ±5 px 320 ms + quầng son */
+#nghe-thanh .nt-de{top:8px;width:290px;height:72px;pointer-events:none}
+#nghe-thanh .nt-de b{padding-bottom:2px;font-size:21px;color:#6B4A3A}
+#nghe-thanh .nt-de.dung img{filter:drop-shadow(0 0 6px rgba(46,158,100,.9))}
+#nghe-thanh .nt-de.sai img{filter:drop-shadow(0 0 6px rgba(212,74,58,.9))}
+#nghe-thanh .nt-de.sai{animation:nt-rung .32s linear}
+@keyframes nt-rung{0%,100%{transform:translateX(-50%)}20%{transform:translateX(calc(-50% - 5px))}40%{transform:translateX(calc(-50% + 5px))}60%{transform:translateX(calc(-50% - 4px))}80%{transform:translateX(calc(-50% + 3px))}}
+
+/* "Nghe lại": viên kem đỉnh 86, loa cam 52; đang phát: hai vòng sóng vàng 76 / 96 */
+#nghe-thanh .nt-nghe{position:absolute;left:50%;top:86px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 16px 4px 4px;border-radius:999px;background:linear-gradient(#FFFBF1,#F6E8CF);border:2px solid #C99D74;box-shadow:0 3px 0 #C99D74,0 6px 12px rgba(20,50,60,.2);font:800 15px var(--ui);color:#8A5A3B;white-space:nowrap}
+#nghe-thanh .nt-nghe:active{transform:translateX(-50%) translateY(2px)}
+#nghe-thanh .nt-loa{position:relative;width:52px;height:52px;flex:none}
+#nghe-thanh .nt-loa img{position:relative;display:block;width:52px;height:52px;object-fit:contain}
+#nghe-thanh .nt-loa .song{display:none;position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none}
+#nghe-thanh .nt-loa .s1{width:76px;height:76px;margin:-38px 0 0 -38px;border:2.5px solid rgba(255,214,120,.9);box-sizing:border-box}
+#nghe-thanh .nt-loa .s2{width:96px;height:96px;margin:-48px 0 0 -48px;border:2.5px solid rgba(255,214,120,.5);box-sizing:border-box}
+#nghe-thanh.phat .nt-loa .song{display:block;animation:nt-song 1s ease-out infinite}
+#nghe-thanh.phat .nt-loa .s2{animation-delay:.25s}
+@keyframes nt-song{0%{transform:scale(.8);opacity:.2}40%{opacity:1}100%{transform:scale(1.05);opacity:.4}}
+
+/* viên phản hồi đỉnh 152 */
+#nghe-thanh .nt-vien{position:absolute;left:0;right:0;top:152px;display:flex;justify-content:center;pointer-events:none}
+#nghe-thanh .nt-vien span{padding:5px 16px;border-radius:999px;border:2px solid;font:800 14px var(--ui);box-shadow:0 3px 8px rgba(20,50,60,.2);white-space:nowrap}
+#nghe-thanh .nt-vien .dung{background:#E5F6EC;border-color:#2E9E64;color:#1F7A4A}
+#nghe-thanh .nt-vien .sai{background:#FFE9E4;border-color:#D44A3A;color:#B0372A}
+#nghe-thanh .nt-vien .kem{background:#FFFBF1;border-color:#C99D74;color:#8A5A3B;font-family:Lora,Georgia,serif}
+
+/* bốn ô thanh (68; 196), 168 × 156 khe 12 */
+#nghe-thanh .nt-hang{position:absolute;left:68px;top:196px;display:flex;gap:12px}
+#nghe-thanh .nt-o{position:relative;width:168px;height:156px;box-sizing:border-box;padding:0;border-radius:20px;background:linear-gradient(#FFFBF2,#FBF3E1);border:2px solid var(--v);box-shadow:0 4px 0 rgba(120,80,40,.22);display:flex;flex-direction:column;align-items:center;color:#5B3B26;transition:opacity .15s}
+#nghe-thanh .nt-o:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,80,40,.22)}
+#nghe-thanh .nt-o-dai{position:absolute;left:0;right:0;top:0;height:30px;border-radius:17px 17px 0 0;background:var(--n)}
+#nghe-thanh .nt-o-dau{position:relative;margin-top:6px;display:flex;align-items:center;gap:6px;font:800 13px var(--ui);color:var(--m)}
+#nghe-thanh .nt-hinh-vien{flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+#nghe-thanh .nt-hinh-vien svg{display:block}
+#nghe-thanh .nt-am{position:relative;margin-top:10px;height:40px;font:700 40px/1 Lora,Georgia,serif;color:#5B3B26}
+#nghe-thanh .nt-o>svg{display:block;margin-top:8px}
+#nghe-thanh .nt-o-vien{margin-top:2px;font:700 11.5px var(--ui);color:#8A6A52}
+#nghe-thanh .nt-o.dung{border:3px solid #2E9E64;box-shadow:0 0 0 5px rgba(46,158,100,.22),0 4px 0 rgba(120,80,40,.22)}
+#nghe-thanh .nt-o.sai{border:3px solid #D44A3A;box-shadow:0 0 0 5px rgba(212,74,58,.2),0 4px 0 rgba(120,80,40,.22)}
+#nghe-thanh .nt-o.mo{opacity:.45}
+#nghe-thanh .nt-o-dau-tron{position:absolute;top:-10px;right:-10px;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+#nghe-thanh .nt-o-dau-tron.dung{background:#2E9E64}
+#nghe-thanh .nt-o-dau-tron.sai{background:#D44A3A}
+#nghe-thanh.da-tra .nt-o{cursor:default}
+/* âm đang phát: ô mờ 60 %, chưa nhận chạm */
+#nghe-thanh.phat:not(.da-tra) .nt-o{opacity:.6;pointer-events:none}
+
+/* thẻ kết quả (thêm vào thẻ Cung Ngọc của tro.css) */
+#nghe-thanh .tro-de-may.thua.nt-truot{width:330px}
+#nghe-thanh .tro-de-may.thua.nt-truot b{font-size:19px}
+#nghe-thanh .nt-can{font:700 12.5px var(--ui);color:#B0372A}
+#nghe-thanh .tro-nuts .tro-nut.son.nt-rong{width:210px}
+#nghe-thanh .nt-ds .nt-am-ds{font:700 19px Lora,Georgia,serif;min-width:38px;color:#5B3B26}
+#nghe-thanh .nt-ds button.sai .nt-am-ds{color:#D44A3A}
+#nghe-thanh .nt-ds .ng{font-weight:700}
+#nghe-thanh .nt-ds .nt-chon{font-weight:600;color:#8A6A52}
+
+@media (prefers-reduced-motion:reduce){
+  #nghe-thanh .nt-de.sai,#nghe-thanh .nt-diem.nay,#nghe-thanh .nt-cong{animation:none}
+  #nghe-thanh.phat .nt-loa .song{animation:none}
+  #nghe-thanh .nt-o{transition:none}
+}
