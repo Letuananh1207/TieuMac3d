@@ -4,7 +4,14 @@ import type { GroundY } from './terrainHeight';
 import { lambert } from './materials';
 import { brickTexture, paveTileM } from './environment';
 import type { PathSpec, SceneSpec } from './spec';
+import { pathQuads, quadPoint, type PathQuad } from './pathJoints';
+import { curbRuns } from './curbLines';
 import { SLAB_TILE_M, slabTex } from './textures';
+
+/** Dải các lối đúng như được vẽ (đã xử lý chỗ nối — `pathJoints.ts`, L-50): mặt lối + bó vỉa + test dùng chung. */
+export function drawnPaths(spec: SceneSpec): (PathQuad | null)[] {
+  return pathQuads(spec.paths, spec.buildingStyle.pathLook === 'san');
+}
 
 /** Lối lát nổi trên mặt đất (m): trên sân lát (0,03) và chất nền khu (0,04 — `terrain.ts`) → không chớp. */
 export const PATH_LIFT = 0.05;
@@ -47,6 +54,7 @@ export function keepRows(rows: number[][]): number[] {
  * (`groundY`) — lấy mẫu từng mét, bỏ hàng giữa ở chỗ đất phẳng / dốc đều — lên xuống bục, gờ, dốc theo đất (L-3).
  * `pave` (đặc tả `buildingStyle.pathLook: "san"`): mặt lối là gạch của sân lát, UV theo toạ độ cảnh như sân
  * (`terrain.ts` `addPaving`) → lối chạy trên sân không lộ mạch lệch; bỏ qua màu `path` / `color` từng lối.
+ * Chỗ nối hai lối (góc, chữ T) cắt khít thành một mặt, không lòi góc vuông (`pathJoints.ts` — L-50).
  */
 export function addPaths(
   scene: THREE.Scene,
@@ -61,6 +69,7 @@ export function addPaths(
   // `pave`: mọi lối cùng một ảnh, UV theo toạ độ cảnh → chỗ hai lối chồng nhau vẽ ra y hệt, không cần vật liệu riêng từng
   // lối để xếp lớp. Gộp hết vào MỘT khối (V-42: trước đây mỗi lối một draw call — tông môn 16 lối = 16 draw call).
   const paveGeos: THREE.BufferGeometry[] = [];
+  const quads = pathQuads(paths, !!pave);
   paths.forEach((p, i) => {
     const color = p.color ?? defaultColor;
     let tex = paveTex ?? base.get(color);
@@ -68,25 +77,22 @@ export function addPaths(
       tex = slabTex(color); // phiến đá so le, mép vát (2026-11-13)
       base.set(color, tex);
     }
-    const [x1, z1] = p.from;
-    const [x2, z2] = p.to;
-    const len = Math.hypot(x2 - x1, z2 - z1);
-    if (len < 0.01) return;
+    const q = quads[i];
+    if (!q) return;
     // units −2: nhìn thẳng từ trên (độ dốc sâu ≈ 0) lối vẫn nằm trên sân lát và trên chất nền khu (`terrain.floors`, units −1)
     // đất nện (`dirt`): màu trơn, không vân phiến đá; vẫn nằm trên mặt đất như lối lát (không theo `pave`)
     const offset = { polygonOffset: true, polygonOffsetFactor: -1 - i * 0.01, polygonOffsetUnits: -2 };
     const mat = p.dirt ? lambert(color, offset) : pave ? null : lambert(0xffffff, { map: tex, ...offset });
     const lift = PATH_LIFT + i * 0.001;
-    const dx = (x2 - x1) / len;
-    const dz = (z2 - z1) / len;
-    const nx = dz; // vuông góc với hướng lối
-    const nz = -dx;
-    const segs = Math.max(1, Math.ceil(len));
+    const segs = Math.max(1, Math.ceil(q.len + Math.abs(q.s0 - q.s1) * q.hw));
     const across = 2;
+    // hai đầu có thể xiên (chỗ nối — L-50): mỗi cột ngang chạy từ đường cắt đầu tới đường cắt cuối
     const at = (a: number, b: number): [number, number, number] => {
       const o = (b / across - 0.5) * p.width;
-      const t = (a / segs) * len;
-      return [x1 + dx * t + nx * o, z1 + dz * t + nz * o, t];
+      const t0 = q.s0 * o;
+      const t = t0 + (a / segs) * (q.len + q.s1 * o - t0);
+      const [x, z] = quadPoint(q, t, o);
+      return [x, z, t];
     };
     const rows: number[][] = [];
     for (let a = 0; a <= segs; a++) {
@@ -137,169 +143,9 @@ export function addPaths(
   }
 }
 
-/* ---------- bó vỉa đá (V-44) ---------- */
+/* ---------- bó vỉa đá (V-44) — đường gờ: `curbLines.ts` ---------- */
 
-/** Hình chữ nhật xoay: tâm, hướng dọc (đơn vị), nửa dài, nửa rộng. */
-interface Rect {
-  cx: number;
-  cz: number;
-  ux: number;
-  uz: number;
-  hl: number;
-  hw: number;
-}
-
-type Span = [number, number];
-
-const pathRect = (p: PathSpec): Rect | null => {
-  const len = Math.hypot(p.to[0] - p.from[0], p.to[1] - p.from[1]);
-  if (len < 0.01) return null;
-  return {
-    cx: (p.from[0] + p.to[0]) / 2,
-    cz: (p.from[1] + p.to[1]) / 2,
-    ux: (p.to[0] - p.from[0]) / len,
-    uz: (p.to[1] - p.from[1]) / len,
-    hl: len / 2,
-    hw: p.width / 2,
-  };
-};
-
-const boxRect = (from: [number, number], to: [number, number]): Rect => ({
-  cx: (from[0] + to[0]) / 2,
-  cz: (from[1] + to[1]) / 2,
-  ux: 1,
-  uz: 0,
-  hl: Math.abs(to[0] - from[0]) / 2,
-  hw: Math.abs(to[1] - from[1]) / 2,
-});
-
-/** Khoảng tham số t ∈ [0, len] của đoạn p0 + t·d nằm hẳn trong hình (mép chung không tính là trong). */
-function spanIn(r: Rect, x0: number, z0: number, dx: number, dz: number, len: number): Span | null {
-  const eps = 1e-3;
-  let lo = 0;
-  let hi = len;
-  // trục dọc (u) và trục ngang (n = (uz, −ux)) của hình
-  for (const [ax, az, h] of [
-    [r.ux, r.uz, r.hl],
-    [r.uz, -r.ux, r.hw],
-  ] as const) {
-    const a0 = (x0 - r.cx) * ax + (z0 - r.cz) * az;
-    const da = dx * ax + dz * az;
-    const H = h - eps;
-    if (H <= 0) return null;
-    if (Math.abs(da) < 1e-9) {
-      if (Math.abs(a0) >= H) return null;
-      continue;
-    }
-    let t1 = (-H - a0) / da;
-    let t2 = (H - a0) / da;
-    if (t1 > t2) [t1, t2] = [t2, t1];
-    lo = Math.max(lo, t1);
-    hi = Math.min(hi, t2);
-    if (lo >= hi) return null;
-  }
-  return [lo, hi];
-}
-
-function union(spans: Span[]): Span[] {
-  const s = [...spans].sort((a, b) => a[0] - b[0]);
-  const out: Span[] = [];
-  for (const [a, b] of s) {
-    const last = out[out.length - 1];
-    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
-    else out.push([a, b]);
-  }
-  return out;
-}
-
-/** `from` trừ đi các khoảng `cut` (đã gộp). */
-function subtract(from: Span[], cut: Span[]): Span[] {
-  let cur = from;
-  for (const [c0, c1] of cut) {
-    const next: Span[] = [];
-    for (const [a, b] of cur) {
-      if (c1 <= a || c0 >= b) next.push([a, b]);
-      else {
-        if (c0 > a) next.push([a, c0]);
-        if (c1 < b) next.push([c1, b]);
-      }
-    }
-    cur = next;
-  }
-  return cur;
-}
-
-const spansOf = (rects: Rect[], x0: number, z0: number, dx: number, dz: number, len: number): Span[] =>
-  union(rects.map((r) => spanIn(r, x0, z0, dx, dz, len)).filter((s): s is Span => s !== null));
-
-/** Một đường bó vỉa: tâm gờ chạy từ (x0, z0) theo hướng (dx, dz) dài `len`, các khoảng `[a, b]` được dựng. */
-export interface CurbRun {
-  x0: number;
-  z0: number;
-  dx: number;
-  dz: number;
-  spans: Span[];
-}
-
-/**
- * Các đường bó vỉa của cảnh (chưa dựng hình — để kiểm / test): hai mép ngoài mỗi lối (`edge` khác `false`) và mép trong
- * mỗi bục lát `edge: true`. Chừa chỗ: lối khác cắt vào; lối chạy trên sân lát (bục `pave`) cùng gạch — trừ chỗ có chất nền
- * khu (`terrain.floors`) khác màu thì vẫn có gờ; bục: chỗ lối vào, chỗ liền bục lát khác / chất nền.
- */
-export function curbRuns(spec: SceneSpec): CurbRun[] {
-  const cw = spec.buildingStyle.pathEdge.width;
-  if (cw <= 0) return [];
-  const paths = spec.paths;
-  const pRects = paths.map(pathRect);
-  const pave = spec.terrain.enabled ? spec.terrain.plateaus.filter((p) => p.pave) : [];
-  const paveRects = pave.map((p) => boxRect(p.from, p.to));
-  const floorRects = spec.terrain.enabled ? spec.terrain.floors.map((f) => boxRect(f.from, f.to)) : [];
-  const runs: CurbRun[] = [];
-  const line = (x0: number, z0: number, x1: number, z1: number, block: (x0: number, z0: number, dx: number, dz: number, len: number) => Span[]): void => {
-    const len = Math.hypot(x1 - x0, z1 - z0);
-    if (len < 0.05) return;
-    const dx = (x1 - x0) / len;
-    const dz = (z1 - z0) / len;
-    const spans = subtract([[0, len]], block(x0, z0, dx, dz, len)).filter(([a, b]) => b - a > 0.05);
-    if (spans.length) runs.push({ x0, z0, dx, dz, spans });
-  };
-  paths.forEach((p, i) => {
-    const r = pRects[i];
-    if (!r || p.edge === false) return;
-    const others = pRects.filter((q, j): q is Rect => q !== null && j !== i);
-    const block = (x0: number, z0: number, dx: number, dz: number, len: number): Span[] =>
-      union([
-        ...spansOf(others, x0, z0, dx, dz, len),
-        ...subtract(spansOf(paveRects, x0, z0, dx, dz, len), spansOf(floorRects, x0, z0, dx, dz, len)),
-      ]);
-    const nx = r.uz; // pháp tuyến ngang lối
-    const nz = -r.ux;
-    for (const s of [-1, 1]) {
-      const o = s * (r.hw + cw / 2);
-      line(p.from[0] + nx * o, p.from[1] + nz * o, p.to[0] + nx * o, p.to[1] + nz * o, block);
-    }
-  });
-  pave.forEach((p, i) => {
-    if (!p.edge) return;
-    const others = paveRects.filter((_, j) => j !== i);
-    const block = (x0: number, z0: number, dx: number, dz: number, len: number): Span[] =>
-      union([
-        ...spansOf(pRects.filter((q): q is Rect => q !== null), x0, z0, dx, dz, len),
-        ...spansOf(others, x0, z0, dx, dz, len),
-        ...spansOf(floorRects, x0, z0, dx, dz, len),
-      ]);
-    const x0 = Math.min(p.from[0], p.to[0]) + cw / 2;
-    const x1 = Math.max(p.from[0], p.to[0]) - cw / 2;
-    const z0 = Math.min(p.from[1], p.to[1]) + cw / 2;
-    const z1 = Math.max(p.from[1], p.to[1]) - cw / 2;
-    // bốn cạnh nối đầu ở tâm góc: hai gờ gặp nhau thành góc vuông kín (phần chồng ở góc cùng mặt → nâng nhẹ một cạnh)
-    line(x0 - cw / 2, z0, x1 + cw / 2, z0, block);
-    line(x0 - cw / 2, z1, x1 + cw / 2, z1, block);
-    line(x0, z0 + cw / 2, x0, z1 - cw / 2, block);
-    line(x1, z0 + cw / 2, x1, z1 - cw / 2, block);
-  });
-  return runs;
-}
+export { curbRuns, type CurbRun } from './curbLines';
 
 /** Dựng bó vỉa (`curbRuns`) thành một khối gờ thấp: mặt trên + hai mặt bên + hai đầu; bám mặt đất, đất phẳng thì ít tam giác. */
 export function addCurbs(scene: THREE.Scene, spec: SceneSpec, groundY: GroundY = () => 0): void {
@@ -321,22 +167,34 @@ export function addCurbs(scene: THREE.Scene, spec: SceneSpec, groundY: GroundY =
     const nx = run.dz; // ngang gờ
     const nz = -run.dx;
     const top = PATH_LIFT + height + (k % 2) * 0.004; // hai gờ chồng ở góc: lệch nhẹ độ cao → không chớp
-    for (const [a, b] of run.spans) {
+    run.spans.forEach(([a, b], si) => {
+      // đầu xiên (cắt khít mép lối / bục chặn — L-50): mỗi mép gờ chạy giữa hai đường cắt; gờ quá ngắn thì bớt xiên
+      let [sa, sb] = run.cuts?.[si] ?? [0, 0];
+      const spare = (b - a - 0.02) / (cw / 2);
+      if (Math.abs(sa - sb) > spare) {
+        const f = Math.max(0, spare) / Math.abs(sa - sb);
+        sa *= f;
+        sb *= f;
+      }
       const segs = Math.max(1, Math.ceil(b - a));
       const rows: number[][] = [];
-      const pts: [number, number][] = [];
+      const pts: [number, number][][] = [];
       for (let i = 0; i <= segs; i++) {
-        const t = a + ((b - a) * i) / segs;
-        const x = run.x0 + run.dx * t;
-        const z = run.z0 + run.dz * t;
-        pts.push([x, z]);
-        rows.push([groundY(x - (nx * cw) / 2, z - (nz * cw) / 2), groundY(x + (nx * cw) / 2, z + (nz * cw) / 2)]);
+        const row: [number, number][] = [];
+        for (const side of [-1, 1]) {
+          const o = (side * cw) / 2;
+          const t0 = a + sa * o;
+          const t = t0 + ((b + sb * o - t0) * i) / segs;
+          row.push([run.x0 + run.dx * t + nx * o, run.z0 + run.dz * t + nz * o]);
+        }
+        pts.push(row);
+        rows.push(row.map(([x, z]) => groundY(x, z)));
       }
       const kept = keepRows(rows);
       const corner = (i: number, side: number, up: boolean): number[] => {
-        const [x, z] = pts[i];
+        const [x, z] = pts[i][side < 0 ? 0 : 1];
         const y = rows[i][side < 0 ? 0 : 1];
-        return [x + (side * nx * cw) / 2, up ? y + top : y - 0.02, z + (side * nz * cw) / 2];
+        return [x, up ? y + top : y - 0.02, z];
       };
       for (let q = 0; q < kept.length - 1; q++) {
         const i = kept[q];
@@ -349,7 +207,7 @@ export function addCurbs(scene: THREE.Scene, spec: SceneSpec, groundY: GroundY =
       const l = kept[kept.length - 1];
       quad(corner(f, 1, false), corner(f, -1, false), corner(f, -1, true), corner(f, 1, true), [-run.dx, 0, -run.dz]); // đầu gờ
       quad(corner(l, -1, false), corner(l, 1, false), corner(l, 1, true), corner(l, -1, true), [run.dx, 0, run.dz]);
-    }
+    });
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

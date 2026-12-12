@@ -71,13 +71,39 @@ Mức độ:
 
 ### L-50 · Đường đi chồng lên nhau, méo, viền cắt ngang lối (trước trà lâu Học Viện Vũ Môn và vài nơi khác)
 
-- Trạng thái: mở · Mức độ: xấu cảnh (không chặn dùng) · Phần: cảnh 3D — đường đi (`paths`, `pathEdge` trong đặc tả cảnh) +
+- Trạng thái: chờ thử máy · Mức độ: xấu cảnh (không chặn dùng) · Phần: cảnh 3D — đường đi (`paths`, `pathEdge` trong đặc tả cảnh) +
   code dựng đường / viền / địa hình
 - Báo: 2026-12-12 (V-361) — "đường đi ở 1 vài nơi đang bị xung đột với địa hình, chồng lên nhau và méo". Ảnh
   `docs/tasks/anh/L50-duong-chong.png`: trước trà lâu (cầu thang ngoài lên tầng 2), các dải đường lát đá giao nhau thành góc
   răng cưa, viền trắng của dải này chạy cắt ngang mặt dải kia, mép đường lệch bậc so với nền cỏ / thềm nhà.
 - Các bước: 1. Học Viện Vũ Môn, đi tới trước trà lâu (biển "Trà lâu"). 2. Nhìn chỗ các đường gặp nhau cạnh cầu thang.
 - Mong đợi / thực tế: chỗ giao nhau liền một mặt, viền chỉ chạy ở mép ngoài / viền cắt ngang lối, mặt đường răng cưa, chồng lớp.
+
+**Sửa**
+- Nguyên nhân (code dựng, không phải dữ liệu): mỗi lối dựng thành một hình chữ nhật **đầu vuông**, độc lập. Chỗ hai lối gặp nhau
+  lệch góc (trước trà lâu: lối Sân Cổ Thụ `paths[11]` rộng 3 m gấp ~10° sang lối trà lâu `paths[3]` rộng 2,4 m; `paths[3]` gấp 100°
+  sang `paths[7]` vào cửa trà lâu) thì góc vuông của lối này lòi ra ngoài lối kia → mép răng cưa, lớp chồng lớp. Bó vỉa chạy theo
+  mép từng hình chữ nhật, chỉ xét đường tâm gờ có nằm trong lối khác không, đầu gờ luôn cắt vuông → khúc gờ lệch bậc, lẹm lên mặt
+  lối kia hoặc hở góc. Không có chỗ lệch cao với nền (lối vẫn bám `groundY`).
+- Test: `web/src/scene/duongChong.test.ts` — quét mọi `design/scene/*.json`: (1) đầu lối chạm lối khác không lòi góc ra ngoài mặt
+  lối nối, (2) dải bó vỉa (giữa + hai mép, mỗi 0,1 m) không nằm trên mặt lối nào; + 3 ca đơn vị `pathQuads`. Trước sửa đỏ:
+  tông môn 9 góc lòi (trước trà lâu `paths[3]`/`[7]`/`[11]`, Vườn Bia `[4]`/`[5]`, trục đông – tây `[8]`/`[9]`), Trường Thành 10,
+  Tử Cấm Thành 4 (hai cảnh sắp bỏ — V-360), Thôn Hạnh Hoa 2 (lối đá 3 m nối thẳng sang lối đất 1,8 m — đúng thiết kế, test miễn
+  khi lối hẹp dần thẳng hàng).
+- Code: `web/src/scene/pathJoints.ts` (mới) — mỗi lối thành "dải" có hai đầu cắt xiên được: **góc** (hai đầu cùng gần giao điểm
+  hai trục, kể cả gấp nhẹ / nối thẳng trùng đầu) → ghép vát qua giao điểm hai mép trong và hai mép ngoài (khác bề rộng vẫn khít);
+  **chữ T** (đầu đâm vào thân lối khác) → cắt song song lối kia: lát gạch sân (`pathLook: "san"`, cùng ảnh) tới trục lối kia, phiến
+  đá (`phien`) dừng đúng mép lối kia (không chồng vân); đầu tự do giữ vuông. `paths.ts`: mặt lối dựng theo dải này;
+  `curbLines.ts` (mới, tách từ `paths.ts`): gờ chạy giữa hai đường cắt đầu lối, chỗ lối / bục / chất nền chặn thì cắt KHÍT theo
+  mép hình chặn (Cyrus–Beck, đầu gờ xiên) thay vì vuông góc; `addCurbs` dựng đầu gờ xiên. Không đổi đặc tả cảnh, không thêm
+  trường (luật 8 — không có số mới trong code dựng cảnh ngoài dung sai hình học).
+- Đồ hoạ: Canvas 3D `?view=tren` tông môn 174 draw call · 391.442 → 391.490 tam giác (+48); góc trà lâu 66 draw call ·
+  220.451 → 220.499. Draw call không đổi.
+- Thử máy: Canvas 3D headless — `docs/tasks/anh/L50-tra-lau-truoc-sau.png` (đúng góc ảnh báo), `L50-tra-lau-tren-truoc-sau.png`,
+  `L50-vuon-bia-tren-truoc-sau.png` (Vườn Bia — hết khấc cỏ ở góc), `L50-truc-dong-tay-tren-truoc-sau.png` (góc chữ L trục đông –
+  tây ↔ lối Thung Trúc). Chờ người dùng xem trên máy.
+- Luật: không có luật nghiệp vụ về hình lối lát (R-VA-* chỉ nói va chạm) — không đổi sổ luật.
+- Commit: (nhánh `viec/duong-chong`)
 ### L-47 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ · Phần: ảnh — `design/scene/ban-do/ban-do-nen.webp`, `web/src/ui/tro/nen.webp`,
