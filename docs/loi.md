@@ -68,6 +68,16 @@ Mức độ:
 - Test: `web/src/scene/cayChoc.test.ts` (10 cảnh). Ảnh sau (Canvas 3D): `docs/tasks/anh/V346-sau.png` (đầu thang nhìn xuống, góc ảnh báo),
   `V346-sau-duoi.png` (chân thang nhìn lên), `V346-ngoai-tra-lau.png` (thang + hàng trúc đông), `V346-lang-que.png` (nhà hàng xóm).
 
+
+### L-50 · Đường đi chồng lên nhau, méo, viền cắt ngang lối (trước trà lâu Học Viện Vũ Môn và vài nơi khác)
+
+- Trạng thái: mở · Mức độ: xấu cảnh (không chặn dùng) · Phần: cảnh 3D — đường đi (`paths`, `pathEdge` trong đặc tả cảnh) +
+  code dựng đường / viền / địa hình
+- Báo: 2026-12-12 (V-361) — "đường đi ở 1 vài nơi đang bị xung đột với địa hình, chồng lên nhau và méo". Ảnh
+  `docs/tasks/anh/L50-duong-chong.png`: trước trà lâu (cầu thang ngoài lên tầng 2), các dải đường lát đá giao nhau thành góc
+  răng cưa, viền trắng của dải này chạy cắt ngang mặt dải kia, mép đường lệch bậc so với nền cỏ / thềm nhà.
+- Các bước: 1. Học Viện Vũ Môn, đi tới trước trà lâu (biển "Trà lâu"). 2. Nhìn chỗ các đường gặp nhau cạnh cầu thang.
+- Mong đợi / thực tế: chỗ giao nhau liền một mặt, viền chỉ chạy ở mép ngoài / viền cắt ngang lối, mặt đường răng cưa, chồng lớp.
 ### L-47 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ · Phần: ảnh — `design/scene/ban-do/ban-do-nen.webp`, `web/src/ui/tro/nen.webp`,
