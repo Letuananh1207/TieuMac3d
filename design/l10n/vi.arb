@@ -3682,5 +3682,105 @@
   "choQueChuongDay": "Sân gà đầy",
   "@choQueChuongDay": {
     "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "datTenHoi": "Con tên là gì?",
+  "@datTenHoi": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenTieuDe": "Đặt tên đệ tử",
+  "@datTenTieuDe": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenGoChu": "Nhập biệt danh…",
+  "@datTenGoChu": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenGoiY": "Gợi ý tên",
+  "@datTenGoiY": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenXong": "Xong",
+  "@datTenXong": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenNhac": "Đặt biệt danh, đừng dùng họ tên thật.",
+  "@datTenNhac": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenDem": "{n}/12",
+  "@datTenDem": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenLoiNgan": "Tên cần ít nhất 2 chữ.",
+  "@datTenLoiNgan": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenLoiDai": "Tên tối đa 12 chữ.",
+  "@datTenLoiDai": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenLoiKyTu": "Chỉ dùng chữ cái, không số hay ký hiệu.",
+  "@datTenLoiKyTu": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenLoiXau": "Tên này không dùng được, chọn tên khác nhé.",
+  "@datTenLoiXau": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenXacNhanNu": "Đệ tử nữ · {ten}?",
+  "@datTenXacNhanNu": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenXacNhanNam": "Đệ tử nam · {ten}?",
+  "@datTenXacNhanNam": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenGioiKhongDoi": "Giới tính không đổi được.",
+  "@datTenGioiKhongDoi": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenDoiDuoc": "Tên đổi được trong Sổ.",
+  "@datTenDoiDuoc": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenXacNhanCu": "Tên con là {ten}?",
+  "@datTenXacNhanCu": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenTrenDau": "Tên hiện trên đầu đệ tử.",
+  "@datTenTrenDau": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenNhanVatNu": "Đệ tử nữ",
+  "@datTenNhanVatNu": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "datTenNhanVatNam": "Đệ tử nam",
+  "@datTenNhanVatNam": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "doiTenNhan": "Tên đệ tử",
+  "@doiTenNhan": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "doiTenNut": "Đổi tên",
+  "@doiTenNut": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "doiTenHoi": "Tên mới của con là gì?",
+  "@doiTenHoi": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "doiTenCu": "Tên cũ: {ten}",
+  "@doiTenCu": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "doiTenLuu": "Lưu tên",
+  "@doiTenLuu": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
+  },
+  "doiTenThoi": "Thôi",
+  "@doiTenThoi": {
+    "description": "Đặt tên đệ tử — 2026-12-12.9 (DatTen-*, V-364)"
   }
 }

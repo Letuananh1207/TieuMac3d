@@ -1561,6 +1561,32 @@ Mẫu một mục:
 - Chuỗi: khoá `chonDeTu*` trong `l10n/vi.arb`. Ảnh `screens/ChonDeTu-*.png` (7, 2×). Nguồn `source/ChonDeTu-*.dc.html` (ảnh `/_blob/` trên canvas
   = các tệp `icons/chon-de-tu/`). Luật: R-NV-1/2/3, R-HUD-4, R-MAN-1.
 
+## Đặt tên đệ tử (bước 2 màn Chọn đệ tử) + hộp xác nhận gộp + đổi tên ở Sổ · artboard `DatTen-{trong,go,loi,dai,xac-nhan,cu,cu-xac-nhan}-{ngang,doc}`, `DatTen-so-ngang`, `DatTen-so-sua-ngang` · từ mục 2026-12-12.9 (phiếu `docs/phieu_thiet_ke/2026-12-12-dat-ten.md`, V-364)
+
+- Mục đích: người chơi đặt **biệt danh** cho đệ tử (nhãn tên trên đầu, "我叫 [Tên]" Hồi 1; sau này người khác thấy). Máy mới: chọn Nam / Nữ → "Vào Học Xá" → **bước Đặt tên** →
+  hộp xác nhận gộp → "Chọn" → màn tải (thay hộp xác nhận cũ). Người chơi cũ (có giới, chưa có tên): vào app thấy thẳng bước Đặt tên, một lần. Không nút bỏ qua / đóng (R-NV-1, R-NV-5…8 đề xuất).
+- **Dựng bám bộ ảnh cắt** `icons/chon-de-tu/` như màn Chọn đệ tử (nền, biển, thẻ, bệ ngọc, nhãn, nút) — không ảnh mới. **Ô nhập** = 9 lát của chính `nhan.png` (CSS `border-image`
+  slice 46 62 fill, viền ≈ 27 % cao ô dọc / × 1,35 ngang) — chữ tên /800 #5B3B26 (ngang 17, dọc 18), chữ mờ "Nhập biệt danh…" /600 #B39A80, con trỏ ngọc 2 px; **đếm "n/12"** trong ô bên phải
+  /700 #A88B70 (68 % cỡ chữ). Đang gõ: vòng ngọc 2 px rgba(43,84,70,.75) quanh ô.
+- **Ngang 844 × 390 (chính)**: biển như Chọn đệ tử, băng giấy "Con tên là gì?" · đệ tử đã chọn bên trái: `the-chon` 130,7 × 180,8 tại (180; 103) + `be-chon` + nhân vật + nhãn "Đệ tử nữ / nam"
+  · ô nhập 300 × 54 tại (352; 136) · nút **"Gợi ý tên"** (`nut-mo` rộng 124 + xúc xắc 17) cạnh phải ô, (664; 143) · dòng nhắc "Đặt biệt danh, đừng dùng họ tên thật." 10,5/700 trắng bóng đen
+  dưới ô (y 198) · "Quay lại" (`nut-mo` 116) + "Xong" (`nut` 176, 16/800) góc dưới phải (y 284 / 276).
+- **Dọc 390 × 844**: biển + băng · thẻ `the-chon` 180 rộng giữa (đỉnh 172) + bệ + nhân vật · ô 318 × 58 tại (36; 492) · nhắc 12/700 (y 558) · "Gợi ý tên" `nut-mo` 146 giữa (y 598) · "Quay lại" 136 +
+  "Xong" 170 (y 696 / 686).
+- **Trạng thái**: (1) **trống** — "0/12", "Xong" = `nut-mo` chữ #9A8C7C, không bấm · (2) **đang gõ** (bàn phím mở): ngang bàn phím ≈ 215 → chỉ giữ một hàng: "Con tên là gì?" 13/800 trắng,
+  ô 380 × 52 tại (60; 92) + "Gợi ý tên" + "Xong" sát trên bàn phím, biển + đệ tử ẩn, nền tối .28; dọc bàn phím ≈ 300 → giữ biển + đệ tử nhỏ (70 × 120 trên bệ 95), ô (36; 372),
+  "Gợi ý tên" + "Xong" một hàng (y 466 / 458); tên hợp lệ → "Xong" sáng · (3) **lỗi** — ô viền son `lacquer` #A8322A 2,5 + quầng 3 son 18 %, **dải giấy** (`nhan.png` 9 lát, cao 30) chữ son
+  11,5/700 + chấm than tròn ngay dưới ô (thay dòng nhắc), "Xong" mờ · (4) **quá dài** — như lỗi, đếm "12/12" son, chữ thứ 13 bị chặn · (5) **xác nhận gộp** — hộp `the.png` (ngang 228, dọc 270) +
+  biển "Nhập môn", đệ tử, "**Đệ tử nữ · {tên}?**" /800 (ngang 16,5, dọc 19), "Giới tính không đổi được." + "Tên đổi được trong Sổ." /600 #8A6A52, "Quay lại" (về bước tên, giữ chữ) · "Chọn"
+  · (6) **người chơi cũ** — biển "Đặt tên đệ tử", không "Quay lại" ("Xong" giữa phải / dọc giữa), hộp "**Tên con là {tên}?**" + "Tên hiện trên đầu đệ tử." + "Tên đổi được trong Sổ.".
+- **Câu lỗi** (một câu một lúc, ưu tiên ký tự → ngắn → dài → xấu): "Tên cần ít nhất 2 chữ." · "Tên tối đa 12 chữ." · "Chỉ dùng chữ cái, không số hay ký hiệu." · "Tên này không dùng được, chọn tên khác nhé.".
+  Hiện lỗi khi gõ (ký tự, dài) hoặc khi bấm "Xong" (ngắn, xấu). Ô trống không báo lỗi.
+- **Gợi ý tên**: mỗi lần bấm điền một tên an toàn ngẫu nhiên (thay chữ đang có); xúc xắc lắc nhẹ. Đệ tử nhún một lần khi tên vừa hợp lệ (gợi ý).
+- **Đổi tên ở Sổ** (quyết định 3 = được): Sổ nhiệm vụ › **Thành tích** — dòng "Tên đệ tử" 13/600 muted + **tên 16/800** + viên trắng "✎ Đổi tên" (cao 36, viền #E2C79F, bút son) cùng hàng lối về
+  "Nhiệm vụ" (bên phải); biển xem trước danh hiệu dùng tên người chơi. Chạm → màn tối + **hộp Đổi tên**: `the.png` 270 × 345 giữa, biển "Đổi tên", "Tên mới của con là gì?", ô 220 × 46 (cùng ô
+  nhập + đếm + lỗi), nhắc, "Gợi ý tên", "Tên cũ: {tên}", "Thôi" · "**Lưu tên**" (mờ khi chưa hợp lệ hoặc trùng tên cũ). Lưu → đổi ngay nhãn tên, không hỏi lại. Dọc: cùng hộp giữa màn.
+- Ảnh: `screens/DatTen-*.png` (×2; ảnh Sổ dựng nền từ `SoNhiemVu-thanh-tich-ngang.png`). Luật: R-NV-1, R-NV-5…8 (đề xuất trong kế hoạch V-364), R-HUD-4, R-MAN-1.
+
 ## Khoá Bộ thủ + cột chọn khoá Bộ thủ · HSK 1…6 · HSK 7–9 (màn lớp học + bảng đen) · artboard `LopBoThu-{chon-doc,chon-ngang,chon-hsk-doc,lo-trinh-doc,lo-trinh-ngang,giang-doc,giang-ngang,cau-hoi-doc,sai-doc,het-buoi-doc,het-buoi-ngang,kiem-tra-doc,kiem-tra-ngang,ket-qua-dat-doc,chung-chi-doc,chung-chi-ngang}.dc.html` · từ mục 2026-11-24.1
 
 - Mục đích: phiếu `docs/phieu_thiet_ke/2026-11-23-lop-hoc-bo-thu.md` (kế hoạch `docs/tasks/2026-11-23-hoc-theo-vung.md` phần B5, V-261). Mở rộng mục

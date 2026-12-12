@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.9 — Đặt tên đệ tử: bước 2 màn Chọn đệ tử, hộp xác nhận gộp, người chơi cũ, đổi tên ở Sổ (V-364)
+
+- Loại: giao diện · chuỗi · luồng/luật (đề xuất) · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-dat-ten.md` (kế hoạch `docs/tasks/2026-12-12-dat-ten.md` nhiệm vụ 7).
+- Artboard (16): `DatTen-{trong,go,loi,dai,xac-nhan,cu,cu-xac-nhan}-{ngang,doc}`, `DatTen-so-ngang`, `DatTen-so-sua-ngang`. Ảnh `screens/DatTen-*.png`. Đặc tả `docs/screen_specs.md` mục "Đặt tên đệ tử".
+- Chốt chính: dựng bám bộ ảnh cắt `icons/chon-de-tu/` (không ảnh mới); ô nhập + dải lỗi = 9 lát của chính `nhan.png`. Bàn phím mở ngang: một hàng ô + Gợi ý + Xong, biển + đệ tử ẩn.
+  Hộp xác nhận gộp "Đệ tử nữ · {tên}?" thay hộp xác nhận cũ. Người chơi cũ: biển "Đặt tên đệ tử", không "Quay lại", hộp "Tên con là {tên}?".
+- **Quyết định người dùng 2026-12-12: cho đổi tên** (quyết định 3 của kế hoạch) — ở Sổ nhiệm vụ › Thành tích: dòng "Tên đệ tử {tên}" + viên "Đổi tên" → hộp Đổi tên (cùng ô nhập / Gợi ý / lỗi,
+  "Tên cũ", "Thôi" · "Lưu tên"); lưu đổi ngay, không hỏi lại. Hộp xác nhận ở bước tên giữ dòng "Tên đổi được trong Sổ.". Offline không giới hạn lần đổi (giới hạn online để kế hoạch online).
+- Chuỗi mới 25 khoá (`datTen*`, `doiTen*`). Câu lỗi theo phiếu; thêm "Tên hiện trên đầu đệ tử.", "Tên mới của con là gì?", "Tên cũ: {tên}", "Lưu tên", "Thôi".
+- Luật: R-NV-1 (giữ), R-NV-5…8 đề xuất của kế hoạch — phiên code sửa sổ theo quyết định 3 = được (đổi tên ở Sổ). R-HUD-4, R-MAN-1. Không token mới; thành phần `docs/components.md` "Thêm ở 2026-12-12.9".
+- Ghi chú cho phiên code: thứ tự báo lỗi ký tự → ngắn → dài → xấu, một câu một lúc; ô trống không báo lỗi. "Gợi ý tên" thay chữ đang có. Bản dọc hộp Đổi tên = cùng hộp giữa màn (không vẽ riêng).
+  Ảnh Sổ dựng nền từ ảnh cũ `SoNhiemVu-thanh-tich-ngang.png` (nền phòng hơi khác bản canvas — không ảnh hưởng số đo).
+
 ## 2026-12-12.8 — Huy hiệu 4 viện: Rùa, Sóng, Chép, Thác (hình đất sét thay huy hiệu SVG giữ chỗ — Hồi 1, V-363)
 
 - Loại: dữ liệu (hình minh hoạ) · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-huy-hieu-vien.md` (đề xuất ở mục 2026-12-12.5).

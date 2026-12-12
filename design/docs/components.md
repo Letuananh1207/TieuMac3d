@@ -382,3 +382,13 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Tab sạp (hình 26 + tên sạp) trên quầy chợ mái ngói; dọc: hình trên chữ | `ChoQue-*` | như `.ch-tab` |
 | Dòng sạp dưới tab (NPC + bán gì; dọc kèm ô xu) | `ChoQue-*` | chữ `#FBEBD6` / trắng trên gỗ |
 | Dải "đã bán / 60" ở chân quầy | `ChoQue-ban-*` | `.ch-bar` ngọc |
+
+## Thêm ở 2026-12-12.9 (Đặt tên đệ tử, V-364)
+
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Ô nhập giấy (9 lát `nhan.png` qua `border-image`) + đếm "n/12" trong ô; vòng ngọc khi gõ, viền son khi lỗi | `DatTen-*` | chữ #5B3B26, đếm #A88B70 / `lacquer` |
+| Dải lỗi giấy (9 lát `nhan.png`, cao 30) + chấm than tròn son | `DatTen-loi-*`, `-dai-*` | `lacquer` #A8322A |
+| Nút "Gợi ý tên" = `nut-mo` + xúc xắc 17 | `DatTen-*` | chữ #5B3B26 |
+| Viên "✎ Đổi tên" trên trang Thành tích (như viên "Thành tích") | `DatTen-so-ngang` | trắng, viền #E2C79F, bút son |
+
