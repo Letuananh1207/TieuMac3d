@@ -23,6 +23,7 @@
    xuống **Thôn Hạnh Hoa** (hạ nguồn) rồi ra **biển** (Long Cung, cửa sông); Nhà của ta **bên sông**. Đi giữa các map: đò / bến sông.
    Đổi dáng lớn → **ảnh concept trước**: phiếu `docs/phieu_thiet_ke/2026-12-12-concept-nen-song-thac.md`.
 3. Kế hoạch làm (chờ duyệt): `docs/tasks/2026-12-12-bo-vung-nen-song-thac.md` (V-360) — làm **sau** việc đổi tên Vũ Môn.
+4. **Bốn viện Rùa · Sóng · Chép · Thác; Hoá rồng ở HSK 4; luyện nói chỉ nói theo, không chấm** (người dùng 2026-12-12). Còn mở: câu 5 §11 (hồi 1 vào thử kín?).
 - Tránh chép: không tên nhà / phép thuật / đũa / mũ phân loại / cú đưa thư / nhân vật tương tự tác phẩm nào. Chỉ học **cấu trúc** chung của
   truyện trường nội trú: trường + viện + điểm + cúp + đối thủ + bí ẩn trường. Tích "cá chép vượt Vũ Môn" là chất liệu dân gian chung.
 
@@ -585,12 +586,12 @@ biển mây" có "Bến mây" (R-NHA-5), cưỡi hạc bay biển mây (R-HANH-5
 
 ## 11. Câu cần người dùng quyết
 
-1. **Bốn viện:** **Rùa · Sóng · Chép · Thác** (theo bốn thanh, hình tượng nước)? Khác: bốn loài cá / rồng (Rùa · Cá Chuồn · Chép · Kình) · hoặc chia theo kỹ năng.
+1. ~~Bốn viện Rùa · Sóng · Chép · Thác?~~ → **đã chốt 2026-12-12**: giữ **Rùa · Sóng · Chép · Thác**.
 2. ~~Đổi tên hiển thị map trung tâm thành "Học Viện Vũ Môn" ngay?~~ → đang làm (việc đổi tên, nhánh `viec/vu-mon`).
 3. ~~Nền mây đang có: thay bằng núi / sông / thác?~~ → **đã chốt 2026-12-12**: bỏ mây, nền sông thác; đồng thời bỏ mọi vùng ngoài 3 map + Nhà của ta.
-4. **Hoá rồng ở bậc 4** (HSK 4, Lễ Hoá Rồng ở Long Cung = tốt nghiệp khoá chính; HSK 5–9 là Long Viện)? Khác: chỉ hoá rồng khi vượt Cửa Rồng (HSK 7–9).
+4. ~~Hoá rồng ở bậc 4 hay HSK 7–9?~~ → **đã chốt 2026-12-12**: **HSK 4** — Lễ Hoá Rồng ở Long Cung là tốt nghiệp khoá chính; HSK 5–9 là Long Viện.
 5. **Hồi 1 năm 1 vào thử kín** (giai đoạn 0, chỉ đồ có sẵn + thẻ 2D) hay để ngay sau thử kín?
-6. **Luyện nói:** giai đoạn 0 **nói theo, không chấm** (nghe lại giọng mình + âm mẫu); chấm giọng offline để sau. Đồng ý?
+6. ~~Luyện nói chấm hay không?~~ → **đã chốt 2026-12-12**: giai đoạn đầu **chỉ nói theo, không chấm** (nghe lại giọng mình + âm mẫu); chấm giọng để sau.
 
 (Giữ từ bản 1, không hỏi lại: chọn viện = thi bốn chuông gợi ý hai, tự chọn một; nhân vật chính có 3 kiểu đáp ở cảnh quan trọng.)
 
