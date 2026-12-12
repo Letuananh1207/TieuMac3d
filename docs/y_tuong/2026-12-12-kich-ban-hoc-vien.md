@@ -23,7 +23,7 @@
    xuống **Thôn Hạnh Hoa** (hạ nguồn) rồi ra **biển** (Long Cung, cửa sông); Nhà của ta **bên sông**. Đi giữa các map: đò / bến sông.
    Đổi dáng lớn → **ảnh concept trước**: phiếu `docs/phieu_thiet_ke/2026-12-12-concept-nen-song-thac.md`.
 3. Kế hoạch làm (chờ duyệt): `docs/tasks/2026-12-12-bo-vung-nen-song-thac.md` (V-360) — làm **sau** việc đổi tên Vũ Môn.
-4. **Bốn viện Rùa · Sóng · Chép · Thác; Hoá rồng ở HSK 4; luyện nói chỉ nói theo, không chấm** (người dùng 2026-12-12). Còn mở: câu 5 §11 (hồi 1 vào thử kín?).
+4. **Bốn viện Rùa · Sóng · Chép · Thác; Hoá rồng ở HSK 4; luyện nói chỉ nói theo, không chấm** (người dùng 2026-12-12). Hồi 1 năm 1 **vào thử kín** (kế hoạch V-363).
 - Tránh chép: không tên nhà / phép thuật / đũa / mũ phân loại / cú đưa thư / nhân vật tương tự tác phẩm nào. Chỉ học **cấu trúc** chung của
   truyện trường nội trú: trường + viện + điểm + cúp + đối thủ + bí ẩn trường. Tích "cá chép vượt Vũ Môn" là chất liệu dân gian chung.
 
