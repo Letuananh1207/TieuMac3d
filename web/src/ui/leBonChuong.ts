@@ -2,12 +2,14 @@
  * Lễ Bốn Chuông + viện (R-VIEN-1…4, V-363 — thiết kế 2026-12-12.5, `design/source/LeBonChuong-*.dc.html`, mục "Lễ Bốn Chuông + viện"):
  * (A) cụm 4 chuông — thẻ kính sương dưới bản đồ nhỏ (không dải đỉnh màn — V-201), chưa / đang (quầng nhấp nháy 1,6 s; giảm chuyển động:
  * viền tĩnh) / xong (✓); (B) thẻ "Hai chuông gọi con" — hai ô viện (ô điểm cao bên trái; hoà → thứ tự Rùa, Sóng, Chép, Thác), chọn → hộp
- * xác nhận "Vào viện X?", "Xem lại bốn chuông" mở điểm từng chuông; (C) huy hiệu tròn (SVG giữ chỗ của thiết kế) + huy hiệu 18 cạnh nhãn
+ * xác nhận "Vào viện X?", "Xem lại bốn chuông" mở điểm từng chuông; (C) huy hiệu tròn (hình đất sét 2026-12-12.8) + huy hiệu 18 cạnh nhãn
  * tên; (D) bảng điểm viện (Vảy 4 viện, viện mình nổi bật) + ô Trăm Lời Chào. Màu + hình viện dùng lại từ trò Nghe thanh. Không chữ Hán
  * (R-HUD-4). DOM bằng createElement / textContent.
  */
 import { chamNgan, MA_VIEN, TRAM_LOI_CHAO, vienTheoMa, type HaiChuong, type TrangChuong, type VienMa } from '../zones/truyen/vien';
 import { h } from './chatText';
+import { hinhImg } from './hinh';
+import { hinhUrl } from './hinh.g';
 import './leBonChuong.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -56,52 +58,13 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
   return e;
 }
 
-const net = (d: string, w: string, extra: Record<string, string> = {}): SVGPathElement =>
-  svg('path', { d, stroke: '#fff', 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round', ...extra });
-const to = (d: string): SVGPathElement => svg('path', { d, fill: '#fff' });
-
-/** Hình viện trắng trong huy hiệu (viewBox 48): rùa trên mặt hồ phẳng · sóng vút lên · cá chép uốn võng · thác gãy khúc. */
-function hinhVien(ma: VienMa, dam: string): SVGElement[] {
-  switch (ma) {
-    case 'rua':
-      return [
-        net('M6 32 H42', '3'),
-        net('M6 38 H42', '2', { 'stroke-opacity': '.55' }),
-        svg('ellipse', { cx: '24', cy: '24', rx: '10', ry: '6.5', fill: '#fff' }),
-        svg('circle', { cx: '36', cy: '22', r: '3.6', fill: '#fff' }),
-        net('M17 29 l-3 3 M31 29 l3 3', '2.4'),
-        svg('path', { d: 'M19 22 q5 -4 10 0', stroke: dam, 'stroke-width': '1.6', fill: 'none' }),
-      ];
-    case 'song':
-      return [net('M6 36 Q16 36 22 26 T40 10', '3.4'), to('M40 10 q-6 2 -6 8 q4 -3 8 -2z'), net('M6 42 Q20 40 30 32', '2', { 'stroke-opacity': '.55' })];
-    case 'chep':
-      return [
-        net('M8 12 Q14 34 24 34 Q34 34 40 12', '3'),
-        to('M10 14 q4 -6 10 -2 q-2 4 -6 4z'),
-        to('M38 14 l4 -6 l-1 7z'),
-        svg('circle', { cx: '24', cy: '38', r: '2', fill: '#fff', 'fill-opacity': '.6' }),
-        net('M14 40 Q24 44 34 40', '2', { 'stroke-opacity': '.55' }),
-      ];
-    case 'thac':
-      return [
-        net('M14 6 L20 18 L16 22 L28 40', '3.4', { 'stroke-linejoin': 'round' }),
-        net('M24 6 L30 16 L27 19 L36 34', '2.2', { 'stroke-opacity': '.6', 'stroke-linejoin': 'round' }),
-        net('M10 42 Q24 36 38 42', '2.2'),
-      ];
-  }
-}
-
-const svgHinh = (ma: VienMa, px: number): SVGSVGElement =>
-  svg('svg', { width: String(px), height: String(px), viewBox: '0 0 48 48', 'aria-hidden': 'true' }, ...hinhVien(ma, MAU_VIEN[ma].dam));
-
-/** Huy hiệu viện tròn cỡ [co] px: ≥ 40 viền trắng + vòng vàng; nhỏ hơn chỉ viền trắng 1,5 (thiết kế (C)). */
+/** Huy hiệu viện tròn cỡ [co] px: hình đất sét `huy-hieu-<viện>` (thiết kế 2026-12-12.8); ≥ 40 thêm vòng vàng ngoài (thiết kế (C)). */
 export function huyHieu(ma: VienMa, co: number): HTMLElement {
-  const m = MAU_VIEN[ma];
   const e = h('span', `vh-huy${co >= 40 ? ' lon' : ''}`);
-  e.style.cssText = `width:${co}px;height:${co}px;background:radial-gradient(circle at 35% 30%,${m.mau},${m.dam})`;
+  e.style.cssText = `width:${co}px;height:${co}px`;
   e.setAttribute('role', 'img');
   e.setAttribute('aria-label', vienTheoMa(ma).ten);
-  e.append(svgHinh(ma, Math.round(co * 0.82)));
+  e.append(hinhImg(`huy-hieu-${ma}`, co));
   return e;
 }
 
@@ -112,13 +75,7 @@ export function datHuyHieuTen(tag: HTMLElement | null, ma: VienMa | null): void 
     delete tag.dataset.vien;
     return;
   }
-  const m = MAU_VIEN[ma];
-  const anh = svgHinh(ma, 48);
-  anh.setAttribute('xmlns', NS);
-  const url = `url("data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(anh))}")`;
-  tag.style.setProperty('--vh-hinh', url);
-  tag.style.setProperty('--vh-a', m.mau);
-  tag.style.setProperty('--vh-b', m.dam);
+  tag.style.setProperty('--vh-hinh', `url("${hinhUrl(`huy-hieu-${ma}`)}")`);
   tag.dataset.vien = ma;
 }
 

@@ -6,6 +6,7 @@
 import { VIEN, type VienMa } from '../zones/truyen/vien';
 import type { Thanh } from '../zones/truyen/ngheThanh';
 import { h } from './chatText';
+import { hinhImg } from './hinh';
 import { MAU_VIEN } from './leBonChuong';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -20,20 +21,6 @@ export const MAU_VIEN_THANH: Readonly<Record<Thanh, { dam: string; nhat: string 
 export const tenVienThanh = (t: Thanh): string => MAU_VIEN[maThanh(t)].ngan;
 
 type Net = readonly [tag: 'path' | 'ellipse' | 'circle', attrs: Readonly<Record<string, string>>];
-
-/** Hình viện trắng (khung 24): rùa trên mặt nước phẳng · sóng vút lên · cá uốn chữ V · thác gãy khúc. */
-const HINH_VIEN: Readonly<Record<Thanh, readonly Net[]>> = {
-  1: [
-    ['path', { d: 'M4 15 H20', stroke: '#fff', 'stroke-width': '2.6', 'stroke-linecap': 'round' }],
-    ['ellipse', { cx: '12', cy: '11', rx: '5', ry: '3.2', fill: '#fff' }],
-  ],
-  2: [['path', { d: 'M4 17 Q10 17 13 11 T20 5', stroke: '#fff', 'stroke-width': '2.6', fill: 'none', 'stroke-linecap': 'round' }]],
-  3: [
-    ['path', { d: 'M4 7 Q8 18 12 16 T20 6', stroke: '#fff', 'stroke-width': '2.6', fill: 'none', 'stroke-linecap': 'round' }],
-    ['circle', { cx: '19', cy: '6', r: '1.6', fill: '#fff' }],
-  ],
-  4: [['path', { d: 'M6 4 L10 10 L8 12 L16 20', stroke: '#fff', 'stroke-width': '2.6', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]],
-};
 
 /** Đường cao độ (khung 60 × 40): 1 ngang cao · 2 lên chéo · 3 xuống rồi lên · 4 xuống mạnh. */
 const CAO_DO: Readonly<Record<Thanh, string>> = {
@@ -57,12 +44,11 @@ function svg(w: number, hgt: number, box: string, nets: readonly Net[]): SVGSVGE
   return s;
 }
 
-/** Hình viện tròn cỡ [co] (16–20) của thanh [t]: tròn màu viện + hình trắng. */
+/** Hình viện tròn cỡ [co] (16–20) của thanh [t]: huy hiệu đất sét `huy-hieu-<viện>` (thiết kế 2026-12-12.8). */
 export function hinhVien(t: Thanh, co = 20): HTMLElement {
   const o = h('span', 'nt-hinh-vien');
   o.style.width = o.style.height = `${co}px`;
-  o.style.background = MAU_VIEN_THANH[t].dam;
-  o.append(svg(Math.round(co * 0.8), Math.round(co * 0.8), '0 0 24 24', HINH_VIEN[t]));
+  o.append(hinhImg(`huy-hieu-${maThanh(t)}`, co));
   return o;
 }
 

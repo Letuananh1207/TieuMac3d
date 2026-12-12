@@ -1,12 +1,12 @@
 /* Lễ Bốn Chuông + viện (thiết kế 2026-12-12.5 — design/source/LeBonChuong-*.dc.html) — ui/leBonChuong.ts */
 
 /* (C) huy hiệu viện */
-.vh-huy{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
-.vh-huy.lon{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold),0 3px 10px rgba(36,50,58,.3)}
-.vh-huy svg{display:block}
+.vh-huy{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:50%}
+.vh-huy.lon{box-shadow:0 0 0 2px var(--gold),0 3px 10px rgba(36,50,58,.3)}
+.vh-huy img{display:block;width:100%;height:100%;border-radius:50%}
 /* huy hiệu 18 bên trái nhãn tên, cách 5 */
-#nameTag[data-vien]::before{content:'';flex:none;width:18px;height:18px;margin-right:5px;border-radius:50%;box-shadow:0 0 0 1.5px #fff;
-  background:var(--vh-hinh) center/82% no-repeat,radial-gradient(circle at 35% 30%,var(--vh-a),var(--vh-b))}
+#nameTag[data-vien]::before{content:'';flex:none;width:18px;height:18px;margin-right:5px;border-radius:50%;
+  background:var(--vh-hinh) center/100% no-repeat}
 
 /* (A) cụm 4 chuông — dưới bản đồ nhỏ (không dải đỉnh màn, V-201) */
 #leChuong{position:fixed;z-index:6;left:calc(var(--sa-left) + 20px);top:calc(var(--sa-top) + 14px + var(--minimap) + 13px);padding:6px 8px;border-radius:14px;

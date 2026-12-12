@@ -405,6 +405,10 @@ export const HINH = {
   'bong-lua': { co: [160], dot: 5 },
   'dau-giot-nuoc': { co: [160], dot: 5 },
   'dau-lap-lanh': { co: [160], dot: 5 },
+  'huy-hieu-rua': { co: [160], dot: 5 },
+  'huy-hieu-song': { co: [160], dot: 5 },
+  'huy-hieu-chep': { co: [160], dot: 5 },
+  'huy-hieu-thac': { co: [160], dot: 5 },
 } as const;
 
 export type HinhId = keyof typeof HINH;
@@ -723,7 +727,7 @@ export const HINH_DOT: Readonly<Record<number, readonly HinhId[]>> = {
   2: ['ngoi', 'ra-san', 'xem-bang', 'vao-tiem', 'vao-hoc', 'gieo', 'tuoi', 'thu', 'mo-o', 'ban', 'vay-tay', 'vay-tay-mat', 'chap-tay', 'chap-tay-mat', 'vo-tay', 'vo-tay-mat', 'cuoi', 'cuoi-mat', 'nhay-mung', 'nhay-mung-mat', 'suy-nghi', 'suy-nghi-mat', 'ngoi-nghi', 'ngoi-nghi-mat'],
   3: ['cua-hang-nong', 'kho-nong', 'dau-tu', 'trang-phuc', 'vit', 'ngong', 'tho', 'trung-vit', 'trung-ngong', 'long-tho', 'tp-khan-vuong', 'tp-ao-giao-linh', 'tp-giay-vai', 'tp-tui-sach', 'tp-non-la', 'tp-ao-ngan', 'tp-giay-co', 'tp-tram-hoa-dao', 'tp-khan-lua', 'tp-quat-tron'],
   4: ['qua-can-cau-tre', 'qua-ao-toi', 'qua-den-ca-chep', 'qua-co-lenh', 'qua-trong-cua', 'qua-be-ca-tron', 'qua-non-bo-san-ho', 'qua-vong-ngoc-trai', 'qua-tram-ngoc-rong', 'qua-den-ngoc', 'qua-ruong-xa-cu', 'qua-tui-luoi', 'qua-den-vo-so', 'qua-vo-trai-lon', 'qua-hop-quan-co', 'qua-tranh-danh-co', 'qua-ban-co-go', 'qua-ban-co-da', 'qua-chuong-gio', 'qua-sao-truc', 'qua-ao-cam-su', 'qua-co-cam'],
-  5: ['bo-ma', 'liem', 'bong-lua', 'dau-giot-nuoc', 'dau-lap-lanh'],
+  5: ['bo-ma', 'liem', 'bong-lua', 'dau-giot-nuoc', 'dau-lap-lanh', 'huy-hieu-rua', 'huy-hieu-song', 'huy-hieu-chep', 'huy-hieu-thac'],
 };
 
 /** Đường dẫn ảnh; `co` không có sẵn → cỡ gần nhất lớn hơn (hoặc lớn nhất). */

@@ -1,4 +1,4 @@
-appliedVersion: 2026-12-12.7
+appliedVersion: 2026-12-12.8
 
 2026-11-11.2: "Cần code" (không gấp — liễu mềm hơn, đảo nổi có cỏ / cây / đá, khe đoạn tường khu thành cổng trăng) chưa làm; để sau mốc 3 — docs/tasks/2026-11-11-phong-cach-trung-hoa.md.
 
@@ -104,3 +104,5 @@ appliedVersion: 2026-12-12.7
 2026-12-12.1: bỏ 5 vùng + Lão Trúc vào Học Đường + Đàn cầm ra Hậu Sơn — đã có trong code V-360 đợt 1 (9708a4a7). 2026-12-12.2–.5 áp đủ (V-363 đợt B) → appliedVersion 2026-12-12.5.
 2026-12-12.7 (/ui-apply, V-335): **Hình ruộng lúa** đã áp (`appliedVersion` không đổi). `bo-ma` / `liem` thay SVG giữ chỗ ở vòng công cụ ruộng (`ui/gardenRing.ts`), `dau-giot-nuoc` / `dau-lap-lanh` ở dấu luống (`ui/gardenHud.ts`) + tin "luống đã chín" (`homeGarden.ts`), `bong-lua` cho món Lúa (`ui/nongArt.ts` `itemPicture`: Túi đồ, thẻ món, thức ăn). Bỏ `SEEDLINGS` / `SICKLE` / `SPARKLE` / `DROP`; ô Giữ nước giữ `tuoi`. Không chụp ảnh so.
 2026-12-12.6 (/ui-apply, V-335): **Chợ quê gộp** đã áp (`appliedVersion` không đổi). `web/src/ui/choQuePanel.ts` (quầy chợ mái ngói dùng chung `cuaHangKhung.ts` + `cuaHang.css` mục `#choQue`): tiêu đề "Chợ quê", 3 tab sạp, dòng NPC + bán gì (dọc: kèm ô xu), tai theo sạp (Phân bón là tai Sạp hạt giống), thẻ vật nuôi ghi chỗ ở, chân Quầy thu mua dải đã bán / 60, đủ trần, kho trống; chữ + lọc ở `web/src/zones/choQue.ts` (test `langQue.test.ts`). Mở từ thoại NPC sạp (`action: 'cho-que'` → `homeGarden.openCho`; thử `?vung=lang-que&cho=<sạp>`). Hai bảng cũ còn cho nút ở khu nhà / nông trại. Khác thiết kế: thẻ vật nuôi chỗ ở đầy không mờ / không khoá mua (luật cũ: mua vào Kho) — chờ quyết định. Ảnh `docs/tasks/anh/V335-cho-que-*.png`.
+
+2026-12-12.8 (/ui-apply, V-363): **Huy hiệu 4 viện** đã áp. `huyHieu` (ui/leBonChuong.ts) dùng `hinhImg(huy-hieu-<viện>)` — thẻ "Hai chuông gọi con", hộp xác nhận, bảng điểm viện; cỡ >= 40 vòng `gold` ngoài, nhỏ hơn nguyên hình (bỏ viền trắng). Nhãn tên (`datHuyHieuTen`) và hình viện tròn 20 của Nghe thanh (`ngheThanhO.ts`) cùng dùng hình. Bỏ SVG giữ chỗ. Không chụp ảnh so.

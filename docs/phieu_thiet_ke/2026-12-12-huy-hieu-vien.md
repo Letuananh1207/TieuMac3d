@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: huy hiệu 4 viện — Rùa, Sóng, Chép, Thác (Hồi 1, V-363)
-- Trạng thái: chờ thiết kế (ảnh Gemini)
+- Trạng thái: đã áp (2026-12-12.8)
 - Đã vẽ: 2026-12-12.8
 - Đợi bởi: không (thiết kế 2026-12-12.5 dùng huy hiệu tròn SVG giữ chỗ — mục đó đề xuất phiếu này)
 

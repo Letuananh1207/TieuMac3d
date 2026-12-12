@@ -62,7 +62,7 @@
 #nghe-thanh .nt-o-dai{position:absolute;left:0;right:0;top:0;height:30px;border-radius:17px 17px 0 0;background:var(--n)}
 #nghe-thanh .nt-o-dau{position:relative;margin-top:6px;display:flex;align-items:center;gap:6px;font:800 13px var(--ui);color:var(--m)}
 #nghe-thanh .nt-hinh-vien{flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
-#nghe-thanh .nt-hinh-vien svg{display:block}
+#nghe-thanh .nt-hinh-vien img{display:block;width:100%;height:100%;border-radius:50%}
 #nghe-thanh .nt-am{position:relative;margin-top:10px;height:40px;font:700 40px/1 Lora,Georgia,serif;color:#5B3B26}
 #nghe-thanh .nt-o>svg{display:block;margin-top:8px}
 #nghe-thanh .nt-o-vien{margin-top:2px;font:700 11.5px var(--ui);color:#8A6A52}
