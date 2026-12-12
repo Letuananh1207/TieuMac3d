@@ -13,11 +13,8 @@ import { signMesh } from './signAtlas';
 import { drawSundial, makeCanvasTex, SIGN_FONT } from './textures';
 import { hacDong, hang, lacDa, ruaDong } from './vat_vung';
 import { trucProp } from './vat_truc';
-import { giangNamProp } from './vat_giang_nam';
 import { bongLaiProp } from './vat_bong_lai';
-import { bienAiProp } from './vat_bien_ai';
 import { cungDienProp } from './cung_dien';
-import { saMacProp } from './vat_sa_mac';
 import { biaProp } from './vat_bia';
 import { danTranhProp } from './vat_dan_tranh';
 import type { Seat } from './seat';
@@ -25,8 +22,6 @@ import { xichDu } from './xichDu';
 
 /** Cột cờ đứng lẻ (cờ 茶 bên trà lâu): cao bằng hai tầng nhà. */
 const BANNER_POLE = 9;
-/** Bậc xuống nước (`ben-nuoc`): mặt nước thấp hơn bờ 1 m — khớp `water[].sunk` của Giang Nam. */
-const KE_GIANG_NAM = 1;
 /** Tấm ngự lộ (`ngu-lo`): cao bằng tầng trên Tam Đài Tử Cấm Thành. */
 const TAM_DAI = 2.7;
 
@@ -519,14 +514,11 @@ export function addProps(
         break;
       }
       default: {
-        // vật Rừng trúc (vat_truc.ts) · Giang Nam (vat_giang_nam.ts; bậc bến theo kè cao 1 m)
+        // vật trúc (vat_truc.ts) · Long Cung · Học Đường · bia · đàn tranh
         const c =
           trucProp(p.kind, g, style, p.text, p.x + p.z, updaters) ??
-          giangNamProp(p.kind, g, style, KE_GIANG_NAM) ??
           bongLaiProp(p.kind, g, style, p.text, p.x + p.z, updaters) ??
-          bienAiProp(p.kind, g, style, p.text, p.x + p.z, updaters) ??
           cungDienProp(p.kind, g, style, TAM_DAI) ??
-          saMacProp(p.kind, g, style, p.x * 3 + p.z) ??
           biaProp(p.kind, g, style, p.text) ??
           danTranhProp(p.kind, g, style);
         if (c?.box) box(...c.box);

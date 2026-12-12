@@ -1,5 +1,5 @@
 /**
- * Cử động NPC thế khối (R-NPC-15, V-276 đợt 3 — Măng bà bà `truc-ong`, chủ trò Long Cung khối dự phòng `npcLongCung.ts`): khối
+ * Cử động NPC thế khối (R-NPC-15, V-276 đợt 3 — NPC làng, chủ trò Long Cung khối dự phòng `npcLongCung.ts`): khối
  * gộp một lưới nên chỉ nghiêng / nhún **cả khối** — lắc lư + gật gù nhẹ liên tục (≤ `KHOI_NEN` rad), 2 động tác rảnh khối
  * (`RANH_KHOI`, lịch `LichRanh` 4–9 s), gật một nhịp khi sang câu thoại. Quay cả khối nhìn người chơi và nhún khi mở thoại dùng
  * chung hàm của Long Cung (`npcSong.ts`). Không mắt. Thuần — test `khoiCuDong.test.ts`.

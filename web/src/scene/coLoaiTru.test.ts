@@ -12,7 +12,7 @@ const { buildWorld } = await import('./world');
 const { grassOnBuilt, grassSpots, noGrassZones } = await import('./coLoaiTru');
 
 /** Cảnh có cỏ / hoa trang trí rải trên địa hình. */
-const SCENES = ['nha-ta', 'lang-que', 'tong-mon', 'giang-nam', 'rung-truc', 'truong-thanh', 'tu-cam-thanh'];
+const SCENES = ['nha-ta', 'lang-que', 'tong-mon', 'bong-lai'];
 
 describe('R-VA-7 cỏ trang trí chỉ trên mặt cỏ, không trên nền công trình (L-?1)', () => {
   it('(L-?1) Nhà của ta: không búi cỏ / bông hoa nào trong khối luống vườn rau', () => {

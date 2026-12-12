@@ -207,11 +207,10 @@ export async function createNpc(spec: NpcSpec): Promise<Npc | null> {
 }
 
 /**
- * Màu áo thế khối của NPC trò chơi chưa có model (R-NPC-1, V-66 B4): Măng bà bà nâu (bà mua măng — dáng khối chưa tách
- * nam / nữ). Dáng đệ tử khối (`discipleCharacter.ts`) — bản đẹp qua `/tai-nguyen`.
+ * Màu áo thế khối của NPC trò chơi chưa có model (R-NPC-1, V-66 B4). Dáng đệ tử khối (`discipleCharacter.ts`) — bản đẹp
+ * qua `/tai-nguyen`.
  */
 export const BLOCK_NPC_COLORS: Readonly<Record<string, DiscipleColors>> = {
-  'truc-ong': { robe: '#8a6a48', trim: '#4f3b28', hair: '#bdb6aa', jade: '#6f8a4a' },
   // Tô đại nương (Tiệm may — concept B 2026-11-22.33): áo khoác hồng san hô, viền ngà, tóc đen búi
   'tho-may': { robe: '#e27d72', trim: '#efe3cc', hair: '#2a2420', jade: '#c9a24a' },
   // Phúc đại thúc (Tạp hoá, V-253 — concept B phiếu 2026-11-22-concept-npc-cua-hang): áo nâu vàng, viền nâu sẫm, tóc đen

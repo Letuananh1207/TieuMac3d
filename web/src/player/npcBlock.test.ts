@@ -23,8 +23,8 @@ describe('NPC trò chơi thế bằng khối', () => {
   });
 
   it('R-NPC-1: thiếu model → dựng khối (không bỏ), gộp còn ≤ 2 khối vẽ; ngồi thì thân hạ xuống', () => {
-    const stand = createBlockNpc({ id: 'truc-ong', x: 0, z: 0 });
-    const sit = createBlockNpc({ id: 'truc-ong', x: 1, z: 1, pose: 'ngoi', rotY: 90 });
+    const stand = createBlockNpc({ id: 'tho-may', x: 0, z: 0 });
+    const sit = createBlockNpc({ id: 'tho-may', x: 1, z: 1, pose: 'ngoi', rotY: 90 });
     for (const n of [stand, sit]) {
       let meshes = 0;
       n.root.traverse((o) => {
@@ -107,8 +107,8 @@ describe('R-NPC-15: NPC thế khối theo chuẩn cử chỉ (V-276 đợt 3)', 
     return y;
   };
 
-  it('R-NPC-15: Măng bà bà (khối) quay cả khối nhìn người chơi trong tầm nói, đi xa quay về hướng đặc tả', () => {
-    const n = createBlockNpc({ id: 'truc-ong', x: 0, z: 0, rotY: 90 });
+  it('R-NPC-15: Tô đại nương (khối) quay cả khối nhìn người chơi trong tầm nói, đi xa quay về hướng đặc tả', () => {
+    const n = createBlockNpc({ id: 'tho-may', x: 0, z: 0, rotY: 90 });
     expect(yaw(n)).toBeCloseTo(Math.PI / 2);
     chay(n, 0, NHIN_VAO - 0.5, 3); // người chơi ở +z (hướng 0)
     expect(Math.abs(yaw(n))).toBeLessThan(0.05);
@@ -117,7 +117,7 @@ describe('R-NPC-15: NPC thế khối theo chuẩn cử chỉ (V-276 đợt 3)', 
   });
 
   it('R-NPC-15: mở thoại → nhún một nhịp (co dãn), lắc lư nhẹ luôn chạy', () => {
-    const n = createBlockNpc({ id: 'truc-ong', x: 0, z: 0 });
+    const n = createBlockNpc({ id: 'tho-may', x: 0, z: 0 });
     let body: THREE.Object3D | null = null;
     n.root.traverse((o) => {
       if (o.rotation.order === 'YXZ') body = o;

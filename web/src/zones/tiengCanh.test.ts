@@ -1,6 +1,6 @@
 import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { GA_GAY, henDau, henKe, laDemCanh, NEN_CANH, NEN_TRONG_NHA, NEN_VOL, nenCuaCanh, nenDich, thuVolume, tiengKeu, TIENG_THU, type LoaiThu } from './tiengCanh';
+import { GA_GAY, henDau, henKe, laDemCanh, NEN_CANH, NEN_TRONG_NHA, NEN_VOL, nenDich, ramp, thuVolume, tiengKeu, TIENG_THU, type LoaiThu } from './tiengCanh';
 
 const file = (id: string): URL => new URL(`../nhac/canh/${id}.mp3`, import.meta.url);
 
@@ -46,18 +46,23 @@ describe('R-AM-10 nền theo vùng', () => {
     expect(nenDich({ canh: 'lang-que', gio: 10, im: true, trongNha: false })).toEqual({});
   });
 
-  it('Chợ Đêm, Long Cung, cảnh lạ → không nền', () => {
-    for (const c of ['giang-nam', 'bong-lai', 'nha-ta-trong', 'khong-co']) expect(nenDich({ canh: c, gio: 10, im: false, trongNha: false })).toEqual({});
+  it('Long Cung, cảnh lạ → không nền', () => {
+    for (const c of ['bong-lai', 'nha-ta-trong', 'khong-co']) expect(nenDich({ canh: c, gio: 10, im: false, trongNha: false })).toEqual({});
   });
 
-  it('Thung Trúc: chim + gió trúc ban ngày, dế + gió trúc ban đêm', () => {
-    expect(nenCuaCanh('rung-truc').sort()).toEqual(['chim-rung', 'de-men', 'gio-truc']);
-    expect(Object.keys(nenDich({ canh: 'rung-truc', gio: 23, im: false, trongNha: false })).sort()).toEqual(['de-men', 'gio-truc']);
+  it('V-360: chỉ còn nền của cảnh giữ lại', () => {
+    expect(Object.keys(NEN_CANH).sort()).toEqual(['lang-que', 'nha-ta', 'tong-mon']);
+  });
+
+  it('mờ về 0 trong 1 giây, nền lên / xuống theo NEN_RAMP', () => {
+    expect(ramp(1, 0, 0.5)).toBeCloseTo(0.5);
+    expect(ramp(0, 0.25, 0.5, 2)).toBeCloseTo(0.25);
+    expect(ramp(0.2, 0.25, 0.5, 2)).toBe(0.25);
   });
 });
 
-describe('R-AM-3/4/9/10 file bản thu đóng gói', () => {
-  const ids = new Set<string>(['nuoc', 'mua', 'mang-be', 'xu', GA_GAY.file]);
+describe('R-AM-4/9/10 file bản thu đóng gói', () => {
+  const ids = new Set<string>(['xu', GA_GAY.file]);
   for (const b of Object.values(NEN_CANH)) for (const l of [...b.ngay, ...b.dem]) ids.add(l.id);
   for (const t of Object.values(TIENG_THU)) for (const f of t.files) ids.add(f);
   for (const v of ['vuon-rac', 'vuon-tuoi', 'vuon-tach', 'vuon-nho', 'vuon-phan', 'vuon-thu', 'vuon-ting']) ids.add(v); // R-AM-4 (`ui/vuonSound.ts` VUON_FILE)

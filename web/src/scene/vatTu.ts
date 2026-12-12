@@ -70,7 +70,6 @@ export const NPC_VAT: Readonly<Record<string, VatKindId>> = {
   'tieu-mac': 'hoc-sinh',
   'go-mo': 'tien-sinh',
   'tran-su': 'tien-sinh',
-  'truc-ong': 'tien-sinh',
   'thanh-truc': 'thay',
 };
 
@@ -302,9 +301,8 @@ export function vatTuSpots(spec: SceneSpec): VatTuSpot[] {
     out.push(s);
     if (own) truoc.add(s);
   });
-  // V-202: bàn chơi → 桌子, quầy chợ → 商店, ghế đẩu → 椅子, kênh có chén trôi → 杯子, đường lát → 路
+  // V-202: bàn chơi → 桌子, ghế đẩu → 椅子, kênh có chén trôi → 杯子, đường lát → 路
   for (const t of spec.gameTables) out.push(spot('ban', t.x, t.z, 1, LIFT.ban, vatKey.ban(t.id)));
-  spec.stalls.forEach((st, i) => out.push(spot('cua-hang', st.x, st.z, 1.2, 3, vatKey.quay(i))));
   for (const se of spec.seats) {
     const k = se.kind ? SEAT[se.kind] : undefined;
     if (k) out.push(spot(k, se.x, se.z, 0.3, LIFT[k]));

@@ -43,8 +43,6 @@ import { playerModelUrl } from './player/playerCharacter';
 import { addGardenPreview } from './vuonPreview';
 import { addChoCaPreview } from './choCaPreview';
 import { addDecorPreview } from './decorPreview';
-import { addTrucLamPreview } from './trucLamPreview';
-import { addTrucLamHudPreview } from './trucLamHudPreview';
 import { LopHoc } from './lopHoc';
 import { VongHoc } from './vongHoc';
 import { freshKhoa } from './zones/lopHoc';
@@ -71,7 +69,7 @@ function li(text: string, cls?: string): HTMLLIElement {
 }
 
 async function boot(): Promise<void> {
-  // ?vung=rung-truc → xem cảnh vùng; không có → tông môn
+  // ?vung=lang-que → xem cảnh vùng; không có → tông môn
   const query = new URLSearchParams(location.search);
   // ?bocuc=mo → biến thể bố cục design/scene/bien_the/mo.json ghép lên tông môn (bản thử để so — V-42); app không đọc
   const bocuc = query.get('bocuc');
@@ -120,7 +118,7 @@ async function boot(): Promise<void> {
   // ?bando — mở sẵn cuộn bản đồ truyền tống để chụp (không khoá vùng: vùng có cảnh đi được, còn lại sắp mở — R-HANH-1/2)
   if (new URLSearchParams(location.search).has('bando')) {
     const scroll = createMapScroll(scene, camera, JOURNEY_MAP);
-    const states = placeStates(JOURNEY_MAP.places, SCENE.id, HOME_SCENE, new Set(['rung-truc']));
+    const states = placeStates(JOURNEY_MAP.places, SCENE.id, HOME_SCENE, new Set(['lang-que', 'bong-lai']));
     camera.updateMatrixWorld();
     scroll.open(world.teleport?.center ?? new THREE.Vector3(), states);
     const cham = new URLSearchParams(location.search).get('cham');
@@ -352,14 +350,8 @@ async function boot(): Promise<void> {
     for (let i = 0; i < Math.min(600, Number(params.get('nong-t')) * 30 || 0); i++) world.farm.update(1 / 30);
   }
   if (vuon) el('problems').append(...vuon.lines.map((t) => li(t)));
-  // trò nhỏ Trúc Lâm (V-66 B4): đệm đàn, măng hôm nay, mưa — `?dang=hai-mang[&mua]` (trucLamPreview.ts)
-  const truc = addTrucLamPreview(scene, colliders, spec, world, params);
-  if (truc?.lines.length) el('problems').append(...truc.lines.map((t) => li(t)));
-  // &hud=… — HUD 3 trò Trúc Lâm dựng bằng lớp HUD của app với dữ liệu mẫu (trucLamHudPreview.ts, thiết kế 2026-11-16.13)
-  const trucHud = addTrucLamHudPreview(params, camera, (x, z) => world.surface.heightAt(x, z));
   // &lop-vung=khoa|moi|dat|chua-dat|chung-chi|nhap-mon — màn lớp thầy vùng / cột tab Mặc Ông (thiết kế 2026-12-06.4, vongHoc.ts)
   if (params.has('lop-vung')) new VongHoc({ khoa: freshKhoa, daGap: () => new Set() }).preview(params, new LopHoc(null));
-  if (trucHud) el('problems').append(li(trucHud));
   // ?dang=dong-tac&nv=thu-thu[&tinh=…] — phòng thử động tác xương chuẩn + thanh trượt (dongTacPreview.ts, R-NPC-10)
   const dong = await addDongTacPreview(scene, colliders, spec, (x, z) => world.surface.heightAt(x, z), params, (x, z) => {
     if (params.has('cam')) return; // ?cam=…&tam=… đã đặt góc nhìn
@@ -565,7 +557,6 @@ async function boot(): Promise<void> {
     // ?nhin-npc: tâm nhìn đặt ngay chỗ NPC → "người chơi" chắn trước mặt Lão Canh, ông đứng chờ mãi — dùng chỗ camera (V-292)
     town?.update(dt, camera, npcNhin ? camera.position : controls.target);
     dan?.update({ dt, player: controls.target, camera, covered: false });
-    truc?.update(dt, camera.position);
     dong?.update(dt);
     hac?.update(dt);
     giang?.update(dt);

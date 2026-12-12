@@ -139,9 +139,7 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     gat: true,
     mat: MAT_NGUOI(0.4),
   },
-  // Măng bà bà — thế khối (chưa có model): cử động khối `khoiCuDong.ts` (lắc lư, nghiêng thân, cúi gật), quay cả khối nhìn
-  'truc-ong': { ranh: [r('nghieng-than', 2.6), r('cui-gat', 2.4)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
-  // Lão Trúc — thầy Thung Trúc thế khối (V-353): điềm tĩnh, cúi gật chậm, nghiêng thân ngắm trúc
+  // Lão Trúc — thầy HSK 1–2 ở Học Đường (V-353, V-360), thế khối: điềm tĩnh, cúi gật chậm, nghiêng thân ngắm trúc
   'thanh-truc': { ranh: [r('cui-gat', 3.2), r('nghieng-than', 3)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
   // ---- chủ trò Long Cung (V-274 — chuẩn gốc, người dùng đã duyệt; cử động model ở `npcCuDong.ts` / `npcSong.ts`) ----
   'quy-thua-tuong': {

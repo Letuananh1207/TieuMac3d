@@ -1,8 +1,5 @@
 import { addBridges } from './bridges';
-import { addChannels, type ChannelSet } from './channels';
-import { addGalleries } from './vat_giang_nam';
 import { addMirages } from './vat_bong_lai';
-import { addRamparts } from './thanh_luy';
 import { addPlateauRails } from './cung_dien';
 import { addAlcoves } from './hocNui';
 import { addFauna } from './fauna';
@@ -87,8 +84,6 @@ export interface World extends PartApis {
   teleport: TeleportRing | null;
   /** vườn rau Nhà của ta (`garden.enabled`, R-VUON-1): đất + rào + thùng + lớp cây — `homeGarden.ts` đổi dáng cây; cảnh nông trại không vườn → vườn rỗng (V-137); còn lại `null` */
   garden: Garden3D | null;
-  /** mương khúc thuỷ: đường (róc rách — R-AM-3) */
-  channels: ChannelSet;
   /** ngày đêm (`dayNight.enabled`): áp giờ lên cảnh — `web/src/ngayDem.ts` gọi; tắt = `null` (luôn ban ngày) */
   dayNight: DayNight | null;
   /** chỗ cho cá ăn (thuỷ tạ Mặc Trì — R-AO-1, V-317), toạ độ cảnh */
@@ -314,10 +309,7 @@ function* worldSteps(
   const bridgePads = addBridges(scene, colliders, spec.bridges, style, groundY);
   const stepPads = hf ? stairPads(spec.terrain) : []; // bậc `pad: true` (V-223)
   const fauna = addFauna(scene, spec, groundY);
-  const channels = addChannels(scene, spec.channels, style, onTop);
-  addGalleries(scene, colliders, spec.galleries, groundY);
   const mirages = addMirages(scene, spec.mirages);
-  const rampartPads = addRamparts(scene, colliders, spec.ramparts, spec.walls, groundY);
   if (spec.terrain.enabled) addPlateauRails(scene, colliders, spec.terrain, spec.railGaps, spec.alcoves);
   const alcovePads = hf ? addAlcoves(scene, colliders, spec.alcoves) : []; // hốc núi (V-244)
   yield 'nuoc-cau';
@@ -411,11 +403,10 @@ function* worldSteps(
     garden,
     ...(Object.assign({ ...PART_APIS }, ...parts.map((p) => p.out.api)) as PartApis),
     ground,
-    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...alcovePads, ...partPads(true), ...terracePads, ...buildingPads, ...rampartPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
+    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...alcovePads, ...partPads(true), ...terracePads, ...buildingPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
     rooms,
     seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats, ...props.seats],
     gameTables,
-    channels,
     zoneAnchors: zoneAnchors(spec.buildings, kinds),
     teleport,
     datGioNhatQuy: props.datGio,
@@ -427,7 +418,6 @@ function* worldSteps(
       waterways(dt);
       fauna(dt);
       tea?.update(dt);
-      channels.update(dt);
       mirages(dt);
       for (const p of parts) p.out.update?.(dt, player, eye); // phần cảnh, thứ tự đăng ký
       teleport?.update(dt);

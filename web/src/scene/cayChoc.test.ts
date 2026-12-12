@@ -13,7 +13,7 @@ const { buildWorld } = await import('./world');
 const { hitProblem, treeHits, treeVolumes } = await import('./cayChoc');
 
 /** Mọi cảnh có file đặc tả (`design/scene/*.json`). */
-const SCENES = ['tong-mon', 'nha-ta', 'nha-ta-trong', 'lang-que', 'giang-nam', 'rung-truc', 'truong-thanh', 'tu-cam-thanh', 'bong-lai', 'to-lua'];
+const SCENES = ['tong-mon', 'nha-ta', 'nha-ta-trong', 'lang-que', 'bong-lai'];
 
 function hitsOf(id: string): string[] {
   const spec = loadScene(id).spec;

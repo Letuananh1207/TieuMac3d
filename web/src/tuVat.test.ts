@@ -33,27 +33,9 @@ describe('học từ vật — chỗ gắn từ theo đặc tả', () => {
     expect(quanh('nha-ta')).toEqual(expect.arrayContaining(['鸡', '牛', '鸭子', '鹅', '兔子'])); // khu chuồng (V-335)
     expect(quanh('nha-ta')).toEqual(expect.arrayContaining(['南瓜', '玉米', '萝卜', '水稻', '菊花', '桃花', '竹子', '松树']));
     expect(quanh(HOME_SCENE)).toEqual(expect.arrayContaining(['松树', '灯', '棋', '石头', '花', '鹅', '琴', '亭子', '桥']));
-    expect(quanh('tu-cam-thanh')).toContain('桥');
-    expect(quanh('giang-nam')).toEqual(expect.arrayContaining(['酒', '荷花', '灯', '柳树']));
-    expect(quanh('truong-thanh')).toEqual(expect.arrayContaining(['鹤', '亭子', '松树']));
     // con vật / cây trồng đi theo phần lúc chạy (khu `song`), không neo toạ độ đặc tả
     const nt = vatTuSpots(loadScene('nha-ta').spec);
     for (const k of ['ga', 'bo', 'vit', 'ngong', 'tho']) expect(nt.find((s) => s.kind === k)).toMatchObject({ key: `khu:con:${k}`, khu: { loai: 'song' } });
-  });
-
-  it('R-VAT-1 (V-202): Chợ Đêm — tiệm theo hàng bán (茶 ×2, 面条, 衣服), 家 / 水 / 商店 mỗi từ ≤ 3, quầy rải khắp chợ', () => {
-    const sp = vatTuSpots(loadScene('giang-nam').spec);
-    const of = (k: string): VatTuSpot[] => sp.filter((s) => s.kind === k);
-    expect(of('tra').map((s) => s.key)).toEqual([vatKey.nha('nha-bac-2'), vatKey.nha('nha-nam-3')]);
-    expect(of('mi').map((s) => s.key)).toEqual([vatKey.nha('nha-nam-1')]);
-    expect(of('vai').map((s) => s.key)).toEqual([vatKey.nha('nha-bac-3')]);
-    expect(of('nha')).toHaveLength(3);
-    expect(of('nuoc')).toHaveLength(3);
-    const quay = of('cua-hang');
-    expect(quay).toHaveLength(3);
-    expect(quay.every((s) => s.key?.startsWith('quay:'))).toBe(true);
-    // rải: hai quầy bất kỳ cách nhau > 10 m (không dồn một dãy)
-    for (const a of quay) for (const b of quay) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(10);
   });
 
   it('R-VAT-1 (V-202): mọi cảnh mỗi từ ≤ 3 chỗ; NPC gắn theo NPC (khoá npc:, phần lúc chạy), không theo toạ độ', () => {

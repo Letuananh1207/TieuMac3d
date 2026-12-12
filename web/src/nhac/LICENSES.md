@@ -40,12 +40,8 @@ lúc chạy. Tổng ≈ 1,0 MB.
 | File | Dùng cho | Bản gốc Mixkit (id) | Đoạn lấy |
 |---|---|---|---|
 | `canh/chim-vuon.mp3` (24 s, lặp) | nền ngày Thôn Hạnh Hoa, Nhà của ta | "Morning sound in a garden" (2464) | 10–36,5 s |
-| `canh/chim-rung.mp3` (24 s, lặp) | nền ngày Học Viện Vũ Môn, Thung Trúc, Rừng Nấm Tiên | "Birds in forest loop" (1239) | 4–30,5 s |
+| `canh/chim-rung.mp3` (24 s, lặp) | nền ngày Học Viện Vũ Môn, Rừng Nấm Tiên | "Birds in forest loop" (1239) | 4–30,5 s |
 | `canh/de-men.mp3` (24 s, lặp) | nền đêm (19:00 – 5:00) các vùng trên | "Summer night crickets loop" (1789) | 2–28,5 s |
-| `canh/gio-truc.mp3` (11,5 s, lặp) | gió lùa trúc Thung Trúc | "Breeze through the trees" (2427) | 0,5–14,5 s |
-| `canh/gio-nui.mp3` (24 s, lặp) | gió núi Đỉnh Hạc Bay, Thành Cát Ngủ Quên | "Wind in the top of the mountain" (1267) | 2–29 s |
-| `canh/nuoc.mp3` (20 s, lặp) | róc rách mương Khúc Thuỷ Đài (R-AM-3) | "Water flowing ambience loop" (3126) | 3–25,5 s |
-| `canh/mua.mp3` (12 s, lặp) | mưa phùn Thung Trúc (R-AM-3) | "Light rain loop" (2393) | 0,5–15 s |
 | `canh/trau-1.mp3`, `trau-2` | trâu (phát chậm 0,85 — trầm), bò nông trại | "Cow single moo" (1747), "Cow moo" (1744) | cả tiếng |
 | `canh/de-1.mp3`, `de-2` | dê | "Goat single baa" (1760), "Farm goat baa" (1763) | cả tiếng |
 | `canh/ga-1.mp3`, `ga-2`, `ga-gay` | gà cục tác, gà trống gáy sớm | "Chickens clucking short" (1772), "Chickens crying" (1766), "Short rooster crowing" (2470) | cả tiếng |
@@ -56,5 +52,4 @@ lúc chạy. Tổng ≈ 1,0 MB.
 | `canh/vuon-phan.mp3` | bón phân | "Garden digging" (1917) | 0–0,45 s |
 | `canh/vuon-thu.mp3` | thu hoạch | "Garden digging single" (1916) | 0–0,42 s |
 | `canh/vuon-ting.mp3` | cây vừa chín | "Relaxing bell chime" (3109) | 0–1,1 s |
-| `canh/mang-be.mp3` | "rắc" hái măng (R-AM-3, R-MANG-3) | "Twig breaking" (2945) | 0–0,6 s |
 | `canh/xu.mp3` | mua / đổi tại quầy, nhận / trừ Văn tiền | "Coins handling" (1939) | 0–0,6 s |

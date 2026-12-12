@@ -4,9 +4,8 @@
  */
 import * as THREE from 'three';
 import { canhAm } from './ui/canhAm';
-import { ramp } from './ui/lamSound';
 import { moPan } from './zones/moGo';
-import { henDau, henKe, laDemCanh, NEN_RAMP, nenCuaCanh, nenDich, thuVolume, tiengKeu, TIENG_THU, type LoaiThu, type NenId } from './zones/tiengCanh';
+import { henDau, henKe, laDemCanh, NEN_RAMP, nenCuaCanh, nenDich, ramp, thuVolume, tiengKeu, TIENG_THU, type LoaiThu, type NenId } from './zones/tiengCanh';
 
 /** Một con vật đang kêu được (vị trí lúc này). */
 export interface ConThu {

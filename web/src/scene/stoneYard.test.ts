@@ -7,12 +7,7 @@ import { checkStoneYardEmpty, resolveSceneSpec } from './specCheck';
 
 // V-65: các vùng bỏ vòng trận — chỗ vòng cũ thành sân đá trống (bãi hạc đáp); chỉ Truyền Tống Đài còn vòng (R-HANH-2)
 const YARDS: Record<string, [number, number]> = {
-  'rung-truc': [0, 39],
-  'giang-nam': [0, 39],
   'bong-lai': [0.5, 68], // V-277: map nới về nam
-  'truong-thanh': [0, 39],
-  'tu-cam-thanh': [0, 70],
-  'to-lua': [0, 56],
   'lang-que': [0, -28], // Thôn Hạnh Hoa (V-335): sân đá trong cổng làng — hạc đáp
 };
 

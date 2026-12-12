@@ -89,34 +89,17 @@ const GUIDES: Record<string, GameGuide> = {
   },
 };
 
-/* ---------- trò Trúc Lâm (V-66 B4 — R-MANG-1…5, R-CAM-1…4) ---------- */
+/* ---------- trò nhỏ trong cảnh (V-66 B4 — R-CAM-1…4; V-360: Đàn cầm ở Hậu Sơn học viện, Hái măng tạm cất) ---------- */
 
-const TRUC = 'Thung Trúc Gió Hát · Cách chơi';
+const HAU_SON = 'Hậu Sơn · Cách chơi';
 
-/** Bảng Trúc Lâm — chữ theo thiết kế 2026-11-16.13 `CachChoi-doc-{hai-mang,dan-cam}` (chuỗi `guideTrucLam`). */
+/** Bảng trò nhỏ — chữ theo thiết kế 2026-11-16.13 `CachChoi-doc-dan-cam` (chuỗi `guideTrucLam`). */
 const TRUC_LAM_GUIDES: Record<string, GameGuide> = {
-  'hai-mang': {
-    label: 'Cách chơi',
-    eyebrow: TRUC,
-    name: 'Hái măng sau mưa',
-    intro: 'Măng nhú mỗi ngày hai lứa trong rừng trúc.',
-    figure: 'none',
-    caption: 'Mỗi lứa có **một măng to** — hái được 2 Măng to.',
-    sections: [
-      { title: 'Hai lứa mỗi ngày', body: '**5:00** sáng 8 măng · **15:00** chiều 6 măng, sau 10 phút mưa phùn. Nửa đêm măng cũ héo.' },
-      { title: 'Hái', body: 'Đi tới gần búp măng → nút **"Hái"**. Mỗi búp hái được một lần.' },
-      { title: 'Măng to', body: 'Mỗi lứa một **măng to** vỏ vàng sẫm, cao gấp đôi: hái được **2 Măng to**.' },
-      { title: 'Bán', body: 'Mang ra Trúc Lư bán cho **Măng bà bà**: Măng 3, Măng to 8 Văn tiền / cái.' },
-    ],
-    tipBy: 'truc-ong',
-    tipTitle: 'Mẹo của Măng bà bà',
-    tip: 'Mưa vừa tạnh là măng chiều nhú. Cháu đi chậm mà nhìn dưới gốc trúc nhé.',
-  },
   'dan-cam': {
     label: 'Cách chơi',
-    eyebrow: TRUC,
+    eyebrow: HAU_SON,
     name: 'Đàn cầm',
-    intro: 'Ngồi tảng đá bãi giữa, gảy đàn năm âm.',
+    intro: 'Ngồi tảng đá bên ao Hậu Sơn, gảy đàn năm âm.',
     figure: 'none',
     caption: 'Nốt rơi theo 5 làn — chạm làn khi nốt chạm **vạch vàng**.',
     sections: [
@@ -229,7 +212,7 @@ export function troSigns(list: readonly TroLike[]): GameSign[] {
   });
 }
 
-/** Trò nhỏ Trúc Lâm trong đặc tả cảnh (chỉ phần cần — zones không import scene): chỗ đặt nút "Cách chơi". */
+/** Trò nhỏ trong đặc tả cảnh (chỉ phần cần — zones không import scene): chỗ đặt nút "Cách chơi". */
 export interface MiniGameLike {
   kind: string;
   guide?: [number, number];
@@ -237,7 +220,7 @@ export interface MiniGameLike {
   buyer?: string;
 }
 
-/** Biển "Cách chơi" của các trò Trúc Lâm có `guide` (R-GIAO-2). */
+/** Biển "Cách chơi" của các trò nhỏ có `guide` (R-GIAO-2). */
 export function miniGameSigns(list: readonly MiniGameLike[]): GameSign[] {
   return list.flatMap((m) => {
     const g = gameGuide(m.kind);

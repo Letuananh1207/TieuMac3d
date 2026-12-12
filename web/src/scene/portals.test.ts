@@ -44,9 +44,9 @@ describe('cổng đi bộ trong đặc tả cảnh (R-HANH-4)', () => {
   });
 
   it('R-HANH-4: hai cổng sát nhau (< 3 m) hoặc chỗ đứng của cổng này sát vùng cổng kia → lỗi', () => {
-    const near: PortalSpec = { scene: 'rung-truc', area: { from: [3, 43.2], to: [5, 47] }, arrive: { at: [4, 38.4], rotY: 180 } };
+    const near: PortalSpec = { scene: 'bong-lai', area: { from: [3, 43.2], to: [5, 47] }, arrive: { at: [4, 38.4], rotY: 180 } };
     expect(portalProblems([TO_HOME, near]).join()).toMatch(/sát cổng/);
-    const far: PortalSpec = { scene: 'rung-truc', area: { from: [10, 43.2], to: [12, 47] }, arrive: { at: [2.5, 46], rotY: 90 } };
+    const far: PortalSpec = { scene: 'bong-lai', area: { from: [10, 43.2], to: [12, 47] }, arrive: { at: [2.5, 46], rotY: 90 } };
     expect(portalProblems([TO_HOME, far]).join()).toMatch(/lỡ chân/);
     expect(portalProblems([TO_HOME, { ...far, arrive: { at: [11, 38.4], rotY: 180 } }])).toEqual([]);
   });
@@ -64,7 +64,7 @@ describe('cổng đi bộ trong đặc tả cảnh (R-HANH-4)', () => {
   });
 
   it('R-HANH-4: nơi đến không có cổng về / không có ?qua → không có chỗ đứng (dùng chỗ xuất phát)', () => {
-    expect(arrivalFor([TO_HOME], 'rung-truc')).toBeUndefined();
+    expect(arrivalFor([TO_HOME], 'bong-lai')).toBeUndefined();
     expect(arrivalFor([TO_HOME], null)).toBeUndefined();
     expect(arrivalFor([], 'nha-ta')).toBeUndefined();
   });
@@ -89,7 +89,7 @@ describe('cổng bấm nút (V-71 cửa gian trong "Ra sân", V-81 mọi cổng 
   });
 
   it('R-HANH-4 (V-81): chữ trên nút — "Đi <nơi đến>", về trấn "Về Học Viện Vũ Môn", nhãn đã là lời mời giữ nguyên', () => {
-    expect(portalButtonText({ scene: 'rung-truc', label: 'Thung Trúc Gió Hát' })).toBe('Đi Thung Trúc Gió Hát');
+    expect(portalButtonText({ scene: 'bong-lai', label: 'Long Cung' })).toBe('Đi Long Cung');
     expect(portalButtonText({ scene: 'tong-mon', label: 'Học Viện Vũ Môn' })).toBe('Về Học Viện Vũ Môn');
     expect(portalButtonText({ scene: 'nha-ta', label: 'Về nhà' })).toBe('Về nhà');
     expect(portalButtonText({ scene: 'nha-ta-trong', label: 'Vào nhà' })).toBe('Vào nhà');

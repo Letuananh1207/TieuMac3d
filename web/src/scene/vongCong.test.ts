@@ -2,12 +2,11 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Colliders } from '../collision/colliders';
 import { addPlasterWalls } from './kien_truc/tuong';
-import { arrivalFor, buttonPortalAt, checkPortals, portalRect } from './portals';
+import { buttonPortalAt, checkPortals } from './portals';
 import { DEFAULT_SCENE, PORTAL_RING, type PortalSpec } from './spec';
 import { resolveSceneSpec } from './specCheck';
 import { addPortalMarkers, LABEL_PX, markerRadius } from './vongCong';
 import townRaw from '../../../design/scene/scene.json';
-import rungRaw from '../../../design/scene/rung-truc.json';
 
 // nhãn / đĩa vẽ bằng canvas 2D: Node không có — canvas giả, mọi lệnh vẽ trả lại chính nó
 const ctx: unknown = new Proxy({}, { get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : () => ctx) });
@@ -138,35 +137,11 @@ describe('chỗ xuất phát luôn ở cổng trấn (`player.arriveAtStart`, V-
   });
 });
 
-describe('cặp cổng trấn ↔ Thung Trúc Gió Hát (V-57)', () => {
-  const town = resolveSceneSpec(townRaw).spec;
-  const rung = resolveSceneSpec(rungRaw).spec;
-  it('R-HANH-4: vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) nối cuối lối lát, ↔ vòng "Học Viện Vũ Môn" đầu lối tây Thung Trúc Gió Hát (V-66)', () => {
-    const toRung = town.portals.find((p) => p.scene === 'rung-truc')!;
-    expect(toRung.label).toBe('Thung Trúc Gió Hát');
-    expect(markerRadius(toRung)).toBeCloseTo(PORTAL_RING);
-    const r = portalRect(toRung);
-    expect((r.minX + r.maxX) / 2).toBeCloseTo(41.2);
-    expect((r.minZ + r.maxZ) / 2).toBeCloseTo(4);
-    // vòng nối ngay cuối lối lát (trục rộng 5 m tới x 39,7 — không kéo lối: lối lát san phẳng sườn núi, mở lối ra ngoài
-    // hàng trúc — ranhDong.test.ts), trong khe hàng trúc mép đông (z 0 … 8), không chứa cây nào
-    const axis = town.paths.find((p) => p.from[1] === 4 && p.to[1] === 4 && p.width === 5)!;
-    expect(r.minX - axis.to[0]).toBeGreaterThanOrEqual(0);
-    expect(r.minX - axis.to[0]).toBeLessThan(0.5);
-    expect(r.maxX).toBeLessThanOrEqual(42.4);
-    for (const t of town.trees.yard) expect(t.x >= r.minX - 1 && t.x <= r.maxX + 1 && t.z >= r.minZ - 1 && t.z <= r.maxZ + 1).toBe(false);
-    const back = rung.portals.find((p) => p.scene === 'tong-mon')!;
-    expect(back.label).toBe('Học Viện Vũ Môn');
+describe('học viện không còn cổng Thung Trúc Gió Hát (V-360)', () => {
+  it('R-HANH-4: học viện chỉ còn vòng "Thôn Hạnh Hoa"; mọi cổng không lỗi', () => {
+    const town = resolveSceneSpec(townRaw).spec;
+    expect(town.portals.map((p) => p.scene)).toEqual(['lang-que']);
     expect(checkPortals(town)).toEqual([]);
-    expect(checkPortals(rung)).toEqual([]);
-  });
-
-  it('R-HANH-4: từ Thung Trúc Gió Hát đi bộ về → đứng (38,6; 4) trước vòng, nhìn tây vào trấn (không phải cổng trấn dù `arriveAtStart`); từ trấn sang → đứng (−44,5; 4) trên lối tây cạnh vòng về, nhìn đông vào lối trúc (V-66)', () => {
-    expect(arrivalFor(town.portals, 'rung-truc')).toEqual({ at: [38.6, 4], rotY: (3 * Math.PI) / 2 });
-    expect(arrivalFor(rung.portals, 'tong-mon')).toEqual({ at: [-44.5, 4], rotY: Math.PI / 2 });
-    // Trúc Lâm không còn vòng trận (V-65); V-66: vòng về trấn ở đầu lối tây (mép tây), xa sân đá trống bãi hạc
-    expect(rung.teleport.enabled).toBe(false);
-    expect(Math.hypot(-44.5 - rung.stoneYard.center[0], 4 - rung.stoneYard.center[1])).toBeGreaterThan(rung.stoneYard.radius);
   });
 });
 
@@ -184,7 +159,7 @@ describe('cỡ chung vòng cổng sang cảnh (V-208)', () => {
         expect(markerRadius(p, spec.portalRing), `${file} → ${p.scene}`).toBe(PORTAL_RING);
       }
     }
-    expect(rings).toBeGreaterThan(10);
+    expect(rings).toBeGreaterThanOrEqual(4); // V-360: còn cổng học viện ↔ làng ↔ nhà ↔ gian trong
     expect(PORTAL_RING).toBeGreaterThanOrEqual(0.9); // một người đứng thoải mái
     expect(PORTAL_RING).toBeLessThan(1.2); // nhỏ hơn cỡ cũ bị chê "quá lớn"
   });
@@ -197,7 +172,7 @@ describe('cỡ chung vòng cổng sang cảnh (V-208)', () => {
 
   it('R-NHA-1 (V-208): vòng dưới khung cổng có biển → `labelY` nâng chữ nổi lên trên mái cổng; thiếu = 2,5 m như cũ', () => {
     const scene = new THREE.Scene();
-    addPortalMarkers(scene, [{ ...HOME, labelY: 4.6 }, { ...HOME, scene: 'rung-truc', area: { from: [10, 52.8], to: [12.4, 55.2] } }], DEFAULT_SCENE.teleport.colors, () => 0);
+    addPortalMarkers(scene, [{ ...HOME, labelY: 4.6 }, { ...HOME, scene: 'bong-lai', area: { from: [10, 52.8], to: [12.4, 55.2] } }], DEFAULT_SCENE.teleport.colors, () => 0);
     const ys = scene.children.filter((o) => o instanceof THREE.Sprite).map((o) => o.position.y);
     expect(ys).toEqual([4.6, 2.5]);
   });

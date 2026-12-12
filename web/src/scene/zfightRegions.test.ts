@@ -15,7 +15,7 @@ const { scanZFight } = await import('./zfightScan');
 
 // Mặc định quét 2 cảnh nhanh (≈ 3 s mỗi cảnh) phủ cửa bức bàn, góc tường, cuộn lụa, lan can thang.
 // Cả 7 cảnh (≈ 2 phút): ZFIGHT=1 npx vitest run src/scene/zfightRegions.test.ts
-const QUICK = new Set(['to-lua', 'bong-lai']);
+const QUICK = new Set(['lang-que', 'bong-lai']);
 const ALL = !!import.meta.env.ZFIGHT;
 
 describe('(L-10) dò mặt trùng cả cảnh', () => {

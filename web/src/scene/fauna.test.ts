@@ -20,7 +20,7 @@ const { vatKey } = await import('./vatTu');
 const CANOPY_TOP = 1.07;
 
 describe('thuyền nổi trên mặt nước (L-30)', () => {
-  for (const id of ['giang-nam', 'bong-lai', 'rung-truc', 'to-lua', 'truong-thanh', 'tu-cam-thanh']) {
+  for (const id of ['bong-lai', 'lang-que']) {
     it(`(L-30): ${id} — thuyền nổi, mạn lộ trên mặt nước`, () => {
       const spec = loadScene(id).spec;
       const hf = spec.terrain.enabled ? buildHeightfield(spec.terrain, spec.paths) : null;

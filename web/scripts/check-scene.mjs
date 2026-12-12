@@ -32,8 +32,6 @@ const out = await build({
       "export { ringTrigger, arrivalSpot, daisLayout } from './src/scene/teleportLayout.ts';\n" +
       "export { landingPad, START_HEADING } from './src/scene/hacDuong.ts';\n" +
       "export { applyVariant } from './src/scene/bienThe.ts';\n" +
-      "export { mangSpotOk } from './src/scene/mangLam.ts';\n" +
-      "export { mangOfDay, MANG_WAVES } from './src/zones/mang.ts';\n" +
       "export { GAME_NPC_IDS } from './src/scene/spec.ts';\n" +
       "export { checkPlaceNames, checkPortalLabels } from './src/scene/placeNames.ts';\n" +
       "export { portalVia, portalButtonText, triggerRadius } from './src/scene/portals.ts';\n" +
@@ -51,7 +49,7 @@ const out = await build({
   define: { 'import.meta.glob': 'globalThis.__viteGlob' },
   loader: { '.png': 'empty', '.jpg': 'empty', '.glb': 'empty', '.css': 'empty', '.woff2': 'empty' },
 });
-const { vatTuSpots, VAT_TU, grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, triggerRadius, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, applyVariant, mangSpotOk, mangOfDay, MANG_WAVES, GAME_NPC_IDS } = await import(
+const { vatTuSpots, VAT_TU, grassOnBuilt, grassSpots, noGrassZones, checkPlaceNames, checkPortalLabels, portalVia, portalButtonText, triggerRadius, buildWorld, Colliders, checkRoute, routeLength, DRAFT_TOWN_NPCS, Scene, resolveSceneSpec, roomKinds, zoneAnchors, moonRadius, gateOpening, lauClearHeight, lauTop, wallGates, ringTrigger, arrivalSpot, daisLayout, landingPad, START_HEADING, applyVariant, GAME_NPC_IDS } = await import(
   `data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`
 );
 
@@ -195,28 +193,6 @@ function checkGrass(spec) {
 }
 
 /** In bố cục một cảnh; trả số lỗi. */
-/**
- * Hái măng (R-MANG-1, V-66 B4): dựng cảnh lấy vật cản thật, tính chỗ mọc 7 ngày liền — mỗi ngày phải đủ 8 + 6 măng (vùng
- * reas đủ rộng, tránh lối / nước / vật cản). In số chỗ + một ngày mẫu.
- */
-function checkMang(spec) {
-  const m = spec.miniGames.find((g) => g.kind === 'hai-mang');
-  if (!m) return [];
-  const colliders = new Colliders();
-  const world = buildWorld(new Scene(), colliders, spec);
-  const ok = mangSpotOk(spec, colliders, (x, z) => world.surface.heightAt(x, z));
-  const want = MANG_WAVES.reduce((a, w) => a + w.count, 0);
-  const out = [];
-  let sample = '';
-  for (let d = 20770; d < 20777; d++) {
-    const s = mangOfDay(d, m.areas, ok, m.gap ?? 3);
-    if (s.length < want) out.push(`miniGames hai-mang: ngày ${d} chỉ đặt được ${s.length}/${want} măng — mở rộng areas`);
-    if (!sample) sample = s.map((q) => `(${n(q.x.toFixed(1))}; ${n(q.z.toFixed(1))})${q.big ? '*' : ''}`).join(' ');
-  }
-  console.log(`Hái măng: ${m.areas.length} vùng, 7 ngày thử ${out.length ? 'THIẾU' : `đủ ${want} măng / ngày`}; ngày 20770: ${sample} (* = măng to)`);
-  return out;
-}
-
 function checkScene(rel, raw, opt = {}) {
   const { spec, problems } = resolveSceneSpec(raw);
   problems.unshift(...(opt.extra ?? []));
@@ -295,7 +271,6 @@ function checkScene(rel, raw, opt = {}) {
     console.log(`NPC ${p.id}: (${n(p.x)}; ${n(p.z)}) nhìn ${n(p.rotY ?? 0)}°${pose}${size}${has ? '' : miss}`);
   }
   all.push(...checkNpcRoutes(spec));
-  all.push(...checkMang(spec));
   all.push(...checkGrass(spec));
   // bàn chơi khu giao lưu (R-GIAO-1): NPC bàn cũng cần model — trừ NPC trò chơi (`GAME_NPC_IDS`): thế bằng khối
   for (const t of spec.gameTables) {

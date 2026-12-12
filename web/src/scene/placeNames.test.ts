@@ -3,14 +3,14 @@ import { checkPlaceNames, checkPortalLabels, HOME_FARM, HOME_INSIDE, HOME_TRIP, 
 
 const places = [
   { id: 'van-uyen', ten: 'Học Viện Vũ Môn' },
-  { id: 'rung-truc', ten: 'Thung Trúc Gió Hát' },
+  { id: 'bong-lai', ten: 'Long Cung' },
 ];
 
 describe('tên nơi: đặc tả cảnh khớp bản đồ (R-HANH-1, V-50)', () => {
   it('R-HANH-1: site.name trùng ten cùng mã → không lỗi; tông môn đọc là van-uyen; cảnh không có trên bản đồ bỏ qua', () => {
     const scenes = new Map([
       ['tong-mon', 'Học Viện Vũ Môn'],
-      ['rung-truc', 'Thung Trúc Gió Hát'],
+      ['bong-lai', 'Long Cung'],
       ['thu-nghiem', 'Tên gì cũng được'],
     ]);
     expect(checkPlaceNames(scenes, places)).toEqual([]);
@@ -18,9 +18,9 @@ describe('tên nơi: đặc tả cảnh khớp bản đồ (R-HANH-1, V-50)', ()
   });
 
   it('R-HANH-1: đặc tả lệch tên bản đồ → báo lỗi', () => {
-    const errs = checkPlaceNames(new Map([['rung-truc', 'Rừng trúc']]), places);
+    const errs = checkPlaceNames(new Map([['bong-lai', 'Cung Rồng']]), places);
     expect(errs).toHaveLength(1);
-    expect(errs[0]).toContain('rung-truc');
+    expect(errs[0]).toContain('bong-lai');
   });
 
   it('R-HUD-4: tên nơi quá dài hoặc có chữ Hán → báo lỗi', () => {
@@ -33,16 +33,16 @@ describe('nhãn vòng sáng cổng đi bộ = tên nơi đến (R-HANH-4, V-59)'
   const map = [...places, { id: 'nha-ta', ten: 'Nhà của ta' }];
   it('R-HANH-4: nhãn trùng ten của nơi đến (trấn đọc là van-uyen); cổng về Nhà của ta ghi "Về nhà"; cổng không nhãn bỏ qua', () => {
     const portals = new Map([
-      ['tong-mon', [{ scene: 'rung-truc', label: 'Thung Trúc Gió Hát' }, { scene: 'nha-ta', label: 'Về nhà' }]],
-      ['rung-truc', [{ scene: 'tong-mon', label: 'Học Viện Vũ Môn' }, { scene: 'thu-nghiem' }]],
+      ['tong-mon', [{ scene: 'bong-lai', label: 'Long Cung' }, { scene: 'nha-ta', label: 'Về nhà' }]],
+      ['bong-lai', [{ scene: 'tong-mon', label: 'Học Viện Vũ Môn' }, { scene: 'thu-nghiem' }]],
     ]);
     expect(checkPortalLabels(portals, map)).toEqual([]);
   });
 
   it('R-HANH-4: nhãn lệch tên bản đồ → báo lỗi', () => {
-    const errs = checkPortalLabels(new Map([['tong-mon', [{ scene: 'rung-truc', label: 'Rừng trúc' }]]]), map);
+    const errs = checkPortalLabels(new Map([['tong-mon', [{ scene: 'bong-lai', label: 'Cung Rồng' }]]]), map);
     expect(errs).toHaveLength(1);
-    expect(errs[0]).toContain('Thung Trúc Gió Hát');
+    expect(errs[0]).toContain('Long Cung');
   });
 });
 
@@ -55,7 +55,7 @@ describe('Nhà của ta: sân + gian trong + nông trại là một nơi (V-68, 
   it('R-HANH-7 (V-335): nút Về nhà tới Thôn Hạnh Hoa; làng + sân + gian trong + khu chuồng (mã cũ nông trại) đều là "đang ở Thôn Hạnh Hoa"', () => {
     expect([HOME_TRIP, HOME_VILLAGE]).toEqual(['lang-que', 'lang-que']);
     for (const id of ['lang-que', 'nha-ta', HOME_INSIDE, HOME_FARM]) expect(isHomeVillage(id), id).toBe(true);
-    for (const id of ['tong-mon', 'rung-truc', null, undefined]) expect(isHomeVillage(id), String(id)).toBe(false);
+    for (const id of ['tong-mon', 'bong-lai', null, undefined]) expect(isHomeVillage(id), String(id)).toBe(false);
   });
 
   it('R-HANH-4: cửa nhà chính ↔ gian trong ghi nhãn cửa ("Vào nhà" / "Ra sân") — không bắt bằng tên nơi', () => {

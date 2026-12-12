@@ -5,8 +5,7 @@
 import { CHU_TRO_DIALOGS } from '../chuTroThoai';
 import { LONG_CUNG_DIALOGS } from '../longCungThoai';
 import { npcDisplayName } from '../mapHover';
-import { trucOngDialog } from '../trucLamThoai';
 
 export function tenNpcMoiCanh(id: string): string | undefined {
-  return npcDisplayName(id) ?? [...LONG_CUNG_DIALOGS, ...CHU_TRO_DIALOGS, trucOngDialog({})].find((d) => d.npc === id)?.name;
+  return npcDisplayName(id) ?? [...LONG_CUNG_DIALOGS, ...CHU_TRO_DIALOGS].find((d) => d.npc === id)?.name;
 }

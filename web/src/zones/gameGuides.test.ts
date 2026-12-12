@@ -29,7 +29,7 @@ describe('Biển tên trò chơi — R-GIAO-2', () => {
     expect(gameGuide('khac')).toBeNull();
   });
 
-  it('R-GIAO-2: bảng nói đúng luật (R-CO-1, R-MANG-3)', () => {
+  it('R-GIAO-2: bảng nói đúng luật (R-CO-1, R-CAM-1); Hái măng tạm cất (V-360) — không bảng', () => {
     const all = (kind: string): string => {
       const g = gameGuide(kind)!;
       return [g.caption, ...g.sections.map((x) => x.body)].join(' ').replace(/\*\*/g, '');
@@ -37,8 +37,9 @@ describe('Biển tên trò chơi — R-GIAO-2', () => {
     expect(all('co')).toContain('13 × 13');
     expect(all('co')).toContain('5 quân');
     expect(all('co')).toContain('quân đen, đi trước');
-    expect(all('hai-mang')).toContain('2 Măng to');
-    expect(all('hai-mang')).not.toMatch(/từ đã học|trả lời/);
+    expect(all('dan-cam')).toContain('Ngồi đàn');
+    expect(gameGuide('dan-cam')!.eyebrow).toBe('Hậu Sơn · Cách chơi');
+    expect(gameGuide('hai-mang')).toBeNull();
   });
 
   it('chữ đậm: tách đoạn "**…**" thành phần thường / đậm', () => {

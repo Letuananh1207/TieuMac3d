@@ -12,7 +12,7 @@ const HAN = /\p{Script=Han}/u;
 describe('biển / tên trong cảnh chỉ tiếng Việt (R-HUD-4)', () => {
   it('R-HUD-4: có đủ các cảnh để soát', () => {
     expect(FILES).toContain('scene.json');
-    expect(FILES.length).toBeGreaterThanOrEqual(8);
+    expect(FILES.length).toBeGreaterThanOrEqual(5); // V-360: 5 vùng bỏ
   });
 
   for (const f of FILES) {

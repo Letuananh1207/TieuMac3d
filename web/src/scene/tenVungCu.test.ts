@@ -9,13 +9,9 @@ import { describe, expect, it } from 'vitest';
  */
 // V-271 (người dùng 2026-11-24): "Cung Ngọc Đáy Biển" → "Long Cung"
 const OLD = ['Trúc Lâm', 'Yên Vũ Lâu', 'Bồng Lai Đảo', 'Nhạn Môn Quan', 'Tử Cấm Thành', 'Đôn Hoàng Lộ', 'Cung Ngọc'];
+// V-360: 5 vùng bỏ khỏi bản đồ truyền tống — chỉ còn Long Cung trong bộ tên vùng
 const NEW: Record<string, string> = {
-  'rung-truc': 'Thung Trúc Gió Hát',
-  'giang-nam': 'Chợ Đêm Đèn Hoa',
-  'tu-cam-thanh': 'Rừng Nấm Tiên',
   'bong-lai': 'Long Cung',
-  'truong-thanh': 'Đỉnh Hạc Bay',
-  'to-lua': 'Thành Cát Ngủ Quên',
 };
 
 const SRC = new URL('../', import.meta.url);
@@ -73,7 +69,7 @@ describe('tên vùng thế giới bộ 2 (R-HANH-1, V-107)', () => {
 
   it('R-HANH-1: đặc tả cảnh (tên khu, nhãn cổng, biển, thoại) không còn tên vùng cũ', () => {
     const files = readdirSync(DESIGN).filter((f) => f.endsWith('.json'));
-    expect(files.length).toBeGreaterThanOrEqual(8);
+    expect(files.length).toBeGreaterThanOrEqual(5); // V-360: 5 vùng bỏ
     const bad = files.flatMap((f) =>
       jsonStrings(JSON.parse(readFileSync(new URL(f, DESIGN), 'utf8')))
         .filter((s) => hits(s).length > 0)
@@ -82,7 +78,7 @@ describe('tên vùng thế giới bộ 2 (R-HANH-1, V-107)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('R-HANH-1: bản đồ truyền tống + trang vẽ bản đồ ghi đúng 6 tên mới', () => {
+  it('R-HANH-1: bản đồ truyền tống + trang vẽ bản đồ ghi đúng tên mới (V-360: còn Long Cung)', () => {
     const map = JSON.parse(readFileSync(new URL('ban-do/ban-do.json', DESIGN), 'utf8')) as { noi: { id: string; ten: string }[] };
     for (const [id, ten] of Object.entries(NEW)) expect(map.noi.find((p) => p.id === id)?.ten, id).toBe(ten);
     const page = readFileSync(new URL('ban-do/ve-ban-do.html', DESIGN), 'utf8');

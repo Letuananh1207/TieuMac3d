@@ -60,12 +60,12 @@ const deg = (a: number): number => {
 };
 
 describe('Long Cung cột chỉ đường (V-280, R-HANH-10)', () => {
-  it('R-HANH-10: mỗi ngã của trục một cột chỉ đường ở góc ngã (≤ 8 m), đủ 4 tấm', () => {
+  it('R-HANH-10: mỗi ngã của trục một cột chỉ đường ở góc ngã (≤ 8 m), đủ 3 tấm (V-360: bỏ tấm "Chợ Đêm Đèn Hoa")', () => {
     expect(posts).toHaveLength(NGA.length);
     for (const c of NGA) {
       const near = posts.filter((p) => Math.hypot(p.x - c[0], p.z - c[1]) <= 8);
       expect(near, `ngã (${c[0]}; ${c[1]})`).toHaveLength(1);
-      expect(near[0].blades).toHaveLength(4);
+      expect(near[0].blades).toHaveLength(3);
       expect(exits(c), `ngã (${c[0]}; ${c[1]}) có 4 lối`).toHaveLength(4);
     }
   });
@@ -123,6 +123,6 @@ describe('Long Cung cột chỉ đường (V-280, R-HANH-10)', () => {
   });
 
   it('cảnh không có cột chỉ đường: mặc định rỗng (cảnh cũ không đổi)', () => {
-    expect(loadScene('giang-nam').spec.signposts.posts).toEqual([]);
+    expect(loadScene('nha-ta').spec.signposts.posts).toEqual([]);
   });
 });

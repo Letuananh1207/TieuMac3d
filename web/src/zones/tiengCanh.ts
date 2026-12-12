@@ -5,7 +5,7 @@
  */
 
 /** Tên file nền (`nhac/canh/<id>.mp3`) — trùng `NEN_FILE` của `ui/canhAm.ts`. */
-export type NenId = 'chim-vuon' | 'chim-rung' | 'de-men' | 'gio-truc' | 'gio-nui';
+export type NenId = 'chim-vuon' | 'chim-rung' | 'de-men';
 
 /** Một lớp nền: file + mức (0…1, nhân `NEN_VOL`). */
 export interface LopNen {
@@ -26,29 +26,19 @@ export const NEN_TRONG_NHA = 0.35;
 /** Lên / xuống (s) từ 0 tới đầy — màn che, đổi ngày ↔ đêm. */
 export const NEN_RAMP = 2;
 
+/** Bước [v] về [target] trong [dt] giây, đi hết 0 ↔ 1 trong [seconds] (mặc định 1 s). */
+export function ramp(v: number, target: number, dt: number, seconds = 1): number {
+  const step = Math.max(0, dt) / seconds;
+  return v < target ? Math.min(target, v + step) : Math.max(target, v - step);
+}
+
 const LANG: BoNen = { ngay: [{ id: 'chim-vuon', muc: 1 }], dem: [{ id: 'de-men', muc: 1 }] };
 
-/**
- * Nền từng cảnh (R-AM-10). Không có trong bảng → im: Chợ Đêm (đã ồn chợ + nhạc), Long Cung (dưới nước), cảnh trong nhà. Thung Trúc
- * thêm gió lùa trúc (róc rách mương + mưa phùn vẫn ở R-AM-3).
- */
+/** Nền từng cảnh (R-AM-10; V-360 chỉ còn cảnh giữ lại). Không có trong bảng → im: Long Cung (dưới nước), cảnh trong nhà. */
 export const NEN_CANH: Readonly<Record<string, BoNen>> = {
   'lang-que': LANG,
   'nha-ta': LANG,
   'tong-mon': { ngay: [{ id: 'chim-rung', muc: 0.7 }], dem: [{ id: 'de-men', muc: 0.8 }] },
-  'rung-truc': {
-    ngay: [
-      { id: 'chim-rung', muc: 0.75 },
-      { id: 'gio-truc', muc: 0.5 },
-    ],
-    dem: [
-      { id: 'de-men', muc: 0.7 },
-      { id: 'gio-truc', muc: 0.5 },
-    ],
-  },
-  'tu-cam-thanh': { ngay: [{ id: 'chim-rung', muc: 0.8 }], dem: [{ id: 'de-men', muc: 0.8 }] },
-  'truong-thanh': { ngay: [{ id: 'gio-nui', muc: 0.8 }], dem: [{ id: 'gio-nui', muc: 0.8 }] },
-  'to-lua': { ngay: [{ id: 'gio-nui', muc: 0.6 }], dem: [{ id: 'gio-nui', muc: 0.6 }] },
 };
 
 /** Đêm của tiếng cảnh (giờ VN): 19:00 – 5:00 — dế thay chim, con vật ngủ (không kêu). */

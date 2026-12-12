@@ -126,16 +126,5 @@ export function quanhSpots(spec: SceneSpec, keys: QuanhKeys, noi: Map<VatTuSpot,
       noi.set(s, p.r * p.h);
     }
   }
-  const pk = spec.pillarValley?.peak;
-  if (pk?.enabled) {
-    const [px, pz] = pk.pavilion.at;
-    const [tx, tz] = pk.pine.at;
-    out.push(spot('dinh', pk.x + px, pk.z + pz, pk.pavilion.r, pk.h + pk.pavilion.h, quanhKey.dinhHac));
-    out.push(spot('tung', pk.x + tx, pk.z + tz, 1.5 * pk.pine.scale, pk.h + 4 * pk.pine.scale, quanhKey.tungHac));
-    if (pk.cranes > 0) out.push(spot('hac', pk.x, pk.z, pk.r, pk.h + LIFT_QUANH.hac, quanhKey.hac, SONG));
-    const s = spot('nui', pk.x, pk.z, pk.r, pk.h + LIFT_QUANH.nui);
-    out.push(s);
-    noi.set(s, pk.r * pk.h);
-  }
   return out;
 }

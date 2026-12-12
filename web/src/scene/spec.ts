@@ -21,8 +21,6 @@ export const SIDES = ['bac', 'nam', 'dong', 'tay'] as const;
 /** NPC có model: `design/models/<mã>.glb` (tạo bằng /tai-nguyen). Thêm NPC mới = thêm mã ở đây + đặt file model. */
 export const NPC_IDS = [
   'tieu-mac', 'su-phu', 'thu-thu', 'tieu-nhi', 'quan-su', 'tran-su', 'khat-nhi', 'go-mo', 'cam-nu',
-  // NPC trò chơi Trúc Lâm (V-66 B4): Măng bà bà — thiếu model → thế bằng khối (R-NPC-1)
-  'truc-ong',
   // Tiệm may (V-240): Tô đại nương — bà thợ may sau quầy; chưa có model → thế bằng khối (R-NPC-1)
   'tho-may',
   // Tạp hoá (V-253): Phúc đại thúc — chưởng quỹ sau quầy; chưa có model (V-252) → thế bằng khối (R-NPC-1)
@@ -45,10 +43,10 @@ export const NPC_IDS = [
   'thanh-truc',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['truc-ong', 'tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong', 'thanh-truc'];
+export const GAME_NPC_IDS: readonly string[] = ['tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong', 'thanh-truc'];
 
-/** Trò nhỏ ở Trúc Lâm (`miniGames` — V-66 B4). */
-export const MINI_GAME_KINDS = ['hai-mang', 'dan-cam'] as const;
+/** Trò nhỏ trong cảnh (`miniGames` — V-66 B4): Đàn cầm ở Hậu Sơn học viện (V-360; Hái măng tạm cất). */
+export const MINI_GAME_KINDS = ['dan-cam'] as const;
 /** Dáng NPC (R-NPC-1, R-NPC-6): `dung` đứng (mặc định) · `ngoi` ngồi xếp bằng. */
 export const NPC_POSES = ['dung', 'ngoi'] as const;
 /** Bàn chơi ở khu giao lưu (R-GIAO-1): `co` = Ngũ Tử Kỳ (R-CO-1). */
@@ -165,7 +163,7 @@ export const PROP_KINDS = [
   /** bục đàn 3,4 × 2,6 m cao 0,4 (sân diễn nhỏ, viền son) + đàn cổ tranh 21 dây; nhạc công `cam-nu` ngồi sau đàn khi có
    *  model (R-NPC-9, tiếng đàn R-AM-2); mặt trước (khán giả) +z — `bucDan.ts`, `vat_dan_tranh.ts`, ghép `danTranh.ts` */
   'buc-dan',
-  /** Trúc Lâm (V-66 B3): tảng đá phẳng lớn 2,4 × 1,6 m + cây cổ cầm nằm trên, bồ đoàn rơm phía sau (−z) — "thất hiền" ngồi đàn */
+  /** Đàn cầm (V-66 B3; V-360 ở Hậu Sơn học viện): tảng đá phẳng lớn 2,4 × 1,6 m + cây cổ cầm nằm trên, bồ đoàn rơm phía sau (−z) — "thất hiền" ngồi đàn */
   'dan-cam',
   /** xích đu gỗ (V-236, sân Nhà của ta): khung chữ A hai bên + xà ngang cao 2,6 m, mái rơm nhỏ, hai dây thừng, ván ngồi cao
    *  0,5 m; người ngồi nhìn +z (cục bộ) — ngồi được (R-NHA-8, nút "Ngồi"), ngồi thì ván + dây đung đưa — `xichDu.ts` */
@@ -879,15 +877,12 @@ export interface NpcSpec {
 export const NPC_WALK_SPEED = 1.1;
 
 /**
- * Trò nhỏ Trúc Lâm (V-66 B4, kế hoạch `docs/tasks/2026-11-15-truc-lam-mini-game.md`) — chỉ chỗ đặt; luật (số lượt, giờ,
- * giá, bài) ở `web/src/games/`, `zones/mang.ts`. `guide` = chỗ nút "Cách chơi" (R-GIAO-2), thiếu = không nút.
- * - `hai-mang` (R-MANG-1…5): vùng trúc thưa `areas` (măng mọc trong đó, tránh lối / nước / vật cản), cách nhau ≥ `gap` m
- *   (mặc định 3), người mua `buyer` (NPC trong `npcs`).
+ * Trò nhỏ trong cảnh (V-66 B4; V-360: Đàn cầm dời về Hậu Sơn học viện, Hái măng tạm cất — cách khôi phục ở kế hoạch
+ * `docs/tasks/2026-12-12-bo-vung-nen-song-thac.md`) — chỉ chỗ đặt; luật (bài, điểm) ở `web/src/games/`. `guide` = chỗ nút
+ * "Cách chơi" (R-GIAO-2), thiếu = không nút.
  * - `dan-cam` (R-CAM-1…4): tảng đá `prop` (chỉ số `props`, loại `dan-cam`), chỗ ngồi `seat` lệch so với tâm đá (hệ đá).
  */
-export type MiniGameSpec =
-  | { kind: 'hai-mang'; areas: { from: XZ; to: XZ }[]; gap?: number; buyer: (typeof NPC_IDS)[number]; guide?: XZ }
-  | { kind: 'dan-cam'; prop: number; seat: { dx: number; dz: number; rotY?: number }; guide?: XZ };
+export type MiniGameSpec = { kind: 'dan-cam'; prop: number; seat: { dx: number; dz: number; rotY?: number }; guide?: XZ };
 
 /** Trò từ vựng 2D có chỗ vào trong cảnh (R-TRO-1, V-262) — mã như `TRO_MA` của `zones/troLuu.ts`. */
 export const TRO_GAMES = ['cau-ca', 'dua-ca', 'xau-chuoi', 'mo-ngoc'] as const;
@@ -1388,13 +1383,13 @@ export interface SceneSpec extends PartSpecs {
   /** đàn hạc bay, thuyền trôi — chỉ để nhìn */
   flocks: FlockSpec[];
   boats: BoatSpec[];
-  /** mương khúc thuỷ (Rừng trúc) */
+  /** mương khúc thuỷ — V-360: không còn dựng (vùng Rừng trúc đã bỏ); trường giữ vì đặc tả còn ghi `[]`, bỏ hẳn khi dọn đặc tả */
   channels: ChannelSpec[];
-  /** hiên lang bồng ven nước (Giang Nam) */
+  /** hiên lang bồng — V-360: không còn dựng (Giang Nam đã bỏ); trường giữ vì đặc tả còn ghi `[]` */
   galleries: GallerySpec[];
   /** thành ảo trên biển mây (Bồng Lai) */
   mirages: MirageSpec[];
-  /** đoạn tường đi được (Trường Thành) */
+  /** đoạn tường đi được — V-360: không còn dựng (Trường Thành đã bỏ); trường giữ vì đặc tả còn ghi `[]` */
   ramparts: RampartSpec[];
   /** đoàn lạc đà (Con đường tơ lụa) */
   caravans: CaravanSpec[];

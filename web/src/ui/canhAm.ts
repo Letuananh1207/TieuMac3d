@@ -1,5 +1,5 @@
 /**
- * Tiếng cảnh **bản thu thật** (V-354 — R-AM-3/4/9/10): tiếng vườn, con vật, nền theo vùng, "rắc" hái măng, xu khi mua / bán. File
+ * Tiếng cảnh **bản thu thật** (V-354 — R-AM-3/4/9/10): tiếng vườn, con vật, nền theo vùng, xu khi mua / bán. File
  * đóng gói `web/src/nhac/canh/*.mp3` (Mixkit — `nhac/LICENSES.md`), Vite chép vào bản build, không tải mạng lúc chạy. Một
  * `AudioContext` chung: mở ở lần chạm / phím đầu (WebView chặn tiếng khi chưa chạm), giải mã tiếng ngắn ngay lúc mở, nền khi cần.
  * Giải mã lỗi → `phat` trả `'thieu'` / `nen` trả `false` để nơi gọi dùng bản tự tổng hợp cũ (dự phòng). App xuống nền / tab ẩn →
@@ -10,7 +10,7 @@ const URLS = import.meta.glob('../nhac/canh/*.mp3', { query: '?url', import: 'de
 const url = (id: string): string | undefined => URLS[`../nhac/canh/${id}.mp3`];
 
 /** Tiếng nền lặp (dài 11–24 s, nối mờ — lặp liền). */
-export const NEN_FILE = ['chim-vuon', 'chim-rung', 'de-men', 'gio-truc', 'gio-nui', 'nuoc', 'mua'] as const;
+export const NEN_FILE = ['chim-vuon', 'chim-rung', 'de-men'] as const;
 export type NenFile = (typeof NEN_FILE)[number];
 
 /** Kết quả phát: `ok` đã phát · `chan` chưa mở tiếng / tab ẩn (bỏ, không bù) · `thieu` file không giải mã được → dùng bản tổng hợp. */

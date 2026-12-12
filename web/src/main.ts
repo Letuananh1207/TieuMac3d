@@ -294,7 +294,7 @@ async function boot(): Promise<void> {
   let tieuNhi: TieuNhi | null = null; // tiểu nhị mang trà (R-TRA-1) — dựng bên dưới (tieuNhi.ts)
   let biaNgam: BiaNgam | null = null; // ngâm đọc bia Vườn Bia (R-AM-8) — biaNgam.ts
   let danTranh: DanTranh | null = null; // nhạc công bục đàn Quảng Trường (R-NPC-9, R-AM-2) — danTranh.ts
-  let mini: MiniGames | null = null; // trò nhỏ Trúc Lâm (V-66 B4) — miniGames.ts; chỉ cảnh có `miniGames`
+  let mini: MiniGames | null = null; // trò nhỏ Đàn cầm (V-66 B4, V-360) — miniGames.ts; chỉ cảnh có `miniGames`
   let tro: TuVungTro | null = null; // trò từ vựng 2D (V-262) — tuVungTro.ts; chỉ cảnh có `troTuVung`
   let tuVat: TuVatRoom | null = null; // học từ vật (R-VAT-1…7) — tuVat.ts, dựng sau nông trại
   let nong: NongTrai | null = null; // nông trại Nhà của ta (V-114) — nongTrai.ts; chỉ cảnh có `farm`
@@ -305,7 +305,7 @@ async function boot(): Promise<void> {
     town?.setRunning(want); // tiếng mõ im khi nền / tab ẩn (R-AM-1)
     danTranh?.setRunning(want); // tiếng đàn cũng vậy (R-AM-2)
     biaNgam?.setRunning(want); // ngâm bia (R-AM-8)
-    mini?.setRunning(want); // tiếng Trúc Lâm (R-AM-3)
+    mini?.setRunning(want); // tiếng đàn cổ cầm (R-AM-3)
     canhAm()?.setRunning(want); // tiếng cảnh thu thật (R-AM-3/4/9/10)
     if (want) {
       clock.getDelta(); // bỏ khoảng thời gian đã dừng
@@ -547,7 +547,6 @@ async function boot(): Promise<void> {
       const c = runner?.current?.choices[i];
       if (c?.action === 'journey') afterSay = () => say('tran-su', journeyLine(progress && { words: progress.words.length, lessons: progress.lessons.length }, JOURNEY_MAP.places, REGION_SCENES), () => {}); // R-NPC-5
       if (town?.handles(c)) afterSay = () => town?.act(c); // cho Tiểu Líu Lo, hỏi giờ Lão Canh (R-NPC-6, R-NPC-7)
-      if (mini?.handles(c)) afterSay = () => mini?.act(c); // bán măng, cách chơi (R-MANG-5)
       if (c && lopHoc.handles(c)) afterSay = () => lopHoc.act(c); // lớp học: chọn cấp / buổi / kiểm tra (R-LOP-2)
       if (c && sachMau.handles(c)) afterSay = () => sachMau.act(c); // Tô đại nương mở Sách mẫu trang phục (R-TP-7)
       if (c && walletRoom.handles(c)) afterSay = () => walletRoom.act(c); // Phúc đại thúc mở Tạp hoá (R-TIEN-6)
@@ -690,7 +689,7 @@ async function boot(): Promise<void> {
   const baseDialog = (npcId: string): Dialog | undefined => vongHoc.dialog(npcId, lopHoc.dialog(npcId, dialogOf.get(npcId)));
   // lời NPC gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — R-NPC-11)
   const dialogFor = (npcId: string): Dialog | undefined => {
-    const d = town?.dialog(npcId) ?? mini?.dialog(npcId) ?? baseDialog(npcId);
+    const d = town?.dialog(npcId) ?? baseDialog(npcId);
     return d && xungHoDialog(nhiemVu.wrap(d), gioi);
   };
   const npcSay = (id: string, text: string): void => chat.npcSay(id, xungHo(text, gioi));
@@ -853,35 +852,26 @@ async function boot(): Promise<void> {
     colliders,
     chatSay: npcSay,
   });
-  // trò nhỏ Trúc Lâm (V-66 B4): hái măng, đàn cầm — miniGames.ts; chỉ khi đặc tả có `miniGames`
+  // trò nhỏ (V-66 B4): Đàn cầm ở Hậu Sơn (V-360; Hái măng tạm cất) — miniGames.ts; chỉ khi đặc tả có `miniGames`
   if (spec.miniGames.length) {
-    mini = new MiniGames(
-      {
-        spec,
-        world,
-        scene,
-        npcs: npcSet.npcs,
-        colliders,
-        player,
-        character,
-        groundAt,
-        bridge,
-        trial,
-        progress: () => progress,
-        lowTier: tier === 'thap',
-        say: (id, text, then) => say(id, text, then ?? (() => {})),
-        chatSay: npcSay,
-        openGuide: (kind) => openGuide({ kind, npc: '', x: 0, z: 0, han: '', name: '' }),
-        sit: sitMini,
-        earn: (game, outcome, song) => walletRoom.miniEarn(game, outcome, song),
-        coins: (amount, label, balance) => {
-          walletRoom.gardenCoins(amount, label, balance);
-          if (progress) progress = { ...progress, coins: balance };
-        },
-      },
-      params,
-    );
-    await mini.load();
+    mini = new MiniGames({
+      spec,
+      world,
+      scene,
+      npcs: npcSet.npcs,
+      colliders,
+      player,
+      character,
+      groundAt,
+      bridge,
+      trial,
+      progress: () => progress,
+      say: (id, text, then) => say(id, text, then ?? (() => {})),
+      chatSay: npcSay,
+      openGuide: (kind) => openGuide({ kind, npc: '', x: 0, z: 0, han: '', name: '' }),
+      sit: sitMini,
+      earn: (game, outcome, song) => walletRoom.miniEarn(game, outcome, song),
+    });
   }
   // nhạc công + tiếng đàn trên bục đàn (R-NPC-9, R-AM-2): chỉ khi cảnh có `buc-dan` và có model `cam-nu`
   void DanTranh.create(scene, spec, groundAt).then((d) => (danTranh = d));
@@ -1173,7 +1163,7 @@ async function boot(): Promise<void> {
     // cưỡi hạc: hoạt cảnh giữ nhân vật + camera (không đi, camera không bám)
     const riding = !!ride?.owns;
     if (buoiGiang?.locked) input.x = input.y = 0; // tự đi vào lớp: bỏ joystick / phím (R-LOP-9)
-    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!mini?.frozen || !!tuVat?.frozen || lopHoc.frozen || sachMau.frozen || doiQua.isOpen || nvHud.frozen);
+    if (!riding) player.update(dt, input, orbit.steerYaw(input.x, input.y), !!buoiGiang?.frozen || paused || loading.active || mapOpen || areaMap.open || talking || chat.typing || !!decor?.active || !!garden?.active || !!thanh?.busy || !!tuVat?.frozen || lopHoc.frozen || sachMau.frozen || doiQua.isOpen || nvHud.frozen);
     const pos = player.position;
     // camera bám êm: dây kéo + tự về sau lưng chậm (R-DIEU-3)
     if (!riding) orbit.follow(dt, pos.x - fromX, pos.z - fromZ, character.facing.rotation.y, player.state.mps > 0);
@@ -1274,7 +1264,7 @@ async function boot(): Promise<void> {
     // bong bóng học từ ẩn khi có lớp phủ / bảng / thoại / ngồi (R-VAT-2)
     const vatBusy = busy || travelling || riding || areaMap.open || chat.typing || player.isSitting || gamePlay.active || !!mini?.active || !!decor?.active || !!garden?.active || !!thanh?.busy || walletRoom.shopOpen || !!nong?.panelOpen;
     tuVat?.update({ dt, camera, player: pos, busy: vatBusy });
-    walletRoom.update({ busy: busy || gamePlay.active || (!!mini?.active && !mini.walletShown) }); // ngồi tiệc / đàn / bảng bán: ví ẩn (R-TIEN-1); bán măng xong hiện 2 s (R-MANG-5)
+    walletRoom.update({ busy: busy || gamePlay.active || !!mini?.active }); // ngồi tiệc / đàn: ví ẩn (R-TIEN-1)
     areaMap.update(dt, {
       x: pos.x,
       y: pos.y,

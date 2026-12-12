@@ -85,10 +85,6 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     chao: ['Cháu đến rồi. Thung trúc này yên, hợp để học chữ.', 'Gió qua trúc cũng là một bài giảng đấy.', 'Học chữ như trồng trúc, cháu ạ — từng đốt một.'],
     hoiTu: 'so',
   },
-  'truc-ong': {
-    chao: ['Măng rừng sau mưa ngọt lắm.', 'Cháu hái được bao nhiêu, bà mua bấy nhiêu.', 'Mưa chiều xong là măng lại nhú.'],
-    hoi: 'Măng nhú quanh rừng trúc, cháu đến gần mà hái. Hái xong mang về đây bà mua.',
-  },
   'khat-nhi': {
     chao: ['{Goi} ơi, Líu Lo đói bụng quá…', 'Hôm nay học viện có tin hay lắm đó!', 'Líu Lo nghe được nhiều chuyện lắm nha.'],
     hoiTu: 'nhac-tin',

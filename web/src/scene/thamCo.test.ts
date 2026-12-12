@@ -13,8 +13,8 @@ describe('mặt cỏ (V-348, thamCo.ts)', () => {
 
   it('mặc định `cu`; cảnh cỏ chốt `ve-tay-reu`, sa mạc / kiểu nhìn cũ giữ `cu`; ?co= chỉ đổi kiểu, sai giá trị bỏ qua', () => {
     expect(DEFAULT_LOOK.lawn.style).toBe('cu');
-    for (const id of [HOME_SCENE, 'giang-nam', 'lang-que', 'truong-thanh', 'tu-cam-thanh', 'bong-lai']) expect(loadScene(id).spec.look.lawn.style, id).toBe('ve-tay-reu');
-    for (const id of ['to-lua', 'rung-truc', 'nha-ta']) expect(loadScene(id).spec.look.lawn.style, id).toBe('cu');
+    for (const id of [HOME_SCENE, 'lang-que', 'bong-lai']) expect(loadScene(id).spec.look.lawn.style, id).toBe('ve-tay-reu');
+    for (const id of ['nha-ta']) expect(loadScene(id).spec.look.lawn.style, id).toBe('cu');
     expect(withLawnParam(spec, null)).toBe(spec);
     expect(withLawnParam(spec, 'zz')).toBe(spec);
     expect(withLawnParam(spec, 'a').look.lawn.style).toBe('tu-nhien');

@@ -13,7 +13,6 @@ import { cauHoiGio } from './zones/gioVN';
 import { TEA_SAY } from './zones/teaService';
 import { TIN_DON } from './zones/tinDon';
 import { journeyLine } from './zones/tranSu';
-import { trucOngDialog } from './zones/trucLamThoai';
 import { NO_ALMS } from './zones/walletRules';
 import { xungHo, xungHoDialog } from './zones/xungHo';
 
@@ -23,8 +22,6 @@ const DAY = 20771;
 function allDialogs(): Dialog[] {
   return [
     ...DIALOGS,
-    trucOngDialog({}),
-    trucOngDialog({ mang: 2 }),
     khatNhiDialog(NO_ALMS, DAY, 100),
     khatNhiDialog(NO_ALMS, DAY, 2),
     khatNhiDialog({ lastDay: DAY, count: 10 }, DAY, 100),
@@ -33,7 +30,7 @@ function allDialogs(): Dialog[] {
 
 /** Mọi câu NPC nói (không gồm lời người chơi chọn). */
 function npcLines(): string[] {
-  const guides = ['co', 'hai-mang', 'dan-cam'].map((k) => gameGuide(k)).filter((g) => g !== null);
+  const guides = ['co', 'dan-cam'].map((k) => gameGuide(k)).filter((g) => g !== null);
   return [
     ...allDialogs().flatMap((d) => d.lines.map((l) => l.text)),
     ...Object.values(NPC_LINES).flat(),
@@ -49,7 +46,7 @@ function npcLines(): string[] {
     ALMS_SHORT_REPLY,
     ...TIN_DON.map((t) => t.text),
     cauHoiGio(Date.UTC(2026, 10, 14, 3, 5)),
-    journeyLine({ words: 3, lessons: 1 }, [{ id: 'rung-truc', ten: 'Thung Trúc Gió Hát' }], new Set(['rung-truc'])),
+    journeyLine({ words: 3, lessons: 1 }, [{ id: 'lang-que', ten: 'Thôn Hạnh Hoa' }], new Set(['lang-que'])),
     ...guides.map((g) => g.tip),
   ];
 }
@@ -66,7 +63,7 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
 
   it('R-NPC-11: không còn tên NPC cũ trong tên khung thoại, lời thoại, tiêu đề mẹo', () => {
     const names = allDialogs().map((d) => d.name);
-    const titles = ['hai-mang'].map((k) => gameGuide(k)?.tipTitle ?? '');
+    const titles = ['dan-cam'].map((k) => gameGuide(k)?.tipTitle ?? '');
     const all = [...names, ...titles, ...npcLines()].join('\n');
     for (const old of OLD_NAMES) expect(all).not.toContain(old);
   });
@@ -91,7 +88,6 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
     expect(start('su-phu')).toContain('Cháu');
     expect(start('go-mo')).toContain('cháu');
     expect(start('quan-su')).toContain('Em');
-    expect(trucOngDialog({ mang: 1 }).lines[0].text).toContain('bà mua');
     expect(start('thu-thu')).toContain('Em');
   });
 

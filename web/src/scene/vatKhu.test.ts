@@ -119,17 +119,6 @@ describe('R-VAT-2 (L-?1): từ theo khu neo vào phần tử thấy được g�
     expect(t.y).toBeGreaterThan(best.height);
   });
 
-  it('R-VAT-2 (L-?1): Chợ Đêm — kênh dài 46 m: 水 ở mặt nước ngay phía người chơi, trong lòng kênh, không ở tâm kênh xa', () => {
-    const { spec, w } = world('giang-nam');
-    const canal = spec.water[0];
-    const s = vatTuSpots(spec).find((x) => x.kind === 'nuoc' && x.x === canal.x && x.z === canal.z)!;
-    const player = { x: canal.x - 15, z: canal.z - (canal.d ?? 0) / 2 - 1.5 }; // bờ bắc, đầu tây kênh
-    const n = spotGan(s, player, w.vatNeo, flat)!;
-    expect(Math.abs(n.x - player.x)).toBeLessThanOrEqual(TOL);
-    expect(n.z).toBeGreaterThan(canal.z - (canal.d ?? 0) / 2); // trong lòng kênh
-    expect(n.z).toBeLessThan(canal.z - (canal.d ?? 0) / 2 + 1.5); // sát bờ phía người chơi
-  });
-
   it('R-VAT-2 (L-?1), R-LANG-11: ao làng (chỗ câu — V-335) — 鱼 giữa mặt ao cá', () => {
     const { spec, w } = world('lang-que');
     const ca = vatTuSpots(spec).find((s) => s.kind === 'ca')!;

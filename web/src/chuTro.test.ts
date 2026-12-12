@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import scene from '../../design/scene/scene.json';
-import rungTruc from '../../design/scene/rung-truc.json';
 import { camSeatAt } from './games/danCam';
 import { GAME_LINES } from './gamePlay';
 import { NPC_RADIUS } from './player/npc';
@@ -24,12 +23,15 @@ describe('chủ trò Cờ caro + Đàn cầm (V-265)', () => {
     expect(JSON.stringify(km)).not.toContain('Tiểu Mặc');
   });
 
-  it('R-NPC-14: Cầm Nương đứng cạnh tảng đá đàn ở Bãi giữa, không chặn chỗ ngồi đàn; nói chuyện được (Cách chơi · Đổi quà)', () => {
-    const cam = npcs(rungTruc).find((n) => n.id === 'cam-nu')!;
-    expect([cam.x, cam.z]).toEqual([-6.2, -2.6]);
-    const seat = camSeatAt({ x: -7.5, z: -4.5 }, { dx: 0, dz: -1.25 });
+  it('R-NPC-14 (V-360): Cầm Nương đứng cạnh tảng đá đàn ở bờ ao Hậu Sơn (học viện), không chặn chỗ ngồi đàn; nói chuyện được (Cách chơi · Đổi quà)', () => {
+    const s = scene as unknown as { props: { kind: string; x: number; z: number; rotY?: number }[]; miniGames: { kind: string; prop: number; seat: { dx: number; dz: number; rotY?: number } }[] };
+    const cam = npcs(scene).find((n) => n.id === 'cam-nu')!;
+    const m = s.miniGames.find((g) => g.kind === 'dan-cam')!;
+    const da = s.props[m.prop];
+    expect(da.kind).toBe('dan-cam');
+    const seat = camSeatAt(da, m.seat);
     expect(Math.hypot(cam.x - seat.x, cam.z - seat.z)).toBeGreaterThan(1.2 + NPC_RADIUS);
-    expect(Math.hypot(cam.x + 7.5, cam.z + 4.5)).toBeLessThan(3);
+    expect(Math.hypot(cam.x - da.x, cam.z - da.z)).toBeLessThan(3);
     expect(DIALOGS.find((d) => d.npc === 'cam-nu')!.lines[0].choices.map((c) => c.text)).toEqual(['Cách chơi', 'Đổi quà', 'Tạm biệt']);
   });
 });

@@ -28,7 +28,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 |---|---|---|---|
 | VUNG | bài học (vật học trong cảnh) | [quy_tac/VUNG.md](quy_tac/VUNG.md) | 3 |
 | TU | từ vựng (đơn vị học, bài, dạng câu) | [quy_tac/TU.md](quy_tac/TU.md) | 5 |
-| VONG | vòng học theo vùng (thầy vùng dạy theo giáo trình: nghe giảng → 2 trò → thử thách, dấu ấn, Sổ tiến độ HSK, thi lên cấp — Thung Trúc HSK 1–2, V-353) | [quy_tac/VONG.md](quy_tac/VONG.md) | 7 |
+| VONG | vòng học theo vùng (thầy vùng dạy theo giáo trình: nghe giảng → 2 trò → thử thách, dấu ấn, Sổ tiến độ HSK, thi lên cấp — Lão Trúc HSK 1–2 ở Học Đường, V-353, V-360) | [quy_tac/VONG.md](quy_tac/VONG.md) | 7 |
 | LOP | lớp học Học Đường (Mặc Ông: Nhập môn + Bộ thủ; khoá HSK rời sang thầy vùng — V-333): khoá, buổi học, bài kiểm tra, chứng chỉ | [quy_tac/LOP.md](quy_tac/LOP.md) | 10 |
 | VAT | học từ vựng từ vật xung quanh (bong bóng, thẻ từ, Sổ từ; nghe rồi tìm đã bỏ — V-250) | [quy_tac/VAT.md](quy_tac/VAT.md) | 7 |
 | DIEU | điều khiển | [quy_tac/DIEU.md](quy_tac/DIEU.md) | 10 |
@@ -39,9 +39,9 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | HANH | hành trình nhiều vùng | [quy_tac/HANH.md](quy_tac/HANH.md) | 9 |
 | ON | cuộn Tĩnh toạ (đã bỏ hết — V-206, V-288) | [quy_tac/ON.md](quy_tac/ON.md) | 0 |
 | GIAO | khu giao lưu Kỳ Văn Uyển (Ngũ Tử Kỳ) | [quy_tac/GIAO.md](quy_tac/GIAO.md) | 5 |
-| MANG | hái măng sau mưa (rừng trúc Thung Trúc Gió Hát) | [quy_tac/MANG.md](quy_tac/MANG.md) | 4 |
-| CAM | đàn cầm ở bãi giữa (Thung Trúc Gió Hát) | [quy_tac/CAM.md](quy_tac/CAM.md) | 4 |
-| TRO | trò chơi từ vựng 2D theo vùng: chỗ vào, màn + khoá màn, ván + sao, Câu cá, Đưa cá về hang, Xâu chuỗi ngọc, Mò ngọc trai, âm thanh + hiệu ứng + luồng kết thúc, nhạc nền + tiếng + hiệu ứng riêng từng trò (Long Cung — HSK 4; 2 trò vòng học Thung Trúc; cả Ngũ Tử Kỳ, Đàn cầm) | [quy_tac/TRO.md](quy_tac/TRO.md) | 19 |
+| MANG | hái măng sau mưa — **tạm cất (V-360)** (vùng Thung Trúc Gió Hát đã bỏ; măng trong túi giữ) | [quy_tac/MANG.md](quy_tac/MANG.md) | 4 |
+| CAM | đàn cầm ở bờ ao Hậu Sơn (Học Viện Vũ Môn — V-360) | [quy_tac/CAM.md](quy_tac/CAM.md) | 4 |
+| TRO | trò chơi từ vựng 2D theo vùng: chỗ vào, màn + khoá màn, ván + sao, Câu cá, Đưa cá về hang, Xâu chuỗi ngọc, Mò ngọc trai, âm thanh + hiệu ứng + luồng kết thúc, nhạc nền + tiếng + hiệu ứng riêng từng trò (Long Cung — HSK 4; 2 trò vòng học Lão Trúc; cả Ngũ Tử Kỳ, Đàn cầm) | [quy_tac/TRO.md](quy_tac/TRO.md) | 19 |
 | DIEM | điểm trò chơi riêng từng trò (Vảy cá, Quân cờ, Nốt nhạc…) + đổi quà ở NPC chủ trò | [quy_tac/DIEM.md](quy_tac/DIEM.md) | 7 |
 | NHAC | chỗ ngồi trà lâu + tiểu nhị mang trà (nhạc nền map đã bỏ — V-355) | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 2 |
 | CHAT | trò chuyện kênh chung | [quy_tac/CHAT.md](quy_tac/CHAT.md) | 3 |
