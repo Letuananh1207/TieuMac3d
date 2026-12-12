@@ -25,7 +25,7 @@ export const KHOA_HOC_DUONG: readonly number[] = [KHOA_NHAP_MON, KHOA_BO_THU];
 export const coNoiDay = (cap: number): boolean => KHOA_HOC_DUONG.includes(cap);
 
 /**
- * Số bài của từng cấp có bài — giáo trình HSK 3.0 tự soạn của thầy Thung Trúc (`giaoTrinh/hsk12.ts`, mã `h<cấp>-NN` — R-TU-1, V-353;
+ * Số bài của từng cấp có bài — giáo trình HSK 3.0 tự soạn của Lão Trúc (`giaoTrinh/hsk12.ts`, mã `h<cấp>-NN` — R-TU-1, V-353;
  * vòng học R-VONG-1) — `courseLessonCounts` ở Dart; test kiểm khớp giáo trình.
  */
 export const KHOA_SO_BAI: Readonly<Record<number, number>> = { 1: 40, 2: 64 };

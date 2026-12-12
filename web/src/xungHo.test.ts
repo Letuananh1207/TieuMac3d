@@ -72,7 +72,6 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
     const name = (id: string): string | undefined => allDialogs().find((d) => d.npc === id)?.name;
     expect(name('thu-thu')).toBe('Thư cô nương');
     expect(name('tran-su')).toBe('La đại thúc');
-    expect(name('truc-ong')).toBe('Măng bà bà');
     expect(name('khat-nhi')).toBe('Tiểu Líu Lo');
   });
 

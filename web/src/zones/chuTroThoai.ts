@@ -1,5 +1,5 @@
 /**
- * Lời chủ trò ngoài Long Cung (V-265, R-DIEM-5): **Cầm Nương** — chủ trò Đàn cầm ở Thung Trúc (R-NPC-14), thanh niên: xưng "tỷ",
+ * Lời chủ trò ngoài Long Cung (V-265, R-DIEM-5): **Cầm Nương** — chủ trò Đàn cầm ở Hậu Sơn học viện (R-NPC-14, V-360), thanh niên: xưng "tỷ",
  * gọi "em" (R-NPC-11); lựa chọn "Cách chơi" · "Đổi quà" · "Tạm biệt", vào đàn bằng "Ngồi đàn" có sẵn. Chủ trò Cờ caro = **Kỳ Muội**
  * (`quan-su`, thoại ở `dialogs.ts` — R-NPC-4/13). [doiQuaChoice] dùng chung cho mọi chủ trò. Thuần dữ liệu.
  */
@@ -21,7 +21,7 @@ export const CHU_TRO_DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Em nghe tiếng trúc hát chưa? Ngồi lên tảng đá kia mà gảy theo bài — đàn hay thì được Nốt nhạc. Gom Nốt nhạc lại, tỷ đổi quà cho.',
+        text: 'Em nghe tiếng thác hát chưa? Ngồi lên tảng đá kia mà gảy theo bài — đàn hay thì được Nốt nhạc. Gom Nốt nhạc lại, tỷ đổi quà cho.',
         choices: [cach('dan-cam'), doiQuaChoice('dan-cam'), BYE],
       },
     ],

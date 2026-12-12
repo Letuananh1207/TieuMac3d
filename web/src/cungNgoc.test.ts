@@ -15,7 +15,6 @@ vi.stubGlobal('window', { devicePixelRatio: 1, innerWidth: 390, innerHeight: 844
 
 const { loadScene } = await import('./scene/loadSpec');
 const { buildWorld } = await import('./scene/world');
-const { portalRect } = await import('./scene/portals');
 const { buildAreaMap } = await import('./zones/areaMap');
 const { DEFAULT_SEA_FLOOR } = await import('./scene/cungNgocSpec');
 const { DEFAULT_SCENE } = await import('./scene/spec');
@@ -60,18 +59,11 @@ describe('Long Cung — đi được (V-110)', () => {
   const ok = reach(start[0], start[1]);
   const at = (x: number, z: number): boolean => ok.has(key(Math.round(x / STEP), Math.round(z / STEP)));
 
-  it('R-HANH-10: bãi hạc (0,5; 68), chỗ xuất phát (−0,75; 68) và cổng "Chợ Đêm Đèn Hoa" (−8,5; 71,2) ở mép nam (V-277); đi bộ tới tâm vùng cổng', () => {
+  it('R-HANH-10: bãi hạc (0,5; 68), chỗ xuất phát (−0,75; 68); V-360 bỏ cổng "Chợ Đêm Đèn Hoa" — không còn cổng cảnh', () => {
     expect(spec.stoneYard).toMatchObject({ enabled: true, center: [0.5, 68] });
     expect(start).toEqual([-0.75, 68]);
-    expect(spec.portals).toHaveLength(1);
-    const r = portalRect(spec.portals[0]);
-    expect(spec.portals[0].label).toBe('Chợ Đêm Đèn Hoa');
-    expect([(r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2]).toEqual([-8.5, 71.2]);
-    expect(at(-8.5, 71.2)).toBe(true);
-    // tới từ Chợ Đêm: nhìn về bắc (lệch ≤ 15°) — thấy cổng + trục + giảng điện
-    expect(Math.abs(spec.portals[0].arrive.rotY - 180)).toBeLessThanOrEqual(15);
-    // chỗ đứng khi từ Chợ Đêm tới không vướng cột san hô
-    expect(clearanceAt(colliders, ...spec.portals[0].arrive.at)).toBeGreaterThan(0.5);
+    expect(spec.portals).toEqual([]);
+    expect(at(-8.5, 71.2)).toBe(true); // chỗ cổng cũ vẫn đi tới được (mép nam)
   });
 
   it('R-HANH-10: không còn Cung Vỏ Sò (V-338) — chỗ cũ đông Quảng Trường (22; 33) là đáy cát đi được, không lối cát riêng, không công trình', () => {
@@ -108,13 +100,13 @@ describe('Long Cung — cảnh (V-110)', () => {
     expect(spec.farMountains.layers).toEqual([]);
   });
 
-  it('R-BANDO-2: bản đồ lớn — 6 tên khu (V-277 thêm Phố San Hô, V-332 Thuỷ Tinh Giảng Điện, V-338 bỏ Cung Vỏ Sò) + 4 tên đình / lầu (V-275), dấu cổng "Chợ Đêm Đèn Hoa", không vòng trận', () => {
+  it('R-BANDO-2: bản đồ lớn — 6 tên khu (V-277 thêm Phố San Hô, V-332 Thuỷ Tinh Giảng Điện, V-338 bỏ Cung Vỏ Sò) + 4 tên đình / lầu (V-275), không còn dấu cổng cảnh (V-360), không vòng trận', () => {
     const m = buildAreaMap(spec, { sceneNames: {} });
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual(['Bãi Hạc', 'Quảng Trường', 'Phố San Hô', 'Thuỷ Trại', 'Chòi Tuần Biển', 'Thuỷ Tinh Giảng Điện']); // + giảng điện V-332
     // đình / lầu ghi tên nhà (không trùng tên khu)
     expect(m.labels.filter((l) => l.kind === 'nha').map((l) => l.text)).toEqual(['Thuỷ Tạ', 'Lầu Trống', 'Lầu Chuông', 'Ngọc Các']);
     expect(m.icons.filter((i) => i.kind === 'son-mon')).toHaveLength(0); // V-279: bỏ cổng Long Cung
-    expect(m.icons.filter((i) => i.kind === 'cong-canh')).toHaveLength(1);
+    expect(m.icons.filter((i) => i.kind === 'cong-canh')).toHaveLength(0); // V-360: bỏ cổng Chợ Đêm
     expect(m.icons.some((i) => i.kind === 'vong-tran')).toBe(false);
   });
 

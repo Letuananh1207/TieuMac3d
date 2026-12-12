@@ -29,14 +29,14 @@ const GOI: Readonly<Record<string, string>> = {
   'cam-nu': 'Em',
 };
 
-/** Nơi của chủ trò (dòng dưới tên ở đầu bảng) + vùng (khung / băng tên — thiết kế: Long Cung mây · Thung Trúc trúc · Kỳ Văn Uyển biển gỗ). */
+/** Nơi của chủ trò (dòng dưới tên ở đầu bảng) + vùng (khung / băng tên — thiết kế: Long Cung mây · Đàn cầm băng trúc · Kỳ Văn Uyển biển gỗ). */
 const NOI: Readonly<Record<string, { noi: string; vung: DoiQuaVung }>> = {
   'quy-thua-tuong': { noi: 'Thuỷ Tạ · Long Cung', vung: 'long-cung' },
   'cua-tuong': { noi: 'Hang Cá · Long Cung', vung: 'long-cung' },
   'long-nu': { noi: 'Án Ngọc · Long Cung', vung: 'long-cung' },
   'tom-binh': { noi: 'Chòi Tuần · Long Cung', vung: 'long-cung' },
   'quan-su': { noi: 'Kỳ Văn Uyển', vung: 'ky-van' },
-  'cam-nu': { noi: 'Thung Trúc Gió Hát', vung: 'thung-truc' },
+  'cam-nu': { noi: 'Hậu Sơn · Học Viện Vũ Môn', vung: 'thung-truc' }, // V-360: dời về Hậu Sơn; khung băng trúc giữ
 };
 
 export interface DoiQuaHost {

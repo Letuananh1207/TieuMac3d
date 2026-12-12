@@ -37,10 +37,11 @@ export const CRANE_TIMING = {
 export type CraneLeg = 'cat' | 'bay' | 'ha';
 
 /**
- * Hoạt cảnh bật trong app (thiết kế màn mây + lớp chữ đã áp — 2026-11-15.9). `?hac` vẫn giữ làm cờ thử (bật cả khi
- * hằng này tắt để đo / so).
+ * Hoạt cảnh **tắt** trong app (V-360, người dùng 2026-12-12: bỏ mô-típ mây — đổi map đi thẳng qua màn tải thường R-MAN-2;
+ * hoạt cảnh đò xuôi / ngược sông thay hạc ở đợt 2). `?hac` vẫn giữ làm cờ thử trên trình duyệt (bật cả khi hằng này tắt
+ * để đo / so).
  */
-export const CRANE_IN_APP = true;
+export const CRANE_IN_APP = false;
 
 /**
  * Đi bằng vòng trận (`vong`), thanh công cụ (`thanh` — nút Bản đồ / Về nhà, R-HANH-6/7) hay cổng đi bộ (`cong`).

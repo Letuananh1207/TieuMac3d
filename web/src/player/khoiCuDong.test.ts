@@ -11,8 +11,8 @@ describe('R-NPC-15: cử động NPC thế khối (khoiCuDong.ts)', () => {
     expect(Math.max(...g.map((v) => v.z)) - Math.min(...g.map((v) => v.z))).toBeGreaterThan(0.03);
   });
 
-  it('R-NPC-15: Măng bà bà có 2 động tác rảnh khối; mỗi kiểu ở độ 1 đổi dáng rõ, kẹp ≤ KHOI_MAX', () => {
-    expect(CU_CHI['truc-ong'].ranh.map((k) => k.ten).sort()).toEqual(Object.keys(RANH_KHOI).sort());
+  it('R-NPC-15: NPC thế khối (trưởng làng…) có 2 động tác rảnh khối; mỗi kiểu ở độ 1 đổi dáng rõ, kẹp ≤ KHOI_MAX', () => {
+    expect(CU_CHI['truong-lang'].ranh.map((k) => k.ten).sort()).toEqual(Object.keys(RANH_KHOI).sort());
     for (const ten of Object.keys(RANH_KHOI))
       for (const ben of [-1, 1]) {
         const a = gocKhoi(1, { ten, k: 1, ben }, 0, 1);
@@ -31,6 +31,6 @@ describe('R-NPC-15: cử động NPC thế khối (khoiCuDong.ts)', () => {
 
   it('R-NPC-15: khối dự phòng Long Cung (động tác của model không dùng được cho khối) → bộ khối mặc định', () => {
     expect(ranhKhoi(CU_CHI['cua-tuong'].ranh)).toBe(RANH_KHOI_MAC_DINH);
-    expect(ranhKhoi(CU_CHI['truc-ong'].ranh)).toEqual(CU_CHI['truc-ong'].ranh);
+    expect(ranhKhoi(CU_CHI['truong-lang'].ranh)).toEqual(CU_CHI['truong-lang'].ranh);
   });
 });

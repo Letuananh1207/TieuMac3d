@@ -1,6 +1,6 @@
 # Phiếu concept: Thung Trúc — học đường tre của Lão Trúc (V-353)
 
-- Trạng thái: **chờ làm ảnh** (soạn 2026-12-06). Chưa chốt thì **chưa** sửa `design/scene/rung-truc.json` / code (quyết định 0006).
+- Trạng thái: **bỏ (V-360)** — Lão Trúc dạy ở gian bên Học Đường, Thung Trúc bỏ (2026-12-12). Trước đó: chờ làm ảnh (soạn 2026-12-06). Chưa chốt thì **chưa** sửa `design/scene/rung-truc.json` / code (quyết định 0006).
 - Làm: Claude Desktop ('làm ảnh Gemini phiếu 2026-12-06-concept-hoc-duong-tre') — một tab Gemini, lần lượt 3 ảnh.
 - Nơi lưu khi chốt: `design/concept/hoc-duong-tre/` — `a-thu-duong-tre.png`, `b-dinh-giang-ben-suoi.png`, `c-lop-san-tre.png` (nháp `C:/ai3d/gemini/ra/hoc-duong-tre/`).
 - Hồ sơ: `docs/tham_khao/rung-truc.md` (quy chế "kiến trúc thấp nhất hành trình", màu, sai thường gặp), `docs/tham_khao/kien-truc-chuan.md`,

@@ -1,5 +1,5 @@
 /// Lớp học (R-LOP-2…6): khoá = **Bộ thủ** (mã 0 — `bo_thu.dart`) hoặc cấp HSK (1…6, 7 = "HSK 7–9"), buổi = bài giáo trình /
-/// buổi bộ thủ, bài kiểm tra cuối khoá, chứng chỉ. **Vòng học** của thầy vùng (R-VONG-1…6, V-353 — HSK 1–2 của thầy Thung Trúc):
+/// buổi bộ thủ, bài kiểm tra cuối khoá, chứng chỉ. **Vòng học** của thầy vùng (R-VONG-1…6, V-353 — HSK 1–2 của Lão Trúc ở Học Đường — V-360):
 /// mỗi bài nghe giảng → 2 trò → thử thách 10 câu, dấu ấn. **Một nguồn luật lưu +
 /// thưởng** — bản TS chép ở `web/src/zones/lopHoc.ts` (chế độ thử trình duyệt R-LOP-7; test hai phía cùng ví dụ sổ
 /// `docs/testing/quy_tac/LOP.md`). Dữ liệu từ / tên bài ở trang; ở đây chỉ mã bài `bai-NN`. Thuần Dart, không lưu (lưu:

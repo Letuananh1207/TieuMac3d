@@ -126,10 +126,10 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     lamViec: 'go-mo',
   },
   // nhạc công bục đàn Quảng Trường (đợt 2 — `danTranh.ts`): ngồi gảy suốt → không rảnh, không quay thân; đầu nghiêng theo
-  // nhạc + nhìn người chơi ±20°, lim dim (mắt theo gảy đàn — R-MAT-2). Mã riêng: `cam-nu` là Cầm Nương đứng ở Thung Trúc.
+  // nhạc + nhìn người chơi ±20°, lim dim (mắt theo gảy đàn — R-MAT-2). Mã riêng: `cam-nu` là Cầm Nương đứng ở Hậu Sơn (V-360).
   'cam-nu@buc-dan': { tinh: 'diem-tinh', ranh: [], nhin: 'dau', gat: false, mat: { conNguoi: false, moTo: 0, limDim: true }, lamViec: 'gay-dan' },
   'khat-nhi': { tinh: 'hoat-bat', ranh: [], nhin: 'dau', gat: true, mat: MAT_NGUOI(0.6), lamViec: 'ngoi-xin' },
-  // ---- Thung Trúc (đợt 3) ----
+  // ---- Cầm Nương (đợt 3; V-360 dời về Hậu Sơn học viện) ----
   // Cầm Nương chủ trò Đàn cầm đứng cạnh tảng đá đàn (V-265): điềm tĩnh; tay chibi ngắn → không vén tóc (chạm đầu), chỉ chắp
   // tay thấp trước bụng khi cúi chào (tay áo không đưa cao — lộ lòng ống tay áo)
   'cam-nu': {
@@ -183,7 +183,7 @@ export const RANH_TRANG_TRI: readonly KieuRanh[] = [r('duoi', 1.6)];
  */
 export const CHUA_CU_CHI: readonly string[] = ['khat-nhi'];
 
-/** Mục của nhạc công bục đàn (`danTranh.ts`) — cùng model `cam-nu` với Cầm Nương Thung Trúc nhưng cử chỉ khác (đang gảy). */
+/** Mục của nhạc công bục đàn (`danTranh.ts`) — cùng model `cam-nu` với Cầm Nương (chủ trò Đàn cầm) nhưng cử chỉ khác (đang gảy). */
 export const CAM_NU_BUC_DAN = 'cam-nu@buc-dan';
 
 /**

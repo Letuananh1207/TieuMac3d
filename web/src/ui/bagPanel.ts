@@ -8,7 +8,6 @@
  */
 import './bag.css';
 import { bangFit } from './bang';
-import { MANG_PRICES } from '../zones/mang';
 import { BAG_TEXT, bagTabs, chamTrenNguoi, slotEmpty, type BagTab, type BagView, type OutfitFilter } from '../zones/tuiDo';
 import type { OutfitAct, OutfitState } from '../zones/trangPhuc';
 import { NhanMon, OutfitFilterBar, ganEnter, outfitSlots } from './bagOutfit';
@@ -337,13 +336,13 @@ export class BagPanel {
             n: c.n,
             info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', c.price), ...farmWord(c.word)],
           })),
-          // lâm sản Thung Trúc (R-MANG-3/5)
+          // lâm sản (R-MANG-3/5 — Hái măng tạm cất V-360: măng cũ giữ trong túi, chưa có chỗ bán)
           ...v.forest.items.map((c) => ({
             key: c.kind,
             label: `${c.name} × ${c.n}`,
             art: () => shootIcon(ART, c.kind === 'mang-to'),
             n: c.n,
-            info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', `${BAG_TEXT.bagForestWhere} ${MANG_PRICES[c.kind]} Văn / cái`)],
+            info: () => [h('b', '', `${c.name} × ${c.n}`), h('span', '', BAG_TEXT.bagForestWhere)],
           })),
         ];
       case 'sach': {

@@ -136,7 +136,7 @@ class HocXaApp extends StatelessWidget {
               onTuVatAct: progress == null
                   ? null
                   : (a) async => tuVatActReply(await progress!.tuVatAct(a.act, id: a.id), progress!.coins),
-              // măng Trúc Lâm: hái / bán cho Măng bà bà, giữ qua tắt app (R-MANG-1…5)
+              // măng (R-MANG-1…5 — Hái măng tạm cất V-360; dữ liệu giữ qua tắt app)
               onGetMang: progress == null ? null : () => mangReply(progress!.mang, progress!.now),
               onMangAct: progress == null
                   ? null

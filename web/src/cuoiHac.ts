@@ -18,7 +18,7 @@ import { docEpGio, gioLuc, phaNgay } from './scene/ngayDem';
 import type { SceneSpec, XZ } from './scene/spec';
 import { CraneHud } from './ui/craneHud';
 import { departFrame, flightFrame, landFrame } from './ui/craneView';
-import { CRANE_TIMING as T, CraneClock, arrivingByCrane, departStage, landStage, wantsCrane, type TravelHow } from './zones/cuoiHac';
+import { CRANE_IN_APP, CRANE_TIMING as T, CraneClock, arrivingByCrane, departStage, landStage, wantsCrane, type TravelHow } from './zones/cuoiHac';
 
 export const prefersReducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** chế độ thử: `?hac` (giữ qua các chuyến — `main.ts` `travel`) */
@@ -27,8 +27,11 @@ export const craneTrial = (params: URLSearchParams): boolean => params.has('hac'
 export const craneDeparts = (params: URLSearchParams, how: TravelHow, indoor = false): boolean =>
   wantsCrane({ how, trial: craneTrial(params), reducedMotion: prefersReducedMotion(), indoor });
 export const craneArrives = (params: URLSearchParams): boolean => arrivingByCrane(params, prefersReducedMotion());
-/** nạp model hạc sớm (một lần) — hạc hiện lúc chưa nạp xong thì dùng bản khối rồi đổi ngay khi xong (Q2) */
-export const preloadCrane = (): void => void loadCraneModel();
+/** nạp model hạc sớm (một lần) — hạc hiện lúc chưa nạp xong thì dùng bản khối rồi đổi ngay khi xong (Q2); hạc tắt (V-360) và
+ *  không thử `?hac` / không đang tới bằng hạc → không nạp */
+export const preloadCrane = (params: URLSearchParams): void => {
+  if (CRANE_IN_APP || craneTrial(params) || craneArrives(params)) void loadCraneModel();
+};
 
 /** đêm (theo giờ VN + `?gio`) → mây chàm */
 function isNight(spec: SceneSpec, params: URLSearchParams): { gio: number; night: boolean } {

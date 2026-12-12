@@ -1,7 +1,7 @@
 /**
  * Bảng Đổi quà ở NPC chủ trò (R-DIEM-5/6, thiết kế 2026-12-02.2 — artboard `DoiQua-{doc,ngang,moi-choi-doc,da-doi-doc,xac-nhan-*,
- * vua-doi-*}`, đặc tả `design/docs/screen_specs.md` mục "Điểm trò + bảng Đổi quà"). Khung gỗ + giấy (Thung Trúc: khung trúc), băng tên
- * theo vùng (Long Cung: ô đề mây cắt từ bộ trò 2026-11-24.2; Thung Trúc: băng trúc; Kỳ Văn Uyển: biển gỗ), nút son × cắt từ bộ trò.
+ * vua-doi-*}`, đặc tả `design/docs/screen_specs.md` mục "Điểm trò + bảng Đổi quà"). Khung gỗ + giấy (Đàn cầm: khung trúc), băng tên
+ * theo vùng (Long Cung: ô đề mây cắt từ bộ trò 2026-11-24.2; Đàn cầm: băng trúc; Kỳ Văn Uyển: biển gỗ), nút son × cắt từ bộ trò.
  * Dọc: thẻ nằm; ngang: thẻ đứng 5 cột. Hộp xác nhận = hộp xác nhận Sách mẫu (`.sm-*` — sachMau.css). Vừa đổi: thông báo sự kiện
  * V-201 trên bảng (`baoNhan` `taiCho` — không bay). Cỡ gốc co theo khung bảng chung (`bangFit`, R-HUD-5). DOM bằng `createElement`.
  */

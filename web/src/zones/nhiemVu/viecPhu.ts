@@ -1,13 +1,12 @@
 /**
  * Việc phụ của NPC (R-NHIEM-6/7): mỗi NPC 1–3 việc, mở lần lượt, gắn từ vựng cấp của vùng (trấn: bộ thủ / từ trên vật HSK 1–2;
- * Thung Trúc HSK 1–2; Long Cung HSK 4). Lời NPC theo xưng hô của NPC (R-NPC-11, `{goi}` / `{Goi}` thay theo giới — `xungHo`).
+ * Long Cung HSK 4; V-360: việc của Măng bà bà bỏ cùng Thung Trúc, Cầm Nương về Hậu Sơn học viện). Lời NPC theo xưng hô của NPC (R-NPC-11, `{goi}` / `{Goi}` thay theo giới — `xungHo`).
  * Chữ Hán chỉ ở từ cần nhặt / câu đố (nội dung học — R-HUD-4). Thứ tự trong mảng = thứ tự mở trong một NPC.
  */
 import { LANG_VIEC_PHU } from '../langThoai';
 import type { ViecPhu } from './kieu';
 
 const TRAN = 'tong-mon';
-const TRUC = 'rung-truc';
 const LONG = 'bong-lai';
 
 export const VIEC_PHU: readonly ViecPhu[] = [
@@ -92,9 +91,9 @@ export const VIEC_PHU: readonly ViecPhu[] = [
     canh: TRAN,
     cap: 1,
     ten: 'Lần đầu xuất hành',
-    loiNho: 'Ở mãi trong học viện thì sao biết trời rộng. Cháu bước vào vòng trận, đi Thung Trúc Gió Hát một chuyến rồi về kể ta nghe.',
-    loiTra: 'Đi rồi mới biết đường. Thung Trúc gió mát chứ hả? Còn nhiều vùng nữa đấy.',
-    buoc: [{ loai: 'den', canh: TRUC, ten: 'Đến Thung Trúc Gió Hát' }],
+    loiNho: 'Ở mãi trong học viện thì sao biết trời rộng. Cháu bước vào vòng trận, xuống Long Cung một chuyến rồi về kể ta nghe.',
+    loiTra: 'Đi rồi mới biết đường. Long Cung đẹp chứ hả? Còn nhiều vùng nữa đấy.',
+    buoc: [{ loai: 'den', canh: LONG, ten: 'Đến Long Cung' }],
   },
   {
     id: 'la-hoi-duong',
@@ -180,42 +179,11 @@ export const VIEC_PHU: readonly ViecPhu[] = [
     loiTra: 'Sổ khớp rồi! Cháu làm chưởng quỹ được đấy.',
     buoc: [{ loai: 'do', cap: 1, so: 3, nhom: ['块', '钱', '买', '卖', '多少', '商店'], ten: 'Trả lời đúng 3 câu mua bán' }],
   },
-  // Măng bà bà — Thung Trúc
-  {
-    id: 'mang-hai-giup',
-    npc: 'truc-ong',
-    canh: TRUC,
-    cap: 1,
-    ten: 'Hái măng giúp bà',
-    loiNho: 'Măng sau mưa mọc khắp rừng mà chân bà yếu rồi. Cháu hái giúp bà ít măng, mang về bán cho bà nhé.',
-    loiTra: 'Măng non ngon quá! Cảm ơn cháu, bà để phần cháu một nồi canh.',
-    buoc: [{ loai: 'su', su: 'ban-mang', ten: 'Bán măng cho Măng bà bà' }],
-  },
-  {
-    id: 'mang-rau-qua',
-    npc: 'truc-ong',
-    canh: TRUC,
-    cap: 1,
-    ten: 'Tên rau quả',
-    loiNho: 'Ngoài măng, bà còn trồng đủ thứ. Bà đố cháu ba câu chữ về đồ ăn.',
-    loiTra: 'Cháu biết hết rồi. Mai bà nấu, cháu nhớ ghé.',
-    buoc: [{ loai: 'do', cap: 1, so: 3, nhom: ['菜', '水果', '米饭', '吃', '苹果'], ten: 'Trả lời đúng 3 câu về đồ ăn' }],
-  },
-  {
-    id: 'mang-mua-chieu',
-    npc: 'truc-ong',
-    canh: TRUC,
-    cap: 2,
-    ten: 'Mưa chiều',
-    loiNho: 'Trời này chiều lại mưa. Bà hỏi cháu ba câu chữ thời tiết xem cháu có biết trời không.',
-    loiTra: 'Đúng cả. Nhìn trời mà biết mưa nắng — cháu khá lắm.',
-    buoc: [{ loai: 'do', cap: 2, so: 3, nhom: ['天气', '下雨', '冷', '热', '晴'], ten: 'Trả lời đúng 3 câu thời tiết' }],
-  },
-  // Cầm Nương — Thung Trúc (chủ trò Đàn cầm)
+  // Cầm Nương — Hậu Sơn học viện (chủ trò Đàn cầm, V-360)
   {
     id: 'cam-tri-am',
     npc: 'cam-nu',
-    canh: TRUC,
+    canh: TRAN,
     cap: 1,
     ten: 'Tri âm',
     loiNho: 'Đàn một mình buồn lắm. Em ngồi vào tảng đá đàn, đàn với chị một bài nhé.',
@@ -225,7 +193,7 @@ export const VIEC_PHU: readonly ViecPhu[] = [
   {
     id: 'cam-loi-hat',
     npc: 'cam-nu',
-    canh: TRUC,
+    canh: TRAN,
     cap: 1,
     ten: 'Lời bài hát',
     loiNho: 'Bài hát nào cũng có chữ. Chị đố em ba câu chữ về âm nhạc.',

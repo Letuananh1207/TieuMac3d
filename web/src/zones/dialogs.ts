@@ -9,8 +9,8 @@ import { LANG_DIALOGS } from './langThoai';
 import { thayThungTrucDialog } from './vongHocThoai';
 
 /** vùng học bài từ: tên lấy từ bản đồ (R-HANH-1), không viết cứng */
-const FOREST = placeName('rung-truc');
-const SECOND = placeName('giang-nam');
+const VILLAGE = placeName('lang-que');
+const SEA = placeName('bong-lai');
 
 /** Một lựa chọn của người chơi. `next` = mã câu tiếp theo; `null` = đóng khung thoại (Tạm biệt). */
 export interface DialogChoice {
@@ -116,12 +116,12 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'di',
-        text: 'Bước vào vòng trận giữa đài, đứng yên một lát cho trận sáng lên, bản đồ truyền tống sẽ hiện. Chạm nơi đã mở là đi. Các vùng không có vòng trận — lúc muốn về, cứ theo vòng sáng ở mép vùng mà đi bộ, vùng nối vùng, về tới học viện.',
+        text: 'Bước vào vòng trận giữa đài, đứng yên một lát cho trận sáng lên, bản đồ truyền tống sẽ hiện. Chạm nơi đã mở là đi. Các vùng không có vòng trận — lúc muốn về, cứ mở Bản đồ hay bấm Về nhà.',
         choices: [{ text: 'Cháu đi được những đâu ạ?', next: 'vung' }, OTHER, BYE],
       },
       {
         id: 'vung',
-        text: `Vùng nào đã dựng xong đều đi được ngay, không cần học đủ mới mở — ${FOREST}, ${SECOND} và các vùng khác cứ đi mà ngắm.`,
+        text: `Vùng nào đã dựng xong đều đi được ngay, không cần học đủ mới mở — ${VILLAGE}, ${SEA} cứ đi mà ngắm.`,
         choices: [{ text: 'Sang đó học thế nào ạ?', next: 'hoc' }, OTHER, BYE],
       },
       {
@@ -300,7 +300,7 @@ export const DIALOGS: Dialog[] = [
   ...LONG_CUNG_DIALOGS, // chủ trò Long Cung (V-264)
   ...CHU_TRO_DIALOGS, // Cầm Nương (đàn) — chủ trò đổi quà (V-265); Kỳ Muội (cờ) ở trên
   ...LANG_DIALOGS, // Thôn Hạnh Hoa (V-335 đợt 1, R-LANG-9)
-  thayThungTrucDialog(), // thầy Thung Trúc — Sổ tiến độ thay lúc mở (`web/src/vongHoc.ts`, R-VONG-5)
+  thayThungTrucDialog(), // Lão Trúc ở Học Đường — Sổ tiến độ thay lúc mở (`web/src/vongHoc.ts`, R-VONG-5)
 ];
 
 /** Lỗi dữ liệu hội thoại: câu bắt đầu / câu tiếp không tồn tại, câu thiếu "Tạm biệt", quá 3 lựa chọn, mã trùng. */

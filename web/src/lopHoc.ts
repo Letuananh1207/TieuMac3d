@@ -150,7 +150,7 @@ export class LopHoc {
     if (v) this.mo().moGiay(v);
   }
 
-  /** Màn lớp thầy vùng Thung Trúc ở tab [cap] (V-353 — R-VONG-1); lối mở từ thoại chờ học đường tre (`LOP_VUNG_MO` ở `vongHoc.ts`). */
+  /** Màn lớp thầy vùng (Lão Trúc) ở tab [cap] (V-353 — R-VONG-1); lối mở "Vào lớp" từ thoại Lão Trúc (`LOP_VUNG_MO` ở `vongHoc.ts`). */
   moLopVung(cap?: number): void {
     this.mo().moVung(cap);
   }

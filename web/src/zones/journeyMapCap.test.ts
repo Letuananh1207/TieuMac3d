@@ -17,15 +17,10 @@ const NEVER_SAP_MO = ['van-uyen', 'lang-que'];
 const byId = (id: string) => places.find((p) => p.id === id)!;
 
 describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () => {
-  it('cấp từng nơi theo chốt V-261 (HSK 3.0); Thôn Hạnh Hoa (chỗ Nhà của ta cũ — R-LANG-1) không lớp → "Quê nhà" (V-350)', () => {
+  it('cấp từng nơi (V-261, HSK 3.0; V-360 còn 3 nơi — HSK 1–2 về học viện); Thôn Hạnh Hoa không lớp → "Quê nhà" (V-350)', () => {
     expect(Object.fromEntries(places.filter((p) => p.cap).map((p) => [p.ten, p.cap]))).toEqual({
-      'Học Viện Vũ Môn': '214 bộ thủ',
-      'Thung Trúc Gió Hát': 'HSK 1–2',
-      'Chợ Đêm Đèn Hoa': 'HSK 3',
+      'Học Viện Vũ Môn': 'HSK 1–2',
       'Long Cung': 'HSK 4',
-      'Rừng Nấm Tiên': 'HSK 5',
-      'Đỉnh Hạc Bay': 'HSK 6',
-      'Thành Cát Ngủ Quên': 'HSK 7–9',
       'Thôn Hạnh Hoa': 'Quê nhà',
     });
     expect(byId('lang-que').capNhan).toBeDefined();

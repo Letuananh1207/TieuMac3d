@@ -161,7 +161,7 @@ async function boot(): Promise<void> {
     colorManaged: isColorManaged(spec.look),
   });
   // tới bằng hạc (`?den=hac`, R-HANH-5): bay trên biển mây trong lúc cảnh thật dựng ngầm — màn tải mờ ngay khi cảnh bay hiện
-  preloadCrane(); // model hạc (design/models/hac.glb) nạp sớm, cả khi cất cánh lát nữa; thiếu file → hạc khối
+  preloadCrane(params); // model hạc (design/models/hac.glb) nạp sớm, cả khi cất cánh lát nữa; thiếu file → hạc khối
   const flight = craneArrives(params) ? new CraneFlight(renderer, spec, params, detailOf(tier), isColorManaged(spec.look)) : null;
   if (!flight) dropCraneVeil(); // màn mây của index.html chỉ khi thật sự bay (cùng điều kiện — phòng lệch)
   if (flight) {
@@ -684,7 +684,7 @@ async function boot(): Promise<void> {
     say: (npc, text) => say(npc, text, () => {}),
     ten: (npc) => dialogFor(npc)?.name ?? tenNpcMoiCanh(npc) ?? npc,
   });
-  // vòng học thầy vùng (V-353): thầy Thung Trúc đọc Sổ tiến độ HSK 1–2 — vongHoc.ts
+  // vòng học thầy vùng (V-353): Lão Trúc ở Học Đường đọc Sổ tiến độ, "Vào lớp" HSK 1–2 (V-360) — vongHoc.ts
   const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap });
   const baseDialog = (npcId: string): Dialog | undefined => vongHoc.dialog(npcId, lopHoc.dialog(npcId, dialogOf.get(npcId)));
   // lời NPC gọi người chơi theo giới (`{goi}` → công tử / tiểu thư — R-NPC-11)
@@ -1057,7 +1057,7 @@ async function boot(): Promise<void> {
       return r?.ok ? r.outfit : null;
     },
   });
-  // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('rung-truc')`), thanh (`__hocXaThanh.press('veNha')`)
+  // `?debug`: kịch bản thử / chụp ảnh gọi thẳng truyền tống (`__hocXaTravel('bong-lai')`), thanh (`__hocXaThanh.press('veNha')`)
   if (params.has('debug')) Object.assign(window, { __hocXaTravel: travel, __hocXaThanh: thanh, __hocXaTuVat: tuVat, __hocXaLop: lopHoc, __hocXaGiang: buoiGiang, __hocXaSach: sachMau, __hocXaPhuc: phuc });
   if (params.has('debug')) sachMau.moThu(params); // ?sach=<trang>&mua=<mã> — chụp so thiết kế 2026-11-22.28
   onMapTap = (x, y) => {

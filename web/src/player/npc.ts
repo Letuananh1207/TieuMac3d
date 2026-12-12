@@ -222,7 +222,7 @@ export const BLOCK_NPC_COLORS: Readonly<Record<string, DiscipleColors>> = {
   'bac-nong-dan': { robe: '#7a5a3c', trim: '#3f2e1e', hair: '#2a2420', jade: '#6f8a4a' },
   'nguoi-thu-mua': { robe: '#9ab4c8', trim: '#4a5a6a', hair: '#2a2420', jade: '#c9a24a' },
   'muc-dong': { robe: '#d6b464', trim: '#6a5236', hair: '#2a2420', jade: '#7aa24e' },
-  // Lão Trúc (V-353 — thầy Thung Trúc, chờ model /tai-nguyen): ẩn sĩ áo trắng ngả xanh trúc, viền xanh trúc, tóc bạc
+  // Lão Trúc (V-353 — thầy HSK 1–2 ở Học Đường, V-360; chờ model /tai-nguyen): ẩn sĩ áo trắng ngả xanh trúc, viền xanh trúc, tóc bạc
   'thanh-truc': { robe: '#e6eee2', trim: '#5f8a5a', hair: '#dcd8d0', jade: '#6f8a4a' },
 };
 

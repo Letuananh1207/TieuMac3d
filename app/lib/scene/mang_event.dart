@@ -1,4 +1,4 @@
-/// Sự kiện măng Trúc Lâm qua cầu nối (docs/bridge.md `getMang`, `mangAct`) — R-MANG-1…5. Luật ở `journey/mang.dart`.
+/// Sự kiện măng (Hái măng tạm cất — V-360) qua cầu nối (docs/bridge.md `getMang`, `mangAct`) — R-MANG-1…5. Luật ở `journey/mang.dart`.
 library;
 
 import '../journey/mang.dart';

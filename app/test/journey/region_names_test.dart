@@ -11,20 +11,21 @@ void main() {
     for (final p in (map['noi'] as List).cast<Map<String, dynamic>>()) p['id'] as String: p['ten'] as String,
   };
 
-  test('R-HANH-1: regionNames trùng ten của ban-do.json cùng mã, đủ 6 vùng', () {
-    expect(regionNames.length, 6);
+  test('R-HANH-1 (V-360): regionNames trùng ten của ban-do.json cùng mã, đủ 3 nơi còn giữ', () {
+    expect(regionNames.length, 3);
+    expect(regionNames.keys.toSet(), places.keys.toSet());
     for (final e in regionNames.entries) {
       expect(places[e.key], e.value, reason: 'vùng ${e.key}');
     }
   });
 
-  test('R-HANH-1: vùng học bộ thủ (mặc định region) là tên của rung-truc', () {
-    expect(firstRegion, places['rung-truc']);
-    expect(firstRegion, regionNames['rung-truc']);
+  test('R-HANH-1 (V-360): nơi học bài từ (mặc định region) là học viện — Lão Trúc ở Học Đường', () {
+    expect(firstRegion, places['van-uyen']);
+    expect(firstRegion, regionNames['van-uyen']);
   });
 
   test('R-HANH-1: chuỗi trong app/lib không còn tên vùng cũ (thế giới bộ 2, V-107)', () {
-    const old = ['Trúc Lâm', 'Yên Vũ Lâu', 'Bồng Lai Đảo', 'Nhạn Môn Quan', 'Tử Cấm Thành', 'Đôn Hoàng Lộ'];
+    const old = ['Trúc Lâm', 'Yên Vũ Lâu', 'Bồng Lai Đảo', 'Nhạn Môn Quan', 'Tử Cấm Thành', 'Đôn Hoàng Lộ', 'Thung Trúc', 'Chợ Đêm Đèn Hoa'];
     final bad = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
       for (final line in f.readAsLinesSync()) {
@@ -38,7 +39,7 @@ void main() {
       }
     }
     expect(bad, isEmpty);
-    expect(places['rung-truc'], 'Thung Trúc Gió Hát');
-    expect(places['truong-thanh'], 'Đỉnh Hạc Bay');
+    expect(places['rung-truc'], isNull); // V-360: 5 vùng đã bỏ khỏi bản đồ
+    expect(places['truong-thanh'], isNull);
   });
 }

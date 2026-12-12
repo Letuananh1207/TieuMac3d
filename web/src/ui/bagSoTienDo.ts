@@ -1,8 +1,8 @@
 /**
  * Túi đồ · Sách — khối **"SỔ TIẾN ĐỘ HSK"** đầu ngăn (thiết kế 2026-12-06.4 `TuiDo-so-tien-do-doc`, R-VONG-4): mỗi cấp của thầy vùng một
- * thẻ — đã bắt đầu: "HSK n" chip trúc + "Lão Trúc · Thung Trúc", vạch từ đã gặp, vạch bài, hàng Ấn trúc (tối đa 10, thừa "+n") + "Thi lên
- * cấp"; chưa học: thẻ mờ nét đứt "Chưa học — gặp Lão Trúc ở Thung Trúc". Dưới khối: nhãn "GIẤY CHỨNG NHẬN" (lưới giấy như cũ). Ngang:
- * thẻ vẫn một cột (thiết kế chưa vẽ ngang, cột phải hẹp). Chạm thẻ: chỉ xem (mở màn lớp khi đứng ở vùng — chờ học đường tre). DOM: createElement.
+ * thẻ — đã bắt đầu: "HSK n" chip trúc + "Lão Trúc · Học Đường" (V-360), vạch từ đã gặp, vạch bài, hàng Ấn trúc (tối đa 10, thừa "+n") + "Thi lên
+ * cấp"; chưa học: thẻ mờ nét đứt "Chưa học — gặp Lão Trúc ở Học Đường". Dưới khối: nhãn "GIẤY CHỨNG NHẬN" (lưới giấy như cũ). Ngang:
+ * thẻ vẫn một cột (thiết kế chưa vẽ ngang, cột phải hẹp). Chạm thẻ: chỉ xem (màn lớp mở từ thoại Lão Trúc — "Vào lớp"). DOM: createElement.
  */
 import './lopVung.css';
 import { hangAn, type TheTienDo } from '../zones/lopVungView';

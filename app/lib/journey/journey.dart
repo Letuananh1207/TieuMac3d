@@ -2,19 +2,18 @@
 /// (trang 3D tự biết vùng nào có cảnh). Ở đây chỉ còn bài / từ đã học — dùng cho tu luyện (R-HANH-3).
 library;
 
-/// Tên hiển thị của các vùng theo mã cảnh (R-HANH-1, V-50). Nguồn là `ten` trong `design/scene/ban-do/ban-do.json`
-/// (test `region_names_test.dart` so khớp); mã cảnh không đổi. Chuỗi giao diện nêu tên vùng thì lấy ở đây.
+/// Tên hiển thị của các nơi theo mã nơi trên bản đồ (R-HANH-1, V-50). Nguồn là `ten` trong `design/scene/ban-do/ban-do.json`
+/// (test `region_names_test.dart` so khớp); mã không đổi. V-360: chỉ còn 3 nơi (học viện `van-uyen`, Thôn Hạnh Hoa, Long Cung)
+/// — 5 vùng cũ đã bỏ. Chuỗi giao diện nêu tên nơi thì lấy ở đây.
 const regionNames = <String, String>{
-  'rung-truc': 'Thung Trúc Gió Hát',
-  'giang-nam': 'Chợ Đêm Đèn Hoa',
+  'van-uyen': 'Học Viện Vũ Môn',
+  'lang-que': 'Thôn Hạnh Hoa',
   'bong-lai': 'Long Cung',
-  'truong-thanh': 'Đỉnh Hạc Bay',
-  'tu-cam-thanh': 'Rừng Nấm Tiên',
-  'to-lua': 'Thành Cát Ngủ Quên',
 };
 
-/// Vùng học bài từ (vùng đầu, R-HANH-3) — mặc định của `region` khi trang không gửi.
-const firstRegion = 'Thung Trúc Gió Hát';
+/// Nơi học bài từ (Lão Trúc dạy HSK 1–2 ở Học Đường trong học viện — R-HANH-3, V-360) — mặc định của `region` khi trang
+/// không gửi.
+const firstRegion = 'Học Viện Vũ Môn';
 
 /// Giáo trình từ vựng (R-TU-1): số bài + số từ — khớp `BAI_HOC` / `TONG_TU` của `web/src/zones/tuVung/` (test
 /// `tu_vung_test.dart` đọc `bai.ts` so số bài).

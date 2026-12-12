@@ -84,6 +84,32 @@ describe('tuyến chính', () => {
     expect(chuongDangLam(ds)?.chuong.id).toBe('hsk-4');
   });
 
+  it('R-NHIEM-2/4 (V-360): HSK 1 gặp Lão Trúc ở học viện, Đàn cầm ở Hậu Sơn; HSK 3, 5, 6, 7–9 giữ chương, bước đến vùng Sắp có', () => {
+    const hsk1 = CHUONG.find((c) => c.id === 'hsk-1')!;
+    expect(hsk1.vung).toBe('Học Viện Vũ Môn');
+    expect(hsk1.buoc[1]).toEqual({ loai: 'gap', npc: 'thanh-truc', canh: 'tong-mon', ten: 'Gặp Lão Trúc ở Học Đường' });
+    expect(hsk1.buoc.find((b) => b.loai === 'diem')).toMatchObject({ ten: 'Đàn một bài với Cầm Nương ở Hậu Sơn' });
+    for (const id of ['hsk-3', 'hsk-5', 'hsk-6', 'hsk-7']) {
+      const c = CHUONG.find((x) => x.id === id)!;
+      expect(c.vung, id).toBe('Sắp có');
+      expect(c.buoc[0], id).toMatchObject({ loai: 'sap-co' });
+      expect(c.buoc.some((b) => b.loai === 'den'), id).toBe(false);
+    }
+    const bo = /rung-truc|giang-nam|tu-cam-thanh|truong-thanh|to-lua|truc-ong|Thung Trúc|Chợ Đêm|Rừng Nấm|Đỉnh Hạc|Thành Cát|Măng bà bà/;
+    expect(JSON.stringify(CHUONG)).not.toMatch(bo);
+    expect(JSON.stringify(VIEC_PHU)).not.toMatch(bo);
+  });
+
+  it('R-NHIEM-2 (V-360): bản lưu cũ có đã đến / đã gặp / việc phụ ở vùng bỏ → đọc được, không lỗi, không tính lại', () => {
+    const cu = ap(nvMoi(), { act: 'muc-tieu', cap: 2 }, { act: 'gap', npc: 'truc-ong', canh: 'rung-truc' }, { act: 'den', canh: 'rung-truc' });
+    const l = { ...cu, phu: { ...cu.phu, 'mang-hai-giup': 'nhan' as const } };
+    const ds = xemTuyen(daTra(l, 'nhap-mon', 'bo-thu'), td());
+    const c1 = ds.find((c) => c.chuong.id === 'hsk-1')!;
+    expect(c1.tt).toBe('dang');
+    expect(c1.buoc[1].tt).toBe('chua'); // chưa gặp Lão Trúc — gặp Măng bà bà cũ không tính
+    expect(viecCuaNpc('truc-ong', 'rung-truc', l, td())).toBeNull();
+  });
+
   it('R-NHIEM-3: "Thi ngay" đạt Bộ thủ → cả chương xong trừ "Về báo"', () => {
     const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), 'nhap-mon');
     const k = { ...KHOA_MOI, 0: { dangKy: false, done: 0, dat: true, coBai: true } };

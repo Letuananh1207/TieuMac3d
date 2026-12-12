@@ -57,9 +57,10 @@ describe('R-NPC-15: chuẩn cử chỉ mọi NPC (V-276)', () => {
     }
   });
 
-  it('R-NPC-15: Thung Trúc (rung-truc) — Cầm Nương, Măng bà bà theo chuẩn: quay cả thân, gật / nhún, 2–3 động tác rảnh', () => {
-    const j = JSON.parse(readFileSync(new URL('rung-truc.json', DIR), 'utf8')) as { npcs: { id: string }[] };
-    for (const { id } of j.npcs) {
+  it('R-NPC-15 (V-360): Cầm Nương (Hậu Sơn), Lão Trúc (Học Đường) theo chuẩn: quay cả thân, gật / nhún, 2–3 động tác rảnh', () => {
+    const j = JSON.parse(readFileSync(new URL('scene.json', DIR), 'utf8')) as { npcs: { id: string }[] };
+    for (const id of ['cam-nu', 'thanh-truc']) {
+      expect(j.npcs.some((n) => n.id === id), id).toBe(true);
       const m = cuChiCua(id);
       expect(CHUA_CU_CHI, id).not.toContain(id);
       expect(m.nhin, id).toBe('ca-than');

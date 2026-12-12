@@ -262,7 +262,7 @@ function checkScene(rel, raw, opt = {}) {
   // NPC (R-NPC-1): mã phải có model design/models/<mã>.glb
   for (const p of spec.npcs) {
     const has = existsSync(resolve(web, '..', 'design', 'models', `${p.id}.glb`));
-    // NPC trò chơi (văn nhân, Măng bà bà — V-66 B4): thiếu model → app thế bằng khối (R-NPC-1), chỉ ghi chú, không lỗi
+    // NPC trò chơi (V-66 B4): thiếu model → app thế bằng khối (R-NPC-1), chỉ ghi chú, không lỗi
     if (!has && GAME_NPCS.has(p.id)) console.log(`NPC "${p.id}": chưa có design/models/${p.id}.glb — app dựng thế bằng khối (R-NPC-1); bản đẹp qua /tai-nguyen`);
     else if (!has && !drafts.has(p.id)) all.push(`npcs: thiếu design/models/${p.id}.glb — app bỏ NPC "${p.id}"`);
     const pose = p.pose === 'ngoi' ? ' · ngồi' : '';

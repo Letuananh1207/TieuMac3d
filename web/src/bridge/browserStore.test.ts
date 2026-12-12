@@ -62,7 +62,7 @@ describe('kho ví thử trong trình duyệt (R-TIEN-7)', () => {
 
   it('R-TIEN-7: `?tien=xoa` → xoá sạch dữ liệu thử, về như mới mở (300)', () => {
     expect(wantsReset('?tien=xoa')).toBe(true);
-    expect(wantsReset('?vung=rung-truc&tien=xoa&debug')).toBe(true);
+    expect(wantsReset('?vung=bong-lai&tien=xoa&debug')).toBe(true);
     expect(wantsReset('?tien=500')).toBe(false);
     expect(wantsReset('')).toBe(false);
     const s = fakeStorage({ [TRIAL_KEY]: JSON.stringify({ ...newTrial(), coins: 12, owned: ['mai'] }) });

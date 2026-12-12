@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.1 — Bỏ 5 vùng ngoài 3 map; Lão Trúc vào Học Đường, Đàn cầm ra bờ ao Hậu Sơn (V-360 đợt 1)
+
+- Loại: cảnh 3D — **bố cục** · phiên code `/lead` V-360 (người dùng đồng ý cả 6 đề xuất 2026-12-12). Kế hoạch `docs/tasks/2026-12-12-bo-vung-nen-song-thac.md`.
+- Xoá đặc tả: `design/scene/{rung-truc,giang-nam,tu-cam-thanh,truong-thanh,to-lua}.json` (liên kết / bản lưu cũ trỏ vùng bỏ → học viện).
+- `scene.json`: bỏ cổng sang Thung Trúc; thêm NPC `thanh-truc` (Lão Trúc) (5,2; −63,4) gian bên Học Đường, `cam-nu` (36,4; −72,8) và tảng đá
+  `dan-cam` (36,8; −70,5) quay 90° ở bờ ao Hậu Sơn (nền y 4) + `miniGames` Đàn cầm. `bong-lai.json`: bỏ cổng + biển chỉ "Chợ Đêm Đèn Hoa".
+  `ban-do/ban-do.json`: bỏ 5 nơi khỏi `noi` (nền vẽ cũ giữ tới đợt 2).
+- Luật: R-HANH-1/4/5, R-BANDO-*, R-NPC-*, R-GIAO-2 … (sổ đã sửa, chờ đồng bộ). `scene:check`: không lỗi (3 cặp cổng).
+- Ảnh: `docs/tasks/anh/V360-lao-truc.png`, `docs/tasks/anh/V360-dan-cam.png`. Phiếu `2026-12-06-concept-hoc-duong-tre.md` → bỏ (V-360).
+
 ## 2026-12-06.7 — Ruộng lúa: vòng công cụ thửa ruộng Cấy · Giữ nước · Gặt · Bón phân + nhãn / dấu thửa + chữ nổi gặt (V-335)
 
 - Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-05-ruong-lua.md` (kế hoạch

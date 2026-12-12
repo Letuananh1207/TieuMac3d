@@ -57,7 +57,7 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     hoi: 'Mua xong {goi} về Nhà của ta mà đặt. Hạt giống, phân bón thì ghé cửa hàng gia viên.',
   },
   'cam-nu': {
-    chao: ['Em nghe tiếng trúc hát chưa?', 'Ngồi lên tảng đá kia mà gảy theo bài nhé.', 'Đàn hay thì được Nốt nhạc đó em.'],
+    chao: ['Em nghe tiếng thác hát chưa?', 'Ngồi lên tảng đá kia mà gảy theo bài nhé.', 'Đàn hay thì được Nốt nhạc đó em.'],
     hoi: 'Ngồi lên tảng đá đàn, gảy theo bài — đàn hay thì được Nốt nhạc. Gom Nốt nhạc lại, tỷ đổi quà cho.',
   },
   'quy-thua-tuong': {
@@ -80,9 +80,9 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     chao: ['{Goi} ơi, suỵt! Trai đang hát đấy.', 'Nhanh tay kẻo trai khép miệng nha!', 'Hôm nay ngọc trai nhiều lắm!'],
     hoi: 'Nghe ốc loa đọc chữ, rồi chạm đúng ngọc trai mang chữ đó — nhanh tay kẻo trai khép miệng!',
   },
-  // thầy Thung Trúc (V-353, R-VONG-5): "Hỏi chuyện" = học đường đang dựng + Sổ tiến độ (câu `so`, thay lúc mở)
+  // Lão Trúc — thầy HSK 1–2 ở gian bên Học Đường (V-353, V-360, R-VONG-5): "Hỏi chuyện" = Sổ tiến độ (câu `so`, thay lúc mở)
   'thanh-truc': {
-    chao: ['Cháu đến rồi. Thung trúc này yên, hợp để học chữ.', 'Gió qua trúc cũng là một bài giảng đấy.', 'Học chữ như trồng trúc, cháu ạ — từng đốt một.'],
+    chao: ['Cháu đến rồi. Gian bên Học Đường này yên, hợp để học chữ.', 'Gió qua trúc cũng là một bài giảng đấy.', 'Học chữ như trồng trúc, cháu ạ — từng đốt một.'],
     hoiTu: 'so',
   },
   'khat-nhi': {

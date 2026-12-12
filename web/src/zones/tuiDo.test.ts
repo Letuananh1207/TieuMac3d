@@ -22,7 +22,7 @@ describe('túi đồ (R-TUI-1)', () => {
     expect(bagView({ garden: null, coins: 0 }).fert).toBe(0);
   });
 
-  it('R-TUI-1: ở Thung Trúc Gió Hát, túi 3 hạt Cải ngọt, kho 4 Ngô, 5 Măng → Đồ dùng Cải ngọt × 3; Nông sản Ngô × 4, Măng × 5', () => {
+  it('R-TUI-1: túi 3 hạt Cải ngọt, kho 4 Ngô, 5 Măng → Đồ dùng Cải ngọt × 3; Nông sản Ngô × 4, Măng × 5', () => {
     const v = bagView({ garden: garden({ cai: 3 }, { ngo: 4 }), coins: 1280, forest: { mang: 5 } });
     expect(v.seeds.items).toEqual([{ crop: 'cai', name: 'Cải ngọt', n: 3 }]);
     expect(v.crops.items).toEqual([{ crop: 'ngo', name: 'Ngô', n: 4 }]);
@@ -53,7 +53,8 @@ describe('túi đồ (R-TUI-1)', () => {
     const v = bagView(empty);
     expect(v.seeds.items).toEqual([]);
     expect(v.seeds.empty).toBe('Chưa có hạt — mua ở cửa hàng gia viên (Nhà của ta)');
-    expect(v.crops.empty).toBe('Kho trống — thu hoạch ở vườn Nhà của ta, hái măng ở Thung Trúc Gió Hát');
+    expect(v.crops.empty).toBe('Kho trống — thu hoạch ở vườn Nhà của ta');
+    expect(BAG_TEXT.bagForestWhere).toBe('Hái măng tạm cất — măng giữ trong túi'); // V-360
     for (const s of Object.values(BAG_TEXT)) expect(s).not.toMatch(/\p{Script=Han}/u); // R-HUD-4
   });
 

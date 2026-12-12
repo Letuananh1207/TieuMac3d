@@ -320,7 +320,7 @@ export function trangKetThuThach(r: KetThuThach, k: KetHooks): HaiTrang {
 
 /* ---------- giấy chứng nhận bản vùng (R-LOP-5) ---------- */
 
-/** Giấy chứng nhận Thung Trúc (`LopVung-chung-chi-ngang`): viền chỉ trúc, Ấn trúc thay ấn Học Đường. */
+/** Giấy chứng nhận thầy vùng — Lão Trúc (`LopVung-chung-chi-ngang`): viền chỉ trúc, Ấn trúc thay ấn Học Đường. */
 export function giayVungEl(s: SoTienDo, t: Pick<ThiCap, 'best' | 'passDay'>, name: string): HTMLElement {
   const g = giayVung(s, t, name);
   const el = h('div', 'lh-gcn lv-gcn');

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { JOURNEY_MAP, placeAt } from './journeyMap';
 
 /**
- * Nền bản đồ truyền tống = tranh minh hoạ (V-115, thiết kế 2026-11-18.12, R-HANH-2): tranh có sẵn tên 8 nơi + đường nối;
- * điểm chạm / ghim khớp biểu tượng trên tranh; code không vẽ chữ đè.
+ * Nền bản đồ truyền tống = tranh minh hoạ (V-115, thiết kế 2026-11-18.12, R-HANH-2): tranh có sẵn tên các nơi + đường nối;
+ * điểm chạm / ghim khớp biểu tượng trên tranh; code không vẽ chữ đè. V-360: còn 3 nơi — 5 vùng bỏ chỉ là hình trên nền cũ (đợt 2 vẽ lại).
  */
 const BAN_DO = new URL('../../../design/scene/ban-do/', import.meta.url);
 const raw = JSON.parse(readFileSync(new URL('ban-do.json', BAN_DO), 'utf8')) as { anh: string; rong: number; cao: number };
@@ -25,21 +25,11 @@ function webpSize(b: Uint8Array): { w: number; h: number } {
 
 // Đo trên tranh 2048 × 1152 (V-115): tâm biểu tượng và tâm nhãn tên Gemini vẽ.
 const ICON: Record<string, [number, number]> = {
-  'to-lua': [312, 268], // cổng thành vùi cát trên đĩa cát
-  'truong-thanh': [952, 235], // đình bát giác trên cột đá
-  'tu-cam-thanh': [1462, 292], // lò thuốc giữa cụm nấm
-  'rung-truc': [862, 728], // tháp sáo trúc trên đĩa đá
-  'giang-nam': [1405, 768], // cây đèn trăm tầng
   'bong-lai': [1875, 575], // cung vỏ sò dưới nước
   'van-uyen': [442, 805], // mái trấn giữa núi mây
   'lang-que': [222, 955], // đảo làng nổi trên biển mây — Thôn Hạnh Hoa (R-LANG-1, vẽ lại V-350)
 };
 const LABEL: Record<string, [number, number]> = {
-  'to-lua': [327, 353],
-  'truong-thanh': [929, 300],
-  'tu-cam-thanh': [1433, 363],
-  'rung-truc': [860, 804],
-  'giang-nam': [1403, 857],
   'bong-lai': [1860, 681], // "Long Cung" (V-271)
   'van-uyen': [436, 868],
   'lang-que': [222, 1030], // "Thôn Hạnh Hoa" (V-350)
@@ -57,7 +47,7 @@ describe('Nền bản đồ truyền tống — tranh minh hoạ (R-HANH-2, V-11
     expect(src).toContain(`design/scene/ban-do/${raw.anh}'`);
   });
 
-  it('R-HANH-2: 8 nơi nằm trong tranh, tâm khớp biểu tượng ± 25 px', () => {
+  it('R-HANH-2: 3 nơi (V-360) nằm trong tranh, tâm khớp biểu tượng ± 25 px', () => {
     expect(JOURNEY_MAP.places.map((p) => p.id).sort()).toEqual(Object.keys(ICON).sort());
     for (const p of JOURNEY_MAP.places) {
       expect(p.x - p.r * 0.5, p.id).toBeGreaterThanOrEqual(0);
@@ -69,10 +59,14 @@ describe('Nền bản đồ truyền tống — tranh minh hoạ (R-HANH-2, V-11
     }
   });
 
-  it('R-HANH-2: chạm biểu tượng hoặc tâm nhãn tên trên tranh → đúng nơi đó', () => {
+  it('R-HANH-2: chạm biểu tượng hoặc tâm nhãn tên trên tranh → đúng nơi đó; hình vùng bỏ (V-360) → không nơi nào', () => {
     for (const id of Object.keys(ICON)) {
       expect(placeAt(JOURNEY_MAP.places, ...ICON[id])?.id, `biểu tượng ${id}`).toBe(id);
       expect(placeAt(JOURNEY_MAP.places, ...LABEL[id])?.id, `nhãn ${id}`).toBe(id);
+    }
+    // biểu tượng + nhãn vẽ cũ của Thung Trúc, Chợ Đêm, Đỉnh Hạc, Rừng Nấm, Thành Cát
+    for (const xy of [[862, 728], [860, 804], [1405, 768], [1403, 857], [952, 235], [1462, 292], [312, 268]] as const) {
+      expect(placeAt(JOURNEY_MAP.places, xy[0], xy[1]), String(xy)).toBeNull();
     }
   });
 

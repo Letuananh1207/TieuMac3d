@@ -118,10 +118,10 @@ describe('R-VONG-4: thẻ Sổ tiến độ ở Túi đồ · Sách', () => {
   test('HSK 1 đã bắt đầu: số từ / bài / ấn; HSK 2 chưa học → thẻ mờ', () => {
     const gap = new Set(B1.slice(0, 4).flatMap((b) => b.tu));
     const [a, b] = theTienDo(K4, gap);
-    expect(a).toMatchObject({ ten: 'HSK 1', thay: 'Lão Trúc', vung: 'Thung Trúc', batDau: true, baiXong: 3, soBai: 40, dauAn: 3, thiText: 'chưa' });
+    expect(a).toMatchObject({ ten: 'HSK 1', thay: 'Lão Trúc', vung: 'Học Đường', batDau: true, baiXong: 3, soBai: 40, dauAn: 3, thiText: 'chưa' });
     expect(a.gap).toBe(gap.size);
     expect(b).toMatchObject({ ten: 'HSK 2', batDau: false });
-    expect(chuaHoc(b)).toBe('Chưa học — gặp Lão Trúc ở Thung Trúc');
+    expect(chuaHoc(b)).toBe('Chưa học — gặp Lão Trúc ở Học Đường');
   });
 
   test('chứng chỉ cũ → đã bắt đầu, "đạt dd/mm (điểm / 30)"; hàng ấn tối đa 10, thừa "+n"', () => {
@@ -134,11 +134,11 @@ describe('R-VONG-4: thẻ Sổ tiến độ ở Túi đồ · Sách', () => {
 });
 
 describe('R-LOP-5: giấy chứng nhận bản vùng', () => {
-  test('có Ấn trúc của cấp → giấy Thung Trúc; chứng chỉ cũ không ấn → giấy Học Đường', () => {
+  test('có Ấn trúc của cấp → giấy thầy vùng (V-360: HỌC VIỆN VŨ MÔN); chứng chỉ cũ không ấn → giấy Học Đường', () => {
     expect(laGiayVung(K4, 1)).toBe(true);
     expect(laGiayVung({ registered: [], exams: { '1': { passDay: DAY, best: 26, failDay: -1 } } }, 1)).toBe(false);
     const all: KhoaLuu = { registered: [1], exams: {}, stamps: B1.map((b) => b.id) };
     const g = giayVung(soTienDo(all, 1, new Set()), { best: 26, passDay: DAY }, '');
-    expect(g).toMatchObject({ school: 'THUNG TRÚC GIÓ HÁT', name: 'Đệ tử', level: 'HSK 1 · Sơ cấp', teacher: 'Lão Trúc', stats: `${soTienDo(all, 1, new Set()).tong} từ · 40 bài · 40 Ấn trúc · điểm thi 26 / 30` });
+    expect(g).toMatchObject({ school: 'HỌC VIỆN VŨ MÔN', name: 'Đệ tử', level: 'HSK 1 · Sơ cấp', teacher: 'Lão Trúc', stats: `${soTienDo(all, 1, new Set()).tong} từ · 40 bài · 40 Ấn trúc · điểm thi 26 / 30` });
   });
 });

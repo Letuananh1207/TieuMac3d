@@ -1,9 +1,9 @@
 /**
- * Ghép vòng học theo vùng (R-VONG-1…7, V-353): thoại thầy Thung Trúc (`zones/vongHocThoai.ts`) — "Hỏi chuyện" đọc **Sổ tiến độ**
- * HSK 1, HSK 2 từ khoá học đã nạp (`lopHoc.ts` — `getCourse` / ví thử) + từ đã gặp (từ đã học ∪ từ nhặt qua thẻ vật).
- * **Màn lớp thầy vùng** (thiết kế 2026-12-06.4 — `ui/lopHocPanel.ts` chế độ vùng) đã dựng; lối mở "Vào lớp" từ thoại Lão Trúc **tắt**
- * tới khi có học đường tre (`LOP_VUNG_MO`, người dùng 2026-12-06 chọn chờ học đường). Xem màn: bản thử `?lop-vung=<trạng thái>`
- * (`preview`). 2 trò tre + bảng thử thách: chờ phiếu `2026-12-06-tro-thung-truc` / học đường. `main.ts` chỉ gọi `dialog`, `preview`.
+ * Ghép vòng học theo vùng (R-VONG-1…7, V-353): thoại Lão Trúc — thầy HSK 1–2 ở gian bên Học Đường (V-360, `zones/vongHocThoai.ts`)
+ * — "Hỏi chuyện" đọc **Sổ tiến độ** HSK 1, HSK 2 từ khoá học đã nạp (`lopHoc.ts` — `getCourse` / ví thử) + từ đã gặp (từ đã học ∪
+ * từ nhặt qua thẻ vật). **Màn lớp thầy vùng** (thiết kế 2026-12-06.4 — `ui/lopHocPanel.ts` chế độ vùng): lối mở "Vào lớp" từ thoại
+ * Lão Trúc **bật** (`LOP_VUNG_MO` — V-360, người dùng 2026-12-12: dạy ở Học Đường, huỷ học đường tre). Xem màn: bản thử
+ * `?lop-vung=<trạng thái>` (`preview`). `main.ts` chỉ gọi `dialog`, `preview`.
  */
 import type { LopHoc } from './lopHoc';
 import { baiHsk12 } from './zones/giaoTrinh/hsk12';
@@ -12,8 +12,8 @@ import type { KhoaLuu } from './zones/lopHoc';
 import { maNgayVN } from './zones/gioVN';
 import { CAU_SO, loiSoTienDo, THAY_THUNG_TRUC } from './zones/vongHocThoai';
 
-/** Mở màn lớp từ thoại Lão Trúc ("Vào lớp"). **Mở khi có học đường tre** (chỗ giảng — R-VONG-5, concept chờ duyệt). */
-export const LOP_VUNG_MO = false;
+/** Mở màn lớp từ thoại Lão Trúc ("Vào lớp" — R-VONG-5). Bật từ V-360 (Lão Trúc dạy ở gian bên Học Đường). */
+export const LOP_VUNG_MO = true;
 
 export interface VongHocHost {
   /** khoá học đã nạp (gồm dấu ấn) */
@@ -25,7 +25,7 @@ export interface VongHocHost {
 export class VongHoc {
   constructor(private readonly host: VongHocHost) {}
 
-  /** Thoại thầy vùng: câu Sổ tiến độ thay theo tiến độ lúc mở (R-VONG-5); có học đường → thêm "Vào lớp"; NPC khác → như [base]. */
+  /** Thoại thầy vùng: câu Sổ tiến độ thay theo tiến độ lúc mở (R-VONG-5); `LOP_VUNG_MO` → thêm "Vào lớp"; NPC khác → như [base]. */
   dialog(npcId: string, base: Dialog | undefined): Dialog | undefined {
     if (!base || npcId !== THAY_THUNG_TRUC || base.npc !== npcId) return base;
     const text = loiSoTienDo(this.host.khoa(), this.host.daGap());

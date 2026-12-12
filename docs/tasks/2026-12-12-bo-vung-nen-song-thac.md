@@ -99,28 +99,28 @@ Các nơi chỉ vẽ trên nền bản đồ (`tay-vuc`, `yen-van`, `kinh-ky`, `
 ## Nhiệm vụ
 
 ### Đợt 1 — không phụ thuộc hình (sau khi `vu-mon` gộp)
-- [ ] 1. **Sổ luật trước** — sửa 61 luật / 26 sổ: bỏ nhắc 5 vùng; R-HANH-* (bản đồ chỉ 3 map + nhà, đổi map không bay hạc), R-LOP-10 + R-VONG-1/4/5
+- [x] 1. **Sổ luật trước** — sửa 61 luật / 26 sổ: bỏ nhắc 5 vùng; R-HANH-* (bản đồ chỉ 3 map + nhà, đổi map không bay hạc), R-LOP-10 + R-VONG-1/4/5
   (Lão Trúc ở học viện), R-NHIEM-* (bước "Sắp có"), sổ `MANG` / `CAM` theo câu 2, R-DIEM-1 (Nốt nhạc), R-AM-3/10, R-NGAY-1, R-TRO-18/20, R-BANDO-*;
   luật mô-típ mây (R-NHA-5, R-NONG-1, R-LANG-1, R-HANH-5, R-THANH-1/2…) ghi "nền đảo mây giữ tạm tới đợt 2". Rồi `/dong-bo-quy-tac` (phiên chính chép một lượt).
   · lớp: tài liệu · xong khi `dart tool/rule_trace.dart --pending` liệt kê đủ và không mã luật nào còn nhắc vùng bỏ.
-- [ ] 2. **Gỡ cảnh vùng bỏ (thiết kế)** — `/canh`: xoá 5 file `design/scene/*.json` vùng bỏ; đặt NPC `thanh-truc` (Lão Trúc) vào `scene.json` theo câu 1;
+- [x] 2. **Gỡ cảnh vùng bỏ (thiết kế)** — `/canh`: xoá 5 file `design/scene/*.json` vùng bỏ; đặt NPC `thanh-truc` (Lão Trúc) vào `scene.json` theo câu 1;
   nếu câu 2 = dời Đàn cầm: thêm tảng đá đàn + chỗ ngồi ở `scene.json`; ghi `design/CHANGELOG.md`. · `npm run scene:check` đạt.
-- [ ] 3. **Dữ liệu hành trình** — `zones/journeyMap.ts` (bỏ đa giác / nhãn 5 vùng), `app/lib/journey/journey.dart` (`regionNames`, `firstRegion` = tên học viện),
+- [x] 3. **Dữ liệu hành trình** — `zones/journeyMap.ts` (bỏ đa giác / nhãn 5 vùng), `app/lib/journey/journey.dart` (`regionNames`, `firstRegion` = tên học viện),
   `docs/bridge.md` (giá trị mặc định `region`, ví dụ `den`), `zones/tranSu.ts`, `zones/dialogs.ts`, `zones/tiengCanh.ts`, `scene/ngayDem.ts`.
   · lớp: zones + Flutter · test: `journeyMap.test.ts`, `region_names_test.dart`, `tiengCanh.test.ts`, `tranSu.test.ts` · xong khi không còn mã vùng bỏ ngoài test bản lưu cũ.
-- [ ] 4. **Nhiệm vụ** — `zones/nhiemVu/{chuong,viecPhu,xem,tenNpc,luu}.ts` theo câu 5; bản lưu cũ có `den`/`gap` vùng bỏ đọc được, không lỗi.
+- [x] 4. **Nhiệm vụ** — `zones/nhiemVu/{chuong,viecPhu,xem,tenNpc,luu}.ts` theo câu 5; bản lưu cũ có `den`/`gap` vùng bỏ đọc được, không lỗi.
   · test: `zones/nhiemVu/*.test.ts`, `app/test/rules/nhiem_vu_test.dart` (thêm ca "bản lưu cũ có rung-truc").
-- [ ] 5. **Vòng học Lão Trúc về học viện** — `vongHoc.ts` (`LOP_VUNG_MO` theo câu 1), `lopHoc.ts`, `zones/lopVungView.ts` (bỏ "Thung Trúc"), thoại Lão Trúc.
+- [x] 5. **Vòng học Lão Trúc về học viện** — `vongHoc.ts` (`LOP_VUNG_MO` theo câu 1), `lopHoc.ts`, `zones/lopVungView.ts` (bỏ "Thung Trúc"), thoại Lão Trúc.
   · test: `lopVungView.test.ts`, `vongHocThoai.test.ts` · xong khi gặp Lão Trúc ở học viện → "Vào lớp" mở màn lớp HSK 1.
-- [ ] 6. **Trò Thung Trúc** theo câu 2 — dời Đàn cầm (sửa ghép `danCam.ts` đọc tảng đá ở `scene.json`) / gỡ Hái măng (`haiMang.ts`, `zones/mang.ts`, `mang.dart`,
+- [x] 6. **Trò Thung Trúc** theo câu 2 — dời Đàn cầm (sửa ghép `danCam.ts` đọc tảng đá ở `scene.json`) / gỡ Hái măng (`haiMang.ts`, `zones/mang.ts`, `mang.dart`,
   `mang_event.dart`, HUD, tab Lâm sản giữ để bán măng còn trong túi). · test: `games/danCam.test.ts`, `trucLam.test.ts` (xoá / sửa).
-- [ ] 7. **Gỡ code chỉ của vùng bỏ** — các file ở "Sẽ sửa / xoá" nhóm 2, chỗ gọi trong `world.ts` / `props.ts` / `parts/index.ts` / `kien_truc/*` /
+- [x] 7. **Gỡ code chỉ của vùng bỏ** — các file ở "Sẽ sửa / xoá" nhóm 2, chỗ gọi trong `world.ts` / `props.ts` / `parts/index.ts` / `kien_truc/*` /
   `designPreview.ts` / `catalogPreview.ts`, test tương ứng; boot: `?vung=<vùng bỏ>` → học viện. · lớp: scene + ghép · xong khi `npx tsc --noEmit` sạch,
   `npm test` đạt, Grep 5 mã vùng chỉ còn trong test bản lưu cũ.
-- [ ] 8. **Tắt bay hạc** theo câu 3 — `zones/cuoiHac.ts` (`CRANE_IN_APP`), `docs/bridge.md` mục cưỡi hạc; nút Về nhà / bản đồ đổi map bằng màn tải thường.
+- [x] 8. **Tắt bay hạc** theo câu 3 — `zones/cuoiHac.ts` (`CRANE_IN_APP`), `docs/bridge.md` mục cưỡi hạc; nút Về nhà / bản đồ đổi map bằng màn tải thường.
   · test: `zones/cuoiHac.test.ts` · xong khi đổi map trong app không còn cảnh biển mây.
-- [ ] 9. **Bản đồ truyền tống tạm** theo câu 4 — ẩn 5 vùng trên bản đồ (`journeyMap.ts`, `scene/banDo*.ts`, `banDoHover.ts`); nền vẽ lại: `chờ thiết kế (phiếu ui-design bản đồ sông thác — soạn sau khi concept chốt)`.
-- [ ] 10. Build + kiểm cuối đợt 1; Lão Trúc / Đàn cầm mới đặt → Canvas 3D chụp so.
+- [x] 9. **Bản đồ truyền tống tạm** theo câu 4 — ẩn 5 vùng trên bản đồ (`journeyMap.ts`, `scene/banDo*.ts`, `banDoHover.ts`); nền vẽ lại: `chờ thiết kế (phiếu ui-design bản đồ sông thác — soạn sau khi concept chốt)`.
+- [x] 10. Build + kiểm cuối đợt 1; Lão Trúc / Đàn cầm mới đặt → Canvas 3D chụp so.
 
 ### Đợt 2 — nền sông thác: **chờ thiết kế (concept nen-song-thac)**
 - [ ] 11. `/canh`: đặc tả nền mới cho `scene.json` (bỏ `cloudSea` / `islands` / `cloudBelly`, thêm mặt đất xa + sông + núi xa đất liền + thác sau học viện),

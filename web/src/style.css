@@ -61,7 +61,7 @@
   --slate-muted:#5e6a70; /* chữ phụ (token slate-muted, 2026-11-14.12) */
   --wallet:36px;        /* viên ví — token size.wallet */
   --count-badge:22px;   /* chấm son đếm trên nút tròn ("còn N bộ") — token size.count-badge, 2026-11-13.19 */
-  --lop-truc:#4E8F4A;   /* khoá lớp thầy vùng Thung Trúc — token lop-truc, 2026-12-06.4 (bóng #356A33) */
+  --lop-truc:#4E8F4A;   /* khoá lớp thầy vùng (Lão Trúc) — token lop-truc, 2026-12-06.4 (bóng #356A33) */
   --lop-truc-dark:#356A33;
   --lop-lam:#3D6A9E;    /* khoá Nhập môn (Mặc Ông) — token lop-lam, 2026-12-06.4 (bóng #2A4D76, nền ô #E6EEF7) */
   --lop-lam-dark:#2A4D76;

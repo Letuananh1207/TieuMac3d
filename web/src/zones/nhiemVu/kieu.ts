@@ -43,7 +43,7 @@ export type Buoc =
   | { loai: 'sao'; tro: readonly TroMa[]; cap: CapNv; so: number }
   /** quỹ điểm trò (tổng) ≥ so — Cờ caro, Đàn cầm (R-DIEM-4) */
   | { loai: 'diem'; tro: DiemMa; so: number; ten: string }
-  /** sự kiện có tên (vd. `ban-mang` — bán măng cho Măng bà bà) */
+  /** sự kiện có tên (vd. `ban-mang` — bán măng; Hái măng tạm cất từ V-360) */
   | { loai: 'su'; su: string; ten: string }
   /** câu đố trong thoại: trả lời đúng `so` câu (R-NHIEM-7); `nhom` = từ ưu tiên hỏi */
   | { loai: 'do'; cap: CapNv; so: number; nhom?: readonly string[]; ten: string }

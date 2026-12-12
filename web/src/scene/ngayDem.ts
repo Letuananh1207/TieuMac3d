@@ -26,7 +26,7 @@ export interface MocGio {
 export interface DayNightSpec {
   enabled: boolean;
   /**
-   * Giờ cố định của cảnh (0…24, vd. 21 = luôn đêm hội — chợ đêm `giang-nam`, V-108): cảnh đứng yên ở giờ này, không theo
+   * Giờ cố định của cảnh (0…24, vd. 21 = luôn đêm hội — V-108): cảnh đứng yên ở giờ này, không theo
    * đồng hồ (R-NGAY-1). −1 (mặc định) = theo giờ Việt Nam như cũ. `?gio=` / thanh trượt Canvas 3D vẫn ép được.
    */
   gioCoDinh: number;

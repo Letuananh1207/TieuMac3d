@@ -1,4 +1,4 @@
-/// Hái măng sau mưa ở Trúc Lâm (R-MANG-1…5): hai lứa / ngày giờ VN, mã măng, hái (măng chữ ×2), túi Lâm sản, bán cho
+/// Hái măng sau mưa (R-MANG-1…5 — **tạm cất V-360**: trò gỡ khỏi cảnh, dữ liệu + cầu nối giữ để măng cũ còn trong túi): hai lứa / ngày giờ VN, mã măng, hái (măng chữ ×2), túi Lâm sản, bán cho
 /// Măng bà bà. **Một nguồn luật** hái / bán / giá — bản TS chép ở `web/src/zones/mang.ts` (đổi luật → sửa cả hai, test hai
 /// phía cùng ví dụ sổ). **Chỗ mọc** chỉ tính ở trang (cần cảnh); Dart chỉ kiểm mã măng có hợp lệ với ngày / giờ không.
 /// Thuần Dart, không lưu (lưu: `progress_store.dart` khoá `mang.state`).

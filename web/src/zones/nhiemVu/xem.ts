@@ -273,14 +273,14 @@ export interface Dich {
   nha?: string;
 }
 
-/** Chủ trò của từng trò (Long Cung — R-TRO-1) + NPC trò điểm ở trấn / Thung Trúc. */
+/** Chủ trò của từng trò (Long Cung — R-TRO-1) + NPC trò điểm ở học viện (cờ, Đàn cầm ở Hậu Sơn — V-360). */
 export const NPC_TRO: Readonly<Record<string, Dich>> = {
   'cau-ca': { canh: 'bong-lai', npc: 'quy-thua-tuong' },
   'dua-ca': { canh: 'bong-lai', npc: 'cua-tuong' },
   'xau-chuoi': { canh: 'bong-lai', npc: 'long-nu' },
   'mo-ngoc': { canh: 'bong-lai', npc: 'tom-binh' },
   co: { canh: TRAN, npc: 'quan-su' },
-  'dan-cam': { canh: 'rung-truc', npc: 'cam-nu' },
+  'dan-cam': { canh: TRAN, npc: 'cam-nu' },
 };
 
 /** Học Đường — nơi đăng ký / học / thi (R-LOP-2). */
@@ -306,7 +306,7 @@ export function dichBuoc(b: Buoc, v: Pick<ViecTd, 'giao' | 'canh'>): Dich | null
     case 'diem':
       return NPC_TRO[b.tro] ?? null;
     case 'su':
-      return b.su === 'ban-mang' ? { canh: 'rung-truc', npc: 'truc-ong' } : null;
+      return null; // bán măng: Hái măng tạm cất (V-360) — không còn nơi bán
     case 'do':
       return { canh: v.canh, npc: v.giao };
     case 'bao':
@@ -377,7 +377,7 @@ export function cachLam(b: Buoc, c: CachCtx): string | null {
     case 'diem':
       return `Chơi ${DIEM_TRO[b.tro].ten}${o} để cộng điểm trò.`;
     case 'su':
-      return b.su === 'ban-mang' ? `Mang măng tới bán cho ${c.tenNpc('truc-ong')}${o}.` : `${b.ten}${o}.`;
+      return `${b.ten}${o}.`;
     case 'do':
       return `Nói chuyện với ${c.giaoTen}${o}, trả lời đúng ${b.so} câu đố.`;
     case 'bao':

@@ -20,10 +20,10 @@ export const SO_CAU_THU_THACH = 10;
 export const DAT_THU_THACH = 8;
 export const THUONG_THU_THACH = 10;
 
-/** Tên dấu ấn của thầy Thung Trúc (R-VONG-3, chữ Việt — R-HUD-4). */
+/** Tên dấu ấn của Lão Trúc (R-VONG-3, chữ Việt — R-HUD-4). */
 export const TEN_DAU_AN = 'Ấn trúc';
 
-/** Cấp [cap] học theo vòng học (có giáo trình bài — hôm nay HSK 1, 2 của thầy Thung Trúc). */
+/** Cấp [cap] học theo vòng học (có giáo trình bài — hôm nay HSK 1, 2 của Lão Trúc). */
 export const coVongHoc = (cap: number): boolean => baiHsk12(cap).length > 0;
 
 /** Bài [id] thuộc vòng học (`h1-03`). */

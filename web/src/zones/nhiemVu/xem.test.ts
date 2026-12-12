@@ -97,7 +97,7 @@ describe('khung góc màn (R-NHIEM-11)', () => {
   });
 
   it('chương chờ nội dung: "Sắp có" (mục tiêu HSK 4, chương HSK 3 chỉ còn bước Sắp có)', () => {
-    const l = tra(ap(muc(4), { act: 'den', canh: 'giang-nam' }), 'bo-thu', 'hsk-1', 'hsk-2');
+    const l = tra(ap(muc(4), { act: 'den', canh: 'giang-nam' }), 'bo-thu', 'hsk-1', 'hsk-2'); // bản lưu cũ còn đã đến Chợ Đêm (V-360)
     const t = tuyenXem(l, td(), ten);
     const c3 = t.dang.find((v) => v.id === 'hsk-3');
     expect(c3?.cho).toBe(true);
@@ -149,7 +149,7 @@ describe('sổ nhiệm vụ làm lại (R-NHIEM-3/11 — thiết kế 2026-12-03
     const t1 = tuyenXem(muc(1), td(), ten);
     expect(chuongKhac(t1, chuongChinh(t1)).ds).toEqual([]);
     // mục tiêu HSK 4, HSK 3 chờ nội dung (khoá HSK 3 chưa có bài)
-    const l = tra(ap(muc(4), { act: 'den', canh: 'giang-nam' }), 'bo-thu', 'hsk-1', 'hsk-2');
+    const l = tra(ap(muc(4), { act: 'den', canh: 'giang-nam' }), 'bo-thu', 'hsk-1', 'hsk-2'); // bản lưu cũ còn đã đến Chợ Đêm (V-360)
     const t = tuyenXem(l, td(), ten);
     const k = chuongKhac(t, chuongChinh(t));
     expect(k.soCho).toBe(1);
@@ -163,7 +163,10 @@ describe('đích của bước (R-NHIEM-9)', () => {
   it('học / thi → Học Đường; gặp → NPC; trò → chủ trò; nhặt từ → không đích', () => {
     const v = { giao: 'su-phu', canh: 'tong-mon' };
     expect(dichBuoc({ loai: 'hoc-buoi', cap: 1, so: 10 }, v)).toEqual({ canh: 'tong-mon', nha: 'hoc-duong' });
-    expect(dichBuoc({ loai: 'gap', npc: 'truc-ong', canh: 'rung-truc', ten: '' }, v)).toEqual({ canh: 'rung-truc', npc: 'truc-ong' });
+    expect(dichBuoc({ loai: 'gap', npc: 'thanh-truc', canh: 'tong-mon', ten: '' }, v)).toEqual({ canh: 'tong-mon', npc: 'thanh-truc' });
+    // V-360: Đàn cầm ở Hậu Sơn học viện; bán măng tạm cất → không đích
+    expect(dichBuoc({ loai: 'diem', tro: 'dan-cam', so: 1, ten: '' }, v)).toEqual({ canh: 'tong-mon', npc: 'cam-nu' });
+    expect(dichBuoc({ loai: 'su', su: 'ban-mang', ten: '' }, v)).toBeNull();
     expect(dichBuoc({ loai: 'tro', tro: 'dua-ca', cap: 4, qua: 3 }, v)).toEqual({ canh: 'bong-lai', npc: 'cua-tuong' });
     expect(dichBuoc({ loai: 'nhat-tu', cap: 1, so: 40 }, v)).toBeNull();
     expect(dichBuoc({ loai: 'bao', npc: 'tieu-nhi' }, { giao: 'tieu-nhi', canh: 'tong-mon' })).toEqual({ canh: 'tong-mon', npc: 'tieu-nhi' });

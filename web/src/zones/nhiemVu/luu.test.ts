@@ -33,7 +33,7 @@ describe('lưu nhiệm vụ', () => {
   it('R-NHIEM-3: gặp / đến / sự kiện ghi một lần; mã lạ bị từ chối', () => {
     let l = ap(nvMoi(), { act: 'gap', npc: 'su-phu', canh: 'tong-mon' });
     l = ap(l, { act: 'gap', npc: 'su-phu', canh: 'tong-mon' });
-    l = ap(l, { act: 'den', canh: 'rung-truc' });
+    l = ap(l, { act: 'den', canh: 'rung-truc' }); // mã vùng đã bỏ (V-360) vẫn ghi / đọc được — bản lưu cũ
     l = ap(l, { act: 'su', su: 'do:tieu-mac-do-bo#0' });
     expect([l.gap, l.den, l.su]).toEqual([['su-phu@tong-mon'], ['rung-truc'], ['do:tieu-mac-do-bo#0']]);
     expect(apNv(l, { act: 'den', canh: 'Rung Truc' }, 1).ok).toBe(false);

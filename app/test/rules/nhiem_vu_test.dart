@@ -56,6 +56,25 @@ void main() {
     expect(nhiemVuReply(NvTuChoi('bad')), {'ok': false, 'reason': 'bad'});
   });
 
+  test('R-NHIEM-2 (V-360): bản lưu cũ có rung-truc / truc-ong / việc phụ măng → đọc được, giữ nguyên, không lỗi', () {
+    final cu = NhiemVuLuu.fromJson({
+      'mt': 2,
+      'gap': ['truc-ong@rung-truc', 'su-phu@tong-mon'],
+      'den': ['rung-truc', 'giang-nam'],
+      'su': ['ban-mang'],
+      'phu': {'mang-hai-giup': 'nhan', 'cam-tri-am': 'xong'},
+      'chuong': {'nhap-mon': 20000},
+      'deo': null,
+    });
+    expect(cu.mt, 2);
+    expect(cu.gap, ['truc-ong@rung-truc', 'su-phu@tong-mon']);
+    expect(cu.den, ['rung-truc', 'giang-nam']);
+    expect(cu.phu, {'mang-hai-giup': 'nhan', 'cam-tri-am': 'xong'});
+    // ghi tiếp bình thường (gặp Lão Trúc ở học viện)
+    final l = _ap(cu, {'act': 'gap', 'npc': 'thanh-truc', 'canh': 'tong-mon'});
+    expect(l.gap.last, 'thanh-truc@tong-mon');
+  });
+
   test('R-NHIEM-10: sự kiện cầu nối getNhiemVu / nhiemVuAct', () {
     expect(isGetNhiemVu([{'type': 'getNhiemVu', 'payload': {}}]), isTrue);
     expect(nhiemVuActArgs([{'type': 'nhiemVuAct', 'payload': {'act': 'den', 'canh': 'bong-lai'}}]), {'act': 'den', 'canh': 'bong-lai'});

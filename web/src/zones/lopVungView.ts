@@ -10,9 +10,9 @@ import type { BaiHoc } from './tuVung/bai';
 import { buocBai, DAT_THU_THACH, dauAnCua, SO_CAU_THU_THACH, soTienDo, TEN_DAU_AN, TEN_TRO, VONG_TRO, type SoTienDo } from './vongHoc';
 import { CAP_THUNG_TRUC, TEN_THAY_THUNG_TRUC } from './vongHocThoai';
 
-/** Tên vùng của thầy Thung Trúc (thẻ Sổ tiến độ, giấy chứng nhận). */
-export const VUNG_THUNG_TRUC = 'Thung Trúc';
-export const VUNG_THUNG_TRUC_DAY_DU = 'Thung Trúc Gió Hát';
+/** Nơi dạy của Lão Trúc (thẻ Sổ tiến độ) + tên trường trên giấy chứng nhận — V-360: gian bên Học Đường, học viện. */
+export const VUNG_THUNG_TRUC = 'Học Đường';
+export const VUNG_THUNG_TRUC_DAY_DU = 'Học Viện Vũ Môn';
 
 /** Số bài mỗi trang lưới (thiết kế: 10 bài / trang). */
 export const BAI_MOI_TRANG = 10;
@@ -218,7 +218,7 @@ export interface TheTienDo extends SoTienDo {
   thiText: string;
 }
 
-/** Thẻ Sổ tiến độ các cấp của thầy Thung Trúc (HSK 1, HSK 2). */
+/** Thẻ Sổ tiến độ các cấp của Lão Trúc (HSK 1, HSK 2). */
 export function theTienDo(k: KhoaLuu, daGap: ReadonlySet<string>): TheTienDo[] {
   return CAP_THUNG_TRUC.map((cap) => {
     const s = soTienDo(k, cap, daGap);
@@ -233,7 +233,7 @@ export function theTienDo(k: KhoaLuu, daGap: ReadonlySet<string>): TheTienDo[] {
   });
 }
 
-/** "Chưa học — gặp Lão Trúc ở Thung Trúc". */
+/** "Chưa học — gặp Lão Trúc ở Học Đường". */
 export const chuaHoc = (t: Pick<TheTienDo, 'thay' | 'vung'>): string => `Chưa học — gặp ${t.thay} ở ${t.vung}`;
 
 /** Ấn trúc trong hàng thu nhỏ: tối đa [max] ấn, thừa → "+n". */
@@ -259,7 +259,7 @@ export interface GiayVung {
   teacher: string;
 }
 
-/** Giấy chứng nhận bản Thung Trúc (thiết kế `LopVung-chung-chi-ngang`). */
+/** Giấy chứng nhận bản thầy vùng — Lão Trúc (thiết kế `LopVung-chung-chi-ngang`; V-360 tên trường "HỌC VIỆN VŨ MÔN"). */
 export function giayVung(s: SoTienDo, t: Pick<ThiCap, 'best' | 'passDay'>, name = TEN_MAC_DINH): GiayVung {
   const n = ngayCuaMa(t.passDay);
   return {

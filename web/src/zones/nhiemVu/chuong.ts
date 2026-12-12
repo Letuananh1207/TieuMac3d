@@ -6,6 +6,8 @@
 import type { Buoc, CapNv, Chuong, MucTieu } from './kieu';
 
 export const MAC_ONG_NV = 'su-phu';
+/** Lão Trúc — thầy HSK 1–2 ở gian bên Học Đường (V-353, V-360). */
+const LAO_TRUC_NV = 'thanh-truc';
 const TRAN = 'tong-mon';
 const BAO: Buoc = { loai: 'bao', npc: MAC_ONG_NV };
 
@@ -22,19 +24,25 @@ export function buocNhapMon(langCoCanh: boolean): Buoc[] {
   return [...(langCoCanh ? lang : []), { loai: 'gap', npc: MAC_ONG_NV, canh: TRAN, ten: 'Lên Học Đường gặp Mặc Ông' }, { loai: 'muc-tieu' }, BAO];
 }
 
-/** Khung chương của vùng chưa có nội dung (HSK 5, 6, 7–9): đến vùng + mọi bước Sắp có + kiểm tra + báo. */
-function chuongCho(id: string, so: number, cap: CapNv, ten: string, vung: string, canh: string, danhHieu: string): Chuong {
+/** Nơi của chương chưa có vùng (V-360: 5 vùng cũ đã bỏ, vùng mới chờ kịch bản). */
+const VUNG_SAP_CO = 'Sắp có';
+
+/**
+ * Khung chương của cấp chưa có nội dung (HSK 3, 5, 6, 7–9): mọi bước Sắp có (V-360: bước "đến vùng" — vùng cũ đã bỏ — cũng
+ * Sắp có, R-NHIEM-4) + đăng ký + kiểm tra + báo.
+ */
+function chuongCho(id: string, so: number, cap: CapNv, ten: string, danhHieu: string): Chuong {
   return {
     id,
     cap,
     so,
     ten,
-    vung,
+    vung: VUNG_SAP_CO,
     giao: MAC_ONG_NV,
     danhHieu,
     buoc: [
-      { loai: 'den', canh, ten: `Đến ${vung}` },
-      { loai: 'sap-co', ten: `Gặp chủ trò ở ${vung}` },
+      { loai: 'sap-co', ten: `Đến vùng học ${ten}` },
+      { loai: 'sap-co', ten: `Gặp chủ trò vùng ${ten}` },
       { loai: 'sap-co', ten: `Chơi trò từ vựng ${ten}` },
       { loai: 'dang-ky', cap },
       { loai: 'thi', cap },
@@ -76,16 +84,16 @@ export const CHUONG: readonly Chuong[] = [
     cap: 1,
     so: 2,
     ten: 'HSK 1',
-    vung: 'Thung Trúc Gió Hát',
+    vung: 'Học Viện Vũ Môn',
     giao: MAC_ONG_NV,
     danhHieu: 'Tú tài',
     buoc: [
       { loai: 'dang-ky', cap: 1 },
-      { loai: 'gap', npc: 'truc-ong', canh: 'rung-truc', ten: 'Đến Thung Trúc Gió Hát, chào Măng bà bà' },
+      { loai: 'gap', npc: LAO_TRUC_NV, canh: TRAN, ten: 'Gặp Lão Trúc ở Học Đường' },
       { loai: 'hoc-buoi', cap: 1, so: 10 },
       { loai: 'nhat-tu', cap: 1, so: 40 },
-      { loai: 'diem', tro: 'dan-cam', so: 1, ten: 'Đàn một bài với Cầm Nương ở Thung Trúc' },
-      { loai: 'sap-co', ten: 'Chơi trò từ vựng HSK 1 ở Thung Trúc' },
+      { loai: 'diem', tro: 'dan-cam', so: 1, ten: 'Đàn một bài với Cầm Nương ở Hậu Sơn' },
+      { loai: 'sap-co', ten: 'Chơi trò từ vựng HSK 1' },
       { loai: 'hoc-buoi', cap: 1, so: 25 },
       { loai: 'thi', cap: 1 },
       BAO,
@@ -96,37 +104,21 @@ export const CHUONG: readonly Chuong[] = [
     cap: 2,
     so: 3,
     ten: 'HSK 2',
-    vung: 'Thung Trúc Gió Hát',
+    vung: 'Học Viện Vũ Môn',
     giao: MAC_ONG_NV,
     danhHieu: 'Cử nhân',
     buoc: [
       { loai: 'dang-ky', cap: 2 },
-      { loai: 'su', su: 'ban-mang', ten: 'Bán măng cho Măng bà bà' },
+      { loai: 'sap-co', ten: 'Bán măng (Hái măng tạm cất)' },
       { loai: 'hoc-buoi', cap: 2, so: 10 },
       { loai: 'nhat-tu', cap: 2, so: 40 },
-      { loai: 'sap-co', ten: 'Chơi trò từ vựng HSK 2 ở Thung Trúc' },
+      { loai: 'sap-co', ten: 'Chơi trò từ vựng HSK 2' },
       { loai: 'hoc-buoi', cap: 2, so: 25 },
       { loai: 'thi', cap: 2 },
       BAO,
     ],
   },
-  {
-    id: 'hsk-3',
-    cap: 3,
-    so: 4,
-    ten: 'HSK 3',
-    vung: 'Chợ Đêm Đèn Hoa',
-    giao: MAC_ONG_NV,
-    danhHieu: 'Cống sĩ',
-    buoc: [
-      { loai: 'den', canh: 'giang-nam', ten: 'Đến Chợ Đêm Đèn Hoa' },
-      { loai: 'sap-co', ten: 'Gặp chủ trò ở Chợ Đêm Đèn Hoa' },
-      { loai: 'sap-co', ten: 'Chơi trò từ vựng HSK 3' },
-      { loai: 'dang-ky', cap: 3 },
-      { loai: 'thi', cap: 3 },
-      BAO,
-    ],
-  },
+  chuongCho('hsk-3', 4, 3, 'HSK 3', 'Cống sĩ'),
   {
     id: 'hsk-4',
     cap: 4,
@@ -147,9 +139,9 @@ export const CHUONG: readonly Chuong[] = [
       BAO,
     ],
   },
-  chuongCho('hsk-5', 6, 5, 'HSK 5', 'Rừng Nấm Tiên', 'tu-cam-thanh', 'Thám hoa'),
-  chuongCho('hsk-6', 7, 6, 'HSK 6', 'Đỉnh Hạc Bay', 'truong-thanh', 'Bảng nhãn'),
-  chuongCho('hsk-7', 8, 7, 'HSK 7–9', 'Thành Cát Ngủ Quên', 'to-lua', 'Trạng nguyên'),
+  chuongCho('hsk-5', 6, 5, 'HSK 5', 'Thám hoa'),
+  chuongCho('hsk-6', 7, 6, 'HSK 6', 'Bảng nhãn'),
+  chuongCho('hsk-7', 8, 7, 'HSK 7–9', 'Trạng nguyên'),
 ];
 
 export const chuongTheoMa = (id: string): Chuong | undefined => CHUONG.find((c) => c.id === id);

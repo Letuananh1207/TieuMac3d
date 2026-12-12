@@ -107,7 +107,7 @@ export const RANH_XUONG: Readonly<Record<string, Kieu>> = {
   'nhin-ban-tinh': (k) => ({ j: { spine: [0.05 * k, 0, 0], neck: [0.1 * k, 0, 0], head: [0.3 * k, 0, 0] } }),
   'gat-dem': (k, _ben, t) => ({ j: { neck: [0.08 * k, 0, 0], head: [(0.2 + 0.07 * Math.sin(t * 9)) * k, 0, 0] } }),
   'ngo-cua': (k, ben) => ({ j: { chest: [0, 0.18 * ben * k, 0], neck: [0, 0.12 * ben * k, 0], head: [0, 0.28 * ben * k, 0] } }),
-  /* ---- Cầm Nương (điềm tĩnh, chủ trò Đàn cầm — Thung Trúc; đợt 3) — tay chibi: không đưa lên đầu, tay áo không đưa cao ---- */
+  /* ---- Cầm Nương (điềm tĩnh, chủ trò Đàn cầm — Hậu Sơn; đợt 3) — tay chibi: không đưa lên đầu, tay áo không đưa cao ---- */
   'lac-nhac': (k, _ben, t) => {
     const s = Math.sin(t * 2.4); // đung đưa theo nhịp nhạc trong đầu
     return {

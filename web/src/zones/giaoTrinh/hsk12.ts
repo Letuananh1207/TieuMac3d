@@ -1,5 +1,5 @@
 /**
- * Giáo trình HSK 3.0 cấp 1–2 **tự soạn** của thầy Thung Trúc (V-353, R-TU-1, R-VONG-1): mỗi từ của sổ `zones/sach/hsk30-1.ts` (500)
+ * Giáo trình HSK 3.0 cấp 1–2 **tự soạn** của Lão Trúc (V-353, R-TU-1, R-VONG-1): mỗi từ của sổ `zones/sach/hsk30-1.ts` (500)
  * và `hsk30-2.ts` (772) thuộc **đúng một bài**; bài ~12 từ (HSK 1 = 40 bài, HSK 2 = 64 bài), gom theo **nhóm chủ đề** của đề cương
  * (chào hỏi, người, số, gia đình, thời gian, ăn uống, trường lớp, nhà cửa, nơi chốn, đi lại, mua bán, cơ thể, thời tiết, công việc,
  * vui chơi, rồi tính chất / hoạt động / từ nối) — **không** theo bài sách nào. Tên bài chỉ tiếng Việt (R-HUD-4). Nghĩa / câu ví dụ lấy
