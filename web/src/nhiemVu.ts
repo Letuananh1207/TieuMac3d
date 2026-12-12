@@ -13,9 +13,9 @@ import type { Dialog, DialogChoice } from './zones/dialogs';
 import { diemXem, type DiemMa } from './zones/diemTro';
 import { maNgayVN } from './zones/gioVN';
 import { coNoiDay, type CapView } from './zones/lopHoc';
-import { CHUONG, chuongTheoMa } from './zones/nhiemVu/chuong';
+import { CHUONG } from './zones/nhiemVu/chuong';
 import { taoCauDo, type CauDo } from './zones/nhiemVu/cauDo';
-import { laMucTieu, tenCapNv, type Buoc, type CapNv } from './zones/nhiemVu/kieu';
+import { laMucTieu, tenCapNv, tenDayDu, type Buoc, type CapNv } from './zones/nhiemVu/kieu';
 import { apNv, docNvAct, nvMoi, type NhiemVuLuu, type NvAct } from './zones/nhiemVu/luu';
 import { loiViecHienTai, mucTieuCua, thoaiNhiemVu, viecTaiNpc } from './zones/nhiemVu/thoai';
 import { chuongDangLam, danhHieu, dauNpc, maDo, tienDoTrong, viecDaNhan, xemTuyen, xemViec, type TienDo } from './zones/nhiemVu/trangThai';
@@ -36,6 +36,10 @@ export interface NhiemVuHost {
   say(npc: string, text: string): void;
   /** tên hiển thị của NPC */
   ten(npc: string): string;
+  /** bài giáo trình có dấu ấn (bước `bai` — R-TRUYEN-1) */
+  dauAn(): readonly string[];
+  /** vừa trả chương [id] (thẻ chương mới khi trả Tuần 1 — R-TRUYEN-7) */
+  traXong?(id: string): void;
 }
 
 /** Câu đố đang hỏi (R-NHIEM-7). */
@@ -156,11 +160,8 @@ export class NhiemVu {
     await this.ghi({ act: 'gap', npc: 'su-phu', canh: this.host.canh });
     await this.ghi({ act: 'muc-tieu', cap });
     await this.lamMoi();
-    let loi = doi ? `Lão ghi rồi: mục tiêu mới của cháu là ${tenCapNv(cap)}.` : `Được. Mục tiêu của cháu là ${tenCapNv(cap)} — lão sẽ chỉ đường từng chương.`;
-    if (this.luu_.chuong['nhap-mon'] === undefined) {
-      await this.ghi({ act: 'tra', viec: 'nhap-mon', chuong: true });
-      loi += ` Từ hôm nay cháu là "${chuongTheoMa('nhap-mon')?.danhHieu}".`;
-    }
+    // V-363: chọn mục tiêu không còn tự trả chương đầu (Tuần 1 trả như chương thường — R-NHIEM-5, R-TRUYEN-1)
+    const loi = doi ? `Lão ghi rồi: mục tiêu mới của cháu là ${tenCapNv(cap)}.` : `Được. Mục tiêu của cháu là ${tenCapNv(cap)} — lão sẽ chỉ đường từng chương.`;
     this.host.say('su-phu', `${loi} ${loiViecHienTai(chuongDangLam(xemTuyen(this.luu_, this.td_)), this.luu_.mt)}`);
   }
 
@@ -172,6 +173,7 @@ export class NhiemVu {
     const ke = chuongDangLam(xemTuyen(this.luu_, this.td_));
     const tiep = ke ? loiViecHienTai(ke, this.luu_.mt) : `Cháu đã tới mục tiêu ${tenCapNv(this.luu_.mt ?? 1)}! Muốn đi xa hơn thì nói lão đổi mục tiêu.`;
     this.host.say('su-phu', `Giỏi lắm! Xong chương ${c.chuong.ten}, lão trao cháu danh hiệu "${c.chuong.danhHieu}". ${tiep}`);
+    this.host.traXong?.(id);
   }
 
   private async traViec(id: string, npc: string): Promise<void> {
@@ -241,6 +243,11 @@ export class NhiemVu {
 
   /* ---------- lưu + tiến độ ---------- */
 
+  /** Ghi một thao tác từ ngoài (truyện Hồi 1 — `truyen.ts`: sự kiện, nhận việc, chọn viện); `true` = đã ghi. */
+  ap(a: NvAct): Promise<boolean> {
+    return this.ghi(a);
+  }
+
   /** Ghi một thao tác (ví thử hoặc Flutter); `true` = đã ghi. */
   private async ghi(a: NvAct): Promise<boolean> {
     const t = this.host.trial;
@@ -280,7 +287,7 @@ export class NhiemVu {
       );
       const diemTong: Partial<Record<DiemMa, number>> = {};
       for (const [k, v] of Object.entries(diem ?? {})) diemTong[k as DiemMa] = v?.tong ?? 0;
-      this.td_ = { khoa, nhat, nhatCap, tro: tro ?? {}, diem: diemTong };
+      this.td_ = { khoa, nhat, nhatCap, tro: tro ?? {}, diem: diemTong, bai: new Set(this.host.dauAn()) };
       this.ver_++;
     } finally {
       this.dangLamMoi = false;
@@ -295,7 +302,7 @@ export class NhiemVu {
       danhHieu: dh.deo?.danhHieu ?? null,
       daCo: dh.daCo.map((c) => c.danhHieu),
       tuyen: xemTuyen(this.luu_, this.td_).map((c) => ({
-        chuong: `${c.chuong.so} · ${c.chuong.ten}`,
+        chuong: tenDayDu(c.chuong),
         tt: c.tt,
         duTra: c.duTra,
         buoc: c.buoc.map((b) => `${b.tt === 'xong' ? '✓' : b.tt === 'sap-co' ? '…' : '·'} ${b.ten}`),

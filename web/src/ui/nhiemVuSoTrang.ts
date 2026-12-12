@@ -208,7 +208,7 @@ export function dsBuoc(v: ViecTd): HTMLElement {
 export function trangCacBuoc(v: ViecTd, d: SoData): HTMLElement[] {
   const [x, y] = demBuoc(v);
   const dau = h('div', 'nvs-muc');
-  dau.append(h('b', '', v.chuong ? `CÁC BƯỚC · CHƯƠNG ${v.chuong.so}` : 'CÁC BƯỚC'), h('small', '', `${x} / ${y}`), h('span', 'nvs-gach'));
+  dau.append(h('b', '', v.chuong && !v.chuong.truyen ? `CÁC BƯỚC · CHƯƠNG ${v.chuong.so}` : 'CÁC BƯỚC'), h('small', '', `${x} / ${y}`), h('span', 'nvs-gach'));
   const giao = h('div', 'nvs-giao');
   const chu = h('span', 'nvs-giao-chu');
   chu.append('Giao việc: ', h('b', '', v.giaoTen), ` · ${d.noiNpc(v)}`);

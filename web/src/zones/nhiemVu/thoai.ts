@@ -11,7 +11,7 @@
 import type { Dialog, DialogChoice, DialogLine } from '../dialogs';
 import type { ViecTaiNpc } from '../thoaiGon';
 import { MAC_ONG_NV } from './chuong';
-import { laMucTieu, tenCapNv, type MucTieu } from './kieu';
+import { laMucTieu, tenCapNv, tenDayDu, type MucTieu } from './kieu';
 import type { NhiemVuLuu } from './luu';
 import { chuongDangLam, danhHieu, dauNpc, viecCuaNpc, xemTuyen, type ChuongXem, type TienDo, type ViecXem } from './trangThai';
 
@@ -65,7 +65,7 @@ function trangMucTieu(mt: MucTieu | null): DialogLine[] {
 export function loiViecHienTai(c: ChuongXem | null, mt: MucTieu | null): string {
   if (mt === null) return 'Cháu chưa chọn mục tiêu. Nói với lão cháu muốn học tới đâu đã.';
   if (!c) return `Cháu đã đi hết đường tới mục tiêu ${tenCapNv(mt)}. Muốn đi xa hơn thì đổi mục tiêu cao hơn.`;
-  const head = `Mục tiêu của cháu: ${tenCapNv(mt)}. Chương ${c.chuong.so} · ${c.chuong.ten} (${c.chuong.vung})`;
+  const head = `Mục tiêu của cháu: ${tenCapNv(mt)}. ${tenDayDu(c.chuong)} (${c.chuong.vung})`;
   if (c.duTra) return `${head} — xong cả rồi, về báo lão là được.`;
   const b = c.hienTai >= 0 ? c.buoc[c.hienTai] : null;
   if (!b) return `${head} — phần còn lại lão đang soạn, ít lâu nữa hẵng làm tiếp.`;

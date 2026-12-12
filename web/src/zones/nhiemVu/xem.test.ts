@@ -33,7 +33,7 @@ const KHOA: Record<number, KhoaTd> = { 0: moi(true), 1: moi(true), 2: moi(true),
 const td = (p: Partial<TienDo> = {}): TienDo => ({ ...tienDoTrong(), khoa: KHOA, ...p });
 const ten = (npc: string): string => ({ 'su-phu': 'Mặc Ông', 'tieu-nhi': 'Tiểu nhị' })[npc] ?? npc;
 const tra = (l: NhiemVuLuu, ...ids: string[]) => ap(l, ...ids.map((viec): NvAct => ({ act: 'tra', viec, chuong: true })));
-const muc = (cap: 1 | 2 | 4) => tra(ap(nvMoi(), { act: 'gap', npc: 'su-phu', canh: 'tong-mon' }, { act: 'muc-tieu', cap }), 'nhap-mon');
+const muc = (cap: 1 | 2 | 4) => tra(ap(nvMoi(), { act: 'gap', npc: 'su-phu', canh: 'tong-mon' }, { act: 'muc-tieu', cap }), 'tuan-1', 'tuan-2', 'tuan-3');
 
 describe('theo dõi (R-NHIEM-9)', () => {
   it('đọc / ghi lựa chọn: trống = mặc định, "-" = bỏ, c: / p: = việc', () => {
@@ -61,9 +61,9 @@ describe('khung góc màn (R-NHIEM-11)', () => {
       const k = khungXem(tuyenXem(l, td(), ten), undefined);
       return k.loai === 'chua-muc-tieu' ? k.viec : undefined;
     };
-    expect(viec(nvMoi())).toBe('Chào Trưởng làng ở Thôn Hạnh Hoa');
-    expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }))).toBe('Lên Học Viện Vũ Môn');
-    expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }, { act: 'den', canh: 'tong-mon' }))).toBe('Lên Học Đường gặp Mặc Ông');
+    // V-363: Tuần 1 (Hồi 1) bắt đầu ở làng
+    expect(viec(nvMoi())).toBe('Nghe Trưởng làng kể tội con trâu');
+    expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }))).toBe('Chạm con trâu ngoài ruộng: 牛');
   });
 
   it('đang theo dõi chương: tên chương + bước hiện tại + số đếm tách khỏi tên', () => {
@@ -172,10 +172,15 @@ describe('đích của bước (R-NHIEM-9)', () => {
     expect(dichBuoc({ loai: 'bao', npc: 'tieu-nhi' }, { giao: 'tieu-nhi', canh: 'tong-mon' })).toEqual({ canh: 'tong-mon', npc: 'tieu-nhi' });
   });
 
-  it('máy mới (làng có cảnh — R-LANG-10) → đích Trưởng làng; đã chào + lên trấn, chưa chọn mục tiêu → đích Mặc Ông', () => {
+  it('máy mới (làng có cảnh — R-LANG-10) → đích Trưởng làng; qua cổng rồi, chưa học bốn thanh → đích Mặc Ông', () => {
     expect(dichViec(viecTheoDoi(tuyenXem(nvMoi(), td(), ten), undefined))).toEqual({ canh: 'lang-que', npc: 'truong-lang' });
-    const lenTran = ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }, { act: 'den', canh: 'tong-mon' });
-    expect(dichViec(viecTheoDoi(tuyenXem(lenTran, td(), ten), undefined))).toEqual({ canh: 'tong-mon', npc: 'su-phu' });
+    const quaCong = ap(
+      nvMoi(),
+      { act: 'gap', npc: 'truong-lang', canh: 'lang-que' },
+      ...['nguoi-buon', 'ca-chep', 'do', 'cong'].map((s): NvAct => ({ act: 'su', su: `truyen:${s}` })),
+    );
+    const t = td({ nhat: new Set(['牛']) });
+    expect(dichViec(viecTheoDoi(tuyenXem(quaCong, t, ten), undefined))).toEqual({ canh: 'tong-mon', npc: 'su-phu' });
   });
 });
 

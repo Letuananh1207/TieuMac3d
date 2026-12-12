@@ -52,7 +52,7 @@ void main() {
     expect((await ProgressStore.open()).nhiemVu.mt, 4);
     expect(NhiemVuLuu.fromJson('hỏng').mt, isNull);
     expect(NhiemVuLuu.fromJson({'mt': 9, 'gap': [1, 'su-phu@tong-mon'], 'phu': {'a': 'la'}}).toJson(),
-        {'mt': null, 'gap': ['su-phu@tong-mon'], 'den': [], 'su': [], 'phu': {}, 'chuong': {}, 'deo': null});
+        {'mt': null, 'gap': ['su-phu@tong-mon'], 'den': [], 'su': [], 'phu': {}, 'chuong': {}, 'deo': null, 'vien': null});
     expect(nhiemVuReply(NvTuChoi('bad')), {'ok': false, 'reason': 'bad'});
   });
 
@@ -79,5 +79,16 @@ void main() {
     expect(isGetNhiemVu([{'type': 'getNhiemVu', 'payload': {}}]), isTrue);
     expect(nhiemVuActArgs([{'type': 'nhiemVuAct', 'payload': {'act': 'den', 'canh': 'bong-lai'}}]), {'act': 'den', 'canh': 'bong-lai'});
     expect(nhiemVuActArgs([{'type': 'nhiemVuAct', 'payload': {}}]), isNull);
+  });
+
+  test('R-NHIEM-10 / R-VIEN-1 (V-363): chọn viện một lần; lần hai → da-xong; mã lạ → bad; bản cũ không có vien đọc được', () {
+    final l = _ap(NhiemVuLuu.empty, {'act': 'vien', 'vien': 'chep'});
+    expect(l.vien, 'chep');
+    expect((apNv(l, {'act': 'vien', 'vien': 'rua'}, 100) as NvTuChoi).reason, 'da-xong');
+    expect((apNv(NhiemVuLuu.empty, {'act': 'vien', 'vien': 'rong'}, 100) as NvTuChoi).reason, 'bad');
+    expect(NhiemVuLuu.fromJson({'mt': 2}).vien, isNull);
+    expect(NhiemVuLuu.fromJson({'vien': 'song'}).vien, 'song');
+    expect(NhiemVuLuu.fromJson({'vien': 'rong'}).vien, isNull);
+    expect(l.toJson()['vien'], 'chep');
   });
 }

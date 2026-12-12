@@ -5,7 +5,8 @@
  */
 import { DIEM_TRO, type DiemMa } from '../diemTro';
 import { capLuuTro, type TroLuu, type TroMa } from '../troLuu';
-import { CHUONG, MAC_ONG_NV, tuyen } from './chuong';
+import { canhTai, demSu, laNguoiCu, NHAP_MON_CU } from '../truyen/mach';
+import { CHUONG, MAC_ONG_NV, TUAN_1_NV, tuyen } from './chuong';
 import { tenCapNv, type Buoc, type Chuong, type TrangThaiBuoc, type ViecPhu } from './kieu';
 import type { NhiemVuLuu } from './luu';
 import { VIEC_PHU } from './viecPhu';
@@ -29,9 +30,11 @@ export interface TienDo {
   tro: TroLuu;
   /** quỹ điểm (tổng) từng trò */
   diem: Readonly<Partial<Record<DiemMa, number>>>;
+  /** bài giáo trình có dấu ấn (`h1-04`… — R-VONG-1; bước `bai`) */
+  bai: ReadonlySet<string>;
 }
 
-export const tienDoTrong = (): TienDo => ({ khoa: {}, nhat: new Set(), nhatCap: {}, tro: {}, diem: {} });
+export const tienDoTrong = (): TienDo => ({ khoa: {}, nhat: new Set(), nhatCap: {}, tro: {}, diem: {}, bai: new Set() });
 
 /** Trò từ vựng đang có ở cấp nào (chỗ vào trò ở vùng — R-TRO-1): Long Cung HSK 4. Thêm trò / vùng → thêm cấp ở đây. */
 export const TRO_CO_CAP: Readonly<Record<TroMa, readonly number[]>> = { 'cau-ca': [4], 'dua-ca': [4], 'xau-chuoi': [4], 'mo-ngoc': [4] };
@@ -49,8 +52,8 @@ export const maDo = (chu: string, i: number): string => `do:${chu}#${i}`;
 /** Trạng thái bước thứ [i] của chương / việc [chu] (R-NHIEM-3/4). */
 export function trangThaiBuoc(b: Buoc, chu: string, i: number, luu: NhiemVuLuu, td: TienDo): TrangThaiBuoc {
   const tt = (ok: boolean): TrangThaiBuoc => (ok ? 'xong' : 'chua');
-  // bước làng của Chương 0: người đã gặp Mặc Ông / đã chọn mục tiêu → tự xong (R-LANG-10)
-  const cu = (b.loai === 'gap' || b.loai === 'den') && b.nguoiCu === true && (luu.mt !== null || luu.gap.includes(`${MAC_ONG_NV}@tong-mon`));
+  // bước làng / đò / cổng của Tuần 1: người cũ → tự xong (R-LANG-10, R-TRUYEN-1)
+  const cu = 'nguoiCu' in b && b.nguoiCu === true && laNguoiCu(luu);
   switch (b.loai) {
     case 'gap':
       return tt(cu || luu.gap.includes(`${b.npc}@${b.canh}`));
@@ -68,7 +71,7 @@ export function trangThaiBuoc(b: Buoc, chu: string, i: number, luu: NhiemVuLuu, 
     case 'nhat-tu':
       return tt((td.nhatCap[b.cap] ?? 0) >= b.so);
     case 'nhat':
-      return tt(b.tu.every((w) => td.nhat.has(w)));
+      return tt(cu || b.tu.every((w) => td.nhat.has(w)));
     case 'tro':
       return !TRO_CO_CAP[b.tro].includes(b.cap) ? 'sap-co' : tt((saoCua(td, b.tro, b.cap)[b.qua - 1] ?? 0) > 0);
     case 'sao':
@@ -76,7 +79,13 @@ export function trangThaiBuoc(b: Buoc, chu: string, i: number, luu: NhiemVuLuu, 
     case 'diem':
       return tt((td.diem[b.tro] ?? 0) >= b.so);
     case 'su':
-      return tt(luu.su.includes(b.su));
+      return tt(cu || luu.su.includes(b.su));
+    case 'vien':
+      return tt(luu.vien !== null);
+    case 'bai':
+      return tt(td.bai.has(b.bai));
+    case 'dem':
+      return tt(demSu(luu.su, b.tien) >= b.so);
     case 'do':
       return tt(luu.su.includes(maDo(chu, i)));
     case 'sap-co':
@@ -87,7 +96,7 @@ export function trangThaiBuoc(b: Buoc, chu: string, i: number, luu: NhiemVuLuu, 
 }
 
 /** Chữ của một bước (kèm số đếm khi có — R-NHIEM-3). */
-export function tenBuoc(b: Buoc, td: TienDo): string {
+export function tenBuoc(b: Buoc, td: TienDo, su: readonly string[] = []): string {
   const dem = (n: number, so: number) => ` (${Math.min(n, so)} / ${so})`;
   switch (b.loai) {
     case 'muc-tieu':
@@ -108,6 +117,10 @@ export function tenBuoc(b: Buoc, td: TienDo): string {
       return `Đạt ${b.so} sao ở ${b.tro.map((t) => DIEM_TRO[t].ten).join(', ')} ${tenCapNv(b.cap)}${dem(tongSao(td, b.tro, b.cap), b.so)}`;
     case 'bao':
       return b.npc === MAC_ONG_NV ? 'Về báo Mặc Ông' : 'Về báo người giao việc';
+    case 'vien':
+      return 'Lễ Bốn Chuông: chọn viện ở Quảng Trường';
+    case 'dem':
+      return `${b.ten}${dem(demSu(su, b.tien), b.so)}`;
     default:
       return b.ten;
   }
@@ -139,7 +152,7 @@ function xemBuoc(ds: readonly Buoc[], chu: string, luu: NhiemVuLuu, td: TienDo, 
     const goc = trangThaiBuoc(b, chu, i, luu, td);
     // "Thi ngay" đạt → mọi bước của chương coi như xong, trừ Sắp có và "Về báo" (R-NHIEM-3)
     const tt: TrangThaiBuoc = xongHet && goc === 'chua' && b.loai !== 'bao' ? 'xong' : goc;
-    return { buoc: b, tt, ten: tenBuoc(b, td) };
+    return { buoc: b, tt, ten: tenBuoc(b, td, luu.su) };
   });
 }
 
@@ -153,11 +166,13 @@ const duDeTra = (bs: readonly BuocXem[]): boolean =>
 export function xemTuyen(luu: NhiemVuLuu, td: TienDo): ChuongXem[] {
   let mo = true;
   return tuyen(luu.mt).map((c) => {
-    const buoc = xemBuoc(c.buoc, c.id, luu, td, !!td.khoa[c.cap]?.dat && c.so >= 1);
+    const buoc = xemBuoc(c.buoc, c.id, luu, td, !!td.khoa[c.cap]?.dat && c.so >= 1 && !c.truyen);
     const daTra = luu.chuong[c.id] !== undefined;
     const choNoiDung = buoc.some((x) => x.buoc.loai === 'thi' && x.tt === 'sap-co');
     const tt: TrangThaiChuong = daTra ? 'xong' : mo ? 'dang' : 'chua-mo';
-    if (!daTra && !choNoiDung) mo = false;
+    // Tuần 2, 3 không chặn; người cũ đã trả Chương 0 cũ → Tuần 1 không chặn (R-TRUYEN-1)
+    const khongChan = c.khongChan === true || (c.id === TUAN_1_NV && luu.chuong[NHAP_MON_CU] !== undefined);
+    if (!daTra && !choNoiDung && !khongChan) mo = false;
     // chương chờ nội dung: "Về báo" chưa làm được → không tính là bước hiện tại
     const hienTai = choNoiDung ? buoc.findIndex((x) => x.tt === 'chua' && x.buoc.loai !== 'bao') : hienTaiCua(buoc);
     return { chuong: c, tt, buoc, hienTai, duTra: !daTra && tt === 'dang' && duDeTra(buoc), choNoiDung };
@@ -171,8 +186,9 @@ export function chuongDangLam(ds: readonly ChuongXem[]): ChuongXem | null {
 
 /** Danh hiệu đã có (thứ tự chương) + đang đeo — mặc định cao nhất (R-NHIEM-8). */
 export function danhHieu(luu: NhiemVuLuu): { daCo: Chuong[]; deo: Chuong | null } {
-  const daCo = CHUONG.filter((c) => luu.chuong[c.id] !== undefined);
-  const chon = luu.deo ? daCo.find((c) => c.id === luu.deo) : undefined;
+  // bản lưu cũ đã trả Chương 0 "Nhập môn" → vẫn có danh hiệu Đệ tử nhập môn (của Tuần 1 — R-NHIEM-8, V-363)
+  const daCo = CHUONG.filter((c) => luu.chuong[c.id] !== undefined || (c.id === TUAN_1_NV && luu.chuong[NHAP_MON_CU] !== undefined));
+  const chon = luu.deo ? daCo.find((c) => c.id === luu.deo || (luu.deo === NHAP_MON_CU && c.id === TUAN_1_NV)) : undefined;
   return { daCo, deo: chon ?? daCo[daCo.length - 1] ?? null };
 }
 
@@ -194,7 +210,8 @@ export function xemViec(v: ViecPhu, luu: NhiemVuLuu, td: TienDo): ViecXem {
 
 /** Việc hiện tại của NPC ở cảnh: việc đầu tiên chưa trả (mở lần lượt); hết → `null`. */
 export function viecCuaNpc(npc: string, canh: string, luu: NhiemVuLuu, td: TienDo): ViecXem | null {
-  const v = VIEC_PHU.find((x) => x.npc === npc && x.canh === canh && luu.phu[x.id] !== 'xong');
+  // việc chờ sự kiện mở (`moKhi` — R-NHIEM-6, việc truyện R-TRUYEN-7) chưa có sự kiện → bỏ qua
+  const v = VIEC_PHU.find((x) => x.npc === npc && x.canh === canh && luu.phu[x.id] !== 'xong' && (!x.moKhi || luu.su.includes(x.moKhi)));
   return v ? xemViec(v, luu, td) : null;
 }
 
@@ -210,6 +227,8 @@ export function dauNpc(npc: string, canh: string, luu: NhiemVuLuu, td: TienDo): 
   if (dang && dang.chuong.giao === npc && canh === 'tong-mon') return '?';
   const v = viecCuaNpc(npc, canh, luu, td);
   if (v?.duTra) return '?';
+  // cảnh truyện đang chờ ở NPC (R-TRUYEN-5)
+  if (canhTai(npc, canh, { luu, bai: td.bai })) return '!';
   if (npc === MAC_ONG_NV && canh === 'tong-mon' && luu.mt === null) return '!';
   if (v && v.tt === 'moi' && v.viec.cap <= (luu.mt ?? 1)) return '!';
   return null;

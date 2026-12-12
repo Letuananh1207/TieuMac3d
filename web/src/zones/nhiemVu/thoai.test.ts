@@ -27,12 +27,20 @@ describe('thoại nhiệm vụ', () => {
   });
 
   it('R-NHIEM-5: Mặc Ông — chương đủ trả → "Thưa thầy, con đã xong chương …"', () => {
-    const l = ap(nvMoi(), { act: 'gap', npc: 'su-phu', canh: 'tong-mon' }, { act: 'muc-tieu', cap: 1 });
-    expect(dau(thoaiNhiemVu(goc('su-phu'), 'tong-mon', l, tienDoTrong()))?.[0]).toBe('Thưa thầy, con đã xong chương Nhập môn');
+    // V-363: Tuần 2 đủ (bài 4 + chào cờ + luyện thanh) → báo Mặc Ông
+    const l = ap(
+      nvMoi(),
+      { act: 'muc-tieu', cap: 1 },
+      { act: 'tra', viec: 'tuan-1', chuong: true },
+      { act: 'su', su: 'truyen:chao-co' },
+      { act: 'su', su: 'truyen:sua-thanh' },
+    );
+    const td = { ...tienDoTrong(), bai: new Set(['h1-04']) };
+    expect(dau(thoaiNhiemVu(goc('su-phu'), 'tong-mon', l, td))?.[0]).toBe('Thưa thầy, con đã xong chương Tuần 2 · Chào cờ');
   });
 
   it('R-NHIEM-1: Mặc Ông — đã chọn → "Việc của con…" nói bước hiện tại + đổi mục tiêu', () => {
-    const l = ap(nvMoi(), { act: 'muc-tieu', cap: 2 }, { act: 'tra', viec: 'nhap-mon', chuong: true });
+    const l = ap(nvMoi(), { act: 'muc-tieu', cap: 2 }, ...['tuan-1', 'tuan-2', 'tuan-3'].map((viec): NvAct => ({ act: 'tra', viec, chuong: true })));
     const d = thoaiNhiemVu(goc('su-phu'), 'tong-mon', l, tienDoTrong());
     expect(dau(d)?.[0]).toBe('Việc của con bây giờ là gì ạ?');
     expect(cau(d, 'nv-viec')?.text).toContain('Mục tiêu của cháu: HSK 2. Chương 1 · Bộ thủ');

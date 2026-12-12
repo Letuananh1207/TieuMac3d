@@ -81,7 +81,10 @@ import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
 import { gioiLucVao } from './gioiTinh';
 import { MoDau, moDauLucVao, specMoDau } from './moDau';
+import { Truyen } from './truyen';
+import { theViecDau } from './ui/moDau';
 import { VongHoc } from './vongHoc';
+import { dauAnCua } from './zones/vongHoc';
 import { theTienDo } from './zones/lopVungView';
 import { LopHoc } from './lopHoc';
 import { SachMauGhep } from './sachMauGhep';
@@ -554,6 +557,8 @@ async function boot(): Promise<void> {
       if (c && doiQua.handles(c) && runner) { const { npc, name } = runner.dialog; afterSay = () => void doiQua.act(c, npc, name); } // chủ trò: Đổi quà (R-DIEM-5)
       const nvSau = runner ? nhiemVu.chon(c, runner.dialog.npc) : null; // nhiệm vụ: mục tiêu, trả chương, việc phụ, câu đố (R-NHIEM-1…7)
       if (nvSau) afterSay = nvSau;
+      const trSau = runner ? truyen.chon(c, runner.dialog.npc) : null; // truyện Hồi 1: chấm, hết phần, chọn viện, hỏi / chào (R-TRUYEN-*)
+      if (trSau) afterSay = trSau;
       return runner?.choose(i) ?? null;
   };
   const dongThoai = (): void => {
@@ -576,7 +581,12 @@ async function boot(): Promise<void> {
   // thoại gọn (V-315): câu chào xoay vòng, ≤ 3 nút, nhiệm vụ chỉ khi NPC có việc — zones/thoaiGon.ts
   let lanChao = 0;
   let epViec: 'khong' | null = null; // chụp so: ép "không có việc" (`__hocXaThoai.mo(id, 'khong')`)
-  const moiNoi = (d: Dialog): Dialog => xungHoDialog(gonThoai(d, epViec ? null : nhiemVu.viecTai(d.npc), lanChao++), gioi);
+  const moiNoiGon = (d: Dialog): Dialog => truyen.them(xungHoDialog(gonThoai(d, epViec ? null : nhiemVu.viecTai(d.npc), lanChao++), gioi));
+  // Hồi 1 (V-363): NPC có cảnh truyện đang chờ → mở thẳng cảnh (R-TRUYEN-5) — truyen.ts
+  const moiNoi = (d: Dialog): Dialog => {
+    const tr = truyen.dialog(d.npc);
+    return tr ? xungHoDialog(tr, gioi) : moiNoiGon(d);
+  };
   const talk = new TalkButton((d) => startTalk(moiNoi(d)));
   // thử tay / chụp so (V-315): `__hocXaThoai.mo('tieu-nhi')` — đứng trước NPC rồi mở thoại như bấm "Nói chuyện"
   (window as unknown as Record<string, unknown>).__hocXaThoai = {
@@ -683,6 +693,23 @@ async function boot(): Promise<void> {
     open: (d) => startTalk(xungHoDialog(d, gioi)),
     say: (npc, text) => say(npc, text, () => {}),
     ten: (npc) => dialogFor(npc)?.name ?? tenNpcMoiCanh(npc) ?? npc,
+    dauAn: () => dauAnCua(lopHoc.khoa),
+    traXong: (id) => truyen.traXong(id),
+  });
+  // mạch truyện Hồi 1 (V-363, R-TRUYEN-*): cảnh chờ ở NPC, cảnh tự mở, chọn viện, hỏi / chào — truyen.ts
+  const truyen = new Truyen({
+    canh: SCENE.id,
+    nv: nhiemVu,
+    open: (d) => startTalk(xungHoDialog(d, gioi)),
+    say: (npc, text) => say(npc, text, () => {}),
+    ten: (npc) => dialogFor(npc)?.name ?? tenNpcMoiCanh(npc) ?? npc,
+    moThuong: (npc) => {
+      const d = dialogFor(npc);
+      if (d) startTalk(moiNoiGon(d));
+    },
+    vaoLop: () => lopHoc.moLopVung(1),
+    theChuong: (v) => theViecDau(v, () => nvHud.khungDich, () => nvHud.quangKhung()),
+    ban: () => talking || paused || loading.active || moDau.dangThoai,
   });
   // vòng học thầy vùng (V-353): Lão Trúc ở Học Đường đọc Sổ tiến độ, "Vào lớp" HSK 1–2 (V-360) — vongHoc.ts
   const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap });
@@ -825,7 +852,7 @@ async function boot(): Promise<void> {
   tuVat = vat;
   await lopHoc.load(); // khoá học đã lưu — thoại Mặc Ông, chứng chỉ (R-LOP-6)
   vongHoc.preview(params, lopHoc); // ?lop-vung=… — bản thử màn lớp thầy vùng (chụp so thiết kế, không lưu)
-  void nhiemVu.init(); // tuyến nhiệm vụ: bản lưu + đã đến cảnh này + tiến độ (R-NHIEM-3/10)
+  void nhiemVu.init().then(() => truyen.vaoCanh()); // tuyến nhiệm vụ: bản lưu + đã đến cảnh này + tiến độ (R-NHIEM-3/10); cảnh truyện tự mở (R-TRUYEN-5)
   await sachMau.load(); // đồ đã có / đang mặc (R-TP-6)
   // ?lop=6[&buoc=giang|tam-dung|hoi|sai|het] · ?lop=thi — thử buổi giảng ngồi sẵn (chụp so thiết kế BuoiGiang-*); chỉ gỡ lỗi
   const lopThu = params.get('lop');

@@ -23,9 +23,13 @@ const choChoice = (s: SapCho): DialogChoice => ({ text: s.nut, next: null, actio
  * hiện nhiệm vụ "Lên Học Viện Vũ Môn".
  */
 export const LOI_MO_DAU: readonly string[] = [
-  '{Goi} dậy rồi đấy à? Nắng lên tới ngọn đa rồi kia! Lão là trưởng làng — lão nhìn {goi} lớn lên từng ngày ở Thôn Hạnh Hoa này đấy.',
-  'Cả làng ta ai cũng biết: {goi} sinh ra ở đây, bên ruộng lúa, bên chuồng gà, bên cây đa đầu làng. Nhà {goi} có vườn, có chuồng, ruộng ngay cổng ngõ, ao cá làng thì câu thoải mái — cứ chăm là có ăn, có bán ở chợ quê.',
-  'Nhưng {goi} lớn rồi, phải đi học chữ. Theo đường đất qua cổng làng phía bắc, lên Học Viện Vũ Môn tìm Mặc Ông ở Học Đường. Học xong thì về thăm làng nhé!',
+  'Cháu đấy à? Con trâu nhà cháu vừa chén sạch nửa sào lúa của lão — chén xong còn nhìn lão như thể lão mới là kẻ có lỗi.',
+  'Thôi, lão không bắt đền. Cháu ra ruộng dắt trâu về, rồi ra chợ mua một bó rơm cho lão. Chợ hôm nay có người buôn phương xa — nói thứ tiếng nghe như hát.',
+];
+
+/** Lời Mẹ lúc vừa mở mắt (R-LANG-3, V-363 — kịch bản §9 cảnh 1): một trang, gọi "con". */
+export const LOI_ME: readonly string[] = [
+  '(Tiếng mẹ vọng từ bếp) Dậy chưa con? Con trâu nhà mình lại sang ăn lúa nhà ông Trưởng làng rồi kia! Ra mà xin lỗi người ta đi.',
 ];
 
 /** Thoại 5 NPC làng (R-LANG-9). Mã NPC trùng `npcs[].id` trong đặc tả làng (khi dựng). */

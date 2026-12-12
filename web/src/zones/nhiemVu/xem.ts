@@ -6,7 +6,7 @@
  */
 import { DIEM_TRO } from '../diemTro';
 import { CHUONG, MAC_ONG_NV } from './chuong';
-import { tenCapNv, type Buoc, type Chuong, type MucTieu } from './kieu';
+import { tenCapNv, tenDayDu, type Buoc, type Chuong, type MucTieu } from './kieu';
 import type { NhiemVuLuu } from './luu';
 import { xemTuyen, viecDaNhan, type BuocXem, type ChuongXem, type TienDo, type ViecXem } from './trangThai';
 
@@ -84,7 +84,7 @@ function buocTd(bs: readonly BuocXem[], tenNpc: TenNpc): BuocTd[] {
   });
 }
 
-export const tenChuong = (c: Chuong): string => `Chương ${c.so} · ${c.ten}`;
+export const tenChuong = (c: Chuong): string => tenDayDu(c);
 
 export function viecChuong(c: ChuongXem, tenNpc: TenNpc): ViecTd {
   return {
@@ -306,7 +306,12 @@ export function dichBuoc(b: Buoc, v: Pick<ViecTd, 'giao' | 'canh'>): Dich | null
     case 'diem':
       return NPC_TRO[b.tro] ?? null;
     case 'su':
-      return null; // bán măng: Hái măng tạm cất (V-360) — không còn nơi bán
+      // cảnh truyện: NPC + cảnh (R-TRUYEN-5); bán măng: Hái măng tạm cất (V-360) — không còn nơi bán
+      return b.canh ? { canh: b.canh, ...(b.npc ? { npc: b.npc } : {}) } : null;
+    case 'vien':
+      return { canh: TRAN, npc: 'ninh' };
+    case 'bai':
+      return { canh: TRAN, npc: 'thanh-truc' };
     case 'do':
       return { canh: v.canh, npc: v.giao };
     case 'bao':
@@ -335,6 +340,8 @@ export function donVi(b: Buoc): string {
       return ' sao';
     case 'do':
       return ' câu';
+    case 'dem':
+      return ' lần';
     default:
       return '';
   }
@@ -377,7 +384,13 @@ export function cachLam(b: Buoc, c: CachCtx): string | null {
     case 'diem':
       return `Chơi ${DIEM_TRO[b.tro].ten}${o} để cộng điểm trò.`;
     case 'su':
-      return `${b.ten}${o}.`;
+      return b.npc ? `Tìm ${c.tenNpc(b.npc)}${o} rồi bấm "Nói chuyện".` : `${b.ten}${o}.`;
+    case 'vien':
+      return 'Nói chuyện với Phó viện trưởng Ninh ở Quảng Trường, làm bốn thử thách rồi đánh chuông chọn viện.';
+    case 'bai':
+      return 'Nói chuyện với Lão Trúc ở Học Đường, "Vào lớp", học tới khi bài có dấu ấn.';
+    case 'dem':
+      return `${b.ten}.`;
     case 'do':
       return `Nói chuyện với ${c.giaoTen}${o}, trả lời đúng ${b.so} câu đố.`;
     case 'bao':
@@ -403,12 +416,15 @@ export interface ChuongKhac {
 /** Dòng "Chương khác" (chỉ khi có chương chờ nội dung — R-NHIEM-11): chương chờ + lý do, chương chưa mở + điều kiện. */
 export function chuongKhac(t: TuyenXem, chinh: ViecTd | null): { soCho: number; ds: ChuongKhac[] } {
   const ds: ChuongKhac[] = [];
+  let chan: Chuong | null = null;
   for (const c of t.chuong) {
-    if (c.tt === 'xong' || c.chuong.id === chinh?.id) continue;
     if (c.tt === 'chua-mo') {
-      ds.push({ chuong: c.chuong, loai: 'khoa', chu: `Xong Chương ${c.chuong.so - 1} để mở` });
+      if (c.chuong.id !== chinh?.id) ds.push({ chuong: c.chuong, loai: 'khoa', chu: `Xong ${chan ? tenDayDu(chan) : 'chương trước'} để mở` });
       continue;
     }
+    // chương đang làm đầu tiên có chặn (không phải chương truyện chờ bài) = chương phải xong để mở chương sau
+    if (c.tt === 'dang' && !c.chuong.khongChan && !c.choNoiDung && !chan) chan = c.chuong;
+    if (c.tt === 'xong' || c.chuong.id === chinh?.id) continue;
     const v = t.dang.find((x) => x.id === c.chuong.id);
     if (v?.cho) {
       const sap = c.buoc.find((x) => x.tt === 'sap-co');

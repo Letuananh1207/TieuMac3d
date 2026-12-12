@@ -12,6 +12,7 @@ import { setIntro } from './bridge/introBridge';
 import type { SceneSpec } from './scene/spec';
 import type { Gender } from './zones/gioiTinh';
 import { CANH_TINH_DAY, canhLucVao, choTruongLang, ketThucMoDau, LANG_QUE, moDauCho, trangMoDau, TRUONG_LANG, TU_MO_M } from './zones/moDau';
+import { LOI_ME } from './zones/langThoai';
 import { LANG_QUE_CO_CANH } from './zones/nhiemVu/chuong';
 import { GoiYRaSan, MoMat, theViecDau, ThoaiTrang } from './ui/moDau';
 
@@ -22,12 +23,13 @@ const CHU = {
   raSan: 'Ra sân thôi',
   raSanPhu: 'Trưởng làng đang đợi ngoài ngõ',
   viecNhan: 'Việc đầu tiên',
-  viecChuong: 'Mở đầu',
-  viec: 'Lên Học Viện Vũ Môn',
-  viecCach: 'Theo đường đất qua cổng làng phía bắc, tìm Mặc Ông ở Học Đường.',
-  congLang: 'Cổng làng',
+  viecChuong: 'Tuần 1',
+  viec: 'Ra chợ quê',
+  viecCach: 'Chạm con trâu ngoài ruộng, rồi chào người buôn phương xa ở chợ.',
+  congLang: 'Chợ quê',
 } as const;
 const TEN_TRUONG_LANG = 'Trưởng làng';
+const TEN_ME = 'Mẹ';
 /** HUD ẩn tới 2,4 s kể từ lúc mắt bắt đầu mở (thiết kế A). */
 const HUD_AN_MS = 2400;
 
@@ -109,7 +111,12 @@ export class MoDau {
       void mat.mo();
       window.setTimeout(() => {
         this.host.loading.hold(false);
-        if (this.goiY) this.goiY.shown = true;
+        // V-363: lời Mẹ (một trang) rồi mới "Ra sân thôi"
+        this.host.ban(true);
+        new ThoaiTrang(TEN_ME, 'me', LOI_ME, () => {
+          this.host.ban(false);
+          if (this.goiY) this.goiY.shown = true;
+        }).open();
       }, HUD_AN_MS);
     });
   }

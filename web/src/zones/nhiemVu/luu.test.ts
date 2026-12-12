@@ -43,4 +43,15 @@ describe('lưu nhiệm vụ', () => {
     expect(docNv('hỏng')).toEqual(nvMoi());
     expect(docNv({ mt: 9, gap: [1, 'su-phu@tong-mon'], phu: { a: 'la' } })).toEqual({ ...nvMoi(), gap: ['su-phu@tong-mon'] });
   });
+
+  it('R-NHIEM-10 / R-VIEN-1: chọn viện một lần (rua · song · chep · thac); lần hai → da-xong; mã lạ → bad; bản cũ không có vien đọc được', () => {
+    const l = ap(nvMoi(), { act: 'vien', vien: 'chep' });
+    expect(l.vien).toBe('chep');
+    expect(apNv(l, { act: 'vien', vien: 'rua' }, 100)).toMatchObject({ ok: false, reason: 'da-xong' });
+    expect(docNvAct({ act: 'vien', vien: 'rong' })).toBeNull();
+    expect(docNvAct({ act: 'vien', vien: 'thac' })).toEqual({ act: 'vien', vien: 'thac' });
+    expect(docNv({ mt: 2 }).vien).toBeNull();
+    expect(docNv({ vien: 'song' }).vien).toBe('song');
+    expect(docNv({ vien: 'rong' }).vien).toBeNull();
+  });
 });

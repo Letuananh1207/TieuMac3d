@@ -15,64 +15,66 @@ const moi = (coBai: boolean): KhoaTd => ({ dangKy: false, done: 0, dat: false, c
 const KHOA_MOI: Record<number, KhoaTd> = { 0: moi(true), 1: moi(true), 2: moi(true), 3: moi(false), 4: moi(false) };
 const td = (p: Partial<TienDo> = {}): TienDo => ({ ...tienDoTrong(), khoa: KHOA_MOI, ...p });
 const daTra = (l: NhiemVuLuu, ...ids: string[]) => ap(l, ...ids.map((viec): NvAct => ({ act: 'tra', viec, chuong: true })));
+/** ba chương truyện Hồi 1 (R-TRUYEN-1 — thay Chương 0) */
+const HOI = ['tuan-1', 'tuan-2', 'tuan-3'];
 
 describe('tuyến chính', () => {
-  it('R-NHIEM-2: tuyến = chương 0, 1 + chương các cấp ≤ mục tiêu; chưa chọn → chỉ Chương 0, 1', () => {
-    expect(tuyen(null).map((c) => c.id)).toEqual(['nhap-mon', 'bo-thu']);
-    expect(tuyen(2).map((c) => c.id)).toEqual(['nhap-mon', 'bo-thu', 'hsk-1', 'hsk-2']);
+  it('R-NHIEM-2 / R-TRUYEN-1: tuyến = ba chương truyện + Bộ thủ + chương các cấp ≤ mục tiêu; chưa chọn → chỉ cấp 0', () => {
+    expect(tuyen(null).map((c) => c.id)).toEqual([...HOI, 'bo-thu']);
+    expect(tuyen(2).map((c) => c.id)).toEqual([...HOI, 'bo-thu', 'hsk-1', 'hsk-2']);
     expect(tuyen(7).map((c) => c.id)).toEqual(CHUONG.map((c) => c.id));
   });
 
   it('R-NHIEM-8: danh hiệu theo thang khoa cử', () => {
-    expect(CHUONG.map((c) => c.danhHieu)).toEqual(['Đệ tử nhập môn', 'Đồng sinh', 'Tú tài', 'Cử nhân', 'Cống sĩ', 'Tiến sĩ', 'Thám hoa', 'Bảng nhãn', 'Trạng nguyên']);
+    expect(CHUONG.map((c) => c.danhHieu)).toEqual(['Đệ tử nhập môn', 'Tân sinh dạn miệng', 'Thám tử hành lang', 'Đồng sinh', 'Tú tài', 'Cử nhân', 'Cống sĩ', 'Tiến sĩ', 'Thám hoa', 'Bảng nhãn', 'Trạng nguyên']);
   });
 
-  it('R-NHIEM-2: chương lần lượt — trả chương trước mới mở chương sau', () => {
+  it('R-NHIEM-2 / R-TRUYEN-1: chương lần lượt — Tuần 1 chặn chương sau; Tuần 2, 3 (chờ bài) không chặn', () => {
     const l = ap(nvMoi(), { act: 'muc-tieu', cap: 2 });
-    expect(xemTuyen(l, td()).map((c) => c.tt)).toEqual(['dang', 'chua-mo', 'chua-mo', 'chua-mo']);
-    expect(xemTuyen(daTra(l, 'nhap-mon'), td()).map((c) => c.tt)).toEqual(['xong', 'dang', 'chua-mo', 'chua-mo']);
+    expect(xemTuyen(l, td()).map((c) => c.tt)).toEqual(['dang', 'chua-mo', 'chua-mo', 'chua-mo', 'chua-mo', 'chua-mo']);
+    expect(xemTuyen(daTra(l, 'tuan-1'), td()).map((c) => c.tt)).toEqual(['xong', 'dang', 'dang', 'dang', 'chua-mo', 'chua-mo']);
   });
 
-  it('R-NHIEM-3: Chương 0 — gặp Mặc Ông + chọn mục tiêu → đủ trả', () => {
+  it('R-NHIEM-5 (V-363): gặp Mặc Ông + chọn mục tiêu không còn đủ trả chương đầu — bước kế là học bốn thanh', () => {
     const l = ap(nvMoi(), { act: 'gap', npc: 'su-phu', canh: 'tong-mon' }, { act: 'muc-tieu', cap: 1 });
     const c0 = xemTuyen(l, td())[0];
-    expect(c0.duTra).toBe(true);
-    expect(c0.buoc[c0.hienTai].ten).toBe('Về báo Mặc Ông');
+    expect(c0.duTra).toBe(false);
+    expect(c0.buoc[c0.hienTai].ten).toBe('Học bốn thanh với Mặc Ông');
   });
 
   it('R-NHIEM-3: người cũ có chứng chỉ HSK 1 → chương HSK 1 xong hết, chỉ còn "Về báo"', () => {
-    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), 'nhap-mon', 'bo-thu');
+    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), ...HOI, 'bo-thu');
     const k = { ...KHOA_MOI, 1: { dangKy: true, done: 25, dat: true, coBai: true } };
-    const c = xemTuyen(l, td({ khoa: k }))[2];
+    const c = xemTuyen(l, td({ khoa: k }))[4];
     expect(c.chuong.id).toBe('hsk-1');
     expect(c.duTra).toBe(true);
     expect(c.buoc.filter((b) => b.tt === 'chua').map((b) => b.buoc.loai)).toEqual(['bao']);
   });
 
   it('R-NHIEM-3: bước theo tiến độ tự xong (buổi, vật đã chạm) — không bắt làm lại', () => {
-    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), 'nhap-mon');
+    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), ...HOI);
     const k = { ...KHOA_MOI, 0: { dangKy: true, done: 12, dat: false, coBai: true } };
-    const c = xemTuyen(l, td({ khoa: k, nhat: new Set(['家', '茶', '书', '商店', '桌子']) }))[1];
+    const c = xemTuyen(l, td({ khoa: k, nhat: new Set(['家', '茶', '书', '商店', '桌子']) }))[3];
     expect(c.buoc.map((b) => b.tt)).toEqual(['xong', 'xong', 'xong', 'chua', 'chua', 'chua']);
     expect(c.buoc[c.hienTai].ten).toBe('Học 36 buổi Bộ thủ (12 / 36)');
   });
 
   it('R-NHIEM-4 / V-333: khoá HSK chưa có thầy vùng (coBai false) → bước chưa làm Sắp có, bước đã đạt theo tiến độ cũ vẫn xong', () => {
-    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), 'nhap-mon', 'bo-thu');
-    const chua = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: false, done: 0, dat: false, coBai: false } } }))[2];
+    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), ...HOI, 'bo-thu');
+    const chua = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: false, done: 0, dat: false, coBai: false } } }))[4];
     const tt = (c: typeof chua, loai: string) => c.buoc.filter((b) => b.buoc.loai === loai).map((b) => b.tt);
     expect(tt(chua, 'dang-ky')).toEqual(['sap-co']);
     expect(tt(chua, 'hoc-buoi')).toEqual(['sap-co', 'sap-co']);
     expect(tt(chua, 'thi')).toEqual(['sap-co']);
-    const doDang = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: true, done: 12, dat: false, coBai: false } } }))[2];
+    const doDang = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: true, done: 12, dat: false, coBai: false } } }))[4];
     expect(tt(doDang, 'dang-ky')).toEqual(['xong']);
     expect(tt(doDang, 'hoc-buoi')).toEqual(['xong', 'sap-co']);
-    const dat = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: true, done: 25, dat: true, coBai: false } } }))[2];
+    const dat = xemTuyen(l, td({ khoa: { ...KHOA_MOI, 1: { dangKy: true, done: 25, dat: true, coBai: false } } }))[4];
     expect([...tt(dat, 'dang-ky'), ...tt(dat, 'hoc-buoi'), ...tt(dat, 'thi')]).toEqual(['xong', 'xong', 'xong', 'xong']);
   });
 
   it('R-NHIEM-4: khoá "Đang biên soạn" → Sắp có; kiểm tra Sắp có chặn trả nhưng không chặn chương sau', () => {
-    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 4 }, { act: 'den', canh: 'giang-nam' }), 'nhap-mon', 'bo-thu', 'hsk-1', 'hsk-2');
+    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 4 }, { act: 'den', canh: 'giang-nam' }), ...HOI, 'bo-thu', 'hsk-1', 'hsk-2');
     const ds = xemTuyen(l, td());
     const c3 = ds.find((c) => c.chuong.id === 'hsk-3');
     expect(c3?.choNoiDung).toBe(true);
@@ -103,7 +105,7 @@ describe('tuyến chính', () => {
   it('R-NHIEM-2 (V-360): bản lưu cũ có đã đến / đã gặp / việc phụ ở vùng bỏ → đọc được, không lỗi, không tính lại', () => {
     const cu = ap(nvMoi(), { act: 'muc-tieu', cap: 2 }, { act: 'gap', npc: 'truc-ong', canh: 'rung-truc' }, { act: 'den', canh: 'rung-truc' });
     const l = { ...cu, phu: { ...cu.phu, 'mang-hai-giup': 'nhan' as const } };
-    const ds = xemTuyen(daTra(l, 'nhap-mon', 'bo-thu'), td());
+    const ds = xemTuyen(daTra(l, ...HOI, 'bo-thu'), td());
     const c1 = ds.find((c) => c.chuong.id === 'hsk-1')!;
     expect(c1.tt).toBe('dang');
     expect(c1.buoc[1].tt).toBe('chua'); // chưa gặp Lão Trúc — gặp Măng bà bà cũ không tính
@@ -111,22 +113,23 @@ describe('tuyến chính', () => {
   });
 
   it('R-NHIEM-3: "Thi ngay" đạt Bộ thủ → cả chương xong trừ "Về báo"', () => {
-    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), 'nhap-mon');
+    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 1 }), ...HOI);
     const k = { ...KHOA_MOI, 0: { dangKy: false, done: 0, dat: true, coBai: true } };
-    expect(xemTuyen(l, td({ khoa: k }))[1].duTra).toBe(true);
+    expect(xemTuyen(l, td({ khoa: k }))[3].duTra).toBe(true);
   });
 
-  it('R-NHIEM-8: danh hiệu mặc định cao nhất; đeo được danh hiệu đã có', () => {
+  it('R-NHIEM-8: danh hiệu mặc định cao nhất; đeo được danh hiệu đã có (bản lưu cũ "nhap-mon" vẫn có Đệ tử nhập môn — V-363)', () => {
     const l = daTra(nvMoi(), 'nhap-mon', 'bo-thu');
+    expect(danhHieu(l).daCo.map((c) => c.id)).toEqual(['tuan-1', 'bo-thu']);
     expect(danhHieu(l).deo?.danhHieu).toBe('Đồng sinh');
     expect(danhHieu(ap(l, { act: 'deo', danhHieu: 'nhap-mon' })).deo?.danhHieu).toBe('Đệ tử nhập môn');
     expect(danhHieu(nvMoi()).deo).toBeNull();
   });
 
   it('R-NHIEM-1: đổi mục tiêu xuống — chương vượt mục tiêu ẩn, danh hiệu đã có giữ', () => {
-    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 2 }), 'nhap-mon', 'bo-thu', 'hsk-1', 'hsk-2');
+    const l = daTra(ap(nvMoi(), { act: 'muc-tieu', cap: 2 }), ...HOI, 'bo-thu', 'hsk-1', 'hsk-2');
     const ha = ap(l, { act: 'muc-tieu', cap: 1 });
-    expect(xemTuyen(ha, td()).map((c) => c.chuong.id)).toEqual(['nhap-mon', 'bo-thu', 'hsk-1']);
+    expect(xemTuyen(ha, td()).map((c) => c.chuong.id)).toEqual([...HOI, 'bo-thu', 'hsk-1']);
     expect(danhHieu(ha).deo?.danhHieu).toBe('Cử nhân');
   });
 });
@@ -154,6 +157,7 @@ describe('việc phụ + dấu chỉ đường', () => {
     const n = ap(l, { act: 'nhan', viec: 'tieu-nhi-goi-mon' });
     expect(dauNpc('tieu-nhi', 'tong-mon', n, td())).toBeNull();
     expect(dauNpc('tieu-nhi', 'tong-mon', ap(n, { act: 'su', su: maDo('tieu-nhi-goi-mon', 0) }), td())).toBe('?');
-    expect(dauNpc('su-phu', 'tong-mon', ap(l, { act: 'gap', npc: 'su-phu', canh: 'tong-mon' }), td())).toBe('?');
+    // V-363: Mặc Ông có cảnh bốn thanh đang chờ → "!" (R-TRUYEN-5)
+    expect(dauNpc('su-phu', 'tong-mon', ap(l, { act: 'gap', npc: 'su-phu', canh: 'tong-mon' }), td())).toBe('!');
   });
 });

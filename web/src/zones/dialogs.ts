@@ -6,6 +6,7 @@ import { placeName } from './journeyMap';
 import { LONG_CUNG_DIALOGS } from './longCungThoai';
 import { CHU_TRO_DIALOGS, doiQuaChoice } from './chuTroThoai';
 import { LANG_DIALOGS } from './langThoai';
+import { TRUYEN_DIALOGS } from './truyen/thoaiNen';
 import { thayThungTrucDialog } from './vongHocThoai';
 
 /** vùng học bài từ: tên lấy từ bản đồ (R-HANH-1), không viết cứng */
@@ -19,7 +20,7 @@ export interface DialogChoice {
   /** đóng khung thoại rồi làm việc này: `journey` = La đại thúc (trận sư) đọc tiến độ hành trình (R-NPC-5); `sach-mau` = Tô đại nương mở Sách mẫu trang phục (R-TP-7 — `sachMauGhep.ts`); `alms` = cho
    *  Tiểu Líu Lo 5 văn rồi nghe tin đồn (R-NPC-6, R-TIEN-8); `gio` = Lão Canh đọc giờ hiện tại (R-NPC-7); `lop` = việc của lớp
    *  học với Mặc Ông (R-LOP-2 — `zones/lopHocThoai.ts`) */
-  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro' | 'doi-qua' | 'nhiem-vu' | 'cho-que' | 'ban-mang';
+  action?: 'journey' | 'alms' | 'gio' | 'mini' | 'lop' | 'sach-mau' | 'tap-hoa' | 'tro' | 'doi-qua' | 'nhiem-vu' | 'cho-que' | 'ban-mang' | 'truyen';
   /** sạp chợ quê cho `action: 'cho-que'` (R-LANG-5 — `zones/choQue.ts` `SAP_CHO`): mở bảng của sạp đó (ghép khi làng có cảnh) */
   sap?: string;
   /** việc nhiệm vụ cho `action: 'nhiem-vu'` (R-NHIEM-1…7 — `zones/nhiemVu/thoai.ts`, ghép `web/src/nhiemVu.ts`): chọn mục tiêu ·
@@ -36,6 +37,10 @@ export interface DialogChoice {
   troCach?: boolean;
   /** "Đổi quà" của chủ trò cho `action: 'doi-qua'` (R-DIEM-5 — `doiQua.ts`): mã trò có quỹ điểm (`DIEM_TRO`) */
   qua?: string;
+  /** cảnh truyện Hồi 1 cho `action: 'truyen'` (R-TRUYEN-2/5, R-VIEN-2 — `zones/truyen/canh.ts`, ghép `truyen.ts`): `q` mã câu hỏi + `dung`
+   *  (chấm lần trả lời đầu), `tag` chuông của Lễ Bốn Chuông, `het` = hết phần (đóng khung → phần sau), `vien` = viện chọn, `hoi` / `chao` =
+   *  hỏi "请问" / chào "你好" một NPC (việc truyện — R-TRUYEN-7) */
+  tr?: { q?: string; dung?: boolean; tag?: string; het?: true; vien?: string; hoi?: true; chao?: true };
   /** nút nhiệm vụ nổi bật ở thoại gọn (V-315 — `thoaiGon.ts`) */
   noiBat?: boolean;
 }
@@ -300,6 +305,7 @@ export const DIALOGS: Dialog[] = [
   ...LONG_CUNG_DIALOGS, // chủ trò Long Cung (V-264)
   ...CHU_TRO_DIALOGS, // Cầm Nương (đàn) — chủ trò đổi quà (V-265); Kỳ Muội (cờ) ở trên
   ...LANG_DIALOGS, // Thôn Hạnh Hoa (V-335 đợt 1, R-LANG-9)
+  ...TRUYEN_DIALOGS, // 10 NPC Hồi 1 — thoại nền (R-NPC-16, V-363)
   thayThungTrucDialog(), // Lão Trúc ở Học Đường — Sổ tiến độ thay lúc mở (`web/src/vongHoc.ts`, R-VONG-5)
 ];
 

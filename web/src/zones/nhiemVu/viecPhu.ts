@@ -4,12 +4,15 @@
  * Chữ Hán chỉ ở từ cần nhặt / câu đố (nội dung học — R-HUD-4). Thứ tự trong mảng = thứ tự mở trong một NPC.
  */
 import { LANG_VIEC_PHU } from '../langThoai';
+import { VIEC_TRUYEN } from '../truyen/mach';
 import type { ViecPhu } from './kieu';
 
 const TRAN = 'tong-mon';
 const LONG = 'bong-lai';
 
 export const VIEC_PHU: readonly ViecPhu[] = [
+  // việc truyện Hồi 1 (R-TRUYEN-7) — đứng trước để mở trước việc cũ của cùng NPC (Trưởng làng)
+  ...VIEC_TRUYEN,
   // Tiểu Mặc — bé, xưng "Tiểu Mặc", gọi "{goi}"
   {
     id: 'tieu-mac-tim-chu',

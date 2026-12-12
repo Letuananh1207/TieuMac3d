@@ -1,9 +1,10 @@
 /**
  * Dạng lưu của tuyến nhiệm vụ (R-NHIEM-10 — Flutter khoá `nhiem-vu.tuyen`, chép ở `app/lib/journey/nhiem_vu.dart`; trình duyệt: ví
  * thử `TrialWallet.nv`). Chỉ lưu thứ **không tính lại được** từ tiến độ học: mục tiêu, sự kiện (gặp / đến / bán măng / câu đố xong),
- * việc phụ đã nhận / trả, chương đã trả (ngày giờ VN), danh hiệu đang đeo. Thao tác `nhiemVuAct` (docs/bridge.md) áp bằng `apNv`.
+ * việc phụ đã nhận / trả, chương đã trả (ngày giờ VN), danh hiệu đang đeo, viện đã chọn (R-VIEN-2 — Vảy không lưu, R-VIEN-3). Thao tác `nhiemVuAct` (docs/bridge.md) áp bằng `apNv`.
  * Thuần.
  */
+import { laVien, type VienMa } from '../truyen/vien';
 import { laMucTieu, type MucTieu } from './kieu';
 
 export interface NhiemVuLuu {
@@ -21,9 +22,11 @@ export interface NhiemVuLuu {
   chuong: Record<string, number>;
   /** danh hiệu đang đeo (mã chương); `null` = mặc định cao nhất */
   deo: string | null;
+  /** viện đã chọn ở Lễ Bốn Chuông; `null` = chưa (bản lưu cũ không có → `null`) */
+  vien: VienMa | null;
 }
 
-export const nvMoi = (): NhiemVuLuu => ({ mt: null, gap: [], den: [], su: [], phu: {}, chuong: {}, deo: null });
+export const nvMoi = (): NhiemVuLuu => ({ mt: null, gap: [], den: [], su: [], phu: {}, chuong: {}, deo: null, vien: null });
 
 /** Mã hợp lệ: chữ thường, số, `-`, `@`, `:`, `#` (≤ 80 ký tự). Flutter kiểm cùng dạng. */
 const MA = /^[a-z0-9][a-z0-9@:#-]{0,79}$/;
@@ -52,6 +55,7 @@ export function docNv(raw: unknown): NhiemVuLuu {
     phu,
     chuong,
     deo: laMaNv(o.deo) ? o.deo : null,
+    vien: laVien(o.vien) ? o.vien : null,
   };
 }
 
@@ -63,7 +67,8 @@ export type NvAct =
   | { act: 'su'; su: string }
   | { act: 'nhan'; viec: string }
   | { act: 'tra'; viec: string; chuong?: boolean }
-  | { act: 'deo'; danhHieu: string | null };
+  | { act: 'deo'; danhHieu: string | null }
+  | { act: 'vien'; vien: VienMa };
 
 export type NvKetQua = { ok: true; luu: NhiemVuLuu } | { ok: false; reason: 'bad' | 'da-xong' | 'chua-nhan' };
 
@@ -99,6 +104,10 @@ export function apNv(l: NhiemVuLuu, a: NvAct, today: number): NvKetQua {
     case 'deo':
       if (a.danhHieu === null) return { ok: true, luu: { ...l, deo: null } };
       return laMaNv(a.danhHieu) && l.chuong[a.danhHieu] !== undefined ? { ok: true, luu: { ...l, deo: a.danhHieu } } : { ok: false, reason: 'bad' };
+    case 'vien':
+      // chọn một lần (đổi viện ở Lễ Khai Giảng năm sau — chưa có ở thử kín, R-VIEN-2)
+      if (!laVien(a.vien)) return { ok: false, reason: 'bad' };
+      return l.vien !== null ? { ok: false, reason: 'da-xong' } : { ok: true, luu: { ...l, vien: a.vien } };
   }
 }
 
@@ -131,6 +140,8 @@ export function docNvAct(v: unknown): NvAct | null {
     }
     case 'deo':
       return o.danhHieu === null ? { act: 'deo', danhHieu: null } : laMaNv(o.danhHieu) ? { act: 'deo', danhHieu: o.danhHieu } : null;
+    case 'vien':
+      return laVien(o.vien) ? { act: 'vien', vien: o.vien } : null;
     default:
       return null;
   }

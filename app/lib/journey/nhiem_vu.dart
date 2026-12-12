@@ -11,9 +11,14 @@ bool laMaNv(Object? v) => v is String && _ma.hasMatch(v);
 
 bool _laMucTieu(Object? v) => v is int && v >= 1 && v <= 7;
 
-/// Bản lưu nhiệm vụ: mục tiêu (1…7, 7 = HSK 7–9; `null` = chưa chọn), sự kiện, việc phụ, chương đã trả, danh hiệu đang đeo.
+/// Bốn viện (R-VIEN-1, V-363): Rùa · Sóng · Chép · Thác.
+const maVien = ['rua', 'song', 'chep', 'thac'];
+bool laVien(Object? v) => v is String && maVien.contains(v);
+
+/// Bản lưu nhiệm vụ: mục tiêu (1…7, 7 = HSK 7–9; `null` = chưa chọn), sự kiện, việc phụ, chương đã trả, danh hiệu đang đeo, viện
+/// (R-VIEN-1 — `null` = chưa qua Lễ Bốn Chuông).
 class NhiemVuLuu {
-  const NhiemVuLuu({this.mt, this.gap = const [], this.den = const [], this.su = const [], this.phu = const {}, this.chuong = const {}, this.deo});
+  const NhiemVuLuu({this.mt, this.gap = const [], this.den = const [], this.su = const [], this.phu = const {}, this.chuong = const {}, this.deo, this.vien});
 
   final int? mt;
   final List<String> gap;
@@ -22,6 +27,7 @@ class NhiemVuLuu {
   final Map<String, String> phu;
   final Map<String, int> chuong;
   final String? deo;
+  final String? vien;
 
   static const empty = NhiemVuLuu();
 
@@ -51,12 +57,13 @@ class NhiemVuLuu {
       phu: phu,
       chuong: chuong,
       deo: laMaNv(raw['deo']) ? raw['deo'] as String : null,
+      vien: laVien(raw['vien']) ? raw['vien'] as String : null,
     );
   }
 
-  Map<String, Object?> toJson() => {'mt': mt, 'gap': gap, 'den': den, 'su': su, 'phu': phu, 'chuong': chuong, 'deo': deo};
+  Map<String, Object?> toJson() => {'mt': mt, 'gap': gap, 'den': den, 'su': su, 'phu': phu, 'chuong': chuong, 'deo': deo, 'vien': vien};
 
-  NhiemVuLuu _with({int? mt, List<String>? gap, List<String>? den, List<String>? su, Map<String, String>? phu, Map<String, int>? chuong, String? deo, bool boDeo = false}) =>
+  NhiemVuLuu _with({int? mt, List<String>? gap, List<String>? den, List<String>? su, Map<String, String>? phu, Map<String, int>? chuong, String? deo, bool boDeo = false, String? vien}) =>
       NhiemVuLuu(
         mt: mt ?? this.mt,
         gap: gap ?? this.gap,
@@ -65,6 +72,7 @@ class NhiemVuLuu {
         phu: phu ?? this.phu,
         chuong: chuong ?? this.chuong,
         deo: boDeo ? null : (deo ?? this.deo),
+        vien: vien ?? this.vien,
       );
 }
 
@@ -118,6 +126,10 @@ NvKetQua apNv(NhiemVuLuu l, Map<String, Object?> a, int today) {
       final dh = a['danhHieu'];
       if (dh == null) return NvGhi(l._with(boDeo: true));
       return laMaNv(dh) && l.chuong.containsKey(dh) ? NvGhi(l._with(deo: dh as String)) : NvTuChoi('bad');
+    case 'vien':
+      if (!laVien(a['vien'])) return NvTuChoi('bad');
+      if (l.vien != null) return NvTuChoi('da-xong');
+      return NvGhi(l._with(vien: a['vien'] as String));
     default:
       return NvTuChoi('bad');
   }
