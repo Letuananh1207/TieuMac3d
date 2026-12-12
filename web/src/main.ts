@@ -742,6 +742,7 @@ async function boot(): Promise<void> {
       moHaiChuong(o, chon);
     },
     huyHieu: (v) => datHuyHieuTen(el('nameTag'), v),
+    diCanh: (c) => travel(c, 'vong'), // "Ra bến đò" → Học Viện (R-TRUYEN-5, L-?1)
   });
   const cumChuong = new CumChuong(() => truyen.tiepLe());
   // vòng học thầy vùng (V-353): Lão Trúc ở Học Đường đọc Sổ tiến độ, "Vào lớp" HSK 1–2 (V-360) — vongHoc.ts
@@ -1102,7 +1103,7 @@ async function boot(): Promise<void> {
       player.stopEmote();
     },
     openMap: () => openMap('thanh'),
-    goHome: () => travel(HOME_TRIP, 'thanh'), // về Thôn Hạnh Hoa, trước cổng ngõ (R-HANH-7 — V-335)
+    goHome: () => travel(truyen.noiVeNha() ?? HOME_TRIP, 'thanh'), // về Thôn Hạnh Hoa, trước cổng ngõ; bước Đêm đầu → Nhà của ta (R-HANH-7 — V-335, L-?1)
     // ô cuối thanh = Sổ từ (V-153)
     openSoTu: () => tuVat?.openSoTu(),
     soTuOpen: () => !!tuVat?.soTuOpen,

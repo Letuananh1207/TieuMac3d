@@ -39,7 +39,7 @@
 |---|---|---|---|---|---|
 | Mở đầu · tỉnh dậy | Mẹ | (Tiếng mẹ vọng từ bếp) Dậy chưa con? Con trâu nhà mình lại sang ăn lúa nhà ông Trưởng làng rồi kia! Ra mà xin lỗi người ta đi. |  |  |  |
 | Mở đầu · con trâu | Trưởng làng | Cháu đấy à? Con trâu nhà cháu vừa chén sạch nửa sào lúa của lão — chén xong còn nhìn lão như thể lão mới là kẻ có lỗi. |  |  |  |
-| Mở đầu · con trâu | Trưởng làng | Thôi, lão không bắt đền. Cháu ra ruộng dắt trâu về, rồi ra chợ mua một bó rơm cho lão. Chợ hôm nay có người buôn phương xa — nói thứ tiếng nghe như hát. |  |  |  |
+| Mở đầu · con trâu | Trưởng làng | Thôi, lão không bắt đền. Cháu ra ruộng vỗ đầu con trâu một cái cho nó chừa, rồi ra chợ mua một bó rơm cho lão. Chợ hôm nay có người buôn phương xa — nói thứ tiếng nghe như hát. |  |  |  |
 | nguoi-buon (Người buôn phương xa · lang-que) | Người buôn phương xa | Hàng phương xa đây! | 你好！ | nǐ hǎo! | xin chào |
 | nguoi-buon (Người buôn phương xa · lang-que) | (lời kể) | (Lũ trẻ làng nhại loạn cả thanh: "Nỉ hào! Nì hạo!" Người buôn quay sang, chỉ đúng vào mình.) |  |  |  |
 | nguoi-buon (Người buôn phương xa · lang-que) | Người buôn phương xa |  | 你好！ | nǐ hǎo! | xin chào |

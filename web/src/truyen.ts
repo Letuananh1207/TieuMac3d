@@ -21,7 +21,7 @@ import type { NvAct } from './zones/nhiemVu/luu';
 import { amThoaiPath } from './zones/truyen/am';
 import { su, TEN_NPC_TRUYEN, type CanhTruyen, type Phan } from './zones/truyen/hoi1';
 import { loiChao, loiHoi, loiSauVien, NUT_CHAO, NUT_HOI, THE_CHUONG } from './zones/truyen/hoi1Sau';
-import { canhTai, canhTuDong, demSu, HOI_CAN, quyOCong, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
+import { canhTai, canhTuDong, demSu, HOI_CAN, noiVeNha, quyOCong, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
 import { taoLuot, type Luot } from './zones/truyen/ngheThanh';
 import { moRongCanh, type TheCanh } from './zones/truyen/theCanh';
 import { CHAO_CAN, demLoiChao, haiChuong, laVien, MA_VIEN, trangBonChuong, vienTheoMa, type HaiChuong, type TrangChuong, type VienMa } from './zones/truyen/vien';
@@ -76,6 +76,8 @@ export interface TruyenHost {
   haiChuong(o: HaiChuong, chon: (v: VienMa) => void): void;
   /** huy hiệu viện cạnh nhãn tên; `null` = chưa có viện */
   huyHieu(v: VienMa | null): void;
+  /** đi thẳng tới cảnh 3D [canh] (màn tải thường) — hết cảnh có `diSau` (cá chép "Ra bến đò" → Học Viện) */
+  diCanh(canh: string): void;
 }
 
 /** Thẻ "Hai chuông gọi con" mở sau chuông thứ tư (thiết kế: 0,8 s). */
@@ -121,6 +123,13 @@ export class Truyen {
   moTai(npc: string): boolean {
     const c = canhTai(npc, this.host.canh, this.trang);
     if (!c) return false;
+    // Lễ Bốn Chuông đóng giữa chừng → nói lại = làm tiếp phần dở, giữ chuông đã xong (người dùng 2026-12-12 — R-VIEN-2, L-?1)
+    const d = this.dang;
+    if (d?.c.id === c.id && c.phan.some((p) => p.k === 'vien')) {
+      this.veChuong();
+      this.mo();
+      return true;
+    }
     this.dang = { c: moRongCanh(c, this.ten(c.npc)), phan: 0, dau: new Map(), luot: [] };
     this.veChuong();
     this.mo();
@@ -189,6 +198,11 @@ export class Truyen {
   /** Chạm cụm 4 chuông: đang lễ, rảnh → mở lại phần đang làm. */
   tiepLe(): void {
     if (this.dang && !this.host.ban()) this.mo();
+  }
+
+  /** Nút Về nhà: bước "Đêm đầu" → vào thẳng Nhà của ta (R-HANH-7, L-?1); `null` = về Thôn Hạnh Hoa như thường. */
+  noiVeNha(): string | null {
+    return noiVeNha(this.trang);
   }
 
   /** Trả chương xong (`nhiemVu.ts`): Tuần 1 → thẻ chương mới (R-TRUYEN-7). */
@@ -357,6 +371,7 @@ export class Truyen {
     if (c.id === 'an-bon-thanh' && this.host.nv.luu.mt === null) this.moThuongKhiRanh(c.npc);
     if (c.id === 'lop-dau') this.host.vaoLop();
     await this.host.nv.lamMoi();
+    if (c.diSau) this.host.diCanh(c.diSau); // "Ra bến đò" → Học Viện, cảnh đò tự mở (R-TRUYEN-5, L-?1) — sau khi đã ghi
   }
 
   private moThuongKhiRanh(npc: string): void {

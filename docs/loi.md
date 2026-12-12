@@ -21,84 +21,109 @@ Mức độ:
 
 ### L-?1 · Cụm 4 chuông bị khung thoại che ở màn ngang (chân dung NPC đè nhãn chuông)
 
-- Trạng thái: mới · Mức độ: khó chịu (che tiến độ lễ) · Phần: Lễ Bốn Chuông `ui/leBonChuong.ts`, khung thoại · Quy tắc: R-VIEN-1
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (che tiến độ lễ) · Phần: Lễ Bốn Chuông `ui/leBonChuong.ts`, khung thoại · Quy tắc: R-VIEN-1
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
 - Các bước: 1. Vào Lễ Bốn Chuông, nói với Ninh 2. Đang có khung thoại, nhìn cụm chuông dưới bản đồ nhỏ
 - Mong đợi / thực tế: cụm chuông đọc được / chân dung che nhãn chuông
 - Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/` `21b-sau-bo-qua.png`
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: cụm chuông (`#leChuong`) đặt cố định dưới chỗ bản đồ nhỏ (ngang: 16 + 128 + 10 px); lúc thoại bản đồ nhỏ ẩn nhưng cụm vẫn ở đó, khung thoại tiếng Trung ở màn ngang 390 cao chồm lên (chân dung trồi 36 px trên khung) → đè nhãn chuông.
+- Code: `web/src/ui/leBonChuong.css` — màn ngang, `body.talking` → cụm lên chỗ bản đồ nhỏ (top 12 + vùng an toàn); không đổi hình / thành phần.
+- Test: chưa khoá được bằng test (CSS bố cục — chụp headless / máy).
+- Thử máy: màn ngang, Lễ Bốn Chuông, đang hỏi Chuông Chép → cụm chuông nằm góc trên trái chỗ bản đồ nhỏ, chân dung Ninh không đè nhãn Rùa / Sóng / Chép / Thác; đóng thoại → cụm về dưới bản đồ nhỏ. Còn lỗi: gửi ảnh.
 
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
 ### L-?1 · Cảnh đò mở khi đã đứng giữa phố Học Viện; nút cuối thẻ ghi "Tiếp" thay "Lên cổng"; "Ra bến đò" không dẫn đi đâu
 
-- Trạng thái: mới · Mức độ: khó chịu (lệch mạch truyện) · Phần: truyện Hồi 1 `truyen.ts`, `zones/truyen/hoi1.ts`, `theCanh.ts` · Quy tắc: R-TRUYEN-3, R-TRUYEN-1
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (lệch mạch truyện) · Phần: truyện Hồi 1 `truyen.ts`, `zones/truyen/hoi1.ts`, `theCanh.ts` · Quy tắc: R-TRUYEN-3, R-TRUYEN-1
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
 - Các bước: 1. Xong cảnh cá chép, bấm "Ra bến đò" 2. Tự đi cổng nam làng tới Học Viện
 - Mong đợi / thực tế: đò mở ở bến / cổng, nút cuối "Lên cổng", "Ra bến đò" dẫn đường / thoại Càng "trên đò" hiện trên nền phố, nút "Tiếp", "Ra bến đò" không làm gì
 - Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: (1) cảnh đò tự mở khi vào cảnh `tong-mon` bất kể tới bằng đường nào, còn "Ra bến đò" (nút cuối cảnh cá chép) chỉ đóng khung — người chơi phải tự đi bộ qua cổng làng, tới nơi đã đứng giữa phố; (2) nhịp cuối cảnh đò có `the` nên thành thẻ cảnh chuyển, `theTuNhip` bỏ mất `nut` → thẻ cuối chỉ "Tiếp".
+- Code: `zones/truyen/hoi1.ts` (cảnh có `diSau` — cá chép → `tong-mon`), `truyen.ts` (hết cảnh có `diSau` → `host.diCanh`, sau khi đã ghi), `main.ts` (`diCanh` = `travel(…, 'vong')` — tới chỗ xuất phát cổng xuống núi, đò tự mở), `zones/truyen/theCanh.ts` + `ui/theCanh.ts` (thẻ mang `nut` → chữ nút Tiếp).
+- Luật: R-TRUYEN-5 (Ra bến đò đưa thẳng tới Học Viện), R-TRUYEN-3 (chữ nút của nhịp trên thẻ).
+- Test: `web/src/truyen.test.ts` — `'R-TRUYEN-5 (L-?1): hết cảnh cá chép ("Ra bến đò") → đi thẳng tới Học Viện'`; `zones/truyen/hoi1.test.ts` — `'R-TRUYEN-5 (L-?1): "Ra bến đò" …'`, `'R-TRUYEN-3 (L-?1): thẻ cuối cảnh đò mang nút của nhịp — "Lên cổng" …'`.
+- Thử máy: máy mới, xong cảnh cá chép bấm "Ra bến đò" → màn tải Học Viện, đứng ở cổng xuống núi, chuỗi thẻ đò mở; thẻ cuối nút "Lên cổng". Còn lỗi: gửi ảnh.
 
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
 ### L-?1 · Khung nhiệm vụ ghi "Nhập môn" khi chưa chọn mục tiêu, thay vì "Tuần 1 · Ngược dòng"
 
-- Trạng thái: mới · Mức độ: nhỏ · Phần: nhiệm vụ `ui/nhiemVuKhung.ts:130` · Quy tắc: R-NHIEM-10
+- Trạng thái: xong · Mức độ: nhỏ · Phần: nhiệm vụ `ui/nhiemVuKhung.ts:130` · Quy tắc: R-NHIEM-10
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
 - Các bước: 1. Hồi 1 trước khi chọn mục tiêu HSK 2. Xem khung nhiệm vụ góc màn
 - Mong đợi / thực tế: "Tuần 1 · Ngược dòng" / "Nhập môn"
 - Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: trạng thái "chưa chọn mục tiêu" của khung (`khungXem`) không mang tên chương, `ui/nhiemVuKhung.ts` gán cứng tiêu đề "Nhập môn" (từ trước V-363 — Chương 0 đã thay bằng Tuần 1).
+- Code: `zones/nhiemVu/xem.ts` (trạng thái `chua-muc-tieu` thêm `ten` = tên chương đang làm, không có → "Nhập môn"), `ui/nhiemVuKhung.ts:130` dùng `k.ten`.
+- Luật: R-NHIEM-11 (tiêu đề = tên chương truyện đang làm).
+- Test: `zones/nhiemVu/xem.test.ts` — `'R-NHIEM-11 (L-?1): chưa chọn mục tiêu → tiêu đề khung = tên chương truyện đang làm "Tuần 1 · Ngược dòng", không "Nhập môn"'`.
+- Thử máy: máy mới → khung góc màn tiêu đề "Tuần 1 · Ngược dòng".
 
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
 ### L-?1 · Lệch lời: Trưởng làng bảo "dắt trâu về" mà bước là "Chạm con trâu", thẻ 牛 ghi nghĩa "bò"; ô "Nói theo" mang chân dung NPC dù tới lượt người chơi
 
-- Trạng thái: mới · Mức độ: nhỏ · Phần: `zones/truyen/hoi1.ts`, thẻ học từ vật, `ui/thoaiTrung.ts` · Quy tắc: R-TRUYEN-2
+- Trạng thái: chờ thử máy (phần lời); ô Nói theo chờ thiết kế · Mức độ: nhỏ · Phần: `zones/truyen/hoi1.ts`, thẻ học từ vật, `ui/thoaiTrung.ts` · Quy tắc: R-TRUYEN-2
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
 - Các bước: 1. Cảnh con trâu 2. Bước Nói theo bất kỳ
 - Mong đợi / thực tế: lời khớp bước, 牛 = "trâu, bò"; ô Nói theo mang chân dung người chơi / lệch như trên
 - Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: lời mở đầu Trưởng làng (`zones/langThoai.ts` `LOI_MO_DAU`) viết "dắt trâu về" từ trước khi bước thành "Chạm con trâu"; từ nạp sẵn 牛 (`zones/sach/napSan.ts`) nghĩa "bò". Ô Nói theo: `ui/thoaiTrung.ts` cố ý dùng chân dung NPC của khung (`nguoi(undefined)`) — **đúng thiết kế** 2026-12-12.3 (`ThoaiTrung-noi-cho-ngang`: bảng tên "Trưởng làng").
+- Code: lời → "Cháu ra ruộng vỗ đầu con trâu một cái cho nó chừa, rồi…" (cả bảng duyệt `docs/tasks/2026-12-12-hoi-1-loi-thoai.md`); 牛 nghĩa "trâu, bò".
+- Luật: R-LANG-3 (lời con trâu khớp bước).
+- Test: `zones/langQue.test.ts` — `'R-TRUYEN-1 (L-?1): lời Trưởng làng khớp bước "Chạm con trâu" (không "dắt trâu về"); thẻ 牛 nghĩa "trâu, bò"'`.
+- **Chưa sửa — chờ thiết kế:** ô Nói theo mang chân dung / bảng tên người chơi là giao diện mới (thiết kế đang vẽ chân dung NPC) → cần phiếu `/ui-apply phieu` (chân dung người chơi trên khung thoại tiếng Trung lúc Nói theo), không dựng tạm.
+- Thử máy: máy mới, nghe Trưởng làng → lời "vỗ đầu con trâu"; chạm trâu → thẻ 牛 "trâu, bò".
 
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
 ### L-?1 · Bước "Đêm đầu": nút "Về nhà" ở Học Viện đưa về Thôn Hạnh Hoa, không vào thẳng Nhà của ta
 
-- Trạng thái: mới · Mức độ: nhỏ (phải đi thêm một chặng) · Phần: về nhà `truyen.ts` / nút Về nhà · Quy tắc: R-TRUYEN-1
+- Trạng thái: chờ thử máy · Mức độ: nhỏ (phải đi thêm một chặng) · Phần: về nhà `truyen.ts` / nút Về nhà · Quy tắc: R-TRUYEN-1
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
 - Các bước: 1. Chọn viện xong, bước "Đêm đầu" 2. Bấm "Về nhà"
 - Mong đợi / thực tế: vào Nhà của ta / về Thôn Hạnh Hoa, phải đi bộ vào nhà
 - Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: nút Về nhà luôn `travel(HOME_TRIP)` = Thôn Hạnh Hoa trước cổng ngõ (R-HANH-7), không biết đang ở bước "Đêm đầu" (cảnh tự mở ở `nha-ta`).
+- Code: `zones/truyen/mach.ts` `noiVeNha` (đang chờ cảnh tự mở ở Nhà của ta → `nha-ta`), `truyen.ts` `noiVeNha()`, `main.ts` `goHome`.
+- Luật: R-HANH-7 (Hồi 1 bước Đêm đầu → vào thẳng Nhà của ta).
+- Test: `zones/truyen/hoi1.test.ts` — `'R-HANH-7 (L-?1): bước Đêm đầu (đã chọn viện, chưa xong đêm đầu) → Về nhà vào thẳng Nhà của ta; khác → không đổi'`.
+- Thử máy: chọn viện xong, ở Học Viện bấm Về nhà → màn tải vào sân Nhà của ta, cảnh đêm đầu tự mở.
 
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.
 
 ### L-?1 · Mở lại Lễ Bốn Chuông: nói lại với Ninh thì về 0/4 (nghe lại Chuông Rùa), chạm cụm chuông thì làm tiếp — hai đường vào khác kết quả
 
-- Trạng thái: mới · Mức độ: khó chịu (mất tiến độ lễ) · Phần: `truyen.ts` (`tiepLe`, moTai Ninh) · Quy tắc: R-TRUYEN-5, R-VIEN-1 — cần người dùng chọn cùng câu "chạm cụm chuông"
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (mất tiến độ lễ) · Phần: `truyen.ts` (`tiepLe`, moTai Ninh) · Quy tắc: R-TRUYEN-5, R-VIEN-1 — cần người dùng chọn cùng câu "chạm cụm chuông"
 - Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
 - Các bước: 1. Lễ Bốn Chuông, xong Chuông Rùa 2. Esc giữa câu hỏi 3. Nói lại với Ninh
 - Mong đợi / thực tế: làm tiếp phần dở / về 0/4
 - Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
 
 **Sửa**
-- Nguyên nhân: …
+- Nguyên nhân: `Truyen.moTai` luôn dựng cảnh mới (phần 0, câu trả lời trống) khi nói với Ninh, còn `tiepLe` (chạm cụm chuông) mở lại phần đang dở → hai đường khác kết quả.
+- Hành vi: người dùng chốt 2026-12-12 — cả hai đường đều làm tiếp phần lễ đang dở; chạm cụm chuông giữ mở tiếp lễ (thay "chỉ đường" của ghi chú thiết kế 2026-12-12.5).
+- Code: `truyen.ts` `moTai` — đang dở đúng Lễ Bốn Chuông → vẽ lại cụm + mở phần đang làm, giữ câu trả lời lần đầu.
+- Luật: R-TRUYEN-5 (ngoại lệ Lễ Bốn Chuông), R-VIEN-2 (đóng giữa lễ, chạm cụm chuông).
+- Test: `web/src/truyen.test.ts` — `'R-TRUYEN-5 (L-?1): Lễ Bốn Chuông — xong Chuông Rùa, Esc giữa câu hỏi, nói lại với Ninh → làm tiếp phần dở (không về 0/4)'`.
+- Thử máy: Lễ Bốn Chuông, xong Chuông Rùa, Esc giữa câu Chuông Sóng → nói lại với Ninh → vào thẳng Chuông Sóng, cụm vẫn 1 / 4; làm lại với chạm cụm chuông → cùng kết quả.
 
 **Lịch sử**
 - 2026-12-12: ghi từ lượt chơi tự động V-363.

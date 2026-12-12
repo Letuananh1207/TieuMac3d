@@ -127,7 +127,7 @@ export class NhiemVuKhung {
     let tieuDe = TIEU_DE;
     const out: HTMLElement[] = [];
     if (k.loai === 'chua-muc-tieu') {
-      tieuDe = 'Nhập môn';
+      tieuDe = k.ten;
       out.push(chuHan('b', 'nvk-viec', k.viec));
     } else if (k.loai === 'dat') out.push(this.o('✓', `Đã đạt mục tiêu HSK ${k.mt === 7 ? '7–9' : k.mt}`, 'Nâng mục tiêu ở Học Đường', 'dat'));
     else if (!k.chinh) out.push(h('div', 'nvk-goi-y', 'NPC có dấu ! đang có việc cho con.'));

@@ -14,7 +14,9 @@
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #leChuong[hidden]{display:none}
 #leChuong:active{transform:scale(.97)}
-@media (orientation:landscape){#leChuong{left:max(16px,calc(var(--sa-left) + 16px));top:calc(16px + var(--minimap) + 10px)}}
+@media (orientation:landscape){#leChuong{left:max(16px,calc(var(--sa-left) + 16px));top:calc(16px + var(--minimap) + 10px)}
+  /* đang thoại: bản đồ nhỏ ẩn → cụm lên chỗ bản đồ, chân dung khung thoại không đè nhãn chuông (L-?1) */
+  body.talking #leChuong{top:max(12px,calc(var(--sa-top) + 12px))}}
 /* cụm chuông chiếm chỗ khung nhiệm vụ trong lúc làm lễ */
 body.le-chuong #nvKhung{display:none}
 body.area-map #leChuong,body.buoi-giang #leChuong,body.decorating #leChuong{display:none}

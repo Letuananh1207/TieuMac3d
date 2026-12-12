@@ -28,6 +28,8 @@ export interface CanhTruyen {
   phan: readonly Phan[];
   /** tự mở khi vào cảnh (không cần nói chuyện — R-TRUYEN-5) */
   tuDong?: true;
+  /** hết cảnh → đi thẳng tới cảnh 3D này (cá chép "Ra bến đò" → Học Viện, cảnh đò tự mở ở chỗ xuất phát — R-TRUYEN-5, L-?1) */
+  diSau?: string;
 }
 
 /** Tên NPC Hồi 1 (khung thoại, sổ nhiệm vụ). */
@@ -74,6 +76,7 @@ export const TUAN_1: readonly CanhTruyen[] = [
     id: 'ca-chep',
     npc: 'truong-lang',
     canh: LANG,
+    diSau: TRAN,
     phan: [
       {
         k: 'thoai',

@@ -6,8 +6,9 @@ import { dungNgheThanh, dungThoai, type Nhip } from './canh';
 import { CAU } from './cau';
 import { su, TEN_NPC_TRUYEN } from './hoi1';
 import { loiSauVien, SAU_LE } from './hoi1Sau';
-import { CANH_HOI_1, canhTai, canhTuDong, quyOCong, VIEC_TRUYEN } from './mach';
+import { CANH_HOI_1, canhTai, canhTuDong, noiVeNha, quyOCong, VIEC_TRUYEN } from './mach';
 import { maAmThanh, taoLuot } from './ngheThanh';
+import { moRongCanh } from './theCanh';
 import { TRUYEN_DIALOGS } from './thoaiNen';
 import { VIEN } from './vien';
 
@@ -185,6 +186,31 @@ describe('mạch Hồi 1 (R-TRUYEN-5/7, R-NPC-16)', () => {
     const l: NhiemVuLuu = { ...voi('ca-chep'), phu: { 'mu-truong-lang': 'nhan' }, su: [su('ca-chep'), 'hoi:a', 'hoi:b'] };
     expect(canhTai('cam-nu', 'tong-mon', t(l))).toBeNull();
     expect(canhTai('cam-nu', 'tong-mon', t({ ...l, su: [...l.su, 'hoi:c'] }))?.id).toBe('goi-ca');
+  });
+
+  it('R-TRUYEN-5 (L-?1): "Ra bến đò" cuối cảnh cá chép đưa thẳng tới Học Viện (cảnh đò tự mở ở chỗ xuất phát — cổng xuống núi)', () => {
+    const ca = CANH_HOI_1.find((c) => c.id === 'ca-chep');
+    const p = ca?.phan[ca.phan.length - 1];
+    const cuoi = p?.k === 'thoai' ? p.nhip[p.nhip.length - 1] : undefined;
+    expect(cuoi && 'nut' in cuoi ? cuoi.nut : undefined).toBe('Ra bến đò');
+    expect(ca?.diSau).toBe('tong-mon');
+    expect(CANH_HOI_1.filter((c) => c.diSau).map((c) => c.id)).toEqual(['ca-chep']);
+  });
+
+  it('R-TRUYEN-3 (L-?1): thẻ cuối cảnh đò mang nút của nhịp — "Lên cổng", không "Tiếp"', () => {
+    const c = CANH_HOI_1.find((x) => x.id === 'do');
+    const p = c ? moRongCanh(c, 'Người lái đò').phan : [];
+    const cuoi = p[p.length - 1];
+    expect(cuoi?.k === 'the' && cuoi.the[cuoi.the.length - 1].nut).toBe('Lên cổng');
+    expect(p[0]?.k === 'the' && p[0].the.every((x) => x.nut === undefined)).toBe(true);
+  });
+
+  it('R-HANH-7 (L-?1): bước Đêm đầu (đã chọn viện, chưa xong đêm đầu) → Về nhà vào thẳng Nhà của ta; khác → không đổi', () => {
+    const a = { ...voi('nguoi-buon', 'ca-chep', 'do', 'cong', 'an-bon-thanh', 'to-hu') };
+    expect(noiVeNha(t(a))).toBeNull();
+    const b = { ...a, vien: 'song' as const };
+    expect(noiVeNha(t(b))).toBe('nha-ta');
+    expect(noiVeNha(t({ ...b, su: [...b.su, su('dem-dau')] }))).toBeNull();
   });
 
   it('mỗi cảnh có NPC tên tiếng Việt; mã cảnh không trùng', () => {

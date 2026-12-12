@@ -61,6 +61,13 @@ describe('mở đầu (R-LANG-3/4)', () => {
     for (const t of LOI_ME) expect(HAN.test(t)).toBe(false);
   });
 
+  it('R-TRUYEN-1 (L-?1): lời Trưởng làng khớp bước "Chạm con trâu" (không "dắt trâu về"); thẻ 牛 nghĩa "trâu, bò"', () => {
+    const loi = LOI_MO_DAU.join(' ');
+    expect(loi).not.toContain('dắt trâu');
+    expect(loi).toMatch(/vỗ[^.]*con trâu/u);
+    expect(tuTheoMa('牛')?.meaning).toBe('trâu, bò');
+  });
+
   it('R-LANG-3: chưa mở đầu (hoặc ?mo-dau) → đang mở đầu; đã mở đầu → không', () => {
     expect(moDauCho(false, '')).toBe(true);
     expect(moDauCho(true, '')).toBe(false);

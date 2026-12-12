@@ -6,12 +6,14 @@
 import type { Nhip } from './canh';
 import type { CanhTruyen, Phan } from './hoi1';
 
-/** Một thẻ: mã tranh (`tranh-<mã>` trong bảng hình — chưa có thì thẻ "không tranh"), lời, tên người nói (lời NPC), dòng chỉ dẫn. */
+/** Một thẻ: mã tranh (`tranh-<mã>` trong bảng hình — chưa có thì thẻ "không tranh"), lời, tên người nói (lời NPC), dòng chỉ dẫn, chữ nút Tiếp. */
 export interface TheCanh {
   tranh: string;
   loi: string;
   ten?: string;
   chiDan?: string;
+  /** chữ nút "Tiếp" của thẻ này (nút của nhịp — "Lên cổng"; L-?1); không có → "Tiếp" */
+  nut?: string;
 }
 
 /** Lời dài nhất một thẻ (≈ 3 dòng ngang — đặc tả "Thẻ cảnh chuyển"); dài hơn thì tách hai thẻ trong dữ liệu. */
@@ -23,13 +25,14 @@ const NGOAC_DAU = /^\(([^()]*)\)\s*(.*)$/su;
 export function theTuNhip(n: Extract<Nhip, { k: 'noi' }>, tenNpc: string): TheCanh {
   const tranh = n.the ?? '';
   const s = n.viet.trim();
+  const nut = n.nut ? { nut: n.nut } : {};
   if (n.ai === '') {
     const bo = s.startsWith('(') && s.endsWith(')') ? s.slice(1, -1).trim() : s;
-    return { tranh, loi: bo };
+    return { tranh, loi: bo, ...nut };
   }
   const ten = n.ai ?? tenNpc;
   const m = NGOAC_DAU.exec(s);
-  return m && m[2] ? { tranh, loi: m[2], ten, chiDan: m[1].trim() } : { tranh, loi: s, ten };
+  return m && m[2] ? { tranh, loi: m[2], ten, chiDan: m[1].trim(), ...nut } : { tranh, loi: s, ten, ...nut };
 }
 
 const coThe = (n: Nhip): n is Extract<Nhip, { k: 'noi' }> & { the: string } => n.k === 'noi' && !!n.the;

@@ -24,7 +24,7 @@ const choChoice = (s: SapCho): DialogChoice => ({ text: s.nut, next: null, actio
  */
 export const LOI_MO_DAU: readonly string[] = [
   'Cháu đấy à? Con trâu nhà cháu vừa chén sạch nửa sào lúa của lão — chén xong còn nhìn lão như thể lão mới là kẻ có lỗi.',
-  'Thôi, lão không bắt đền. Cháu ra ruộng dắt trâu về, rồi ra chợ mua một bó rơm cho lão. Chợ hôm nay có người buôn phương xa — nói thứ tiếng nghe như hát.',
+  'Thôi, lão không bắt đền. Cháu ra ruộng vỗ đầu con trâu một cái cho nó chừa, rồi ra chợ mua một bó rơm cho lão. Chợ hôm nay có người buôn phương xa — nói thứ tiếng nghe như hát.',
 ];
 
 /** Lời Mẹ lúc vừa mở mắt (R-LANG-3, V-363 — kịch bản §9 cảnh 1): một trang, gọi "con". */

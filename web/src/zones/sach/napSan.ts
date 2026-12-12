@@ -10,7 +10,7 @@ export const NAP_SAN: readonly (readonly [number, ...WordRow])[] = [
   [3, '咖啡', 'kāfēi', 'cà phê', '你喝咖啡吗？', 'Nǐ hē kāfēi ma?', 'Bạn có uống cà phê không?'],
   [3, '开始', 'kāishǐ', 'bắt đầu', '我们开始上课吧。', 'Wǒmen kāishǐ shàngkè ba.', 'Chúng ta bắt đầu học nhé.'],
   [3, '每', 'měi', 'mỗi', '我每天早上跑步。', 'Wǒ měi tiān zǎoshang pǎobù.', 'Mỗi sáng tôi đều chạy bộ.'],
-  [3, '牛', 'niú', 'bò', '那是一头牛。', 'Nà shì yì tóu niú.', 'Kia là một con bò.'],
+  [3, '牛', 'niú', 'trâu, bò', '那是一头牛。', 'Nà shì yì tóu niú.', 'Kia là một con bò.'],
   [3, '跑步', 'pǎobù', 'chạy bộ', '他喜欢跑步。', 'Tā xǐhuan pǎobù.', 'Anh ấy thích chạy bộ.'],
   [3, '苹果', 'píngguǒ', 'quả táo', '我想吃苹果。', 'Wǒ xiǎng chī píngguǒ.', 'Tôi muốn ăn táo.'],
   [3, '前面', 'qiánmiàn', 'phía trước', '前面是我们学校。', 'Qiánmiàn shì wǒmen xuéxiào.', 'Phía trước là trường chúng tôi.'],

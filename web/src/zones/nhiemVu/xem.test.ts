@@ -66,6 +66,11 @@ describe('khung góc màn (R-NHIEM-11)', () => {
     expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }))).toBe('Chạm con trâu ngoài ruộng: 牛');
   });
 
+  it('R-NHIEM-11 (L-?1): chưa chọn mục tiêu → tiêu đề khung = tên chương truyện đang làm "Tuần 1 · Ngược dòng", không "Nhập môn"', () => {
+    const k = khungXem(tuyenXem(nvMoi(), td(), ten), undefined);
+    expect(k.loai === 'chua-muc-tieu' ? k.ten : undefined).toBe('Tuần 1 · Ngược dòng');
+  });
+
   it('đang theo dõi chương: tên chương + bước hiện tại + số đếm tách khỏi tên', () => {
     const l = ap(muc(1), { act: 'nhan', viec: 'tieu-nhi-goi-mon' });
     const k = khungXem(tuyenXem(l, td({ khoa: { ...KHOA, 0: { dangKy: true, done: 5, dat: false, coBai: true } } }), ten), undefined);

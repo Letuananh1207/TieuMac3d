@@ -208,7 +208,7 @@ export interface DongChinh {
 }
 
 export type KhungXem =
-  | { loai: 'chua-muc-tieu'; soTra: number; viec: string }
+  | { loai: 'chua-muc-tieu'; soTra: number; viec: string; /** tiêu đề = tên chương đang làm ("Tuần 1 · Ngược dòng" — L-?1) */ ten: string }
   | { loai: 'dat'; mt: MucTieu; soTra: number; phu: DongPhu[] }
   | { loai: 'viec'; soTra: number; chinh: DongChinh | null; phu: DongPhu[] };
 
@@ -252,7 +252,8 @@ export function khungXem(t: TuyenXem, chon: ChonTheoDoi): KhungXem {
     // dòng việc = bước hiện tại của Nhập môn (người mới: chào Trưởng làng → lên trấn → gặp Mặc Ông — R-LANG-10)
     const c = chuongChinh(t);
     const b = c?.loai === 'chuong' ? buocHienTai(c) : null;
-    return { loai: 'chua-muc-tieu', soTra: t.soTra, viec: b && b.buoc.loai !== 'muc-tieu' ? b.ten : 'Lên Học Đường gặp Mặc Ông' };
+    const ten = c?.chuong ? (c.chuong.so ? tenChuong(c.chuong) : c.chuong.ten) : 'Nhập môn';
+    return { loai: 'chua-muc-tieu', soTra: t.soTra, viec: b && b.buoc.loai !== 'muc-tieu' ? b.ten : 'Lên Học Đường gặp Mặc Ông', ten };
   }
   const td = viecTheoDoi(t, chon);
   const chinhV = td ?? chuongChinh(t);

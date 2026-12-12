@@ -108,5 +108,11 @@ export function canhTuDong(canh: string, t: TrangTruyen): CanhTruyen | null {
   return CANH_HOI_1.find((c) => c.tuDong && cung(c.canh) && cho(c, t, cu)) ?? null;
 }
 
+/**
+ * Nút Về nhà khi đang chờ cảnh tự mở ở Nhà của ta (bước "Đêm đầu" — R-HANH-7, L-?1): vào thẳng sân nhà (`nha-ta`) thay vì Thôn Hạnh Hoa;
+ * `null` = như thường.
+ */
+export const noiVeNha = (t: TrangTruyen): string | null => (canhTuDong('nha-ta', t) ? 'nha-ta' : null);
+
 /** Quy Thừa Tướng đứng ở Cổng Học Viện (R-NPC-16): máy mới, chưa qua cảnh cổng. */
 export const quyOCong = (luu: NhiemVuLuu): boolean => !laNguoiCu(luu) && !luu.su.includes(su('cong'));
