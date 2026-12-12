@@ -11,7 +11,7 @@ export const CHATTER_MAX_S = 90;
 /** Câu có sẵn theo mã NPC (đặc tả cảnh `npcs[].id`). */
 export const NPC_LINES: Record<string, readonly string[]> = {
   'tieu-mac': [
-    'Ai mới tới thì ghé cổng trấn chào Tiểu Mặc nhé!',
+    'Ai mới tới thì ghé cổng học viện chào Tiểu Mặc nhé!',
     'Hôm nay Tiểu Mặc thuộc thêm ba chữ rồi, 好!',
     'Ai rảnh ra Kỳ Văn Uyển đánh một ván Ngũ Tử Kỳ không?',
     'Học một chữ, thêm một phần tu vi — cố lên mọi người!',
@@ -24,7 +24,7 @@ export const NPC_LINES: Record<string, readonly string[]> = {
   // Tiểu Líu Lo — bé đưa tin (R-NPC-6, mã `khat-nhi`), xưng tên mình. Lão Canh không có câu ngẫu nhiên — chỉ rao giờ (R-NPC-8, R-CHAT-3)
   'khat-nhi': [
     'Tin nóng, tin nóng! Ai muốn nghe tin hôm nay nào?',
-    'Líu Lo ngồi đây nghe được đủ thứ chuyện trong trấn đó.',
+    'Líu Lo ngồi đây nghe được đủ thứ chuyện trong học viện đó.',
     'Bánh bao Tạp hoá thơm quá, ước gì có một cái…',
   ],
   'thu-thu': [

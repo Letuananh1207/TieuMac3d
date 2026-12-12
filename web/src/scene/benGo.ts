@@ -1,6 +1,6 @@
 /**
  * Bến ván gỗ ra biển mây (`bridges` kiểu `go` — V-223, concept `design/concept/chan-bac-tran/b-cau-tau.png`): bậc đá cổng nam
- * Khởi Nguyên Trấn đổ xuống nối vào mặt ván. Hệ cục bộ của cầu (`bridges.ts`): chạy dọc z từ −len/2 (đầu gần, chân bậc) tới
+ * Học Viện Vũ Môn đổ xuống nối vào mặt ván. Hệ cục bộ của cầu (`bridges.ts`): chạy dọc z từ −len/2 (đầu gần, chân bậc) tới
  * +len/2 (đầu xa, giữa mây), mặt ván ở y 0. Ván ngang + hai dầm dọc, cột gỗ chìm xuống mây, lan can dây thừng võng giữa các
  * cọc hai bên, cuối bến hai cột đèn có cần ngang treo đèn lồng giấy (không chữ — R-HUD-4). Đèn lồng tự sáng bằng vật liệu
  * (`lampMaterial`, không đèn thật — decisions/0005). Khối tĩnh: `mergeStatic` / `mergeSoft` gộp theo vật liệu.

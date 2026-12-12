@@ -938,7 +938,7 @@ export interface GameTableSpec {
 
 /**
  * Cổng sang cảnh khác (R-HANH-4): tâm nhân vật đứng trong `area` (chữ nhật thẳng trục, `from` → `to`) thì hiện nút nổi,
- * bấm mới sang cảnh `scene` (cổng không nhãn / `via: "di"`: bước vào là sang) ("tong-mon" = Khởi Nguyên Trấn, còn lại = mã file `design/scene/<mã>.json`). `arrive` = chỗ
+ * bấm mới sang cảnh `scene` (cổng không nhãn / `via: "di"`: bước vào là sang) ("tong-mon" = Học Viện Vũ Môn, còn lại = mã file `design/scene/<mã>.json`). `arrive` = chỗ
  * đứng + hướng (độ, 0 = nhìn +z, 90 = nhìn +x) **trong cảnh này** khi từ `scene` đi sang qua cổng của bên đó — ngoài
  * `area`. Mỗi cảnh tối đa một cổng cho một cảnh đích; hai cảnh ghép cặp theo cảnh đích (`scripts/check-scene.mjs`).
  */
@@ -1187,7 +1187,7 @@ export interface TeleportSpec {
   ringRadius: number;
   /** sân đá, viền + phù hiệu, vòng khi tắt, vòng sáng (ngọc lục), chấm vàng / hạt sáng */
   colors: { floor: string; rim: string; dim: string; lit: string; spark: string };
-  /** chữ Hán khắc giữa vòng, 1–3 chữ (mặc định 起源 — Khởi Nguyên Trấn; Nhà của ta: 我家 — design 2026-11-14.16) */
+  /** chữ Hán khắc giữa vòng, 1–3 chữ (mặc định 起源 — Học Viện Vũ Môn; Nhà của ta: 我家 — design 2026-11-14.16) */
   text: string;
   /** đài tròn nhiều tầng dưới vòng (`tiers` 0 = sân / bệ phẳng như cũ) — xem `DaisSpec` */
   dais: DaisSpec;
@@ -1483,7 +1483,7 @@ export interface SceneSpec extends PartSpecs {
   };
   /**
    * `start`: chỗ xuất phát (mở app / tải lại). `arriveAtStart`: true = về cảnh này bằng vòng trận (`?tu=`) cũng đứng ở
-   * `start`, nhìn hướng mặc định, thay vì cạnh vòng trận (Khởi Nguyên Trấn: luôn bắt đầu ở cổng trấn — V-39). Mặc định
+   * `start`, nhìn hướng mặc định, thay vì cạnh vòng trận (Học Viện Vũ Môn: luôn bắt đầu ở cổng trấn — V-39). Mặc định
    * false = như cũ (đứng phía tây vòng, R-HANH-2).
    */
   player: { start: XZ; arriveAtStart: boolean };

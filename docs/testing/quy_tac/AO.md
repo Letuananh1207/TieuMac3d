@@ -1,6 +1,6 @@
 > Sổ luật — mục lục, cách đọc cột: [../quy_tac.md](../quy_tac.md)
 
-## AO — ao cảnh trong trấn: cho cá ăn
+## AO — ao cảnh trong học viện: cho cá ăn
 
 Code: `web/src/zones/choCa.ts` (luật thuần), `web/src/choCa.ts` (ghép), `web/src/scene/caAo.ts` (đàn cá chép, mồi, gợn), nút
 `web/src/ui/choCaButton.ts`; kế hoạch `docs/tasks/2026-12-03-mac-tri-thuy-ta.md`.

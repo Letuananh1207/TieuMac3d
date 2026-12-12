@@ -54,7 +54,7 @@ describe('mở đầu (R-LANG-3/4)', () => {
     expect(LOI_MO_DAU.length).toBeLessThanOrEqual(3);
     for (const t of LOI_MO_DAU) expect(HAN.test(t)).toBe(false);
     expect(LOI_MO_DAU.join(' ')).toContain('{goi}');
-    expect(LOI_MO_DAU.join(' ')).toContain('Khởi Nguyên Trấn');
+    expect(LOI_MO_DAU.join(' ')).toContain('Học Viện Vũ Môn');
   });
 
   it('R-LANG-3: chưa mở đầu (hoặc ?mo-dau) → đang mở đầu; đã mở đầu → không', () => {

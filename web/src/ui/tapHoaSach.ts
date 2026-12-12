@@ -92,7 +92,7 @@ export class TapHoaSach {
     return this.khung.back();
   }
 
-  /** Bìa giấy nâu: nhãn "Tạp hoá" + "Phúc đại thúc · Khởi Nguyên Trấn", ấn "Đồ trang trí", ô vòm bày 4 món, dòng "n món…", "Mở sách", "1/n". */
+  /** Bìa giấy nâu: nhãn "Tạp hoá" + "Phúc đại thúc · Học Viện Vũ Môn", ấn "Đồ trang trí", ô vòm bày 4 món, dòng "n món…", "Mở sách", "1/n". */
   private bia(mode: BookMode, total: number, moSach: () => void): HTMLElement {
     const doc = mode === 'doc';
     const [cover, cloth] = voBia();

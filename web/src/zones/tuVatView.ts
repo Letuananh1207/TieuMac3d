@@ -227,5 +227,5 @@ export function noiTheoCach(micOk: boolean, hasAudio: boolean): 'thu' | 'cu' | '
   return hasAudio ? 'cu' : 'tat';
 }
 
-/** Mặc Ông — ông thầy già đứng cạnh bảng trong Học Đường (sau Truyền Tống Đài), Khởi Nguyên Trấn; dạy lớp học (R-LOP-2). */
+/** Mặc Ông — ông thầy già đứng cạnh bảng trong Học Đường (sau Truyền Tống Đài), Học Viện Vũ Môn; dạy lớp học (R-LOP-2). */
 export const MAC_ONG = 'su-phu';

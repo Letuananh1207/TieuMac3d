@@ -148,7 +148,7 @@ const TOWN = 'tong-mon';
 
 /**
  * Chữ trên nút nổi của cổng bấm nút (R-HANH-4, V-81): nhãn đã là lời mời ("Về nhà", "Vào nhà", "Ra sân") → giữ; cổng về trấn →
- * "Về <nhãn>" ("Về Khởi Nguyên Trấn"), cổng về làng cũng vậy ("Về Thôn Hạnh Hoa" — V-335); còn lại "Đi <nhãn>" ("Đi Trúc Lâm"). V-335: map
+ * "Về <nhãn>" ("Về Học Viện Vũ Môn"), cổng về làng cũng vậy ("Về Thôn Hạnh Hoa" — V-335); còn lại "Đi <nhãn>" ("Đi Trúc Lâm"). V-335: map
  * Nông trại gộp vào khu nhà — không còn cổng "Vào Nông trại". Thuần.
  */
 export function portalButtonText(p: Pick<PortalSpec, 'label' | 'scene'>): string {

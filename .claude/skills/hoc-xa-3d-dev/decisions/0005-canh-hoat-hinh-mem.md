@@ -40,7 +40,7 @@ cho nới luật **miễn đo** (Android tầm trung ≥ 30 fps, mục tiêu 60;
   màn — đắt nhất trên GPU điện thoại kiểu tile (hồ sơ, nguồn Arm).
 - Giữ nền Lambert để `merge.ts` và mái mờ hoạt động như cũ; mọi đổi bị khoá sau `look.style` nên không làm hỏng map khác.
 
-## Số đo (Khởi Nguyên Trấn, Canvas 3D SwiftShader)
+## Số đo (Khởi Nguyên Trấn — nay Học Viện Vũ Môn, V-356; Canvas 3D SwiftShader)
 
 | Góc | Trước (cũ) | Sau (mềm) |
 |---|---|---|

@@ -10,7 +10,7 @@ import { shortText, type BookMode } from './sach';
 /** Chữ (chỉ tiếng Việt — R-HUD-4). */
 export const TAP_HOA_TEXT = {
   title: 'Tạp hoá',
-  shop: 'Phúc đại thúc · Khởi Nguyên Trấn',
+  shop: 'Phúc đại thúc · Học Viện Vũ Môn',
   seal: ['Đồ', 'trang trí'],
   notOwned: 'Chưa có',
 } as const;

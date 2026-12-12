@@ -1,5 +1,5 @@
 /**
- * Tiệm may Khởi Nguyên Trấn (`tiem-may`, V-240 — thiết kế 2026-11-22.27, concept `design/concept/tiem-may/a-mat-tien-go.png`,
+ * Tiệm may Học Viện Vũ Môn (`tiem-may`, V-240 — thiết kế 2026-11-22.27, concept `design/concept/tiem-may/a-mat-tien-go.png`,
  * nội thất `trong-tiem.png`): tiệm một tầng mặt tiền gỗ cổ đối xứng, vào được. Nền đá thấp + hiên đá trước (sâu `PORCH`) + bậc
  * giữa; bốn cột son mặt tiền, hai bên cửa là vách song cửa giấy, cửa giữa mở treo **rèm vải chàm ba mảnh**; hoành phi tên trên
  * cửa (`b.title`, chữ Việt — R-HUD-4; không đèn lồng như concept — bớt một draw call); mái yết sơn ngói xám hiên cong (`dungMai`). Trên hiên: hai sào áo treo áo nhiều màu, một

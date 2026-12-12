@@ -57,7 +57,7 @@ export function wantsCrane(o: { how: TravelHow; trial: boolean; reducedMotion: b
 }
 
 /**
- * Tham số URL cho trang nơi đến (R-HANH-2/4/6/7): `vung=<mã>` (không có = Khởi Nguyên Trấn, mã `town`); cổng đi bộ thêm
+ * Tham số URL cho trang nơi đến (R-HANH-2/4/6/7): `vung=<mã>` (không có = Học Viện Vũ Môn, mã `town`); cổng đi bộ thêm
  * `qua=<mã cảnh vừa rời>` (đứng ở cổng về); về trấn bằng bản đồ / thanh thêm `tu=<mã cảnh vừa rời>`; `keys` = tham số
  * thử trên trình duyệt giữ lại qua các chuyến.
  */

@@ -92,7 +92,7 @@ describe('học từ vật', () => {
 
   it('R-VAT-6: Sổ từ — đủ 304 từ, tab theo cấp HSK, dải n/N của cấp (N = mọi từ cấp đó), mở mặc định cấp thấp nhất còn từ chưa nhặt', () => {
     const places = [
-      { name: 'Khởi Nguyên Trấn', words: ['水', '茶', '书', '商店', '门'] },
+      { name: 'Học Viện Vũ Môn', words: ['水', '茶', '书', '商店', '门'] },
       { name: 'Nhà của ta', words: ['家', '门'] },
       { name: 'Nhà của ta', words: ['鱼', '鸡蛋', '牛奶'] },
     ];

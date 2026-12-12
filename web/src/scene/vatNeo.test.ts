@@ -77,7 +77,7 @@ describe('R-VAT-2 (L-?1): neo bong bóng theo hộp bao thế giới của vật
     expect(Math.hypot(sua.x - jug.x, sua.z - jug.z)).toBeLessThanOrEqual(TOL);
   });
 
-  it('R-VAT-2 (L-?1): mọi map có từ (Khởi Nguyên Trấn, Nhà của ta sân + gian trong, Nông trại, Chợ Đêm, Thung Trúc, Thành Cát…) — chỗ gắn có vật dựng (nhà, cổng, đồ bày, thuyền neo) đều có neo hình thật, đỉnh bong bóng trên đỉnh vật', () => {
+  it('R-VAT-2 (L-?1): mọi map có từ (Học Viện Vũ Môn, Nhà của ta sân + gian trong, Nông trại, Chợ Đêm, Thung Trúc, Thành Cát…) — chỗ gắn có vật dựng (nhà, cổng, đồ bày, thuyền neo) đều có neo hình thật, đỉnh bong bóng trên đỉnh vật', () => {
     for (const id of [HOME_SCENE, ...REGION_SCENES]) {
       const spec = loadScene(id).spec;
       const world = buildWorld(new THREE.Scene(), new Colliders(), spec);

@@ -405,8 +405,8 @@
       "z": 51,
       "rotY": 180,
       "width": 5,
-      "title": "Khởi Nguyên Trấn",
-      "backTitle": "Khởi Nguyên Trấn",
+      "title": "Học Viện Vũ Môn",
+      "backTitle": "Học Viện Vũ Môn",
       "height": 8,
       "roofColor": "#3b3f44"
     }
@@ -1342,7 +1342,7 @@
     }
   },
   "site": {
-    "name": "Khởi Nguyên Trấn",
+    "name": "Học Viện Vũ Môn",
     "areas": [
       {
         "name": "Sân Cổ Thụ",
@@ -1357,7 +1357,7 @@
         ]
       },
       {
-        "name": "Cổng Trấn",
+        "name": "Cổng Học Viện",
         "from": [
           -15,
           17

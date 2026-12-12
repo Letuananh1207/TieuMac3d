@@ -126,7 +126,7 @@ describe('cổng mái ngói bỏ mái (`roof: false`, V-39)', () => {
 });
 
 describe('chỗ xuất phát luôn ở cổng trấn (`player.arriveAtStart`, V-39)', () => {
-  it('R-HANH-2: mặc định tắt (cảnh vùng xuất hiện ở chỗ xuất phát của vùng); Khởi Nguyên Trấn bật, xuất phát (0; 48) ngay trong cổng', () => {
+  it('R-HANH-2: mặc định tắt (cảnh vùng xuất hiện ở chỗ xuất phát của vùng); Học Viện Vũ Môn bật, xuất phát (0; 48) ngay trong cổng', () => {
     expect(DEFAULT_SCENE.player.arriveAtStart).toBe(false);
     expect(resolveSceneSpec({ player: { start: [1, 2] } }).spec.player.arriveAtStart).toBe(false);
     const town = resolveSceneSpec(townRaw).spec;
@@ -141,7 +141,7 @@ describe('chỗ xuất phát luôn ở cổng trấn (`player.arriveAtStart`, V-
 describe('cặp cổng trấn ↔ Thung Trúc Gió Hát (V-57)', () => {
   const town = resolveSceneSpec(townRaw).spec;
   const rung = resolveSceneSpec(rungRaw).spec;
-  it('R-HANH-4: vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) nối cuối lối lát, ↔ vòng "Khởi Nguyên Trấn" đầu lối tây Thung Trúc Gió Hát (V-66)', () => {
+  it('R-HANH-4: vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) nối cuối lối lát, ↔ vòng "Học Viện Vũ Môn" đầu lối tây Thung Trúc Gió Hát (V-66)', () => {
     const toRung = town.portals.find((p) => p.scene === 'rung-truc')!;
     expect(toRung.label).toBe('Thung Trúc Gió Hát');
     expect(markerRadius(toRung)).toBeCloseTo(PORTAL_RING);
@@ -156,7 +156,7 @@ describe('cặp cổng trấn ↔ Thung Trúc Gió Hát (V-57)', () => {
     expect(r.maxX).toBeLessThanOrEqual(42.4);
     for (const t of town.trees.yard) expect(t.x >= r.minX - 1 && t.x <= r.maxX + 1 && t.z >= r.minZ - 1 && t.z <= r.maxZ + 1).toBe(false);
     const back = rung.portals.find((p) => p.scene === 'tong-mon')!;
-    expect(back.label).toBe('Khởi Nguyên Trấn');
+    expect(back.label).toBe('Học Viện Vũ Môn');
     expect(checkPortals(town)).toEqual([]);
     expect(checkPortals(rung)).toEqual([]);
   });

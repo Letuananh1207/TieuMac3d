@@ -73,12 +73,12 @@ export const PLACE_LABELS: Readonly<Record<string, readonly [number, number, num
   'rung-truc': [635, 780, 1090, 840],
   'giang-nam': [1185, 830, 1620, 890],
   'bong-lai': [1727, 650, 1993, 712], // "Long Cung" (V-271 — vẽ lại nhãn trên tranh, giữa dưới cung vỏ sò)
-  'van-uyen': [225, 840, 645, 900],
+  'van-uyen': [233, 838, 637, 906], // "Học Viện Vũ Môn" (V-356 — vẽ lại nhãn trên tranh bằng ban-do/ve-hoc-vien-vu-mon.py, cùng cỡ, cùng chân chữ)
   'lang-que': [29, 995, 414, 1065], // "Thôn Hạnh Hoa" (V-350 — vẽ lại góc tranh bằng ban-do/ve-thon-hanh-hoa.py, chỗ đảo "Nhà của ta" cũ)
 };
 
 /**
- * Cấp học của từng nơi (R-BANDO-8, chốt 2026-11-23 — V-261, HSK 3.0): trấn = 214 bộ thủ, mỗi vùng một dải HSK; Thôn Hạnh
+ * Cấp học của từng nơi (R-BANDO-8, chốt 2026-11-23 — V-261, HSK 3.0): học viện = 214 bộ thủ, mỗi vùng một dải HSK; Thôn Hạnh
  * Hoa không có lớp → nhãn phụ "Quê nhà" (V-350). Nhãn nhỏ luôn hiện ngay dưới tên nơi trên bản đồ truyền tống (cả nơi
  * "sắp mở"). Chữ Việt + số (R-HUD-4).
  */

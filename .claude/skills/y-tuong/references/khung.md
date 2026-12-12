@@ -3,7 +3,7 @@
 ## 1. Trụ cột của Tiểu Mặc 3D
 
 1. **Học chữ Hán là lõi.** Hệ thống nào cũng phải dạy, ôn hoặc dùng chữ, hoặc giữ người chơi để học.
-2. **Thế giới cổ trang có hồn.** Khởi Nguyên Trấn (trấn chung, nơi ai cũng bắt đầu) và các vùng hành trình. Cổ trang / tiên hiệp, văn hoá thật (`/khao-cuu`), không loè loẹt.
+2. **Thế giới cổ trang có hồn.** Học Viện Vũ Môn (học viện trung tâm, nơi ai cũng bắt đầu — cá chép vượt Vũ Môn hoá rồng) và các vùng hành trình. Cổ trang / tiên hiệp, văn hoá thật (`/khao-cuu`), không loè loẹt.
 3. **Quay lại mỗi ngày, nhẹ nhàng.** Vòng ngắn 5–10 phút, không ép, không phạt nặng khi nghỉ.
 4. **Lành mạnh.** An toàn cho người nhỏ tuổi, cha mẹ yên tâm, không "trả tiền để mạnh".
 5. **Chạy được trên điện thoại.** Ngân sách cảnh, offline trước, Flutter + WebView.

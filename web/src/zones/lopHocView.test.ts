@@ -137,9 +137,9 @@ describe('R-LOP-5: giấy chứng nhận + chứng chỉ trong túi', () => {
     expect(ngayCuaMa(maNgayVN(Date.UTC(2026, 10, 21, 18)))).toEqual({ d: 22, m: 11, y: 2026 }); // 1 giờ sáng 22/11 giờ VN
   });
 
-  test('giấy: "HỌC ĐƯỜNG KHỞI NGUYÊN TRẤN", tên người học (thiếu → "Đệ tử"), cấp, số từ, điểm, ngày; ấn "MẶC / ÔNG"; không chữ Hán', () => {
+  test('giấy: "HỌC VIỆN VŨ MÔN", tên người học (thiếu → "Đệ tử"), cấp, số từ, điểm, ngày; ấn "MẶC / ÔNG"; không chữ Hán', () => {
     const g = giayChungNhan(1, { best: 26, passDay: DAY }, 'Tiểu Long');
-    expect(g.school).toBe('HỌC ĐƯỜNG KHỞI NGUYÊN TRẤN');
+    expect(g.school).toBe('HỌC VIỆN VŨ MÔN');
     expect(g.title).toBe('Giấy Chứng Nhận');
     expect(g.name).toBe('Tiểu Long');
     expect(g.level).toBe('HSK 1 · Sơ cấp');

@@ -34,7 +34,7 @@ export const moDauFromUrl = (search: string): boolean => new URLSearchParams(sea
 
 /**
  * Cảnh vào lúc mở app (R-LANG-3): URL đã chọn cảnh (`?vung=`) → theo URL (`null`); chưa mở đầu (hoặc `?mo-dau`) **và làng đã có cảnh**
- * → gian trong nhà mình; còn lại → `null` (như hiện nay — Khởi Nguyên Trấn).
+ * → gian trong nhà mình; còn lại → `null` (như hiện nay — Học Viện Vũ Môn).
  */
 export function canhLucVao(search: string, intro: boolean, langCoCanh: boolean): string | null {
   if (new URLSearchParams(search).has('vung')) return null;

@@ -40,7 +40,7 @@ lúc chạy. Tổng ≈ 1,0 MB.
 | File | Dùng cho | Bản gốc Mixkit (id) | Đoạn lấy |
 |---|---|---|---|
 | `canh/chim-vuon.mp3` (24 s, lặp) | nền ngày Thôn Hạnh Hoa, Nhà của ta | "Morning sound in a garden" (2464) | 10–36,5 s |
-| `canh/chim-rung.mp3` (24 s, lặp) | nền ngày Khởi Nguyên Trấn, Thung Trúc, Rừng Nấm Tiên | "Birds in forest loop" (1239) | 4–30,5 s |
+| `canh/chim-rung.mp3` (24 s, lặp) | nền ngày Học Viện Vũ Môn, Thung Trúc, Rừng Nấm Tiên | "Birds in forest loop" (1239) | 4–30,5 s |
 | `canh/de-men.mp3` (24 s, lặp) | nền đêm (19:00 – 5:00) các vùng trên | "Summer night crickets loop" (1789) | 2–28,5 s |
 | `canh/gio-truc.mp3` (11,5 s, lặp) | gió lùa trúc Thung Trúc | "Breeze through the trees" (2427) | 0,5–14,5 s |
 | `canh/gio-nui.mp3` (24 s, lặp) | gió núi Đỉnh Hạc Bay, Thành Cát Ngủ Quên | "Wind in the top of the mountain" (1267) | 2–29 s |

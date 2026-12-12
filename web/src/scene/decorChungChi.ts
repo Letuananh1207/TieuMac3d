@@ -12,7 +12,7 @@ const WOOD = '#3a2418';
 const FRAME = '#8a5a3a';
 const PAPER = '#fff9ec';
 /** Tên lớp + người học trên giấy (như `zones/lopHocView.ts` — chưa có tên nhân vật → "Đệ tử"). */
-const LOP = 'HỌC ĐƯỜNG KHỞI NGUYÊN TRẤN';
+const LOP = 'HỌC VIỆN VŨ MÔN';
 const NGUOI = 'Đệ tử';
 
 const texs = new Map<number, THREE.CanvasTexture | null>();

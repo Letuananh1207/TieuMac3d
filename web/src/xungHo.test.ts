@@ -84,8 +84,8 @@ describe('Xưng hô NPC theo tuổi (R-NPC-11)', () => {
       const d = xungHoDialog(allDialogs().find((x) => x.npc === id)!, g);
       return d.lines.find((l) => l.id === d.start)!.text;
     };
-    expect(start('tieu-mac')).toContain('Công tử mới đến Khởi Nguyên Trấn à?');
-    expect(start('tieu-mac', 'nu')).toContain('Tiểu thư mới đến Khởi Nguyên Trấn à?');
+    expect(start('tieu-mac')).toContain('Công tử mới đến Học Viện Vũ Môn à?');
+    expect(start('tieu-mac', 'nu')).toContain('Tiểu thư mới đến Học Viện Vũ Môn à?');
     expect(start('tieu-nhi')).toContain('Công tử mời vào!');
     expect(start('tieu-nhi', 'nu')).toContain('tiểu thư muốn ngồi dưới này');
     expect(start('su-phu')).toContain('Cháu');

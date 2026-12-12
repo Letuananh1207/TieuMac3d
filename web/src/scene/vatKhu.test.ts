@@ -102,7 +102,7 @@ describe('R-VAT-2 (L-?1): từ theo khu neo vào phần tử thấy được g�
     expect(n.y).toBeLessThan(3.2);
   });
 
-  it('R-VAT-2 (L-?1): Khởi Nguyên Trấn — 水 giữa mặt ao nhỏ (không trên bờ / đầu nhân vật), 茶 trên đoạn luống chè gần nhất', () => {
+  it('R-VAT-2 (L-?1): Học Viện Vũ Môn — 水 giữa mặt ao nhỏ (không trên bờ / đầu nhân vật), 茶 trên đoạn luống chè gần nhất', () => {
     const { spec, w } = world(HOME_SCENE);
     const spots = vatTuSpots(spec);
     const pond = spec.water[2]; // ao trấn 10 × 6

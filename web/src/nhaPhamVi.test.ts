@@ -20,7 +20,7 @@ import { checkSpot, settleScene, type PlaceArea } from './zones/decorPlace';
 
 /**
  * Nhà của ta làm lại (V-48): nhà là đảo nhỏ trên biển mây — đi về mọi hướng đều dừng ở mép vực (R-VA-2), không có
- * cách nào ra ngoài đảo; lối ra duy nhất là vòng sáng "Khởi Nguyên Trấn" cuối Bến mây (R-NHA-5, R-NHA-1).
+ * cách nào ra ngoài đảo; lối ra duy nhất là vòng sáng "Học Viện Vũ Môn" cuối Bến mây (R-NHA-5, R-NHA-1).
  * V-128 đảo nhà thu nhỏ; V-137: nông trại thành cảnh riêng `nong-trai` (một đảo), vào bằng vòng sáng "Nông trại" ở cạnh đông sân —
  * bỏ cầu treo + đảo đông. V-335 (R-LANG-2): map Nông trại gộp lại vào khu nhà — khu chuồng là đảo nối liền phía đông tường sân, đi bộ
  * qua cổng tre tường đông (bỏ vòng "Nông trại"); đường cũ `nong-trai` mở khu nhà, đứng ở khu chuồng. Địa hình (heightfield + `canStep`)

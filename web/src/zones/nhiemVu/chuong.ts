@@ -17,7 +17,7 @@ export const TRUONG_LANG_NV = 'truong-lang';
 export function buocNhapMon(langCoCanh: boolean): Buoc[] {
   const lang: Buoc[] = [
     { loai: 'gap', npc: TRUONG_LANG_NV, canh: 'lang-que', ten: 'Chào Trưởng làng ở Thôn Hạnh Hoa', nguoiCu: true },
-    { loai: 'den', canh: TRAN, ten: 'Lên Khởi Nguyên Trấn', nguoiCu: true },
+    { loai: 'den', canh: TRAN, ten: 'Lên Học Viện Vũ Môn', nguoiCu: true },
   ];
   return [...(langCoCanh ? lang : []), { loai: 'gap', npc: MAC_ONG_NV, canh: TRAN, ten: 'Lên Học Đường gặp Mặc Ông' }, { loai: 'muc-tieu' }, BAO];
 }
@@ -49,7 +49,7 @@ export const CHUONG: readonly Chuong[] = [
     cap: 0,
     so: 0,
     ten: 'Nhập môn',
-    vung: 'Khởi Nguyên Trấn',
+    vung: 'Học Viện Vũ Môn',
     giao: MAC_ONG_NV,
     danhHieu: 'Đệ tử nhập môn',
     buoc: buocNhapMon(LANG_QUE_CO_CANH),
@@ -59,12 +59,12 @@ export const CHUONG: readonly Chuong[] = [
     cap: 0,
     so: 1,
     ten: 'Bộ thủ',
-    vung: 'Khởi Nguyên Trấn',
+    vung: 'Học Viện Vũ Môn',
     giao: MAC_ONG_NV,
     danhHieu: 'Đồng sinh',
     buoc: [
       { loai: 'dang-ky', cap: 0 },
-      { loai: 'nhat', tu: ['家', '茶', '书', '商店', '桌子'], ten: 'Chạm 5 vật có chữ quanh trấn: 家 · 茶 · 书 · 商店 · 桌子' },
+      { loai: 'nhat', tu: ['家', '茶', '书', '商店', '桌子'], ten: 'Chạm 5 vật có chữ quanh học viện: 家 · 茶 · 书 · 商店 · 桌子' },
       { loai: 'hoc-buoi', cap: 0, so: 12 },
       { loai: 'hoc-buoi', cap: 0, so: 36 },
       { loai: 'thi', cap: 0 },

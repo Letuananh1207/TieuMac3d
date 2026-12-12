@@ -56,7 +56,7 @@ const MAT_NGUOI = (moTo: number): MatCuChi => ({ conNguoi: false, moTo });
  * chưa có chỗ cho con ngươi đi; Phúc đại thúc / Mặc Ông / Lão Canh mắt vẽ nhắm cười (`MAT_CHINH` tắt chớp).
  */
 export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
-  // ---- Khởi Nguyên Trấn, NPC đứng (đợt 1) ----
+  // ---- Học Viện Vũ Môn, NPC đứng (đợt 1) ----
   'tieu-mac': {
     tinh: 'hoat-bat',
     ranh: [r('vuon-vai', 2.6), r('nhon-ngo', 2.4), r('vay-chao', 2.4)],
@@ -99,7 +99,7 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
     mat: MAT_NGUOI(0),
     giuTay: true,
   },
-  // ---- Khởi Nguyên Trấn, NPC đi / phục vụ (đợt 2 — `npcDi.ts`): động tác rảnh + quay cả thân **chỉ khi đứng yên, không làm
+  // ---- Học Viện Vũ Môn, NPC đi / phục vụ (đợt 2 — `npcDi.ts`): động tác rảnh + quay cả thân **chỉ khi đứng yên, không làm
   // việc** (đứng quầy / hiên / dừng đường); đang gõ mõ, rót trà, giảng, đi → không rảnh, không quay thân ----
   'tieu-nhi': {
     tinh: 'hoat-bat',

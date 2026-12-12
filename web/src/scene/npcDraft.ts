@@ -1,5 +1,5 @@
 /**
- * **Bản thử** hai NPC Khởi Nguyên Trấn (V-20261114-31, kế hoạch `docs/tasks/2026-11-14-npc-khat-nhi-go-mo.md`, đã duyệt):
+ * **Bản thử** hai NPC Học Viện Vũ Môn (V-20261114-31, kế hoạch `docs/tasks/2026-11-14-npc-khat-nhi-go-mo.md`, đã duyệt):
  * chỗ ngồi Tiểu Líu Lo (R-NPC-6) + đường vòng B của Lão Canh (R-NPC-7). Chưa vào cảnh app — chỉ Canvas 3D `?dang=go-mo` và
  * test cảnh dùng. Khi có model, `/canh` chép đúng hai mục này vào `npcs` của `design/scene/scene.json` (rồi `scene:check`).
  */

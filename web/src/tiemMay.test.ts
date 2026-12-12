@@ -14,7 +14,7 @@ import { vatKey, vatTuSpots } from './scene/vatTu';
 import { DIALOGS } from './zones/dialogs';
 
 /**
- * Tiệm May Khởi Nguyên Trấn (V-240 phần D, thiết kế 2026-11-22.27): bờ đông Phố Cổng Trấn đối diện Tạp hoá, cửa nhìn tây ra
+ * Tiệm May Học Viện Vũ Môn (V-240 phần D, thiết kế 2026-11-22.27): bờ đông Phố Cổng Trấn đối diện Tạp hoá, cửa nhìn tây ra
  * đường chính, vào được; Tô đại nương sau quầy — "Cho cháu xem sách mẫu" mở Sách mẫu trang phục.
  */
 // biển hiệu vẽ bằng canvas 2D: Node không có — canvas giả, mọi lệnh vẽ bỏ qua

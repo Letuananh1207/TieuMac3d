@@ -14,7 +14,7 @@ import { shopDoor } from './zones/shop';
 import { xungHoDialog } from './zones/xungHo';
 
 /**
- * Tạp hoá Khởi Nguyên Trấn (V-253): chưởng quỹ Phúc đại thúc đứng sau quầy nhìn ra cửa; nói chuyện từ trước quầy,
+ * Tạp hoá Học Viện Vũ Môn (V-253): chưởng quỹ Phúc đại thúc đứng sau quầy nhìn ra cửa; nói chuyện từ trước quầy,
  * "Cho xem hàng" → mở Tạp hoá (R-TIEN-6). Nút nổi "Vào tiệm" đã bỏ.
  */
 // biển hiệu vẽ bằng canvas 2D: Node không có — canvas giả, mọi lệnh vẽ bỏ qua

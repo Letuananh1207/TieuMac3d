@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PortalTrigger } from './portal';
 
-// vùng chạm như mấy bậc đầu lối xuống núi ở Khởi Nguyên Trấn: x −1,8 … 1,8, z 43,2 … 47
+// vùng chạm như mấy bậc đầu lối xuống núi ở Học Viện Vũ Môn: x −1,8 … 1,8, z 43,2 … 47
 const AREA = { from: [-1.8, 43.2] as [number, number], to: [1.8, 47] as [number, number] };
 const ARRIVE = { x: 0, z: 38.4 };
 

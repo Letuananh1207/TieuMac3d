@@ -77,10 +77,10 @@ describe('cổng nối vùng lân cận (R-HANH-4, V-59, V-81)', () => {
     }
   });
 
-  it('R-HANH-4 (V-81): mọi cổng đều bấm nút — không cổng nào bước vào là sang; chữ trên nút "Đi <nơi đến>" / "Về Khởi Nguyên Trấn" / "Về Thôn Hạnh Hoa" / "Vào nhà mình" / "Vào nhà" / "Ra sân" (V-335: không còn "Vào Nông trại")', () => {
+  it('R-HANH-4 (V-81): mọi cổng đều bấm nút — không cổng nào bước vào là sang; chữ trên nút "Đi <nơi đến>" / "Về Học Viện Vũ Môn" / "Về Thôn Hạnh Hoa" / "Vào nhà mình" / "Vào nhà" / "Ra sân" (V-335: không còn "Vào Nông trại")', () => {
     const want = (id: string, p: PortalSpec): string =>
       ({ 'lang-que>nha-ta': 'Vào nhà mình', 'nha-ta>nha-ta-trong': 'Vào nhà', 'nha-ta-trong>nha-ta': 'Ra sân' } as Record<string, string>)[`${id}>${p.scene}`] ??
-      (p.scene === 'nha-ta' ? 'Về nhà' : p.scene === HOME_SCENE ? 'Về Khởi Nguyên Trấn' : p.scene === 'lang-que' ? 'Về Thôn Hạnh Hoa' : `Đi ${placeName(p.scene)}`);
+      (p.scene === 'nha-ta' ? 'Về nhà' : p.scene === HOME_SCENE ? 'Về Học Viện Vũ Môn' : p.scene === 'lang-que' ? 'Về Thôn Hạnh Hoa' : `Đi ${placeName(p.scene)}`);
     for (const id of IDS) {
       for (const p of SPECS[id].portals) {
         expect(portalVia(p), `${id} → ${p.scene}`).toBe('nut');

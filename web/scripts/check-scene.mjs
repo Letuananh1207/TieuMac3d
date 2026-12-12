@@ -113,7 +113,7 @@ function checkPortalPairs() {
   for (const [id, portals] of portalsOf) {
     for (const p of portals) {
       if (!portalsOf.has(p.scene)) {
-        console.error(`${sceneRel(id)}: cổng → "${p.scene}": không có file ${sceneRel(p.scene)} — app sẽ đưa về Khởi Nguyên Trấn`);
+        console.error(`${sceneRel(id)}: cổng → "${p.scene}": không có file ${sceneRel(p.scene)} — app sẽ đưa về Học Viện Vũ Môn`);
         bad++;
       } else if (!portalsOf.get(p.scene).some((q) => q.scene === id)) {
         // V-59: cổng đi bộ luôn có cặp — thiếu cổng về thì tới nơi đứng ở player.start, không về được bằng cổng

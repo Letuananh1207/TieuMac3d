@@ -51,7 +51,7 @@ describe('Cỏ không đè bậc đá (L-45, V-318)', () => {
     expect(r.over, `cỏ trên bậc ${r.at}`).toBeLessThanOrEqual(0.01);
   });
 
-  it('R-VA-2 (L-45): mọi bậc đá Khởi Nguyên Trấn — không chỗ nào cỏ phủ quá 2/3 một bậc (0,12 m)', () => {
+  it('R-VA-2 (L-45): mọi bậc đá Học Viện Vũ Môn — không chỗ nào cỏ phủ quá 2/3 một bậc (0,12 m)', () => {
     spec.terrain.stairs.forEach((_, i) => {
       const r = grassOverStep(i);
       expect(r.over, `stairs[${i}] cỏ trên bậc ${r.at}`).toBeLessThanOrEqual(0.12);

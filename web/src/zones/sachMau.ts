@@ -9,7 +9,7 @@ import { BASE_SET, OUTFIT_SETS, SLOT_NAMES, bookPages, outfitItem, owns, type Ou
 /** Chuỗi (chỉ tiếng Việt — R-HUD-4), tên khoá như `design/l10n/vi.arb` (`outfit*`). */
 export const SACH_TEXT = {
   outfitBookTitle: 'Sách mẫu trang phục',
-  outfitBookShop: 'Tiệm may Khởi Nguyên Trấn',
+  outfitBookShop: 'Tiệm may Học Viện Vũ Môn',
   outfitBookIssue: ['Kỳ', 'Xuân'],
   outfitBookOpen: 'Mở sách',
   outfitBookMore: 'Kỳ sau có bộ mới — hỏi bà thợ may nhé',

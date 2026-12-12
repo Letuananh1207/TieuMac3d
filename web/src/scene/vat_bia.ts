@@ -1,5 +1,5 @@
 /**
- * Bia khắc thơ / danh ngôn (Vườn Bia, Khởi Nguyên Trấn — kế hoạch `docs/tasks/2026-11-14-tien-ich-thien-bac.md`).
+ * Bia khắc thơ / danh ngôn (Vườn Bia, Học Viện Vũ Môn — kế hoạch `docs/tasks/2026-11-14-tien-ich-thien-bac.md`).
  * Thân bia lấy đúng mẫu `bia` của bộ kiến trúc chuẩn (`kien_truc/mau_vat_2.ts`): `bia` = cỡ S (bia đứng trên đế đá),
  * `bia-rua` = cỡ M (rùa đội bia). Mặt trước khắc chữ Hán + phiên âm pinyin dưới từng câu + nghĩa tiếng Việt + nguồn;
  * mặt sau ghi phiên âm Hán Việt. Mọi mặt chữ chung một tờ ảnh `bia` (`signAtlas.ts`) → cả vườn thêm 1 draw call.

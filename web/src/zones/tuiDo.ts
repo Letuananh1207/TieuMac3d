@@ -173,15 +173,15 @@ export const OUTFIT_FILTERS: readonly OutfitFilter[] = ['all', 'set', ...OUTFIT_
 export const OUTFIT_TEXT = {
   outfitWear: 'Mặc',
   outfitWearSet: 'Mặc cả bộ',
-  bagOutfitBagEmpty: 'Túi chưa có đồ — mua ở tiệm may Khởi Nguyên Trấn',
+  bagOutfitBagEmpty: 'Túi chưa có đồ — mua ở tiệm may Học Viện Vũ Môn',
   outfitSetFull: 'Đủ bộ',
-  outfitSetNone: 'Chưa có món nào — mua ở tiệm may Khởi Nguyên Trấn',
+  outfitSetNone: 'Chưa có món nào — mua ở tiệm may Học Viện Vũ Môn',
 } as const;
 
 export const filterName = (f: OutfitFilter): string => (f === 'all' ? 'Tất cả' : f === 'set' ? 'Cả bộ' : SLOT_NAMES[f]); // outfitSlot*
 export const filterLabel = (f: OutfitFilter): string => `Vị trí: ${filterName(f)}`; // bagOutfitFilter
 /** Lưới trống: Tất cả → "Túi chưa có đồ …" (đồ đang mặc ở trên người — V-254), vị trí → "Chưa có đồ {vị trí} …". */
-export const slotEmpty = (f: OutfitFilter): string => (f === 'all' ? OUTFIT_TEXT.bagOutfitBagEmpty : `Chưa có đồ ${filterName(f)} — mua ở tiệm may Khởi Nguyên Trấn`); // bagOutfitSlotEmpty
+export const slotEmpty = (f: OutfitFilter): string => (f === 'all' ? OUTFIT_TEXT.bagOutfitBagEmpty : `Chưa có đồ ${filterName(f)} — mua ở tiệm may Học Viện Vũ Môn`); // bagOutfitSlotEmpty
 
 /** Đồ đã có theo thứ tự "Tất cả": đồ nhập môn trước, rồi theo thứ tự mua (cả món đang mặc). */
 export function outfitOwned(s: OutfitState): OutfitItem[] {

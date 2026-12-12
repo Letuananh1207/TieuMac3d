@@ -47,7 +47,7 @@ describe('R-NPC-15: chuẩn cử chỉ mọi NPC (V-276)', () => {
     }
   });
 
-  it('R-NPC-15: 6 NPC đứng ở Khởi Nguyên Trấn quay cả thân nhìn người chơi, gật / nhún khi thoại; mở to nhẹ 0–0,6', () => {
+  it('R-NPC-15: 6 NPC đứng ở Học Viện Vũ Môn quay cả thân nhìn người chơi, gật / nhún khi thoại; mở to nhẹ 0–0,6', () => {
     for (const id of ['tieu-mac', 'thu-thu', 'tran-su', 'quan-su', 'tho-may', 'chuong-quy']) {
       const m = cuChiCua(id);
       expect(m.nhin, id).toBe('ca-than');

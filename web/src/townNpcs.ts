@@ -1,5 +1,5 @@
 /**
- * Ghép hai NPC Khởi Nguyên Trấn (V-20261114-31; kế hoạch `docs/tasks/2026-11-14-npc-khat-nhi-go-mo.md`): Lão Canh đi vòng
+ * Ghép hai NPC Học Viện Vũ Môn (V-20261114-31; kế hoạch `docs/tasks/2026-11-14-npc-khat-nhi-go-mo.md`): Lão Canh đi vòng
  * theo đồng hồ GMT+7 (R-NPC-7), vật cản đi theo, bị chặn / đang thoại thì đứng; đầu giờ dừng 12 s gõ mõ + rao lên kênh
  * chung (R-NPC-8), tiếng mõ theo khoảng cách (R-AM-1); Tiểu Líu Lo ngồi, thoại xin vài văn + tin của ngày (R-NPC-6, R-TIEN-8).
  * Tách khỏi main.ts như chatRoom.ts. Chỉ chạy khi cảnh có NPC đó (`npcs` của đặc tả + có model) — chưa có model thì không

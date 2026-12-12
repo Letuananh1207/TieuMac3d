@@ -19,7 +19,7 @@ describe('teleport.text', () => {
   });
 
   it('R-HUD-4: chữ Hán hoặc quá 14 ký tự → báo lỗi', () => {
-    for (const text of ['起源', '我家', 'Khởi Nguyên Trấn cũ']) {
+    for (const text of ['起源', '我家', 'Học Viện Vũ Môn cũ']) {
       const { problems } = resolveSceneSpec({ ...start, teleport: { ...on, text } });
       expect(problems.some((p) => p.includes('teleport.text')), text).toBe(true);
     }

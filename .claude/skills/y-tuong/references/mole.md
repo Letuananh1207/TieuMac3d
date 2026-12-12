@@ -37,12 +37,12 @@ Nguồn: [W] https://en.wikipedia.org/wiki/Mole_Manor · [MG] https://zh.moegirl
 | Nhân vật đại diện | đệ tử chibi, nhãn tên | trang phục theo cấp tu đạo, mở bằng **số chữ đã học** (không mua bằng tiền thật) |
 | Thú nuôi 拉姆 | chưa có | **linh thú / thư đồng**: lớn lên khi người chơi ôn chữ (cho ăn = ôn đúng hạn); mỗi giai đoạn biết thêm "chữ" của nó, đi học ở Tàng Thư Các thì mang về một từ mới. Bỏ bê thì linh thú **ngủ say**, không chết. Tên, hình tự thiết kế, không giống Lahm |
 | Nhà + vườn | đang làm: Tiểu Viện, ô trang trí (`docs/tasks/2026-11-14-nha-nguoi-dung.md`) | **vườn chữ**: gieo hạt bộ thủ, cây ra chữ ghép (木 + 木 → 林); câu đối trước cửa do người chơi chọn; giá sách khoe sách đã đọc |
-| Tiền + cửa hàng | chưa có (nhà người dùng ghi "sau: tiền tệ, cửa hàng") | đồng tiền trong game kiếm bằng **học, ôn, trò chơi chữ, việc vặt**; tiêu vào đồ trang trí, đồ mặc, thức ăn linh thú. Có chỗ tiêu, tiết kiệm (quỹ của trấn); không trao đổi giữa người chơi |
+| Tiền + cửa hàng | chưa có (nhà người dùng ghi "sau: tiền tệ, cửa hàng") | đồng tiền trong game kiếm bằng **học, ôn, trò chơi chữ, việc vặt**; tiêu vào đồ trang trí, đồ mặc, thức ăn linh thú. Có chỗ tiêu, tiết kiệm (quỹ của học viện); không trao đổi giữa người chơi |
 | Nhiệm vụ + nhịp ngày | có: Nhiệm vụ hằng ngày (日課榜) | **giữ ngắn** (bài học bản 2021): 3 việc, ≤ 10 phút, tuần có một việc lớn |
-| Nghề nghiệp | chưa có | **việc vặt ở trấn** dùng chữ: chép kinh (viết theo nét), đưa thư (đọc địa chỉ chữ Hán, đúng việc ở dịch trạm Tơ lụa), coi Tàng Thư Các (xếp sách theo bộ), hướng dẫn khách (đọc biển) |
+| Nghề nghiệp | chưa có | **việc vặt ở học viện** dùng chữ: chép kinh (viết theo nét), đưa thư (đọc địa chỉ chữ Hán, đúng việc ở dịch trạm Tơ lụa), coi Tàng Thư Các (xếp sách theo bộ), hướng dẫn khách (đọc biển) |
 | Trò chơi nhỏ | có: Ngũ Tử Kỳ, Đấu chữ; 6 vùng đã có đề xuất (`docs/tham_khao/<vùng>.md`) | mỗi trò đặt ở **nhà / quầy của một NPC** như 摩尔庄园; cho tiền + "chỉ số văn" (đọc / viết / nghe) mở nhiệm vụ |
 | Xã hội | kênh chung có NPC nói (`web/src/chat/`) | chờ giai đoạn mạng: thăm Tiểu Viện bạn, tặng quà, tưới vườn chữ của bạn, đố chữ đôi. Làm trước: NPC làm "bạn" |
-| Thế giới + truyện | Khởi Nguyên Trấn + 6 vùng hành trình | **Trấn báo / tuần san của trấn** (bản tin tuần = bài đọc hiểu theo cấp); truyện của trấn dẫn qua các vùng |
+| Thế giới + truyện | Học Viện Vũ Môn + 6 vùng hành trình | **Viện báo / tuần san của học viện** (bản tin tuần = bài đọc hiểu theo cấp); truyện của học viện dẫn qua các vùng |
 | Sự kiện mùa | chưa có | lễ âm lịch thật: Tết (câu đối, chữ 福), Nguyên Tiêu (đố đèn Giang Nam), Thanh Minh, Đoan Ngọ, Thất Tịch, Trung Thu (thơ trăng), Trùng Dương (lên Trường Thành) — mỗi lễ gắn chữ / thơ |
 | Hội viên trả phí | chưa có, không làm lúc này | **tránh "trả tiền để mạnh"**. Nếu sau này có trả phí: chỉ đồ trang trí, không khoá nội dung học, cha mẹ duyệt |
 | An toàn | chat chưa có người thật | khi có mạng: câu chọn sẵn / lọc chặt, không nhập số, chế độ cha mẹ, giới hạn giờ chơi |

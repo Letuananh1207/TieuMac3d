@@ -19,7 +19,7 @@ const byId = (id: string) => places.find((p) => p.id === id)!;
 describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () => {
   it('cấp từng nơi theo chốt V-261 (HSK 3.0); Thôn Hạnh Hoa (chỗ Nhà của ta cũ — R-LANG-1) không lớp → "Quê nhà" (V-350)', () => {
     expect(Object.fromEntries(places.filter((p) => p.cap).map((p) => [p.ten, p.cap]))).toEqual({
-      'Khởi Nguyên Trấn': '214 bộ thủ',
+      'Học Viện Vũ Môn': '214 bộ thủ',
       'Thung Trúc Gió Hát': 'HSK 1–2',
       'Chợ Đêm Đèn Hoa': 'HSK 3',
       'Long Cung': 'HSK 4',
@@ -80,7 +80,7 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
     }
   });
 
-  it('V-350: ghim "đang ở đây" ở Thôn Hạnh Hoa lệch riêng lên khoảng trống trên đảo — không che nhà / cây hạnh, không đè tên Khởi Nguyên Trấn', () => {
+  it('V-350: ghim "đang ở đây" ở Thôn Hạnh Hoa lệch riêng lên khoảng trống trên đảo — không che nhà / cây hạnh, không đè tên Học Viện Vũ Môn', () => {
     const s = JOURNEY_MAP.style;
     const lang = byId('lang-que');
     const [px, py] = pinCenter(lang, s);
@@ -90,7 +90,7 @@ describe('nhãn cấp học trên bản đồ truyền tống (R-BANDO-8)', () =
     expect(tip).toBeLessThanOrEqual(910); // mũi đuôi chạm ngọn cây hạnh — nhà + cây (y ≥ 905) lộ trọn
     expect(px - r).toBeGreaterThanOrEqual(0);
     const tran = byId('van-uyen').nhan!;
-    expect(distToBox(tran, px, py)).toBeGreaterThan(r); // không đè "Khởi Nguyên Trấn"
+    expect(distToBox(tran, px, py)).toBeGreaterThan(r); // không đè "Học Viện Vũ Môn"
     // nơi khác vẫn theo độ lệch chung
     const tr = byId('van-uyen');
     expect(pinCenter(tr, s)).toEqual([tr.x + num(s, ['oDay', 'ghim', 'dx']), tr.y + num(s, ['oDay', 'ghim', 'dy'])]);

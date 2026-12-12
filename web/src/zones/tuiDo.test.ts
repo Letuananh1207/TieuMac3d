@@ -103,8 +103,8 @@ describe('túi đồ — tab Trang phục (R-TP-3, thiết kế 2026-11-22.28)',
     expect(OUTFIT_FILTERS.map(filterName)).toEqual(['Tất cả', 'Cả bộ', 'Đầu', 'Mặt', 'Cổ', 'Tay', 'Thân', 'Chân', 'Trang trí']);
     expect(outfitCounts(s)).toEqual({ all: 2, set: 4, dau: 1, mat: 0, co: 0, tay: 0, than: 1, chan: 0, 'trang-tri': 0 });
     expect(filterLabel('all')).toBe('Vị trí: Tất cả');
-    expect(slotEmpty('mat')).toBe('Chưa có đồ Mặt — mua ở tiệm may Khởi Nguyên Trấn');
-    expect(slotEmpty('all')).toBe('Túi chưa có đồ — mua ở tiệm may Khởi Nguyên Trấn');
+    expect(slotEmpty('mat')).toBe('Chưa có đồ Mặt — mua ở tiệm may Học Viện Vũ Môn');
+    expect(slotEmpty('all')).toBe('Túi chưa có đồ — mua ở tiệm may Học Viện Vũ Môn');
   });
 
   it('R-TP-3 (V-254): món đang mặc không ở lưới — kể cả đồ nhập môn; ô còn lại chỉ có "Mặc"', () => {
@@ -140,7 +140,7 @@ describe('túi đồ — tab Trang phục (R-TP-3, thiết kế 2026-11-22.28)',
     expect(sets[0]!.sub).toBe('Đủ bộ');
     expect(sets[1]!.info).toBe('Bộ Thư sinh · có 3/4 món');
     expect(sets[1]!.sub).toBe('Mặc 3 món đã có · thiếu Giày vải đen');
-    expect(sets[3]!.sub).toBe('Chưa có món nào — mua ở tiệm may Khởi Nguyên Trấn');
+    expect(sets[3]!.sub).toBe('Chưa có món nào — mua ở tiệm may Học Viện Vũ Môn');
   });
 
   it('R-TP-3: túi chưa có dữ liệu trang phục → đang mặc Bộ nhập môn, lưới trống, ô Cả bộ vẫn có Bộ nhập môn', () => {

@@ -23,7 +23,7 @@ const NORTH = Math.PI;
 const near = (a: number, b: number): void => expect(Math.abs(a - b)).toBeLessThan(1e-9);
 
 const SRC: AreaMapSource = {
-  site: { name: 'Khởi Nguyên Trấn', han: '起源鎮', areas: [{ name: 'Quảng Trường', from: [-17, -17], to: [17, 17] }] },
+  site: { name: 'Học Viện Vũ Môn', han: '起源鎮', areas: [{ name: 'Quảng Trường', from: [-17, -17], to: [17, 17] }] },
   terrain: { enabled: false, center: [0, 0], edge: { radius: 0 } },
   walls: { enabled: false, half: 17, thickness: 0.8, gates: [] },
   wallSegments: [],

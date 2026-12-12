@@ -42,11 +42,11 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     });
   }
 
-  it('R-BANDO-2: Khởi Nguyên Trấn — 13 khu (Học Đường — V-206, Tiệm May — V-240), vòng trận (0; −57,5) trong hốc núi sau sân đầu Thiên Bậc (V-244), vòng trên bến ván chân lối xuống núi (0; 73 — V-223) nay sang Thôn Hạnh Hoa, ghi "Thôn Hạnh Hoa" (R-LANG-1), vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
+  it('R-BANDO-2: Học Viện Vũ Môn — 13 khu (Học Đường — V-206, Tiệm May — V-240), vòng trận (0; −57,5) trong hốc núi sau sân đầu Thiên Bậc (V-244), vòng trên bến ván chân lối xuống núi (0; 73 — V-223) nay sang Thôn Hạnh Hoa, ghi "Thôn Hạnh Hoa" (R-LANG-1), vòng "Thung Trúc Gió Hát" cuối trục đông – tây (41,2; 4) ghi "Thung Trúc Gió Hát", bàn cờ + Đấu chữ, Tạp hoá, bảng nhiệm vụ', () => {
     const m = mapOf(HOME_SCENE);
     expect(m.labels.filter((l) => l.kind === 'khu').map((l) => l.text)).toEqual([
       'Sân Cổ Thụ',
-      'Cổng Trấn',
+      'Cổng Học Viện',
       'Tiệm May',
       'Quảng Trường',
       'Kỳ Văn Uyển',
@@ -124,13 +124,13 @@ describe('bản đồ vùng — đủ mọi cảnh (R-BANDO-2)', () => {
     expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text)).toEqual(['Ra sân']);
   });
 
-  it('R-BANDO-2: Thung Trúc Gió Hát — vòng "Khởi Nguyên Trấn" (−47,5; 4) đầu lối tây, vòng "Chợ Đêm Đèn Hoa" (47,5; 4) cuối quan đạo đông, vòng "Đỉnh Hạc Bay" (0; −47) trên đèo bắc (V-66 B2)', () => {
+  it('R-BANDO-2: Thung Trúc Gió Hát — vòng "Học Viện Vũ Môn" (−47,5; 4) đầu lối tây, vòng "Chợ Đêm Đèn Hoa" (47,5; 4) cuối quan đạo đông, vòng "Đỉnh Hạc Bay" (0; −47) trên đèo bắc (V-66 B2)', () => {
     const m = mapOf('rung-truc');
     const gates = m.icons.filter((i) => i.kind === 'cong-canh');
     expect(gates.find((g) => g.scene === HOME_SCENE)).toMatchObject({ x: -47.5, z: 4 });
     expect(gates.find((g) => g.scene === 'giang-nam')).toMatchObject({ x: 47.5, z: 4 });
     expect(gates.find((g) => g.scene === 'truong-thanh')).toMatchObject({ x: 0, z: -47 });
-    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Chợ Đêm Đèn Hoa', 'Khởi Nguyên Trấn', 'Đỉnh Hạc Bay']);
+    expect(m.labels.filter((l) => l.kind === 'cong').map((l) => l.text).sort()).toEqual(['Chợ Đêm Đèn Hoa', 'Học Viện Vũ Môn', 'Đỉnh Hạc Bay']);
   });
 
   // V-59: mỗi cảnh vẽ đủ dấu cổng + ghi tên nơi đến (không bị bỏ vì chồng nhãn khu)

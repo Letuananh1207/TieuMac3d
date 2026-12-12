@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildAreaMap, footprint, mapBounds, type AreaMapSource } from './areaMap';
 
-/** Cảnh nhỏ kiểu Khởi Nguyên Trấn (số lấy từ scene.json lúc viết test: vòng trận, cổng đi bộ — ngõ cũ V-16, bàn chơi). */
+/** Cảnh nhỏ kiểu Học Viện Vũ Môn (số lấy từ scene.json lúc viết test: vòng trận, cổng đi bộ — ngõ cũ V-16, bàn chơi). */
 function town(over: Partial<AreaMapSource> = {}): AreaMapSource {
   return {
     site: {
-      name: 'Khởi Nguyên Trấn',
+      name: 'Học Viện Vũ Môn',
       han: '起源鎮',
       areas: [
         { name: 'Truyền Tống Đài', han: '傳送台', from: [17, -10], to: [41, 10] },

@@ -17,7 +17,7 @@ const KNT = resolveSceneSpec(JSON.parse(readFileSync(new URL('../../../design/sc
 const st = DEFAULT_SCENE.teaStyle;
 
 describe('luống chè Đồi Chè (V-46)', () => {
-  it('cảnh mặc định không có luống (giữ cảnh cũ); Khởi Nguyên Trấn: 10 luống — bậc dưới 3 hàng, bậc giữa 2 hàng, mỗi hàng 2 nửa; bậc trên cùng là lối lát (V-291); không còn bụi ở Đồi Chè', () => {
+  it('cảnh mặc định không có luống (giữ cảnh cũ); Học Viện Vũ Môn: 10 luống — bậc dưới 3 hàng, bậc giữa 2 hàng, mỗi hàng 2 nửa; bậc trên cùng là lối lát (V-291); không còn bụi ở Đồi Chè', () => {
     expect(DEFAULT_SCENE.teaRows).toEqual([]);
     expect(KNT.teaRows).toHaveLength(10);
     const zs = new Set(KNT.teaRows.map((r) => r.from[1]));

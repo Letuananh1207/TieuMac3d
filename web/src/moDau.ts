@@ -23,7 +23,7 @@ const CHU = {
   raSanPhu: 'Trưởng làng đang đợi ngoài ngõ',
   viecNhan: 'Việc đầu tiên',
   viecChuong: 'Mở đầu',
-  viec: 'Lên Khởi Nguyên Trấn',
+  viec: 'Lên Học Viện Vũ Môn',
   viecCach: 'Theo đường đất qua cổng làng phía bắc, tìm Mặc Ông ở Học Đường.',
   congLang: 'Cổng làng',
 } as const;

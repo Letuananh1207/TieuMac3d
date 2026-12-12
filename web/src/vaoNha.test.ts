@@ -127,7 +127,7 @@ describe('vào nhà chính bằng vòng sáng + nút / chạm nhà (R-NHA-1, V-9
     expect(tapHitsHouse(null, 5)).toBe(false);
   });
 
-  it('R-NHA-1: cảnh không có nhà kín có vòng cửa (Khởi Nguyên Trấn) → không bắt chạm nhà', () => {
+  it('R-NHA-1: cảnh không có nhà kín có vòng cửa (Học Viện Vũ Môn) → không bắt chạm nhà', () => {
     const town = loadScene(HOME_SCENE).spec;
     expect(HouseDoor.find(town.portals, [], { player: { position: { x: 0, z: 0 }, walkTo: () => false }, enter: () => {}, busy: () => false })).toBeNull();
   });

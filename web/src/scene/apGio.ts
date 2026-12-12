@@ -68,7 +68,7 @@ export function createDayNight(scene: THREE.Scene, spec: SceneSpec, env: EnvHand
   let demNow = 0;
   // Màu đích ban đêm dùng để NHÂN / pha (nhân màu vật không chịu sáng, sương): cả hai đường màu đều mã hoá sRGB ở đầu ra,
   // nên số nhân phải là số tuyến tính thì mắt mới thấy đúng mã hex. Đường chuẩn: Color đã tự đổi; đường cũ (ColorManagement
-  // tắt — Khởi Nguyên Trấn `colorPipeline: "cu"`, cảnh `cu`): Color giữ số sRGB thô → tự đổi về tuyến tính.
+  // tắt — Học Viện Vũ Môn `colorPipeline: "cu"`, cảnh `cu`): Color giữ số sRGB thô → tự đổi về tuyến tính.
   const lin = (hex: string, out: THREE.Color): THREE.Color => (opts.colorManaged ? out.set(hex) : out.set(hex).convertSRGBToLinear());
   const WHITE = new THREE.Color(1, 1, 1);
   const amSky = new THREE.Color();

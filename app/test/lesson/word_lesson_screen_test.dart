@@ -14,7 +14,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     AmTu.phatThu = (_) async {};
-    const req = OpenWordLessonRequest(lessonId: 'bai-01', title: 'Chào hỏi', words: [_ni], learned: true, region: 'Khởi Nguyên Trấn');
+    const req = OpenWordLessonRequest(lessonId: 'bai-01', title: 'Chào hỏi', words: [_ni], learned: true, region: 'Học Viện Vũ Môn');
     bool? closed;
     await tester.pumpWidget(MaterialApp(
       home: Builder(

@@ -20,12 +20,12 @@ const choChoice = (s: SapCho): DialogChoice => ({ text: s.nut, next: null, actio
 
 /**
  * Lời mở đầu (R-LANG-3): Trưởng làng đón người chơi mới vừa tỉnh dậy, ≤ 3 trang; đóng trang cuối → ghi **đã mở đầu** (`setIntro`) và
- * hiện nhiệm vụ "Lên Khởi Nguyên Trấn".
+ * hiện nhiệm vụ "Lên Học Viện Vũ Môn".
  */
 export const LOI_MO_DAU: readonly string[] = [
   '{Goi} dậy rồi đấy à? Nắng lên tới ngọn đa rồi kia! Lão là trưởng làng — lão nhìn {goi} lớn lên từng ngày ở Thôn Hạnh Hoa này đấy.',
   'Cả làng ta ai cũng biết: {goi} sinh ra ở đây, bên ruộng lúa, bên chuồng gà, bên cây đa đầu làng. Nhà {goi} có vườn, có chuồng, ruộng ngay cổng ngõ, ao cá làng thì câu thoải mái — cứ chăm là có ăn, có bán ở chợ quê.',
-  'Nhưng {goi} lớn rồi, phải đi học chữ. Theo đường đất qua cổng làng phía bắc, lên Khởi Nguyên Trấn tìm Mặc Ông ở Học Đường. Học xong thì về thăm làng nhé!',
+  'Nhưng {goi} lớn rồi, phải đi học chữ. Theo đường đất qua cổng làng phía bắc, lên Học Viện Vũ Môn tìm Mặc Ông ở Học Đường. Học xong thì về thăm làng nhé!',
 ];
 
 /** Thoại 5 NPC làng (R-LANG-9). Mã NPC trùng `npcs[].id` trong đặc tả làng (khi dựng). */
@@ -38,9 +38,9 @@ export const LANG_DIALOGS: Dialog[] = [
       {
         id: 'chao',
         text: 'Cháu về thăm làng đấy à? Thôn Hạnh Hoa nhỏ thôi mà đủ cả: ruộng lúa, bãi chăn, chợ quê. Có việc gì cứ hỏi lão.',
-        choices: [{ text: 'Đường lên trấn ở đâu ạ?', next: 'duong' }, { text: 'Làng mình có gì ạ?', next: 'lang' }, BYE],
+        choices: [{ text: 'Đường lên học viện ở đâu ạ?', next: 'duong' }, { text: 'Làng mình có gì ạ?', next: 'lang' }, BYE],
       },
-      { id: 'duong', text: 'Cứ theo đường đất qua cổng làng phía bắc, đi một đoạn là tới Khởi Nguyên Trấn. Mặc Ông ở Học Đường trên núi.', choices: [KHAC, BYE] },
+      { id: 'duong', text: 'Cứ theo đường đất qua cổng làng phía bắc, đi một đoạn là tới Học Viện Vũ Môn. Mặc Ông ở Học Đường trên núi.', choices: [KHAC, BYE] },
       { id: 'lang', text: 'Chợ ở giữa làng, dưới gốc đa này — bán lúa, trứng, cá lấy Văn tiền, mua hạt giống, con giống. Ruộng nhà cháu cạnh cổng ngõ cuối làng; ao cá lớn phía tây, qua cầu tre là bãi chăn.', choices: [KHAC, BYE] },
     ],
   },
@@ -103,7 +103,7 @@ export const LANG_VIEC_PHU: readonly ViecPhu[] = [
     canh: LANG,
     cap: 1,
     ten: 'Đi một vòng quanh làng',
-    loiNho: 'Trước khi lên trấn, cháu đi một vòng làng cho nhớ nhà: chạm cổng làng, ao cá và nhà hàng xóm — nghe chữ của từng thứ.',
+    loiNho: 'Trước khi lên học viện, cháu đi một vòng làng cho nhớ nhà: chạm cổng làng, ao cá và nhà hàng xóm — nghe chữ của từng thứ.',
     loiTra: 'Nhớ cả rồi chứ? 门, 水, 家 — đi xa đến đâu cũng nhớ đường về nhà nhé cháu.',
     buoc: [{ loai: 'nhat', tu: ['门', '水', '家'], ten: 'Chạm cổng làng, ao cá, nhà: 门 · 水 · 家' }],
   },

@@ -21,7 +21,7 @@ export interface LoiGon {
 /** Lời gọn theo mã NPC. NPC không có ở đây → câu đầu của lời chào cũ. */
 export const LOI_GON: Readonly<Record<string, LoiGon>> = {
   'tieu-mac': {
-    chao: ['{Goi} ơi, hôm nay học chữ nào chưa?', 'Tiểu Mặc vừa thuộc thêm ba chữ đó!', 'Chào {goi}! Trấn hôm nay vui ghê.', 'Đồ vật quanh trấn có chữ đấy, {goi} để ý nha!'],
+    chao: ['{Goi} ơi, hôm nay học chữ nào chưa?', 'Tiểu Mặc vừa thuộc thêm ba chữ đó!', 'Chào {goi}! Học viện hôm nay vui ghê.', 'Đồ vật quanh học viện có chữ đấy, {goi} để ý nha!'],
     hoi: 'Lên Học Đường trên núi gặp sư phụ Mặc Ông — thầy chỉ cách tu chữ. Truyền Tống Đài ở ngay dưới đó.',
   },
   'su-phu': {
@@ -45,7 +45,7 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     hoi: 'Sách ở đây cứ xem cho biết. Muốn học chữ thì lên lớp của Mặc Ông trên núi.',
   },
   'go-mo': {
-    chao: ['Ồ, cháu đấy à.', 'Lão đi một vòng trấn từ sáng tới đêm.', 'Cốc, cốc… giờ nào lão cũng gõ cả.'],
+    chao: ['Ồ, cháu đấy à.', 'Lão đi một vòng học viện từ sáng tới đêm.', 'Cốc, cốc… giờ nào lão cũng gõ cả.'],
     hoi: 'Một ngày chia mười hai giờ, mỗi giờ dài hai tiếng bây giờ. Giờ Tý bắt đầu lúc 11 giờ đêm.',
   },
   'tho-may': {
@@ -90,13 +90,13 @@ export const LOI_GON: Readonly<Record<string, LoiGon>> = {
     hoi: 'Măng nhú quanh rừng trúc, cháu đến gần mà hái. Hái xong mang về đây bà mua.',
   },
   'khat-nhi': {
-    chao: ['{Goi} ơi, Líu Lo đói bụng quá…', 'Hôm nay trấn có tin hay lắm đó!', 'Líu Lo nghe được nhiều chuyện lắm nha.'],
+    chao: ['{Goi} ơi, Líu Lo đói bụng quá…', 'Hôm nay học viện có tin hay lắm đó!', 'Líu Lo nghe được nhiều chuyện lắm nha.'],
     hoiTu: 'nhac-tin',
   },
   // Thôn Hạnh Hoa (V-335 đợt 1, R-LANG-9): chỉ chào, chỉ đường, mở chợ — không dạy học
   'truong-lang': {
     chao: ['Cháu về thăm làng đấy à?', 'Nắng lên tới ngọn đa rồi kia.', 'Làng mình nhỏ thôi mà đủ cả.'],
-    hoi: 'Đường lên Khởi Nguyên Trấn ở cổng làng phía bắc. Chợ ngay dưới gốc đa này, ruộng nhà cháu cạnh cổng ngõ.',
+    hoi: 'Đường lên Học Viện Vũ Môn ở cổng làng phía bắc. Chợ ngay dưới gốc đa này, ruộng nhà cháu cạnh cổng ngõ.',
   },
   'ba-ban-hang': {
     chao: ['Hạt giống mới về đây cháu ơi!', 'Lúa thì cấy ở ruộng, rau thì gieo ở vườn.', 'Mua nhiều bà bớt cho nào.'],

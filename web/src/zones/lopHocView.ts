@@ -10,7 +10,7 @@ import type { BaiHoc } from './tuVung/bai';
 import type { DangCau } from './tuVung/cauHoi';
 
 /** Tên lớp trên giấy chứng nhận (đã chốt phần B — biển "Học Đường"). */
-export const TEN_LOP = 'Học Đường Khởi Nguyên Trấn';
+export const TEN_LOP = 'Học Viện Vũ Môn';
 /** Tên người học khi chưa có tên nhân vật (như dải tên túi đồ). */
 export const TEN_MAC_DINH = 'Đệ tử';
 export const THAY = 'Mặc Ông';

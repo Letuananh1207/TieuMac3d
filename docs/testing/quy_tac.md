@@ -46,7 +46,7 @@ Sổ luật: `docs/testing/quy_tac/<NHOM>.md` — chỉ đọc file nhóm cần.
 | NHAC | chỗ ngồi trà lâu + tiểu nhị mang trà (nhạc nền map đã bỏ — V-355) | [quy_tac/NHAC.md](quy_tac/NHAC.md) | 2 |
 | CHAT | trò chuyện kênh chung | [quy_tac/CHAT.md](quy_tac/CHAT.md) | 3 |
 | AM | âm thanh trong cảnh, âm trò chơi đóng gói + trộn, ngâm bia, tiếng con vật, nền theo vùng | [quy_tac/AM.md](quy_tac/AM.md) | 10 |
-| AO | ao cảnh trong trấn: cho cá ăn (Mặc Trì Thuỷ Tạ) | [quy_tac/AO.md](quy_tac/AO.md) | 1 |
+| AO | ao cảnh trong học viện: cho cá ăn (Mặc Trì Thuỷ Tạ) | [quy_tac/AO.md](quy_tac/AO.md) | 1 |
 | NHA | nhà của ta: nhà riêng, vườn, trang trí | [quy_tac/NHA.md](quy_tac/NHA.md) | 7 |
 | TIEN | Văn tiền: ví, thưởng, Tạp hoá | [quy_tac/TIEN.md](quy_tac/TIEN.md) | 8 |
 | VUON | vườn rau ở Nhà của ta: gieo, tưới, thu, bán | [quy_tac/VUON.md](quy_tac/VUON.md) | 14 |

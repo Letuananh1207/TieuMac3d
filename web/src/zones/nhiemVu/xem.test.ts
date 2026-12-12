@@ -62,7 +62,7 @@ describe('khung góc màn (R-NHIEM-11)', () => {
       return k.loai === 'chua-muc-tieu' ? k.viec : undefined;
     };
     expect(viec(nvMoi())).toBe('Chào Trưởng làng ở Thôn Hạnh Hoa');
-    expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }))).toBe('Lên Khởi Nguyên Trấn');
+    expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }))).toBe('Lên Học Viện Vũ Môn');
     expect(viec(ap(nvMoi(), { act: 'gap', npc: 'truong-lang', canh: 'lang-que' }, { act: 'den', canh: 'tong-mon' }))).toBe('Lên Học Đường gặp Mặc Ông');
   });
 

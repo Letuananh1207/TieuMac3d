@@ -3,15 +3,15 @@ import { buildAreaMap, type AreaMapSource } from './areaMap';
 import { hoverBandStrokes } from './hoverBand';
 import { areaAt, areaCard, cardPosition, CARD_LINES, npcDisplayName, placeCard, sceneHighlights, tapSelect } from './mapHover';
 
-/** Cảnh nhỏ kiểu Khởi Nguyên Trấn: Quảng Trường giữa, Cổng Trấn phía nam (chung mép z 17), Tàng Thư Các phía tây. */
+/** Cảnh nhỏ kiểu Học Viện Vũ Môn: Quảng Trường giữa, Cổng Học Viện phía nam (chung mép z 17), Tàng Thư Các phía tây. */
 function town(): AreaMapSource {
   return {
     site: {
-      name: 'Khởi Nguyên Trấn',
+      name: 'Học Viện Vũ Môn',
       han: '',
       areas: [
         { name: 'Quảng Trường', from: [-17, -17], to: [17, 17] },
-        { name: 'Cổng Trấn', from: [-15, 17], to: [8, 51] },
+        { name: 'Cổng Học Viện', from: [-15, 17], to: [8, 51] },
         { name: 'Tàng Thư Các', from: [-51, -32], to: [-17, -11] },
       ],
     },
@@ -48,13 +48,13 @@ describe('trỏ vào bản đồ lớn (R-BANDO-6)', () => {
   });
 
   it('R-BANDO-6: hai khu chung mép → khu nhỏ hơn', () => {
-    // z 17: mép chung Quảng Trường (34 × 34) và Cổng Trấn (23 × 34 — nhỏ hơn)
+    // z 17: mép chung Quảng Trường (34 × 34) và Cổng Học Viện (23 × 34 — nhỏ hơn)
     expect(areaAt(MAP, 0, 17)).toBe(1);
   });
 
   it('R-BANDO-6: thẻ khu — tên khu, NPC trong khu trước, rồi nhà / cổng / Tạp hoá; chỉ tiếng Việt', () => {
     const c = areaCard(MAP, 1, NPCS);
-    expect(c?.title).toBe('Cổng Trấn');
+    expect(c?.title).toBe('Cổng Học Viện');
     expect(c?.lines).toEqual([
       { kind: 'npc', text: 'Tiểu Mặc' },
       { kind: 'noi', text: 'Tạp hoá' },
@@ -109,8 +109,8 @@ describe('trỏ vào bản đồ truyền tống (R-BANDO-7)', () => {
   });
 
   it('R-BANDO-7: gợi ý theo trạng thái — đi được "Nhấp để đi tới", đang ở "Bạn đang ở đây", chưa có cảnh "Sắp mở" không dòng', () => {
-    expect(placeCard('Khởi Nguyên Trấn', 'mo', info)).toEqual({
-      title: 'Khởi Nguyên Trấn',
+    expect(placeCard('Học Viện Vũ Môn', 'mo', info)).toEqual({
+      title: 'Học Viện Vũ Môn',
       lines: [
         { kind: 'npc', text: 'Tiểu Mặc' },
         { kind: 'noi', text: 'Trà lâu' },
@@ -118,8 +118,8 @@ describe('trỏ vào bản đồ truyền tống (R-BANDO-7)', () => {
       ],
       hint: 'Nhấp để đi tới',
     });
-    expect(placeCard('Khởi Nguyên Trấn', 'mo', info, false).hint).toBe('Chạm để đi tới');
-    expect(placeCard('Khởi Nguyên Trấn', 'oDay', info).hint).toBe('Bạn đang ở đây');
+    expect(placeCard('Học Viện Vũ Môn', 'mo', info, false).hint).toBe('Chạm để đi tới');
+    expect(placeCard('Học Viện Vũ Môn', 'oDay', info).hint).toBe('Bạn đang ở đây');
     expect(placeCard('Rừng Nấm Tiên', 'sapMo', null)).toEqual({ title: 'Rừng Nấm Tiên', lines: [], hint: 'Sắp mở' });
   });
 });

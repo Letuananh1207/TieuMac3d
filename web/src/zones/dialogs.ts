@@ -74,12 +74,12 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: '{Goi} mới đến Khởi Nguyên Trấn à? Ai cũng bắt đầu từ đây đó! Hôm nay Tiểu Mặc được giao đón khách ở cổng trấn.',
+        text: '{Goi} mới đến Học Viện Vũ Môn à? Ai cũng bắt đầu từ đây đó! Hôm nay Tiểu Mặc được giao đón khách ở cổng học viện.',
         choices: [{ text: 'Tiểu Mặc đứng đây làm gì?', next: 'don-khach' }, BYE],
       },
       {
         id: 'don-khach',
-        text: 'Đón người mới chứ sao! Ai bước qua cổng trấn kia là bắt đầu đường tu chữ — học thêm một chữ, thêm một phần tu vi. Đồ vật quanh trấn cũng có chữ đấy, {goi} để ý nha.',
+        text: 'Đón người mới chứ sao! Ai bước qua cổng học viện kia là bắt đầu đường tu chữ — học thêm một chữ, thêm một phần tu vi. Đồ vật quanh học viện cũng có chữ đấy, {goi} để ý nha.',
         choices: [{ text: 'Tu chữ ở đâu?', next: 'tu-chu' }, OTHER, BYE],
       },
       {
@@ -107,7 +107,7 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Cháu lên tới Học Đường rồi đấy à. Lão là Mặc Ông, dạy chữ ở lớp này. Khởi Nguyên Trấn là nơi mọi người bắt đầu — muốn đi các vùng, cháu xuống Truyền Tống Đài dưới kia.',
+        text: 'Cháu lên tới Học Đường rồi đấy à. Lão là Mặc Ông, dạy chữ ở lớp này. Học Viện Vũ Môn là nơi mọi người bắt đầu — cá chép vượt Vũ Môn thì hoá rồng, học trò qua cửa này thì thành tài. Muốn đi các vùng, cháu xuống Truyền Tống Đài dưới kia.',
         choices: [
           { text: 'Thưa thầy, đi thế nào ạ?', next: 'di' },
           { text: 'Thưa thầy, học thế nào ạ?', next: 'hoc' },
@@ -116,7 +116,7 @@ export const DIALOGS: Dialog[] = [
       },
       {
         id: 'di',
-        text: 'Bước vào vòng trận giữa đài, đứng yên một lát cho trận sáng lên, bản đồ truyền tống sẽ hiện. Chạm nơi đã mở là đi. Các vùng không có vòng trận — lúc muốn về, cứ theo vòng sáng ở mép vùng mà đi bộ, vùng nối vùng, về tới trấn.',
+        text: 'Bước vào vòng trận giữa đài, đứng yên một lát cho trận sáng lên, bản đồ truyền tống sẽ hiện. Chạm nơi đã mở là đi. Các vùng không có vòng trận — lúc muốn về, cứ theo vòng sáng ở mép vùng mà đi bộ, vùng nối vùng, về tới học viện.',
         choices: [{ text: 'Cháu đi được những đâu ạ?', next: 'vung' }, OTHER, BYE],
       },
       {
@@ -244,7 +244,7 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Ồ, cháu đấy à. Lão đi một vòng trấn từ sáng tới đêm, đầu mỗi giờ lại gõ mõ báo cho cả trấn biết.',
+        text: 'Ồ, cháu đấy à. Lão đi một vòng học viện từ sáng tới đêm, đầu mỗi giờ lại gõ mõ báo cho cả học viện biết.',
         choices: [{ text: 'Bây giờ là giờ gì?', next: null, action: 'gio' }, { text: 'Lão gõ mõ thế nào?', next: 'go-mo' }, BYE],
       },
       {
@@ -268,7 +268,7 @@ export const DIALOGS: Dialog[] = [
     lines: [
       {
         id: 'chao',
-        text: 'Cháu vào xem áo đấy à? Bà may đồ cho cả trấn — áo thư sinh, áo nông gia, khăn quạt du xuân, đủ cả.',
+        text: 'Cháu vào xem áo đấy à? Bà may đồ cho cả học viện — áo thư sinh, áo nông gia, khăn quạt du xuân, đủ cả.',
         choices: [{ text: 'Cho cháu xem sách mẫu', next: null, action: 'sach-mau' }, { text: 'Tiệm có những gì ạ?', next: 'tiem' }, BYE],
       },
       {

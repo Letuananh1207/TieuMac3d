@@ -61,7 +61,7 @@ describe('Kiểm đường đi NPC', () => {
   });
 });
 
-describe('Bản thử đường vòng B trên Khởi Nguyên Trấn', () => {
+describe('Bản thử đường vòng B trên Học Viện Vũ Môn', () => {
   it('R-NPC-7: đường Lão Canh không vướng vật cản, trên nền, dốc ≤ 35°; Tiểu Líu Lo cách làn tây ≥ 3 m', () => {
     const spec = loadScene(HOME_SCENE).spec;
     const colliders = new Colliders();

@@ -17,7 +17,7 @@ const YARDS: Record<string, [number, number]> = {
 };
 
 describe('vòng trận chỉ ở Truyền Tống Đài, vùng có sân đá trống (V-65)', () => {
-  it('R-HANH-2: Khởi Nguyên Trấn còn vòng trận (0; −57,5 — hốc núi, V-244), không có sân đá trống; Nhà của ta không có cả hai', () => {
+  it('R-HANH-2: Học Viện Vũ Môn còn vòng trận (0; −57,5 — hốc núi, V-244), không có sân đá trống; Nhà của ta không có cả hai', () => {
     const town = loadScene(HOME_SCENE).spec;
     expect(town.teleport.enabled).toBe(true);
     expect(town.teleport.center).toEqual([0, -57.5]);

@@ -27,7 +27,7 @@ describe('cổng khối: bố cục dọc (gateLayout)', () => {
 
   it('scene:check: height ngoài 6–12 m báo lỗi; 6,6 không lỗi', () => {
     const at = (height: number): string[] =>
-      resolveSceneSpec({ gates: [{ id: 'g', x: 0, z: 0, width: 5, title: 'Khởi Nguyên Trấn', height }] }).problems.filter((p) =>
+      resolveSceneSpec({ gates: [{ id: 'g', x: 0, z: 0, width: 5, title: 'Học Viện Vũ Môn', height }] }).problems.filter((p) =>
         p.startsWith('gates[0].height'),
       );
     expect(at(4)).not.toEqual([]);

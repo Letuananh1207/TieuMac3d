@@ -24,7 +24,7 @@ describe('Thôn Hạnh Hoa trên bản đồ — chỗ ô Nhà của ta cũ (R-L
     expect(JOURNEY_MAP.places.some((p) => p.id === 'nha-ta')).toBe(false);
   });
 
-  it('R-LANG-1: chạm (222; 955) → Thôn Hạnh Hoa, không phải Khởi Nguyên Trấn; mã cảnh lang-que', () => {
+  it('R-LANG-1: chạm (222; 955) → Thôn Hạnh Hoa, không phải Học Viện Vũ Môn; mã cảnh lang-que', () => {
     expect(placeAt(JOURNEY_MAP.places, 222, 955)?.id).toBe('lang-que');
     expect(placeAt(JOURNEY_MAP.places, 442, 805)?.id).toBe('van-uyen');
     expect(placeScene('lang-que', 'tong-mon')).toBe('lang-que');
@@ -42,7 +42,7 @@ describe('Thôn Hạnh Hoa trên bản đồ — chỗ ô Nhà của ta cũ (R-L
 describe('bố cục bản đồ (R-HANH-2, V-54)', () => {
   const by = (id: string): MapPlace => JOURNEY_MAP.places.find((p) => p.id === id)!;
 
-  it('R-HANH-2: Khởi Nguyên Trấn ở góc trái dưới giấy; Thôn Hạnh Hoa (chỗ Nhà của ta cũ) sát góc trái dưới của trấn', () => {
+  it('R-HANH-2: Học Viện Vũ Môn ở góc trái dưới giấy; Thôn Hạnh Hoa (chỗ Nhà của ta cũ) sát góc trái dưới của trấn', () => {
     const tran = by('van-uyen');
     const nha = by('lang-que');
     expect(tran.x).toBeLessThan(JOURNEY_MAP.width / 3);
@@ -71,14 +71,14 @@ describe('bố cục bản đồ (R-HANH-2, V-54)', () => {
 });
 
 describe('tên vùng một nguồn (R-HANH-1, V-50)', () => {
-  it('R-HANH-1: placeName đọc ten của ban-do.json; mã cảnh tong-mon = Khởi Nguyên Trấn; mã lạ trả lại mã', () => {
+  it('R-HANH-1: placeName đọc ten của ban-do.json; mã cảnh tong-mon = Học Viện Vũ Môn; mã lạ trả lại mã', () => {
     expect(placeName('rung-truc')).toBe('Thung Trúc Gió Hát');
     expect(placeName('giang-nam')).toBe('Chợ Đêm Đèn Hoa');
     expect(placeName('bong-lai')).toBe('Long Cung');
     expect(placeName('truong-thanh')).toBe('Đỉnh Hạc Bay');
     expect(placeName('tu-cam-thanh')).toBe('Rừng Nấm Tiên');
     expect(placeName('to-lua')).toBe('Thành Cát Ngủ Quên');
-    expect(placeName('tong-mon')).toBe('Khởi Nguyên Trấn');
+    expect(placeName('tong-mon')).toBe('Học Viện Vũ Môn');
     expect(placeName('khong-co')).toBe('khong-co');
   });
 

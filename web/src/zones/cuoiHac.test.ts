@@ -88,7 +88,7 @@ describe('cưỡi hạc — dòng thời gian (R-HANH-5)', () => {
     expect(wantsCrane({ how: 'thanh', trial: false, reducedMotion: false, indoor: true })).toBe(false);
     expect(wantsCrane({ how: 'vong', trial: false, reducedMotion: false, indoor: false })).toBe(true);
     expect(wantsCrane({ how: 'cong', trial: false, reducedMotion: false, indoor: false })).toBe(false);
-    // ở Trúc Lâm bấm Bản đồ, chạm Khởi Nguyên Trấn → trang trấn (không `vung`), `tu` = vùng vừa rời
+    // ở Trúc Lâm bấm Bản đồ, chạm Học Viện Vũ Môn → trang trấn (không `vung`), `tu` = vùng vừa rời
     expect(travelParams('tong-mon', 'rung-truc', 'thanh', 'tong-mon', new URLSearchParams(), []).toString()).toBe('tu=rung-truc');
     // ở nhà chạm Trúc Lâm → trang Trúc Lâm, đứng ở chỗ xuất phát (không `qua`)
     expect(travelParams('rung-truc', 'nha-ta', 'thanh', 'tong-mon', new URLSearchParams(), []).toString()).toBe('vung=rung-truc');

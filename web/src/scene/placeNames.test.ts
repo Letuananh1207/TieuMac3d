@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { checkPlaceNames, checkPortalLabels, HOME_FARM, HOME_INSIDE, HOME_TRIP, HOME_VILLAGE, isHomeScene, isHomeVillage, mapPlaceId } from './placeNames';
 
 const places = [
-  { id: 'van-uyen', ten: 'Khởi Nguyên Trấn' },
+  { id: 'van-uyen', ten: 'Học Viện Vũ Môn' },
   { id: 'rung-truc', ten: 'Thung Trúc Gió Hát' },
 ];
 
 describe('tên nơi: đặc tả cảnh khớp bản đồ (R-HANH-1, V-50)', () => {
   it('R-HANH-1: site.name trùng ten cùng mã → không lỗi; tông môn đọc là van-uyen; cảnh không có trên bản đồ bỏ qua', () => {
     const scenes = new Map([
-      ['tong-mon', 'Khởi Nguyên Trấn'],
+      ['tong-mon', 'Học Viện Vũ Môn'],
       ['rung-truc', 'Thung Trúc Gió Hát'],
       ['thu-nghiem', 'Tên gì cũng được'],
     ]);
@@ -34,7 +34,7 @@ describe('nhãn vòng sáng cổng đi bộ = tên nơi đến (R-HANH-4, V-59)'
   it('R-HANH-4: nhãn trùng ten của nơi đến (trấn đọc là van-uyen); cổng về Nhà của ta ghi "Về nhà"; cổng không nhãn bỏ qua', () => {
     const portals = new Map([
       ['tong-mon', [{ scene: 'rung-truc', label: 'Thung Trúc Gió Hát' }, { scene: 'nha-ta', label: 'Về nhà' }]],
-      ['rung-truc', [{ scene: 'tong-mon', label: 'Khởi Nguyên Trấn' }, { scene: 'thu-nghiem' }]],
+      ['rung-truc', [{ scene: 'tong-mon', label: 'Học Viện Vũ Môn' }, { scene: 'thu-nghiem' }]],
     ]);
     expect(checkPortalLabels(portals, map)).toEqual([]);
   });

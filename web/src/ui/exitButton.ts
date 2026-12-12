@@ -25,7 +25,7 @@ export interface ExitSpot {
 
 /**
  * Hình nét trên huy hiệu hợp nghĩa chữ trên nút (V-81, 2026-12-06.5): "Về nhà" → mái nhà · "Vào …" → cánh cửa · "Ra …" → cửa +
- * mũi tên · đi nơi khác ("Đi Trúc Lâm", "Về Khởi Nguyên Trấn") → cuộn bản đồ. Thuần.
+ * mũi tên · đi nơi khác ("Đi Trúc Lâm", "Về Học Viện Vũ Môn") → cuộn bản đồ. Thuần.
  */
 export function exitHinh(label: string): NutNoiHinh {
   if (label === 'Về nhà') return 've-nha';
