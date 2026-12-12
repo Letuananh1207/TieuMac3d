@@ -115,7 +115,7 @@ export const SAU_LE: readonly CanhTruyen[] = [
           { k: 'chon', hoi: 'Người làm chứng phải đủ tuổi. Hỏi tuổi Càng:', dung: CAU.mayTuoi, sai: [CAU.chao, CAU.khongCo], nhac: CAU.mayTuoi },
           { k: 'trung', viet: '(giơ cả hai càng)', cau: CAU.muoiTuoi },
           { k: 'noi', viet: 'Đủ tuổi rồi nhé! Cái bóng đeo mặt nạ trắng, không có miệng, đi thẳng về phía Hậu Sơn. Tớ thề bằng càng.' },
-          { k: 'noi', ai: '', viet: '(Cùng đêm ấy, thác Vũ Môn cạn thêm một vệt — lộ ra một bậc đá chưa ai từng thấy.)', nut: 'Hết Tuần 3' },
+          { k: 'noi', ai: '', the: 'thac-can-bac-da', viet: '(Cùng đêm ấy, thác Vũ Môn cạn thêm một vệt — lộ ra một bậc đá chưa ai từng thấy.)', nut: 'Hết Tuần 3' },
         ],
       },
     ],

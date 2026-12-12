@@ -7,13 +7,16 @@
 import { CAU } from './cau';
 import type { Nhip } from './canh';
 import type { AmTiet } from './ngheThanh';
+import type { TheCanh } from './theCanh';
 
 export type Phan =
   | { k: 'thoai'; nhip: readonly Nhip[] }
   /** Nghe thanh: [so] lượt, qua khi ≥ [dat] (0 = không xét qua — Chuông Rùa chỉ chấm) */
   | { k: 'nghe'; so: number; dat: number; amTiet?: readonly AmTiet[]; tag?: string }
   /** chọn viện từ hai chuông gợi ý (R-VIEN-2) */
-  | { k: 'vien' };
+  | { k: 'vien' }
+  /** chuỗi thẻ cảnh chuyển (R-TRUYEN-3) — chỉ sinh lúc mở cảnh từ nhịp `the` (`theCanh.ts`), không viết tay */
+  | { k: 'the'; the: readonly TheCanh[] };
 
 export interface CanhTruyen {
   /** mã cảnh — sự kiện khi xong `truyen:<id>` */
@@ -76,7 +79,7 @@ export const TUAN_1: readonly CanhTruyen[] = [
         k: 'thoai',
         nhip: [
           { k: 'noi', viet: 'Rơm đây hả? Được. Ơ… sao nước ruộng lại sủi bọt thế kia?' },
-          { k: 'noi', ai: '', viet: '(Một con cá chép bằng đồng vọt khỏi ruộng như pháo thăng thiên, đáp trúng đầu bù nhìn. Bù nhìn đổ cái rụp.)' },
+          { k: 'noi', ai: '', the: 'ca-chep-dong', viet: '(Một con cá chép bằng đồng vọt khỏi ruộng như pháo thăng thiên, đáp trúng đầu bù nhìn. Bù nhìn đổ cái rụp.)' },
           { k: 'trung', ai: 'Cá chép đồng', viet: '(giọng kèn đồng)', cau: CAU.chao },
           { k: 'chon', hoi: 'Đáp lại con cá:', dung: CAU.chao, sai: [CAU.camOn, CAU.tamBiet], nhac: CAU.chao },
           { k: 'trung', ai: 'Cá chép đồng', viet: '(mắt sáng xanh)', cau: CAU.tenGi },
@@ -101,9 +104,9 @@ export const TUAN_1: readonly CanhTruyen[] = [
       {
         k: 'thoai',
         nhip: [
-          { k: 'noi', ai: '', viet: '(Đò chật trẻ con, đứa nào cũng cầm vảy đồng. Xa xa, một dải thác chín bậc trắng xoá đổ từ cao nguyên.)' },
-          { k: 'noi', viet: 'Kia là Vũ Môn. Chín bậc. Vượt hết thì thành rồng. Vượt một bậc thì… được ăn cơm căng tin.' },
-          { k: 'noi', ai: '', viet: '(Hai cái càng đỏ bám lên mạn đò. Một cậu bé cua trèo vào, nước nhỏ tong tong.)' },
+          { k: 'noi', ai: '', the: 'do-nguoc-song', viet: '(Đò chật trẻ con, đứa nào cũng cầm vảy đồng. Xa xa, một dải thác chín bậc trắng xoá đổ từ cao nguyên.)' },
+          { k: 'noi', the: 'do-nguoc-song', viet: 'Kia là Vũ Môn. Chín bậc. Vượt hết thì thành rồng. Vượt một bậc thì… được ăn cơm căng tin.' },
+          { k: 'noi', ai: '', the: 'cang-treo-do', viet: '(Hai cái càng đỏ bám lên mạn đò. Một cậu bé cua trèo vào, nước nhỏ tong tong.)' },
           {
             k: 'dap3',
             ai: 'Càng',
@@ -112,9 +115,9 @@ export const TUAN_1: readonly CanhTruyen[] = [
             ngau: { noi: 'Lên tới đỉnh thác rồi tính.', dap: 'Càng: Ngầu! Cậu là đối thủ của tớ! (Chưa ai đồng ý cả.)' },
             that: { noi: 'Tớ… say sóng. Để lần khác.', dap: 'Càng: Thế thì tớ thắng sẵn rồi! Cậu vẫn là đối thủ của tớ!' },
           },
-          { k: 'noi', ai: '', viet: '(Một thuyền rồng sơn bạc lướt vượt lên, sóng hất ướt cả đò.)' },
-          { k: 'noi', ai: '', viet: '(Trên mũi thuyền, cậu bé áo bạc phe phẩy quạt, không thèm quay lại. Cả đò lẩm bẩm: "Nhà Tạ đấy.")' },
-          { k: 'noi', ai: '', viet: '(Đò cập chân núi. Trên bậc đá, cổng học viện bị một màn nước đổ xuống che kín.)', nut: 'Lên cổng' },
+          { k: 'noi', ai: '', the: 'thuyen-rong-ta', viet: '(Một thuyền rồng sơn bạc lướt vượt lên, sóng hất ướt cả đò.)' },
+          { k: 'noi', ai: '', the: 'thuyen-rong-ta', viet: '(Trên mũi thuyền, cậu bé áo bạc phe phẩy quạt, không thèm quay lại. Cả đò lẩm bẩm: "Nhà Tạ đấy.")' },
+          { k: 'noi', ai: '', the: 'cong-man-nuoc', viet: '(Đò cập chân núi. Trên bậc đá, cổng học viện bị một màn nước đổ xuống che kín.)', nut: 'Lên cổng' },
         ],
       },
     ],
@@ -249,8 +252,8 @@ export const TUAN_1: readonly CanhTruyen[] = [
           { k: 'noi', ai: '', viet: '(Đêm đầu. Rương quà tân sinh: trúc cảnh, đèn lồng, tranh chữ — đã nằm sẵn trong túi đồ. Đặt món nào cũng được.)' },
           { k: 'noi', viet: '(gõ vách) Còn thức không? Tớ không ngủ được. Thác ồn quá.' },
           { k: 'noi', viet: '(Nửa đêm, tiếng thác nhỏ dần, rồi gần như im.) …Giờ thì im quá. Tớ sợ hơn.' },
-          { k: 'noi', ai: '', viet: '(Bên nhật quỹ, một bóng đeo mặt nạ trắng không có miệng cúi xuống miệng ống đồng. Bóng quay lại. Biến mất.)' },
-          { k: 'noi', ai: 'Tạ Lăng Ba', viet: '(áo khoác ngoài áo ngủ, tóc ướt sũng) Cậu không thấy gì cả. Tôi cũng không thấy cậu.' },
+          { k: 'noi', ai: '', the: 'bong-mat-na', viet: '(Bên nhật quỹ, một bóng đeo mặt nạ trắng không có miệng cúi xuống miệng ống đồng. Bóng quay lại. Biến mất.)' },
+          { k: 'noi', ai: 'Tạ Lăng Ba', the: 'lang-ba-toc-uot', viet: '(áo khoác ngoài áo ngủ, tóc ướt sũng) Cậu không thấy gì cả. Tôi cũng không thấy cậu.' },
           { k: 'noi', ai: '', viet: '(Sổ nhiệm vụ có mạch mới: "Kẻ không có miệng".)', nut: 'Đi ngủ' },
         ],
       },

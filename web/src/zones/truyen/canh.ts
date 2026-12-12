@@ -24,8 +24,8 @@ export interface Dap {
 }
 
 export type Nhip =
-  /** lời Việt (NPC của khung; `ai` = người khác trong cảnh, `''` = lời kể) */
-  | { k: 'noi'; viet: string; ai?: string; nut?: string }
+  /** lời Việt (NPC của khung; `ai` = người khác trong cảnh, `''` = lời kể); `the` = mã tranh → thẻ cảnh chuyển (R-TRUYEN-3, `theCanh.ts`) */
+  | { k: 'noi'; viet: string; ai?: string; nut?: string; the?: string }
   /** NPC nói câu tiếng Trung (kèm lời Việt dẫn) */
   | { k: 'trung'; cau: CauTrung; viet?: string; ai?: string; nut?: string }
   /** người chơi chọn câu đúng; sai → nhắc ([nhac] câu tiếng Trung hoặc lời riêng) → chọn lại */

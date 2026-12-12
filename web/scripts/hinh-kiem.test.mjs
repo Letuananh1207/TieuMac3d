@@ -80,4 +80,14 @@ describe('hinh-kiem — ngân sách hình minh hoạ (V-72)', () => {
     expect(r.loi.some((l) => l.startsWith('tổng hình từ vựng'))).toBe(true);
     expect(r.loi.some((l) => l.startsWith('tổng ') && !l.startsWith('tổng hình từ vựng'))).toBe(false);
   });
+
+  it('tranh thẻ cảnh chuyển (R-TRUYEN-3): WebP 16:9, ≤ 160 KB, đợt = tên lô, không tính vào tổng giao diện', () => {
+    const r = kiemHinh(
+      bang({ ma: 'tranh-a', nhom: 'tranh', dot: 'hoi-1', co: [1280] }, { ma: 'tranh-b', nhom: 'tranh', dot: 'hoi-1', co: [1280] }),
+      new Map([['tranh-a.webp', webp(1280, 720, 120 * 1024)], ['tranh-b.webp', webp(1280, 1280, 170 * 1024)]]),
+    );
+    expect(r.loi).toEqual(['tranh-b.webp: cỡ 1280×1280, cần 1280×720', 'tranh-b.webp: 170.0 KB > 160 KB']);
+    expect(r.tong).toBe(0);
+    expect(r.chep.map((c) => c.ten)).toEqual(['tranh-a.webp', 'tranh-b.webp']);
+  });
 });

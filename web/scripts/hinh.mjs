@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { kiemHinh, NHOM_TU, tenDart, TONG_TOI_DA, TONG_TU_TOI_DA } from './hinh-kiem.mjs';
+import { kiemHinh, NHOM_TRANH, NHOM_TU, tenDart, TONG_TOI_DA, TONG_TU_TOI_DA } from './hinh-kiem.mjs';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ICONS = join(WEB, '../design/icons');
@@ -40,7 +40,8 @@ for (const c of chep) ghi(join(OUT, c.ten), files.get(c.ten));
 
 const hinh = bang.hinh;
 // hình giao diện (đợt số) và hình từ vựng (đợt = lô, mã `tu-<mã điểm>` — tra bằng `hinhTu` / `HinhTu`)
-const giaoDien = hinh.filter((m) => m.nhom !== NHOM_TU);
+// tranh thẻ cảnh chuyển (`tranh-<mã>`, 16:9) chỉ vào HINH — web tra bằng `tranhUrl` (ui/theCanh.ts), Flutter không dùng
+const giaoDien = hinh.filter((m) => m.nhom !== NHOM_TU && m.nhom !== NHOM_TRANH);
 const tuVung = hinh.filter((m) => m.nhom === NHOM_TU);
 const dot = new Map();
 for (const m of giaoDien) dot.set(m.dot, [...(dot.get(m.dot) ?? []), m.ma]);

@@ -12,6 +12,13 @@ export const TONG_TOI_DA = 1.5 * 1024 * 1024;
 export const NHOM_TU = 'tu-vung';
 /** Trần tổng nhóm hình từ vựng. */
 export const TONG_TU_TOI_DA = 3 * 1024 * 1024;
+/**
+ * Nhóm tranh thẻ cảnh chuyển (thiết kế 2026-12-12.2, R-TRUYEN-3 — mã `tranh-<mã>`): WebP **16:9** (cỡ = rộng, cao = rộng × 9 / 16),
+ * đợt = tên lô (`"hoi-1"`), không nạp sẵn (tải khi thẻ mở); trần một file và tổng riêng.
+ */
+export const NHOM_TRANH = 'tranh';
+export const TRANH_TOI_DA = 160 * 1024;
+export const TONG_TRANH_TOI_DA = 2 * 1024 * 1024;
 
 const MA = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -51,6 +58,7 @@ export function kiemHinh(bang, files) {
   const thay = new Set();
   let tong = 0;
   let tongTu = 0;
+  let tongTranh = 0;
   const hinh = Array.isArray(bang?.hinh) ? bang.hinh : [];
   if (!hinh.length) loi.push('hinh.json: không có mục "hinh"');
   for (const m of hinh) {
@@ -64,7 +72,8 @@ export function kiemHinh(bang, files) {
       continue;
     }
     thay.add(`#${ma}`);
-    const laTu = m.nhom === NHOM_TU;
+    const laTranh = m.nhom === NHOM_TRANH;
+    const laTu = m.nhom === NHOM_TU || laTranh; // tranh: đợt = tên lô như hình từ vựng
     if (laTu ? typeof m.dot !== 'string' || !MA.test(m.dot) : !Number.isInteger(m.dot) || m.dot < 1)
       loi.push(laTu ? `${ma}: thiếu "dot" (tên lô, vd. "hsk-01")` : `${ma}: thiếu "dot" (đợt 1, 2, 3…)`);
     const co = Array.isArray(m.co) && m.co.length ? m.co : null;
@@ -82,16 +91,19 @@ export function kiemHinh(bang, files) {
       }
       const kt = coWebp(buf);
       if (!kt) loi.push(`${ten}: không phải WebP`);
-      else if (kt.w !== c || kt.h !== c) loi.push(`${ten}: cỡ ${kt.w}×${kt.h}, cần ${c}×${c}`);
-      const tran = nganSach(c);
+      else if (kt.w !== c || kt.h !== (laTranh ? Math.round((c * 9) / 16) : c))
+        loi.push(`${ten}: cỡ ${kt.w}×${kt.h}, cần ${c}×${laTranh ? Math.round((c * 9) / 16) : c}`);
+      const tran = laTranh ? TRANH_TOI_DA : nganSach(c);
       if (buf.length > tran) loi.push(`${ten}: ${(buf.length / 1024).toFixed(1)} KB > ${tran / 1024} KB`);
-      if (laTu) tongTu += buf.length;
+      if (laTranh) tongTranh += buf.length;
+      else if (laTu) tongTu += buf.length;
       else tong += buf.length;
       chep.push({ ten, ma, co: c });
     }
   }
   if (tong > TONG_TOI_DA) loi.push(`tổng ${(tong / 1024).toFixed(0)} KB > ${TONG_TOI_DA / 1024} KB`);
   if (tongTu > TONG_TU_TOI_DA) loi.push(`tổng hình từ vựng ${(tongTu / 1024).toFixed(0)} KB > ${TONG_TU_TOI_DA / 1024} KB`);
+  if (tongTranh > TONG_TRANH_TOI_DA) loi.push(`tổng tranh ${(tongTranh / 1024).toFixed(0)} KB > ${TONG_TRANH_TOI_DA / 1024} KB`);
   for (const ten of files.keys()) if (!thay.has(ten)) canh.push(`xuat/${ten} không có trong hinh.json — bỏ qua`);
   return { loi, canh, chep, tong, tongTu };
 }

@@ -83,6 +83,8 @@ import { gioiLucVao } from './gioiTinh';
 import { MoDau, moDauLucVao, specMoDau } from './moDau';
 import { specTruyen, Truyen } from './truyen';
 import { theViecDau } from './ui/moDau';
+import { moTheCanh, theCanhMo, theChuongKet } from './ui/theCanh';
+import { chuongKet } from './zones/truyen/theCanh';
 import { VongHoc } from './vongHoc';
 import { dauAnCua } from './zones/vongHoc';
 import { theTienDo } from './zones/lopVungView';
@@ -713,8 +715,14 @@ async function boot(): Promise<void> {
       if (d) startTalk(moiNoiGon(d));
     },
     vaoLop: () => lopHoc.moLopVung(1),
-    theChuong: (v) => theViecDau(v, () => nvHud.khungDich, () => nvHud.quangKhung()),
-    ban: () => talking || paused || loading.active || moDau.dangThoai,
+    // thẻ cảnh chuyển 2D (R-TRUYEN-3 — ui/theCanh.ts): đứng yên khi thẻ mở
+    theCanh: (the, xong) => {
+      joystick.end();
+      moTheCanh(the.map((t) => ({ ...t, loi: xungHo(t.loi, gioi) })), xong);
+    },
+    // thẻ chương kết (TheCanh-chuong) → "Tiếp" → thẻ "Việc đầu tiên" bay vào khung nhiệm vụ (R-TRUYEN-7)
+    theChuong: (v) => theChuongKet(chuongKet(v), () => theViecDau(v, () => nvHud.khungDich, () => nvHud.quangKhung())),
+    ban: () => talking || paused || loading.active || moDau.dangThoai || theCanhMo(),
   });
   // vòng học thầy vùng (V-353): Lão Trúc ở Học Đường đọc Sổ tiến độ, "Vào lớp" HSK 1–2 (V-360) — vongHoc.ts
   const vongHoc = new VongHoc({ khoa: () => lopHoc.khoa, daGap });

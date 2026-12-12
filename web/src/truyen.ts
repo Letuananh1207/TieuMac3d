@@ -20,6 +20,7 @@ import { su, TEN_NPC_TRUYEN, type CanhTruyen, type Phan } from './zones/truyen/h
 import { loiChao, loiChonVien, loiHoi, loiSauVien, NUT_CHAO, NUT_HOI, nutVien, THE_CHUONG } from './zones/truyen/hoi1Sau';
 import { canhTai, canhTuDong, demSu, HOI_CAN, quyOCong, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
 import { cham, taoLuot, type Luot } from './zones/truyen/ngheThanh';
+import { moRongCanh, type TheCanh } from './zones/truyen/theCanh';
 import { CHAO_CAN, demLoiChao, diemChuong, haiGoiY, laVien, vienTheoMa, type KetQuaLe, type VienMa } from './zones/truyen/vien';
 
 /** Học Viện — nơi hỏi / chào tính (R-TRUYEN-7, R-VIEN-4). */
@@ -54,6 +55,8 @@ export interface TruyenHost {
   moThuong(npc: string): void;
   /** mở màn lớp Lão Trúc (bài h1-01 — R-VONG-5) */
   vaoLop(): void;
+  /** chuỗi thẻ cảnh chuyển (R-TRUYEN-3 — `ui/theCanh.ts`); đóng (hết / "Bỏ qua") → [xong] */
+  theCanh(the: readonly TheCanh[], xong: () => void): void;
   /** thẻ chương (thẻ "Việc đầu tiên" có sẵn — R-TRUYEN-7) */
   theChuong(v: { nhan: string; chuong: string; ten: string; cach: string; noi: string }): void;
   /** đang bận (thoại khác, màn tải, mở đầu) → chưa tự mở cảnh */
@@ -98,7 +101,7 @@ export class Truyen {
   dialog(npc: string): Dialog | null {
     const c = canhTai(npc, this.host.canh, this.trang);
     if (!c) return null;
-    this.dang = { c, phan: 0, dau: new Map(), luot: [] };
+    this.dang = { c: moRongCanh(c, this.ten(c.npc)), phan: 0, dau: new Map(), luot: [] };
     return this.khung();
   }
 
@@ -111,7 +114,7 @@ export class Truyen {
         window.setTimeout(thu, TU_MO_MS);
         return;
       }
-      this.dang = { c, phan: 0, dau: new Map(), luot: [] };
+      this.dang = { c: moRongCanh(c, this.ten(c.npc)), phan: 0, dau: new Map(), luot: [] };
       this.mo();
     };
     window.setTimeout(thu, TU_MO_MS);
@@ -173,7 +176,7 @@ export class Truyen {
   private khung(): Dialog | null {
     const d = this.dang;
     const p = this.phanHien();
-    if (!d || !p) return null;
+    if (!d || !p || p.k === 'the') return null;
     const ma = `${d.c.id}-${d.phan}`;
     const ten = this.ten(d.c.npc);
     let t: ThoaiTruyen;
@@ -201,6 +204,17 @@ export class Truyen {
   }
 
   private mo(): void {
+    const d = this.dang;
+    const p = this.phanHien();
+    if (d && p?.k === 'the') {
+      // thẻ cảnh chuyển: hết / "Bỏ qua" → phần kế (R-TRUYEN-3)
+      this.host.theCanh(p.the, () => {
+        if (this.dang !== d) return;
+        d.phan++;
+        this.moSau();
+      });
+      return;
+    }
     const k = this.khung();
     if (k) this.host.open(k);
   }
