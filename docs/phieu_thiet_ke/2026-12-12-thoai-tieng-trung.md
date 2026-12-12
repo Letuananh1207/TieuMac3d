@@ -1,5 +1,6 @@
 # Phiếu: Khung thoại tiếng Trung (Hồi 1 thử kín — V-363)
 - Trạng thái: chờ thiết kế
+- Đã vẽ: 2026-12-12.3
 - Đợi bởi: docs/tasks/2026-12-12-hoi-1-thu-kin.md (nhiệm vụ 11–14; phiếu này chặn nhiệm vụ 11, `web/src/ui/thoaiTrung.ts`)
 - Nguồn: kịch bản `docs/y_tuong/2026-12-12-kich-ban-hoc-vien.md` §9 cảnh 3, 4, 5, 6, 9, 12 + tuần 2–3; người dùng 2026-12-12 chốt đưa Hồi 1 vào thử kín.
 

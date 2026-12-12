@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.3 — Khung thoại tiếng Trung: câu NPC + loa, câu đáp, nhắc vàng khi sai, Nói theo, ba kiểu đáp (Hồi 1, V-363)
+
+- Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-thoai-tieng-trung.md`.
+- Artboard (16): `ThoaiTrung-{viet,cau,loa,dung,sai,noi-cho,noi-thu,noi-xong,ba-kieu,ten,dai}-ngang`, `ThoaiTrung-{cau,sai,noi-thu,ba-kieu,dai}-doc`.
+  Ảnh `screens/ThoaiTrung-*.png`. Đặc tả `docs/screen_specs.md` mục "Khung thoại tiếng Trung".
+- Chốt chính: dùng lại khung thoại NPC; "Bỏ qua" thành nút nhỏ góc trên phải khung; câu tiếng Trung = loa 36 (tự phát 1 lần) + chữ Hán 30 + pinyin + nghĩa;
+  câu đáp ô 62 (ngang hàng, dọc cột); sai = viền vàng + NPC nói lại, chọn lại ngay; "我叫 [Tên]" tên chữ Việt jade; Nói theo dùng lại nút micro son, không
+  chấm; ba kiểu đáp có hình phân giọng, không ghi nhãn. Lời trên artboard từ `zones/truyen/cau.ts`, `hoi1.ts`.
+- Chuỗi `talk*` (10 khoá). Không token mới. Thành phần: `docs/components.md` "Thêm ở 2026-12-12.3".
+- Luật: theo R-TRUYEN-2/4, R-NPC-2, R-HUD-4, R-MAN-1, V-206 (không lưu câu sai) — không đổi luật. Ghi chú cho phiên code: xáo thứ tự câu đáp; máy tính
+  phím 1–3 chọn đáp.
+- Tạm: chân dung NPC là hình vẽ giữ chỗ; câu dài là câu mẫu ghép từ HSK 1. Dọc vẽ 5 trạng thái chính (còn lại suy từ ngang theo đặc tả).
+- Canvas: gỡ 35 artboard cũ đã lưu ở `design/source/` (CuoiHac 9, BanDoVung 7, Cuon 19) để có chỗ; còn trống 19 / 512.
+
 ## 2026-12-12.2 — Thẻ cảnh chuyển 2D: tranh toàn màn + lời Việt, không tranh, chuỗi thẻ, thẻ chương kết (Hồi 1, V-363)
 
 - Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-the-canh-chuyen.md` (kế hoạch

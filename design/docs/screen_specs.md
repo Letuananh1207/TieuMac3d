@@ -1928,3 +1928,34 @@ Tổng ≈ 25 s nếu đọc nhanh. Luật: R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHI
   "Bỏ qua" → đóng cả chuỗi (cảnh 3D hiện lại mờ 300 ms). **Giảm chuyển động**: cắt thẳng, chữ hiện ngay. Máy tính: Space / Enter = Tiếp, Esc = Bỏ qua.
 - Tranh trên artboard là ảnh concept giữ chỗ (làng; học viện làm tối thành đêm); 8 tranh thật ở phiếu `2026-12-12-tranh-hoi-1` → `design/concept/tranh-hoi-1/`.
 - Ảnh `screens/TheCanh-*.png`. Nguồn `source/TheCanh-*.dc.html`. Chuỗi: `sceneCardNext` ("Tiếp"), `sceneCardSkip` ("Bỏ qua"), `sceneCardPage`.
+
+## Khung thoại tiếng Trung — câu NPC, câu đáp, nhắc khi sai, Nói theo, ba kiểu đáp · artboard `ThoaiTrung-{viet,cau,loa,dung,sai,noi-cho,noi-thu,noi-xong,ba-kieu,ten,dai}-ngang.dc.html`, `ThoaiTrung-{cau,sai,noi-thu,ba-kieu,dai}-doc.dc.html` · từ mục 2026-12-12.3
+
+- Mục đích: phiếu `docs/phieu_thiet_ke/2026-12-12-thoai-tieng-trung.md` (V-363 Hồi 1) — NPC nói tiếng Trung, người chơi đáp bằng câu tiếng Trung.
+  Luật R-TRUYEN-2, R-TRUYEN-4, R-NPC-2, R-HUD-4, R-MAN-1. Ngang trước.
+- **Khung** = khung thoại NPC (`HoiThoai-*`): kính sương `rgba(244,247,246,.94)`, viền trắng + nét slate 16 %, bo 16, bóng ngược lên; chân dung tròn 64
+  (viền trắng 3, trái 4, trên −36); bảng tên jade cao 32 (trái 76, trên −16). Ngang: trái / phải 59, đáy 33; dọc: trái / phải 12, đáy 46. Đệm 40 18 14.
+  **"Bỏ qua"** = nút viên thuốc nhỏ cao 28 (nền slate 6 %, chữ 12/700 + »») góc trên phải khung (phải 12, trên 8) — có ở mọi trạng thái (R-NPC-2).
+- **Lời chỉ tiếng Việt** (`viet`): 16/500 `slate` cao dòng 1,55 + chấm jade 8 cuối lời; "Tiếp ›" jade cao 46 góc dưới phải khi không có lựa chọn.
+- **Câu tiếng Trung của NPC**: hàng = loa tròn 36 (kính trắng 86 %, viền slate 16 %, biểu tượng jade) + cột chữ: chữ Hán 30/600 Noto Serif SC `slate`
+  (câu nhắc / câu dài 26–28) · pinyin 16 nghiêng Lora `#2F5E4E` · nghĩa 13/600 `#5D6B72`. Loa **tự phát một lần** khi câu hiện, chạm = nghe lại.
+  **Đang phát**: loa nền jade, biểu tượng trắng + hai vòng quầng jade 18 % / 8 % (5 / 10 px).
+- **Câu đáp** (2–3 câu tiếng Trung): ô kính trắng 72 %, viền slate 18 %, bo 12, cao tối thiểu 62, đệm 7 12 8: chữ Hán 20/600 (không xuống dòng) · pinyin 13
+  nghiêng · nghĩa 11,5/600 nhạt. Ngang: một hàng chia đều, khe 10. Dọc: xếp cột, khe 8, rộng hết khung. Thứ tự đáp xáo trộn (đáp đúng không cố định chỗ).
+  - **Đúng**: nền `#E4F0E9`, viền jade 2 + dấu ✓ tròn jade 22 góc trên phải; ô khác mờ 45 %; giữ 0,6 s rồi NPC nói tiếp.
+  - **Sai**: ô vừa chọn nền kem `#FFF6DF` viền `#D4A64A` 2 (vàng, **không đỏ**), mờ 62 %; lời NPC đổi thành dòng "Thử lại nhé — ta nói lại:" 15/700 +
+    câu mẫu (chữ · pinyin · nghĩa, loa tự phát lại); chọn lại ngay trong các ô còn lại — không đếm lỗi, không lưu sai, không hỏi lại sau (V-206).
+- **"我叫 [Tên]"**: phần tên = tên người chơi chữ Việt 16/800 jade (trong ô đáp; trong câu NPC cỡ chữ Hán − 6, gạch chân jade 35 %), pinyin chỉ "wǒ jiào …",
+  nghĩa có tên ("tôi tên là <Tên>"). Âm chỉ đọc "我叫".
+- **Câu dài** (≥ 12 chữ Hán): chữ Hán xuống dòng nguyên chữ, pinyin xuống dòng theo từ; khung cao thêm lên trên, đỉnh khung (kể cả chân dung) cách safe area
+  trên ≥ 12. Dọc dùng chữ Hán 26.
+- **Nói theo** (dùng lại `NoiTheo` / nút micro son của thẻ từ, `tt-mic`): dòng dẫn 15/700 ("Nói to theo ông ấy:") + câu mẫu, rồi:
+  - chờ thu: nút son 48 "Nói theo" (micro trắng) + gợi ý 12,5/600 nhạt "Chạm rồi nói to — 3 giây";
+  - đang thu: nút "Đang nghe…" + sóng 8 vạch + quầng son 18 %; bên phải "còn n giây" 12,5/700 son + vạch đếm ngược 90 × 5;
+  - đã thu: "Nghe mình" · "Nghe mẫu" (viền slate 30 %, cao 40, ▶ jade) · "Nói lại" (chữ son, mũi tên vòng) + "Tiếp ›" jade phải. Không chấm, không lưu bản thu.
+- **Ba kiểu đáp** (R-TRUYEN-4, `dap3`): ba ô câu tiếng Việt 14/700, mỗi ô có hình tròn 30 phân giọng — mặt cười vàng (hài) · tia sét chàm (ngầu) · trái tim
+  ngọc (thật thà); **không ghi chữ** "hài / ngầu / thật thà". Ngang một hàng, dọc một cột. Chỉ đổi câu NPC đáp lại.
+- Chân dung trên artboard là hình vẽ giữ chỗ (code dùng ảnh mặt NPC thật). Câu dài mẫu ghép từ câu HSK 1 để thử bố cục.
+- Máy tính: phím 1 / 2 / 3 chọn đáp (ô phím nhỏ `phimNho`, R-DIEU-9), R = nghe lại, Space / Enter = Tiếp, Esc = Bỏ qua.
+- Ảnh `screens/ThoaiTrung-*.png`. Nguồn `source/ThoaiTrung-*.dc.html`. Chuỗi: `talkReplay`, `talkSayAfter`, `talkTryAgain`, `talkHint`, `talkSayHint`,
+  `talkRecording`, `talkSecondsLeft`, `talkListenSelf`, `talkListenModel`, `talkSayAgain`; có sẵn "Nói chuyện", "Bỏ qua", "Tiếp".

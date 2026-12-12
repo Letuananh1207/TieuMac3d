@@ -3410,5 +3410,45 @@
   "sceneCardPage": "{n} / {tong}",
   "@sceneCardPage": {
     "description": "Thẻ cảnh chuyển — 2026-12-12.2 (TheCanh-*, R-TRUYEN-3)"
+  },
+  "talkReplay": "Nghe lại",
+  "@talkReplay": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkSayAfter": "Nói theo",
+  "@talkSayAfter": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkTryAgain": "Thử lại nhé — ta nói lại:",
+  "@talkTryAgain": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkHint": "Gợi ý: {han} · {pinyin} · {nghia}",
+  "@talkHint": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkSayHint": "Chạm rồi nói to — 3 giây",
+  "@talkSayHint": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkRecording": "Đang nghe…",
+  "@talkRecording": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkSecondsLeft": "còn {n} giây",
+  "@talkSecondsLeft": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkListenSelf": "Nghe mình",
+  "@talkListenSelf": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkListenModel": "Nghe mẫu",
+  "@talkListenModel": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
+  },
+  "talkSayAgain": "Nói lại",
+  "@talkSayAgain": {
+    "description": "Khung thoại tiếng Trung — 2026-12-12.3 (ThoaiTrung-*, R-TRUYEN-2)"
   }
 }

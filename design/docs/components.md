@@ -349,3 +349,12 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Thẻ cảnh chuyển: tranh toàn màn + dải lời (khung thoại dạng trang không chân dung) | `TheCanh-*` | frost, jade, slate |
 | Nền giấy đất sét + hoạ tiết (giữ chỗ khi chưa có tranh) | `TheCanh-khong-tranh-*`, `TheCanh-chuong-*` | `#F6EDDD`, `#D8BF9A`, `#B98B5C` |
 | Thẻ chương kết (chữ trên cảnh trên nền tối) | `TheCanh-chuong-*` | `#FFE08A`, notice-text |
+
+## Thêm ở 2026-12-12.3 (khung thoại tiếng Trung, V-363)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Khối câu tiếng Trung NPC: loa 36 + chữ Hán · pinyin · nghĩa | `ThoaiTrung-cau-*`, `-loa-*` | jade, slate, `#2F5E4E` |
+| Ô câu đáp tiếng Trung (thường / đúng / sai vàng / mờ) | `ThoaiTrung-cau-*`, `-dung-*`, `-sai-*` | `#E4F0E9`, `#FFF6DF`, `#D4A64A` |
+| Ô ba kiểu đáp (câu Việt + hình phân giọng) | `ThoaiTrung-ba-kieu-*` | `#F2B33D`, `#5B6BD6`, `#3E8C6A` |
+| Nút "Bỏ qua" nhỏ góc khung thoại | `ThoaiTrung-*` | slate 6 % |
+| Nói theo trong khung thoại (dùng lại `tt-mic`) | `ThoaiTrung-noi-*` | son |
