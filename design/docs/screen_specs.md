@@ -1991,3 +1991,29 @@ Tổng ≈ 25 s nếu đọc nhanh. Luật: R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHI
 - Ảnh `screens/NgheThanh-*.png`. Nguồn `source/NgheThanh-*.dc.html`. Chuỗi: `ngheThanhDe`, `ngheThanhReplay`, `ngheThanhPlaying`, `ngheThanhTone`, `ngheThanhVien`, `ngheThanhRight`,
   `ngheThanhWrong`, `ngheThanhLast`, `ngheThanhScore`, `ngheThanhNeed`, `ngheThanhFail`, `ngheThanhPicked`, `ngheThanhList`, `ngheThanhChip`, `ngheThanhLeaveBody`; dùng lại `troDone`, `troReplay`,
   `troStay`, `troLeave`, "Tiếp".
+
+## Lễ Bốn Chuông + viện — cụm chuông, chọn viện, huy hiệu, bảng điểm viện · artboard `LeBonChuong-*` (18) · từ mục 2026-12-12.5
+
+- Mục đích: phiếu `docs/phieu_thiet_ke/2026-12-12-le-bon-chuong.md` (kịch bản `docs/y_tuong/2026-12-12-kich-ban-hoc-vien.md` §4, V-363). Luật R-VIEN-1..4 (chờ sổ), R-HUD-4, V-201, V-206.
+- **Màu viện** (dùng lại từ trò Nghe thanh): Rùa `#2E8C7A` / nhạt `#DDF0EA` / đậm `#1D6457` · Sóng `#D9781E` / `#FCEBD8` / `#A0551A` · Chép `#C24A3A` / `#F9E1DC` / `#8E3226` ·
+  Thác `#4B4A8C` / `#E4E3F2` / `#33326A`. Châm ngôn: Rùa "Nói ít, nói đúng." · Sóng "Hỏi một câu, đi được mười dặm." · Chép "Lặn sâu thì nhảy cao." · Thác "Nói to, nói rõ, nói một lần."
+- **(A) Cụm 4 chuông** `LeBonChuong-chuong-{0,1,2,4}-ngang`, `-{1,4}-doc`: thẻ kính sương `rgba(244,247,246,.92)` bo 14, đệm 6 8, ngay **dưới bản đồ nhỏ** (ngang trái 63 trên 122; dọc
+  trái 20 trên 175) — không phải dải đỉnh màn (V-201). Đầu: "Lễ Bốn Chuông" 10,5/800 + "n / 4" `MUTED`. Bốn ô 44 khe 4: chuông 34 (thân mang hình dấu thanh của viện: ngang · lên · võng · xuống — không
+  chữ Hán) + tên viện 10,5/700. **Chưa** = thân `#F4F2EC` nét `#B8B2A6`, tên xám · **đang** = màu viện + quầng 44 màu viện nhấp nháy nhẹ 1,6 s, tên 800 · **xong** = màu viện + ✓ tròn 15 `#2E9E64` góc
+  trên phải. Chạm cụm → mũi tên chỉ đường tới cổng chuông đang làm. 4 / 4 → 0,8 s sau mở thẻ (B); chọn viện xong thì cụm đóng. Giảm chuyển động: chuông đang làm = viền đậm tĩnh.
+- **(B) Hai chuông gọi con** `goi-ngang`, `goi-chon-ngang`, `hoa-ngang`, `xac-nhan-{ngang,doc}`, `goi-doc`: màn tối `rgba(20,30,36,.42)`; thẻ kính `.96` bo 18 (ngang trái/phải 140, trên 8; dọc
+  trái/phải 12, trên 120). Hai chuông 24 nhỏ · tiêu đề "Hai chuông gọi con" Lora 19/700 · dòng phụ 12/600 `MUTED`. Hai **ô viện** (ngang cạnh nhau, dọc chồng — huy hiệu trái): huy hiệu 46 (dọc 60),
+  "Viện X" 18/800 màu đậm, châm ngôn Lora nghiêng 13, tính cách 12/600, "Chuông ngân" + 5 chấm 9 (điểm chuông), nút "Chọn viện này" 40 (viền → jade khi chọn). Ô điểm cao hơn bên trái; hoà → thứ tự
+  Rùa, Sóng, Chép, Thác (R-VIEN-2) + dòng phụ nói rõ hoà. **Đã chọn**: viền 3 màu viện + quầng 5 + ✓ tròn 26; ô kia mờ 50 % (chạm được để đổi). Dưới: nút chữ "Xem lại bốn chuông" (mở lại điểm từng chuông).
+  **Xác nhận**: hộp trắng 310 (dọc 330) bo 16: huy hiệu 52, "Vào viện X?" 18/800, "Năm học này con sẽ ở viện X. Đổi viện chỉ ở Lễ Khai Giảng năm sau." 12,5, nút viền "Nghĩ lại" + jade "Vào viện X" (R-VIEN-4).
+- **(C) Huy hiệu** `huy-hieu` (bảng mẫu), `nhan-ten-ngang`: tròn, nền gradient màu viện → đậm, hình trắng (rùa trên mặt hồ phẳng · sóng vút lên · cá chép uốn võng · thác gãy khúc). Cỡ 96 / 64 / 52 / 40:
+  viền trắng + vòng `gold`; cỡ 30 / 28 / 18: chỉ viền trắng 1,5. **Nhãn tên**: huy hiệu 18 bên trái tên, cách 5; người chơi 14/800, NPC 14/700, chữ trên cảnh viền mực. Chưa có viện → không huy hiệu.
+  SVG trên canvas là bản giữ chỗ — hình đất sét thật đề xuất làm phiếu hình riêng.
+- **(D) Bảng điểm viện** `diem-dau-ngang`, `diem-ngang`, `diem-day-ngang`, `diem-doc`: màn tối + thẻ kính `.97` bo 18 (ngang trái/phải 80 trên 30, hai cột; dọc trái/phải 12 trên 110), nút × 36.
+  "Điểm viện" Lora 20 + "· Năm 1"; đầu năm thêm "Đầu năm — viện nào cũng mới bắt đầu.". Bốn hàng xếp Vảy giảm dần: huy hiệu 30, "Viện X" 13,5/800, nhãn "viện của con" (viên màu viện) hoặc "bạn NPC",
+  "n Vảy", thanh 9 màu viện (tỉ lệ theo viện cao nhất). Hàng viện mình: nền nhạt + viền 2 màu viện. **Trăm Lời Chào** (ô trắng bo 12): "Trăm Lời Chào" + "n / 100" jade, thanh 12 có vạch 10 %;
+  0 → "Chưa có lời chào nào. Chào 10 người khác nhau để góp."; giữa → "Con góp a · các bạn góp b. Còn c lời chào nữa."; 100 → nền `#FFF6DF` viền `gold` 2 + "Đủ trăm lời chào! …".
+  Dòng luật: "Vảy: +5 mỗi bài có dấu ấn · +10 mỗi chương truyện · +1 mỗi lời chào. Sai không bị trừ." (R-VIEN-1).
+- Ảnh `screens/LeBonChuong-*.png`. Nguồn `source/LeBonChuong-*.dc.html`. Chuỗi: `vienRua`, `vienSong`, `vienChep`, `vienThac`, `vienMotto*`, `leBonChuong`, `leBonChuongGoi`, `leBonChuongGoiSub`,
+  `leBonChuongHoaSub`, `vienChon`, `vienXemLai`, `vienXacNhan`, `vienXacNhanBody`, `vienNghiLai`, `vienVao`, `vienChuongNgan`, `vienCuaCon`, `vienBanNpc`, `diemVien`, `diemVienDau`, `vay`,
+  `tramLoiChao`, `tramLoiChao0`, `tramLoiChaoGop`, `tramLoiChaoDu`, `vayLuat`.

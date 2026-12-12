@@ -3510,5 +3510,121 @@
   "ngheThanhLeaveBody": "Đang ở lượt {n} / 8 — điểm ván sẽ mất.",
   "@ngheThanhLeaveBody": {
     "description": "Trò Nghe thanh — 2026-12-12.4 (NgheThanh-*, R-TRO-21)"
+  },
+  "vienRua": "Viện Rùa",
+  "@vienRua": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienSong": "Viện Sóng",
+  "@vienSong": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienChep": "Viện Chép",
+  "@vienChep": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienThac": "Viện Thác",
+  "@vienThac": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienMottoRua": "Nói ít, nói đúng.",
+  "@vienMottoRua": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienMottoSong": "Hỏi một câu, đi được mười dặm.",
+  "@vienMottoSong": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienMottoChep": "Lặn sâu thì nhảy cao.",
+  "@vienMottoChep": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienMottoThac": "Nói to, nói rõ, nói một lần.",
+  "@vienMottoThac": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "leBonChuong": "Lễ Bốn Chuông",
+  "@leBonChuong": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "leBonChuongGoi": "Hai chuông gọi con",
+  "@leBonChuongGoi": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "leBonChuongGoiSub": "Hai chuông con đánh vang nhất đang ngân. Con chọn một viện nhé — đó chỉ là gợi ý, quyết định là của con.",
+  "@leBonChuongGoiSub": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "leBonChuongHoaSub": "Hai chuông ngân bằng nhau — xếp theo thứ tự Rùa, Sóng, Chép, Thác. Con chọn một viện nhé.",
+  "@leBonChuongHoaSub": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienChon": "Chọn viện này",
+  "@vienChon": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienXemLai": "Xem lại bốn chuông",
+  "@vienXemLai": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienXacNhan": "Vào viện {ten}?",
+  "@vienXacNhan": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienXacNhanBody": "Năm học này con sẽ ở viện {ten}. Đổi viện chỉ ở Lễ Khai Giảng năm sau.",
+  "@vienXacNhanBody": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienNghiLai": "Nghĩ lại",
+  "@vienNghiLai": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienVao": "Vào viện {ten}",
+  "@vienVao": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienChuongNgan": "Chuông ngân",
+  "@vienChuongNgan": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienCuaCon": "viện của con",
+  "@vienCuaCon": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vienBanNpc": "bạn NPC",
+  "@vienBanNpc": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "diemVien": "Điểm viện",
+  "@diemVien": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "diemVienDau": "Đầu năm — viện nào cũng mới bắt đầu.",
+  "@diemVienDau": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vay": "Vảy",
+  "@vay": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "tramLoiChao": "Trăm Lời Chào",
+  "@tramLoiChao": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "tramLoiChao0": "Chưa có lời chào nào. Chào 10 người khác nhau để góp.",
+  "@tramLoiChao0": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "tramLoiChaoGop": "Con góp {a} · các bạn góp {b}. Còn {c} lời chào nữa.",
+  "@tramLoiChaoGop": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "tramLoiChaoDu": "Đủ trăm lời chào! Cả học viện chào nhau đủ rồi — thác Hậu Sơn dâng thêm một vệt.",
+  "@tramLoiChaoDu": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "vayLuat": "Vảy: +5 mỗi bài có dấu ấn · +10 mỗi chương truyện · +1 mỗi lời chào. Sai không bị trừ.",
+  "@vayLuat": {
+    "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
   }
 }

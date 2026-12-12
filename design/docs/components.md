@@ -366,3 +366,12 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Hình viện tròn (dấu thanh trong nước, 16–20) — dùng chung cho Lễ Bốn Chuông | `NgheThanh-*` | màu viện |
 | Nút "Nghe lại" của trò (loa cam `mn-loa` trong viên kem) + trạng thái đang phát | `NgheThanh-vao-*`, `-phat-*` | kem `#C99D74` |
 | Dải 8 chấm tiến độ lượt | `NgheThanh-*` | `#2E9E64`, `#C9BBA8`, son |
+
+## Thêm ở 2026-12-12.5 (Lễ Bốn Chuông + viện, V-363)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Huy hiệu viện tròn (96 / 64 / 52 / 40 có vòng vàng; 30 / 28 / 18 viền trắng) | `LeBonChuong-huy-hieu` | màu viện, `gold` |
+| Chuông viện nhỏ (chưa / đang / xong) + cụm 4 chuông dưới bản đồ nhỏ | `LeBonChuong-chuong-*` | kính sương, màu viện, `#2E9E64` |
+| Ô viện (huy hiệu + châm ngôn + Chuông ngân + "Chọn viện này") | `LeBonChuong-goi-*` | màu viện nhạt, `jade` |
+| Hàng điểm viện (huy hiệu 30 + thanh Vảy) + ô Trăm Lời Chào | `LeBonChuong-diem-*` | màu viện, `jade`, `gold` |
+| Nhãn tên kèm huy hiệu 18 | `LeBonChuong-nhan-ten-ngang` | chữ trên cảnh |

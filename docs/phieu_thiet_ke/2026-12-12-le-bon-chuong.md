@@ -1,5 +1,6 @@
 # Phiếu: Lễ Bốn Chuông — tiến độ chuông, chọn viện, huy hiệu, bảng điểm viện (Hồi 1 thử kín — V-363)
 - Trạng thái: chờ thiết kế
+- Đã vẽ: 2026-12-12.5
 - Đợi bởi: docs/tasks/2026-12-12-hoi-1-thu-kin.md (nhiệm vụ 11–14; phiếu này chặn nhiệm vụ 13, `web/src/ui/leBonChuong.ts`)
 - Nguồn: kịch bản §4 "Lễ Bốn Chuông", §9 cảnh 10, 13. Bốn viện đã chốt: Rùa (thanh 1) · Sóng (2) · Chép (3) · Thác (4).
 

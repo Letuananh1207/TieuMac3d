@@ -3,6 +3,19 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.5 — Lễ Bốn Chuông + viện: cụm 4 chuông, hai chuông gọi con / chọn viện, huy hiệu 4 viện, bảng điểm viện + Trăm Lời Chào (Hồi 1, V-363)
+
+- Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-le-bon-chuong.md`.
+- Artboard (18): `LeBonChuong-chuong-{0,1,2,4}-ngang`, `-chuong-{1,4}-doc`, `-goi-ngang`, `-goi-chon-ngang`, `-xac-nhan-{ngang,doc}`, `-hoa-ngang`, `-goi-doc`, `-huy-hieu`, `-nhan-ten-ngang`,
+  `-diem-dau-ngang`, `-diem-ngang`, `-diem-day-ngang`, `-diem-doc`. Ảnh `screens/LeBonChuong-*.png`. Đặc tả `docs/screen_specs.md` mục "Lễ Bốn Chuông + viện".
+- Chốt chính: màu + hình viện dùng lại từ trò Nghe thanh. Cụm chuông là thẻ kính sương dưới bản đồ nhỏ (không dải đỉnh màn). Thẻ "Hai chuông gọi con" hai ô viện (châm ngôn, tính cách, chấm "Chuông ngân"),
+  chọn → hộp xác nhận "Vào viện X?" (đổi viện chỉ ở Lễ Khai Giảng). Huy hiệu tròn SVG giữ chỗ — **đề xuất phiếu hình riêng** (Gemini, cùng bộ hình minh hoạ đất sét). Bảng điểm viện: Vảy 4 viện,
+  viện mình nổi bật, ba viện kia "bạn NPC"; ô Trăm Lời Chào n / 100 tách phần con góp / các bạn góp.
+- Chuỗi mới (31 khoá: `vien*`, `leBonChuong*`, `diemVien*`, `vay*`, `tramLoiChao*`). Câu thoại tự soạn theo kịch bản (chưa có trong phiếu): dòng phụ thẻ gọi, câu xác nhận, câu đủ 100 lời chào — người dùng đã chốt.
+- Không token mới. Thành phần: `docs/components.md` "Thêm ở 2026-12-12.5".
+- Luật: theo R-VIEN-1..4 (chờ sổ), R-HUD-4, V-201, V-206. Ghi chú cho phiên code: cụm chuông chạm → chỉ đường; 4 / 4 → 0,8 s mở thẻ gọi; giảm chuyển động bỏ nhấp nháy.
+- Canvas: gỡ 55 artboard cũ đã lưu `design/source/` (NgoiMat, LuuThuong, VuonMole, DatDiDao — người dùng đồng ý); còn trống 45 / 512 chỗ.
+
 ## 2026-12-12.4 — Trò Nghe thanh: bốn ô thanh theo viện, nghe lại, đúng / sai hiện đáp án, kết quả đạt / trượt (Hồi 1, V-363)
 
 - Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-tro-nghe-thanh.md` (kế hoạch `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 12).
