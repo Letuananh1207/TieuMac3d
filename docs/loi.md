@@ -19,6 +19,91 @@ Mức độ:
 
 ## Đang mở
 
+### L-?1 · Cụm 4 chuông bị khung thoại che ở màn ngang (chân dung NPC đè nhãn chuông)
+
+- Trạng thái: mới · Mức độ: khó chịu (che tiến độ lễ) · Phần: Lễ Bốn Chuông `ui/leBonChuong.ts`, khung thoại · Quy tắc: R-VIEN-1
+- Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
+- Các bước: 1. Vào Lễ Bốn Chuông, nói với Ninh 2. Đang có khung thoại, nhìn cụm chuông dưới bản đồ nhỏ
+- Mong đợi / thực tế: cụm chuông đọc được / chân dung che nhãn chuông
+- Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/` `21b-sau-bo-qua.png`
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-12-12: ghi từ lượt chơi tự động V-363.
+
+### L-?1 · Cảnh đò mở khi đã đứng giữa phố Học Viện; nút cuối thẻ ghi "Tiếp" thay "Lên cổng"; "Ra bến đò" không dẫn đi đâu
+
+- Trạng thái: mới · Mức độ: khó chịu (lệch mạch truyện) · Phần: truyện Hồi 1 `truyen.ts`, `zones/truyen/hoi1.ts`, `theCanh.ts` · Quy tắc: R-TRUYEN-3, R-TRUYEN-1
+- Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
+- Các bước: 1. Xong cảnh cá chép, bấm "Ra bến đò" 2. Tự đi cổng nam làng tới Học Viện
+- Mong đợi / thực tế: đò mở ở bến / cổng, nút cuối "Lên cổng", "Ra bến đò" dẫn đường / thoại Càng "trên đò" hiện trên nền phố, nút "Tiếp", "Ra bến đò" không làm gì
+- Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-12-12: ghi từ lượt chơi tự động V-363.
+
+### L-?1 · Khung nhiệm vụ ghi "Nhập môn" khi chưa chọn mục tiêu, thay vì "Tuần 1 · Ngược dòng"
+
+- Trạng thái: mới · Mức độ: nhỏ · Phần: nhiệm vụ `ui/nhiemVuKhung.ts:130` · Quy tắc: R-NHIEM-10
+- Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
+- Các bước: 1. Hồi 1 trước khi chọn mục tiêu HSK 2. Xem khung nhiệm vụ góc màn
+- Mong đợi / thực tế: "Tuần 1 · Ngược dòng" / "Nhập môn"
+- Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-12-12: ghi từ lượt chơi tự động V-363.
+
+### L-?1 · Lệch lời: Trưởng làng bảo "dắt trâu về" mà bước là "Chạm con trâu", thẻ 牛 ghi nghĩa "bò"; ô "Nói theo" mang chân dung NPC dù tới lượt người chơi
+
+- Trạng thái: mới · Mức độ: nhỏ · Phần: `zones/truyen/hoi1.ts`, thẻ học từ vật, `ui/thoaiTrung.ts` · Quy tắc: R-TRUYEN-2
+- Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
+- Các bước: 1. Cảnh con trâu 2. Bước Nói theo bất kỳ
+- Mong đợi / thực tế: lời khớp bước, 牛 = "trâu, bò"; ô Nói theo mang chân dung người chơi / lệch như trên
+- Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-12-12: ghi từ lượt chơi tự động V-363.
+
+### L-?1 · Bước "Đêm đầu": nút "Về nhà" ở Học Viện đưa về Thôn Hạnh Hoa, không vào thẳng Nhà của ta
+
+- Trạng thái: mới · Mức độ: nhỏ (phải đi thêm một chặng) · Phần: về nhà `truyen.ts` / nút Về nhà · Quy tắc: R-TRUYEN-1
+- Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
+- Các bước: 1. Chọn viện xong, bước "Đêm đầu" 2. Bấm "Về nhà"
+- Mong đợi / thực tế: vào Nhà của ta / về Thôn Hạnh Hoa, phải đi bộ vào nhà
+- Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-12-12: ghi từ lượt chơi tự động V-363.
+
+### L-?1 · Mở lại Lễ Bốn Chuông: nói lại với Ninh thì về 0/4 (nghe lại Chuông Rùa), chạm cụm chuông thì làm tiếp — hai đường vào khác kết quả
+
+- Trạng thái: mới · Mức độ: khó chịu (mất tiến độ lễ) · Phần: `truyen.ts` (`tiepLe`, moTai Ninh) · Quy tắc: R-TRUYEN-5, R-VIEN-1 — cần người dùng chọn cùng câu "chạm cụm chuông"
+- Báo: 2026-12-12 — máy tự chơi Hồi 1 (headless, ngang 844×390), không phải người dùng báo
+- Các bước: 1. Lễ Bốn Chuông, xong Chuông Rùa 2. Esc giữa câu hỏi 3. Nói lại với Ninh
+- Mong đợi / thực tế: làm tiếp phần dở / về 0/4
+- Bằng chứng: ảnh `C:/Users/admin/AppData/Local/Temp/claude/651327167d39025b/51df7f0c-c8dd-448d-8a23-6df66204bf24/scratchpad/choi-thu/shots/`
+
+**Sửa**
+- Nguyên nhân: …
+
+**Lịch sử**
+- 2026-12-12: ghi từ lượt chơi tự động V-363.
+
+
 ### L-51 · Pinyin nghiêng (Lora) vỡ dấu ở ǐ, ǒ: "nǐ" hiện i + ˇ lệch
 
 - Trạng thái: mới · Mức độ: khó chịu (chữ vỡ dấu ở nội dung học) · Phần: font — `web/src/style.css` (`@fontsource/lora`), pinyin nghiêng
@@ -51,6 +136,7 @@ Mức độ:
 - Commit: …
 
 **Lịch sử**
+- 2026-12-12: lượt chơi tự động thấy thêm ở Nghe thanh ("yǐ" → "yi ˇ", `ui/ngheThanh.ts`) và chữ Việt nghiêng thẻ Viện Thác ("lần" → "lầ`n", `ui/leBonChuong.ts`) — ảnh `16-nghe-thanh-xong.png`, `24-hai-chuong.png`.
 - 2026-12-06: ghi; sửa (V-345, chờ thử máy).
 ### L-49 · Cây trúc chọc xuyên cầu thang + sàn tầng 2 trà lâu (và cây khác chạm lối / nhà / tường)
 
