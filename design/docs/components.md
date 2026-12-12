@@ -375,3 +375,10 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 | Ô viện (huy hiệu + châm ngôn + Chuông ngân + "Chọn viện này") | `LeBonChuong-goi-*` | màu viện nhạt, `jade` |
 | Hàng điểm viện (huy hiệu 30 + thanh Vảy) + ô Trăm Lời Chào | `LeBonChuong-diem-*` | màu viện, `jade`, `gold` |
 | Nhãn tên kèm huy hiệu 18 | `LeBonChuong-nhan-ten-ngang` | chữ trên cảnh |
+
+## Thêm ở 2026-12-12.6 (Chợ quê gộp, V-335)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Tab sạp (hình 26 + tên sạp) trên quầy chợ mái ngói; dọc: hình trên chữ | `ChoQue-*` | như `.ch-tab` |
+| Dòng sạp dưới tab (NPC + bán gì; dọc kèm ô xu) | `ChoQue-*` | chữ `#FBEBD6` / trắng trên gỗ |
+| Dải "đã bán / 60" ở chân quầy | `ChoQue-ban-*` | `.ch-bar` ngọc |

@@ -2017,3 +2017,24 @@ Tổng ≈ 25 s nếu đọc nhanh. Luật: R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHI
 - Ảnh `screens/LeBonChuong-*.png`. Nguồn `source/LeBonChuong-*.dc.html`. Chuỗi: `vienRua`, `vienSong`, `vienChep`, `vienThac`, `vienMotto*`, `leBonChuong`, `leBonChuongGoi`, `leBonChuongGoiSub`,
   `leBonChuongHoaSub`, `vienChon`, `vienXemLai`, `vienXacNhan`, `vienXacNhanBody`, `vienNghiLai`, `vienVao`, `vienChuongNgan`, `vienCuaCon`, `vienBanNpc`, `diemVien`, `diemVienDau`, `vay`,
   `tramLoiChao`, `tramLoiChao0`, `tramLoiChaoGop`, `tramLoiChaoDu`, `vayLuat`.
+
+## Chợ quê gộp — Thôn Hạnh Hoa, ba sạp một màn · artboard `ChoQue-{hat,con-giong,xac-nhan,thieu-tien,ban,ban-tran,ban-trong}-ngang`, `ChoQue-{hat,ban}-doc` · từ mục 2026-12-12.6
+
+- Mục đích: phiếu `docs/phieu_thiet_ke/2026-12-05-cho-que.md` (kế hoạch `docs/tasks/2026-12-05-lang-que.md` đợt 4 nhiệm vụ 25). Thay hai bảng Cửa hàng gia viên + Cửa hàng nông trại khi mở
+  từ chợ. Luật R-LANG-5 (một nguồn giá, chợ là nơi mua / bán nông sản duy nhất), R-VUON-7/9/12, R-NONG-7/11/17, R-LANG-7, R-HUD-4, R-TIEN-5.
+- **Khung** = quầy chợ mái ngói dùng chung (`cuaHangKhung.ts` + `cuaHang.css`, mục 2026-11-19.2 / 2026-11-21.1) — không đổi số đo, màu, thẻ treo, hộp xác nhận, lật trang; co theo màn bằng `--k`
+  (artboard: ngang 0,53, dọc 0,72). Dải tên: **"Chợ quê"**.
+- **Tab lớn = sạp** (hình 26 + tên): "Sạp hạt giống" (gói hạt) · "Sạp con giống" (gà trắng) · "Quầy thu mua" (giỏ). Mở từ thoại NPC → đúng tab sạp đó ("Xem hạt giống" · "Xem con giống" ·
+  "Bán nông sản" — `SAP_CHO`); đổi tab tự do. Dọc: tab chia đều, hình trên chữ, cao 58, chữ 13.
+- **Dòng sạp** dưới tab (12,5/700 trên gỗ, tên NPC trắng đậm): "Bà bán hàng · hạt giống + phân bón" · "Bác nông dân · vật nuôi · cá giống · thức ăn cá" · "Người thu mua · mua lại nông sản".
+  Dọc: ô xu số dư dời lên dòng này (bên phải) để hàng tai hồ sơ đủ chỗ.
+- **Tai hồ sơ** theo sạp: hạt **Mau lớn · Thường · Lâu lớn · Phân bón** (phân bón từ tab "Đạo cụ" cũ thành tai) · con giống **Vật nuôi · Cá · Thức ăn** (như `NONG_SHOP_TABS`) · thu mua
+  **Tất cả · Vườn ruộng · Nông trại**.
+- **Thẻ**: hạt = tên "Hạt X", hình cây + gói hạt, giá · thời gian · thu hoạch 2–4, chấm son = số trong túi; phân bón = giá + "chín nhanh gấp đôi"; vật nuôi = ảnh, giá, "Trong kho n" / "Sân gà n / 8" /
+  "Chuồng bò n / 2" — chỗ ở đầy → thẻ mờ (`.off`) + "Sân gà đầy", chạm không mở hộp; thu mua = hình, "n / cái", "Có n", chấm son = số có. Lúa ruộng gộp thẻ **Lúa** (R-LANG-7).
+- **Hộp xác nhận** như cũ (× 1 · × 5 · × 10, Đang có / Giá / Còn lại, "Thôi" + "Mua · n"); thiếu tiền → nút nét đứt "Còn thiếu n". Câu phụ hạt: "Hạt vào túi hạt · gieo ở Vườn rau hoặc ruộng."
+- **Chân Quầy thu mua**: dải "Hôm nay đã bán n / 60 Văn tiền · vườn ruộng" + thanh 150 · lật trang · nút son "Bán hết · +n". Trần chỉ tính nông sản vườn ruộng; sản phẩm nông trại không trần.
+  **Đủ trần**: thay dải bằng viên vàng "Hôm nay thu mua đã đủ — mai bán tiếp"; thẻ vườn ruộng mờ + "mai bán tiếp"; "Bán hết" chỉ cộng phần nông trại. **Kho trống**: lưới thành dòng trống
+  (giỏ 44, "Kho trống — thu hoạch rồi bán ở đây", "Rau quả ở Vườn rau · lúa ở ruộng · trứng, sữa, cá ở Nông trại"), không nút bán.
+- Ảnh `screens/ChoQue-*.png`. Nguồn `source/ChoQue-*.dc.html`. Chuỗi: `choQueTitle`, `sapHatGiong`, `sapConGiong`, `quayThuMua`, `choQueSapHat`, `choQueSapCon`, `choQueSapMua`,
+  `choQueFoldPhanBon`, `choQueFoldVuonRuong`, `choQueFoldNongTrai`, `choQueSold`, `choQueMaiBan`, `choQueEmptySub`, `choQueChuongDay`; dùng lại chuỗi cửa hàng cũ.

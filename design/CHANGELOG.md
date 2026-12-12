@@ -3,6 +3,16 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.6 — Chợ quê gộp: ba sạp một màn (Sạp hạt giống · Sạp con giống · Quầy thu mua), mua / bán, thiếu tiền, đủ trần, kho trống (V-335)
+
+- Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-05-cho-que.md` (tuỳ chọn — người dùng chọn vẽ 2026-12-12).
+- Artboard (9): `ChoQue-{hat,con-giong,xac-nhan,thieu-tien,ban,ban-tran,ban-trong}-ngang`, `ChoQue-{hat,ban}-doc`. Ảnh `screens/ChoQue-*.png`. Đặc tả `docs/screen_specs.md` mục "Chợ quê gộp".
+- Chốt chính: dùng nguyên quầy chợ mái ngói (CSS app `cuaHang.css`, hình hàng app); mới: tiêu đề "Chợ quê", tab lớn = sạp, dòng NPC + bán gì, tai hồ sơ theo sạp (phân bón thành tai
+  của Sạp hạt giống), chân Quầy thu mua có dải đã bán / 60. Giá, trần giữ luật cũ (R-LANG-5 một nguồn giá). Không token mới.
+- Chuỗi mới 14 khoá (`choQue*`, `sapHatGiong`, `sapConGiong`, `quayThuMua`). Tên NPC "Bà bán hàng" · "Bác nông dân" · "Người thu mua" suy từ mã NPC (`SAP_CHO`) — đổi nếu làng đặt tên riêng.
+- Ghi chú cho phiên code: chợ gộp thay hai bảng cũ khi mở từ sạp; `cuaHangPanel` + `cuaHangNongPanel` có thể gộp thành một bảng ba tab sạp. Câu phụ hạt thêm "hoặc ruộng" (lúa gieo ở ruộng).
+- Canvas còn trống 36 / 512 chỗ.
+
 ## 2026-12-12.5 — Lễ Bốn Chuông + viện: cụm 4 chuông, hai chuông gọi con / chọn viện, huy hiệu 4 viện, bảng điểm viện + Trăm Lời Chào (Hồi 1, V-363)
 
 - Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-le-bon-chuong.md`.

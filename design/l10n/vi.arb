@@ -3626,5 +3626,61 @@
   "vayLuat": "Vảy: +5 mỗi bài có dấu ấn · +10 mỗi chương truyện · +1 mỗi lời chào. Sai không bị trừ.",
   "@vayLuat": {
     "description": "Lễ Bốn Chuông + viện — 2026-12-12.5 (LeBonChuong-*, R-VIEN-1..4)"
+  },
+  "choQueTitle": "Chợ quê",
+  "@choQueTitle": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "sapHatGiong": "Sạp hạt giống",
+  "@sapHatGiong": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "sapConGiong": "Sạp con giống",
+  "@sapConGiong": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "quayThuMua": "Quầy thu mua",
+  "@quayThuMua": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueSapHat": "hạt giống + phân bón",
+  "@choQueSapHat": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueSapCon": "vật nuôi · cá giống · thức ăn cá",
+  "@choQueSapCon": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueSapMua": "mua lại nông sản",
+  "@choQueSapMua": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueFoldPhanBon": "Phân bón",
+  "@choQueFoldPhanBon": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueFoldVuonRuong": "Vườn ruộng",
+  "@choQueFoldVuonRuong": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueFoldNongTrai": "Nông trại",
+  "@choQueFoldNongTrai": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueSold": "Hôm nay đã bán {n} / 60 Văn tiền · vườn ruộng",
+  "@choQueSold": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueMaiBan": "mai bán tiếp",
+  "@choQueMaiBan": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueEmptySub": "Rau quả ở Vườn rau · lúa ở ruộng · trứng, sữa, cá ở Nông trại",
+  "@choQueEmptySub": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
+  },
+  "choQueChuongDay": "Sân gà đầy",
+  "@choQueChuongDay": {
+    "description": "Chợ quê gộp — 2026-12-12.6 (ChoQue-*, R-LANG-5)"
   }
 }
