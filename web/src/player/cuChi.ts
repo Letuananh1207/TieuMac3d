@@ -172,6 +172,17 @@ export const CU_CHI: Readonly<Record<string, CuChiMuc>> = {
   'bac-nong-dan': { ranh: [r('cui-gat', 2.4), r('nghieng-than', 2.6)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
   'nguoi-thu-mua': { ranh: [r('nghieng-than', 2.6), r('cui-gat', 2.4)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
   'muc-dong': { ranh: [r('nghieng-than', 2.2), r('cui-gat', 2.2)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  // ---- Hồi 1 (V-363, R-NPC-16) — thế khối (chưa có model): cử động khối, quay cả khối nhìn; nhịp riêng theo tính cách ----
+  me: { ranh: [r('cui-gat', 2.6), r('nghieng-than', 3)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'nguoi-buon': { ranh: [r('nghieng-than', 2.2), r('cui-gat', 2.6)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'to-hu': { ranh: [r('nghieng-than', 1.8), r('cui-gat', 2)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'lang-ba': { ranh: [r('cui-gat', 3.4), r('nghieng-than', 3.6)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'lam-yen': { ranh: [r('cui-gat', 3.2), r('nghieng-than', 3.4)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  cang: { ranh: [r('nghieng-than', 1.6), r('cui-gat', 1.8)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  ninh: { ranh: [r('cui-gat', 3), r('nghieng-than', 3.2)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'hoc-sinh-1': { ranh: [r('nghieng-than', 2.4), r('cui-gat', 2.4)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'hoc-sinh-2': { ranh: [r('cui-gat', 2.2), r('nghieng-than', 2.6)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
+  'hoc-sinh-3': { ranh: [r('nghieng-than', 2.8), r('cui-gat', 2.6)], nhin: 'ca-than', gat: true, mat: MAT_NGUOI(0) },
 };
 
 /** NPC trang trí (`trangTri` — lính Tôm Binh hai bên Cua Tướng): đứng nghiêm, chỉ quạt đuôi. */

@@ -81,7 +81,7 @@ import { xungHo, xungHoDialog } from './zones/xungHo';
 import { outfitForGender, setsForGender } from './zones/trangPhuc';
 import { gioiLucVao } from './gioiTinh';
 import { MoDau, moDauLucVao, specMoDau } from './moDau';
-import { Truyen } from './truyen';
+import { specTruyen, Truyen } from './truyen';
 import { theViecDau } from './ui/moDau';
 import { VongHoc } from './vongHoc';
 import { dauAnCua } from './zones/vongHoc';
@@ -137,7 +137,8 @@ async function boot(): Promise<void> {
   const SCENE_FILE = SCENE.file;
   const isHome = SCENE.id === HOME_SCENE;
   // ?look=cu — ép kiểu nhìn cũ để so trước / sau (Canvas 3D, đo); đang mở đầu: Trưởng làng chờ ngoài cổng ngõ
-  const spec = specMoDau(withLookParam(SCENE.spec, params.get('look')), SCENE.id, moDauVao.dangMoDau);
+  // Hồi 1 (V-363): máy mới chưa qua cổng → Quy Thừa Tướng ở Cổng Học Viện (R-NPC-16) — truyen.ts
+  const spec = await specTruyen(specMoDau(withLookParam(SCENE.spec, params.get('look')), SCENE.id, moDauVao.dangMoDau), SCENE.id, trialAsk);
   // màn tải che tới khung hình đầu (R-MAN-2); tiến độ theo các bước dựng thật
   const loading = new LoadingScreen(spec.site);
   loading.progress(10);

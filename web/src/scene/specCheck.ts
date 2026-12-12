@@ -18,6 +18,7 @@ import {
   FENCE_KINDS,
   PAVE_PATTERNS,
   PROP_KINDS,
+  CHUONG_VIEN,
   FLOWER_POTS,
   PHAP_BAO,
   ROOF_KINDS,
@@ -483,7 +484,7 @@ const LISTS: Record<string, ItemParser> = {
   ),
   'site.areas': item({ name: '', from: XZ0, to: XZ0 }, { han: '' }),
   water: withSen(withSides(item({ x: 0, z: 0 }, { r: 0, w: 0, d: 0, rotY: 0, sunk: 0, shape: 'trang' }, all(waterShape, rot, positive('r', 'w', 'd'))))),
-  props: item({ kind: '', x: 0, z: 0 }, { rotY: 0, scale: 0, text: '', y: 0, vat: '' }, all(oneOf('kind', PROP_KINDS), rot, positive('scale'), oneOf('vat', VAT_KINDS))),
+  props: item({ kind: '', x: 0, z: 0 }, { rotY: 0, scale: 0, text: '', y: 0, vat: '', vien: '', treo: 0 }, all(oneOf('kind', PROP_KINDS), rot, positive('scale', 'treo'), oneOf('vat', VAT_KINDS), oneOf('vien', CHUONG_VIEN))),
   channels: withPoints('points', item({}, { width: 0, cups: 0, speed: 0 }, positive('width', 'speed'))),
   bridges: item(
     { kind: '', x: 0, z: 0, length: 0, width: 0 },

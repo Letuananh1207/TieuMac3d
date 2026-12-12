@@ -41,9 +41,21 @@ export const NPC_IDS = [
   'muc-dong',
   // Lão Trúc (V-353, R-VONG-5) — thầy HSK 1–2 ở gian bên Học Đường (V-360); chưa có model → thế bằng khối (R-NPC-1)
   'thanh-truc',
+  // Hồi 1 (V-363, R-NPC-16): Mẹ (Nhà của ta), người buôn phương xa (chợ quê), Tô Hũ, Tạ Lăng Ba, Lam Yên, Càng, Phó viện trưởng Ninh,
+  // 3 học sinh — chưa có model → thế bằng khối đệ tử đổi màu áo (R-NPC-1); model làm sau (đợt C)
+  'me',
+  'nguoi-buon',
+  'to-hu',
+  'lang-ba',
+  'lam-yen',
+  'cang',
+  'ninh',
+  'hoc-sinh-1',
+  'hoc-sinh-2',
+  'hoc-sinh-3',
 ] as const;
 /** NPC trò chơi: thiếu model thì dựng bằng khối đệ tử đổi màu áo, không bỏ (R-NPC-1). */
-export const GAME_NPC_IDS: readonly string[] = ['tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong', 'thanh-truc'];
+export const GAME_NPC_IDS: readonly string[] = ['tho-may', 'chuong-quy', 'quy-thua-tuong', 'cua-tuong', 'tom-binh', 'long-nu', 'truong-lang', 'ba-ban-hang', 'bac-nong-dan', 'nguoi-thu-mua', 'muc-dong', 'thanh-truc', 'me', 'nguoi-buon', 'to-hu', 'lang-ba', 'lam-yen', 'cang', 'ninh', 'hoc-sinh-1', 'hoc-sinh-2', 'hoc-sinh-3'];
 
 /** Trò nhỏ trong cảnh (`miniGames` — V-66 B4): Đàn cầm ở Hậu Sơn học viện (V-360; Hái măng tạm cất). */
 export const MINI_GAME_KINDS = ['dan-cam'] as const;
@@ -96,6 +108,9 @@ export const PROP_KINDS = [
   'ben-nuoc',
   /** giàn đèn đố 燈棚: khung gỗ 3 m + 2 hàng đèn giấy trắng */
   'gian-den',
+  /** chuông đồng nhỏ Lễ Bốn Chuông (V-363, R-VIEN-2): `vien` = dải lụa màu viện; `treo` = treo dưới xà cổng ở độ cao này (m trên mặt
+   *  đất, không khung); thiếu `treo` = đứng trong giá gỗ 2 trụ cao 3 m (xà dọc x cục bộ, đi qua giữa được) */
+  'chuong-dong',
   /** chồng vò rượu */
   'vo-ruou',
   /** chậu sen 荷花缸 */
@@ -847,7 +862,14 @@ export interface PropSpec {
   /** loại vật gắn từ (R-VAT-1, mã `VAT_KINDS` ở `vatTu.ts`) thay loại mặc định của kiểu vật — vd. bàn trà sân Nhà của ta `tra`
    *  (茶, V-177); thiếu = theo kiểu vật như cũ (bàn trà → 桌子) */
   vat?: string;
+  /** chuông đồng (`chuong-dong`): viện của chuông — màu dải lụa (R-VIEN-1) */
+  vien?: (typeof CHUONG_VIEN)[number];
+  /** chuông đồng (`chuong-dong`): treo dưới xà cổng, độ cao móc (m trên mặt đất); thiếu = giá gỗ đứng */
+  treo?: number;
 }
+
+/** Bốn viện của chuông đồng Quảng Trường (V-363 — cùng mã `zones/truyen/vien.ts`). */
+export const CHUONG_VIEN = ['rua', 'song', 'chep', 'thac'] as const;
 
 /** NPC đứng tại chỗ (R-NPC-1): mặt trước nhìn về +z khi `rotY` = 0; `rotY` độ, tuỳ ý (không cần bội 90 — không có
  *  hộp va chạm vuông, chỉ vòng tròn). */

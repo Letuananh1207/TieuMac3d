@@ -763,6 +763,34 @@
       "x": 36.8,
       "z": -70.5,
       "rotY": 90
+    },
+    {
+      "kind": "chuong-dong",
+      "x": 0,
+      "z": -17,
+      "vien": "thac",
+      "treo": 3.9
+    },
+    {
+      "kind": "chuong-dong",
+      "x": 0,
+      "z": 17,
+      "vien": "chep",
+      "treo": 3.9
+    },
+    {
+      "kind": "chuong-dong",
+      "x": -17.5,
+      "z": 0,
+      "rotY": 90,
+      "vien": "rua"
+    },
+    {
+      "kind": "chuong-dong",
+      "x": 17.5,
+      "z": 4,
+      "rotY": 90,
+      "vien": "song"
     }
   ],
   "trees": {
@@ -1199,6 +1227,54 @@
     "arriveAtStart": true
   },
   "npcs": [
+    {
+      "id": "to-hu",
+      "x": 29.8,
+      "z": -31.5,
+      "rotY": 250
+    },
+    {
+      "id": "ninh",
+      "x": 3.5,
+      "z": -11,
+      "rotY": 0
+    },
+    {
+      "id": "lang-ba",
+      "x": -11,
+      "z": -11,
+      "rotY": 20
+    },
+    {
+      "id": "lam-yen",
+      "x": 11.5,
+      "z": 2.5,
+      "rotY": 250
+    },
+    {
+      "id": "cang",
+      "x": -11.5,
+      "z": 9,
+      "rotY": 120
+    },
+    {
+      "id": "hoc-sinh-1",
+      "x": -12,
+      "z": -4,
+      "rotY": 90
+    },
+    {
+      "id": "hoc-sinh-2",
+      "x": 12.5,
+      "z": -5,
+      "rotY": 270
+    },
+    {
+      "id": "hoc-sinh-3",
+      "x": 6,
+      "z": 12,
+      "rotY": 200
+    },
     {
       "id": "tieu-mac",
       "x": -4.4,

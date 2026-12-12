@@ -139,6 +139,36 @@ function denDa(g: THREE.Group, style: Style): number {
   return 0.5;
 }
 
+/** Màu dải lụa chuông theo viện (khớp `VIEN[].mau[0]` ở `zones/truyen/vien.ts` — R-VIEN-1). */
+const LUA_CHUONG: Readonly<Record<string, string>> = { rua: '#2f8a78', song: '#e08a2e', chep: '#b8322a', thac: '#3b3558' };
+/** Giá chuông: nửa khoảng hai trụ (m), cao xà (m). */
+const GIA_CHUONG_NUA = 0.75;
+const GIA_CHUONG_CAO = 3;
+
+/**
+ * Chuông đồng nhỏ Lễ Bốn Chuông (V-363): chuông cao ≈ 0,6 m (thân loe + núm + quả lắc) treo dây ngắn, dải lụa màu viện rủ một bên.
+ * [treo] = móc dưới xà cổng ở độ cao này (không khung); thiếu → giá gỗ 2 trụ + xà (cao 3 m). Vật liệu Lambert dùng chung → `mergeStatic`
+ * gộp. Trả nửa khoảng trụ (va chạm hai trụ) hoặc `0` khi treo.
+ */
+function chuongDong(g: THREE.Group, style: Style, vien: string | undefined, treo: number | undefined): number {
+  const bronze = lambert(style.bronze);
+  const wood = lambert(style.timber);
+  const moc = treo ?? GIA_CHUONG_CAO - 0.12;
+  if (treo === undefined) {
+    for (const x of [-GIA_CHUONG_NUA, GIA_CHUONG_NUA]) put(g, new THREE.CylinderGeometry(0.07, 0.09, GIA_CHUONG_CAO, 6).translate(0, GIA_CHUONG_CAO / 2, 0), wood, x, 0, 0);
+    put(g, new THREE.BoxGeometry(GIA_CHUONG_NUA * 2 + 0.5, 0.14, 0.16), wood, 0, GIA_CHUONG_CAO, 0);
+  }
+  put(g, new THREE.CylinderGeometry(0.02, 0.02, 0.36, 4), wood, 0, moc - 0.18, 0);
+  // thân chuông: loe dần xuống miệng (lathe 6 mặt), núm trên, quả lắc dưới
+  const than = new THREE.LatheGeometry([[0.25, 0], [0.27, 0.02], [0.2, 0.22], [0.16, 0.46], [0.06, 0.52]].map(([r, h]) => new THREE.Vector2(r, h)), 8);
+  put(g, than, bronze, 0, moc - 0.88, 0);
+  put(g, new THREE.SphereGeometry(0.06, 6, 4), bronze, 0, moc - 0.36, 0);
+  put(g, new THREE.SphereGeometry(0.06, 6, 4), bronze, 0, moc - 0.92, 0);
+  const lua = lambert(LUA_CHUONG[vien ?? ''] ?? style.gold);
+  put(g, new THREE.BoxGeometry(0.1, 0.7, 0.02).translate(0, -0.35, 0), lua, 0.2, moc - 0.4, 0, 0, 0.12);
+  return treo === undefined ? GIA_CHUONG_NUA : 0;
+}
+
 /** Đỉnh đồng: thân tròn bụng phình, ba chân, hai quai, khói hương nhẹ. Va chạm tròn. */
 function dinhDong(g: THREE.Group, style: Style, updaters: Updater[]): number {
   const bronze = lambert(style.bronze);
@@ -503,6 +533,14 @@ export function addProps(
       case 'hang':
         box(...hang(g, style));
         break;
+      case 'chuong-dong': {
+        const khung = chuongDong(g, style, p.vien, p.treo);
+        if (khung) for (const dx of [-khung, khung]) {
+          const [wx, wz] = rotateXZ(dx * s, 0, rot);
+          colliders.addCircle(p.x + wx, p.z + wz, 0.16 * s);
+        }
+        break;
+      }
       case 'xich-du': {
         const x = xichDu(g, updaters);
         seats.push(x.seat);

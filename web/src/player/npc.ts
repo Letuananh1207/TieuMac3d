@@ -224,6 +224,19 @@ export const BLOCK_NPC_COLORS: Readonly<Record<string, DiscipleColors>> = {
   'muc-dong': { robe: '#d6b464', trim: '#6a5236', hair: '#2a2420', jade: '#7aa24e' },
   // Lão Trúc (V-353 — thầy HSK 1–2 ở Học Đường, V-360; chờ model /tai-nguyen): ẩn sĩ áo trắng ngả xanh trúc, viền xanh trúc, tóc bạc
   'thanh-truc': { robe: '#e6eee2', trim: '#5f8a5a', hair: '#dcd8d0', jade: '#6f8a4a' },
+  // Hồi 1 (V-363, R-NPC-16 — chờ model): Mẹ áo chàm nhạt · người buôn phương xa áo tía viền vàng · Tô Hũ áo cam (căng tin) ·
+  // Tạ Lăng Ba áo bạc viền lam (nhà Tạ, Viện Rùa) · Lam Yên áo lam sóng · Càng áo đỏ cua · Phó viện trưởng Ninh áo nâu trầm tóc bạc ·
+  // 3 học sinh áo đồng phục lục / vàng nhạt / hồng nhạt
+  me: { robe: '#6d7f99', trim: '#c9b48a', hair: '#2a2420', jade: '#6f8a4a' },
+  'nguoi-buon': { robe: '#6a3d78', trim: '#d9a83a', hair: '#2a2420', jade: '#c9a24a' },
+  'to-hu': { robe: '#e0893a', trim: '#7a4a24', hair: '#2a2420', jade: '#c9a24a' },
+  'lang-ba': { robe: '#c9ccd4', trim: '#3a6ea8', hair: '#1e1a18', jade: '#2f8a78' },
+  'lam-yen': { robe: '#3f86a8', trim: '#f2c14e', hair: '#1e1a18', jade: '#c9a24a' },
+  cang: { robe: '#c8402e', trim: '#f0c060', hair: '#5a2a1e', jade: '#c9a24a' },
+  ninh: { robe: '#6e5a48', trim: '#2e2620', hair: '#cfcac0', jade: '#6f8a4a' },
+  'hoc-sinh-1': { robe: '#7fa86a', trim: '#3e5a34', hair: '#2a2420', jade: '#c9a24a' },
+  'hoc-sinh-2': { robe: '#e0cf86', trim: '#7a6a3a', hair: '#2a2420', jade: '#6f8a4a' },
+  'hoc-sinh-3': { robe: '#e0a8b0', trim: '#8a4a54', hair: '#2a2420', jade: '#c9a24a' },
 };
 
 /** Ngồi xếp bằng (thế khối): hạ thân xuống — vạt áo chìm dưới mặt đệm (m). */

@@ -5,14 +5,17 @@
  * trả Tuần 1 → thẻ chương "Năm 1 · Chương 1 — Chép Ruộng". Ghi qua `nhiemVu.ap` (sự kiện `truyen:<cảnh>`, nhận việc, chọn viện) — không
  * lưu câu sai (V-206). Âm thoại (R-AM-11) chỉ phát khi đã đóng gói (`AM_THOAI` rỗng tới nhiệm vụ 4 → im lặng). `main.ts` gọi vài hàm.
  */
+import type { TrialStore } from './bridge/browserStore';
+import { getNhiemVu } from './bridge/nhiemVuBridge';
 import type { NhiemVu } from './nhiemVu';
+import type { NpcSpec, SceneSpec } from './scene/spec';
 import type { Dialog, DialogChoice } from './zones/dialogs';
 import { maNgayVN } from './zones/gioVN';
 import type { NvAct } from './zones/nhiemVu/luu';
 import { dungNgheThanh, dungThoai, type ThoaiTruyen } from './zones/truyen/canh';
 import { su, TEN_NPC_TRUYEN, type CanhTruyen, type Phan } from './zones/truyen/hoi1';
 import { loiChao, loiChonVien, loiHoi, loiSauVien, NUT_CHAO, NUT_HOI, nutVien, THE_CHUONG } from './zones/truyen/hoi1Sau';
-import { canhTai, canhTuDong, demSu, HOI_CAN, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
+import { canhTai, canhTuDong, demSu, HOI_CAN, quyOCong, TIEN_CHAO, TIEN_HOI, VIEC_CHAO, VIEC_MU, type TrangTruyen } from './zones/truyen/mach';
 import { cham, taoLuot, type Luot } from './zones/truyen/ngheThanh';
 import { CHAO_CAN, demLoiChao, diemChuong, haiGoiY, laVien, vienTheoMa, type KetQuaLe, type VienMa } from './zones/truyen/vien';
 
@@ -23,6 +26,20 @@ const AM_THOAI: ReadonlySet<string> = new Set<string>();
 const HOC_VIEN = 'tong-mon';
 /** Cảnh tự mở chờ sau khi vào cảnh (ms) — để màn tải / mở đầu xong. */
 const TU_MO_MS = 1200;
+
+/** Quy Thừa Tướng ngồi giữa lối Cổng Học Viện, nhìn ra phía người chơi lên từ bến (R-NPC-16) — giữa hai làn đi của Lão Canh. */
+const QUY_O_CONG: NpcSpec = { id: 'quy-thua-tuong', x: 0, z: 38, rotY: 0 };
+
+/**
+ * Đặc tả Học Viện khi đang Hồi 1 (R-NPC-16): máy mới chưa qua cảnh cổng → Quy Thừa Tướng đứng ở Cổng Học Viện (như Trưởng làng dời ra
+ * ngõ — `specMoDau`). Đọc bản lưu nhiệm vụ (ví thử / Flutter) lúc vào cảnh; lỗi → như cũ. Trả đặc tả mới, không sửa đặc tả gốc.
+ */
+export async function specTruyen(spec: SceneSpec, canh: string, trialAsk: Promise<TrialStore | null>): Promise<SceneSpec> {
+  if (canh !== HOC_VIEN || spec.npcs.some((n) => n.id === QUY_O_CONG.id)) return spec;
+  const trial = await trialAsk;
+  const luu = trial ? trial.wallet.nv : await getNhiemVu().catch(() => null);
+  return luu && quyOCong(luu) ? { ...spec, npcs: [...spec.npcs, QUY_O_CONG] } : spec;
+}
 
 export interface TruyenHost {
   canh: string;
