@@ -3398,5 +3398,17 @@
   "riceWhyNoFert": "Hết phân bón — mua ở Tạp hoá",
   "@riceWhyNoFert": {
     "description": "Ruộng lúa — 2026-12-06.7 (Ruong-*, R-LANG-7/8)"
+  },
+  "sceneCardNext": "Tiếp",
+  "@sceneCardNext": {
+    "description": "Thẻ cảnh chuyển — 2026-12-12.2 (TheCanh-*, R-TRUYEN-3)"
+  },
+  "sceneCardSkip": "Bỏ qua",
+  "@sceneCardSkip": {
+    "description": "Thẻ cảnh chuyển — 2026-12-12.2 (TheCanh-*, R-TRUYEN-3)"
+  },
+  "sceneCardPage": "{n} / {tong}",
+  "@sceneCardPage": {
+    "description": "Thẻ cảnh chuyển — 2026-12-12.2 (TheCanh-*, R-TRUYEN-3)"
   }
 }

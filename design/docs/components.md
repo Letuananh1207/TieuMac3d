@@ -342,3 +342,10 @@ Một bộ thông báo chung thay mọi dải / viên thuốc trắng và tấm 
 |---|---|---|
 | Vòng ruộng — biến thể vòng công cụ luống: ô giữa Gặt + 3 ô cách 120°; ô có số dạng "n/2" | `Ruong-*` | `#FBF7EE`, gold, `#F7D774` |
 | Nhãn thửa 2 dòng (kính) khi đứng gần | `Ruong-nhan-*`, `Ruong-chin-dau-ngang` | frost, slate |
+
+## Thêm ở 2026-12-12.2 (thẻ cảnh chuyển, V-363)
+| Thành phần | Artboard | Token / màu |
+|---|---|---|
+| Thẻ cảnh chuyển: tranh toàn màn + dải lời (khung thoại dạng trang không chân dung) | `TheCanh-*` | frost, jade, slate |
+| Nền giấy đất sét + hoạ tiết (giữ chỗ khi chưa có tranh) | `TheCanh-khong-tranh-*`, `TheCanh-chuong-*` | `#F6EDDD`, `#D8BF9A`, `#B98B5C` |
+| Thẻ chương kết (chữ trên cảnh trên nền tối) | `TheCanh-chuong-*` | `#FFE08A`, notice-text |

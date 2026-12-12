@@ -3,6 +3,20 @@
 Mỗi lần chốt một mục, mới nhất ở trên. Mã `<YYYY-MM-DD>.<số>`. Mỗi mục: loại (token · chuỗi · giao diện ·
 luồng/luật · dữ liệu), màn / thành phần, phiếu đáp ứng (nếu có), file đổi.
 
+## 2026-12-12.2 — Thẻ cảnh chuyển 2D: tranh toàn màn + lời Việt, không tranh, chuỗi thẻ, thẻ chương kết (Hồi 1, V-363)
+
+- Loại: giao diện · chuỗi · phiên thiết kế `/ui-design phieu`. Phiếu `docs/phieu_thiet_ke/2026-12-12-the-canh-chuyen.md` (kế hoạch
+  `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 14).
+- Artboard (9): `TheCanh-{tranh,npc,khong-tranh,dai,chuong}-ngang`, `TheCanh-{tranh,npc,khong-tranh,chuong}-doc`. Ảnh `screens/TheCanh-*.png`.
+  Đặc tả `docs/screen_specs.md` mục "Thẻ cảnh chuyển".
+- Chốt chính: dải lời = khung thoại dạng trang Mở đầu bỏ chân dung (lời dẫn không bảng tên; lời NPC có bảng tên jade + dòng chỉ dẫn nghiêng); ngang tranh
+  phủ kín, dọc tranh 16:9 giữa màn trên nền chính tranh làm mờ; không tranh = nền giấy đất sét + hoạ tiết sóng / đò; chấm trang cho chuỗi 2–3 thẻ; thẻ
+  chương kết "Năm 1 · Chương 1 — Chép Ruộng" chỉ có "Tiếp"; mờ chéo 300 ms, giảm chuyển động cắt thẳng. Lời trên artboard lấy từ `zones/truyen/hoi1.ts`.
+- Chuỗi `sceneCard*` (l10n). Không token mới. Thành phần: `docs/components.md` "Thêm ở 2026-12-12.2".
+- Luật: theo R-TRUYEN-3, R-HUD-4, R-NPC-2, R-MAN-1 — không đổi luật. Ghi chú cho phiên code: "Bỏ qua" đóng cả chuỗi thẻ của cảnh đó; thẻ chương không có "Bỏ qua".
+- Tạm: tranh trên artboard là ảnh concept giữ chỗ (`lang-que/a-thung-lung-bac-thang`, `hoc-duong-moi/a-ngoai` làm tối); tranh thật chờ phiếu
+  `2026-12-12-tranh-hoi-1`. Dọc chưa vẽ thẻ dài (canvas hết chỗ). **Canvas đã đầy 512 / 512 file** — lần vẽ sau cần gỡ artboard đã lưu ở `design/source/`.
+
 ## 2026-12-12.1 — Bỏ 5 vùng ngoài 3 map; Lão Trúc vào Học Đường, Đàn cầm ra bờ ao Hậu Sơn (V-360 đợt 1)
 
 - Loại: cảnh 3D — **bố cục** · phiên code `/lead` V-360 (người dùng đồng ý cả 6 đề xuất 2026-12-12). Kế hoạch `docs/tasks/2026-12-12-bo-vung-nen-song-thac.md`.

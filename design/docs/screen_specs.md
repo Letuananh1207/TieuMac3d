@@ -1902,3 +1902,29 @@ Tổng ≈ 25 s nếu đọc nhanh. Luật: R-LANG-3/4, R-NPC-2, R-NPC-11, R-NHI
   phiên code dùng tạm SVG tương đương. Thời gian trên artboard là ví dụ.
 - Nền là ảnh chụp cảnh làng giữ chỗ (V335). Ảnh: `screens/Ruong-*.png`. Nguồn `source/Ruong-*.dc.html`.
 - Chuỗi: `rice*` (l10n).
+
+## Thẻ cảnh chuyển — tranh 2D toàn màn + lời Việt (Hồi 1) · artboard `TheCanh-{tranh,npc,khong-tranh,dai,chuong}-ngang.dc.html`, `TheCanh-{tranh,npc,khong-tranh,chuong}-doc.dc.html` · từ mục 2026-12-12.2
+
+- Mục đích: phiếu `docs/phieu_thiet_ke/2026-12-12-the-canh-chuyen.md` (kế hoạch `docs/tasks/2026-12-12-hoi-1-thu-kin.md` nhiệm vụ 14, V-363) — thay hoạt
+  cảnh 3D ở các mốc truyện Hồi 1. Luật R-TRUYEN-3, R-HUD-4 (tranh và thẻ không chữ Hán), R-NPC-2, R-MAN-1. Ngang trước.
+- **Lớp phủ toàn màn** trên cảnh 3D; HUD ẩn khi thẻ mở. Nền sau tranh `#1F1A14`.
+- **Tranh**: ngang — phủ kín 844 × 390, cắt giữa giữ tỉ lệ (`object-fit: cover`), chủ thể nằm nửa trên; dải tối đáy `linear-gradient(trong suốt 50 % →
+  rgba(20,16,12,.32))`. Dọc — tranh 16:9 rộng hết màn (390 × 219) đặt giữa (đỉnh ≈ 230), nền dọc là **chính tranh phóng phủ màn + mờ 14 px + sáng 70 %**
+  (không cắt chủ thể).
+- **Không tranh** (tranh chưa có): nền giấy `radial-gradient(ellipse 80% 70% at 50% 38%, #F6EDDD, #EADAC0 55%, #D8BF9A)` + thớ giấy hai lớp sọc mảnh 4–5 %
+  + hoạ tiết đất sét giữa nửa trên (mặt trời tròn `#E7C9A0`, đò buồm, 3 lằn sóng `#B98B5C` mờ dần; ngang rộng 260 tâm y 120, dọc 280 tâm y 280) — không chữ.
+  Cùng bố cục dải lời.
+- **Dải lời** = khung thoại dạng trang của Mở đầu (`MoDau-loi-*`) **bỏ chân dung**: kính sương .94, viền trắng + nét slate 16 %, bo 16, bóng ngược lên.
+  Ngang: trái / phải 59, đáy 33; đệm 16 (24 khi có bảng tên) 16 14 20; lời trái (giãn) + cột phải: chấm trang trên, hàng "Bỏ qua" (viền, cao 40) + "Tiếp ›"
+  (jade cao 46). Dọc: trái / phải 12, đáy 46; lời trên, hàng dưới: chấm trang trái · nút phải.
+  - **Lời dẫn**: không bảng tên; bỏ ngoặc ( ) của dữ liệu; 16/500 `slate` cao dòng 1,5; chấm jade 8 cuối lời.
+  - **Lời NPC**: bảng tên jade cao 32 (trái 18, trên −16) "Tạ Lăng Ba"; phần chỉ dẫn trong ngoặc ở đầu lời → dòng nghiêng 13/600 `#6B7A80` trên lời.
+  - **Dài nhất**: tối đa 3 dòng (≈ 200 ký tự ngang, ≈ 150 dọc); dài hơn → tách thành 2 thẻ.
+  - **Chấm trang** khi một cảnh có 2–3 tranh / thẻ liền: đang = vạch 16 × 6 jade, khác = chấm 6 slate 25 %, + "n / tổng" 12/700. Một thẻ → không chấm.
+- **Thẻ chương kết** (`chuong-*`): nền giấy + hoạ tiết, phủ `radial-gradient(rgba(26,20,14,.55) → .88)`; giữa (ngang đỉnh 150 / dọc 330): "NĂM 1" 13/800
+  giãn 0,18em `#FFE08A` giữa hai vạch vàng 46 · "Chương 1" 18/700 · "Chép Ruộng" 36/800 (dọc 32) chữ trên cảnh trắng viền mực · dòng phụ 13/600 kem
+  ("Mũ của Trưởng làng · Trăm Lời Chào" — `THE_CHUONG`). Chỉ nút "Tiếp ›" (ngang góc dưới phải 59 / 33; dọc phải, đáy 46), không "Bỏ qua".
+- **Nhịp**: vào / chuyển thẻ — tranh mờ chéo 300 ms; lời chạy dần ≈ 40 chữ / s, chạm dải khi đang chạy → hiện hết, chạm "Tiếp" khi chưa hết → hiện hết trước.
+  "Bỏ qua" → đóng cả chuỗi (cảnh 3D hiện lại mờ 300 ms). **Giảm chuyển động**: cắt thẳng, chữ hiện ngay. Máy tính: Space / Enter = Tiếp, Esc = Bỏ qua.
+- Tranh trên artboard là ảnh concept giữ chỗ (làng; học viện làm tối thành đêm); 8 tranh thật ở phiếu `2026-12-12-tranh-hoi-1` → `design/concept/tranh-hoi-1/`.
+- Ảnh `screens/TheCanh-*.png`. Nguồn `source/TheCanh-*.dc.html`. Chuỗi: `sceneCardNext` ("Tiếp"), `sceneCardSkip` ("Bỏ qua"), `sceneCardPage`.
