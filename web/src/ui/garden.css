@@ -19,13 +19,13 @@
 .gm{position:absolute;left:0;top:0;display:flex;gap:2px;transform-origin:0 0}
 .gm[hidden]{display:none}
 .gm-d{width:22px;height:22px;margin-top:-26px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 5px rgba(36,50,58,.3);display:flex;align-items:center;justify-content:center}
-.gm-d svg{display:block}
-.gm-d.kho svg{animation:gm-bob 1.6s ease-in-out infinite}
-.gm-d.chin svg{animation:gm-twinkle 1.4s ease-in-out infinite}
+.gm-d svg,.gm-d img{display:block}
+.gm-d.kho svg,.gm-d.kho img{animation:gm-bob 1.6s ease-in-out infinite}
+.gm-d.chin svg,.gm-d.chin img{animation:gm-twinkle 1.4s ease-in-out infinite}
 @keyframes gm-twinkle{0%,100%{transform:scale(.86);opacity:.8}50%{transform:scale(1.08);opacity:1}}
 @keyframes gm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.gm-d svg{animation:none !important}}
-@media (orientation:landscape) and (max-height:600px){.gm-d{width:18px;height:18px;margin-top:-22px}.gm-d svg{width:15px;height:15px}}
+@media (prefers-reduced-motion:reduce){.gm-d svg,.gm-d img{animation:none !important}}
+@media (orientation:landscape) and (max-height:600px){.gm-d{width:18px;height:18px;margin-top:-22px}.gm-d svg,.gm-d img{width:15px;height:15px}}
 
 /* chữ nổi (2026-11-16.4): 15/800 trắng viền slate 2 ("+n {cây}" 18), dòng 2 12/700 kem #FFF3D6; bay lên 40 px 1 s, mờ 0,3 s cuối */
 #gardenFloat{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}

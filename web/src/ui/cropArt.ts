@@ -142,14 +142,3 @@ export const ICON_BAG: readonly SvgNode[] = [path('M8 6h8l-1 2c3 1.5 5 4.5 5 8a4
 export const ICON_TICK: readonly SvgNode[] = [path('M5 12.5l4.5 4.5L19 7.5')];
 /** Khoá mở (hình hộp mở ô). */
 export const ICON_UNLOCK: readonly SvgNode[] = [['rect', { x: '5', y: '11', width: '14', height: '10', rx: '2' }], path('M8 11V8a4 4 0 0 1 7.5-2')];
-
-/** Sao 4 cánh trên quầng (luống chín; tấm báo "đã chín") — khung `-10 -10 20 20`. */
-export const SPARKLE: readonly SvgNode[] = [
-  ['circle', { r: '9', fill: 'rgba(255,236,190,.55)' }],
-  ['path', { d: 'M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z', fill: '#F7D774', stroke: '#D4A64A', 'stroke-width': '.8' }],
-];
-/** Giọt nước "khát" (`garden-water` viền trắng 1,4) — khung `-8 -11 16 21`. */
-export const DROP: readonly SvgNode[] = [
-  ['path', { d: 'M0 -9 C4 -3 6 0 6 3 A6 6 0 0 1 -6 3 C-6 0 -4 -3 0 -9Z', fill: '#5B9BC4', stroke: '#FFFFFF', 'stroke-width': '1.4' }],
-  ['ellipse', { cx: '-2', cy: '2', rx: '1.4', ry: '2.2', fill: 'rgba(255,255,255,.7)' }],
-];

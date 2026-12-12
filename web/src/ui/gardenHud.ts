@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import './garden.css';
 import { growingLabel, type GardenSpot } from '../zones/vuonHud';
 import type { PlotBadge } from '../zones/vuonVongHud';
-import { DROP, SPARKLE } from './cropArt';
+import { hinhImg } from './hinh';
 import { svgIcon } from './decorIcons';
 import { BUG, FERT_BAG, MARK_VIEW, WEED } from './vuonIcons';
 
@@ -29,11 +29,11 @@ export interface MarkAt {
 }
 
 /** Hình trong đĩa dấu (22; giọt / sao theo khung riêng). */
-function badgeArt(b: PlotBadge): SVGElement {
-  if (b === 'kho') return svgIcon(DROP, 17, '-8 -11 16 21');
+function badgeArt(b: PlotBadge): Element {
+  if (b === 'kho') return hinhImg('dau-giot-nuoc', 17);
   if (b === 'sau') return svgIcon(BUG, 18, MARK_VIEW.sau);
   if (b === 'co') return svgIcon(WEED, 18, MARK_VIEW.co);
-  if (b === 'chin') return svgIcon(SPARKLE, 18, '-10 -10 20 20'); // thửa ruộng chín (2026-12-06.7) — hình tạm tới khi có `dau-lap-lanh`
+  if (b === 'chin') return hinhImg('dau-lap-lanh', 18); // thửa ruộng chín (2026-12-12.7)
   return svgIcon(FERT_BAG, 18, MARK_VIEW.bon);
 }
 

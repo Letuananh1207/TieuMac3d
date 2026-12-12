@@ -15,7 +15,7 @@ import { h } from './chatText';
 import { cropPicture } from './cropArt';
 import { COIN, svgIcon } from './decorIcons';
 import { hinhImg } from './hinh';
-import { BUG_NET, FERT_BAG, HAND, SEEDLINGS, SICKLE, WEED } from './vuonIcons';
+import { BUG_NET, FERT_BAG, HAND, WEED } from './vuonIcons';
 
 /** Viên lý do hiện 1,6 s; giữ 0,4 s → tên ô / thẻ hạt; vòng thu về sau khi chọn 0,24 s. */
 const WHY_MS = 1600;
@@ -41,11 +41,13 @@ export interface RingFrame {
   corners: readonly { x: number; y: number }[] | null;
 }
 
-/** Hình của ô (hình minh hoạ đợt 2 hoặc hình giữ chỗ). Vòng ruộng (2026-12-06.7): Giữ nước dùng `tuoi`; bó mạ / liềm giữ chỗ SVG. */
+/** Hình của ô (hình minh hoạ đợt 2 hoặc hình giữ chỗ). Vòng ruộng (2026-12-06.7): Giữ nước dùng `tuoi`; bó mạ / liềm = `bo-ma` / `liem` (2026-12-12.7). */
 function slotArt(id: AnySlot, size: number): Element {
   if (id === 'hat') return hinhImg('gieo', size);
   if (id === 'binh' || id === 'nuoc') return hinhImg('tuoi', size);
-  const art = { tay: HAND, sau: BUG_NET, co: WEED, phan: FERT_BAG, cay: SEEDLINGS, gat: SICKLE }[id];
+  if (id === 'cay') return hinhImg('bo-ma', size);
+  if (id === 'gat') return hinhImg('liem', size);
+  const art = { tay: HAND, sau: BUG_NET, co: WEED, phan: FERT_BAG }[id];
   return svgIcon(art, size, '0 0 48 48');
 }
 

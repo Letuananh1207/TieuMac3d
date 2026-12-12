@@ -1,5 +1,5 @@
 # Phiếu hình minh hoạ: ruộng lúa — bó mạ, liềm, bông lúa, dấu giọt nước, dấu lấp lánh (V-335)
-- Trạng thái: chờ thiết kế (ảnh Gemini)
+- Trạng thái: đã áp (2026-12-12.7)
 - Đã vẽ: 2026-12-12.7
 - Đợi bởi: kế hoạch `docs/tasks/2026-12-05-lang-que.md` đợt 5 (vòng công cụ ruộng đã áp 2026-12-06.7 với hình SVG tạm)
 

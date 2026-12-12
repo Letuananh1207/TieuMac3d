@@ -26,8 +26,7 @@ import { GardenHud, type MarkAt } from './ui/gardenHud';
 import { baoNhan, baoTin } from './ui/thongBao';
 import { datGoiY } from './ui/goiY';
 import { itemPicture } from './ui/nongArt';
-import { SPARKLE } from './ui/cropArt';
-import { svgIcon } from './ui/decorIcons';
+import { hinhImg } from './ui/hinh';
 import { CuaHangButton } from './ui/cuaHangButton';
 import { CuaHangPanel } from './ui/cuaHangPanel';
 import type { FarmRow, SellCard } from './zones/cuaHang';
@@ -315,7 +314,7 @@ export class HomeGarden {
     }
     this.redraw();
     const ripe = ripeCount(this.g, this.now, this.speed);
-    if (arrive && ripe > 0) baoTin(ripeText(ripe), (s) => svgIcon(SPARKLE, s, '-10 -10 20 20')); // R-VUON-6 (V-201)
+    if (arrive && ripe > 0) baoTin(ripeText(ripe), (s) => hinhImg('dau-lap-lanh', s)); // R-VUON-6 (V-201)
   }
 
   /**

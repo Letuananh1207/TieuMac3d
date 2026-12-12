@@ -86,6 +86,7 @@ const imagePicture = (href: string, d: number, size: number): SVGElement =>
 export function itemPicture(id: CropId | NongItem, size: number): SVGElement {
   const fish = FISH_PIC[id as NongItem];
   if (fish) return imagePicture(FISH_IMG[fish[0]], fish[1], size);
+  if (id === 'lua') return imagePicture(hinhUrl('bong-lua'), 46, size); // bông lúa (2026-12-12.7)
   const hinh = HINH_PIC[id as NongItem];
   if (hinh) return imagePicture(hinhUrl(hinh), 46, size);
   if (isNongItem(id)) return svgIcon(NONG_ART[id].map(shapeNode), size, '-24 -44 48 48');
