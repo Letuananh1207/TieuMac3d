@@ -1,6 +1,6 @@
 # Bỏ vùng ngoài 3 map + thay nền mây bằng sông thác (V-360)
 - Yêu cầu: "bỏ các vùng đó, thay nền mây bằng sông thác" (người dùng 2026-12-12, chốt cho kịch bản `docs/y_tuong/2026-12-12-kich-ban-hoc-vien.md`)
-- Loại: xoá + sửa hành vi + cảnh (đổi dáng lớn) · Cỡ: **lớn** · Trạng thái: **chờ duyệt**
+- Loại: xoá + sửa hành vi + cảnh (đổi dáng lớn) · Cỡ: **lớn** · Trạng thái: **đang làm** (đợt 1)
 - **Phụ thuộc:** làm **SAU** khi việc đổi tên Vũ Môn (nhánh `viec/vu-mon`, worktree `.claude/worktrees/vu-mon`) gộp vào `main` — nhánh đó đang sửa
   cùng file: `design/scene/{scene,rung-truc,lang-que}.json`, `design/scene/ban-do/{ban-do.json,ban-do-nen.webp}`, ~20 sổ luật (`AM`, `BANDO`, `HANH`, `HUD`,
   `LOP`, `NHA`, `NHIEM`, `NPC`…). Trước khi bắt đầu: `dart tool/viec.dart ds` — nhánh khác đụng `nha-ta*.json` (`viec/nha-ta-hud`) cũng gộp trước.
@@ -80,13 +80,21 @@ Các nơi chỉ vẽ trên nền bản đồ (`tay-vuc`, `yen-van`, `kinh-ky`, `
 - Đặt NPC (Lão Trúc vào học viện) là "việc nhỏ" — miễn concept (decisions/0006), sửa `design/scene/scene.json` qua `/canh`.
 - Nền sông thác **không** thêm shader mới ngoài nước có sẵn (`waterShader`) — sông dùng lại nước stylized; ước tính +2…4 draw call so với biển mây (một mặt đất xa + một dải sông + núi xa đổi màu), đo fps trước / sau.
 
-## Cần quyết định
+## Cần quyết định — Đã chốt 2026-12-12 (người dùng đồng ý cả 6 đề xuất)
 1. **Lão Trúc (thầy HSK 1–2) dạy ở đâu trong học viện?** Đề xuất: **gian bên Học Đường**, cạnh Mặc Ông — dùng lại giảng đường + màn lớp vùng đã dựng, bật `LOP_VUNG_MO` ngay; huỷ concept học đường tre. Khác: lớp ngoài trời ở Đồi Chè (cần concept nhỏ, chậm hơn).
+   **Đã chốt:** gian bên Học Đường, bật `LOP_VUNG_MO`; phiếu concept học đường tre → `bỏ (V-360)`.
 2. **Hai trò của Thung Trúc (Hái măng, Đàn cầm) xử lý sao?** Đề xuất: **Đàn cầm dời về học viện** (tảng đá ngồi đàn ở bờ ao Hậu Sơn, giữ quỹ Nốt nhạc); **Hái măng tạm cất** (gỡ khỏi app, sổ `MANG` ghi "tạm cất", code còn trong lịch sử git). Khác: cất cả hai.
+   **Đã chốt:** Đàn cầm dời về bờ ao Hậu Sơn; Hái măng tạm cất. *Khôi phục Hái măng:* lấy lại các file đã xoá từ commit trước V-360 đợt 1
+   (`git show <commit>~1:<file>` — `web/src/haiMang.ts`, `zones/mang.ts`, `scene/{mangLam,muaPhun}.ts`, `ui/mangHud.*`, `app/lib/journey/mang.dart`,
+   `app/lib/scene/mang_event.dart`, test đi kèm, sổ `MANG` cũ), ghép lại một dòng ở `main.ts` / `miniGames.ts`, đặt bãi măng vào một cảnh còn giữ.
 3. **Đổi map hiện bay hạc qua biển mây — giờ làm gì?** Đề xuất: **tắt ngay** (chuyển cảnh màn tải thường, `CRANE_IN_APP = false`); khi concept chốt thì làm **hoạt cảnh đò xuôi / ngược sông**, bỏ hẳn hạc + model.
+   **Đã chốt:** tắt ngay (`CRANE_IN_APP = false`), đổi map đi thẳng; hoạt cảnh đò để đợt 2.
 4. **Bản đồ truyền tống (nền vẽ nhiều vùng) — tạm thời ra sao?** Đề xuất: đợt 1 **ẩn 5 vùng bỏ** trên nền cũ (chỉ 3 map + Nhà của ta bấm được); vẽ lại nền bản đồ theo sông thác ở đợt 2 (phiếu `/ui-design` riêng).
+   **Đã chốt:** ẩn 5 vùng trên nền cũ; vẽ lại ở đợt 2.
 5. **Chương nhiệm vụ HSK 3, 5, 6, 7–9 đang trỏ vùng bỏ — giữ hay xoá?** Đề xuất: **giữ chương, bước "đến vùng" thành "Sắp có"** (như R-NHIEM-4); HSK 1 đổi bước "Đến Thung Trúc" thành "Gặp Lão Trúc ở học viện".
+   **Đã chốt:** như đề xuất.
 6. **Đợt 1 có làm ngay trong đóng băng V-349 không?** Đề xuất: **có** — gỡ vùng giảm việc kiểm thử kín và cỡ bản build; đợt 2 chờ concept.
+   **Đã chốt:** có — làm đợt 1 ngay.
 
 ## Nhiệm vụ
 

@@ -207,20 +207,7 @@
   },
   "lanternStrings": [],
   "mirages": [],
-  "portals": [
-    {
-      "scene": "giang-nam",
-      "area": {
-        "from": [-9.7, 70],
-        "to": [-7.3, 72.4]
-      },
-      "arrive": {
-        "at": [-4.5, 70.8],
-        "rotY": 170
-      },
-      "label": "Chợ Đêm Đèn Hoa"
-    }
-  ],
+  "portals": [],
   "dayNight": {
     "enabled": true,
     "dem": {
@@ -642,8 +629,7 @@
         "blades": [
           { "text": "Thuỷ Tinh Giảng Điện", "to": [0.7, 14.4] },
           { "text": "Thuỷ Tạ", "to": [-21.7, 52.88] },
-          { "text": "Chòi Tuần Biển", "to": [25.7, 52.92] },
-          { "text": "Chợ Đêm Đèn Hoa", "to": [0.5, 76] }
+          { "text": "Chòi Tuần Biển", "to": [25.7, 52.92] }
         ]
       },
       {
@@ -651,8 +637,7 @@
         "blades": [
           { "text": "Thuỷ Tinh Giảng Điện", "to": [0.7, 14.4] },
           { "text": "Thuỷ Trại", "to": [-22.12, 13.32] },
-          { "text": "Ngọc Các", "to": [25.92, 16.97] },
-          { "text": "Chợ Đêm Đèn Hoa", "to": [0.5, 64] }
+          { "text": "Ngọc Các", "to": [25.92, 16.97] }
         ]
       }
     ]

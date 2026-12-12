@@ -774,6 +774,12 @@
       "kind": "den-da",
       "x": -25.6,
       "z": -59.8
+    },
+    {
+      "kind": "dan-cam",
+      "x": 36.8,
+      "z": -70.5,
+      "rotY": 90
     }
   ],
   "trees": {
@@ -1326,6 +1332,18 @@
           18
         ]
       ]
+    },
+    {
+      "id": "thanh-truc",
+      "x": 5.2,
+      "z": -63.4,
+      "rotY": 0
+    },
+    {
+      "id": "cam-nu",
+      "x": 36.4,
+      "z": -72.8,
+      "rotY": 0
     }
   ],
   "camera": {
@@ -2761,6 +2779,14 @@
       "y": -7
     }
   ],
+  "miniGames": [
+    {
+      "kind": "dan-cam",
+      "prop": 58,
+      "seat": { "dx": 0, "dz": -1.25, "rotY": 0 },
+      "guide": [36.8, -70.5]
+    }
+  ],
   "portals": [
     {
       "scene": "lang-que",
@@ -2782,27 +2808,6 @@
         "rotY": 180
       },
       "label": "Thôn Hạnh Hoa"
-    },
-    {
-      "scene": "rung-truc",
-      "area": {
-        "from": [
-          40,
-          2.8
-        ],
-        "to": [
-          42.4,
-          5.2
-        ]
-      },
-      "arrive": {
-        "at": [
-          38.6,
-          4
-        ],
-        "rotY": 270
-      },
-      "label": "Thung Trúc Gió Hát"
     }
   ],
   "look": {
