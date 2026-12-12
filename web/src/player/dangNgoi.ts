@@ -14,12 +14,15 @@ import type { ChanNgoi, Euler3, Joint, Pose } from './dongTac';
  * cẳng chân vào giữa, hai cổ chân gặp nhau ở đường giữa trước bụng — trái trên (cao 0,085, trước 0,24), phải dưới (0,045,
  * 0,17); bàn chân dựng trên mép ngoài, mũi chỉ vào trong (dưới gối bên kia), lòng bàn chân quay về bụng. Góc đùi lớn vì
  * đùi chĩa ra trước còn khớp gối phải gập theo phương ngang (xoay đùi gần 90°). Tay chibi ngắn (vai cao ~0,66 m, cả tay
- * ~0,4 m) nên bàn tay khép vào trước bụng, đặt trong lòng trên hai cổ chân (cổ tay ≈ ±0,12; 0,31; 0,19). Lưng, đầu giữ `NGOI`.
+ * ~0,4 m) nên bàn tay khép vào trước bụng, đặt trong lòng trên hai cổ chân (cổ tay ≈ ±0,12; 0,31; 0,19). Thân (V-358 — người
+ * dùng 2026-12-12: dáng cũ `NGOI` cúi quá): lưng gần thẳng, hông ngả rất nhẹ ra sau cho trọng tâm trên mông, ngực trên mở, đầu
+ * nhìn thẳng — hông → cổ ≈ −2° (thẳng đứng; `NGOI` +7°), hướng nhìn cúi ≈ 3° (`NGOI` 23°). NPC giữ `NGOI`.
  */
 export const KHOANH_CHAN: ChanNgoi = {
   upLegL: [-0.49, 1.91, -0.93], legL: [1.68, 0, 0], footL: [1.35, 0.15, 0.2],
   upLegR: [0.32, -1.84, 1.71], legR: [1.98, 0, 0], footR: [1.05, 0.1, -0.15],
   tay: { arm: [-0.17, -0.09, -0.47], fore: [0.31, 0.28, 0] },
+  than: { hong: -0.02, cui: 0.07, nguc: 0.02, vai: -0.03, co: 0.02, dau: 0.04 },
 };
 
 /** trộn góc khớp [e] về [to] theo trọng số [w] (tại chỗ) */

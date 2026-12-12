@@ -7,22 +7,22 @@ import { DongTac, NGOI, TINH, type Joint, type Pose } from './dongTac';
 /** Khớp ở tư thế gốc của `nhan-vat.glb` (khung model đã co giãn ×2,125 — chân y = 0, mặt trước +z), bên trái; phải đối xứng. */
 const K = 2.125;
 const REST: Record<string, [number, number, number]> = {
-  hips: [0, 0.304, 0.006], spine: [0, 0.316, 0.013], chest: [0, 0.4, 0.015], upperChest: [0, 0.48, 0.017],
+  hips: [0, 0.304, 0.006], spine: [0, 0.316, 0.013], chest: [0, 0.4, 0.015], upperChest: [0, 0.48, 0.017], neck: [0, 0.576, -0.006],
+  head: [0, 0.634, 0.002],
   armL: [0.121, 0.522, -0.006], foreL: [0.159, 0.469, -0.01], handL: [0.243, 0.376, -0.003],
   upLegL: [0.071, 0.247, 0.01], legL: [0.067, 0.147, 0.006], footL: [0.067, 0.048, -0.006],
 };
 for (const k of Object.keys(REST)) if (k.endsWith('L')) REST[k.slice(0, -1) + 'R'] = [-REST[k][0], REST[k][1], REST[k][2]];
 const CHA: Record<string, string> = {
-  spine: 'hips', chest: 'spine', upperChest: 'chest', armL: 'upperChest', foreL: 'armL', handL: 'foreL', upLegL: 'hips', legL: 'upLegL', footL: 'legL',
+  spine: 'hips', chest: 'spine', upperChest: 'chest', neck: 'upperChest', head: 'neck', armL: 'upperChest', foreL: 'armL', handL: 'foreL', upLegL: 'hips', legL: 'upLegL', footL: 'legL',
   armR: 'upperChest', foreR: 'armR', handR: 'foreR', upLegR: 'hips', legR: 'upLegR', footR: 'legR',
 };
 const HIP_Y = ((REST.upLegL[1] + REST.upLegR[1]) / 2) * K;
 const A_POSE = 0.6655; // góc chữ A đo từ model nam (mixamoRig)
 
 /** Vị trí khớp (khung nhân vật, mặt ngồi y = 0) — như `mixamoRig.apply`: góc khớp con trong khung khớp cha đã xoay. */
-function viTri(pose: Pose): Record<string, THREE.Vector3> {
+function viTri(pose: Pose, R: Record<string, THREE.Quaternion> = {}): Record<string, THREE.Vector3> {
   const P: Record<string, THREE.Vector3> = {};
-  const R: Record<string, THREE.Quaternion> = {};
   const rest = (k: string): THREE.Vector3 => new THREE.Vector3(...REST[k]).multiplyScalar(K);
   const q = (k: string): THREE.Quaternion => {
     const [x, y, z] = pose.j[k as Joint];
@@ -30,13 +30,27 @@ function viTri(pose: Pose): Record<string, THREE.Vector3> {
   };
   P.hips = rest('hips').setY(rest('hips').y + pose.lift);
   R.hips = q('hips');
-  const order = ['spine', 'chest', 'upperChest', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'upLegL', 'legL', 'footL', 'upLegR', 'legR', 'footR'];
+  const order = ['spine', 'chest', 'upperChest', 'neck', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'upLegL', 'legL', 'footL', 'upLegR', 'legR', 'footR'];
   for (const k of order) {
     const c = CHA[k];
     P[k] = rest(k).sub(rest(c)).applyQuaternion(R[c]).add(P[c]);
     R[k] = R[c].clone().multiply(q(k));
   }
   return P;
+}
+
+/** Góc nghiêng thân (độ, dương = cúi về trước): vector hông → cổ so với phương thẳng đứng. */
+function gocThan(P: Record<string, THREE.Vector3>): number {
+  const v = P.neck.clone().sub(P.hips);
+  return (Math.atan2(v.z, v.y) * 180) / Math.PI;
+}
+
+/** Góc cúi đầu (độ, dương = cúi): hướng nhìn (+z của xương đầu) so với phương ngang. */
+function gocDau(pose: Pose): number {
+  const R: Record<string, THREE.Quaternion> = {};
+  viTri(pose, R);
+  const f = new THREE.Vector3(0, 0, 1).applyQuaternion(R.head);
+  return (Math.asin(-f.y) * 180) / Math.PI;
 }
 
 /** Dáng ngồi của người chơi sau 2 s ngồi (mọi chỗ ngồi — V-357): chân `KHOANH_CHAN`, hạ thân như `mixamoCharacter` */
@@ -87,5 +101,18 @@ describe('R-DIEU-7 / R-VA-4 / R-NGOI-1: mọi chỗ ngồi của người chơi 
       expect(Math.abs(P['hand' + s].x), 'khép vào ' + s).toBeLessThan(Math.abs(P['arm' + s].x) - 0.08);
       expect(P['hand' + s].y, 'trên mặt ngồi ' + s).toBeGreaterThan(0.15);
     }
+  });
+
+  it('V-358: lưng người chơi gần thẳng (hông → cổ nghiêng trước ≤ 8°), đầu nhìn thẳng (cúi ≤ 6°); NPC giữ lưng tròn `NGOI`', () => {
+    const p = ngoi();
+    const than = gocThan(viTri(p));
+    expect(than).toBeLessThan(8);
+    expect(than).toBeGreaterThan(-6); // không ngả hẳn ra sau
+    expect(Math.abs(gocDau(p))).toBeLessThan(6);
+    const npc = new DongTac(TINH['hoat-bat'], 1);
+    for (let i = 0; i < 120; i++) npc.update(1 / 60, { mps: 0, sit: 1 });
+    expect(npc.pose.j.spine[0]).toBeCloseTo(NGOI.cui, 1);
+    expect(npc.pose.j.head[0]).toBeCloseTo(NGOI.dau, 1);
+    expect(npc.pose.j.hips[0]).toBeCloseTo(0, 6);
   });
 });

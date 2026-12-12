@@ -209,11 +209,25 @@ export const NGOI = {
   cui: 0.12, nguc: 0.1, vai: 0.06, co: 0.04, dau: 0.14, tho: 0.035,
 };
 
+/** Góc cúi (trục `x`, rad — dương = cúi về trước) của thân khi ngồi: hông, lưng, ngực, ngực trên, cổ, đầu. */
+export interface ThanNgoi {
+  hong: number;
+  cui: number;
+  nguc: number;
+  vai: number;
+  co: number;
+  dau: number;
+}
+
 /**
  * Dáng ngồi riêng (người chơi khoanh chân — `dangNgoi.ts` `KHOANH_CHAN`, V-357): góc chân thay chân `NGOI`; `tay` = góc vai /
- * khuỷu tay trái **cộng thêm** vào tay `NGOI` (tay phải đối xứng: `y`, `z` đổi dấu). Lưng / đầu vẫn `NGOI`.
+ * khuỷu tay trái **cộng thêm** vào tay `NGOI` (tay phải đối xứng: `y`, `z` đổi dấu); `than` thay góc lưng / đầu `NGOI`
+ * (V-358 — lưng thẳng); không có → lưng / đầu `NGOI` (hông 0).
  */
-export type ChanNgoi = Record<'upLegL' | 'legL' | 'footL' | 'upLegR' | 'legR' | 'footR', Euler3> & { tay?: { arm: Euler3; fore: Euler3 } };
+export type ChanNgoi = Record<'upLegL' | 'legL' | 'footL' | 'upLegR' | 'legR' | 'footR', Euler3> & {
+  tay?: { arm: Euler3; fore: Euler3 };
+  than?: ThanNgoi;
+};
 
 const ZERO3: Euler3 = [0, 0, 0];
 const WALK_REF = 3.2; // = WALK_SPEED (controller.ts) — m/s ứng với bước đủ biên độ
@@ -392,7 +406,7 @@ export class DongTac {
     mixTo(j.foreR, [-NHAY.khuyu, 0, 0], w);
   }
 
-  /** ngồi xếp bằng (`NGOI`): chân khoanh, lưng tròn nhẹ, tay úp trên gối, thở nhẹ; hạ thân `drop` — trộn theo `w` */
+  /** ngồi (`NGOI` / `chanNgoi`): chân khoanh, lưng tròn nhẹ (người chơi thẳng), tay trong lòng, thở nhẹ; hạ `drop` — trộn theo `w` */
   private sit(w: number, drop: number): void {
     const j = this.pose.j;
     const t = this.tinh;
@@ -407,13 +421,14 @@ export class DongTac {
       mixTo(j.footL, [NGOI.ban, 0, 0], w);
       mixTo(j.footR, [NGOI.ban, 0, 0], w);
     }
-    mixTo(j.hips, [0, 0, 0], w);
-    // lưng tròn nhẹ + thở (chỉ trục cúi — giữ hướng nhìn của cổ / đầu)
-    mixX(j.spine, NGOI.cui - br * 0.3, w);
-    mixX(j.chest, NGOI.nguc - br * 0.5, w);
-    mixX(j.upperChest, NGOI.vai - br, w);
-    mixX(j.neck, NGOI.co, w);
-    mixX(j.head, NGOI.dau + br * 0.3, w);
+    const b = c?.than;
+    mixTo(j.hips, [b?.hong ?? 0, 0, 0], w);
+    // lưng (NPC tròn nhẹ, người chơi thẳng — V-358) + thở (chỉ trục cúi — giữ hướng nhìn của cổ / đầu)
+    mixX(j.spine, (b ?? NGOI).cui - br * 0.3, w);
+    mixX(j.chest, (b ?? NGOI).nguc - br * 0.5, w);
+    mixX(j.upperChest, (b ?? NGOI).vai - br, w);
+    mixX(j.neck, (b ?? NGOI).co, w);
+    mixX(j.head, (b ?? NGOI).dau + br * 0.3, w);
     // tay buông sát thân, cẳng tay xoay vào, bàn tay úp trong lòng; vai nâng / hạ nhẹ theo nhịp thở
     const out = NGOI.tayDang + br * 0.4;
     const [a, f] = c?.tay ? [c.tay.arm, c.tay.fore] : [ZERO3, ZERO3];
