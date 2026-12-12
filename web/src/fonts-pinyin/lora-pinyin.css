@@ -1,0 +1,6 @@
+/* Sinh bởi web/scripts/lora-pinyin.py — không sửa tay. Lora (SIL OFL 1.1, @fontsource/lora) + nguyên âm pinyin ghép từ nét Lora (L-51).
+   Nạp SAU các @import @fontsource/lora: cùng họ, cùng độ đậm, dải hẹp hơn → trình duyệt lấy mặt này cho ǎ…ǜ. */
+@font-face{font-family:'Lora';font-style:italic;font-weight:500;font-display:swap;src:url(./lora-pinyin-500-italic.woff2) format('woff2');unicode-range:U+01CD-01DC}
+@font-face{font-family:'Lora';font-style:normal;font-weight:600;font-display:swap;src:url(./lora-pinyin-600-normal.woff2) format('woff2');unicode-range:U+01CD-01DC}
+@font-face{font-family:'Lora';font-style:italic;font-weight:600;font-display:swap;src:url(./lora-pinyin-600-italic.woff2) format('woff2');unicode-range:U+01CD-01DC}
+@font-face{font-family:'Lora';font-style:normal;font-weight:700;font-display:swap;src:url(./lora-pinyin-700-normal.woff2) format('woff2');unicode-range:U+01CD-01DC}

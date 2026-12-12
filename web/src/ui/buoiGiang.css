@@ -7,6 +7,8 @@
 @import '@fontsource/lora/latin-600-italic.css';
 @import '@fontsource/lora/latin-ext-600-italic.css';
 @import '@fontsource/lora/vietnamese-600-italic.css';
+/* ǐ ǒ ǚ… Lora thiếu → mặt bù (L-51), nạp sau các mặt Lora 600 */
+@import '../fonts-pinyin/lora-pinyin.css';
 
 /* trong buổi: ẩn thanh công cụ, bản đồ nhỏ, chat, joystick, cụm nút hành động, nút nổi */
 body.buoi-giang :is(#joy,#joyGhost,#actions,#talk,#seat,#feed,#biaLoa,#exit,#toolbar,.mini-map,#chat,#chatBtn,#chatBubbles,#nameTag,#learn,#decorBtn,#farmBtn,#mangChip,#tuVatLayer,#emotePanel,#guide,.tb-goi-y){display:none !important}

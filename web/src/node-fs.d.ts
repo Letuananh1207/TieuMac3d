@@ -11,3 +11,11 @@ declare module 'node:fs' {
   /** không mã hoá → bytes (Buffer của Node là Uint8Array) */
   export function readFileSync(path: URL | string): Uint8Array;
 }
+// subset-font (devDependency đã ghim, scripts/subset-han.mjs) — test font L-51 đọc bảng mã chữ của file woff2.
+declare module 'subset-font' {
+  export default function subsetFont(
+    font: Uint8Array,
+    text: string,
+    opt?: { targetFormat?: 'sfnt' | 'woff' | 'woff2' | 'truetype' },
+  ): Promise<Uint8Array>;
+}

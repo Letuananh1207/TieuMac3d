@@ -131,7 +131,7 @@ Mức độ:
 
 ### L-51 · Pinyin nghiêng (Lora) vỡ dấu ở ǐ, ǒ: "nǐ" hiện i + ˇ lệch
 
-- Trạng thái: mới · Mức độ: khó chịu (chữ vỡ dấu ở nội dung học) · Phần: font — `web/src/style.css` (`@fontsource/lora`), pinyin nghiêng
+- Trạng thái: chờ thử máy · Mức độ: khó chịu (chữ vỡ dấu ở nội dung học) · Phần: font — `web/src/style.css` (`@fontsource/lora`), pinyin nghiêng
   `ui/thoaiTrung.css` (`.ttr-py`), `ui/tro/tro.css` (`.py`) · Quy tắc: R-TRUYEN-2
 - Báo: 2026-12-12 (V-363 nhiệm vụ 11, phiên code tự thấy khi chụp so khung thoại tiếng Trung).
 - Các bước: 1. Mở khung thoại tiếng Trung có câu 你好 (nǐ hǎo) hoặc 我叫 (wǒ jiào). 2. Nhìn dòng pinyin.
@@ -139,6 +139,32 @@ Mức độ:
 - Bằng chứng: kiểm bảng glyph `@fontsource/lora` (mọi phần, cả 500-italic / 700): **có** U+01CE ǎ, U+01D4 ǔ, **không có** U+01D0 ǐ,
   U+01D2 ǒ; Be Vietnam Pro cũng không có → trình duyệt rơi về font hệ thống. Ảnh `docs/tasks/anh/V363-thoai-cau-ngang.png`.
   Ghi chú style.css (V-325) tưởng đã sửa bằng latin-ext — Lora vốn thiếu hai chữ này.
+
+**Sửa**
+- Nguyên nhân: (1) Lora (mọi phần, mọi độ đậm) không có ǐ ǒ ǖ ǘ ǚ ǜ (Ǐ Ǒ…) nhưng phần latin-ext khai unicode-range U+0100-02BA
+  "nhận" cả dải → Chrome tìm sang font sau trong chuỗi (`Lora,Georgia,serif`); Georgia cũng thiếu → vẽ phân rã i + U+030C rời ("yi ˇ").
+  (2) Bản bù V-325 (`ui/tro/pinyinFont.ts`) thêm lúc chạy một `FontFace` 'Lora' từ Noto Serif SC, weight 100-900, chỉ dải U+01CD-01DC:
+  với chữ đậm 700 không được chọn (pinyin vẫn vỡ), với nghiêng 500 lại chen vào nhóm mặt chữ làm "ầ" tách thành â + ` ("lâ `n") —
+  chỉ hiện sau khi đã mở Nghe thanh / màn trò (lượt chơi mở Nghe thanh trước thẻ Hai chuông). Chuỗi dữ liệu đều NFC — không phải lỗi dữ liệu.
+  Font Flutter không bị: `fonts-app` đã có họ dự phòng `Pinyin*` (Noto), Flutter lấy chữ dựng sẵn.
+- Test: `web/src/ui/tro/pinyinFont.test.ts` — `(L-51)` mặt bù có đủ ǍǎǏǐǑǒǓǔǕǖǗǘǙǚǛǜ ở 700 / 500i / 600 / 600i (đọc cmap qua
+  `subset-font`); các phần Lora đóng gói đủ chữ Việt có dấu (thường + hoa) ở mọi độ đậm / kiểu dùng; mặt bù nạp SAU mọi `@import` Lora
+  (`style.css`, `ui/buoiGiang.css`) và không còn `new FontFace`. Đỏ trước khi sửa (thiếu mặt bù, còn FontFace). Đã tái hiện trên Chrome
+  headless: trang chỉ có CSS Lora + FontFace cũ → "yi ˇ" và "lâ `n".
+- Code: `web/scripts/lora-pinyin.py` (fontTools, chạy tay; kết quả commit) dựng chữ ghép từ chính nét Lora latin-ext (ı / o / u / I / O / U +
+  ˇ, ¨ + ¯ ´ ˇ `), vị trí dấu suy từ chữ ghép sẵn của Lora (á, ǎ, ü…) + điểm neo GPOS mark-to-mark → `web/src/fonts-pinyin/lora-pinyin-*.woff2`
+  (4 file, 13,5 KB) + `lora-pinyin.css` (họ 'Lora', đúng độ đậm, unicode-range U+01CD-01DC), `@import` sau các mặt Lora trong `style.css`
+  và `ui/buoiGiang.css` (mặt khai báo sau được ưu tiên). `pinyinFont.ts` bỏ FontFace Noto, chỉ `document.fonts.load` trước cho canvas.
+  Không đổi gói npm, không CDN.
+- Ảnh sau: `docs/tasks/anh/L51-nghe-thanh-sau.png` ("yǐ" liền nét), `docs/tasks/anh/L51-hai-chuong-sau.png` ("nói một lần." — chụp sau khi
+  đã mở Nghe thanh trong cùng phiên).
+- Thử máy: `cd web && npm run dev` → chơi Nghe thanh (thẻ kết quả: yǐ), khung thoại tiếng Trung (nǐ hǎo, wǒ jiào), thẻ Hai chuông (Viện
+  Thác "nói một lần"); trên điện thoại Android cũng xem pinyin trò từ vựng (lǜ, nǚ).
+- Commit: …
+
+**Lịch sử**
+- 2026-12-12: lượt chơi tự động thấy thêm ở Nghe thanh ("yǐ" → "yi ˇ", `ui/ngheThanh.ts`) và chữ Việt nghiêng thẻ Viện Thác ("lần" → "lầ`n", `ui/leBonChuong.ts`) — ảnh `16-nghe-thanh-xong.png`, `24-hai-chuong.png`.
+- 2026-12-13: sửa (chờ thử máy).
 
 ### L-48 · Cột giữa chắn lối vào Thư viện (Tàng Thư Các)
 
@@ -161,7 +187,6 @@ Mức độ:
 - Commit: …
 
 **Lịch sử**
-- 2026-12-12: lượt chơi tự động thấy thêm ở Nghe thanh ("yǐ" → "yi ˇ", `ui/ngheThanh.ts`) và chữ Việt nghiêng thẻ Viện Thác ("lần" → "lầ`n", `ui/leBonChuong.ts`) — ảnh `16-nghe-thanh-xong.png`, `24-hai-chuong.png`.
 - 2026-12-06: ghi; sửa (V-345, chờ thử máy).
 ### L-49 · Cây trúc chọc xuyên cầu thang + sàn tầng 2 trà lâu (và cây khác chạm lối / nhà / tường)
 

@@ -1,22 +1,19 @@
 /**
- * Bù chữ pinyin Lora thiếu (V-325): Lora không có ǐ ǒ ǖ ǘ ǚ ǜ (U+01CF…U+01DC trừ ǎ ǔ) và dấu kết hợp U+030C → trình duyệt tách thành
- * "i" + "ˇ" lệch chỗ ("shēnqiˇng"). Thêm một mặt chữ cùng họ "Lora" chỉ cho các chữ đó (unicode-range), lấy từ phần latin-ext của
- * Noto Serif SC (đóng gói @fontsource, ~6 KB, offline) — mọi chữ khác vẫn là Lora. Dùng cho mọi chỗ vẽ Lora (canvas trò, thẻ kết quả).
+ * Nguyên âm pinyin Lora thiếu (V-325, L-51): Lora không có ǐ ǒ ǖ ǘ ǚ ǜ (Ǐ Ǒ…), dù phần latin-ext nhận cả dải → trình duyệt rơi sang
+ * Georgia và tách "i" + "ˇ" lệch chỗ ("yi ˇ"). Bù bằng mặt chữ CSS `src/fonts-pinyin/lora-pinyin.css` (ghép từ nét Lora, cùng họ 'Lora',
+ * đúng độ đậm 500i / 600 / 600i / 700, dải U+01CD-01DC — sinh bởi `scripts/lora-pinyin.py`), nạp trong `style.css`.
+ * Trước đây thêm mặt chữ lúc chạy (`FontFace` Noto, weight 100-900) — làm hỏng chữ Việt nghiêng ("lần" → "lâ `n") nên đã bỏ.
+ * Ở đây chỉ nạp trước các mặt bù cho canvas (canvas không tự kéo font theo unicode-range như DOM).
  */
-import NOTO_LATIN_EXT from '@fontsource/noto-serif-sc/files/noto-serif-sc-latin-ext-700-normal.woff2?url';
 
-/** Mọi nguyên âm thanh 3 (Ǎ ǎ … ǜ): Lora thiếu ǐ ǒ ǚ…, còn ǎ ǔ có nhưng trộn hai mặt chữ thì trình duyệt tách lệch → lấy cả dải từ một mặt. */
+/** Mọi nguyên âm thanh 3 + ü có dấu (Ǎ ǎ … ǜ): lấy cả dải từ một mặt cho đều nét. */
 export const PINYIN_THIEU = 'U+01CD-01DC';
 
 let daNap = false;
 
-/** Thêm mặt chữ bù vào `document.fonts` (một lần; thường + nghiêng, mọi độ đậm). */
+/** Nạp trước mặt bù pinyin (một lần) cho các kiểu Lora trò / thẻ kết quả vẽ. */
 export function napPinyinFont(): void {
-  if (daNap || typeof document === 'undefined' || typeof FontFace === 'undefined') return;
+  if (daNap || typeof document === 'undefined' || !document.fonts) return;
   daNap = true;
-  for (const style of ['normal', 'italic']) {
-    const f = new FontFace('Lora', `url(${NOTO_LATIN_EXT}) format('woff2')`, { weight: '100 900', style, unicodeRange: PINYIN_THIEU });
-    document.fonts.add(f);
-    void f.load().catch(() => undefined);
-  }
+  for (const f of ['700 16px Lora', 'italic 500 16px Lora']) void document.fonts.load(f, 'ǎǐǒǔǚ').catch(() => undefined);
 }
