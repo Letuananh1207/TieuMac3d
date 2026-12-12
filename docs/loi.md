@@ -107,6 +107,28 @@ Mức độ:
 
 - 2026-12-12: người dùng thử bản 5872e718 → **còn xiên xẹo**: ảnh `docs/tasks/anh/L50-con-1.png` (trước trà lâu — gờ có khấc gãy, lưới ô gạch hai đoạn lệch nhau), `L50-con-2.png` (lối dọc chân cầu thang ngoài — ô gạch méo, gờ răng cưa / chồng gần bậc). Mở lại.
 
+**Sửa vòng 2**
+- Nguyên nhân còn lại (dữ liệu + gờ): lối Sân Cổ Thụ `paths[11]` (x 30) gấp 10° sang `paths[3]` chạy xiên tới chân bậc đá Đồi Chè
+  (27,5; −36,5) → mép xiên cắt chéo lưới gạch (UV lát sân vốn theo toạ độ cảnh — ô thẳng, mép lối xiên), gờ gãy khúc ở chỗ gấp;
+  `paths[3]` / `paths[7]` chạy lên mặt bằng bậc đá (đất dốc dần ở chân bậc → ô gạch lượn sóng); gờ chỉ bị lối / sân lát chặn,
+  không biết bậc đá, nền / dốc cửa / thang ngoài của nhà → chạy vào chân bậc, chui dưới thềm trà lâu, nêm cỏ xiên giữa lối và thềm.
+- Dữ liệu (`design/scene/scene.json`, việc nhỏ — miễn concept): lối Sân Cổ Thụ chạy thẳng x 30 tới (30; −35,3) (bỏ khúc xiên, sát
+  chân thang ngoài trà lâu và dốc trước mặt tiền — phần dưới dốc bị dốc che); `paths[3]` thành chiếu nghỉ ngang (30 → 26,6; z −35,3)
+  rẽ vuông sang chân bậc đá Đồi Chè, mép bắc đúng chân bậc (−36,5); bỏ `paths[7]` (cửa trà lâu nay ngay cạnh lối); `paths[2]` đâm
+  chữ T vào trục lối (30; −27,4). Long Cung (`bong-lai.json`): hai lối Thuỷ Tạ / Chòi Tuần Biển gấp 4,4° ở trục → thẳng z 52,9 (đầu
+  ngoài giữ trước mặt NPC), cột biển chỉ đường + 4 chậu dời theo +0,9 m. Thôn Hạnh Hoa, Nhà của ta: không có gấp khúc.
+- Code: gờ (`curbLines.ts`) bị chặn thêm bởi mặt bằng bậc đá `terrain.stairs` và tấm nền nổi khỏi đất (`curbBlockPads`: nền nhà,
+  thềm, dốc cửa, thang ngoài, cầu…) — `world.ts` dựng gờ sau khi có mọi tấm nền. Phiến đá (lối không lát sân): UV dọc lối đo từ gốc
+  toạ độ chiếu lên trục → hai lối nối thẳng hàng liền vân (`paths.ts`).
+- Test: máy kiểm tách ra `web/src/scene/duongKiem.ts`; `duongChong.test.ts` thêm (mọi cảnh) gấp khúc 2°–20° giữa hai lối nối nhau,
+  lối chạy lên bậc đá, gờ chui vào bậc đá — trước sửa đỏ: tông môn `paths[3]`↔`[11]` 10,3°, `paths[3]`/`[7]` lên bậc (26,7; −36,6),
+  Long Cung `paths[4]`↔`[5]` 4,4°; `boViaNha.test.ts` (dựng cả cảnh tông môn / làng / nhà của ta): gờ không nằm trong tấm nền nhà /
+  thang.
+- Đồ hoạ: Canvas 3D `?view=tren` tông môn 170 draw call (không đổi) · 408.444 → 408.342 tam giác.
+- Ảnh (Canvas 3D, trước | sau): `docs/tasks/anh/L50-v2-goc1.png` (nhìn thẳng thang ngoài trà lâu từ lối — góc ảnh 1),
+  `L50-v2-goc2.png` (lối dọc trà lâu tới chân bậc đá — góc ảnh 2), `L50-v2-tren.png` (từ trên khu trà lâu).
+- Trạng thái: chờ thử máy.
+
 ### L-47 · Dấu sao Gemini (watermark) còn trên ảnh trong game — bản đồ truyền tống góc dưới phải
 
 - Trạng thái: chờ thử máy · Mức độ: nhỏ · Phần: ảnh — `design/scene/ban-do/ban-do-nen.webp`, `web/src/ui/tro/nen.webp`,

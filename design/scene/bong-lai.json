@@ -109,8 +109,8 @@
     { "from": [-7.9, 70.2], "to": [-3.1, 68.6], "width": 2.6, "color": "#f2dcb0", "edge": false, "dirt": true },
     { "from": [0.5, 29], "to": [-22.12, 13.32], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
     { "from": [0.5, 29], "to": [25.92, 16.97], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
-    { "from": [0.5, 52], "to": [-21.7, 52.88], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
-    { "from": [0.5, 52], "to": [25.7, 52.92], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true }
+    { "from": [0.5, 52.9], "to": [-21.7, 52.9], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true },
+    { "from": [0.5, 52.9], "to": [25.7, 52.9], "width": 2.4, "color": "#f2dcb0", "edge": false, "dirt": true }
   ],
   "buildingStyle": {
     "path": "#f2dcb0",
@@ -600,10 +600,10 @@
       { "x": 22, "z": -6, "rotY": -20 }
     ],
     "pots": [
-      { "x": -5.7, "z": 57.6 },
-      { "x": 6.7, "z": 57.6 },
-      { "x": -5.7, "z": 54.4 },
-      { "x": 6.7, "z": 54.4 }
+      { "x": -5.7, "z": 58.5 },
+      { "x": 6.7, "z": 58.5 },
+      { "x": -5.7, "z": 55.3 },
+      { "x": 6.7, "z": 55.3 }
     ],
     "pathPebbles": true,
     "yardPebbles": true,
@@ -625,11 +625,11 @@
   "signposts": {
     "posts": [
       {
-        "x": 5.2, "z": 56,
+        "x": 5.2, "z": 56.9,
         "blades": [
           { "text": "Thuỷ Tinh Giảng Điện", "to": [0.7, 14.4] },
-          { "text": "Thuỷ Tạ", "to": [-21.7, 52.88] },
-          { "text": "Chòi Tuần Biển", "to": [25.7, 52.92] }
+          { "text": "Thuỷ Tạ", "to": [-21.7, 52.9] },
+          { "text": "Chòi Tuần Biển", "to": [25.7, 52.9] }
         ]
       },
       {

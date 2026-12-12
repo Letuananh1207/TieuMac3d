@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GroundY } from './terrainHeight';
+import type { Pad } from '../collision/ground';
 import { lambert } from './materials';
 import { brickTexture, paveTileM } from './environment';
 import type { PathSpec, SceneSpec } from './spec';
@@ -104,6 +105,8 @@ export function addPaths(
       rows.push(r);
     }
     const kept = keepRows(rows);
+    // phiến đá: dọc lối đo từ gốc toạ độ cảnh chiếu lên trục (không từ đầu lối) → hai lối nối thẳng hàng liền vân (L-50 vòng 2)
+    const along0 = q.x0 * q.dx + q.z0 * q.dz;
     const pos: number[] = [];
     const uv: number[] = [];
     for (const a of kept) {
@@ -111,7 +114,7 @@ export function addPaths(
         const [x, z, t] = at(a, b);
         pos.push(x, rows[a][b] + lift, z);
         if (pave) uv.push(x / paveTile, -z / paveTile);
-        else uv.push(((b / across) * p.width) / SLAB_TILE_M, t / SLAB_TILE_M);
+        else uv.push(((b / across) * p.width) / SLAB_TILE_M, (along0 + t) / SLAB_TILE_M);
       }
     }
     const idx: number[] = [];
@@ -145,11 +148,14 @@ export function addPaths(
 
 /* ---------- bó vỉa đá (V-44) — đường gờ: `curbLines.ts` ---------- */
 
-export { curbRuns, type CurbRun } from './curbLines';
+export { curbBlockPads, curbRuns, type CurbRun } from './curbLines';
 
-/** Dựng bó vỉa (`curbRuns`) thành một khối gờ thấp: mặt trên + hai mặt bên + hai đầu; bám mặt đất, đất phẳng thì ít tam giác. */
-export function addCurbs(scene: THREE.Scene, spec: SceneSpec, groundY: GroundY = () => 0): void {
-  const runs = curbRuns(spec);
+/**
+ * Dựng bó vỉa (`curbRuns`) thành một khối gờ thấp: mặt trên + hai mặt bên + hai đầu; bám mặt đất, đất phẳng thì ít tam giác.
+ * `pads`: tấm nền nhà / thềm / thang đã dựng (`curbBlockPads`) — gờ dừng ở mép, không chui vào (L-50 vòng 2).
+ */
+export function addCurbs(scene: THREE.Scene, spec: SceneSpec, groundY: GroundY = () => 0, pads: readonly Pad[] = []): void {
+  const runs = curbRuns(spec, pads);
   if (!runs.length) return;
   const { width: cw, height, color } = spec.buildingStyle.pathEdge;
   const pos: number[] = [];

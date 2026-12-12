@@ -1,10 +1,13 @@
+import type { Pad } from '../collision/ground';
+import type { GroundY } from './terrainHeight';
 import { MAX_SLANT, pathQuads, quadCorners } from './pathJoints';
 import type { SceneSpec } from './spec';
 
 /*
  * Đường bó vỉa đá (V-44) — chưa dựng hình, để dựng (`paths.ts` `addCurbs`) và kiểm / test. Gờ chạy ngoài hai mép mỗi lối và
  * quanh bục lát `edge: true`; chỗ lối khác / bục lát / chất nền chặn thì chừa. Đầu mỗi khúc gờ cắt KHÍT theo mép hình chặn
- * (xiên theo mép lối kia, không vuông góc gờ) → gờ không lẹm lên mặt lối kia, không hở góc (L-50).
+ * (xiên theo mép lối kia, không vuông góc gờ) → gờ không lẹm lên mặt lối kia, không hở góc (L-50). Bậc đá địa hình và nền
+ * nhà / thang / dốc (tấm `Pad` nổi khỏi mặt đất) cũng chặn gờ — gờ dừng ở chân bậc, mép thềm (L-50 vòng 2).
  */
 
 /** Một khoảng [a, b] trên đường gờ + độ xiên hai đầu (dịch dọc trên mỗi mét ngang). */
@@ -131,12 +134,41 @@ const box = (from: [number, number], to: [number, number]): Poly => {
   return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 };
 
+/** Mặt bằng bậc đá địa hình (`terrain.stairs`): hình chữ nhật dọc trục bậc. */
+function stairPolys(spec: SceneSpec): Poly[] {
+  if (!spec.terrain.enabled) return [];
+  return spec.terrain.stairs.flatMap((s): Poly[] => {
+    const len = Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]);
+    if (len < 0.01) return [];
+    const dx = (s.to[0] - s.from[0]) / len;
+    const dz = (s.to[1] - s.from[1]) / len;
+    const hx = dz * (s.width / 2);
+    const hz = -dx * (s.width / 2);
+    return [[[s.from[0] + hx, s.from[1] + hz], [s.to[0] + hx, s.to[1] + hz], [s.to[0] - hx, s.to[1] - hz], [s.from[0] - hx, s.from[1] - hz]]];
+  });
+}
+
+/** Độ cao (m) mặt tấm phải nổi trên mặt đất để chặn gờ — tấm sát đất (sân, bục bằng đất) không chặn. */
+const PAD_RAISE = 0.02;
+
+/**
+ * Tấm nền chặn bó vỉa: nền nhà, thềm, dốc trước cửa, thang ngoài… — tấm có chỗ cao hơn mặt đất (ở tâm) quá `PAD_RAISE`.
+ * Tấm tròn bỏ qua (đài, mũ nấm — gờ quanh chúng do chỗ khác lo).
+ */
+export function curbBlockPads(pads: readonly Pad[], groundY: GroundY = () => 0): Pad[] {
+  return pads.filter((p) => {
+    if (p.round) return false;
+    const top = Math.max(p.y, p.ramp?.y1 ?? p.y);
+    return top > groundY((p.minX + p.maxX) / 2, (p.minZ + p.maxZ) / 2) + PAD_RAISE;
+  });
+}
+
 /**
  * Các đường bó vỉa của cảnh: hai mép ngoài mỗi lối (`edge` khác `false`) và mép trong mỗi bục lát `edge: true`. Chừa chỗ: lối
  * khác cắt vào; lối chạy trên sân lát (bục `pave`) cùng gạch — trừ chỗ có chất nền khu (`terrain.floors`) khác màu thì vẫn
  * có gờ; bục: chỗ lối vào, chỗ liền bục lát khác / chất nền. Lối lấy đúng hình được vẽ (`pathQuads` — đầu nối vát / cắt).
  */
-export function curbRuns(spec: SceneSpec): CurbRun[] {
+export function curbRuns(spec: SceneSpec, pads: readonly Pad[] = []): CurbRun[] {
   const cw = spec.buildingStyle.pathEdge.width;
   if (cw <= 0) return [];
   const paths = spec.paths;
@@ -145,6 +177,8 @@ export function curbRuns(spec: SceneSpec): CurbRun[] {
   const pave = spec.terrain.enabled ? spec.terrain.plateaus.filter((p) => p.pave) : [];
   const pavePolys = pave.map((p) => box(p.from, p.to));
   const floorPolys = spec.terrain.enabled ? spec.terrain.floors.map((f) => box(f.from, f.to)) : [];
+  // bậc đá + nền nhà / thang: gờ dừng ở chân bậc, mép thềm — không chui vào (L-50 vòng 2)
+  const solidPolys = [...stairPolys(spec), ...pads.map((p) => box([p.minX, p.minZ], [p.maxX, p.maxZ]))];
   const runs: CurbRun[] = [];
   type Block = (x0: number, z0: number, dx: number, dz: number, lo: number, hi: number) => CSpan[];
   /** đường gờ từ (x0, z0) hướng (dx, dz), khoảng [lo, hi] với độ xiên hai đầu s0, s1 */
@@ -172,6 +206,7 @@ export function curbRuns(spec: SceneSpec): CurbRun[] {
     const block: Block = (x0, z0, dx, dz, lo, hi) =>
       union([
         ...spansOf(others, x0, z0, dx, dz, lo, hi),
+        ...spansOf(solidPolys, x0, z0, dx, dz, lo, hi),
         ...subtract(spansOf(pavePolys, x0, z0, dx, dz, lo, hi), spansOf(floorPolys, x0, z0, dx, dz, lo, hi)),
       ]);
     for (const s of [-1, 1]) {
@@ -185,7 +220,7 @@ export function curbRuns(spec: SceneSpec): CurbRun[] {
     if (!p.edge) return;
     const others = pavePolys.filter((_, j) => j !== i);
     const block: Block = (x0, z0, dx, dz, lo, hi) =>
-      union([...spansOf(pathPolys, x0, z0, dx, dz, lo, hi), ...spansOf(others, x0, z0, dx, dz, lo, hi), ...spansOf(floorPolys, x0, z0, dx, dz, lo, hi)]);
+      union([...spansOf(pathPolys, x0, z0, dx, dz, lo, hi), ...spansOf(solidPolys, x0, z0, dx, dz, lo, hi), ...spansOf(others, x0, z0, dx, dz, lo, hi), ...spansOf(floorPolys, x0, z0, dx, dz, lo, hi)]);
     const x0 = Math.min(p.from[0], p.to[0]) + cw / 2;
     const x1 = Math.max(p.from[0], p.to[0]) - cw / 2;
     const z0 = Math.min(p.from[1], p.to[1]) + cw / 2;

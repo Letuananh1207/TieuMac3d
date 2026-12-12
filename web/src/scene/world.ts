@@ -24,7 +24,7 @@ import { isColorManaged, isSoft } from './look';
 import { createDayNight, type DayNight } from './apGio';
 import { addNightSky } from './troiDem';
 import { resetSignAtlas } from './signAtlas';
-import { addCurbs, addPaths } from './paths';
+import { addCurbs, addPaths, curbBlockPads } from './paths';
 import { addProps, DEN_DA_LIGHT_Y } from './props';
 import { addLanternGlow, addRoomPools } from './quangDen';
 import { addFloating } from './sky';
@@ -213,7 +213,6 @@ function* worldSteps(
   // độ cao nền của nhà / cổng / ao / giếng: tâm của nó trên mặt đất (nằm trên bục → độ cao bục)
   const base = (x: number, z: number): number => (groundY ? groundY(x, z) : 0);
   addPaths(scene, spec.paths, style.path, groundY, style.pathLook === 'san' ? spec.ground : undefined);
-  addCurbs(scene, spec, groundY);
   addWalls(scene, colliders, spec.walls, spec.wallSegments, style, groundY);
   yield 'loi-tuong';
   const kinds = roomKinds(spec.buildings, interiors);
@@ -374,6 +373,9 @@ function* worldSteps(
   const deckGround = new LayeredGround(hf, [...stepPads, ...bridgePads]);
   const portalMarks = addPortalMarkers(scene, spec.portals, spec.teleport.colors, hf ? (x, z) => deckGround.heightAt(x, z) : groundY, spec.portalRing);
   const floating = addFloating(scene, spec.floating, style, spec.trees.leaves[1], spec.trees.seed, spec.look);
+  const surfacePads = [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...alcovePads, ...partPads(true), ...terracePads, ...buildingPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)];
+  // bó vỉa dựng sau mọi tấm nền: gờ dừng ở mép nền nhà / thềm / dốc cửa / thang / cầu, không chui vào (L-50 vòng 2)
+  addCurbs(scene, spec, groundY, curbBlockPads(surfacePads, groundY));
   yield 'den-vong';
   // dựng xong mới gộp: khối đứng yên cùng vật liệu → một draw call (scene/merge.ts). Đã thử gộp theo ô (2026-11-14):
   // tam giác gần như không giảm, draw call tăng — phần nặng là địa hình + model người, không phải khối gộp.
@@ -403,7 +405,7 @@ function* worldSteps(
     garden,
     ...(Object.assign({ ...PART_APIS }, ...parts.map((p) => p.out.api)) as PartApis),
     ground,
-    surface: new LayeredGround(hf, [...(teleport?.pads ?? []), ...bridgePads, ...stepPads, ...alcovePads, ...partPads(true), ...terracePads, ...buildingPads, ...rooms.flatMap((r) => r.pads), ...closedPads, ...partPads(false)]),
+    surface: new LayeredGround(hf, surfacePads),
     rooms,
     seats: [...rooms.flatMap((r) => r.seats ?? []), ...buildingSeats, ...outdoorSeats, ...props.seats],
     gameTables,
