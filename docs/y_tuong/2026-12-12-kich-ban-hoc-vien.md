@@ -4,13 +4,25 @@
 > Bản 1 ("Học Viện Tầng Mây" — trường bay trên mây) nằm trong lịch sử git của file này. Người dùng 2026-12-12: ghét "Tầng Mây" và mọi thứ mây bay;
 > học viện **chính là** map trung tâm (map cũ "Khởi Nguyên Trấn" — không còn là trấn), đứng trên mặt đất, theo tích **cá chép vượt Vũ Môn hoá rồng**.
 
-- Ngày: 2026-12-12 · Việc: V-355 · Trạng thái: **nháp bản 2 — chờ quyết 6 câu (§11)**
+- Ngày: 2026-12-12 · Việc: V-355 (sửa theo chốt: V-360) · Trạng thái: **nháp bản 2 — đã chốt bỏ vùng + nền sông thác; còn chờ quyết §11**
 - Hướng người dùng đã chọn: **A** — "Đứa nhóc quê bất ngờ đỗ vào học viện, nơi con nhà quyền quý nhìn nó bằng nửa con mắt."
 - Đọc trước: `2026-12-11-kich-ban.md` (đợt 1), `2026-12-11-kich-ban-dot-2.md` (đợt 2, §6 mô hình nhiều người). Phiếu này mượn từ đợt 2:
   vụ án nhóm "mỗi người một lời khai", bộ đếm chung toàn server, đóng vai cặp, thứ tự làm tương tác.
 - Luật dự án giữ nguyên: biển / tên nơi / HUD chỉ tiếng Việt (R-HUD-4), chữ Hán chỉ ở nội dung học. Không lịch ôn, không hỏi lại từ sai (V-206).
   Đóng băng V-349: phần làm ngay chỉ dùng đồ có sẵn (§9).
-- Ba map giữ chắc: **Thôn Hạnh Hoa** (quê, xuất phát) · **Học Viện Vũ Môn** (trung tâm) · **Long Cung**. Vùng khác đặt tự do.
+- Chỉ ba map + nhà riêng: **Thôn Hạnh Hoa** (quê, xuất phát) · **Học Viện Vũ Môn** (trung tâm) · **Long Cung** · **Nhà của ta**. Mọi vùng khác **bỏ** (đã chốt — xem dưới).
+
+### Đã chốt 2026-12-12 (người dùng: "bỏ các vùng đó, thay nền mây bằng sông thác")
+
+1. **Bỏ vùng.** Chỉ giữ Học Viện Vũ Môn (`scene.json`), Thôn Hạnh Hoa (`lang-que`), Long Cung (`bong-lai`), Nhà của ta (`nha-ta`, `nha-ta-trong`).
+   Bỏ: Thung Trúc Gió Hát (`rung-truc`), Chợ Đêm Đèn Hoa (`giang-nam`), Rừng Nấm Tiên (`tu-cam-thanh`), Đỉnh Hạc Bay (`truong-thanh`),
+   Thành Cát Ngủ Quên (`to-lua`). Truyện không còn "đi thực địa ra các vùng": mọi hoạt động diễn ra trong 3 map giữ lại; nơi nào truyện cần
+   thêm (thượng nguồn, phiên chợ thương đoàn, HSK 5–9) ghi **"vùng mới — để sau"**.
+2. **Nền sông thác thay nền mây.** Bỏ mọi mô-típ mây: đảo nổi, biển mây, Nhà của ta trên đảo mây, Bến mây, cưỡi hạc bay qua biển mây, núi xa
+   chìm trong mây. Thay bằng đất liền: học viện trên **cao nguyên đầu nguồn**, sau lưng là **Thác Vũ Môn chín bậc**; **sông** chảy từ chân thác
+   xuống **Thôn Hạnh Hoa** (hạ nguồn) rồi ra **biển** (Long Cung, cửa sông); Nhà của ta **bên sông**. Đi giữa các map: đò / bến sông.
+   Đổi dáng lớn → **ảnh concept trước**: phiếu `docs/phieu_thiet_ke/2026-12-12-concept-nen-song-thac.md`.
+3. Kế hoạch làm (chờ duyệt): `docs/tasks/2026-12-12-bo-vung-nen-song-thac.md` (V-360) — làm **sau** việc đổi tên Vũ Môn.
 - Tránh chép: không tên nhà / phép thuật / đũa / mũ phân loại / cú đưa thư / nhân vật tương tự tác phẩm nào. Chỉ học **cấu trúc** chung của
   truyện trường nội trú: trường + viện + điểm + cúp + đối thủ + bí ẩn trường. Tích "cá chép vượt Vũ Môn" là chất liệu dân gian chung.
 
@@ -51,8 +63,8 @@ Phụ đề ngắn: "Chép ruộng cũng hoá rồng được — nếu dám nó
 
 ### 2b. Vì sao dạy tiếng phương xa (Hiệp Ngữ = tiếng Trung)
 
-- Thế giới có nhiều tộc: **người đất** (làng, đồng bằng — nói tiếng Việt), **Long Cung** (dưới biển), **thương đoàn phương xa** (đi từ Thành Cát qua Chợ
-  Đêm), dân **Rừng Nấm**, ẩn sĩ **Đỉnh Hạc**… Mỗi tộc một tiếng mẹ đẻ. Hiệp Ngữ là tiếng chung để buôn bán, phân xử, kết bạn.
+- Thế giới có nhiều tộc: **người đất** (làng, đồng bằng — nói tiếng Việt), **Long Cung** (dưới biển), **thương đoàn phương xa** (theo sông xuôi từ
+  thượng nguồn, ghé chợ quê và cửa biển — xứ của họ là vùng mới, để sau)… Mỗi tộc một tiếng mẹ đẻ. Hiệp Ngữ là tiếng chung để buôn bán, phân xử, kết bạn.
 - Trong làng gọi là **"tiếng phương xa"**. Trong học viện gọi là **Hiệp Ngữ**. Trên màn bài học ghi đúng là **tiếng Trung** (người chơi biết mình học
   thật). Tiếng này để **nói với người khác**, không để chép sách — nên trường dạy nghe, nói, thanh điệu, mẫu câu, hội thoại trước; chữ là một phần.
 - Mấu chốt chính trị (để đối thủ có chiều sâu): xưa nay chỉ vài **gia tộc sứ giả** biết Hiệp Ngữ, họ nắm mọi cuộc buôn, mọi hiệp ước. Học viện nhận trẻ
@@ -63,11 +75,12 @@ Phụ đề ngắn: "Chép ruộng cũng hoá rồng được — nếu dám nó
 | Map | Vai trong truyện | Vai trong lối chơi |
 |---|---|---|
 | **Thôn Hạnh Hoa** | Quê, hạ nguồn. Nơi cá chép đồng nhảy lên ruộng. Nhà gốc, mẹ, Trưởng làng, ruộng, chợ quê. Mỗi cuối năm học về nghỉ hè; làng đổi dần (năm 4 có bến đò riêng đi thẳng lên học viện). | Ruộng / nông trại / câu cá, nhà gốc trang trí, chợ quê. "Ngày về quê" cuối tuần. |
-| **Học Viện Vũ Môn** | Trường. Mọi khu đang có là khuôn viên (§2d). Truyền Tống Đài = cổng **thực địa / đi sứ** ra các vùng. | Vòng học, việc hằng ngày, cửa hàng, trà lâu, thư viện, vườn bia, đồi chè, trò chữ — tất cả có sẵn. |
+| **Học Viện Vũ Môn** | Trường. Mọi khu đang có là khuôn viên (§2d). Truyền Tống Đài = cổng **đi sứ** xuống Long Cung và về Thôn Hạnh Hoa / Nhà của ta (hoạt cảnh đò / dòng nước, không bay mây). | Vòng học, việc hằng ngày, cửa hàng, trà lâu, thư viện, vườn bia, đồi chè, trò chữ — tất cả có sẵn. |
 | **Long Cung** | **Đối tác** của học viện, một bên của Hiệp Ước. Long Vương là **chủ khảo** Lễ Vượt Bậc mỗi năm; cửa cuối khoá — **Lễ Hoá Rồng** — làm ở Long Cung. Nơi học sinh đi sứ thực tập. | Giảng điện (Long Vương dạy HSK 4 — vai thầy vùng hiện có), 4 trò 2D. Nhiệm vụ sứ đoàn: phiên dịch, mặc cả, chúc mừng. |
 
-Các vùng khác (giữ thầy vùng + cấp HSK hiện có — R-LOP-10) thành **đất thực địa**: Thung Trúc (HSK 1–2, Lão Trúc) · Chợ Đêm (HSK 3) · Long Cung (HSK 4) ·
-Rừng Nấm (5) · Đỉnh Hạc (6) · Thành Cát (7–9). Học sinh đi qua Truyền Tống Đài, "lên lớp thực địa" với thầy vùng.
+**Không còn vùng thực địa** (đã chốt 2026-12-12). Thầy dạy giáo trình HSK (R-LOP-10) xếp lại: **HSK 1–2 = Lão Trúc dời về học viện** (lớp ngoài trời
+ở Đồi Chè / chân thác — chỗ dạy chờ quyết ở kế hoạch V-360) · **HSK 4 = Long Vương ở Long Cung** (giữ) · HSK 3 và 5–9: chưa có thầy — **vùng mới / thầy mới,
+để sau** (tiến độ + chứng chỉ vẫn giữ — R-LOP-6). Hoạt động "ra ngoài trường" dùng 3 map giữ lại: chợ quê và ruộng Thôn Hạnh Hoa, giảng điện + chợ Long Cung.
 
 ### 2d. Khuôn viên — khu đang có và khu mới
 
@@ -81,7 +94,7 @@ Rừng Nấm (5) · Đỉnh Hạc (6) · Thành Cát (7–9). Học sinh đi qua
 | **Tàng Thư Các** | có sẵn | Thư viện; thủ thư **Điển Thư** (NPC có sẵn) — từ & chữ, hồ sơ cũ, manh mối phá án. Tự học tầng 2. |
 | **Phẩm Minh Các** (trà lâu trên đỉnh Thiên Bậc) | có sẵn | **Căng tin** — nhà Tô Hũ. Gọi món (đóng vai), nghe đàn. |
 | **Kỳ Văn Uyển** | có sẵn | Sân chơi chữ (cờ, Đấu chữ). Giai đoạn 0 là **chỗ đấu khẩu tạm**. |
-| **Truyền Tống Đài** (Trận sư) | có sẵn | **Cổng thực địa / đi sứ**: lên lớp ở các vùng, đi sứ Long Cung. |
+| **Truyền Tống Đài** (Trận sư) | có sẵn | **Cổng đi sứ**: xuống Long Cung (đi sứ, lớp HSK 4), về Thôn Hạnh Hoa / Nhà của ta. Không còn đi các vùng khác. |
 | **Vườn Bia** | có sẵn | **Vườn Bia Rồng**: mỗi bia là câu nói của một người đã hoá rồng ở các khoá trước (ngâm bia — R-AM-8). Đọc bia = nghe tiền bối nói. |
 | **Đồi Chè** | có sẵn | Việc làm thêm (hái chè đổi Văn tiền), lớp ngoài trời, hẹn bạn. |
 | **Hậu Sơn** (ao + thác) | có sẵn → mở rộng | **Thác Vũ Môn**: giai đoạn 0 là thác hiện có; sau dựng thành **chín bậc** (mỗi bậc một cấp HSK), mực nước theo bộ đếm chung. |
@@ -97,14 +110,14 @@ Rừng Nấm (5) · Đỉnh Hạc (6) · Thành Cát (7–9). Học sinh đi qua
 
 Tích dân gian: cá chép vượt ba đợt sóng ở Vũ Môn thì hoá rồng. Học viện làm thành **chín bậc thác**:
 
-| Bậc | Cấp | Tên gọi học sinh | Nơi thực địa |
+| Bậc | Cấp | Tên gọi học sinh | Học ở đâu |
 |---|---|---|---|
-| Bậc 1 | HSK 1 | **Chép con** (tân sinh) | Thung Trúc |
-| Bậc 2 | HSK 2 | Chép bơi | Thung Trúc |
-| Bậc 3 | HSK 3 | Chép vượt | Chợ Đêm |
+| Bậc 1 | HSK 1 | **Chép con** (tân sinh) | Học viện (Lão Trúc) + dùng tiếng ở chợ quê Thôn Hạnh Hoa |
+| Bậc 2 | HSK 2 | Chép bơi | Học viện (Lão Trúc) + đi sứ Long Cung |
+| Bậc 3 | HSK 3 | Chép vượt | Học viện (thầy HSK 3 — để sau) + phiên chợ thương đoàn ở bến Thôn Hạnh Hoa |
 | Bậc 4 | HSK 4 | **Cửa cuối khoá** → **Lễ Hoá Rồng** ở Long Cung → gọi là **Tiểu Long** | Long Cung |
-| Bậc 5–6 | HSK 5–6 | Long Viện (cao học) | Rừng Nấm, Đỉnh Hạc |
-| Bậc 7–9 | HSK 7–9 | **Cửa Rồng** — một kỳ thi chung, vượt xong là **Rồng Chín Bậc** | Thành Cát |
+| Bậc 5–6 | HSK 5–6 | Long Viện (cao học) | vùng mới — để sau |
+| Bậc 7–9 | HSK 7–9 | **Cửa Rồng** — một kỳ thi chung, vượt xong là **Rồng Chín Bậc** | vùng mới — để sau |
 
 - **Thi lên cấp** (có sẵn, kèm chứng chỉ — R-LOP-4/5) trong truyện gọi là **Lễ Vượt Bậc**: đạt → bậc thác của mình sáng lên, chứng chỉ ghi "Chứng chỉ
   HSK n" như cũ (không đổi luật, chỉ thêm lời dẫn). Không khoá bậc: mọi cấp vẫn mở sẵn (R-LOP-5); "bậc" là danh hiệu + truyện, không phải cửa chặn.
@@ -165,7 +178,7 @@ là của mình. Đổi viện: một lần mỗi năm học, ở Lễ Khai Gi�
 | Tên | Viện | Là ai | Tính cách / câu cửa miệng | Vai |
 |---|---|---|---|---|
 | **Tô Hũ** | Chép (nếu người chơi vào viện khác vẫn là bạn khác viện) | Con bà chủ **căng tin** Phẩm Minh Các. Lớn lên trong trường mười năm, rửa bát nhìn người ta học — năm nay mới được vào lớp. | Nói nhiều, ăn nhiều, biết tên **mọi món ăn** bằng tiếng Trung nhưng không biết câu nào khác. Biết mọi lối tắt trong trường. Học viện cá chép mà **không biết bơi**. "Đói thì không học được. Đó là khoa học." | Bạn đầu tiên, dẫn đường. Dạy từ món ăn, gọi món. Hài. |
-| **Lam Yên** | Sóng | Con gái trưởng một **thương đoàn phương xa** (đi từ Thành Cát, buôn ở Chợ Đêm). Nói Hiệp Ngữ từ bé, đang học **tiếng Việt**. | Ít nói, thẳng đến mức phũ. Nói tiếng Việt sai trật tự từ ("Cậu ăn chưa cơm?"). Sửa thanh điệu của bất kỳ ai, kể cả thầy. | **Bạn trao đổi ngôn ngữ**: mình dạy cô tiếng Việt, cô sửa tiếng Trung cho mình. Mở đường Chợ Đêm (năm 3). |
+| **Lam Yên** | Sóng | Con gái trưởng một **thương đoàn phương xa** (xuôi sông từ thượng nguồn, buôn ở chợ quê và cửa biển). Nói Hiệp Ngữ từ bé, đang học **tiếng Việt**. | Ít nói, thẳng đến mức phũ. Nói tiếng Việt sai trật tự từ ("Cậu ăn chưa cơm?"). Sửa thanh điệu của bất kỳ ai, kể cả thầy. | **Bạn trao đổi ngôn ngữ**: mình dạy cô tiếng Việt, cô sửa tiếng Trung cho mình. Mở chuyện phiên chợ thương đoàn (năm 3). |
 | **Càng** | Thác | Học sinh trao đổi từ **Long Cung**, cháu Cua Tướng. Đi ngang. | Nóng, to tiếng, thích thách đấu. Hiểu nghĩa đen mọi câu ("Cậu bảo *mở mắt ra*? Mắt tớ trên cuống, mở sẵn rồi."). "Thách! Tớ thách!" | Đối thủ vui trong đấu khẩu. Cầu nối Long Cung (năm 2, năm 4). |
 
 ### Đối thủ: Tạ Lăng Ba (Viện Rùa)
@@ -196,7 +209,7 @@ là của mình. Đổi viện: một lần mỗi năm học, ở Lễ Khai Gi�
 
 ### Thầy cô theo kỹ năng tiếng (trong học viện)
 
-Bài theo giáo trình HSK vẫn do **thầy vùng** dạy ở lớp thực địa (Lão Trúc — Thung Trúc, Long Vương — Long Cung…, đúng R-LOP-10). Thầy dưới đây dạy **kỹ
+Bài theo giáo trình HSK vẫn do **thầy giáo trình** dạy (R-LOP-10): **Lão Trúc** (HSK 1–2, dời từ Thung Trúc về học viện), **Long Vương** (HSK 4, Long Cung); HSK 3, 5–9 để sau. Thầy dưới đây dạy **kỹ
 năng dùng tiếng** — hoạt động mới (§7).
 
 | Thầy / cô | Dạy | Hình | Tính cách / câu cửa miệng | Lớp ở |
@@ -238,11 +251,11 @@ năng dùng tiếng** — hoạt động mới (§7).
 
 | Năm | Bậc / cấp | Bài có sẵn | Thực địa | Mạch chính |
 |---|---|---|---|---|
-| Năm 1 | Bậc 1 · **HSK 1** | 40 bài (`hsk12.ts`) | Thung Trúc | **Chép Ruộng** — ai làm thác cạn |
-| Năm 2 | Bậc 2 · **HSK 2** | 64 bài | Thung Trúc + Long Cung | **Lời Thề Dưới Sóng** — Hiệp Ước với Long Cung suýt đổ |
-| Năm 3 | Bậc 3 · **HSK 3** | cần soạn | Chợ Đêm | **Người Không Có Miệng** — lộ mặt Hội Khoá Miệng |
+| Năm 1 | Bậc 1 · **HSK 1** | 40 bài (`hsk12.ts`) | Học viện (Lão Trúc) + Thôn Hạnh Hoa | **Chép Ruộng** — ai làm thác cạn |
+| Năm 2 | Bậc 2 · **HSK 2** | 64 bài | Học viện + Long Cung | **Lời Thề Dưới Sóng** — Hiệp Ước với Long Cung suýt đổ |
+| Năm 3 | Bậc 3 · **HSK 3** | cần soạn | Học viện + bến Thôn Hạnh Hoa (phiên chợ thương đoàn) | **Người Không Có Miệng** — lộ mặt Hội Khoá Miệng |
 | Năm 4 | Bậc 4 · **HSK 4** | trò Long Cung HSK 4 có sẵn | Long Cung | **Hoá Rồng** — kết |
-| Sau | Bậc 5–9 · HSK 5–9 | — | Rừng Nấm, Đỉnh Hạc, Thành Cát | **Long Viện** (cao học), mở dần |
+| Sau | Bậc 5–9 · HSK 5–9 | — | vùng mới — để sau | **Long Viện** (cao học), mở dần |
 
 **Một năm học** (nhịp trong game, không phải năm thật): ~10 **tuần truyện**, mỗi tuần 4–6 bài. Truyện mở khi đủ bài của tuần. Mỗi năm có: **Lễ Khai Giảng**
 (chọn / đổi viện, nhận đồng phục) · **Thi giữa năm** (thi nói ngắn) · **Giải Đấu Khẩu Liên Viện** (vòng bảng hằng tuần, chung kết cuối năm) · **Ngày hội**:
@@ -295,7 +308,7 @@ Bí ẩn hé ở năm 1: (1) thác cạn vì có kẻ hút lời; (2) kẻ đó 
 
 ### Năm 3 — "Người Không Có Miệng" (HSK 3, phác)
 
-- **Hồi 1:** Lam Yên dẫn người chơi tới **Chợ Đêm**, nơi thương đoàn của cô đang bàn **cắt đường buôn** với người đất vì "người đất học tiếng của ta chỉ để ép giá".
+- **Hồi 1:** Thương đoàn của Lam Yên cập **bến Thôn Hạnh Hoa** mở **phiên chợ đêm** trên thuyền (dựng tạm ở chợ quê — không phải vùng mới), và đang bàn **cắt đường buôn** với người đất vì "người đất học tiếng của ta chỉ để ép giá".
 - **Hồi 2:** Hội Khoá Miệng ra mặt bằng **Bút Câm khổng lồ**: nửa trường mất tiếng một tuần (sự kiện server: chat câu chọn sẵn tiếng Trung tạm khoá, chỉ
   còn **hình / biểu cảm**, người chơi phải dạy lại nhau từng câu). Nhà Tạ đứng về phía hội. Lăng Ba chọn sự thật.
 - **Hồi 3:** Cú lật: kẻ cầm đầu là **Phó viện trưởng Ninh**. Ninh cắt dây câu của Ngư Ông, lấy **nửa Ấn Vũ Môn** bỏ trốn ra biển. **Thác Vũ Môn ngừng chảy**
@@ -305,7 +318,7 @@ Bí ẩn hé ở năm 1: (1) thác cạn vì có kẻ hút lời; (2) kẻ đó 
 
 - **Hồi 1:** Thác khô. Ngư Ông thú nhận bí mật bốn mươi năm giữ Cửa. Mặc Ông lần đầu leo lên đỉnh thác ngồi cạnh bạn cũ: "Lão già câu cá." — "Lão già
   đọc chữ." (hai ông lần đầu không cãi). Cả trường xuống Long Cung xin giúp.
-- **Hồi 2:** Truy Ninh qua ba nơi (Long Cung, Chợ Đêm, Thung Trúc). Mỗi nơi đòi một **thử thách giao tiếp** (thương lượng, thuyết phục, kể chuyện) mới cho
+- **Hồi 2:** Truy Ninh qua ba nơi (Long Cung, phiên chợ thương đoàn ở bến Thôn Hạnh Hoa, Hang Thác sau màn nước). Mỗi nơi đòi một **thử thách giao tiếp** (thương lượng, thuyết phục, kể chuyện) mới cho
   mượn thuyền / đường / người. Nửa Ấn của ông cố (cái lót nồi) + nửa Ấn của Long Vương = chìa mở lại Cửa.
 - **Hồi 3 — kết:** Ninh nói: "Cửa chỉ cần vài giọng tinh hoa." Người chơi chứng minh ngược lại: Cửa không cần Ấn — nó cần **người nói**. Sự kiện server lớn
   nhất: **mọi người chơi, mọi tộc, mọi NPC** nói cùng lúc; thác đổ lại từ đỉnh, Cửa Vũ Môn mở toang. Ninh không bị giết — bị **phạt dạy lớp HSK 1 cho trẻ
@@ -325,7 +338,7 @@ Thuật ngữ: **core loop** (vòng lõi) = chuỗi việc người chơi lặp 
 
 ```
 Sân Bốn Chuông (xem cột nước điểm viện, mực nước thác chung, nhiệm vụ ngày)
-  → 1 bài: Học Đường (Mặc Ông) hoặc lớp thực địa qua Truyền Tống Đài   [vòng học có sẵn]
+  → 1 bài: Học Đường (Mặc Ông), lớp Lão Trúc (học viện) hoặc Long Vương (Long Cung)   [vòng học có sẵn]
   → +Vảy cho viện, +Văn tiền, +Ấn                                       [faucet]
   → 1 việc "dùng tiếng": đối đáp lớp / 1 trận đấu khẩu / 1 việc đi sứ ngắn
   → về phòng hoặc Thôn Hạnh Hoa: tưới ruộng, câu cá, trang trí phòng,
@@ -342,7 +355,7 @@ Không có "ôn hôm nay", không hỏi lại từ sai (V-206). Từ lặp lại
 | Thứ Hai | **Chào cờ đầu tuần**: công bố Vảy tuần trước, mở tuần truyện mới | — (động lực) |
 | Thứ Ba, Năm | **Lớp chung giờ cố định** (19:30, 20 phút): thầy NPC hỏi, cả lớp đáp | Nghe, nói |
 | Thứ Tư | **Giải Đấu Khẩu** vòng bảng | Nói, nghe nhanh |
-| Thứ Sáu | **Việc đi sứ tuần** (một vùng hoặc Long Cung) | Hội thoại tình huống |
+| Thứ Sáu | **Việc đi sứ tuần** (Long Cung hoặc Thôn Hạnh Hoa) | Hội thoại tình huống |
 | Thứ Bảy | **Vụ án tuần** (nhóm, mỗi người một manh mối) | Nghe, đọc, kể lại |
 | Chủ nhật | **Ngày về quê**: chợ quê đông, thưởng ruộng gấp đôi; tổng kết tuần | Thư giãn |
 
@@ -502,10 +515,10 @@ Quay đầu — đụng **Lăng Ba**, áo khoác ngoài áo ngủ, tóc ướt s
 **Lăng Ba:** "Ngươi không thấy gì cả. Ta cũng không thấy ngươi." — đi thẳng, để lại vệt nước.
 [MÀN] Sổ nhiệm vụ mở mạch mới (chưa có việc): **"Kẻ không có miệng"** — dấu "?".
 
-### Cảnh 12 — Lớp thực địa đầu (25:30–29:00) · Truyền Tống Đài → Thung Trúc
+### Cảnh 12 — Lớp giáo trình đầu (25:30–29:00) · Đồi Chè, lớp ngoài trời của Lão Trúc (chỗ dạy chờ quyết — V-360)
 
-[MÀN] Sáng. Hành Sứ gom tân sinh ở Truyền Tống Đài: "Bài đầu học ở ngoài. Sách dạy con nói. Đường dạy con hiểu." Cả lớp truyền tống sang **Thung Trúc**.
-**Lão Trúc** (thầy vùng có sẵn) gõ ống trúc: "老师好—" → [LÀM] cả lớp đáp: chọn / nói "老师好！" (lǎoshī hǎo — chào thầy).
+[MÀN] Sáng. Hành Sứ gom tân sinh ở Quảng Trường: "Bài đầu học ở ngoài trời. Sách dạy con nói. Đường dạy con hiểu." Cả lớp đi bộ ra **Đồi Chè**, tiếng thác vọng sau lưng.
+**Lão Trúc** (thầy HSK 1–2 có sẵn, dời từ Thung Trúc về học viện) gõ ống trúc: "老师好—" → [LÀM] cả lớp đáp: chọn / nói "老师好！" (lǎoshī hǎo — chào thầy).
 [MÀN] Vòng học có sẵn, **bài h1-01 "Chào hỏi, lễ phép"**: 对不起 duìbuqǐ (xin lỗi) · 没关系 méi guānxi (không sao) · 请 qǐng (mời) · 请进 · 请坐 · 请问 qǐngwèn (xin
 hỏi) · 谢谢 · 再见 zàijiàn…
 Bước 1 nghe giảng — xen cảnh thoại:
@@ -518,7 +531,7 @@ Bước 1 nghe giảng — xen cảnh thoại:
 
 ### Cảnh 13 — Nhiệm vụ đầu (29:00–30:00) · Về học viện, Sân Bốn Chuông
 
-[MÀN] Truyền tống về. Hai nhiệm vụ hiện trong khung nhiệm vụ góc màn:
+[MÀN] Về Sân Bốn Chuông. Hai nhiệm vụ hiện trong khung nhiệm vụ góc màn:
 1. **"Mũ của Trưởng làng"** — cá chép đồng trốn trong ao Hậu Sơn. Hỏi 3 người "请问…" (xin hỏi…) để biết cách gọi nó lên, đòi mũ, gửi về làng theo đò.
    (Dạy 请问 + dùng lại 谢谢 / 对不起; mở đường về làng → vòng ruộng.)
 2. **"Trăm Lời Chào"** — chào 你好 với 10 người trong trường (NPC / người chơi). Mỗi lời chào = 1 gáo nước vào **Thác Vũ Môn** (thanh đếm chung ở Sân Bốn Chuông).
@@ -542,7 +555,8 @@ Cỡ: **S** ≤ 1 ngày · **M** 2–5 ngày · **L** > 1 tuần.
 | NPC mới: Tô Hũ, Lăng Ba, Lam Yên, Càng, Ngư Ông, Ninh, Quy Thừa Tướng ở cổng | Mới (NPC) | M | NPC cử chỉ có sẵn; đặt ở khu có sẵn |
 | Lễ Bốn Chuông + chọn viện (4 chuông trên 4 cổng Quảng Trường) | Mới | M | 4 trò 2D ngắn + lưu viện |
 | Điểm viện (Vảy) + cột nước | Mới | M | Bản máy: viện NPC có điểm giả lập; cột nước 3D sau |
-| Vòng học, thi lên cấp, chứng chỉ, thầy vùng | Có | — | Không đổi luật; chỉ thêm lời dẫn "Lễ Vượt Bậc", "lớp thực địa" |
+| Vòng học, thi lên cấp, chứng chỉ, thầy giáo trình | Có / sửa | — / S | Không đổi luật thi; thêm lời dẫn "Lễ Vượt Bậc"; Lão Trúc dời về học viện (V-360) |
+| Bỏ 5 vùng + nền sông thác thay nền mây (đã chốt 2026-12-12) | Xoá / mới | **L** | Kế hoạch `docs/tasks/2026-12-12-bo-vung-nen-song-thac.md`; dựng hình chờ concept `nen-song-thac` |
 | Phòng riêng | Có (tạm) | — | Giai đoạn 0 dùng Nhà của ta |
 | Tiệm May: đồng phục 4 viện | Sửa | S | 4 bộ màu từ trang phục có sẵn |
 | Kênh trò chuyện giả lập: bạn học ảo theo viện | Sửa | S | Thêm câu NPC theo viện |
@@ -552,29 +566,28 @@ Cỡ: **S** ≤ 1 ngày · **M** 2–5 ngày · **L** > 1 tuần.
 | Nhiều người (lớp chung, cặp, nhóm, giải) | Mới | **L** | Backend, kiểm duyệt, pháp lý G1 |
 | Nói theo + chấm giọng | Mới | M–L | Đầu: nói theo không chấm; sau: nhận giọng offline |
 
-**Còn sót mô-típ mây trong cảnh đang có** (không thuộc phiếu này, ghi để quyết — câu 3 §11): nền map trung tâm "3 đảo nổi + biển mây" (`khoi-nguyen-tran.md`),
-Nhà của ta là "đảo nhỏ trên biển mây" có "Bến mây" (R-NHA-5). Hợp truyện mới hơn: nền núi + sông + thác; nhà là phòng ký túc / nhà bên suối.
+**Mô-típ mây trong cảnh đang có** — **đã chốt bỏ (2026-12-12)**: nền map trung tâm "3 đảo nổi + biển mây" (`khoi-nguyen-tran.md`), Nhà của ta "đảo nhỏ trên
+biển mây" có "Bến mây" (R-NHA-5), cưỡi hạc bay biển mây (R-HANH-5) → nền núi + sông + thác; nhà bên sông, bến đò. Xem kế hoạch V-360.
 
 ### Lộ trình
 
 1. **Giai đoạn 0 — trong đóng băng (V-349), chơi một mình, 3 map có sẵn.** **Lợi thế lớn so với bản 1:** học viện **chính là map đang chạy** — không phải dựng
    trường mới, không cần mẹo "phân viện mặt đất". Hồi 1 năm 1 (cảnh 1–13 + tuần 1–3, 12 bài HSK 1 đầu) làm gần hết bằng **đổi chữ + NPC + thoại + trò 2D
-   nhỏ** trên Thôn Hạnh Hoa, Học Viện Vũ Môn, Thung Trúc: đò và cổng màn nước là thẻ 2D, chuông treo ở 4 cổng có sẵn, đấu khẩu tạm ở bàn Đấu chữ, phòng = Nhà
+   nhỏ** trên Thôn Hạnh Hoa, Học Viện Vũ Môn, Long Cung: đò và cổng màn nước là thẻ 2D, chuông treo ở 4 cổng có sẵn, đấu khẩu tạm ở bàn Đấu chữ, phòng = Nhà
    của ta, thác = thác Hậu Sơn hiện có. Việc **PHẢI** chỉ nếu người dùng xếp vào thử kín — ngược lại để ngay sau.
 2. **Giai đoạn 1 — khuôn viên đầy đủ.** Phiếu concept (`docs/phieu_thiet_ke/<ngày>-concept-hoc-vien-vu-mon.md`, ảnh §12) → người dùng chốt → `/canh`: Thác Vũ Môn
-   chín bậc + Cửa Vũ Môn trước, rồi ký túc, Sàn Đấu Khẩu, Hang Thác, Cầu Câu, cột nước; (nếu quyết) thay nền biển mây. Trọn năm 1 (40 bài), các trò mới.
+   chín bậc + Cửa Vũ Môn trước, rồi ký túc, Sàn Đấu Khẩu, Hang Thác, Cầu Câu, cột nước; thay nền biển mây bằng sông thác (đã chốt — V-360, concept `nen-song-thac`). Trọn năm 1 (40 bài), các trò mới.
 3. **Giai đoạn 2 — mạng.** Theo thứ tự đợt 2 §6: Nước Thác chung toàn server → đóng vai cặp (NPC thay) → vụ án nhóm → thăm phòng → lớp chung giờ cố định →
    giải liên viện. Cần tài khoản, kiểm duyệt, G1.
-4. **Giai đoạn 3** — năm 2 (Long Cung, HSK 2 có sẵn bài), năm 3 (Chợ Đêm, soạn HSK 3), năm 4 (Long Cung HSK 4 + Lễ Hoá Rồng).
+4. **Giai đoạn 3** — năm 2 (Long Cung, HSK 2 có sẵn bài), năm 3 (phiên chợ thương đoàn ở bến Thôn Hạnh Hoa, soạn HSK 3), năm 4 (Long Cung HSK 4 + Lễ Hoá Rồng).
 
 ---
 
 ## 11. Câu cần người dùng quyết
 
 1. **Bốn viện:** **Rùa · Sóng · Chép · Thác** (theo bốn thanh, hình tượng nước)? Khác: bốn loài cá / rồng (Rùa · Cá Chuồn · Chép · Kình) · hoặc chia theo kỹ năng.
-2. **Đổi tên hiển thị map trung tâm thành "Học Viện Vũ Môn" ngay** (biển cổng, bản đồ, màn tải — việc S, trong đóng băng), hay để cùng lúc làm hồi 1?
-3. **Nền mây đang có** (đảo nổi + biển mây quanh học viện; Nhà của ta trên đảo mây, Bến mây): thay bằng núi / sông / thác (cần concept) — làm ở giai đoạn 1,
-   hay giữ tạm tới sau thử kín?
+2. ~~Đổi tên hiển thị map trung tâm thành "Học Viện Vũ Môn" ngay?~~ → đang làm (việc đổi tên, nhánh `viec/vu-mon`).
+3. ~~Nền mây đang có: thay bằng núi / sông / thác?~~ → **đã chốt 2026-12-12**: bỏ mây, nền sông thác; đồng thời bỏ mọi vùng ngoài 3 map + Nhà của ta.
 4. **Hoá rồng ở bậc 4** (HSK 4, Lễ Hoá Rồng ở Long Cung = tốt nghiệp khoá chính; HSK 5–9 là Long Viện)? Khác: chỉ hoá rồng khi vượt Cửa Rồng (HSK 7–9).
 5. **Hồi 1 năm 1 vào thử kín** (giai đoạn 0, chỉ đồ có sẵn + thẻ 2D) hay để ngay sau thử kín?
 6. **Luyện nói:** giai đoạn 0 **nói theo, không chấm** (nghe lại giọng mình + âm mẫu); chấm giọng offline để sau. Đồng ý?
